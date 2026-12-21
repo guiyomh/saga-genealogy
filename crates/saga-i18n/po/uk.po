@@ -1,0 +1,1261 @@
+# Ukrainian translation for Gramps
+# This file is distributed under the same license as the Gramps package.
+# Copyright (c) 2020 Gramps
+# Fedir Zinchuk <fedikw@gmail.com>, 2011-2020, 2021, 2022, 2025.
+# Oleh Petriv, 2013.
+# qqqlb <qllb.ch@gmail.com>, 2021, 2023.
+# Tymofii Lytvynenko <till.svit@gmail.com>, 2021, 2022, 2024.
+# Artem <artem@molotov.work>, 2022.
+# Artur Plysyuk <ifuelen@gmail.com>, 2022.
+# Milan <mobrcian@hotmail.com>, 2022, 2025.
+# Dan <denqwerta@gmail.com>, 2022.
+# Andrey Serbovets <serbovets.translation@gmail.com>, 2023, 2024.
+# Andrii Serbovets <serbovets.translation@gmail.com>, 2024, 2025.
+# Illia Maier <Illia-M@users.noreply.hosted.weblate.org>, 2024, 2025.
+# Максим Горпиніч <maksimgorpinic2005a@gmail.com>, 2025.
+# Yurii Liubymyi <jurchello@gmail.com>, 2025.
+# Максим Горпиніч <gorpinicmaksim5@gmail.com>, 2025.
+# Максим Горпиніч <gorpinicmaksim0@gmail.com>, 2025.
+# Ivan <ivan47044704@gmail.com>, 2025.
+msgid ""
+msgstr ""
+"Project-Id-Version: gramps\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-04-09 17:05+0100\n"
+"PO-Revision-Date: 2025-11-09 23:51+0000\n"
+"Last-Translator: Максим Горпиніч <gorpinicmaksim0@gmail.com>\n"
+"Language-Team: Ukrainian <https://hosted.weblate.org/projects/gramps-project/"
+"gramps/uk/>\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Weblate 5.15-dev\n"
+"X-Poedit-Basepath: .\n"
+"X-Poedit-SearchPath-0: .\n"
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/cli/plug/__init__.py:497 ../gramps/cli/plug/__init__.py:602
+#: ../gramps/gen/lib/date.py:479 ../gramps/gen/lib/date.py:490
+#: ../gramps/gen/plug/report/endnotes.py:122
+#: ../gramps/plugins/cite/legacy.py:88 ../gramps/plugins/cite/legacy.py:95
+#: ../gramps/plugins/cite/legacy.py:101
+#: ../gramps/plugins/drawreport/descendtree.py:396
+#: ../gramps/plugins/drawreport/fanchart.py:410
+#: ../gramps/plugins/drawreport/fanchart.py:426
+#: ../gramps/plugins/gramplet/persondetails.py:244
+#: ../gramps/plugins/gramplet/whatsnext.py:370
+#: ../gramps/plugins/gramplet/whatsnext.py:393
+#: ../gramps/plugins/gramplet/whatsnext.py:440
+#: ../gramps/plugins/gramplet/whatsnext.py:474
+#: ../gramps/plugins/gramplet/whatsnext.py:495
+#: ../gramps/plugins/graph/gvrelgraph.py:775
+#: ../gramps/plugins/textreport/descendreport.py:299
+#: ../gramps/plugins/textreport/descendreport.py:308
+#: ../gramps/plugins/textreport/descendreport.py:313
+#: ../gramps/plugins/textreport/placereport.py:202
+msgid ", "
+msgstr ", "
+
+#. Translators: see
+#. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
+#. to learn how to select proper inflection to be used in your localized
+#. DateDisplayer code!
+#: ../gramps/gen/config.py:391 ../gramps/gen/datehandler/_datestrings.py:89
+msgctxt "localized lexeme inflections"
+msgid "January"
+msgstr "N=січень|G=січня"
+
+#: ../gramps/gen/datehandler/__init__.py:94
+#, python-format
+msgid "Date parser for '%s' not available, using default"
+msgstr "Розбір дат для '%s' не існує, використовую типовий розбір"
+
+#: ../gramps/gen/datehandler/__init__.py:111
+#, python-format
+msgid "Date displayer for '%s' not available, using default"
+msgstr "Показ дат для '%s' не існує, використовую типовий показ"
+
+#. Translators: Numeric year, month, day
+#: ../gramps/gen/datehandler/_datedisplay.py:74
+msgid "YYYY-MM-DD (ISO)"
+msgstr "РРРР-ММ-ДД (ISO)"
+
+#. Translators: You may translate this as "Numerical",
+#. "System preferred", or similar.
+#: ../gramps/gen/datehandler/_datedisplay.py:81
+msgctxt "date format"
+msgid "Numerical"
+msgstr "Системний"
+
+#. Translators: Full month name, day, year
+#: ../gramps/gen/datehandler/_datedisplay.py:83
+msgid "Month Day, Year"
+msgstr "Місяць День, Рік"
+
+#. Translators: Abbreviated month name, day, year
+#: ../gramps/gen/datehandler/_datedisplay.py:85
+msgid "Mon Day, Year"
+msgstr "Міс День, Рік"
+
+#. Translators: Day, full month name, year
+#: ../gramps/gen/datehandler/_datedisplay.py:87
+msgid "Day Month Year"
+msgstr "День Місяць Рік"
+
+#. Translators: Day, abbreviated month name, year
+#: ../gramps/gen/datehandler/_datedisplay.py:89
+msgid "Day Mon Year"
+msgstr "День Міс Рік"
+
+#: ../gramps/gen/datehandler/_datedisplay.py:182
+#, python-brace-format
+msgid "{long_month} {year}"
+msgstr "{long_month} {year}"
+
+#. Translators: If "from <Month>" needs a special inflection
+#. in your language, translate to "{long_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:189
+#, python-brace-format
+msgctxt "from"
+msgid "{long_month} {year}"
+msgstr "{long_month} {year}"
+
+#. Translators: If "to <Month>" needs a special inflection
+#. in your language, translate to "{long_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:196
+#, python-brace-format
+msgctxt "to"
+msgid "{long_month} {year}"
+msgstr "{long_month} {year}"
+
+#. Translators: If "between <Month>" needs a special inflection
+#. in your language, translate to "{long_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:203
+#, python-brace-format
+msgctxt "between"
+msgid "{long_month} {year}"
+msgstr "{long_month} {year}"
+
+#. Translators: If "and <Month>" needs a special inflection
+#. in your language, translate to "{long_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:210
+#, python-brace-format
+msgctxt "and"
+msgid "{long_month} {year}"
+msgstr "{long_month} {year}"
+
+#. Translators: If "before <Month>" needs a special inflection
+#. in your language, translate to "{long_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:216
+#, python-brace-format
+msgctxt "before"
+msgid "{long_month} {year}"
+msgstr "{long_month} {year}"
+
+#. Translators: If "after <Month>" needs a special inflection
+#. in your language, translate to "{long_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:222
+#, python-brace-format
+msgctxt "after"
+msgid "{long_month} {year}"
+msgstr "{long_month} {year}"
+
+#. Translators: If "about <Month>" needs a special inflection
+#. in your language, translate to "{long_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:228
+#, python-brace-format
+msgctxt "about"
+msgid "{long_month} {year}"
+msgstr "{long_month} {year}"
+
+#. Translators: If "estimated <Month>" needs a special inflection
+#. in your language, translate to "{long_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:234
+#, python-brace-format
+msgctxt "estimated"
+msgid "{long_month} {year}"
+msgstr "{long_month} {year}"
+
+#. Translators: If "calculated <Month>" needs a special inflection
+#. in your language, translate to "{long_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:240
+#, python-brace-format
+msgctxt "calculated"
+msgid "{long_month} {year}"
+msgstr "{long_month} {year}"
+
+#: ../gramps/gen/datehandler/_datedisplay.py:244
+#, python-brace-format
+msgid "{short_month} {year}"
+msgstr "{short_month} {year}"
+
+#. Translators: If "from <Month>" needs a special inflection
+#. in your language, translate to "{short_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:251
+#, python-brace-format
+msgctxt "from"
+msgid "{short_month} {year}"
+msgstr "{short_month} {year}"
+
+#. Translators: If "to <Month>" needs a special inflection
+#. in your language, translate to "{short_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:258
+#, python-brace-format
+msgctxt "to"
+msgid "{short_month} {year}"
+msgstr "{short_month} {year}"
+
+#. Translators: If "between <Month>" needs a special inflection
+#. in your language, translate to "{short_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:265
+#, python-brace-format
+msgctxt "between"
+msgid "{short_month} {year}"
+msgstr "{short_month} {year}"
+
+#. Translators: If "and <Month>" needs a special inflection
+#. in your language, translate to "{short_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:272
+#, python-brace-format
+msgctxt "and"
+msgid "{short_month} {year}"
+msgstr "{short_month} {year}"
+
+#. Translators: If "before <Month>" needs a special inflection
+#. in your language, translate to "{short_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:278
+#, python-brace-format
+msgctxt "before"
+msgid "{short_month} {year}"
+msgstr "{short_month} {year}"
+
+#. Translators: If "after <Month>" needs a special inflection
+#. in your language, translate to "{short_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:284
+#, python-brace-format
+msgctxt "after"
+msgid "{short_month} {year}"
+msgstr "{short_month} {year}"
+
+#. Translators: If "about <Month>" needs a special inflection
+#. in your language, translate to "{short_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:290
+#, python-brace-format
+msgctxt "about"
+msgid "{short_month} {year}"
+msgstr "{short_month} {year}"
+
+#. Translators: If "estimated <Month>" needs a special inflection
+#. in your language, translate to "{short_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:296
+#, python-brace-format
+msgctxt "estimated"
+msgid "{short_month} {year}"
+msgstr "{short_month} {year}"
+
+#. Translators: If "calculated <Month>" needs a special inflection
+#. in your language, translate to "{short_month.forms[X]} {year}"
+#. (where X is one of the month-name inflections you defined)
+#. else leave it untranslated
+#: ../gramps/gen/datehandler/_datedisplay.py:302
+#, python-brace-format
+msgctxt "calculated"
+msgid "{short_month} {year}"
+msgstr "{short_month} {year}"
+
+#. Translators: If there is no special inflection for
+#. "from <Month>" in your language, DON'T translate this.
+#. Otherwise, translate to "from" in ENGLISH!!! ENGLISH!!!
+#: ../gramps/gen/datehandler/_datedisplay.py:413
+#: ../gramps/gen/datehandler/_datedisplay.py:499
+msgctxt "from-date"
+msgid ""
+msgstr "from"
+
+#. Translators: If there is no special inflection for
+#. "to <Month>" in your language, DON'T translate this.
+#. Otherwise, translate to "to" in ENGLISH!!! ENGLISH!!!
+#: ../gramps/gen/datehandler/_datedisplay.py:420
+#: ../gramps/gen/datehandler/_datedisplay.py:504
+msgctxt "to-date"
+msgid ""
+msgstr "to"
+
+#: ../gramps/gen/datehandler/_datedisplay.py:423
+#, python-brace-format
+msgid "{date_quality}from {date_start} to {date_stop}{nonstd_calendar_and_ny}"
+msgstr "{date_quality}з {date_start} до {date_stop}{nonstd_calendar_and_ny}"
+
+#. Translators: If there is no special inflection for
+#. "between <Month>" in your language, DON'T translate this.
+#. Otherwise, translate to "between" in ENGLISH!!! ENGLISH!!!
+#: ../gramps/gen/datehandler/_datedisplay.py:444
+msgctxt "between-date"
+msgid ""
+msgstr "between"
+
+#. Translators: If there is no special inflection for
+#. "and <Month>" in your language, DON'T translate this.
+#. Otherwise, translate to "and" in ENGLISH!!! ENGLISH!!!
+#: ../gramps/gen/datehandler/_datedisplay.py:451
+msgctxt "and-date"
+msgid ""
+msgstr "and"
+
+#: ../gramps/gen/datehandler/_datedisplay.py:454
+#, python-brace-format
+msgid ""
+"{date_quality}between {date_start} and {date_stop}{nonstd_calendar_and_ny}"
+msgstr "{date_quality}між {date_start} та {date_stop}{nonstd_calendar_and_ny}"
+
+#. Translators: If there is no special inflection for
+#. "before <Month>" in your language, DON'T translate this.
+#. Otherwise, translate to "before" in ENGLISH!!! ENGLISH!!!
+#: ../gramps/gen/datehandler/_datedisplay.py:489
+msgctxt "before-date"
+msgid ""
+msgstr "before"
+
+#. Translators: If there is no special inflection for
+#. "after <Month>" in your language, DON'T translate this.
+#. Otherwise, translate to "after" in ENGLISH!!! ENGLISH!!!
+#: ../gramps/gen/datehandler/_datedisplay.py:494
+msgctxt "after-date"
+msgid ""
+msgstr "after"
+
+#. Translators: If there is no special inflection for
+#. "about <Month>" in your language, DON'T translate this.
+#. Otherwise, translate to "about" in ENGLISH!!! ENGLISH!!!
+#: ../gramps/gen/datehandler/_datedisplay.py:509
+msgctxt "about-date"
+msgid ""
+msgstr "about"
+
+#. Translators: If there is no special inflection for
+#. "estimated <Month>" in your language, DON'T translate this.
+#. Otherwise, translate to "estimated" in ENGLISH!!! ENGLISH!!!
+#: ../gramps/gen/datehandler/_datedisplay.py:514
+msgctxt "estimated-date"
+msgid ""
+msgstr "estimated"
+
+#. Translators: If there is no special inflection for
+#. "calculated <Month>" in your language, DON'T translate this.
+#. Otherwise, translate to "calculated" in ENGLISH!!! ENGLISH!!!
+#: ../gramps/gen/datehandler/_datedisplay.py:519
+msgctxt "calculated-date"
+msgid ""
+msgstr "calculated"
+
+#: ../gramps/gen/datehandler/_datedisplay.py:539
+#, python-brace-format
+msgid "{date_quality}{noncompound_modifier}{date}{nonstd_calendar_and_ny}"
+msgstr "{date_quality}{noncompound_modifier}{date}{nonstd_calendar_and_ny}"
+
+#. Translators: this month is ALREADY inflected: ignore it
+#: ../gramps/gen/datehandler/_datedisplay.py:675
+#, python-brace-format
+msgid "{long_month} {day:d}, {year}"
+msgstr "{long_month} {day:d}, {year}"
+
+#. Translators: this month is ALREADY inflected: ignore it
+#: ../gramps/gen/datehandler/_datedisplay.py:701
+#, python-brace-format
+msgid "{short_month} {day:d}, {year}"
+msgstr "{short_month} {day:d}, {year}"
+
+#. Translators: this month is ALREADY inflected: ignore it
+#: ../gramps/gen/datehandler/_datedisplay.py:727
+#, python-brace-format
+msgid "{day:d} {long_month} {year}"
+msgstr "{day:d} {long_month} {year}"
+
+#. Translators: this month is ALREADY inflected: ignore it
+#: ../gramps/gen/datehandler/_datedisplay.py:753
+#, python-brace-format
+msgid "{day:d} {short_month} {year}"
+msgstr "{day:d} {short_month} {year}"
+
+#: ../gramps/gen/datehandler/_dateparser.py:508
+msgid "today"
+msgstr "сьогодні"
+
+#: ../gramps/gen/datehandler/_datestrings.py:90
+msgctxt "localized lexeme inflections"
+msgid "February"
+msgstr "N=лютий|G=лютого"
+
+#: ../gramps/gen/datehandler/_datestrings.py:91
+msgctxt "localized lexeme inflections"
+msgid "March"
+msgstr "N=березень|G=березня"
+
+#: ../gramps/gen/datehandler/_datestrings.py:92
+msgctxt "localized lexeme inflections"
+msgid "April"
+msgstr "N=квітень|G=квітня"
+
+#: ../gramps/gen/datehandler/_datestrings.py:93
+msgctxt "localized lexeme inflections"
+msgid "May"
+msgstr "N=травень|G=травня"
+
+#: ../gramps/gen/datehandler/_datestrings.py:94
+msgctxt "localized lexeme inflections"
+msgid "June"
+msgstr "N=червень|G=червня"
+
+#: ../gramps/gen/datehandler/_datestrings.py:95
+msgctxt "localized lexeme inflections"
+msgid "July"
+msgstr "N=липень|G=липня"
+
+#: ../gramps/gen/datehandler/_datestrings.py:96
+msgctxt "localized lexeme inflections"
+msgid "August"
+msgstr "N=серпень|G=серпня"
+
+#: ../gramps/gen/datehandler/_datestrings.py:97
+msgctxt "localized lexeme inflections"
+msgid "September"
+msgstr "N=вересень|G=вересня"
+
+#: ../gramps/gen/datehandler/_datestrings.py:98
+msgctxt "localized lexeme inflections"
+msgid "October"
+msgstr "N=жовтень|G=жовтня"
+
+#: ../gramps/gen/datehandler/_datestrings.py:99
+msgctxt "localized lexeme inflections"
+msgid "November"
+msgstr "N=листопад|G=листопада"
+
+#: ../gramps/gen/datehandler/_datestrings.py:100
+msgctxt "localized lexeme inflections"
+msgid "December"
+msgstr "N=грудень|G=грудня"
+
+#. Translators: see
+#. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
+#. to learn how to select proper inflection to be used in your localized
+#. DateDisplayer code!
+#: ../gramps/gen/datehandler/_datestrings.py:109
+msgctxt "localized lexeme inflections - short month form"
+msgid "Jan"
+msgstr "січ."
+
+#: ../gramps/gen/datehandler/_datestrings.py:110
+msgctxt "localized lexeme inflections - short month form"
+msgid "Feb"
+msgstr "лют."
+
+#: ../gramps/gen/datehandler/_datestrings.py:111
+msgctxt "localized lexeme inflections - short month form"
+msgid "Mar"
+msgstr "бер."
+
+#: ../gramps/gen/datehandler/_datestrings.py:112
+msgctxt "localized lexeme inflections - short month form"
+msgid "Apr"
+msgstr "квіт."
+
+#: ../gramps/gen/datehandler/_datestrings.py:113
+msgctxt "localized lexeme inflections - short month form"
+msgid "May"
+msgstr "трав."
+
+#: ../gramps/gen/datehandler/_datestrings.py:114
+msgctxt "localized lexeme inflections - short month form"
+msgid "Jun"
+msgstr "черв."
+
+#: ../gramps/gen/datehandler/_datestrings.py:115
+msgctxt "localized lexeme inflections - short month form"
+msgid "Jul"
+msgstr "лип."
+
+#: ../gramps/gen/datehandler/_datestrings.py:116
+msgctxt "localized lexeme inflections - short month form"
+msgid "Aug"
+msgstr "серп."
+
+#: ../gramps/gen/datehandler/_datestrings.py:117
+msgctxt "localized lexeme inflections - short month form"
+msgid "Sep"
+msgstr "вер."
+
+#: ../gramps/gen/datehandler/_datestrings.py:118
+msgctxt "localized lexeme inflections - short month form"
+msgid "Oct"
+msgstr "жовт."
+
+#: ../gramps/gen/datehandler/_datestrings.py:119
+msgctxt "localized lexeme inflections - short month form"
+msgid "Nov"
+msgstr "лист."
+
+#: ../gramps/gen/datehandler/_datestrings.py:120
+msgctxt "localized lexeme inflections - short month form"
+msgid "Dec"
+msgstr "груд."
+
+#. Translators: see
+#. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
+#. to learn how to add proper alternatives to be recognized in your localized
+#. DateParser code!
+#: ../gramps/gen/datehandler/_datestrings.py:130
+msgctxt "alternative month names for January"
+msgid ""
+msgstr "січ|січ.|січень|січню|січні|i"
+
+#: ../gramps/gen/datehandler/_datestrings.py:131
+msgctxt "alternative month names for February"
+msgid ""
+msgstr "лют|лют.|лютий|лютому|ii"
+
+#: ../gramps/gen/datehandler/_datestrings.py:132
+msgctxt "alternative month names for March"
+msgid ""
+msgstr "бер|бер.|березень|березню|березні|iii"
+
+#: ../gramps/gen/datehandler/_datestrings.py:133
+msgctxt "alternative month names for April"
+msgid ""
+msgstr "квіт|квіт.|квітень|квітню|квітні|iv"
+
+#: ../gramps/gen/datehandler/_datestrings.py:134
+msgctxt "alternative month names for May"
+msgid ""
+msgstr "трав|трав.|травень|травню|травні|v"
+
+#: ../gramps/gen/datehandler/_datestrings.py:135
+msgctxt "alternative month names for June"
+msgid ""
+msgstr "черв|черв.|червень|червню|червні|vi"
+
+#: ../gramps/gen/datehandler/_datestrings.py:136
+msgctxt "alternative month names for July"
+msgid ""
+msgstr "лип|лип.|липень|липню|липні|vii"
+
+#: ../gramps/gen/datehandler/_datestrings.py:137
+msgctxt "alternative month names for August"
+msgid ""
+msgstr "серп|серп.|серпень|серпню|серпні|viii"
+
+#: ../gramps/gen/datehandler/_datestrings.py:138
+msgctxt "alternative month names for September"
+msgid ""
+msgstr "вер|вер.|вересень|вересню|вересні|ix"
+
+#: ../gramps/gen/datehandler/_datestrings.py:139
+msgctxt "alternative month names for October"
+msgid ""
+msgstr "жовт|жовт.|жовтень|жовтню|жовтні|x"
+
+#: ../gramps/gen/datehandler/_datestrings.py:140
+msgctxt "alternative month names for November"
+msgid ""
+msgstr "лист|листю|листопад|листопаду|листопаді|xi"
+
+#: ../gramps/gen/datehandler/_datestrings.py:141
+msgctxt "alternative month names for December"
+msgid ""
+msgstr "груд|груд.|грудень|грудню|грудні|xii"
+
+#: ../gramps/gen/datehandler/_datestrings.py:146 ../gramps/gen/lib/date.py:656
+msgctxt "calendar"
+msgid "Gregorian"
+msgstr "Григоріанський"
+
+#: ../gramps/gen/datehandler/_datestrings.py:147 ../gramps/gen/lib/date.py:657
+msgctxt "calendar"
+msgid "Julian"
+msgstr "Юліанський"
+
+#: ../gramps/gen/datehandler/_datestrings.py:148 ../gramps/gen/lib/date.py:658
+msgctxt "calendar"
+msgid "Hebrew"
+msgstr "Єврейський"
+
+#: ../gramps/gen/datehandler/_datestrings.py:149 ../gramps/gen/lib/date.py:659
+msgctxt "calendar"
+msgid "French Republican"
+msgstr "Французький республіканський"
+
+#: ../gramps/gen/datehandler/_datestrings.py:150 ../gramps/gen/lib/date.py:660
+msgctxt "calendar"
+msgid "Persian"
+msgstr "Перський"
+
+#: ../gramps/gen/datehandler/_datestrings.py:151 ../gramps/gen/lib/date.py:661
+msgctxt "calendar"
+msgid "Islamic"
+msgstr "Ісламський"
+
+#: ../gramps/gen/datehandler/_datestrings.py:152 ../gramps/gen/lib/date.py:662
+msgctxt "calendar"
+msgid "Swedish"
+msgstr "Шведський"
+
+#. Translators: see
+#. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
+#. to learn how to select proper inflection to be used in your localized
+#. DateDisplayer code!
+#: ../gramps/gen/datehandler/_datestrings.py:162
+msgctxt "Hebrew month lexeme"
+msgid "Tishri"
+msgstr "тішрі"
+
+#: ../gramps/gen/datehandler/_datestrings.py:163
+msgctxt "Hebrew month lexeme"
+msgid "Heshvan"
+msgstr "хешвен"
+
+#: ../gramps/gen/datehandler/_datestrings.py:164
+msgctxt "Hebrew month lexeme"
+msgid "Kislev"
+msgstr "кіслев"
+
+#: ../gramps/gen/datehandler/_datestrings.py:165
+msgctxt "Hebrew month lexeme"
+msgid "Tevet"
+msgstr "тевет"
+
+#: ../gramps/gen/datehandler/_datestrings.py:166
+msgctxt "Hebrew month lexeme"
+msgid "Shevat"
+msgstr "шват"
+
+#: ../gramps/gen/datehandler/_datestrings.py:167
+msgctxt "Hebrew month lexeme"
+msgid "AdarI"
+msgstr "адар"
+
+#: ../gramps/gen/datehandler/_datestrings.py:168
+msgctxt "Hebrew month lexeme"
+msgid "AdarII"
+msgstr "aдар-шені"
+
+#: ../gramps/gen/datehandler/_datestrings.py:169
+msgctxt "Hebrew month lexeme"
+msgid "Nisan"
+msgstr "нісан"
+
+#: ../gramps/gen/datehandler/_datestrings.py:170
+msgctxt "Hebrew month lexeme"
+msgid "Iyyar"
+msgstr "іяр"
+
+#: ../gramps/gen/datehandler/_datestrings.py:171
+msgctxt "Hebrew month lexeme"
+msgid "Sivan"
+msgstr "сиван"
+
+#: ../gramps/gen/datehandler/_datestrings.py:172
+msgctxt "Hebrew month lexeme"
+msgid "Tammuz"
+msgstr "таммуз"
+
+#: ../gramps/gen/datehandler/_datestrings.py:173
+msgctxt "Hebrew month lexeme"
+msgid "Av"
+msgstr "ав"
+
+#: ../gramps/gen/datehandler/_datestrings.py:174
+msgctxt "Hebrew month lexeme"
+msgid "Elul"
+msgstr "елул"
+
+#. Translators: see
+#. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
+#. to learn how to select proper inflection to be used in your localized
+#. DateDisplayer code!
+#: ../gramps/gen/datehandler/_datestrings.py:183
+msgctxt "French month lexeme"
+msgid "Vendémiaire"
+msgstr "вандем’єр"
+
+#: ../gramps/gen/datehandler/_datestrings.py:184
+msgctxt "French month lexeme"
+msgid "Brumaire"
+msgstr "брюмер"
+
+#: ../gramps/gen/datehandler/_datestrings.py:185
+msgctxt "French month lexeme"
+msgid "Frimaire"
+msgstr "фрімер"
+
+#: ../gramps/gen/datehandler/_datestrings.py:186
+msgctxt "French month lexeme"
+msgid "Nivôse"
+msgstr "нівоз"
+
+#: ../gramps/gen/datehandler/_datestrings.py:187
+msgctxt "French month lexeme"
+msgid "Pluviôse"
+msgstr "плювіоз"
+
+#: ../gramps/gen/datehandler/_datestrings.py:188
+msgctxt "French month lexeme"
+msgid "Ventôse"
+msgstr "вентоз"
+
+#: ../gramps/gen/datehandler/_datestrings.py:189
+msgctxt "French month lexeme"
+msgid "Germinal"
+msgstr "жерміналь"
+
+#: ../gramps/gen/datehandler/_datestrings.py:190
+msgctxt "French month lexeme"
+msgid "Floréal"
+msgstr "флореаль"
+
+#: ../gramps/gen/datehandler/_datestrings.py:191
+msgctxt "French month lexeme"
+msgid "Prairial"
+msgstr "преріаль"
+
+#: ../gramps/gen/datehandler/_datestrings.py:192
+msgctxt "French month lexeme"
+msgid "Messidor"
+msgstr "мессідор"
+
+#: ../gramps/gen/datehandler/_datestrings.py:193
+msgctxt "French month lexeme"
+msgid "Thermidor"
+msgstr "термідор"
+
+#: ../gramps/gen/datehandler/_datestrings.py:194
+msgctxt "French month lexeme"
+msgid "Fructidor"
+msgstr "фрюктідор"
+
+#: ../gramps/gen/datehandler/_datestrings.py:195
+msgctxt "French month lexeme"
+msgid "Extra"
+msgstr "додатковий"
+
+#. Translators: see
+#. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
+#. to learn how to select proper inflection to be used in your localized
+#. DateDisplayer code!
+#: ../gramps/gen/datehandler/_datestrings.py:204
+msgctxt "Islamic month lexeme"
+msgid "Muharram"
+msgstr "мухаррам"
+
+#: ../gramps/gen/datehandler/_datestrings.py:205
+msgctxt "Islamic month lexeme"
+msgid "Safar"
+msgstr "сафар"
+
+#: ../gramps/gen/datehandler/_datestrings.py:206
+msgctxt "Islamic month lexeme"
+msgid "Rabi`al-Awwal"
+msgstr "рабі-аль-авваль"
+
+#: ../gramps/gen/datehandler/_datestrings.py:207
+msgctxt "Islamic month lexeme"
+msgid "Rabi`ath-Thani"
+msgstr "рабі-ассані"
+
+#: ../gramps/gen/datehandler/_datestrings.py:208
+msgctxt "Islamic month lexeme"
+msgid "Jumada l-Ula"
+msgstr "джумада-аль-уля"
+
+#: ../gramps/gen/datehandler/_datestrings.py:209
+msgctxt "Islamic month lexeme"
+msgid "Jumada t-Tania"
+msgstr "джумада-аль-ахіра"
+
+#: ../gramps/gen/datehandler/_datestrings.py:210
+msgctxt "Islamic month lexeme"
+msgid "Rajab"
+msgstr "раджаб"
+
+#: ../gramps/gen/datehandler/_datestrings.py:211
+msgctxt "Islamic month lexeme"
+msgid "Sha`ban"
+msgstr "шаабан"
+
+#: ../gramps/gen/datehandler/_datestrings.py:212
+msgctxt "Islamic month lexeme"
+msgid "Ramadan"
+msgstr "рамадан"
+
+#: ../gramps/gen/datehandler/_datestrings.py:213
+msgctxt "Islamic month lexeme"
+msgid "Shawwal"
+msgstr "шавваль"
+
+#: ../gramps/gen/datehandler/_datestrings.py:214
+msgctxt "Islamic month lexeme"
+msgid "Dhu l-Qa`da"
+msgstr "зуль-каада"
+
+#: ../gramps/gen/datehandler/_datestrings.py:215
+msgctxt "Islamic month lexeme"
+msgid "Dhu l-Hijja"
+msgstr "зуль-хіджжа"
+
+#. Translators: see
+#. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
+#. to learn how to select proper inflection to be used in your localized
+#. DateDisplayer code!
+#: ../gramps/gen/datehandler/_datestrings.py:224
+msgctxt "Persian month lexeme"
+msgid "Farvardin"
+msgstr "фарвардін"
+
+#: ../gramps/gen/datehandler/_datestrings.py:225
+msgctxt "Persian month lexeme"
+msgid "Ordibehesht"
+msgstr "ордібехешт"
+
+#: ../gramps/gen/datehandler/_datestrings.py:226
+msgctxt "Persian month lexeme"
+msgid "Khordad"
+msgstr "хордад"
+
+#: ../gramps/gen/datehandler/_datestrings.py:227
+msgctxt "Persian month lexeme"
+msgid "Tir"
+msgstr "тир"
+
+#: ../gramps/gen/datehandler/_datestrings.py:228
+msgctxt "Persian month lexeme"
+msgid "Mordad"
+msgstr "мордад"
+
+#: ../gramps/gen/datehandler/_datestrings.py:229
+msgctxt "Persian month lexeme"
+msgid "Shahrivar"
+msgstr "шахрівар"
+
+#: ../gramps/gen/datehandler/_datestrings.py:230
+msgctxt "Persian month lexeme"
+msgid "Mehr"
+msgstr "мехр"
+
+#: ../gramps/gen/datehandler/_datestrings.py:231
+msgctxt "Persian month lexeme"
+msgid "Aban"
+msgstr "абан"
+
+#: ../gramps/gen/datehandler/_datestrings.py:232
+msgctxt "Persian month lexeme"
+msgid "Azar"
+msgstr "азар"
+
+#: ../gramps/gen/datehandler/_datestrings.py:233
+msgctxt "Persian month lexeme"
+msgid "Dey"
+msgstr "дей"
+
+#: ../gramps/gen/datehandler/_datestrings.py:234
+msgctxt "Persian month lexeme"
+msgid "Bahman"
+msgstr "бахман"
+
+#: ../gramps/gen/datehandler/_datestrings.py:235
+msgctxt "Persian month lexeme"
+msgid "Esfand"
+msgstr "есфанд"
+
+#. Translators: if the modifier is after the date
+#. put the space ahead of the word instead of after it
+#: ../gramps/gen/datehandler/_datestrings.py:242
+msgctxt "date modifier"
+msgid "before "
+msgstr "перед "
+
+#. Translators: if the modifier is after the date
+#. put the space ahead of the word instead of after it
+#: ../gramps/gen/datehandler/_datestrings.py:245
+msgctxt "date modifier"
+msgid "after "
+msgstr "після "
+
+#. Translators: if the modifier is after the date
+#. put the space ahead of the word instead of after it
+#: ../gramps/gen/datehandler/_datestrings.py:248
+msgctxt "date modifier"
+msgid "about "
+msgstr "близько "
+
+#. Translators: if the modifier is after the date
+#. put the space ahead of the word instead of after it
+#: ../gramps/gen/datehandler/_datestrings.py:254
+msgctxt "date modifier"
+msgid "from "
+msgstr "від "
+
+#. Translators: if the modifier is after the date
+#. put the space ahead of the word instead of after it
+#: ../gramps/gen/datehandler/_datestrings.py:257
+msgctxt "date modifier"
+msgid "to "
+msgstr "до "
+
+#: ../gramps/gen/datehandler/_datestrings.py:262
+msgctxt "date quality"
+msgid "estimated "
+msgstr "орієнтовно "
+
+#: ../gramps/gen/datehandler/_datestrings.py:263
+msgctxt "date quality"
+msgid "calculated "
+msgstr "розрахунково "
+
+#: ../gramps/gen/datehandler/_datestrings.py:270
+msgid "Sunday"
+msgstr "Неділя"
+
+#: ../gramps/gen/datehandler/_datestrings.py:271
+msgid "Monday"
+msgstr "Понеділок"
+
+#: ../gramps/gen/datehandler/_datestrings.py:272
+msgid "Tuesday"
+msgstr "Вівторок"
+
+#: ../gramps/gen/datehandler/_datestrings.py:273
+msgid "Wednesday"
+msgstr "Середа"
+
+#: ../gramps/gen/datehandler/_datestrings.py:274
+msgid "Thursday"
+msgstr "Четвер"
+
+#: ../gramps/gen/datehandler/_datestrings.py:275
+msgid "Friday"
+msgstr "П’ятниця"
+
+#: ../gramps/gen/datehandler/_datestrings.py:276
+msgid "Saturday"
+msgstr "Субота"
+
+#: ../gramps/gen/datehandler/_datestrings.py:281
+msgid "Sun"
+msgstr "Нд"
+
+#: ../gramps/gen/datehandler/_datestrings.py:282
+msgid "Mon"
+msgstr "Пн"
+
+#: ../gramps/gen/datehandler/_datestrings.py:283
+msgid "Tue"
+msgstr "Вв"
+
+#: ../gramps/gen/datehandler/_datestrings.py:284
+msgid "Wed"
+msgstr "Ср"
+
+#: ../gramps/gen/datehandler/_datestrings.py:285
+msgid "Thu"
+msgstr "Чт"
+
+#: ../gramps/gen/datehandler/_datestrings.py:286
+msgid "Fri"
+msgstr "Пт"
+
+#: ../gramps/gen/datehandler/_datestrings.py:287
+msgid "Sat"
+msgstr "Сб"
+
+#: ../gramps/gen/lib/date.py:295 ../gramps/gen/lib/date.py:458
+#: ../gramps/gen/mime/_pythonmime.py:52 ../gramps/gen/mime/_pythonmime.py:63
+#: ../gramps/gen/mime/_winmime.py:58 ../gramps/gen/utils/db.py:530
+#: ../gramps/gui/merge/mergeperson.py:64
+#: ../gramps/gui/views/treemodels/peoplemodel.py:92
+#: ../gramps/plugins/lib/libgedcom.py:5919
+#: ../gramps/plugins/lib/libgedcom.py:7239
+#: ../gramps/plugins/textreport/indivcomplete.py:693
+#: ../gramps/plugins/tool/dumpgenderstats.py:46
+#: ../gramps/plugins/view/relview.py:813
+#: ../gramps/plugins/webreport/person.py:588
+msgid "unknown"
+msgstr "невідомо"
+
+#: ../gramps/gen/lib/date.py:304
+#, python-brace-format
+msgid "greater than {number_of} year"
+msgid_plural "greater than {number_of} years"
+msgstr[0] "більше ніж {number_of} рік"
+msgstr[1] "більше ніж {number_of} роки"
+msgstr[2] "більше ніж {number_of} років"
+
+#: ../gramps/gen/lib/date.py:312 ../gramps/gen/lib/date.py:343
+#: ../gramps/gen/lib/date.py:345 ../gramps/gen/lib/date.py:351
+#: ../gramps/gen/lib/date.py:378
+msgid "more than"
+msgstr "більше ніж"
+
+#: ../gramps/gen/lib/date.py:314 ../gramps/gen/lib/date.py:332
+#: ../gramps/gen/lib/date.py:336 ../gramps/gen/lib/date.py:340
+#: ../gramps/gen/lib/date.py:380 ../gramps/gui/editors/filtereditor.py:265
+msgid "less than"
+msgstr "менше ніж"
+
+#: ../gramps/gen/lib/date.py:316 ../gramps/gen/lib/date.py:354
+#: ../gramps/gen/lib/date.py:360 ../gramps/gen/lib/date.py:362
+#: ../gramps/gen/lib/date.py:382
+msgctxt "age"
+msgid "about"
+msgstr "близько"
+
+#: ../gramps/gen/lib/date.py:322 ../gramps/gen/lib/date.py:369
+#: ../gramps/gen/lib/date.py:391 ../gramps/plugins/webreport/basepage.py:3783
+msgid "between"
+msgstr "між"
+
+#: ../gramps/gen/lib/date.py:326 ../gramps/gen/lib/date.py:373
+#: ../gramps/gen/lib/date.py:395 ../gramps/gui/merge/mergefamily.py:156
+#: ../gramps/plugins/quickview/all_relations.py:339
+#: ../gramps/plugins/view/relview.py:1207
+#: ../gramps/plugins/webreport/basepage.py:3784
+msgid "and"
+msgstr "та"
+
+#: ../gramps/gen/lib/date.py:338 ../gramps/gen/lib/date.py:358
+msgid "less than about"
+msgstr "менше ніж близько"
+
+#: ../gramps/gen/lib/date.py:349 ../gramps/gen/lib/date.py:356
+msgid "more than about"
+msgstr "більше ніж близько"
+
+#: ../gramps/gen/lib/date.py:464 ../gramps/gen/lib/date.py:473
+#, python-brace-format
+msgid "{number_of} year"
+msgid_plural "{number_of} years"
+msgstr[0] "{number_of} рік"
+msgstr[1] "{number_of} роки"
+msgstr[2] "{number_of} років"
+
+#: ../gramps/gen/lib/date.py:482
+#, python-brace-format
+msgid "{number_of} month"
+msgid_plural "{number_of} months"
+msgstr[0] "{number_of} місяць"
+msgstr[1] "{number_of} місяці"
+msgstr[2] "{number_of} місяців"
+
+#: ../gramps/gen/lib/date.py:493
+#, python-brace-format
+msgid "{number_of} day"
+msgid_plural "{number_of} days"
+msgstr[0] "{number_of} день"
+msgstr[1] "{number_of} дні"
+msgstr[2] "{number_of} днів"
+
+#: ../gramps/gen/lib/date.py:499
+msgid "0 days"
+msgstr "0 днів"
+
+#: ../gramps/gen/lib/date.py:785
+#: ../gramps/gui/editors/displaytabs/addrembedlist.py:72
+#: ../gramps/gui/editors/displaytabs/citationembedlist.py:83
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:92
+#: ../gramps/gui/editors/displaytabs/familyldsembedlist.py:52
+#: ../gramps/gui/editors/displaytabs/ldsembedlist.py:62
+#: ../gramps/gui/editors/displaytabs/placenameembedlist.py:64
+#: ../gramps/gui/editors/displaytabs/placerefembedlist.py:62
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:122
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:115
+#: ../gramps/gui/filters/sidebar/_mediasidebarfilter.py:98
+#: ../gramps/gui/glade/editaddress.glade:323
+#: ../gramps/gui/glade/editaddress.glade:333
+#: ../gramps/gui/glade/editcitation.glade:116
+#: ../gramps/gui/glade/editcitation.glade:123
+#: ../gramps/gui/glade/editdate.glade:321
+#: ../gramps/gui/glade/editevent.glade:139
+#: ../gramps/gui/glade/editevent.glade:149
+#: ../gramps/gui/glade/editeventref.glade:393
+#: ../gramps/gui/glade/editeventref.glade:403
+#: ../gramps/gui/glade/editldsord.glade:152
+#: ../gramps/gui/glade/editldsord.glade:162
+#: ../gramps/gui/glade/editmedia.glade:241
+#: ../gramps/gui/glade/editmedia.glade:251
+#: ../gramps/gui/glade/editmediaref.glade:584
+#: ../gramps/gui/glade/editmediaref.glade:594
+#: ../gramps/gui/glade/editname.glade:587
+#: ../gramps/gui/glade/editname.glade:597
+#: ../gramps/gui/glade/editplacename.glade:133
+#: ../gramps/gui/glade/editplacename.glade:143
+#: ../gramps/gui/selectors/selectevent.py:68
+#: ../gramps/plugins/export/exportcsv.py:314
+#: ../gramps/plugins/export/exportcsv.py:583
+#: ../gramps/plugins/gramplet/ageondategramplet.py:73
+#: ../gramps/plugins/gramplet/backlinks.py:93
+#: ../gramps/plugins/gramplet/coordinates.py:100
+#: ../gramps/plugins/gramplet/events.py:103
+#: ../gramps/plugins/gramplet/locations.py:90
+#: ../gramps/plugins/gramplet/personresidence.py:67
+#: ../gramps/plugins/importer/importcsv.py:382
+#: ../gramps/plugins/importer/importprogen.glade:493
+#: ../gramps/plugins/importer/importprogen.glade:530
+#: ../gramps/plugins/importer/importprogen.glade:537
+#: ../gramps/plugins/importer/importprogen.glade:1085
+#: ../gramps/plugins/quickview/onthisday.py:81
+#: ../gramps/plugins/quickview/onthisday.py:82
+#: ../gramps/plugins/quickview/onthisday.py:83
+#: ../gramps/plugins/textreport/indivcomplete.py:530
+#: ../gramps/plugins/textreport/indivcomplete.py:735
+#: ../gramps/plugins/textreport/placereport.py:240
+#: ../gramps/plugins/textreport/placereport.py:329
+#: ../gramps/plugins/textreport/tagreport.py:361
+#: ../gramps/plugins/textreport/tagreport.py:596
+#: ../gramps/plugins/textreport/tagreport.py:841
+#: ../gramps/plugins/tool/sortevents.py:59
+#: ../gramps/plugins/view/citationlistview.py:101
+#: ../gramps/plugins/view/citationtreeview.py:97
+#: ../gramps/plugins/view/eventview.py:83
+#: ../gramps/plugins/view/mediaview.py:103
+#: ../gramps/plugins/webreport/basepage.py:861
+#: ../gramps/plugins/webreport/basepage.py:1276
+#: ../gramps/plugins/webreport/basepage.py:1320
+#: ../gramps/plugins/webreport/basepage.py:1509
+#: ../gramps/plugins/webreport/basepage.py:3051
+#: ../gramps/plugins/webreport/event.py:328
+#: ../gramps/plugins/webreport/media.py:249
+#: ../gramps/plugins/webreport/media.py:653
+#: ../gramps/plugins/webreport/person.py:1115
+msgid "Date"
+msgstr "Дата"
+
+#: ../gramps/gen/lib/date.py:788
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:78
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:83
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:89
+#: ../gramps/plugins/webreport/calendar.py:129
+#: ../gramps/plugins/webreport/calendar.py:174
+msgid "Calendar"
+msgstr "Календар"
+
+#: ../gramps/gen/lib/date.py:789
+msgid "Modifier"
+msgstr "Модифікатор"
+
+#: ../gramps/gen/lib/date.py:790
+msgid "Quality"
+msgstr "Якість"
+
+#: ../gramps/gen/lib/date.py:793 ../gramps/gui/editors/filtereditor.py:912
+#: ../gramps/gui/glade/rule.glade:949
+msgid "Values"
+msgstr "Значення"
+
+#: ../gramps/gen/lib/date.py:796 ../gramps/gen/lib/placename.py:97
+#: ../gramps/gen/lib/styledtext.py:342
+#: ../gramps/gen/plug/report/_constants.py:61 ../gramps/gui/clipboard.py:632
+#: ../gramps/gui/clipboard.py:640 ../gramps/gui/configure.py:1792
+#: ../gramps/gui/filters/sidebar/_notesidebarfilter.py:103
+#: ../gramps/plugins/importer/importprogen.glade:438
+#: ../gramps/plugins/importer/importprogen.glade:1051
+#: ../gramps/plugins/textreport/custombooktext.py:137
+#: ../gramps/plugins/textreport/tagreport.py:518
+msgid "Text"
+msgstr "Текст"
+
+#: ../gramps/gen/lib/date.py:797
+msgid "Sort value"
+msgstr "Упорядкувати за"
+
+#: ../gramps/gen/lib/date.py:798
+msgid "New year begins"
+msgstr "Початок нового року"
+
+#: ../gramps/gen/lib/date.py:1974
+msgctxt "date-quality"
+msgid "none"
+msgstr "нічого"
+
+#: ../gramps/gen/lib/date.py:1975
+msgid "estimated"
+msgstr "оцінка"
+
+#: ../gramps/gen/lib/date.py:1976
+msgid "calculated"
+msgstr "обраховано"
+
+#: ../gramps/gen/lib/date.py:2000
+msgctxt "date-modifier"
+msgid "none"
+msgstr "нічого"
+
+#: ../gramps/gen/lib/date.py:2001 ../gramps/plugins/lib/libsubstkeyword.py:318
+#: ../gramps/plugins/webreport/basepage.py:3790
+msgid "before"
+msgstr "перед"
+
+#: ../gramps/gen/lib/date.py:2002 ../gramps/plugins/lib/libprogen.py:2028
+#: ../gramps/plugins/lib/libsubstkeyword.py:319
+#: ../gramps/plugins/webreport/basepage.py:3788
+msgid "after"
+msgstr "після"
+
+#: ../gramps/gen/lib/date.py:2003 ../gramps/plugins/lib/libsubstkeyword.py:320
+#: ../gramps/plugins/webreport/basepage.py:3792
+msgid "about"
+msgstr "близько"
+
+#: ../gramps/gen/lib/date.py:2004
+msgid "range"
+msgstr "діапазон"
+
+#: ../gramps/gen/lib/date.py:2005
+msgid "from"
+msgstr "з"
+
+#: ../gramps/gen/lib/date.py:2006
+msgid "to"
+msgstr "до"
+
+#: ../gramps/gen/lib/date.py:2007
+msgid "span"
+msgstr "інтервал"
+
+#: ../gramps/gen/lib/date.py:2008
+msgid "textonly"
+msgstr "лише текст"

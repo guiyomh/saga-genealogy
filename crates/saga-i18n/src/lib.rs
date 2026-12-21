@@ -1,10 +1,15 @@
 //! Translations, from the Gramps `.po` files.
 //!
-//! Ports the translation interface Gramps uses everywhere (`gramps/gen/utils/grampstranslation.py`, `Translator.sgettext` and `ngettext`) and the process-wide locale Gramps keeps in `gramps/gen/const.py` (`GRAMPS_LOCALE`). For now only the untranslated (English) catalogue exists; the catalogues read from the Gramps `.po` files come later in milestone M2.
+//! Ports the translation interface Gramps uses everywhere (`gramps/gen/utils/grampstranslation.py`, `Translator.sgettext` and `ngettext`) and the process-wide locale Gramps keeps in `gramps/gen/const.py` (`GRAMPS_LOCALE`). [`English`] is the untranslated catalogue; [`Catalogue`] reads the Gramps `.po` files of the date languages, embedded at build time ([`Catalogue::for_language`]).
 
 #![forbid(unsafe_code)]
 
+mod catalogue;
+pub mod plural;
+
 use std::sync::{Arc, RwLock};
+
+pub use catalogue::{Catalogue, LANGUAGES, PoError};
 
 /// A message catalogue, with the gettext calls Gramps makes.
 pub trait Translation: Send + Sync {

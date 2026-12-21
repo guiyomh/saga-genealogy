@@ -27,6 +27,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo deny check licenses
 python3 port/tools/ledger-check.py
+python3 port/tools/po-check.py
 ```
 
 `just` lists every recipe.

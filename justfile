@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Run every check that CI runs
-check: fmt-check lint test licenses ledger-check
+check: fmt-check lint test licenses ledger-check po-check
 
 # Format the Rust code
 fmt:
@@ -39,6 +39,14 @@ ledger-gen:
 ledger-check:
     python3 port/tools/ledger-check.py
 
+# Copy the date entries of the Gramps .po files from upstream/ into crates/saga-i18n/po/
+po-extract:
+    python3 port/tools/po-extract.py
+
+# Check the copied .po entries against upstream/
+po-check:
+    python3 port/tools/po-check.py
+
 # Regenerate the test tables recorded from the Gramps code in upstream/
 oracle:
     python3 port/tools/oracle/gcalendar_fixture.py
@@ -46,3 +54,4 @@ oracle:
     python3 port/tools/oracle/datehandler_fixture.py
     python3 port/tools/oracle/date_test_tables.py en_US
     python3 port/tools/oracle/grampstype_fixture.py
+    python3 port/tools/oracle/gettext_fixture.py

@@ -1,0 +1,94 @@
+"""Shared logic of po-extract.py and po-check.py.
+
+Saga copies from `upstream/po/<lang>.po` only the entries the date code needs, unchanged, into `crates/saga-i18n/po/<lang>.po`. An entry is needed when it is the header (it carries `Plural-Forms`), or when its `#:` references, in the language file or in `upstream/po/gramps.pot`, point to `gramps/gen/datehandler/` or `gramps/gen/lib/date.py`. The date code looks up no other msgid: its only translation call whose argument is not a literal, `trans_text(fmt)` in `gramps/gen/datehandler/_dateutils.py`, translates the `formats` names of `gramps/gen/datehandler/_datedisplay.py`, which are marked there and so referenced.
+
+The languages are the `.po` files whose name a `gramps/gen/datehandler/_date_<lang>.py` module registers with `register_datehandler`: the 29 date languages, plus the regional files that Gramps picks for the same date handler (`de_AT`, `nn`, `pt_BR`, `pt_PT`, `sr_Latn`, `zh_HK`; there is no `pt.po`).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+UPSTREAM_PO = ROOT / "upstream" / "po"
+COPY_DIR = ROOT / "crates" / "saga-i18n" / "po"
+
+LANGUAGES = (
+    "ar", "bg", "ca", "cs", "da", "de", "de_AT", "el", "es", "fi", "fr", "he", "hr", "hu", "is", "it", "ja",
+    "lt", "nb", "nl", "nn", "pl", "pt_BR", "pt_PT", "ru", "sk", "sl", "sr", "sr_Latn", "sv", "uk", "zh_CN",
+    "zh_HK", "zh_TW",
+)  # fmt: skip
+
+DATE_SOURCES = ("gramps/gen/datehandler/", "gramps/gen/lib/date.py")
+
+Key = tuple[str | None, str]
+
+
+@dataclass
+class Entry:
+    text: str  # the entry as written in the file, comments included, without the separating blank line
+    key: Key  # (msgctxt or None, msgid)
+    references: str
+    obsolete: bool
+
+    @property
+    def is_header(self) -> bool:
+        return self.key == (None, "")
+
+    @property
+    def is_date(self) -> bool:
+        return any(source in self.references for source in DATE_SOURCES)
+
+
+def _unquote(line: str) -> str:
+    body = line[line.index('"') + 1 : line.rindex('"')]
+    return re.sub(r'\\(.)', lambda m: {"n": "\n", "t": "\t", "r": "\r"}.get(m.group(1), m.group(1)), body)
+
+
+def parse_entries(text: str) -> list[Entry]:
+    """Split a `.po` file into its entries, separated by blank lines."""
+    entries = []
+    for block in re.split(r"\n[ \t]*\n", text.strip("\n")):
+        lines = block.split("\n")
+        refs = " ".join(line[2:].strip() for line in lines if line.startswith("#:"))
+        obsolete = any(line.startswith("#~") for line in lines) and not any(
+            line.startswith("msgid") for line in lines
+        )
+        ctxt: str | None = None
+        msgid: str | None = None
+        current = None
+        for line in lines:
+            if line.startswith("msgctxt "):
+                current, ctxt = "ctxt", _unquote(line)
+            elif line.startswith("msgid "):
+                current, msgid = "id", _unquote(line)
+            elif line.startswith(("msgid_plural", "msgstr")):
+                current = None
+            elif line.startswith('"'):
+                if current == "ctxt":
+                    ctxt = (ctxt or "") + _unquote(line)
+                elif current == "id":
+                    msgid = (msgid or "") + _unquote(line)
+        if msgid is None:
+            # A comment-only block (obsolete entries are written with "#~").
+            entries.append(Entry(block, (None, "\0comment"), refs, True))
+            continue
+        entries.append(Entry(block, (ctxt, msgid), refs, obsolete))
+    return entries
+
+
+def date_keys_of_pot() -> set[Key]:
+    pot = parse_entries((UPSTREAM_PO / "gramps.pot").read_text(encoding="utf-8"))
+    return {e.key for e in pot if not e.obsolete and e.is_date}
+
+
+def extract(lang: str, pot_keys: set[Key]) -> tuple[str, list[Entry], set[Key]]:
+    """The copy of `upstream/po/<lang>.po`: its text, its entries, and the needed keys the language file lacks."""
+    source = parse_entries((UPSTREAM_PO / f"{lang}.po").read_text(encoding="utf-8"))
+    kept = [e for e in source if not e.obsolete and (e.is_header or e.is_date or e.key in pot_keys)]
+    if not kept or not kept[0].is_header:
+        raise SystemExit(f"error: upstream/po/{lang}.po does not start with a header entry")
+    missing = pot_keys - {e.key for e in kept}
+    return "\n\n".join(e.text for e in kept) + "\n", kept, missing
