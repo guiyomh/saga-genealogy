@@ -1,6 +1,6 @@
 # Stage 6: user interface framework
 
-Status: prototype built and measured on 2026-12-21. The user chose GPUI on 2026-12-21, before the prototype was finished, and dropped Tauri: "on part sur une stack autour de GPUI". This document therefore measures GPUI only, says what the prototype taught about it, and lists what M7 must take care of. The decision is recorded in `port/notes.md`, M6.
+Status: prototype built and measured on 2026-12-21, then removed from the repository at the user's request once `saga-app` had taken over (M7); its code stays in the history, at commit `65e07e4` (`git show 65e07e4:prototypes/gpui/src/main.rs`). The paths below are those of that commit. The user chose GPUI on 2026-12-21, before the prototype was finished, and dropped Tauri: "on part sur une stack autour de GPUI". This document therefore measures GPUI only, says what the prototype taught about it, and lists what M7 must take care of. The decision is recorded in `port/notes.md`, M6.
 
 ## What was built
 
