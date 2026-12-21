@@ -1,8 +1,30 @@
 //! Port of gramps/gen/filters/rules/family/: the rules of the family filters.
 //!
-//! The rules here are the ones that are a base rule of gramps/gen/filters/rules/ under another name and description, and `HasIdOf`; the rules with code of their own are still to port (`port/ledger/units/gen-filters.md`).
+//! The rules that are a base rule of gramps/gen/filters/rules/ under another name and description, and `HasIdOf`, are here; each rule with code of its own is in its module; the rules built on the name rules of people (`ChildHasNameOf`, `RegExpFatherName`, `SearchMotherName` and the others) share `membername.rs`.
+
+pub mod childhasidof;
+pub mod fatherhasidof;
+pub mod hasevent;
+pub mod hasreltype;
+pub mod hastwins;
+pub mod isancestorof;
+pub mod isbookmarked;
+pub mod isdescendantof;
+pub mod motherhasidof;
 
 use crate::filters::rules::{Msg, RuleClass};
+
+// The rules on the names of the father, the mother and the children.
+pub mod childhasnameof;
+pub mod fatherhasnameof;
+pub mod membername;
+pub mod motherhasnameof;
+pub mod regexpchildname;
+pub mod regexpfathername;
+pub mod regexpmothername;
+pub mod searchchildname;
+pub mod searchfathername;
+pub mod searchmothername;
 
 /// `rules.family.AllFamilies`.
 pub static ALL_FAMILIES: RuleClass = RuleClass {
@@ -267,7 +289,37 @@ pub(super) static THIN: &[&RuleClass] = &[
     &REG_EXP_ID_OF,
 ];
 
+/// The classes with code of their own, in their modules.
+static OWN: &[&RuleClass] = &[
+    &childhasidof::CLASS,
+    &fatherhasidof::CLASS,
+    &hasevent::CLASS,
+    &hasreltype::CLASS,
+    &hastwins::CLASS,
+    &isancestorof::CLASS,
+    &isbookmarked::CLASS,
+    &isdescendantof::CLASS,
+    &motherhasidof::CLASS,
+];
+
 /// The rule class of this module with that name.
 pub fn lookup(name: &str) -> Option<&'static RuleClass> {
-    THIN.iter().copied().find(|class| class.class_name == name)
+    THIN.iter()
+        .chain(OWN)
+        .chain(BY_NAME)
+        .copied()
+        .find(|class| class.class_name == name)
 }
+
+/// The rules on the names of the father, the mother and the children, by name.
+static BY_NAME: &[&RuleClass] = &[
+    &childhasnameof::CLASS,
+    &fatherhasnameof::CLASS,
+    &motherhasnameof::CLASS,
+    &regexpchildname::CLASS,
+    &regexpfathername::CLASS,
+    &regexpmothername::CLASS,
+    &searchchildname::CLASS,
+    &searchfathername::CLASS,
+    &searchmothername::CLASS,
+];

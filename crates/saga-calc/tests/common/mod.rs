@@ -32,10 +32,12 @@ pub fn fixture(name: &str) -> Value {
     serde_json::from_str(&text).expect("fixture is JSON")
 }
 
-/// The example database, imported once for the tests of a file.
+/// The example database, imported once per test thread: a `DbGeneric` is not `Sync` once its storage is a `Box<dyn Storage>` (stage 5), so it cannot be a shared static.
 pub fn shared_example_db() -> &'static DbGeneric {
-    static DB: std::sync::OnceLock<DbGeneric> = std::sync::OnceLock::new();
-    DB.get_or_init(example_db)
+    thread_local! {
+        static DB: &'static DbGeneric = Box::leak(Box::new(example_db()));
+    }
+    DB.with(|db| *db)
 }
 
 /// The arguments of a rule.

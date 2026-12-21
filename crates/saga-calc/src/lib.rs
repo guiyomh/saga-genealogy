@@ -17,6 +17,7 @@ pub mod keyword;
 pub mod location;
 pub mod lru;
 pub mod minixml;
+pub mod pyconv;
 pub mod pyvalue;
 pub mod relationship;
 pub mod sort;
@@ -26,5 +27,6 @@ pub mod symbols;
 pub mod unittest;
 pub mod utils_config;
 pub mod utils_db;
+pub mod utils_place;
 
 pub use dbread::ReadDb;

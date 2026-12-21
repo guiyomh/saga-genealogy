@@ -19,6 +19,8 @@ pub struct Msg {
     pub msgid: &'static str,
     /// Whether Gramps translates it.
     pub translated: bool,
+    /// The context Gramps gives `sgettext`, or `""`.
+    pub context: &'static str,
 }
 
 impl Msg {
@@ -27,6 +29,16 @@ impl Msg {
         Msg {
             msgid,
             translated: true,
+            context: "",
+        }
+    }
+
+    /// `_("...", "context")`.
+    pub const fn trc(msgid: &'static str, context: &'static str) -> Self {
+        Msg {
+            msgid,
+            translated: true,
+            context,
         }
     }
 
@@ -35,13 +47,14 @@ impl Msg {
         Msg {
             msgid,
             translated: false,
+            context: "",
         }
     }
 
     /// The message as Gramps holds it.
     pub fn text(&self) -> String {
         if self.translated {
-            tr(self.msgid)
+            saga_i18n::glocale().sgettext(self.msgid, self.context)
         } else {
             self.msgid.to_owned()
         }

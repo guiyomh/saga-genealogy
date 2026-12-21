@@ -1,6 +1,6 @@
 //! Port of gramps/gen/filters/rules/test/place_rules_test.py: the place rules on the example database.
 //!
-//! The tests of the rules that only rename a base rule; the tests of the other rules come with them: `test_hasdata`, `test_hasnolatorlon`, `test_inlatlonneighborhood`, `test_hastitle`, `test_isenclosedby`, `test_withinarea`, `test_isenclosedby_inclusive`. The tests keep their Gramps names.
+//! The tests keep their Gramps names. `WithinArea` takes its distance and unit as the texts `custom_filters.xml` gives, where the Gramps test passes the integers `100` and `0`.
 
 #![allow(non_snake_case)]
 
@@ -189,5 +189,117 @@ fn test_hastag() {
     assert_eq!(
         filter_with_rule(db, Namespace::Place, rule, false),
         set(&[])
+    );
+}
+
+/// `test_hasdata`: Test HasData rule.
+#[test]
+fn test_hasdata() {
+    let db = shared_example_db();
+    let rule = place::hasdata::CLASS.new_rule(args(&["Albany", "County", ""]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Place, rule, false),
+        set(&["c9658726d602acadb74e330116a"])
+    );
+}
+
+/// `test_hasnolatorlon`: Test HasNoLatOrLon rule.
+#[test]
+fn test_hasnolatorlon() {
+    let db = shared_example_db();
+    let rule = place::hasnolatorlon::CLASS.new_rule(args(&[]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Place, rule, false).len(),
+        921
+    );
+}
+
+/// `test_inlatlonneighborhood`: Test InLatLonNeighborhood rule.
+#[test]
+fn test_inlatlonneighborhood() {
+    let db = shared_example_db();
+    let rule =
+        place::inlatlonneighborhood::CLASS.new_rule(args(&["30N", "90W", "2", "2"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Place, rule, false),
+        set(&[
+            "C6WJQC0GDYP3HZDPR3",
+            "N88LQCRB363ES5WJ83",
+            "03EKQCC2KTNLHFLDRJ",
+            "M9VKQCJV91X0M12J8"
+        ])
+    );
+}
+
+/// `test_hastitle`: Test HasTitle rule.
+#[test]
+fn test_hastitle() {
+    let db = shared_example_db();
+    let rule = place::hastitle::CLASS.new_rule(args(&["Albany"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Place, rule, false),
+        set(&[
+            "51VJQCXUP61H9JRL66",
+            "9XBKQCE1LZ7PMJE56G",
+            "c9658726d602acadb74e330116a",
+            "P9MKQCT08Z3YBJV5UB"
+        ])
+    );
+}
+
+/// `test_isenclosedby`: Test IsEnclosedBy rule.
+#[test]
+fn test_isenclosedby() {
+    let db = shared_example_db();
+    let rule = place::isenclosedby::CLASS.new_rule(args(&["P0001", "0"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Place, rule, false),
+        set(&[
+            "EAFKQCR0ED5QWL87EO",
+            "S22LQCLUZM135LVKRL",
+            "VDUJQCFP24ZV3O4ID2",
+            "V6ALQCZZFN996CO4D",
+            "OC6LQCXMKP6NUVYQD8",
+            "CUUKQC6BY5LAZXLXC6",
+            "PTFKQCKPHO2VC5SYKS",
+            "PHUJQCJ9R4XQO5Y0WS"
+        ])
+    );
+}
+
+/// `test_withinarea`: Test within area rule.
+#[test]
+fn test_withinarea() {
+    let db = shared_example_db();
+    let rule = place::withinarea::CLASS.new_rule(args(&["P1339", "100", "0"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Place, rule, false),
+        set(&[
+            "KJUJQCY580EB77WIVO",
+            "TLVJQC4FD2CD9OYAXU",
+            "TE4KQCL9FDYA4PB6VW",
+            "W9GLQCSRJIQ9N2TGDF"
+        ])
+    );
+}
+
+/// `test_isenclosedby_inclusive`: Test IsEnclosedBy rule with inclusive option.
+#[test]
+fn test_isenclosedby_inclusive() {
+    let db = shared_example_db();
+    let rule = place::isenclosedby::CLASS.new_rule(args(&["P0001", "1"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Place, rule, false),
+        set(&[
+            "c96587262e91149933fcea5f20a",
+            "EAFKQCR0ED5QWL87EO",
+            "S22LQCLUZM135LVKRL",
+            "VDUJQCFP24ZV3O4ID2",
+            "V6ALQCZZFN996CO4D",
+            "OC6LQCXMKP6NUVYQD8",
+            "CUUKQC6BY5LAZXLXC6",
+            "PTFKQCKPHO2VC5SYKS",
+            "PHUJQCJ9R4XQO5Y0WS"
+        ])
     );
 }

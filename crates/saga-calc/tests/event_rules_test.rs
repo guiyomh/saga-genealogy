@@ -1,6 +1,6 @@
 //! Port of gramps/gen/filters/rules/test/event_rules_test.py: the event rules on the example database.
 //!
-//! The tests of the rules that only rename a base rule; the tests of the other rules come with them: `test_hastype`, `test_hasdata`, `test_hasdayofweek`. The tests keep their Gramps names.
+//! The tests keep their Gramps names.
 
 #![allow(non_snake_case)]
 
@@ -180,5 +180,43 @@ fn test_hastag() {
     assert_eq!(
         filter_with_rule(db, Namespace::Event, rule, false),
         set(&[])
+    );
+}
+
+/// `test_hastype`: Test HasType rule.
+#[test]
+fn test_hastype() {
+    let db = shared_example_db();
+    let rule = event::hastype::CLASS.new_rule(args(&["Burial"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Event, rule, false).len(),
+        296
+    );
+}
+
+/// `test_hasdata`: Test HasData rule.
+#[test]
+fn test_hasdata() {
+    let db = shared_example_db();
+    let rule =
+        event::hasdata::CLASS.new_rule(args(&["Burial", "before 1800", "USA", ""]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Event, rule, false),
+        set(&[
+            "a5af0ed4211095487d2",
+            "a5af0ed36793c1d3e05",
+            "a5af0ecfcc16ce7a96a"
+        ])
+    );
+}
+
+/// `test_hasdayofweek`: Test HasDayOfWeek rule.
+#[test]
+fn test_hasdayofweek() {
+    let db = shared_example_db();
+    let rule = event::hasdayofweek::CLASS.new_rule(args(&["2"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Event, rule, false).len(),
+        185
     );
 }

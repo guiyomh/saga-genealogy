@@ -1,6 +1,6 @@
 //! Port of gramps/gen/filters/rules/test/family_rules_test.py: the family rules on the example database.
 //!
-//! The tests of the rules that only rename a base rule; the tests of the other rules come with them: `test_hasreltype`, `test_hasevent`, `test_isbookmarked`, `test_fatherhasnameof`, `test_fatherhasidof`, `test_motherhasnameof`, `test_motherhasidof`, `test_childhasnameof`, `test_childhasidof`, `test_hastwins`, `test_isancestorof`, `test_isdescendantof`. The tests keep their Gramps names.
+//! The tests of the rules built on the name rules of people (`test_fatherhasnameof`, `test_motherhasnameof`, `test_childhasnameof`) are in `family_name_rules_test.rs`. The tests keep their Gramps names.
 
 #![allow(non_snake_case)]
 
@@ -205,5 +205,150 @@ fn test_hastag() {
     assert_eq!(
         filter_with_rule(db, Namespace::Family, rule, false),
         set(&["9OUJQCBOHW9UEK9CNV"])
+    );
+}
+
+/// `test_hasreltype`: Test HasRelType rule.
+#[test]
+fn test_hasreltype() {
+    let db = shared_example_db();
+    let rule = family::hasreltype::CLASS.new_rule(args(&["Married"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Family, rule, false).len(),
+        750
+    );
+}
+
+/// `test_hasevent`: Test HasEvent rule.
+#[test]
+fn test_hasevent() {
+    let db = shared_example_db();
+    let rule = family::hasevent::CLASS.new_rule(
+        args(&["Marriage", "before 1900", "USA", "", "Garner"]),
+        false,
+        false,
+    );
+    assert_eq!(
+        filter_with_rule(db, Namespace::Family, rule, false),
+        set(&[
+            "KSFKQCP4V0YXGM1LR9",
+            "8ZFKQC3FRSHACOJBOU",
+            "3XFKQCE7QUDJ99AVNV",
+            "OVFKQC51DX0OQUV3JB",
+            "9OUJQCBOHW9UEK9CNV"
+        ])
+    );
+}
+
+/// `test_isbookmarked`: Test IsBookmarked rule.
+#[test]
+fn test_isbookmarked() {
+    let db = shared_example_db();
+    let rule = family::isbookmarked::CLASS.new_rule(args(&[]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Family, rule, false),
+        set(&["9OUJQCBOHW9UEK9CNV"])
+    );
+}
+
+/// `test_fatherhasidof`: Test FatherHasIdOf rule.
+#[test]
+fn test_fatherhasidof() {
+    let db = shared_example_db();
+    let rule = family::fatherhasidof::CLASS.new_rule(args(&["I0106"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Family, rule, false),
+        set(&["8OUJQCUVZ0XML7BQLF"])
+    );
+}
+
+/// `test_motherhasidof`: Test MotherHasIdOf rule.
+#[test]
+fn test_motherhasidof() {
+    let db = shared_example_db();
+    let rule = family::motherhasidof::CLASS.new_rule(args(&["I0107"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Family, rule, false),
+        set(&["8OUJQCUVZ0XML7BQLF"])
+    );
+}
+
+/// `test_childhasidof`: Test ChildHasIdOf rule.
+#[test]
+fn test_childhasidof() {
+    let db = shared_example_db();
+    let rule = family::childhasidof::CLASS.new_rule(args(&["I0001"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Family, rule, false),
+        set(&["48TJQCGNNIR5SJRCAK"])
+    );
+}
+
+/// `test_hastwins`: Test HasTwins rule.
+#[test]
+fn test_hastwins() {
+    let db = shared_example_db();
+    let rule = family::hastwins::CLASS.new_rule(args(&[]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Family, rule, false),
+        set(&[
+            "SD6KQC7LB8MYGA7F5W",
+            "8OUJQCUVZ0XML7BQLF",
+            "1BVJQCNTFAGS8273LJ",
+            "5IUJQCRJY47YQ8PU7N",
+            "ZLUJQCPDV93OR8KHB7",
+            "4U2KQCBXG2VTPH6U1F"
+        ])
+    );
+}
+
+/// `test_isancestorof`: Test IsAncestorOf rule.
+#[test]
+fn test_isancestorof() {
+    let db = shared_example_db();
+    let rule = family::isancestorof::CLASS.new_rule(args(&["F0031", "0"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Family, rule, false),
+        set(&[
+            "4AXJQC96KTN3WGPTVE",
+            "1RUJQCYX9QL1V45YLD",
+            "5GTJQCXVYVAIQTBVKA",
+            "X3WJQCSF48F6809142",
+            "NSVJQC89IHEEBIPDP2",
+            "9OUJQCBOHW9UEK9CNV",
+            "1RUJQCCL9MVRYLMTBO",
+            "RRVJQC5A8DDHQFPRDL",
+            "0SUJQCOS78AXGWP8QR",
+            "57WJQCTBJKR5QYPS6K",
+            "8OUJQCUVZ0XML7BQLF",
+            "7PUJQC4PPS4EDIVMYE"
+        ])
+    );
+}
+
+/// `test_isdescendantof`: Test IsDescendantOf rule.
+#[test]
+fn test_isdescendantof() {
+    let db = shared_example_db();
+    let rule = family::isdescendantof::CLASS.new_rule(args(&["F0031", "0"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Family, rule, false),
+        set(&[
+            "SFXJQCLE8PIG7PH38J",
+            "UCXJQCC5HS8VXDKWBM",
+            "IIEKQCRX89WYBHKB7R",
+            "XDXJQCMWU5EIV8XCRF",
+            "7BXJQCU22OCA4HN38A",
+            "3FXJQCR749H2H7G321",
+            "IEXJQCFUN95VENI6BO",
+            "4FXJQC7656WDQ3HJGW",
+            "FLEKQCRVG3O1UA9YUB",
+            "BCXJQC9AQ0DBXCVLEQ",
+            "9SEKQCAAWRUCIO7A0M",
+            "DDXJQCVT5X72TOXP0C",
+            "CGXJQC515QL9RLPQTU",
+            "XGXJQCNVZH2PWRMVAH",
+            "RBXJQCUYMQR2KRMDFY"
+        ])
     );
 }

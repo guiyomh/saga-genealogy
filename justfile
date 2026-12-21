@@ -106,6 +106,10 @@ oracle:
     python3 -I port/tools/oracle/relationship_fixture.py
     python3 -I port/tools/oracle/relationship_lang_fixture.py
     python3 -I port/tools/oracle/filters_fixture.py
+    python3 -I port/tools/oracle/filters_famev_fixture.py
+    python3 -I port/tools/oracle/filters_placesrc_fixture.py
+    python3 -I port/tools/oracle/filters_person_fixture.py
+    python3 -I port/tools/oracle/filters_kin_fixture.py
     python3 port/tools/oracle/gettext_fixture.py
     python3 -I port/tools/oracle/db_fixture.py
     python3 -I port/tools/oracle/xml_fixture.py

@@ -1,6 +1,6 @@
 //! Port of gramps/gen/filters/rules/test/media_rules_test.py: the media rules on the example database.
 //!
-//! The tests of the rules that only rename a base rule; the tests of the other rules come with them: `test_hasmedia`. The tests keep their Gramps names.
+//! The tests keep their Gramps names.
 
 #![allow(non_snake_case)]
 
@@ -173,6 +173,21 @@ fn test_changedsince() {
 fn test_hastag() {
     let db = shared_example_db();
     let rule = media::HAS_TAG.new_rule(args(&["ToDo"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Media, rule, false),
+        set(&["238CGQ939HG18SS5MG"])
+    );
+}
+
+/// `test_hasmedia`: Test HasMedia rule.
+#[test]
+fn test_hasmedia() {
+    let db = shared_example_db();
+    let rule = media::hasmedia::CLASS.new_rule(
+        args(&["mannschaft", "image/jpeg", ".jpg", "1897"]),
+        false,
+        false,
+    );
     assert_eq!(
         filter_with_rule(db, Namespace::Media, rule, false),
         set(&["238CGQ939HG18SS5MG"])

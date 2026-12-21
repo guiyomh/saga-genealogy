@@ -1,6 +1,6 @@
 //! Port of gramps/gen/filters/rules/test/repository_rules_test.py: the repository rules on the example database.
 //!
-//! The tests of the rules that only rename a base rule; the tests of the other rules come with them: `test_matchesnamesubstringof`. The tests keep their Gramps names.
+//! The tests keep their Gramps names.
 
 #![allow(non_snake_case)]
 
@@ -101,5 +101,16 @@ fn test_hastag() {
     assert_eq!(
         filter_with_rule(db, Namespace::Repository, rule, false),
         set(&[])
+    );
+}
+
+/// `test_matchesnamesubstringof`: Test MatchesNameSubstringOf rule.
+#[test]
+fn test_matchesnamesubstringof() {
+    let db = shared_example_db();
+    let rule = repository::matchesnamesubstringof::CLASS.new_rule(args(&["Martha"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Repository, rule, false),
+        set(&["a701ead12841521cd4d"])
     );
 }

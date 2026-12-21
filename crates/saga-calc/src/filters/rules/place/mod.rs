@@ -1,6 +1,15 @@
 //! Port of gramps/gen/filters/rules/place/: the rules of the place filters.
 //!
-//! The rules here are the ones that are a base rule of gramps/gen/filters/rules/ under another name and description, and `HasIdOf`; the rules with code of their own are still to port (`port/ledger/units/gen-filters.md`).
+//! Each rule with code of its own is in a module named after its Gramps file; the rules that are a base rule of gramps/gen/filters/rules/ under another name and description, and `HasIdOf`, are defined here.
+
+pub mod hasdata;
+pub mod hasnolatorlon;
+pub mod hasplace;
+pub mod hastitle;
+pub mod inlatlonneighborhood;
+pub mod isenclosedby;
+pub mod matcheseventfilter;
+pub mod withinarea;
 
 use crate::filters::rules::{Msg, RuleClass};
 
@@ -239,7 +248,22 @@ pub(super) static THIN: &[&RuleClass] = &[
     &REG_EXP_ID_OF,
 ];
 
+/// The classes with code of their own, by name.
+static OWN: &[&RuleClass] = &[
+    &hasdata::CLASS,
+    &hasnolatorlon::CLASS,
+    &hasplace::CLASS,
+    &hastitle::CLASS,
+    &inlatlonneighborhood::CLASS,
+    &isenclosedby::CLASS,
+    &matcheseventfilter::CLASS,
+    &withinarea::CLASS,
+];
+
 /// The rule class of this module with that name.
 pub fn lookup(name: &str) -> Option<&'static RuleClass> {
-    THIN.iter().copied().find(|class| class.class_name == name)
+    THIN.iter()
+        .chain(OWN)
+        .copied()
+        .find(|class| class.class_name == name)
 }

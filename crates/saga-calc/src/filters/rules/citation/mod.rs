@@ -1,6 +1,16 @@
 //! Port of gramps/gen/filters/rules/citation/: the rules of the citation filters.
 //!
-//! The rules here are the ones that are a base rule of gramps/gen/filters/rules/ under another name and description, and `HasIdOf`; the rules with code of their own are still to port (`port/ledger/units/gen-filters.md`).
+//! Each rule with code of its own is in a module named after its Gramps file; the rules that are a base rule of gramps/gen/filters/rules/ under another name and description, and `HasIdOf`, are defined here.
+
+pub mod hascitation;
+pub mod hassource;
+pub mod hassourceidof;
+pub mod hassourcenoteregexp;
+pub mod matchespagesubstringof;
+pub mod matchesrepositoryfilter;
+pub mod matchessourcefilter;
+mod onsource;
+pub mod regexpsourceidof;
 
 use crate::filters::rules::{Msg, RuleClass};
 
@@ -198,7 +208,22 @@ pub(super) static THIN: &[&RuleClass] = &[
     &REG_EXP_ID_OF,
 ];
 
+/// The classes with code of their own, by name.
+static OWN: &[&RuleClass] = &[
+    &hascitation::CLASS,
+    &hassource::CLASS,
+    &hassourceidof::CLASS,
+    &hassourcenoteregexp::CLASS,
+    &matchespagesubstringof::CLASS,
+    &matchesrepositoryfilter::CLASS,
+    &matchessourcefilter::CLASS,
+    &regexpsourceidof::CLASS,
+];
+
 /// The rule class of this module with that name.
 pub fn lookup(name: &str) -> Option<&'static RuleClass> {
-    THIN.iter().copied().find(|class| class.class_name == name)
+    THIN.iter()
+        .chain(OWN)
+        .copied()
+        .find(|class| class.class_name == name)
 }

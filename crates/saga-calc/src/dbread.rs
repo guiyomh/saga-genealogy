@@ -2,7 +2,7 @@
 //!
 //! Gramps' calculations (filters, relationships, sorting, displayers) take a database and only read it, and its proxies (`gramps/gen/proxy/`) stand in for one. [`ReadDb`] is that common read interface: the methods of `DbReadBase` that Saga's calculations call, with Gramps' names, returning owned objects. [`DbGeneric`] implements it through its public methods, as `gramps/gen/db/generic.py` and `gramps/plugins/db/dbapi/dbapi.py` implement `DbReadBase`.
 //!
-//! Deviations (`port/notes.md`, M6): the trait lives in `saga-calc` until the storage of stage 5 is merged, then moves next to it; the methods with a `sort_handles` argument (`get_person_handles`…) take none and return the unsorted list, the sorted lists coming with `gramps/gen/sort.py`; cursors, raw data, bookmarks and custom type lists are added when a ported unit needs them.
+//! Deviations (`port/notes.md`, M6): the trait lives in `saga-calc` until the storage of stage 5 is merged, then moves next to it; the methods with a `sort_handles` argument (`get_person_handles`…) take none and return the unsorted list, the sorted lists coming with `gramps/gen/sort.py`; cursors, raw data and custom type lists are added when a ported unit needs them.
 
 use saga_db::DbError;
 use saga_db::generic::DbGeneric;
@@ -182,6 +182,12 @@ pub trait ReadDb {
 
     /// `get_default_handle`: the handle of the home person.
     fn get_default_handle(&self) -> Option<Handle>;
+
+    /// `get_bookmarks().get()`: the bookmarked people.
+    fn get_bookmarks(&self) -> Vec<Handle>;
+
+    /// `get_family_bookmarks().get()`: the bookmarked families.
+    fn get_family_bookmarks(&self) -> Vec<Handle>;
 
     /// `get_default_person`: the home person.
     fn get_default_person(&self) -> Result<Option<Person>, DbError>;
@@ -381,6 +387,14 @@ impl ReadDb for DbGeneric {
 
     fn get_default_handle(&self) -> Option<Handle> {
         DbGeneric::get_default_handle(self)
+    }
+
+    fn get_bookmarks(&self) -> Vec<Handle> {
+        self.bookmarks.get().to_vec()
+    }
+
+    fn get_family_bookmarks(&self) -> Vec<Handle> {
+        self.family_bookmarks.get().to_vec()
     }
 
     fn get_default_person(&self) -> Result<Option<Person>, DbError> {

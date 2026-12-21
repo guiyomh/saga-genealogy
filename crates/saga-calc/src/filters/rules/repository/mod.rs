@@ -1,6 +1,9 @@
 //! Port of gramps/gen/filters/rules/repository/: the rules of the repository filters.
 //!
-//! The rules here are the ones that are a base rule of gramps/gen/filters/rules/ under another name and description, and `HasIdOf`; the rules with code of their own are still to port (`port/ledger/units/gen-filters.md`).
+//! Each rule with code of its own is in a module named after its Gramps file; the rules that are a base rule of gramps/gen/filters/rules/ under another name and description, and `HasIdOf`, are defined here.
+
+pub mod hasrepo;
+pub mod matchesnamesubstringof;
 
 use crate::filters::rules::{Msg, RuleClass};
 
@@ -159,7 +162,13 @@ pub(super) static THIN: &[&RuleClass] = &[
     &REPO_PRIVATE,
 ];
 
+/// The classes with code of their own, by name.
+static OWN: &[&RuleClass] = &[&hasrepo::CLASS, &matchesnamesubstringof::CLASS];
+
 /// The rule class of this module with that name.
 pub fn lookup(name: &str) -> Option<&'static RuleClass> {
-    THIN.iter().copied().find(|class| class.class_name == name)
+    THIN.iter()
+        .chain(OWN)
+        .copied()
+        .find(|class| class.class_name == name)
 }

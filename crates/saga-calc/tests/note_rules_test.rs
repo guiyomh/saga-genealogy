@@ -1,6 +1,6 @@
 //! Port of gramps/gen/filters/rules/test/note_rules_test.py: the note rules on the example database.
 //!
-//! The tests of the rules that only rename a base rule; the tests of the other rules come with them: `test_hasnote`, `test_matchesregexpof`, `test_hastype`. The tests keep their Gramps names.
+//! The tests keep their Gramps names.
 
 #![allow(non_snake_case)]
 
@@ -98,5 +98,46 @@ fn test_hastag() {
     assert_eq!(
         filter_with_rule(db, Namespace::Note, rule, false),
         set(&["b39ff01f75c1f76859a", "b39fe2e143d1e599450"])
+    );
+}
+
+/// `test_hasnote`: Test HasNote rule.
+#[test]
+fn test_hasnote() {
+    let db = shared_example_db();
+    let rule = note::hasnote::CLASS.new_rule(args(&["note", "Person Note"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Note, rule, false),
+        set(&["b39ff11d8912173cded", "b39ff01f75c1f76859a"])
+    );
+}
+
+/// `test_matchesregexpof`: Test MatchesRegexpOf rule.
+#[test]
+fn test_matchesregexpof() {
+    let db = shared_example_db();
+    let rule = note::matchesregexpof::CLASS.new_rule(args(&["^This"]), true, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Note, rule, false),
+        set(&[
+            "b39ff11d8912173cded",
+            "c140d4c29520c92055c",
+            "b39ff01f75c1f76859a"
+        ])
+    );
+}
+
+/// `test_hastype`: Test HasType rule.
+#[test]
+fn test_hastype() {
+    let db = shared_example_db();
+    let rule = note::hastype::CLASS.new_rule(args(&["Person Note"]), false, false);
+    assert_eq!(
+        filter_with_rule(db, Namespace::Note, rule, false),
+        set(&[
+            "ac380498c020c7bcdc7",
+            "b39ff11d8912173cded",
+            "b39ff01f75c1f76859a"
+        ])
     );
 }

@@ -1,6 +1,6 @@
 //! Port of gramps/gen/filters/test/filter_optimizer_test.py: custom filters that match each other, applied with the optimizer on the example database.
 //!
-//! The tests of the filters made of rules still to port are ignored until those rules are ported. The tests keep their Gramps names.
+//! The tests keep their Gramps names.
 
 #![allow(non_snake_case)]
 
@@ -241,7 +241,6 @@ fn filter(namespace: &str, name: &str) -> Arc<GenericFilter> {
 
 /// `test_ancestors_of`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_ancestors_of() {
     let _guard = setup();
     let db = shared_example_db();
@@ -252,7 +251,6 @@ fn test_ancestors_of() {
 
 /// `test_siblings_of_ancestors`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_siblings_of_ancestors() {
     let _guard = setup();
     let db = shared_example_db();
@@ -263,7 +261,6 @@ fn test_siblings_of_ancestors() {
 
 /// `test_family_and_their_spouses`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_family_and_their_spouses() {
     let _guard = setup();
     let db = shared_example_db();
@@ -359,7 +356,6 @@ fn test_f1() {
 
 /// `test_f2`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_f2() {
     let _guard = setup();
     let db = shared_example_db();
@@ -370,7 +366,6 @@ fn test_f2() {
 
 /// `test_f3`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_f3() {
     let _guard = setup();
     let db = shared_example_db();
@@ -491,7 +486,6 @@ fn test_TagToDo_invert() {
 
 /// `test_family_name`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_family_name() {
     let _guard = setup();
     let db = shared_example_db();
@@ -502,7 +496,6 @@ fn test_family_name() {
 
 /// `test_not_family_name`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_not_family_name() {
     let _guard = setup();
     let db = shared_example_db();
@@ -603,7 +596,6 @@ fn test_person_I1041() {
 
 /// `test_parents_of_person_I1041`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_parents_of_person_I1041() {
     let _guard = setup();
     let db = shared_example_db();
@@ -614,7 +606,6 @@ fn test_parents_of_person_I1041() {
 
 /// `test_not_parents_of_person_I1041`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_not_parents_of_person_I1041() {
     let _guard = setup();
     let db = shared_example_db();
@@ -625,7 +616,6 @@ fn test_not_parents_of_person_I1041() {
 
 /// `test_home_person`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_home_person() {
     let _guard = setup();
     let db = shared_example_db();
@@ -637,7 +627,6 @@ fn test_home_person() {
 
 /// `test_events_of_home_person`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_events_of_home_person() {
     let _guard = setup();
     let db = shared_example_db();
@@ -648,7 +637,6 @@ fn test_events_of_home_person() {
 
 /// `test_person_of_events_of_home_person`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_person_of_events_of_home_person() {
     let _guard = setup();
     let db = shared_example_db();
@@ -660,7 +648,6 @@ fn test_person_of_events_of_home_person() {
 
 /// `test_regex_person_name`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_regex_person_name() {
     let _guard = setup();
     let db = shared_example_db();
@@ -671,7 +658,6 @@ fn test_regex_person_name() {
 
 /// `test_regex_person_name_match`.
 #[test]
-#[ignore = "needs the person or event rules that are still to port"]
 fn test_regex_person_name_match() {
     let _guard = setup();
     let db = shared_example_db();

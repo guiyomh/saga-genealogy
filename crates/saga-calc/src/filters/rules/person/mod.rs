@@ -1,8 +1,76 @@
 //! Port of gramps/gen/filters/rules/person/: the rules of the person filters.
 //!
-//! The rules here are the ones that are a base rule of gramps/gen/filters/rules/ under another name and description, `HasIdOf`, and `Everyone`, which is `Everything`; the rules with code of their own are still to port (`port/ledger/units/gen-filters.md`).
+//! The rules here are the ones that are a base rule of gramps/gen/filters/rules/ under another name and description, `HasIdOf`, and `Everyone`, which is `Everything`; the rules with code of their own are in a module each.
 
 use crate::filters::rules::{Msg, RuleClass};
+
+// The rules on the person's own records, names and events.
+pub mod familywithincompleteevent;
+pub mod hasaddress;
+pub mod hasaddresstext;
+pub mod hasalternatename;
+pub mod hasassociation;
+pub mod hasbirth;
+pub mod hasdeath;
+pub mod hasevent;
+pub mod hasfamilyattribute;
+pub mod hasfamilyevent;
+pub mod hasgallery;
+pub mod hasnameof;
+pub mod hasnameorigintype;
+pub mod hasnametype;
+pub mod hasnickname;
+pub mod hasothergender;
+pub mod hasrelationship;
+pub mod hassoundexname;
+pub mod hastextmatchingregexpof;
+pub mod hastextmatchingsubstringof;
+pub mod hasunknowngender;
+pub mod incompletenames;
+pub mod isfemale;
+pub mod ismale;
+pub mod iswitness;
+pub mod matchidof;
+pub mod nobirthdate;
+pub mod nodeathdate;
+pub mod personwithincompleteevent;
+pub mod probablyalive;
+pub mod regexpname;
+pub mod searchname;
+
+// The kinship rules.
+pub mod deeprelationshippathbetween;
+pub mod disconnected;
+pub mod hascommonancestorwith;
+pub mod hascommonancestorwithfiltermatch;
+pub mod havealtfamilies;
+pub mod havechildren;
+pub mod isancestorof;
+pub mod isancestoroffiltermatch;
+pub mod isbookmarked;
+pub mod ischildoffiltermatch;
+pub mod isdefaultperson;
+pub mod isdescendantfamilyof;
+pub mod isdescendantfamilyoffiltermatch;
+pub mod isdescendantof;
+pub mod isdescendantoffiltermatch;
+pub mod isduplicatedancestorof;
+pub mod islessthannthgenerationancestorof;
+pub mod islessthannthgenerationancestorofbookmarked;
+pub mod islessthannthgenerationancestorofdefaultperson;
+pub mod islessthannthgenerationdescendantof;
+pub mod ismorethannthgenerationancestorof;
+pub mod ismorethannthgenerationdescendantof;
+pub mod isparentoffiltermatch;
+pub mod isrelatedwith;
+pub mod issiblingoffiltermatch;
+pub mod isspouseoffiltermatch;
+mod kin;
+pub mod missingparent;
+pub mod multiplemarriages;
+pub mod nevermarried;
+pub mod relationshippathbetween;
+pub mod relationshippathbetweenbookmarks;
 
 /// `rules.person.ChangedSince`.
 pub static CHANGED_SINCE: RuleClass = RuleClass {
@@ -265,7 +333,141 @@ pub(super) static THIN: &[&RuleClass] = &[
     &REG_EXP_ID_OF,
 ];
 
+// The rules on the person's own records, names and events.
+
+/// The rules on the person's own records, names and events, by name.
+static RECORDS: &[&RuleClass] = &[
+    &familywithincompleteevent::CLASS,
+    &hasaddress::CLASS,
+    &hasaddresstext::CLASS,
+    &hasalternatename::CLASS,
+    &hasassociation::CLASS,
+    &hasbirth::CLASS,
+    &hasdeath::CLASS,
+    &hasevent::CLASS,
+    &hasfamilyattribute::CLASS,
+    &hasfamilyevent::CLASS,
+    &hasgallery::CLASS,
+    &hasnameof::CLASS,
+    &hasnameorigintype::CLASS,
+    &hasnametype::CLASS,
+    &hasnickname::CLASS,
+    &hasothergender::CLASS,
+    &hasrelationship::CLASS,
+    &hassoundexname::CLASS,
+    &hastextmatchingregexpof::CLASS,
+    &hastextmatchingsubstringof::CLASS,
+    &hasunknowngender::CLASS,
+    &incompletenames::CLASS,
+    &isfemale::CLASS,
+    &ismale::CLASS,
+    &iswitness::CLASS,
+    &matchidof::CLASS,
+    &nobirthdate::CLASS,
+    &nodeathdate::CLASS,
+    &personwithincompleteevent::CLASS,
+    &probablyalive::CLASS,
+    &regexpname::CLASS,
+    &searchname::CLASS,
+];
+
+/// The person a rule is applied to: Gramps raises the `AttributeError` of the attribute it reads on any other object.
+pub(crate) fn person_of<'a>(
+    obj: &'a crate::filters::Obj,
+    attribute: &str,
+) -> Result<&'a saga_model::person::Person, crate::filters::Error> {
+    match obj {
+        crate::filters::Obj::Person(person) => Ok(person),
+        _ => Err(obj.no_attribute(attribute)),
+    }
+}
+
+/// The `apply_to_one` of a person rule that has no state.
+pub(crate) type ApplyPerson = fn(
+    &crate::filters::RuleBase,
+    &dyn crate::dbread::ReadDb,
+    &saga_model::person::Person,
+) -> Result<bool, crate::filters::Error>;
+
+/// A person rule without `prepare`: its arguments and its `apply_to_one`.
+#[derive(Debug)]
+pub(crate) struct PersonRule {
+    base: crate::filters::RuleBase,
+    apply: ApplyPerson,
+    /// The attribute Gramps reads first, for the error on another object.
+    attribute: &'static str,
+}
+
+impl crate::filters::Rule for PersonRule {
+    fn base(&self) -> &crate::filters::RuleBase {
+        &self.base
+    }
+
+    fn apply_to_one(
+        &self,
+        db: &dyn crate::dbread::ReadDb,
+        obj: &crate::filters::Obj,
+    ) -> Result<bool, crate::filters::Error> {
+        (self.apply)(&self.base, db, person_of(obj, self.attribute)?)
+    }
+}
+
+/// The constructor of a person rule without `prepare`.
+pub(crate) fn make_person_rule(
+    class: &'static RuleClass,
+    arg: Vec<String>,
+    use_regex: bool,
+    use_case: bool,
+    apply: ApplyPerson,
+    attribute: &'static str,
+) -> std::sync::Arc<dyn crate::filters::Rule> {
+    std::sync::Arc::new(PersonRule {
+        base: crate::filters::RuleBase::new(class, arg, use_regex, use_case),
+        apply,
+        attribute,
+    })
+}
+
+/// The kinship rules, by name.
+static KIN: &[&RuleClass] = &[
+    &deeprelationshippathbetween::CLASS,
+    &disconnected::CLASS,
+    &hascommonancestorwith::CLASS,
+    &hascommonancestorwithfiltermatch::CLASS,
+    &havealtfamilies::CLASS,
+    &havechildren::CLASS,
+    &isancestorof::CLASS,
+    &isancestoroffiltermatch::CLASS,
+    &isbookmarked::CLASS,
+    &ischildoffiltermatch::CLASS,
+    &isdefaultperson::CLASS,
+    &isdescendantfamilyof::CLASS,
+    &isdescendantfamilyoffiltermatch::CLASS,
+    &isdescendantof::CLASS,
+    &isdescendantoffiltermatch::CLASS,
+    &isduplicatedancestorof::CLASS,
+    &islessthannthgenerationancestorof::CLASS,
+    &islessthannthgenerationancestorofbookmarked::CLASS,
+    &islessthannthgenerationancestorofdefaultperson::CLASS,
+    &islessthannthgenerationdescendantof::CLASS,
+    &ismorethannthgenerationancestorof::CLASS,
+    &ismorethannthgenerationdescendantof::CLASS,
+    &isparentoffiltermatch::CLASS,
+    &isrelatedwith::CLASS,
+    &issiblingoffiltermatch::CLASS,
+    &isspouseoffiltermatch::CLASS,
+    &missingparent::CLASS,
+    &multiplemarriages::CLASS,
+    &nevermarried::CLASS,
+    &relationshippathbetween::CLASS,
+    &relationshippathbetweenbookmarks::CLASS,
+];
+
 /// The rule class of this module with that name.
 pub fn lookup(name: &str) -> Option<&'static RuleClass> {
-    THIN.iter().copied().find(|class| class.class_name == name)
+    THIN.iter()
+        .chain(RECORDS)
+        .chain(KIN)
+        .copied()
+        .find(|class| class.class_name == name)
 }
