@@ -1,0 +1,7077 @@
+{
+ "file": "$ROOT/upstream/data/tests/imp_Paris.ged",
+ "result": {
+  "Results": "done"
+ },
+ "exception": null,
+ "report": {
+  "message": "GEDCOM import report: No errors detected",
+  "errors": ""
+ },
+ "dump": {
+  "tables": {
+   "Person": {
+    "0000000100000001": {
+     "handle": "0000000100000001",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "3I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000200000002",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Arrondissements",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [
+      "0000000400000004"
+     ],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000000500000005": {
+     "handle": "0000000500000005",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "4I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000600000006",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000800000008",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000a0000000a",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000c0000000c",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000e0000000e",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001000000010",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001200000012",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001400000014",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001600000016",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001800000018",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001a0000001a",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001c0000001c",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001e0000001e",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002000000020",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002200000022",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002400000024",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002600000026",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002800000028",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002a0000002a",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002c0000002c",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "LUTECE",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Églises",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [
+      "0000000400000004"
+     ],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 0
+    },
+    "0000002e0000002e": {
+     "handle": "0000002e0000002e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "93I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002f0000002f",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "01 le Louvre",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000003100000031": {
+     "handle": "0000003100000031",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "95I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000003200000032",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "02 la Bourse",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000003400000034": {
+     "handle": "0000003400000034",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "98I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000003500000035",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "04 Hôtel-de-Ville",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000003700000037": {
+     "handle": "0000003700000037",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "100I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000003800000038",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "09 Opéra",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000003a0000003a": {
+     "handle": "0000003a0000003a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "102I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000003b0000003b",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "05 Panthéon",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000003d0000003d": {
+     "handle": "0000003d0000003d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "104I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000003e0000003e",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "06 Luxembourg",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000004000000040": {
+     "handle": "0000004000000040",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "106I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000004100000041",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "07 Palais-Bourbon",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000004300000043": {
+     "handle": "0000004300000043",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "108I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000004400000044",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "08 Élysée",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000004600000046": {
+     "handle": "0000004600000046",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "110I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000004700000047",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "10 Entrepôt",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000004900000049": {
+     "handle": "0000004900000049",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "112I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000004a0000004a",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "11 Popincourt",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000004c0000004c": {
+     "handle": "0000004c0000004c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "114I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000004d0000004d",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "12 Reuilly",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000004f0000004f": {
+     "handle": "0000004f0000004f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "116I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000005000000050",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "13 des Gobelins -  la Salpêtrière",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000005200000052": {
+     "handle": "0000005200000052",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "118I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000005300000053",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "14 L'Observatoire",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000005500000055": {
+     "handle": "0000005500000055",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "120I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000005600000056",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "19 Buttes-Chaumont",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000005800000058": {
+     "handle": "0000005800000058",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "122I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000005900000059",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "15 Vaugirard",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000005b0000005b": {
+     "handle": "0000005b0000005b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "124I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000005c0000005c",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "16 Passy",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000005e0000005e": {
+     "handle": "0000005e0000005e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "126I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000005f0000005f",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "17 Batignolles-Monceau",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000006100000061": {
+     "handle": "0000006100000061",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "128I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000006200000062",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "18 Buttes-Montmartre",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000006400000064": {
+     "handle": "0000006400000064",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "134I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000006500000065",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "03 Temple",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000006700000067": {
+     "handle": "0000006700000067",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "179I",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000006800000068",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "PARIS",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "20 Ménilmontant",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000000400000004"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    }
+   },
+   "Family": {
+    "0000000400000004": {
+     "handle": "0000000400000004",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "181U",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [],
+     "attribute_list": [],
+     "lds_ord_list": [],
+     "father_handle": "0000000100000001",
+     "mother_handle": "0000000500000005",
+     "child_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000002e0000002e",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000003100000031",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000003400000034",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000003700000037",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000003a0000003a",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000003d0000003d",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000004000000040",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000004300000043",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000004600000046",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000004900000049",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000004c0000004c",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000004f0000004f",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000005200000052",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000005500000055",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000005800000058",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000005b0000005b",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000005e0000005e",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000006100000061",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000006400000064",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000006700000067",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      }
+     ],
+     "type": {
+      "_class": "FamilyRelType",
+      "value": 3,
+      "string": ""
+     },
+     "complete": 0,
+     "_class": "Family"
+    }
+   },
+   "Source": {},
+   "Event": {
+    "0000000200000002": {
+     "handle": "0000000200000002",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0000",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000300000003",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 0,
+      "string": "Paris"
+     },
+     "description": ""
+    },
+    "0000000600000006": {
+     "handle": "0000000600000006",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0001",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000700000007",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Notre-Dame-de-Bonne-Nouvelle"
+    },
+    "0000000800000008": {
+     "handle": "0000000800000008",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0002",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000900000009",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Benoît"
+    },
+    "0000000a0000000a": {
+     "handle": "0000000a0000000a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0003",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000b0000000b",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Christophe-de-Javel"
+    },
+    "0000000c0000000c": {
+     "handle": "0000000c0000000c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0004",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000d0000000d",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Eustache"
+    },
+    "0000000e0000000e": {
+     "handle": "0000000e0000000e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0005",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000f0000000f",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Germain-des-Prés"
+    },
+    "0000001000000010": {
+     "handle": "0000001000000010",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0006",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001100000011",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Germain-L'Auxerrois"
+    },
+    "0000001200000012": {
+     "handle": "0000001200000012",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0007",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001300000013",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Gervais-et-Protais"
+    },
+    "0000001400000014": {
+     "handle": "0000001400000014",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0008",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001500000015",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Jacques-du-Haut-Pas"
+    },
+    "0000001600000016": {
+     "handle": "0000001600000016",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0009",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001700000017",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Laurent"
+    },
+    "0000001800000018": {
+     "handle": "0000001800000018",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0010",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001900000019",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Leu-Saint-Gilles"
+    },
+    "0000001a0000001a": {
+     "handle": "0000001a0000001a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0011",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001b0000001b",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Médard"
+    },
+    "0000001c0000001c": {
+     "handle": "0000001c0000001c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0012",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001d0000001d",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Merri"
+    },
+    "0000001e0000001e": {
+     "handle": "0000001e0000001e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0013",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001f0000001f",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Nicolas-de-Chardonnet"
+    },
+    "0000002000000020": {
+     "handle": "0000002000000020",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0014",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002100000021",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Nicolas-des-Champs"
+    },
+    "0000002200000022": {
+     "handle": "0000002200000022",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0015",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002300000023",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Sauveur"
+    },
+    "0000002400000024": {
+     "handle": "0000002400000024",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0016",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002500000025",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Séverin"
+    },
+    "0000002600000026": {
+     "handle": "0000002600000026",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0017",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002700000027",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Sulpice"
+    },
+    "0000002800000028": {
+     "handle": "0000002800000028",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0018",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002900000029",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Catédrale Notre-Dame-de-Paris"
+    },
+    "0000002a0000002a": {
+     "handle": "0000002a0000002a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0019",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002b0000002b",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Temple Protestant de L'Oratoire du Louvre"
+    },
+    "0000002c0000002c": {
+     "handle": "0000002c0000002c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0020",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002d0000002d",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 38,
+      "string": ""
+     },
+     "description": "Saint-Paul"
+    },
+    "0000002f0000002f": {
+     "handle": "0000002f0000002f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0021",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000003000000030",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000003200000032": {
+     "handle": "0000003200000032",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0022",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000003300000033",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000003500000035": {
+     "handle": "0000003500000035",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0023",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000003600000036",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000003800000038": {
+     "handle": "0000003800000038",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0024",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000003900000039",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000003b0000003b": {
+     "handle": "0000003b0000003b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0025",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000003c0000003c",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000003e0000003e": {
+     "handle": "0000003e0000003e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0026",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000003f0000003f",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000004100000041": {
+     "handle": "0000004100000041",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0027",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004200000042",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000004400000044": {
+     "handle": "0000004400000044",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0028",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004500000045",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000004700000047": {
+     "handle": "0000004700000047",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0029",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004800000048",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000004a0000004a": {
+     "handle": "0000004a0000004a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0030",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004b0000004b",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000004d0000004d": {
+     "handle": "0000004d0000004d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0031",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004e0000004e",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000005000000050": {
+     "handle": "0000005000000050",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0032",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000005100000051",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000005300000053": {
+     "handle": "0000005300000053",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0033",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000005400000054",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000005600000056": {
+     "handle": "0000005600000056",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0034",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000005700000057",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000005900000059": {
+     "handle": "0000005900000059",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0035",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000005a0000005a",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000005c0000005c": {
+     "handle": "0000005c0000005c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0036",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000005d0000005d",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000005f0000005f": {
+     "handle": "0000005f0000005f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0037",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000006000000060",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000006200000062": {
+     "handle": "0000006200000062",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0038",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000006300000063",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000006500000065": {
+     "handle": "0000006500000065",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0039",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000006600000066",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000006800000068": {
+     "handle": "0000006800000068",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0040",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000006900000069",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    }
+   },
+   "Media": {},
+   "Place": {
+    "0000000300000003": {
+     "handle": "0000000300000003",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0000",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris,75056,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75056",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000700000007": {
+     "handle": "0000000700000007",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0001",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Notre-Dame-de-Bonne-Nouvelle,75102,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Notre-Dame-de-Bonne-Nouvelle",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75102",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000900000009": {
+     "handle": "0000000900000009",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0002",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Benoît,75102,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Benoît",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75102",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000b0000000b": {
+     "handle": "0000000b0000000b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0003",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Christophe-de-Javel,75115,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Christophe-de-Javel",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75115",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000d0000000d": {
+     "handle": "0000000d0000000d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0004",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Eustache,75101,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Eustache",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75101",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000f0000000f": {
+     "handle": "0000000f0000000f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0005",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Germain-des-Prés,75114,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Germain-des-Prés",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75114",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001100000011": {
+     "handle": "0000001100000011",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0006",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Germain-L'Auxerrois,75101,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Germain-L'Auxerrois",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75101",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001300000013": {
+     "handle": "0000001300000013",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0007",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Gervais-et-Protais,75104,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Gervais-et-Protais",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75104",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001500000015": {
+     "handle": "0000001500000015",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0008",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Jacques-du-Haut-Pas,75105,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Jacques-du-Haut-Pas",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75105",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001700000017": {
+     "handle": "0000001700000017",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0009",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Laurent,75110,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Laurent",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75110",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001900000019": {
+     "handle": "0000001900000019",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0010",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Leu-Saint-Gilles,75101,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Leu-Saint-Gilles",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75101",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001b0000001b": {
+     "handle": "0000001b0000001b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0011",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Médard,75105,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Médard",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75105",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001d0000001d": {
+     "handle": "0000001d0000001d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0012",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Merri,75104,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Merri",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75104",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001f0000001f": {
+     "handle": "0000001f0000001f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0013",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Nicolas-de-Chardonnet,75105,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Nicolas-de-Chardonnet",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75105",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000002100000021": {
+     "handle": "0000002100000021",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0014",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Nicolas-des-Champs,75104,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Nicolas-des-Champs",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75104",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000002300000023": {
+     "handle": "0000002300000023",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0015",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Sauveur,75102,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Sauveur",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75102",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000002500000025": {
+     "handle": "0000002500000025",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0016",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Séverin,75105,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Séverin",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75105",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000002700000027": {
+     "handle": "0000002700000027",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0017",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Sulpice,75106,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Sulpice",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75106",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000002900000029": {
+     "handle": "0000002900000029",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0018",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Notre-Dame-de-Paris,75104,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Notre-Dame-de-Paris",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75104",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000002b0000002b": {
+     "handle": "0000002b0000002b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0019",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Temple Protestant de L'Oratoire du Louvre,75101,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Temple Protestant de L'Oratoire du Louvre",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75101",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000002d0000002d": {
+     "handle": "0000002d0000002d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0020",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Saint-Paul-Saint-Louis,75104,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Saint-Paul-Saint-Louis",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75104",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000003000000030": {
+     "handle": "0000003000000030",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0021",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 01,75101,Paris,Ïle-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 01",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006e0000006e",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75101",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000003300000033": {
+     "handle": "0000003300000033",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0022",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 02,75102,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 02",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75102",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000003600000036": {
+     "handle": "0000003600000036",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0023",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 04,75104,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 04",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75104",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000003900000039": {
+     "handle": "0000003900000039",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0024",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 09,75109,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 09",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75109",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000003c0000003c": {
+     "handle": "0000003c0000003c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0025",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 05,75105,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 05",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75105",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000003f0000003f": {
+     "handle": "0000003f0000003f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0026",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 06,75106,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 06",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75106",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000004200000042": {
+     "handle": "0000004200000042",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0027",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 07,75107,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 07",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75107",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000004500000045": {
+     "handle": "0000004500000045",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0028",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 08,75108,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 08",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75108",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000004800000048": {
+     "handle": "0000004800000048",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0029",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 10,75110,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 10",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75110",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000004b0000004b": {
+     "handle": "0000004b0000004b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0030",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 11,75111,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 11",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75111",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000004e0000004e": {
+     "handle": "0000004e0000004e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0031",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 12,75112,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 12",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75112",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000005100000051": {
+     "handle": "0000005100000051",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0032",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 13,75113,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 13",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75113",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000005400000054": {
+     "handle": "0000005400000054",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0033",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 14,75114,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 14",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75114",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000005700000057": {
+     "handle": "0000005700000057",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0034",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 19,75119,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 19",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75119",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000005a0000005a": {
+     "handle": "0000005a0000005a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0035",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 15,75115,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 15",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75115",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000005d0000005d": {
+     "handle": "0000005d0000005d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0036",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 16,75116,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 16",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75116",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000006000000060": {
+     "handle": "0000006000000060",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0037",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 17,75117,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 17",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75117",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000006300000063": {
+     "handle": "0000006300000063",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0038",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 18,75118,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 18",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75118",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000006600000066": {
+     "handle": "0000006600000066",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0039",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 03,75103,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 03",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75103",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000006900000069": {
+     "handle": "0000006900000069",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0040",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris 20,75120,Paris,Île-de-France,FRANCE,",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris 20",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006c0000006c",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "75120",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000006a0000006a": {
+     "handle": "0000006a0000006a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0041",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "FRANCE",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "FRANCE",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000006b0000006b": {
+     "handle": "0000006b0000006b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0042",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Île-de-France, FRANCE",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Île-de-France",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006a0000006a",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 2,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000006c0000006c": {
+     "handle": "0000006c0000006c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0043",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris, Île-de-France, FRANCE",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006b0000006b",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 3,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000006d0000006d": {
+     "handle": "0000006d0000006d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0044",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Ïle-de-France, FRANCE",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Ïle-de-France",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006a0000006a",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 2,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000006e0000006e": {
+     "handle": "0000006e0000006e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0045",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Paris, Ïle-de-France, FRANCE",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Paris",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000006d0000006d",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 3,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    }
+   },
+   "Repository": {},
+   "Note": {},
+   "Tag": {},
+   "Citation": {}
+  },
+  "researcher": {
+   "street": "",
+   "locality": "",
+   "city": "",
+   "county": "",
+   "state": "",
+   "country": "",
+   "postal": "",
+   "phone": "",
+   "name": "",
+   "addr": "",
+   "email": "",
+   "_class": "Researcher"
+  },
+  "default_person_handle": null,
+  "mediapath": null,
+  "name_groups": {},
+  "bookmarks": {
+   "": [],
+   "family_": [],
+   "event_": [],
+   "place_": [],
+   "source_": [],
+   "citation_": [],
+   "repo_": [],
+   "media_": [],
+   "note_": []
+  }
+ },
+ "export": "0 HEAD\n1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n1 DATE 9 APR 2026\n2 TIME 00:00:00\n1 SUBM @SUBM@\n1 FILE $OUT\n1 COPR Copyright (c) 2026 .\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 LANG English\n0 @SUBM@ SUBM\n1 NAME\n0 @100I@ INDI\n1 NAME 09 Opéra /PARIS/\n2 TYPE birth\n2 GIVN 09 Opéra\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 09, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @102I@ INDI\n1 NAME 05 Panthéon /PARIS/\n2 TYPE birth\n2 GIVN 05 Panthéon\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 05, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @104I@ INDI\n1 NAME 06 Luxembourg /PARIS/\n2 TYPE birth\n2 GIVN 06 Luxembourg\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 06, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @106I@ INDI\n1 NAME 07 Palais-Bourbon /PARIS/\n2 TYPE birth\n2 GIVN 07 Palais-Bourbon\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 07, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @108I@ INDI\n1 NAME 08 Élysée /PARIS/\n2 TYPE birth\n2 GIVN 08 Élysée\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 08, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @110I@ INDI\n1 NAME 10 Entrepôt /PARIS/\n2 TYPE birth\n2 GIVN 10 Entrepôt\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 10, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @112I@ INDI\n1 NAME 11 Popincourt /PARIS/\n2 TYPE birth\n2 GIVN 11 Popincourt\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 11, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @114I@ INDI\n1 NAME 12 Reuilly /PARIS/\n2 TYPE birth\n2 GIVN 12 Reuilly\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 12, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @116I@ INDI\n1 NAME 13 des Gobelins -  la Salpêtrière /PARIS/\n2 TYPE birth\n2 GIVN 13 des Gobelins -  la Salpêtrière\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 13, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @118I@ INDI\n1 NAME 14 L'Observatoire /PARIS/\n2 TYPE birth\n2 GIVN 14 L'Observatoire\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 14, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @120I@ INDI\n1 NAME 19 Buttes-Chaumont /PARIS/\n2 TYPE birth\n2 GIVN 19 Buttes-Chaumont\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 19, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @122I@ INDI\n1 NAME 15 Vaugirard /PARIS/\n2 TYPE birth\n2 GIVN 15 Vaugirard\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 15, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @124I@ INDI\n1 NAME 16 Passy /PARIS/\n2 TYPE birth\n2 GIVN 16 Passy\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 16, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @126I@ INDI\n1 NAME 17 Batignolles-Monceau /PARIS/\n2 TYPE birth\n2 GIVN 17 Batignolles-Monceau\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 17, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @128I@ INDI\n1 NAME 18 Buttes-Montmartre /PARIS/\n2 TYPE birth\n2 GIVN 18 Buttes-Montmartre\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 18, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @134I@ INDI\n1 NAME 03 Temple /PARIS/\n2 TYPE birth\n2 GIVN 03 Temple\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 03, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @179I@ INDI\n1 NAME 20 Ménilmontant /PARIS/\n2 TYPE birth\n2 GIVN 20 Ménilmontant\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 20, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @3I@ INDI\n1 NAME Arrondissements /PARIS/\n2 TYPE birth\n2 GIVN Arrondissements\n2 SURN PARIS\n1 SEX M\n1 EVEN\n2 TYPE Paris\n2 PLAC Paris, Paris, Île-de-France, FRANCE\n1 FAMS @181U@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @4I@ INDI\n1 NAME Églises /LUTECE/\n2 TYPE birth\n2 GIVN Églises\n2 SURN LUTECE\n1 SEX F\n1 ORDN\n2 TYPE Notre-Dame-de-Bonne-Nouvelle\n2 PLAC Notre-Dame-de-Bonne-Nouvelle, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Benoît\n2 PLAC Saint-Benoît, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Christophe-de-Javel\n2 PLAC Saint-Christophe-de-Javel, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Eustache\n2 PLAC Saint-Eustache, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Germain-des-Prés\n2 PLAC Saint-Germain-des-Prés, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Germain-L'Auxerrois\n2 PLAC Saint-Germain-L'Auxerrois, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Gervais-et-Protais\n2 PLAC Saint-Gervais-et-Protais, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Jacques-du-Haut-Pas\n2 PLAC Saint-Jacques-du-Haut-Pas, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Laurent\n2 PLAC Saint-Laurent, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Leu-Saint-Gilles\n2 PLAC Saint-Leu-Saint-Gilles, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Médard\n2 PLAC Saint-Médard, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Merri\n2 PLAC Saint-Merri, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Nicolas-de-Chardonnet\n2 PLAC Saint-Nicolas-de-Chardonnet, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Nicolas-des-Champs\n2 PLAC Saint-Nicolas-des-Champs, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Sauveur\n2 PLAC Saint-Sauveur, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Séverin\n2 PLAC Saint-Séverin, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Sulpice\n2 PLAC Saint-Sulpice, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Catédrale Notre-Dame-de-Paris\n2 PLAC Notre-Dame-de-Paris, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Temple Protestant de L'Oratoire du Louvre\n2 PLAC Temple Protestant de L'Oratoire du Louvre, Paris, Île-de-France, FRANCE\n1 ORDN\n2 TYPE Saint-Paul\n2 PLAC Saint-Paul-Saint-Louis, Paris, Île-de-France, FRANCE\n1 FAMS @181U@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @93I@ INDI\n1 NAME 01 le Louvre /PARIS/\n2 TYPE birth\n2 GIVN 01 le Louvre\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 01, Paris, Ïle-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @95I@ INDI\n1 NAME 02 la Bourse /PARIS/\n2 TYPE birth\n2 GIVN 02 la Bourse\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 02, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @98I@ INDI\n1 NAME 04 Hôtel-de-Ville /PARIS/\n2 TYPE birth\n2 GIVN 04 Hôtel-de-Ville\n2 SURN PARIS\n1 SEX M\n1 BIRT\n2 PLAC Paris 04, Paris, Île-de-France, FRANCE\n1 FAMC @181U@\n2 PEDI birth\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @181U@ FAM\n1 HUSB @3I@\n1 WIFE @4I@\n1 CHIL @93I@\n1 CHIL @95I@\n1 CHIL @98I@\n1 CHIL @100I@\n1 CHIL @102I@\n1 CHIL @104I@\n1 CHIL @106I@\n1 CHIL @108I@\n1 CHIL @110I@\n1 CHIL @112I@\n1 CHIL @114I@\n1 CHIL @116I@\n1 CHIL @118I@\n1 CHIL @120I@\n1 CHIL @122I@\n1 CHIL @124I@\n1 CHIL @126I@\n1 CHIL @128I@\n1 CHIL @134I@\n1 CHIL @179I@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 TRLR\n"
+}

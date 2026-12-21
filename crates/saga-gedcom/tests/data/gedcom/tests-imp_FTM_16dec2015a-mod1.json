@@ -1,0 +1,1097 @@
+{
+ "file": "$ROOT/upstream/data/tests/imp_FTM_16dec2015a-mod1.ged",
+ "result": {
+  "Results": "done"
+ },
+ "exception": null,
+ "report": {
+  "message": "GEDCOM import report: 2 errors detected",
+  "errors": "Could not import 1850 United States Federal Census(11)-1.jpg        Line    70: 1 FILE 1850 United States Federal Census(11)-1.jpg\nCould not import D:\\Users\\PRC\\Downloads\\1850 United States Federa   Line    75: 1 FILE D:\\Users\\PRC\\Downloads\\1850 United States Federal Census(11)-1.jpg\n"
+ },
+ "dump": {
+  "tables": {
+   "Person": {
+    "0000000100000001": {
+     "handle": "0000000100000001",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0278",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000500000005",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000800000008",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000b0000000b",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "May",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [
+       "0000000400000004"
+      ],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Andrew",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [
+      "0000000d0000000d",
+      "0000000e0000000e"
+     ],
+     "parent_family_list": [
+      "0000000d0000000d",
+      "0000000e0000000e"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": 2,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    }
+   },
+   "Family": {
+    "0000000d0000000d": {
+     "handle": "0000000d0000000d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "F0073",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000f0000000f",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 8,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "lds_ord_list": [],
+     "father_handle": "0000000100000001",
+     "mother_handle": null,
+     "child_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000100000001",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      }
+     ],
+     "type": {
+      "_class": "FamilyRelType",
+      "value": 0,
+      "string": ""
+     },
+     "complete": 0,
+     "_class": "Family"
+    },
+    "0000000e0000000e": {
+     "handle": "0000000e0000000e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "F0074",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001100000011",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 8,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "lds_ord_list": [],
+     "father_handle": "0000000100000001",
+     "mother_handle": null,
+     "child_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000100000001",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      }
+     ],
+     "type": {
+      "_class": "FamilyRelType",
+      "value": 0,
+      "string": ""
+     },
+     "complete": 0,
+     "_class": "Family"
+    }
+   },
+   "Source": {
+    "0000000200000002": {
+     "handle": "0000000200000002",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "S0029",
+     "media_list": [],
+     "note_list": [],
+     "attribute_list": [],
+     "title": "1850 United States Federal Census",
+     "author": "Ancestry.com",
+     "pubinfo": "Name: Ancestry.com Operations, Inc.; Location: Provo, UT, USA; Date: 2009;",
+     "abbrev": "",
+     "reporef_list": [
+      {
+       "private": false,
+       "note_list": [],
+       "ref": "0000001300000013",
+       "call_number": "",
+       "media_type": {
+        "_class": "SourceMediaType",
+        "value": 2,
+        "string": ""
+       },
+       "_class": "RepoRef"
+      }
+     ],
+     "_class": "Source"
+    }
+   },
+   "Event": {
+    "0000000500000005": {
+     "handle": "0000000500000005",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0000",
+     "citation_list": [
+      "0000000600000006"
+     ],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1816,
+       false
+      ],
+      "text": "1816",
+      "sortval": 2384340,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000700000007",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000000800000008": {
+     "handle": "0000000800000008",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0001",
+     "citation_list": [
+      "0000000900000009"
+     ],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1850,
+       false
+      ],
+      "text": "1850",
+      "sortval": 2396759,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000a0000000a",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000000b0000000b": {
+     "handle": "0000000b0000000b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0002",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 6,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "1850/1860",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000c0000000c",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 13,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000000f0000000f": {
+     "handle": "0000000f0000000f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0003",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 3,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1841,
+       false
+      ],
+      "text": "ABT 1841",
+      "sortval": 2393472,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001000000010",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 1,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000001100000011": {
+     "handle": "0000001100000011",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0004",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       8,
+       1847,
+       false
+      ],
+      "text": "AUG 1847",
+      "sortval": 2395875,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001200000012",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 1,
+      "string": ""
+     },
+     "description": ""
+    }
+   },
+   "Media": {
+    "0000000300000003": {
+     "handle": "0000000300000003",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M159",
+     "citation_list": [],
+     "note_list": [
+      "0000001400000014",
+      "0000001500000015"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "1850 United States Federal Census(11)-1.jpg",
+     "mime": "image/jpeg",
+     "desc": "1850 United States Federal Census",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000001600000016": {
+     "handle": "0000001600000016",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M158",
+     "citation_list": [],
+     "note_list": [
+      "0000001700000017"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "/Users/PRC/Downloads/1850 United States Federal Census(11)-1.jpg",
+     "mime": "image/jpeg",
+     "desc": "/Users/PRC/Downloads/1850 United States Federal Census(11)-1.jpg",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000001800000018": {
+     "handle": "0000001800000018",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M157",
+     "citation_list": [],
+     "note_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "http://1.gravatar.com/avatar/77e02a3c8c665155ad1acaac8c2742e0?s=120&d=mm&r=pg",
+     "mime": "unknown",
+     "desc": "http://1.gravatar.com/avatar/77e02a3c8c665155ad1acaac8c2742e0?s=120&d=mm&r=pg",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    }
+   },
+   "Place": {
+    "0000000700000007": {
+     "handle": "0000000700000007",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0000",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Tennessee, USA",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Tennessee, USA",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000a0000000a": {
+     "handle": "0000000a0000000a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0001",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "District 14, Cape Girardeau, Missouri, USA",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "District 14, Cape Girardeau, Missouri, USA",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000c0000000c": {
+     "handle": "0000000c0000000c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0002",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Bollinger Co. MO",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Bollinger Co. MO",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001000000010": {
+     "handle": "0000001000000010",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0003",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Union Co.?, IL",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Union Co.?, IL",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001200000012": {
+     "handle": "0000001200000012",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0004",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Wayne, Missouri, United States",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Wayne, Missouri, United States",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    }
+   },
+   "Repository": {
+    "0000001300000013": {
+     "handle": "0000001300000013",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "R0001",
+     "note_list": [],
+     "address_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "street": "",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "_class": "Address"
+      }
+     ],
+     "urls": [
+      {
+       "private": false,
+       "path": "",
+       "desc": "",
+       "type": {
+        "_class": "UrlType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "Url"
+      }
+     ],
+     "type": {
+      "_class": "RepositoryType",
+      "value": 1,
+      "string": ""
+     },
+     "name": "Ancestry.com",
+     "_class": "Repository"
+    }
+   },
+   "Note": {
+    "0000001400000014": {
+     "handle": "0000001400000014",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0000",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Year: 1850; Census Place: District 14, Cape Girardeau, Missouri; Roll: M432_394; Page: 435B; Image: 248 "
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001500000015": {
+     "handle": "0000001500000015",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0001",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          200
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M159:\n\nCould not import 1850 United States Federal Census(11)-1.jpg        Line    70: 1 FILE 1850 United States Federal Census(11)-1.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000001700000017": {
+     "handle": "0000001700000017",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0002",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          223
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M158:\n\nCould not import D:\\Users\\PRC\\Downloads\\1850 United States Federa   Line    75: 1 FILE D:\\Users\\PRC\\Downloads\\1850 United States Federal Census(11)-1.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    }
+   },
+   "Tag": {},
+   "Citation": {
+    "0000000400000004": {
+     "handle": "0000000400000004",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "C0000",
+     "media_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000300000003",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      }
+     ],
+     "note_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "source_handle": "0000000200000002",
+     "page": "Year: 1850; Census Place: District 14, Cape Girardeau, Missouri; Roll: M432_394; Page: 435B; Image: 248",
+     "confidence": 2,
+     "attribute_list": [],
+     "_class": "Citation"
+    },
+    "0000000600000006": {
+     "handle": "0000000600000006",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "C0001",
+     "media_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000300000003",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      }
+     ],
+     "note_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "source_handle": "0000000200000002",
+     "page": "Year: 1850; Census Place: District 14, Cape Girardeau, Missouri; Roll: M432_394; Page: 435B; Image: 248",
+     "confidence": 2,
+     "attribute_list": [],
+     "_class": "Citation"
+    },
+    "0000000900000009": {
+     "handle": "0000000900000009",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "C0002",
+     "media_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000300000003",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      }
+     ],
+     "note_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "source_handle": "0000000200000002",
+     "page": "Year: 1850; Census Place: District 14, Cape Girardeau, Missouri; Roll: M432_394; Page: 435B; Image: 248",
+     "confidence": 2,
+     "attribute_list": [],
+     "_class": "Citation"
+    }
+   }
+  },
+  "researcher": {
+   "street": "",
+   "locality": "",
+   "city": "",
+   "county": "",
+   "state": "",
+   "country": "",
+   "postal": "",
+   "phone": "",
+   "name": "",
+   "addr": "",
+   "email": "",
+   "_class": "Researcher"
+  },
+  "default_person_handle": null,
+  "mediapath": null,
+  "name_groups": {},
+  "bookmarks": {
+   "": [],
+   "family_": [],
+   "event_": [],
+   "place_": [],
+   "source_": [],
+   "citation_": [],
+   "repo_": [],
+   "media_": [],
+   "note_": []
+  }
+ },
+ "export": "0 HEAD\n1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n1 DATE 9 APR 2026\n2 TIME 00:00:00\n1 SUBM @SUBM@\n1 FILE $OUT\n1 COPR Copyright (c) 2026 .\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 LANG English\n0 @SUBM@ SUBM\n1 NAME\n0 @I0278@ INDI\n1 NAME Andrew /May/\n2 TYPE birth\n2 GIVN Andrew\n2 SURN May\n2 SOUR @S0029@\n3 PAGE Year: 1850; Census Place: District 14, Cape Girardeau, Missouri; Roll: M432_394; Page: 435B; Image: 248\n3 OBJE @M159@\n1 SEX M\n1 BIRT\n2 DATE 1816\n2 PLAC Tennessee, USA\n2 SOUR @S0029@\n3 PAGE Year: 1850; Census Place: District 14, Cape Girardeau, Missouri; Roll: M432_394; Page: 435B; Image: 248\n3 OBJE @M159@\n1 DEAT\n2 DATE 1850/1860\n2 PLAC Bollinger Co. MO\n1 RESI\n2 DATE 1850\n2 PLAC District 14, Cape Girardeau, Missouri, USA\n2 SOUR @S0029@\n3 PAGE Year: 1850; Census Place: District 14, Cape Girardeau, Missouri; Roll: M432_394; Page: 435B; Image: 248\n3 OBJE @M159@\n1 FAMC @F0073@\n2 PEDI birth\n1 FAMC @F0074@\n2 PEDI birth\n1 FAMS @F0073@\n1 FAMS @F0074@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @F0073@ FAM\n1 HUSB @I0278@\n1 MARR\n2 DATE ABT 1841\n2 PLAC Union Co.?, IL\n1 CHIL @I0278@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @F0074@ FAM\n1 HUSB @I0278@\n1 MARR\n2 DATE AUG 1847\n2 PLAC Wayne, Missouri, United States\n1 CHIL @I0278@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @S0029@ SOUR\n1 TITL 1850 United States Federal Census\n1 AUTH Ancestry.com\n1 PUBL Name: Ancestry.com Operations, Inc.; Location: Provo, UT, USA; Date: 200\n2 CONC 9;\n1 REPO @R0001@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @R0001@ REPO\n1 NAME Ancestry.com\n1 EMAIL\n0 @N0000@ NOTE Year: 1850; Census Place: District 14, Cape Girardeau, Missouri; Ro\n1 CONC ll: M432_394; Page: 435B; Image: 248 \n0 @N0001@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M159:\n1 CONT \n1 CONT Could not import 1850 United States Federal Census(11)-1.jpg        Lin\n1 CONC e    70: 1 FILE 1850 United States Federal Census(11)-1.jpg\n1 CONT \n0 @N0002@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M158:\n1 CONT \n1 CONT Could not import D:\\Users\\PRC\\Downloads\\1850 United States Federa   Lin\n1 CONC e    75: 1 FILE D:\\Users\\PRC\\Downloads\\1850 United States Federal Census\n1 CONC (11)-1.jpg\n1 CONT \n0 @M157@ OBJE\n1 FILE http://1.gravatar.com/avatar/77e02a3c8c665155ad1acaac8c2742e0?s=120&d=mm&r=pg\n2 TITL http://1.gravatar.com/avatar/77e02a3c8c665155ad1acaac8c2742e0?s=120&d=mm\n3 CONC &r=pg\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @M158@ OBJE\n1 FILE /Users/PRC/Downloads/1850 United States Federal Census(11)-1.jpg\n2 FORM jpg\n2 TITL /Users/PRC/Downloads/1850 United States Federal Census(11)-1.jpg\n1 NOTE @N0002@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @M159@ OBJE\n1 FILE $MEDIA/1850 United States Federal Census(11)-1.jpg\n2 FORM jpg\n2 TITL 1850 United States Federal Census\n1 NOTE @N0000@\n1 NOTE @N0001@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 TRLR\n"
+}

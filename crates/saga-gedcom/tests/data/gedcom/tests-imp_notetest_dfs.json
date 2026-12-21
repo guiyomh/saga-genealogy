@@ -1,0 +1,2223 @@
+{
+ "file": "$ROOT/upstream/data/tests/imp_notetest_dfs.ged",
+ "result": {
+  "Results": "done"
+ },
+ "exception": null,
+ "report": {
+  "message": "GEDCOM import report: 70 errors detected",
+  "errors": "Line ignored as not understood                                      Line    18: 2 TEST Header Note\nLine ignored as not understood                                      Line    20: 2 TEST Empty Note\nLine ignored as not understood                                      Line    22: 0 SUBMISSION SUBN\nSkipped subordinate line                                            Line    23: 1 SUBM @SUBMITTER@\nSkipped subordinate line                                            Line    24: 1 FAMF NameOfFamilyFile\nSkipped subordinate line                                            Line    25: 1 NOTE Submission Note\nSkipped subordinate line                                            Line    26: 2 TEST Submission Note\nSkipped subordinate line                                            Line    27: 1 NOTE \nSkipped subordinate line                                            Line    28: 2 TEST Empty Note\nSkipped subordinate line                                            Line    29: 1 TEST submission\nSkipped subordinate line                                            Line    30: 1 NOTE N2\n\nTag recognized but not supported                                    Line    32: 1 RIN Submission Note RIN\nTag recognized but not supported                                    Line    33: 1 REFN Submission Note REFN\nSkipped subordinate line                                            Line    34: 2 TYPE Submission Note REFN TYPE\n\nTag recognized but not supported                                    Line    35: 1 SOUR Submission note source\nLine ignored as not understood                                      Line    39: 1 TEST on XREF Note\nLine ignored as not understood                                      Line    43: 2 TEST Submitter Note\nEmpty note ignored                                                  Line    44: 1 NOTE \nSkipped subordinate line                                            Line    45: 2 TEST Empty Note\n\nLine ignored as not understood                                      Line    46: 1 TEST Submitter\nEmpty note ignored                                                  Line    54: 2 NOTE \nSkipped subordinate line                                            Line    55: 3 NOTE Empty note subordinate (Should be skipped)\nSkipped subordinate line                                            Line    56: 3 TEST Empty Note\n\nLine ignored as not understood                                      Line    58: 3 TEST 123456 Event Note\nLine ignored as not understood                                      Line    62: 4 TEST Location Note\nLine ignored as not understood                                      Line    63: 3 TEST Location\nEmpty note ignored                                                  Line    66: 2 NOTE \nSkipped subordinate line                                            Line    67: 3 TEST Empty Note\n\nEmpty note ignored                                                  Line    68: 2 NOTE \nSkipped subordinate line                                            Line    69: 3 TEST Empty Note\n\nLine ignored as not understood                                      Line    73: 3 TEST FAMS Note\nSkipped subordinate line                                            Line    74: 4 TEST skip on FAMS Note\n\nLine ignored as not understood                                      Line    75: 2 TEST FAMS\nLine ignored as not understood                                      Line    79: 2 TEST Person Note\nLine ignored as not understood                                      Line    82: 2 TEST media\nEmpty note ignored                                                  Line    85: 2 NOTE \nSkipped subordinate line                                            Line    86: 3 TEST Empty Note\n\nLine ignored as not understood                                      Line    88: 3 TEST 123456 Note\nEmpty note ignored                                                  Line    90: 2 NOTE \nSkipped subordinate line                                            Line    91: 3 TEST Empty Note\n\nLine ignored as not understood                                      Line    94: 2 TEST REFN\n\nTag recognized but not supported                                    Line   103: 1 RIN 123456\nTag recognized but not supported                                    Line   104: 1 REFN 98765\nSkipped subordinate line                                            Line   105: 2 TYPE Who knows REFN TYPE\n\nTag recognized but not supported                                    Line   109: 2 NOTE Note on a change on a note!!!\nSkipped subordinate line                                            Line   110: 3 CHAN \nSkipped subordinate line                                            Line   111: 4 DATE 2001-01-11\nSkipped subordinate line                                            Line   112: 5 TIME 16:00:06\n\nCould not import photo.jpg                                          Line   114: 1 FILE photo.jpg\nEmpty note ignored                                                  Line   132: 2 NOTE \nSkipped subordinate line                                            Line   133: 3 TEST Empty Note\n\nEmpty note ignored                                                  Line   141: 2 NOTE \nSkipped subordinate line                                            Line   142: 3 TEST Empty Note\n\nLine ignored as not understood                                      Line   163: 3 TEST Accociation note\nEmpty note ignored                                                  Line   167: 2 NOTE \nSkipped subordinate line                                            Line   168: 3 TEST Empty Note\n\nLine ignored as not understood                                      Line   183: 2 TEST Family Note\nEmpty note ignored                                                  Line   187: 1 NOTE \nSkipped subordinate line                                            Line   188: 2 TEST Empty Note\n\nLine ignored as not understood                                      Line   190: 2 TEST citation\nLine ignored as not understood                                      Line   194: 3 TEST Citation Data\nLine ignored as not understood                                      Line   196: 4 TEST Citation Data Note\nLine ignored as not understood                                      Line   206: 1 TEST source\nEmpty note ignored                                                  Line   208: 2 NOTE \nSkipped subordinate line                                            Line   209: 3 TEST Empty Note\n\nEmpty note ignored                                                  Line   214: 1 NOTE \nSkipped subordinate line                                            Line   215: 2 TEST Empty Note\n\nLine ignored as not understood                                      Line   223: 1 TEST Repo\nEmpty note ignored                                                  Line   224: 1 NOTE \nSkipped subordinate line                                            Line   225: 2 TEST Empty Note\n\n"
+ },
+ "dump": {
+  "tables": {
+   "Person": {
+    "0000000800000008": {
+     "handle": "0000000800000008",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0001",
+     "citation_list": [],
+     "note_list": [
+      "0000001200000012",
+      "0000001300000013",
+      "0000001400000014",
+      "0000001500000015",
+      "0000001a0000001a"
+     ],
+     "media_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000001900000019",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      }
+     ],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000900000009",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000a0000000a",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000f0000000f",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "RIN"
+       },
+       "value": "123456 Person",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "REFN"
+       },
+       "value": "98765 for PERSON",
+       "citation_list": [],
+       "note_list": [
+        "0000001800000018"
+       ],
+       "_class": "Attribute"
+      }
+     ],
+     "address_list": [],
+     "urls": [
+      {
+       "private": false,
+       "path": "http://homepages.rootsweb.com/~pmcbride/gedcom/55gctoc.htm",
+       "desc": "GEDCOM 5.5 documentation web site",
+       "type": {
+        "_class": "UrlType",
+        "value": 2,
+        "string": ""
+       },
+       "_class": "Url"
+      }
+     ],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Tester",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Tom",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [
+      "0000001100000011"
+     ],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": 2,
+     "birth_ref_index": 1,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000001e0000001e": {
+     "handle": "0000001e0000001e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0002",
+     "citation_list": [],
+     "note_list": [
+      "0000002100000021",
+      "0000002200000022"
+     ],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001f0000001f",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002000000020",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Tester",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Mrs",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [
+      "0000001100000011"
+     ],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": 1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 0
+    },
+    "0000002300000023": {
+     "handle": "0000002300000023",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0003",
+     "citation_list": [],
+     "note_list": [
+      "0000002e0000002e"
+     ],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002500000025",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002600000026",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [
+      {
+       "citation_list": [
+        "0000002a0000002a"
+       ],
+       "note_list": [
+        "0000002800000028",
+        "0000002b0000002b"
+       ],
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         5,
+         5,
+         -5,
+         false
+        ],
+        "text": "5 MAY 0005 B.C.",
+        "sortval": 1719724,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "place": "0000002700000027",
+       "private": false,
+       "type": 0,
+       "famc": null,
+       "temple": "SLAKE",
+       "status": 0,
+       "_class": "LdsOrd"
+      }
+     ],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Tester",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [
+       "0000002400000024"
+      ],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Ed",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "Eddie",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [
+      "0000001100000011"
+     ],
+     "alternate_names": [],
+     "person_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [
+        "0000002d0000002d"
+       ],
+       "ref": "0000002c0000002c",
+       "rel": "",
+       "_class": "PersonRef"
+      }
+     ],
+     "death_ref_index": 1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 1
+    },
+    "0000002c0000002c": {
+     "handle": "0000002c0000002c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0004",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Testee",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [
+       "0000002f0000002f"
+      ],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "George",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 2
+    }
+   },
+   "Family": {
+    "0000001100000011": {
+     "handle": "0000001100000011",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "F0001",
+     "citation_list": [
+      "0000003200000032",
+      "0000003800000038"
+     ],
+     "note_list": [
+      "0000003300000033",
+      "0000003400000034",
+      "0000003900000039"
+     ],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000003000000030",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 8,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "lds_ord_list": [],
+     "father_handle": "0000000800000008",
+     "mother_handle": "0000001e0000001e",
+     "child_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000002300000023",
+       "frel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "mrel": {
+        "_class": "ChildRefType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "ChildRef"
+      }
+     ],
+     "type": {
+      "_class": "FamilyRelType",
+      "value": 3,
+      "string": ""
+     },
+     "complete": 0,
+     "_class": "Family"
+    }
+   },
+   "Source": {
+    "0000002900000029": {
+     "handle": "0000002900000029",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "SOURCE1",
+     "media_list": [],
+     "note_list": [],
+     "attribute_list": [],
+     "title": "@SOURCE1@",
+     "author": "",
+     "pubinfo": "",
+     "abbrev": "",
+     "reporef_list": [],
+     "_class": "Source"
+    },
+    "0000003100000031": {
+     "handle": "0000003100000031",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "S0001",
+     "media_list": [],
+     "note_list": [
+      "0000003c0000003c",
+      "0000003d0000003d"
+     ],
+     "attribute_list": [],
+     "title": "Note Test file Source: Tester",
+     "author": "",
+     "pubinfo": "",
+     "abbrev": "",
+     "reporef_list": [
+      {
+       "private": false,
+       "note_list": [
+        "0000003b0000003b"
+       ],
+       "ref": "0000003a0000003a",
+       "call_number": "",
+       "media_type": {
+        "_class": "SourceMediaType",
+        "value": 2,
+        "string": ""
+       },
+       "_class": "RepoRef"
+      }
+     ],
+     "_class": "Source"
+    }
+   },
+   "Event": {
+    "0000000900000009": {
+     "handle": "0000000900000009",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0000",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 0,
+      "string": "TEST"
+     },
+     "description": "person"
+    },
+    "0000000a0000000a": {
+     "handle": "0000000a0000000a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0001",
+     "citation_list": [],
+     "note_list": [
+      "0000000b0000000b"
+     ],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       15,
+       6,
+       1900,
+       false
+      ],
+      "text": "15 JUN 1900",
+      "sortval": 2415186,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000e0000000e",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000000f0000000f": {
+     "handle": "0000000f0000000f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0002",
+     "citation_list": [],
+     "note_list": [
+      "0000001000000010"
+     ],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 13,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000001f0000001f": {
+     "handle": "0000001f0000001f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0003",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       15,
+       6,
+       1901,
+       false
+      ],
+      "text": "15 JUN 1901",
+      "sortval": 2415551,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000002000000020": {
+     "handle": "0000002000000020",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0004",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       5,
+       7,
+       1975,
+       false
+      ],
+      "text": "5 JUL 1975",
+      "sortval": 2442599,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 13,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000002500000025": {
+     "handle": "0000002500000025",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0005",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       15,
+       6,
+       1922,
+       false
+      ],
+      "text": "15 JUN 1922",
+      "sortval": 2423221,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000002600000026": {
+     "handle": "0000002600000026",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0006",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       5,
+       7,
+       1994,
+       false
+      ],
+      "text": "5 JUL 1994",
+      "sortval": 2449539,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 13,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000003000000030": {
+     "handle": "0000003000000030",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0007",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 0,
+      "string": "TEST"
+     },
+     "description": "family"
+    }
+   },
+   "Media": {
+    "0000001900000019": {
+     "handle": "0000001900000019",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M1",
+     "citation_list": [],
+     "note_list": [
+      "0000001d0000001d"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "Media-Type"
+       },
+       "value": "Film",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "RIN"
+       },
+       "value": "123456",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "REFN"
+       },
+       "value": "98765",
+       "citation_list": [],
+       "note_list": [
+        "0000001c0000001c"
+       ],
+       "_class": "Attribute"
+      }
+     ],
+     "path": "photo.jpg",
+     "mime": "image/jpeg",
+     "desc": "Tom Tester's photo",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    }
+   },
+   "Place": {
+    "0000000e0000000e": {
+     "handle": "0000000e0000000e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0000",
+     "citation_list": [],
+     "note_list": [
+      "0000000c0000000c",
+      "0000000d0000000d"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "123 main, Norwalk, Ohio, USA",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "123 main, Norwalk, Ohio, USA",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "123 main, Norwalk, Ohio, USA",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    },
+    "0000002700000027": {
+     "handle": "0000002700000027",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0001",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Salt Lake City",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Salt Lake City",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    }
+   },
+   "Repository": {
+    "0000003a0000003a": {
+     "handle": "0000003a0000003a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "R0001",
+     "note_list": [
+      "0000003e0000003e",
+      "0000003f0000003f"
+     ],
+     "address_list": [],
+     "urls": [],
+     "type": {
+      "_class": "RepositoryType",
+      "value": 1,
+      "string": ""
+     },
+     "name": "The Testers repository",
+     "_class": "Repository"
+    }
+   },
+   "Note": {
+    "0000000100000001": {
+     "handle": "0000000100000001",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0000",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          239
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into HEAD (header):\n\nLine ignored as not understood                                      Line    18: 2 TEST Header Note\nLine ignored as not understood                                      Line    20: 2 TEST Empty Note\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000000200000002": {
+     "handle": "0000000200000002",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0001",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          919
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into Top Level:\n\nLine ignored as not understood                                      Line    22: 0 SUBMISSION SUBN\nSkipped subordinate line                                            Line    23: 1 SUBM @SUBMITTER@\nSkipped subordinate line                                            Line    24: 1 FAMF NameOfFamilyFile\nSkipped subordinate line                                            Line    25: 1 NOTE Submission Note\nSkipped subordinate line                                            Line    26: 2 TEST Submission Note\nSkipped subordinate line                                            Line    27: 1 NOTE \nSkipped subordinate line                                            Line    28: 2 TEST Empty Note\nSkipped subordinate line                                            Line    29: 1 TEST submission\nSkipped subordinate line                                            Line    30: 1 NOTE N2\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000000300000003": {
+     "handle": "0000000300000003",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0002",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Submission xref note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 1,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000400000004": {
+     "handle": "0000000400000004",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0003",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          586
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into NOTE Gramps ID N0002:\n\nTag recognized but not supported                                    Line    32: 1 RIN Submission Note RIN\nTag recognized but not supported                                    Line    33: 1 REFN Submission Note REFN\nSkipped subordinate line                                            Line    34: 2 TYPE Submission Note REFN TYPE\nTag recognized but not supported                                    Line    35: 1 SOUR Submission note source\nLine ignored as not understood                                      Line    39: 1 TEST on XREF Note\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000000500000005": {
+     "handle": "0000000500000005",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0004",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Submitter Note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 15,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000600000006": {
+     "handle": "0000000600000006",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0005",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Submitter xref note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 15,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000700000007": {
+     "handle": "0000000700000007",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0006",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          460
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into SUBM (Submitter): (@SUBMITTER@) John A. Tester:\n\nLine ignored as not understood                                      Line    43: 2 TEST Submitter Note\nEmpty note ignored                                                  Line    44: 1 NOTE \nSkipped subordinate line                                            Line    45: 2 TEST Empty Note\nLine ignored as not understood                                      Line    46: 1 TEST Submitter\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000000b0000000b": {
+     "handle": "0000000b0000000b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0007",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Birth Event note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 10,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000c0000000c": {
+     "handle": "0000000c0000000c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0008",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Location Note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000d0000000d": {
+     "handle": "0000000d0000000d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0009",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Location Note 2"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001000000010": {
+     "handle": "0000001000000010",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0010",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Death Event xref note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 10,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001200000012": {
+     "handle": "0000001200000012",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0011",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "FAMS Note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 4,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001300000013": {
+     "handle": "0000001300000013",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0012",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "FAMS Note 2"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 4,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001400000014": {
+     "handle": "0000001400000014",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0013",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Tom Tester xref note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 4,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001500000015": {
+     "handle": "0000001500000015",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0014",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Tom Tester Note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 4,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001600000016": {
+     "handle": "0000001600000016",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0015",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Media Note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001700000017": {
+     "handle": "0000001700000017",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0016",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Media xref note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001800000018": {
+     "handle": "0000001800000018",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0017",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Who knows OBJE REFN TYPE"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "REFN-TYPE"
+     },
+     "_class": "Note"
+    },
+    "0000001a0000001a": {
+     "handle": "0000001a0000001a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0018",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          2101
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into INDI (individual) Gramps ID I0001:\n\nEmpty note ignored                                                  Line    54: 2 NOTE \nSkipped subordinate line                                            Line    55: 3 NOTE Empty note subordinate (Should be skipped)\nSkipped subordinate line                                            Line    56: 3 TEST Empty Note\nLine ignored as not understood                                      Line    58: 3 TEST 123456 Event Note\nLine ignored as not understood                                      Line    62: 4 TEST Location Note\nLine ignored as not understood                                      Line    63: 3 TEST Location\nEmpty note ignored                                                  Line    66: 2 NOTE \nSkipped subordinate line                                            Line    67: 3 TEST Empty Note\nEmpty note ignored                                                  Line    68: 2 NOTE \nSkipped subordinate line                                            Line    69: 3 TEST Empty Note\nLine ignored as not understood                                      Line    73: 3 TEST FAMS Note\nSkipped subordinate line                                            Line    74: 4 TEST skip on FAMS Note\nLine ignored as not understood                                      Line    75: 2 TEST FAMS\nLine ignored as not understood                                      Line    79: 2 TEST Person Note\nLine ignored as not understood                                      Line    82: 2 TEST media\nEmpty note ignored                                                  Line    85: 2 NOTE \nSkipped subordinate line                                            Line    86: 3 TEST Empty Note\nLine ignored as not understood                                      Line    88: 3 TEST 123456 Note\nEmpty note ignored                                                  Line    90: 2 NOTE \nSkipped subordinate line                                            Line    91: 3 TEST Empty Note\nLine ignored as not understood                                      Line    94: 2 TEST REFN\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000001b0000001b": {
+     "handle": "0000001b0000001b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0019",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          741
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into NOTE Gramps ID N0016:\n\nTag recognized but not supported                                    Line   103: 1 RIN 123456\nTag recognized but not supported                                    Line   104: 1 REFN 98765\nSkipped subordinate line                                            Line   105: 2 TYPE Who knows REFN TYPE\nTag recognized but not supported                                    Line   109: 2 NOTE Note on a change on a note!!!\nSkipped subordinate line                                            Line   110: 3 CHAN \nSkipped subordinate line                                            Line   111: 4 DATE 2001-01-11\nSkipped subordinate line                                            Line   112: 5 TIME 16:00:06\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000001c0000001c": {
+     "handle": "0000001c0000001c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0020",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Who knows REFN TYPE"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "REFN-TYPE"
+     },
+     "_class": "Note"
+    },
+    "0000001d0000001d": {
+     "handle": "0000001d0000001d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0021",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          164
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M1:\n\nCould not import photo.jpg                                          Line   114: 1 FILE photo.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000002100000021": {
+     "handle": "0000002100000021",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0022",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Family Spouse reference Note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 4,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002200000022": {
+     "handle": "0000002200000022",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0023",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          248
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into INDI (individual) Gramps ID I0002:\n\nEmpty note ignored                                                  Line   132: 2 NOTE \nSkipped subordinate line                                            Line   133: 3 TEST Empty Note\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000002400000024": {
+     "handle": "0000002400000024",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0024",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Name note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 1,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002800000028": {
+     "handle": "0000002800000028",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0025",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Place note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 8,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002b0000002b": {
+     "handle": "0000002b0000002b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0026",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "LDS xref note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 8,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002d0000002d": {
+     "handle": "0000002d0000002d",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0027",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Association link note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 7,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002e0000002e": {
+     "handle": "0000002e0000002e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0028",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          538
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into INDI (individual) Gramps ID I0003:\n\nEmpty note ignored                                                  Line   141: 2 NOTE \nSkipped subordinate line                                            Line   142: 3 TEST Empty Note\nLine ignored as not understood                                      Line   163: 3 TEST Accociation note\nEmpty note ignored                                                  Line   167: 2 NOTE \nSkipped subordinate line                                            Line   168: 3 TEST Empty Note\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000002f0000002f": {
+     "handle": "0000002f0000002f",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0029",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Just for association"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 1,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003300000033": {
+     "handle": "0000003300000033",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0030",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Family xref note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 9,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003400000034": {
+     "handle": "0000003400000034",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0031",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Family note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 9,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003500000035": {
+     "handle": "0000003500000035",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0032",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Citation Data Note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 22,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003600000036": {
+     "handle": "0000003600000036",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0033",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "A sample text from a source of this family"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 21,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003700000037": {
+     "handle": "0000003700000037",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0034",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "A note this citation is on the FAMILY record."
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 22,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003900000039": {
+     "handle": "0000003900000039",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0035",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          645
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into FAM (family) Gramps ID F0001:\n\nLine ignored as not understood                                      Line   183: 2 TEST Family Note\nEmpty note ignored                                                  Line   187: 1 NOTE \nSkipped subordinate line                                            Line   188: 2 TEST Empty Note\nLine ignored as not understood                                      Line   190: 2 TEST citation\nLine ignored as not understood                                      Line   194: 3 TEST Citation Data\nLine ignored as not understood                                      Line   196: 4 TEST Citation Data Note\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000003b0000003b": {
+     "handle": "0000003b0000003b",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0036",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "A short note about the repository link."
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 16,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003c0000003c": {
+     "handle": "0000003c0000003c",
+     "change": 979228806,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0037",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "note embedded in the SOURCE Record"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 12,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003d0000003d": {
+     "handle": "0000003d0000003d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0038",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          524
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into SOUR (source) Gramps ID S0001:\n\nLine ignored as not understood                                      Line   206: 1 TEST source\nEmpty note ignored                                                  Line   208: 2 NOTE \nSkipped subordinate line                                            Line   209: 3 TEST Empty Note\nEmpty note ignored                                                  Line   214: 1 NOTE \nSkipped subordinate line                                            Line   215: 2 TEST Empty Note\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000003e0000003e": {
+     "handle": "0000003e0000003e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0039",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Repository Note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 15,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003f0000003f": {
+     "handle": "0000003f0000003f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0040",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          340
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into REPO (repository) Gramps ID R0001:\n\nLine ignored as not understood                                      Line   223: 1 TEST Repo\nEmpty note ignored                                                  Line   224: 1 NOTE \nSkipped subordinate line                                            Line   225: 2 TEST Empty Note\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    }
+   },
+   "Tag": {},
+   "Citation": {
+    "0000002a0000002a": {
+     "handle": "0000002a0000002a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "C0000",
+     "media_list": [],
+     "note_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "source_handle": "0000002900000029",
+     "page": "",
+     "confidence": 2,
+     "attribute_list": [],
+     "_class": "Citation"
+    },
+    "0000003200000032": {
+     "handle": "0000003200000032",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "C0001",
+     "media_list": [],
+     "note_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "source_handle": "0000003100000031",
+     "page": "",
+     "confidence": 2,
+     "attribute_list": [],
+     "_class": "Citation"
+    },
+    "0000003800000038": {
+     "handle": "0000003800000038",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "C0002",
+     "media_list": [],
+     "note_list": [
+      "0000003500000035",
+      "0000003600000036",
+      "0000003700000037"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       31,
+       12,
+       1900,
+       false
+      ],
+      "text": "31 DEC 1900",
+      "sortval": 2415385,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "source_handle": "0000003100000031",
+     "page": "42",
+     "confidence": 0,
+     "attribute_list": [],
+     "_class": "Citation"
+    }
+   }
+  },
+  "researcher": {
+   "street": "",
+   "locality": "",
+   "city": "",
+   "county": "",
+   "state": "",
+   "country": "",
+   "postal": "",
+   "phone": "",
+   "name": "John A. Tester",
+   "addr": "",
+   "email": "",
+   "_class": "Researcher"
+  },
+  "default_person_handle": null,
+  "mediapath": null,
+  "name_groups": {},
+  "bookmarks": {
+   "": [],
+   "family_": [],
+   "event_": [],
+   "place_": [],
+   "source_": [],
+   "citation_": [],
+   "repo_": [],
+   "media_": [],
+   "note_": []
+  }
+ },
+ "export": "0 HEAD\n1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n1 DATE 9 APR 2026\n2 TIME 00:00:00\n1 SUBM @SUBM@\n1 FILE $OUT\n1 COPR Copyright (c) 2026 John A. Tester.\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 LANG English\n0 @SUBM@ SUBM\n1 NAME John A. Tester\n0 @I0001@ INDI\n1 NAME Tom /Tester/\n2 TYPE birth\n2 GIVN Tom\n2 SURN Tester\n1 SEX M\n1 BIRT\n2 DATE 15 JUN 1900\n2 PLAC 123 main, Norwalk, Ohio, USA\n3 NOTE @N0008@\n3 NOTE @N0009@\n2 NOTE @N0007@\n1 DEAT\n2 NOTE @N0010@\n1 EVEN person\n2 TYPE TEST\n1 FACT 123456 Person\n2 TYPE RIN\n1 REFN 98765 for PERSON\n1 FAMS @F0001@\n1 OBJE @M1@\n1 WWW http://homepages.rootsweb.com/~pmcbride/gedcom/55gctoc.htm\n1 NOTE @N0011@\n1 NOTE @N0012@\n1 NOTE @N0013@\n1 NOTE @N0014@\n1 NOTE @N0018@\n1 CHAN\n2 DATE 11 JAN 2001\n3 TIME 16:00:06\n0 @I0002@ INDI\n1 NAME Mrs /Tester/\n2 TYPE birth\n2 GIVN Mrs\n2 SURN Tester\n1 SEX F\n1 BIRT\n2 DATE 15 JUN 1901\n1 DEAT\n2 DATE 5 JUL 1975\n1 FAMS @F0001@\n1 NOTE @N0022@\n1 NOTE @N0023@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @I0003@ INDI\n1 NAME Ed /Tester/\n2 TYPE birth\n2 GIVN Ed\n2 SURN Tester\n2 NICK Eddie\n2 NOTE @N0024@\n1 SEX M\n1 BIRT\n2 DATE 15 JUN 1922\n1 DEAT\n2 DATE 5 JUL 1994\n1 BAPL\n2 DATE 5 MAY 5 B.C.\n2 TEMP SLAKE\n2 PLAC Salt Lake City\n2 NOTE @N0025@\n2 NOTE @N0026@\n2 SOUR @SOURCE1@\n1 FAMC @F0001@\n2 PEDI birth\n1 ASSO @I0004@\n2 RELA\n2 NOTE @N0027@\n1 NOTE @N0028@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @I0004@ INDI\n1 NAME George /Testee/\n2 TYPE birth\n2 GIVN George\n2 SURN Testee\n2 NOTE @N0029@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @F0001@ FAM\n1 HUSB @I0001@\n1 WIFE @I0002@\n1 EVEN family\n2 TYPE TEST\n1 CHIL @I0003@\n1 SOUR @S0001@\n1 SOUR @S0001@\n2 PAGE 42\n2 QUAY 0\n2 DATA\n3 DATE 31 DEC 1900\n3 TEXT A sample text from a source of this family\n2 NOTE @N0032@\n2 NOTE @N0034@\n1 NOTE @N0030@\n1 NOTE @N0031@\n1 NOTE @N0035@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @S0001@ SOUR\n1 TITL Note Test file Source: Tester\n1 REPO @R0001@\n2 NOTE @N0036@\n1 NOTE @N0037@\n1 NOTE @N0038@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @SOURCE1@ SOUR\n1 TITL @SOURCE1@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @R0001@ REPO\n1 NAME The Testers repository\n1 NOTE @N0039@\n1 NOTE @N0040@\n0 @N0000@ NOTE Records not imported into HEAD (header):\n1 CONT \n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    18: 2 TEST Header Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    20: 2 TEST Empty Note\n1 CONT \n0 @N0001@ NOTE Records not imported into Top Level:\n1 CONT \n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    22: 0 SUBMISSION SUBN\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    23: 1 SUBM @@SUBMITTER@@\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    24: 1 FAMF NameOfFamilyFile\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    25: 1 NOTE Submission Note\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    26: 2 TEST Submission Note\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    27: 1 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    28: 2 TEST Empty Note\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    29: 1 TEST submission\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    30: 1 NOTE N2\n1 CONT \n0 @N0002@ NOTE Submission xref note\n0 @N0003@ NOTE Records not imported into NOTE Gramps ID N0002:\n1 CONT \n1 CONT Tag recognized but not supported                                    Lin\n1 CONC e    32: 1 RIN Submission Note RIN\n1 CONT Tag recognized but not supported                                    Lin\n1 CONC e    33: 1 REFN Submission Note REFN\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    34: 2 TYPE Submission Note REFN TYPE\n1 CONT Tag recognized but not supported                                    Lin\n1 CONC e    35: 1 SOUR Submission note source\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    39: 1 TEST on XREF Note\n1 CONT \n0 @N0004@ NOTE Submitter Note\n0 @N0005@ NOTE Submitter xref note\n0 @N0006@ NOTE Records not imported into SUBM (Submitter): (@@SUBMITTER@@) John A\n1 CONC . Tester:\n1 CONT \n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    43: 2 TEST Submitter Note\n1 CONT Empty note ignored                                                  Lin\n1 CONC e    44: 1 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    45: 2 TEST Empty Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    46: 1 TEST Submitter\n1 CONT \n0 @N0007@ NOTE Birth Event note\n0 @N0008@ NOTE Location Note\n0 @N0009@ NOTE Location Note 2\n0 @N0010@ NOTE Death Event xref note\n0 @N0011@ NOTE FAMS Note\n0 @N0012@ NOTE FAMS Note 2\n0 @N0013@ NOTE Tom Tester xref note\n0 @N0014@ NOTE Tom Tester Note\n0 @N0015@ NOTE Media Note\n0 @N0016@ NOTE Media xref note\n0 @N0017@ NOTE Who knows OBJE REFN TYPE\n0 @N0018@ NOTE Records not imported into INDI (individual) Gramps ID I0001:\n1 CONT \n1 CONT Empty note ignored                                                  Lin\n1 CONC e    54: 2 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    55: 3 NOTE Empty note subordinate (Should be skipped)\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    56: 3 TEST Empty Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    58: 3 TEST 123456 Event Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    62: 4 TEST Location Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    63: 3 TEST Location\n1 CONT Empty note ignored                                                  Lin\n1 CONC e    66: 2 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    67: 3 TEST Empty Note\n1 CONT Empty note ignored                                                  Lin\n1 CONC e    68: 2 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    69: 3 TEST Empty Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    73: 3 TEST FAMS Note\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    74: 4 TEST skip on FAMS Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    75: 2 TEST FAMS\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    79: 2 TEST Person Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    82: 2 TEST media\n1 CONT Empty note ignored                                                  Lin\n1 CONC e    85: 2 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    86: 3 TEST Empty Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    88: 3 TEST 123456 Note\n1 CONT Empty note ignored                                                  Lin\n1 CONC e    90: 2 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e    91: 3 TEST Empty Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    94: 2 TEST REFN\n1 CONT \n0 @N0019@ NOTE Records not imported into NOTE Gramps ID N0016:\n1 CONT \n1 CONT Tag recognized but not supported                                    Lin\n1 CONC e   103: 1 RIN 123456\n1 CONT Tag recognized but not supported                                    Lin\n1 CONC e   104: 1 REFN 98765\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   105: 2 TYPE Who knows REFN TYPE\n1 CONT Tag recognized but not supported                                    Lin\n1 CONC e   109: 2 NOTE Note on a change on a note!!!\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   110: 3 CHAN \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   111: 4 DATE 2001-01-11\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   112: 5 TIME 16:00:06\n1 CONT \n0 @N0020@ NOTE Who knows REFN TYPE\n0 @N0021@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M1:\n1 CONT \n1 CONT Could not import photo.jpg                                          Lin\n1 CONC e   114: 1 FILE photo.jpg\n1 CONT \n0 @N0022@ NOTE Family Spouse reference Note\n0 @N0023@ NOTE Records not imported into INDI (individual) Gramps ID I0002:\n1 CONT \n1 CONT Empty note ignored                                                  Lin\n1 CONC e   132: 2 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   133: 3 TEST Empty Note\n1 CONT \n0 @N0024@ NOTE Name note\n0 @N0025@ NOTE Place note\n0 @N0026@ NOTE LDS xref note\n0 @N0027@ NOTE Association link note\n0 @N0028@ NOTE Records not imported into INDI (individual) Gramps ID I0003:\n1 CONT \n1 CONT Empty note ignored                                                  Lin\n1 CONC e   141: 2 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   142: 3 TEST Empty Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e   163: 3 TEST Accociation note\n1 CONT Empty note ignored                                                  Lin\n1 CONC e   167: 2 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   168: 3 TEST Empty Note\n1 CONT \n0 @N0029@ NOTE Just for association\n0 @N0030@ NOTE Family xref note\n0 @N0031@ NOTE Family note\n0 @N0032@ NOTE Citation Data Note\n0 @N0033@ NOTE A sample text from a source of this family\n0 @N0034@ NOTE A note this citation is on the FAMILY record.\n0 @N0035@ NOTE Records not imported into FAM (family) Gramps ID F0001:\n1 CONT \n1 CONT Line ignored as not understood                                      Lin\n1 CONC e   183: 2 TEST Family Note\n1 CONT Empty note ignored                                                  Lin\n1 CONC e   187: 1 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   188: 2 TEST Empty Note\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e   190: 2 TEST citation\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e   194: 3 TEST Citation Data\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e   196: 4 TEST Citation Data Note\n1 CONT \n0 @N0036@ NOTE A short note about the repository link.\n0 @N0037@ NOTE note embedded in the SOURCE Record\n0 @N0038@ NOTE Records not imported into SOUR (source) Gramps ID S0001:\n1 CONT \n1 CONT Line ignored as not understood                                      Lin\n1 CONC e   206: 1 TEST source\n1 CONT Empty note ignored                                                  Lin\n1 CONC e   208: 2 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   209: 3 TEST Empty Note\n1 CONT Empty note ignored                                                  Lin\n1 CONC e   214: 1 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   215: 2 TEST Empty Note\n1 CONT \n0 @N0039@ NOTE Repository Note\n0 @N0040@ NOTE Records not imported into REPO (repository) Gramps ID R0001:\n1 CONT \n1 CONT Line ignored as not understood                                      Lin\n1 CONC e   223: 1 TEST Repo\n1 CONT Empty note ignored                                                  Lin\n1 CONC e   224: 1 NOTE \n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   225: 2 TEST Empty Note\n1 CONT \n0 @M1@ OBJE\n1 FILE $MEDIA/photo.jpg\n2 FORM jpg\n2 TITL Tom Tester's photo\n1 RIN 123456\n1 REFN 98765\n1 NOTE @N0021@\n1 CHAN\n2 DATE 11 JAN 2001\n3 TIME 16:00:06\n0 TRLR\n"
+}

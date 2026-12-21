@@ -1,0 +1,972 @@
+{
+ "file": "$ROOT/upstream/data/tests/imp_FTM_PHOTO.ged",
+ "result": {
+  "Results": "done"
+ },
+ "exception": null,
+ "report": {
+  "message": "GEDCOM import report: 9 errors detected",
+  "errors": "Line ignored as not understood                                      Line    35: 3 WHAT ???\n\nCould not import O1.jpg                                             Line    38: 1 FILE O1.jpg\nCould not import O2.jpg                                             Line    41: 1 FILE O2.jpg\nCould not import O3.jpg                                             Line    44: 1 FILE O3.jpg\nCould not import O4.jpg                                             Line    47: 1 FILE O4.jpg\nCould not import O5.jpg                                             Line    50: 1 FILE O5.jpg\nCould not import O3.jpg                                             Line    55: 1 OBJE \nCould not import O4.jpg                                             Line    59: 1 OBJE \nCould not import O5.jpg                                             Line    63: 1 OBJE \n"
+ },
+ "dump": {
+  "tables": {
+   "Person": {
+    "0000000100000001": {
+     "handle": "0000000100000001",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0001",
+     "citation_list": [],
+     "note_list": [
+      "0000000200000002"
+     ],
+     "media_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000500000005",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000300000003",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000400000004",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000600000006",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000700000007",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      }
+     ],
+     "event_ref_list": [],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Tester",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "The",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 2
+    },
+    "0000000800000008": {
+     "handle": "0000000800000008",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0002",
+     "citation_list": [],
+     "note_list": [
+      "0000000900000009",
+      "0000000a0000000a"
+     ],
+     "media_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000600000006",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000300000003",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000400000004",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000500000005",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000700000007",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      }
+     ],
+     "event_ref_list": [],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Tester",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "She",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 2
+    },
+    "0000001000000010": {
+     "handle": "0000001000000010",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0003",
+     "citation_list": [],
+     "note_list": [
+      "0000001100000011",
+      "0000001500000015"
+     ],
+     "media_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000001400000014",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000001200000012",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000001300000013",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      }
+     ],
+     "event_ref_list": [],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Tester",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Edwin",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 2
+    }
+   },
+   "Family": {},
+   "Source": {},
+   "Event": {},
+   "Media": {
+    "0000000300000003": {
+     "handle": "0000000300000003",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M1",
+     "citation_list": [],
+     "note_list": [
+      "0000000b0000000b"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "O1.jpg",
+     "mime": "image/jpeg",
+     "desc": "Ferry Arriving 1910",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000400000004": {
+     "handle": "0000000400000004",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M2",
+     "citation_list": [],
+     "note_list": [
+      "0000000c0000000c"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "O2.jpg",
+     "mime": "image/jpeg",
+     "desc": "B&W Kids",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000500000005": {
+     "handle": "0000000500000005",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M3",
+     "citation_list": [],
+     "note_list": [
+      "0000000d0000000d"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "O3.jpg",
+     "mime": "image/jpeg",
+     "desc": "Sourpuss in Hat",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000600000006": {
+     "handle": "0000000600000006",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M4",
+     "citation_list": [],
+     "note_list": [
+      "0000000e0000000e"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "O4.jpg",
+     "mime": "image/jpeg",
+     "desc": "Girl Eating",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000700000007": {
+     "handle": "0000000700000007",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M5",
+     "citation_list": [],
+     "note_list": [
+      "0000000f0000000f"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "O5.jpg",
+     "mime": "image/jpeg",
+     "desc": "Edwin & Janice Smith",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000001200000012": {
+     "handle": "0000001200000012",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "O0000",
+     "citation_list": [],
+     "note_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "O3.jpg",
+     "mime": "image/jpeg",
+     "desc": "Sourpuss in Hat",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000001300000013": {
+     "handle": "0000001300000013",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "O0001",
+     "citation_list": [],
+     "note_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "O4.jpg",
+     "mime": "image/jpeg",
+     "desc": "Girl Eating",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000001400000014": {
+     "handle": "0000001400000014",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "O0002",
+     "citation_list": [],
+     "note_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "O5.jpg",
+     "mime": "image/jpeg",
+     "desc": "Edwin & Janice Smith",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    }
+   },
+   "Place": {},
+   "Repository": {},
+   "Note": {
+    "0000000200000002": {
+     "handle": "0000000200000002",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0000",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "The primary photo should be a male Sourpuss in a Hat 03.jpg or Gid:M3"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 4,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000900000009": {
+     "handle": "0000000900000009",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0001",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "The primary photo should be a girl eating 04.jpg or Gid:M4"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 4,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000a0000000a": {
+     "handle": "0000000a0000000a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0002",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          153
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into INDI (individual) Gramps ID I0002:\n\nLine ignored as not understood                                      Line    35: 3 WHAT ???\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000000b0000000b": {
+     "handle": "0000000b0000000b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0003",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          161
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M1:\n\nCould not import O1.jpg                                             Line    38: 1 FILE O1.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000000c0000000c": {
+     "handle": "0000000c0000000c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0004",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          161
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M2:\n\nCould not import O2.jpg                                             Line    41: 1 FILE O2.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000000d0000000d": {
+     "handle": "0000000d0000000d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0005",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          161
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M3:\n\nCould not import O3.jpg                                             Line    44: 1 FILE O3.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000000e0000000e": {
+     "handle": "0000000e0000000e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0006",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          161
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M4:\n\nCould not import O4.jpg                                             Line    47: 1 FILE O4.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000000f0000000f": {
+     "handle": "0000000f0000000f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0007",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          161
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M5:\n\nCould not import O5.jpg                                             Line    50: 1 FILE O5.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000001100000011": {
+     "handle": "0000001100000011",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0008",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "The primary photo should be a male of pair 05.jpg"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 4,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001500000015": {
+     "handle": "0000001500000015",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0009",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          326
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into INDI (individual) Gramps ID I0003:\n\nCould not import O3.jpg                                             Line    55: 1 OBJE \nCould not import O4.jpg                                             Line    59: 1 OBJE \nCould not import O5.jpg                                             Line    63: 1 OBJE \n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    }
+   },
+   "Tag": {},
+   "Citation": {}
+  },
+  "researcher": {
+   "street": "",
+   "locality": "",
+   "city": "",
+   "county": "",
+   "state": "",
+   "country": "",
+   "postal": "",
+   "phone": "",
+   "name": "",
+   "addr": "",
+   "email": "",
+   "_class": "Researcher"
+  },
+  "default_person_handle": null,
+  "mediapath": null,
+  "name_groups": {},
+  "bookmarks": {
+   "": [],
+   "family_": [],
+   "event_": [],
+   "place_": [],
+   "source_": [],
+   "citation_": [],
+   "repo_": [],
+   "media_": [],
+   "note_": []
+  }
+ },
+ "export": "0 HEAD\n1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n1 DATE 9 APR 2026\n2 TIME 00:00:00\n1 SUBM @SUBM@\n1 FILE $OUT\n1 COPR Copyright (c) 2026 .\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 LANG English\n0 @SUBM@ SUBM\n1 NAME\n0 @I0001@ INDI\n1 NAME The /Tester/\n2 TYPE birth\n2 GIVN The\n2 SURN Tester\n1 OBJE @M3@\n1 OBJE @M1@\n1 OBJE @M2@\n1 OBJE @M4@\n1 OBJE @M5@\n1 NOTE @N0000@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @I0002@ INDI\n1 NAME She /Tester/\n2 TYPE birth\n2 GIVN She\n2 SURN Tester\n1 OBJE @M4@\n1 OBJE @M1@\n1 OBJE @M2@\n1 OBJE @M3@\n1 OBJE @M5@\n1 NOTE @N0001@\n1 NOTE @N0002@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @I0003@ INDI\n1 NAME Edwin /Tester/\n2 TYPE birth\n2 GIVN Edwin\n2 SURN Tester\n1 OBJE @O0002@\n1 OBJE @O0000@\n1 OBJE @O0001@\n1 NOTE @N0008@\n1 NOTE @N0009@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @N0000@ NOTE The primary photo should be a male Sourpuss in a Hat 03.jpg or Gid:\n1 CONC M3\n0 @N0001@ NOTE The primary photo should be a girl eating 04.jpg or Gid:M4\n0 @N0002@ NOTE Records not imported into INDI (individual) Gramps ID I0002:\n1 CONT \n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    35: 3 WHAT ???\n1 CONT \n0 @N0003@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M1:\n1 CONT \n1 CONT Could not import O1.jpg                                             Lin\n1 CONC e    38: 1 FILE O1.jpg\n1 CONT \n0 @N0004@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M2:\n1 CONT \n1 CONT Could not import O2.jpg                                             Lin\n1 CONC e    41: 1 FILE O2.jpg\n1 CONT \n0 @N0005@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M3:\n1 CONT \n1 CONT Could not import O3.jpg                                             Lin\n1 CONC e    44: 1 FILE O3.jpg\n1 CONT \n0 @N0006@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M4:\n1 CONT \n1 CONT Could not import O4.jpg                                             Lin\n1 CONC e    47: 1 FILE O4.jpg\n1 CONT \n0 @N0007@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M5:\n1 CONT \n1 CONT Could not import O5.jpg                                             Lin\n1 CONC e    50: 1 FILE O5.jpg\n1 CONT \n0 @N0008@ NOTE The primary photo should be a male of pair 05.jpg\n0 @N0009@ NOTE Records not imported into INDI (individual) Gramps ID I0003:\n1 CONT \n1 CONT Could not import O3.jpg                                             Lin\n1 CONC e    55: 1 OBJE \n1 CONT Could not import O4.jpg                                             Lin\n1 CONC e    59: 1 OBJE \n1 CONT Could not import O5.jpg                                             Lin\n1 CONC e    63: 1 OBJE \n1 CONT \n0 @M1@ OBJE\n1 FILE $MEDIA/O1.jpg\n2 FORM jpg\n2 TITL Ferry Arriving 1910\n1 NOTE @N0003@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @M2@ OBJE\n1 FILE $MEDIA/O2.jpg\n2 FORM jpg\n2 TITL B&W Kids\n1 NOTE @N0004@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @M3@ OBJE\n1 FILE $MEDIA/O3.jpg\n2 FORM jpg\n2 TITL Sourpuss in Hat\n1 NOTE @N0005@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @M4@ OBJE\n1 FILE $MEDIA/O4.jpg\n2 FORM jpg\n2 TITL Girl Eating\n1 NOTE @N0006@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @M5@ OBJE\n1 FILE $MEDIA/O5.jpg\n2 FORM jpg\n2 TITL Edwin & Janice Smith\n1 NOTE @N0007@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @O0000@ OBJE\n1 FILE $MEDIA/O3.jpg\n2 FORM jpg\n2 TITL Sourpuss in Hat\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @O0001@ OBJE\n1 FILE $MEDIA/O4.jpg\n2 FORM jpg\n2 TITL Girl Eating\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @O0002@ OBJE\n1 FILE $MEDIA/O5.jpg\n2 FORM jpg\n2 TITL Edwin & Janice Smith\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 TRLR\n"
+}

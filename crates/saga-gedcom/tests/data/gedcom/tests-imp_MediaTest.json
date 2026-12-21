@@ -1,0 +1,1493 @@
+{
+ "file": "$ROOT/upstream/data/tests/imp_MediaTest.ged",
+ "result": {
+  "Results": "done"
+ },
+ "exception": null,
+ "report": {
+  "message": "GEDCOM import report: 17 errors detected",
+  "errors": "Could not import test_emb_55.jpg                                    Line    18: 1 OBJE \nCould not import test_emb_551.jpg                                   Line    26: 1 OBJE \nCould not import test_emb_55.jpg                                    Line    34: 1 OBJE \nTag recognized but not supported                                    Line    58: 1 BLOB \n                                                                                       .HM.......k.1..F.jwA.Dzzzzw............A....1.........0U.66..E.8\n                                                                                       .......A..k.a6.A.......A..k.........../6....G.......0../..U.....\n                                                                                       .w1/m........HC0..../...zzzzzzzz..5zzk..AnA..U..W6U....2rRrRrRrR\n                                                                                       .Dw...............k.1.......1..A...5ykE/zzzx/.g//.Hxzk6/.Tzy/.k1\n                                                                                       /Dw/.Tvz.E5zzUE9/kHz.Tw2/DzzzEEA.kE2zk5yzk2/zzs21.U2/Dw/.Tw/.Tzy\n                                                                                       /.fy/.HzzkHzzzo21Ds00.E2.UE2.U62/.k./Ds0.UE0/Do0..E8/UE2.U62.U9w\n                                                                                       /.Tx/.20.jg2/jo2..9u/.0U.6A.zk\nLine ignored as not understood                                      Line    66: 1 OBJE @M2@\nFilename omitted                                                    Line    55: 0 M1 OBJE\nTag recognized but not supported                                    Line    77: 1 BLOB \n                                                                                       67890gramps doesn't do this anyway, so don't bother doing it right.\nFilename omitted                                                    Line    74: 0 M2 OBJE\nCould not import test.jpg                                           Line    82: 1 FILE test.jpg\nCould not import test.jpg                                           Line    88: 1 FILE test.jpg\nCould not import test.jpg                                           Line   103: 1 FILE test.jpg\nCould not import test.jpg                                           Line   111: 1 FILE test.jpg\nMultiple FILE in a single OBJE ignored                              Line   115: 1 FILE test1.jpg\nSkipped subordinate line                                            Line   116: 2 FORM jpeg\nSkipped subordinate line                                            Line   117: 3 TYPE photo\nSkipped subordinate line                                            Line   118: 2 TITL Multimedia link to linked form v5.5.1 with two files(2)\n\nCould not import No_path_No_Title_NoForm.jpg                        Line   138: 1 FILE No_path_No_Title_NoForm.jpg\n"
+ },
+ "dump": {
+  "tables": {
+   "Person": {
+    "0000000100000001": {
+     "handle": "0000000100000001",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0001",
+     "citation_list": [],
+     "note_list": [
+      "0000001100000011"
+     ],
+     "media_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000300000003",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000400000004",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000500000005",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000600000006",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000800000008",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000900000009",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000a0000000a",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000300000003",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000c0000000c",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000d0000000d",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "ref": "0000000e0000000e",
+       "attribute_list": [],
+       "rect": null,
+       "_class": "MediaRef"
+      }
+     ],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000f0000000f",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [
+      {
+       "private": false,
+       "path": "http:\\\\obje.form.on_person.org",
+       "desc": "",
+       "type": {
+        "_class": "UrlType",
+        "value": 2,
+        "string": ""
+       },
+       "_class": "Url"
+      }
+     ],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Tester",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "The",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 2
+    }
+   },
+   "Family": {},
+   "Source": {
+    "0000001b0000001b": {
+     "handle": "0000001b0000001b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "S0002",
+     "media_list": [],
+     "note_list": [],
+     "attribute_list": [],
+     "title": "A Great Photographer",
+     "author": "",
+     "pubinfo": "",
+     "abbrev": "",
+     "reporef_list": [],
+     "_class": "Source"
+    },
+    "0000002500000025": {
+     "handle": "0000002500000025",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "S0001",
+     "media_list": [],
+     "note_list": [],
+     "attribute_list": [],
+     "title": "The Testers personal files",
+     "author": "The Tester",
+     "pubinfo": "Name: Tester Publishing Operations, Inc.; Location: OSF world",
+     "abbrev": "",
+     "reporef_list": [],
+     "_class": "Source"
+    }
+   },
+   "Event": {
+    "0000000f0000000f": {
+     "handle": "0000000f0000000f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0000",
+     "citation_list": [],
+     "note_list": [
+      "0000001000000010"
+     ],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       2,
+       10,
+       1864,
+       false
+      ],
+      "text": "2 OCT 1864",
+      "sortval": 2402147,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": "Birth of the Tester"
+    }
+   },
+   "Media": {
+    "0000000300000003": {
+     "handle": "0000000300000003",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "O0000",
+     "citation_list": [],
+     "note_list": [
+      "0000000200000002",
+      "0000000b0000000b"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "test_emb_55.jpg",
+     "mime": "image/jpeg",
+     "desc": "Multimedia link embedded form v5.5",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000400000004": {
+     "handle": "0000000400000004",
+     "change": 548690291,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M1",
+     "citation_list": [],
+     "note_list": [
+      "0000001300000013",
+      "0000001400000014"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "REFN"
+       },
+       "value": "Ref12345M1",
+       "citation_list": [],
+       "note_list": [
+        "0000001200000012"
+       ],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "RIN"
+       },
+       "value": "ID09876M1",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      }
+     ],
+     "path": "",
+     "mime": "image/jpeg",
+     "desc": "Multimedia link to linked form v5.5 blob",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000500000005": {
+     "handle": "0000000500000005",
+     "change": 548779681,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M3",
+     "citation_list": [],
+     "note_list": [
+      "0000001700000017",
+      "0000001800000018"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "test.jpg",
+     "mime": "image/jpeg",
+     "desc": "Multimedia link to linked form Gramps style v5.5ish file",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000600000006": {
+     "handle": "0000000600000006",
+     "change": 548865481,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M4",
+     "citation_list": [
+      "0000001d0000001d"
+     ],
+     "note_list": [
+      "0000001a0000001a",
+      "0000001e0000001e"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "Media-Type"
+       },
+       "value": "Photo",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "REFN"
+       },
+       "value": "Ref1234567M4",
+       "citation_list": [],
+       "note_list": [
+        "0000001900000019"
+       ],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "RIN"
+       },
+       "value": "ID098765M4",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      }
+     ],
+     "path": "test.jpg",
+     "mime": "image/jpeg",
+     "desc": "Multimedia link to linked form v5.5.1 file",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000800000008": {
+     "handle": "0000000800000008",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "O0001",
+     "citation_list": [],
+     "note_list": [
+      "0000000700000007"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "Media-Type"
+       },
+       "value": "Photo",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      }
+     ],
+     "path": "test_emb_551.jpg",
+     "mime": "image/jpeg",
+     "desc": "Multimedia link embedded form v5.5.1",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000900000009": {
+     "handle": "0000000900000009",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M5",
+     "citation_list": [],
+     "note_list": [
+      "0000001f0000001f",
+      "0000002000000020",
+      "0000002100000021",
+      "0000002200000022"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 6,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "6/4/2016 9:33:57 AM",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "test.jpg",
+     "mime": "image/jpeg",
+     "desc": "Multimedia link to linked form FTM style file",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000a0000000a": {
+     "handle": "0000000a0000000a",
+     "change": 549038401,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M6",
+     "citation_list": [
+      "0000002700000027"
+     ],
+     "note_list": [
+      "0000002400000024",
+      "0000002800000028"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "Media-Type"
+       },
+       "value": "Photo",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "REFN"
+       },
+       "value": "Ref1234567M6",
+       "citation_list": [],
+       "note_list": [
+        "0000002300000023"
+       ],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "RIN"
+       },
+       "value": "ID098765M6",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      }
+     ],
+     "path": "test.jpg",
+     "mime": "image/jpeg",
+     "desc": "Multimedia link to linked form v5.5.1 with two files(1)",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000c0000000c": {
+     "handle": "0000000c0000000c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "O0002",
+     "citation_list": [],
+     "note_list": [
+      "0000000b0000000b"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "http://www.geni.com/photo/view?photo_id=6000000001341319061",
+     "mime": "text/html",
+     "desc": "Multimedia link embedded form v5.5 URL",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000d0000000d": {
+     "handle": "0000000d0000000d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M7",
+     "citation_list": [],
+     "note_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "Media-Type"
+       },
+       "value": "Photo",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      }
+     ],
+     "path": "http://s6.postimg.org/8i2erq27l/Preserve_Record_Numbers_Option.png",
+     "mime": "image/png",
+     "desc": "Multimedia link to linked form v5.5.1 with URL",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000000e0000000e": {
+     "handle": "0000000e0000000e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M8",
+     "citation_list": [],
+     "note_list": [
+      "0000002900000029"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "No_path_No_Title_NoForm.jpg",
+     "mime": "image/jpeg",
+     "desc": "No_path_No_Title_NoForm.jpg",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    },
+    "0000001500000015": {
+     "handle": "0000001500000015",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "M2",
+     "citation_list": [],
+     "note_list": [
+      "0000001600000016"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "attribute_list": [],
+     "path": "",
+     "mime": "image/jpeg",
+     "desc": "2nd blob Multimedia link to linked form v5.5 blob",
+     "checksum": "",
+     "thumb": null,
+     "_class": "Media"
+    }
+   },
+   "Place": {},
+   "Repository": {},
+   "Note": {
+    "0000000200000002": {
+     "handle": "0000000200000002",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0010",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Media note test: Multimedia link embedded form v5.5\nn OBJE {1:1} p.55\n+1 FORM <MULTIMEDIA_FORMAT> {1:1} p.48\n+1 TITL <DESCRIPTIVE_TITLE> {0:1} p.43\n+1 FILE <MULTIMEDIA_FILE_REFERENCE> {1:1} p.47\n+1 <<NOTE_STRUCTURE>> {0:M} p.33"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000700000007": {
+     "handle": "0000000700000007",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0014",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Media note test: Multimedia link embedded form v5.5.1\nThis note is not in the 5.5.1 spec, but is an obvious extrapolation from 5.5.\nn OBJE\n+1 FILE <MULTIMEDIA_FILE_REFN> {1:M} p.54\n+2 FORM <MULTIMEDIA_FORMAT> {1:1} p.54\n+3 MEDI <SOURCE_MEDIA_TYPE> {0:1} p.62\n+1 TITL <DESCRIPTIVE_TITLE> {0:1} p.48"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000b0000000b": {
+     "handle": "0000000b0000000b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0018",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Multimedia embedded 2nd copy v5.5"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001000000010": {
+     "handle": "0000001000000010",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0000",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "http:\\\\obje.form.on_event.org"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 10,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001100000011": {
+     "handle": "0000001100000011",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0001",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          326
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into INDI (individual) Gramps ID I0001:\n\nCould not import test_emb_55.jpg                                    Line    18: 1 OBJE \nCould not import test_emb_551.jpg                                   Line    26: 1 OBJE \nCould not import test_emb_55.jpg                                    Line    34: 1 OBJE \n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000001200000012": {
+     "handle": "0000001200000012",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0002",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "SOMETEXT"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "REFN-TYPE"
+     },
+     "_class": "Note"
+    },
+    "0000001300000013": {
+     "handle": "0000001300000013",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0011",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Media note test: Multimedia link to linked form v5.5 blob\nn @XREF:OBJE@ OBJE {1:1}\n+1 FORM <MULTIMEDIA_FORMAT> {1:1} p.48  \n+1 TITL <DESCRIPTIVE_TITLE> {0:1} p.43\n+1 <<NOTE_STRUCTURE>> {0:M} p.33\n+1 BLOB {1:1}\n+2 CONT <ENCODED_MULTIMEDIA_LINE> {1:M} p.43\n+1 OBJE @<XREF:OBJE>@ /* chain to continued object */ {0:1} p.26\n+1 REFN <USER_REFERENCE_NUMBER> {0:M} p.55\n+2 TYPE <USER_REFERENCE_TYPE> {0:1} p.55\n+1 RIN <AUTOMATED_RECORD_ID> {0:1} p.38\n+1 <<CHANGE_DATE>> {0:1} p.29"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001400000014": {
+     "handle": "0000001400000014",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0003",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          1367
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M1:\n\nTag recognized but not supported                                    Line    58: 1 BLOB \n                                                                                       .HM.......k.1..F.jwA.Dzzzzw............A....1.........0U.66..E.8\n                                                                                       .......A..k.a6.A.......A..k.........../6....G.......0../..U.....\n                                                                                       .w1/m........HC0..../...zzzzzzzz..5zzk..AnA..U..W6U....2rRrRrRrR\n                                                                                       .Dw...............k.1.......1..A...5ykE/zzzx/.g//.Hxzk6/.Tzy/.k1\n                                                                                       /Dw/.Tvz.E5zzUE9/kHz.Tw2/DzzzEEA.kE2zk5yzk2/zzs21.U2/Dw/.Tw/.Tzy\n                                                                                       /.fy/.HzzkHzzzo21Ds00.E2.UE2.U62/.k./Ds0.UE0/Do0..E8/UE2.U62.U9w\n                                                                                       /.Tx/.20.jg2/jo2..9u/.0U.6A.zk\nLine ignored as not understood                                      Line    66: 1 OBJE @M2@\nFilename omitted                                                    Line    55: 0 M1 OBJE\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000001600000016": {
+     "handle": "0000001600000016",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0004",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          400
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M2:\n\nTag recognized but not supported                                    Line    77: 1 BLOB \n                                                                                       67890gramps doesn't do this anyway, so don't bother doing it right.\nFilename omitted                                                    Line    74: 0 M2 OBJE\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000001700000017": {
+     "handle": "0000001700000017",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0012",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Media note test: Multimedia link to linked form Gramps style v5.5ish file\nn @XREF:OBJE@ OBJE {1:1}\n+1 FORM <MULTIMEDIA_FORMAT> {1:1} p.48  \n+1 TITL <DESCRIPTIVE_TITLE> {0:1} p.43\n+1 FILE <MULTIMEDIA_FILE_REFERENCE> {1:1} p.47\n+1 <<NOTE_STRUCTURE>> {0:M} p.33"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001800000018": {
+     "handle": "0000001800000018",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0005",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          163
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M3:\n\nCould not import test.jpg                                           Line    82: 1 FILE test.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000001900000019": {
+     "handle": "0000001900000019",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0006",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "SOMETEXT"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "REFN-TYPE"
+     },
+     "_class": "Note"
+    },
+    "0000001a0000001a": {
+     "handle": "0000001a0000001a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0013",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Media note test: Multimedia link to linked form v5.5.1 file\nn @XREF:OBJE@ OBJE {1:1}\n+1 FILE <MULTIMEDIA_FILE_REFN> {1:M} p.54\n+2 FORM <MULTIMEDIA_FORMAT> {1:1} p.54\n+3 TYPE <SOURCE_MEDIA_TYPE> {0:1} p.62 \n+2 TITL <DESCRIPTIVE_TITLE> {0:1} p.48\n+1 REFN <USER_REFERENCE_NUMBER> {0:M} p.63, 64  >> note?\n+2 TYPE <USER_REFERENCE_TYPE> {0:1} p.64\n+1 RIN <AUTOMATED_RECORD_ID> {0:1} p.43 >> Attribute ID?\n+1 <<NOTE_STRUCTURE>> {0:M} p.37\n+1 <<SOURCE_CITATION>> {0:M} p.39\n+1 <<CHANGE_DATE>> {0:1} p.31"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001c0000001c": {
+     "handle": "0000001c0000001c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0007",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "who shall remain un-named"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 21,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001e0000001e": {
+     "handle": "0000001e0000001e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0008",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          163
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M4:\n\nCould not import test.jpg                                           Line    88: 1 FILE test.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000001f0000001f": {
+     "handle": "0000001f0000001f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0009",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "A fine gentelman was he, upstanding in his community and a great believer in the testing of open source software."
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002000000020": {
+     "handle": "0000002000000020",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0015",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "A note on the FTM media, to see how this integrates...  The DATE line is bad; it doesnt follow Gedcom standard at all, and includes the time.\nThe TEXT line comes from the FTM media description.  This is the media Note."
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002100000021": {
+     "handle": "0000002100000021",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0016",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Multimedia link to linked form FTM style\nn @XREF:OBJE@ OBJE {1:1}\n+1 FILE <MULTIMEDIA_FILE_REFN> {1:M} p.54\n+2 TITL <DESCRIPTIVE_TITLE> {0:1} p.43\n+2 DATE text string from media page, sometimes populated from exif \"mm/dd/yyyy hh:mn:ss AM\"\n+2 TEXT text string from FTM media description sometimes populated from exif comments\n+1 <<NOTE_STRUCTURE>> {0:M} p.33"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002200000022": {
+     "handle": "0000002200000022",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0017",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          163
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M5:\n\nCould not import test.jpg                                           Line   103: 1 FILE test.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000002300000023": {
+     "handle": "0000002300000023",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0019",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "SOMETEXT"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "REFN-TYPE"
+     },
+     "_class": "Note"
+    },
+    "0000002400000024": {
+     "handle": "0000002400000024",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0020",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Multimedia link to linked form v5.5.1 with two files"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 17,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002600000026": {
+     "handle": "0000002600000026",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0021",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "A source who shall remain un-named"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 21,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002800000028": {
+     "handle": "0000002800000028",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0022",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          588
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M6:\n\nCould not import test.jpg                                           Line   111: 1 FILE test.jpg\nMultiple FILE in a single OBJE ignored                              Line   115: 1 FILE test1.jpg\nSkipped subordinate line                                            Line   116: 2 FORM jpeg\nSkipped subordinate line                                            Line   117: 3 TYPE photo\nSkipped subordinate line                                            Line   118: 2 TITL Multimedia link to linked form v5.5.1 with two files(2)\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000002900000029": {
+     "handle": "0000002900000029",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0023",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          182
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into OBJE (multi-media object) Gramps ID M8:\n\nCould not import No_path_No_Title_NoForm.jpg                        Line   138: 1 FILE No_path_No_Title_NoForm.jpg\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    }
+   },
+   "Tag": {},
+   "Citation": {
+    "0000001d0000001d": {
+     "handle": "0000001d0000001d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "C0000",
+     "media_list": [],
+     "note_list": [
+      "0000001c0000001c"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "source_handle": "0000001b0000001b",
+     "page": "",
+     "confidence": 0,
+     "attribute_list": [],
+     "_class": "Citation"
+    },
+    "0000002700000027": {
+     "handle": "0000002700000027",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "C0001",
+     "media_list": [],
+     "note_list": [
+      "0000002600000026"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       7,
+       6,
+       2014,
+       false
+      ],
+      "text": "7 JUN 2014",
+      "sortval": 2456816,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "source_handle": "0000002500000025",
+     "page": "77, 78 discussion of multimedia link with two files",
+     "confidence": 4,
+     "attribute_list": [],
+     "_class": "Citation"
+    }
+   }
+  },
+  "researcher": {
+   "street": "",
+   "locality": "",
+   "city": "",
+   "county": "",
+   "state": "",
+   "country": "",
+   "postal": "",
+   "phone": "",
+   "name": "",
+   "addr": "",
+   "email": "",
+   "_class": "Researcher"
+  },
+  "default_person_handle": null,
+  "mediapath": null,
+  "name_groups": {},
+  "bookmarks": {
+   "": [],
+   "family_": [],
+   "event_": [],
+   "place_": [],
+   "source_": [],
+   "citation_": [],
+   "repo_": [],
+   "media_": [],
+   "note_": []
+  }
+ },
+ "export": "0 HEAD\n1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n1 DATE 9 APR 2026\n2 TIME 00:00:00\n1 SUBM @SUBM@\n1 FILE $OUT\n1 COPR Copyright (c) 2026 .\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 LANG English\n0 @SUBM@ SUBM\n1 NAME\n0 @I0001@ INDI\n1 NAME The /Tester/\n2 TYPE birth\n2 GIVN The\n2 SURN Tester\n1 BIRT\n2 TYPE Birth of the Tester\n2 DATE 2 OCT 1864\n2 NOTE @N0000@\n1 OBJE @O0000@\n1 OBJE @M1@\n1 OBJE @M3@\n1 OBJE @M4@\n1 OBJE @O0001@\n1 OBJE @M5@\n1 OBJE @M6@\n1 OBJE @O0000@\n1 OBJE @O0002@\n1 OBJE @M7@\n1 OBJE @M8@\n1 WWW http:\\\\obje.form.on_person.org\n1 NOTE @N0001@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @S0001@ SOUR\n1 TITL The Testers personal files\n1 AUTH The Tester\n1 PUBL Name: Tester Publishing Operations, Inc.; Location: OSF world\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @S0002@ SOUR\n1 TITL A Great Photographer\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @N0000@ NOTE http:\\\\obje.form.on_event.org\n0 @N0001@ NOTE Records not imported into INDI (individual) Gramps ID I0001:\n1 CONT \n1 CONT Could not import test_emb_55.jpg                                    Lin\n1 CONC e    18: 1 OBJE \n1 CONT Could not import test_emb_551.jpg                                   Lin\n1 CONC e    26: 1 OBJE \n1 CONT Could not import test_emb_55.jpg                                    Lin\n1 CONC e    34: 1 OBJE \n1 CONT \n0 @N0002@ NOTE SOMETEXT\n0 @N0003@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M1:\n1 CONT \n1 CONT Tag recognized but not supported                                    Lin\n1 CONC e    58: 1 BLOB \n1 CONT                                                                         \n1 CONC                .HM.......k.1..F.jwA.Dzzzzw............A....1.........0U.\n1 CONC 66..E.8\n1 CONT                                                                         \n1 CONC                .......A..k.a6.A.......A..k.........../6....G.......0../.\n1 CONC .U.....\n1 CONT                                                                         \n1 CONC                .w1/m........HC0..../...zzzzzzzz..5zzk..AnA..U..W6U....2r\n1 CONC RrRrRrR\n1 CONT                                                                         \n1 CONC                .Dw...............k.1.......1..A...5ykE/zzzx/.g//.Hxzk6/.\n1 CONC Tzy/.k1\n1 CONT                                                                         \n1 CONC                /Dw/.Tvz.E5zzUE9/kHz.Tw2/DzzzEEA.kE2zk5yzk2/zzs21.U2/Dw/.\n1 CONC Tw/.Tzy\n1 CONT                                                                         \n1 CONC                /.fy/.HzzkHzzzo21Ds00.E2.UE2.U62/.k./Ds0.UE0/Do0..E8/UE2.\n1 CONC U62.U9w\n1 CONT                                                                         \n1 CONC                /.Tx/.20.jg2/jo2..9u/.0U.6A.zk\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    66: 1 OBJE @@M2@@\n1 CONT Filename omitted                                                    Lin\n1 CONC e    55: 0 M1 OBJE\n1 CONT \n0 @N0004@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M2:\n1 CONT \n1 CONT Tag recognized but not supported                                    Lin\n1 CONC e    77: 1 BLOB \n1 CONT                                                                         \n1 CONC                67890gramps doesn't do this anyway, so don't bother doin\n1 CONC g it right.\n1 CONT Filename omitted                                                    Lin\n1 CONC e    74: 0 M2 OBJE\n1 CONT \n0 @N0005@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M3:\n1 CONT \n1 CONT Could not import test.jpg                                           Lin\n1 CONC e    82: 1 FILE test.jpg\n1 CONT \n0 @N0006@ NOTE SOMETEXT\n0 @N0007@ NOTE who shall remain un-named\n0 @N0008@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M4:\n1 CONT \n1 CONT Could not import test.jpg                                           Lin\n1 CONC e    88: 1 FILE test.jpg\n1 CONT \n0 @N0009@ NOTE A fine gentelman was he, upstanding in his community and a great be\n1 CONC liever in the testing of open source software.\n0 @N0010@ NOTE Media note test: Multimedia link embedded form v5.5\n1 CONT n OBJE {1:1} p.55\n1 CONT +1 FORM <MULTIMEDIA_FORMAT> {1:1} p.48\n1 CONT +1 TITL <DESCRIPTIVE_TITLE> {0:1} p.43\n1 CONT +1 FILE <MULTIMEDIA_FILE_REFERENCE> {1:1} p.47\n1 CONT +1 <<NOTE_STRUCTURE>> {0:M} p.33\n0 @N0011@ NOTE Media note test: Multimedia link to linked form v5.5 blob\n1 CONT n @@XREF:OBJE@@ OBJE {1:1}\n1 CONT +1 FORM <MULTIMEDIA_FORMAT> {1:1} p.48  \n1 CONT +1 TITL <DESCRIPTIVE_TITLE> {0:1} p.43\n1 CONT +1 <<NOTE_STRUCTURE>> {0:M} p.33\n1 CONT +1 BLOB {1:1}\n1 CONT +2 CONT <ENCODED_MULTIMEDIA_LINE> {1:M} p.43\n1 CONT +1 OBJE @@<XREF:OBJE>@@ /* chain to continued object */ {0:1} p.26\n1 CONT +1 REFN <USER_REFERENCE_NUMBER> {0:M} p.55\n1 CONT +2 TYPE <USER_REFERENCE_TYPE> {0:1} p.55\n1 CONT +1 RIN <AUTOMATED_RECORD_ID> {0:1} p.38\n1 CONT +1 <<CHANGE_DATE>> {0:1} p.29\n0 @N0012@ NOTE Media note test: Multimedia link to linked form Gramps style v5.5is\n1 CONC h file\n1 CONT n @@XREF:OBJE@@ OBJE {1:1}\n1 CONT +1 FORM <MULTIMEDIA_FORMAT> {1:1} p.48  \n1 CONT +1 TITL <DESCRIPTIVE_TITLE> {0:1} p.43\n1 CONT +1 FILE <MULTIMEDIA_FILE_REFERENCE> {1:1} p.47\n1 CONT +1 <<NOTE_STRUCTURE>> {0:M} p.33\n0 @N0013@ NOTE Media note test: Multimedia link to linked form v5.5.1 file\n1 CONT n @@XREF:OBJE@@ OBJE {1:1}\n1 CONT +1 FILE <MULTIMEDIA_FILE_REFN> {1:M} p.54\n1 CONT +2 FORM <MULTIMEDIA_FORMAT> {1:1} p.54\n1 CONT +3 TYPE <SOURCE_MEDIA_TYPE> {0:1} p.62 \n1 CONT +2 TITL <DESCRIPTIVE_TITLE> {0:1} p.48\n1 CONT +1 REFN <USER_REFERENCE_NUMBER> {0:M} p.63, 64  >> note?\n1 CONT +2 TYPE <USER_REFERENCE_TYPE> {0:1} p.64\n1 CONT +1 RIN <AUTOMATED_RECORD_ID> {0:1} p.43 >> Attribute ID?\n1 CONT +1 <<NOTE_STRUCTURE>> {0:M} p.37\n1 CONT +1 <<SOURCE_CITATION>> {0:M} p.39\n1 CONT +1 <<CHANGE_DATE>> {0:1} p.31\n0 @N0014@ NOTE Media note test: Multimedia link embedded form v5.5.1\n1 CONT This note is not in the 5.5.1 spec, but is an obvious extrapolation fro\n1 CONC m 5.5.\n1 CONT n OBJE\n1 CONT +1 FILE <MULTIMEDIA_FILE_REFN> {1:M} p.54\n1 CONT +2 FORM <MULTIMEDIA_FORMAT> {1:1} p.54\n1 CONT +3 MEDI <SOURCE_MEDIA_TYPE> {0:1} p.62\n1 CONT +1 TITL <DESCRIPTIVE_TITLE> {0:1} p.48\n0 @N0015@ NOTE A note on the FTM media, to see how this integrates...  The DATE li\n1 CONC ne is bad; it doesnt follow Gedcom standard at all, and includes the tim\n1 CONC e.\n1 CONT The TEXT line comes from the FTM media description.  This is the media N\n1 CONC ote.\n0 @N0016@ NOTE Multimedia link to linked form FTM style\n1 CONT n @@XREF:OBJE@@ OBJE {1:1}\n1 CONT +1 FILE <MULTIMEDIA_FILE_REFN> {1:M} p.54\n1 CONT +2 TITL <DESCRIPTIVE_TITLE> {0:1} p.43\n1 CONT +2 DATE text string from media page, sometimes populated from exif \"mm/d\n1 CONC d/yyyy hh:mn:ss AM\"\n1 CONT +2 TEXT text string from FTM media description sometimes populated fro\n1 CONC m exif comments\n1 CONT +1 <<NOTE_STRUCTURE>> {0:M} p.33\n0 @N0017@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M5:\n1 CONT \n1 CONT Could not import test.jpg                                           Lin\n1 CONC e   103: 1 FILE test.jpg\n1 CONT \n0 @N0018@ NOTE Multimedia embedded 2nd copy v5.5\n0 @N0019@ NOTE SOMETEXT\n0 @N0020@ NOTE Multimedia link to linked form v5.5.1 with two files\n0 @N0021@ NOTE A source who shall remain un-named\n0 @N0022@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M6:\n1 CONT \n1 CONT Could not import test.jpg                                           Lin\n1 CONC e   111: 1 FILE test.jpg\n1 CONT Multiple FILE in a single OBJE ignored                              Lin\n1 CONC e   115: 1 FILE test1.jpg\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   116: 2 FORM jpeg\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   117: 3 TYPE photo\n1 CONT Skipped subordinate line                                            Lin\n1 CONC e   118: 2 TITL Multimedia link to linked form v5.5.1 with two files(2)\n1 CONT \n0 @N0023@ NOTE Records not imported into OBJE (multi-media object) Gramps ID M8:\n1 CONT \n1 CONT Could not import No_path_No_Title_NoForm.jpg                        Lin\n1 CONC e   138: 1 FILE No_path_No_Title_NoForm.jpg\n1 CONT \n0 @M1@ OBJE\n1 FILE $MEDIA/\n2 TITL Multimedia link to linked form v5.5 blob\n1 REFN Ref12345M1\n1 RIN ID09876M1\n1 NOTE @N0011@\n1 NOTE @N0003@\n1 CHAN\n2 DATE 22 MAY 1987\n3 TIME 13:58:11\n0 @M2@ OBJE\n1 FILE $MEDIA/\n2 TITL 2nd blob Multimedia link to linked form v5.5 blob\n1 NOTE @N0004@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @M3@ OBJE\n1 FILE $MEDIA/test.jpg\n2 FORM jpg\n2 TITL Multimedia link to linked form Gramps style v5.5ish file\n1 NOTE @N0012@\n1 NOTE @N0005@\n1 CHAN\n2 DATE 23 MAY 1987\n3 TIME 14:48:01\n0 @M4@ OBJE\n1 FILE $MEDIA/test.jpg\n2 FORM jpg\n2 TITL Multimedia link to linked form v5.5.1 file\n1 REFN Ref1234567M4\n1 RIN ID098765M4\n1 NOTE @N0013@\n1 NOTE @N0008@\n1 SOUR @S0002@\n2 QUAY 0\n2 DATA\n3 TEXT who shall remain un-named\n1 CHAN\n2 DATE 24 MAY 1987\n3 TIME 14:38:01\n0 @M5@ OBJE\n1 FILE $MEDIA/test.jpg\n2 FORM jpg\n2 TITL Multimedia link to linked form FTM style file\n1 NOTE @N0009@\n1 NOTE @N0015@\n1 NOTE @N0016@\n1 NOTE @N0017@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @M6@ OBJE\n1 FILE $MEDIA/test.jpg\n2 FORM jpg\n2 TITL Multimedia link to linked form v5.5.1 with two files(1)\n1 REFN Ref1234567M6\n1 RIN ID098765M6\n1 NOTE @N0020@\n1 NOTE @N0022@\n1 SOUR @S0001@\n2 PAGE 77, 78 discussion of multimedia link with two files\n2 QUAY 3\n2 DATA\n3 DATE 7 JUN 2014\n3 TEXT A source who shall remain un-named\n1 CHAN\n2 DATE 26 MAY 1987\n3 TIME 14:40:01\n0 @M7@ OBJE\n1 FILE http://s6.postimg.org/8i2erq27l/Preserve_Record_Numbers_Option.png\n2 FORM png\n2 TITL Multimedia link to linked form v5.5.1 with URL\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @M8@ OBJE\n1 FILE $MEDIA/No_path_No_Title_NoForm.jpg\n2 FORM jpg\n2 TITL No_path_No_Title_NoForm.jpg\n1 NOTE @N0023@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @O0000@ OBJE\n1 FILE $MEDIA/test_emb_55.jpg\n2 FORM jpg\n2 TITL Multimedia link embedded form v5.5\n1 NOTE @N0010@\n1 NOTE @N0018@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @O0001@ OBJE\n1 FILE $MEDIA/test_emb_551.jpg\n2 FORM jpg\n2 TITL Multimedia link embedded form v5.5.1\n1 NOTE @N0014@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @O0002@ OBJE\n1 FILE http://www.geni.com/photo/view?photo_id=6000000001341319061\n2 TITL Multimedia link embedded form v5.5 URL\n1 NOTE @N0018@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 TRLR\n"
+}
