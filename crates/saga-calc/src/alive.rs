@@ -1,6 +1,6 @@
 //! Port of gramps/gen/utils/alive.py: a best guess of whether a person is alive, from the dates of their events and of their family's.
 //!
-//! Deviations (`port/notes.md`, M6): the four preferences are read when a [`ProbablyAlive`] is made, where Gramps caches them at import and `update_constants` refreshes them; `Today()` is the date of `saga_db::clock`, which tests fix as the oracle fixes Gramps' clock; Gramps turns Python's `RuntimeError` (the recursion limit) in the descendant or ancestor scan into a `DatabaseError`, Saga stops at a depth of [`MAX_DEPTH`] generations; the message of that error names the person by Gramps ID until the name displayer is ported; nothing is logged; proxies are not unwrapped (`probably_alive_range` reads the database it is given).
+//! Deviations (`port/notes.md`, M6): the four preferences are read when a [`ProbablyAlive`] is made, where Gramps caches them at import and `update_constants` refreshes them; `Today()` is the date of `saga_db::clock`, which tests fix as the oracle fixes Gramps' clock; Gramps turns Python's `RuntimeError` (the recursion limit) in the descendant or ancestor scan into a `DatabaseError`, Saga stops at a depth of [`MAX_DEPTH`] generations; the message of that error names the person with the process name displayer, so it must not be called while that displayer is locked; nothing is logged; proxies are not unwrapped (`probably_alive_range` reads the database it is given).
 
 use std::collections::BTreeSet;
 
@@ -615,7 +615,9 @@ impl<'a> ProbablyAlive<'a> {
             return Err(AliveError::Loop(
                 tr("Database error: loop in descendants of %s.").replacen(
                     "%s",
-                    person.gramps_id.as_deref().unwrap_or_default(),
+                    &crate::display_name::displayer()
+                        .display(person)
+                        .unwrap_or_default(),
                     1,
                 ),
             ));
@@ -776,7 +778,9 @@ impl<'a> ProbablyAlive<'a> {
             return Err(AliveError::Loop(
                 tr("Database error: loop in ancestors of %s.").replacen(
                     "%s",
-                    person.gramps_id.as_deref().unwrap_or_default(),
+                    &crate::display_name::displayer()
+                        .display(person)
+                        .unwrap_or_default(),
                     1,
                 ),
             ));
