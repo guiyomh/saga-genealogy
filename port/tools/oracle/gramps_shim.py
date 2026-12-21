@@ -19,6 +19,7 @@ CONFIG_DEFAULTS = {
     "behavior.max-age-prob-alive": 110,
     "preferences.february-29": 0,
     "preferences.age-rounded-year": True,
+    "preferences.family-relation-type": 3,
 }
 
 
@@ -160,3 +161,12 @@ def load_datehandler_package(lang):
     package.get_date_formats = get_date_formats
     package.set_format = set_format
     return package
+
+
+def load_lib(name):
+    """The real gramps/gen/lib/<name>.py, for a module that needs only the stand-ins and other `gramps/gen/lib` modules."""
+    setup()
+    full = f"gramps.gen.lib.{name}"
+    if full in sys.modules:
+        return sys.modules[full]
+    return _load(full, GRAMPS / "gen" / "lib" / f"{name}.py")
