@@ -41,6 +41,9 @@ A unit is one Gramps Python module or one coherent Gramps folder, identified by 
 | Core crates depend on no user interface; the web version comes later, its form (server or WebAssembly) is open | M1 | decided | `port/notes.md`, Framing decisions |
 | User interface framework not chosen yet; no user interface crate before M6 | M1 | decided | `port/notes.md`, Framing decisions |
 | Repository language: English everywhere, except `docs/cadrage.md` (French) | M1 | decided | `port/notes.md`, M1 |
+| Gramps types as Rust enums with a `Custom(String)` variant | M2 | decided | `port/notes.md`, M2 |
+| All 29 date languages ported at M2 | M2 | decided | `port/notes.md`, M2 |
+| Date entries of the Gramps `.po` files copied unchanged into `saga-i18n` | M2 | decided | `port/notes.md`, M2 |
 | Translations: Gramps `po/` files, for genealogy terms and relationship wording | M9 | todo | Not a unit under `gramps/`; tracked here |
 | Gramps example files (`example/`) and test data as Saga fixtures | M3 | todo | Not a unit under `gramps/`; tracked here |
 

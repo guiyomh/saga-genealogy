@@ -35,6 +35,12 @@ These deviations from Gramps were decided before the port started. The full reas
 
 ## M2: model and dates
 
+- **Gramps types as Rust enums.** Each `GrampsType` subclass of `gramps/gen/lib` becomes a Rust enum with one variant per Gramps value and a `Custom(String)` variant, with lossless conversion to and from the Gramps integer codes and English strings. This replaces the `GrampsTypeMeta` metaclass and the `_DATAMAP` tables; behaviour is unchanged. Decided by the user on 2026-12-21.
+- **All 29 date languages at M2.** Every `gramps/gen/datehandler/_date_<lang>.py` module stays at M2. Decided by the user on 2026-12-21.
+- **Date translations copied from Gramps.** The crate `saga-i18n` is created at M2, ahead of the architecture table of `docs/cadrage.md`. Only the date entries of the Gramps `po/*.po` files are copied into the repository, unchanged, because the 29 full files weigh 45 MB; a check compares them with `upstream/`. Decided by the user on 2026-12-21.
+- **Gramps modules as oracle.** Pure Python Gramps modules run with `python3` when loaded by file path (`importlib.util.spec_from_file_location`), which skips the `gi` import of `gramps/gen/const.py`. Expected values that do not come from a Gramps test are produced this way.
+- **`gramps/gen/lib/gcalendar.py` → `saga_date::gcalendar`.** Python integers are unbounded; Saga uses `i64`, which covers every date Gramps can store. Python floor division and modulo are reproduced by `fdiv` and `fmod`, and the Persian and Islamic conversions keep the floating point steps of Gramps. The `ValueError` of `french_sdn` and `french_ymd` with `restrict_period` becomes `Err(OutsideRepublicanPeriod)`. Gramps has no test of its own for this module; `crates/saga-date/tests/gcalendar_oracle.rs` compares every calendar, both ways, with Gramps on 3,134 days chosen by `port/tools/oracle/gcalendar_fixture.py`, densely around each calendar's rule changes.
+
 ## M3: Gramps XML
 
 ## M4: GEDCOM
