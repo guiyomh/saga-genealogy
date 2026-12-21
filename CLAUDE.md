@@ -18,6 +18,8 @@ Saga ports Gramps 6.0.8 to Rust, 1:1, and gives it a new user interface. The Gra
 
 ## Checks to run before committing
 
+Run `just check`, or by hand:
+
 ```bash
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
@@ -26,4 +28,4 @@ cargo deny check licenses
 python3 port/tools/ledger-check.py
 ```
 
-After adding or removing a Gramps unit to track, run `python3 port/tools/gen-ledger.py`: it adds missing lines and never overwrites the status, deviations or proof of an existing line.
+After adding or removing a Gramps unit to track, run `just ledger-gen` (`python3 port/tools/gen-ledger.py`): it adds missing lines and never overwrites the status, deviations or proof of an existing line.

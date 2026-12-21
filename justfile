@@ -1,0 +1,40 @@
+# Project commands. Run `just` to list them.
+
+# List the recipes
+default:
+    @just --list
+
+# Run every check that CI runs
+check: fmt-check lint test licenses ledger-check
+
+# Format the Rust code
+fmt:
+    cargo fmt --all
+
+# Check the Rust formatting
+fmt-check:
+    cargo fmt --all --check
+
+# Run clippy, warnings as errors
+lint:
+    cargo clippy --workspace --all-targets -- -D warnings
+
+# Run the Rust tests
+test:
+    cargo test --workspace
+
+# Check dependency licenses against the AGPL v3 policy
+licenses:
+    cargo deny check licenses
+
+# Fetch the pinned Gramps release into upstream/ (pass --force to replace it)
+fetch-upstream *args:
+    port/tools/fetch-upstream.sh {{args}}
+
+# Add ledger lines for new Gramps units, keeping existing lines
+ledger-gen:
+    python3 port/tools/gen-ledger.py
+
+# Check the ledger against upstream/
+ledger-check:
+    python3 port/tools/ledger-check.py

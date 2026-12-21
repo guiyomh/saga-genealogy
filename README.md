@@ -16,15 +16,15 @@ Saga is licensed under the GNU Affero General Public License, version 3 ([LICENS
 
 ## Getting started
 
-Requirements: a recent stable Rust toolchain, Python 3, git and [cargo-deny](https://github.com/EmbarkStudios/cargo-deny).
+Requirements: a recent stable Rust toolchain, Python 3, git, [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) and, optionally, [just](https://github.com/casey/just) to run the project commands of the `justfile`.
 
-Fetch the pinned Gramps reference into `upstream/` (it is never committed):
+Fetch the pinned Gramps reference into `upstream/` (it is never committed), with `just fetch-upstream` or:
 
 ```bash
 port/tools/fetch-upstream.sh
 ```
 
-Run the checks that continuous integration runs:
+Run the checks that continuous integration runs, with `just check` or by hand:
 
 ```bash
 cargo fmt --all --check
