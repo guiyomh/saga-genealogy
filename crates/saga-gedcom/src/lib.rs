@@ -18,8 +18,10 @@ pub mod location;
 pub mod mimetypes;
 mod mimetypes_data;
 pub mod options;
-pub mod place;
-pub mod pyconv;
+/// Python's conversions, in `saga-calc`.
+pub use saga_calc::pyconv;
+/// `gramps/gen/utils/place.py`, ported in `saga-calc`.
+pub use saga_calc::utils_place as place;
 
 /// `_(msgid)`: the message in the Gramps locale.
 pub fn tr(msgid: &str) -> String {

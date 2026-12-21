@@ -105,6 +105,15 @@ oracle:
     port/tools/oracle/.venv/bin/python -I port/tools/oracle/sort_fixture.py
     python3 -I port/tools/oracle/relationship_fixture.py
     python3 -I port/tools/oracle/relationship_lang_fixture.py
+    python3 -I port/tools/oracle/filters_fixture.py
+    python3 -I port/tools/oracle/filters_famev_fixture.py
+    python3 -I port/tools/oracle/filters_placesrc_fixture.py
+    python3 -I port/tools/oracle/filters_person_fixture.py
+    python3 -I port/tools/oracle/filters_kin_fixture.py
+    python3 -I port/tools/oracle/proxy_filter_fixture.py
+    python3 -I port/tools/oracle/proxy_refsel_fixture.py
+    python3 -I port/tools/oracle/proxy_private_fixture.py
+    python3 -I port/tools/oracle/proxy_living_fixture.py
     python3 port/tools/oracle/gettext_fixture.py
     python3 -I port/tools/oracle/db_fixture.py
     python3 -I port/tools/oracle/xml_fixture.py

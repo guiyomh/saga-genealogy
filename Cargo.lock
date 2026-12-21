@@ -404,6 +404,7 @@ dependencies = [
  "icu_collator",
  "icu_locale_core",
  "icu_normalizer",
+ "regex",
  "saga-date",
  "saga-db",
  "saga-i18n",
@@ -454,6 +455,7 @@ version = "0.0.0"
 dependencies = [
  "indexmap",
  "regex",
+ "saga-calc",
  "saga-date",
  "saga-db",
  "saga-i18n",
