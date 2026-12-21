@@ -8,10 +8,11 @@ use std::sync::Arc;
 use saga_i18n::Translation;
 
 use crate::date::{Calendar, Date, Dmy, Modifier, NewYear, Quality};
+use crate::date_fr::DateDisplayFR;
 use crate::datehandler::DisplayClass;
 use crate::datestrings::DateStrings;
 use crate::gcalendar;
-use crate::lexeme::{Arg, Lexeme, py_format};
+use saga_i18n::lexeme::{Arg, Lexeme, py_format};
 
 /// Python `datetime.MAXYEAR`.
 const MAXYEAR: i64 = 9999;
@@ -25,11 +26,6 @@ pub const FORMATS: [&str; 6] = [
     "Day Month Year",
     "Day Mon Year",
 ];
-
-/// `formats` of a displayer class.
-pub fn formats_of(_class: DisplayClass) -> &'static [&'static str] {
-    &FORMATS
-}
 
 /// `DateDisplay.newyear`.
 pub const NEWYEAR: [&str; 4] = ["", "Mar1", "Mar25", "Sep1"];
@@ -112,9 +108,9 @@ pub trait DateDisplay: Send {
         "%s B.C.E."
     }
 
-    /// `DateDisplay.formats`.
-    fn formats(&self) -> &[&'static str] {
-        &FORMATS
+    /// `DateDisplay.formats`: the names of the display formats, untranslated. Some languages compute them from the locale's numerical format.
+    fn formats(&self) -> Vec<String> {
+        FORMATS.iter().map(|f| (*f).to_owned()).collect()
     }
 
     fn set_format(&mut self, format: usize) {
@@ -323,8 +319,13 @@ pub trait DateDisplay: Send {
         }
     }
 
-    /// `_display_gregorian`.
+    /// `_display_gregorian`; a language may override it.
     fn display_gregorian(&self, date_val: Dmy, inflect: &str) -> String {
+        self.display_gregorian_base(date_val, inflect)
+    }
+
+    /// `DateDisplay._display_gregorian`, the base class method.
+    fn display_gregorian_base(&self, date_val: Dmy, inflect: &str) -> String {
         let b = self.base();
         self.display_calendar(
             date_val,
@@ -334,14 +335,14 @@ pub trait DateDisplay: Send {
         )
     }
 
-    /// `_display_julian`: as Gregorian.
+    /// `_display_julian`. Gramps binds `_display_julian = _display_swedish = _display_gregorian` in the base class, to the base method: a language that overrides `_display_gregorian` still shows Julian and Swedish dates with the base one.
     fn display_julian(&self, date_val: Dmy, inflect: &str) -> String {
-        self.display_gregorian(date_val, inflect)
+        self.display_gregorian_base(date_val, inflect)
     }
 
-    /// `_display_swedish`: as Gregorian.
+    /// `_display_swedish`: see [`DateDisplay::display_julian`].
     fn display_swedish(&self, date_val: Dmy, inflect: &str) -> String {
-        self.display_gregorian(date_val, inflect)
+        self.display_gregorian_base(date_val, inflect)
     }
 
     fn display_french(&self, date_val: Dmy, inflect: &str) -> String {
@@ -702,5 +703,6 @@ pub fn new_displayer(
         DisplayClass::Base => Box::new(DateDisplayBase(base)),
         DisplayClass::En => Box::new(DateDisplayEn(base)),
         DisplayClass::Gb => Box::new(DateDisplayGB(base)),
+        DisplayClass::Fr => Box::new(DateDisplayFR::new(base)),
     }
 }

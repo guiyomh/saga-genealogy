@@ -14,7 +14,7 @@ use crate::date::{
     Calendar, Date, DateError, DateVal, Dmy, Modifier, NewYear, Quality, SetArgs, today,
 };
 use crate::datestrings::{DateStrings, SWEDISH_SV};
-use crate::lexeme::Lexeme;
+use saga_i18n::lexeme::Lexeme;
 
 const MAX_DAYS: [i64; 12] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const LEAP_DAYS: [i64; 12] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -120,32 +120,46 @@ pub fn julian_valid(day: i64, month: i64, year: Option<i64>) -> bool {
     month_table(table, month).is_some_and(|max| day <= max)
 }
 
-/// `swedish_valid`: the Swedish calendar ran from 1700-03-01 to 1712-02-30 (Julian).
-pub fn swedish_valid(day: i64, month: i64, year: Option<i64>) -> bool {
+/// `swedish_valid`: the Swedish calendar ran from 1700-03-01 to 1712-02-30 (Julian). Gramps compares a missing year (Python `None`) with a tuple, which raises a `TypeError`.
+pub fn swedish_valid(day: i64, month: i64, year: Option<i64>) -> Result<bool, ParseError> {
     let valid_j = julian_valid(day, month, year);
-    let Some(year) = year else { return false };
+    let Some(year) = year else {
+        return Err(ParseError::Python(
+            "TypeError: '>=' not supported between instances of 'tuple' and 'tuple'".to_owned(),
+        ));
+    };
     let t = (year, month, day);
     if ((1700, 2, 29)..(1712, 3, 1)).contains(&t) {
         if t == (1712, 2, 30) {
             // The extra day inserted in 1712, not a valid Julian date.
-            return true;
+            return Ok(true);
         }
-        if valid_j {
-            // The leap day of 1700 was skipped.
-            return t != (1700, 2, 29);
-        }
-        return false;
+        // The leap day of 1700 was skipped.
+        return Ok(valid_j && t != (1700, 2, 29));
     }
-    false
+    Ok(false)
 }
 
-/// `french_valid`: year 1 starts on 22 September 1792.
-pub fn french_valid(_day: i64, _month: i64, year: Option<i64>) -> bool {
-    // Python compares None < 1 and fails; Gramps only calls this with a year here.
-    year.is_some_and(|y| y >= 1)
+/// `french_valid`: year 1 starts on 22 September 1792. Gramps compares a missing year (Python `None`) with 1, which raises a `TypeError`.
+pub fn french_valid(_day: i64, _month: i64, year: Option<i64>) -> Result<bool, ParseError> {
+    match year {
+        Some(y) => Ok(y >= 1),
+        None => Err(ParseError::Python(
+            "TypeError: '<' not supported between instances of 'NoneType' and 'int'".to_owned(),
+        )),
+    }
 }
 
-type Check = fn(i64, i64, Option<i64>) -> bool;
+/// A calendar check of `_dateparser.py`; an error stands for the Python exception it raises.
+type Check = fn(i64, i64, Option<i64>) -> Result<bool, ParseError>;
+
+fn gregorian_check(day: i64, month: i64, year: Option<i64>) -> Result<bool, ParseError> {
+    Ok(gregorian_valid(day, month, year))
+}
+
+fn julian_check(day: i64, month: i64, year: Option<i64>) -> Result<bool, ParseError> {
+    Ok(julian_valid(day, month, year))
+}
 
 /// A table of names to numbers that keeps insertion order, like a Python `dict`.
 #[derive(Debug, Clone, Default)]
@@ -289,7 +303,7 @@ fn get_int(val: Option<&str>) -> Result<i64, ParseError> {
 }
 
 /// `re_longest_first`: an alternation of the keys, longest first, escaped.
-fn re_longest_first(keys: &[String]) -> String {
+pub fn re_longest_first(keys: &[String]) -> String {
     let mut keys: Vec<&String> = keys.iter().collect();
     keys.sort_by_key(|k| std::cmp::Reverse(k.chars().count()));
     format!(
@@ -302,7 +316,7 @@ fn re_longest_first(keys: &[String]) -> String {
 }
 
 /// A Python `re.compile(pattern, flags)` used with `.match`.
-fn re_match(pattern: &str, ignore_case: bool) -> Regex {
+pub fn re_match(pattern: &str, ignore_case: bool) -> Regex {
     RegexBuilder::new(&format!("^(?:{pattern})"))
         .case_insensitive(ignore_case)
         .build()
@@ -388,9 +402,31 @@ enum MonthMap {
     Persian,
 }
 
+/// What a language subclass of Gramps `DateParser` changes. Each hook has an empty default, which is the English base class.
+pub trait ParserLocale {
+    /// The class attributes the subclass redefines (`modifier_to_int`, `quality_to_int`, `bce`…).
+    fn class_tables(&self, _parser: &mut DateParser) {}
+
+    /// What the subclass's `init_strings` does before it calls `DateParser.init_strings`, such as adding month names to `month_to_int`.
+    fn before_init_strings(&self, _parser: &mut DateParser) {}
+
+    /// What the subclass's `init_strings` does after `DateParser.init_strings`, such as replacing regular expressions.
+    fn after_init_strings(&self, _parser: &mut DateParser) {}
+}
+
+/// The English base class: no change.
+pub struct BaseLocale;
+
+impl ParserLocale for BaseLocale {}
+
 impl DateParser {
     /// `DateParser(plocale)`; `dhformat` is `locale_tformat` of the locale.
     pub fn new(dhformat: &str, t: Arc<dyn Translation>) -> Self {
+        Self::new_with(dhformat, t, &BaseLocale)
+    }
+
+    /// A language subclass of `DateParser`, as `locale` describes it.
+    pub fn new_with(dhformat: &str, t: Arc<dyn Translation>, locale: &dyn ParserLocale) -> Self {
         let ds = DateStrings::new(t.as_ref());
         let mut parser = Self {
             dhformat: dhformat.to_owned(),
@@ -520,8 +556,12 @@ impl DateParser {
             patterns: Self::placeholder_patterns(),
             ds,
         };
+        locale.class_tables(&mut parser);
+        // init_strings: the subclass's additions, the prefix tables, the base patterns, the subclass's patterns.
+        locale.before_init_strings(&mut parser);
         parser.init_prefix_tables();
         parser.patterns = parser.init_strings(t.as_ref());
+        locale.after_init_strings(&mut parser);
 
         // `_dhformat_parse`: the order of day, month and year in the numerical format.
         let format_re = Regex::new(r"^(?:.*%(\S).*%(\S).*%(\S).*)")
@@ -730,14 +770,14 @@ impl DateParser {
                 &p.text,
                 &p.text2,
                 MonthMap::Gregorian,
-                Some(gregorian_valid),
+                Some(gregorian_check),
             ),
             Calendar::Julian => self.parse_calendar(
                 text,
                 &p.text,
                 &p.text2,
                 MonthMap::Gregorian,
-                Some(julian_valid),
+                Some(julian_check),
             ),
             Calendar::Hebrew => {
                 self.parse_calendar(text, &p.jtext, &p.jtext2, MonthMap::Hebrew, None)
@@ -803,7 +843,7 @@ impl DateParser {
             if s && julian_valid(d, m, Some(y)) {
                 // A slash year.
             } else if let Some(check) = check {
-                if !check(d, m, Some(y)) {
+                if !check(d, m, Some(y))? {
                     return Ok(SubDate::EMPTY);
                 }
             }
@@ -848,7 +888,7 @@ impl DateParser {
                 slash: s,
             };
             if let Some(check) = check {
-                if !check(d, m, y) {
+                if !check(d, m, y)? {
                     return Ok(SubDate::EMPTY);
                 }
             }
@@ -866,8 +906,8 @@ impl DateParser {
     ) -> Result<SubDate, ParseError> {
         let subparser = subparser.unwrap_or(Calendar::Gregorian);
         let check: Option<Check> = match subparser {
-            Calendar::Gregorian => Some(gregorian_valid),
-            Calendar::Julian => Some(julian_valid),
+            Calendar::Gregorian => Some(gregorian_check),
+            Calendar::Julian => Some(julian_check),
             Calendar::Swedish => Some(swedish_valid),
             Calendar::French => Some(french_valid),
             _ => None,
@@ -888,7 +928,7 @@ impl DateParser {
                 // A slash year.
                 return Ok(SubDate::new(d, m, y + 1, true));
             }
-            if check.is_none_or(|c| c(d, m, Some(y))) {
+            if check.map_or(Ok(true), |c| c(d, m, Some(y)))? {
                 return Ok(SubDate::new(d, m, y, false));
             }
             return Ok(SubDate::EMPTY);
@@ -906,7 +946,7 @@ impl DateParser {
                     "TypeError: 'NoneType' object is not callable".to_owned(),
                 ));
             };
-            return Ok(if check(d, m, Some(y)) {
+            return Ok(if check(d, m, Some(y))? {
                 SubDate::new(d, m, y, false)
             } else {
                 SubDate::EMPTY
@@ -921,7 +961,7 @@ impl DateParser {
                 .map_or(0, |i| i64::try_from(i + 1).unwrap_or(0));
             let y = get_int(g(5))?;
             if let Some(check) = check {
-                if !check(d, m, Some(y)) {
+                if !check(d, m, Some(y))? {
                     return Ok(SubDate::EMPTY);
                 }
             }
@@ -996,7 +1036,7 @@ impl DateParser {
                 }
             }
             if let Some(check) = check {
-                if !check(d, m, Some(y)) {
+                if !check(d, m, Some(y))? {
                     return Ok(SubDate::EMPTY);
                 }
             }

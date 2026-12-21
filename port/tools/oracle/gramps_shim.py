@@ -52,20 +52,51 @@ class _EnglishTranslation:
         # GrampsTranslations.lexgettext on an untranslated catalogue.
         variants = self.sgettext(msgid, context).split("|")
         if len(variants) > 1:
-            from gramps.gen.utils.grampstranslation import Lexeme
+            from gramps.gen.utils.grampstranslation import Lexeme  # noqa: PLC0415
 
             return Lexeme([v.split("=") for v in variants])
         return variants[0]
 
 
 class _Locale:
-    """Stand-in for GrampsLocale: an English catalogue for any locale name."""
+    """Stand-in for GrampsLocale: an English catalogue for any locale name, unless a translation is given."""
 
     translation = _EnglishTranslation()
 
-    def __init__(self, lang="C", **kwargs):
+    def __init__(self, lang="C", translation=None, **kwargs):
         self.lang = lang
         self.calendar = lang
+        if translation is not None:
+            self.translation = translation
+
+
+_TRANSLATIONS = {}
+
+
+def translation_for(code):
+    """The real Gramps translation for a catalogue code such as "fr": upstream/po/<code>.po compiled with GNU msgfmt, as Gramps' setup.py does, and read with GrampsTranslations."""
+    if code in _TRANSLATIONS:
+        return _TRANSLATIONS[code]
+    import subprocess
+    import tempfile
+
+    load_datehandler()
+    translations = sys.modules["gramps.gen.utils.grampstranslation"]
+    with tempfile.TemporaryDirectory() as tmp:
+        mo = Path(tmp) / f"{code}.mo"
+        subprocess.run(["msgfmt", str(ROOT / "upstream" / "po" / f"{code}.po"), "-o", str(mo)], check=True)
+        with mo.open("rb") as fp:
+            _TRANSLATIONS[code] = translations.GrampsTranslations(fp)
+    return _TRANSLATIONS[code]
+
+
+def load_language(code):
+    """The real gramps/gen/datehandler/_date_<code>.py, which registers its classes in _datehandler."""
+    load_datehandler()
+    name = f"gramps.gen.datehandler._date_{code}"
+    if name in sys.modules:
+        return sys.modules[name]
+    return _load(name, GRAMPS / "gen" / "datehandler" / f"_date_{code}.py")
 
 
 def _package(name, path):
@@ -115,13 +146,8 @@ def load_datehandler():
     constfunc = types.ModuleType("gramps.gen.constfunc")
     constfunc.win = lambda: False
     sys.modules["gramps.gen.constfunc"] = constfunc
-    translation_module = types.ModuleType("gramps.gen.utils.grampstranslation")
-    sys.modules["gramps.gen.utils.grampstranslation"] = translation_module
-    source = (GRAMPS / "gen" / "utils" / "grampstranslation.py").read_text(encoding="utf-8")
-    # Only the Lexeme class is needed; the rest imports the GTK-free gettext machinery too.
-    start = source.index("class Lexeme(str):")
-    end = source.index("class GrampsTranslations(")
-    exec(compile("import collections\n" + source[start:end], "grampstranslation.py", "exec"), translation_module.__dict__)
+    # grampstranslation.py needs only the Python standard library.
+    _load("gramps.gen.utils.grampstranslation", GRAMPS / "gen" / "utils" / "grampstranslation.py")
     const = sys.modules["gramps.gen.const"]
     const.GRAMPS_LOCALE = _Locale("C")
     for name in ("_datestrings", "_dateparser", "_datedisplay", "_datehandler"):

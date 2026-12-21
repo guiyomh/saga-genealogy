@@ -1,10 +1,8 @@
-//! Port of `Lexeme` and `GrampsTranslations.lexgettext` from gramps/gen/utils/grampstranslation.py, and of the subset of Python `str.format` that the date formats use.
-//!
-//! These belong with the translations; they live here until the `saga-i18n` catalogues land, and move there then (see `port/notes.md`, M2).
+//! Port of `Lexeme` and `GrampsTranslations.lexgettext` from gramps/gen/utils/grampstranslation.py, and of the subset of Python `str.format` that translated formats use with lexemes.
 
 use std::fmt;
 
-use saga_i18n::Translation;
+use crate::Translation;
 
 /// A word with its inflected forms, such as a month name in each grammatical case. Used as a string, it is its first form.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]

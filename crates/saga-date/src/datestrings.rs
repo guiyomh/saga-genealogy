@@ -4,7 +4,7 @@
 
 use saga_i18n::Translation;
 
-use crate::lexeme::{Lexeme, lexgettext};
+use saga_i18n::lexeme::{Lexeme, lexgettext};
 
 /// `DateStrings`.
 #[derive(Debug, Clone)]

@@ -21,6 +21,8 @@ pub enum DisplayClass {
     En,
     /// `DateDisplayGB`.
     Gb,
+    /// `DateDisplayFR`, with `DateParserFR`.
+    Fr,
 }
 
 /// The locale strings of `_datehandler.py`: (names, date format, has a parser and displayer of its own).
@@ -42,6 +44,12 @@ const LOCALES: &[(&[&str], &str, Option<DisplayClass>)] = &[
         &["en_US", "en", "English_United States"],
         "%m/%d/%Y",
         Some(DisplayClass::En),
+    ),
+    // gramps/gen/datehandler/_date_fr.py
+    (
+        &crate::date_fr::LOCALES,
+        crate::date_fr::TFORMAT,
+        Some(DisplayClass::Fr),
     ),
 ];
 
@@ -113,7 +121,17 @@ pub fn make_displayer(lang: &str, format: usize, t: Arc<dyn Translation>) -> Box
 
 /// A date parser for a locale, like `LANG_TO_PARSER[LANG]` (or `[LANG_SHORT]`, or `["C"]`) with `plocale` for that locale.
 pub fn make_parser(lang: &str, t: Arc<dyn Translation>) -> DateParser {
-    DateParser::new(dhformat_for(lang), t)
+    let (lang_full, short) = lang_and_short(lang);
+    let class = [lang_full.as_str(), short.as_str()]
+        .into_iter()
+        .find(|l| has_parser(l))
+        .and_then(display_class);
+    match class {
+        Some(DisplayClass::Fr) => {
+            DateParser::new_with(dhformat_for(lang), t, &crate::date_fr::ParserFR)
+        }
+        _ => DateParser::new(dhformat_for(lang), t),
+    }
 }
 
 struct Handlers {
@@ -197,14 +215,8 @@ pub fn set_format(value: usize) {
 
 /// `_dateutils.get_date_formats`: the names of the display formats, translated.
 pub fn get_date_formats(flocale: &dyn Translation) -> Vec<String> {
-    let lang = lang();
-    let class = display_class(&lang)
-        .or_else(|| display_class(&lang_and_short(&lang).1))
-        .unwrap_or(DisplayClass::En);
-    datedisplay::formats_of(class)
-        .iter()
-        .map(|f| flocale.sgettext(f, ""))
-        .collect()
+    let formats = make_displayer(&lang(), 0, Arc::new(saga_i18n::English)).formats();
+    formats.iter().map(|f| flocale.sgettext(f, "")).collect()
 }
 
 /// `_dateutils.get_date_valid` for a date.

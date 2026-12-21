@@ -1,13 +1,13 @@
 //! Port of the English cases of gramps/gen/datehandler/test: `datestrings_test.py`, `dateparser_test.py`, `datedisplay_test.py` and `datehandler_test.py`.
 //!
-//! The Russian cases of these files (`DateDisplayInflectionsTestRU`, `Test_generate_variants`, the Russian assertions of `DateParserTest` and `DateStringsTest`) and the other languages of `DateHandlerTest` come with the port of `_date_ru.py` and the other language modules (see the ledger).
+//! `DateHandlerTest` runs for the ported languages: English and French so far. The Russian cases of these files (`DateDisplayInflectionsTestRU`, `Test_generate_variants`, the Russian assertions of `DateParserTest` and `DateStringsTest`) and the other languages of `DateHandlerTest` come with the port of `_date_ru.py` and the other language modules (see the ledger).
 
 use std::sync::Arc;
 
 use saga_date::date::{Calendar, Date, DateVal, Modifier, NewYear, Quality, SetArgs};
 use saga_date::datehandler::{make_displayer, make_parser};
 use saga_date::datestrings::DateStrings;
-use saga_i18n::English;
+use saga_i18n::{Catalogue, English, Translation};
 
 mod date_strings_test {
     use super::*;
@@ -179,7 +179,13 @@ mod date_handler_test {
     use super::*;
 
     /// The locales with an English handler, as `LANG_TO_PARSER` keys that are in `_LOCALE_NAMES`.
-    const LANGUAGES: [&str; 3] = ["en_GB", "en_US", "en"];
+    /// The ported languages, as `LANG_TO_PARSER` keys that are in `_LOCALE_NAMES`, with their catalogue (English is untranslated).
+    const LANGUAGES: [(&str, Option<&str>); 4] = [
+        ("en_GB", None),
+        ("en_US", None),
+        ("en", None),
+        ("fr_FR", Some("fr")),
+    ];
 
     fn set(
         date: &mut Date,
@@ -201,10 +207,14 @@ mod date_handler_test {
 
     /// `__base_test_all_languages`: each date, displayed and parsed back in each language, is the same date.
     fn base_test_all_languages(dates: &[Date]) {
-        for language in LANGUAGES {
+        for (language, catalogue) in LANGUAGES {
+            let t: Arc<dyn Translation> = match catalogue {
+                Some(code) => Catalogue::for_language(code).expect("catalogue"),
+                None => Arc::new(English),
+            };
             // `setUp`: config.set("preferences.date-format", 0).
-            let displayer = make_displayer(language, 0, Arc::new(English));
-            let parser = make_parser(language, Arc::new(English));
+            let displayer = make_displayer(language, 0, t.clone());
+            let parser = make_parser(language, t);
             for test_date in dates {
                 let datestr = displayer.display(test_date);
                 let new_date = parser.parse(&datestr);

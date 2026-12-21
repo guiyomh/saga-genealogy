@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 mod catalogue;
+pub mod lexeme;
 pub mod plural;
 
 use std::sync::{Arc, RwLock};
