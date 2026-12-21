@@ -241,18 +241,28 @@ fn records(trans: &DbTxn) -> Value {
 
 #[test]
 fn session_matches_gramps() {
+    check_session(DbGeneric::new());
+}
+
+/// The same session over SQLite, whose orders the memory storage emulates.
+#[test]
+fn session_on_sqlite_matches_gramps() {
+    let storage = saga_db::sqlite::SqliteStorage::in_memory().unwrap();
+    check_session(DbGeneric::with_storage(Box::new(storage)));
+}
+
+fn check_session(mut db: DbGeneric) {
     let data = oracle();
     let session = &data["session"];
     id::set_det_id(true);
     clock::set_fixed(Some(FIXED_TIME));
-    let mut db = DbGeneric::new();
     let mut trans = db.transaction_begin("session", false);
     let mut transactions = Vec::new();
     let mut failures = Vec::new();
     for (i, op) in session["ops"].as_array().expect("ops").iter().enumerate() {
         if op["op"] == "new_transaction" {
             transactions.push(records(&trans));
-            db.transaction_commit(&mut trans);
+            db.transaction_commit(&mut trans).unwrap();
             trans = db.transaction_begin(
                 op["msg"].as_str().expect("msg"),
                 op["batch"].as_bool().expect("batch"),
@@ -321,7 +331,7 @@ fn place_import_matches_gramps() {
     importer
         .generate_hierarchy(&mut db, &mut trans)
         .expect("generate_hierarchy");
-    db.transaction_commit(&mut trans);
+    db.transaction_commit(&mut trans).unwrap();
     assert_eq!(dump(&db), case["dump"]);
 }
 
@@ -413,6 +423,6 @@ fn make_unknown_matches_gramps() {
             other => panic!("unknown step {other}"),
         }
     }
-    db.transaction_commit(&mut trans);
+    db.transaction_commit(&mut trans).unwrap();
     assert_eq!(dump(&db), case["dump"]);
 }

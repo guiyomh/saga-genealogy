@@ -406,7 +406,7 @@ pub fn import_data(
     import_bytes(database, &filename, &data, change, options)
 }
 
-/// `GrampsParser(...).parse`, on the content of a file, compressed or not: the import of `importData` once the file is read. On failure the database is left as it was.
+/// `GrampsParser(...).parse`, on the content of a file, compressed or not: the import of `importData` once the file is read. On failure the transaction is rolled back and the database is left as it was.
 pub fn import_bytes(
     database: &mut DbGeneric,
     filename: &str,
@@ -415,7 +415,6 @@ pub fn import_bytes(
     options: &ImportOptions,
 ) -> Result<ImportInfo, ImportError> {
     let data = &decompress(filename, data)?;
-    let backup = database.clone();
     let read_only = database.readonly;
     database.readonly = false;
     let result = GrampsParser::new(database, change, options).parse(data);
@@ -423,7 +422,7 @@ pub fn import_bytes(
     match result {
         Ok(info) => Ok(info),
         Err(err) => {
-            *database = backup;
+            database.transaction_abort(&mut saga_db::DbTxn::new("", true));
             Err(match err {
                 ImportError::Read(_, msg) => ImportError::Read(
                     tr("Error reading %s").replace("%s", filename),
@@ -1014,7 +1013,9 @@ impl<'a> GrampsParser<'a> {
         }
         self.fix_not_instantiated().map_err(fail_to_error)?;
         self.fix_families().map_err(fail_to_error)?;
-        self.db.transaction_commit(&mut self.trans);
+        self.db
+            .transaction_commit(&mut self.trans)
+            .map_err(|err| ImportError::Uncaught(err.to_string()))?;
         Ok(self.info)
     }
 

@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use flate2::read::GzDecoder;
 use saga_db::file::FileEnv;
 use saga_db::generic::DbGeneric;
+use saga_db::sqlite::SqliteStorage;
 use saga_db::{clock, dump::dump, id};
 use saga_xml::exportxml::{ExportError, GrampsXmlWriter, VERSION, export_data};
 use saga_xml::importxml::{ImportOptions, import_bytes};
@@ -62,11 +63,15 @@ fn options() -> ImportOptions {
 
 /// Import a fixture's source file as the oracle did: new database, handles from 1, fixed clock.
 fn import(name: &str) -> (DbGeneric, String) {
+    import_into(name, DbGeneric::new())
+}
+
+/// [`import`] into the database given.
+fn import_into(name: &str, mut db: DbGeneric) -> (DbGeneric, String) {
     id::set_det_id(true);
     clock::set_fixed(Some(FIXED_TIME));
     let path = source(name);
     let data = std::fs::read(&path).unwrap();
-    let mut db = DbGeneric::new();
     let result = match import_bytes(
         &mut db,
         &path.to_string_lossy(),
@@ -254,4 +259,57 @@ fn export_data_writes_files() {
         Err(ExportError::Write(..))
     ));
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// The storage oracle (M5): every fixture imported into a `.saga` file, closed and opened again, gives Gramps' database dump and Gramps' export.
+#[test]
+fn saved_trees_match_gramps() {
+    let dir = std::env::temp_dir().join(format!(
+        "saga-xml-saved-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut failures = Vec::new();
+    for name in fixture_names() {
+        let path = dir.join(format!("{name}.saga"));
+        let db = DbGeneric::with_storage(Box::new(SqliteStorage::create(&path).unwrap()));
+        let (mut db, result) = import_into(&name, db);
+        db.close().unwrap();
+        let db = DbGeneric::with_storage(Box::new(SqliteStorage::open(&path, false).unwrap()));
+        let oracle: Value = serde_json::from_slice(&gunzip(
+            &root().join(format!("crates/saga-xml/tests/data/{name}.json.gz")),
+        ))
+        .unwrap();
+        if oracle["result"] != "ok" || result != "ok" {
+            failures.push(format!(
+                "{name}: Saga {result}, Gramps {}",
+                oracle["result"]
+            ));
+            continue;
+        }
+        if let Some(d) = first_diff("", &dump(&db), &oracle["dump"]) {
+            failures.push(format!("{name}: {d}"));
+        }
+        let export = String::from_utf8(gunzip(
+            &root().join(format!("crates/saga-xml/tests/data/{name}.gramps.gz")),
+        ))
+        .unwrap();
+        match GrampsXmlWriter::new(&db, 0, false, VERSION).write_xml_data() {
+            Ok(xml) => {
+                if let Some(d) = first_line_diff(&xml, &export) {
+                    failures.push(format!("{name}: export {d}"));
+                }
+            }
+            Err(e) => failures.push(format!("{name}: export {e:?}")),
+        }
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(
+        failures.is_empty(),
+        "{} failures:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
 }
