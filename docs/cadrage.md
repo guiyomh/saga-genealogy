@@ -40,6 +40,8 @@ Saga commence par le généalogiste seul sur son ordinateur. Mais le moteur (don
 
 L'interface ne reprend ni le code ni la disposition de Gramps. Elle s'inspire de l'ergonomie de Heredis : une fiche individu centrale, la navigation par la famille proche, la saisie rapide, des vues d'arbre lisibles, une recherche immédiate. On ne copie ni le code ni l'apparence de Heredis, qui est un logiciel fermé : on s'inspire des usages, on dessine notre propre interface.
 
+Décision (2026-12-21, étape 6) : l'interface est écrite avec GPUI, le framework natif de l'éditeur Zed, complété par gpui-component. Les deux sont sous licence Apache 2.0. Tauri et une application web pure ont été écartés. Sur un prototype (liste des personnes avec recherche, fiche individu, arbre d'ascendants), GPUI tient 60 images par seconde au défilement d'un arbre de 100 000 personnes, avec moins de 210 Mo de mémoire. Les mesures et les points à traiter à l'étape 7 sont dans `port/plans/etape-6-framework.md`.
+
 Chaque fois que Saga s'écarte de Gramps (un comportement simplifié, un écran fusionné, un réglage supprimé), l'écart est une décision écrite dans le fichier de notes, avec sa raison. Un écart non écrit est un bug.
 
 ## La licence AGPL v3, expliquée simplement
@@ -88,14 +90,13 @@ Un seul espace de travail Cargo, découpé en crates dont les dépendances vont 
 | `saga-reports` | Contenu des rapports, indépendant de leur rendu | `gramps/plugins/textreport`, `gramps/plugins/drawreport` |
 | `saga-i18n` | Traductions, à partir des fichiers de Gramps | `po/` |
 | `saga-cli` | Ligne de commande : conversion, vérification, comparaison avec Gramps | `gramps/cli` |
-| `saga-app` | L'application et son interface | aucun : interface nouvelle |
+| `saga-app` | L'application et son interface, avec GPUI | aucun : interface nouvelle |
 
 Deux règles tiennent partout. Seule `saga-app` dépend du framework d'interface. Le code `unsafe` est interdit dans les crates du cœur.
 
 ## Questions ouvertes
 
 - Forme de la future version web : un serveur qui fait tourner le moteur Rust (comme Gramps Web), ou le moteur compilé en WebAssembly et exécuté dans le navigateur, avec les données chez l'utilisateur. Le choix pèse sur la conception du stockage (`saga-db`) dès l'étape 5, sans bloquer les étapes précédentes.
-- Framework d'interface : GPUI (natif, très rapide, utilisé notamment par Zed, mais jeune et peu documenté), Tauri (une interface web dans une application native, écosystème immense, plus lourd en mémoire) ou une application web pure. Le cœur est indépendant de ce choix, qui peut donc attendre le prototype de l'étape 6.
 - Plateformes visées : macOS, Windows et Linux dès la première version, ou macOS d'abord. Les deux premiers sont ceux où Gramps est le moins confortable, donc ceux où Saga apporte le plus.
 - GEDCOM 7 : Gramps travaille surtout en GEDCOM 5.5.1. Faut-il viser aussi GEDCOM 7, et si oui, est-ce un écart assumé avec Gramps ?
 - Format de fichier de Saga : SQLite (comme Gramps) avec un schéma proche du sien, ou un format propre. L'objectif reste qu'un export XML Gramps soit toujours fidèle.
