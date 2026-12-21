@@ -374,6 +374,10 @@ msgstr "Aucune source sélectionnée"
 msgid "Parents"
 msgstr "Parents"
 
+#. Gramps: gramps/gui/editors/displaytabs/notetab.py
+msgid "Preview"
+msgstr "Aperçu"
+
 #. Gramps: gramps/gui/editors/editdate.py
 msgid "Range"
 msgstr "Étendu(e)"
@@ -434,11 +438,20 @@ msgstr "Vous devez d'abord créer un nom avant d'enregistrer."
 msgid "Zoom"
 msgstr "Zoom"
 
+msgid "%d more; refine the search"
+msgstr "%d de plus ; affinez la recherche"
+
+msgid "%d results"
+msgstr "%d résultats"
+
 msgid "%s has another union:"
 msgstr "%s a une autre union :"
 
 msgid "(no surname)"
 msgstr "(sans nom)"
+
+msgid "18* — any year 18xx"
+msgstr "18* — toute année 18xx"
 
 msgid "A file with this name exists already"
 msgstr "Un fichier de ce nom existe déjà"
@@ -487,6 +500,9 @@ msgstr "Centrer l'arbre sur cette personne"
 
 msgid "children: %d"
 msgstr "enfants : %d"
+
+msgid "Choose a result to see it here."
+msgstr "Choisissez un résultat pour le voir ici."
 
 msgid "Civil status"
 msgstr "État civil"
@@ -578,11 +594,17 @@ msgstr "Logiciel libre sous licence AGPL v3 · d'après Gramps"
 msgid "Free software under the GNU Affero General Public License, version 3. A port of Gramps, the free genealogy program."
 msgstr "Logiciel libre sous licence publique générale GNU Affero, version 3. Un portage de Gramps, le logiciel libre de généalogie."
 
+msgid "Go to"
+msgstr "Aller à"
+
 msgid "Help"
 msgstr "Aide"
 
 msgid "home person"
 msgstr "personne de référence"
+
+msgid "I0042 — go to an ID"
+msgstr "I0042 — aller à un identifiant"
 
 msgid "Import and export"
 msgstr "Import et export"
@@ -592,6 +614,12 @@ msgstr "Importer…"
 
 msgid "in the family's order"
 msgstr "dans l'ordre de la famille"
+
+msgid "In the tree"
+msgstr "Dans l'arbre"
+
+msgid "Indexing the tree…"
+msgstr "Indexation de l'arbre…"
 
 msgid "Loading preferences…"
 msgstr "Chargement des préférences…"
@@ -752,11 +780,20 @@ msgstr "Chercher un lieu"
 msgid "Search a source"
 msgstr "Chercher une source"
 
+msgid "Search people, events, places, sources, notes, or a Gramps ID"
+msgstr "Rechercher des personnes, événements, lieux, sources, notes, ou un identifiant Gramps"
+
+msgid "Search…"
+msgstr "Rechercher…"
+
 msgid "Services"
 msgstr "Services"
 
 msgid "siblings:"
 msgstr "fratrie :"
+
+msgid "Sounds like"
+msgstr "Se prononce comme"
 
 msgid "Source Citations"
 msgstr "Citations"

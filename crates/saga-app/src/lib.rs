@@ -21,6 +21,8 @@ pub mod person_editor;
 pub mod record_editor;
 pub mod reorder;
 pub mod reorder_editor;
+pub mod search;
+pub mod search_view;
 pub mod session;
 pub mod sheet;
 pub mod sheet_view;

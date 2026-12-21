@@ -1,6 +1,6 @@
 # Stage 7: user interface v1
 
-Status: approved by the user on 2026-12-21, with the proposed answers to the seven questions below (recorded in `port/notes.md`, M7). Batch 1 committed (c0d376f). Batch 2 committed (fde0e95). Batch 3 committed (b0d6448). Batch 4 in two parts: the first (write methods, editors' rules, undo and redo, deleting a person) is committed (20fcac8); the second (the editors, adding relatives, reordering, the tree menu) is done.
+Status: approved by the user on 2026-12-21, with the proposed answers to the seven questions below (recorded in `port/notes.md`, M7). Batch 1 committed (c0d376f). Batch 2 committed (fde0e95). Batch 3 committed (b0d6448). Batch 4 in two parts: the first (write methods, editors' rules, undo and redo, deleting a person) is committed (20fcac8); the second (the editors, adding relatives, reordering, the tree menu) is committed (cdaa036). Batch 5: the free-text search is done; the rule bar waits for the filters (question 5).
 
 Work plan of milestone M7 (`port/ledger.md`): the person sheet, the family, entering events and sources, the tree view, search, and import and export, in a new crate `crates/saga-app` on GPUI and gpui-component. Done when the v1 screens are usable end to end on the M3 and M4 test files and on the synthetic tree of 100,000 people, every M7 ledger line is `verified` or carries a recorded reason, every deviation from Gramps behaviour is in `port/notes.md`, M7, and `just check` passes with `saga-app` in the workspace.
 

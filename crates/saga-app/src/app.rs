@@ -35,6 +35,7 @@ actions!(
         EditPerson,
         AddEvent,
         DeletePerson,
+        Search,
         About,
         GoBack,
         GoForward,
@@ -128,6 +129,7 @@ pub fn init(cx: &mut App) {
             }
         })
     });
+    cx.on_action(|_: &Search, cx| with_workspace(cx, |ws, window, cx| ws.open_search(window, cx)));
     cx.on_action(|_: &DeletePerson, cx| {
         with_workspace(cx, |ws, window, cx| ws.delete_person(window, cx))
     });
@@ -147,6 +149,7 @@ pub fn init(cx: &mut App) {
         KeyBinding::new(shortcut!("shift-z"), Redo, None),
         KeyBinding::new(shortcut!("shift-n"), AddPerson, None),
         KeyBinding::new(shortcut!("e"), EditPerson, None),
+        KeyBinding::new(shortcut!("k"), Search, None),
         KeyBinding::new(nav_shortcut!("left"), GoBack, None),
         KeyBinding::new(nav_shortcut!("right"), GoForward, None),
         KeyBinding::new(nav_shortcut!("home"), GoHome, None),
@@ -183,16 +186,17 @@ pub fn set_menus(cx: &mut App) {
         .try_global::<SagaApp>()
         .and_then(|state| state.workspace.as_ref())
         .and_then(WeakEntity::upgrade);
-    let ((undo, redo), can_delete, can_add) = workspace
+    let ((undo, redo), can_delete, can_add, can_search) = workspace
         .map(|ws| {
             let ws = ws.read(cx);
             (
                 ws.undo_labels(),
                 ws.selected().is_some() && ws.tree().is_some_and(|t| !t.readonly),
                 ws.tree().is_some_and(|t| !t.readonly),
+                ws.tree().is_some(),
             )
         })
-        .unwrap_or(((None, None), false, false));
+        .unwrap_or(((None, None), false, false, false));
     let recent = session::recent_trees();
     let mut recent_items: Vec<MenuItem> = recent
         .iter()
@@ -238,6 +242,8 @@ pub fn set_menus(cx: &mut App) {
             MenuItem::action(tr("Add Event…"), AddEvent).disabled(!can_delete),
             MenuItem::separator(),
             MenuItem::action(tr("Delete Person…"), DeletePerson).disabled(!can_delete),
+            MenuItem::separator(),
+            MenuItem::action(tr("Search…"), Search).disabled(!can_search),
         ]),
         Menu::new(tr("View")),
         Menu::new(menu_label("_Go")).items([

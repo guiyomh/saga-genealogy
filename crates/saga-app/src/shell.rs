@@ -21,7 +21,7 @@ use saga_model::grampstype::GrampsType;
 use crate::app::{self, error_dialog};
 use crate::edit::{self, EventTarget};
 use crate::editor::{EditorEvent, EventEditor, EventRequest};
-use crate::family::{FamilySheet, family_of};
+use crate::family::{self, FamilySheet, family_of};
 use crate::family_editor::{FamilyEditor, FamilyRequest, Slot};
 use crate::family_view;
 use crate::i18n::{gramps, tr};
@@ -29,6 +29,8 @@ use crate::pedigree::Pedigree;
 use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
 use crate::record_editor::{NewRepository, Record, RecordEditor};
 use crate::reorder_editor::ReorderEditor;
+use crate::search::{Kind, SearchIndex};
+use crate::search_view::{Preview, SearchEvent, SearchPanel};
 use crate::session::{self, OpenError, Tree};
 use crate::sheet::{self, PersonSheet, Sourcing};
 use crate::sheet_view::{self, Navigate};
@@ -79,7 +81,10 @@ impl Section {
 
     /// Available in this batch.
     fn enabled(self) -> bool {
-        matches!(self, Section::Person | Section::Family | Section::Tree)
+        matches!(
+            self,
+            Section::Person | Section::Family | Section::Tree | Section::Search
+        )
     }
 }
 
@@ -168,6 +173,10 @@ pub struct Workspace {
     editors: Vec<(String, OpenEditor, Return)>,
     /// The editors closed without Cancel or Save, by key: kept in memory for the session.
     drafts: HashMap<String, OpenEditor>,
+    /// The search screen of D2.
+    search: Entity<SearchPanel>,
+    /// The number of the last index build started: a build that finishes after a newer one started is dropped.
+    index_generation: u64,
 }
 
 impl Workspace {
@@ -188,6 +197,15 @@ impl Workspace {
             window,
             |this, _, event: &TreeEvent, window, cx| {
                 this.tree_event(event, window, cx);
+            },
+        )
+        .detach();
+        let search = cx.new(|cx| SearchPanel::new(window, cx));
+        cx.subscribe_in(
+            &search,
+            window,
+            |this, _, event: &SearchEvent, window, cx| {
+                this.search_event(event, window, cx);
             },
         )
         .detach();
@@ -216,6 +234,225 @@ impl Workspace {
             status: SharedString::default(),
             editors: Vec::new(),
             drafts: HashMap::new(),
+            search,
+            index_generation: 0,
+        }
+    }
+
+    /// The search screen.
+    pub fn search_panel(&self) -> &Entity<SearchPanel> {
+        &self.search
+    }
+
+    /// ⌘K: show the search screen, with the cursor in its field.
+    pub fn open_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.tree.is_none() {
+            return;
+        }
+        self.section = Section::Search;
+        self.search
+            .update(cx, |panel, cx| panel.focus_query(window, cx));
+        cx.notify();
+    }
+
+    /// Build the search index of the open tree on a background thread, through a read-only connection, then hand it to the search screen. The index in use stays until the new one is ready.
+    fn index_tree(&mut self, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        self.index_generation += 1;
+        let generation = self.index_generation;
+        let path = tree.path.clone();
+        self.search
+            .update(cx, |panel, cx| panel.set_indexing(true, cx));
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let index = saga_db::DbGeneric::load(&path, true)
+                .ok()
+                .map(|db| SearchIndex::build(&db));
+            let _ = tx.send(index);
+        });
+        cx.spawn(async move |this, cx| {
+            let index = loop {
+                match rx.try_recv() {
+                    Ok(index) => break index,
+                    Err(mpsc::TryRecvError::Empty) => {
+                        cx.background_executor()
+                            .timer(Duration::from_millis(20))
+                            .await;
+                    }
+                    Err(mpsc::TryRecvError::Disconnected) => return,
+                }
+            };
+            let _ = this.update(cx, |this, cx| {
+                if this.index_generation == generation && this.tree.is_some() {
+                    this.set_index(index, cx);
+                }
+            });
+        })
+        .detach();
+    }
+
+    fn set_index(&mut self, index: Option<SearchIndex>, cx: &mut Context<Self>) {
+        if let Some(index) = &index {
+            log::info!(
+                "search index of {} objects built in {} ms",
+                index.entries.len(),
+                index.built_in.as_millis()
+            );
+        }
+        let index = index.map(std::sync::Arc::new);
+        self.search.update(cx, |panel, cx| {
+            panel.set_index(index, cx);
+            panel.set_indexing(false, cx);
+        });
+    }
+
+    /// Build the search index now, on this thread, from the open tree; for the tests, where no background thread is awaited.
+    pub fn index_now(&mut self, cx: &mut Context<Self>) {
+        self.index_generation += 1;
+        let index = self.tree.as_ref().map(|tree| SearchIndex::build(&tree.db));
+        self.set_index(index, cx);
+    }
+
+    fn search_event(&mut self, event: &SearchEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match event {
+            SearchEvent::Preview(kind, handle) => {
+                let preview = self.preview(*kind, handle, cx);
+                self.search
+                    .update(cx, |panel, cx| panel.set_preview(preview, cx));
+            }
+            SearchEvent::Open(kind, handle) => self.open_result(*kind, handle, window, cx),
+            SearchEvent::InTree(handle) => {
+                self.select(handle, cx);
+                self.set_section(Section::Tree, cx);
+            }
+        }
+    }
+
+    /// The preview of a search result.
+    fn preview(&self, kind: Kind, handle: &str, cx: &gpui::App) -> Option<Preview> {
+        let tree = self.tree.as_ref()?;
+        let db = &tree.db;
+        let mut preview = Preview {
+            kind: Some(kind),
+            handle: handle.to_owned(),
+            ..Preview::default()
+        };
+        match kind {
+            Kind::Person => {
+                let sheet = PersonSheet::build(db, handle)?;
+                preview.caption = sheet.given.clone();
+                preview.title = if sheet.surname.is_empty() {
+                    sheet.card.name.clone()
+                } else {
+                    sheet.surname.clone()
+                };
+                preview.subtitle = sheet.card.years.clone();
+                for vital in &sheet.vitals {
+                    let line = &vital.event;
+                    let value = [line.date.as_str(), line.place.as_str()]
+                        .into_iter()
+                        .filter(|part| !part.is_empty())
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    preview.rows.push((vital.kind.clone(), value));
+                }
+                if let Some(parents) = sheet.parents.first() {
+                    for (label, parent) in
+                        [("Father", &parents.father), ("Mother", &parents.mother)]
+                    {
+                        if let Some(parent) = parent {
+                            preview.rows.push((gramps(label), parent.name.clone()));
+                        }
+                    }
+                }
+                preview.rows.push((gramps("ID"), sheet.gramps_id.clone()));
+            }
+            Kind::Family => {
+                let family = FamilySheet::build(db, handle)?;
+                preview.caption = Kind::Family.label();
+                let name = |s: &Option<family::Spouse>| {
+                    s.as_ref().map(|s| s.card.name.clone()).unwrap_or_default()
+                };
+                preview.title = format!("{} ⚭ {}", name(&family.father), name(&family.mother));
+                preview.subtitle = family.relationship.clone();
+                if !family.marriage.is_empty() {
+                    preview
+                        .rows
+                        .push((gramps("Marriage"), family.marriage.clone()));
+                }
+                for child in &family.children {
+                    preview.rows.push((tr("Child"), child.card.name.clone()));
+                }
+            }
+            _ => {
+                let panel = self.search.read(cx);
+                let entry = panel.find(kind, handle)?;
+                preview.caption = kind.label();
+                preview.title = entry.label.clone();
+                preview.subtitle = entry.detail.clone();
+                preview.rows.push((gramps("ID"), entry.gramps_id.clone()));
+            }
+        }
+        Some(preview)
+    }
+
+    /// Open a search result: a person's sheet, the family view, or the editor of an event, place, source or note.
+    fn open_result(
+        &mut self,
+        kind: Kind,
+        handle: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let writable = !tree.readonly;
+        match kind {
+            Kind::Person => {
+                self.select(handle, cx);
+                self.set_section(Section::Person, cx);
+            }
+            Kind::Family => self.show_family(handle, cx),
+            Kind::Event => {
+                let owner = tree
+                    .db
+                    .find_backlink_handles(handle, Some(&["Person", "Family"]))
+                    .into_iter()
+                    .next();
+                match owner {
+                    Some((class, owner)) if writable => {
+                        let target = if class == "Family" {
+                            EventTarget::Family(owner)
+                        } else {
+                            EventTarget::Person(owner)
+                        };
+                        self.edit_event(target, Some(handle.to_owned()), window, cx);
+                    }
+                    Some((class, owner)) if class == "Person" => {
+                        self.select(&owner, cx);
+                        self.set_section(Section::Person, cx);
+                    }
+                    Some((_, owner)) => self.show_family(&owner, cx),
+                    None => {}
+                }
+            }
+            Kind::Place | Kind::Source | Kind::Note => {
+                if !writable {
+                    return;
+                }
+                let db = &tree.db;
+                let record = match kind {
+                    Kind::Place => db.get_place_from_handle(handle).ok().map(Record::Place),
+                    Kind::Source => db.get_source_from_handle(handle).ok().map(Record::Source),
+                    _ => db.get_note_from_handle(handle).ok().map(Record::Note),
+                };
+                if let Some(record) = record {
+                    self.open_record(record, Return::None, window, cx);
+                }
+            }
         }
     }
 
@@ -1467,6 +1704,7 @@ impl Workspace {
             self.family_handle = family;
         }
         self.refresh_section(cx);
+        self.index_tree(cx);
         if let Some(message) = message {
             self.status = SharedString::from(message);
         }
@@ -1700,6 +1938,9 @@ impl Workspace {
         if let Some(start) = start {
             self.select(&start, cx);
         }
+        self.search
+            .update(cx, |panel, cx| panel.set_index(None, cx));
+        self.index_tree(cx);
         cx.defer(app::set_menus);
         cx.notify();
     }
@@ -1726,11 +1967,14 @@ impl Workspace {
         self.extras.clear();
         self.family_handle = None;
         self.family = None;
+        self.index_generation += 1;
     }
 
     /// File > Close.
     pub fn close_tree(&mut self, cx: &mut Context<Self>) {
         self.close_current();
+        self.search
+            .update(cx, |panel, cx| panel.set_index(None, cx));
         self.section = Section::Person;
         self.refresh_section(cx);
         self.status = SharedString::default();
@@ -2348,7 +2592,12 @@ impl Render for Workspace {
                 .when(self.section == Section::Person, |d| {
                     d.child(self.render_list(cx))
                 })
-                .child(self.render_person(cx))
+                .when(self.section == Section::Search, |d| {
+                    d.child(self.search.clone())
+                })
+                .when(self.section != Section::Search, |d| {
+                    d.child(self.render_person(cx))
+                })
                 .into_any_element()
         } else {
             self.render_welcome(cx).into_any_element()
