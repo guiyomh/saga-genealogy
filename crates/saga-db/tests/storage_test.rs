@@ -228,3 +228,63 @@ fn iteration_reads_every_page() {
     assert_eq!(read, handles);
     assert_eq!(db.iter_people().count(), 2500);
 }
+
+/// `get_person_list_rows` (Saga's addition, `port/notes.md`, M7) gives the same rows as reading each person's JSON, in the same order, on every storage, after adds, an update and a removal.
+#[test]
+fn person_list_rows_match_the_json() {
+    use saga_db::storage::PersonListRow;
+    use saga_model::name::Name;
+    use saga_model::surname::Surname;
+    use saga_model::surnamebase::SurnameBase;
+
+    let dir = TempDir::new("rows");
+    let storages: Vec<Box<dyn Storage>> = vec![
+        Box::new(MemoryStorage::new()),
+        Box::new(SqliteStorage::create(&dir.file("rows.saga")).unwrap()),
+    ];
+    for storage in storages {
+        let mut db = DbGeneric::with_storage(storage);
+        let mut trans = db.transaction_begin("people", false);
+        let mut handles = Vec::new();
+        for (given, surname, gender) in [
+            ("Augustin", "Delorme", 1),
+            ("Joséphine", "Le Bihan", 0),
+            ("", "", 2),
+            ("Marie-Anne", "Kervella", 0),
+        ] {
+            let mut name = Name::default();
+            name.set_first_name(given);
+            if !surname.is_empty() {
+                let mut s = Surname::default();
+                s.set_surname(surname);
+                name.add_surname(s);
+            }
+            let mut person = Person::default();
+            person.set_primary_name(name);
+            person.set_gender(gender).unwrap();
+            handles.push(db.add_person(&mut person, &mut trans, true).unwrap());
+        }
+        db.transaction_commit(&mut trans).unwrap();
+
+        let mut trans = db.transaction_begin("edit", false);
+        let mut person = db.get_person_from_handle(&handles[0]).unwrap();
+        person.set_gender(3).unwrap();
+        db.commit_person(&mut person, &mut trans, None);
+        db.remove_person(&handles[1], &mut trans);
+        db.transaction_commit(&mut trans).unwrap();
+
+        let expected: Vec<PersonListRow> = db
+            .iter_raw_data(ObjKey::Person)
+            .map(|(handle, data)| PersonListRow::from_data(&handle, &data))
+            .collect();
+        let rows = db.get_person_list_rows();
+        assert_eq!(rows, expected);
+        assert_eq!(rows.len(), 3);
+        assert_eq!(rows[0].surname, "Delorme");
+        assert_eq!(rows[0].given_name, "Augustin");
+        assert_eq!(rows[0].gender, 3);
+        assert!(rows[0].gramps_id.starts_with('I'));
+        assert_eq!(rows[1].surname, "");
+        assert_eq!(rows[2].given_name, "Marie-Anne");
+    }
+}

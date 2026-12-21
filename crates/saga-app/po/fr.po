@@ -1,0 +1,136 @@
+# French catalogue of the strings of the Saga application (saga-app).
+# Saga's own strings, and the strings of gramps/gui that saga-app shows with their Gramps translation (marked "Gramps:"), until saga-i18n copies the gramps/gui entries (M9). See port/notes.md, M7.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. Gramps: gramps/gui/dbman.py
+msgid "Break lock"
+msgstr "Enlever le verrou"
+
+#. Gramps: gramps/gui/dbman.py
+msgid "Break the lock on the '%s' database?"
+msgstr "Enlever le verrou sur la base de données « %s » ?"
+
+#. Gramps: gramps/gui/dbman.py
+msgid "Gramps believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database."
+msgstr "Gramps pense que cette base de données est déjà en cours d'édition. Vous ne pouvez pas l'éditer tant qu'elle est verrouillée. Si personne ne l'édite vous pouvez enlever le verrou en toute sécurité. Par contre, si quelqu'un d'autre que vous édite effectivement cette base de données et que vous enlevez le verrou, vous allez probablement la corrompre."
+
+msgid "A file with this name exists already"
+msgstr "Un fichier de ce nom existe déjà"
+
+msgid "About Saga"
+msgstr "À propos de Saga"
+
+msgid "Clear Menu"
+msgstr "Effacer le menu"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Edit"
+msgstr "Édition"
+
+msgid "Export…"
+msgstr "Exporter…"
+
+msgid "Family"
+msgstr "Famille"
+
+msgid "Family Tree"
+msgstr "Arbre familial"
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "Filter by name or ID"
+msgstr "Filtrer par nom ou identifiant"
+
+msgid "Free software under the AGPL v3 · based on Gramps"
+msgstr "Logiciel libre sous licence AGPL v3 · d'après Gramps"
+
+msgid "Free software under the GNU Affero General Public License, version 3. A port of Gramps, the free genealogy program."
+msgstr "Logiciel libre sous licence publique générale GNU Affero, version 3. Un portage de Gramps, le logiciel libre de généalogie."
+
+msgid "Help"
+msgstr "Aide"
+
+msgid "Import and export"
+msgstr "Import et export"
+
+msgid "Import…"
+msgstr "Importer…"
+
+msgid "Loading preferences…"
+msgstr "Chargement des préférences…"
+
+msgid "New Family Tree…"
+msgstr "Nouvel arbre familial…"
+
+msgid "No recent family tree"
+msgstr "Aucun arbre familial récent"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Open Recent"
+msgstr "Ouvrir un fichier récent"
+
+msgid "Opening %s…"
+msgstr "Ouverture de %s…"
+
+msgid "Open…"
+msgstr "Ouvrir…"
+
+msgid "People: %d"
+msgstr "Individus : %d"
+
+msgid "Person"
+msgstr "Individu"
+
+msgid "Quit Saga"
+msgstr "Quitter Saga"
+
+msgid "Recent family trees"
+msgstr "Arbres familiaux récents"
+
+msgid "Redo"
+msgstr "Rétablir"
+
+msgid "Search"
+msgstr "Recherche"
+
+msgid "Services"
+msgstr "Services"
+
+msgid "Starting…"
+msgstr "Démarrage…"
+
+msgid "Tree"
+msgstr "Arbre"
+
+msgid "Undo"
+msgstr "Annuler"
+
+msgid "Version %s · development"
+msgstr "Version %s · développement"
+
+msgid "Ready"
+msgstr "Prêt"
+
+msgid "View"
+msgstr "Présentation"
+
+msgid "Views"
+msgstr "Vues"
+
+msgid "Welcome to Saga"
+msgstr "Bienvenue dans Saga"
+
+msgid "Window"
+msgstr "Fenêtre"

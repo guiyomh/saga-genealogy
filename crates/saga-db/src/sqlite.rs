@@ -29,7 +29,7 @@ use serde_json::Value;
 use crate::dbconst::{ALL_KEYS, ObjKey};
 use crate::exceptions::DbException;
 use crate::generic::DbError;
-use crate::storage::{ReferenceRow, Storage, person_names, secondary_column};
+use crate::storage::{PersonListRow, ReferenceRow, Storage, person_names, secondary_column};
 
 /// `_()`: the Gramps translation of a message.
 fn tr(msgid: &str) -> String {
@@ -644,6 +644,25 @@ impl Storage for SqliteStorage {
             ),
             None => self.execute("DELETE FROM name_group WHERE name = ?1", &[&name]),
         }
+    }
+
+    fn get_person_list_rows(&self) -> Vec<PersonListRow> {
+        let result = self.conn().and_then(|conn| {
+            let mut stmt = conn.prepare_cached(
+                "SELECT handle, gramps_id, surname, given_name, gender FROM person ORDER BY rowid",
+            )?;
+            let rows = stmt.query_map([], |row| {
+                Ok(PersonListRow {
+                    handle: row.get(0)?,
+                    gramps_id: row.get::<_, Option<String>>(1)?.unwrap_or_default(),
+                    surname: row.get::<_, Option<String>>(2)?.unwrap_or_default(),
+                    given_name: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
+                    gender: row.get::<_, Option<i64>>(4)?.unwrap_or(2),
+                })
+            })?;
+            rows.collect::<rusqlite::Result<Vec<_>>>()
+        });
+        self.check(result)
     }
 
     fn get_surname_list(&self) -> Vec<String> {

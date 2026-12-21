@@ -19,6 +19,33 @@ use crate::dbconst::{ALL_KEYS, ObjKey};
 /// One row of the `reference` table: `(obj_handle, obj_class, ref_handle, ref_class)`.
 pub type ReferenceRow = (Handle, String, Handle, String);
 
+/// One row of the person list of the interface: what it shows of a person, read from the `person` table's columns without the person's JSON. Saga's addition (`port/notes.md`, M7): Gramps' person view reads through its own cursors.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PersonListRow {
+    pub handle: Handle,
+    pub gramps_id: String,
+    /// The first surname of the primary name, as the `surname` column.
+    pub surname: String,
+    /// The given name of the primary name, as the `given_name` column.
+    pub given_name: String,
+    /// `Person.gender`: 0 female, 1 male, 2 unknown, 3 other.
+    pub gender: i64,
+}
+
+impl PersonListRow {
+    /// The row of the person whose JSON state is `data`.
+    pub fn from_data(handle: &str, data: &Value) -> Self {
+        let (given_name, surname) = person_names(data);
+        PersonListRow {
+            handle: handle.to_owned(),
+            gramps_id: data["gramps_id"].as_str().unwrap_or("").to_owned(),
+            surname,
+            given_name,
+            gender: data["gender"].as_i64().unwrap_or(2),
+        }
+    }
+}
+
 /// The storage under `DbGeneric`.
 pub trait Storage: fmt::Debug {
     // ---- objects ------------------------------------------------------
@@ -99,6 +126,9 @@ pub trait Storage: fmt::Debug {
 
     /// `get_surname_list`: `SELECT DISTINCT surname FROM person ORDER BY surname`.
     fn get_surname_list(&self) -> Vec<String>;
+
+    /// The person list rows, in table order (rowid order, as `iter_raw_data`).
+    fn get_person_list_rows(&self) -> Vec<PersonListRow>;
 
     /// `get_gender_stats`, in row order.
     fn get_gender_stats(&self) -> IndexMap<String, NameCounts>;
@@ -433,6 +463,14 @@ impl Storage for MemoryStorage {
         surnames.sort();
         surnames.dedup();
         surnames
+    }
+
+    fn get_person_list_rows(&self) -> Vec<PersonListRow> {
+        self.table(ObjKey::Person)
+            .rows
+            .iter()
+            .map(|(handle, data)| PersonListRow::from_data(handle, data))
+            .collect()
     }
 
     fn get_gender_stats(&self) -> IndexMap<String, NameCounts> {

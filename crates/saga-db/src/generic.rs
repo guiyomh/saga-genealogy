@@ -1021,6 +1021,11 @@ impl DbGeneric {
         self.storage.get_surname_list()
     }
 
+    /// The rows of the interface's person list (handle, Gramps ID, surname, given name, gender) in table order, read from the `person` table's columns without the people's JSON. Saga's addition (`port/notes.md`, M7).
+    pub fn get_person_list_rows(&self) -> Vec<crate::storage::PersonListRow> {
+        self.storage.get_person_list_rows()
+    }
+
     /// `get_gender_stats` of `DBAPI`: the statistics stored at the last `close`.
     pub fn get_gender_stats(&self) -> IndexMap<String, saga_model::genderstats::NameCounts> {
         self.storage.get_gender_stats()

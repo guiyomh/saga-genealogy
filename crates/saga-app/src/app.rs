@@ -1,0 +1,317 @@
+//! The application: start-up, the menu bar, the actions and their shortcuts.
+//!
+//! Start-up shows the splash screen at once, reads the preferences and opens the tree given on the command line (or the last one, when `behavior.autoload` is set, as `ArgHandler.handle_args_gui` in gramps/cli/arghandler.py) on a background thread, then opens the main window and closes the splash screen, which stays at least [`splash::MIN_TIME`].
+
+use std::path::PathBuf;
+use std::sync::mpsc;
+use std::time::{Duration, Instant};
+
+use gpui::{
+    Action, App, AsyncApp, Bounds, Global, KeyBinding, Menu, MenuItem, PromptLevel, SharedString,
+    SystemMenuType, Task, WeakEntity, WindowBounds, WindowHandle, WindowOptions, actions,
+    prelude::*, px, size,
+};
+use gpui_component::Root;
+
+use crate::i18n::{gramps, tr};
+use crate::session::{self, OpenError, PreparedTree};
+use crate::shell::Workspace;
+use crate::splash::{self, Splash};
+use crate::{fonts, theme};
+
+actions!(
+    saga,
+    [
+        Quit,
+        NewTree,
+        OpenTree,
+        CloseTree,
+        ClearRecent,
+        ImportFile,
+        ExportFile,
+        Undo,
+        Redo,
+        About
+    ]
+);
+
+/// A shortcut with the platform's command modifier: ⌘ on macOS, Ctrl elsewhere. GPUI's `secondary-` alias is not accepted by `KeyBinding::new` (it panics), only by `Keystroke::parse_with_os`.
+macro_rules! shortcut {
+    ($key:literal) => {
+        if cfg!(target_os = "macos") {
+            concat!("cmd-", $key)
+        } else {
+            concat!("ctrl-", $key)
+        }
+    };
+}
+
+/// File > Open Recent > one tree.
+#[derive(Clone, PartialEq, Debug, Action)]
+#[action(namespace = saga, no_json)]
+pub struct OpenRecent {
+    pub path: String,
+}
+
+/// The application's state: the main window's workspace.
+#[derive(Default)]
+pub struct SagaApp {
+    pub workspace: Option<WeakEntity<Workspace>>,
+    pub window: Option<WindowHandle<Root>>,
+}
+
+impl Global for SagaApp {}
+
+/// Run the application, opening `tree` if given.
+pub fn run(tree: Option<PathBuf>) {
+    gpui_platform::application().run(move |cx: &mut App| {
+        init(cx);
+        start(tree, cx);
+    });
+}
+
+/// What every window needs: components, fonts, theme, translations, actions, shortcuts, menus.
+pub fn init(cx: &mut App) {
+    gpui_component::init(cx);
+    fonts::load(cx);
+    theme::apply(cx);
+    crate::i18n::init();
+    cx.set_global(SagaApp::default());
+    cx.on_action(|_: &Quit, cx| cx.quit());
+    cx.on_action(|_: &About, cx| about(cx));
+    cx.on_action(|_: &NewTree, cx| with_workspace(cx, |ws, window, cx| ws.new_tree(window, cx)));
+    cx.on_action(|_: &OpenTree, cx| {
+        with_workspace(cx, |ws, window, cx| ws.open_dialog(window, cx))
+    });
+    cx.on_action(|_: &CloseTree, cx| with_workspace(cx, |ws, _, cx| ws.close_tree(cx)));
+    cx.on_action(|action: &OpenRecent, cx| {
+        let path = PathBuf::from(&action.path);
+        with_workspace(cx, move |ws, window, cx| {
+            ws.open_path(path, false, window, cx)
+        });
+    });
+    cx.on_action(|_: &ClearRecent, cx| {
+        session::clear_recent_trees();
+        set_menus(cx);
+    });
+    cx.bind_keys([
+        KeyBinding::new(shortcut!("n"), NewTree, None),
+        KeyBinding::new(shortcut!("o"), OpenTree, None),
+        KeyBinding::new(shortcut!("w"), CloseTree, None),
+        KeyBinding::new(shortcut!("q"), Quit, None),
+        KeyBinding::new(shortcut!("z"), Undo, None),
+        KeyBinding::new(shortcut!("shift-z"), Redo, None),
+    ]);
+    cx.on_window_closed(|cx, _| {
+        if cx.windows().is_empty() {
+            cx.quit();
+        }
+    })
+    .detach();
+    set_menus(cx);
+}
+
+/// Run `f` on the main window's workspace, if it is open.
+fn with_workspace(
+    cx: &mut App,
+    f: impl FnOnce(&mut Workspace, &mut gpui::Window, &mut gpui::Context<Workspace>) + 'static,
+) {
+    let state = cx.global::<SagaApp>();
+    let (Some(workspace), Some(window)) = (
+        state.workspace.as_ref().and_then(WeakEntity::upgrade),
+        state.window,
+    ) else {
+        return;
+    };
+    let _ = window.update(cx, |_, window, cx| {
+        workspace.update(cx, |ws, cx| f(ws, window, cx));
+    });
+}
+
+/// The menu bar: Saga, File, Edit, View, Window, Help. Rebuilt when the recent trees change.
+pub fn set_menus(cx: &mut App) {
+    let recent = session::recent_trees();
+    let mut recent_items: Vec<MenuItem> = recent
+        .iter()
+        .map(|item| {
+            MenuItem::action(
+                item.name.clone(),
+                OpenRecent {
+                    path: item.path.clone(),
+                },
+            )
+        })
+        .collect();
+    if !recent_items.is_empty() {
+        recent_items.push(MenuItem::separator());
+    }
+    recent_items.push(MenuItem::action(tr("Clear Menu"), ClearRecent).disabled(recent.is_empty()));
+    cx.set_menus([
+        Menu::new("Saga").items([
+            MenuItem::action(tr("About Saga"), About),
+            MenuItem::separator(),
+            MenuItem::os_submenu(tr("Services"), SystemMenuType::Services),
+            MenuItem::separator(),
+            MenuItem::action(tr("Quit Saga"), Quit),
+        ]),
+        Menu::new(tr("File")).items([
+            MenuItem::action(tr("New Family Tree…"), NewTree),
+            MenuItem::action(tr("Open…"), OpenTree),
+            MenuItem::submenu(Menu::new(tr("Open Recent")).items(recent_items)),
+            MenuItem::separator(),
+            MenuItem::action(tr("Close"), CloseTree),
+            MenuItem::separator(),
+            MenuItem::action(tr("Import…"), ImportFile).disabled(true),
+            MenuItem::action(tr("Export…"), ExportFile).disabled(true),
+        ]),
+        Menu::new(tr("Edit")).items([
+            MenuItem::action(tr("Undo"), Undo).disabled(true),
+            MenuItem::action(tr("Redo"), Redo).disabled(true),
+        ]),
+        Menu::new(tr("View")),
+        Menu::new(tr("Window")),
+        Menu::new(tr("Help")).items([MenuItem::action(tr("About Saga"), About)]),
+    ]);
+}
+
+/// Help > About: the name, version and licence, in a dialog.
+fn about(cx: &mut App) {
+    let Some(window) = cx.global::<SagaApp>().window else {
+        return;
+    };
+    let _ = window.update(cx, |_, window, cx| {
+        let detail = format!(
+            "{}\n\n{}",
+            splash::version_line(),
+            tr("Free software under the GNU Affero General Public License, version 3. A port of Gramps, the free genealogy program.")
+        );
+        // The answer is not needed: the dialog only informs.
+        drop(window.prompt(PromptLevel::Info, "Saga", Some(&detail), &[tr("OK").as_str()], cx));
+    });
+}
+
+/// What the start-up thread tells the interface.
+enum Startup {
+    Status(String),
+    Done(Option<(PathBuf, Result<PreparedTree, OpenError>)>),
+}
+
+/// Show the splash screen, then the main window.
+fn start(argument: Option<PathBuf>, cx: &mut App) {
+    let shown = Instant::now();
+    let splash = splash::open(cx);
+    cx.activate(true);
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(Startup::Status(tr("Loading preferences…")));
+        drop(saga_calc::config::config());
+        let result = session::tree_to_open_at_start(argument).map(|path| {
+            let _ = tx.send(Startup::Status(
+                tr("Opening %s…").replace("%s", &path.display().to_string()),
+            ));
+            let started = Instant::now();
+            let result = session::read_tree(&path, false);
+            log::info!(
+                "read {} in {} ms",
+                path.display(),
+                started.elapsed().as_millis()
+            );
+            (path, result)
+        });
+        let _ = tx.send(Startup::Done(result));
+    });
+    cx.spawn(async move |cx: &mut AsyncApp| {
+        let splash = match splash.await {
+            Ok(splash) => Some(splash),
+            Err(error) => {
+                log::error!("cannot open the splash screen: {error:#}");
+                None
+            }
+        };
+        let result = loop {
+            match rx.try_recv() {
+                Ok(Startup::Status(text)) => {
+                    if let Some(splash) = splash {
+                        let _ =
+                            splash.update(cx, |view: &mut Splash, _, cx| view.set_status(text, cx));
+                    }
+                }
+                Ok(Startup::Done(result)) => break result,
+                Err(mpsc::TryRecvError::Empty) => {
+                    cx.background_executor()
+                        .timer(Duration::from_millis(10))
+                        .await;
+                }
+                Err(mpsc::TryRecvError::Disconnected) => break None,
+            }
+        };
+        let window = cx.update(|cx| open_main_window(result, cx));
+        match window.await {
+            Ok(_) => {
+                log::info!(
+                    "main window open {} ms after start",
+                    shown.elapsed().as_millis()
+                );
+                if let Some(splash) = splash {
+                    let _ = splash.update(cx, |view: &mut Splash, _, cx| {
+                        view.set_status(tr("Ready"), cx)
+                    });
+                }
+            }
+            Err(error) => log::error!("cannot open the main window: {error:#}"),
+        }
+        let elapsed = shown.elapsed();
+        if elapsed < splash::MIN_TIME {
+            cx.background_executor()
+                .timer(splash::MIN_TIME - elapsed)
+                .await;
+        }
+        if let Some(splash) = splash {
+            let _ = splash.update(cx, |_, window, _| window.remove_window());
+        }
+    })
+    .detach();
+}
+
+/// Open the main window, with the tree read at start, if any. The task gives the window once it is open.
+pub fn open_main_window(
+    start: Option<(PathBuf, Result<PreparedTree, OpenError>)>,
+    cx: &mut App,
+) -> Task<gpui::Result<WindowHandle<Root>>> {
+    let bounds = Bounds::centered(None, size(px(1280.), px(820.)), cx);
+    let window = cx.open_window(
+        WindowOptions {
+            window_bounds: Some(WindowBounds::Windowed(bounds)),
+            titlebar: Some(gpui::TitlebarOptions {
+                title: Some(SharedString::from("Saga")),
+                ..Default::default()
+            }),
+            ..Default::default()
+        },
+        move |window, cx| {
+            let workspace = cx.new(|cx| Workspace::new(window, cx));
+            cx.global_mut::<SagaApp>().workspace = Some(workspace.downgrade());
+            if let Some((path, result)) = start {
+                let result = result.and_then(session::open_prepared);
+                workspace.update(cx, |ws, cx| ws.loaded(path, result, window, cx));
+            }
+            cx.new(|cx| Root::new(workspace, window, cx))
+        },
+    );
+    cx.spawn(async move |cx: &mut AsyncApp| {
+        let handle = window.await?;
+        cx.update(|cx| cx.global_mut::<SagaApp>().window = Some(handle));
+        Ok(handle)
+    })
+}
+
+/// A short error dialog in `window`.
+pub fn error_dialog(window: &mut gpui::Window, error: &OpenError, cx: &mut App) {
+    drop(window.prompt(
+        PromptLevel::Critical,
+        &error.title(),
+        Some(&error.message()),
+        &[gramps("Close").as_str()],
+        cx,
+    ));
+}
