@@ -12,8 +12,9 @@ gramps_type! {
     }
     custom: CUSTOM = 4;
     default: MARRIED;
-    // Gramps `FamilyRelType()` reads the preference `preferences.family-relation-type`, whose default is UNKNOWN; see `port/notes.md`, M2.
+    // Gramps `FamilyRelType()` reads the preference `preferences.family-relation-type`, whose default is UNKNOWN.
     initial: UNKNOWN;
+    initial_from: crate::config::family_relation_type;
     datamap: [
         (MARRIED, "Married", "Married"),
         (UNMARRIED, "Unmarried", "Unmarried"),

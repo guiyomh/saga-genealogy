@@ -14,6 +14,7 @@ pub mod childref;
 pub mod childreftype;
 pub mod citation;
 pub mod citationbase;
+pub mod config;
 pub mod datebase;
 pub mod event;
 pub mod eventbase;

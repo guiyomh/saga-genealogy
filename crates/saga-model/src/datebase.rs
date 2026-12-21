@@ -40,3 +40,18 @@ pub trait DateBase {
         *self.date_mut() = date;
     }
 }
+
+/// `_dateutils.set_date` of gramps/gen/datehandler: parse the text into the date of the object, with the process-wide parser. It lives here because `saga-date` does not know `DateBase`.
+pub fn set_date(date_base: &mut dyn DateBase, text: &str) {
+    saga_date::datehandler::set_date(date_base.date_mut(), text);
+}
+
+/// `_dateutils.get_date`: the date of the object as text, with the process-wide displayer.
+pub fn get_date(date_base: &dyn DateBase) -> String {
+    saga_date::datehandler::display(date_base.date())
+}
+
+/// `_dateutils.get_date_valid`.
+pub fn get_date_valid(date_base: &dyn DateBase) -> bool {
+    date_base.date().get_valid()
+}

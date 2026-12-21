@@ -90,9 +90,14 @@ pub trait GrampsType: Sized + Clone + PartialEq + Debug {
     /// Build from a value and a string; the string is kept only for the custom value, as every Gramps setter does.
     fn from_parts(value: i32, string: &str) -> Self;
 
+    /// The code of `Type()`: `INITIAL`, unless the class reads it from a preference (`FamilyRelType`).
+    fn initial() -> i32 {
+        Self::INITIAL
+    }
+
     /// Gramps `Type()`.
     fn new() -> Self {
-        Self::from_parts(Self::INITIAL, "")
+        Self::from_parts(Self::initial(), "")
     }
 
     /// The value Gramps `set` falls back to (`_DEFAULT`), for example from an empty tuple.
@@ -335,7 +340,7 @@ pub trait GrampsType: Sized + Clone + PartialEq + Debug {
 /// }
 /// ```
 ///
-/// Each variant is named after its Gramps constant, which becomes an associated `i32` constant; the two names must differ (`Birth` and `BIRTH`). The custom code is the `Custom(String)` variant; any other code is `Other(i32)`. Optional clauses, in this order after `default`: `initial` (the code of `Type()`, when it differs from `default`), `blacklist: [CODES];` and `menu: [("Label", [CODES]), …];`. In the datamap, `"msgid" @ "context"` gives a gettext context.
+/// Each variant is named after its Gramps constant, which becomes an associated `i32` constant; the two names must differ (`Birth` and `BIRTH`). The custom code is the `Custom(String)` variant; any other code is `Other(i32)`. Optional clauses, in this order after `default`: `initial` (the code of `Type()`, when it differs from `default`), `initial_from: path;` (a function giving that code at each call, for a class that reads a preference), `blacklist: [CODES];` and `menu: [("Label", [CODES]), …];`. In the datamap, `"msgid" @ "context"` gives a gettext context.
 #[macro_export]
 macro_rules! gramps_type {
     (
@@ -346,6 +351,7 @@ macro_rules! gramps_type {
         custom: $custom:ident = $custom_code:literal;
         default: $default:ident;
         $( initial: $initial:ident; )?
+        $( initial_from: $initial_from:path; )?
         $( blacklist: [ $($black:ident),* $(,)? ]; )?
         $( menu: [ $( ($label:literal, [ $($mcode:ident),* $(,)? ]) ),* $(,)? ]; )?
         datamap: [ $( ($dcode:ident, $msgid:literal $(@ $ctx:literal)?, $xml:literal) ),* $(,)? ];
@@ -380,6 +386,7 @@ macro_rules! gramps_type {
             const CUSTOM: i32 = Self::$custom;
             const DEFAULT: i32 = Self::$default;
             $( const INITIAL: i32 = Self::$initial; )?
+            $( fn initial() -> i32 { $initial_from() } )?
             $( const MENU: &'static [(&'static str, &'static [i32])] = &[
                 $( ($label, &[ $(Self::$mcode),* ]), )*
             ]; )?

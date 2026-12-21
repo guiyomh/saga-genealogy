@@ -1,6 +1,6 @@
 # Stage 2: model and dates
 
-Status: in progress, started 2026-12-21.
+Status: done on 2026-12-21: every M2 unit of the ledger is `verified`. Two parts of Gramps tests wait for later milestones, as the Work table of `port/ledger.md` records: the `DatabaseCheck` part of `serialize_test.py` and the per-object part of `schema_test.py`, which read `example.gramps` (the XML import, M3), and `datadict_test.py`, which tests `DataDict` (storage, M5). The review of the milestone is in `port/notes.md`, M2.
 
 Work plan of milestone M2 of `docs/cadrage.md`: port `gramps/gen/lib` to `saga-model` and the dates (`gramps/gen/lib/date.py`, `gramps/gen/lib/gcalendar.py`, `gramps/gen/datehandler`) to `saga-date`, with the Gramps tests of both. Done when every M2 unit of the ledger is `verified`.
 

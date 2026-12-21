@@ -52,6 +52,7 @@ oracle:
     python3 port/tools/oracle/gcalendar_fixture.py
     python3 port/tools/oracle/date_fixture.py
     python3 port/tools/oracle/handlebase_fixture.py
+    python3 port/tools/oracle/foundation_fixture.py
     python3 port/tools/oracle/notes_fixture.py
     python3 port/tools/oracle/places_fixture.py
     python3 port/tools/oracle/refs_fixture.py

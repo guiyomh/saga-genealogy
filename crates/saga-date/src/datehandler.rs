@@ -267,7 +267,7 @@ pub fn parse(text: &str) -> Date {
         .unwrap_or_default()
 }
 
-/// `parser.set_date(date, text)`.
+/// `parser.set_date(date, text)`; `_dateutils.set_date` and `get_date`, which take a `DateBase` object, are `saga_model::datebase::set_date` and `get_date`.
 pub fn set_date(date: &mut Date, text: &str) {
     if let Some(h) = handlers().as_ref() {
         h.parser.set_date_or_text(date, text);
@@ -295,7 +295,24 @@ pub fn get_date_formats(flocale: &dyn Translation) -> Vec<String> {
     formats.iter().map(|f| flocale.sgettext(f, "")).collect()
 }
 
-/// `_dateutils.get_date_valid` for a date.
+/// `_dateutils.get_date_valid` for a date; `saga_model::datebase::get_date_valid` takes the `DateBase` object as Gramps does.
 pub fn get_date_valid(date: &Date) -> bool {
     date.get_valid()
+}
+
+/// `_dateutils.format_time`: a time in seconds since 1970 as the date in the current display format, then the time as `time.strftime(" %X")` writes it.
+///
+/// Gramps reads the local time (`time.localtime`) and writes `%X` in the user's locale; Saga reads UTC and writes the C locale form, "HH:MM:SS", as `TableObject.get_change_display` does. See `port/notes.md`, M2.
+pub fn format_time(secs: i64) -> String {
+    let days = secs.div_euclid(86_400);
+    let rest = secs.rem_euclid(86_400);
+    // 2440588 is the serial day number of 1970-01-01.
+    let (y, m, d) = crate::gcalendar::gregorian_ymd(2_440_588 + days);
+    format!(
+        "{} {:02}:{:02}:{:02}",
+        display(&Date::from_ymd(y, m, d)),
+        rest / 3600,
+        rest / 60 % 60,
+        rest % 60
+    )
 }
