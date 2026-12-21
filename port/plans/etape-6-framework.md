@@ -59,6 +59,10 @@ The 6.5 s opening of the large tree is not GPUI's. Built without any interface (
 
 Tauri (a web interface in a native shell) was the cadrage's other candidate; the user dropped it. It would have brought the web's ecosystem and an easy path to M10 as a server, at the cost of a JavaScript front end, a second language and more memory. Other Rust options, unmeasured: Slint (declarative, GPL-3.0 or commercial, compatible with the AGPL), Iced (MIT, Elm architecture, fewer ready widgets) and egui (immediate mode, better for tools than for this kind of application). None changes the choice.
 
+## User feedback
+
+The user tried the prototype on 2026-12-21: it works well. One request for M7: open a tree through a File menu (File > Open…, with the platform's file dialog), not only as a command line argument. `saga-app` should have a menu bar from the start, with File > New, Open…, Open Recent (the list of recent `.saga` files decided at M5), Import… and Export…. GPUI builds the macOS menu bar (`App::set_menus`) and opens the native file dialog (`App::prompt_for_paths`).
+
 ## Recommendation
 
 GPUI with gpui-component fits Saga: the interface is fast on a tree of 100,000 people (60 Hz scrolling, sub-millisecond navigation, window in 0.1 s), costs about 150 MB and 15 MB of binary, and its web backend leaves M10 open. The cost is a young framework and its traps. For M7: pin GPUI and gpui-component to exact versions in `saga-app` only; set `gpui_platform`'s `font-kit` feature; document the Metal Toolchain for macOS builds and add it to CI; install a logger; check accessibility and headless UI tests in the first steps; and add to `saga-db` a light read of the person list instead of reading every object.
