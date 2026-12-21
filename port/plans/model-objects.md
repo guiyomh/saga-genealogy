@@ -15,6 +15,7 @@ How to port one class of `gramps/gen/lib` to `crates/saga-model/src/<module>.rs`
 
 - Port the Gramps tests of the class under their names: the classes of `gramps/gen/lib/test/merge_test.py` named after it (`AddressCheck`, `AddressBaseCheck`…), `styledtext_test.py` for styled text. A test that needs a class another group ports waits for it: say so in the ledger.
 - Write an oracle script `port/tools/oracle/<group>_fixture.py`: load the real classes with `gramps_shim.load_lib_package()` (and `load_lib("json_utils")`), build many random objects through the Gramps setters (with children, dates, handles, privacy), and record for each: `serialize()`, `json_utils.object_to_dict()`, `get_text_data_list()`, `get_referenced_handles_recursively()`, `is_equivalent` and `merge` on pairs, `matches_string` on a few patterns, and the schema. Add it to the `oracle` recipe of the `justfile`. Compare everything in `crates/saga-model/tests/<group>_oracle.rs`, strictly: a missing or extra key is a difference (see `crates/saga-date/tests/date_oracle.rs`). Check round trips: `unserialize(serialize())`, `set_object_state(get_object_state())` and `json_utils::data_to_object`.
+- For `schema_test.py`, validate with `crates/saga-model/tests/common/mod.rs` (`mod common;` in the test file), the shared checker of the Gramps schema keywords.
 - Check that deliberate bugs make the oracle fail, then restore the code.
 
 ## Records

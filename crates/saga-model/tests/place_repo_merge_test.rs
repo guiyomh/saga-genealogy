@@ -1,9 +1,11 @@
 //! Port of the gramps/gen/lib/test/merge_test.py classes `PlaceCheck` and `RepoCheck`, with the mixin tests they use (`PrivacyBaseTest`, `MediaBaseTest`, `UrlBaseTest`, `NoteBaseTest`).
 //!
-//! Not ported yet: `PlaceCheck.test_citation_merge` (`CitationBaseTest`) and `RepoCheck.test_replace`, which build `Citation` objects (a primary object of another group). Both use `Citation().handle`, which is `None`, so Gramps adds `None` to the citation lists.
+//! `PlaceCheck.test_citation_merge` (`CitationBaseTest`) and `RepoCheck.test_replace` add the handles of new `Citation`s, `None` in Gramps and the empty handle here (formerly waiting for `Citation`, a primary object of another group). Both use `Citation().handle`, which is `None`, so Gramps adds `None` to the citation lists.
 
 use saga_model::address::Address;
 use saga_model::addressbase::AddressBase;
+use saga_model::citation::Citation;
+use saga_model::citationbase::{CitationBase, IndirectCitationBase};
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::MediaRef;
 use saga_model::notebase::NoteBase;
@@ -13,6 +15,16 @@ use saga_model::refbase::RefBase;
 use saga_model::repo::Repository;
 use saga_model::urlbase::UrlBase;
 use saga_model::{BaseObject, GrampsType, LocationBase, PlaceName, PlaceType, RepositoryType, Url};
+
+/// `Citation()` with a reference and a page, as the Gramps tests build it; its handle is `None` in Gramps, the empty handle here (handle lists hold strings), as in `sources_merge_test.rs`.
+fn citation_handle(source: &str, page: &str) -> String {
+    let mut citation = Citation::new();
+    citation.set_reference_handle(Some(source.to_owned()));
+    if !page.is_empty() {
+        citation.set_page(page.to_owned());
+    }
+    citation.handle.clone().unwrap_or_default()
+}
 
 mod place_check {
     use super::*;
@@ -112,6 +124,21 @@ mod place_check {
         } = set_up();
         titanic.add_note("123456".into());
         ref_obj.add_note("123456".into());
+        phoenix.merge(&titanic);
+        assert_eq!(phoenix.serialize(), ref_obj.serialize());
+    }
+
+    #[test]
+    fn test_citation_merge() {
+        let Fixture {
+            mut phoenix,
+            mut titanic,
+            mut ref_obj,
+            ..
+        } = set_up();
+        let handle = citation_handle("123456", "p.10");
+        titanic.add_citation(handle.clone());
+        ref_obj.add_citation(handle);
         phoenix.merge(&titanic);
         assert_eq!(phoenix.serialize(), ref_obj.serialize());
     }
@@ -290,6 +317,22 @@ mod repo_check {
         titanic.add_url(url.clone());
         ref_obj.add_url(url);
         phoenix.merge(&titanic);
+        assert_eq!(phoenix.serialize(), ref_obj.serialize());
+    }
+
+    /// `RepoCheck.test_replace`. Both citations of the Gramps test are new, so both addresses hold the same handle (`None` there, "" here) and the replacement of "123456" finds nothing: the test checks that the repository is left as it was.
+    #[test]
+    fn test_replace() {
+        let (mut phoenix, _, mut ref_obj) = (repo(), repo(), repo());
+        let mut address = Address::new();
+        address.set_city("Utrecht".into());
+        address.add_citation(citation_handle("123456", ""));
+        phoenix.add_address(address);
+        let mut address2 = Address::new();
+        address2.set_city("Utrecht".into());
+        address2.add_citation(citation_handle("654321", ""));
+        ref_obj.add_address(address2);
+        phoenix.replace_citation_references("123456", "654321");
         assert_eq!(phoenix.serialize(), ref_obj.serialize());
     }
 

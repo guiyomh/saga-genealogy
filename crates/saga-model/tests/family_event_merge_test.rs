@@ -1,10 +1,12 @@
 //! Port of the gramps/gen/lib/test/merge_test.py classes `EventCheck` and `FamilyCheck`, with the mixin tests they use (`PrivacyBaseTest`, `NoteBaseTest`, `MediaBaseTest`, `AttrBaseTest`), and of the non-database part of `serialize_test.py` (`EventCheck`, `FamilyCheck`: `BaseCheck.test_data_to_object`).
 //!
-//! Not ported yet: `CitationBaseTest.test_citation_merge`, which builds a `Citation` (a primary object of a later group). `DatabaseCheck` of `serialize_test.py` and the cases of `schema_test.py` read `example.gramps`, which needs the XML import of milestone M3. Gramps passes an integer to `Attribute.set_value`; Saga takes the string "10".
+//! `CitationBaseTest.test_citation_merge` adds the handle of a new `Citation`, `None` in Gramps and the empty handle here. `DatabaseCheck` of `serialize_test.py` and the cases of `schema_test.py` read `example.gramps`, which needs the XML import of milestone M3. Gramps passes an integer to `Attribute.set_value`; Saga takes the string "10".
 
 use saga_model::attrbase::AttributeRootBase;
 use saga_model::attribute::{Attribute, AttributeRoot};
 use saga_model::baseobj::{BaseObject, FromState};
+use saga_model::citation::Citation;
+use saga_model::citationbase::CitationBase;
 use saga_model::json_utils;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::MediaRef;
@@ -51,6 +53,29 @@ fn note_base_test<T: Merge + BaseObject + NoteBase>(
 ) {
     titanic.add_note("123456".to_owned());
     ref_obj.add_note("123456".to_owned());
+    phoenix.merge_with(&titanic);
+    assert_eq!(phoenix.serialize(), ref_obj.serialize());
+}
+
+/// `Citation()` with a reference and a page, as the Gramps tests build it; its handle is `None` in Gramps, the empty handle here (handle lists hold strings), as in `sources_merge_test.rs`.
+fn citation_handle(source: &str, page: &str) -> String {
+    let mut citation = Citation::new();
+    citation.set_reference_handle(Some(source.to_owned()));
+    if !page.is_empty() {
+        citation.set_page(page.to_owned());
+    }
+    citation.handle.clone().unwrap_or_default()
+}
+
+/// `CitationBaseTest.test_citation_merge`.
+fn citation_base_test<T: Merge + BaseObject + CitationBase>(
+    mut phoenix: T,
+    mut titanic: T,
+    mut ref_obj: T,
+) {
+    let handle = citation_handle("123456", "p.10");
+    titanic.add_citation(handle.clone());
+    ref_obj.add_citation(handle);
     phoenix.merge_with(&titanic);
     assert_eq!(phoenix.serialize(), ref_obj.serialize());
 }
@@ -116,6 +141,12 @@ mod event_check {
     fn test_note_merge() {
         let (p, t, r) = set_up();
         note_base_test(p, t, r);
+    }
+
+    #[test]
+    fn test_citation_merge() {
+        let (p, t, r) = set_up();
+        citation_base_test(p, t, r);
     }
 
     #[test]
@@ -188,6 +219,12 @@ mod family_check {
     fn test_note_merge() {
         let (p, t, r) = set_up();
         note_base_test(p, t, r);
+    }
+
+    #[test]
+    fn test_citation_merge() {
+        let (p, t, r) = set_up();
+        citation_base_test(p, t, r);
     }
 
     #[test]

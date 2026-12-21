@@ -1,6 +1,8 @@
 //! Port of the non-database part of gramps/gen/lib/test/serialize_test.py (`PlaceCheck`, `RepositoryCheck`) and gramps/gen/lib/test/schema_test.py (`PlaceTest`, `RepositoryTest`).
 //!
-//! Gramps checks the schema on the objects of `example/gramps/example.gramps`, read through the XML import, and `DatabaseCheck` round-trips every object of that file: both wait for the XML import of milestone M3. Here the schema check runs on new objects and on the random objects of the oracle fixture (`data/place_repo_oracle.json`). Gramps validates with the `jsonschema` package; the validator below covers the keywords Gramps schemas use (`type`, `properties`, `items`, `enum`, `oneOf`, `minItems`, `maxItems`, `maxLength`, `title`) and fails on any other.
+//! Gramps checks the schema on the objects of `example/gramps/example.gramps`, read through the XML import, and `DatabaseCheck` round-trips every object of that file: both wait for the XML import of milestone M3. Here the schema check runs on new objects and on the random objects of the oracle fixture (`data/place_repo_oracle.json`). Gramps validates with the `jsonschema` package; the checker of `tests/common` covers the keywords Gramps schemas use and fails on any other.
+
+mod common;
 
 use saga_model::baseobj::{BaseObject, FromState};
 use saga_model::json_utils::{data_to_object, object_to_dict};
@@ -35,78 +37,6 @@ mod serialize_test {
     }
 }
 
-fn type_matches(t: &str, instance: &Value) -> bool {
-    match t {
-        "object" => instance.is_object(),
-        "array" => instance.is_array(),
-        "string" => instance.is_string(),
-        "integer" => instance.is_i64() || instance.is_u64(),
-        "number" => instance.is_number(),
-        "boolean" => instance.is_boolean(),
-        "null" => instance.is_null(),
-        other => panic!("unknown schema type {other}"),
-    }
-}
-
-/// Whether `instance` is valid against `schema`; the path of the first error otherwise.
-fn validate(schema: &Value, instance: &Value, path: &str) -> Result<(), String> {
-    let schema = schema.as_object().expect("schema object");
-    for (key, value) in schema {
-        let ok = match key.as_str() {
-            "title" | "properties" => true,
-            "type" => match value {
-                Value::String(t) => type_matches(t, instance),
-                Value::Array(ts) => ts
-                    .iter()
-                    .any(|t| type_matches(t.as_str().expect("type"), instance)),
-                _ => panic!("bad type {value}"),
-            },
-            "enum" => value.as_array().expect("enum").contains(instance),
-            "maxLength" => instance
-                .as_str()
-                .is_none_or(|s| s.chars().count() as u64 <= value.as_u64().expect("maxLength")),
-            "minItems" => instance
-                .as_array()
-                .is_none_or(|a| a.len() as u64 >= value.as_u64().expect("minItems")),
-            "maxItems" => instance
-                .as_array()
-                .is_none_or(|a| a.len() as u64 <= value.as_u64().expect("maxItems")),
-            "oneOf" => {
-                value
-                    .as_array()
-                    .expect("oneOf")
-                    .iter()
-                    .filter(|s| validate(s, instance, path).is_ok())
-                    .count()
-                    == 1
-            }
-            "items" => {
-                if let Some(items) = instance.as_array() {
-                    for (i, item) in items.iter().enumerate() {
-                        validate(value, item, &format!("{path}[{i}]"))?;
-                    }
-                }
-                true
-            }
-            other => panic!("schema keyword {other} not handled"),
-        };
-        if !ok {
-            return Err(format!("{path}: {key} {value} refuses {instance}"));
-        }
-    }
-    if let (Some(properties), Some(object)) = (
-        schema.get("properties").and_then(Value::as_object),
-        instance.as_object(),
-    ) {
-        for (name, sub) in properties {
-            if let Some(v) = object.get(name) {
-                validate(sub, v, &format!("{path}.{name}"))?;
-            }
-        }
-    }
-    Ok(())
-}
-
 /// `BaseTest._schema_test`, on the object as the database stores it: Gramps validates objects read from a database, which always have a handle and a Gramps ID, where a new object has `None`, which the schema refuses.
 fn schema_test<T: FromState>(obj: &dyn BaseObject) {
     let mut instance = object_to_dict(obj);
@@ -115,8 +45,8 @@ fn schema_test<T: FromState>(obj: &dyn BaseObject) {
             instance[key] = Value::from(value);
         }
     }
-    if let Err(e) = validate(&T::get_schema(), &instance, "$") {
-        panic!("JSON Schema validation error: {e}");
+    if let Err(e) = common::schema::validate(&T::get_schema(), &instance) {
+        panic!("JSON Schema validation error: {e:?}");
     }
 }
 
@@ -156,11 +86,17 @@ mod schema_test {
 
         #[test]
         fn validator_refuses() {
-            assert!(validate(&Place::get_schema(), &object_to_dict(&Place::new()), "$").is_err());
+            assert!(
+                crate::common::schema::validate(
+                    &Place::get_schema(),
+                    &object_to_dict(&Place::new())
+                )
+                .is_err()
+            );
             let mut dict = object_to_dict(&Place::new());
             dict["handle"] = Value::from("a1");
             dict["title"] = Value::from(3);
-            assert!(validate(&Place::get_schema(), &dict, "$").is_err());
+            assert!(crate::common::schema::validate(&Place::get_schema(), &dict).is_err());
         }
     }
 
@@ -184,7 +120,7 @@ mod schema_test {
         fn validator_refuses() {
             let mut dict = object_to_dict(&Repository::new());
             dict["handle"] = Value::from("x".repeat(51));
-            assert!(validate(&Repository::get_schema(), &dict, "$").is_err());
+            assert!(crate::common::schema::validate(&Repository::get_schema(), &dict).is_err());
         }
     }
 }

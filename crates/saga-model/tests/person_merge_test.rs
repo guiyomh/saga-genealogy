@@ -1,6 +1,6 @@
 //! Port of the gramps/gen/lib/test/merge_test.py class `PersonCheck`, with the mixin tests it uses (`PrivacyBaseTest`, `MediaBaseTest`, `AttrBaseTest`, `NoteBaseTest`).
 //!
-//! Not ported yet: `CitationBaseTest.test_citation_merge`, which builds a `Citation` (a primary object of another group). Gramps passes the integer 10 to `Attribute.set_value`; Saga takes the string "10".
+//! `CitationBaseTest.test_citation_merge` adds the handle of a new `Citation`, `None` in Gramps and the empty handle here. Gramps passes the integer 10 to `Attribute.set_value`; Saga takes the string "10".
 
 mod person_check {
     use saga_model::address::Address;
@@ -8,6 +8,8 @@ mod person_check {
     use saga_model::attrbase::AttributeRootBase;
     use saga_model::attribute::{Attribute, AttributeRoot};
     use saga_model::baseobj::BaseObject;
+    use saga_model::citation::Citation;
+    use saga_model::citationbase::CitationBase;
     use saga_model::eventbase::EventBase;
     use saga_model::eventref::EventRef;
     use saga_model::ldsord::LdsOrd;
@@ -23,6 +25,16 @@ mod person_check {
     use saga_model::privacybase::PrivacyBase;
     use saga_model::refbase::RefBase;
     use saga_model::{AttributeType, GrampsType};
+
+    /// `Citation()` with a reference and a page, as the Gramps tests build it; its handle is `None` in Gramps, the empty handle here (handle lists hold strings), as in `sources_merge_test.rs`.
+    fn citation_handle(source: &str, page: &str) -> String {
+        let mut citation = Citation::new();
+        citation.set_reference_handle(Some(source.to_owned()));
+        if !page.is_empty() {
+            citation.set_page(page.to_owned());
+        }
+        citation.handle.clone().unwrap_or_default()
+    }
 
     fn adam() -> Name {
         let mut name = Name::default();
@@ -105,6 +117,16 @@ mod person_check {
         let (mut phoenix, mut titanic, mut ref_obj) = set_up();
         titanic.add_note("123456".to_owned());
         ref_obj.add_note("123456".to_owned());
+        phoenix.merge(&titanic);
+        assert_eq!(phoenix.serialize(), ref_obj.serialize());
+    }
+
+    #[test]
+    fn test_citation_merge() {
+        let (mut phoenix, mut titanic, mut ref_obj) = set_up();
+        let handle = citation_handle("123456", "p.10");
+        titanic.add_citation(handle.clone());
+        ref_obj.add_citation(handle);
         phoenix.merge(&titanic);
         assert_eq!(phoenix.serialize(), ref_obj.serialize());
     }
