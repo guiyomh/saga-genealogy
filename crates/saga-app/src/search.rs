@@ -4,8 +4,12 @@
 //!
 //! A query is words, all of which must match (and). A word matches when the object's text contains it, case and accents ignored; a word ending in `*` matches a word of the text that starts with it (`18*`: any year 18xx). A person's text holds their name, Gramps ID, and the type, year and place of their events, so `delorme lanvézec 18*` finds the Delormes with an event at Lanvézec in the 1800s. A query that is a Gramps ID also offers to go to that object. "Sounds like" matches the people's names by soundex (gramps/gen/soundex.py).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
+
+use saga_calc::dbread::ReadDb;
+use saga_calc::filters::{Error as FilterError, FilterList, GenericFilter, Namespace, Rule};
 
 use saga_calc::soundex::soundex;
 use saga_db::generic::DbGeneric;
@@ -408,6 +412,18 @@ impl SearchIndex {
 
     /// Run a query: the matches of each kind wanted, at most `limit` kept per kind, all counted.
     pub fn search(&self, query: &str, kinds: &[Kind], sounds_like: bool, limit: usize) -> Results {
+        self.search_with(query, kinds, sounds_like, limit, None)
+    }
+
+    /// Run a query with the people the rule bar keeps: only they are found among the people, and an empty query finds them all.
+    pub fn search_with(
+        &self,
+        query: &str,
+        kinds: &[Kind],
+        sounds_like: bool,
+        limit: usize,
+        people: Option<&HashSet<Handle>>,
+    ) -> Results {
         let started = Instant::now();
         let words: Vec<String> = fold(query).split_whitespace().map(str::to_owned).collect();
         let mut results = Results {
@@ -415,7 +431,7 @@ impl SearchIndex {
             groups: Vec::new(),
             took: Duration::ZERO,
         };
-        if words.is_empty() {
+        if words.is_empty() && people.is_none() {
             return results;
         }
         if words.len() == 1 {
@@ -429,6 +445,15 @@ impl SearchIndex {
         for (i, entry) in self.entries.iter().enumerate() {
             if !kinds.contains(&entry.kind) {
                 continue;
+            }
+            if let Some(people) = people {
+                if entry.kind != Kind::Person {
+                    if words.is_empty() {
+                        continue;
+                    }
+                } else if !people.contains(&entry.handle) {
+                    continue;
+                }
             }
             let all = words.iter().zip(&codes).all(|(word, code)| {
                 matches_word(&entry.text, word)
@@ -538,4 +563,175 @@ impl Results {
             self.took.as_millis()
         )
     }
+}
+
+/// The kinds of rule of the D2 rule bar, each a person filter rule of gramps/gen/filters/rules/person/.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum RuleKind {
+    /// "Name contains …": `SearchName` (_searchname.py), on every name of the person.
+    Name,
+    /// "An event at …": `HasEvent` (_hasevent.py) with only the place, in any role.
+    Place,
+    /// "Date between … and …": `HasEvent` with only a date range, in any role.
+    Dates,
+}
+
+impl RuleKind {
+    pub const ALL: [RuleKind; 3] = [RuleKind::Name, RuleKind::Place, RuleKind::Dates];
+
+    /// The label of the kind in the "+ Rule" form.
+    pub fn label(self) -> String {
+        match self {
+            RuleKind::Name => tr("Name contains"),
+            RuleKind::Place => tr("An event at"),
+            RuleKind::Dates => tr("Date between"),
+        }
+    }
+}
+
+/// A rule of the rule bar.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub struct SearchRule {
+    pub kind: RuleKind,
+    /// The name, the place, or the first year.
+    pub value: String,
+    /// The last year of a date rule.
+    pub value2: String,
+}
+
+impl SearchRule {
+    pub fn new(kind: RuleKind, value: &str, value2: &str) -> SearchRule {
+        SearchRule {
+            kind,
+            value: value.trim().to_owned(),
+            value2: value2.trim().to_owned(),
+        }
+    }
+
+    /// Whether the rule has what it needs: a text, or two years.
+    pub fn is_complete(&self) -> bool {
+        match self.kind {
+            RuleKind::Dates => self.years().is_some(),
+            _ => !self.value.is_empty(),
+        }
+    }
+
+    fn years(&self) -> Option<(i64, i64)> {
+        let first = self.value.parse::<i64>().ok()?;
+        let last = self.value2.parse::<i64>().ok()?;
+        Some((first.min(last), first.max(last)))
+    }
+
+    /// The chip of the rule bar: Name contains “Delorme”.
+    pub fn label(&self) -> String {
+        match self.kind {
+            RuleKind::Name => tr("Name contains “%s”").replace("%s", &self.value),
+            RuleKind::Place => tr("An event at %s").replace("%s", &self.value),
+            RuleKind::Dates => {
+                let (first, last) = self.years().unwrap_or_default();
+                tr("Date between %1 and %2")
+                    .replace("%1", &first.to_string())
+                    .replace("%2", &last.to_string())
+            }
+        }
+    }
+
+    /// The date of a date rule, in the words of the date displayer, which the rule's date parser reads back: "between 1800 and 1899".
+    fn date_text(&self) -> String {
+        let Some((first, last)) = self.years() else {
+            return String::new();
+        };
+        let mut date = saga_date::date::Date::new();
+        let value = saga_date::date::DateVal {
+            start: saga_date::date::Dmy::new(0, 0, first, false),
+            stop: Some(saga_date::date::Dmy::new(0, 0, last, false)),
+        };
+        let args = saga_date::date::SetArgs {
+            modifier: Some(saga_date::date::Modifier::Range),
+            value: Some(value),
+            ..Default::default()
+        };
+        if date.set(args).is_err() {
+            return String::new();
+        }
+        saga_date::datehandler::display(&date)
+    }
+
+    /// The Gramps rule: `SearchName([name])`, or `HasEvent([type, date, place, description, participants, primary role])` with the type empty (any) and the primary role off (any role).
+    pub fn gramps_rule(&self) -> Arc<dyn Rule> {
+        use saga_calc::filters::rules::person::{hasevent, searchname};
+        match self.kind {
+            RuleKind::Name => searchname::CLASS.new_rule(vec![self.value.clone()], false, false),
+            RuleKind::Place => hasevent::CLASS.new_rule(
+                vec![
+                    String::new(),
+                    String::new(),
+                    self.value.clone(),
+                    String::new(),
+                    String::new(),
+                    "0".to_owned(),
+                ],
+                false,
+                false,
+            ),
+            RuleKind::Dates => hasevent::CLASS.new_rule(
+                vec![
+                    String::new(),
+                    self.date_text(),
+                    String::new(),
+                    String::new(),
+                    String::new(),
+                    "0".to_owned(),
+                ],
+                false,
+                false,
+            ),
+        }
+    }
+}
+
+/// The person filter of the rules: all of them must match (`and`), as the rule bar says.
+pub fn rules_filter(rules: &[SearchRule]) -> GenericFilter {
+    let mut filter = GenericFilter::new(Namespace::Person);
+    for rule in rules.iter().filter(|r| r.is_complete()) {
+        filter.add_rule(rule.gramps_rule());
+    }
+    filter
+}
+
+/// The people the rules keep.
+pub fn apply_rules(db: &dyn ReadDb, rules: &[SearchRule]) -> Result<HashSet<Handle>, FilterError> {
+    Ok(rules_filter(rules)
+        .apply(db, None, false)?
+        .into_iter()
+        .collect())
+}
+
+/// Why a filter could not be saved.
+#[derive(Debug)]
+pub enum SaveError {
+    /// The name is empty.
+    NoName,
+    /// A person filter of that name exists. Gramps' filter editor replaces it (`EditFilter.on_ok` removes it from the list `get_filters` returns); `saga_calc::filters::FilterList` gives no way to remove a filter, so Saga asks for another name.
+    Exists,
+    Io(std::io::Error),
+}
+
+/// "Save as filter": the rules become the custom person filter `name` of `list`, which is written to its file (`custom_filters.xml`, as Gramps' filter editor saves it).
+pub fn save_filter(list: &FilterList, name: &str, rules: &[SearchRule]) -> Result<(), SaveError> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(SaveError::NoName);
+    }
+    if list
+        .get_filters(Namespace::Person.name())
+        .iter()
+        .any(|f| f.get_name() == name)
+    {
+        return Err(SaveError::Exists);
+    }
+    let mut filter = rules_filter(rules);
+    filter.set_name(name);
+    list.add(Namespace::Person.name(), Arc::new(filter));
+    list.save().map_err(SaveError::Io)
 }

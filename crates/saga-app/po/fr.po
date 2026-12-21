@@ -78,6 +78,10 @@ msgstr "Une source est tout (témoignage personnel, enregistrement vidéo, photo
 msgid "About"
 msgstr "Vers"
 
+#. Gramps: gramps/gui/editors/displaytabs/buttontab.py
+msgid "Add"
+msgstr "Ajouter"
+
 #. Gramps: gramps/gui/editors/editcitation.py
 msgid "Add Citation (%s)"
 msgstr "Ajout de la citation (%s)"
@@ -450,11 +454,17 @@ msgstr "%s a une autre union :"
 msgid "(no surname)"
 msgstr "(sans nom)"
 
+msgid "+ Rule"
+msgstr "+ Règle"
+
 msgid "18* — any year 18xx"
 msgstr "18* — toute année 18xx"
 
 msgid "A file with this name exists already"
 msgstr "Un fichier de ce nom existe déjà"
+
+msgid "A filter of that name exists; choose another name."
+msgstr "Un filtre de ce nom existe ; choisissez un autre nom."
 
 msgid "About Saga"
 msgstr "À propos de Saga"
@@ -492,8 +502,17 @@ msgstr "Ajouter le père"
 msgid "Add the mother"
 msgstr "Ajouter la mère"
 
+msgid "An event at"
+msgstr "Un événement à"
+
+msgid "An event at %s"
+msgstr "Un événement à %s"
+
 msgid "Ancestor tree"
 msgstr "Arbre d'ascendance"
+
+msgid "Applying the rules…"
+msgstr "Application des règles…"
 
 msgid "Centre the tree on this person"
 msgstr "Centrer l'arbre sur cette personne"
@@ -533,6 +552,12 @@ msgstr "complet"
 
 msgid "Complete"
 msgstr "Complet"
+
+msgid "Date between"
+msgstr "Date entre"
+
+msgid "Date between %1 and %2"
+msgstr "Date entre %1 et %2"
 
 msgid "Delete Family…"
 msgstr "Supprimer la famille…"
@@ -585,6 +610,12 @@ msgstr "Fichier"
 msgid "Filter by name or ID"
 msgstr "Filtrer par nom ou identifiant"
 
+msgid "Filter name"
+msgstr "Nom du filtre"
+
+msgid "Filter “%s” saved."
+msgstr "Filtre « %s » enregistré."
+
 msgid "For example: 3 March 1850, about 1850, between 1850 and 1855"
 msgstr "Par exemple : 3 mars 1850, vers 1850, entre 1850 et 1855"
 
@@ -593,6 +624,12 @@ msgstr "Logiciel libre sous licence AGPL v3 · d'après Gramps"
 
 msgid "Free software under the GNU Affero General Public License, version 3. A port of Gramps, the free genealogy program."
 msgstr "Logiciel libre sous licence publique générale GNU Affero, version 3. Un portage de Gramps, le logiciel libre de généalogie."
+
+msgid "From year"
+msgstr "De l'année"
+
+msgid "Give the filter a name."
+msgstr "Donnez un nom au filtre."
 
 msgid "Go to"
 msgstr "Aller à"
@@ -623,6 +660,12 @@ msgstr "Indexation de l'arbre…"
 
 msgid "Loading preferences…"
 msgstr "Chargement des préférences…"
+
+msgid "Name contains"
+msgstr "Nom contient"
+
+msgid "Name contains “%s”"
+msgstr "Nom contient « %s »"
 
 msgid "Names"
 msgstr "Noms"
@@ -759,11 +802,17 @@ msgstr "Réordonner…"
 msgid "Reset the view"
 msgstr "Réinitialiser la vue"
 
+msgid "Rules"
+msgstr "Règles"
+
 msgid "Save"
 msgstr "Enregistrer"
 
 msgid "Save and add another"
 msgstr "Enregistrer et en ajouter un autre"
+
+msgid "Save as filter"
+msgstr "Enregistrer comme filtre"
 
 msgid "Save the family to add its events."
 msgstr "Enregistrez la famille pour ajouter ses événements."
@@ -806,6 +855,9 @@ msgstr "Démarrage…"
 
 msgid "The change could not be saved"
 msgstr "La modification n’a pas pu être enregistrée"
+
+msgid "To year"
+msgstr "À l'année"
 
 msgid "Tree"
 msgstr "Arbre"

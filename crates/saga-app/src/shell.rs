@@ -29,7 +29,7 @@ use crate::pedigree::Pedigree;
 use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
 use crate::record_editor::{NewRepository, Record, RecordEditor};
 use crate::reorder_editor::ReorderEditor;
-use crate::search::{Kind, SearchIndex};
+use crate::search::{self, Kind, SearchIndex, SearchRule};
 use crate::search_view::{Preview, SearchEvent, SearchPanel};
 use crate::session::{self, OpenError, Tree};
 use crate::sheet::{self, PersonSheet, Sourcing};
@@ -327,7 +327,81 @@ impl Workspace {
                 self.select(handle, cx);
                 self.set_section(Section::Tree, cx);
             }
+            SearchEvent::ApplyRules(rules) => self.apply_rules(rules.clone(), cx),
+            SearchEvent::SaveFilter(name, rules) => self.save_filter(name, rules, cx),
         }
+    }
+
+    /// Find the people the rule bar keeps, on a background thread through a read-only connection: the person filter rules read every person and their events.
+    fn apply_rules(&mut self, rules: Vec<SearchRule>, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let path = tree.path.clone();
+        let (tx, rx) = mpsc::channel();
+        let thread_rules = rules.clone();
+        std::thread::spawn(move || {
+            let started = Instant::now();
+            let matches = saga_db::DbGeneric::load(&path, true)
+                .ok()
+                .and_then(|db| search::apply_rules(&db, &thread_rules).ok());
+            let _ = tx.send((matches, started.elapsed()));
+        });
+        cx.spawn(async move |this, cx| {
+            let (matches, took) = loop {
+                match rx.try_recv() {
+                    Ok(message) => break message,
+                    Err(mpsc::TryRecvError::Empty) => {
+                        cx.background_executor()
+                            .timer(Duration::from_millis(20))
+                            .await;
+                    }
+                    Err(mpsc::TryRecvError::Disconnected) => return,
+                }
+            };
+            log::info!("search rules applied in {} ms", took.as_millis());
+            let _ = this.update(cx, |this, cx| {
+                this.search.update(cx, |panel, cx| {
+                    panel.set_rule_matches(&rules, matches.unwrap_or_default(), cx)
+                });
+            });
+        })
+        .detach();
+    }
+
+    /// Apply the rule bar now, on this thread; for the tests.
+    pub fn apply_rules_now(&mut self, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let rules = self.search.read(cx).rules.clone();
+        let matches = search::apply_rules(&tree.db, &rules).unwrap_or_default();
+        self.search
+            .update(cx, |panel, cx| panel.set_rule_matches(&rules, matches, cx));
+    }
+
+    /// "Save as filter": add the rules to the user's custom filters (`custom_filters.xml`), loaded first if they are not yet.
+    fn save_filter(&mut self, name: &str, rules: &[SearchRule], cx: &mut Context<Self>) {
+        if saga_calc::filters::custom_filters().is_none() {
+            let _ = saga_calc::filters::reload_custom_filters();
+        }
+        let result = match saga_calc::filters::custom_filters() {
+            Some(list) => search::save_filter(&list, name, rules),
+            None => Err(search::SaveError::Io(std::io::Error::other(
+                "no filter list",
+            ))),
+        };
+        let (saved, message) = match result {
+            Ok(()) => (true, tr("Filter “%s” saved.").replace("%s", name)),
+            Err(search::SaveError::NoName) => (false, tr("Give the filter a name.")),
+            Err(search::SaveError::Exists) => (
+                false,
+                tr("A filter of that name exists; choose another name."),
+            ),
+            Err(search::SaveError::Io(err)) => (false, err.to_string()),
+        };
+        self.search
+            .update(cx, |panel, cx| panel.set_save_message(saved, message, cx));
     }
 
     /// The preview of a search result.
@@ -1705,6 +1779,9 @@ impl Workspace {
         }
         self.refresh_section(cx);
         self.index_tree(cx);
+        if !self.search.read(cx).rules.is_empty() {
+            self.search.update(cx, |panel, cx| panel.rules_changed(cx));
+        }
         if let Some(message) = message {
             self.status = SharedString::from(message);
         }
@@ -1938,8 +2015,12 @@ impl Workspace {
         if let Some(start) = start {
             self.select(&start, cx);
         }
-        self.search
-            .update(cx, |panel, cx| panel.set_index(None, cx));
+        self.search.update(cx, |panel, cx| {
+            panel.set_index(None, cx);
+            if !panel.rules.is_empty() {
+                panel.rules_changed(cx);
+            }
+        });
         self.index_tree(cx);
         cx.defer(app::set_menus);
         cx.notify();

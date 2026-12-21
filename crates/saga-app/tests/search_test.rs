@@ -4,10 +4,13 @@ mod common;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, TestAppContext, VisualTestContext};
-use saga_app::search::{Kind, SearchIndex, fold};
+use saga_app::search::{
+    Kind, RuleKind, SaveError, SearchIndex, SearchRule, apply_rules, fold, save_filter,
+};
 use saga_app::search_view::SearchPanel;
 use saga_app::session;
 use saga_app::shell::{OpenEditor, Section, Workspace};
+use saga_calc::filters::FilterList;
 
 fn index() -> SearchIndex {
     saga_app::i18n::init_language("en_US");
@@ -105,6 +108,80 @@ fn sounds_like_matches_names_by_soundex() {
         .map(|h| index.entries[h.entry].label.as_str())
         .collect();
     assert!(labels.iter().any(|l| l.starts_with("Garner")));
+}
+
+#[test]
+fn rules_keep_people() {
+    let db = example_db();
+    let index = index();
+    let name = SearchRule::new(RuleKind::Name, "Garner", "");
+    let place = SearchRule::new(RuleKind::Place, "Gainesville", "");
+    let dates = SearchRule::new(RuleKind::Dates, "1899", "1800");
+    assert_eq!(dates.label(), "Date between 1800 and 1899");
+    assert!(!SearchRule::new(RuleKind::Dates, "1800", "").is_complete());
+    let by_name = apply_rules(&db, std::slice::from_ref(&name)).unwrap();
+    let by_place = apply_rules(&db, std::slice::from_ref(&place)).unwrap();
+    let by_dates = apply_rules(&db, std::slice::from_ref(&dates)).unwrap();
+    assert!(!by_name.is_empty() && !by_place.is_empty() && !by_dates.is_empty());
+    // SearchName looks at every name of the person, as the index does.
+    let text = index.search("garner", &[Kind::Person], false, 10_000);
+    assert_eq!(by_name.len(), text.total());
+    // The rules of the bar must all match.
+    let both = apply_rules(&db, &[name.clone(), dates.clone()]).unwrap();
+    let expected: std::collections::HashSet<_> = by_name.intersection(&by_dates).cloned().collect();
+    assert_eq!(both, expected);
+    // An empty query lists the people the rules keep, and only people.
+    let results = index.search_with("", &Kind::ALL, false, 5, Some(&both));
+    assert_eq!(results.groups.len(), 1);
+    assert_eq!(results.count(Kind::Person), both.len());
+    // A query narrows them.
+    let narrowed = index.search_with("lewis", &Kind::ALL, false, 5, Some(&both));
+    assert!(narrowed.count(Kind::Person) <= both.len());
+}
+
+#[test]
+fn rules_saved_as_a_custom_filter() {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("search-filter");
+    let file = dir.file("custom_filters.xml");
+    let file = file.to_str().unwrap();
+    let rules = [
+        SearchRule::new(RuleKind::Name, "Garner", ""),
+        SearchRule::new(RuleKind::Place, "Gainesville", ""),
+        SearchRule::new(RuleKind::Dates, "1800", "1899"),
+    ];
+    let list = FilterList::new(file);
+    save_filter(&list, "Garners", &rules).unwrap();
+    assert!(matches!(
+        save_filter(&list, "Garners", &rules),
+        Err(SaveError::Exists)
+    ));
+    assert!(matches!(
+        save_filter(&list, " ", &rules),
+        Err(SaveError::NoName)
+    ));
+    let read = FilterList::new(file);
+    read.load().unwrap();
+    let filter = read.find("Person", "Garners").expect("saved");
+    let classes: Vec<&str> = filter
+        .get_rules()
+        .iter()
+        .map(|r| r.base().class().class_name)
+        .collect();
+    assert_eq!(classes, ["SearchName", "HasEvent", "HasEvent"]);
+    assert_eq!(filter.get_logical_op(), "and");
+    assert_eq!(
+        filter.get_rules()[2].base().list()[1],
+        "between 1800 and 1899"
+    );
+    // The saved filter keeps the same people.
+    let db = example_db();
+    let saved: std::collections::HashSet<_> = filter
+        .apply(&db, None, false)
+        .unwrap()
+        .into_iter()
+        .collect();
+    assert_eq!(saved, apply_rules(&db, &rules).unwrap());
 }
 
 fn init(cx: &mut TestAppContext) {
@@ -220,4 +297,29 @@ async fn search_screen(cx: &mut TestAppContext) {
         ws.editor(),
         Some(OpenEditor::Record(_))
     )));
+
+    // The rule bar: + Rule, a name; the people are those the rule keeps.
+    panel_do(&mut cx, &|p, window, cx| {
+        p.set_query("", window, cx);
+        p.start_rule(RuleKind::Name, window, cx);
+        p.set_rule_fields("Garner", "", window, cx);
+        p.confirm_rule(cx);
+    });
+    assert!(panel.read_with(&cx, |p, _| p.applying() && p.adding.is_none()));
+    workspace.update_in(&mut cx, |ws, _, cx| ws.apply_rules_now(cx));
+    let expected = workspace.read_with(&cx, |ws, cx| {
+        let rules = ws.search_panel().read(cx).rules.clone();
+        apply_rules(&ws.tree().unwrap().db, &rules).unwrap().len()
+    });
+    let (applying, people, groups) = panel.read_with(&cx, |p, _| {
+        (
+            p.applying(),
+            p.results.count(Kind::Person),
+            p.results.groups.len(),
+        )
+    });
+    assert!(!applying);
+    assert_eq!((people, groups), (expected, 1));
+    panel_do(&mut cx, &|p, _, cx| p.remove_rule(0, cx));
+    assert!(panel.read_with(&cx, |p, _| p.rules.is_empty() && p.results.total() == 0));
 }
