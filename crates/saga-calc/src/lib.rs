@@ -4,11 +4,20 @@
 
 #![forbid(unsafe_code)]
 
+pub mod alive;
 pub mod cast;
 pub mod config;
 pub mod configmanager;
 pub mod dbread;
+pub mod grampslocale;
+pub mod keyword;
+pub mod lru;
 pub mod pyvalue;
+pub mod soundex;
+pub mod string;
+pub mod symbols;
+pub mod unittest;
 pub mod utils_config;
+pub mod utils_db;
 
 pub use dbread::ReadDb;

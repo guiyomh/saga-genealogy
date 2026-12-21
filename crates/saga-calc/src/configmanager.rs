@@ -683,7 +683,7 @@ fn split_path(path: &str) -> (String, String) {
 }
 
 /// Python's `str.strip()`.
-fn py_strip(text: &str) -> &str {
+pub(crate) fn py_strip(text: &str) -> &str {
     text.trim_matches(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c))
 }
 

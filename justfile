@@ -100,11 +100,20 @@ oracle:
     python3 port/tools/oracle/grampstype_fixture.py
     python3 -I port/tools/oracle/dbread_fixture.py
     python3 -I port/tools/oracle/config_fixture.py
+    port/tools/oracle/.venv/bin/python -I port/tools/oracle/utils_fixture.py
     python3 port/tools/oracle/gettext_fixture.py
     python3 -I port/tools/oracle/db_fixture.py
     python3 -I port/tools/oracle/xml_fixture.py
     python3 -I port/tools/oracle/gedcom_fixture.py
     python3 -I port/tools/oracle/cli_fixture.py
+
+# Make the oracle's Python environment, with PyICU built on Homebrew's ICU: Gramps sorts with ICU when it is installed, and the sorting fixtures are recorded so.
+oracle-venv:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    icu="$(brew --prefix icu4c)"
+    python3 -m venv port/tools/oracle/.venv
+    PATH="$icu/bin:$PATH" PKG_CONFIG_PATH="$icu/lib/pkgconfig" port/tools/oracle/.venv/bin/pip install -q pyicu
 
 # Compare a GEDCOM file kept out of the repository (a real tree in private/) between Gramps and Saga.
 compare-gedcom file:

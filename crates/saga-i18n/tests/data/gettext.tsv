@@ -264,6 +264,12 @@ ar	g		Failed to write report. 			فشل بكتابة التقرير.
 ar	g		Failed to make '%s' report.			Failed to make '%s' report.
 ar	g		Error detected in database			عُثِرَ على على خطأ بقاعدة البيانات
 ar	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n
+ar	g		Imported %Y/%m/%d %H:%M:%S			تم الاستيراد في %Y/%m/%d %H:%M:%S
+ar	g		Missing Given Name			اسم مفقود
+ar	g		Missing Record			سجل مفقود
+ar	g		Missing Surname			اسم عائلة مفقود
+ar	g		[Living]			[Living]
+ar	g		Private Record			سجل خاص
 ar	g	localized lexeme inflections	January			كانون الثاني
 ar	g		Date parser for '%s' not available, using default			Date parser for '%s' not available, using default
 ar	g		Date displayer for '%s' not available, using default			Date displayer for '%s' not available, using default
@@ -1631,6 +1637,12 @@ bg	g		Failed to write report. 			Записа на доклада се пров�
 bg	g		Failed to make '%s' report.			Failed to make '%s' report.
 bg	g		Error detected in database			Открита е грешка в базата от данни
 bg	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			%(gramps_bugtracker_url)sGramps откри грешка в база от данни. Обикновено това се оправя чрез стартирането на „Проверка и поправка на базата от данни“.\n\nАко този проблем продължи да съществува след стартирането на този инструмент докладвайте за грешка на %(gramps_bugtracker_url)s\n\n
+bg	g		Imported %Y/%m/%d %H:%M:%S			Imported %Y/%m/%d %H:%M:%S
+bg	g		Missing Given Name			Липсващо собствено име
+bg	g		Missing Record			Липсващ запис
+bg	g		Missing Surname			Липсваща фамилия
+bg	g		[Living]			[Living]
+bg	g		Private Record			Поверителен запис
 bg	g	localized lexeme inflections	January			януари
 bg	g		Date parser for '%s' not available, using default			Date parser for '%s' not available, using default
 bg	g		Date displayer for '%s' not available, using default			Date displayer for '%s' not available, using default
@@ -2998,6 +3010,12 @@ ca	g		Failed to write report. 			No s'ha pogut escriure l'informe.
 ca	g		Failed to make '%s' report.			No s'ha pogut generar l'informe «%s».
 ca	g		Error detected in database			Detectat error a la base de dades
 ca	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps ha detectat un error a la base de dades. Normalment es pot resoldre executant l'eina de "Comprova i Repara la Base de dades".\n\nSi aquest problema continua després d'executar aquesta eina, informi si us plau del problema a %(gramps_bugtracker_url)s\n\n
+ca	g		Imported %Y/%m/%d %H:%M:%S			S'ha importat %Y/%m/%d %H:%M:%S
+ca	g		Missing Given Name			Falta el nom de pila
+ca	g		Missing Record			Falta el registre
+ca	g		Missing Surname			Falta el cognom
+ca	g		[Living]			[Viu]
+ca	g		Private Record			Registre privat
 ca	g	localized lexeme inflections	January			Gener
 ca	g		Date parser for '%s' not available, using default			L'analitzador de dates per a '%s' no està disponible, s'utilitza el predeterminat
 ca	g		Date displayer for '%s' not available, using default			El visualitzador de dates per a '%s' no està disponible, s'utilitza el predeterminat
@@ -4365,6 +4383,12 @@ cs	g		Failed to write report. 			Nepodařilo se vytvořit sestavu.
 cs	g		Failed to make '%s' report.			Nepodařilo se vytvořit sestavu '%s'.
 cs	g		Error detected in database			V databázi byla detekována chyba
 cs	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps detekoval chybu v databázi. Obvykle lze tuto situaci vyřešit použitím nástroje "Kontrola a oprava databáze".\n\nPokud problém přetrvává i přes použití tohoto nástroje, vyplňte prosím hlášení o chybě na %(gramps_bugtracker_url)s\n\n
+cs	g		Imported %Y/%m/%d %H:%M:%S			Importováno %Y/%m/%d %H:%M:%S
+cs	g		Missing Given Name			Chybí křestní jméno
+cs	g		Missing Record			Chybí záznam
+cs	g		Missing Surname			Chybí příjmení
+cs	g		[Living]			[Žijící]
+cs	g		Private Record			Důvěrný záznam
 cs	g	localized lexeme inflections	January			P=leden|D=ledna|T=lednu|O=lednem
 cs	g		Date parser for '%s' not available, using default			Analyzátor data pro '%s' není k dispozici, použije se výchozí
 cs	g		Date displayer for '%s' not available, using default			Zobrazovač data pro '%s' není k dispozici, použije se výchozí
@@ -5732,6 +5756,12 @@ da	g		Failed to write report. 			Kunne ikke skrive rapport.
 da	g		Failed to make '%s' report.			Kunne ikke skrive '%s' rapport.
 da	g		Error detected in database			Stødte på fejl i database
 da	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps er stødt på en fejl i databasen. Dette kan normalt løses ved at køre værktøjet "Kontrollér og reparér database".\n\nHvis dette problem varer ved efter at have brugt ovennævnte værktøj, så indsend venligst en fejlrapport på adressen %(gramps_bugtracker_url)s\n\n
+da	g		Imported %Y/%m/%d %H:%M:%S			Importeret %Y/%m/%d %H:%M:%S
+da	g		Missing Given Name			Manglende fornavn
+da	g		Missing Record			Manglende optegnelse
+da	g		Missing Surname			Manglende efternavn
+da	g		[Living]			[Nulevende]
+da	g		Private Record			Privat optegnelse
 da	g	localized lexeme inflections	January			januar
 da	g		Date parser for '%s' not available, using default			Datofortolker for '%s' findes ikke, bruger standard
 da	g		Date displayer for '%s' not available, using default			Datoviser for '%s' findes ikke, bruger standard
@@ -7099,6 +7129,12 @@ de	g		Failed to write report. 			Bericht konnte nicht geschrieben werden.
 de	g		Failed to make '%s' report.			Der Bericht '%s' konnte nicht erstellt werden.
 de	g		Error detected in database			Fehler in der Datenbank erkannt
 de	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps hat einen Fehler in der Datenbank entdeckt. Dieser kann meist durch Verwendung des Werkzeugs "Datenbank prüfen und reparieren" behoben werden.\n\nWenn das Problem nach dem Ausführen dieses Werkzeugs weiterhin besteht, reichen Sie bitte einen Fehlerbericht unter %(gramps_bugtracker_url)s ein.\n\n
+de	g		Imported %Y/%m/%d %H:%M:%S			Importiert %d.%m.%Y %H:%M:%S
+de	g		Missing Given Name			Fehlender Vorname
+de	g		Missing Record			Fehlender Datensatz
+de	g		Missing Surname			Fehlender Nachname
+de	g		[Living]			[Lebt]
+de	g		Private Record			Vertraulicher Datensatz
 de	g	localized lexeme inflections	January			Januar
 de	g		Date parser for '%s' not available, using default			Datumsparser für '%s' nicht verfügbar, verwendet Standard
 de	g		Date displayer for '%s' not available, using default			Datumsanzeige für '%s' nicht vorhanden, Standard verwenden
@@ -8466,6 +8502,12 @@ de_AT	g		Failed to write report. 			Bericht konnte nicht geschrieben werden.
 de_AT	g		Failed to make '%s' report.			Der Bericht '%s' konnte nicht erstellt werden.
 de_AT	g		Error detected in database			Fehler in der Datenbank erkannt
 de_AT	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps hat einen Fehler in der Datenbank entdeckt. Dieser kann meist durch Verwendung des Werkzeugs "Datenbank prüfen und reparieren" behoben werden.\n\nWenn das Problem nach dem Ausführen dieses Werkzeugs weiterhin besteht, reiche bitte einen Fehlerbericht unter %(gramps_bugtracker_url)s ein.\n\n
+de_AT	g		Imported %Y/%m/%d %H:%M:%S			Importiert %d.%m.%Y %H:%M:%S
+de_AT	g		Missing Given Name			Fehlender Vorname
+de_AT	g		Missing Record			Fehlender Eintrag
+de_AT	g		Missing Surname			Fehlender Nachname
+de_AT	g		[Living]			[Lebt]
+de_AT	g		Private Record			Vertraulicher Eintrag
 de_AT	g	localized lexeme inflections	January			Jänner
 de_AT	g		Date parser for '%s' not available, using default			Datumsparser für '%s' nicht verfügbar, verwendet Standard
 de_AT	g		Date displayer for '%s' not available, using default			Datumsanzeige für '%s' nicht vorhanden, verwendet Standard
@@ -9833,6 +9875,12 @@ el	g		Failed to write report. 			Αποτυχία εγγραφής αναφορ�
 el	g		Failed to make '%s' report.			Failed to make '%s' report.
 el	g		Error detected in database			Ανιχνεύθηκε σφάλμα στη βάση δεδομένων
 el	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n
+el	g		Imported %Y/%m/%d %H:%M:%S			Εισήχθη την %Y/%m/%d %H:%M:%S
+el	g		Missing Given Name			Λείπει το όνομα
+el	g		Missing Record			Λείπει η εγγραφή
+el	g		Missing Surname			Λείπει το επώνυμο
+el	g		[Living]			[Living]
+el	g		Private Record			Εγγραφή με τον χαρακτηρισμό 'προσωπική'
 el	g	localized lexeme inflections	January			Ιανουάριος
 el	g		Date parser for '%s' not available, using default			Δεν υπάρχει διαθέσιμος αναλυτής ημερομηνίας για το '%s' , θα χρησιμοποιηθεί ο προεπιλεγμένος
 el	g		Date displayer for '%s' not available, using default			Δεν υπάρχει διαθέσιμος προβολέας ημερομηνίας για το '%s' , θα χρησιμοποιηθεί ο προεπιλεγμένος
@@ -11200,6 +11248,12 @@ es	g		Failed to write report. 			Fallo al escribir el reporte.
 es	g		Failed to make '%s' report.			No se pudo crear el informe «%s».
 es	g		Error detected in database			Detectado error en la base de datos
 es	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps ha detectado un error en la base de datos. Esto puede resolverse normamente ejecutando la herramienta "Comprobar y reparar la base de datos".\n\nSi el problema persiste tras ejecutar la herramienta, por favor reporte el error en %(gramps_bugtracker_url)s\n\n
+es	g		Imported %Y/%m/%d %H:%M:%S			Importado %Y/%m/%d %H:%M:%S
+es	g		Missing Given Name			Falta el nombre de pila
+es	g		Missing Record			Falta el registro
+es	g		Missing Surname			Falta el apellido
+es	g		[Living]			[Con vida]
+es	g		Private Record			Registro privado
 es	g	localized lexeme inflections	January			Enero
 es	g		Date parser for '%s' not available, using default			No está disponible el analizador de fechas para '%s', utilizando el predeterminado
 es	g		Date displayer for '%s' not available, using default			No está disponible el presentador de fechas para '%s', utilizando el predeterminado
@@ -12567,6 +12621,12 @@ fi	g		Failed to write report. 			Raportin kirjoitus epäonnistui.
 fi	g		Failed to make '%s' report.			Raportti '%s' epäonnistui.
 fi	g		Error detected in database			Tietokannassa on havaittu virhe
 fi	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps on havainnut tietokannassa virheen. Yleensä sen saa korjattua ajamalla "Tarkista ja korjaa tietokanta"-työkalun.\n\nJos ongelma ei korjaannu tällä työkalulla, kirjaa virheraportti osoitteessa %(gramps_bugtracker_url)s\n\n
+fi	g		Imported %Y/%m/%d %H:%M:%S			Tuotu %Y/%m/%d %H:%M:%S
+fi	g		Missing Given Name			Etunimi puuttuu
+fi	g		Missing Record			Tietue puuttuu
+fi	g		Missing Surname			Sukunimi puuttuu
+fi	g		[Living]			[Elossa]
+fi	g		Private Record			Yksityinen tietue
 fi	g	localized lexeme inflections	January			N=tammikuu|G=tammikuun|IN=tammikuussa|P=tammikuuta|IL=tammikuuhun|E=tammikuusta
 fi	g		Date parser for '%s' not available, using default			Päivämäärän jäsentäjää '%s' ei käytettävissä, käytetään oletusta
 fi	g		Date displayer for '%s' not available, using default			Päivämäärän näyttäjää '%s' ei käytettävissä, käytetään oletusta
@@ -13934,6 +13994,12 @@ fr	g		Failed to write report. 			Échec à l'écriture du rapport.
 fr	g		Failed to make '%s' report.			Échec à l'écriture du rapport « %s ».
 fr	g		Error detected in database			Erreur détectée dans la base de données
 fr	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps a détecté une erreur dans la base de données. Généralement, elle peut être résolue en lançant l'outil « Vérifier et réparer la base de données ».\n\nSi ce problème persiste après avoir lancé cet outil, veuillez rédiger un rapport de bogue sur %(gramps_bugtracker_url)s\n\n
+fr	g		Imported %Y/%m/%d %H:%M:%S			Importé le %d/%m/%Y à %H:%M:%S
+fr	g		Missing Given Name			Prénom manquant
+fr	g		Missing Record			Informations absentes
+fr	g		Missing Surname			Nom de famille manquant
+fr	g		[Living]			[Vivant]
+fr	g		Private Record			Enregistrement privé
 fr	g	localized lexeme inflections	January			janvier
 fr	g		Date parser for '%s' not available, using default			L'analyseur de date « %s » n'est pas disponible, utilisation de l'analyseur par défaut
 fr	g		Date displayer for '%s' not available, using default			L'afficheur de date « %s » n'est pas disponible, utilisation de l'afficheur par défaut
@@ -15301,6 +15367,12 @@ he	g		Failed to write report. 			כשל בכתיבת הדוח.
 he	g		Failed to make '%s' report.			כתיבת הדוח '%s' כשלה.
 he	g		Error detected in database			זוהתה שגיאה במסד הנתונים
 he	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			גרמפס זיהה שגיאה במסד הנתונים. בדרך כלל ניתן לפתור בעיה זו על־ידי הרצת כלי 'בדיקה ותיקון מסד־נתונים'\n\nאם הבעיה ממשיכה גם אחרי הרצת הכלי נא למלא דוח תקלים ב־%(gramps_bugtracker_url)s\n\n
+he	g		Imported %Y/%m/%d %H:%M:%S			יבוא %Y/%m/%d %H:%M:%S
+he	g		Missing Given Name			שם פרטי חסר
+he	g		Missing Record			רשומה חסרה
+he	g		Missing Surname			שם משפחה חסר
+he	g		[Living]			[בחיים]
+he	g		Private Record			רשומה פרטית
 he	g	localized lexeme inflections	January			ינואר
 he	g		Date parser for '%s' not available, using default			מנתח תאריך עבור '%s' לא זמין, יעשה שימוש ברירת מחדל
 he	g		Date displayer for '%s' not available, using default			מצג תאריך עבור '%s' לא זמין, יעשה שימוש ברירת מחדל
@@ -16668,6 +16740,12 @@ hr	g		Failed to write report. 			Neuspjelo pisanje izvještaja.
 hr	g		Failed to make '%s' report.			Neuspjelo stvaranje izvještaja „%s”.
 hr	g		Error detected in database			Otkrivena greška u bazi podataka
 hr	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps je otkrio grešku u bazi podataka. U pravilu se greške mogu popraviti pokretanjem alata „Provjeri i popravi bazu podataka”.\n\nAko se greška pojavi i nakon pokretanja ovog alata, prijavi grešku na %(gramps_bugtracker_url)s\n\n
+hr	g		Imported %Y/%m/%d %H:%M:%S			Uvezeno %Y/%m/%d %H:%M:%S
+hr	g		Missing Given Name			Nedostaje ime
+hr	g		Missing Record			Nedostaje zapis
+hr	g		Missing Surname			Nedostaje prezime
+hr	g		[Living]			[Živi]
+hr	g		Private Record			Privatni zapis
 hr	g	localized lexeme inflections	January			N=siječanj|G=siječnja
 hr	g		Date parser for '%s' not available, using default			Parser datuma za „%s” nije dostupan, koristi se zadani
 hr	g		Date displayer for '%s' not available, using default			Prikazivač datuma za „%s” nije dostupan, koristi se zadani
@@ -18035,6 +18113,12 @@ hu	g		Failed to write report. 			Nem sikerült összesítőt írni.
 hu	g		Failed to make '%s' report.			Nem sikerült '%s' összesítőt írni.
 hu	g		Error detected in database			Hibát észleltem az adatbázisban
 hu	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			A Gramps hibát észlelt az adatbázisban. Ez általában orvosolható az "Adatbázis ellenőrzése és javítása" eszközzel.\n\nHa a probléma továbbra is fennáll az eszköz futtatása után, kérem helyezzen el egy hibajelentést a %(gramps_bugtracker_url)s címen.\n\n
+hu	g		Imported %Y/%m/%d %H:%M:%S			Importált %Y/%m/%d %H:%M:%S
+hu	g		Missing Given Name			Hiányzó keresztnév
+hu	g		Missing Record			Hiányzó felvétel
+hu	g		Missing Surname			Hiányzó vezetéknév
+hu	g		[Living]			[Élő]
+hu	g		Private Record			Bizalmas felvétel
 hu	g	localized lexeme inflections	January			január
 hu	g		Date parser for '%s' not available, using default			Adat szintaktikai ellenőrző a(z) '%s'-hoz nem elérhető, az alapértelmezettet használom
 hu	g		Date displayer for '%s' not available, using default			Adat ábrázoló a(z) '%s'-hez nem elérhető, az alapértelmezettet használom
@@ -19402,6 +19486,12 @@ is	g		Failed to write report. 			Mistókst að skrifa skýrslu.
 is	g		Failed to make '%s' report.			Mistókst að útbúa '%s' skýrslu.
 is	g		Error detected in database			Villa fannst í gagnagrunni
 is	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps hefur fundið villu í gagnagrunninum. Venjulega er hægt að leysa þetta með því að keyra "Athuga og gera við gagnagrunn" verkfærið.\n\nEf þetta vandamál heldur áfram að gera vart við sig eftir að það hefur verið reynt, skaltu endilega senda inn villuskýrslu á %(gramps_bugtracker_url)s\n\n
+is	g		Imported %Y/%m/%d %H:%M:%S			Flutt inn %Y/%m/%d %H:%M:%S
+is	g		Missing Given Name			Vantar eiginnafn
+is	g		Missing Record			Vantar færslu
+is	g		Missing Surname			Vantar kenninafn
+is	g		[Living]			[Lifandi]
+is	g		Private Record			Einkafærsla
 is	g	localized lexeme inflections	January			janúar
 is	g		Date parser for '%s' not available, using default			Dagsetningaþáttari fyrir '%s' er ekki tiltækur, nota sjálfgefinn
 is	g		Date displayer for '%s' not available, using default			Dagsetningabirtir fyrir '%s' er ekki tiltækur, nota sjálfgefinn
@@ -20769,6 +20859,12 @@ it	g		Failed to write report. 			Scrittura del resoconto non riuscita.
 it	g		Failed to make '%s' report.			Composizione del resoconto «%s» non riuscita.
 it	g		Error detected in database			Rilevato un errore nel database
 it	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps ha rilevato un errore nel database. Questo problema può essere normalmente risolto tramite l'uso dello strumento «Controlla e correggi database».\n\nSe il problema persiste dopo l'esecuzione di tale strumento, si prega di segnalarlo su %(gramps_bugtracker_url)s\n\n
+it	g		Imported %Y/%m/%d %H:%M:%S			Importato %Y/%m/%d %H:%M:%S
+it	g		Missing Given Name			Nome mancante
+it	g		Missing Record			Informazione mancante
+it	g		Missing Surname			Cognome mancante
+it	g		[Living]			[In vita]
+it	g		Private Record			Informazione privata
 it	g	localized lexeme inflections	January			gennaio
 it	g		Date parser for '%s' not available, using default			Analizzatore di date per «%s» non disponibile, viene usato quello predefinito
 it	g		Date displayer for '%s' not available, using default			Visualizzatore di date per «%s» non disponibile, viene usato quello predefinito
@@ -22136,6 +22232,12 @@ ja	g		Failed to write report. 			レポートの書き込みに失敗しまし�
 ja	g		Failed to make '%s' report.			‘%s’ のレポート作成に失敗しました。
 ja	g		Error detected in database			データベースでエラーが検出されました
 ja	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Grampsはデータベースエラーを検知しました。この症状は「データベースのチェックと修復」ツールを実行することで解決できる場合があります。\n\nもしこのツール実行後も症状が続くのであれば、%(gramps_bugtracker_url)s でバグレポートを作成してください\n\n
+ja	g		Imported %Y/%m/%d %H:%M:%S			インポート済 %Y/%m/%d %H:%M:%S
+ja	g		Missing Given Name			名が不足しています
+ja	g		Missing Record			レコードが不足しています
+ja	g		Missing Surname			姓が不足しています
+ja	g		[Living]			[生存]
+ja	g		Private Record			プライベートレコード
 ja	g	localized lexeme inflections	January			January
 ja	g		Date parser for '%s' not available, using default			‘%s’ のデータ解析は利用できません。初期値を使ってください
 ja	g		Date displayer for '%s' not available, using default			‘%s’ のデータ表示は利用できません、初期値を使ってください
@@ -23503,6 +23605,12 @@ lt	g		Failed to write report. 			Nepavyko įrašyti ataskaitos.
 lt	g		Failed to make '%s' report.			Nepavyko pagrengti ataskaitos '%s'.
 lt	g		Error detected in database			Duombazėje rasta klaida
 lt	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps aptiko klaidą duombazėje. Dažniausiai tai galima ištaisyti naudojantis įrankiu "Tikrinti ir taisyti duombazę".\n\nJei klaida kartosis ir po to, kai panaudosite nurodytą įrankį, prašom užpildyti klaidos ataskaitą %(gramps_bugtracker_url)s\n\n
+lt	g		Imported %Y/%m/%d %H:%M:%S			Importuota %Y-%m-%d %H:%M:%S
+lt	g		Missing Given Name			Trūksta vardo
+lt	g		Missing Record			Trūksta įrašo
+lt	g		Missing Surname			Trūksta pavardės
+lt	g		[Living]			[Gyvena]
+lt	g		Private Record			Asmeninis įrašas
 lt	g	localized lexeme inflections	January			sausio
 lt	g		Date parser for '%s' not available, using default			Datos analizatorius '%s' neprieinamas, naudojama numatyta reikšmė
 lt	g		Date displayer for '%s' not available, using default			Datos rodymas '%s' neįmanomas, naudojama numatyta reikšmė
@@ -24870,6 +24978,12 @@ nb	g		Failed to write report. 			Klarte ikke å skrive rapport.
 nb	g		Failed to make '%s' report.			Klarte ikke å lage '%s' rapport.
 nb	g		Error detected in database			Feil ble oppdaget i databasen
 nb	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps har oppdaget en feil i databasen. Dette kan vanligvis løses ved å kjøre verktøyet «Kontroller og reparer databasen».\n\nHvis problemet vedvarer etter å ha kjørt dette verktøyet, vennligst send en feilrapport på %(gramps_bugtracker_url)s\n\n
+nb	g		Imported %Y/%m/%d %H:%M:%S			Importert %Y/%m/%d %H:%M:%S
+nb	g		Missing Given Name			Mangler fornavn
+nb	g		Missing Record			Mangler forekomst
+nb	g		Missing Surname			Mangler etternavn
+nb	g		[Living]			[Levende]
+nb	g		Private Record			Privat forekomst
 nb	g	localized lexeme inflections	January			januar
 nb	g		Date parser for '%s' not available, using default			Datotolker for '%s' er ikke tilgjengelig, bruker standard
 nb	g		Date displayer for '%s' not available, using default			Datovisning for '%s' er ikke tilgjengelig, bruker standard
@@ -26237,6 +26351,12 @@ nl	g		Failed to write report. 			Kan verslag niet schrijven.
 nl	g		Failed to make '%s' report.			Kan '%s'-verslag niet aanmaken.
 nl	g		Error detected in database			Fout gedetecteerd in database
 nl	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps heeft een fout in de database gedetecteerd. Dit kan meestal worden opgelost door het hulpmiddel "Database controleren en repareren" uit te voeren.\n\nAls dit probleem blijft bestaan na het uitvoeren van dit hulpmiddel, stuur dan een foutmelding naar %(gramps_bugtracker_url)s\n\n
+nl	g		Imported %Y/%m/%d %H:%M:%S			Geïmporteerd op %d-%m-%Y/ %H:%M:%S
+nl	g		Missing Given Name			Ontbrekende voornaam
+nl	g		Missing Record			Ontbrekend gegeven
+nl	g		Missing Surname			Ontbrekende achternaam
+nl	g		[Living]			[Levend]
+nl	g		Private Record			Privé-gegeven
 nl	g	localized lexeme inflections	January			januari
 nl	g		Date parser for '%s' not available, using default			Datum-parser voor '%s' niet beschikbaar, standaard gebruikt
 nl	g		Date displayer for '%s' not available, using default			Datumweergave voor '%s' niet beschikbaar, standaard gebruikt
@@ -27604,6 +27724,12 @@ nn	g		Failed to write report. 			Greidde ikkje å skriva rapport.
 nn	g		Failed to make '%s' report.			Greidde ikkje å laga rapporten '%s'.
 nn	g		Error detected in database			Det vart funne feil i databasen
 nn	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps har funne ein feil i databasen. Dette kan vanlegvis ordnast ved å køyra verktøyet "Sjekk og reparer databasen".\n\nDersom dette problemet held fram etter å ha køyrt dette verktøyet, kan du senda feilrapport til %(gramps_bugtracker_url)s\n\n
+nn	g		Imported %Y/%m/%d %H:%M:%S			Importerte %Y/%m/%d %H:%M:%S
+nn	g		Missing Given Name			Manglar fornamn
+nn	g		Missing Record			Manglar post
+nn	g		Missing Surname			Manglar etternamn
+nn	g		[Living]			[Levande]
+nn	g		Private Record			Privat post
 nn	g	localized lexeme inflections	January			januar
 nn	g		Date parser for '%s' not available, using default			Dato-tolkar for '%s' er ikkje tilgjengeleg, brukar standard
 nn	g		Date displayer for '%s' not available, using default			Dato-visar for '%s' er ikkje tilgjengeleg, brukar standard
@@ -28971,6 +29097,12 @@ pl	g		Failed to write report. 			Nie udało się zapisać raportu.
 pl	g		Failed to make '%s' report.			Nie udało się przygotować raportu '%s'.
 pl	g		Error detected in database			Wykryto błąd w bazie danych
 pl	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Program Gramps wykrył błąd w bazie danych. Problem można zazwyczaj rozwiązać uruchamiając narzędzie "Sprawdź i napraw bazę danych".\n\nJeśli problem nie zniknie po uruchomieniu tego narzędzia, proszę zgłosić błąd pod adresem %(gramps_bugtracker_url)s\n\n
+pl	g		Imported %Y/%m/%d %H:%M:%S			Zaimportowano %Y-%m-%d %H:%M:%S
+pl	g		Missing Given Name			Brakujące imię
+pl	g		Missing Record			Brakujący rekord
+pl	g		Missing Surname			Brakujące nazwisko
+pl	g		[Living]			[Żyjący]
+pl	g		Private Record			Poufny
 pl	g	localized lexeme inflections	January			Styczeń
 pl	g		Date parser for '%s' not available, using default			Parsowanie daty dla '%s' nie jest dostępne, używam domyślnego
 pl	g		Date displayer for '%s' not available, using default			Wyświetlanie daty dla '%s' nie jest dostępne, używam domyślnego
@@ -30338,6 +30470,12 @@ pt_BR	g		Failed to write report. 			Ocorreu uma falha ao escrever o relatório.
 pt_BR	g		Failed to make '%s' report.			Falha ao criar o relatório '%s'.
 pt_BR	g		Error detected in database			Foi encontrado um erro na base de dados
 pt_BR	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			O Gramps encontrou um erro na base de dados. Isto normalmente pode ser resolvido com a execução da ferramenta "Verificar e reparar a base de dados".\n\nSe o problema persistir após a execução desta ferramenta, por favor, preencha um relatório de erro em %(gramps_bugtracker_url)s\n\n
+pt_BR	g		Imported %Y/%m/%d %H:%M:%S			Importado em %d/%m/%Y %H:%M:%S
+pt_BR	g		Missing Given Name			Nome próprio faltando
+pt_BR	g		Missing Record			Registro faltando
+pt_BR	g		Missing Surname			Sobrenome faltando
+pt_BR	g		[Living]			[Vivo]
+pt_BR	g		Private Record			Registro privado
 pt_BR	g	localized lexeme inflections	January			janeiro
 pt_BR	g		Date parser for '%s' not available, using default			Intepretador de datas para '%s' não está disponível, usando o padrão
 pt_BR	g		Date displayer for '%s' not available, using default			O formatador de datas para '%s' não está disponível, utilizando o padrão
@@ -31705,6 +31843,12 @@ pt_PT	g		Failed to write report. 			Falha ao escrever o relatório.
 pt_PT	g		Failed to make '%s' report.			Falha ao fazer o relatório "%s".
 pt_PT	g		Error detected in database			Detectado erro na base de dados
 pt_PT	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			O Gramps detectou um erro na base de dados. Normalmente, isto pode ser resolvido executando a ferramenta "Verificar/Corrigir base de dados".\n\nSe o problema persistir após executar a ferramenta, por favor preencha um relatório de erro em %(gramps_bugtracker_url)s\n\n
+pt_PT	g		Imported %Y/%m/%d %H:%M:%S			Importado em %d/%m/%Y %H:%M:%S
+pt_PT	g		Missing Given Name			Nome próprio em falta
+pt_PT	g		Missing Record			Registo em falta
+pt_PT	g		Missing Surname			Apelido em falta
+pt_PT	g		[Living]			[Vivo]
+pt_PT	g		Private Record			Registo privado
 pt_PT	g	localized lexeme inflections	January			Janeiro
 pt_PT	g		Date parser for '%s' not available, using default			Analisador de data indisponível para "%s", a usar pré-definido
 pt_PT	g		Date displayer for '%s' not available, using default			Visualizador de data indisponível para "%s", a usar pré-definido
@@ -33072,6 +33216,12 @@ ru	g		Failed to write report. 			Не удалось записать отчёт
 ru	g		Failed to make '%s' report.			Не удалось создать отчёт '%s'.
 ru	g		Error detected in database			Обнаружена ошибка в базе данных
 ru	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps обнаружил проблему в базе данных. Обычно её можно устранить запуском инструмента «Проверка и исправление базы данных».\n\nЕсли проблема повторится после работы этого инструмента, пожалуйста создайте сообщение об ошибке на странице %(gramps_bugtracker_url)s\n\n
+ru	g		Imported %Y/%m/%d %H:%M:%S			Импортировано %Y/%m/%d %H:%M:%S
+ru	g		Missing Given Name			Имя отсутствует
+ru	g		Missing Record			Запись отсутствует
+ru	g		Missing Surname			Фамилия отсутствует
+ru	g		[Living]			[Живой]
+ru	g		Private Record			Приватная запись
 ru	g	localized lexeme inflections	January			И=январь|Р=января|Т=январём|П=январе
 ru	g		Date parser for '%s' not available, using default			Обработчик дат для '%s' недоступен, используется обработчик по умолчанию
 ru	g		Date displayer for '%s' not available, using default			Отображение дат для '%s' недоступно, используется отображение по умолчанию
@@ -34439,6 +34589,12 @@ sk	g		Failed to write report. 			Zlyhalo vytvorenie zostavy.
 sk	g		Failed to make '%s' report.			Zlyhalo vytvorenie zostavy '%s'.
 sk	g		Error detected in database			Zistená chyba v databáze
 sk	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps zistil chybu v databáze. Zvyčajne to môžete vyriešiť pomocou nástroja "Kontrolovať a opraviť databázu".\n\nAk problém pretrváva aj po spustení tohto nástroja, pošlite prosím hlásenie o chybe na %(gramps_bugtracker_url)s\n\n
+sk	g		Imported %Y/%m/%d %H:%M:%S			Importované %Y/%m/%d %H:%M:%S
+sk	g		Missing Given Name			Chýbajúce dané (krstné) meno
+sk	g		Missing Record			Chýbajúci záznam
+sk	g		Missing Surname			Chýbajúce priezvisko
+sk	g		[Living]			[Žijúci]
+sk	g		Private Record			Dôverný záznam
 sk	g	localized lexeme inflections	January			P=január|D=januára|T=januári|O=januárom
 sk	g		Date parser for '%s' not available, using default			Vyhodnocovanie dátumu pre '%s' nie je dostupné, použije sa predvolené
 sk	g		Date displayer for '%s' not available, using default			Zobrazovanie dátumu pre '%s' nie je dostupné, použije sa predvolené
@@ -35806,6 +35962,12 @@ sl	g		Failed to write report. 			Izpis poročila ni uspel.
 sl	g		Failed to make '%s' report.			Izpis poročila '%s' ni uspel.
 sl	g		Error detected in database			V zbirki podatkov je bila odkrita napaka
 sl	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps je naletel na napako v zbirki podatkov. Običajno se težavo da rešiti z uporabo orodja "Preveri in popravi zbirko podatkov".\n\nČe po uporabi tega orodja težava ne bo odpravljena, javite napako na naslov %(gramps_bugtracker_url)s\n\n
+sl	g		Imported %Y/%m/%d %H:%M:%S			Uvoženo %Y/%m/%d %H:%M:%S
+sl	g		Missing Given Name			Brez imena
+sl	g		Missing Record			Brez zapisa
+sl	g		Missing Surname			Brez priimka
+sl	g		[Living]			[Še živi]
+sl	g		Private Record			Zasebni zapis
 sl	g	localized lexeme inflections	January			i=januar|r=januarja|d=januarju|t=januar|m=januarju|o=januarjem
 sl	g		Date parser for '%s' not available, using default			Datumski filter za '%s' ni na voljo, uporabi se privzeti
 sl	g		Date displayer for '%s' not available, using default			Datumski prikazovalnik za '%s' ni na voljo, uporabi se privzeti
@@ -37173,6 +37335,12 @@ sr	g		Failed to write report. 			Нисам успео да запишем из�
 sr	g		Failed to make '%s' report.			Нисам успео да створим %s извештај.
 sr	g		Error detected in database			Откривена је грешка у бази података
 sr	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Дедовник је открио грешку у бази података. Ово може бити решено покретањем алата „Провери и поправи базу података“.\n\nАко овај проблем настави да се јавља и након покретања алата, онда попуните извештај о грешци на „%(gramps_bugtracker_url)s“\n\n
+sr	g		Imported %Y/%m/%d %H:%M:%S			Увезен %d.%m.%Y. у %H:%M:%S
+sr	g		Missing Given Name			Недостаје име
+sr	g		Missing Record			Недостаје запис
+sr	g		Missing Surname			Недостаје презиме
+sr	g		[Living]			[У животу]
+sr	g		Private Record			Лични запис
 sr	g	localized lexeme inflections	January			jануар
 sr	g		Date parser for '%s' not available, using default			Обрађивач датума за „%s“ није доступан, користим основни
 sr	g		Date displayer for '%s' not available, using default			Приказивач датума за „%s“ није доступан, користим основни
@@ -38540,6 +38708,12 @@ sr_Latn	g		Failed to write report. 			Failed to write report.
 sr_Latn	g		Failed to make '%s' report.			Failed to make '%s' report.
 sr_Latn	g		Error detected in database			Error detected in database
 sr_Latn	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n
+sr_Latn	g		Imported %Y/%m/%d %H:%M:%S			Imported %Y/%m/%d %H:%M:%S
+sr_Latn	g		Missing Given Name			Missing Given Name
+sr_Latn	g		Missing Record			Missing Record
+sr_Latn	g		Missing Surname			Missing Surname
+sr_Latn	g		[Living]			[Living]
+sr_Latn	g		Private Record			Private Record
 sr_Latn	g	localized lexeme inflections	January			januara
 sr_Latn	g		Date parser for '%s' not available, using default			Date parser for '%s' not available, using default
 sr_Latn	g		Date displayer for '%s' not available, using default			Date displayer for '%s' not available, using default
@@ -39907,6 +40081,12 @@ sv	g		Failed to write report. 			Misslyckades med att skriva rapport.
 sv	g		Failed to make '%s' report.			Misslyckades med att skapa '%s' rapport.
 sv	g		Error detected in database			Fel upptäckt i databas
 sv	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps har hittat ett fel i databasen. Detta kan oftast lösas genom att köra verktyget "Kontrollera och reparera".\n\nOm detta problem fortsätter efter att ha kört detta verktyg, fyll i en felrapport vid %(gramps_bugtracker_url)s\n\n
+sv	g		Imported %Y/%m/%d %H:%M:%S			Importerade %Y/%m/%d %H:%M:%S
+sv	g		Missing Given Name			Saknat förnamn
+sv	g		Missing Record			Saknad post
+sv	g		Missing Surname			Saknat efternamn
+sv	g		[Living]			[Levande]
+sv	g		Private Record			Privat post
 sv	g	localized lexeme inflections	January			Januari
 sv	g		Date parser for '%s' not available, using default			Datumtolk för '%s' är inte tillgänglig, utnyttjar standard
 sv	g		Date displayer for '%s' not available, using default			Datumvisare för '%s' är inte tillgänglig, utnyttjar standard
@@ -41274,6 +41454,12 @@ uk	g		Failed to write report. 			Помилка запису звіту.
 uk	g		Failed to make '%s' report.			Помилка створення звіту '%s'.
 uk	g		Error detected in database			В базі даних виявлено помилку
 uk	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps виявив помилку в базі даних. Зазвичай, такі помилки можна усунути скориставшись інструментом "Перевірити та виправити базу даних".\n\nЯкщо після цього інструменту проблема з'явиться знову, будь ласка, повідомте про помилку на сторінці %(gramps_bugtracker_url)s\n\n
+uk	g		Imported %Y/%m/%d %H:%M:%S			Імпортовано %Y/%m/%d %H:%M:%S
+uk	g		Missing Given Name			Відсутнє дане ім'я
+uk	g		Missing Record			Відсутній запис
+uk	g		Missing Surname			Відсутнє прізвище
+uk	g		[Living]			[Живий(ва)]
+uk	g		Private Record			Приватний запис
 uk	g	localized lexeme inflections	January			N=січень|G=січня
 uk	g		Date parser for '%s' not available, using default			Розбір дат для '%s' не існує, використовую типовий розбір
 uk	g		Date displayer for '%s' not available, using default			Показ дат для '%s' не існує, використовую типовий показ
@@ -42641,6 +42827,12 @@ zh_CN	g		Failed to write report. 			写报告失败.
 zh_CN	g		Failed to make '%s' report.			创建 ‘%s’ 报告失败。
 zh_CN	g		Error detected in database			数据库中探测到一个错误
 zh_CN	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps 检测到数据库的一个错误。这通常可通过运行“检查和修复数据库”工具来解决。\n\n如果运行工具后问题依然存在，请到 %(gramps_bugtracker_url)s提交错误报告。\n\n
+zh_CN	g		Imported %Y/%m/%d %H:%M:%S			已导入 %Y/%m/%d %H:%M:%S
+zh_CN	g		Missing Given Name			缺失的名
+zh_CN	g		Missing Record			遗失的记录
+zh_CN	g		Missing Surname			缺失的姓
+zh_CN	g		[Living]			[健在]
+zh_CN	g		Private Record			私人记录
 zh_CN	g	localized lexeme inflections	January			一月
 zh_CN	g		Date parser for '%s' not available, using default			'%s'的日期分析器不可用，使用默认值
 zh_CN	g		Date displayer for '%s' not available, using default			'%s'的日期显示器不可用，使用默认值
@@ -44008,6 +44200,12 @@ zh_HK	g		Failed to write report. 			寫報告失敗。
 zh_HK	g		Failed to make '%s' report.			Failed to make '%s' report.
 zh_HK	g		Error detected in database			資料庫中探測到一個錯誤
 zh_HK	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n
+zh_HK	g		Imported %Y/%m/%d %H:%M:%S			Imported %Y/%m/%d %H:%M:%S
+zh_HK	g		Missing Given Name			缺失的名
+zh_HK	g		Missing Record			遺失的記錄
+zh_HK	g		Missing Surname			缺失的姓
+zh_HK	g		[Living]			[健在]
+zh_HK	g		Private Record			私人記錄
 zh_HK	g	localized lexeme inflections	January			一月
 zh_HK	g		Date parser for '%s' not available, using default			Date parser for '%s' not available, using default
 zh_HK	g		Date displayer for '%s' not available, using default			Date displayer for '%s' not available, using default
@@ -45375,6 +45573,12 @@ zh_TW	g		Failed to write report. 			寫報告失敗。
 zh_TW	g		Failed to make '%s' report.			Failed to make '%s' report.
 zh_TW	g		Error detected in database			資料庫中探測到一個錯誤
 zh_TW	g		Gramps has detected an error in the database. This can usually be resolved by running the "Check and Repair Database" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n			Gramps 資料庫中偵測到了一個錯誤.可以通過運行「檢查和修復資料庫」工具來解決.\n\n如果運行工具後問題依然存在，請到 %(gramps_bugtracker_url)s 提交錯誤報告。\n\n
+zh_TW	g		Imported %Y/%m/%d %H:%M:%S			Imported %Y/%m/%d %H:%M:%S
+zh_TW	g		Missing Given Name			缺失的名
+zh_TW	g		Missing Record			遺失的記錄
+zh_TW	g		Missing Surname			缺失的姓
+zh_TW	g		[Living]			[健在]
+zh_TW	g		Private Record			私人記錄
 zh_TW	g	localized lexeme inflections	January			一月
 zh_TW	g		Date parser for '%s' not available, using default			Date parser for '%s' not available, using default
 zh_TW	g		Date displayer for '%s' not available, using default			Date displayer for '%s' not available, using default

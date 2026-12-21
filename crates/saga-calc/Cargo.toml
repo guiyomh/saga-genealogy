@@ -10,6 +10,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+icu_collator = "2.1.2"
+icu_locale_core = "2.1"
+icu_normalizer = "2.1.1"
 saga-date = { path = "../saga-date" }
 saga-db = { path = "../saga-db" }
 saga-i18n = { path = "../saga-i18n" }
