@@ -344,7 +344,7 @@ These deviations from Gramps were decided before the port started. The full reas
   - `saga -q -O tree.saga -e out.ged`: 46 s (21 s user, 11 s system), 86 MB;
   - `saga -L` and `saga -t`: 0.13 s at most; `saga -l`: under 0.01 s;
   - the same import and `.gramps` export by Gramps 6.0.8 (`port/tools/oracle/gramps_cli.py export`, with the standard `json` module standing for `orjson`): 285 s, 149 MB.
-  The `.saga` file weighs 1.07 GB: the objects are Gramps' JSON (schema 21), about 1,570 bytes per person and 500 per event, and the reference table with its two indexes takes 323 MB. Gramps' own SQLite database holds the same JSON and the same tables. Neither Gramps nor Saga sets a SQLite pragma (page cache, journal mode): the system time of the GEDCOM export, which reads objects one handle at a time, suggests that a larger page cache would help; it is a deviation to decide, not done.
+  The `.saga` file weighs 1.07 GB: the objects are Gramps' JSON (schema 21), about 1,570 bytes per person and 500 per event, and the reference table with its two indexes takes 323 MB. Gramps' own SQLite database holds the same JSON and the same tables. Neither Gramps nor Saga sets a SQLite pragma (page cache, journal mode), and Saga keeps it so: a page cache of 64 MB or 256 MB, in place of SQLite's 2 MB, left the exports as they were (GEDCOM 39-40 s in both cases, `.gramps` 12-19 s with as much spread between runs as between settings, worse at 256 MB) and the import too (85 s against 87 s; its system time fell from 15 s to 6 s, its total did not). The system's own file cache already holds the file, so SQLite's misses cost little.
 
 ## M6: calculations
 
