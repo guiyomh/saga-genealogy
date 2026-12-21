@@ -40,21 +40,6 @@ impl ChildRef {
         Self::default()
     }
 
-    /// `merge`: privacy, notes and citations; when the relations differ, an UNKNOWN relation takes the acquisition's.
-    pub fn merge(&mut self, acquisition: &ChildRef) {
-        self.merge_privacy(acquisition);
-        self.merge_note_list(acquisition);
-        self.merge_citation_list(acquisition);
-        if self.mrel != acquisition.mrel || self.frel != acquisition.frel {
-            if self.mrel == ChildRefType::UNKNOWN {
-                self.set_mother_relation(ChildRefType::from_type(&acquisition.mrel));
-            }
-            if self.frel == ChildRefType::UNKNOWN {
-                self.set_father_relation(ChildRefType::from_type(&acquisition.frel));
-            }
-        }
-    }
-
     /// `set_mother_relation`: Gramps `mrel.set(rel)`; build the value with the `GrampsType` constructors.
     pub fn set_mother_relation(&mut self, rel: ChildRefType) {
         self.mrel = rel;
@@ -224,5 +209,20 @@ impl SecondaryObject for ChildRef {
             return Equivalence::Identical;
         }
         Equivalence::Equal
+    }
+
+    /// `merge`: privacy, notes and citations; when the relations differ, an UNKNOWN relation takes the acquisition's.
+    fn merge(&mut self, acquisition: &Self) {
+        self.merge_privacy(acquisition);
+        self.merge_note_list(acquisition);
+        self.merge_citation_list(acquisition);
+        if self.mrel != acquisition.mrel || self.frel != acquisition.frel {
+            if self.mrel == ChildRefType::UNKNOWN {
+                self.set_mother_relation(ChildRefType::from_type(&acquisition.mrel));
+            }
+            if self.frel == ChildRefType::UNKNOWN {
+                self.set_father_relation(ChildRefType::from_type(&acquisition.frel));
+            }
+        }
     }
 }

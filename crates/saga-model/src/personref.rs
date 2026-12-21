@@ -25,13 +25,6 @@ impl PersonRef {
         Self::default()
     }
 
-    /// `merge`: privacy, citations and notes.
-    pub fn merge(&mut self, acquisition: &PersonRef) {
-        self.merge_privacy(acquisition);
-        self.merge_citation_list(acquisition);
-        self.merge_note_list(acquisition);
-    }
-
     pub fn set_relation(&mut self, rel: impl Into<String>) {
         self.rel = rel.into();
     }
@@ -186,5 +179,12 @@ impl SecondaryObject for PersonRef {
             return Equivalence::Identical;
         }
         Equivalence::Equal
+    }
+
+    /// `merge`: privacy, citations and notes.
+    fn merge(&mut self, acquisition: &Self) {
+        self.merge_privacy(acquisition);
+        self.merge_citation_list(acquisition);
+        self.merge_note_list(acquisition);
     }
 }

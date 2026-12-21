@@ -30,9 +30,6 @@ impl Location {
         Self::default()
     }
 
-    /// `merge`: Gramps keeps nothing of the acquisition.
-    pub fn merge(&mut self, _acquisition: &Location) {}
-
     /// `is_empty`: no part of the address is set; the parish is not looked at.
     pub fn is_empty(&self) -> bool {
         self.location_fields().iter().all(|s| s.is_empty())
@@ -123,4 +120,7 @@ impl SecondaryObject for Location {
             Equivalence::Different
         }
     }
+
+    /// `merge`: Gramps keeps nothing of the acquisition.
+    fn merge(&mut self, _acquisition: &Self) {}
 }

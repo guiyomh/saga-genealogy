@@ -105,13 +105,6 @@ impl LdsOrd {
         Self::default()
     }
 
-    /// `merge`: privacy, notes and citations.
-    pub fn merge(&mut self, acquisition: &LdsOrd) {
-        self.merge_privacy(acquisition);
-        self.merge_note_list(acquisition);
-        self.merge_citation_list(acquisition);
-    }
-
     pub fn get_type(&self) -> i64 {
         self.r#type
     }
@@ -394,5 +387,12 @@ impl SecondaryObject for LdsOrd {
             return Equivalence::Identical;
         }
         Equivalence::Equal
+    }
+
+    /// `merge`: privacy, notes and citations.
+    fn merge(&mut self, acquisition: &Self) {
+        self.merge_privacy(acquisition);
+        self.merge_note_list(acquisition);
+        self.merge_citation_list(acquisition);
     }
 }

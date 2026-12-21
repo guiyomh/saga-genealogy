@@ -68,9 +68,6 @@ impl Surname {
         self.surname.is_empty() && self.prefix.is_empty() && self.connector.is_empty()
     }
 
-    /// `merge`: nothing to merge. Lost: primary, surname, prefix, connector, origintype.
-    pub fn merge(&mut self, _acquisition: &Surname) {}
-
     pub fn get_surname(&self) -> &str {
         &self.surname
     }
@@ -211,4 +208,7 @@ impl SecondaryObject for Surname {
         }
         Equivalence::Equal
     }
+
+    /// `merge`: nothing to merge. Lost: primary, surname, prefix, connector, origintype.
+    fn merge(&mut self, _acquisition: &Self) {}
 }

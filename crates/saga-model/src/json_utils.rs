@@ -37,9 +37,15 @@ pub const REGISTRY: &[(&str, Constructor)] = &[
     ("PlaceRef", construct::<crate::placeref::PlaceRef>),
     ("RepoRef", construct::<crate::reporef::RepoRef>),
     ("Researcher", construct::<crate::researcher::Researcher>),
-    ("SrcAttribute", construct::<crate::srcattribute::SrcAttribute>),
+    (
+        "SrcAttribute",
+        construct::<crate::srcattribute::SrcAttribute>,
+    ),
     ("StyledText", construct::<crate::styledtext::StyledText>),
-    ("StyledTextTag", construct::<crate::styledtexttag::StyledTextTag>),
+    (
+        "StyledTextTag",
+        construct::<crate::styledtexttag::StyledTextTag>,
+    ),
     ("Surname", construct::<crate::surname::Surname>),
     ("Tag", construct::<crate::tag::Tag>),
     ("Url", construct::<crate::url::Url>),

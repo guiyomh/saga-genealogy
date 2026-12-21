@@ -73,13 +73,6 @@ impl Address {
     pub fn new() -> Self {
         Self::default()
     }
-
-    /// `merge`: the privacy, notes and citations of the acquisition; its date and address are lost.
-    pub fn merge(&mut self, acquisition: &Address) {
-        self.merge_privacy(acquisition);
-        self.merge_note_list(acquisition);
-        self.merge_citation_list(acquisition);
-    }
 }
 
 impl BaseObject for Address {
@@ -198,5 +191,12 @@ impl SecondaryObject for Address {
             return Equivalence::Identical;
         }
         Equivalence::Equal
+    }
+
+    /// `merge`: the privacy, notes and citations of the acquisition; its date and address are lost.
+    fn merge(&mut self, acquisition: &Self) {
+        self.merge_privacy(acquisition);
+        self.merge_note_list(acquisition);
+        self.merge_citation_list(acquisition);
     }
 }

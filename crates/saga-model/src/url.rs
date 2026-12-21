@@ -35,11 +35,6 @@ impl Url {
         Self::default()
     }
 
-    /// `merge`: private if either is.
-    pub fn merge(&mut self, acquisition: &Url) {
-        self.merge_privacy(acquisition);
-    }
-
     pub fn set_path(&mut self, path: String) {
         self.path = path;
     }
@@ -215,5 +210,10 @@ impl SecondaryObject for Url {
             return Equivalence::Equal;
         }
         Equivalence::Identical
+    }
+
+    /// `merge`: private if either is.
+    fn merge(&mut self, acquisition: &Self) {
+        self.merge_privacy(acquisition);
     }
 }

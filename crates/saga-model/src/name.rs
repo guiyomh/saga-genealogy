@@ -91,14 +91,6 @@ impl Name {
             && self.surname_list.iter().all(Surname::is_empty)
     }
 
-    /// `merge`: privacy, surnames, notes and citations.
-    pub fn merge(&mut self, acquisition: &Name) {
-        self.merge_privacy(acquisition);
-        self.merge_surname_list(acquisition);
-        self.merge_note_list(acquisition);
-        self.merge_citation_list(acquisition);
-    }
-
     pub fn set_group_as(&mut self, name: impl Into<String>) {
         self.group_as = name.into();
     }
@@ -508,5 +500,13 @@ impl SecondaryObject for Name {
             return Equivalence::Identical;
         }
         Equivalence::Equal
+    }
+
+    /// `merge`: privacy, surnames, notes and citations.
+    fn merge(&mut self, acquisition: &Self) {
+        self.merge_privacy(acquisition);
+        self.merge_surname_list(acquisition);
+        self.merge_note_list(acquisition);
+        self.merge_citation_list(acquisition);
     }
 }
