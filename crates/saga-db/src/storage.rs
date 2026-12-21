@@ -122,6 +122,11 @@ pub trait Storage: fmt::Debug {
 
     /// `_close`.
     fn close(&mut self) {}
+
+    /// What the backend adds to `get_summary`: the `get_summary` of gramps/plugins/db/dbapi/sqlite.py. Nothing for the memory storage.
+    fn summary(&self) -> Vec<(String, String)> {
+        Vec::new()
+    }
 }
 
 /// The person's primary given name and first surname, from its state (`_get_person_data`).

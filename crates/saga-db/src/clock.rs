@@ -26,7 +26,11 @@ pub fn set_fixed(secs: Option<f64>) {
 
 /// `strftime("%x %X", localtime())` in the C locale and UTC, the zone the oracle runs in: "MM/DD/YY HH:MM:SS". Gramps writes the user's locale and zone (`port/notes.md`, M3).
 pub fn strftime_x_x() -> String {
-    let secs = time() as i64;
+    strftime_x_x_of(time() as i64)
+}
+
+/// `strftime("%x %X", localtime(secs))`, as [`strftime_x_x`].
+pub fn strftime_x_x_of(secs: i64) -> String {
     let days = secs.div_euclid(86_400);
     let rest = secs.rem_euclid(86_400);
     // 2440588 is the serial day number of 1970-01-01.

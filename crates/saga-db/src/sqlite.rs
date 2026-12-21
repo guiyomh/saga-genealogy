@@ -31,6 +31,11 @@ use crate::exceptions::DbException;
 use crate::generic::DbError;
 use crate::storage::{ReferenceRow, Storage, person_names, secondary_column};
 
+/// `_()`: the Gramps translation of a message.
+fn tr(msgid: &str) -> String {
+    saga_i18n::glocale().gettext(msgid, "")
+}
+
 /// Saga's format version, written in new trees and the newest this version reads.
 pub const FORMAT_VERSION: i64 = 1;
 
@@ -415,6 +420,11 @@ impl Iterator for RawIter<'_> {
 }
 
 impl Storage for SqliteStorage {
+    /// `get_summary` of `SQLite`: the version of SQLite. Gramps also gives the place of Python's `sqlite3` module, which Saga has no counterpart of.
+    fn summary(&self) -> Vec<(String, String)> {
+        vec![(tr("Database version"), rusqlite::version().to_owned())]
+    }
+
     fn get_raw_data(&self, key: ObjKey, handle: &str) -> Option<Value> {
         self.query_value(
             &format!(

@@ -1,4 +1,4 @@
-//! Port of gramps/cli/test/cli_test.py. `Gramps.py` and `python -m gramps` are both the `saga` binary here. `UnicodeTest` and `CLITest` create and open family trees on disk: they wait for the storage (M5).
+//! Port of gramps/cli/test/cli_test.py. `Gramps.py` and `python -m gramps` are both the `saga` binary here. A family tree is a `.saga` file (`port/notes.md`, M5): `UnicodeTest` creates one in a directory with a Unicode name, titled with its file name; `CLITest` creates a tree titled `Test: test1_cli` with `-C`, which here makes the file `Test: test1_cli.saga` in the working directory, then opens it by its title. Each run of the binary gets a user data directory of its own (`SAGAHOME`), so that the user's list of recent trees is never read nor written.
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -43,4 +43,112 @@ fn test2_exec_cli() {
     let content = std::fs::read_to_string(&ofile).expect("output");
     assert!(content.contains("INDI"), "found 'INDI' in output file");
     let _ = std::fs::remove_dir_all(ofile.parent().expect("directory"));
+}
+
+/// A directory of its own for a test, removed when dropped.
+struct Scratch(PathBuf);
+
+impl Scratch {
+    fn new(name: &str) -> Self {
+        let dir = std::env::temp_dir().join(format!("saga-cli-test-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("directory");
+        Scratch(dir)
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// `UnicodeTest.test4_arbitrary_uncode_path`: a tree is created in a directory whose name is not ASCII, and keeps a title that is not ASCII.
+#[test]
+fn test4_arbitrary_uncode_path() {
+    let scratch = Scratch::new("unicode");
+    let newpath = scratch
+        .0
+        .join("\u{0393}\u{03c1}\u{03b1}\u{03bc}\u{03c3}\u{03c0}");
+    std::fs::create_dir_all(&newpath).expect("directory");
+    let newtitle = "Gr\u{00e4}mps T\u{00e9}st";
+    saga_db::recentfiles::set_path_override(Some(scratch.0.join("recent-files.json")));
+    let mut cli = saga_cli::clidbman::CliDbManager::new();
+    let file = newpath.join(format!("{newtitle}.saga"));
+    let (dbpath, title) = cli
+        .create_new_db_cli(file.to_str().expect("utf-8"))
+        .expect("tree created");
+    saga_db::recentfiles::set_path_override(None);
+    assert_eq!(
+        newpath,
+        PathBuf::from(&dbpath).parent().expect("directory"),
+        "Compare paths {newpath:?} and {dbpath:?}"
+    );
+    assert_eq!(newtitle, title, "Compare titles {newtitle:?} and {title:?}");
+}
+
+/// `CLITest.call`: run the binary in `cwd`, with the user data of `home`.
+fn call(cwd: &std::path::Path, home: &std::path::Path, args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_saga"))
+        .args(args)
+        .current_dir(cwd)
+        .env("SAGAHOME", home)
+        .stdin(std::process::Stdio::null())
+        .output()
+        .expect("saga runs")
+}
+
+fn example() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../upstream/example/gramps/data.gramps")
+}
+
+/// `CLITest.test1a_cli` then `test1b_cli`: create a tree and import the example into it, then open the tree by its title and export it. Gramps runs them in that order, as separate tests on the same tree; here they are one test, with `tearDown` (`--remove`) at the end.
+#[test]
+fn test1_cli() {
+    let scratch = Scratch::new("clitest");
+    let (cwd, home) = (scratch.0.join("cwd"), scratch.0.join("home"));
+    std::fs::create_dir_all(&cwd).expect("directory");
+    let example_copy = scratch.0.join("copy.gramps");
+
+    let output = call(
+        &cwd,
+        &home,
+        &[
+            "-C",
+            "Test: test1_cli",
+            "--import",
+            example().to_str().expect("utf-8"),
+        ],
+    );
+    assert_eq!(output.status.code(), Some(0), "test1a_cli: {output:?}");
+    assert!(cwd.join("Test: test1_cli.saga").is_file(), "tree created");
+
+    let output = call(
+        &cwd,
+        &home,
+        &[
+            "-O",
+            "Test: test1_cli",
+            "--export",
+            example_copy.to_str().expect("utf-8"),
+        ],
+    );
+    assert_eq!(output.status.code(), Some(0), "test1b_cli: {output:?}");
+    assert!(example_copy.is_file(), "example exported");
+    assert!(
+        !cwd.join("Test: test1_cli.saga.lock").exists(),
+        "lock removed"
+    );
+
+    // `tearDown`: without an answer on standard input, the removal is refused, as in Gramps.
+    let output = call(&cwd, &home, &["--remove", "Test: test1_cli"]);
+    assert_eq!(output.status.code(), Some(0), "tearDown: {output:?}");
+    let output = call(&cwd, &home, &["-y", "--remove", "Test: test1_cli"]);
+    assert_eq!(output.status.code(), Some(0), "tearDown: {output:?}");
+    assert!(cwd.join("Test: test1_cli.saga").is_file(), "the file stays");
+    let output = call(&cwd, &home, &["-l"]);
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "List of known Family Trees in your database path\n\n"
+    );
 }

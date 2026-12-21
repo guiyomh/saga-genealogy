@@ -5,6 +5,7 @@
 //! Ported so far (`port/notes.md`, M3 and M5): add, commit, get, has, remove, iterate, ID templates, metadata and what `load` and `close` read and write there, bookmarks, researcher, name groups, tags by name, transactions with rollback, the reference map and its records in transactions, undo and redo (`crate::undoredo`), the object signals, the surname list, gender statistics, the sets of custom types. Not yet: sorted handle lists (M6), `rebuild_secondary`, `reindex_reference_map` and the place tree iteration, which wait for the tools that call them.
 
 use std::fmt;
+use std::path::{Path, PathBuf};
 
 use indexmap::{IndexMap, IndexSet};
 
@@ -169,6 +170,8 @@ pub struct DbGeneric {
     /// `has_changed`: the number of committed transactions.
     pub has_changed: u64,
     signals: Signals,
+    /// `_directory`: the `.saga` file, for a tree on disk.
+    save_path: Option<PathBuf>,
     pub readonly: bool,
     pub name_formats: Vec<Value>,
     pub owner: Researcher,
@@ -214,6 +217,9 @@ const BOOKMARK_KEYS: [(&str, ()); 9] = [
     ("place_bookmarks", ()),
     ("note_bookmarks", ()),
 ];
+
+/// The metadata holding the title of a tree (`name.txt` in Gramps).
+pub const NAME_KEY: &str = "saga_name";
 
 /// The metadata of a table's `*map_index` counter.
 fn map_index_key(key: ObjKey) -> &'static str {
@@ -290,6 +296,7 @@ impl DbGeneric {
             custom_types: IndexMap::new(),
             has_changed: 0,
             signals: Signals::default(),
+            save_path: None,
             readonly: false,
             name_formats: Vec::new(),
             owner: Researcher::default(),
@@ -308,6 +315,73 @@ impl DbGeneric {
         }
         db.load_metadata();
         db
+    }
+
+    /// `load` of a `.saga` file: read-only if asked or if the file is not writable (`__check_readonly`); otherwise the lock is written beside the file (`write_lock_file`). The file must be a Saga tree of a format this version reads.
+    pub fn load(path: &Path, readonly: bool) -> Result<Self, DbError> {
+        let readonly =
+            readonly || std::fs::metadata(path).is_ok_and(|m| m.permissions().readonly());
+        let storage = crate::sqlite::SqliteStorage::open(path, readonly)?;
+        if !readonly {
+            crate::utils::write_lock_file(path)
+                .map_err(|err| DbError::Storage(format!("{}: {err}", path.display())))?;
+        }
+        let mut db = Self::with_storage(Box::new(storage));
+        db.readonly = readonly;
+        db.save_path = Some(path.to_owned());
+        Ok(db)
+    }
+
+    /// `make_database` then `load` of a new tree: create the `.saga` file, with `title` in its metadata (Gramps writes it in `name.txt`), and open it. Refuses an existing file.
+    pub fn create(path: &Path, title: &str) -> Result<Self, DbError> {
+        let storage = crate::sqlite::SqliteStorage::create(path)?;
+        let mut db = Self::with_storage(Box::new(storage));
+        db.set_metadata(NAME_KEY, Value::from(title));
+        if let Some(err) = db.take_storage_error() {
+            return Err(err);
+        }
+        crate::utils::write_lock_file(path)
+            .map_err(|err| DbError::Storage(format!("{}: {err}", path.display())))?;
+        db.save_path = Some(path.to_owned());
+        Ok(db)
+    }
+
+    /// `get_save_path`: the `.saga` file, `None` for a tree in memory.
+    pub fn get_save_path(&self) -> Option<&Path> {
+        self.save_path.as_deref()
+    }
+
+    /// `get_dbname`: the title of the tree, from its metadata (Gramps reads `name.txt`).
+    pub fn get_dbname(&self) -> Option<String> {
+        self.storage
+            .get_metadata(NAME_KEY)
+            .and_then(|v| v.as_str().map(str::to_owned))
+    }
+
+    /// `get_summary`: the number of objects of each class, the version of Saga's format (Gramps gives its schema version) and what the backend adds, by translated key.
+    pub fn get_summary(&self) -> IndexMap<String, String> {
+        let tr = |msgid: &str| saga_i18n::glocale().gettext(msgid, "");
+        let mut summary = IndexMap::new();
+        for (msgid, key) in [
+            ("Number of people", ObjKey::Person),
+            ("Number of families", ObjKey::Family),
+            ("Number of sources", ObjKey::Source),
+            ("Number of citations", ObjKey::Citation),
+            ("Number of events", ObjKey::Event),
+            ("Number of media", ObjKey::Media),
+            ("Number of places", ObjKey::Place),
+            ("Number of repositories", ObjKey::Repository),
+            ("Number of notes", ObjKey::Note),
+            ("Number of tags", ObjKey::Tag),
+        ] {
+            summary.insert(tr(msgid), self.get_number_of(key).to_string());
+        }
+        summary.insert(
+            tr("Schema version"),
+            crate::sqlite::FORMAT_VERSION.to_string(),
+        );
+        summary.extend(self.storage.summary());
+        summary
     }
 
     /// The part of `load` that reads the metadata into the database's attributes.
@@ -412,13 +486,18 @@ impl DbGeneric {
         self.storage.take_error().map(DbError::Storage)
     }
 
-    /// `close`: write the attributes into the metadata, then close the storage. Returns the first storage error, if any.
+    /// `close`: write the attributes into the metadata, close the storage, then remove the lock of a tree opened for writing (Gramps removes it whatever the mode). Returns the first storage error, if any.
     pub fn close(&mut self) -> Result<(), DbError> {
         if !self.readonly {
             self.set_all_metadata();
         }
         let error = self.take_storage_error();
         self.storage.close();
+        if let Some(path) = self.save_path.take()
+            && !self.readonly
+        {
+            crate::utils::clear_lock_file(&path);
+        }
         match error.or_else(|| self.take_storage_error()) {
             Some(err) => Err(err),
             None => Ok(()),

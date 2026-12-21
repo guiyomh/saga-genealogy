@@ -1,13 +1,16 @@
 //! Port of gramps/cli/arghandler.py: carries out a command line session, with `startcli` of gramps/cli/grampscli.py.
 //!
-//! What Saga has today: imports into a database in memory (where Gramps creates a temporary family tree), exports, and the formats Saga reads or writes (`ged`, `gw` and `gramps` in, `ged` and `gramps` out). Family trees on disk come with the storage (M5): until then Saga knows no family tree, and behaves as Gramps does with an empty database directory, except `-C`, which says it cannot create one. Reports, tools and books come with M8: Saga lists none. See `port/notes.md`, M3.
+//! What Saga has today: family trees as `.saga` files (`-O`, `-C`, `-l`, `-L`, `-t`, `-r`, `-u`, through `crate::clidbman` and `crate::grampscli`), imports into the open tree or, without one, into a database in memory (where Gramps creates a temporary family tree), exports, and the formats Saga reads or writes (`ged`, `gw` and `gramps` in, `ged` and `gramps` out). A tree given to `-O` is a `.saga` path or the title of a recent tree; `-C` creates the `.saga` file at the path given (`port/notes.md`, M5). Reports, tools and books come with M8: Saga lists none. See `port/notes.md`, M3 and M5.
 
 use std::io::Write;
+use std::path::Path;
 
 use saga_db::DbGeneric;
+use saga_db::recentfiles::name_matches;
 use saga_gedcom::options::GedcomOptions;
 
 use crate::argparser::{ArgParser, abs_user_path};
+use crate::clidbman::{CliDbManager, find_locker_name, saga_path};
 use crate::tr;
 use crate::user::User;
 
@@ -15,9 +18,6 @@ use crate::user::User;
 pub const IMPORT_FORMATS: &[&str] = &["ged", "gw", "gramps"];
 /// The `get_extension()` of the export plugins Saga has.
 pub const EXPORT_FORMATS: &[&str] = &["ged", "gramps"];
-
-/// `NAME_FILE` (gramps/cli/clidbman.py).
-pub const NAME_FILE: &str = "name.txt";
 
 /// The code of `sys.exit`.
 pub type Exit = i32;
@@ -90,6 +90,9 @@ pub struct ArgHandler {
     pub imports: Vec<(String, String)>,
     pub exports: Vec<(String, String)>,
     pub removes: Vec<String>,
+    pub force_unlock: bool,
+    /// `dbman`.
+    pub dbman: CliDbManager,
     /// Saga: what the GEDCOM import and export do beyond Gramps.
     pub gedcom: GedcomOptions,
 }
@@ -114,6 +117,8 @@ impl ArgHandler {
             imports: Vec::new(),
             exports: Vec::new(),
             removes: parser.removes.clone(),
+            force_unlock: parser.force_unlock,
+            dbman: CliDbManager::new(),
             gedcom,
         };
         handler.open =
@@ -127,7 +132,7 @@ impl ArgHandler {
         Ok(handler)
     }
 
-    /// `__handle_open_option`. Saga knows no family tree yet (M5).
+    /// `__handle_open_option`: `-O` and `-C`. The tree to open is checked (`check_db`); `-C` creates it, and refuses a tree that exists.
     fn handle_open_option(
         &mut self,
         value: Option<&str>,
@@ -137,22 +142,85 @@ impl ArgHandler {
         let Some(value) = value else {
             return Ok(None);
         };
-        let fullpath = abs_user_path(value);
-        let is_tree = std::path::Path::new(&fullpath).join(NAME_FILE).is_file();
-        if is_tree || create.is_some() {
-            let _ = writeln!(
-                err,
-                "Saga: family trees on disk are not ported yet; use -i to import a file."
-            );
-            return Err(1);
+        let created_path = create.map(|_| saga_path(&abs_user_path(value)));
+        let db_path = self.deduce_db_path(value).or_else(|| {
+            created_path
+                .clone()
+                .filter(|path| Path::new(path).is_file())
+        });
+        if let Some(db_path) = db_path {
+            if !self.check_db(&db_path, self.force_unlock, err) {
+                return Err(1);
+            }
+            if create.is_some() {
+                Self::error(
+                    err,
+                    &tr("Error: Family Tree '%s' already exists.\nThe '-C' option cannot be used.")
+                        .replacen("%s", value, 1),
+                );
+                return Err(1);
+            }
+            return Ok(Some(db_path));
         }
-        let _ = writeln!(
+        if let Some(path) = created_path {
+            return match self.dbman.create_new_db_cli(&path) {
+                Ok((db_path, _title)) => Ok(Some(db_path)),
+                Err(error) => {
+                    Self::error(err, &error.to_string());
+                    Err(1)
+                }
+            };
+        }
+        Self::error(
             err,
-            "{}",
-            tr("Error: Input Family Tree \"%s\" does not exist.\nIf GEDCOM, Gramps-xml or grdb, use the -i option to import into a Family Tree instead.")
-                .replacen("%s", value, 1)
+            &tr("Error: Input Family Tree \"%s\" does not exist.\nIf GEDCOM, Gramps-xml or grdb, use the -i option to import into a Family Tree instead.")
+                .replacen("%s", value, 1),
         );
         Err(1)
+    }
+
+    /// `__error`, without an error function: on standard error.
+    fn error(err: &mut dyn Write, msg: &str) {
+        let _ = writeln!(err, "{msg}");
+    }
+
+    /// `__deduce_db_path`: the path of the recent tree titled `value`, else `value` itself when it is a file.
+    fn deduce_db_path(&self, db_name_or_path: &str) -> Option<String> {
+        self.dbman
+            .get_family_tree_path(db_name_or_path)
+            .or_else(|| {
+                let fullpath = abs_user_path(db_name_or_path);
+                Path::new(&fullpath).is_file().then_some(fullpath)
+            })
+    }
+
+    /// `check_db`: break the lock with `-u`; refuse a locked tree.
+    fn check_db(&self, dbpath: &str, force_unlock: bool, err: &mut dyn Write) -> bool {
+        let path = Path::new(dbpath);
+        if force_unlock {
+            self.dbman.break_lock(path);
+        }
+        if self.dbman.is_locked(path) {
+            Self::error(
+                err,
+                &format!(
+                    "{}\n{}",
+                    tr("Database is locked, cannot open it!"),
+                    tr("  Info: %s")
+                )
+                .replacen("%s", &find_locker_name(path), 1),
+            );
+            return false;
+        }
+        if self.dbman.needs_recovery(path) {
+            Self::error(err, &tr("Database needs recovery, cannot open it!"));
+            return false;
+        }
+        if self.dbman.backend_unavailable(path) {
+            Self::error(err, &tr("Database backend unavailable, cannot open it!"));
+            return false;
+        }
+        true
     }
 
     /// `__handle_import_option`.
@@ -235,17 +303,6 @@ impl ArgHandler {
         }
     }
 
-    /// `__error` of `clidbman._errordialog`, printed on standard output.
-    fn dbman_error(out: &mut dyn Write, title: &str, message: &str) {
-        let _ = writeln!(
-            out,
-            "{}",
-            tr("ERROR: %(title)s \n       %(message)s")
-                .replace("%(title)s", title)
-                .replace("%(message)s", message)
-        );
-    }
-
     /// `handle_args_cli`, then `cleanup`.
     pub fn handle_args_cli(
         &mut self,
@@ -258,26 +315,66 @@ impl ArgHandler {
                 "{}",
                 tr("List of known Family Trees in your database path\n")
             );
+            let mut trees = self.dbman.family_tree_list();
+            trees.sort_by_key(|(name, _)| name.to_lowercase());
+            for (name, dirname) in trees {
+                let selected = self
+                    .database_names
+                    .as_ref()
+                    .is_none_or(|names| names.iter().any(|n| name_matches(n, &name)));
+                if selected {
+                    let _ = writeln!(
+                        out,
+                        "{}",
+                        tr("%(full_DB_path)s with name \"%(f_t_name)s\"")
+                            .replace("%(full_DB_path)s", &dirname)
+                            .replace("%(f_t_name)s", &name)
+                    );
+                }
+            }
             return Ok(());
         }
         if !self.removes.is_empty() {
             for name in self.removes.clone() {
-                Self::dbman_error(
-                    out,
-                    "Family tree not found",
-                    &format!("No matching family tree found: '{name}'"),
-                );
+                self.dbman.remove_database(&name, &mut self.user, out)?;
             }
             return Ok(());
         }
         if self.list_more {
-            let _ = writeln!(out, "{}", tr("Gramps Family Trees:"));
+            self.dbman
+                .print_family_tree_summaries(self.database_names.as_deref(), out);
             return Ok(());
         }
         if self.list_table {
             let _ = writeln!(out, "{}", tr("Gramps Family Trees:"));
+            let mut summary_list = self
+                .dbman
+                .family_tree_summary(self.database_names.as_deref());
+            let Some(first) = summary_list.first() else {
+                return Ok(());
+            };
+            let family_tree = tr("Family Tree");
+            let mut keys: Vec<String> = first.keys().cloned().collect();
+            keys.sort();
+            let mut line_list = vec![family_tree.clone()];
+            line_list.extend(keys.into_iter().filter(|k| *k != family_tree));
+            let _ = writeln!(out, "{}", line_list.join("\t"));
+            summary_list.sort_by_key(|summary| summary[&family_tree].to_lowercase());
+            let quoted = |text: &str| tr("\"%s\"").replacen("%s", text, 1);
+            for summary in &summary_list {
+                let mut line_list = vec![quoted(&summary[&family_tree])];
+                let mut items: Vec<&String> = summary.keys().collect();
+                items.sort();
+                for item in items {
+                    if *item != family_tree {
+                        line_list.push(quoted(&summary[item]));
+                    }
+                }
+                let _ = writeln!(out, "{}", line_list.join("\t"));
+            }
             return Ok(());
         }
+        self.open_action(err)?;
         self.import_action(err)?;
         for (action, op_string) in self.actions.clone() {
             let _ = writeln!(
@@ -304,11 +401,40 @@ impl ArgHandler {
             );
             self.cl_export(&filename, &format);
         }
+        self.cleanup(err)
+    }
+
+    /// `cleanup`: close the database; a storage error met since the last commit is reported (`port/notes.md`, M5).
+    fn cleanup(&mut self, err: &mut dyn Write) -> Result<(), Exit> {
         let _ = writeln!(err, "{}", tr("Cleaning up."));
+        if let Err(error) = self.db.close() {
+            let _ = writeln!(err, "{error}");
+            return Err(1);
+        }
         Ok(())
     }
 
-    /// `__import_action`: the imports go into a database in memory, where Gramps makes a temporary family tree.
+    /// `__open_action`: open the tree of `-O` or `-C`.
+    fn open_action(&mut self, err: &mut dyn Write) -> Result<(), Exit> {
+        let Some(path) = self.open.clone() else {
+            return Ok(());
+        };
+        match crate::grampscli::open_activate(&path, err) {
+            Ok(db) => {
+                self.db = db;
+                let _ = writeln!(err, "{}", tr("Opened successfully!"));
+                Ok(())
+            }
+            Err(_) => {
+                // Gramps' bare `except:` catches the `sys.exit(1)` of the loader's dialog.
+                let _ = writeln!(err, "{}", tr("Error opening the file."));
+                let _ = writeln!(err, "{}", tr("Exiting..."));
+                Err(1)
+            }
+        }
+    }
+
+    /// `__import_action`: the imports go into the open tree or, without one, into a database in memory, where Gramps makes a temporary family tree.
     fn import_action(&mut self, err: &mut dyn Write) -> Result<(), Exit> {
         if self.imports.is_empty() {
             return Ok(());
