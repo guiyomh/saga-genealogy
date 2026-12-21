@@ -6,8 +6,12 @@
 
 pub mod config;
 pub mod date;
+pub mod date_cs;
 pub mod date_fr;
+pub mod date_hr;
 pub mod date_ru;
+pub mod date_sk;
+pub mod date_sl;
 pub mod date_uk;
 pub mod datedisplay;
 pub mod datehandler;

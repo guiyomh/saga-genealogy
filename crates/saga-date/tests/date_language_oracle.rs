@@ -12,8 +12,12 @@ use serde_json::{Value, json};
 
 /// (catalogue code, locale, recorded cases).
 const LANGUAGES: &[(&str, &str, &str)] = &[
+    ("cs", "cs_CZ", include_str!("data/date_cs_oracle.jsonl")),
     ("fr", "fr_FR", include_str!("data/date_fr_oracle.jsonl")),
+    ("hr", "hr_HR", include_str!("data/date_hr_oracle.jsonl")),
     ("ru", "ru_RU", include_str!("data/date_ru_oracle.jsonl")),
+    ("sk", "sk_SK", include_str!("data/date_sk_oracle.jsonl")),
+    ("sl", "sl_SI", include_str!("data/date_sl_oracle.jsonl")),
     ("uk", "uk_UA", include_str!("data/date_uk_oracle.jsonl")),
 ];
 
