@@ -14,12 +14,6 @@ const ARABIC_COMMA: &str = "\u{060C}";
 /// `ARABIC_SEMICOLON` of gramps/gen/const.py.
 const ARABIC_SEMICOLON: &str = "\u{061B}";
 
-/// `Name.LNFN`, `Name.FN`, `Name.FNLN`.
-#[cfg(test)]
-const LNFN: i64 = 1;
-const FN: i64 = 2;
-const FNLN: i64 = 3;
-
 /// `cleanup_name`: collapse white space; a lone comma, semicolon or colon sticks to the word before it.
 pub fn cleanup_name(namestring: &str) -> String {
     let mut parts = namestring.split_whitespace();
@@ -72,8 +66,8 @@ fn if_not_empty(text: &str, prefix: &str, suffix: &str) -> String {
 pub fn display_name(name: &Name) -> String {
     let surname = full_surname(&name.surname_list);
     match name.display_as {
-        FN => cleanup_name(&name.first_name),
-        FNLN => cleanup_name(&format!("{} {} {}", name.first_name, surname, name.suffix)),
+        Name::FN => cleanup_name(&name.first_name),
+        Name::FNLN => cleanup_name(&format!("{} {} {}", name.first_name, surname, name.suffix)),
         // LNFN, the default format of a new configuration ("%l, %f %s"; the comma is translated).
         _ => {
             let comma = glocale().gettext(",", "");
@@ -124,12 +118,15 @@ mod tests {
         );
         assert_eq!(display_name(&n), "van Dijk Smit-Jansen, Jan Jr");
         let mut n2 = n.clone();
-        n2.display_as = LNFN;
+        n2.display_as = Name::LNFN;
         assert_eq!(display_name(&n2), display_name(&n));
-        n2.display_as = FNLN;
+        n2.display_as = Name::FNLN;
         assert_eq!(display_name(&n2), "Jan van Dijk Smit-Jansen Jr");
-        n2.display_as = FN;
+        n2.display_as = Name::FN;
         assert_eq!(display_name(&n2), "Jan");
+        // `Name.PTFN` (3) is an inactive format: the default.
+        n2.display_as = Name::PTFN;
+        assert_eq!(display_name(&n2), display_name(&n));
         assert_eq!(
             display_name(&name("", &[("", "Smith", "")], "", 0)),
             "Smith"
