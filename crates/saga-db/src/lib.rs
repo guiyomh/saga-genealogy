@@ -6,6 +6,7 @@
 
 pub mod bookmarks;
 pub mod clock;
+pub mod commit;
 pub mod dbconst;
 pub mod dump;
 pub mod exceptions;
@@ -17,6 +18,7 @@ pub mod pyformat;
 pub mod sqlite;
 pub mod storage;
 pub mod txn;
+pub mod undoredo;
 pub mod unknown;
 
 pub use generic::{DbError, DbGeneric, DbObject};

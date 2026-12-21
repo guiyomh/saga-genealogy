@@ -17,6 +17,7 @@ use saga_model::place::Place;
 use saga_model::repo::Repository;
 use saga_model::researcher::Researcher;
 use saga_model::src::Source;
+use saga_model::surname::Surname;
 use saga_model::tableobj::TableObject;
 use saga_model::tag::Tag;
 use serde_json::Value;
@@ -440,4 +441,79 @@ fn test_name_group_mapping() {
 #[test]
 fn test_empty_get_total() {
     empty_case(|db| assert_eq!(db.get_total(), 0));
+}
+
+/// `DbPersonTest.setUp`: ten people, five surnames, two given names; returns the surnames added.
+fn person_setup(db: &mut DbGeneric) -> Vec<String> {
+    let mut all_surnames = Vec::new();
+    let mut trans = db.transaction_begin("Add test objects", false);
+    for (gender, first_name, surname) in [
+        (Person::MALE, "John", "Allen"),
+        (Person::MALE, "John", "Baker"),
+        (Person::MALE, "John", "Clark"),
+        (Person::FEMALE, "John", "Davis"),
+        (Person::UNKNOWN, "John", "Evans"),
+        (Person::FEMALE, "Mary", "Allen"),
+        (Person::FEMALE, "Mary", "Baker"),
+        (Person::FEMALE, "Mary", "Clark"),
+        (Person::MALE, "Mary", "Davis"),
+        (Person::OTHER, "Mary", "Evans"),
+    ] {
+        let mut person = Person::new();
+        person.gender = gender;
+        person.primary_name.first_name = first_name.to_owned();
+        let mut surname1 = Surname::new();
+        surname1.surname = surname.to_owned();
+        person.primary_name.surname_list = vec![surname1];
+        all_surnames.push(surname.to_owned());
+        db.add_person(&mut person, &mut trans, true).unwrap();
+    }
+    db.transaction_commit(&mut trans).unwrap();
+    all_surnames
+}
+
+/// `DbPersonTest.tearDown`.
+fn person_teardown(db: &mut DbGeneric) {
+    let mut trans = db.transaction_begin("Remove test objects", false);
+    for handle in db.get_person_handles() {
+        db.remove_person(&handle, &mut trans);
+    }
+    db.transaction_commit(&mut trans).unwrap();
+}
+
+/// Run a `DbPersonTest` case on every storage.
+fn person_case(case: impl Fn(&mut DbGeneric, &[String])) {
+    for (name, mut db, _dir) in databases() {
+        let all_surnames = person_setup(&mut db);
+        case(&mut db, &all_surnames);
+        person_teardown(&mut db);
+        assert_eq!(db.get_total(), 0, "{name}");
+        db.close().unwrap();
+    }
+}
+
+/// `DbPersonTest.test_surname_list`.
+#[test]
+fn test_surname_list() {
+    person_case(|db, all_surnames| {
+        let surname_list = db.get_surname_list();
+        assert!(!surname_list.is_empty());
+        for surname in surname_list {
+            assert!(all_surnames.contains(&surname), "{surname}");
+        }
+    });
+}
+
+/// `DbPersonTest.test_gender_stats`.
+#[test]
+fn test_gender_stats() {
+    person_case(|db, _| {
+        let stats = db.gender_stats.clone();
+        assert_eq!(stats.name_stats("John"), (3, 1, 1));
+        assert_eq!(stats.name_stats("Mary"), (1, 3, 1));
+        db.save_gender_stats(&stats);
+        let saved = db.get_gender_stats();
+        assert_eq!(saved["John"], (3, 1, 1));
+        assert_eq!(saved["Mary"], (1, 3, 1));
+    });
 }

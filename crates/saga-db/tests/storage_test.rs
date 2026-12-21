@@ -185,6 +185,38 @@ fn attributes_survive_reopening() {
     db.close().unwrap();
 }
 
+/// The gender statistics and the sets of custom types `close` writes come back at the next opening; statistics are written only after a committed transaction, as Gramps writes them when `has_changed`.
+#[test]
+fn gender_stats_and_custom_types_survive_reopening() {
+    use saga_model::eventtype::EventType;
+    use saga_model::grampstype::GrampsType;
+
+    let dir = TempDir::new("stats");
+    let path = dir.file("tree.saga");
+    let mut db = DbGeneric::with_storage(Box::new(SqliteStorage::create(&path).unwrap()));
+    let mut trans = db.transaction_begin("add", false);
+    let mut person = Person {
+        gender: Person::FEMALE,
+        ..Default::default()
+    };
+    person.primary_name.first_name = "Anna".to_owned();
+    db.add_person(&mut person, &mut trans, true).unwrap();
+    let mut event = saga_model::event::Event {
+        r#type: EventType::from_string("Baptême civil"),
+        ..Default::default()
+    };
+    db.add_event(&mut event, &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+    assert!(db.get_gender_stats().is_empty(), "written at close");
+    db.close().unwrap();
+
+    let mut db = open(&path);
+    assert_eq!(db.gender_stats.name_stats("Anna"), (0, 1, 0));
+    assert_eq!(db.get_event_types(), vec!["Baptême civil".to_owned()]);
+    assert_eq!(db.get_surname_list(), vec![String::new()]);
+    db.close().unwrap();
+}
+
 /// Iterations read SQLite in pages: more rows than a page come back in insertion order.
 #[test]
 fn iteration_reads_every_page() {

@@ -2,15 +2,18 @@
 //!
 //! `DbGeneric`, the database every Gramps backend shares, over a [`Storage`]: in memory ([`MemoryStorage`]) or in a `.saga` file (`crate::sqlite::SqliteStorage`), the part `gramps/plugins/db/dbapi/dbapi.py` plays in Gramps. Objects are stored as their JSON state, as Gramps 6 stores them, and every read builds a new object from it: changing an object changes the database only through `commit_*`, as in Gramps. The orders of reads are those SQLite gives for Gramps' queries; `crate::storage` lists them.
 //!
-//! Ported so far (`port/notes.md`, M3 and M5): add, commit, get, has, remove, iterate, ID templates, metadata and what `load` and `close` read and write there, bookmarks, researcher, name groups, tags by name, transactions with rollback. The reference map is kept (`find_backlink_handles`), but its changes are not recorded in transactions (`REFERENCE_KEY` records, for undo). Not yet: undo, signals, the surname list, gender statistics, the sets of custom types, sorted handle lists.
+//! Ported so far (`port/notes.md`, M3 and M5): add, commit, get, has, remove, iterate, ID templates, metadata and what `load` and `close` read and write there, bookmarks, researcher, name groups, tags by name, transactions with rollback, the reference map and its records in transactions, undo and redo (`crate::undoredo`), the object signals, the surname list, gender statistics, the sets of custom types. Not yet: sorted handle lists (M6), `rebuild_secondary`, `reindex_reference_map` and the place tree iteration, which wait for the tools that call them.
 
 use std::fmt;
+
+use indexmap::{IndexMap, IndexSet};
 
 use regex::Regex;
 use saga_model::baseobj::{BaseObject, FromState, Handle, StateError};
 use saga_model::citation::Citation;
 use saga_model::event::Event;
 use saga_model::family::Family;
+use saga_model::genderstats::GenderStats;
 use saga_model::media::Media;
 use saga_model::note::Note;
 use saga_model::person::Person;
@@ -25,12 +28,14 @@ use serde_json::Value;
 
 use crate::bookmarks::DbBookmarks;
 use crate::clock;
-use crate::dbconst::{ALL_KEYS, ObjKey, TXNADD, TXNDEL, TXNUPD};
+use crate::commit::{CUSTOM_KEYS, CommitExtras};
+use crate::dbconst::{ALL_KEYS, ObjKey, REFERENCE_KEY, TXNADD, TXNDEL, TXNUPD};
 use crate::exceptions::DbException;
 use crate::id::{create_id, random_float_string};
 use crate::pyformat::{PyFormatError, int_of_digits, isdigit, percent_int};
 use crate::storage::{MemoryStorage, Storage};
-use crate::txn::DbTxn;
+use crate::txn::{DbTxn, reference_row};
+use crate::undoredo::{DbUndo, Sigs, undo_sigs};
 
 /// The errors Gramps raises from the database.
 #[derive(Debug, Clone, PartialEq)]
@@ -71,7 +76,7 @@ impl From<StateError> for DbError {
 }
 
 /// A class the database stores in a table of its own: the primary objects and `Tag`.
-pub trait DbObject: TableObject + FromState + Clone + 'static {
+pub trait DbObject: TableObject + FromState + CommitExtras + Clone + 'static {
     /// The table, `CLASS_TO_KEY_MAP[cls.__name__]`.
     const KEY: ObjKey;
 
@@ -131,6 +136,23 @@ struct IdTemplate {
     map_index: i64,
 }
 
+/// A function connected to a signal: it gets the handles the signal carries.
+pub type SignalCallback = Box<dyn FnMut(&[Handle])>;
+
+/// The functions connected to the database's signals (`connect` and `emit` of gramps/gen/utils/callback.py, enough for the object signals).
+#[derive(Default)]
+struct Signals {
+    callbacks: Vec<(String, SignalCallback)>,
+}
+
+impl fmt::Debug for Signals {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_list()
+            .entries(self.callbacks.iter().map(|(name, _)| name))
+            .finish()
+    }
+}
+
 /// `DbGeneric`, over a [`Storage`].
 #[derive(Debug)]
 pub struct DbGeneric {
@@ -138,6 +160,15 @@ pub struct DbGeneric {
     /// `self.transaction is not None`: a transaction is open.
     in_transaction: bool,
     templates: Vec<IdTemplate>,
+    /// `undodb`.
+    pub undodb: DbUndo,
+    /// `genderStats`.
+    pub gender_stats: GenderStats,
+    /// The sets of custom types (`event_names`, `family_attributes`…), by their metadata key (`event_names`, `fattr_names`…), in insertion order.
+    custom_types: IndexMap<&'static str, IndexSet<String>>,
+    /// `has_changed`: the number of committed transactions.
+    pub has_changed: u64,
+    signals: Signals,
     pub readonly: bool,
     pub name_formats: Vec<Value>,
     pub owner: Researcher,
@@ -254,6 +285,11 @@ impl DbGeneric {
                 };
                 ALL_KEYS.len()
             ],
+            undodb: DbUndo::new(),
+            gender_stats: GenderStats::new(None),
+            custom_types: IndexMap::new(),
+            has_changed: 0,
+            signals: Signals::default(),
             readonly: false,
             name_formats: Vec::new(),
             owner: Researcher::default(),
@@ -297,6 +333,17 @@ impl DbGeneric {
             };
             self.bookmarks_mut(name).load(handles);
         }
+        for key in CUSTOM_KEYS {
+            let values: IndexSet<String> = match self.storage.get_metadata(key) {
+                Some(Value::Array(items)) => items
+                    .iter()
+                    .filter_map(|v| v.as_str().map(str::to_owned))
+                    .collect(),
+                _ => IndexSet::new(),
+            };
+            self.custom_types.insert(key, values);
+        }
+        self.gender_stats = GenderStats::new(Some(self.storage.get_gender_stats()));
         for (key, _) in DEFAULT_TEMPLATES {
             let index = self
                 .get_metadata(map_index_key(key), Value::from(0))
@@ -313,6 +360,13 @@ impl DbGeneric {
         for (name, _) in BOOKMARK_KEYS {
             let handles = Value::from(self.bookmarks_ref(name).get().to_vec());
             self.set_metadata(name, handles);
+        }
+        for key in CUSTOM_KEYS {
+            let values = Value::from(self.get_custom_types(key));
+            self.set_metadata(key, values);
+        }
+        if self.has_changed > 0 {
+            self.storage.save_gender_stats(&self.gender_stats.stats);
         }
         for (key, _) in DEFAULT_TEMPLATES {
             let index = self.templates[key.index()].map_index;
@@ -558,26 +612,156 @@ impl DbGeneric {
         DbTxn::new(msg, batch)
     }
 
-    /// `transaction_commit`: `COMMIT`. A storage error met since `transaction_begin` rolls the transaction back and is returned.
+    /// `transaction_commit`: `COMMIT`, then the signals of the objects the transaction changed (unless batch), then the transaction goes to the undo database. A storage error met since `transaction_begin` rolls the transaction back and is returned (`port/notes.md`, M5).
     pub fn transaction_commit(&mut self, transaction: &mut DbTxn) -> Result<(), DbError> {
         self.in_transaction = false;
-        transaction.clear();
         if let Some(err) = self.storage.take_error() {
             self.storage.rollback();
+            transaction.forget();
             return Err(DbError::Storage(err));
         }
         self.storage.commit();
+        if let Some(err) = self.storage.take_error() {
+            transaction.forget();
+            return Err(DbError::Storage(err));
+        }
+        if !transaction.batch {
+            for (signal, handles) in commit_signals(transaction) {
+                self.emit(&signal, &handles);
+            }
+        }
+        let msg = transaction.get_description().to_owned();
+        self.undodb.commit(transaction.clone(), &msg);
+        transaction.clear();
+        self.has_changed += 1;
+        Ok(())
+    }
+
+    /// `transaction_abort`: `ROLLBACK`; the transaction forgets its records.
+    pub fn transaction_abort(&mut self, transaction: &mut DbTxn) {
+        self.storage.rollback();
+        self.in_transaction = false;
+        transaction.forget();
+    }
+
+    // ---- signals ------------------------------------------------------
+
+    /// `connect`: call `callback` with the handles each time `signal` (`person-add`, `family-update`…) is emitted.
+    pub fn connect(&mut self, signal: &str, callback: SignalCallback) {
+        self.signals.callbacks.push((signal.to_owned(), callback));
+    }
+
+    /// `emit`: call the functions connected to `signal`, in connection order.
+    pub fn emit(&mut self, signal: &str, handles: &[Handle]) {
+        for (name, callback) in &mut self.signals.callbacks {
+            if name == signal {
+                callback(handles);
+            }
+        }
+    }
+
+    // ---- undo and redo ------------------------------------------------
+
+    /// `_txn_begin`: `BEGIN`, unless a transaction is open.
+    fn txn_begin(&mut self) {
+        if !self.in_transaction {
+            self.storage.begin();
+        }
+    }
+
+    /// `_txn_commit`: `COMMIT`, unless a transaction is open; a storage error rolls back and is returned, as Gramps' `_txn_abort` after an exception.
+    fn txn_commit(&mut self) -> Result<(), DbError> {
+        if let Some(err) = self.storage.take_error() {
+            if !self.in_transaction {
+                self.storage.rollback();
+            }
+            return Err(DbError::Storage(err));
+        }
+        if !self.in_transaction {
+            self.storage.commit();
+        }
         match self.storage.take_error() {
             Some(err) => Err(DbError::Storage(err)),
             None => Ok(()),
         }
     }
 
-    /// `transaction_abort`: `ROLLBACK`.
-    pub fn transaction_abort(&mut self, transaction: &mut DbTxn) {
-        self.storage.rollback();
-        self.in_transaction = false;
-        transaction.clear();
+    /// `get_undodb`.
+    pub fn get_undodb(&self) -> &DbUndo {
+        &self.undodb
+    }
+
+    /// `undo`: revert the last committed transaction. `false` when the database is read-only or there is nothing to undo.
+    pub fn undo(&mut self) -> Result<bool, DbError> {
+        if self.readonly {
+            return Ok(false);
+        }
+        let Some(txn) = self.undodb.undoq.pop_back() else {
+            return Ok(false);
+        };
+        let result = self.replay(&txn, true);
+        self.undodb.redoq.push_back(txn);
+        result.map(|()| true)
+    }
+
+    /// `redo`: replay the last undone transaction. `false` when the database is read-only or there is nothing to redo.
+    pub fn redo(&mut self) -> Result<bool, DbError> {
+        if self.readonly {
+            return Ok(false);
+        }
+        let Some(txn) = self.undodb.redoq.pop_back() else {
+            return Ok(false);
+        };
+        let result = self.replay(&txn, false);
+        self.undodb.undoq.push_back(txn);
+        result.map(|()| true)
+    }
+
+    /// `_undo` and `_redo` of `DbGenericUndo`: the records backwards with their old data, or forwards with their new data, then the signals.
+    fn replay(&mut self, txn: &DbTxn, undo: bool) -> Result<(), DbError> {
+        let mut sigs: Sigs = Default::default();
+        self.txn_begin();
+        for recno in txn.get_recnos(undo) {
+            let record = &txn.records[recno];
+            let data = if undo {
+                &record.old_data
+            } else {
+                &record.new_data
+            };
+            if record.obj_type == REFERENCE_KEY {
+                self.undo_reference(
+                    data.as_ref(),
+                    &record.handle,
+                    record.ref_handle.as_deref().unwrap_or(""),
+                );
+            } else if let Some(key) = ObjKey::from_number(record.obj_type) {
+                self.undo_data(data.as_ref(), &record.handle, key);
+                sigs[record.obj_type as usize][record.trans_type as usize]
+                    .push(record.handle.clone());
+            }
+        }
+        for (signal, handles) in undo_sigs(&sigs, undo) {
+            self.emit(&signal, &handles);
+        }
+        self.txn_commit()
+    }
+
+    /// `undo_reference`: put back or take away a row of the reference table.
+    pub fn undo_reference(&mut self, data: Option<&Value>, obj_handle: &str, ref_handle: &str) {
+        match data.and_then(reference_row) {
+            Some(row) => self.storage.insert_reference(&row),
+            None => self.storage.delete_reference(obj_handle, ref_handle),
+        }
+    }
+
+    /// `undo_data`: put back or take away an object's state.
+    pub fn undo_data(&mut self, data: Option<&Value>, handle: &str, key: ObjKey) {
+        match data {
+            Some(data) => self.storage.put(key, handle, data),
+            None => {
+                self.storage.remove(key, handle);
+            }
+        }
     }
 
     /// `_commit_base` of `DBAPI`: store the object, set its change time, record the commit. Returns the old state.
@@ -596,7 +780,7 @@ impl DbGeneric {
         let new_data = obj.get_object_state();
         let old_data = self.storage.get_raw_data(T::KEY, &handle);
         self.storage.put(T::KEY, &handle, &new_data);
-        self.update_backlinks(obj, &handle);
+        self.update_backlinks(obj, &handle, trans);
         if !trans.batch {
             let kind = if old_data.is_some() { TXNUPD } else { TXNADD };
             trans.add(
@@ -610,14 +794,33 @@ impl DbGeneric {
         old_data
     }
 
-    /// `commit_<class>`.
+    /// `commit_<class>`: `_commit_base`, then, for a person, the gender statistics, and for every class the custom types it uses. The surname list needs nothing: `DBAPI` reads it from the table (`get_surname_list`).
     pub fn commit<T: DbObject>(
         &mut self,
         obj: &mut T,
         trans: &mut DbTxn,
         change_time: Option<f64>,
     ) {
-        self.commit_base(obj, trans, change_time);
+        let old_data = self.commit_base(obj, trans, change_time);
+        if let Some(person) = obj.as_person() {
+            match old_data
+                .as_ref()
+                .and_then(|data| from_state::<Person>(data).ok())
+            {
+                Some(old_person) => {
+                    if old_person.gender != person.gender
+                        || old_person.primary_name.first_name != person.primary_name.first_name
+                    {
+                        self.gender_stats.uncount_person(Some(&old_person));
+                        self.gender_stats.count_person(Some(person), false);
+                    }
+                }
+                None => self.gender_stats.count_person(Some(person), false),
+            }
+        }
+        for (set, value) in obj.custom_types() {
+            self.custom_types.entry(set).or_default().insert(value);
+        }
     }
 
     /// `_add_base` and `add_tag`: give the object a handle and, if asked, a free Gramps ID, then commit it.
@@ -643,8 +846,13 @@ impl DbGeneric {
         Ok(obj.handle().cloned().unwrap_or_default())
     }
 
-    /// `_update_backlinks` of `DBAPI`: replace the object's rows of the reference table by the handles it references now, each once.
-    fn update_backlinks<T: DbObject>(&mut self, obj: &T, handle: &str) {
+    /// `_update_backlinks` of `DBAPI`: replace the object's rows of the reference table by the handles it references now, each once. Unless batch, the rows added and those gone are recorded in the transaction, added first.
+    fn update_backlinks<T: DbObject>(&mut self, obj: &T, handle: &str, trans: &mut DbTxn) {
+        let existing = if trans.batch {
+            Vec::new()
+        } else {
+            self.storage.get_references(handle)
+        };
         self.storage.delete_references(handle);
         let mut current: Vec<(String, Handle)> = Vec::new();
         for reference in obj.get_referenced_handles_recursively() {
@@ -653,13 +861,36 @@ impl DbGeneric {
             }
         }
         let class = T::KEY.class_name();
-        for (ref_class, ref_handle) in current {
-            self.storage.insert_reference(&(
+        let row = |(ref_class, ref_handle): &(String, Handle)| {
+            (
                 handle.to_owned(),
                 class.to_owned(),
-                ref_handle,
-                ref_class,
-            ));
+                ref_handle.clone(),
+                ref_class.clone(),
+            )
+        };
+        for reference in &current {
+            self.storage.insert_reference(&row(reference));
+        }
+        if !trans.batch {
+            for reference in current.iter().filter(|r| !existing.contains(r)) {
+                trans.add_reference(
+                    TXNADD,
+                    handle.to_owned(),
+                    reference.1.clone(),
+                    None,
+                    Some(&row(reference)),
+                );
+            }
+            for reference in existing.iter().filter(|r| !current.contains(r)) {
+                trans.add_reference(
+                    TXNDEL,
+                    handle.to_owned(),
+                    reference.1.clone(),
+                    Some(&row(reference)),
+                    None,
+                );
+            }
         }
     }
 
@@ -678,17 +909,135 @@ impl DbGeneric {
             .collect()
     }
 
-    /// `_do_remove` of `DBAPI`.
+    /// `_do_remove` and `_remove_backlinks` of `DBAPI`: the object's rows of the reference table go first, recorded unless batch, then the object.
     pub fn remove(&mut self, key: ObjKey, handle: &str, trans: &mut DbTxn) {
-        if self.readonly || handle.is_empty() {
+        if self.readonly || handle.is_empty() || !self.storage.has_handle(key, handle) {
             return;
         }
-        if let Some(data) = self.storage.remove(key, handle) {
-            self.storage.delete_references(handle);
-            if !trans.batch {
-                trans.add(key.number(), TXNDEL, handle.to_owned(), Some(data), None);
+        let references = self.storage.get_references(handle);
+        self.storage.delete_references(handle);
+        if !trans.batch {
+            let class = key.class_name();
+            for (ref_class, ref_handle) in references {
+                let row = (
+                    handle.to_owned(),
+                    class.to_owned(),
+                    ref_handle.clone(),
+                    ref_class,
+                );
+                trans.add_reference(TXNDEL, handle.to_owned(), ref_handle, Some(&row), None);
             }
         }
+        if let Some(data) = self.storage.remove(key, handle)
+            && !trans.batch
+        {
+            trans.add(key.number(), TXNDEL, handle.to_owned(), Some(data), None);
+        }
+    }
+
+    // ---- what commit keeps beside the tables --------------------------
+
+    /// `get_surname_list` of `DBAPI`: the distinct surnames of the person table, sorted.
+    pub fn get_surname_list(&self) -> Vec<String> {
+        self.storage.get_surname_list()
+    }
+
+    /// `get_gender_stats` of `DBAPI`: the statistics stored at the last `close`.
+    pub fn get_gender_stats(&self) -> IndexMap<String, saga_model::genderstats::NameCounts> {
+        self.storage.get_gender_stats()
+    }
+
+    /// `save_gender_stats` of `DBAPI`: replace the stored statistics.
+    pub fn save_gender_stats(&mut self, stats: &GenderStats) {
+        self.storage.save_gender_stats(&stats.stats);
+    }
+
+    /// The set of custom types stored under a metadata key (`event_names`, `fattr_names`…), in insertion order.
+    pub fn get_custom_types(&self, key: &str) -> Vec<String> {
+        self.custom_types
+            .get(key)
+            .map(|set| set.iter().cloned().collect())
+            .unwrap_or_default()
+    }
+
+    /// `get_event_types`.
+    pub fn get_event_types(&self) -> Vec<String> {
+        self.get_custom_types("event_names")
+    }
+
+    /// `get_family_attribute_types`.
+    pub fn get_family_attribute_types(&self) -> Vec<String> {
+        self.get_custom_types("fattr_names")
+    }
+
+    /// `get_person_attribute_types`.
+    pub fn get_person_attribute_types(&self) -> Vec<String> {
+        self.get_custom_types("pattr_names")
+    }
+
+    /// `get_source_attribute_types`.
+    pub fn get_source_attribute_types(&self) -> Vec<String> {
+        self.get_custom_types("sattr_names")
+    }
+
+    /// `get_child_reference_types`.
+    pub fn get_child_reference_types(&self) -> Vec<String> {
+        self.get_custom_types("child_refs")
+    }
+
+    /// `get_family_relation_types`.
+    pub fn get_family_relation_types(&self) -> Vec<String> {
+        self.get_custom_types("family_rels")
+    }
+
+    /// `get_event_roles`.
+    pub fn get_event_roles(&self) -> Vec<String> {
+        self.get_custom_types("event_roles")
+    }
+
+    /// `get_name_types`.
+    pub fn get_name_types(&self) -> Vec<String> {
+        self.get_custom_types("name_types")
+    }
+
+    /// `get_origin_types`.
+    pub fn get_origin_types(&self) -> Vec<String> {
+        self.get_custom_types("origin_types")
+    }
+
+    /// `get_repository_types`.
+    pub fn get_repository_types(&self) -> Vec<String> {
+        self.get_custom_types("repo_types")
+    }
+
+    /// `get_note_types`.
+    pub fn get_note_types(&self) -> Vec<String> {
+        self.get_custom_types("note_types")
+    }
+
+    /// `get_source_media_types`.
+    pub fn get_source_media_types(&self) -> Vec<String> {
+        self.get_custom_types("sm_types")
+    }
+
+    /// `get_url_types`.
+    pub fn get_url_types(&self) -> Vec<String> {
+        self.get_custom_types("url_types")
+    }
+
+    /// `get_media_attribute_types`.
+    pub fn get_media_attribute_types(&self) -> Vec<String> {
+        self.get_custom_types("mattr_names")
+    }
+
+    /// `get_event_attribute_types`.
+    pub fn get_event_attribute_types(&self) -> Vec<String> {
+        self.get_custom_types("eattr_names")
+    }
+
+    /// `get_place_types`.
+    pub fn get_place_types(&self) -> Vec<String> {
+        self.get_custom_types("place_types")
     }
 
     // ---- metadata -----------------------------------------------------
@@ -776,6 +1125,39 @@ impl DbGeneric {
     pub fn set_name_group_mapping(&mut self, name: &str, group: Option<&str>) {
         self.storage.set_name_group(name, group);
     }
+}
+
+/// The signals `transaction_commit` emits: deletes, adds then updates, by key; an add or update of an object the transaction also deletes is left out.
+fn commit_signals(transaction: &DbTxn) -> Vec<(String, Vec<Handle>)> {
+    let mut signals = Vec::new();
+    for trans_type in [TXNDEL, TXNADD, TXNUPD] {
+        for obj_type in 0..11 {
+            let Some(key) = ObjKey::from_number(obj_type) else {
+                continue;
+            };
+            let Some(pairs) = transaction.by_type.get(&(obj_type, trans_type)) else {
+                continue;
+            };
+            let deleted = transaction.by_type.get(&(obj_type, TXNDEL));
+            let handles: Vec<Handle> = pairs
+                .iter()
+                .filter(|(handle, _)| {
+                    trans_type == TXNDEL
+                        || !deleted.is_some_and(|d| d.contains(&(handle.clone(), None)))
+                })
+                .map(|(handle, _)| handle.clone())
+                .collect();
+            if !handles.is_empty() {
+                let action = match trans_type {
+                    TXNADD => "-add",
+                    TXNUPD => "-update",
+                    _ => "-delete",
+                };
+                signals.push((format!("{}{action}", key.table_name()), handles));
+            }
+        }
+    }
+    signals
 }
 
 /// The per-class methods of Gramps (`add_person`, `get_person_from_handle`…), over the generic ones.
