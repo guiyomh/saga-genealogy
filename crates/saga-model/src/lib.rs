@@ -4,11 +4,15 @@
 
 #![forbid(unsafe_code)]
 
+pub mod attrbase;
+pub mod attribute;
 pub mod attrtype;
 pub mod baseobj;
 pub mod childreftype;
 pub mod citationbase;
 pub mod datebase;
+pub mod eventbase;
+pub mod eventref;
 pub mod eventroletype;
 pub mod eventtype;
 pub mod familyreltype;
@@ -17,6 +21,7 @@ pub mod handlelist;
 pub mod json_utils;
 pub mod markertype;
 pub mod mediabase;
+pub mod mediaref;
 pub mod nameorigintype;
 pub mod nametype;
 pub mod notebase;
@@ -26,8 +31,11 @@ pub mod placetype;
 pub mod primaryobj;
 pub mod privacybase;
 pub mod refbase;
+pub mod reflist;
+pub mod reporef;
 pub mod repotype;
 pub mod secondaryobj;
+pub mod srcattribute;
 pub mod srcattrtype;
 pub mod srcmediatype;
 pub mod styledtexttagtype;
