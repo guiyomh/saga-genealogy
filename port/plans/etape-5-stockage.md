@@ -130,7 +130,7 @@ Not recommended: a pure Rust key-value store (re-implements SQL indexes by hand,
 2. ~~**Where trees live**~~: settled (user's decision, 2026-12-21). Each tree is a `.saga` file the user places where they want; Saga does not touch Gramps' `grampsdb` directory. The `.saga` file is the SQLite database itself, not a zip holding it (which would need a working copy extracted at opening and the whole file rewritten at each save).
 3. ~~**Gramps trees**~~: settled (user's decision, 2026-12-21). No direct import of Gramps SQLite trees at stage 5, of any schema: Gramps users export Gramps XML (upgrading an old tree in Gramps 6 first if they wish). Gramps' schema upgrades from schema 18 are not ported.
 4. ~~**Pickled metadata**~~: settled. Saga writes none.
-5. **Web version**: still open, and this choice does not force it. If it is decided now, a server needs nothing more at stage 5; WASM would add a `wasm32` build of `saga-db` to CI from stage 5, to catch problems early.
+5. ~~**Web version**~~: settled (user's decision, 2026-12-21). It comes much later (M10), and its form (server or WASM) is decided then; stage 5 does not prepare for it.
 6. **PostgreSQL**: leave it to M10 (and only for a hosted server)?
 
 ## Proposed plan for stage 5
@@ -142,6 +142,6 @@ Not recommended: a pure Rust key-value store (re-implements SQL indexes by hand,
 5. **Tree manager and command line.** `gramps/gen/db/utils.py` and `gramps/cli/clidbman.py` (tree directory, `name.txt`, `database.txt`, `lock`, `meta_data.db`), then `-O`, `-C`, `-l`, `-L`, `-t`, `-r` in `saga-cli`, against the oracle.
 6. **Format version.** Saga's format version in its metadata, checked at opening (too new: refuse; older: upgrade), as `DbGeneric.load` does with Gramps' version.
 7. **Size check.** A generated tree of 100,000 people and 1,000,000 objects: open time, import time, sorted lists; recorded in `port/notes.md`, M5.
-8. **WASM smoke build** (if WASM is chosen): `saga-db` with SQLite builds for `wasm32-unknown-unknown`.
+8. ~~**WASM smoke build**~~: dropped; the web version comes at M10.
 
 Every deviation found on the way goes to `port/notes.md`, M5, and every unit's ledger line moves with its code.
