@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write crates/saga-date/tests/data/date_<code>_oracle.jsonl for a ported date language, from the real Gramps handler and catalogue.
 
-Usage: date_lang_fixture.py <catalogue code> <locale>, for example `fr fr_FR`.
+Usage: date_lang_fixture.py <catalogue code> <locale> [<module code>], for example `fr fr_FR`. The module code, the catalogue code by default, names the handler module when the locale's catalogue is not named after it (`zh_HK zh_HK zh_TW`).
 
 Loads gramps/gen/datehandler/_date_<code>.py through gramps_shim with the real translation (upstream/po/<code>.po compiled with msgfmt), creates the parser and displayer Gramps registers for the locale, and records:
 - "parse": `DateParser.parse` of texts made from the handler's own words (its modifiers, qualities, BCE marks, month and calendar names, "today" excluded) mixed with numbers, and of hand-written English texts;
@@ -22,11 +22,12 @@ from date_fixture import random_spec, make, fields  # noqa: E402
 from datehandler_fixture import HANDWRITTEN, guard  # noqa: E402
 
 CODE, LOCALE = sys.argv[1], sys.argv[2]
+MODULE = sys.argv[3] if len(sys.argv) > 3 else CODE
 ROOT = gramps_shim.ROOT
 OUT = ROOT / "crates" / "saga-date" / "tests" / "data" / f"date_{CODE}_oracle.jsonl"
 
 translation = gramps_shim.translation_for(CODE)
-gramps_shim.load_language(CODE)
+gramps_shim.load_language(MODULE)
 handler = sys.modules["gramps.gen.datehandler._datehandler"]
 DateError = sys.modules["gramps.gen.errors"].DateError
 locale = gramps_shim._Locale(LOCALE, translation)
