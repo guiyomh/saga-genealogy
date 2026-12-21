@@ -31,6 +31,7 @@ actions!(
         ExportFile,
         Undo,
         Redo,
+        DeletePerson,
         About,
         GoBack,
         GoForward,
@@ -104,6 +105,11 @@ pub fn init(cx: &mut App) {
             ws.open_path(path, false, window, cx)
         });
     });
+    cx.on_action(|_: &Undo, cx| with_workspace(cx, |ws, window, cx| ws.undo(window, cx)));
+    cx.on_action(|_: &Redo, cx| with_workspace(cx, |ws, window, cx| ws.redo(window, cx)));
+    cx.on_action(|_: &DeletePerson, cx| {
+        with_workspace(cx, |ws, window, cx| ws.delete_person(window, cx))
+    });
     cx.on_action(|_: &GoBack, cx| with_workspace(cx, |ws, _, cx| ws.go_back(cx)));
     cx.on_action(|_: &GoForward, cx| with_workspace(cx, |ws, _, cx| ws.go_forward(cx)));
     cx.on_action(|_: &GoHome, cx| with_workspace(cx, |ws, _, cx| ws.go_home(cx)));
@@ -148,8 +154,21 @@ fn with_workspace(
     });
 }
 
-/// The menu bar: Saga, File, Edit, View, Go (Gramps' navigation menu), Window, Help. Rebuilt when the recent trees change.
+/// The menu bar: Saga, File, Edit, View, Go (Gramps' navigation menu), Window, Help. Rebuilt when the recent trees change, and after each change of the tree: Edit > Undo and Redo name the transaction they undo or redo, as Gramps' `undo_callback` and `redo_callback` set them.
 pub fn set_menus(cx: &mut App) {
+    let workspace = cx
+        .try_global::<SagaApp>()
+        .and_then(|state| state.workspace.as_ref())
+        .and_then(WeakEntity::upgrade);
+    let ((undo, redo), can_delete) = workspace
+        .map(|ws| {
+            let ws = ws.read(cx);
+            (
+                ws.undo_labels(),
+                ws.selected().is_some() && ws.tree().is_some_and(|t| !t.readonly),
+            )
+        })
+        .unwrap_or(((None, None), false));
     let recent = session::recent_trees();
     let mut recent_items: Vec<MenuItem> = recent
         .iter()
@@ -185,8 +204,12 @@ pub fn set_menus(cx: &mut App) {
             MenuItem::action(tr("Export…"), ExportFile).disabled(true),
         ]),
         Menu::new(tr("Edit")).items([
-            MenuItem::action(tr("Undo"), Undo).disabled(true),
-            MenuItem::action(tr("Redo"), Redo).disabled(true),
+            MenuItem::action(undo.clone().unwrap_or_else(|| tr("Undo")), Undo)
+                .disabled(undo.is_none()),
+            MenuItem::action(redo.clone().unwrap_or_else(|| tr("Redo")), Redo)
+                .disabled(redo.is_none()),
+            MenuItem::separator(),
+            MenuItem::action(tr("Delete Person…"), DeletePerson).disabled(!can_delete),
         ]),
         Menu::new(tr("View")),
         Menu::new(menu_label("_Go")).items([

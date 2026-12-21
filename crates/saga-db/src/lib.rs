@@ -22,6 +22,7 @@ pub mod txn;
 pub mod undoredo;
 pub mod unknown;
 pub mod utils;
+pub mod write;
 
 pub use generic::{DbError, DbGeneric, DbObject};
 pub use txn::DbTxn;

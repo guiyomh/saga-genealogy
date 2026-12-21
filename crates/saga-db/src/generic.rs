@@ -143,13 +143,14 @@ pub type SignalCallback = Box<dyn FnMut(&[Handle])>;
 /// The functions connected to the database's signals (`connect` and `emit` of gramps/gen/utils/callback.py, enough for the object signals).
 #[derive(Default)]
 struct Signals {
-    callbacks: Vec<(String, SignalCallback)>,
+    callbacks: Vec<(usize, String, SignalCallback)>,
+    current_key: usize,
 }
 
 impl fmt::Debug for Signals {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_list()
-            .entries(self.callbacks.iter().map(|(name, _)| name))
+            .entries(self.callbacks.iter().map(|(_, name, _)| name))
             .finish()
     }
 }
@@ -725,14 +726,24 @@ impl DbGeneric {
 
     // ---- signals ------------------------------------------------------
 
-    /// `connect`: call `callback` with the handles each time `signal` (`person-add`, `family-update`…) is emitted.
-    pub fn connect(&mut self, signal: &str, callback: SignalCallback) {
-        self.signals.callbacks.push((signal.to_owned(), callback));
+    /// `connect`: call `callback` with the handles each time `signal` (`person-add`, `family-update`…) is emitted; the key that `disconnect` takes.
+    pub fn connect(&mut self, signal: &str, callback: SignalCallback) -> usize {
+        self.signals.current_key += 1;
+        let key = self.signals.current_key;
+        self.signals
+            .callbacks
+            .push((key, signal.to_owned(), callback));
+        key
+    }
+
+    /// `disconnect`: forget the function connected under `key`.
+    pub fn disconnect(&mut self, key: usize) {
+        self.signals.callbacks.retain(|(k, _, _)| *k != key);
     }
 
     /// `emit`: call the functions connected to `signal`, in connection order.
     pub fn emit(&mut self, signal: &str, handles: &[Handle]) {
-        for (name, callback) in &mut self.signals.callbacks {
+        for (_, name, callback) in &mut self.signals.callbacks {
             if name == signal {
                 callback(handles);
             }

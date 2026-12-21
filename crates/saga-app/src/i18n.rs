@@ -22,6 +22,8 @@ pub fn init_language(code: &str) {
         saga_i18n::set_glocale(catalogue);
     }
     let _ = SAGA.set(saga_catalogue(code));
+    // The date parser and displayer of the editors speak the user's language, as Gramps' `datehandler` picks them from the locale.
+    saga_date::datehandler::set_lang(code);
 }
 
 /// The Gramps catalogue of a locale code: the one of the language and region (`pt_BR`), else of the language (`fr` for `fr_FR`), as `GrampsLocale.check_available_translations` (gramps/gen/utils/grampslocale.py) chooses it.

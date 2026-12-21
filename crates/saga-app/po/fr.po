@@ -10,6 +10,10 @@ msgstr ""
 msgid "_Back"
 msgstr "_Précédent"
 
+#. Gramps: gramps/gui/glade/book.glade
+msgid "_Delete"
+msgstr "_Supprimer"
+
 #. Gramps: gramps/gui/views/navigationview.py
 msgid "_Forward"
 msgstr "_Suivant"
@@ -21,6 +25,66 @@ msgstr "A_ller à"
 #. Gramps: gramps/gui/views/navigationview.py
 msgid "_Home"
 msgstr "S_ouche"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "%s is listed as both the father and child of the family."
+msgstr "%s est défini comme le père et l'enfant de la famille."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "%s is listed as both the mother and child of the family."
+msgstr "%s est définie comme la mère et l'enfant de la famille."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "A family with these parents already exists in the database. If you save, you will create a duplicate family. It is recommended that you cancel the editing of this window, and select the existing family"
+msgstr "Une famille avec ces parents existe déjà dans la base de données. Si vous l'enregistrez, vous créerez une famille dupliquée. Il est recommandé d'annuler l'édition de cette fenêtre et de sélectionner la famille existante"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "A father cannot be his own child"
+msgstr "Un père ne peut pas être son propre enfant"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "A mother cannot be her own child"
+msgstr "Une mère ne peut pas être son propre enfant"
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "A source is anything (personal testimony, video recording, photograph, newspaper column, gravestone...) from which information can be derived. To create a citation, first select the required source, and then record the location of the information referenced within the source in the 'Volume/Page' field."
+msgstr "Une source est tout (témoignage personnel, enregistrement vidéo, photographie, journal, tombe...) ce qui fournit une information. Pour créer une citation, sélectionnez d'abord une source requise, puis l'enregistrement de cette information référencée dans la source par le champ « Volume/Page »."
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "Add Citation (%s)"
+msgstr "Ajout de la citation (%s)"
+
+#. Gramps: gramps/gui/editors/editeventref.py
+msgid "Add Event"
+msgstr "Ajouter un évènement"
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "Add Event (%s)"
+msgstr "Ajouter l'évènement (%s)"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "Add Family"
+msgstr "Ajouter une famille"
+
+#. Gramps: gramps/gui/editors/editnote.py
+msgid "Add Note"
+msgstr "Ajouter une note"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "Add Person (%s)"
+msgstr "Ajouter l'individu (%s)"
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "Add Place (%s)"
+msgstr "Ajouter le lieu (%s)"
+
+#. Gramps: gramps/gui/editors/editrepository.py
+msgid "Add Repository (%s)"
+msgstr "Ajouter le dépôt (%s)"
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "Add Source (%s)"
+msgstr "Ajouter la source (%s)"
 
 #. Gramps: gramps/plugins/gramplet/gramplet.gpr.py
 msgid "Ancestors"
@@ -42,6 +106,118 @@ msgstr "Enlever le verrou sur la base de données « %s » ?"
 msgid "Cancel"
 msgstr "Annuler"
 
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "Cannot save citation. ID already exists."
+msgstr "Impossible d'enregistrer la citation. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "Cannot save event"
+msgstr "Impossible d'enregistrer l'évènement"
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "Cannot save event. ID already exists."
+msgstr "Impossible d'enregistrer l'évènement. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "Cannot save family"
+msgstr "Impossible d'enregistrer la famille"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "Cannot save family. ID already exists."
+msgstr "Impossible d'enregistrer la famille. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editreference.py
+msgid "Cannot save item. ID already exists."
+msgstr "Impossible d'enregistrer cet article. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editnote.py
+msgid "Cannot save note"
+msgstr "Impossible d'enregistrer la note"
+
+#. Gramps: gramps/gui/editors/editnote.py
+msgid "Cannot save note. ID already exists."
+msgstr "Impossible d'enregistrer la note. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "Cannot save person"
+msgstr "Impossible d'enregistrer l'individu"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "Cannot save person. ID already exists."
+msgstr "Impossible d'enregistrer l'individu. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "Cannot save place. ID already exists."
+msgstr "Impossible d'enregistrer le lieu. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "Cannot save place. Name not entered."
+msgstr "Impossible d'enregistrer le lieu. Le nom est absent."
+
+#. Gramps: gramps/gui/editors/editrepository.py
+msgid "Cannot save repository"
+msgstr "Impossible d'enregistrer le dépôt"
+
+#. Gramps: gramps/gui/editors/editreference.py
+msgid "Cannot save repository. ID already exists."
+msgstr "Impossible d'enregistrer le dépôt. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "Cannot save source"
+msgstr "Impossible d'enregistrer la source"
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "Cannot save source. ID already exists."
+msgstr "Impossible d'enregistrer la source. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/views/listview.py
+msgid "Delete %s?"
+msgstr "Supprimer %s ?"
+
+#. Gramps: gramps/plugins/lib/libpersonview.py
+msgid "Delete Person (%s)"
+msgstr "Supprimer l'individu (%s)"
+
+#. Gramps: gramps/plugins/lib/libpersonview.py
+msgid "Deleting the person will remove the person from the database."
+msgstr "La suppression de l'individu l'enlèvera de la base de données."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "Duplicate Family"
+msgstr "Famille double"
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "Edit Citation (%s)"
+msgstr "Édition de la citation (%s)"
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "Edit Event (%s)"
+msgstr "Éditer l'évènement (%s)"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "Edit Family"
+msgstr "Éditer la famille"
+
+#. Gramps: gramps/gui/editors/editnote.py
+msgid "Edit Note"
+msgstr "Éditer la note"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "Edit Person (%s)"
+msgstr "Éditeur d'individu (%s)"
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "Edit Place (%s)"
+msgstr "Éditer le lieu (%s)"
+
+#. Gramps: gramps/gui/editors/editrepository.py
+msgid "Edit Repository (%s)"
+msgstr "Éditeur de dépôt (%s)"
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "Edit Source (%s)"
+msgstr "Éditer la source (%s)"
+
 #. Gramps: gramps/plugins/textreport/ancestorreport.py
 msgid "Generations"
 msgstr "Générations"
@@ -50,6 +226,38 @@ msgstr "Générations"
 msgid "Gramps believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database."
 msgstr "Gramps pense que cette base de données est déjà en cours d'édition. Vous ne pouvez pas l'éditer tant qu'elle est verrouillée. Si personne ne l'édite vous pouvez enlever le verrou en toute sécurité. Par contre, si quelqu'un d'autre que vous édite effectivement cette base de données et que vous enlevez le verrou, vous allez probablement la corrompre."
 
+#. Gramps: gramps/gui/editors/editeventref.py
+msgid "Modify Event"
+msgstr "Modifier l'évènement"
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "No data exists for this event. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour cet évènement. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "No data exists for this family. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour cette famille. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editnote.py
+msgid "No data exists for this note. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour cette note. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "No data exists for this person. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour cet individu. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editrepository.py
+msgid "No data exists for this repository. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour ce dépôt. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "No data exists for this source. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour cette source. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "No source selected"
+msgstr "Aucune source sélectionnée"
+
 #. Gramps: gramps/plugins/view/relview.py
 msgid "Parents"
 msgstr "Parents"
@@ -57,6 +265,22 @@ msgstr "Parents"
 #. Gramps: gramps/plugins/webreport/person.py
 msgid "Sources"
 msgstr "Sources"
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "The event type cannot be empty"
+msgstr "Cet évènement ne peut pas être vide"
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "You have attempted to use the existing Gramps ID with value %(id)s. This value is already used by '%(prim_object)s'. Please enter a different ID or leave blank to get the next available ID value."
+msgstr "Vous avez essayé d'utiliser l'identifiant Gramps existant %(id)s. Cette valeur est déjà utilisée par « %(prim_object)s ». Veuillez entrer un identifiant différent ou laissez vide pour obtenir la valeur du prochain identifiant disponible."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "You have attempted to use the existing Gramps ID with value %(id)s. This value is already used. Please enter a different ID or leave blank to get the next available ID value."
+msgstr "Vous tentez d'utiliser la valeur de l'identifiant Gramps %(id)s. Cette valeur est déjà utilisée. Veuillez entrer un identifiant différent ou ne mettez rien pour obtenir la valeur du prochain identifiant disponible."
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "You must enter a name before saving."
+msgstr "Vous devez d'abord créer un nom avant d'enregistrer."
 
 #. Gramps: gramps/plugins/webreport/narrativeweb.py
 msgid "Zoom"
@@ -124,6 +348,9 @@ msgstr "complet"
 
 msgid "Complete"
 msgstr "Complet"
+
+msgid "Delete Person…"
+msgstr "Supprimer la personne…"
 
 msgid "Edit"
 msgstr "Édition"
@@ -292,6 +519,9 @@ msgstr "conjoint inconnu"
 
 msgid "Starting…"
 msgstr "Démarrage…"
+
+msgid "The change could not be saved"
+msgstr "La modification n’a pas pu être enregistrée"
 
 msgid "Tree"
 msgstr "Arbre"

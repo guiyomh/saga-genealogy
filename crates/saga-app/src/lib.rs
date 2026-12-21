@@ -5,6 +5,8 @@
 #![forbid(unsafe_code)]
 
 pub mod app;
+pub mod callman;
+pub mod edit;
 pub mod family;
 pub mod family_view;
 pub mod fonts;

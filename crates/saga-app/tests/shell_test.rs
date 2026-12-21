@@ -280,3 +280,59 @@ fn app_init_runs(cx: &mut TestAppContext) {
         );
     });
 }
+
+/// Deleting the active person removes them from the list and shows another; Edit > Undo, labelled from the transaction, brings them back and Redo deletes them again.
+#[gpui::test]
+async fn delete_undo_redo(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("shell-undo");
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    let tree = session::open_tree(&path, false).unwrap();
+    let victim = tree
+        .db
+        .get_person_from_gramps_id("I0001")
+        .unwrap()
+        .unwrap()
+        .handle
+        .unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    workspace.update_in(&mut cx, |ws, _, cx| ws.select(&victim, cx));
+    assert_eq!(
+        workspace.read_with(&cx, |ws, _| ws.undo_labels()),
+        (None, None)
+    );
+
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.delete_person_now(&victim, window, cx)
+    });
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(ws.visible_rows().len(), 2156);
+        assert!(ws.selected().is_some_and(|h| h != victim));
+        let (undo, redo) = ws.undo_labels();
+        assert!(undo.unwrap().starts_with("Undo "));
+        assert!(redo.is_none());
+    });
+
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(ws.visible_rows().len(), 2157);
+        assert!(ws.visible_rows().iter().any(|r| r.row.handle == victim));
+        assert!(ws.undo_labels().0.is_none());
+        assert!(ws.undo_labels().1.unwrap().starts_with("Redo "));
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| ws.redo(window, cx));
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| assert_eq!(ws.visible_rows().len(), 2156));
+}

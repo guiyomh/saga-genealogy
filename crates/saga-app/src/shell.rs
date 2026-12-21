@@ -18,6 +18,7 @@ use gpui_component::input::{Input, InputEvent, InputState};
 use saga_model::baseobj::Handle;
 
 use crate::app::{self, error_dialog};
+use crate::edit;
 use crate::family::{FamilySheet, family_of};
 use crate::family_view;
 use crate::i18n::{gramps, tr};
@@ -353,6 +354,180 @@ impl Workspace {
         }
     }
 
+    /// After a transaction, an undo or a redo: read the person list again, drop the people that are gone from the history, show the active person again (or the home person, or the first of the list) and rebuild the menus, whose Undo and Redo labels follow the last transaction. `message` goes to the status bar.
+    pub fn changed(&mut self, message: Option<String>, cx: &mut Context<Self>) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        tree.reload_people();
+        self.extras.clear();
+        let exists = |h: &str| tree.db.has_handle(saga_db::dbconst::ObjKey::Person, h);
+        let current = self.history.get(self.history_pos).cloned();
+        self.history.retain(|h| exists(h));
+        self.history_pos = current
+            .as_ref()
+            .and_then(|c| self.history.iter().position(|h| h == c))
+            .unwrap_or(self.history.len().saturating_sub(1));
+        let family_gone = self
+            .family_handle
+            .as_ref()
+            .is_some_and(|h| !tree.db.has_handle(saga_db::dbconst::ObjKey::Family, h));
+        let show = self
+            .selected
+            .clone()
+            .filter(|h| exists(h))
+            .or_else(|| self.history.get(self.history_pos).cloned())
+            .or_else(|| {
+                tree.db
+                    .get_default_handle()
+                    .filter(|h| !h.is_empty() && exists(h))
+            })
+            .or_else(|| tree.people.first().map(|row| row.row.handle.clone()));
+        let text = self.filter.read(cx).value().to_lowercase();
+        self.apply_filter(&text);
+        let family = self.family_handle.clone();
+        match show {
+            Some(handle) => {
+                if self.history.is_empty() {
+                    self.select(&handle, cx);
+                } else {
+                    self.show(&handle, cx);
+                }
+            }
+            None => {
+                self.selected = None;
+                self.sheet = None;
+            }
+        }
+        // The family view stays on its family while it exists.
+        if !family_gone && family.is_some() && self.section == Section::Family {
+            self.family_handle = family;
+        }
+        self.refresh_section(cx);
+        if let Some(message) = message {
+            self.status = SharedString::from(message);
+        }
+        cx.defer(app::set_menus);
+        cx.notify();
+    }
+
+    /// The labels of Edit > Undo and Edit > Redo, `None` when there is nothing to undo or redo.
+    pub fn undo_labels(&self) -> (Option<String>, Option<String>) {
+        match &self.tree {
+            Some(tree) if !tree.readonly => {
+                (edit::undo_label(&tree.db), edit::redo_label(&tree.db))
+            }
+            _ => (None, None),
+        }
+    }
+
+    /// Edit > Undo.
+    pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let label = edit::undo_label(&tree.db);
+        match tree.db.undo() {
+            Ok(true) => self.changed(label, cx),
+            Ok(false) => {}
+            Err(error) => self.db_error(&error, window, cx),
+        }
+    }
+
+    /// Edit > Redo.
+    pub fn redo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let label = edit::redo_label(&tree.db);
+        match tree.db.redo() {
+            Ok(true) => self.changed(label, cx),
+            Ok(false) => {}
+            Err(error) => self.db_error(&error, window, cx),
+        }
+    }
+
+    /// The result of a save or a deletion: the change shown, or the dialog of its refusal.
+    pub fn saved(
+        &mut self,
+        result: edit::Saved,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        match result {
+            Ok(message) => {
+                self.changed(message, cx);
+                true
+            }
+            Err(edit::SaveError::Dialog { title, text }) => {
+                drop(window.prompt(
+                    PromptLevel::Critical,
+                    &title,
+                    Some(&text),
+                    &[gramps("Close").as_str()],
+                    cx,
+                ));
+                false
+            }
+            Err(edit::SaveError::Db(error)) => {
+                self.db_error(&error, window, cx);
+                false
+            }
+        }
+    }
+
+    fn db_error(&mut self, error: &saga_db::DbError, window: &mut Window, cx: &mut Context<Self>) {
+        log::error!("database error: {error}");
+        drop(window.prompt(
+            PromptLevel::Critical,
+            &tr("The change could not be saved"),
+            Some(&error.to_string()),
+            &[gramps("Close").as_str()],
+            cx,
+        ));
+    }
+
+    /// Delete the active person, after Gramps' question (`ListView.remove_selected_objects`).
+    pub fn delete_person(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (Some(tree), Some(handle)) = (&self.tree, self.selected.clone()) else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let Ok(person) = tree.db.get_person_from_handle(&handle) else {
+            return;
+        };
+        let (title, text, button) = edit::delete_person_question(&person);
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &title,
+            Some(&text),
+            &[button.as_str(), tr("Cancel").as_str()],
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            if answer.await == Ok(0) {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    this.delete_person_now(&handle, window, cx)
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// Delete a person without asking.
+    pub fn delete_person_now(&mut self, handle: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let result = edit::delete_person(&mut tree.db, handle);
+        if result.is_ok() && self.selected.as_deref() == Some(handle) {
+            self.selected = None;
+        }
+        self.saved(result, window, cx);
+    }
+
     /// Keep the rows whose name or ID contains `text` (lower case), under their surname groups.
     pub fn apply_filter(&mut self, text: &str) {
         self.filter_rows(text);
@@ -428,7 +603,7 @@ impl Workspace {
             Err(error) => {
                 if matches!(error, OpenError::Missing(_)) {
                     saga_db::recentfiles::remove_filename(&path.to_string_lossy());
-                    app::set_menus(cx);
+                    cx.defer(app::set_menus);
                 }
                 error_dialog(window, &error, cx);
             }
@@ -457,7 +632,7 @@ impl Workspace {
         if let Some(start) = start {
             self.select(&start, cx);
         }
-        app::set_menus(cx);
+        cx.defer(app::set_menus);
         cx.notify();
     }
 
