@@ -28,6 +28,18 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.15-dev\n"
 
+#: ../data/org.gramps_project.Gramps.metainfo.xml.in:38
+#: ../gramps/plugins/importer/importxml.py:349
+#: ../gramps/plugins/quickview/filterbyname.py:95
+#: ../gramps/plugins/quickview/filterbyname.py:160
+#: ../gramps/plugins/textreport/tagreport.py:155
+#: ../gramps/plugins/view/view.gpr.py:209
+#: ../gramps/plugins/view/view.gpr.py:218
+#: ../gramps/plugins/view/view.gpr.py:226
+#: ../gramps/plugins/webreport/updates.py:106
+msgid "People"
+msgstr "Emberek"
+
 #: ../data/org.gramps_project.Gramps.metainfo.xml.in:46
 #: ../gramps/gen/lib/person.py:186 ../gramps/gui/clipboard.py:729
 #: ../gramps/gui/configure.py:774 ../gramps/gui/editors/editlink.py:99
@@ -1131,6 +1143,448 @@ msgstr "P"
 #: ../gramps/gen/datehandler/_datestrings.py:287
 msgid "Sat"
 msgstr "Szo"
+
+#: ../gramps/gen/db/base.py:1823 ../gramps/gui/widgets/fanchart.py:2310
+msgid "Add child to family"
+msgstr "Gyermek családhoz adása"
+
+#: ../gramps/gen/db/base.py:1836 ../gramps/gen/db/base.py:1842
+msgid "Remove child from family"
+msgstr "Gyermek eltávolítása a családból"
+
+#: ../gramps/gen/db/base.py:1921 ../gramps/gen/db/base.py:1925
+msgid "Remove Family"
+msgstr "Család eltávolítása"
+
+#: ../gramps/gen/db/base.py:1964
+msgid "Remove father from family"
+msgstr "Apa eltávolítása a családból"
+
+#: ../gramps/gen/db/base.py:1966
+msgid "Remove mother from family"
+msgstr "Anya eltávolítása a családból"
+
+#: ../gramps/gen/db/exceptions.py:98
+#, python-format
+msgid ""
+"The schema version is not supported by this version of Gramps.\n"
+"\n"
+"This Family Tree is schema version %(tree_vers)s, and this version of Gramps "
+"supports versions %(min_vers)s to %(max_vers)s\n"
+"\n"
+"Please upgrade to the corresponding version or use XML for porting data "
+"between different schema versions."
+msgstr ""
+"A séma verziója nem támogatott a Gramps most futó változatával.\n"
+"\n"
+"Ez a Családfa %(tree_vers)s séma változatú, de ez a Gramps a(z) %(min_vers)s-"
+"től a %(max_vers)s változatokat támogatja\n"
+"\n"
+"Kérem frissítsen a megfelelő változatra, vagy használjon XML-t az adatok "
+"portolására a különböző verziójú sémák között."
+
+#: ../gramps/gen/db/exceptions.py:126
+#, python-format
+msgid ""
+"The Python version is not supported by this version of Gramps.\n"
+"\n"
+"This Family Tree is Python version %(tree_vers)s, and this version of Gramps "
+"supports versions %(min_vers)s to %(max_vers)s\n"
+"\n"
+"Please upgrade to the corresponding version or use XML for porting data "
+"between different Python versions."
+msgstr ""
+"A Python verziója nem támogatott a Gramps most futó változatával.\n"
+"\n"
+"Ez a Családfa %(tree_vers)s Python változatú, de ez a Gramps a(z) "
+"%(min_vers)s-től a %(max_vers)s változatokat támogatja\n"
+"\n"
+"Kérem frissítsen a megfelelő változatra, vagy használjon XML-t az adatok "
+"portolására a különböző Python verziók között."
+
+#: ../gramps/gen/db/exceptions.py:153
+#, python-format
+msgid ""
+"The Family Tree you are trying to load is in the schema version "
+"%(oldschema)s format. This version of Gramps uses schema version "
+"%(newschema)s. Therefore you cannot load this Family Tree without upgrading "
+"the schema version of the Family Tree.\n"
+"\n"
+"If you upgrade then you won't be able to use the previous version of Gramps, "
+"even if you subsequently %(wiki_manual_backup_html_start)sbackup%(html_end)s "
+"or %(wiki_manual_export_html_start)sexport%(html_end)s your upgraded Family "
+"Tree.\n"
+"\n"
+"Upgrading is a difficult task which could irretrievably corrupt your Family "
+"Tree if it is interrupted or fails.\n"
+"\n"
+"If you have not already made a backup of your Family Tree, then you should "
+"start your %(bold_start)sold%(bold_end)s version of Gramps and "
+"%(wiki_backup_html_start)smake a backup%(html_end)s of your Family Tree."
+msgstr ""
+"A betölteni kívánt Családfa formátum sémája %(oldschema)s változatú. A "
+"jelenleg használt Gramps formátum séma változata: %(newschema)s. Ezért ezt a "
+"Családfát a Családfa séma frissítése nélkül nem tudja betölteni.\n"
+"\n"
+"Ha frissített, akkor nem lesz képes használni a Gramps előző változatát, még "
+"akkor sem, ha a %(wiki_manual_backup_html_start)s szerint "
+"mentette%(html_end)s, vagy "
+"%(wiki_manual_export_html_start)sexportálta%(html_end)s a frissített "
+"Családfát.\n"
+"\n"
+"A frissítés egy nehéz feladat, ami hiba, vagy megszakadás esetén "
+"visszavonhatatlanul tönkreteheti Családfáját.\n"
+"\n"
+"Ha még nem készített mentést a Családfáról, akkor indítsa el a Gramps "
+"%(bold_start)srégi%(bold_end)s változatát, a Családfáról "
+"%(wiki_backup_html_start)skészítsen mentést%(html_end)s."
+
+#: ../gramps/gen/db/exceptions.py:194
+#, python-format
+msgid ""
+"Database connection failed.\n"
+"\n"
+"%(message)s\n"
+"Please check your connection settings file:\n"
+"%(settings_file)s"
+msgstr ""
+"Hibás adatbázis kapcsolat.\n"
+"\n"
+"%(message)s\n"
+"Ellenőrizze a kapcsolat beállító fájlt:\n"
+"%(settings_file)s"
+
+#: ../gramps/gen/db/exceptions.py:212
+#, python-format
+msgid ""
+"The Family Tree you are trying to load is in the %(dbtype)s database, which "
+"is no longer supported.\n"
+"Therefore you cannot load this Family Tree without upgrading.\n"
+"\n"
+"If you upgrade then you won't be able to use the previous version of Gramps, "
+"even if you subsequently %(wiki_manual_backup_html_start)sbackup%(html_end)s "
+"or %(wiki_manual_export_html_start)sexport%(html_end)s your upgraded Family "
+"Tree.\n"
+"\n"
+"You are strongly advised to backup your Family Tree.\n"
+"\n"
+"If you have not already made a backup of your Family Tree, then you should "
+"start your previous version of Gramps and %(wiki_backup_html_start)smake a "
+"backup%(html_end)s of your Family Tree."
+msgstr ""
+"A betölteni kívánt Családfa formátum változata %(dbtype)s, ami többé nem "
+"támogatott.\n"
+"Ezt a Családfát ezért frissítés nélkül nem tudja betölteni.\n"
+"\n"
+"Ha frissít, akkor nem lesz képes használni a Gramps előző változatát, még "
+"akkor sem, ha a %(wiki_manual_backup_html_start)s szerint "
+"mentette%(html_end)s, vagy "
+"%(wiki_manual_export_html_start)sexportálta%(html_end)s a frissített "
+"Családfát.\n"
+"\n"
+"Ezért erősen ajánljuk a Családfáját menteni.\n"
+"\n"
+"Ha még nem készített mentést a Családfáról, akkor indítsa el a Gramps "
+"korábbi változatát, a Családfáról %(wiki_backup_html_start)s készítsen "
+"mentést%(html_end)s."
+
+#: ../gramps/gen/db/generic.py:230 ../gramps/gen/db/generic.py:280
+#: ../gramps/gen/db/generic.py:2312
+#, python-format
+msgid "_Undo %s"
+msgstr "%s _visszavonása"
+
+#: ../gramps/gen/db/generic.py:235 ../gramps/gen/db/generic.py:285
+#, python-format
+msgid "_Redo %s"
+msgstr "%s _ismétlése"
+
+#: ../gramps/gen/db/generic.py:2703
+msgid "Number of people"
+msgstr "Emberek száma"
+
+#: ../gramps/gen/db/generic.py:2704
+#: ../gramps/plugins/gramplet/statsgramplet.py:186
+#: ../gramps/plugins/webreport/statistics.py:147
+#: ../gramps/plugins/webreport/statistics.py:257
+msgid "Number of families"
+msgstr "Családok száma"
+
+#: ../gramps/gen/db/generic.py:2705
+#: ../gramps/plugins/webreport/statistics.py:202
+#: ../gramps/plugins/webreport/statistics.py:281
+msgid "Number of sources"
+msgstr "Források száma"
+
+#: ../gramps/gen/db/generic.py:2706
+#: ../gramps/plugins/webreport/statistics.py:208
+#: ../gramps/plugins/webreport/statistics.py:288
+msgid "Number of citations"
+msgstr "Idézetek száma"
+
+#: ../gramps/gen/db/generic.py:2707
+#: ../gramps/plugins/webreport/statistics.py:187
+#: ../gramps/plugins/webreport/statistics.py:267
+msgid "Number of events"
+msgstr "Események száma"
+
+#: ../gramps/gen/db/generic.py:2708
+msgid "Number of media"
+msgstr "Médiumok száma"
+
+#: ../gramps/gen/db/generic.py:2709
+#: ../gramps/plugins/webreport/statistics.py:194
+#: ../gramps/plugins/webreport/statistics.py:274
+msgid "Number of places"
+msgstr "Helyek száma"
+
+#: ../gramps/gen/db/generic.py:2710
+#: ../gramps/plugins/webreport/statistics.py:214
+#: ../gramps/plugins/webreport/statistics.py:295
+msgid "Number of repositories"
+msgstr "Tárolók száma"
+
+#: ../gramps/gen/db/generic.py:2711
+msgid "Number of notes"
+msgstr "Megjegyzések száma"
+
+#: ../gramps/gen/db/generic.py:2712
+msgid "Number of tags"
+msgstr "Címek száma"
+
+#: ../gramps/gen/db/generic.py:2713
+msgid "Schema version"
+msgstr "Séma változat"
+
+#: ../gramps/gen/db/upgrade.py:672
+#, python-format
+msgid ""
+"%(n1)6d  People        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+"%(n1)6d  ember        %(n2)6d idézettel frissítésre került %(n3)6d mp alatt\n"
+
+#: ../gramps/gen/db/upgrade.py:676
+#, python-format
+msgid ""
+"%(n1)6d  Families      upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+"%(n1)6d  család      %(n2)6d idézettel frissítésre került %(n3)6d mp alatt\n"
+
+#: ../gramps/gen/db/upgrade.py:680
+#, python-format
+msgid ""
+"%(n1)6d  Events        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+"%(n1)6d  esemény        %(n2)6d idézettel frissítésre került %(n3)6d mp "
+"alatt\n"
+
+#: ../gramps/gen/db/upgrade.py:684
+#, python-format
+msgid ""
+"%(n1)6d  Media Objects upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+"%(n1)6d  média objektum %(n2)6d idézettel frissítésre került %(n3)6d mp "
+"alatt\n"
+
+#: ../gramps/gen/db/upgrade.py:688
+#, python-format
+msgid ""
+"%(n1)6d  Places        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+"%(n1)6d  helyszín        %(n2)6d idézettel frissítésre került %(n3)6d mp "
+"alatt\n"
+
+#: ../gramps/gen/db/upgrade.py:692
+#, python-format
+msgid ""
+"%(n1)6d  Repositories  upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+"%(n1)6d  tároló  %(n2)6d idézettel frissítésre került %(n3)6d mp alatt\n"
+
+#: ../gramps/gen/db/upgrade.py:696
+#, python-format
+msgid ""
+"%(n1)6d  Sources       upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+"%(n1)6d  forrás        %(n2)6d idézettel frissítésre került %(n3)6d mp "
+"alatt\n"
+
+#: ../gramps/gen/db/upgrade.py:1261
+msgid "Number of new objects upgraded:\n"
+msgstr "Az újonnan frissített objektumok száma:\n"
+
+#: ../gramps/gen/db/upgrade.py:1272
+msgid ""
+"\n"
+"\n"
+"You may want to run\n"
+"Tools -> Family Tree Processing -> Merge\n"
+"in order to merge citations that contain similar\n"
+"information"
+msgstr ""
+"\n"
+"\n"
+"Futtassa az\n"
+"Eszközök -> Családfa feldolgozás -> Összefűzés-t\n"
+"hogy összefűzze a hasonló információt tartalmazó\n"
+"idézeteket"
+
+#: ../gramps/gen/db/upgrade.py:1277
+msgid "Upgrade Statistics"
+msgstr "Statisztikák frissítése"
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/gen/display/name.py:392 ../gramps/plugins/lib/libtreebase.py:724
+msgid ","
+msgstr ","
+
+#: ../gramps/gen/display/name.py:395
+msgid "Default format (defined by Gramps preferences)"
+msgstr "Alapértelmezett formátum (a Gramps beállításai szerint)"
+
+#: ../gramps/gen/display/name.py:396
+msgid "Surname, Given Suffix"
+msgstr "Vezetéknév, adott utótag"
+
+#: ../gramps/gen/display/name.py:397 ../gramps/gen/utils/keyword.py:56
+#: ../gramps/gui/configure.py:1086 ../gramps/gui/configure.py:1087
+#: ../gramps/gui/configure.py:1091 ../gramps/gui/configure.py:1092
+#: ../gramps/gui/configure.py:1094 ../gramps/gui/configure.py:1095
+#: ../gramps/gui/configure.py:1096 ../gramps/gui/configure.py:1098
+#: ../gramps/gui/configure.py:1099 ../gramps/gui/configure.py:1100
+#: ../gramps/gui/configure.py:1101 ../gramps/gui/configure.py:1102
+#: ../gramps/gui/configure.py:1103 ../gramps/gui/configure.py:1104
+#: ../gramps/plugins/export/exportcsv.py:420
+#: ../gramps/plugins/importer/importcsv.py:205
+msgid "Given"
+msgstr "Keresztnév"
+
+#: ../gramps/gen/display/name.py:398
+msgid "Given Surname Suffix"
+msgstr "Adott vezetéknév utótag"
+
+#: ../gramps/gen/display/name.py:403
+msgid "Main Surnames, Given Patronymic Suffix Prefix"
+msgstr "Fő vezetéknév, adott apai név, utótag, előtag"
+
+#: ../gramps/gen/display/name.py:408
+msgid "Patronymic, Given"
+msgstr "Apai név, adott"
+
+#: ../gramps/gen/display/name.py:639 ../gramps/gen/display/name.py:770
+msgctxt "Person"
+msgid "title"
+msgstr "cím"
+
+#: ../gramps/gen/display/name.py:640 ../gramps/gen/display/name.py:771
+#: ../gramps/plugins/importer/importcsv.py:204
+msgid "given"
+msgstr "adott"
+
+#: ../gramps/gen/display/name.py:644 ../gramps/gen/display/name.py:772
+#: ../gramps/plugins/importer/importcsv.py:196
+#: ../gramps/plugins/tool/removespaces.py:148
+msgid "surname"
+msgstr "vezetéknév"
+
+#: ../gramps/gen/display/name.py:646 ../gramps/gen/display/name.py:773
+#: ../gramps/gui/editors/editperson.py:407
+#: ../gramps/plugins/importer/importcsv.py:232
+msgid "suffix"
+msgstr "utótag"
+
+#: ../gramps/gen/display/name.py:647 ../gramps/gen/display/name.py:774
+msgctxt "Name"
+msgid "call"
+msgstr "hívó"
+
+#: ../gramps/gen/display/name.py:651 ../gramps/gen/display/name.py:778
+msgctxt "Name"
+msgid "common"
+msgstr "közös"
+
+#: ../gramps/gen/display/name.py:657 ../gramps/gen/display/name.py:783
+msgid "initials"
+msgstr "iniciálék"
+
+#: ../gramps/gen/display/name.py:662 ../gramps/gen/display/name.py:788
+msgctxt "Name"
+msgid "primary"
+msgstr "elsődleges"
+
+#: ../gramps/gen/display/name.py:667 ../gramps/gen/display/name.py:793
+msgid "primary[pre]"
+msgstr "elsődleges[pre]"
+
+#: ../gramps/gen/display/name.py:672 ../gramps/gen/display/name.py:798
+msgid "primary[sur]"
+msgstr "elsődleges[sur]"
+
+#: ../gramps/gen/display/name.py:677 ../gramps/gen/display/name.py:803
+msgid "primary[con]"
+msgstr "elsődleges[con]"
+
+#: ../gramps/gen/display/name.py:682 ../gramps/gen/display/name.py:808
+msgid "patronymic"
+msgstr "apai név"
+
+#: ../gramps/gen/display/name.py:687 ../gramps/gen/display/name.py:813
+msgid "patronymic[pre]"
+msgstr "apai név[pre]"
+
+#: ../gramps/gen/display/name.py:692 ../gramps/gen/display/name.py:818
+msgid "patronymic[sur]"
+msgstr "apai név[sur]"
+
+#: ../gramps/gen/display/name.py:697 ../gramps/gen/display/name.py:823
+msgid "patronymic[con]"
+msgstr "apai név[con]"
+
+#: ../gramps/gen/display/name.py:702 ../gramps/gen/display/name.py:828
+msgid "notpatronymic"
+msgstr "nem apai név"
+
+#: ../gramps/gen/display/name.py:707 ../gramps/gen/display/name.py:833
+msgctxt "Remaining names"
+msgid "rest"
+msgstr "a többi"
+
+#: ../gramps/gen/display/name.py:712 ../gramps/gen/display/name.py:835
+#: ../gramps/gui/editors/editperson.py:431
+#: ../gramps/plugins/importer/importcsv.py:231
+msgid "prefix"
+msgstr "előtag"
+
+#: ../gramps/gen/display/name.py:717 ../gramps/gen/display/name.py:839
+msgid "rawsurnames"
+msgstr "nyers vezetéknév"
+
+#: ../gramps/gen/display/name.py:719 ../gramps/gen/display/name.py:841
+#: ../gramps/plugins/importer/importcsv.py:219
+msgid "nickname"
+msgstr "becenév"
+
+#: ../gramps/gen/display/name.py:720 ../gramps/gen/display/name.py:842
+msgid "familynick"
+msgstr "családi becenév"
+
+#: ../gramps/gen/display/name.py:1276
+#, python-format
+msgid "Wrong name format string %s"
+msgstr "Rossz névformátum karakterlánc: %s"
+
+#: ../gramps/gen/display/name.py:1283
+msgid "ERROR, Edit Name format in Preferences"
+msgstr "HIBA, szerkessze a Név-formátumot a Beállítások-ban"
+
+#: ../gramps/gen/display/place.py:73 ../gramps/gen/plug/utils.py:397
+#, python-format
+msgid "Error in '%s' file: cannot load."
+msgstr "Hiba a(z) %s fájlban: nem betölthető."
+
+#: ../gramps/gen/display/place.py:74 ../gramps/gen/plug/docgen/treedoc.py:66
+msgid "Full"
+msgstr "Teljes"
 
 #: ../gramps/gen/filters/rules/person/_hasnameof.py:64
 #: ../gramps/gen/lib/surname.py:119
@@ -3846,3 +4300,1973 @@ msgstr "Web keresés"
 #: ../gramps/gen/lib/urltype.py:61
 msgid "FTP"
 msgstr "FTP"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:159
+#: ../gramps/gen/plug/docbackend/docbackend.py:162
+#: ../gramps/gen/plug/docgen/treedoc.py:832
+#: ../gramps/gen/utils/docgen/odstab.py:341
+#: ../gramps/gen/utils/docgen/odstab.py:343
+#: ../gramps/gen/utils/docgen/odstab.py:400
+#: ../gramps/gen/utils/docgen/odstab.py:403
+#: ../gramps/gen/utils/docgen/odstab.py:423
+#: ../gramps/gen/utils/docgen/odstab.py:426
+#: ../gramps/gen/utils/docgen/odstab.py:453
+#: ../gramps/gen/utils/docgen/odstab.py:456
+#: ../gramps/gen/utils/docgen/odstab.py:468
+#: ../gramps/gen/utils/docgen/odstab.py:471
+#: ../gramps/gen/utils/docgen/odstab.py:492
+#: ../gramps/gen/utils/docgen/odstab.py:495
+#: ../gramps/plugins/docgen/asciidoc.py:184
+#: ../gramps/plugins/docgen/cairodoc.py:208
+#: ../gramps/plugins/docgen/cairodoc.py:211
+#: ../gramps/plugins/docgen/odfdoc.py:1191
+#: ../gramps/plugins/docgen/odfdoc.py:1194
+#: ../gramps/plugins/docgen/rtfdoc.py:101
+#: ../gramps/plugins/docgen/rtfdoc.py:104
+#: ../gramps/plugins/docgen/svgdrawdoc.py:90
+#: ../gramps/plugins/docgen/svgdrawdoc.py:92
+#: ../gramps/plugins/export/exportcsv.py:280
+#: ../gramps/plugins/export/exportcsv.py:284
+#: ../gramps/plugins/export/exportftree.py:138
+#: ../gramps/plugins/export/exportgedcom.py:1666
+#: ../gramps/plugins/export/exportgeneweb.py:110
+#: ../gramps/plugins/export/exportgeneweb.py:114
+#: ../gramps/plugins/export/exportvcalendar.py:122
+#: ../gramps/plugins/export/exportvcalendar.py:126
+#: ../gramps/plugins/export/exportvcard.py:73
+#: ../gramps/plugins/export/exportvcard.py:77
+#: ../gramps/plugins/lib/libhtmlbackend.py:257
+#: ../gramps/plugins/lib/libhtmlbackend.py:260
+#: ../gramps/plugins/lib/libhtmlbackend.py:265
+#: ../gramps/plugins/lib/libhtmlbackend.py:268
+#: ../gramps/plugins/webreport/narrativeweb.py:418
+#, python-format
+msgid "Could not create %s"
+msgstr "Nem létrehozható %s"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
+#: ../gramps/gui/editors/editcitation.py:239
+#: ../gramps/plugins/graph/gvfamilylines.py:321
+#: ../gramps/plugins/graph/gvrelgraph.py:1081
+#: ../gramps/plugins/importer/importprogen.py:515
+msgid "Normal"
+msgstr "Átlagos"
+
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/gen/plug/report/endnotes.py:180
+#: ../gramps/gui/editors/editfamily.py:1111
+#: ../gramps/gui/editors/editfamily.py:1118
+#: ../gramps/gui/plug/report/_docreportdialog.py:184
+#: ../gramps/gui/plug/report/_docreportdialog.py:234
+#: ../gramps/gui/plug/report/_graphreportdialog.py:157
+#: ../gramps/gui/plug/report/_reportdialog.py:331
+#: ../gramps/gui/plug/report/_reportdialog.py:385
+#: ../gramps/gui/plug/report/_reportdialog.py:410
+#: ../gramps/gui/plug/report/_reportdialog.py:480
+#: ../gramps/gui/plug/report/_reportdialog.py:656
+#: ../gramps/plugins/gramplet/statsgramplet.py:149
+#: ../gramps/plugins/gramplet/statsgramplet.py:152
+#: ../gramps/plugins/gramplet/statsgramplet.py:156
+#: ../gramps/plugins/gramplet/statsgramplet.py:163
+#: ../gramps/plugins/gramplet/statsgramplet.py:169
+#: ../gramps/plugins/gramplet/statsgramplet.py:173
+#: ../gramps/plugins/gramplet/statsgramplet.py:180
+#: ../gramps/plugins/gramplet/statsgramplet.py:186
+#: ../gramps/plugins/gramplet/statsgramplet.py:190
+#: ../gramps/plugins/gramplet/statsgramplet.py:196
+#: ../gramps/plugins/gramplet/statsgramplet.py:203
+#: ../gramps/plugins/gramplet/statsgramplet.py:210
+#: ../gramps/plugins/gramplet/statsgramplet.py:216
+#: ../gramps/plugins/gramplet/statsgramplet.py:220
+#: ../gramps/plugins/importer/importxml.py:363
+#: ../gramps/plugins/textreport/indivcomplete.py:953
+#: ../gramps/plugins/textreport/indivcomplete.py:955
+#: ../gramps/plugins/textreport/indivcomplete.py:956
+#: ../gramps/plugins/textreport/indivcomplete.py:957
+#: ../gramps/plugins/textreport/indivcomplete.py:958
+#: ../gramps/plugins/view/relview.py:687 ../gramps/plugins/view/relview.py:747
+#: ../gramps/plugins/view/relview.py:800 ../gramps/plugins/view/relview.py:1066
+#: ../gramps/plugins/view/relview.py:1104
+#: ../gramps/plugins/view/relview.py:1623
+#: ../gramps/plugins/view/relview.py:1647
+#, python-format
+msgid "%s:"
+msgstr "%s:"
+
+#: ../gramps/gen/utils/alive.py:193 ../gramps/gen/utils/alive.py:229
+#: ../gramps/plugins/importer/importcsv.py:382
+msgid "date"
+msgstr "dátum"
+
+#: ../gramps/gen/utils/alive.py:212 ../gramps/gen/utils/alive.py:243
+msgid "date fallback"
+msgstr "dátum tartalék"
+
+#: ../gramps/gen/utils/alive.py:262 ../gramps/gen/utils/alive.py:440
+#, python-brace-format
+msgid ""
+"Direct evidence for this person - birth: {birth_min_src}, death: {death_src}"
+msgstr ""
+"Közvetlen bizonyíték ehhez a személyhez - születés: {birth_min_src}, halál: "
+"{death_src}"
+
+#: ../gramps/gen/utils/alive.py:351
+msgid "mother's age"
+msgstr "édesanya kora"
+
+#: ../gramps/gen/utils/alive.py:356
+msgid "father's age"
+msgstr "édesapa kora"
+
+#: ../gramps/gen/utils/alive.py:360
+msgid "from death date"
+msgstr "halálozási dátumtól"
+
+#: ../gramps/gen/utils/alive.py:364
+msgid "mother's death"
+msgstr "édesanya halála"
+
+#: ../gramps/gen/utils/alive.py:369
+msgid "father's death"
+msgstr "édesapa halála"
+
+#: ../gramps/gen/utils/alive.py:373
+msgid "person's death"
+msgstr "személy halála"
+
+#: ../gramps/gen/utils/alive.py:380
+msgid "oldest sibling's age"
+msgstr "legidősebb testvér kora"
+
+#: ../gramps/gen/utils/alive.py:385
+msgid "youngest sibling's age"
+msgstr "legfiatalabb testvér kora"
+
+#: ../gramps/gen/utils/alive.py:428
+msgid "birth date and known to be dead"
+msgstr "születési dátum és tudott az elhalálozás"
+
+#: ../gramps/gen/utils/alive.py:431
+msgid "offset from birth date"
+msgstr "eltolás a születési dátumtól"
+
+#: ../gramps/gen/utils/alive.py:447
+#, python-brace-format
+msgid ""
+"inferred from parents and siblings - birth: {birth_min_src}, death: "
+"{death_src}"
+msgstr ""
+"szülőktől és testvérektől következtetett - születés: {birth_min_src}, halál: "
+"{death_src}"
+
+#: ../gramps/gen/utils/alive.py:454
+#, python-brace-format
+msgid ""
+"inferred from parents and siblings - birth: {birth_min_src} (earliest) to "
+"{birth_max_src} (latest), death: {death_src}"
+msgstr ""
+"szülőktől és testvérektől következtetett - születés: {birth_min_src}"
+"(legkorábbi) {birth_max_src}-ig (legkésőbbi), halál: {death_src}"
+
+#: ../gramps/gen/utils/alive.py:543
+msgid "a spouse's birth-related date, "
+msgstr "egy házastárs születéséhez kapcsolódó dátum, "
+
+#: ../gramps/gen/utils/alive.py:556
+msgid "a spouse's death-related date, "
+msgstr "egy házastárs halálához kapcsolódó dátum, "
+
+#: ../gramps/gen/utils/alive.py:586
+msgid "event with spouse"
+msgstr "esemény házastárssal"
+
+#: ../gramps/gen/utils/alive.py:764
+#, python-brace-format
+msgid "descendant birth: {number_of} generation "
+msgid_plural "descendant birth: {number_of} generations "
+msgstr[0] "leszármazott születés: {number_of}. generáció "
+msgstr[1] "leszármazott születés: {number_of}. generáció "
+
+#: ../gramps/gen/utils/alive.py:787
+#, python-brace-format
+msgid "descendant death: {number_of} generation "
+msgid_plural "descendant death: {number_of} generations "
+msgstr[0] "leszármazott halál: {number_of}. generáció "
+msgstr[1] "leszármazott halál: {number_of}. generáció "
+
+#: ../gramps/gen/utils/alive.py:802
+#, python-format
+msgid "Database error: loop in descendants of %s."
+msgstr "Adatbázis hiba: visszacsatolás %s leszármazottaiban."
+
+#: ../gramps/gen/utils/alive.py:854
+msgid "mother birth "
+msgstr "anya születése "
+
+#: ../gramps/gen/utils/alive.py:858 ../gramps/gen/utils/alive.py:864
+msgid "father birth "
+msgstr "apa születése "
+
+#: ../gramps/gen/utils/alive.py:872 ../gramps/gen/utils/alive.py:903
+msgid "ancestor "
+msgstr "ős "
+
+#: ../gramps/gen/utils/alive.py:878
+msgid "mother death "
+msgstr "anya halála "
+
+#: ../gramps/gen/utils/alive.py:882 ../gramps/gen/utils/alive.py:888
+msgid "father death "
+msgstr "apa halála "
+
+#: ../gramps/gen/utils/alive.py:961
+#, python-format
+msgid "Database error: loop in ancestors of %s."
+msgstr "Adatbázis hiba: visszacsatolás %s őseiben."
+
+#: ../gramps/gen/utils/alive.py:1043 ../gramps/gen/utils/alive.py:1052
+msgid "no evidence"
+msgstr "nincs bizonyíték"
+
+#: ../gramps/gen/utils/cast.py:48
+msgid "True"
+msgstr "Igaz"
+
+#: ../gramps/gen/utils/cast.py:48
+msgid "true"
+msgstr "igaz"
+
+#: ../gramps/gen/utils/configmanager.py:279
+#, python-format
+msgid ""
+"WARNING: could not parse file:\n"
+"%(file)s\n"
+"because %(error)s -- recreating it\n"
+msgstr ""
+"FIGYELEM: nem elemezhető fájl:\n"
+"%(file)s\n"
+"mert a(z) %(error)s hiba újra létrehozza azt\n"
+
+#: ../gramps/gen/utils/db.py:286 ../gramps/gen/utils/db.py:304
+#, python-format
+msgid "%s, ..."
+msgstr "%s, ..."
+
+#: ../gramps/gen/utils/db.py:547 ../gramps/plugins/lib/librecords.py:407
+#, python-format
+msgid "%(father)s and %(mother)s"
+msgstr "%(father)s és %(mother)s"
+
+#: ../gramps/gen/utils/grampslocale.py:766
+msgid "the person"
+msgstr "a személy"
+
+#: ../gramps/gen/utils/grampslocale.py:768
+msgid "the family"
+msgstr "a család"
+
+#: ../gramps/gen/utils/grampslocale.py:770
+msgid "the place"
+msgstr "a hely"
+
+#: ../gramps/gen/utils/grampslocale.py:772
+msgid "the event"
+msgstr "az esemény"
+
+#: ../gramps/gen/utils/grampslocale.py:774
+msgid "the repository"
+msgstr "a tároló"
+
+#: ../gramps/gen/utils/grampslocale.py:776
+msgid "the note"
+msgstr "a feljegyzés"
+
+#: ../gramps/gen/utils/grampslocale.py:778
+msgid "the media"
+msgstr "a média"
+
+#: ../gramps/gen/utils/grampslocale.py:780
+msgid "the source"
+msgstr "a forrás"
+
+#: ../gramps/gen/utils/grampslocale.py:782
+msgid "the filter"
+msgstr "a szűrő"
+
+#: ../gramps/gen/utils/grampslocale.py:784
+msgid "the citation"
+msgstr "az idézet"
+
+#: ../gramps/gen/utils/grampslocale.py:786
+msgid "See details"
+msgstr "Lásd részletek"
+
+#: ../gramps/gen/utils/image.py:132
+msgid ""
+"WARNING: PIL module not loaded.  Image cropping in report files will be "
+"impaired."
+msgstr ""
+"FIGYELEM: a PIL modul nincs betöltve.  A jelentésekben a kép kivágása "
+"hiányos lesz."
+
+#: ../gramps/gen/utils/keyword.py:55
+msgctxt "Person"
+msgid "TITLE"
+msgstr "CÍM"
+
+#: ../gramps/gen/utils/keyword.py:55 ../gramps/plugins/export/exportcsv.py:425
+#: ../gramps/plugins/tool/patchnames.py:497
+msgctxt "Person"
+msgid "Title"
+msgstr "Cím"
+
+#: ../gramps/gen/utils/keyword.py:56
+msgid "GIVEN"
+msgstr "KERESZTNÉV"
+
+#: ../gramps/gen/utils/keyword.py:57 ../gramps/gui/configure.py:1091
+#: ../gramps/gui/configure.py:1098 ../gramps/gui/configure.py:1099
+#: ../gramps/gui/configure.py:1100 ../gramps/gui/configure.py:1101
+#: ../gramps/gui/configure.py:1102 ../gramps/gui/configure.py:1103
+msgid "SURNAME"
+msgstr "VEZETÉKNÉV"
+
+#: ../gramps/gen/utils/keyword.py:58
+msgctxt "Name"
+msgid "CALL"
+msgstr "HÍVÓ"
+
+#: ../gramps/gen/utils/keyword.py:58
+msgctxt "Name"
+msgid "Call"
+msgstr "Hívó"
+
+#: ../gramps/gen/utils/keyword.py:59
+msgctxt "Name"
+msgid "COMMON"
+msgstr "KÖZÖS"
+
+#: ../gramps/gen/utils/keyword.py:59 ../gramps/gui/configure.py:1086
+#: ../gramps/gui/configure.py:1089 ../gramps/gui/configure.py:1090
+#: ../gramps/gui/configure.py:1092 ../gramps/gui/configure.py:1093
+#: ../gramps/gui/configure.py:1098 ../gramps/gui/configure.py:1099
+msgctxt "Name"
+msgid "Common"
+msgstr "Közös"
+
+#: ../gramps/gen/utils/keyword.py:60
+msgid "INITIALS"
+msgstr "INICIÁLÉK"
+
+#: ../gramps/gen/utils/keyword.py:60
+msgid "Initials"
+msgstr "Iniciálék"
+
+#: ../gramps/gen/utils/keyword.py:61
+msgid "SUFFIX"
+msgstr "UTÓTAG"
+
+#: ../gramps/gen/utils/keyword.py:62
+msgid "PRIMARY"
+msgstr "ELSŐDLEGES"
+
+#: ../gramps/gen/utils/keyword.py:62
+#: ../gramps/gui/editors/displaytabs/surnametab.py:83
+msgctxt "Name"
+msgid "Primary"
+msgstr "Elsődleges"
+
+#: ../gramps/gen/utils/keyword.py:63
+msgid "PRIMARY[PRE]"
+msgstr "ELSŐDLEGES[PRE]"
+
+#: ../gramps/gen/utils/keyword.py:63
+msgid "Primary[pre]"
+msgstr "Elsődleges[pre]"
+
+#: ../gramps/gen/utils/keyword.py:64
+msgid "PRIMARY[SUR]"
+msgstr "ELSŐDLEGES[SUR]"
+
+#: ../gramps/gen/utils/keyword.py:64
+msgid "Primary[sur]"
+msgstr "Elsődleges[sur]"
+
+#: ../gramps/gen/utils/keyword.py:65
+msgid "PRIMARY[CON]"
+msgstr "ELSŐDLEGES[CON]"
+
+#: ../gramps/gen/utils/keyword.py:65
+msgid "Primary[con]"
+msgstr "Elsődleges[con]"
+
+#: ../gramps/gen/utils/keyword.py:66
+msgid "PATRONYMIC"
+msgstr "APAI NÉV"
+
+#: ../gramps/gen/utils/keyword.py:67
+msgid "PATRONYMIC[PRE]"
+msgstr "APAI NÉV[PRE]"
+
+#: ../gramps/gen/utils/keyword.py:67
+msgid "Patronymic[pre]"
+msgstr "Apai név[pre]"
+
+#: ../gramps/gen/utils/keyword.py:68
+msgid "PATRONYMIC[SUR]"
+msgstr "APAI NÉV[SUR]"
+
+#: ../gramps/gen/utils/keyword.py:68
+msgid "Patronymic[sur]"
+msgstr "Apai név[sur]"
+
+#: ../gramps/gen/utils/keyword.py:69
+msgid "PATRONYMIC[CON]"
+msgstr "APAI NÉV[CON]"
+
+#: ../gramps/gen/utils/keyword.py:69
+msgid "Patronymic[con]"
+msgstr "Apai név[con]"
+
+#: ../gramps/gen/utils/keyword.py:70
+msgid "RAWSURNAMES"
+msgstr "NYERS VEZETÉKNEVEK"
+
+#: ../gramps/gen/utils/keyword.py:70 ../gramps/gui/configure.py:1104
+msgid "Rawsurnames"
+msgstr "Nyers vezetéknevek"
+
+#: ../gramps/gen/utils/keyword.py:71
+msgid "NOTPATRONYMIC"
+msgstr "NEM APAI NÉV"
+
+#: ../gramps/gen/utils/keyword.py:71
+msgid "Notpatronymic"
+msgstr "Nem apai név"
+
+#: ../gramps/gen/utils/keyword.py:72
+msgid "PREFIX"
+msgstr "ELŐTAG"
+
+#: ../gramps/gen/utils/keyword.py:73
+msgid "NICKNAME"
+msgstr "BECENÉV"
+
+#: ../gramps/gen/utils/keyword.py:74
+msgid "FAMILYNICK"
+msgstr "CSALÁDI BECENÉV"
+
+#: ../gramps/gen/utils/keyword.py:74
+msgid "Familynick"
+msgstr "Családi becenév"
+
+#: ../gramps/gen/utils/place.py:50
+#, python-format
+msgid "%(north_latitude)s N"
+msgstr "%(north_latitude)s É"
+
+#: ../gramps/gen/utils/place.py:51
+#, python-format
+msgid "%(south_latitude)s S"
+msgstr "%(south_latitude)s D"
+
+#: ../gramps/gen/utils/place.py:52
+#, python-format
+msgid "%(east_longitude)s E"
+msgstr "%(east_longitude)s K"
+
+#: ../gramps/gen/utils/place.py:53
+#, python-format
+msgid "%(west_longitude)s W"
+msgstr "%(west_longitude)s NY"
+
+#: ../gramps/gen/utils/place.py:83
+msgid "DEG"
+msgstr "FOK"
+
+#: ../gramps/gen/utils/place.py:85
+msgid "DEG-:"
+msgstr "FOK-:"
+
+#: ../gramps/gen/utils/place.py:87
+msgid "D.D4"
+msgstr "D.D4"
+
+#: ../gramps/gen/utils/place.py:89
+msgid "D.D8"
+msgstr "D.D8"
+
+#: ../gramps/gen/utils/place.py:91
+msgid "RT90"
+msgstr "RT90"
+
+#: ../gramps/gen/utils/place.py:99
+msgid "Degree, minutes, seconds notation"
+msgstr "Fok, perc, másodperc jelölés"
+
+#: ../gramps/gen/utils/place.py:100
+msgid "Degree, minutes, seconds notation with :"
+msgstr "Fok, perc, másodperc jelöléssel:"
+
+#: ../gramps/gen/utils/place.py:101
+msgid "Degree notation, 4 decimals"
+msgstr "Fok jelölés, 4 tizedessel"
+
+#: ../gramps/gen/utils/place.py:102
+msgid "Degree notation, 8 decimals (precision like ISO-DMS)"
+msgstr "Fok jelölés, 8 tizedessel (mint az ISO-DMS pontosság)"
+
+#: ../gramps/gen/utils/place.py:103
+msgid "Output format for the Swedish coordinate system RT90"
+msgstr "Kimeneti formátum a svéd RT90 koordináta rendszerhez"
+
+#: ../gramps/gen/utils/requirements.py:157
+msgid "Python modules"
+msgstr "Python modulok"
+
+#: ../gramps/gen/utils/requirements.py:164
+msgid "GObject introspection modules"
+msgstr "GObject önellenőrző modulok"
+
+#: ../gramps/gen/utils/requirements.py:171
+msgid "Executables"
+msgstr "Futtatható fájlok"
+
+#: ../gramps/gen/utils/string.py:49 ../gramps/gui/editors/editperson.py:363
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:111
+#: ../gramps/gui/merge/mergeperson.py:64
+#: ../gramps/gui/views/treemodels/peoplemodel.py:92
+#: ../gramps/plugins/tool/dumpgenderstats.py:46
+#: ../gramps/plugins/webreport/person.py:585
+msgid "male"
+msgstr "férfi"
+
+#: ../gramps/gen/utils/string.py:50 ../gramps/gui/editors/editperson.py:362
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:112
+#: ../gramps/gui/merge/mergeperson.py:64
+#: ../gramps/gui/views/treemodels/peoplemodel.py:92
+#: ../gramps/plugins/tool/dumpgenderstats.py:46
+#: ../gramps/plugins/webreport/person.py:586
+msgid "female"
+msgstr "nő"
+
+#: ../gramps/gen/utils/string.py:51 ../gramps/gui/editors/editperson.py:364
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:114
+msgctxt "gender"
+msgid "unknown"
+msgstr "ismeretlen"
+
+#: ../gramps/gen/utils/string.py:52 ../gramps/gui/editors/editperson.py:365
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:113
+msgctxt "gender"
+msgid "other"
+msgstr "más"
+
+#: ../gramps/gen/utils/string.py:57
+msgid "Invalid"
+msgstr "Nem valós"
+
+#: ../gramps/gen/utils/string.py:61 ../gramps/gui/editors/editcitation.py:241
+#: ../gramps/plugins/importer/importprogen.py:517
+msgid "Very High"
+msgstr "Nagyon magas"
+
+#: ../gramps/gen/utils/string.py:62 ../gramps/gui/editors/editcitation.py:240
+#: ../gramps/plugins/importer/importprogen.py:516
+#: ../gramps/plugins/tool/finddupes.py:62
+msgid "High"
+msgstr "Magas"
+
+#: ../gramps/gen/utils/string.py:64 ../gramps/gui/editors/editcitation.py:238
+#: ../gramps/plugins/importer/importprogen.py:514
+#: ../gramps/plugins/tool/finddupes.py:60
+msgid "Low"
+msgstr "Alacsony"
+
+#: ../gramps/gen/utils/string.py:65 ../gramps/gui/editors/editcitation.py:237
+#: ../gramps/plugins/importer/importprogen.py:513
+msgid "Very Low"
+msgstr "Nagyon alacsony"
+
+#: ../gramps/gen/utils/string.py:72
+msgid "A legal or common-law relationship between a husband and wife"
+msgstr "Jogi, vagy élettársi viszony egy férj és egy feleség között"
+
+#: ../gramps/gen/utils/string.py:75
+msgid "No legal or common-law relationship between man and woman"
+msgstr "Nincs jogi, vagy élettársi viszony férfiak és nők között"
+
+#: ../gramps/gen/utils/string.py:78
+msgid "An established relationship between members of the same sex"
+msgstr "Azonos neműek között létrehozott viszony"
+
+#: ../gramps/gen/utils/string.py:80
+msgid "Unknown relationship between a man and woman"
+msgstr "Ismeretlen viszony férfiak és nők között"
+
+#: ../gramps/gen/utils/string.py:81
+msgid "An unspecified relationship between a man and woman"
+msgstr "Meghatározatlan viszony férfiak és nők között"
+
+#: ../gramps/gen/utils/string.py:85
+msgid ""
+"The data can only be recovered by Undo operation or by quitting with "
+"abandoning changes."
+msgstr ""
+"Az adatok visszaállítása csak a Visszavonás művelettel, vagy a változások "
+"elvetésével kilépve lehetséges."
+
+#: ../gramps/gen/utils/symbols.py:83 ../gramps/gui/editors/editfamily.py:986
+#: ../gramps/plugins/graph/gvfamilylines.py:96
+#: ../gramps/plugins/textreport/indivcomplete.py:966
+#: ../gramps/plugins/tool/dumpgenderstats.py:72
+#: ../gramps/plugins/tool/dumpgenderstats.py:96
+#: ../gramps/plugins/tool/dumpgenderstats.py:101
+msgid "Female"
+msgstr "Nő"
+
+#: ../gramps/gen/utils/symbols.py:84 ../gramps/gui/editors/editfamily.py:1035
+#: ../gramps/plugins/graph/gvfamilylines.py:97
+#: ../gramps/plugins/textreport/indivcomplete.py:964
+#: ../gramps/plugins/tool/dumpgenderstats.py:71
+#: ../gramps/plugins/tool/dumpgenderstats.py:95
+#: ../gramps/plugins/tool/dumpgenderstats.py:101
+msgid "Male"
+msgstr "Férfi"
+
+#: ../gramps/gen/utils/symbols.py:85
+msgid "Asexuality, sexless, genderless"
+msgstr "Aszexualitás, szexmentes, nemtelen"
+
+#: ../gramps/gen/utils/symbols.py:86
+msgid "Transgender, hermaphrodite (in entomology)"
+msgstr "Transznemű, hermafrodita (entomológiában)"
+
+#: ../gramps/gen/utils/symbols.py:87
+msgid "Lesbianism"
+msgstr "Leszbianitás"
+
+#: ../gramps/gen/utils/symbols.py:88
+msgid "Male homosexuality"
+msgstr "Férfi homoszexualitás"
+
+#: ../gramps/gen/utils/symbols.py:89
+msgid "Heterosexuality"
+msgstr "Heteroszexualitás"
+
+#: ../gramps/gen/utils/symbols.py:90
+msgid "Transgender"
+msgstr "Transznemű"
+
+#: ../gramps/gen/utils/symbols.py:91
+msgid "Neuter"
+msgstr "Semleges"
+
+#: ../gramps/gen/utils/symbols.py:92
+msgid "Illegitimate"
+msgstr "Törvénytelen"
+
+#: ../gramps/gen/utils/symbols.py:94
+msgid "Baptism/Christening"
+msgstr "Keresztség/keresztelő"
+
+#: ../gramps/gen/utils/symbols.py:95 ../gramps/gui/configure.py:2799
+msgid "Engaged"
+msgstr "Eljegyzett"
+
+#: ../gramps/gen/utils/symbols.py:98
+msgid "Unmarried partnership"
+msgstr "Nem házas kapcsolat"
+
+#: ../gramps/gen/utils/symbols.py:99 ../gramps/gui/configure.py:2805
+msgid "Buried"
+msgstr "Eltemetett"
+
+#: ../gramps/gen/utils/symbols.py:100 ../gramps/gui/configure.py:2806
+msgid "Cremated/Funeral urn"
+msgstr "Elhamvasztott/Temetési urna"
+
+#: ../gramps/gen/utils/symbols.py:101
+msgid "Killed in action"
+msgstr "Csatában elesett"
+
+#: ../gramps/gen/utils/symbols.py:102
+msgid "Extinct"
+msgstr "Elhamvadt"
+
+#: ../gramps/gen/utils/symbols.py:108
+msgid "Nothing"
+msgstr "Semmi"
+
+#: ../gramps/gen/utils/symbols.py:110
+msgid "Skull and crossbones"
+msgstr "Koponya és csontkereszt"
+
+#: ../gramps/gen/utils/symbols.py:111
+msgid "Ankh"
+msgstr "Egyiptomi kereszt"
+
+#: ../gramps/gen/utils/symbols.py:112
+msgid "Orthodox cross"
+msgstr "Ortodox kereszt"
+
+#: ../gramps/gen/utils/symbols.py:113
+msgid "Chi rho"
+msgstr "Chí-Ró kereszt"
+
+#: ../gramps/gen/utils/symbols.py:114
+msgid "Cross of Lorraine"
+msgstr "Kettős kereszt"
+
+#: ../gramps/gen/utils/symbols.py:115
+msgid "Cross of Jerusalem"
+msgstr "Jeruzsálemi kereszt"
+
+#: ../gramps/gen/utils/symbols.py:116
+msgid "Star and crescent"
+msgstr "Csillag és félhold"
+
+#: ../gramps/gen/utils/symbols.py:117
+msgid "West Syriac cross"
+msgstr "Liliomvégű kereszt"
+
+#: ../gramps/gen/utils/symbols.py:118
+msgid "East Syriac cross"
+msgstr "Villás-végű kereszt"
+
+#: ../gramps/gen/utils/symbols.py:119
+msgid "Heavy Greek cross"
+msgstr "Vastag görög kereszt"
+
+#: ../gramps/gen/utils/symbols.py:120
+msgid "Latin cross"
+msgstr "Magas kereszt"
+
+#: ../gramps/gen/utils/symbols.py:121
+msgid "Shadowed White Latin cross"
+msgstr "Árnyékolt fehér magas kereszt"
+
+#: ../gramps/gen/utils/symbols.py:122
+msgid "Maltese cross"
+msgstr "Máltai kereszt"
+
+#: ../gramps/gen/utils/symbols.py:123
+msgid "Star of David"
+msgstr "Dávid-csillag"
+
+#: ../gramps/gen/utils/symbols.py:124
+msgid "Dead"
+msgstr "Halott"
+
+#: ../gramps/gen/utils/unknown.py:153
+msgid "Unknown, created to replace a missing note object."
+msgstr "Ismeretlen, hiányzó feljegyzés objektum helyettesítésére létrehozva."
+
+#: ../gramps/gen/utils/unknown.py:177
+#, python-format
+msgid "Unknown, was missing %(time)s (%(count)d)"
+msgstr "Ismeretlen, hiányzó %(time)s (%(count)d)"
+
+#: ../gramps/gen/utils/unknown.py:198
+#, python-format
+msgid "Objects referenced by this note were missing in a file imported on %s."
+msgstr ""
+"A(z) %s importált fájlból a hivatkozott feljegyzés szerinti objektumok "
+"hiányoztak."
+
+#: ../gramps/gen/utils/win32locale.py:44
+msgid "Arabic"
+msgstr "Arab"
+
+#: ../gramps/gen/utils/win32locale.py:46
+msgid "Bashkir"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:47
+msgid "Bulgarian"
+msgstr "Bolgár"
+
+#: ../gramps/gen/utils/win32locale.py:49
+msgid "Breton"
+msgstr "Breton"
+
+#: ../gramps/gen/utils/win32locale.py:50
+msgid "Catalan"
+msgstr "Katalán"
+
+#: ../gramps/gen/utils/win32locale.py:51
+msgid "Czech"
+msgstr "Cseh"
+
+#: ../gramps/gen/utils/win32locale.py:52
+msgid "Danish"
+msgstr "Dán"
+
+#: ../gramps/gen/utils/win32locale.py:53
+msgid "German"
+msgstr "Német"
+
+#: ../gramps/gen/utils/win32locale.py:54
+msgid "German (Austria)"
+msgstr "Német (Osztrák)"
+
+#: ../gramps/gen/utils/win32locale.py:55
+msgid "Greek"
+msgstr "Görög"
+
+#: ../gramps/gen/utils/win32locale.py:56
+msgid "English (USA)"
+msgstr "Angol (USA)"
+
+#: ../gramps/gen/utils/win32locale.py:57
+msgid "English"
+msgstr "Angol"
+
+#: ../gramps/gen/utils/win32locale.py:59
+msgid "Esperanto"
+msgstr "Eszperantó"
+
+#: ../gramps/gen/utils/win32locale.py:60
+msgid "Spanish"
+msgstr "Spanyol"
+
+#: ../gramps/gen/utils/win32locale.py:61
+msgid "Farsi"
+msgstr "Farszi"
+
+#: ../gramps/gen/utils/win32locale.py:62
+msgid "Finnish"
+msgstr "Finn"
+
+#: ../gramps/gen/utils/win32locale.py:63
+msgid "French"
+msgstr "Francia"
+
+#: ../gramps/gen/utils/win32locale.py:65
+msgid "Gaelic"
+msgstr "Kelta"
+
+#: ../gramps/gen/utils/win32locale.py:66
+msgid "Galician"
+msgstr "Galíciai"
+
+#: ../gramps/gen/utils/win32locale.py:67
+msgid "Hebrew"
+msgstr "Héber"
+
+#: ../gramps/gen/utils/win32locale.py:68
+msgid "Croatian"
+msgstr "Horvát"
+
+#: ../gramps/gen/utils/win32locale.py:69
+msgid "Hungarian"
+msgstr "magyar"
+
+#: ../gramps/gen/utils/win32locale.py:70
+msgid "Indonesian"
+msgstr "Indonéz"
+
+#: ../gramps/gen/utils/win32locale.py:71
+msgid "Icelandic"
+msgstr "Izlandi"
+
+#: ../gramps/gen/utils/win32locale.py:72
+msgid "Italian"
+msgstr "Olasz"
+
+#: ../gramps/gen/utils/win32locale.py:73
+msgid "Japanese"
+msgstr "Japán"
+
+#: ../gramps/gen/utils/win32locale.py:74
+msgid "Korean"
+msgstr "Koreai"
+
+#: ../gramps/gen/utils/win32locale.py:75
+msgid "Lithuanian"
+msgstr "Litván"
+
+#: ../gramps/gen/utils/win32locale.py:77
+msgid "Macedonian"
+msgstr "Macedón"
+
+#: ../gramps/gen/utils/win32locale.py:78
+msgid "Norwegian Bokmal"
+msgstr "Bokmal norvég"
+
+#: ../gramps/gen/utils/win32locale.py:79
+msgid "Dutch"
+msgstr "Holland"
+
+#: ../gramps/gen/utils/win32locale.py:80
+msgid "Norwegian Nynorsk"
+msgstr "Nynorsk norvég"
+
+#: ../gramps/gen/utils/win32locale.py:81
+msgid "Polish"
+msgstr "Lengyel"
+
+#: ../gramps/gen/utils/win32locale.py:82
+msgid "Portuguese (Brazil)"
+msgstr "Portugál (Brazília)"
+
+#: ../gramps/gen/utils/win32locale.py:83
+msgid "Portuguese (Portugal)"
+msgstr "Portugál (Portugália)"
+
+#: ../gramps/gen/utils/win32locale.py:84
+msgid "Romanian"
+msgstr "Román"
+
+#: ../gramps/gen/utils/win32locale.py:85
+msgid "Russian"
+msgstr "Orosz"
+
+#: ../gramps/gen/utils/win32locale.py:86
+msgid "Slovak"
+msgstr "Szlovák"
+
+#: ../gramps/gen/utils/win32locale.py:87
+msgid "Slovenian"
+msgstr "Szlovén"
+
+#: ../gramps/gen/utils/win32locale.py:88
+msgid "Albanian"
+msgstr "Albán"
+
+#: ../gramps/gen/utils/win32locale.py:89
+msgid "Serbian"
+msgstr "Szerb"
+
+#: ../gramps/gen/utils/win32locale.py:90
+msgid "Swedish"
+msgstr "Svéd"
+
+#: ../gramps/gen/utils/win32locale.py:92
+msgid "Tamil"
+msgstr "Tamil"
+
+#: ../gramps/gen/utils/win32locale.py:93
+msgid "Turkish"
+msgstr "Török"
+
+#: ../gramps/gen/utils/win32locale.py:94
+msgid "Ukrainian"
+msgstr "Ukrán"
+
+#: ../gramps/gen/utils/win32locale.py:95
+msgid "Vietnamese"
+msgstr "Vietnami"
+
+#: ../gramps/gen/utils/win32locale.py:96
+msgid "Chinese (Simplified)"
+msgstr "Kínai (egyszerűsített)"
+
+#: ../gramps/gen/utils/win32locale.py:97
+msgid "Chinese (Hong Kong)"
+msgstr "Kínai (Hong Kong)"
+
+#: ../gramps/gen/utils/win32locale.py:98
+msgid "Chinese (Traditional)"
+msgstr "Kínai (tradicionális)"
+
+#: ../gramps/gui/configure.py:819 ../gramps/plugins/importer/importxml.py:325
+msgid "Media Object"
+msgstr "Média objektum"
+
+#: ../gramps/gui/editors/displaytabs/surnametab.py:82
+#: ../gramps/plugins/lib/libgedcom.py:754
+msgid "Origin"
+msgstr "Eredet"
+
+#: ../gramps/gui/plug/report/_reportdialog.py:561
+#: ../gramps/plugins/export/exportxml.py:161
+msgid "No directory"
+msgstr "Nincs könyvtár"
+
+#: ../gramps/gui/plug/report/_reportdialog.py:563
+#: ../gramps/plugins/export/exportxml.py:163
+#, python-format
+msgid ""
+"There is no directory %s.\n"
+"\n"
+"Please select another directory or create it."
+msgstr ""
+"%s könyvtár hiányzik.\n"
+"\n"
+"Válasszon másik könyvtárat, vagy hozzon létre egyet."
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:26
+msgid "BSDDB"
+msgstr "BSDDB"
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:27
+msgid "_BSDDB Database"
+msgstr "_BSDDB adatbázis"
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:28
+msgid "Berkeley Software Distribution Database Backend"
+msgstr "Berkeley Software Distribution Adatbázis Háttér"
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:27
+msgid "SQLite"
+msgstr "SQLite"
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:28
+msgid "_SQLite Database"
+msgstr "_SQLite adatbázis"
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:29
+msgid "SQLite Database"
+msgstr "SQLite adatbázis"
+
+#: ../gramps/plugins/db/dbapi/sqlite.py:66
+msgid "Database version"
+msgstr "Adatbázis verzió"
+
+#: ../gramps/plugins/db/dbapi/sqlite.py:67
+msgid "Database module location"
+msgstr "Adatbázis modul helye"
+
+#: ../gramps/plugins/drawreport/timeline.py:323
+#: ../gramps/plugins/lib/libgedcom.py:8391
+msgid "No Date Information"
+msgstr "Nincs dátum információ"
+
+#: ../gramps/plugins/export/exportgedcom.py:438
+msgid "Writing individuals"
+msgstr "Egyének beírása"
+
+#: ../gramps/plugins/export/exportgedcom.py:866
+#: ../gramps/plugins/export/exportgedcom.py:1155
+#: ../gramps/plugins/export/exportgedcom.py:1255
+#: ../gramps/plugins/lib/libgedcom.py:4603
+#: ../gramps/plugins/lib/libgedcom.py:6401
+#: ../gramps/plugins/lib/libgedcom.py:7541
+msgid "FAX"
+msgstr "FAX"
+
+#: ../gramps/plugins/export/exportgedcom.py:880
+#: ../gramps/plugins/textreport/familygroup.py:682
+msgid "Writing families"
+msgstr "Családok beírása"
+
+#: ../gramps/plugins/export/exportgedcom.py:1047
+msgid "Writing sources"
+msgstr "Források beírása"
+
+#: ../gramps/plugins/export/exportgedcom.py:1088
+msgid "Writing notes"
+msgstr "Jegyzetek írása"
+
+#: ../gramps/plugins/export/exportgedcom.py:1131
+msgid "Writing repositories"
+msgstr "Tárolók írása"
+
+#: ../gramps/plugins/export/exportgedcom.py:1257
+#: ../gramps/plugins/lib/libgedcom.py:6413
+msgid "EMAIL"
+msgstr "EMAIL"
+
+#: ../gramps/plugins/export/exportgedcom.py:1259
+#: ../gramps/plugins/lib/libgedcom.py:6425
+msgid "WWW"
+msgstr "WWW"
+
+#: ../gramps/plugins/export/exportgedcom.py:1529
+msgid "Writing media"
+msgstr "Média írása"
+
+#: ../gramps/plugins/export/exportgedcom.py:1669
+msgid "GEDCOM Export failed"
+msgstr "Sikertelen GEDCOM exportálás"
+
+#: ../gramps/plugins/export/exportpkg.py:212
+#: ../gramps/plugins/export/exportxml.py:150
+#: ../gramps/plugins/export/exportxml.py:174
+#: ../gramps/plugins/export/exportxml.py:195
+#, python-format
+msgid "Failure writing %s"
+msgstr "Hiba %s írásakor"
+
+#: ../gramps/plugins/export/exportxml.py:152
+msgid ""
+"The database cannot be saved because you do not have permission to write to "
+"the directory. Please make sure you have write access to the directory and "
+"try again."
+msgstr ""
+"Az adatbázist nem lehet menteni, mivel önnek nincs írási jogosultsága a "
+"könyvtárhoz. állítsa be a megfelelő jogokat a mappára és próbálja újra."
+
+#: ../gramps/plugins/export/exportxml.py:176
+msgid ""
+"The database cannot be saved because you do not have permission to write to "
+"the file. Please make sure you have write access to the file and try again."
+msgstr ""
+"Az adatbázist nem lehet menteni, mivel önnek nincsen írási jogosultsága a "
+"fájlhoz. állítsa be a megfelelő jogokat a fájlra és próbálja újra."
+
+#: ../gramps/plugins/gramplet/statsgramplet.py:193
+#: ../gramps/plugins/importer/importxml.py:353
+#: ../gramps/plugins/textreport/summary.py:321
+#: ../gramps/plugins/webreport/statistics.py:157
+msgid "Media Objects"
+msgstr "Média objektumok"
+
+#: ../gramps/plugins/importer/importcsv.py:158
+#: ../gramps/plugins/importer/importgedcom.py:142
+#: ../gramps/plugins/importer/importgedcom.py:158
+#: ../gramps/plugins/importer/importgeneweb.py:176
+#: ../gramps/plugins/importer/importgeneweb.py:182
+#: ../gramps/plugins/importer/importvcard.py:83
+#: ../gramps/plugins/importer/importvcard.py:86
+#, python-format
+msgid "%s could not be opened\n"
+msgstr "%s nem megnyitható\n"
+
+#: ../gramps/plugins/importer/importcsv.py:160
+#: ../gramps/plugins/importer/importgedcom.py:169
+#: ../gramps/plugins/importer/importgeneweb.py:185
+#: ../gramps/plugins/importer/importprogen.py:218
+#: ../gramps/plugins/importer/importvcard.py:90
+msgid "Results"
+msgstr "Eredmények"
+
+#: ../gramps/plugins/importer/importcsv.py:160
+#: ../gramps/plugins/importer/importgedcom.py:169
+#: ../gramps/plugins/importer/importgeneweb.py:185
+#: ../gramps/plugins/importer/importprogen.py:218
+#: ../gramps/plugins/importer/importvcard.py:90
+msgid "done"
+msgstr "kész"
+
+#: ../gramps/plugins/importer/importcsv.py:550
+#: ../gramps/plugins/importer/importgeneweb.py:301
+#: ../gramps/plugins/importer/importvcard.py:267
+#, python-brace-format
+msgid "Import Complete: {number_of} second"
+msgid_plural "Import Complete: {number_of} seconds"
+msgstr[0] "Importálás kész: {number_of} másodperc"
+msgstr[1] "Importálás kész: {number_of} másodperc"
+
+#: ../gramps/plugins/importer/importgedcom.py:146
+msgid "Invalid GEDCOM file"
+msgstr "Érvénytelen GEDCOM fájl"
+
+#: ../gramps/plugins/importer/importgedcom.py:147
+#, python-format
+msgid "%s could not be imported"
+msgstr "%s nem importálható"
+
+#: ../gramps/plugins/importer/importgedcom.py:165
+msgid "Error reading GEDCOM file"
+msgstr "GEDCOM fájl olvasási hiba"
+
+#: ../gramps/plugins/importer/importgeneweb.py:101
+msgid "Accomplishment"
+msgstr "Teljesítés"
+
+#: ../gramps/plugins/importer/importgeneweb.py:102
+msgid "Acquisition"
+msgstr "Gyűjtés"
+
+#: ../gramps/plugins/importer/importgeneweb.py:103
+msgid "Adhesion"
+msgstr "Tapadás"
+
+#: ../gramps/plugins/importer/importgeneweb.py:104
+#: ../gramps/plugins/importer/importgeneweb.py:116
+msgid "Award"
+msgstr "Díj"
+
+#: ../gramps/plugins/importer/importgeneweb.py:110
+msgid "Change Name"
+msgstr "Név változtatása"
+
+#: ../gramps/plugins/importer/importgeneweb.py:111
+#: ../gramps/plugins/lib/libgedcom.py:739
+msgid "Circumcision"
+msgstr "Körülmetélés"
+
+#: ../gramps/plugins/importer/importgeneweb.py:115
+msgid "Military Demobilisation"
+msgstr "Katonai Leszerelés"
+
+#: ../gramps/plugins/importer/importgeneweb.py:121
+msgid "Dotation"
+msgstr "Hozomány"
+
+#: ../gramps/plugins/importer/importgeneweb.py:122
+#: ../gramps/plugins/lib/libgedcom.py:745
+msgid "Excommunication"
+msgstr "Kiátkozás"
+
+#: ../gramps/plugins/importer/importgeneweb.py:124
+msgid "LDS Family Link"
+msgstr "UNSZ család hivatkozások"
+
+#: ../gramps/plugins/importer/importgeneweb.py:125
+#: ../gramps/plugins/lib/libgedcom.py:747
+msgid "Funeral"
+msgstr "Temetés"
+
+#: ../gramps/plugins/importer/importgeneweb.py:127
+msgid "Hospitalisation"
+msgstr "Kórházba utalás"
+
+#: ../gramps/plugins/importer/importgeneweb.py:128
+msgid "Illness"
+msgstr "Betegség"
+
+#: ../gramps/plugins/importer/importgeneweb.py:130
+msgid "List Passenger"
+msgstr "Utaslista"
+
+#: ../gramps/plugins/importer/importgeneweb.py:131
+msgid "Military Distinction"
+msgstr "Katonai kiválóság"
+
+#: ../gramps/plugins/importer/importgeneweb.py:132
+msgid "Militaty Mobilisation"
+msgstr "Katonai bevonulás"
+
+#: ../gramps/plugins/importer/importgeneweb.py:133
+msgid "Military Promotion"
+msgstr "Katonai előléptetés"
+
+#: ../gramps/plugins/importer/importgeneweb.py:142
+msgid "LDS Seal to child"
+msgstr "UNSZ gyermekhez kötés"
+
+#: ../gramps/plugins/importer/importgeneweb.py:146
+msgid "Sold property"
+msgstr "Tulajdon eladása"
+
+#: ../gramps/plugins/importer/importgeneweb.py:153
+msgid "No mention"
+msgstr "Nincs említés"
+
+#: ../gramps/plugins/importer/importgeneweb.py:156
+msgid "Separated"
+msgstr "Különválasztott"
+
+#: ../gramps/plugins/importer/importgeneweb.py:221
+msgid "GeneWeb import"
+msgstr "GeneWeb import"
+
+#: ../gramps/plugins/importer/importgeneweb.py:975
+#, python-brace-format
+msgid "Invalid date {date} in {gw_snippet}, preserving date as text."
+msgstr ""
+"Érvénytelen a {date} dátum a {gw_snippet}-ba(e)n, a dátumot szövegként "
+"rögzítem."
+
+#: ../gramps/plugins/importer/importgrdb.py:64
+#: ../gramps/plugins/importer/importprogen.py:210
+#: ../gramps/plugins/importer/importxml.py:521
+#: ../gramps/plugins/importer/importxml.py:524
+#, python-format
+msgid "%s could not be opened"
+msgstr "%s nem megnyitható"
+
+#: ../gramps/plugins/importer/importxml.py:150
+#: ../gramps/plugins/tool/eventnames.py:140
+#, python-format
+msgid "%(event_name)s of %(family)s"
+msgstr "%(family)s %(event_name)s"
+
+#: ../gramps/plugins/importer/importxml.py:152
+#: ../gramps/plugins/tool/eventnames.py:142
+#, python-format
+msgid "%(event_name)s of %(person)s"
+msgstr "%(person)s %(event_name)s"
+
+#: ../gramps/plugins/importer/importxml.py:209
+#: ../gramps/plugins/importer/importxml.py:216
+#, python-format
+msgid "Error reading %s"
+msgstr "%s olvasási hiba"
+
+#: ../gramps/plugins/importer/importxml.py:220
+msgid "The file is probably either corrupt or not a valid Gramps database."
+msgstr "A fájl vagy hibás, vagy nem egy érvényes Gramps adatbázis."
+
+#: ../gramps/plugins/importer/importxml.py:332
+#, python-brace-format
+msgid "  {id1} - {text} with {id2}"
+msgstr "  {id1} - {text} {id2}-vel"
+
+#: ../gramps/plugins/importer/importxml.py:340
+#, python-brace-format
+msgid "  {obj} {id1} with {id2}"
+msgstr "  {obj} {id1} {id2}-val"
+
+#: ../gramps/plugins/importer/importxml.py:351
+#: ../gramps/plugins/quickview/filterbyname.py:127
+#: ../gramps/plugins/quickview/filterbyname.py:192
+#: ../gramps/plugins/view/sourceview.py:127
+#: ../gramps/plugins/view/view.gpr.py:283
+#: ../gramps/plugins/view/view.gpr.py:291
+#: ../gramps/plugins/view/view.gpr.py:324
+#: ../gramps/plugins/webreport/basepage.py:864
+#: ../gramps/plugins/webreport/basepage.py:1324
+#: ../gramps/plugins/webreport/basepage.py:1522
+#: ../gramps/plugins/webreport/basepage.py:1662
+#: ../gramps/plugins/webreport/basepage.py:2063
+#: ../gramps/plugins/webreport/basepage.py:2127
+#: ../gramps/plugins/webreport/basepage.py:2264
+#: ../gramps/plugins/webreport/person.py:1642
+#: ../gramps/plugins/webreport/source.py:151
+#: ../gramps/plugins/webreport/source.py:354
+#: ../gramps/plugins/webreport/updates.py:134
+msgid "Sources"
+msgstr "Források"
+
+#: ../gramps/plugins/importer/importxml.py:360
+msgid "Number of new objects imported:"
+msgstr "Az újonnan importált objektumok száma:"
+
+#: ../gramps/plugins/importer/importxml.py:375
+#, python-format
+msgid ""
+"\n"
+"The imported file was not self-contained.\n"
+"To correct for that, %(new)d objects were created and\n"
+"their typifying attribute was set to 'Unknown'.\n"
+"The breakdown per category is depicted by the\n"
+"number in parentheses. Where possible these\n"
+"'Unknown' objects are referenced by note %(unknown)s."
+msgstr ""
+"\n"
+"Az importált fájl nem volt zárt.\n"
+"Ennek javítására %(new)d objektum lett létrehozva és\n"
+"azok megjelenítési jelzői \"Ismeretlen\"-ek lettek.\n"
+"A kategóriánkénti összeomlást a zárójelekben levő szám\n"
+"jelzi. Ahol lehetséges, ezek az 'Ismeretlen'\n"
+"objektumok %(unknown)s jegyzettel jelöltek."
+
+#: ../gramps/plugins/importer/importxml.py:387
+msgid ""
+"\n"
+"Media objects with relative paths have been\n"
+"imported. These paths are considered relative to\n"
+"the media directory you can set in the preferences,\n"
+"or, if not set, relative to the user's directory."
+msgstr ""
+"\n"
+"Relatív útvonallal rendelkező médiaobjektumokat\n"
+"importált. Ezek az útvonalak a beállításokban\n"
+"meghatározott média könyvtárhoz, vagy ha nincs\n"
+"ilyen, akkor a felhasználó könyvtárához viszonyítva relatívak."
+
+#: ../gramps/plugins/importer/importxml.py:399
+msgid ""
+"\n"
+"Objects that are candidates to be merged:"
+msgstr ""
+"\n"
+"Összevonásra jelölt objektumok:"
+
+#: ../gramps/plugins/importer/importxml.py:906
+#: ../gramps/plugins/importer/importxml.py:1443
+#: ../gramps/plugins/importer/importxml.py:1736
+#: ../gramps/plugins/importer/importxml.py:2168
+msgid "The Gramps Xml you are trying to import is malformed."
+msgstr "Az importálni próbált Gramps XML hibás formátumú."
+
+#: ../gramps/plugins/importer/importxml.py:907
+msgid "Attributes that link the data together are missing."
+msgstr "Az adatokat összefűző jellemzők hiányoznak."
+
+#: ../gramps/plugins/importer/importxml.py:1052
+msgid "Gramps XML import"
+msgstr "Gramps XML import"
+
+#: ../gramps/plugins/importer/importxml.py:1089
+msgid "Could not change media path"
+msgstr "A média útvonal nem változtatható meg"
+
+#: ../gramps/plugins/importer/importxml.py:1091
+#, python-format
+msgid ""
+"The opened file has media path %s, which conflicts with the media path of "
+"the Family Tree you import into. The original media path has been retained. "
+"Copy the files to a correct directory or change the media path in the "
+"Preferences."
+msgstr ""
+"A megnyitott fájl %s média útvonala ütközik a Családfa média útvonalával, "
+"amibe importál. Az eredeti média útvonal marad meg. Másolja a fájlokat a "
+"megfelelő könyvtárba, vagy változtassa meg a média útvonalat a "
+"Beállításokban."
+
+#: ../gramps/plugins/importer/importxml.py:1153
+msgid ""
+"The .gramps file you are importing does not contain information about the "
+"version of Gramps with, which it was produced.\n"
+"\n"
+"The file will not be imported."
+msgstr ""
+"Az importálandó .gramps fájl nem tartalmaz információt arról, melyik Gramps "
+"változattal készült.\n"
+"\n"
+"A fájl nem kerül importálásra."
+
+#: ../gramps/plugins/importer/importxml.py:1157
+msgid "Import file misses Gramps version"
+msgstr "Gramps változatszám hiánya az importálandó fájlban"
+
+#: ../gramps/plugins/importer/importxml.py:1160
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(newer)s of Gramps, "
+"while you are running an older version %(older)s. The file will not be "
+"imported. Please upgrade to the latest version of Gramps and try again."
+msgstr ""
+"Az importálandó .gramps fájl a Gramps %(newer)s változatával készült, míg a "
+"futó alkalmazás korábbi, %(older)s változatú. A fájl nem lesz importálva. "
+"Frissítsen a Gramps legutóbbi változatára, majd próbálja újra."
+
+#: ../gramps/plugins/importer/importxml.py:1169
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(oldgramps)s of "
+"Gramps, while you are running a more recent version %(newgramps)s.\n"
+"\n"
+"The file will not be imported. Please use an older version of Gramps that "
+"supports version %(xmlversion)s of the xml.\n"
+"See\n"
+"  %(gramps_wiki_xml_url)s\n"
+" for more info."
+msgstr ""
+"Az importálandó .gramps fájl a Gramps %(oldgramps)s változatával készült, "
+"míg a futó alkalmazás a legutóbbi, %(newgramps)s változat.\n"
+"\n"
+"A fájl nem kerül importálásra. Használja a Gramps régebbi változatát, amely "
+"támogatja az XML %(xmlversion)s változatát.\n"
+"Lásd\n"
+"  %(gramps_wiki_xml_url)s\n"
+" további információért."
+
+#: ../gramps/plugins/importer/importxml.py:1181
+msgid "The file will not be imported"
+msgstr "A fájl nem kerül importálásra"
+
+#: ../gramps/plugins/importer/importxml.py:1184
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(oldgramps)s of "
+"Gramps, while you are running a much more recent version %(newgramps)s.\n"
+"\n"
+"Ensure after import everything is imported correctly. In the event of "
+"problems, please submit a bug and use an older version of Gramps in the "
+"meantime to import this file, which is version %(xmlversion)s of the xml.\n"
+"See\n"
+"  %(gramps_wiki_xml_url)s\n"
+"for more info."
+msgstr ""
+"Az importálandó .gramps fájl a Gramps %(oldgramps)s változatával készült, "
+"míg a futó alkalmazás a legutóbbi, %(newgramps)s változat.\n"
+"\n"
+"Importálás után győződjön meg az import helyességéről. Probléma esetén "
+"jelentse be a hibát, majd használjon a fájl importálásához egy régebbi "
+"Gramps változatot, amely támogatja az XML %(xmlversion)s változatát.\n"
+"Lásd\n"
+"  %(gramps_wiki_xml_url)s\n"
+"további információért."
+
+#: ../gramps/plugins/importer/importxml.py:1198
+msgid "Old xml file"
+msgstr "Régi XML fájl"
+
+#: ../gramps/plugins/importer/importxml.py:1356
+#: ../gramps/plugins/importer/importxml.py:2935
+#, python-format
+msgid "Witness name: %s"
+msgstr "Tanú neve: %s"
+
+#: ../gramps/plugins/importer/importxml.py:1444
+msgid "Any event reference must have a 'hlink' attribute."
+msgstr "Bármely eseményhivatkozásnak 'hlink' jellemzővel kell rendelkeznie."
+
+#: ../gramps/plugins/importer/importxml.py:1737
+msgid "Any person reference must have a 'hlink' attribute."
+msgstr "Bármely személyhivatkozásnak 'hlink' jellemzővel kell rendelkeznie."
+
+#: ../gramps/plugins/importer/importxml.py:1929
+#, python-format
+msgid ""
+"Your Family Tree groups name \"%(key)s\" together with \"%(parent)s\", did "
+"not change this grouping to \"%(value)s\"."
+msgstr ""
+"A \"%(key)s\" Családfa csoportnév együtt a(z) \"%(parent)s\"-l nem "
+"változtatja meg ezt a csoportosítást \"%(value)s\" értékre."
+
+#: ../gramps/plugins/importer/importxml.py:1932
+msgid "Gramps ignored a name grouping"
+msgstr "A Gramps a névtérkép értéket elveti"
+
+#: ../gramps/plugins/importer/importxml.py:1996
+msgid "Unknown when imported"
+msgstr "Ismeretlen importáláskor"
+
+#: ../gramps/plugins/importer/importxml.py:2169
+msgid "Any note reference must have a 'hlink' attribute."
+msgstr "Bármely jegyzethivatkozásnak 'hlink' jellemzővel kell rendelkeznie."
+
+#: ../gramps/plugins/importer/importxml.py:2750
+#, python-brace-format
+msgid "Invalid date {date} in XML {xml}, preserving XML as text"
+msgstr "Érvénytelen a {date} dátum az {xml} XML-ben, XML rögzítése szövegként"
+
+#: ../gramps/plugins/importer/importxml.py:2804
+#, python-format
+msgid "Witness comment: %s"
+msgstr "Tanú megjegyzés: %s"
+
+#: ../gramps/plugins/importer/importxml.py:3487
+#, python-format
+msgctxt "father"
+msgid ""
+"Error: family '%(family)s' father '%(father)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+"Hiba: a „%(family)s” család „%(father)s” apja nem hivatkozik vissza a "
+"családra. Hivatkozás hozzáadva."
+
+#: ../gramps/plugins/importer/importxml.py:3509
+#, python-format
+msgctxt "mother"
+msgid ""
+"Error: family '%(family)s' mother '%(mother)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+"Hiba: a „%(family)s” család „%(mother)s” anyja nem hivatkozik vissza a "
+"családra. Hivatkozás hozzáadva."
+
+#: ../gramps/plugins/importer/importxml.py:3537
+#, python-format
+msgctxt "child"
+msgid ""
+"Error: family '%(family)s' child '%(child)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+"Hiba: a „%(family)s” család „%(child)s” gyermeke nem hivatkozik vissza a "
+"családra. Hivatkozás hozzáadva."
+
+#: ../gramps/plugins/lib/libgedcom.py:740
+msgid "Common Law Marriage"
+msgstr "Élettársi viszony"
+
+#: ../gramps/plugins/lib/libgedcom.py:741
+#: ../gramps/plugins/tool/dateparserdisplaytest.py:326
+#: ../gramps/plugins/webreport/narrativeweb.py:2119
+#: ../gramps/plugins/webreport/webcal.py:1836
+msgid "Destination"
+msgstr "Célhely"
+
+#: ../gramps/plugins/lib/libgedcom.py:742
+msgid "DNA"
+msgstr "DNS"
+
+#: ../gramps/plugins/lib/libgedcom.py:743
+msgid "Cause of Death"
+msgstr "Halál Oka"
+
+#: ../gramps/plugins/lib/libgedcom.py:744
+msgid "Employment"
+msgstr "Foglalkozás"
+
+#: ../gramps/plugins/lib/libgedcom.py:746
+msgid "Eye Color"
+msgstr "Szemszín"
+
+#: ../gramps/plugins/lib/libgedcom.py:748
+msgid "Height"
+msgstr "Magasság"
+
+#: ../gramps/plugins/lib/libgedcom.py:749
+msgid "Initiatory (LDS)"
+msgstr "Beavatás (mormon egyház)"
+
+#: ../gramps/plugins/lib/libgedcom.py:750
+msgid "Military ID"
+msgstr "Katonai azonosító"
+
+#: ../gramps/plugins/lib/libgedcom.py:751
+msgid "Mission (LDS)"
+msgstr "Misszió (mormon egyház)"
+
+#: ../gramps/plugins/lib/libgedcom.py:752
+msgid "Namesake"
+msgstr "Névrokon"
+
+#: ../gramps/plugins/lib/libgedcom.py:753
+msgid "Ordinance"
+msgstr "Szertartás"
+
+#: ../gramps/plugins/lib/libgedcom.py:755
+msgid "Separation"
+msgstr "Különélés"
+
+#: ../gramps/plugins/lib/libgedcom.py:756
+msgid "Weight"
+msgstr "Súly"
+
+#: ../gramps/plugins/lib/libgedcom.py:1020
+msgid "Line ignored "
+msgstr "A vonal kihagyva "
+
+#: ../gramps/plugins/lib/libgedcom.py:1878
+#, python-format
+msgid "Illegal character%s"
+msgstr "Nem megengedett %s karakter"
+
+#: ../gramps/plugins/lib/libgedcom.py:2166
+msgid "Your GEDCOM file is corrupted. It appears to have been truncated."
+msgstr "A GEDCOM fájl hibás. Csonkának tűnik."
+
+#: ../gramps/plugins/lib/libgedcom.py:2258
+#, python-format
+msgid "Import from GEDCOM (%s)"
+msgstr "Importálás: GEDCOM (%s)"
+
+#: ../gramps/plugins/lib/libgedcom.py:3109
+#: ../gramps/plugins/lib/libgedcom.py:3574
+msgid "GEDCOM import"
+msgstr "GEDCOM importálás"
+
+#: ../gramps/plugins/lib/libgedcom.py:3135
+msgid "GEDCOM import report: No errors detected"
+msgstr "GEDCOM import jelentés: Nincs hiba"
+
+#: ../gramps/plugins/lib/libgedcom.py:3138
+#, python-format
+msgid "GEDCOM import report: %s errors detected"
+msgstr "GEDCOM import jelentés: %s hiba történt"
+
+#: ../gramps/plugins/lib/libgedcom.py:3464
+#: ../gramps/plugins/lib/libgedcom.py:3488
+#: ../gramps/plugins/lib/libgedcom.py:3501
+msgid "Line ignored as not understood"
+msgstr "A sor kihagyva, mert nem értelmezhető"
+
+#: ../gramps/plugins/lib/libgedcom.py:3490
+msgid "Tag recognized but not supported"
+msgstr "Címke felismerve, de nem támogatott"
+
+#: ../gramps/plugins/lib/libgedcom.py:3526
+msgid "Skipped subordinate line"
+msgstr "Alárendelt vonal átugrása"
+
+#: ../gramps/plugins/lib/libgedcom.py:3563
+msgid "Records not imported into "
+msgstr "Adat nem importálható "
+
+#: ../gramps/plugins/lib/libgedcom.py:3606
+#, python-format
+msgid ""
+"Error: %(msg)s  '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. "
+"Record synthesised"
+msgstr ""
+"Hiba: %(msg)s  '%(gramps_id)s' (bemenet, mint @%(xref)s@) nem GEDCOM "
+"bemenet. Az adatrekord generált"
+
+#: ../gramps/plugins/lib/libgedcom.py:3623
+#, python-format
+msgid ""
+"Error: %(msg)s '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. "
+"Record with typifying attribute 'Unknown' created"
+msgstr ""
+"Hiba: %(msg)s '%(gramps_id)s' (bemenet, mint @%(xref)s@) nem GEDCOM bemenet. "
+"Az adatrekord 'Ismeretlen' jelzéssel létrehozva"
+
+#: ../gramps/plugins/lib/libgedcom.py:3703
+#, python-format
+msgid ""
+"Error: family '%(family)s' (input as @%(orig_family)s@) person %(person)s "
+"(input as %(orig_person)s) is not a member of the referenced family. Family "
+"reference removed from person"
+msgstr ""
+"Hiba: a(z) '%(family)s' család (bemenet, mint @%(orig_family)s@) %(person)s "
+"személye (bemenet, mint %(orig_person)s) nem tagja a hivatkozott családnak. "
+"A család hivatkozás a személytől eltávolítva"
+
+#: ../gramps/plugins/lib/libgedcom.py:3791
+#, python-format
+msgid ""
+"\n"
+"The imported file was not self-contained.\n"
+"To correct for that, %(new)d objects were created and\n"
+"their typifying attribute was set to 'Unknown'.\n"
+"Where possible these 'Unknown' objects are \n"
+"referenced by note %(unknown)s.\n"
+msgstr ""
+"\n"
+"Az importált fájl nem volt zárt.\n"
+"Ennek javítására %(new)d objektumok készültek és\n"
+"azok megjelenítési jelzői \"Ismeretlen\"-ek lettek.\n"
+"Ahol lehetséges, ezek az 'Ismeretlen' objektumok\n"
+"%(unknown)s jegyzettel jelöltek.\n"
+
+#: ../gramps/plugins/lib/libgedcom.py:3871
+#, python-format
+msgid "ADDR element ignored '%s'"
+msgstr "Az ADDR elem figyelmen kívül hagyta: '%s'"
+
+#: ../gramps/plugins/lib/libgedcom.py:3891
+msgid "TRLR (trailer)"
+msgstr "TRLR (utó-adat)"
+
+#: ../gramps/plugins/lib/libgedcom.py:3920
+msgid "(Submitter):"
+msgstr "(Benyújtó):"
+
+#: ../gramps/plugins/lib/libgedcom.py:3945
+#: ../gramps/plugins/lib/libgedcom.py:7795
+msgid "GEDCOM data"
+msgstr "GEDCOM adat"
+
+#: ../gramps/plugins/lib/libgedcom.py:3990
+msgid "Unknown tag"
+msgstr "Ismeretlen címke"
+
+#: ../gramps/plugins/lib/libgedcom.py:3992
+#: ../gramps/plugins/lib/libgedcom.py:4006
+#: ../gramps/plugins/lib/libgedcom.py:4010
+#: ../gramps/plugins/lib/libgedcom.py:4030
+msgid "Top Level"
+msgstr "Felső Szint"
+
+#: ../gramps/plugins/lib/libgedcom.py:4106
+#, python-format
+msgid "INDI (individual) Gramps ID %s"
+msgstr "INDI (egyéni) Gramps Azonosító: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:4233
+msgid "Empty Alias <NAME PERSONAL> ignored"
+msgstr "<NAME PERSONAL> Üres Álnév figyelmen kívül hagyása"
+
+#: ../gramps/plugins/lib/libgedcom.py:5489
+#, python-format
+msgid "FAM (family) Gramps ID %s"
+msgstr "FAM (család) Gramps Azonosító: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:5860
+#: ../gramps/plugins/lib/libgedcom.py:7230
+msgid "Filename omitted"
+msgstr "A fájlnév kimaradt"
+
+#: ../gramps/plugins/lib/libgedcom.py:5895
+#: ../gramps/plugins/lib/libgedcom.py:7285
+#, python-format
+msgid "Could not import %s"
+msgstr "Nem tudom importálni: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:5961
+#: ../gramps/plugins/lib/libgedcom.py:7370
+msgid "Media-Type"
+msgstr "Média-típus"
+
+#: ../gramps/plugins/lib/libgedcom.py:5985
+#: ../gramps/plugins/lib/libgedcom.py:7274
+msgid "Multiple FILE in a single OBJE ignored"
+msgstr "Figyelembe nem vett többszörös FILE egy egyszerű OBJE-ben"
+
+#: ../gramps/plugins/lib/libgedcom.py:6125
+msgid "A second PLAC ignored"
+msgstr "A második PLAC figyelmen kívül hagyása"
+
+#: ../gramps/plugins/lib/libgedcom.py:6263
+msgid "Detail"
+msgstr "Részlet"
+
+#: ../gramps/plugins/lib/libgedcom.py:6279
+msgid "Location already populated; ADDR ignored"
+msgstr "A helyzet már betöltött; az ADDR figyelmen kívül hagyása"
+
+#: ../gramps/plugins/lib/libgedcom.py:6681
+#: ../gramps/plugins/lib/libgedcom.py:7578
+msgid "Warn: ADDR overwritten"
+msgstr "Figyelmeztetés: ADDR felülírva"
+
+#: ../gramps/plugins/lib/libgedcom.py:6844
+msgid "Citation Justification"
+msgstr "Idézet igazolás"
+
+#: ../gramps/plugins/lib/libgedcom.py:6882
+msgid "REFN ignored"
+msgstr "REFN kihagyva"
+
+#: ../gramps/plugins/lib/libgedcom.py:6981
+#, python-format
+msgid "No title - ID %s"
+msgstr "Nincs cím - Azonosító: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:6986
+#, python-format
+msgid "SOUR (source) Gramps ID %s"
+msgstr "SOUR (forrás) Gramps Azonosító: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7248
+#, python-format
+msgid "OBJE (multi-media object) Gramps ID %s"
+msgstr "OBJE (multimédia objektum) Gramps Azonosító: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7467
+#, python-format
+msgid "REPO (repository) Gramps ID %s"
+msgstr "REPO (tároló) GRAPMS Azonosító: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7528
+#: ../gramps/plugins/lib/libgedcom.py:8550
+msgid "Only one phone number supported"
+msgstr "Csak egy telefonszám támogatott"
+
+#: ../gramps/plugins/lib/libgedcom.py:7713
+msgid "HEAD (header)"
+msgstr "FEJLÉC (header)"
+
+#: ../gramps/plugins/lib/libgedcom.py:7734
+msgid "Approved system identification"
+msgstr "Jóváhagyott rendszer-azonosító"
+
+#: ../gramps/plugins/lib/libgedcom.py:7745
+msgid "Generated By"
+msgstr "Létrehozta"
+
+#: ../gramps/plugins/lib/libgedcom.py:7761
+msgid "Name of software product"
+msgstr "A szoftvertermék neve"
+
+#: ../gramps/plugins/lib/libgedcom.py:7775
+msgid "Version number of software product"
+msgstr "A szoftvertermék verzió száma"
+
+#: ../gramps/plugins/lib/libgedcom.py:7793
+#, python-format
+msgid "Business that produced the product: %s"
+msgstr "Az eredményt létrehozó tevékenység: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7814
+msgid "Name of source data"
+msgstr "A forrásadat neve"
+
+#: ../gramps/plugins/lib/libgedcom.py:7830
+msgid "Copyright of source data"
+msgstr "A forrásadat szerzői joga"
+
+#: ../gramps/plugins/lib/libgedcom.py:7847
+msgid "Publication date of source data"
+msgstr "A forrásadat kiadási dátuma"
+
+#: ../gramps/plugins/lib/libgedcom.py:7861
+#, python-format
+msgid "Import from %s"
+msgstr "Import a következőből: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7900
+msgid "Submission record identifier"
+msgstr "Rekord azonosító benyújtása"
+
+#: ../gramps/plugins/lib/libgedcom.py:7913
+msgid "Language of GEDCOM text"
+msgstr "A GEDCOM szöveg nyelve"
+
+#: ../gramps/plugins/lib/libgedcom.py:7936
+#, python-format
+msgid ""
+"Import of GEDCOM file %(filename)s with DEST=%(by)s, could cause errors in "
+"the resulting database!"
+msgstr ""
+"%(filename)s GEDCOM fájl DEST=%(by)s értékkel importálása hibákat okozhat az "
+"adatbázisban!"
+
+#: ../gramps/plugins/lib/libgedcom.py:7940
+msgid "Look for nameless events."
+msgstr "Névhiányos események keresése."
+
+#: ../gramps/plugins/lib/libgedcom.py:7964
+msgid "Character set"
+msgstr "Karakterkészlet"
+
+#: ../gramps/plugins/lib/libgedcom.py:7969
+msgid "Character set and version"
+msgstr "Karakterkészlet és verziója"
+
+#: ../gramps/plugins/lib/libgedcom.py:7986
+msgid "GEDCOM version not supported"
+msgstr "A GEDCOM verzió nem támogatott"
+
+#: ../gramps/plugins/lib/libgedcom.py:7989
+msgid "GEDCOM version"
+msgstr "GEDCOM verzió"
+
+#: ../gramps/plugins/lib/libgedcom.py:7998
+msgid "GEDCOM FORM should be in uppercase"
+msgstr "A GEDCOM FORM-nak nagybetűsnek kell lennie"
+
+#: ../gramps/plugins/lib/libgedcom.py:8000
+msgid "GEDCOM FORM not supported"
+msgstr "A GEDCOM FORM nem támogatott"
+
+#: ../gramps/plugins/lib/libgedcom.py:8003
+msgid "GEDCOM form"
+msgstr "GEDCOM forma"
+
+#: ../gramps/plugins/lib/libgedcom.py:8054
+msgid "Creation date of GEDCOM"
+msgstr "GEDCOM adat létrehozása"
+
+#: ../gramps/plugins/lib/libgedcom.py:8059
+msgid "Creation date and time of GEDCOM"
+msgstr "GEDCOM adat és idő létrehozása"
+
+#: ../gramps/plugins/lib/libgedcom.py:8101
+#: ../gramps/plugins/lib/libgedcom.py:8145
+msgid "Empty note ignored"
+msgstr "Az üres jegyzet kihagyva"
+
+#: ../gramps/plugins/lib/libgedcom.py:8162
+#, python-format
+msgid "NOTE Gramps ID %s"
+msgstr "NOTE Gramps Azonosító: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:8217
+msgid "Submission: Submitter"
+msgstr "Benyújtás: Benyújtó"
+
+#: ../gramps/plugins/lib/libgedcom.py:8219
+msgid "Submission: Family file"
+msgstr "Benyújtás: Család fájl"
+
+#: ../gramps/plugins/lib/libgedcom.py:8221
+msgid "Submission: Temple code"
+msgstr "Benyújtás: Templom kód"
+
+#: ../gramps/plugins/lib/libgedcom.py:8223
+msgid "Submission: Generations of ancestors"
+msgstr "Benyújtás: Ősök generációi"
+
+#: ../gramps/plugins/lib/libgedcom.py:8225
+msgid "Submission: Generations of descendants"
+msgstr "Benyújtás: Leszármazottak generációi"
+
+#: ../gramps/plugins/lib/libgedcom.py:8227
+msgid "Submission: Ordinance process flag"
+msgstr "Benyújtás: Rend eljárás jelölő"
+
+#: ../gramps/plugins/lib/libgedcom.py:8488
+msgid "Invalid temple code"
+msgstr "Szabálytalan templomkód"
+
+#: ../gramps/plugins/lib/libgedcom.py:8586
+msgid ""
+"Your GEDCOM file is corrupted. The file appears to be encoded using the "
+"UTF16 character set, but is missing the BOM marker."
+msgstr ""
+"A GEDCOM fájl hibás. Úgy tűnik UTF16 karakterkészlettel kódolt, de hiányzik "
+"a BOM jel."
+
+#: ../gramps/plugins/lib/libgedcom.py:8590
+msgid "Your GEDCOM file is empty."
+msgstr "A GEDCOM fájl üres."

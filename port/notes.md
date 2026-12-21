@@ -267,6 +267,15 @@ These deviations from Gramps were decided before the port started. The full reas
 
 ## M3: Gramps XML
 
+- **Stages 3 and 4 run together** (user's decision, 2026-12-21): a shared base in the main session, then one session for Gramps XML and one for GEDCOM. Plan: `port/plans/etape-3-4.md`.
+- **The oracle is Gramps itself, headless.** `port/tools/oracle/gramps_cli.py` runs the real Gramps 6.0.8 of `upstream/`, its SQLite database included, with three stand-ins: `gi` (only `GLib`'s user directories are read), `orjson`, and `gramps.gui.plug.export` (option boxes, unused without a GUI). Runs are deterministic: Gramps' own deterministic handles (`set_det_id`) and a fixed clock in UTC (`time.time`, and `localtime`, `gmtime` and `strftime` without a time). Saga has the same switches: `saga_db::id::set_det_id` and `saga_db::clock::set_fixed`.
+- **The database is pulled forward from M5, in memory.** `saga-db` ports `DbGeneric` (`gramps/gen/db/generic.py`) over a memory backend in place of `gramps/plugins/db/dbapi/dbapi.py`, as far as the importers and exporters need it; the M5 lines stay `partial`. Objects are stored as JSON states and rebuilt on each read, as in Gramps 6. Orders follow what SQLite returns for Gramps' queries, which the oracle checks: handle lists sorted (primary key index), Gramps ID lists sorted (the `gramps_id` index), iterations in insertion order (table scan), first row by insertion for an ID shared by several objects.
+- **Not yet in the database**: undo and the undo database, signals, the surname list, gender statistics, the sets of custom types that `commit_*` keep for the editors, cursors, sorted handle lists (`sort_handles=True`), schema upgrades. The reference table is kept (`find_backlink_handles`), but its changes are not recorded in transactions (`REFERENCE_KEY` records, used by undo).
+- **Deterministic handles and the fixed clock are per thread**, not per process as in Gramps, so that Rust tests running in parallel each get their own sequence.
+- **`make_unknown` takes the object, not a function that creates it** (`gramps/gen/utils/unknown.py`): Gramps passes `class_func(class_arg)` and `commit_func`; the Rust importer creates the object itself and passes a commit function. Its dates (`strftime("%x %X", localtime())`) are written in the C locale and UTC, the form the oracle gives; Gramps writes the user's locale and zone.
+- **Python's `%` formatting of ID templates** (`"I%04d" % n`) is ported in `saga_db::pyformat` with Python's errors, which `_validated_id_prefix` relies on. `id2user_format` reads digits as Python's `str.isdigit` and `int` do, Unicode decimal digits included (Unicode 17.0, as Python 3.15).
+- **Translations extended**: `crates/saga-i18n/po` now also keeps the entries of the database, the utilities, the displayers and the file formats (`SOURCES` in `port/tools/po_lib.py`): 993 msgids, 6.6 MB.
+
 ## M4: GEDCOM
 
 ## M5: storage

@@ -23,6 +23,18 @@ msgstr ""
 "X-Poedit-SourceCharset: UTF-8\n"
 "X-Poedit-Basepath: .\n"
 
+#: ../data/org.gramps_project.Gramps.metainfo.xml.in:38
+#: ../gramps/plugins/importer/importxml.py:349
+#: ../gramps/plugins/quickview/filterbyname.py:95
+#: ../gramps/plugins/quickview/filterbyname.py:160
+#: ../gramps/plugins/textreport/tagreport.py:155
+#: ../gramps/plugins/view/view.gpr.py:209
+#: ../gramps/plugins/view/view.gpr.py:218
+#: ../gramps/plugins/view/view.gpr.py:226
+#: ../gramps/plugins/webreport/updates.py:106
+msgid "People"
+msgstr "Osobe"
+
 #: ../data/org.gramps_project.Gramps.metainfo.xml.in:46
 #: ../gramps/gen/lib/person.py:186 ../gramps/gui/clipboard.py:729
 #: ../gramps/gui/configure.py:774 ../gramps/gui/editors/editlink.py:99
@@ -1122,6 +1134,435 @@ msgstr "Pet"
 #: ../gramps/gen/datehandler/_datestrings.py:287
 msgid "Sat"
 msgstr "Sub"
+
+#: ../gramps/gen/db/base.py:1823 ../gramps/gui/widgets/fanchart.py:2310
+msgid "Add child to family"
+msgstr "Dodaj dijete u obitelj"
+
+#: ../gramps/gen/db/base.py:1836 ../gramps/gen/db/base.py:1842
+msgid "Remove child from family"
+msgstr "Ukloni dijete iz obitelji"
+
+#: ../gramps/gen/db/base.py:1921 ../gramps/gen/db/base.py:1925
+msgid "Remove Family"
+msgstr "Ukloni obitelj"
+
+#: ../gramps/gen/db/base.py:1964
+msgid "Remove father from family"
+msgstr "Ukloni oca iz obitelji"
+
+#: ../gramps/gen/db/base.py:1966
+msgid "Remove mother from family"
+msgstr "Ukloni majku iz obitelji"
+
+#: ../gramps/gen/db/exceptions.py:98
+#, python-format
+msgid ""
+"The schema version is not supported by this version of Gramps.\n"
+"\n"
+"This Family Tree is schema version %(tree_vers)s, and this version of Gramps "
+"supports versions %(min_vers)s to %(max_vers)s\n"
+"\n"
+"Please upgrade to the corresponding version or use XML for porting data "
+"between different schema versions."
+msgstr ""
+"Ova Gramps verzija ne podržava ovu verziju sheme.\n"
+"\n"
+"Verzija sheme ovog rodoslova je %(tree_vers)s, a ova Gramps verzija podržava "
+"verzije %(min_vers)s do %(max_vers)s\n"
+"\n"
+"Nadogradi program na odgovarajuću verziju ili koristi XML format za "
+"prenošenje podataka između različitih verzija shema."
+
+#: ../gramps/gen/db/exceptions.py:126
+#, python-format
+msgid ""
+"The Python version is not supported by this version of Gramps.\n"
+"\n"
+"This Family Tree is Python version %(tree_vers)s, and this version of Gramps "
+"supports versions %(min_vers)s to %(max_vers)s\n"
+"\n"
+"Please upgrade to the corresponding version or use XML for porting data "
+"between different Python versions."
+msgstr ""
+"Ova Gramps verzija ne podržava ovu Python verziju.\n"
+"\n"
+"Python verzija ovog rodoslova je %(tree_vers)s, a ova Gramps verzija "
+"podržava verzije %(min_vers)s do %(max_vers)s.\n"
+"\n"
+"Nadogradi program na odgovarajuću verziju ili koristi XML format za "
+"prenošenje podataka između različitih Python verzija."
+
+#: ../gramps/gen/db/exceptions.py:153
+#, python-format
+msgid ""
+"The Family Tree you are trying to load is in the schema version "
+"%(oldschema)s format. This version of Gramps uses schema version "
+"%(newschema)s. Therefore you cannot load this Family Tree without upgrading "
+"the schema version of the Family Tree.\n"
+"\n"
+"If you upgrade then you won't be able to use the previous version of Gramps, "
+"even if you subsequently %(wiki_manual_backup_html_start)sbackup%(html_end)s "
+"or %(wiki_manual_export_html_start)sexport%(html_end)s your upgraded Family "
+"Tree.\n"
+"\n"
+"Upgrading is a difficult task which could irretrievably corrupt your Family "
+"Tree if it is interrupted or fails.\n"
+"\n"
+"If you have not already made a backup of your Family Tree, then you should "
+"start your %(bold_start)sold%(bold_end)s version of Gramps and "
+"%(wiki_backup_html_start)smake a backup%(html_end)s of your Family Tree."
+msgstr ""
+"Rodoslov koji pokušavaš otvoriti je u formatu sheme verzije %(oldschema)s. "
+"Ova verzija Grampsa koristi shema verziju %(newschema)s. Stoga ne možeš "
+"učitati ovaj rodoslov bez nadogradnje njegove verzije sheme.\n"
+"\n"
+"Ako nadogradiš, nećeš moći koristiti prethodnu Gramps verziju, čak niti ako "
+"naknadno %(wiki_manual_backup_html_start)sizradiš zaštitnu "
+"kopiju%(html_end)s ili %(wiki_manual_export_html_start)sizvezeš%(html_end)s "
+"tvoj nadograđeni rodoslov.\n"
+"\n"
+"Nadogradnja je kompliciran zadatak, te može nepovratno oštetiti tvoj "
+"rodoslov, ako se proces nadogradnje prekine ili ako ne uspije.\n"
+"\n"
+"Ako još nemaš zaštitnu kopiju tvog rodoslova, pokreni "
+"%(bold_start)sstaru%(bold_end)s verziju Grampsa i "
+"%(wiki_backup_html_start)sspremi zaštitnu kopiju%(html_end)s tvog rodoslova."
+
+#: ../gramps/gen/db/exceptions.py:194
+#, python-format
+msgid ""
+"Database connection failed.\n"
+"\n"
+"%(message)s\n"
+"Please check your connection settings file:\n"
+"%(settings_file)s"
+msgstr ""
+"Povezivanje s bazom podataka nije uspjelo.\n"
+"\n"
+"%(message)s\n"
+"Provjeri datoteku s postavkama za povezivanje:\n"
+"%(settings_file)s"
+
+#: ../gramps/gen/db/exceptions.py:212
+#, python-format
+msgid ""
+"The Family Tree you are trying to load is in the %(dbtype)s database, which "
+"is no longer supported.\n"
+"Therefore you cannot load this Family Tree without upgrading.\n"
+"\n"
+"If you upgrade then you won't be able to use the previous version of Gramps, "
+"even if you subsequently %(wiki_manual_backup_html_start)sbackup%(html_end)s "
+"or %(wiki_manual_export_html_start)sexport%(html_end)s your upgraded Family "
+"Tree.\n"
+"\n"
+"You are strongly advised to backup your Family Tree.\n"
+"\n"
+"If you have not already made a backup of your Family Tree, then you should "
+"start your previous version of Gramps and %(wiki_backup_html_start)smake a "
+"backup%(html_end)s of your Family Tree."
+msgstr ""
+"Rodoslov koji pokušavaš otvoriti koristi %(dbtype)s bazu podataka koja se "
+"više ne podržava. \n"
+"Stoga ne možeš učitati ovaj rodoslov bez nadogradnje njegove verzije sheme.\n"
+"\n"
+"Ako nadogradiš, nećeš moći koristiti prethodnu Gramps verziju, čak niti ako "
+"naknadno %(wiki_manual_backup_html_start)sizradiš zaštitnu "
+"kopiju%(html_end)s ili %(wiki_manual_export_html_start)sizvezeš%(html_end)s "
+"tvoj nadograđeni rodoslov.\n"
+"\n"
+"Preporučujemo da spremiš sigurnosnu kopiju tvog rodoslova.\n"
+"\n"
+"Ako još nemaš zaštitnu kopiju tvog rodoslova, pokreni tvoju prethodnu "
+"verziju Grampsa i %(wiki_backup_html_start)sspremi zaštitnu "
+"kopiju%(html_end)s tvog rodoslova."
+
+#: ../gramps/gen/db/generic.py:230 ../gramps/gen/db/generic.py:280
+#: ../gramps/gen/db/generic.py:2312
+#, python-format
+msgid "_Undo %s"
+msgstr "_Poništi %s"
+
+#: ../gramps/gen/db/generic.py:235 ../gramps/gen/db/generic.py:285
+#, python-format
+msgid "_Redo %s"
+msgstr "Po_novi %s"
+
+#: ../gramps/gen/db/generic.py:2703
+msgid "Number of people"
+msgstr "Broj osoba"
+
+#: ../gramps/gen/db/generic.py:2704
+#: ../gramps/plugins/gramplet/statsgramplet.py:186
+#: ../gramps/plugins/webreport/statistics.py:147
+#: ../gramps/plugins/webreport/statistics.py:257
+msgid "Number of families"
+msgstr "Broj obitelji"
+
+#: ../gramps/gen/db/generic.py:2705
+#: ../gramps/plugins/webreport/statistics.py:202
+#: ../gramps/plugins/webreport/statistics.py:281
+msgid "Number of sources"
+msgstr "Broj izvora"
+
+#: ../gramps/gen/db/generic.py:2706
+#: ../gramps/plugins/webreport/statistics.py:208
+#: ../gramps/plugins/webreport/statistics.py:288
+msgid "Number of citations"
+msgstr "Broj citata"
+
+#: ../gramps/gen/db/generic.py:2707
+#: ../gramps/plugins/webreport/statistics.py:187
+#: ../gramps/plugins/webreport/statistics.py:267
+msgid "Number of events"
+msgstr "Broj događaja"
+
+#: ../gramps/gen/db/generic.py:2708
+msgid "Number of media"
+msgstr "Broj medija"
+
+#: ../gramps/gen/db/generic.py:2709
+#: ../gramps/plugins/webreport/statistics.py:194
+#: ../gramps/plugins/webreport/statistics.py:274
+msgid "Number of places"
+msgstr "Broj mjesta"
+
+#: ../gramps/gen/db/generic.py:2710
+#: ../gramps/plugins/webreport/statistics.py:214
+#: ../gramps/plugins/webreport/statistics.py:295
+msgid "Number of repositories"
+msgstr "Broj spremišta"
+
+#: ../gramps/gen/db/generic.py:2711
+msgid "Number of notes"
+msgstr "Broj zabilješki"
+
+#: ../gramps/gen/db/generic.py:2712
+msgid "Number of tags"
+msgstr "Broj oznaka"
+
+#: ../gramps/gen/db/generic.py:2713
+msgid "Schema version"
+msgstr "Verzija sheme"
+
+#: ../gramps/gen/db/upgrade.py:672
+#, python-format
+msgid ""
+"%(n1)6d  People        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "Osobe:            %(n1)6d nadograđeno sa %(n2)6d citata za %(n3)6d s\n"
+
+#: ../gramps/gen/db/upgrade.py:676
+#, python-format
+msgid ""
+"%(n1)6d  Families      upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "Obitelji:         %(n1)6d nadograđeno sa %(n2)6d citata za %(n3)6d s\n"
+
+#: ../gramps/gen/db/upgrade.py:680
+#, python-format
+msgid ""
+"%(n1)6d  Events        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "Događaji:         %(n1)6d nadograđeno sa %(n2)6d citata za %(n3)6d s\n"
+
+#: ../gramps/gen/db/upgrade.py:684
+#, python-format
+msgid ""
+"%(n1)6d  Media Objects upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "Medijski objekti: %(n1)6d nadograđeno sa %(n2)6d citata za %(n3)6d s\n"
+
+#: ../gramps/gen/db/upgrade.py:688
+#, python-format
+msgid ""
+"%(n1)6d  Places        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "Mjesta:           %(n1)6d nadograđeno sa %(n2)6d citata za %(n3)6d s\n"
+
+#: ../gramps/gen/db/upgrade.py:692
+#, python-format
+msgid ""
+"%(n1)6d  Repositories  upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "Spremišta:        %(n1)6d nadograđena sa %(n2)6d citata za %(n3)6d s\n"
+
+#: ../gramps/gen/db/upgrade.py:696
+#, python-format
+msgid ""
+"%(n1)6d  Sources       upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "Izvori:           %(n1)6d nadograđeno sa %(n2)6d citata za %(n3)6d s\n"
+
+#: ../gramps/gen/db/upgrade.py:1261
+msgid "Number of new objects upgraded:\n"
+msgstr "Broj nadograđenih novih objekata:\n"
+
+#: ../gramps/gen/db/upgrade.py:1272
+msgid ""
+"\n"
+"\n"
+"You may want to run\n"
+"Tools -> Family Tree Processing -> Merge\n"
+"in order to merge citations that contain similar\n"
+"information"
+msgstr ""
+"\n"
+"\n"
+"Možeš pokrenuti\n"
+"„Alati > Obrada rodoslova > Spoji citate”\n"
+"za spajanje citata koji sadrže slične\n"
+"informacije"
+
+#: ../gramps/gen/db/upgrade.py:1277
+msgid "Upgrade Statistics"
+msgstr "Aktualiziraj statistiku"
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/gen/display/name.py:392 ../gramps/plugins/lib/libtreebase.py:724
+msgid ","
+msgstr ","
+
+#: ../gramps/gen/display/name.py:395
+msgid "Default format (defined by Gramps preferences)"
+msgstr "Zadani format (definiran u postavkama Grampsa)"
+
+#: ../gramps/gen/display/name.py:396
+msgid "Surname, Given Suffix"
+msgstr "Prezime, ime sufiks"
+
+#: ../gramps/gen/display/name.py:397 ../gramps/gen/utils/keyword.py:56
+#: ../gramps/gui/configure.py:1086 ../gramps/gui/configure.py:1087
+#: ../gramps/gui/configure.py:1091 ../gramps/gui/configure.py:1092
+#: ../gramps/gui/configure.py:1094 ../gramps/gui/configure.py:1095
+#: ../gramps/gui/configure.py:1096 ../gramps/gui/configure.py:1098
+#: ../gramps/gui/configure.py:1099 ../gramps/gui/configure.py:1100
+#: ../gramps/gui/configure.py:1101 ../gramps/gui/configure.py:1102
+#: ../gramps/gui/configure.py:1103 ../gramps/gui/configure.py:1104
+#: ../gramps/plugins/export/exportcsv.py:420
+#: ../gramps/plugins/importer/importcsv.py:205
+msgid "Given"
+msgstr "Ime"
+
+#: ../gramps/gen/display/name.py:398
+msgid "Given Surname Suffix"
+msgstr "Ime prezime sufiks"
+
+#: ../gramps/gen/display/name.py:403
+msgid "Main Surnames, Given Patronymic Suffix Prefix"
+msgstr "Glavna prezimena, ime patronim sufiks prefiks"
+
+#: ../gramps/gen/display/name.py:408
+msgid "Patronymic, Given"
+msgstr "Patronim, ime"
+
+#: ../gramps/gen/display/name.py:639 ../gramps/gen/display/name.py:770
+msgctxt "Person"
+msgid "title"
+msgstr "titula"
+
+#: ../gramps/gen/display/name.py:640 ../gramps/gen/display/name.py:771
+#: ../gramps/plugins/importer/importcsv.py:204
+msgid "given"
+msgstr "ime"
+
+#: ../gramps/gen/display/name.py:644 ../gramps/gen/display/name.py:772
+#: ../gramps/plugins/importer/importcsv.py:196
+#: ../gramps/plugins/tool/removespaces.py:148
+msgid "surname"
+msgstr "prezime"
+
+#: ../gramps/gen/display/name.py:646 ../gramps/gen/display/name.py:773
+#: ../gramps/gui/editors/editperson.py:407
+#: ../gramps/plugins/importer/importcsv.py:232
+msgid "suffix"
+msgstr "sufiks"
+
+#: ../gramps/gen/display/name.py:647 ../gramps/gen/display/name.py:774
+msgctxt "Name"
+msgid "call"
+msgstr "upotrebno"
+
+#: ../gramps/gen/display/name.py:651 ../gramps/gen/display/name.py:778
+msgctxt "Name"
+msgid "common"
+msgstr "uobičajeno"
+
+#: ../gramps/gen/display/name.py:657 ../gramps/gen/display/name.py:783
+msgid "initials"
+msgstr "inicijali"
+
+#: ../gramps/gen/display/name.py:662 ../gramps/gen/display/name.py:788
+msgctxt "Name"
+msgid "primary"
+msgstr "primarno"
+
+#: ../gramps/gen/display/name.py:667 ../gramps/gen/display/name.py:793
+msgid "primary[pre]"
+msgstr "primarno[prf]"
+
+#: ../gramps/gen/display/name.py:672 ../gramps/gen/display/name.py:798
+msgid "primary[sur]"
+msgstr "primarno[pre]"
+
+#: ../gramps/gen/display/name.py:677 ../gramps/gen/display/name.py:803
+msgid "primary[con]"
+msgstr "primarno[vez]"
+
+#: ../gramps/gen/display/name.py:682 ../gramps/gen/display/name.py:808
+msgid "patronymic"
+msgstr "patronim"
+
+#: ../gramps/gen/display/name.py:687 ../gramps/gen/display/name.py:813
+msgid "patronymic[pre]"
+msgstr "patronim[prf]"
+
+#: ../gramps/gen/display/name.py:692 ../gramps/gen/display/name.py:818
+msgid "patronymic[sur]"
+msgstr "patronim[pre]"
+
+#: ../gramps/gen/display/name.py:697 ../gramps/gen/display/name.py:823
+msgid "patronymic[con]"
+msgstr "patronim[vez]"
+
+#: ../gramps/gen/display/name.py:702 ../gramps/gen/display/name.py:828
+msgid "notpatronymic"
+msgstr "nepatronim"
+
+#: ../gramps/gen/display/name.py:707 ../gramps/gen/display/name.py:833
+msgctxt "Remaining names"
+msgid "rest"
+msgstr "ostatak"
+
+#: ../gramps/gen/display/name.py:712 ../gramps/gen/display/name.py:835
+#: ../gramps/gui/editors/editperson.py:431
+#: ../gramps/plugins/importer/importcsv.py:231
+msgid "prefix"
+msgstr "prefiks"
+
+#: ../gramps/gen/display/name.py:717 ../gramps/gen/display/name.py:839
+msgid "rawsurnames"
+msgstr "neobrađena prezimena"
+
+#: ../gramps/gen/display/name.py:719 ../gramps/gen/display/name.py:841
+#: ../gramps/plugins/importer/importcsv.py:219
+msgid "nickname"
+msgstr "nadimak"
+
+#: ../gramps/gen/display/name.py:720 ../gramps/gen/display/name.py:842
+msgid "familynick"
+msgstr "obiteljski nadimak"
+
+#: ../gramps/gen/display/name.py:1276
+#, python-format
+msgid "Wrong name format string %s"
+msgstr "Pogrešan znakovni niz za format imena %s"
+
+#: ../gramps/gen/display/name.py:1283
+msgid "ERROR, Edit Name format in Preferences"
+msgstr "GREŠKA, uredi format imena u postavkama"
+
+#: ../gramps/gen/display/place.py:73 ../gramps/gen/plug/utils.py:397
+#, python-format
+msgid "Error in '%s' file: cannot load."
+msgstr "Greška u datoteci „%s”: učitavanje nije moguće."
+
+#: ../gramps/gen/display/place.py:74 ../gramps/gen/plug/docgen/treedoc.py:66
+msgid "Full"
+msgstr "Potpuno"
 
 #: ../gramps/gen/filters/rules/person/_hasnameof.py:64
 #: ../gramps/gen/lib/surname.py:119
@@ -3847,3 +4288,1970 @@ msgstr "Web pretraga"
 #: ../gramps/gen/lib/urltype.py:61
 msgid "FTP"
 msgstr "FTP"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:159
+#: ../gramps/gen/plug/docbackend/docbackend.py:162
+#: ../gramps/gen/plug/docgen/treedoc.py:832
+#: ../gramps/gen/utils/docgen/odstab.py:341
+#: ../gramps/gen/utils/docgen/odstab.py:343
+#: ../gramps/gen/utils/docgen/odstab.py:400
+#: ../gramps/gen/utils/docgen/odstab.py:403
+#: ../gramps/gen/utils/docgen/odstab.py:423
+#: ../gramps/gen/utils/docgen/odstab.py:426
+#: ../gramps/gen/utils/docgen/odstab.py:453
+#: ../gramps/gen/utils/docgen/odstab.py:456
+#: ../gramps/gen/utils/docgen/odstab.py:468
+#: ../gramps/gen/utils/docgen/odstab.py:471
+#: ../gramps/gen/utils/docgen/odstab.py:492
+#: ../gramps/gen/utils/docgen/odstab.py:495
+#: ../gramps/plugins/docgen/asciidoc.py:184
+#: ../gramps/plugins/docgen/cairodoc.py:208
+#: ../gramps/plugins/docgen/cairodoc.py:211
+#: ../gramps/plugins/docgen/odfdoc.py:1191
+#: ../gramps/plugins/docgen/odfdoc.py:1194
+#: ../gramps/plugins/docgen/rtfdoc.py:101
+#: ../gramps/plugins/docgen/rtfdoc.py:104
+#: ../gramps/plugins/docgen/svgdrawdoc.py:90
+#: ../gramps/plugins/docgen/svgdrawdoc.py:92
+#: ../gramps/plugins/export/exportcsv.py:280
+#: ../gramps/plugins/export/exportcsv.py:284
+#: ../gramps/plugins/export/exportftree.py:138
+#: ../gramps/plugins/export/exportgedcom.py:1666
+#: ../gramps/plugins/export/exportgeneweb.py:110
+#: ../gramps/plugins/export/exportgeneweb.py:114
+#: ../gramps/plugins/export/exportvcalendar.py:122
+#: ../gramps/plugins/export/exportvcalendar.py:126
+#: ../gramps/plugins/export/exportvcard.py:73
+#: ../gramps/plugins/export/exportvcard.py:77
+#: ../gramps/plugins/lib/libhtmlbackend.py:257
+#: ../gramps/plugins/lib/libhtmlbackend.py:260
+#: ../gramps/plugins/lib/libhtmlbackend.py:265
+#: ../gramps/plugins/lib/libhtmlbackend.py:268
+#: ../gramps/plugins/webreport/narrativeweb.py:418
+#, python-format
+msgid "Could not create %s"
+msgstr "Nije bilo moguće stvoriti %s"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
+#: ../gramps/gui/editors/editcitation.py:239
+#: ../gramps/plugins/graph/gvfamilylines.py:321
+#: ../gramps/plugins/graph/gvrelgraph.py:1081
+#: ../gramps/plugins/importer/importprogen.py:515
+msgid "Normal"
+msgstr "Normalno"
+
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/gen/plug/report/endnotes.py:180
+#: ../gramps/gui/editors/editfamily.py:1111
+#: ../gramps/gui/editors/editfamily.py:1118
+#: ../gramps/gui/plug/report/_docreportdialog.py:184
+#: ../gramps/gui/plug/report/_docreportdialog.py:234
+#: ../gramps/gui/plug/report/_graphreportdialog.py:157
+#: ../gramps/gui/plug/report/_reportdialog.py:331
+#: ../gramps/gui/plug/report/_reportdialog.py:385
+#: ../gramps/gui/plug/report/_reportdialog.py:410
+#: ../gramps/gui/plug/report/_reportdialog.py:480
+#: ../gramps/gui/plug/report/_reportdialog.py:656
+#: ../gramps/plugins/gramplet/statsgramplet.py:149
+#: ../gramps/plugins/gramplet/statsgramplet.py:152
+#: ../gramps/plugins/gramplet/statsgramplet.py:156
+#: ../gramps/plugins/gramplet/statsgramplet.py:163
+#: ../gramps/plugins/gramplet/statsgramplet.py:169
+#: ../gramps/plugins/gramplet/statsgramplet.py:173
+#: ../gramps/plugins/gramplet/statsgramplet.py:180
+#: ../gramps/plugins/gramplet/statsgramplet.py:186
+#: ../gramps/plugins/gramplet/statsgramplet.py:190
+#: ../gramps/plugins/gramplet/statsgramplet.py:196
+#: ../gramps/plugins/gramplet/statsgramplet.py:203
+#: ../gramps/plugins/gramplet/statsgramplet.py:210
+#: ../gramps/plugins/gramplet/statsgramplet.py:216
+#: ../gramps/plugins/gramplet/statsgramplet.py:220
+#: ../gramps/plugins/importer/importxml.py:363
+#: ../gramps/plugins/textreport/indivcomplete.py:953
+#: ../gramps/plugins/textreport/indivcomplete.py:955
+#: ../gramps/plugins/textreport/indivcomplete.py:956
+#: ../gramps/plugins/textreport/indivcomplete.py:957
+#: ../gramps/plugins/textreport/indivcomplete.py:958
+#: ../gramps/plugins/view/relview.py:687 ../gramps/plugins/view/relview.py:747
+#: ../gramps/plugins/view/relview.py:800 ../gramps/plugins/view/relview.py:1066
+#: ../gramps/plugins/view/relview.py:1104
+#: ../gramps/plugins/view/relview.py:1623
+#: ../gramps/plugins/view/relview.py:1647
+#, python-format
+msgid "%s:"
+msgstr "%s:"
+
+#: ../gramps/gen/utils/alive.py:193 ../gramps/gen/utils/alive.py:229
+#: ../gramps/plugins/importer/importcsv.py:382
+msgid "date"
+msgstr "datum"
+
+#: ../gramps/gen/utils/alive.py:212 ../gramps/gen/utils/alive.py:243
+msgid "date fallback"
+msgstr "zamjenski datum"
+
+#: ../gramps/gen/utils/alive.py:262 ../gramps/gen/utils/alive.py:440
+#, python-brace-format
+msgid ""
+"Direct evidence for this person - birth: {birth_min_src}, death: {death_src}"
+msgstr ""
+"Izravni dokaz za ovu osobu – rođenje: {birth_min_src}, smrt: {death_src}"
+
+#: ../gramps/gen/utils/alive.py:351
+msgid "mother's age"
+msgstr "starost majke"
+
+#: ../gramps/gen/utils/alive.py:356
+msgid "father's age"
+msgstr "starost oca"
+
+#: ../gramps/gen/utils/alive.py:360
+msgid "from death date"
+msgstr "od datuma smrti"
+
+#: ../gramps/gen/utils/alive.py:364
+msgid "mother's death"
+msgstr "smrt majke"
+
+#: ../gramps/gen/utils/alive.py:369
+msgid "father's death"
+msgstr "smrt oca"
+
+#: ../gramps/gen/utils/alive.py:373
+msgid "person's death"
+msgstr "smrt osobe"
+
+#: ../gramps/gen/utils/alive.py:380
+msgid "oldest sibling's age"
+msgstr "starost najstarijeg brata/sestre"
+
+#: ../gramps/gen/utils/alive.py:385
+msgid "youngest sibling's age"
+msgstr "starost najmlađeg brata/sestre"
+
+#: ../gramps/gen/utils/alive.py:428
+msgid "birth date and known to be dead"
+msgstr "datum rođenja i zna se da je mrtav/mrtva"
+
+#: ../gramps/gen/utils/alive.py:431
+msgid "offset from birth date"
+msgstr "odmak od datuma rođenja"
+
+#: ../gramps/gen/utils/alive.py:447
+#, python-brace-format
+msgid ""
+"inferred from parents and siblings - birth: {birth_min_src}, death: "
+"{death_src}"
+msgstr ""
+"izvedeno od roditelja i braće/sestara – rođenje: {birth_min_src}, smrt: "
+"{death_src}"
+
+#: ../gramps/gen/utils/alive.py:454
+#, python-brace-format
+msgid ""
+"inferred from parents and siblings - birth: {birth_min_src} (earliest) to "
+"{birth_max_src} (latest), death: {death_src}"
+msgstr ""
+"izvedeno od roditelja i braće/sestara – rođenje: {birth_min_src} (najranije) "
+"do {birth_max_src} (najkasnije), smrt: {death_src}"
+
+#: ../gramps/gen/utils/alive.py:543
+msgid "a spouse's birth-related date, "
+msgstr "datum povezan s rođenjem supružnika, "
+
+#: ../gramps/gen/utils/alive.py:556
+msgid "a spouse's death-related date, "
+msgstr "datum povezan sa smrću supružnika, "
+
+#: ../gramps/gen/utils/alive.py:586
+msgid "event with spouse"
+msgstr "događaj sa supružnikom"
+
+#: ../gramps/gen/utils/alive.py:764
+#, python-brace-format
+msgid "descendant birth: {number_of} generation "
+msgid_plural "descendant birth: {number_of} generations "
+msgstr[0] "rođenje potomka: {number_of} generacija "
+msgstr[1] "rođenje potomka: {number_of} generacije "
+msgstr[2] "rođenje potomka: {number_of} generacija "
+
+#: ../gramps/gen/utils/alive.py:787
+#, python-brace-format
+msgid "descendant death: {number_of} generation "
+msgid_plural "descendant death: {number_of} generations "
+msgstr[0] "smrt potomka: {number_of} generacija "
+msgstr[1] "smrt potomka: {number_of} generacije "
+msgstr[2] "smrt potomka: {number_of} generacija "
+
+#: ../gramps/gen/utils/alive.py:802
+#, python-format
+msgid "Database error: loop in descendants of %s."
+msgstr "Greška u bazi podataka: petlja u potomcima od %s."
+
+#: ../gramps/gen/utils/alive.py:854
+msgid "mother birth "
+msgstr "rođenje majke "
+
+#: ../gramps/gen/utils/alive.py:858 ../gramps/gen/utils/alive.py:864
+msgid "father birth "
+msgstr "rođenje oca "
+
+#: ../gramps/gen/utils/alive.py:872 ../gramps/gen/utils/alive.py:903
+msgid "ancestor "
+msgstr "predak "
+
+#: ../gramps/gen/utils/alive.py:878
+msgid "mother death "
+msgstr "smrt majke "
+
+#: ../gramps/gen/utils/alive.py:882 ../gramps/gen/utils/alive.py:888
+msgid "father death "
+msgstr "smrt oca "
+
+#: ../gramps/gen/utils/alive.py:961
+#, python-format
+msgid "Database error: loop in ancestors of %s."
+msgstr "Greška u bazi podataka: petlja u precima od %s."
+
+#: ../gramps/gen/utils/alive.py:1043 ../gramps/gen/utils/alive.py:1052
+msgid "no evidence"
+msgstr "nema dokaza"
+
+#: ../gramps/gen/utils/cast.py:48
+msgid "True"
+msgstr "Točno"
+
+#: ../gramps/gen/utils/cast.py:48
+msgid "true"
+msgstr "točno"
+
+#: ../gramps/gen/utils/configmanager.py:279
+#, python-format
+msgid ""
+"WARNING: could not parse file:\n"
+"%(file)s\n"
+"because %(error)s -- recreating it\n"
+msgstr ""
+"UPOZORENJE: nije bilo moguće obraditi datoteku:\n"
+"%(file)s\n"
+"zbog %(error)s -- ponovno stvaranje datoteke\n"
+
+#: ../gramps/gen/utils/db.py:286 ../gramps/gen/utils/db.py:304
+#, python-format
+msgid "%s, ..."
+msgstr "%s, ..."
+
+#: ../gramps/gen/utils/db.py:547 ../gramps/plugins/lib/librecords.py:407
+#, python-format
+msgid "%(father)s and %(mother)s"
+msgstr "%(father)s i %(mother)s"
+
+#: ../gramps/gen/utils/grampslocale.py:766
+msgid "the person"
+msgstr "osoba"
+
+#: ../gramps/gen/utils/grampslocale.py:768
+msgid "the family"
+msgstr "obitelj"
+
+#: ../gramps/gen/utils/grampslocale.py:770
+msgid "the place"
+msgstr "mjesto"
+
+#: ../gramps/gen/utils/grampslocale.py:772
+msgid "the event"
+msgstr "događaj"
+
+#: ../gramps/gen/utils/grampslocale.py:774
+msgid "the repository"
+msgstr "spremište"
+
+#: ../gramps/gen/utils/grampslocale.py:776
+msgid "the note"
+msgstr "zabilješka"
+
+#: ../gramps/gen/utils/grampslocale.py:778
+msgid "the media"
+msgstr "medij"
+
+#: ../gramps/gen/utils/grampslocale.py:780
+msgid "the source"
+msgstr "izvor"
+
+#: ../gramps/gen/utils/grampslocale.py:782
+msgid "the filter"
+msgstr "filtar"
+
+#: ../gramps/gen/utils/grampslocale.py:784
+msgid "the citation"
+msgstr "citat"
+
+#: ../gramps/gen/utils/grampslocale.py:786
+msgid "See details"
+msgstr "Vidi detalje"
+
+#: ../gramps/gen/utils/image.py:132
+msgid ""
+"WARNING: PIL module not loaded.  Image cropping in report files will be "
+"impaired."
+msgstr ""
+"UPOZORENJE: PIL modul nije učitan. Obrezane slike će u izvještajima biti "
+"neispravno prikazane."
+
+#: ../gramps/gen/utils/keyword.py:55
+msgctxt "Person"
+msgid "TITLE"
+msgstr "TITULA"
+
+#: ../gramps/gen/utils/keyword.py:55 ../gramps/plugins/export/exportcsv.py:425
+#: ../gramps/plugins/tool/patchnames.py:497
+msgctxt "Person"
+msgid "Title"
+msgstr "Titula"
+
+#: ../gramps/gen/utils/keyword.py:56
+msgid "GIVEN"
+msgstr "IME"
+
+#: ../gramps/gen/utils/keyword.py:57 ../gramps/gui/configure.py:1091
+#: ../gramps/gui/configure.py:1098 ../gramps/gui/configure.py:1099
+#: ../gramps/gui/configure.py:1100 ../gramps/gui/configure.py:1101
+#: ../gramps/gui/configure.py:1102 ../gramps/gui/configure.py:1103
+msgid "SURNAME"
+msgstr "PREZIME"
+
+#: ../gramps/gen/utils/keyword.py:58
+msgctxt "Name"
+msgid "CALL"
+msgstr "UPOTREBNO"
+
+#: ../gramps/gen/utils/keyword.py:58
+msgctxt "Name"
+msgid "Call"
+msgstr "Upotrebno"
+
+#: ../gramps/gen/utils/keyword.py:59
+msgctxt "Name"
+msgid "COMMON"
+msgstr "UOBIČAJENO"
+
+#: ../gramps/gen/utils/keyword.py:59 ../gramps/gui/configure.py:1086
+#: ../gramps/gui/configure.py:1089 ../gramps/gui/configure.py:1090
+#: ../gramps/gui/configure.py:1092 ../gramps/gui/configure.py:1093
+#: ../gramps/gui/configure.py:1098 ../gramps/gui/configure.py:1099
+msgctxt "Name"
+msgid "Common"
+msgstr "Uobičajeno"
+
+#: ../gramps/gen/utils/keyword.py:60
+msgid "INITIALS"
+msgstr "INICIJALI"
+
+#: ../gramps/gen/utils/keyword.py:60
+msgid "Initials"
+msgstr "Inicijali"
+
+#: ../gramps/gen/utils/keyword.py:61
+msgid "SUFFIX"
+msgstr "SUFIKS"
+
+#: ../gramps/gen/utils/keyword.py:62
+msgid "PRIMARY"
+msgstr "PRIMARNO"
+
+#: ../gramps/gen/utils/keyword.py:62
+#: ../gramps/gui/editors/displaytabs/surnametab.py:83
+msgctxt "Name"
+msgid "Primary"
+msgstr "Primarno"
+
+#: ../gramps/gen/utils/keyword.py:63
+msgid "PRIMARY[PRE]"
+msgstr "PRIMARNO[PRF]"
+
+#: ../gramps/gen/utils/keyword.py:63
+msgid "Primary[pre]"
+msgstr "Primarno[prf]"
+
+#: ../gramps/gen/utils/keyword.py:64
+msgid "PRIMARY[SUR]"
+msgstr "PRIMARNO[PRE]"
+
+#: ../gramps/gen/utils/keyword.py:64
+msgid "Primary[sur]"
+msgstr "Primarno[pre]"
+
+#: ../gramps/gen/utils/keyword.py:65
+msgid "PRIMARY[CON]"
+msgstr "PRIMARNO[VEZ]"
+
+#: ../gramps/gen/utils/keyword.py:65
+msgid "Primary[con]"
+msgstr "Primarno[vez]"
+
+#: ../gramps/gen/utils/keyword.py:66
+msgid "PATRONYMIC"
+msgstr "PATRONIM"
+
+#: ../gramps/gen/utils/keyword.py:67
+msgid "PATRONYMIC[PRE]"
+msgstr "PATRONIM[PRF]"
+
+#: ../gramps/gen/utils/keyword.py:67
+msgid "Patronymic[pre]"
+msgstr "Patronim[prf]"
+
+#: ../gramps/gen/utils/keyword.py:68
+msgid "PATRONYMIC[SUR]"
+msgstr "PATRONIM[PRE]"
+
+#: ../gramps/gen/utils/keyword.py:68
+msgid "Patronymic[sur]"
+msgstr "Patronim[pre]"
+
+#: ../gramps/gen/utils/keyword.py:69
+msgid "PATRONYMIC[CON]"
+msgstr "PATRONIM[VEZ]"
+
+#: ../gramps/gen/utils/keyword.py:69
+msgid "Patronymic[con]"
+msgstr "Patronim[vez]"
+
+#: ../gramps/gen/utils/keyword.py:70
+msgid "RAWSURNAMES"
+msgstr "NEOBRAĐENA PREZIMENA"
+
+#: ../gramps/gen/utils/keyword.py:70 ../gramps/gui/configure.py:1104
+msgid "Rawsurnames"
+msgstr "Neobrađena prezimena"
+
+#: ../gramps/gen/utils/keyword.py:71
+msgid "NOTPATRONYMIC"
+msgstr "NEPATRONIM"
+
+#: ../gramps/gen/utils/keyword.py:71
+msgid "Notpatronymic"
+msgstr "Nepatronim"
+
+#: ../gramps/gen/utils/keyword.py:72
+msgid "PREFIX"
+msgstr "PREFIKS"
+
+#: ../gramps/gen/utils/keyword.py:73
+msgid "NICKNAME"
+msgstr "NADIMAK"
+
+#: ../gramps/gen/utils/keyword.py:74
+msgid "FAMILYNICK"
+msgstr "OBITELJSKI NADIMAK"
+
+#: ../gramps/gen/utils/keyword.py:74
+msgid "Familynick"
+msgstr "Obiteljski nadimak"
+
+#: ../gramps/gen/utils/place.py:50
+#, python-format
+msgid "%(north_latitude)s N"
+msgstr "%(north_latitude)s S"
+
+#: ../gramps/gen/utils/place.py:51
+#, python-format
+msgid "%(south_latitude)s S"
+msgstr "%(south_latitude)s J"
+
+#: ../gramps/gen/utils/place.py:52
+#, python-format
+msgid "%(east_longitude)s E"
+msgstr "%(east_longitude)s I"
+
+#: ../gramps/gen/utils/place.py:53
+#, python-format
+msgid "%(west_longitude)s W"
+msgstr "%(west_longitude)s Z"
+
+#: ../gramps/gen/utils/place.py:83
+msgid "DEG"
+msgstr "DEG"
+
+#: ../gramps/gen/utils/place.py:85
+msgid "DEG-:"
+msgstr "DEG-:"
+
+#: ../gramps/gen/utils/place.py:87
+msgid "D.D4"
+msgstr "D.D4"
+
+#: ../gramps/gen/utils/place.py:89
+msgid "D.D8"
+msgstr "D.D8"
+
+#: ../gramps/gen/utils/place.py:91
+msgid "RT90"
+msgstr "RT90"
+
+#: ../gramps/gen/utils/place.py:99
+msgid "Degree, minutes, seconds notation"
+msgstr "Zapis stupnjeva, minuta i sekundi"
+
+#: ../gramps/gen/utils/place.py:100
+msgid "Degree, minutes, seconds notation with :"
+msgstr "Zapis stupnjeva, minuta i sekundi sa:"
+
+#: ../gramps/gen/utils/place.py:101
+msgid "Degree notation, 4 decimals"
+msgstr "Zapis stupnjeva, 4 decimale"
+
+#: ../gramps/gen/utils/place.py:102
+msgid "Degree notation, 8 decimals (precision like ISO-DMS)"
+msgstr "Zapis stupnjeva, 8 decimala (točnost kao ISO-DMS)"
+
+#: ../gramps/gen/utils/place.py:103
+msgid "Output format for the Swedish coordinate system RT90"
+msgstr "Format rezultata za švedski koordinatni sustav RT90"
+
+#: ../gramps/gen/utils/requirements.py:157
+msgid "Python modules"
+msgstr "Python moduli"
+
+#: ../gramps/gen/utils/requirements.py:164
+msgid "GObject introspection modules"
+msgstr "GObject moduli introspekcije"
+
+#: ../gramps/gen/utils/requirements.py:171
+msgid "Executables"
+msgstr "Izvršavajuće datoteke"
+
+#: ../gramps/gen/utils/string.py:49 ../gramps/gui/editors/editperson.py:363
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:111
+#: ../gramps/gui/merge/mergeperson.py:64
+#: ../gramps/gui/views/treemodels/peoplemodel.py:92
+#: ../gramps/plugins/tool/dumpgenderstats.py:46
+#: ../gramps/plugins/webreport/person.py:585
+msgid "male"
+msgstr "muški"
+
+#: ../gramps/gen/utils/string.py:50 ../gramps/gui/editors/editperson.py:362
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:112
+#: ../gramps/gui/merge/mergeperson.py:64
+#: ../gramps/gui/views/treemodels/peoplemodel.py:92
+#: ../gramps/plugins/tool/dumpgenderstats.py:46
+#: ../gramps/plugins/webreport/person.py:586
+msgid "female"
+msgstr "ženski"
+
+#: ../gramps/gen/utils/string.py:51 ../gramps/gui/editors/editperson.py:364
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:114
+msgctxt "gender"
+msgid "unknown"
+msgstr "nepoznati"
+
+#: ../gramps/gen/utils/string.py:52 ../gramps/gui/editors/editperson.py:365
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:113
+msgctxt "gender"
+msgid "other"
+msgstr "drugi"
+
+#: ../gramps/gen/utils/string.py:57
+msgid "Invalid"
+msgstr "Neispravno"
+
+#: ../gramps/gen/utils/string.py:61 ../gramps/gui/editors/editcitation.py:241
+#: ../gramps/plugins/importer/importprogen.py:517
+msgid "Very High"
+msgstr "Vrlo visoko"
+
+#: ../gramps/gen/utils/string.py:62 ../gramps/gui/editors/editcitation.py:240
+#: ../gramps/plugins/importer/importprogen.py:516
+#: ../gramps/plugins/tool/finddupes.py:62
+msgid "High"
+msgstr "Visoko"
+
+#: ../gramps/gen/utils/string.py:64 ../gramps/gui/editors/editcitation.py:238
+#: ../gramps/plugins/importer/importprogen.py:514
+#: ../gramps/plugins/tool/finddupes.py:60
+msgid "Low"
+msgstr "Nisko"
+
+#: ../gramps/gen/utils/string.py:65 ../gramps/gui/editors/editcitation.py:237
+#: ../gramps/plugins/importer/importprogen.py:513
+msgid "Very Low"
+msgstr "Vrlo nisko"
+
+#: ../gramps/gen/utils/string.py:72
+msgid "A legal or common-law relationship between a husband and wife"
+msgstr "Zakonita veza između muža i žene (ili po običajnom pravu)"
+
+#: ../gramps/gen/utils/string.py:75
+msgid "No legal or common-law relationship between man and woman"
+msgstr "Nezakonita veza između muškarca i žene (ni po običajnom pravu)"
+
+#: ../gramps/gen/utils/string.py:78
+msgid "An established relationship between members of the same sex"
+msgstr "Veza između osoba istog spola"
+
+#: ../gramps/gen/utils/string.py:80
+msgid "Unknown relationship between a man and woman"
+msgstr "Nepoznat odnos između muškarca i žene"
+
+#: ../gramps/gen/utils/string.py:81
+msgid "An unspecified relationship between a man and woman"
+msgstr "Neodređen odnos između muškarca i žene"
+
+#: ../gramps/gen/utils/string.py:85
+msgid ""
+"The data can only be recovered by Undo operation or by quitting with "
+"abandoning changes."
+msgstr ""
+"Podaci se mogu obnoviti samo poništavanjem prethodnih koraka ili zatvaranjem "
+"Grampsa I odacivanjem promjena."
+
+#: ../gramps/gen/utils/symbols.py:83 ../gramps/gui/editors/editfamily.py:986
+#: ../gramps/plugins/graph/gvfamilylines.py:96
+#: ../gramps/plugins/textreport/indivcomplete.py:966
+#: ../gramps/plugins/tool/dumpgenderstats.py:72
+#: ../gramps/plugins/tool/dumpgenderstats.py:96
+#: ../gramps/plugins/tool/dumpgenderstats.py:101
+msgid "Female"
+msgstr "Ženski"
+
+#: ../gramps/gen/utils/symbols.py:84 ../gramps/gui/editors/editfamily.py:1035
+#: ../gramps/plugins/graph/gvfamilylines.py:97
+#: ../gramps/plugins/textreport/indivcomplete.py:964
+#: ../gramps/plugins/tool/dumpgenderstats.py:71
+#: ../gramps/plugins/tool/dumpgenderstats.py:95
+#: ../gramps/plugins/tool/dumpgenderstats.py:101
+msgid "Male"
+msgstr "Muški"
+
+#: ../gramps/gen/utils/symbols.py:85
+msgid "Asexuality, sexless, genderless"
+msgstr "Aseksualnost, bezspolnost, bezrodnost"
+
+#: ../gramps/gen/utils/symbols.py:86
+msgid "Transgender, hermaphrodite (in entomology)"
+msgstr "Transrodnost, hermafrodit (u entomologiji)"
+
+#: ../gramps/gen/utils/symbols.py:87
+msgid "Lesbianism"
+msgstr "Lezbijanizam"
+
+#: ../gramps/gen/utils/symbols.py:88
+msgid "Male homosexuality"
+msgstr "Muška homoseksualnost"
+
+#: ../gramps/gen/utils/symbols.py:89
+msgid "Heterosexuality"
+msgstr "Heteroseksualnost"
+
+#: ../gramps/gen/utils/symbols.py:90
+msgid "Transgender"
+msgstr "Transrodnost"
+
+#: ../gramps/gen/utils/symbols.py:91
+msgid "Neuter"
+msgstr "Androgin"
+
+#: ../gramps/gen/utils/symbols.py:92
+msgid "Illegitimate"
+msgstr "Nezakonit/a"
+
+#: ../gramps/gen/utils/symbols.py:94
+msgid "Baptism/Christening"
+msgstr "Krštenje"
+
+#: ../gramps/gen/utils/symbols.py:95 ../gramps/gui/configure.py:2799
+msgid "Engaged"
+msgstr "Zaručen/a"
+
+#: ../gramps/gen/utils/symbols.py:98
+msgid "Unmarried partnership"
+msgstr "Nevjenčano partnerstvo"
+
+#: ../gramps/gen/utils/symbols.py:99 ../gramps/gui/configure.py:2805
+msgid "Buried"
+msgstr "Pokopan/a"
+
+#: ../gramps/gen/utils/symbols.py:100 ../gramps/gui/configure.py:2806
+msgid "Cremated/Funeral urn"
+msgstr "Kremiranje/urna"
+
+#: ../gramps/gen/utils/symbols.py:101
+msgid "Killed in action"
+msgstr "Poginuo/la"
+
+#: ../gramps/gen/utils/symbols.py:102
+msgid "Extinct"
+msgstr "Izumrli"
+
+#: ../gramps/gen/utils/symbols.py:108
+msgid "Nothing"
+msgstr "Ništa"
+
+#: ../gramps/gen/utils/symbols.py:110
+msgid "Skull and crossbones"
+msgstr "Mrtvačka glava i prekrižene kosti"
+
+#: ../gramps/gen/utils/symbols.py:111
+msgid "Ankh"
+msgstr "Egipatski križ"
+
+#: ../gramps/gen/utils/symbols.py:112
+msgid "Orthodox cross"
+msgstr "Pravoslavni križ"
+
+#: ../gramps/gen/utils/symbols.py:113
+msgid "Chi rho"
+msgstr "Hi-ro"
+
+#: ../gramps/gen/utils/symbols.py:114
+msgid "Cross of Lorraine"
+msgstr "Lotarinški križ"
+
+#: ../gramps/gen/utils/symbols.py:115
+msgid "Cross of Jerusalem"
+msgstr "Križarski križ"
+
+#: ../gramps/gen/utils/symbols.py:116
+msgid "Star and crescent"
+msgstr "Zvijezda i polumjesec"
+
+#: ../gramps/gen/utils/symbols.py:117
+msgid "West Syriac cross"
+msgstr "Zapadno sirjački križ"
+
+#: ../gramps/gen/utils/symbols.py:118
+msgid "East Syriac cross"
+msgstr "Istočno sirjački križ"
+
+#: ../gramps/gen/utils/symbols.py:119
+msgid "Heavy Greek cross"
+msgstr "Debeli grčki križ"
+
+#: ../gramps/gen/utils/symbols.py:120
+msgid "Latin cross"
+msgstr "Latinski križ"
+
+#: ../gramps/gen/utils/symbols.py:121
+msgid "Shadowed White Latin cross"
+msgstr "Sjenčani bijeli latinski križ"
+
+#: ../gramps/gen/utils/symbols.py:122
+msgid "Maltese cross"
+msgstr "Malteški križ"
+
+#: ../gramps/gen/utils/symbols.py:123
+msgid "Star of David"
+msgstr "Davidova zvijezda"
+
+#: ../gramps/gen/utils/symbols.py:124
+msgid "Dead"
+msgstr "Mrtav/mrtva"
+
+#: ../gramps/gen/utils/unknown.py:153
+msgid "Unknown, created to replace a missing note object."
+msgstr "Nepoznato, stvoreno radi zamjene nedostajuće zabilješke."
+
+#: ../gramps/gen/utils/unknown.py:177
+#, python-format
+msgid "Unknown, was missing %(time)s (%(count)d)"
+msgstr "Nepoznato, nedostajalo je %(time)s (%(count)d)"
+
+#: ../gramps/gen/utils/unknown.py:198
+#, python-format
+msgid "Objects referenced by this note were missing in a file imported on %s."
+msgstr ""
+"Objekti s referencom na ovu zabilješku su nedostajali u datoteci, uvežene %s."
+
+#: ../gramps/gen/utils/win32locale.py:44
+msgid "Arabic"
+msgstr "Arapski"
+
+#: ../gramps/gen/utils/win32locale.py:46
+msgid "Bashkir"
+msgstr "Baškirski"
+
+#: ../gramps/gen/utils/win32locale.py:47
+msgid "Bulgarian"
+msgstr "Bugarski"
+
+#: ../gramps/gen/utils/win32locale.py:49
+msgid "Breton"
+msgstr "Bretonski"
+
+#: ../gramps/gen/utils/win32locale.py:50
+msgid "Catalan"
+msgstr "Katalonski"
+
+#: ../gramps/gen/utils/win32locale.py:51
+msgid "Czech"
+msgstr "Češki"
+
+#: ../gramps/gen/utils/win32locale.py:52
+msgid "Danish"
+msgstr "Danski"
+
+#: ../gramps/gen/utils/win32locale.py:53
+msgid "German"
+msgstr "Njemački"
+
+#: ../gramps/gen/utils/win32locale.py:54
+msgid "German (Austria)"
+msgstr "Njemački (Austrija)"
+
+#: ../gramps/gen/utils/win32locale.py:55
+msgid "Greek"
+msgstr "Grčki"
+
+#: ../gramps/gen/utils/win32locale.py:56
+msgid "English (USA)"
+msgstr "Engleski (SAD)"
+
+#: ../gramps/gen/utils/win32locale.py:57
+msgid "English"
+msgstr "Engleski"
+
+#: ../gramps/gen/utils/win32locale.py:59
+msgid "Esperanto"
+msgstr "Esperanto"
+
+#: ../gramps/gen/utils/win32locale.py:60
+msgid "Spanish"
+msgstr "Španjolski"
+
+#: ../gramps/gen/utils/win32locale.py:61
+msgid "Farsi"
+msgstr "Farsi"
+
+#: ../gramps/gen/utils/win32locale.py:62
+msgid "Finnish"
+msgstr "Finski"
+
+#: ../gramps/gen/utils/win32locale.py:63
+msgid "French"
+msgstr "Francuski"
+
+#: ../gramps/gen/utils/win32locale.py:65
+msgid "Gaelic"
+msgstr "Keltski"
+
+#: ../gramps/gen/utils/win32locale.py:66
+msgid "Galician"
+msgstr "Galicijski"
+
+#: ../gramps/gen/utils/win32locale.py:67
+msgid "Hebrew"
+msgstr "Hebrejski"
+
+#: ../gramps/gen/utils/win32locale.py:68
+msgid "Croatian"
+msgstr "Hrvatski"
+
+#: ../gramps/gen/utils/win32locale.py:69
+msgid "Hungarian"
+msgstr "Mađarski"
+
+#: ../gramps/gen/utils/win32locale.py:70
+msgid "Indonesian"
+msgstr "Indonezijski"
+
+#: ../gramps/gen/utils/win32locale.py:71
+msgid "Icelandic"
+msgstr "Islandski"
+
+#: ../gramps/gen/utils/win32locale.py:72
+msgid "Italian"
+msgstr "Talijanski"
+
+#: ../gramps/gen/utils/win32locale.py:73
+msgid "Japanese"
+msgstr "Japanski"
+
+#: ../gramps/gen/utils/win32locale.py:74
+msgid "Korean"
+msgstr "Korejski"
+
+#: ../gramps/gen/utils/win32locale.py:75
+msgid "Lithuanian"
+msgstr "Litvanski"
+
+#: ../gramps/gen/utils/win32locale.py:77
+msgid "Macedonian"
+msgstr "Makedonski"
+
+#: ../gramps/gen/utils/win32locale.py:78
+msgid "Norwegian Bokmal"
+msgstr "Norveški (bokmal)"
+
+#: ../gramps/gen/utils/win32locale.py:79
+msgid "Dutch"
+msgstr "Nizozemski"
+
+#: ../gramps/gen/utils/win32locale.py:80
+msgid "Norwegian Nynorsk"
+msgstr "Norveški/Ninorsk"
+
+#: ../gramps/gen/utils/win32locale.py:81
+msgid "Polish"
+msgstr "Poljski"
+
+#: ../gramps/gen/utils/win32locale.py:82
+msgid "Portuguese (Brazil)"
+msgstr "Portugalski (Brazil)"
+
+#: ../gramps/gen/utils/win32locale.py:83
+msgid "Portuguese (Portugal)"
+msgstr "Portugalski (Portugal)"
+
+#: ../gramps/gen/utils/win32locale.py:84
+msgid "Romanian"
+msgstr "Rumunjski"
+
+#: ../gramps/gen/utils/win32locale.py:85
+msgid "Russian"
+msgstr "Ruski"
+
+#: ../gramps/gen/utils/win32locale.py:86
+msgid "Slovak"
+msgstr "Slovački"
+
+#: ../gramps/gen/utils/win32locale.py:87
+msgid "Slovenian"
+msgstr "Slovenski"
+
+#: ../gramps/gen/utils/win32locale.py:88
+msgid "Albanian"
+msgstr "Albanski"
+
+#: ../gramps/gen/utils/win32locale.py:89
+msgid "Serbian"
+msgstr "Srpski"
+
+#: ../gramps/gen/utils/win32locale.py:90
+msgid "Swedish"
+msgstr "Švedski"
+
+#: ../gramps/gen/utils/win32locale.py:92
+msgid "Tamil"
+msgstr "Tamilski"
+
+#: ../gramps/gen/utils/win32locale.py:93
+msgid "Turkish"
+msgstr "Turski"
+
+#: ../gramps/gen/utils/win32locale.py:94
+msgid "Ukrainian"
+msgstr "Ukrajinski"
+
+#: ../gramps/gen/utils/win32locale.py:95
+msgid "Vietnamese"
+msgstr "Vijetnamski"
+
+#: ../gramps/gen/utils/win32locale.py:96
+msgid "Chinese (Simplified)"
+msgstr "Kineski (pojednostavljeni)"
+
+#: ../gramps/gen/utils/win32locale.py:97
+msgid "Chinese (Hong Kong)"
+msgstr "Kineski (Hong Kong)"
+
+#: ../gramps/gen/utils/win32locale.py:98
+msgid "Chinese (Traditional)"
+msgstr "Kineski (tradicionalni)"
+
+#: ../gramps/gui/configure.py:819 ../gramps/plugins/importer/importxml.py:325
+msgid "Media Object"
+msgstr "Medijski objekt"
+
+#: ../gramps/gui/editors/displaytabs/surnametab.py:82
+#: ../gramps/plugins/lib/libgedcom.py:754
+msgid "Origin"
+msgstr "Porijeklo"
+
+#: ../gramps/gui/plug/report/_reportdialog.py:561
+#: ../gramps/plugins/export/exportxml.py:161
+msgid "No directory"
+msgstr "Nema direktorija"
+
+#: ../gramps/gui/plug/report/_reportdialog.py:563
+#: ../gramps/plugins/export/exportxml.py:163
+#, python-format
+msgid ""
+"There is no directory %s.\n"
+"\n"
+"Please select another directory or create it."
+msgstr ""
+"Nema direktorija %s.\n"
+"\n"
+"Odaberi jedan drugi direktorij ili ga stvori."
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:26
+msgid "BSDDB"
+msgstr "BSDDB"
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:27
+msgid "_BSDDB Database"
+msgstr "_BSDDB baza podataka"
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:28
+msgid "Berkeley Software Distribution Database Backend"
+msgstr "Berkeley Software Distribution Database Backend"
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:27
+msgid "SQLite"
+msgstr "SQLite"
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:28
+msgid "_SQLite Database"
+msgstr "_SQLite baza podataka"
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:29
+msgid "SQLite Database"
+msgstr "SQLite baza podataka"
+
+#: ../gramps/plugins/db/dbapi/sqlite.py:66
+msgid "Database version"
+msgstr "Verzija baze podataka"
+
+#: ../gramps/plugins/db/dbapi/sqlite.py:67
+msgid "Database module location"
+msgstr "Mjesto za modul baze podataka"
+
+#: ../gramps/plugins/drawreport/timeline.py:323
+#: ../gramps/plugins/lib/libgedcom.py:8391
+msgid "No Date Information"
+msgstr "Nema podatka o datumu"
+
+#: ../gramps/plugins/export/exportgedcom.py:438
+msgid "Writing individuals"
+msgstr "Zapisivanje osoba"
+
+#: ../gramps/plugins/export/exportgedcom.py:866
+#: ../gramps/plugins/export/exportgedcom.py:1155
+#: ../gramps/plugins/export/exportgedcom.py:1255
+#: ../gramps/plugins/lib/libgedcom.py:4603
+#: ../gramps/plugins/lib/libgedcom.py:6401
+#: ../gramps/plugins/lib/libgedcom.py:7541
+msgid "FAX"
+msgstr "FAX"
+
+#: ../gramps/plugins/export/exportgedcom.py:880
+#: ../gramps/plugins/textreport/familygroup.py:682
+msgid "Writing families"
+msgstr "Zapisivanje obitelji"
+
+#: ../gramps/plugins/export/exportgedcom.py:1047
+msgid "Writing sources"
+msgstr "Zapisivanje izvora"
+
+#: ../gramps/plugins/export/exportgedcom.py:1088
+msgid "Writing notes"
+msgstr "Pisanje zabilješki"
+
+#: ../gramps/plugins/export/exportgedcom.py:1131
+msgid "Writing repositories"
+msgstr "Zapisivanje spremišta"
+
+#: ../gramps/plugins/export/exportgedcom.py:1257
+#: ../gramps/plugins/lib/libgedcom.py:6413
+msgid "EMAIL"
+msgstr "EMAIL"
+
+#: ../gramps/plugins/export/exportgedcom.py:1259
+#: ../gramps/plugins/lib/libgedcom.py:6425
+msgid "WWW"
+msgstr "WWW"
+
+#: ../gramps/plugins/export/exportgedcom.py:1529
+msgid "Writing media"
+msgstr "Zapisivanje medija"
+
+#: ../gramps/plugins/export/exportgedcom.py:1669
+msgid "GEDCOM Export failed"
+msgstr "Neuspio GEDCOM izvoz"
+
+#: ../gramps/plugins/export/exportpkg.py:212
+#: ../gramps/plugins/export/exportxml.py:150
+#: ../gramps/plugins/export/exportxml.py:174
+#: ../gramps/plugins/export/exportxml.py:195
+#, python-format
+msgid "Failure writing %s"
+msgstr "Greška pri zapisivanju %s"
+
+#: ../gramps/plugins/export/exportxml.py:152
+msgid ""
+"The database cannot be saved because you do not have permission to write to "
+"the directory. Please make sure you have write access to the directory and "
+"try again."
+msgstr ""
+"Baza podataka se ne može spremiti jer nemaš prava za pisanje u direktorij. "
+"Provjeri da li imaš pravo pisanja i pokušaj ponovo."
+
+#: ../gramps/plugins/export/exportxml.py:176
+msgid ""
+"The database cannot be saved because you do not have permission to write to "
+"the file. Please make sure you have write access to the file and try again."
+msgstr ""
+"Baza podataka se ne može spremiti jer nemaš prava za pisanje u datoteku. "
+"Provjeri da li imaš pravo pisanja i pokušaj ponovo."
+
+#: ../gramps/plugins/gramplet/statsgramplet.py:193
+#: ../gramps/plugins/importer/importxml.py:353
+#: ../gramps/plugins/textreport/summary.py:321
+#: ../gramps/plugins/webreport/statistics.py:157
+msgid "Media Objects"
+msgstr "Medijski objekti"
+
+#: ../gramps/plugins/importer/importcsv.py:158
+#: ../gramps/plugins/importer/importgedcom.py:142
+#: ../gramps/plugins/importer/importgedcom.py:158
+#: ../gramps/plugins/importer/importgeneweb.py:176
+#: ../gramps/plugins/importer/importgeneweb.py:182
+#: ../gramps/plugins/importer/importvcard.py:83
+#: ../gramps/plugins/importer/importvcard.py:86
+#, python-format
+msgid "%s could not be opened\n"
+msgstr "nije bilo moguće otvoriti %s\n"
+
+#: ../gramps/plugins/importer/importcsv.py:160
+#: ../gramps/plugins/importer/importgedcom.py:169
+#: ../gramps/plugins/importer/importgeneweb.py:185
+#: ../gramps/plugins/importer/importprogen.py:218
+#: ../gramps/plugins/importer/importvcard.py:90
+msgid "Results"
+msgstr "Rezultati"
+
+#: ../gramps/plugins/importer/importcsv.py:160
+#: ../gramps/plugins/importer/importgedcom.py:169
+#: ../gramps/plugins/importer/importgeneweb.py:185
+#: ../gramps/plugins/importer/importprogen.py:218
+#: ../gramps/plugins/importer/importvcard.py:90
+msgid "done"
+msgstr "gotovo"
+
+#: ../gramps/plugins/importer/importcsv.py:550
+#: ../gramps/plugins/importer/importgeneweb.py:301
+#: ../gramps/plugins/importer/importvcard.py:267
+#, python-brace-format
+msgid "Import Complete: {number_of} second"
+msgid_plural "Import Complete: {number_of} seconds"
+msgstr[0] "Uvoz završen za: {number_of} sekundu"
+msgstr[1] "Uvoz završen za: {number_of} sekunde"
+msgstr[2] "Uvoz završen za: {number_of} sekundi"
+
+#: ../gramps/plugins/importer/importgedcom.py:146
+msgid "Invalid GEDCOM file"
+msgstr "Neispravna GEDCOM datoteka"
+
+#: ../gramps/plugins/importer/importgedcom.py:147
+#, python-format
+msgid "%s could not be imported"
+msgstr "Nije bilo moguće uvesti %s"
+
+#: ../gramps/plugins/importer/importgedcom.py:165
+msgid "Error reading GEDCOM file"
+msgstr "Greška prilikom čitanja GEDCOM datoteke"
+
+#: ../gramps/plugins/importer/importgeneweb.py:101
+msgid "Accomplishment"
+msgstr "Dostignuće"
+
+#: ../gramps/plugins/importer/importgeneweb.py:102
+msgid "Acquisition"
+msgstr "Akvizicija"
+
+#: ../gramps/plugins/importer/importgeneweb.py:103
+msgid "Adhesion"
+msgstr "Adhezijski ugovor"
+
+#: ../gramps/plugins/importer/importgeneweb.py:104
+#: ../gramps/plugins/importer/importgeneweb.py:116
+msgid "Award"
+msgstr "Nagrada"
+
+#: ../gramps/plugins/importer/importgeneweb.py:110
+msgid "Change Name"
+msgstr "Promjena imena"
+
+#: ../gramps/plugins/importer/importgeneweb.py:111
+#: ../gramps/plugins/lib/libgedcom.py:739
+msgid "Circumcision"
+msgstr "Obrezivanje"
+
+#: ../gramps/plugins/importer/importgeneweb.py:115
+msgid "Military Demobilisation"
+msgstr "Vojna demobilizacija"
+
+#: ../gramps/plugins/importer/importgeneweb.py:121
+msgid "Dotation"
+msgstr "Donacija"
+
+#: ../gramps/plugins/importer/importgeneweb.py:122
+#: ../gramps/plugins/lib/libgedcom.py:745
+msgid "Excommunication"
+msgstr "Ekskomunikacija"
+
+#: ../gramps/plugins/importer/importgeneweb.py:124
+msgid "LDS Family Link"
+msgstr "CIK obiteljska poveznica"
+
+#: ../gramps/plugins/importer/importgeneweb.py:125
+#: ../gramps/plugins/lib/libgedcom.py:747
+msgid "Funeral"
+msgstr "Pogreb"
+
+#: ../gramps/plugins/importer/importgeneweb.py:127
+msgid "Hospitalisation"
+msgstr "Bolničko liječenje"
+
+#: ../gramps/plugins/importer/importgeneweb.py:128
+msgid "Illness"
+msgstr "Bolest"
+
+#: ../gramps/plugins/importer/importgeneweb.py:130
+msgid "List Passenger"
+msgstr "Popis putnika"
+
+#: ../gramps/plugins/importer/importgeneweb.py:131
+msgid "Military Distinction"
+msgstr "Vojno odlikovanje"
+
+#: ../gramps/plugins/importer/importgeneweb.py:132
+msgid "Militaty Mobilisation"
+msgstr "Vojna mobilizacija"
+
+#: ../gramps/plugins/importer/importgeneweb.py:133
+msgid "Military Promotion"
+msgstr "Vojno unapređenje"
+
+#: ../gramps/plugins/importer/importgeneweb.py:142
+msgid "LDS Seal to child"
+msgstr "CIK vječno vezanje s djetetom"
+
+#: ../gramps/plugins/importer/importgeneweb.py:146
+msgid "Sold property"
+msgstr "Prodano vlasništvo"
+
+#: ../gramps/plugins/importer/importgeneweb.py:153
+msgid "No mention"
+msgstr "Nije spomenuto"
+
+#: ../gramps/plugins/importer/importgeneweb.py:156
+msgid "Separated"
+msgstr "Rastavljeni"
+
+#: ../gramps/plugins/importer/importgeneweb.py:221
+msgid "GeneWeb import"
+msgstr "GeneWeb uvoz"
+
+#: ../gramps/plugins/importer/importgeneweb.py:975
+#, python-brace-format
+msgid "Invalid date {date} in {gw_snippet}, preserving date as text."
+msgstr "Neispravan datum {date} u {gw_snippet}, datum je očuvan kao tekst."
+
+#: ../gramps/plugins/importer/importgrdb.py:64
+#: ../gramps/plugins/importer/importprogen.py:210
+#: ../gramps/plugins/importer/importxml.py:521
+#: ../gramps/plugins/importer/importxml.py:524
+#, python-format
+msgid "%s could not be opened"
+msgstr "Nije bilo moguće otvoriti %s"
+
+#: ../gramps/plugins/importer/importxml.py:150
+#: ../gramps/plugins/tool/eventnames.py:140
+#, python-format
+msgid "%(event_name)s of %(family)s"
+msgstr "%(event_name)s od %(family)s"
+
+#: ../gramps/plugins/importer/importxml.py:152
+#: ../gramps/plugins/tool/eventnames.py:142
+#, python-format
+msgid "%(event_name)s of %(person)s"
+msgstr "%(event_name)s od %(person)s"
+
+#: ../gramps/plugins/importer/importxml.py:209
+#: ../gramps/plugins/importer/importxml.py:216
+#, python-format
+msgid "Error reading %s"
+msgstr "Greška u čitanju %s"
+
+#: ../gramps/plugins/importer/importxml.py:220
+msgid "The file is probably either corrupt or not a valid Gramps database."
+msgstr ""
+"Datoteka je ili oštećena ili se radi o neispravnoj Gramps bazi podataka."
+
+#: ../gramps/plugins/importer/importxml.py:332
+#, python-brace-format
+msgid "  {id1} - {text} with {id2}"
+msgstr "  {id1} – {text} sa {id2}"
+
+#: ../gramps/plugins/importer/importxml.py:340
+#, python-brace-format
+msgid "  {obj} {id1} with {id2}"
+msgstr "  {obj} {id1} sa {id2}"
+
+#: ../gramps/plugins/importer/importxml.py:351
+#: ../gramps/plugins/quickview/filterbyname.py:127
+#: ../gramps/plugins/quickview/filterbyname.py:192
+#: ../gramps/plugins/view/sourceview.py:127
+#: ../gramps/plugins/view/view.gpr.py:283
+#: ../gramps/plugins/view/view.gpr.py:291
+#: ../gramps/plugins/view/view.gpr.py:324
+#: ../gramps/plugins/webreport/basepage.py:864
+#: ../gramps/plugins/webreport/basepage.py:1324
+#: ../gramps/plugins/webreport/basepage.py:1522
+#: ../gramps/plugins/webreport/basepage.py:1662
+#: ../gramps/plugins/webreport/basepage.py:2063
+#: ../gramps/plugins/webreport/basepage.py:2127
+#: ../gramps/plugins/webreport/basepage.py:2264
+#: ../gramps/plugins/webreport/person.py:1642
+#: ../gramps/plugins/webreport/source.py:151
+#: ../gramps/plugins/webreport/source.py:354
+#: ../gramps/plugins/webreport/updates.py:134
+msgid "Sources"
+msgstr "Izvori"
+
+#: ../gramps/plugins/importer/importxml.py:360
+msgid "Number of new objects imported:"
+msgstr "Broj novo uvezenih objekata:"
+
+#: ../gramps/plugins/importer/importxml.py:375
+#, python-format
+msgid ""
+"\n"
+"The imported file was not self-contained.\n"
+"To correct for that, %(new)d objects were created and\n"
+"their typifying attribute was set to 'Unknown'.\n"
+"The breakdown per category is depicted by the\n"
+"number in parentheses. Where possible these\n"
+"'Unknown' objects are referenced by note %(unknown)s."
+msgstr ""
+"\n"
+"Uvezena datoteka nije potpuna.\n"
+"U sklopu ispravljanja, %(new)d objekata je stvoreno, a\n"
+"njihova tipizirana svojstva su postavljena na „Nepoznato”.\n"
+"Raspodjela na kategorije je prikazana brojem u zagradama.\n"
+"Gdjegod moguće, objekti s oznakom „Nepoznato” su\n"
+"referencirani bilješkom %(unknown)s."
+
+#: ../gramps/plugins/importer/importxml.py:387
+msgid ""
+"\n"
+"Media objects with relative paths have been\n"
+"imported. These paths are considered relative to\n"
+"the media directory you can set in the preferences,\n"
+"or, if not set, relative to the user's directory."
+msgstr ""
+"\n"
+"Medijski objekti s relativnom stazom su uvezeni.\n"
+"Ove staze su relativne prema medijskom direktoriju\n"
+"kojeg možeš odrediti u postavkama, ili ako nije\n"
+"određen, su relativne prema korisničkom direktoriju."
+
+#: ../gramps/plugins/importer/importxml.py:399
+msgid ""
+"\n"
+"Objects that are candidates to be merged:"
+msgstr ""
+"\n"
+"Objekti, koji su kandidati za spajanje:"
+
+#: ../gramps/plugins/importer/importxml.py:906
+#: ../gramps/plugins/importer/importxml.py:1443
+#: ../gramps/plugins/importer/importxml.py:1736
+#: ../gramps/plugins/importer/importxml.py:2168
+msgid "The Gramps Xml you are trying to import is malformed."
+msgstr "Gramps Xml koji pokušavaš uvesti nije pravilnog oblika."
+
+#: ../gramps/plugins/importer/importxml.py:907
+msgid "Attributes that link the data together are missing."
+msgstr "Svojstva koja povezuju podatke nedostaju."
+
+#: ../gramps/plugins/importer/importxml.py:1052
+msgid "Gramps XML import"
+msgstr "Gramps XML uvoz"
+
+#: ../gramps/plugins/importer/importxml.py:1089
+msgid "Could not change media path"
+msgstr "Nije bilo moguće promijeniti stazu do medija"
+
+#: ../gramps/plugins/importer/importxml.py:1091
+#, python-format
+msgid ""
+"The opened file has media path %s, which conflicts with the media path of "
+"the Family Tree you import into. The original media path has been retained. "
+"Copy the files to a correct directory or change the media path in the "
+"Preferences."
+msgstr ""
+"Staza otvorene datoteke %s kosi se sa stazom medija rodoslova, u koji "
+"uvoziš. Zadržana je originalna staza medija. Kopiraj datoteke u ispravni "
+"direktorij ili promijeni stazu medija u postavkama."
+
+#: ../gramps/plugins/importer/importxml.py:1153
+msgid ""
+"The .gramps file you are importing does not contain information about the "
+"version of Gramps with, which it was produced.\n"
+"\n"
+"The file will not be imported."
+msgstr ""
+".gramps datoteka koju pokušavaš uvesti, ne sadrži podatke o Gramps verziji s "
+"kojom je stvorena.\n"
+"\n"
+"Datoteka se neće uvesti."
+
+#: ../gramps/plugins/importer/importxml.py:1157
+msgid "Import file misses Gramps version"
+msgstr "Datoteka za uvoz ne sadrži podatak o Gramps verziji"
+
+#: ../gramps/plugins/importer/importxml.py:1160
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(newer)s of Gramps, "
+"while you are running an older version %(older)s. The file will not be "
+"imported. Please upgrade to the latest version of Gramps and try again."
+msgstr ""
+".gramps datoteka koju pokušavaš uvesti je stvorena s Gramps verzijom "
+"%(newer)s. Ti koristiš stariju verziju %(older)s. Datoteka se neće uvesti. "
+"Nadogradi Gramps na najnoviju verziju i pokušaj ponovo."
+
+#: ../gramps/plugins/importer/importxml.py:1169
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(oldgramps)s of "
+"Gramps, while you are running a more recent version %(newgramps)s.\n"
+"\n"
+"The file will not be imported. Please use an older version of Gramps that "
+"supports version %(xmlversion)s of the xml.\n"
+"See\n"
+"  %(gramps_wiki_xml_url)s\n"
+" for more info."
+msgstr ""
+".gramps datoteka koju pokušavaš uvesti je stvorena s Gramps verzijom "
+"%(oldgramps)s. Ti koristiš noviju verziju %(newgramps)s.\n"
+"\n"
+"Datoteka se neće uvesti. Koristi stariju Gramps verziju, koja podržava "
+"verziju %(xmlversion)s xml formata.\n"
+"Za detaljne informacije, pogledaj\n"
+"  %(gramps_wiki_xml_url)s."
+
+#: ../gramps/plugins/importer/importxml.py:1181
+msgid "The file will not be imported"
+msgstr "Datoteka se neće uvesti"
+
+#: ../gramps/plugins/importer/importxml.py:1184
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(oldgramps)s of "
+"Gramps, while you are running a much more recent version %(newgramps)s.\n"
+"\n"
+"Ensure after import everything is imported correctly. In the event of "
+"problems, please submit a bug and use an older version of Gramps in the "
+"meantime to import this file, which is version %(xmlversion)s of the xml.\n"
+"See\n"
+"  %(gramps_wiki_xml_url)s\n"
+"for more info."
+msgstr ""
+".gramps datoteka koju pokušavaš uvesti je stvorena s Gramps verzijom "
+"%(oldgramps)s. Ti koristiš noviju verziju %(newgramps)s.\n"
+"\n"
+"Provjeri ispravnost i cjelovitost uvezenih podataka. U slučaju problema "
+"prijavi grešku, a u međuvremenu koristi stariju verziju Grampsa za uvoz "
+"podataka, a to je verzija %(xmlversion)s xml formata.\n"
+"Za detaljne informacije, pogledaj\n"
+"  %(gramps_wiki_xml_url)s."
+
+#: ../gramps/plugins/importer/importxml.py:1198
+msgid "Old xml file"
+msgstr "Stara XML datoteka"
+
+#: ../gramps/plugins/importer/importxml.py:1356
+#: ../gramps/plugins/importer/importxml.py:2935
+#, python-format
+msgid "Witness name: %s"
+msgstr "Ime svjedoka: %s"
+
+#: ../gramps/plugins/importer/importxml.py:1444
+msgid "Any event reference must have a 'hlink' attribute."
+msgstr "Svaka referenca događaja mora imati „hlink” svojstvo."
+
+#: ../gramps/plugins/importer/importxml.py:1737
+msgid "Any person reference must have a 'hlink' attribute."
+msgstr "Svaka referenca osobe mora imati „hlink” svojstvo."
+
+#: ../gramps/plugins/importer/importxml.py:1929
+#, python-format
+msgid ""
+"Your Family Tree groups name \"%(key)s\" together with \"%(parent)s\", did "
+"not change this grouping to \"%(value)s\"."
+msgstr ""
+"Grupno ime „%(key)s” zajedno sa „%(parent)s” nije promijenilo ovo grupiranje "
+"u „%(value)s”."
+
+#: ../gramps/plugins/importer/importxml.py:1932
+msgid "Gramps ignored a name grouping"
+msgstr "Gramps je zanemario grupiranje po imenu"
+
+#: ../gramps/plugins/importer/importxml.py:1996
+msgid "Unknown when imported"
+msgstr "Nepoznato pri uvozu"
+
+#: ../gramps/plugins/importer/importxml.py:2169
+msgid "Any note reference must have a 'hlink' attribute."
+msgstr "Svaka referenca zabilješke mora imati „hlink” svojstvo."
+
+#: ../gramps/plugins/importer/importxml.py:2750
+#, python-brace-format
+msgid "Invalid date {date} in XML {xml}, preserving XML as text"
+msgstr "Neispravan datum {date} u XML-u {xml}, XML se čuva kao tekst"
+
+#: ../gramps/plugins/importer/importxml.py:2804
+#, python-format
+msgid "Witness comment: %s"
+msgstr "Komentar svjedoka: %s"
+
+#: ../gramps/plugins/importer/importxml.py:3487
+#, python-format
+msgctxt "father"
+msgid ""
+"Error: family '%(family)s' father '%(father)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+"Greška: obitelj „%(family)s” otac „%(father)s” ne upućuje na obitelj. "
+"Referenca je dodana."
+
+#: ../gramps/plugins/importer/importxml.py:3509
+#, python-format
+msgctxt "mother"
+msgid ""
+"Error: family '%(family)s' mother '%(mother)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+"Greška: obitelj „%(family)s” majka „%(mother)s” ne upućuje na obitelj. "
+"Referenca je dodana."
+
+#: ../gramps/plugins/importer/importxml.py:3537
+#, python-format
+msgctxt "child"
+msgid ""
+"Error: family '%(family)s' child '%(child)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+"Greška: obitelj „%(family)s” dijete „%(child)s” ne upućuje na obitelj. "
+"Referenca je dodana."
+
+#: ../gramps/plugins/lib/libgedcom.py:740
+msgid "Common Law Marriage"
+msgstr "Nezakoniti brak"
+
+#: ../gramps/plugins/lib/libgedcom.py:741
+#: ../gramps/plugins/tool/dateparserdisplaytest.py:326
+#: ../gramps/plugins/webreport/narrativeweb.py:2119
+#: ../gramps/plugins/webreport/webcal.py:1836
+msgid "Destination"
+msgstr "Odredište"
+
+#: ../gramps/plugins/lib/libgedcom.py:742
+msgid "DNA"
+msgstr "DNK"
+
+#: ../gramps/plugins/lib/libgedcom.py:743
+msgid "Cause of Death"
+msgstr "Uzrok smrti"
+
+#: ../gramps/plugins/lib/libgedcom.py:744
+msgid "Employment"
+msgstr "Zaposlenje"
+
+#: ../gramps/plugins/lib/libgedcom.py:746
+msgid "Eye Color"
+msgstr "Boja očiju"
+
+#: ../gramps/plugins/lib/libgedcom.py:748
+msgid "Height"
+msgstr "Visina"
+
+#: ../gramps/plugins/lib/libgedcom.py:749
+msgid "Initiatory (LDS)"
+msgstr "Inicijacija (CIK)"
+
+#: ../gramps/plugins/lib/libgedcom.py:750
+msgid "Military ID"
+msgstr "ID vojne službe"
+
+#: ../gramps/plugins/lib/libgedcom.py:751
+msgid "Mission (LDS)"
+msgstr "Misija (CIK)"
+
+#: ../gramps/plugins/lib/libgedcom.py:752
+msgid "Namesake"
+msgstr "Imenjak"
+
+#: ../gramps/plugins/lib/libgedcom.py:753
+msgid "Ordinance"
+msgstr "Obred"
+
+#: ../gramps/plugins/lib/libgedcom.py:755
+msgid "Separation"
+msgstr "Rastava"
+
+#: ../gramps/plugins/lib/libgedcom.py:756
+msgid "Weight"
+msgstr "Težina"
+
+#: ../gramps/plugins/lib/libgedcom.py:1020
+msgid "Line ignored "
+msgstr "Redak je zanemaren "
+
+#: ../gramps/plugins/lib/libgedcom.py:1878
+#, python-format
+msgid "Illegal character%s"
+msgstr "Nedopušteni slovni znak%s"
+
+#: ../gramps/plugins/lib/libgedcom.py:2166
+msgid "Your GEDCOM file is corrupted. It appears to have been truncated."
+msgstr "Tvoja GEDCOM datoteka je oštećena. Čini se da je skraćena."
+
+#: ../gramps/plugins/lib/libgedcom.py:2258
+#, python-format
+msgid "Import from GEDCOM (%s)"
+msgstr "Uvoz iz GEDCOM (%s)"
+
+#: ../gramps/plugins/lib/libgedcom.py:3109
+#: ../gramps/plugins/lib/libgedcom.py:3574
+msgid "GEDCOM import"
+msgstr "GEDCOM Uvoz"
+
+#: ../gramps/plugins/lib/libgedcom.py:3135
+msgid "GEDCOM import report: No errors detected"
+msgstr "Izvještaj GEDCOM uvoza: Nisu otkrivene greške"
+
+#: ../gramps/plugins/lib/libgedcom.py:3138
+#, python-format
+msgid "GEDCOM import report: %s errors detected"
+msgstr "Izvještaj GEDCOM uvoza: Broj otkrivenih grešaka: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:3464
+#: ../gramps/plugins/lib/libgedcom.py:3488
+#: ../gramps/plugins/lib/libgedcom.py:3501
+msgid "Line ignored as not understood"
+msgstr "Redak je zanemaren, jer nije razumljiv"
+
+#: ../gramps/plugins/lib/libgedcom.py:3490
+msgid "Tag recognized but not supported"
+msgstr "Oznaka je prepoznata, ali nije podržana"
+
+#: ../gramps/plugins/lib/libgedcom.py:3526
+msgid "Skipped subordinate line"
+msgstr "Podređen redak je preskočen"
+
+#: ../gramps/plugins/lib/libgedcom.py:3563
+msgid "Records not imported into "
+msgstr "Podaci koji nisu uveženi u "
+
+#: ../gramps/plugins/lib/libgedcom.py:3606
+#, python-format
+msgid ""
+"Error: %(msg)s  '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. "
+"Record synthesised"
+msgstr ""
+"Greška: %(msg)s „%(gramps_id)s” (učitano kao @%(xref)s@) nije u unosu "
+"GEDCOM. Zapis je sintetiziran"
+
+#: ../gramps/plugins/lib/libgedcom.py:3623
+#, python-format
+msgid ""
+"Error: %(msg)s '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. "
+"Record with typifying attribute 'Unknown' created"
+msgstr ""
+"Greška: %(msg)s „%(gramps_id)s” (unos kao @%(xref)s@) nije u unosu GEDCOM. "
+"Stvoren je zapis s tipiziranim svojstvom „Nepoznato”"
+
+#: ../gramps/plugins/lib/libgedcom.py:3703
+#, python-format
+msgid ""
+"Error: family '%(family)s' (input as @%(orig_family)s@) person %(person)s "
+"(input as %(orig_person)s) is not a member of the referenced family. Family "
+"reference removed from person"
+msgstr ""
+"Greška: obitelj „%(family)s” (učitano kao @%(orig_family)s@) osoba "
+"%(person)s (učitano kao %(orig_person)s) nije član referencirane obitelji. "
+"Obiteljska referenca je uklonjena od osobe"
+
+#: ../gramps/plugins/lib/libgedcom.py:3791
+#, python-format
+msgid ""
+"\n"
+"The imported file was not self-contained.\n"
+"To correct for that, %(new)d objects were created and\n"
+"their typifying attribute was set to 'Unknown'.\n"
+"Where possible these 'Unknown' objects are \n"
+"referenced by note %(unknown)s.\n"
+msgstr ""
+"\n"
+"Uvezena datoteka nije cjelokupna.\n"
+"U sklopu ispravljanja, %(new)d objekata je stvoreno, a\n"
+"njihova tipizirana svojstva su postavljeni na „Nepoznato”.\n"
+"Gdjegod moguće, objekti s oznakom „Nepoznato” su \n"
+"referencirani zabilješkom %(unknown)s.\n"
+
+#: ../gramps/plugins/lib/libgedcom.py:3871
+#, python-format
+msgid "ADDR element ignored '%s'"
+msgstr "ADDR element zanemaren „%s”"
+
+#: ../gramps/plugins/lib/libgedcom.py:3891
+msgid "TRLR (trailer)"
+msgstr "TRLR (trejler)"
+
+#: ../gramps/plugins/lib/libgedcom.py:3920
+msgid "(Submitter):"
+msgstr "(Podnositelj):"
+
+#: ../gramps/plugins/lib/libgedcom.py:3945
+#: ../gramps/plugins/lib/libgedcom.py:7795
+msgid "GEDCOM data"
+msgstr "GEDCOM podaci"
+
+#: ../gramps/plugins/lib/libgedcom.py:3990
+msgid "Unknown tag"
+msgstr "Nepoznata oznaka"
+
+#: ../gramps/plugins/lib/libgedcom.py:3992
+#: ../gramps/plugins/lib/libgedcom.py:4006
+#: ../gramps/plugins/lib/libgedcom.py:4010
+#: ../gramps/plugins/lib/libgedcom.py:4030
+msgid "Top Level"
+msgstr "Najviša razina"
+
+#: ../gramps/plugins/lib/libgedcom.py:4106
+#, python-format
+msgid "INDI (individual) Gramps ID %s"
+msgstr "INDI (osoba) Gramps ID %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:4233
+msgid "Empty Alias <NAME PERSONAL> ignored"
+msgstr "Prazni alias <OSOBNO IME> se zanemaruje"
+
+#: ../gramps/plugins/lib/libgedcom.py:5489
+#, python-format
+msgid "FAM (family) Gramps ID %s"
+msgstr "FAM (obitelj) Gramps ID %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:5860
+#: ../gramps/plugins/lib/libgedcom.py:7230
+msgid "Filename omitted"
+msgstr "Datoteka izostavljena"
+
+#: ../gramps/plugins/lib/libgedcom.py:5895
+#: ../gramps/plugins/lib/libgedcom.py:7285
+#, python-format
+msgid "Could not import %s"
+msgstr "Nije bilo moguće uvesti %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:5961
+#: ../gramps/plugins/lib/libgedcom.py:7370
+msgid "Media-Type"
+msgstr "Vrsta medija"
+
+#: ../gramps/plugins/lib/libgedcom.py:5985
+#: ../gramps/plugins/lib/libgedcom.py:7274
+msgid "Multiple FILE in a single OBJE ignored"
+msgstr "Višestruki FILE u jednom OBJE se zanemaruje"
+
+#: ../gramps/plugins/lib/libgedcom.py:6125
+msgid "A second PLAC ignored"
+msgstr "Jedan drugi PLAC se zanemaruje"
+
+#: ../gramps/plugins/lib/libgedcom.py:6263
+msgid "Detail"
+msgstr "Detalj"
+
+#: ../gramps/plugins/lib/libgedcom.py:6279
+msgid "Location already populated; ADDR ignored"
+msgstr "Lokacija je već popunjena; ADDR se zanemaruje"
+
+#: ../gramps/plugins/lib/libgedcom.py:6681
+#: ../gramps/plugins/lib/libgedcom.py:7578
+msgid "Warn: ADDR overwritten"
+msgstr "Upozorenje: ADDR prepisan"
+
+#: ../gramps/plugins/lib/libgedcom.py:6844
+msgid "Citation Justification"
+msgstr "Poravnanje citata"
+
+#: ../gramps/plugins/lib/libgedcom.py:6882
+msgid "REFN ignored"
+msgstr "REFN je zanemareno"
+
+#: ../gramps/plugins/lib/libgedcom.py:6981
+#, python-format
+msgid "No title - ID %s"
+msgstr "Bez naslova – ID %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:6986
+#, python-format
+msgid "SOUR (source) Gramps ID %s"
+msgstr "SOUR (izvor) Gramps ID %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7248
+#, python-format
+msgid "OBJE (multi-media object) Gramps ID %s"
+msgstr "OBJE (multimedijski objekt) Gramps ID %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7467
+#, python-format
+msgid "REPO (repository) Gramps ID %s"
+msgstr "REPO (spremište) Gramps ID %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7528
+#: ../gramps/plugins/lib/libgedcom.py:8550
+msgid "Only one phone number supported"
+msgstr "Podržava se samo jedan telefonski broj"
+
+#: ../gramps/plugins/lib/libgedcom.py:7713
+msgid "HEAD (header)"
+msgstr "HEAD (zaglavlje)"
+
+#: ../gramps/plugins/lib/libgedcom.py:7734
+msgid "Approved system identification"
+msgstr "Odobrena indentifikacija sustava"
+
+#: ../gramps/plugins/lib/libgedcom.py:7745
+msgid "Generated By"
+msgstr "Generirano sa"
+
+#: ../gramps/plugins/lib/libgedcom.py:7761
+msgid "Name of software product"
+msgstr "Ime programa"
+
+#: ../gramps/plugins/lib/libgedcom.py:7775
+msgid "Version number of software product"
+msgstr "Verzija programa"
+
+#: ../gramps/plugins/lib/libgedcom.py:7793
+#, python-format
+msgid "Business that produced the product: %s"
+msgstr "Tvrtka koja je proizvela proizvod: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7814
+msgid "Name of source data"
+msgstr "Ime izvora podataka"
+
+#: ../gramps/plugins/lib/libgedcom.py:7830
+msgid "Copyright of source data"
+msgstr "Autorsko pravo izvora podataka"
+
+#: ../gramps/plugins/lib/libgedcom.py:7847
+msgid "Publication date of source data"
+msgstr "Datum objave izvora podataka"
+
+#: ../gramps/plugins/lib/libgedcom.py:7861
+#, python-format
+msgid "Import from %s"
+msgstr "Uvezi iz %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7900
+msgid "Submission record identifier"
+msgstr "Identifikator prijavljenog zapisa"
+
+#: ../gramps/plugins/lib/libgedcom.py:7913
+msgid "Language of GEDCOM text"
+msgstr "Jezik GEDCOM teksta"
+
+#: ../gramps/plugins/lib/libgedcom.py:7936
+#, python-format
+msgid ""
+"Import of GEDCOM file %(filename)s with DEST=%(by)s, could cause errors in "
+"the resulting database!"
+msgstr ""
+"Uvoz GEDCOM datoteke %(filename)s sa DEST=%(by)s, može prouzročiti greške u "
+"rezultirajućoj bazi podataka!"
+
+#: ../gramps/plugins/lib/libgedcom.py:7940
+msgid "Look for nameless events."
+msgstr "Traži bezimene događaje."
+
+#: ../gramps/plugins/lib/libgedcom.py:7964
+msgid "Character set"
+msgstr "Skup znakova"
+
+#: ../gramps/plugins/lib/libgedcom.py:7969
+msgid "Character set and version"
+msgstr "Skup znakova i verzija"
+
+#: ../gramps/plugins/lib/libgedcom.py:7986
+msgid "GEDCOM version not supported"
+msgstr "GEDCOM verzija nije podržana"
+
+#: ../gramps/plugins/lib/libgedcom.py:7989
+msgid "GEDCOM version"
+msgstr "GEDCOM verzija"
+
+#: ../gramps/plugins/lib/libgedcom.py:7998
+msgid "GEDCOM FORM should be in uppercase"
+msgstr "GEDCOM FORM treba pisati velikim slovima"
+
+#: ../gramps/plugins/lib/libgedcom.py:8000
+msgid "GEDCOM FORM not supported"
+msgstr "GEDCOM FORM se ne podržava"
+
+#: ../gramps/plugins/lib/libgedcom.py:8003
+msgid "GEDCOM form"
+msgstr "GEDCOM oblik"
+
+#: ../gramps/plugins/lib/libgedcom.py:8054
+msgid "Creation date of GEDCOM"
+msgstr "Datum izrade za GEDCOM"
+
+#: ../gramps/plugins/lib/libgedcom.py:8059
+msgid "Creation date and time of GEDCOM"
+msgstr "Datum i vrijeme izrade za GEDCOM"
+
+#: ../gramps/plugins/lib/libgedcom.py:8101
+#: ../gramps/plugins/lib/libgedcom.py:8145
+msgid "Empty note ignored"
+msgstr "Prazna zabilješka je zanemarena"
+
+#: ../gramps/plugins/lib/libgedcom.py:8162
+#, python-format
+msgid "NOTE Gramps ID %s"
+msgstr "ZABILJEŠKA Gramps ID %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:8217
+msgid "Submission: Submitter"
+msgstr "Prijava: podnositelj"
+
+#: ../gramps/plugins/lib/libgedcom.py:8219
+msgid "Submission: Family file"
+msgstr "Prijava: obiteljski zapis"
+
+#: ../gramps/plugins/lib/libgedcom.py:8221
+msgid "Submission: Temple code"
+msgstr "Prijava: oznaka hrama"
+
+#: ../gramps/plugins/lib/libgedcom.py:8223
+msgid "Submission: Generations of ancestors"
+msgstr "Prijava: generacije predaka"
+
+#: ../gramps/plugins/lib/libgedcom.py:8225
+msgid "Submission: Generations of descendants"
+msgstr "Prijava: generacije potomaka"
+
+#: ../gramps/plugins/lib/libgedcom.py:8227
+msgid "Submission: Ordinance process flag"
+msgstr "Prijava: procesijska zastava obreda"
+
+#: ../gramps/plugins/lib/libgedcom.py:8488
+msgid "Invalid temple code"
+msgstr "Neispravna oznaka hrama"
+
+#: ../gramps/plugins/lib/libgedcom.py:8586
+msgid ""
+"Your GEDCOM file is corrupted. The file appears to be encoded using the "
+"UTF16 character set, but is missing the BOM marker."
+msgstr ""
+"Tvoja je GEDCOM datoteka oštećena. Čini se da datoteka koristi UTF-16 "
+"kodirani skup znakova, ali joj nedostaju BOM oznake."
+
+#: ../gramps/plugins/lib/libgedcom.py:8590
+msgid "Your GEDCOM file is empty."
+msgstr "Tvoja je GEDCOM datoteka prazna."

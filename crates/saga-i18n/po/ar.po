@@ -28,6 +28,18 @@ msgstr ""
 "X-Source-Language: C\n"
 "X-Poedit-SourceCharset: utf-8\n"
 
+#: ../data/org.gramps_project.Gramps.metainfo.xml.in:38
+#: ../gramps/plugins/importer/importxml.py:349
+#: ../gramps/plugins/quickview/filterbyname.py:95
+#: ../gramps/plugins/quickview/filterbyname.py:160
+#: ../gramps/plugins/textreport/tagreport.py:155
+#: ../gramps/plugins/view/view.gpr.py:209
+#: ../gramps/plugins/view/view.gpr.py:218
+#: ../gramps/plugins/view/view.gpr.py:226
+#: ../gramps/plugins/webreport/updates.py:106
+msgid "People"
+msgstr "أشخاص"
+
 #: ../data/org.gramps_project.Gramps.metainfo.xml.in:46
 #: ../gramps/gen/lib/person.py:186 ../gramps/gui/clipboard.py:729
 #: ../gramps/gui/configure.py:774 ../gramps/gui/editors/editlink.py:99
@@ -1148,6 +1160,410 @@ msgstr "فارسي"
 #, fuzzy
 msgid "Sat"
 msgstr "ولاية"
+
+#: ../gramps/gen/db/base.py:1823 ../gramps/gui/widgets/fanchart.py:2310
+msgid "Add child to family"
+msgstr "إضافة ابن للعائلة"
+
+#: ../gramps/gen/db/base.py:1836 ../gramps/gen/db/base.py:1842
+msgid "Remove child from family"
+msgstr "إزالة ابن من العائلة"
+
+#: ../gramps/gen/db/base.py:1921 ../gramps/gen/db/base.py:1925
+msgid "Remove Family"
+msgstr "إزالة عائلة"
+
+#: ../gramps/gen/db/base.py:1964
+msgid "Remove father from family"
+msgstr "إزالة أب من العائلة"
+
+#: ../gramps/gen/db/base.py:1966
+msgid "Remove mother from family"
+msgstr "إزالة أم من العائلة"
+
+#: ../gramps/gen/db/exceptions.py:98
+#, python-format
+msgid ""
+"The schema version is not supported by this version of Gramps.\n"
+"\n"
+"This Family Tree is schema version %(tree_vers)s, and this version of Gramps "
+"supports versions %(min_vers)s to %(max_vers)s\n"
+"\n"
+"Please upgrade to the corresponding version or use XML for porting data "
+"between different schema versions."
+msgstr ""
+
+#: ../gramps/gen/db/exceptions.py:126
+#, python-format
+msgid ""
+"The Python version is not supported by this version of Gramps.\n"
+"\n"
+"This Family Tree is Python version %(tree_vers)s, and this version of Gramps "
+"supports versions %(min_vers)s to %(max_vers)s\n"
+"\n"
+"Please upgrade to the corresponding version or use XML for porting data "
+"between different Python versions."
+msgstr ""
+
+#: ../gramps/gen/db/exceptions.py:153
+#, python-format
+msgid ""
+"The Family Tree you are trying to load is in the schema version "
+"%(oldschema)s format. This version of Gramps uses schema version "
+"%(newschema)s. Therefore you cannot load this Family Tree without upgrading "
+"the schema version of the Family Tree.\n"
+"\n"
+"If you upgrade then you won't be able to use the previous version of Gramps, "
+"even if you subsequently %(wiki_manual_backup_html_start)sbackup%(html_end)s "
+"or %(wiki_manual_export_html_start)sexport%(html_end)s your upgraded Family "
+"Tree.\n"
+"\n"
+"Upgrading is a difficult task which could irretrievably corrupt your Family "
+"Tree if it is interrupted or fails.\n"
+"\n"
+"If you have not already made a backup of your Family Tree, then you should "
+"start your %(bold_start)sold%(bold_end)s version of Gramps and "
+"%(wiki_backup_html_start)smake a backup%(html_end)s of your Family Tree."
+msgstr ""
+
+#: ../gramps/gen/db/exceptions.py:194
+#, python-format
+msgid ""
+"Database connection failed.\n"
+"\n"
+"%(message)s\n"
+"Please check your connection settings file:\n"
+"%(settings_file)s"
+msgstr ""
+
+#: ../gramps/gen/db/exceptions.py:212
+#, python-format
+msgid ""
+"The Family Tree you are trying to load is in the %(dbtype)s database, which "
+"is no longer supported.\n"
+"Therefore you cannot load this Family Tree without upgrading.\n"
+"\n"
+"If you upgrade then you won't be able to use the previous version of Gramps, "
+"even if you subsequently %(wiki_manual_backup_html_start)sbackup%(html_end)s "
+"or %(wiki_manual_export_html_start)sexport%(html_end)s your upgraded Family "
+"Tree.\n"
+"\n"
+"You are strongly advised to backup your Family Tree.\n"
+"\n"
+"If you have not already made a backup of your Family Tree, then you should "
+"start your previous version of Gramps and %(wiki_backup_html_start)smake a "
+"backup%(html_end)s of your Family Tree."
+msgstr ""
+
+#: ../gramps/gen/db/generic.py:230 ../gramps/gen/db/generic.py:280
+#: ../gramps/gen/db/generic.py:2312
+#, python-format
+msgid "_Undo %s"
+msgstr "_تراجع %s"
+
+#: ../gramps/gen/db/generic.py:235 ../gramps/gen/db/generic.py:285
+#, python-format
+msgid "_Redo %s"
+msgstr "إ_عادة %s"
+
+#: ../gramps/gen/db/generic.py:2703
+msgid "Number of people"
+msgstr "عدد الأشخاص"
+
+#: ../gramps/gen/db/generic.py:2704
+#: ../gramps/plugins/gramplet/statsgramplet.py:186
+#: ../gramps/plugins/webreport/statistics.py:147
+#: ../gramps/plugins/webreport/statistics.py:257
+msgid "Number of families"
+msgstr "عدد العائلات"
+
+#: ../gramps/gen/db/generic.py:2705
+#: ../gramps/plugins/webreport/statistics.py:202
+#: ../gramps/plugins/webreport/statistics.py:281
+#, fuzzy
+msgid "Number of sources"
+msgstr "عدد أسماء العائلات"
+
+#: ../gramps/gen/db/generic.py:2706
+#: ../gramps/plugins/webreport/statistics.py:208
+#: ../gramps/plugins/webreport/statistics.py:288
+#, fuzzy
+msgid "Number of citations"
+msgstr "عدد الأجيال:"
+
+#: ../gramps/gen/db/generic.py:2707
+#: ../gramps/plugins/webreport/statistics.py:187
+#: ../gramps/plugins/webreport/statistics.py:267
+#, fuzzy
+msgid "Number of events"
+msgstr "عدد الزيجات"
+
+#: ../gramps/gen/db/generic.py:2708
+#, fuzzy
+msgid "Number of media"
+msgstr "عدد العائلات"
+
+#: ../gramps/gen/db/generic.py:2709
+#: ../gramps/plugins/webreport/statistics.py:194
+#: ../gramps/plugins/webreport/statistics.py:274
+#, fuzzy
+msgid "Number of places"
+msgstr "عدد الأشخاص"
+
+#: ../gramps/gen/db/generic.py:2710
+#: ../gramps/plugins/webreport/statistics.py:214
+#: ../gramps/plugins/webreport/statistics.py:295
+#, fuzzy
+msgid "Number of repositories"
+msgstr "بحث عن مستودعات"
+
+#: ../gramps/gen/db/generic.py:2711
+#, fuzzy
+msgid "Number of notes"
+msgstr "عدد الزيجات"
+
+#: ../gramps/gen/db/generic.py:2712
+#, fuzzy
+msgid "Number of tags"
+msgstr "عدد الزيجات"
+
+#: ../gramps/gen/db/generic.py:2713
+#, fuzzy
+msgid "Schema version"
+msgstr "اصدار الإزالة"
+
+#: ../gramps/gen/db/upgrade.py:672
+#, fuzzy, python-format
+msgid ""
+"%(n1)6d  People        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "%6d  شخص        تم ترقيتهم مع %6d استشهاد خلال %6d ثانية\n"
+
+#: ../gramps/gen/db/upgrade.py:676
+#, fuzzy, python-format
+msgid ""
+"%(n1)6d  Families      upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "%6d  عائلة        تم ترقيتهم مع %6d استشهاد خلال %6d ثانية\n"
+
+#: ../gramps/gen/db/upgrade.py:680
+#, fuzzy, python-format
+msgid ""
+"%(n1)6d  Events        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "%6d  حدث        تم ترقيته مع %6d استشهاد خلال %6d ثانية\n"
+
+#: ../gramps/gen/db/upgrade.py:684
+#, fuzzy, python-format
+msgid ""
+"%(n1)6d  Media Objects upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "%6d  كائن وسائط تم ترقيته مع %6d استشهاد خلال %6d ثانية\n"
+
+#: ../gramps/gen/db/upgrade.py:688
+#, fuzzy, python-format
+msgid ""
+"%(n1)6d  Places        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "%6d  مكان        تم ترقيته مع %6d استشهاد خلال %6d ثانية\n"
+
+#: ../gramps/gen/db/upgrade.py:692
+#, fuzzy, python-format
+msgid ""
+"%(n1)6d  Repositories  upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "%6d  مستودع   تم ترقيته مع %6d استشهاد خلال %6d ثانية\n"
+
+#: ../gramps/gen/db/upgrade.py:696
+#, fuzzy, python-format
+msgid ""
+"%(n1)6d  Sources       upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "%6d  مكان        تم ترقيته مع %6d استشهاد خلال %6d ثانية\n"
+
+#: ../gramps/gen/db/upgrade.py:1261
+msgid "Number of new objects upgraded:\n"
+msgstr "عدد الكائنات الجديدة التي تم ترقيتها:\n"
+
+#: ../gramps/gen/db/upgrade.py:1272
+msgid ""
+"\n"
+"\n"
+"You may want to run\n"
+"Tools -> Family Tree Processing -> Merge\n"
+"in order to merge citations that contain similar\n"
+"information"
+msgstr ""
+"\n"
+"\n"
+"من أجل دمج الاستشهادات التي\n"
+"تحتوي على معلومات متشابهة أنت بحاجة لاستدعاء\n"
+"أداوت -> معالجة شجرة العائلة -> دمج استشهادات"
+
+#: ../gramps/gen/db/upgrade.py:1277
+msgid "Upgrade Statistics"
+msgstr "إحصاءات الترقية"
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/gen/display/name.py:392 ../gramps/plugins/lib/libtreebase.py:724
+msgid ","
+msgstr "،"
+
+#: ../gramps/gen/display/name.py:395
+msgid "Default format (defined by Gramps preferences)"
+msgstr "تنسيق افتراضي (معرّف بواسطة تفضيلات غرمبز)"
+
+#: ../gramps/gen/display/name.py:396
+msgid "Surname, Given Suffix"
+msgstr "اسم العائلة - الاسم - اللاحقة"
+
+#: ../gramps/gen/display/name.py:397 ../gramps/gen/utils/keyword.py:56
+#: ../gramps/gui/configure.py:1086 ../gramps/gui/configure.py:1087
+#: ../gramps/gui/configure.py:1091 ../gramps/gui/configure.py:1092
+#: ../gramps/gui/configure.py:1094 ../gramps/gui/configure.py:1095
+#: ../gramps/gui/configure.py:1096 ../gramps/gui/configure.py:1098
+#: ../gramps/gui/configure.py:1099 ../gramps/gui/configure.py:1100
+#: ../gramps/gui/configure.py:1101 ../gramps/gui/configure.py:1102
+#: ../gramps/gui/configure.py:1103 ../gramps/gui/configure.py:1104
+#: ../gramps/plugins/export/exportcsv.py:420
+#: ../gramps/plugins/importer/importcsv.py:205
+msgid "Given"
+msgstr "اسم"
+
+#: ../gramps/gen/display/name.py:398
+msgid "Given Surname Suffix"
+msgstr "الاسم - اسم العائلة - اللاحقة"
+
+# شك
+#: ../gramps/gen/display/name.py:403
+#, fuzzy
+msgid "Main Surnames, Given Patronymic Suffix Prefix"
+msgstr "اسم العائلة، اسم اسم الأب لاحقة بادئة"
+
+#: ../gramps/gen/display/name.py:408
+#, fuzzy
+msgid "Patronymic, Given"
+msgstr "اسم الأب، اسم"
+
+#: ../gramps/gen/display/name.py:639 ../gramps/gen/display/name.py:770
+msgctxt "Person"
+msgid "title"
+msgstr "عنوان"
+
+#: ../gramps/gen/display/name.py:640 ../gramps/gen/display/name.py:771
+#: ../gramps/plugins/importer/importcsv.py:204
+msgid "given"
+msgstr "اسم"
+
+#: ../gramps/gen/display/name.py:644 ../gramps/gen/display/name.py:772
+#: ../gramps/plugins/importer/importcsv.py:196
+#: ../gramps/plugins/tool/removespaces.py:148
+msgid "surname"
+msgstr "اسم العائلة"
+
+#: ../gramps/gen/display/name.py:646 ../gramps/gen/display/name.py:773
+#: ../gramps/gui/editors/editperson.py:407
+#: ../gramps/plugins/importer/importcsv.py:232
+msgid "suffix"
+msgstr "لاحقة"
+
+#: ../gramps/gen/display/name.py:647 ../gramps/gen/display/name.py:774
+msgctxt "Name"
+msgid "call"
+msgstr "لقب"
+
+#: ../gramps/gen/display/name.py:651 ../gramps/gen/display/name.py:778
+msgctxt "Name"
+msgid "common"
+msgstr "كنية"
+
+#: ../gramps/gen/display/name.py:657 ../gramps/gen/display/name.py:783
+#, fuzzy
+msgid "initials"
+msgstr "بادئة الاسم"
+
+#: ../gramps/gen/display/name.py:662 ../gramps/gen/display/name.py:788
+#, fuzzy
+msgctxt "Name"
+msgid "primary"
+msgstr "أساسي"
+
+#: ../gramps/gen/display/name.py:667 ../gramps/gen/display/name.py:793
+#, fuzzy
+msgid "primary[pre]"
+msgstr "أساسي[باد]"
+
+#: ../gramps/gen/display/name.py:672 ../gramps/gen/display/name.py:798
+#, fuzzy
+msgid "primary[sur]"
+msgstr "أساسي[عائ]"
+
+#: ../gramps/gen/display/name.py:677 ../gramps/gen/display/name.py:803
+#, fuzzy
+msgid "primary[con]"
+msgstr "أساسي[باد]"
+
+#: ../gramps/gen/display/name.py:682 ../gramps/gen/display/name.py:808
+#, fuzzy
+msgid "patronymic"
+msgstr "اسم الأب"
+
+#: ../gramps/gen/display/name.py:687 ../gramps/gen/display/name.py:813
+#, fuzzy
+msgid "patronymic[pre]"
+msgstr "اسم الأب[باد]"
+
+#: ../gramps/gen/display/name.py:692 ../gramps/gen/display/name.py:818
+#, fuzzy
+msgid "patronymic[sur]"
+msgstr "أسم الأب أو الأسرة"
+
+#: ../gramps/gen/display/name.py:697 ../gramps/gen/display/name.py:823
+#, fuzzy
+msgid "patronymic[con]"
+msgstr "اسم الأب[باد]"
+
+# شك
+#: ../gramps/gen/display/name.py:702 ../gramps/gen/display/name.py:828
+msgid "notpatronymic"
+msgstr "ليس اسماً للأب"
+
+# شك
+#: ../gramps/gen/display/name.py:707 ../gramps/gen/display/name.py:833
+msgctxt "Remaining names"
+msgid "rest"
+msgstr "إيقاف"
+
+#: ../gramps/gen/display/name.py:712 ../gramps/gen/display/name.py:835
+#: ../gramps/gui/editors/editperson.py:431
+#: ../gramps/plugins/importer/importcsv.py:231
+msgid "prefix"
+msgstr "بادئة"
+
+#: ../gramps/gen/display/name.py:717 ../gramps/gen/display/name.py:839
+msgid "rawsurnames"
+msgstr ""
+
+#: ../gramps/gen/display/name.py:719 ../gramps/gen/display/name.py:841
+#: ../gramps/plugins/importer/importcsv.py:219
+msgid "nickname"
+msgstr "كنية"
+
+#: ../gramps/gen/display/name.py:720 ../gramps/gen/display/name.py:842
+msgid "familynick"
+msgstr "لقب العائلة"
+
+#: ../gramps/gen/display/name.py:1276
+#, python-format
+msgid "Wrong name format string %s"
+msgstr ""
+
+#: ../gramps/gen/display/name.py:1283
+msgid "ERROR, Edit Name format in Preferences"
+msgstr ""
+
+#: ../gramps/gen/display/place.py:73 ../gramps/gen/plug/utils.py:397
+#, python-format
+msgid "Error in '%s' file: cannot load."
+msgstr "خطأ بالملف '%s': لا يمكن تحميله."
+
+#: ../gramps/gen/display/place.py:74 ../gramps/gen/plug/docgen/treedoc.py:66
+#, fuzzy
+msgid "Full"
+msgstr "الاسم الكامل"
 
 # شك
 #: ../gramps/gen/filters/rules/person/_hasnameof.py:64
@@ -3982,3 +4398,2039 @@ msgstr "رابط البحث"
 #: ../gramps/gen/lib/urltype.py:61
 msgid "FTP"
 msgstr "برتوكول نقل الملفات"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:159
+#: ../gramps/gen/plug/docbackend/docbackend.py:162
+#: ../gramps/gen/plug/docgen/treedoc.py:832
+#: ../gramps/gen/utils/docgen/odstab.py:341
+#: ../gramps/gen/utils/docgen/odstab.py:343
+#: ../gramps/gen/utils/docgen/odstab.py:400
+#: ../gramps/gen/utils/docgen/odstab.py:403
+#: ../gramps/gen/utils/docgen/odstab.py:423
+#: ../gramps/gen/utils/docgen/odstab.py:426
+#: ../gramps/gen/utils/docgen/odstab.py:453
+#: ../gramps/gen/utils/docgen/odstab.py:456
+#: ../gramps/gen/utils/docgen/odstab.py:468
+#: ../gramps/gen/utils/docgen/odstab.py:471
+#: ../gramps/gen/utils/docgen/odstab.py:492
+#: ../gramps/gen/utils/docgen/odstab.py:495
+#: ../gramps/plugins/docgen/asciidoc.py:184
+#: ../gramps/plugins/docgen/cairodoc.py:208
+#: ../gramps/plugins/docgen/cairodoc.py:211
+#: ../gramps/plugins/docgen/odfdoc.py:1191
+#: ../gramps/plugins/docgen/odfdoc.py:1194
+#: ../gramps/plugins/docgen/rtfdoc.py:101
+#: ../gramps/plugins/docgen/rtfdoc.py:104
+#: ../gramps/plugins/docgen/svgdrawdoc.py:90
+#: ../gramps/plugins/docgen/svgdrawdoc.py:92
+#: ../gramps/plugins/export/exportcsv.py:280
+#: ../gramps/plugins/export/exportcsv.py:284
+#: ../gramps/plugins/export/exportftree.py:138
+#: ../gramps/plugins/export/exportgedcom.py:1666
+#: ../gramps/plugins/export/exportgeneweb.py:110
+#: ../gramps/plugins/export/exportgeneweb.py:114
+#: ../gramps/plugins/export/exportvcalendar.py:122
+#: ../gramps/plugins/export/exportvcalendar.py:126
+#: ../gramps/plugins/export/exportvcard.py:73
+#: ../gramps/plugins/export/exportvcard.py:77
+#: ../gramps/plugins/lib/libhtmlbackend.py:257
+#: ../gramps/plugins/lib/libhtmlbackend.py:260
+#: ../gramps/plugins/lib/libhtmlbackend.py:265
+#: ../gramps/plugins/lib/libhtmlbackend.py:268
+#: ../gramps/plugins/webreport/narrativeweb.py:418
+#, python-format
+msgid "Could not create %s"
+msgstr "غير قادر على إنشاء %s"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
+#: ../gramps/gui/editors/editcitation.py:239
+#: ../gramps/plugins/graph/gvfamilylines.py:321
+#: ../gramps/plugins/graph/gvrelgraph.py:1081
+#: ../gramps/plugins/importer/importprogen.py:515
+msgid "Normal"
+msgstr "عادي"
+
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/gen/plug/report/endnotes.py:180
+#: ../gramps/gui/editors/editfamily.py:1111
+#: ../gramps/gui/editors/editfamily.py:1118
+#: ../gramps/gui/plug/report/_docreportdialog.py:184
+#: ../gramps/gui/plug/report/_docreportdialog.py:234
+#: ../gramps/gui/plug/report/_graphreportdialog.py:157
+#: ../gramps/gui/plug/report/_reportdialog.py:331
+#: ../gramps/gui/plug/report/_reportdialog.py:385
+#: ../gramps/gui/plug/report/_reportdialog.py:410
+#: ../gramps/gui/plug/report/_reportdialog.py:480
+#: ../gramps/gui/plug/report/_reportdialog.py:656
+#: ../gramps/plugins/gramplet/statsgramplet.py:149
+#: ../gramps/plugins/gramplet/statsgramplet.py:152
+#: ../gramps/plugins/gramplet/statsgramplet.py:156
+#: ../gramps/plugins/gramplet/statsgramplet.py:163
+#: ../gramps/plugins/gramplet/statsgramplet.py:169
+#: ../gramps/plugins/gramplet/statsgramplet.py:173
+#: ../gramps/plugins/gramplet/statsgramplet.py:180
+#: ../gramps/plugins/gramplet/statsgramplet.py:186
+#: ../gramps/plugins/gramplet/statsgramplet.py:190
+#: ../gramps/plugins/gramplet/statsgramplet.py:196
+#: ../gramps/plugins/gramplet/statsgramplet.py:203
+#: ../gramps/plugins/gramplet/statsgramplet.py:210
+#: ../gramps/plugins/gramplet/statsgramplet.py:216
+#: ../gramps/plugins/gramplet/statsgramplet.py:220
+#: ../gramps/plugins/importer/importxml.py:363
+#: ../gramps/plugins/textreport/indivcomplete.py:953
+#: ../gramps/plugins/textreport/indivcomplete.py:955
+#: ../gramps/plugins/textreport/indivcomplete.py:956
+#: ../gramps/plugins/textreport/indivcomplete.py:957
+#: ../gramps/plugins/textreport/indivcomplete.py:958
+#: ../gramps/plugins/view/relview.py:687 ../gramps/plugins/view/relview.py:747
+#: ../gramps/plugins/view/relview.py:800 ../gramps/plugins/view/relview.py:1066
+#: ../gramps/plugins/view/relview.py:1104
+#: ../gramps/plugins/view/relview.py:1623
+#: ../gramps/plugins/view/relview.py:1647
+#, python-format
+msgid "%s:"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:193 ../gramps/gen/utils/alive.py:229
+#: ../gramps/plugins/importer/importcsv.py:382
+msgid "date"
+msgstr "تاريخ"
+
+#: ../gramps/gen/utils/alive.py:212 ../gramps/gen/utils/alive.py:243
+msgid "date fallback"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:262 ../gramps/gen/utils/alive.py:440
+#, python-brace-format
+msgid ""
+"Direct evidence for this person - birth: {birth_min_src}, death: {death_src}"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:351
+#, fuzzy
+#| msgid "Mother's Age"
+msgid "mother's age"
+msgstr "عمر الأم"
+
+#: ../gramps/gen/utils/alive.py:356
+#, fuzzy
+#| msgid "Father's Age"
+msgid "father's age"
+msgstr "عمر الأب"
+
+#: ../gramps/gen/utils/alive.py:360
+#, fuzzy
+#| msgid "death date"
+msgid "from death date"
+msgstr "تاريخ الممات"
+
+#: ../gramps/gen/utils/alive.py:364
+#, fuzzy
+#| msgid "Mother's Age"
+msgid "mother's death"
+msgstr "عمر الأم"
+
+#: ../gramps/gen/utils/alive.py:369
+#, fuzzy
+#| msgid "Father's Age"
+msgid "father's death"
+msgstr "عمر الأب"
+
+# شك
+#: ../gramps/gen/utils/alive.py:373
+#, fuzzy
+msgid "person's death"
+msgstr "%(person)s، ميلاد%(relation)s"
+
+# شك
+#: ../gramps/gen/utils/alive.py:380
+#, fuzzy
+#| msgid "Not siblings"
+msgid "oldest sibling's age"
+msgstr "لا يوجد أخوة"
+
+# شك
+#: ../gramps/gen/utils/alive.py:385
+#, fuzzy
+#| msgid "Not siblings"
+msgid "youngest sibling's age"
+msgstr "لا يوجد أخوة"
+
+#: ../gramps/gen/utils/alive.py:428
+msgid "birth date and known to be dead"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:431
+#, fuzzy
+#| msgid "ancestor birth date"
+msgid "offset from birth date"
+msgstr "تاريخ مولد السلف"
+
+#: ../gramps/gen/utils/alive.py:447
+#, python-brace-format
+msgid ""
+"inferred from parents and siblings - birth: {birth_min_src}, death: "
+"{death_src}"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:454
+#, python-brace-format
+msgid ""
+"inferred from parents and siblings - birth: {birth_min_src} (earliest) to "
+"{birth_max_src} (latest), death: {death_src}"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:543
+#, fuzzy
+msgid "a spouse's birth-related date, "
+msgstr "تاريخ مرتبط بمولد السلف"
+
+#: ../gramps/gen/utils/alive.py:556
+#, fuzzy
+msgid "a spouse's death-related date, "
+msgstr "تاريخ مرتبط بممات السلف"
+
+#: ../gramps/gen/utils/alive.py:586
+msgid "event with spouse"
+msgstr "حدث مع زوج"
+
+#: ../gramps/gen/utils/alive.py:764
+#, fuzzy, python-brace-format
+msgid "descendant birth: {number_of} generation "
+msgid_plural "descendant birth: {number_of} generations "
+msgstr[0] "أكبر عدد من أجيال الخَلَف"
+
+#: ../gramps/gen/utils/alive.py:787
+#, fuzzy, python-brace-format
+msgid "descendant death: {number_of} generation "
+msgid_plural "descendant death: {number_of} generations "
+msgstr[0] "أكبر عدد من أجيال الخَلَف"
+
+#: ../gramps/gen/utils/alive.py:802
+#, fuzzy, python-format
+msgid "Database error: loop in descendants of %s."
+msgstr "خطأ قاعدة بيانات: %s تم تعريفه كسلف له/لها"
+
+#: ../gramps/gen/utils/alive.py:854
+#, fuzzy
+#| msgid "Death before birth"
+msgid "mother birth "
+msgstr "ممات قبل المليلاد"
+
+#: ../gramps/gen/utils/alive.py:858 ../gramps/gen/utils/alive.py:864
+#, fuzzy
+#| msgid "Death before birth"
+msgid "father birth "
+msgstr "ممات قبل المليلاد"
+
+#: ../gramps/gen/utils/alive.py:872 ../gramps/gen/utils/alive.py:903
+#, fuzzy
+msgid "ancestor "
+msgstr "سلف"
+
+#: ../gramps/gen/utils/alive.py:878
+#, fuzzy
+#| msgid "Compute death age"
+msgid "mother death "
+msgstr "حساب العمر عند الممات"
+
+#: ../gramps/gen/utils/alive.py:882 ../gramps/gen/utils/alive.py:888
+#, fuzzy
+#| msgid "Age at death"
+msgid "father death "
+msgstr "العمر عند الممات"
+
+#: ../gramps/gen/utils/alive.py:961
+#, fuzzy, python-format
+msgid "Database error: loop in ancestors of %s."
+msgstr "خطأ قاعدة بيانات: %s تم تعريفه كسلف له/لها"
+
+#: ../gramps/gen/utils/alive.py:1043 ../gramps/gen/utils/alive.py:1052
+msgid "no evidence"
+msgstr "بدون دليل"
+
+#: ../gramps/gen/utils/cast.py:48
+msgid "True"
+msgstr ""
+
+#: ../gramps/gen/utils/cast.py:48
+msgid "true"
+msgstr ""
+
+#: ../gramps/gen/utils/configmanager.py:279
+#, python-format
+msgid ""
+"WARNING: could not parse file:\n"
+"%(file)s\n"
+"because %(error)s -- recreating it\n"
+msgstr ""
+
+#: ../gramps/gen/utils/db.py:286 ../gramps/gen/utils/db.py:304
+#, python-format
+msgid "%s, ..."
+msgstr "%s، ..."
+
+#: ../gramps/gen/utils/db.py:547 ../gramps/plugins/lib/librecords.py:407
+#, python-format
+msgid "%(father)s and %(mother)s"
+msgstr "%(father)s و %(mother)s"
+
+#: ../gramps/gen/utils/grampslocale.py:766
+msgid "the person"
+msgstr "الشخص"
+
+#: ../gramps/gen/utils/grampslocale.py:768
+msgid "the family"
+msgstr "العائلة"
+
+#: ../gramps/gen/utils/grampslocale.py:770
+msgid "the place"
+msgstr "المكان"
+
+#: ../gramps/gen/utils/grampslocale.py:772
+msgid "the event"
+msgstr "الحدث"
+
+#: ../gramps/gen/utils/grampslocale.py:774
+msgid "the repository"
+msgstr "المستودع"
+
+#: ../gramps/gen/utils/grampslocale.py:776
+msgid "the note"
+msgstr "الملاحظة"
+
+#: ../gramps/gen/utils/grampslocale.py:778
+msgid "the media"
+msgstr "الوسائط"
+
+#: ../gramps/gen/utils/grampslocale.py:780
+msgid "the source"
+msgstr "المصدر"
+
+#: ../gramps/gen/utils/grampslocale.py:782
+msgid "the filter"
+msgstr "المُرشّح"
+
+#: ../gramps/gen/utils/grampslocale.py:784
+#, fuzzy
+msgid "the citation"
+msgstr "كل استشهاد"
+
+#: ../gramps/gen/utils/grampslocale.py:786
+msgid "See details"
+msgstr "شاهد التفاصيل"
+
+#: ../gramps/gen/utils/image.py:132
+#, fuzzy
+msgid ""
+"WARNING: PIL module not loaded.  Image cropping in report files will be "
+"impaired."
+msgstr ""
+"WARNING: pyexiv2 module not loaded.  Image metadata functionality will not "
+"be available."
+
+#: ../gramps/gen/utils/keyword.py:55
+msgctxt "Person"
+msgid "TITLE"
+msgstr "عنوان"
+
+#: ../gramps/gen/utils/keyword.py:55 ../gramps/plugins/export/exportcsv.py:425
+#: ../gramps/plugins/tool/patchnames.py:497
+msgctxt "Person"
+msgid "Title"
+msgstr "عنوان"
+
+#: ../gramps/gen/utils/keyword.py:56
+msgid "GIVEN"
+msgstr "اسم"
+
+#: ../gramps/gen/utils/keyword.py:57 ../gramps/gui/configure.py:1091
+#: ../gramps/gui/configure.py:1098 ../gramps/gui/configure.py:1099
+#: ../gramps/gui/configure.py:1100 ../gramps/gui/configure.py:1101
+#: ../gramps/gui/configure.py:1102 ../gramps/gui/configure.py:1103
+msgid "SURNAME"
+msgstr "اسم العائلة"
+
+#: ../gramps/gen/utils/keyword.py:58
+msgctxt "Name"
+msgid "CALL"
+msgstr "لقب"
+
+#: ../gramps/gen/utils/keyword.py:58
+msgctxt "Name"
+msgid "Call"
+msgstr "لقب"
+
+#: ../gramps/gen/utils/keyword.py:59
+msgctxt "Name"
+msgid "COMMON"
+msgstr "كنية"
+
+#: ../gramps/gen/utils/keyword.py:59 ../gramps/gui/configure.py:1086
+#: ../gramps/gui/configure.py:1089 ../gramps/gui/configure.py:1090
+#: ../gramps/gui/configure.py:1092 ../gramps/gui/configure.py:1093
+#: ../gramps/gui/configure.py:1098 ../gramps/gui/configure.py:1099
+msgctxt "Name"
+msgid "Common"
+msgstr "كنية"
+
+#: ../gramps/gen/utils/keyword.py:60
+#, fuzzy
+msgid "INITIALS"
+msgstr "بادئة الاسم"
+
+# شك
+#: ../gramps/gen/utils/keyword.py:60
+#, fuzzy
+msgid "Initials"
+msgstr "بادئة الاسم"
+
+#: ../gramps/gen/utils/keyword.py:61
+msgid "SUFFIX"
+msgstr "لاحقة"
+
+#: ../gramps/gen/utils/keyword.py:62
+msgid "PRIMARY"
+msgstr "أساسي"
+
+# شك
+#: ../gramps/gen/utils/keyword.py:62
+#: ../gramps/gui/editors/displaytabs/surnametab.py:83
+msgctxt "Name"
+msgid "Primary"
+msgstr "أساسي"
+
+#: ../gramps/gen/utils/keyword.py:63
+#, fuzzy
+msgid "PRIMARY[PRE]"
+msgstr "أساسي"
+
+#: ../gramps/gen/utils/keyword.py:63
+#, fuzzy
+msgid "Primary[pre]"
+msgstr "أساسي"
+
+#: ../gramps/gen/utils/keyword.py:64
+#, fuzzy
+msgid "PRIMARY[SUR]"
+msgstr "أساسي[عائ]"
+
+#: ../gramps/gen/utils/keyword.py:64
+#, fuzzy
+msgid "Primary[sur]"
+msgstr "أساسي[عائ]"
+
+# شك
+#: ../gramps/gen/utils/keyword.py:65
+#, fuzzy
+msgid "PRIMARY[CON]"
+msgstr "أساسي[باد]"
+
+# شك
+#: ../gramps/gen/utils/keyword.py:65
+#, fuzzy
+msgid "Primary[con]"
+msgstr "أساسي[باد]"
+
+#: ../gramps/gen/utils/keyword.py:66
+#, fuzzy
+msgid "PATRONYMIC"
+msgstr "اسم الأب"
+
+#: ../gramps/gen/utils/keyword.py:67
+#, fuzzy
+msgid "PATRONYMIC[PRE]"
+msgstr "اسم العائلة[باد]"
+
+#: ../gramps/gen/utils/keyword.py:67
+#, fuzzy
+msgid "Patronymic[pre]"
+msgstr "اسم العائلة[باد]"
+
+#: ../gramps/gen/utils/keyword.py:68
+#, fuzzy
+msgid "PATRONYMIC[SUR]"
+msgstr "اسم العائلة[عائ]"
+
+#: ../gramps/gen/utils/keyword.py:68
+#, fuzzy
+msgid "Patronymic[sur]"
+msgstr "اسم العائلة[عائ]"
+
+#: ../gramps/gen/utils/keyword.py:69
+#, fuzzy
+msgid "PATRONYMIC[CON]"
+msgstr "اسم الأب[باد]"
+
+#: ../gramps/gen/utils/keyword.py:69
+#, fuzzy
+msgid "Patronymic[con]"
+msgstr "اسم الأب[باد]"
+
+#: ../gramps/gen/utils/keyword.py:70
+msgid "RAWSURNAMES"
+msgstr ""
+
+#: ../gramps/gen/utils/keyword.py:70 ../gramps/gui/configure.py:1104
+msgid "Rawsurnames"
+msgstr ""
+
+# شك
+#: ../gramps/gen/utils/keyword.py:71
+#, fuzzy
+msgid "NOTPATRONYMIC"
+msgstr "ليس اسماً للأب"
+
+# شك
+#: ../gramps/gen/utils/keyword.py:71
+#, fuzzy
+msgid "Notpatronymic"
+msgstr "ليس اسماً للأب"
+
+#: ../gramps/gen/utils/keyword.py:72
+#, fuzzy
+msgid "PREFIX"
+msgstr "بادئة"
+
+#: ../gramps/gen/utils/keyword.py:73
+msgid "NICKNAME"
+msgstr "كنية"
+
+#: ../gramps/gen/utils/keyword.py:74
+msgid "FAMILYNICK"
+msgstr "كنية العائلة"
+
+#: ../gramps/gen/utils/keyword.py:74
+msgid "Familynick"
+msgstr "كنية العائلة"
+
+# شك
+#: ../gramps/gen/utils/place.py:50
+#, python-format
+msgid "%(north_latitude)s N"
+msgstr "%(north_latitude)s شمال"
+
+# شك
+#: ../gramps/gen/utils/place.py:51
+#, python-format
+msgid "%(south_latitude)s S"
+msgstr "%(south_latitude)s جنوب"
+
+#: ../gramps/gen/utils/place.py:52
+#, python-format
+msgid "%(east_longitude)s E"
+msgstr "%(east_longitude)s شرق"
+
+#: ../gramps/gen/utils/place.py:53
+#, python-format
+msgid "%(west_longitude)s W"
+msgstr "%(west_longitude)s غرب"
+
+#: ../gramps/gen/utils/place.py:83
+msgid "DEG"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:85
+msgid "DEG-:"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:87
+msgid "D.D4"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:89
+msgid "D.D8"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:91
+msgid "RT90"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:99
+#, fuzzy
+#| msgid "Delete the selected citation"
+msgid "Degree, minutes, seconds notation"
+msgstr "حذف الاستشهاد المحدّد"
+
+#: ../gramps/gen/utils/place.py:100
+msgid "Degree, minutes, seconds notation with :"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:101
+msgid "Degree notation, 4 decimals"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:102
+msgid "Degree notation, 8 decimals (precision like ISO-DMS)"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:103
+msgid "Output format for the Swedish coordinate system RT90"
+msgstr ""
+
+#: ../gramps/gen/utils/requirements.py:157
+msgid "Python modules"
+msgstr ""
+
+#: ../gramps/gen/utils/requirements.py:164
+msgid "GObject introspection modules"
+msgstr ""
+
+#: ../gramps/gen/utils/requirements.py:171
+msgid "Executables"
+msgstr ""
+
+#: ../gramps/gen/utils/string.py:49 ../gramps/gui/editors/editperson.py:363
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:111
+#: ../gramps/gui/merge/mergeperson.py:64
+#: ../gramps/gui/views/treemodels/peoplemodel.py:92
+#: ../gramps/plugins/tool/dumpgenderstats.py:46
+#: ../gramps/plugins/webreport/person.py:585
+msgid "male"
+msgstr "ذكر"
+
+#: ../gramps/gen/utils/string.py:50 ../gramps/gui/editors/editperson.py:362
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:112
+#: ../gramps/gui/merge/mergeperson.py:64
+#: ../gramps/gui/views/treemodels/peoplemodel.py:92
+#: ../gramps/plugins/tool/dumpgenderstats.py:46
+#: ../gramps/plugins/webreport/person.py:586
+msgid "female"
+msgstr "أنثى"
+
+#: ../gramps/gen/utils/string.py:51 ../gramps/gui/editors/editperson.py:364
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:114
+msgctxt "gender"
+msgid "unknown"
+msgstr "مجهول"
+
+#: ../gramps/gen/utils/string.py:52 ../gramps/gui/editors/editperson.py:365
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:113
+#, fuzzy
+#| msgid "Mother"
+msgctxt "gender"
+msgid "other"
+msgstr "أم"
+
+#: ../gramps/gen/utils/string.py:57
+msgid "Invalid"
+msgstr "غير صالح"
+
+#: ../gramps/gen/utils/string.py:61 ../gramps/gui/editors/editcitation.py:241
+#: ../gramps/plugins/importer/importprogen.py:517
+msgid "Very High"
+msgstr "مرتفع جداً"
+
+#: ../gramps/gen/utils/string.py:62 ../gramps/gui/editors/editcitation.py:240
+#: ../gramps/plugins/importer/importprogen.py:516
+#: ../gramps/plugins/tool/finddupes.py:62
+msgid "High"
+msgstr "مرتفع"
+
+#: ../gramps/gen/utils/string.py:64 ../gramps/gui/editors/editcitation.py:238
+#: ../gramps/plugins/importer/importprogen.py:514
+#: ../gramps/plugins/tool/finddupes.py:60
+msgid "Low"
+msgstr "منخض"
+
+#: ../gramps/gen/utils/string.py:65 ../gramps/gui/editors/editcitation.py:237
+#: ../gramps/plugins/importer/importprogen.py:513
+msgid "Very Low"
+msgstr "منخفص جداً"
+
+#: ../gramps/gen/utils/string.py:72
+msgid "A legal or common-law relationship between a husband and wife"
+msgstr "علاقة ما بين الرجل و المرأة"
+
+#: ../gramps/gen/utils/string.py:75
+msgid "No legal or common-law relationship between man and woman"
+msgstr "لا توجد علاقة ما بين الرجل و المرأة"
+
+#: ../gramps/gen/utils/string.py:78
+msgid "An established relationship between members of the same sex"
+msgstr "علاقة ما بين فردين من نفس الجنس"
+
+#: ../gramps/gen/utils/string.py:80
+msgid "Unknown relationship between a man and woman"
+msgstr "قرابة مجهولة بين رجل و إمرأة"
+
+#: ../gramps/gen/utils/string.py:81
+msgid "An unspecified relationship between a man and woman"
+msgstr "علاقة غير محدّدة ما بين الرجل و المرأة"
+
+#: ../gramps/gen/utils/string.py:85
+msgid ""
+"The data can only be recovered by Undo operation or by quitting with "
+"abandoning changes."
+msgstr ""
+"بالإمكان استرجاع البيانات بواسطة أمر تراجع أو أمر تجاهل التغييرات ثم الخروج."
+
+#: ../gramps/gen/utils/symbols.py:83 ../gramps/gui/editors/editfamily.py:986
+#: ../gramps/plugins/graph/gvfamilylines.py:96
+#: ../gramps/plugins/textreport/indivcomplete.py:966
+#: ../gramps/plugins/tool/dumpgenderstats.py:72
+#: ../gramps/plugins/tool/dumpgenderstats.py:96
+#: ../gramps/plugins/tool/dumpgenderstats.py:101
+msgid "Female"
+msgstr "أنثى"
+
+#: ../gramps/gen/utils/symbols.py:84 ../gramps/gui/editors/editfamily.py:1035
+#: ../gramps/plugins/graph/gvfamilylines.py:97
+#: ../gramps/plugins/textreport/indivcomplete.py:964
+#: ../gramps/plugins/tool/dumpgenderstats.py:71
+#: ../gramps/plugins/tool/dumpgenderstats.py:95
+#: ../gramps/plugins/tool/dumpgenderstats.py:101
+msgid "Male"
+msgstr "ذكر"
+
+#: ../gramps/gen/utils/symbols.py:85
+msgid "Asexuality, sexless, genderless"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:86
+msgid "Transgender, hermaphrodite (in entomology)"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:87
+msgid "Lesbianism"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:88
+msgid "Male homosexuality"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:89
+msgid "Heterosexuality"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:90
+#, fuzzy
+msgid "Transgender"
+msgstr "جنس"
+
+#: ../gramps/gen/utils/symbols.py:91
+msgid "Neuter"
+msgstr ""
+
+# شك
+#: ../gramps/gen/utils/symbols.py:92
+#, fuzzy
+msgid "Illegitimate"
+msgstr "متوقع"
+
+#: ../gramps/gen/utils/symbols.py:94
+#, fuzzy
+msgid "Baptism/Christening"
+msgstr "تعميد للأطفال"
+
+#: ../gramps/gen/utils/symbols.py:95 ../gramps/gui/configure.py:2799
+#, fuzzy
+msgid "Engaged"
+msgstr "خطبة"
+
+#: ../gramps/gen/utils/symbols.py:98
+#, fuzzy
+msgid "Unmarried partnership"
+msgstr "زوج"
+
+#: ../gramps/gen/utils/symbols.py:99 ../gramps/gui/configure.py:2805
+#, fuzzy
+msgid "Buried"
+msgstr "دفن"
+
+#: ../gramps/gen/utils/symbols.py:100 ../gramps/gui/configure.py:2806
+msgid "Cremated/Funeral urn"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:101
+#, fuzzy
+msgid "Killed in action"
+msgstr "مجموعة"
+
+#: ../gramps/gen/utils/symbols.py:102
+msgid "Extinct"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:108
+#, fuzzy
+msgid "Nothing"
+msgstr "_مع:"
+
+#: ../gramps/gen/utils/symbols.py:110
+msgid "Skull and crossbones"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:111
+msgid "Ankh"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:112
+msgid "Orthodox cross"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:113
+msgid "Chi rho"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:114
+msgid "Cross of Lorraine"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:115
+msgid "Cross of Jerusalem"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:116
+msgid "Star and crescent"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:117
+msgid "West Syriac cross"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:118
+#, fuzzy
+msgid "East Syriac cross"
+msgstr "آخر وصول"
+
+#: ../gramps/gen/utils/symbols.py:119
+msgid "Heavy Greek cross"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:120
+#, fuzzy
+msgid "Latin cross"
+msgstr "تقدير"
+
+#: ../gramps/gen/utils/symbols.py:121
+msgid "Shadowed White Latin cross"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:122
+#, fuzzy
+msgid "Maltese cross"
+msgstr "الذكور"
+
+#: ../gramps/gen/utils/symbols.py:123
+msgid "Star of David"
+msgstr ""
+
+# شك
+#: ../gramps/gen/utils/symbols.py:124
+#, fuzzy
+msgid "Dead"
+msgstr "زوجة ذكر"
+
+#: ../gramps/gen/utils/unknown.py:153
+msgid "Unknown, created to replace a missing note object."
+msgstr "مجهول، تم إنشاؤه لاستبدال كائن ملاحظة مفقود."
+
+#: ../gramps/gen/utils/unknown.py:177
+#, python-format
+msgid "Unknown, was missing %(time)s (%(count)d)"
+msgstr "مجهول، مفقود %(time)s (%(count)d)"
+
+#: ../gramps/gen/utils/unknown.py:198
+#, python-format
+msgid "Objects referenced by this note were missing in a file imported on %s."
+msgstr ""
+"الكائنات المشار إليها من قبل هذه الملاحظة غير موجودة بالملف الذي تم استيراده "
+"في %s."
+
+#: ../gramps/gen/utils/win32locale.py:44
+msgid "Arabic"
+msgstr "عربي"
+
+#: ../gramps/gen/utils/win32locale.py:46
+msgid "Bashkir"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:47
+msgid "Bulgarian"
+msgstr "البلغارية"
+
+#: ../gramps/gen/utils/win32locale.py:49
+msgid "Breton"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:50
+msgid "Catalan"
+msgstr "الكاتالانية"
+
+#: ../gramps/gen/utils/win32locale.py:51
+msgid "Czech"
+msgstr "التشيكية"
+
+#: ../gramps/gen/utils/win32locale.py:52
+msgid "Danish"
+msgstr "الدنماركية"
+
+#: ../gramps/gen/utils/win32locale.py:53
+msgid "German"
+msgstr "الألمانية"
+
+#: ../gramps/gen/utils/win32locale.py:54
+msgid "German (Austria)"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:55
+msgid "Greek"
+msgstr "اليونانية"
+
+#: ../gramps/gen/utils/win32locale.py:56
+msgid "English (USA)"
+msgstr "الإنجليزية (الأمريكية)"
+
+#: ../gramps/gen/utils/win32locale.py:57
+msgid "English"
+msgstr "الإنجليزية"
+
+#: ../gramps/gen/utils/win32locale.py:59
+msgid "Esperanto"
+msgstr "الإسبرانتو"
+
+#: ../gramps/gen/utils/win32locale.py:60
+msgid "Spanish"
+msgstr "الأسبانية"
+
+#: ../gramps/gen/utils/win32locale.py:61
+msgid "Farsi"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:62
+msgid "Finnish"
+msgstr "الفنلندية"
+
+#: ../gramps/gen/utils/win32locale.py:63
+msgid "French"
+msgstr "الفرنسية"
+
+#: ../gramps/gen/utils/win32locale.py:65
+msgid "Gaelic"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:66
+msgid "Galician"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:67
+msgid "Hebrew"
+msgstr "العبرية"
+
+#: ../gramps/gen/utils/win32locale.py:68
+msgid "Croatian"
+msgstr "الكرواتية"
+
+#: ../gramps/gen/utils/win32locale.py:69
+msgid "Hungarian"
+msgstr "الهنغارية (المجرية)"
+
+#: ../gramps/gen/utils/win32locale.py:70
+msgid "Indonesian"
+msgstr ""
+
+# شك
+#: ../gramps/gen/utils/win32locale.py:71
+#, fuzzy
+msgid "Icelandic"
+msgstr "قالب آيسلندي"
+
+#: ../gramps/gen/utils/win32locale.py:72
+msgid "Italian"
+msgstr "الإيطالية"
+
+#: ../gramps/gen/utils/win32locale.py:73
+msgid "Japanese"
+msgstr "اليابانية"
+
+#: ../gramps/gen/utils/win32locale.py:74
+msgid "Korean"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:75
+msgid "Lithuanian"
+msgstr "الليتوانية"
+
+#: ../gramps/gen/utils/win32locale.py:77
+msgid "Macedonian"
+msgstr "المقدونية"
+
+#: ../gramps/gen/utils/win32locale.py:78
+msgid "Norwegian Bokmal"
+msgstr "النرويجية (BokmÃ¥l)"
+
+#: ../gramps/gen/utils/win32locale.py:79
+msgid "Dutch"
+msgstr "الهولندية"
+
+#: ../gramps/gen/utils/win32locale.py:80
+msgid "Norwegian Nynorsk"
+msgstr "النرويجية"
+
+#: ../gramps/gen/utils/win32locale.py:81
+msgid "Polish"
+msgstr "البولندية"
+
+#: ../gramps/gen/utils/win32locale.py:82
+#, fuzzy
+msgid "Portuguese (Brazil)"
+msgstr "البرتغالية"
+
+#: ../gramps/gen/utils/win32locale.py:83
+#, fuzzy
+msgid "Portuguese (Portugal)"
+msgstr "البرتغالية"
+
+#: ../gramps/gen/utils/win32locale.py:84
+msgid "Romanian"
+msgstr "الرومانية"
+
+#: ../gramps/gen/utils/win32locale.py:85
+msgid "Russian"
+msgstr "الروسية"
+
+#: ../gramps/gen/utils/win32locale.py:86
+msgid "Slovak"
+msgstr "السلوفاكية"
+
+#: ../gramps/gen/utils/win32locale.py:87
+msgid "Slovenian"
+msgstr "السلوفينية"
+
+#: ../gramps/gen/utils/win32locale.py:88
+msgid "Albanian"
+msgstr "الألبانية"
+
+#: ../gramps/gen/utils/win32locale.py:89
+#, fuzzy
+msgid "Serbian"
+msgstr "فارسي"
+
+#: ../gramps/gen/utils/win32locale.py:90
+msgid "Swedish"
+msgstr "السويدية"
+
+#: ../gramps/gen/utils/win32locale.py:92
+#, fuzzy
+msgid "Tamil"
+msgstr "عائلة"
+
+#: ../gramps/gen/utils/win32locale.py:93
+msgid "Turkish"
+msgstr "التركية"
+
+#: ../gramps/gen/utils/win32locale.py:94
+msgid "Ukrainian"
+msgstr "الأوكرانية"
+
+#: ../gramps/gen/utils/win32locale.py:95
+msgid "Vietnamese"
+msgstr "الفييتنامية"
+
+#: ../gramps/gen/utils/win32locale.py:96
+msgid "Chinese (Simplified)"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:97
+msgid "Chinese (Hong Kong)"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:98
+msgid "Chinese (Traditional)"
+msgstr ""
+
+#: ../gramps/gui/configure.py:819 ../gramps/plugins/importer/importxml.py:325
+msgid "Media Object"
+msgstr "كائن وسائط"
+
+# شك
+#: ../gramps/gui/editors/displaytabs/surnametab.py:82
+#: ../gramps/plugins/lib/libgedcom.py:754
+msgid "Origin"
+msgstr "أصل"
+
+#: ../gramps/gui/plug/report/_reportdialog.py:561
+#: ../gramps/plugins/export/exportxml.py:161
+#, fuzzy
+msgid "No directory"
+msgstr "لا يوجد مستودع نشط"
+
+#: ../gramps/gui/plug/report/_reportdialog.py:563
+#: ../gramps/plugins/export/exportxml.py:163
+#, fuzzy, python-format
+msgid ""
+"There is no directory %s.\n"
+"\n"
+"Please select another directory or create it."
+msgstr ""
+"لا تملك سماحية الكتابة ضمن المجلد %s\n"
+"\n"
+"قم بتحديد مجلد آخر أو صحّح السماحيات."
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:26
+msgid "BSDDB"
+msgstr ""
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:27
+#, fuzzy
+msgid "_BSDDB Database"
+msgstr "كل قاعدة البيانات"
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:28
+msgid "Berkeley Software Distribution Database Backend"
+msgstr ""
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:27
+msgid "SQLite"
+msgstr ""
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:28
+#, fuzzy
+msgid "_SQLite Database"
+msgstr "كل قاعدة البيانات"
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:29
+#, fuzzy
+msgid "SQLite Database"
+msgstr "كل قاعدة البيانات"
+
+#: ../gramps/plugins/db/dbapi/sqlite.py:66
+#, fuzzy
+msgid "Database version"
+msgstr "إصدار محرك قاعدة بيانات بيركلي"
+
+#: ../gramps/plugins/db/dbapi/sqlite.py:67
+#, fuzzy
+msgid "Database module location"
+msgstr "لا توجد معلومات عن التاريخ"
+
+#: ../gramps/plugins/drawreport/timeline.py:323
+#: ../gramps/plugins/lib/libgedcom.py:8391
+msgid "No Date Information"
+msgstr "لا توجد معلومات عن التاريخ"
+
+#: ../gramps/plugins/export/exportgedcom.py:438
+msgid "Writing individuals"
+msgstr "كتابة الأفراد"
+
+#: ../gramps/plugins/export/exportgedcom.py:866
+#: ../gramps/plugins/export/exportgedcom.py:1155
+#: ../gramps/plugins/export/exportgedcom.py:1255
+#: ../gramps/plugins/lib/libgedcom.py:4603
+#: ../gramps/plugins/lib/libgedcom.py:6401
+#: ../gramps/plugins/lib/libgedcom.py:7541
+#, fuzzy
+msgid "FAX"
+msgstr "أسئلة شائعة"
+
+#: ../gramps/plugins/export/exportgedcom.py:880
+#: ../gramps/plugins/textreport/familygroup.py:682
+msgid "Writing families"
+msgstr "كتابة العائلات"
+
+#: ../gramps/plugins/export/exportgedcom.py:1047
+msgid "Writing sources"
+msgstr "كتابة المصادر"
+
+#: ../gramps/plugins/export/exportgedcom.py:1088
+msgid "Writing notes"
+msgstr "كتابة الملاحظات"
+
+#: ../gramps/plugins/export/exportgedcom.py:1131
+msgid "Writing repositories"
+msgstr "كتابة المستودعات"
+
+#: ../gramps/plugins/export/exportgedcom.py:1257
+#: ../gramps/plugins/lib/libgedcom.py:6413
+msgid "EMAIL"
+msgstr ""
+
+#: ../gramps/plugins/export/exportgedcom.py:1259
+#: ../gramps/plugins/lib/libgedcom.py:6425
+msgid "WWW"
+msgstr ""
+
+#: ../gramps/plugins/export/exportgedcom.py:1529
+#, fuzzy
+msgid "Writing media"
+msgstr "كتابة الملاحظات"
+
+#: ../gramps/plugins/export/exportgedcom.py:1669
+#, fuzzy
+msgid "GEDCOM Export failed"
+msgstr "فشل بالتصدير"
+
+#: ../gramps/plugins/export/exportpkg.py:212
+#: ../gramps/plugins/export/exportxml.py:150
+#: ../gramps/plugins/export/exportxml.py:174
+#: ../gramps/plugins/export/exportxml.py:195
+#, python-format
+msgid "Failure writing %s"
+msgstr "فشل بكتابة %s"
+
+#: ../gramps/plugins/export/exportxml.py:152
+msgid ""
+"The database cannot be saved because you do not have permission to write to "
+"the directory. Please make sure you have write access to the directory and "
+"try again."
+msgstr ""
+
+#: ../gramps/plugins/export/exportxml.py:176
+msgid ""
+"The database cannot be saved because you do not have permission to write to "
+"the file. Please make sure you have write access to the file and try again."
+msgstr ""
+
+#: ../gramps/plugins/gramplet/statsgramplet.py:193
+#: ../gramps/plugins/importer/importxml.py:353
+#: ../gramps/plugins/textreport/summary.py:321
+#: ../gramps/plugins/webreport/statistics.py:157
+msgid "Media Objects"
+msgstr "وسائط"
+
+#: ../gramps/plugins/importer/importcsv.py:158
+#: ../gramps/plugins/importer/importgedcom.py:142
+#: ../gramps/plugins/importer/importgedcom.py:158
+#: ../gramps/plugins/importer/importgeneweb.py:176
+#: ../gramps/plugins/importer/importgeneweb.py:182
+#: ../gramps/plugins/importer/importvcard.py:83
+#: ../gramps/plugins/importer/importvcard.py:86
+#, python-format
+msgid "%s could not be opened\n"
+msgstr "لا يمكن فتح %s\n"
+
+#: ../gramps/plugins/importer/importcsv.py:160
+#: ../gramps/plugins/importer/importgedcom.py:169
+#: ../gramps/plugins/importer/importgeneweb.py:185
+#: ../gramps/plugins/importer/importprogen.py:218
+#: ../gramps/plugins/importer/importvcard.py:90
+msgid "Results"
+msgstr ""
+
+#: ../gramps/plugins/importer/importcsv.py:160
+#: ../gramps/plugins/importer/importgedcom.py:169
+#: ../gramps/plugins/importer/importgeneweb.py:185
+#: ../gramps/plugins/importer/importprogen.py:218
+#: ../gramps/plugins/importer/importvcard.py:90
+msgid "done"
+msgstr ""
+
+#: ../gramps/plugins/importer/importcsv.py:550
+#: ../gramps/plugins/importer/importgeneweb.py:301
+#: ../gramps/plugins/importer/importvcard.py:267
+#, python-brace-format
+msgid "Import Complete: {number_of} second"
+msgid_plural "Import Complete: {number_of} seconds"
+msgstr[0] "أكملت عملية الاستيراد خلال {number_of} من الثوان"
+
+#: ../gramps/plugins/importer/importgedcom.py:146
+msgid "Invalid GEDCOM file"
+msgstr "ملف GEDCOM غير صالح"
+
+#: ../gramps/plugins/importer/importgedcom.py:147
+#, python-format
+msgid "%s could not be imported"
+msgstr "غير قادر على استيراد %s"
+
+#: ../gramps/plugins/importer/importgedcom.py:165
+msgid "Error reading GEDCOM file"
+msgstr "خطأ بقراءة ملف GEDCOM"
+
+#: ../gramps/plugins/importer/importgeneweb.py:101
+#, fuzzy
+msgid "Accomplishment"
+msgstr "<b>محاذاة</b>"
+
+#: ../gramps/plugins/importer/importgeneweb.py:102
+#, fuzzy
+msgid "Acquisition"
+msgstr "حدث"
+
+#: ../gramps/plugins/importer/importgeneweb.py:103
+#, fuzzy
+msgid "Adhesion"
+msgstr "إصدار"
+
+#: ../gramps/plugins/importer/importgeneweb.py:104
+#: ../gramps/plugins/importer/importgeneweb.py:116
+#, fuzzy
+msgid "Award"
+msgstr "أ_مام"
+
+#: ../gramps/plugins/importer/importgeneweb.py:110
+#, fuzzy
+msgid "Change Name"
+msgstr "_تغيير اسم الملف"
+
+#: ../gramps/plugins/importer/importgeneweb.py:111
+#: ../gramps/plugins/lib/libgedcom.py:739
+msgid "Circumcision"
+msgstr ""
+
+#: ../gramps/plugins/importer/importgeneweb.py:115
+msgid "Military Demobilisation"
+msgstr ""
+
+#: ../gramps/plugins/importer/importgeneweb.py:121
+#, fuzzy
+msgid "Dotation"
+msgstr "استشهاد"
+
+#: ../gramps/plugins/importer/importgeneweb.py:122
+#: ../gramps/plugins/lib/libgedcom.py:745
+#, fuzzy
+msgid "Excommunication"
+msgstr "تعليم"
+
+#: ../gramps/plugins/importer/importgeneweb.py:124
+#, fuzzy
+msgid "LDS Family Link"
+msgstr "روابط العائلة"
+
+#: ../gramps/plugins/importer/importgeneweb.py:125
+#: ../gramps/plugins/lib/libgedcom.py:747
+#, fuzzy
+msgid "Funeral"
+msgstr "عامّ"
+
+#: ../gramps/plugins/importer/importgeneweb.py:127
+#, fuzzy
+msgid "Hospitalisation"
+msgstr "تجنيس"
+
+#: ../gramps/plugins/importer/importgeneweb.py:128
+msgid "Illness"
+msgstr ""
+
+#: ../gramps/plugins/importer/importgeneweb.py:130
+#, fuzzy
+msgid "List Passenger"
+msgstr "ملاءمة للصفحة"
+
+#: ../gramps/plugins/importer/importgeneweb.py:131
+#, fuzzy
+msgid "Military Distinction"
+msgstr "خدمة عسكرية"
+
+#: ../gramps/plugins/importer/importgeneweb.py:132
+msgid "Militaty Mobilisation"
+msgstr ""
+
+#: ../gramps/plugins/importer/importgeneweb.py:133
+#, fuzzy
+msgid "Military Promotion"
+msgstr "خدمة عسكرية"
+
+#: ../gramps/plugins/importer/importgeneweb.py:142
+#, fuzzy
+msgid "LDS Seal to child"
+msgstr "تحديد ابن"
+
+#: ../gramps/plugins/importer/importgeneweb.py:146
+#, fuzzy
+msgid "Sold property"
+msgstr "مُلكية"
+
+#: ../gramps/plugins/importer/importgeneweb.py:153
+#, fuzzy
+msgid "No mention"
+msgstr "بدون وصف"
+
+#: ../gramps/plugins/importer/importgeneweb.py:156
+#, fuzzy
+msgid "Separated"
+msgstr "تقاعد"
+
+#: ../gramps/plugins/importer/importgeneweb.py:221
+msgid "GeneWeb import"
+msgstr "استيراد GeneWeb"
+
+#: ../gramps/plugins/importer/importgeneweb.py:975
+#, python-brace-format
+msgid "Invalid date {date} in {gw_snippet}, preserving date as text."
+msgstr ""
+
+#: ../gramps/plugins/importer/importgrdb.py:64
+#: ../gramps/plugins/importer/importprogen.py:210
+#: ../gramps/plugins/importer/importxml.py:521
+#: ../gramps/plugins/importer/importxml.py:524
+#, python-format
+msgid "%s could not be opened"
+msgstr "لا يمكن فتح %s"
+
+# شك
+#: ../gramps/plugins/importer/importxml.py:150
+#: ../gramps/plugins/tool/eventnames.py:140
+#, python-format
+msgid "%(event_name)s of %(family)s"
+msgstr "%(event_name)s في %(family)s"
+
+# شك
+#: ../gramps/plugins/importer/importxml.py:152
+#: ../gramps/plugins/tool/eventnames.py:142
+#, python-format
+msgid "%(event_name)s of %(person)s"
+msgstr "%(event_name)s في %(person)s"
+
+#: ../gramps/plugins/importer/importxml.py:209
+#: ../gramps/plugins/importer/importxml.py:216
+#, python-format
+msgid "Error reading %s"
+msgstr "خطأ بقراءة %s"
+
+#: ../gramps/plugins/importer/importxml.py:220
+msgid "The file is probably either corrupt or not a valid Gramps database."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:332
+#, fuzzy, python-brace-format
+#| msgid "  %(id)s - %(text)s with %(id2)s\n"
+msgid "  {id1} - {text} with {id2}"
+msgstr "  %(id)s - %(text)s with %(id2)s\n"
+
+#: ../gramps/plugins/importer/importxml.py:340
+#, python-brace-format
+msgid "  {obj} {id1} with {id2}"
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:351
+#: ../gramps/plugins/quickview/filterbyname.py:127
+#: ../gramps/plugins/quickview/filterbyname.py:192
+#: ../gramps/plugins/view/sourceview.py:127
+#: ../gramps/plugins/view/view.gpr.py:283
+#: ../gramps/plugins/view/view.gpr.py:291
+#: ../gramps/plugins/view/view.gpr.py:324
+#: ../gramps/plugins/webreport/basepage.py:864
+#: ../gramps/plugins/webreport/basepage.py:1324
+#: ../gramps/plugins/webreport/basepage.py:1522
+#: ../gramps/plugins/webreport/basepage.py:1662
+#: ../gramps/plugins/webreport/basepage.py:2063
+#: ../gramps/plugins/webreport/basepage.py:2127
+#: ../gramps/plugins/webreport/basepage.py:2264
+#: ../gramps/plugins/webreport/person.py:1642
+#: ../gramps/plugins/webreport/source.py:151
+#: ../gramps/plugins/webreport/source.py:354
+#: ../gramps/plugins/webreport/updates.py:134
+msgid "Sources"
+msgstr "مصادر"
+
+#: ../gramps/plugins/importer/importxml.py:360
+#, fuzzy
+#| msgid "Number of new objects imported:\n"
+msgid "Number of new objects imported:"
+msgstr "عدد الكائنات الجديدة التي تم استيرادها:\n"
+
+#: ../gramps/plugins/importer/importxml.py:375
+#, python-format
+msgid ""
+"\n"
+"The imported file was not self-contained.\n"
+"To correct for that, %(new)d objects were created and\n"
+"their typifying attribute was set to 'Unknown'.\n"
+"The breakdown per category is depicted by the\n"
+"number in parentheses. Where possible these\n"
+"'Unknown' objects are referenced by note %(unknown)s."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:387
+msgid ""
+"\n"
+"Media objects with relative paths have been\n"
+"imported. These paths are considered relative to\n"
+"the media directory you can set in the preferences,\n"
+"or, if not set, relative to the user's directory."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:399
+#, fuzzy
+#| msgid ""
+#| "\n"
+#| "\n"
+#| "Objects that are candidates to be merged:\n"
+msgid ""
+"\n"
+"Objects that are candidates to be merged:"
+msgstr ""
+"\n"
+"\n"
+"كائنات مرشّحة للدمج:\n"
+
+#: ../gramps/plugins/importer/importxml.py:906
+#: ../gramps/plugins/importer/importxml.py:1443
+#: ../gramps/plugins/importer/importxml.py:1736
+#: ../gramps/plugins/importer/importxml.py:2168
+msgid "The Gramps Xml you are trying to import is malformed."
+msgstr "ملف غرمبز XML الذي تريد استيراده معطوب."
+
+#: ../gramps/plugins/importer/importxml.py:907
+msgid "Attributes that link the data together are missing."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1052
+msgid "Gramps XML import"
+msgstr "إستيراد ملف غرمبز XML"
+
+#: ../gramps/plugins/importer/importxml.py:1089
+msgid "Could not change media path"
+msgstr "غير قادر على تغيير مسار الوسائط"
+
+#: ../gramps/plugins/importer/importxml.py:1091
+#, python-format
+msgid ""
+"The opened file has media path %s, which conflicts with the media path of "
+"the Family Tree you import into. The original media path has been retained. "
+"Copy the files to a correct directory or change the media path in the "
+"Preferences."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1153
+msgid ""
+"The .gramps file you are importing does not contain information about the "
+"version of Gramps with, which it was produced.\n"
+"\n"
+"The file will not be imported."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1157
+msgid "Import file misses Gramps version"
+msgstr "استيراد ملف لا يحتوي على إصدار غرمبز"
+
+#: ../gramps/plugins/importer/importxml.py:1160
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(newer)s of Gramps, "
+"while you are running an older version %(older)s. The file will not be "
+"imported. Please upgrade to the latest version of Gramps and try again."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1169
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(oldgramps)s of "
+"Gramps, while you are running a more recent version %(newgramps)s.\n"
+"\n"
+"The file will not be imported. Please use an older version of Gramps that "
+"supports version %(xmlversion)s of the xml.\n"
+"See\n"
+"  %(gramps_wiki_xml_url)s\n"
+" for more info."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1181
+msgid "The file will not be imported"
+msgstr "لن يتم استيراد الملف"
+
+#: ../gramps/plugins/importer/importxml.py:1184
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(oldgramps)s of "
+"Gramps, while you are running a much more recent version %(newgramps)s.\n"
+"\n"
+"Ensure after import everything is imported correctly. In the event of "
+"problems, please submit a bug and use an older version of Gramps in the "
+"meantime to import this file, which is version %(xmlversion)s of the xml.\n"
+"See\n"
+"  %(gramps_wiki_xml_url)s\n"
+"for more info."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1198
+msgid "Old xml file"
+msgstr "ملف XML قديم"
+
+#: ../gramps/plugins/importer/importxml.py:1356
+#: ../gramps/plugins/importer/importxml.py:2935
+#, python-format
+msgid "Witness name: %s"
+msgstr "اسم الشاهد: %s"
+
+#: ../gramps/plugins/importer/importxml.py:1444
+msgid "Any event reference must have a 'hlink' attribute."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1737
+msgid "Any person reference must have a 'hlink' attribute."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1929
+#, python-format
+msgid ""
+"Your Family Tree groups name \"%(key)s\" together with \"%(parent)s\", did "
+"not change this grouping to \"%(value)s\"."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1932
+#, fuzzy
+msgid "Gramps ignored a name grouping"
+msgstr "تحذير"
+
+# شك
+#: ../gramps/plugins/importer/importxml.py:1996
+msgid "Unknown when imported"
+msgstr "مجهول أثناء الاستيراد"
+
+#: ../gramps/plugins/importer/importxml.py:2169
+msgid "Any note reference must have a 'hlink' attribute."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:2750
+#, python-brace-format
+msgid "Invalid date {date} in XML {xml}, preserving XML as text"
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:2804
+#, python-format
+msgid "Witness comment: %s"
+msgstr "تعليق الشاهد: %s"
+
+#: ../gramps/plugins/importer/importxml.py:3487
+#, python-format
+msgctxt "father"
+msgid ""
+"Error: family '%(family)s' father '%(father)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:3509
+#, python-format
+msgctxt "mother"
+msgid ""
+"Error: family '%(family)s' mother '%(mother)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:3537
+#, python-format
+msgctxt "child"
+msgid ""
+"Error: family '%(family)s' child '%(child)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:740
+#, fuzzy
+msgid "Common Law Marriage"
+msgstr "زواج متأخّر"
+
+#: ../gramps/plugins/lib/libgedcom.py:741
+#: ../gramps/plugins/tool/dateparserdisplaytest.py:326
+#: ../gramps/plugins/webreport/narrativeweb.py:2119
+#: ../gramps/plugins/webreport/webcal.py:1836
+msgid "Destination"
+msgstr "وجهة"
+
+# شك
+#: ../gramps/plugins/lib/libgedcom.py:742
+#, fuzzy
+msgid "DNA"
+msgstr "DNS"
+
+#: ../gramps/plugins/lib/libgedcom.py:743
+#, fuzzy
+msgid "Cause of Death"
+msgstr "سبب الموت"
+
+#: ../gramps/plugins/lib/libgedcom.py:744
+#, fuzzy
+msgid "Employment"
+msgstr "هبة"
+
+#: ../gramps/plugins/lib/libgedcom.py:746
+#, fuzzy
+msgid "Eye Color"
+msgstr "لون"
+
+#: ../gramps/plugins/lib/libgedcom.py:748
+#, fuzzy
+msgid "Height"
+msgstr "_ارتفاع:"
+
+#: ../gramps/plugins/lib/libgedcom.py:749
+msgid "Initiatory (LDS)"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:750
+#, fuzzy
+msgid "Military ID"
+msgstr "خدمة عسكرية"
+
+#: ../gramps/plugins/lib/libgedcom.py:751
+msgid "Mission (LDS)"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:752
+#, fuzzy
+msgid "Namesake"
+msgstr "_أسماء"
+
+#: ../gramps/plugins/lib/libgedcom.py:753
+#, fuzzy
+msgid "Ordinance"
+msgstr "رسامة:"
+
+#: ../gramps/plugins/lib/libgedcom.py:755
+#, fuzzy
+msgid "Separation"
+msgstr "تقاعد"
+
+#: ../gramps/plugins/lib/libgedcom.py:756
+#, fuzzy
+msgid "Weight"
+msgstr "ي_مين"
+
+#: ../gramps/plugins/lib/libgedcom.py:1020
+#, fuzzy
+msgid "Line ignored "
+msgstr "إمتدادات مهملة"
+
+#: ../gramps/plugins/lib/libgedcom.py:1878
+#, python-format
+msgid "Illegal character%s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:2166
+msgid "Your GEDCOM file is corrupted. It appears to have been truncated."
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:2258
+#, python-format
+msgid "Import from GEDCOM (%s)"
+msgstr "استيراد من GEDCOM (%s)"
+
+#: ../gramps/plugins/lib/libgedcom.py:3109
+#: ../gramps/plugins/lib/libgedcom.py:3574
+msgid "GEDCOM import"
+msgstr "إستيراد GEDCOM"
+
+#: ../gramps/plugins/lib/libgedcom.py:3135
+msgid "GEDCOM import report: No errors detected"
+msgstr "تقرير استيراد GEDCOM: لم يُعْثَر على أي خطأ"
+
+#: ../gramps/plugins/lib/libgedcom.py:3138
+#, python-format
+msgid "GEDCOM import report: %s errors detected"
+msgstr "تقرير استيراد GEDCOM: عُثِر على %s من الأخطاء"
+
+#: ../gramps/plugins/lib/libgedcom.py:3464
+#: ../gramps/plugins/lib/libgedcom.py:3488
+#: ../gramps/plugins/lib/libgedcom.py:3501
+msgid "Line ignored as not understood"
+msgstr "سطر تم تجاهله بسبب عدم القدرة على تفسيره"
+
+#: ../gramps/plugins/lib/libgedcom.py:3490
+#, fuzzy
+msgid "Tag recognized but not supported"
+msgstr "تم التعرف على الوسم لكنه غير مدعوم"
+
+#: ../gramps/plugins/lib/libgedcom.py:3526
+msgid "Skipped subordinate line"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3563
+msgid "Records not imported into "
+msgstr ""
+
+# #, python-format
+#: ../gramps/plugins/lib/libgedcom.py:3606
+#, python-format
+msgid ""
+"Error: %(msg)s  '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. "
+"Record synthesised"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3623
+#, python-format
+msgid ""
+"Error: %(msg)s '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. "
+"Record with typifying attribute 'Unknown' created"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3703
+#, python-format
+msgid ""
+"Error: family '%(family)s' (input as @%(orig_family)s@) person %(person)s "
+"(input as %(orig_person)s) is not a member of the referenced family. Family "
+"reference removed from person"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3791
+#, python-format
+msgid ""
+"\n"
+"The imported file was not self-contained.\n"
+"To correct for that, %(new)d objects were created and\n"
+"their typifying attribute was set to 'Unknown'.\n"
+"Where possible these 'Unknown' objects are \n"
+"referenced by note %(unknown)s.\n"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3871
+#, python-format
+msgid "ADDR element ignored '%s'"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3891
+msgid "TRLR (trailer)"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3920
+#, fuzzy
+msgid "(Submitter):"
+msgstr "Submitted"
+
+#: ../gramps/plugins/lib/libgedcom.py:3945
+#: ../gramps/plugins/lib/libgedcom.py:7795
+msgid "GEDCOM data"
+msgstr "بيانات GEDCOM"
+
+#: ../gramps/plugins/lib/libgedcom.py:3990
+msgid "Unknown tag"
+msgstr "وسم مجهول"
+
+#: ../gramps/plugins/lib/libgedcom.py:3992
+#: ../gramps/plugins/lib/libgedcom.py:4006
+#: ../gramps/plugins/lib/libgedcom.py:4010
+#: ../gramps/plugins/lib/libgedcom.py:4030
+msgid "Top Level"
+msgstr "المستوى الأعلى"
+
+#: ../gramps/plugins/lib/libgedcom.py:4106
+#, python-format
+msgid "INDI (individual) Gramps ID %s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:4233
+msgid "Empty Alias <NAME PERSONAL> ignored"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:5489
+#, python-format
+msgid "FAM (family) Gramps ID %s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:5860
+#: ../gramps/plugins/lib/libgedcom.py:7230
+msgid "Filename omitted"
+msgstr "تم إهمال اسم الملف"
+
+#: ../gramps/plugins/lib/libgedcom.py:5895
+#: ../gramps/plugins/lib/libgedcom.py:7285
+#, python-format
+msgid "Could not import %s"
+msgstr "غير قادر على إستيراد %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:5961
+#: ../gramps/plugins/lib/libgedcom.py:7370
+#, fuzzy
+msgid "Media-Type"
+msgstr "نوع _وسائط:"
+
+#: ../gramps/plugins/lib/libgedcom.py:5985
+#: ../gramps/plugins/lib/libgedcom.py:7274
+msgid "Multiple FILE in a single OBJE ignored"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:6125
+msgid "A second PLAC ignored"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:6263
+#, fuzzy
+msgid "Detail"
+msgstr "تفاصيل"
+
+#: ../gramps/plugins/lib/libgedcom.py:6279
+msgid "Location already populated; ADDR ignored"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:6681
+#: ../gramps/plugins/lib/libgedcom.py:7578
+msgid "Warn: ADDR overwritten"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:6844
+#, fuzzy
+msgid "Citation Justification"
+msgstr "معلومات النشر"
+
+#: ../gramps/plugins/lib/libgedcom.py:6882
+#, fuzzy
+msgid "REFN ignored"
+msgstr "إمتدادات مهملة"
+
+#: ../gramps/plugins/lib/libgedcom.py:6981
+#, python-format
+msgid "No title - ID %s"
+msgstr "لا يوجد عنوات - معرّف %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:6986
+#, python-format
+msgid "SOUR (source) Gramps ID %s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7248
+#, python-format
+msgid "OBJE (multi-media object) Gramps ID %s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7467
+#, python-format
+msgid "REPO (repository) Gramps ID %s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7528
+#: ../gramps/plugins/lib/libgedcom.py:8550
+msgid "Only one phone number supported"
+msgstr ""
+
+# شك
+#: ../gramps/plugins/lib/libgedcom.py:7713
+#, fuzzy
+msgid "HEAD (header)"
+msgstr "ترويسة"
+
+# شك
+#: ../gramps/plugins/lib/libgedcom.py:7734
+msgid "Approved system identification"
+msgstr "تعريف نظام موافق عليه"
+
+#: ../gramps/plugins/lib/libgedcom.py:7745
+#, fuzzy
+msgid "Generated By"
+msgstr "أنشئ بواسطة"
+
+#: ../gramps/plugins/lib/libgedcom.py:7761
+msgid "Name of software product"
+msgstr "اسم البرنامج"
+
+#: ../gramps/plugins/lib/libgedcom.py:7775
+msgid "Version number of software product"
+msgstr "رقم إصدار البرنامج"
+
+#: ../gramps/plugins/lib/libgedcom.py:7793
+#, python-format
+msgid "Business that produced the product: %s"
+msgstr "الشركة التي أصدرت المنتج: %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7814
+msgid "Name of source data"
+msgstr "اسم مصدر البيانات"
+
+#: ../gramps/plugins/lib/libgedcom.py:7830
+msgid "Copyright of source data"
+msgstr "حقوق نشر مصدر البيانات"
+
+#: ../gramps/plugins/lib/libgedcom.py:7847
+msgid "Publication date of source data"
+msgstr "تاريخ نشر مصدر البيانات"
+
+#: ../gramps/plugins/lib/libgedcom.py:7861
+#, python-format
+msgid "Import from %s"
+msgstr "استيراد من %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7900
+msgid "Submission record identifier"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7913
+msgid "Language of GEDCOM text"
+msgstr "لغة نص GEDCOM"
+
+#: ../gramps/plugins/lib/libgedcom.py:7936
+#, python-format
+msgid ""
+"Import of GEDCOM file %(filename)s with DEST=%(by)s, could cause errors in "
+"the resulting database!"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7940
+msgid "Look for nameless events."
+msgstr "بحث عن أحداث بدون أسماء"
+
+#: ../gramps/plugins/lib/libgedcom.py:7964
+#, fuzzy
+msgid "Character set"
+msgstr "مجموعة أحرف"
+
+#: ../gramps/plugins/lib/libgedcom.py:7969
+msgid "Character set and version"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7986
+msgid "GEDCOM version not supported"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7989
+msgid "GEDCOM version"
+msgstr "اصدار GEDCOM"
+
+#: ../gramps/plugins/lib/libgedcom.py:7998
+msgid "GEDCOM FORM should be in uppercase"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8000
+msgid "GEDCOM FORM not supported"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8003
+#, fuzzy
+msgid "GEDCOM form"
+msgstr "اسم الاستمارة"
+
+#: ../gramps/plugins/lib/libgedcom.py:8054
+msgid "Creation date of GEDCOM"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8059
+msgid "Creation date and time of GEDCOM"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8101
+#: ../gramps/plugins/lib/libgedcom.py:8145
+msgid "Empty note ignored"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8162
+#, python-format
+msgid "NOTE Gramps ID %s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8217
+#, fuzzy
+msgid "Submission: Submitter"
+msgstr "استمارة النشر"
+
+#: ../gramps/plugins/lib/libgedcom.py:8219
+msgid "Submission: Family file"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8221
+msgid "Submission: Temple code"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8223
+msgid "Submission: Generations of ancestors"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8225
+msgid "Submission: Generations of descendants"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8227
+msgid "Submission: Ordinance process flag"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8488
+msgid "Invalid temple code"
+msgstr "Invalid temple code"
+
+#: ../gramps/plugins/lib/libgedcom.py:8586
+msgid ""
+"Your GEDCOM file is corrupted. The file appears to be encoded using the "
+"UTF16 character set, but is missing the BOM marker."
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8590
+msgid "Your GEDCOM file is empty."
+msgstr "ملفك GEDCOM فارغ."

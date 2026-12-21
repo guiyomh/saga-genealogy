@@ -35,6 +35,18 @@ msgstr ""
 "X-Generator: Weblate 5.17-dev\n"
 "X-Poedit-Bookmarks: 6522,-1,-1,-1,-1,-1,-1,-1,-1,-1\n"
 
+#: ../data/org.gramps_project.Gramps.metainfo.xml.in:38
+#: ../gramps/plugins/importer/importxml.py:349
+#: ../gramps/plugins/quickview/filterbyname.py:95
+#: ../gramps/plugins/quickview/filterbyname.py:160
+#: ../gramps/plugins/textreport/tagreport.py:155
+#: ../gramps/plugins/view/view.gpr.py:209
+#: ../gramps/plugins/view/view.gpr.py:218
+#: ../gramps/plugins/view/view.gpr.py:226
+#: ../gramps/plugins/webreport/updates.py:106
+msgid "People"
+msgstr "成员"
+
 #: ../data/org.gramps_project.Gramps.metainfo.xml.in:46
 #: ../gramps/gen/lib/person.py:186 ../gramps/gui/clipboard.py:729
 #: ../gramps/gui/configure.py:774 ../gramps/gui/editors/editlink.py:99
@@ -1158,6 +1170,429 @@ msgstr "星期五"
 #: ../gramps/gen/datehandler/_datestrings.py:287
 msgid "Sat"
 msgstr "星期六"
+
+#: ../gramps/gen/db/base.py:1823 ../gramps/gui/widgets/fanchart.py:2310
+msgid "Add child to family"
+msgstr "添加孩子到家庭"
+
+#: ../gramps/gen/db/base.py:1836 ../gramps/gen/db/base.py:1842
+msgid "Remove child from family"
+msgstr "从家庭中移除孩子"
+
+#: ../gramps/gen/db/base.py:1921 ../gramps/gen/db/base.py:1925
+msgid "Remove Family"
+msgstr "移除家庭"
+
+#: ../gramps/gen/db/base.py:1964
+msgid "Remove father from family"
+msgstr "从家庭中移除父亲"
+
+#: ../gramps/gen/db/base.py:1966
+msgid "Remove mother from family"
+msgstr "从家庭中移除母亲"
+
+#: ../gramps/gen/db/exceptions.py:98
+#, python-format
+msgid ""
+"The schema version is not supported by this version of Gramps.\n"
+"\n"
+"This Family Tree is schema version %(tree_vers)s, and this version of Gramps "
+"supports versions %(min_vers)s to %(max_vers)s\n"
+"\n"
+"Please upgrade to the corresponding version or use XML for porting data "
+"between different schema versions."
+msgstr ""
+"本版本 Gramps 不支持此 schema 版本。\n"
+"\n"
+"此家谱的 schema 版本是 %(tree_vers)s，但本版 Gramps 支持的 schema 版本是 "
+"%(min_vers)s 到 %(max_vers)s\n"
+"\n"
+"请升级到相应的版本，或者用 XML 在不同的 schema 版本间迁移数据。"
+
+#: ../gramps/gen/db/exceptions.py:126
+#, python-format
+msgid ""
+"The Python version is not supported by this version of Gramps.\n"
+"\n"
+"This Family Tree is Python version %(tree_vers)s, and this version of Gramps "
+"supports versions %(min_vers)s to %(max_vers)s\n"
+"\n"
+"Please upgrade to the corresponding version or use XML for porting data "
+"between different Python versions."
+msgstr ""
+"本版本 Gramps 不支持此 Python 版本。\n"
+"\n"
+"此家谱的 Python 版本是 %(tree_vers)s，但本版 Gramps 支持的 Python 版本是 "
+"%(min_vers)s 到 %(max_vers)s\n"
+"\n"
+"请升级到相应的版本，或者用 XML 在不同的 Python 版本间迁移数据。"
+
+#: ../gramps/gen/db/exceptions.py:153
+#, python-format
+msgid ""
+"The Family Tree you are trying to load is in the schema version "
+"%(oldschema)s format. This version of Gramps uses schema version "
+"%(newschema)s. Therefore you cannot load this Family Tree without upgrading "
+"the schema version of the Family Tree.\n"
+"\n"
+"If you upgrade then you won't be able to use the previous version of Gramps, "
+"even if you subsequently %(wiki_manual_backup_html_start)sbackup%(html_end)s "
+"or %(wiki_manual_export_html_start)sexport%(html_end)s your upgraded Family "
+"Tree.\n"
+"\n"
+"Upgrading is a difficult task which could irretrievably corrupt your Family "
+"Tree if it is interrupted or fails.\n"
+"\n"
+"If you have not already made a backup of your Family Tree, then you should "
+"start your %(bold_start)sold%(bold_end)s version of Gramps and "
+"%(wiki_backup_html_start)smake a backup%(html_end)s of your Family Tree."
+msgstr ""
+"您要加载的家谱使用了 schema %(oldschema)s 版格式。本版 Gramps 使用 schema "
+"%(newschema)s。因此如不对您的家谱 schema 版本进行升级，您将无法载入家谱。\n"
+"\n"
+"如果您进行升级，即便是随后%(wiki_manual_backup_html_start)s备份%(html_end)s"
+"或%(wiki_manual_export_html_start)s导出%(html_end)s了升级过的家谱，您也将无法"
+"使用之前版本的 Gramps 打开它。\n"
+"\n"
+"升级是件有一定难度的任务，如果过程被打断或失败则会对家谱造成不可挽回的损"
+"坏。\n"
+"\n"
+"如果您还没有创建家谱的备份，那您现在应该启动%(bold_start)s旧版的%(bold_end)s "
+"Gramps 然后%(wiki_backup_html_start)s备份%(html_end)s您的家谱。"
+
+#: ../gramps/gen/db/exceptions.py:194
+#, python-format
+msgid ""
+"Database connection failed.\n"
+"\n"
+"%(message)s\n"
+"Please check your connection settings file:\n"
+"%(settings_file)s"
+msgstr ""
+"数据库连接失败。\n"
+"\n"
+"%(message)s\n"
+"请检查您的连接设置文件：\n"
+"%(settings_file)s"
+
+#: ../gramps/gen/db/exceptions.py:212
+#, python-format
+msgid ""
+"The Family Tree you are trying to load is in the %(dbtype)s database, which "
+"is no longer supported.\n"
+"Therefore you cannot load this Family Tree without upgrading.\n"
+"\n"
+"If you upgrade then you won't be able to use the previous version of Gramps, "
+"even if you subsequently %(wiki_manual_backup_html_start)sbackup%(html_end)s "
+"or %(wiki_manual_export_html_start)sexport%(html_end)s your upgraded Family "
+"Tree.\n"
+"\n"
+"You are strongly advised to backup your Family Tree.\n"
+"\n"
+"If you have not already made a backup of your Family Tree, then you should "
+"start your previous version of Gramps and %(wiki_backup_html_start)smake a "
+"backup%(html_end)s of your Family Tree."
+msgstr ""
+"您尝试载入的家谱基于 %(dbtype)s 数据库，这已经不被支持。\n"
+"因此如果不做升级处理，您将无法载入此家谱。\n"
+"\n"
+"如果您进行了升级，那么您将无法使用先前版本的 Gramps，即使您随"
+"后%(wiki_manual_backup_html_start)s备份%(html_end)s"
+"或%(wiki_manual_export_html_start)s导出%(html_end)s了您升级后的家谱也无法使"
+"用。\n"
+"\n"
+"强烈建议您先备份家谱。\n"
+"\n"
+"如果您尚未备份过您的家谱，那您应先启动先前版本的 Gramps，然后对家谱创"
+"建%(wiki_backup_html_start)s备份%(html_end)s。"
+
+#: ../gramps/gen/db/generic.py:230 ../gramps/gen/db/generic.py:280
+#: ../gramps/gen/db/generic.py:2312
+#, python-format
+msgid "_Undo %s"
+msgstr "撤销(_U) %s"
+
+#: ../gramps/gen/db/generic.py:235 ../gramps/gen/db/generic.py:285
+#, python-format
+msgid "_Redo %s"
+msgstr "重作(_R) %s"
+
+#: ../gramps/gen/db/generic.py:2703
+msgid "Number of people"
+msgstr "人数"
+
+#: ../gramps/gen/db/generic.py:2704
+#: ../gramps/plugins/gramplet/statsgramplet.py:186
+#: ../gramps/plugins/webreport/statistics.py:147
+#: ../gramps/plugins/webreport/statistics.py:257
+msgid "Number of families"
+msgstr "家庭数量"
+
+#: ../gramps/gen/db/generic.py:2705
+#: ../gramps/plugins/webreport/statistics.py:202
+#: ../gramps/plugins/webreport/statistics.py:281
+msgid "Number of sources"
+msgstr "来源的数量"
+
+#: ../gramps/gen/db/generic.py:2706
+#: ../gramps/plugins/webreport/statistics.py:208
+#: ../gramps/plugins/webreport/statistics.py:288
+msgid "Number of citations"
+msgstr "引用数量"
+
+#: ../gramps/gen/db/generic.py:2707
+#: ../gramps/plugins/webreport/statistics.py:187
+#: ../gramps/plugins/webreport/statistics.py:267
+msgid "Number of events"
+msgstr "事件数量"
+
+#: ../gramps/gen/db/generic.py:2708
+msgid "Number of media"
+msgstr "媒体文件数量"
+
+#: ../gramps/gen/db/generic.py:2709
+#: ../gramps/plugins/webreport/statistics.py:194
+#: ../gramps/plugins/webreport/statistics.py:274
+msgid "Number of places"
+msgstr "地点数量"
+
+#: ../gramps/gen/db/generic.py:2710
+#: ../gramps/plugins/webreport/statistics.py:214
+#: ../gramps/plugins/webreport/statistics.py:295
+msgid "Number of repositories"
+msgstr "文库数量"
+
+#: ../gramps/gen/db/generic.py:2711
+msgid "Number of notes"
+msgstr "注释的数量"
+
+#: ../gramps/gen/db/generic.py:2712
+msgid "Number of tags"
+msgstr "标签数量"
+
+#: ../gramps/gen/db/generic.py:2713
+msgid "Schema version"
+msgstr "Schema 版本"
+
+#: ../gramps/gen/db/upgrade.py:672
+#, python-format
+msgid ""
+"%(n1)6d  People        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "%(n1)6d   个人员和 %(n2)6d 项引用完成升级，用时 %(n3)6d 秒\n"
+
+#: ../gramps/gen/db/upgrade.py:676
+#, python-format
+msgid ""
+"%(n1)6d  Families      upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+
+#: ../gramps/gen/db/upgrade.py:680
+#, python-format
+msgid ""
+"%(n1)6d  Events        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+
+#: ../gramps/gen/db/upgrade.py:684
+#, python-format
+msgid ""
+"%(n1)6d  Media Objects upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "已升级 %(n1)6d   个媒体对象，带有  %(n2)6d 个引用， 耗时  %(n3)6d 秒\n"
+
+#: ../gramps/gen/db/upgrade.py:688
+#, python-format
+msgid ""
+"%(n1)6d  Places        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+"已升级 %(n1)6d   个地点        带有  %(n2)6d 个引用， 耗时  %(n3)6d 秒\n"
+
+#: ../gramps/gen/db/upgrade.py:692
+#, python-format
+msgid ""
+"%(n1)6d  Repositories  upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "已升级 %(n1)6d   个库，带有  %(n2)6d 个引用， 耗时  %(n3)6d 秒\n"
+
+#: ../gramps/gen/db/upgrade.py:696
+#, python-format
+msgid ""
+"%(n1)6d  Sources       upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr "已升级 %(n1)6d   个源        带有  %(n2)6d 个引用， 耗时  %(n3)6d 秒\n"
+
+#: ../gramps/gen/db/upgrade.py:1261
+msgid "Number of new objects upgraded:\n"
+msgstr "已升级的新对象数量：\n"
+
+#: ../gramps/gen/db/upgrade.py:1272
+msgid ""
+"\n"
+"\n"
+"You may want to run\n"
+"Tools -> Family Tree Processing -> Merge\n"
+"in order to merge citations that contain similar\n"
+"information"
+msgstr ""
+"\n"
+"\n"
+"你可能想运行\n"
+"工具 -> 家谱处理 -> 合并\n"
+"以便合并包含类似信息的引文\n"
+"信息"
+
+#: ../gramps/gen/db/upgrade.py:1277
+msgid "Upgrade Statistics"
+msgstr "升级统计"
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/gen/display/name.py:392 ../gramps/plugins/lib/libtreebase.py:724
+msgid ","
+msgstr ","
+
+#: ../gramps/gen/display/name.py:395
+msgid "Default format (defined by Gramps preferences)"
+msgstr "默认格式（由 Gramps 首选项定义）"
+
+#: ../gramps/gen/display/name.py:396
+msgid "Surname, Given Suffix"
+msgstr "姓，名字后缀"
+
+#: ../gramps/gen/display/name.py:397 ../gramps/gen/utils/keyword.py:56
+#: ../gramps/gui/configure.py:1086 ../gramps/gui/configure.py:1087
+#: ../gramps/gui/configure.py:1091 ../gramps/gui/configure.py:1092
+#: ../gramps/gui/configure.py:1094 ../gramps/gui/configure.py:1095
+#: ../gramps/gui/configure.py:1096 ../gramps/gui/configure.py:1098
+#: ../gramps/gui/configure.py:1099 ../gramps/gui/configure.py:1100
+#: ../gramps/gui/configure.py:1101 ../gramps/gui/configure.py:1102
+#: ../gramps/gui/configure.py:1103 ../gramps/gui/configure.py:1104
+#: ../gramps/plugins/export/exportcsv.py:420
+#: ../gramps/plugins/importer/importcsv.py:205
+msgid "Given"
+msgstr "名"
+
+#: ../gramps/gen/display/name.py:398
+msgid "Given Surname Suffix"
+msgstr "名字 姓 后缀"
+
+#: ../gramps/gen/display/name.py:403
+msgid "Main Surnames, Given Patronymic Suffix Prefix"
+msgstr "主姓，名 父系名 后缀 前缀"
+
+#: ../gramps/gen/display/name.py:408
+msgid "Patronymic, Given"
+msgstr "取自父的，祖名"
+
+#: ../gramps/gen/display/name.py:639 ../gramps/gen/display/name.py:770
+msgctxt "Person"
+msgid "title"
+msgstr "头衔"
+
+#: ../gramps/gen/display/name.py:640 ../gramps/gen/display/name.py:771
+#: ../gramps/plugins/importer/importcsv.py:204
+msgid "given"
+msgstr "名"
+
+#: ../gramps/gen/display/name.py:644 ../gramps/gen/display/name.py:772
+#: ../gramps/plugins/importer/importcsv.py:196
+#: ../gramps/plugins/tool/removespaces.py:148
+msgid "surname"
+msgstr "姓"
+
+#: ../gramps/gen/display/name.py:646 ../gramps/gen/display/name.py:773
+#: ../gramps/gui/editors/editperson.py:407
+#: ../gramps/plugins/importer/importcsv.py:232
+msgid "suffix"
+msgstr "后缀"
+
+#: ../gramps/gen/display/name.py:647 ../gramps/gen/display/name.py:774
+msgctxt "Name"
+msgid "call"
+msgstr "称呼"
+
+#: ../gramps/gen/display/name.py:651 ../gramps/gen/display/name.py:778
+msgctxt "Name"
+msgid "common"
+msgstr "常用称呼"
+
+#: ../gramps/gen/display/name.py:657 ../gramps/gen/display/name.py:783
+msgid "initials"
+msgstr "称谓"
+
+#: ../gramps/gen/display/name.py:662 ../gramps/gen/display/name.py:788
+msgctxt "Name"
+msgid "primary"
+msgstr "主要的名称"
+
+#: ../gramps/gen/display/name.py:667 ../gramps/gen/display/name.py:793
+msgid "primary[pre]"
+msgstr "主名[pre]"
+
+#: ../gramps/gen/display/name.py:672 ../gramps/gen/display/name.py:798
+msgid "primary[sur]"
+msgstr "主名[sur]"
+
+#: ../gramps/gen/display/name.py:677 ../gramps/gen/display/name.py:803
+msgid "primary[con]"
+msgstr "主名[con]"
+
+#: ../gramps/gen/display/name.py:682 ../gramps/gen/display/name.py:808
+msgid "patronymic"
+msgstr "取自父的姓"
+
+#: ../gramps/gen/display/name.py:687 ../gramps/gen/display/name.py:813
+msgid "patronymic[pre]"
+msgstr "父系名[pre]"
+
+#: ../gramps/gen/display/name.py:692 ../gramps/gen/display/name.py:818
+msgid "patronymic[sur]"
+msgstr "父系名[sur]"
+
+#: ../gramps/gen/display/name.py:697 ../gramps/gen/display/name.py:823
+msgid "patronymic[con]"
+msgstr "父系名[con]"
+
+#: ../gramps/gen/display/name.py:702 ../gramps/gen/display/name.py:828
+msgid "notpatronymic"
+msgstr "并非取自父的姓"
+
+#: ../gramps/gen/display/name.py:707 ../gramps/gen/display/name.py:833
+msgctxt "Remaining names"
+msgid "rest"
+msgstr "其他姓名"
+
+#: ../gramps/gen/display/name.py:712 ../gramps/gen/display/name.py:835
+#: ../gramps/gui/editors/editperson.py:431
+#: ../gramps/plugins/importer/importcsv.py:231
+msgid "prefix"
+msgstr "称谓"
+
+#: ../gramps/gen/display/name.py:717 ../gramps/gen/display/name.py:839
+msgid "rawsurnames"
+msgstr "原始姓"
+
+#: ../gramps/gen/display/name.py:719 ../gramps/gen/display/name.py:841
+#: ../gramps/plugins/importer/importcsv.py:219
+msgid "nickname"
+msgstr "昵称"
+
+#: ../gramps/gen/display/name.py:720 ../gramps/gen/display/name.py:842
+msgid "familynick"
+msgstr "家庭昵称"
+
+#: ../gramps/gen/display/name.py:1276
+#, python-format
+msgid "Wrong name format string %s"
+msgstr "错误的名字格式字符串 %s"
+
+#: ../gramps/gen/display/name.py:1283
+msgid "ERROR, Edit Name format in Preferences"
+msgstr "错误，在偏好设置中编辑名字格式"
+
+#: ../gramps/gen/display/place.py:73 ../gramps/gen/plug/utils.py:397
+#, python-format
+msgid "Error in '%s' file: cannot load."
+msgstr "'%s' 文件错误：无法读取。"
+
+#: ../gramps/gen/display/place.py:74 ../gramps/gen/plug/docgen/treedoc.py:66
+msgid "Full"
+msgstr "全部"
 
 #: ../gramps/gen/filters/rules/person/_hasnameof.py:64
 #: ../gramps/gen/lib/surname.py:119
@@ -3876,3 +4311,1954 @@ msgstr "网页搜索"
 #: ../gramps/gen/lib/urltype.py:61
 msgid "FTP"
 msgstr "FTP"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:159
+#: ../gramps/gen/plug/docbackend/docbackend.py:162
+#: ../gramps/gen/plug/docgen/treedoc.py:832
+#: ../gramps/gen/utils/docgen/odstab.py:341
+#: ../gramps/gen/utils/docgen/odstab.py:343
+#: ../gramps/gen/utils/docgen/odstab.py:400
+#: ../gramps/gen/utils/docgen/odstab.py:403
+#: ../gramps/gen/utils/docgen/odstab.py:423
+#: ../gramps/gen/utils/docgen/odstab.py:426
+#: ../gramps/gen/utils/docgen/odstab.py:453
+#: ../gramps/gen/utils/docgen/odstab.py:456
+#: ../gramps/gen/utils/docgen/odstab.py:468
+#: ../gramps/gen/utils/docgen/odstab.py:471
+#: ../gramps/gen/utils/docgen/odstab.py:492
+#: ../gramps/gen/utils/docgen/odstab.py:495
+#: ../gramps/plugins/docgen/asciidoc.py:184
+#: ../gramps/plugins/docgen/cairodoc.py:208
+#: ../gramps/plugins/docgen/cairodoc.py:211
+#: ../gramps/plugins/docgen/odfdoc.py:1191
+#: ../gramps/plugins/docgen/odfdoc.py:1194
+#: ../gramps/plugins/docgen/rtfdoc.py:101
+#: ../gramps/plugins/docgen/rtfdoc.py:104
+#: ../gramps/plugins/docgen/svgdrawdoc.py:90
+#: ../gramps/plugins/docgen/svgdrawdoc.py:92
+#: ../gramps/plugins/export/exportcsv.py:280
+#: ../gramps/plugins/export/exportcsv.py:284
+#: ../gramps/plugins/export/exportftree.py:138
+#: ../gramps/plugins/export/exportgedcom.py:1666
+#: ../gramps/plugins/export/exportgeneweb.py:110
+#: ../gramps/plugins/export/exportgeneweb.py:114
+#: ../gramps/plugins/export/exportvcalendar.py:122
+#: ../gramps/plugins/export/exportvcalendar.py:126
+#: ../gramps/plugins/export/exportvcard.py:73
+#: ../gramps/plugins/export/exportvcard.py:77
+#: ../gramps/plugins/lib/libhtmlbackend.py:257
+#: ../gramps/plugins/lib/libhtmlbackend.py:260
+#: ../gramps/plugins/lib/libhtmlbackend.py:265
+#: ../gramps/plugins/lib/libhtmlbackend.py:268
+#: ../gramps/plugins/webreport/narrativeweb.py:418
+#, python-format
+msgid "Could not create %s"
+msgstr "无法创建 %s"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
+#: ../gramps/gui/editors/editcitation.py:239
+#: ../gramps/plugins/graph/gvfamilylines.py:321
+#: ../gramps/plugins/graph/gvrelgraph.py:1081
+#: ../gramps/plugins/importer/importprogen.py:515
+msgid "Normal"
+msgstr "常规"
+
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/gen/plug/report/endnotes.py:180
+#: ../gramps/gui/editors/editfamily.py:1111
+#: ../gramps/gui/editors/editfamily.py:1118
+#: ../gramps/gui/plug/report/_docreportdialog.py:184
+#: ../gramps/gui/plug/report/_docreportdialog.py:234
+#: ../gramps/gui/plug/report/_graphreportdialog.py:157
+#: ../gramps/gui/plug/report/_reportdialog.py:331
+#: ../gramps/gui/plug/report/_reportdialog.py:385
+#: ../gramps/gui/plug/report/_reportdialog.py:410
+#: ../gramps/gui/plug/report/_reportdialog.py:480
+#: ../gramps/gui/plug/report/_reportdialog.py:656
+#: ../gramps/plugins/gramplet/statsgramplet.py:149
+#: ../gramps/plugins/gramplet/statsgramplet.py:152
+#: ../gramps/plugins/gramplet/statsgramplet.py:156
+#: ../gramps/plugins/gramplet/statsgramplet.py:163
+#: ../gramps/plugins/gramplet/statsgramplet.py:169
+#: ../gramps/plugins/gramplet/statsgramplet.py:173
+#: ../gramps/plugins/gramplet/statsgramplet.py:180
+#: ../gramps/plugins/gramplet/statsgramplet.py:186
+#: ../gramps/plugins/gramplet/statsgramplet.py:190
+#: ../gramps/plugins/gramplet/statsgramplet.py:196
+#: ../gramps/plugins/gramplet/statsgramplet.py:203
+#: ../gramps/plugins/gramplet/statsgramplet.py:210
+#: ../gramps/plugins/gramplet/statsgramplet.py:216
+#: ../gramps/plugins/gramplet/statsgramplet.py:220
+#: ../gramps/plugins/importer/importxml.py:363
+#: ../gramps/plugins/textreport/indivcomplete.py:953
+#: ../gramps/plugins/textreport/indivcomplete.py:955
+#: ../gramps/plugins/textreport/indivcomplete.py:956
+#: ../gramps/plugins/textreport/indivcomplete.py:957
+#: ../gramps/plugins/textreport/indivcomplete.py:958
+#: ../gramps/plugins/view/relview.py:687 ../gramps/plugins/view/relview.py:747
+#: ../gramps/plugins/view/relview.py:800 ../gramps/plugins/view/relview.py:1066
+#: ../gramps/plugins/view/relview.py:1104
+#: ../gramps/plugins/view/relview.py:1623
+#: ../gramps/plugins/view/relview.py:1647
+#, python-format
+msgid "%s:"
+msgstr "%s："
+
+#: ../gramps/gen/utils/alive.py:193 ../gramps/gen/utils/alive.py:229
+#: ../gramps/plugins/importer/importcsv.py:382
+msgid "date"
+msgstr "日期"
+
+#: ../gramps/gen/utils/alive.py:212 ../gramps/gen/utils/alive.py:243
+msgid "date fallback"
+msgstr "后备日期"
+
+#: ../gramps/gen/utils/alive.py:262 ../gramps/gen/utils/alive.py:440
+#, python-brace-format
+msgid ""
+"Direct evidence for this person - birth: {birth_min_src}, death: {death_src}"
+msgstr "此人员的直接证据：出生：{birth_min_src}，去世：{death_src}"
+
+#: ../gramps/gen/utils/alive.py:351
+msgid "mother's age"
+msgstr "母亲的年龄"
+
+#: ../gramps/gen/utils/alive.py:356
+msgid "father's age"
+msgstr "父亲的年龄"
+
+#: ../gramps/gen/utils/alive.py:360
+#, fuzzy
+#| msgid "death date"
+msgid "from death date"
+msgstr "去世日期"
+
+#: ../gramps/gen/utils/alive.py:364
+#, fuzzy
+#| msgid "Mother's Age"
+msgid "mother's death"
+msgstr "母亲的年龄"
+
+#: ../gramps/gen/utils/alive.py:369
+#, fuzzy
+#| msgid "Father's Age"
+msgid "father's death"
+msgstr "父亲的年龄"
+
+#: ../gramps/gen/utils/alive.py:373
+msgid "person's death"
+msgstr "人员的死亡"
+
+#: ../gramps/gen/utils/alive.py:380
+msgid "oldest sibling's age"
+msgstr "最长的兄弟姐妹的年龄"
+
+#: ../gramps/gen/utils/alive.py:385
+msgid "youngest sibling's age"
+msgstr "最小的兄弟姐妹的年龄"
+
+#: ../gramps/gen/utils/alive.py:428
+msgid "birth date and known to be dead"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:431
+#, fuzzy
+#| msgid "ancestor birth date"
+msgid "offset from birth date"
+msgstr "从出生日期推算"
+
+#: ../gramps/gen/utils/alive.py:447
+#, python-brace-format
+msgid ""
+"inferred from parents and siblings - birth: {birth_min_src}, death: "
+"{death_src}"
+msgstr "从父母和兄弟姐妹的信息推理 - 出生：{birth_min_src}，去世：{death_src}"
+
+#: ../gramps/gen/utils/alive.py:454
+#, python-brace-format
+msgid ""
+"inferred from parents and siblings - birth: {birth_min_src} (earliest) to "
+"{birth_max_src} (latest), death: {death_src}"
+msgstr ""
+"从父母和兄弟姐妹的信息推理 - 出生：{birth_min_src} （最早）{birth_max_src}"
+"（最晚），去世：{death_src}"
+
+#: ../gramps/gen/utils/alive.py:543
+msgid "a spouse's birth-related date, "
+msgstr "配偶出生相关日期, "
+
+#: ../gramps/gen/utils/alive.py:556
+msgid "a spouse's death-related date, "
+msgstr "配偶去世相关日期, "
+
+#: ../gramps/gen/utils/alive.py:586
+msgid "event with spouse"
+msgstr "配偶相关事件"
+
+#: ../gramps/gen/utils/alive.py:764
+#, fuzzy, python-brace-format
+#| msgid "Max descendant generations"
+msgid "descendant birth: {number_of} generation "
+msgid_plural "descendant birth: {number_of} generations "
+msgstr[0] "最大后代辈数"
+
+#: ../gramps/gen/utils/alive.py:787
+#, fuzzy, python-brace-format
+#| msgid "Max descendant generations"
+msgid "descendant death: {number_of} generation "
+msgid_plural "descendant death: {number_of} generations "
+msgstr[0] "最大后代辈数"
+
+#: ../gramps/gen/utils/alive.py:802
+#, python-format
+msgid "Database error: loop in descendants of %s."
+msgstr "数据库错误：%s 的后代中存在循环。"
+
+#: ../gramps/gen/utils/alive.py:854
+msgid "mother birth "
+msgstr "母亲出生 "
+
+#: ../gramps/gen/utils/alive.py:858 ../gramps/gen/utils/alive.py:864
+msgid "father birth "
+msgstr "父亲出生 "
+
+#: ../gramps/gen/utils/alive.py:872 ../gramps/gen/utils/alive.py:903
+msgid "ancestor "
+msgstr "祖先 "
+
+#: ../gramps/gen/utils/alive.py:878
+#, fuzzy
+#| msgid "Compute death age"
+msgid "mother death "
+msgstr "计算去世年龄"
+
+#: ../gramps/gen/utils/alive.py:882 ../gramps/gen/utils/alive.py:888
+#, fuzzy
+#| msgid "Age at death"
+msgid "father death "
+msgstr "去世年龄"
+
+#: ../gramps/gen/utils/alive.py:961
+#, python-format
+msgid "Database error: loop in ancestors of %s."
+msgstr "数据库错误：%s 的祖先中存在循环。"
+
+#: ../gramps/gen/utils/alive.py:1043 ../gramps/gen/utils/alive.py:1052
+msgid "no evidence"
+msgstr "无证据"
+
+#: ../gramps/gen/utils/cast.py:48
+msgid "True"
+msgstr ""
+
+#: ../gramps/gen/utils/cast.py:48
+msgid "true"
+msgstr ""
+
+#: ../gramps/gen/utils/configmanager.py:279
+#, python-format
+msgid ""
+"WARNING: could not parse file:\n"
+"%(file)s\n"
+"because %(error)s -- recreating it\n"
+msgstr ""
+"警告：无法解析文件：\n"
+"%(file)s\n"
+"原因是 %(error)s -- 正在重新创建该文件\n"
+
+#: ../gramps/gen/utils/db.py:286 ../gramps/gen/utils/db.py:304
+#, python-format
+msgid "%s, ..."
+msgstr "%s, ..."
+
+#: ../gramps/gen/utils/db.py:547 ../gramps/plugins/lib/librecords.py:407
+#, python-format
+msgid "%(father)s and %(mother)s"
+msgstr "%(father)s 和 %(mother)s"
+
+#: ../gramps/gen/utils/grampslocale.py:766
+msgid "the person"
+msgstr "人员"
+
+#: ../gramps/gen/utils/grampslocale.py:768
+msgid "the family"
+msgstr "家庭"
+
+#: ../gramps/gen/utils/grampslocale.py:770
+msgid "the place"
+msgstr "地点"
+
+#: ../gramps/gen/utils/grampslocale.py:772
+msgid "the event"
+msgstr "事件"
+
+#: ../gramps/gen/utils/grampslocale.py:774
+msgid "the repository"
+msgstr "文库"
+
+#: ../gramps/gen/utils/grampslocale.py:776
+msgid "the note"
+msgstr "注释"
+
+#: ../gramps/gen/utils/grampslocale.py:778
+msgid "the media"
+msgstr "媒体"
+
+#: ../gramps/gen/utils/grampslocale.py:780
+msgid "the source"
+msgstr "来源"
+
+#: ../gramps/gen/utils/grampslocale.py:782
+msgid "the filter"
+msgstr "筛选器"
+
+#: ../gramps/gen/utils/grampslocale.py:784
+msgid "the citation"
+msgstr "引用"
+
+#: ../gramps/gen/utils/grampslocale.py:786
+msgid "See details"
+msgstr "查看细节"
+
+#: ../gramps/gen/utils/image.py:132
+msgid ""
+"WARNING: PIL module not loaded.  Image cropping in report files will be "
+"impaired."
+msgstr "警告：PIL 模块没有加载。 报告中的图像裁剪会受到影响。"
+
+#: ../gramps/gen/utils/keyword.py:55
+msgctxt "Person"
+msgid "TITLE"
+msgstr "头衔"
+
+#: ../gramps/gen/utils/keyword.py:55 ../gramps/plugins/export/exportcsv.py:425
+#: ../gramps/plugins/tool/patchnames.py:497
+msgctxt "Person"
+msgid "Title"
+msgstr "头衔"
+
+#: ../gramps/gen/utils/keyword.py:56
+msgid "GIVEN"
+msgstr "名"
+
+#: ../gramps/gen/utils/keyword.py:57 ../gramps/gui/configure.py:1091
+#: ../gramps/gui/configure.py:1098 ../gramps/gui/configure.py:1099
+#: ../gramps/gui/configure.py:1100 ../gramps/gui/configure.py:1101
+#: ../gramps/gui/configure.py:1102 ../gramps/gui/configure.py:1103
+msgid "SURNAME"
+msgstr "姓"
+
+#: ../gramps/gen/utils/keyword.py:58
+msgctxt "Name"
+msgid "CALL"
+msgstr "称呼"
+
+#: ../gramps/gen/utils/keyword.py:58
+msgctxt "Name"
+msgid "Call"
+msgstr "称呼"
+
+#: ../gramps/gen/utils/keyword.py:59
+msgctxt "Name"
+msgid "COMMON"
+msgstr "常用名字"
+
+#: ../gramps/gen/utils/keyword.py:59 ../gramps/gui/configure.py:1086
+#: ../gramps/gui/configure.py:1089 ../gramps/gui/configure.py:1090
+#: ../gramps/gui/configure.py:1092 ../gramps/gui/configure.py:1093
+#: ../gramps/gui/configure.py:1098 ../gramps/gui/configure.py:1099
+msgctxt "Name"
+msgid "Common"
+msgstr "常用名字"
+
+#: ../gramps/gen/utils/keyword.py:60
+msgid "INITIALS"
+msgstr "首字目"
+
+#: ../gramps/gen/utils/keyword.py:60
+msgid "Initials"
+msgstr "首字目"
+
+#: ../gramps/gen/utils/keyword.py:61
+msgid "SUFFIX"
+msgstr "后缀"
+
+#: ../gramps/gen/utils/keyword.py:62
+msgid "PRIMARY"
+msgstr "主要的"
+
+#: ../gramps/gen/utils/keyword.py:62
+#: ../gramps/gui/editors/displaytabs/surnametab.py:83
+msgctxt "Name"
+msgid "Primary"
+msgstr "主名"
+
+#: ../gramps/gen/utils/keyword.py:63
+msgid "PRIMARY[PRE]"
+msgstr "主名[PRE]"
+
+#: ../gramps/gen/utils/keyword.py:63
+msgid "Primary[pre]"
+msgstr "主名[pre]"
+
+#: ../gramps/gen/utils/keyword.py:64
+msgid "PRIMARY[SUR]"
+msgstr "主名[SUR]"
+
+#: ../gramps/gen/utils/keyword.py:64
+msgid "Primary[sur]"
+msgstr "主名[sur]"
+
+#: ../gramps/gen/utils/keyword.py:65
+msgid "PRIMARY[CON]"
+msgstr "主名[CON]"
+
+#: ../gramps/gen/utils/keyword.py:65
+msgid "Primary[con]"
+msgstr "主名[con]"
+
+#: ../gramps/gen/utils/keyword.py:66
+msgid "PATRONYMIC"
+msgstr "取自父的名"
+
+#: ../gramps/gen/utils/keyword.py:67
+msgid "PATRONYMIC[PRE]"
+msgstr "父系名[PRE]"
+
+#: ../gramps/gen/utils/keyword.py:67
+msgid "Patronymic[pre]"
+msgstr "父系名[pre]"
+
+#: ../gramps/gen/utils/keyword.py:68
+msgid "PATRONYMIC[SUR]"
+msgstr "父系名[SUR]"
+
+#: ../gramps/gen/utils/keyword.py:68
+msgid "Patronymic[sur]"
+msgstr "父系名[sur]"
+
+#: ../gramps/gen/utils/keyword.py:69
+msgid "PATRONYMIC[CON]"
+msgstr "父系名[CON]"
+
+#: ../gramps/gen/utils/keyword.py:69
+msgid "Patronymic[con]"
+msgstr "父系名[con]"
+
+#: ../gramps/gen/utils/keyword.py:70
+msgid "RAWSURNAMES"
+msgstr "原始姓"
+
+#: ../gramps/gen/utils/keyword.py:70 ../gramps/gui/configure.py:1104
+msgid "Rawsurnames"
+msgstr "原始姓"
+
+#: ../gramps/gen/utils/keyword.py:71
+msgid "NOTPATRONYMIC"
+msgstr "并非取自父的名"
+
+#: ../gramps/gen/utils/keyword.py:71
+msgid "Notpatronymic"
+msgstr "并非取自父的姓"
+
+#: ../gramps/gen/utils/keyword.py:72
+msgid "PREFIX"
+msgstr "称谓"
+
+#: ../gramps/gen/utils/keyword.py:73
+msgid "NICKNAME"
+msgstr "昵称"
+
+#: ../gramps/gen/utils/keyword.py:74
+msgid "FAMILYNICK"
+msgstr "家族昵称"
+
+#: ../gramps/gen/utils/keyword.py:74
+msgid "Familynick"
+msgstr "家庭昵称"
+
+#: ../gramps/gen/utils/place.py:50
+#, python-format
+msgid "%(north_latitude)s N"
+msgstr "北纬 %(north_latitude)s"
+
+#: ../gramps/gen/utils/place.py:51
+#, python-format
+msgid "%(south_latitude)s S"
+msgstr "南纬 %(south_latitude)s"
+
+#: ../gramps/gen/utils/place.py:52
+#, python-format
+msgid "%(east_longitude)s E"
+msgstr "东经 %(east_longitude)s"
+
+#: ../gramps/gen/utils/place.py:53
+#, python-format
+msgid "%(west_longitude)s W"
+msgstr "西经 %(west_longitude)s"
+
+#: ../gramps/gen/utils/place.py:83
+msgid "DEG"
+msgstr "DEG"
+
+#: ../gramps/gen/utils/place.py:85
+msgid "DEG-:"
+msgstr "DEG-:"
+
+#: ../gramps/gen/utils/place.py:87
+msgid "D.D4"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:89
+msgid "D.D8"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:91
+msgid "RT90"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:99
+msgid "Degree, minutes, seconds notation"
+msgstr "度, 分, 秒表示法"
+
+#: ../gramps/gen/utils/place.py:100
+msgid "Degree, minutes, seconds notation with :"
+msgstr "度, 分, 秒和 : 表示法"
+
+#: ../gramps/gen/utils/place.py:101
+msgid "Degree notation, 4 decimals"
+msgstr "角度表示法，4 位小数"
+
+#: ../gramps/gen/utils/place.py:102
+msgid "Degree notation, 8 decimals (precision like ISO-DMS)"
+msgstr "角度表示法，8 位小数（精度如 ISO-DMS）"
+
+#: ../gramps/gen/utils/place.py:103
+msgid "Output format for the Swedish coordinate system RT90"
+msgstr "瑞典坐标系统 RT90 的输出格式"
+
+#: ../gramps/gen/utils/requirements.py:157
+msgid "Python modules"
+msgstr "Python 模块"
+
+#: ../gramps/gen/utils/requirements.py:164
+msgid "GObject introspection modules"
+msgstr ""
+
+#: ../gramps/gen/utils/requirements.py:171
+msgid "Executables"
+msgstr "可执行"
+
+#: ../gramps/gen/utils/string.py:49 ../gramps/gui/editors/editperson.py:363
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:111
+#: ../gramps/gui/merge/mergeperson.py:64
+#: ../gramps/gui/views/treemodels/peoplemodel.py:92
+#: ../gramps/plugins/tool/dumpgenderstats.py:46
+#: ../gramps/plugins/webreport/person.py:585
+msgid "male"
+msgstr "男"
+
+#: ../gramps/gen/utils/string.py:50 ../gramps/gui/editors/editperson.py:362
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:112
+#: ../gramps/gui/merge/mergeperson.py:64
+#: ../gramps/gui/views/treemodels/peoplemodel.py:92
+#: ../gramps/plugins/tool/dumpgenderstats.py:46
+#: ../gramps/plugins/webreport/person.py:586
+msgid "female"
+msgstr "女"
+
+#: ../gramps/gen/utils/string.py:51 ../gramps/gui/editors/editperson.py:364
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:114
+msgctxt "gender"
+msgid "unknown"
+msgstr "未知性别"
+
+#: ../gramps/gen/utils/string.py:52 ../gramps/gui/editors/editperson.py:365
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:113
+msgctxt "gender"
+msgid "other"
+msgstr "其他"
+
+#: ../gramps/gen/utils/string.py:57
+msgid "Invalid"
+msgstr "无效"
+
+#: ../gramps/gen/utils/string.py:61 ../gramps/gui/editors/editcitation.py:241
+#: ../gramps/plugins/importer/importprogen.py:517
+msgid "Very High"
+msgstr "很高"
+
+#: ../gramps/gen/utils/string.py:62 ../gramps/gui/editors/editcitation.py:240
+#: ../gramps/plugins/importer/importprogen.py:516
+#: ../gramps/plugins/tool/finddupes.py:62
+msgid "High"
+msgstr "高"
+
+#: ../gramps/gen/utils/string.py:64 ../gramps/gui/editors/editcitation.py:238
+#: ../gramps/plugins/importer/importprogen.py:514
+#: ../gramps/plugins/tool/finddupes.py:60
+msgid "Low"
+msgstr "低"
+
+#: ../gramps/gen/utils/string.py:65 ../gramps/gui/editors/editcitation.py:237
+#: ../gramps/plugins/importer/importprogen.py:513
+msgid "Very Low"
+msgstr "很低"
+
+#: ../gramps/gen/utils/string.py:72
+msgid "A legal or common-law relationship between a husband and wife"
+msgstr "法定的或依据习惯确立的丈夫和妻子的关系"
+
+#: ../gramps/gen/utils/string.py:75
+msgid "No legal or common-law relationship between man and woman"
+msgstr "无法律的或者按照习惯确立的男女关系"
+
+#: ../gramps/gen/utils/string.py:78
+msgid "An established relationship between members of the same sex"
+msgstr "确立的成员同性别间关系"
+
+#: ../gramps/gen/utils/string.py:80
+msgid "Unknown relationship between a man and woman"
+msgstr "男女之间未知关系"
+
+#: ../gramps/gen/utils/string.py:81
+msgid "An unspecified relationship between a man and woman"
+msgstr "未明确的男女之间的关系"
+
+#: ../gramps/gen/utils/string.py:85
+msgid ""
+"The data can only be recovered by Undo operation or by quitting with "
+"abandoning changes."
+msgstr "数据只能通过撤销操作或者退出并摒弃变更来恢复。"
+
+#: ../gramps/gen/utils/symbols.py:83 ../gramps/gui/editors/editfamily.py:986
+#: ../gramps/plugins/graph/gvfamilylines.py:96
+#: ../gramps/plugins/textreport/indivcomplete.py:966
+#: ../gramps/plugins/tool/dumpgenderstats.py:72
+#: ../gramps/plugins/tool/dumpgenderstats.py:96
+#: ../gramps/plugins/tool/dumpgenderstats.py:101
+msgid "Female"
+msgstr "女"
+
+#: ../gramps/gen/utils/symbols.py:84 ../gramps/gui/editors/editfamily.py:1035
+#: ../gramps/plugins/graph/gvfamilylines.py:97
+#: ../gramps/plugins/textreport/indivcomplete.py:964
+#: ../gramps/plugins/tool/dumpgenderstats.py:71
+#: ../gramps/plugins/tool/dumpgenderstats.py:95
+#: ../gramps/plugins/tool/dumpgenderstats.py:101
+msgid "Male"
+msgstr "男"
+
+#: ../gramps/gen/utils/symbols.py:85
+msgid "Asexuality, sexless, genderless"
+msgstr "无性别"
+
+#: ../gramps/gen/utils/symbols.py:86
+msgid "Transgender, hermaphrodite (in entomology)"
+msgstr "变性人，两性体"
+
+#: ../gramps/gen/utils/symbols.py:87
+msgid "Lesbianism"
+msgstr "女同性恋"
+
+#: ../gramps/gen/utils/symbols.py:88
+msgid "Male homosexuality"
+msgstr "男同性恋"
+
+#: ../gramps/gen/utils/symbols.py:89
+msgid "Heterosexuality"
+msgstr "异性恋"
+
+#: ../gramps/gen/utils/symbols.py:90
+msgid "Transgender"
+msgstr "变性人"
+
+#: ../gramps/gen/utils/symbols.py:91
+msgid "Neuter"
+msgstr "中性"
+
+#: ../gramps/gen/utils/symbols.py:92
+msgid "Illegitimate"
+msgstr "私生子"
+
+#: ../gramps/gen/utils/symbols.py:94
+msgid "Baptism/Christening"
+msgstr "受洗"
+
+#: ../gramps/gen/utils/symbols.py:95 ../gramps/gui/configure.py:2799
+msgid "Engaged"
+msgstr "已订婚"
+
+#: ../gramps/gen/utils/symbols.py:98
+msgid "Unmarried partnership"
+msgstr "未婚伴侣关系"
+
+#: ../gramps/gen/utils/symbols.py:99 ../gramps/gui/configure.py:2805
+#, fuzzy
+msgid "Buried"
+msgstr "埋葬"
+
+#: ../gramps/gen/utils/symbols.py:100 ../gramps/gui/configure.py:2806
+msgid "Cremated/Funeral urn"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:101
+msgid "Killed in action"
+msgstr "战斗中阵亡"
+
+#: ../gramps/gen/utils/symbols.py:102
+msgid "Extinct"
+msgstr "过世的"
+
+#: ../gramps/gen/utils/symbols.py:108
+msgid "Nothing"
+msgstr "无"
+
+#: ../gramps/gen/utils/symbols.py:110
+msgid "Skull and crossbones"
+msgstr "骷髅和交叉骨"
+
+#: ../gramps/gen/utils/symbols.py:111
+msgid "Ankh"
+msgstr "生命之符（安可）"
+
+#: ../gramps/gen/utils/symbols.py:112
+msgid "Orthodox cross"
+msgstr "东正教十字架"
+
+#: ../gramps/gen/utils/symbols.py:113
+msgid "Chi rho"
+msgstr "Chi Rho 符号(希腊字母 Chi 和 Rho 组成的十字光环符号)"
+
+#: ../gramps/gen/utils/symbols.py:114
+msgid "Cross of Lorraine"
+msgstr "洛林的十字架"
+
+#: ../gramps/gen/utils/symbols.py:115
+msgid "Cross of Jerusalem"
+msgstr "耶路撒冷的十字架"
+
+#: ../gramps/gen/utils/symbols.py:116
+msgid "Star and crescent"
+msgstr "星月标记"
+
+#: ../gramps/gen/utils/symbols.py:117
+msgid "West Syriac cross"
+msgstr "西叙利亚十字架"
+
+#: ../gramps/gen/utils/symbols.py:118
+msgid "East Syriac cross"
+msgstr "东叙利亚十字"
+
+#: ../gramps/gen/utils/symbols.py:119
+msgid "Heavy Greek cross"
+msgstr "沉重的希腊十字架"
+
+#: ../gramps/gen/utils/symbols.py:120
+msgid "Latin cross"
+msgstr "拉丁十字架"
+
+#: ../gramps/gen/utils/symbols.py:121
+msgid "Shadowed White Latin cross"
+msgstr "阴影下的白色拉丁文十字架"
+
+#: ../gramps/gen/utils/symbols.py:122
+msgid "Maltese cross"
+msgstr "马尔他十字架"
+
+#: ../gramps/gen/utils/symbols.py:123
+msgid "Star of David"
+msgstr "大卫之星"
+
+#: ../gramps/gen/utils/symbols.py:124
+msgid "Dead"
+msgstr "已故"
+
+#: ../gramps/gen/utils/unknown.py:153
+msgid "Unknown, created to replace a missing note object."
+msgstr "未知，创建用于替代缺失的笔记对象。"
+
+#: ../gramps/gen/utils/unknown.py:177
+#, python-format
+msgid "Unknown, was missing %(time)s (%(count)d)"
+msgstr "未知，缺少 %(time)s (%(count)d)"
+
+#: ../gramps/gen/utils/unknown.py:198
+#, python-format
+msgid "Objects referenced by this note were missing in a file imported on %s."
+msgstr "在%s导入的文件中缺少本说明所引用的对象"
+
+#: ../gramps/gen/utils/win32locale.py:44
+msgid "Arabic"
+msgstr "阿拉伯语"
+
+#: ../gramps/gen/utils/win32locale.py:46
+msgid "Bashkir"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:47
+msgid "Bulgarian"
+msgstr "保加利亚语"
+
+#: ../gramps/gen/utils/win32locale.py:49
+msgid "Breton"
+msgstr "不列塔尼语"
+
+#: ../gramps/gen/utils/win32locale.py:50
+msgid "Catalan"
+msgstr "加泰隆尼亚语"
+
+#: ../gramps/gen/utils/win32locale.py:51
+msgid "Czech"
+msgstr "捷克语"
+
+#: ../gramps/gen/utils/win32locale.py:52
+msgid "Danish"
+msgstr "丹麦语"
+
+#: ../gramps/gen/utils/win32locale.py:53
+msgid "German"
+msgstr "德语"
+
+#: ../gramps/gen/utils/win32locale.py:54
+msgid "German (Austria)"
+msgstr "德语（奥地利）"
+
+#: ../gramps/gen/utils/win32locale.py:55
+msgid "Greek"
+msgstr "希腊语"
+
+#: ../gramps/gen/utils/win32locale.py:56
+msgid "English (USA)"
+msgstr "英语（美国）"
+
+#: ../gramps/gen/utils/win32locale.py:57
+msgid "English"
+msgstr "英语"
+
+#: ../gramps/gen/utils/win32locale.py:59
+msgid "Esperanto"
+msgstr "世界语"
+
+#: ../gramps/gen/utils/win32locale.py:60
+msgid "Spanish"
+msgstr "西班牙语"
+
+#: ../gramps/gen/utils/win32locale.py:61
+msgid "Farsi"
+msgstr "波斯语"
+
+#: ../gramps/gen/utils/win32locale.py:62
+msgid "Finnish"
+msgstr "芬兰语"
+
+#: ../gramps/gen/utils/win32locale.py:63
+msgid "French"
+msgstr "法语"
+
+#: ../gramps/gen/utils/win32locale.py:65
+msgid "Gaelic"
+msgstr "盖尔语"
+
+#: ../gramps/gen/utils/win32locale.py:66
+msgid "Galician"
+msgstr "加利西亚语"
+
+#: ../gramps/gen/utils/win32locale.py:67
+msgid "Hebrew"
+msgstr "希伯来语"
+
+#: ../gramps/gen/utils/win32locale.py:68
+msgid "Croatian"
+msgstr "克罗地亚语"
+
+#: ../gramps/gen/utils/win32locale.py:69
+msgid "Hungarian"
+msgstr "匈牙利语"
+
+#: ../gramps/gen/utils/win32locale.py:70
+msgid "Indonesian"
+msgstr "印尼语"
+
+#: ../gramps/gen/utils/win32locale.py:71
+msgid "Icelandic"
+msgstr "冰岛语"
+
+#: ../gramps/gen/utils/win32locale.py:72
+msgid "Italian"
+msgstr "意大利语"
+
+#: ../gramps/gen/utils/win32locale.py:73
+msgid "Japanese"
+msgstr "日语"
+
+#: ../gramps/gen/utils/win32locale.py:74
+msgid "Korean"
+msgstr "韩语"
+
+#: ../gramps/gen/utils/win32locale.py:75
+msgid "Lithuanian"
+msgstr "立陶宛语"
+
+#: ../gramps/gen/utils/win32locale.py:77
+msgid "Macedonian"
+msgstr "马其顿语"
+
+#: ../gramps/gen/utils/win32locale.py:78
+msgid "Norwegian Bokmal"
+msgstr "挪威语（书面）"
+
+#: ../gramps/gen/utils/win32locale.py:79
+msgid "Dutch"
+msgstr "荷兰语"
+
+#: ../gramps/gen/utils/win32locale.py:80
+msgid "Norwegian Nynorsk"
+msgstr "挪威语（新）"
+
+#: ../gramps/gen/utils/win32locale.py:81
+msgid "Polish"
+msgstr "波兰语"
+
+#: ../gramps/gen/utils/win32locale.py:82
+msgid "Portuguese (Brazil)"
+msgstr "葡萄牙语（巴西）"
+
+#: ../gramps/gen/utils/win32locale.py:83
+msgid "Portuguese (Portugal)"
+msgstr "葡萄牙语（葡萄牙）"
+
+#: ../gramps/gen/utils/win32locale.py:84
+msgid "Romanian"
+msgstr "罗马尼亚语"
+
+#: ../gramps/gen/utils/win32locale.py:85
+msgid "Russian"
+msgstr "俄语"
+
+#: ../gramps/gen/utils/win32locale.py:86
+msgid "Slovak"
+msgstr "斯洛伐克语"
+
+#: ../gramps/gen/utils/win32locale.py:87
+msgid "Slovenian"
+msgstr "斯洛文尼亚语"
+
+#: ../gramps/gen/utils/win32locale.py:88
+msgid "Albanian"
+msgstr "阿尔巴尼亚语"
+
+#: ../gramps/gen/utils/win32locale.py:89
+msgid "Serbian"
+msgstr "塞尔维亚语"
+
+#: ../gramps/gen/utils/win32locale.py:90
+msgid "Swedish"
+msgstr "瑞典语"
+
+#: ../gramps/gen/utils/win32locale.py:92
+msgid "Tamil"
+msgstr "泰米尔语"
+
+#: ../gramps/gen/utils/win32locale.py:93
+msgid "Turkish"
+msgstr "土耳其语"
+
+#: ../gramps/gen/utils/win32locale.py:94
+msgid "Ukrainian"
+msgstr "乌克兰语"
+
+#: ../gramps/gen/utils/win32locale.py:95
+msgid "Vietnamese"
+msgstr "越南语"
+
+#: ../gramps/gen/utils/win32locale.py:96
+msgid "Chinese (Simplified)"
+msgstr "中文（简体）"
+
+#: ../gramps/gen/utils/win32locale.py:97
+msgid "Chinese (Hong Kong)"
+msgstr "中文（香港）"
+
+#: ../gramps/gen/utils/win32locale.py:98
+msgid "Chinese (Traditional)"
+msgstr "中文（繁体）"
+
+#: ../gramps/gui/configure.py:819 ../gramps/plugins/importer/importxml.py:325
+msgid "Media Object"
+msgstr "媒体对象"
+
+#: ../gramps/gui/editors/displaytabs/surnametab.py:82
+#: ../gramps/plugins/lib/libgedcom.py:754
+msgid "Origin"
+msgstr "由来"
+
+#: ../gramps/gui/plug/report/_reportdialog.py:561
+#: ../gramps/plugins/export/exportxml.py:161
+msgid "No directory"
+msgstr "无目录"
+
+#: ../gramps/gui/plug/report/_reportdialog.py:563
+#: ../gramps/plugins/export/exportxml.py:163
+#, python-format
+msgid ""
+"There is no directory %s.\n"
+"\n"
+"Please select another directory or create it."
+msgstr ""
+"目录 %s 不存在。\n"
+"\n"
+"请选择其他目录或创建此目录。"
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:26
+msgid "BSDDB"
+msgstr "BSDDB"
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:27
+msgid "_BSDDB Database"
+msgstr "BSDDB 数据库(_B)"
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:28
+msgid "Berkeley Software Distribution Database Backend"
+msgstr "伯克利软件分发数据库后端"
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:27
+msgid "SQLite"
+msgstr "SQLite"
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:28
+msgid "_SQLite Database"
+msgstr "SQLite 数据库(_S)"
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:29
+msgid "SQLite Database"
+msgstr "SQLite 数据库"
+
+#: ../gramps/plugins/db/dbapi/sqlite.py:66
+msgid "Database version"
+msgstr "数据库版本"
+
+#: ../gramps/plugins/db/dbapi/sqlite.py:67
+msgid "Database module location"
+msgstr "数据库模块位置"
+
+#: ../gramps/plugins/drawreport/timeline.py:323
+#: ../gramps/plugins/lib/libgedcom.py:8391
+msgid "No Date Information"
+msgstr "无日期信息"
+
+#: ../gramps/plugins/export/exportgedcom.py:438
+msgid "Writing individuals"
+msgstr "单独写入"
+
+#: ../gramps/plugins/export/exportgedcom.py:866
+#: ../gramps/plugins/export/exportgedcom.py:1155
+#: ../gramps/plugins/export/exportgedcom.py:1255
+#: ../gramps/plugins/lib/libgedcom.py:4603
+#: ../gramps/plugins/lib/libgedcom.py:6401
+#: ../gramps/plugins/lib/libgedcom.py:7541
+msgid "FAX"
+msgstr "传真"
+
+#: ../gramps/plugins/export/exportgedcom.py:880
+#: ../gramps/plugins/textreport/familygroup.py:682
+msgid "Writing families"
+msgstr "写入家庭"
+
+#: ../gramps/plugins/export/exportgedcom.py:1047
+msgid "Writing sources"
+msgstr "写入来源"
+
+#: ../gramps/plugins/export/exportgedcom.py:1088
+msgid "Writing notes"
+msgstr "写入笔记"
+
+#: ../gramps/plugins/export/exportgedcom.py:1131
+msgid "Writing repositories"
+msgstr "写入文库"
+
+#: ../gramps/plugins/export/exportgedcom.py:1257
+#: ../gramps/plugins/lib/libgedcom.py:6413
+msgid "EMAIL"
+msgstr "电子邮件"
+
+#: ../gramps/plugins/export/exportgedcom.py:1259
+#: ../gramps/plugins/lib/libgedcom.py:6425
+msgid "WWW"
+msgstr "万维网"
+
+#: ../gramps/plugins/export/exportgedcom.py:1529
+msgid "Writing media"
+msgstr "写媒体中"
+
+#: ../gramps/plugins/export/exportgedcom.py:1669
+msgid "GEDCOM Export failed"
+msgstr "GEDCOM 导出失败"
+
+#: ../gramps/plugins/export/exportpkg.py:212
+#: ../gramps/plugins/export/exportxml.py:150
+#: ../gramps/plugins/export/exportxml.py:174
+#: ../gramps/plugins/export/exportxml.py:195
+#, python-format
+msgid "Failure writing %s"
+msgstr "%s 写入失败"
+
+#: ../gramps/plugins/export/exportxml.py:152
+msgid ""
+"The database cannot be saved because you do not have permission to write to "
+"the directory. Please make sure you have write access to the directory and "
+"try again."
+msgstr ""
+"数据库无法被保存，因为您没有写入目录的权限.请确认您有写入的权限再试一下."
+
+#: ../gramps/plugins/export/exportxml.py:176
+msgid ""
+"The database cannot be saved because you do not have permission to write to "
+"the file. Please make sure you have write access to the file and try again."
+msgstr ""
+"数据库无法被保存，您没有权限写入文件。请确认您有权限写入文件后再试一次."
+
+#: ../gramps/plugins/gramplet/statsgramplet.py:193
+#: ../gramps/plugins/importer/importxml.py:353
+#: ../gramps/plugins/textreport/summary.py:321
+#: ../gramps/plugins/webreport/statistics.py:157
+msgid "Media Objects"
+msgstr "媒体对象"
+
+#: ../gramps/plugins/importer/importcsv.py:158
+#: ../gramps/plugins/importer/importgedcom.py:142
+#: ../gramps/plugins/importer/importgedcom.py:158
+#: ../gramps/plugins/importer/importgeneweb.py:176
+#: ../gramps/plugins/importer/importgeneweb.py:182
+#: ../gramps/plugins/importer/importvcard.py:83
+#: ../gramps/plugins/importer/importvcard.py:86
+#, python-format
+msgid "%s could not be opened\n"
+msgstr "%s 无法打开\n"
+
+#: ../gramps/plugins/importer/importcsv.py:160
+#: ../gramps/plugins/importer/importgedcom.py:169
+#: ../gramps/plugins/importer/importgeneweb.py:185
+#: ../gramps/plugins/importer/importprogen.py:218
+#: ../gramps/plugins/importer/importvcard.py:90
+msgid "Results"
+msgstr "结果"
+
+#: ../gramps/plugins/importer/importcsv.py:160
+#: ../gramps/plugins/importer/importgedcom.py:169
+#: ../gramps/plugins/importer/importgeneweb.py:185
+#: ../gramps/plugins/importer/importprogen.py:218
+#: ../gramps/plugins/importer/importvcard.py:90
+msgid "done"
+msgstr "完成"
+
+#: ../gramps/plugins/importer/importcsv.py:550
+#: ../gramps/plugins/importer/importgeneweb.py:301
+#: ../gramps/plugins/importer/importvcard.py:267
+#, python-brace-format
+msgid "Import Complete: {number_of} second"
+msgid_plural "Import Complete: {number_of} seconds"
+msgstr[0] "导入完成: {number_of} 秒"
+
+#: ../gramps/plugins/importer/importgedcom.py:146
+msgid "Invalid GEDCOM file"
+msgstr "无效的 GEDCOM 文件"
+
+#: ../gramps/plugins/importer/importgedcom.py:147
+#, python-format
+msgid "%s could not be imported"
+msgstr "%s 无法导入"
+
+#: ../gramps/plugins/importer/importgedcom.py:165
+msgid "Error reading GEDCOM file"
+msgstr "读取 GEDCOM 文件错误"
+
+#: ../gramps/plugins/importer/importgeneweb.py:101
+msgid "Accomplishment"
+msgstr "成就"
+
+#: ../gramps/plugins/importer/importgeneweb.py:102
+#, fuzzy
+msgid "Acquisition"
+msgstr "行动"
+
+#: ../gramps/plugins/importer/importgeneweb.py:103
+#, fuzzy
+msgid "Adhesion"
+msgstr "版本"
+
+#: ../gramps/plugins/importer/importgeneweb.py:104
+#: ../gramps/plugins/importer/importgeneweb.py:116
+msgid "Award"
+msgstr "奖项"
+
+#: ../gramps/plugins/importer/importgeneweb.py:110
+msgid "Change Name"
+msgstr "修改名称"
+
+#: ../gramps/plugins/importer/importgeneweb.py:111
+#: ../gramps/plugins/lib/libgedcom.py:739
+msgid "Circumcision"
+msgstr "割礼"
+
+#: ../gramps/plugins/importer/importgeneweb.py:115
+msgid "Military Demobilisation"
+msgstr "复员"
+
+#: ../gramps/plugins/importer/importgeneweb.py:121
+#, fuzzy
+msgid "Dotation"
+msgstr "引用"
+
+#: ../gramps/plugins/importer/importgeneweb.py:122
+#: ../gramps/plugins/lib/libgedcom.py:745
+msgid "Excommunication"
+msgstr "开除教籍"
+
+#: ../gramps/plugins/importer/importgeneweb.py:124
+msgid "LDS Family Link"
+msgstr "LDS 家庭链接"
+
+#: ../gramps/plugins/importer/importgeneweb.py:125
+#: ../gramps/plugins/lib/libgedcom.py:747
+msgid "Funeral"
+msgstr "葬礼"
+
+#: ../gramps/plugins/importer/importgeneweb.py:127
+msgid "Hospitalisation"
+msgstr "住院"
+
+#: ../gramps/plugins/importer/importgeneweb.py:128
+msgid "Illness"
+msgstr "疾病"
+
+#: ../gramps/plugins/importer/importgeneweb.py:130
+msgid "List Passenger"
+msgstr ""
+
+#: ../gramps/plugins/importer/importgeneweb.py:131
+msgid "Military Distinction"
+msgstr "军事荣誉"
+
+#: ../gramps/plugins/importer/importgeneweb.py:132
+msgid "Militaty Mobilisation"
+msgstr "服役"
+
+#: ../gramps/plugins/importer/importgeneweb.py:133
+msgid "Military Promotion"
+msgstr "军人晋升"
+
+#: ../gramps/plugins/importer/importgeneweb.py:142
+msgid "LDS Seal to child"
+msgstr "给子女的 LDS Seal"
+
+#: ../gramps/plugins/importer/importgeneweb.py:146
+msgid "Sold property"
+msgstr "出售财产"
+
+#: ../gramps/plugins/importer/importgeneweb.py:153
+msgid "No mention"
+msgstr "没有提及"
+
+#: ../gramps/plugins/importer/importgeneweb.py:156
+msgid "Separated"
+msgstr "已分居"
+
+#: ../gramps/plugins/importer/importgeneweb.py:221
+msgid "GeneWeb import"
+msgstr "GeneWeb 导入"
+
+#: ../gramps/plugins/importer/importgeneweb.py:975
+#, python-brace-format
+msgid "Invalid date {date} in {gw_snippet}, preserving date as text."
+msgstr "{gw_snippet} 中的日期 {date} 无效，将日期当作普通文本。"
+
+#: ../gramps/plugins/importer/importgrdb.py:64
+#: ../gramps/plugins/importer/importprogen.py:210
+#: ../gramps/plugins/importer/importxml.py:521
+#: ../gramps/plugins/importer/importxml.py:524
+#, python-format
+msgid "%s could not be opened"
+msgstr "%s 无法打开"
+
+#: ../gramps/plugins/importer/importxml.py:150
+#: ../gramps/plugins/tool/eventnames.py:140
+#, python-format
+msgid "%(event_name)s of %(family)s"
+msgstr "%(family)s 的%(event_name)s"
+
+#: ../gramps/plugins/importer/importxml.py:152
+#: ../gramps/plugins/tool/eventnames.py:142
+#, python-format
+msgid "%(event_name)s of %(person)s"
+msgstr "%(person)s 的 %(event_name)s"
+
+#: ../gramps/plugins/importer/importxml.py:209
+#: ../gramps/plugins/importer/importxml.py:216
+#, python-format
+msgid "Error reading %s"
+msgstr "读取 %s 出错"
+
+#: ../gramps/plugins/importer/importxml.py:220
+msgid "The file is probably either corrupt or not a valid Gramps database."
+msgstr "文件可能已经崩溃或者不是有效的Gramps 数据库."
+
+#: ../gramps/plugins/importer/importxml.py:332
+#, python-brace-format
+msgid "  {id1} - {text} with {id2}"
+msgstr "  {id1} - {text} with {id2}"
+
+#: ../gramps/plugins/importer/importxml.py:340
+#, python-brace-format
+msgid "  {obj} {id1} with {id2}"
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:351
+#: ../gramps/plugins/quickview/filterbyname.py:127
+#: ../gramps/plugins/quickview/filterbyname.py:192
+#: ../gramps/plugins/view/sourceview.py:127
+#: ../gramps/plugins/view/view.gpr.py:283
+#: ../gramps/plugins/view/view.gpr.py:291
+#: ../gramps/plugins/view/view.gpr.py:324
+#: ../gramps/plugins/webreport/basepage.py:864
+#: ../gramps/plugins/webreport/basepage.py:1324
+#: ../gramps/plugins/webreport/basepage.py:1522
+#: ../gramps/plugins/webreport/basepage.py:1662
+#: ../gramps/plugins/webreport/basepage.py:2063
+#: ../gramps/plugins/webreport/basepage.py:2127
+#: ../gramps/plugins/webreport/basepage.py:2264
+#: ../gramps/plugins/webreport/person.py:1642
+#: ../gramps/plugins/webreport/source.py:151
+#: ../gramps/plugins/webreport/source.py:354
+#: ../gramps/plugins/webreport/updates.py:134
+msgid "Sources"
+msgstr "来源"
+
+#: ../gramps/plugins/importer/importxml.py:360
+msgid "Number of new objects imported:"
+msgstr "导入的新对象数量:"
+
+#: ../gramps/plugins/importer/importxml.py:375
+#, python-format
+msgid ""
+"\n"
+"The imported file was not self-contained.\n"
+"To correct for that, %(new)d objects were created and\n"
+"their typifying attribute was set to 'Unknown'.\n"
+"The breakdown per category is depicted by the\n"
+"number in parentheses. Where possible these\n"
+"'Unknown' objects are referenced by note %(unknown)s."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:387
+msgid ""
+"\n"
+"Media objects with relative paths have been\n"
+"imported. These paths are considered relative to\n"
+"the media directory you can set in the preferences,\n"
+"or, if not set, relative to the user's directory."
+msgstr ""
+"\n"
+"具有相对路径的媒体对象已被导入\n"
+"导入。这些路径被认为是相对于\n"
+"你可以在首选项中设置的媒体目录、\n"
+"或者，如果没有设置，则相对于用户的目录。"
+
+#: ../gramps/plugins/importer/importxml.py:399
+msgid ""
+"\n"
+"Objects that are candidates to be merged:"
+msgstr ""
+"\n"
+"符合进行合并的对象："
+
+#: ../gramps/plugins/importer/importxml.py:906
+#: ../gramps/plugins/importer/importxml.py:1443
+#: ../gramps/plugins/importer/importxml.py:1736
+#: ../gramps/plugins/importer/importxml.py:2168
+msgid "The Gramps Xml you are trying to import is malformed."
+msgstr "您要导入的 Gramps Xml 文件存在问题。"
+
+#: ../gramps/plugins/importer/importxml.py:907
+msgid "Attributes that link the data together are missing."
+msgstr "缺少关联数据所需的属性。"
+
+#: ../gramps/plugins/importer/importxml.py:1052
+msgid "Gramps XML import"
+msgstr "Gramps XML 导入"
+
+#: ../gramps/plugins/importer/importxml.py:1089
+msgid "Could not change media path"
+msgstr "无法修改媒体路径"
+
+#: ../gramps/plugins/importer/importxml.py:1091
+#, python-format
+msgid ""
+"The opened file has media path %s, which conflicts with the media path of "
+"the Family Tree you import into. The original media path has been retained. "
+"Copy the files to a correct directory or change the media path in the "
+"Preferences."
+msgstr ""
+"打开的文件媒体路径为 %s，与您导入的家谱的媒体路径冲突。原有的媒体路径已经被保"
+"留。将文件复制到正确的目录下或者在偏好设置中改变媒体路径。"
+
+#: ../gramps/plugins/importer/importxml.py:1153
+msgid ""
+"The .gramps file you are importing does not contain information about the "
+"version of Gramps with, which it was produced.\n"
+"\n"
+"The file will not be imported."
+msgstr ""
+"您要导入的 .gramps 文件中并不包含生成该文件对应的 Gramps 版本信息。\n"
+"\n"
+"此文件不会被导入。"
+
+#: ../gramps/plugins/importer/importxml.py:1157
+msgid "Import file misses Gramps version"
+msgstr "导入缺少 Gramps 版本信息的文件"
+
+#: ../gramps/plugins/importer/importxml.py:1160
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(newer)s of Gramps, "
+"while you are running an older version %(older)s. The file will not be "
+"imported. Please upgrade to the latest version of Gramps and try again."
+msgstr ""
+"您正要导入的 .gramps 文件由 GRAMPS %(newer)s 版创建，而您当前运行的就老的版"
+"本 %(older)s。此文件不会被导入。请升级到最新版的 GRAMPS 然后重试。"
+
+#: ../gramps/plugins/importer/importxml.py:1169
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(oldgramps)s of "
+"Gramps, while you are running a more recent version %(newgramps)s.\n"
+"\n"
+"The file will not be imported. Please use an older version of Gramps that "
+"supports version %(xmlversion)s of the xml.\n"
+"See\n"
+"  %(gramps_wiki_xml_url)s\n"
+" for more info."
+msgstr ""
+"您正在导入的 .gramps 文件由 Gramps %(oldgramps)s 创建，而当前运行的版本为 "
+"%(newgramps)s。\n"
+"\n"
+"此文件将不会被导入。请使用支持 %(xmlversion)s 版 xml 文件的旧版 Gramps。\n"
+"请查阅\n"
+"  %(gramps_wiki_xml_url)s\n"
+" 了解更多信息。"
+
+#: ../gramps/plugins/importer/importxml.py:1181
+msgid "The file will not be imported"
+msgstr "文件不会被导入"
+
+#: ../gramps/plugins/importer/importxml.py:1184
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(oldgramps)s of "
+"Gramps, while you are running a much more recent version %(newgramps)s.\n"
+"\n"
+"Ensure after import everything is imported correctly. In the event of "
+"problems, please submit a bug and use an older version of Gramps in the "
+"meantime to import this file, which is version %(xmlversion)s of the xml.\n"
+"See\n"
+"  %(gramps_wiki_xml_url)s\n"
+"for more info."
+msgstr ""
+"您正在导入的 .gramps 文件由  %(oldgramps)s 版 Gramps 创建，而您正在运行的是较"
+"新版本 %(newgramps)s。\n"
+"\n"
+"请在导入后确认所有内容都已正确导入。 一旦出现问题，欢迎提交错误报告并考虑使用"
+"旧版 Gramps 导入该文件，该文件的 xml 版本为 %(xmlversion)s。\n"
+"请查阅\n"
+"  %(gramps_wiki_xml_url)s\n"
+"了解更多信息。"
+
+#: ../gramps/plugins/importer/importxml.py:1198
+msgid "Old xml file"
+msgstr "旧 XML 文件"
+
+#: ../gramps/plugins/importer/importxml.py:1356
+#: ../gramps/plugins/importer/importxml.py:2935
+#, python-format
+msgid "Witness name: %s"
+msgstr "目击者姓名: %s"
+
+#: ../gramps/plugins/importer/importxml.py:1444
+msgid "Any event reference must have a 'hlink' attribute."
+msgstr "事件引文必须要有“hlink”属性。"
+
+#: ../gramps/plugins/importer/importxml.py:1737
+msgid "Any person reference must have a 'hlink' attribute."
+msgstr "人物引文必须要有“hlink”属性。"
+
+#: ../gramps/plugins/importer/importxml.py:1929
+#, python-format
+msgid ""
+"Your Family Tree groups name \"%(key)s\" together with \"%(parent)s\", did "
+"not change this grouping to \"%(value)s\"."
+msgstr ""
+"您的家谱组名 \"%(key)s\" 连同 \"%(parent)s\"，没有将该组改为 \"%(value)s\"。"
+
+#: ../gramps/plugins/importer/importxml.py:1932
+msgid "Gramps ignored a name grouping"
+msgstr "Gramps 忽略了名称分组"
+
+#: ../gramps/plugins/importer/importxml.py:1996
+msgid "Unknown when imported"
+msgstr "导入时未知"
+
+#: ../gramps/plugins/importer/importxml.py:2169
+msgid "Any note reference must have a 'hlink' attribute."
+msgstr "所有的注释参考必须有“hlink“属性。"
+
+#: ../gramps/plugins/importer/importxml.py:2750
+#, python-brace-format
+msgid "Invalid date {date} in XML {xml}, preserving XML as text"
+msgstr "XML {xml} 中的日期 {date} 无效，将 XML 内容当作普通文本"
+
+#: ../gramps/plugins/importer/importxml.py:2804
+#, python-format
+msgid "Witness comment: %s"
+msgstr "目击者评论: %s"
+
+#: ../gramps/plugins/importer/importxml.py:3487
+#, python-format
+msgctxt "father"
+msgid ""
+"Error: family '%(family)s' father '%(father)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+"错误：家庭 %(family)s 中 父亲 %(father)s 没有回引到此家庭。已添加引用。"
+
+#: ../gramps/plugins/importer/importxml.py:3509
+#, python-format
+msgctxt "mother"
+msgid ""
+"Error: family '%(family)s' mother '%(mother)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+"错误：家庭 %(family)s 中 母亲 %(mother)s 没有回引到此家庭。已添加引用。"
+
+#: ../gramps/plugins/importer/importxml.py:3537
+#, python-format
+msgctxt "child"
+msgid ""
+"Error: family '%(family)s' child '%(child)s' does not refer back to the "
+"family. Reference added."
+msgstr "错误：家庭 %(family)s 子女 %(child)s 没有回引到此家庭。已添加引用。"
+
+#: ../gramps/plugins/lib/libgedcom.py:740
+msgid "Common Law Marriage"
+msgstr "普通法婚姻"
+
+#: ../gramps/plugins/lib/libgedcom.py:741
+#: ../gramps/plugins/tool/dateparserdisplaytest.py:326
+#: ../gramps/plugins/webreport/narrativeweb.py:2119
+#: ../gramps/plugins/webreport/webcal.py:1836
+msgid "Destination"
+msgstr "目标文件夹"
+
+#: ../gramps/plugins/lib/libgedcom.py:742
+msgid "DNA"
+msgstr "DNA"
+
+#: ../gramps/plugins/lib/libgedcom.py:743
+msgid "Cause of Death"
+msgstr "死亡原因"
+
+#: ../gramps/plugins/lib/libgedcom.py:744
+msgid "Employment"
+msgstr "工作"
+
+#: ../gramps/plugins/lib/libgedcom.py:746
+msgid "Eye Color"
+msgstr "眼睛颜色"
+
+#: ../gramps/plugins/lib/libgedcom.py:748
+msgid "Height"
+msgstr "身高"
+
+#: ../gramps/plugins/lib/libgedcom.py:749
+msgid "Initiatory (LDS)"
+msgstr "Initiatory (LDS)"
+
+#: ../gramps/plugins/lib/libgedcom.py:750
+msgid "Military ID"
+msgstr "军人身份编号"
+
+#: ../gramps/plugins/lib/libgedcom.py:751
+msgid "Mission (LDS)"
+msgstr "Mission (LDS)"
+
+#: ../gramps/plugins/lib/libgedcom.py:752
+msgid "Namesake"
+msgstr "同名人"
+
+#: ../gramps/plugins/lib/libgedcom.py:753
+msgid "Ordinance"
+msgstr "教仪"
+
+#: ../gramps/plugins/lib/libgedcom.py:755
+msgid "Separation"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:756
+msgid "Weight"
+msgstr "体重"
+
+#: ../gramps/plugins/lib/libgedcom.py:1020
+msgid "Line ignored "
+msgstr "忽略的行 "
+
+#: ../gramps/plugins/lib/libgedcom.py:1878
+#, python-format
+msgid "Illegal character%s"
+msgstr "非法字符%s"
+
+#: ../gramps/plugins/lib/libgedcom.py:2166
+msgid "Your GEDCOM file is corrupted. It appears to have been truncated."
+msgstr "您的 GEDCOM 文件已经崩溃，可能文件已被截断。"
+
+#: ../gramps/plugins/lib/libgedcom.py:2258
+#, python-format
+msgid "Import from GEDCOM (%s)"
+msgstr "从 GEDCOM 文件%s 中导入"
+
+#: ../gramps/plugins/lib/libgedcom.py:3109
+#: ../gramps/plugins/lib/libgedcom.py:3574
+msgid "GEDCOM import"
+msgstr "GEDCOM 文件导入"
+
+#: ../gramps/plugins/lib/libgedcom.py:3135
+msgid "GEDCOM import report: No errors detected"
+msgstr "GEDCOM 导入报告：未检测到错误"
+
+#: ../gramps/plugins/lib/libgedcom.py:3138
+#, python-format
+msgid "GEDCOM import report: %s errors detected"
+msgstr "GEDCOM 导入报告：检测到 %s 项错误"
+
+#: ../gramps/plugins/lib/libgedcom.py:3464
+#: ../gramps/plugins/lib/libgedcom.py:3488
+#: ../gramps/plugins/lib/libgedcom.py:3501
+msgid "Line ignored as not understood"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3490
+msgid "Tag recognized but not supported"
+msgstr "可识别但不支持的标签"
+
+#: ../gramps/plugins/lib/libgedcom.py:3526
+#, fuzzy
+msgid "Skipped subordinate line"
+msgstr "跳过 %(skip)d subordinate(s) 在行 %(line)d"
+
+#: ../gramps/plugins/lib/libgedcom.py:3563
+msgid "Records not imported into "
+msgstr "%s 无法导入 "
+
+#: ../gramps/plugins/lib/libgedcom.py:3606
+#, python-format
+msgid ""
+"Error: %(msg)s  '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. "
+"Record synthesised"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3623
+#, python-format
+msgid ""
+"Error: %(msg)s '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. "
+"Record with typifying attribute 'Unknown' created"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3703
+#, python-format
+msgid ""
+"Error: family '%(family)s' (input as @%(orig_family)s@) person %(person)s "
+"(input as %(orig_person)s) is not a member of the referenced family. Family "
+"reference removed from person"
+msgstr ""
+"错误： 家庭 '%(family)s' (按 @%(orig_family)s@ 输入) 的成员  %(person)s (按 "
+"%(orig_person)s 输入) 不是所参照家庭的成员。家庭参照已从该人员上移除。"
+
+#: ../gramps/plugins/lib/libgedcom.py:3791
+#, python-format
+msgid ""
+"\n"
+"The imported file was not self-contained.\n"
+"To correct for that, %(new)d objects were created and\n"
+"their typifying attribute was set to 'Unknown'.\n"
+"Where possible these 'Unknown' objects are \n"
+"referenced by note %(unknown)s.\n"
+msgstr ""
+"\n"
+"导入的文件不是独立的。\n"
+"为了纠正这个问题，创建了 %(new)d 个对象并\n"
+"他们的典型属性被设置为“未知”。\n"
+"在可能的情况下，这些“未知”物体是\n"
+"由注释 %(unknown)s 引用。\n"
+
+#: ../gramps/plugins/lib/libgedcom.py:3871
+#, python-format
+msgid "ADDR element ignored '%s'"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3891
+msgid "TRLR (trailer)"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3920
+msgid "(Submitter):"
+msgstr "（提交人）："
+
+#: ../gramps/plugins/lib/libgedcom.py:3945
+#: ../gramps/plugins/lib/libgedcom.py:7795
+msgid "GEDCOM data"
+msgstr "GEDCOM 数据"
+
+#: ../gramps/plugins/lib/libgedcom.py:3990
+msgid "Unknown tag"
+msgstr "未知标签"
+
+#: ../gramps/plugins/lib/libgedcom.py:3992
+#: ../gramps/plugins/lib/libgedcom.py:4006
+#: ../gramps/plugins/lib/libgedcom.py:4010
+#: ../gramps/plugins/lib/libgedcom.py:4030
+msgid "Top Level"
+msgstr "顶层"
+
+#: ../gramps/plugins/lib/libgedcom.py:4106
+#, python-format
+msgid "INDI (individual) Gramps ID %s"
+msgstr "个人 Gramps ID %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:4233
+msgid "Empty Alias <NAME PERSONAL> ignored"
+msgstr "忽略空白别名 <NAME PERSONAL>"
+
+#: ../gramps/plugins/lib/libgedcom.py:5489
+#, python-format
+msgid "FAM (family) Gramps ID %s"
+msgstr "家庭 Gramps ID 编号 %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:5860
+#: ../gramps/plugins/lib/libgedcom.py:7230
+msgid "Filename omitted"
+msgstr "忽略的文件名"
+
+#: ../gramps/plugins/lib/libgedcom.py:5895
+#: ../gramps/plugins/lib/libgedcom.py:7285
+#, python-format
+msgid "Could not import %s"
+msgstr "无法导入 %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:5961
+#: ../gramps/plugins/lib/libgedcom.py:7370
+msgid "Media-Type"
+msgstr "媒体-类型"
+
+#: ../gramps/plugins/lib/libgedcom.py:5985
+#: ../gramps/plugins/lib/libgedcom.py:7274
+msgid "Multiple FILE in a single OBJE ignored"
+msgstr "已忽略单个 OBJE 中的多个文件"
+
+#: ../gramps/plugins/lib/libgedcom.py:6125
+msgid "A second PLAC ignored"
+msgstr "忽略了第二个 PLAC"
+
+#: ../gramps/plugins/lib/libgedcom.py:6263
+msgid "Detail"
+msgstr "详细信息"
+
+#: ../gramps/plugins/lib/libgedcom.py:6279
+#, fuzzy
+msgid "Location already populated; ADDR ignored"
+msgstr "地点已居住；已忽略 ADDR"
+
+#: ../gramps/plugins/lib/libgedcom.py:6681
+#: ../gramps/plugins/lib/libgedcom.py:7578
+msgid "Warn: ADDR overwritten"
+msgstr "警告：ADDR 被改写"
+
+#: ../gramps/plugins/lib/libgedcom.py:6844
+msgid "Citation Justification"
+msgstr "引用理由"
+
+#: ../gramps/plugins/lib/libgedcom.py:6882
+msgid "REFN ignored"
+msgstr "已忽略 REFN"
+
+#: ../gramps/plugins/lib/libgedcom.py:6981
+#, python-format
+msgid "No title - ID %s"
+msgstr "无标题 - ID %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:6986
+#, python-format
+msgid "SOUR (source) Gramps ID %s"
+msgstr "来源的 Gramps ID编号 %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7248
+#, python-format
+msgid "OBJE (multi-media object) Gramps ID %s"
+msgstr "OBJE (多媒体对象) Gramps ID %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7467
+#, python-format
+msgid "REPO (repository) Gramps ID %s"
+msgstr "文库的 GRAMPS ID 编号： %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7528
+#: ../gramps/plugins/lib/libgedcom.py:8550
+msgid "Only one phone number supported"
+msgstr "仅支持一个电话号码"
+
+#: ../gramps/plugins/lib/libgedcom.py:7713
+msgid "HEAD (header)"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7734
+msgid "Approved system identification"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7745
+msgid "Generated By"
+msgstr "生成"
+
+#: ../gramps/plugins/lib/libgedcom.py:7761
+msgid "Name of software product"
+msgstr "软件名称"
+
+#: ../gramps/plugins/lib/libgedcom.py:7775
+msgid "Version number of software product"
+msgstr "软件版本号"
+
+#: ../gramps/plugins/lib/libgedcom.py:7793
+#, python-format
+msgid "Business that produced the product: %s"
+msgstr "生产 %s 的生意"
+
+#: ../gramps/plugins/lib/libgedcom.py:7814
+msgid "Name of source data"
+msgstr "源数据名称"
+
+#: ../gramps/plugins/lib/libgedcom.py:7830
+msgid "Copyright of source data"
+msgstr "源数据的版权"
+
+#: ../gramps/plugins/lib/libgedcom.py:7847
+msgid "Publication date of source data"
+msgstr "源数据的发布日期"
+
+#: ../gramps/plugins/lib/libgedcom.py:7861
+#, python-format
+msgid "Import from %s"
+msgstr "从 %s 中导入"
+
+#: ../gramps/plugins/lib/libgedcom.py:7900
+msgid "Submission record identifier"
+msgstr "提交记录识别符"
+
+#: ../gramps/plugins/lib/libgedcom.py:7913
+msgid "Language of GEDCOM text"
+msgstr "GEDCOM 文本语言"
+
+#: ../gramps/plugins/lib/libgedcom.py:7936
+#, python-format
+msgid ""
+"Import of GEDCOM file %(filename)s with DEST=%(by)s, could cause errors in "
+"the resulting database!"
+msgstr ""
+"导入带有 DEST=%(by)s 的 GEDCOM文件 %(filename)s 时，会导致产生的数据库出现错"
+"误！"
+
+#: ../gramps/plugins/lib/libgedcom.py:7940
+msgid "Look for nameless events."
+msgstr "搜索未命名的事件记录"
+
+#: ../gramps/plugins/lib/libgedcom.py:7964
+msgid "Character set"
+msgstr "字符集"
+
+#: ../gramps/plugins/lib/libgedcom.py:7969
+msgid "Character set and version"
+msgstr "字符集和版本"
+
+#: ../gramps/plugins/lib/libgedcom.py:7986
+msgid "GEDCOM version not supported"
+msgstr "GEDCOM 版本不受支持"
+
+#: ../gramps/plugins/lib/libgedcom.py:7989
+msgid "GEDCOM version"
+msgstr "GEDCOM 版本"
+
+#: ../gramps/plugins/lib/libgedcom.py:7998
+msgid "GEDCOM FORM should be in uppercase"
+msgstr "GEDCOM FORM 应该用大写"
+
+#: ../gramps/plugins/lib/libgedcom.py:8000
+msgid "GEDCOM FORM not supported"
+msgstr "不支持 GEDCOM 表单"
+
+#: ../gramps/plugins/lib/libgedcom.py:8003
+msgid "GEDCOM form"
+msgstr "GEDCOM 表单"
+
+#: ../gramps/plugins/lib/libgedcom.py:8054
+msgid "Creation date of GEDCOM"
+msgstr "GEDCOM 的创建日期"
+
+#: ../gramps/plugins/lib/libgedcom.py:8059
+msgid "Creation date and time of GEDCOM"
+msgstr "GEDCOM 的创建日期和时间"
+
+#: ../gramps/plugins/lib/libgedcom.py:8101
+#: ../gramps/plugins/lib/libgedcom.py:8145
+msgid "Empty note ignored"
+msgstr "忽略空白注释"
+
+#: ../gramps/plugins/lib/libgedcom.py:8162
+#, python-format
+msgid "NOTE Gramps ID %s"
+msgstr "注释的 Gramps ID 编号：%s"
+
+#: ../gramps/plugins/lib/libgedcom.py:8217
+msgid "Submission: Submitter"
+msgstr "提交：提交人"
+
+#: ../gramps/plugins/lib/libgedcom.py:8219
+#, fuzzy
+msgid "Submission: Family file"
+msgstr "Smith 家谱"
+
+#: ../gramps/plugins/lib/libgedcom.py:8221
+msgid "Submission: Temple code"
+msgstr "提交：模版编码"
+
+#: ../gramps/plugins/lib/libgedcom.py:8223
+#, fuzzy
+msgid "Submission: Generations of ancestors"
+msgstr "限定父母的数量"
+
+#: ../gramps/plugins/lib/libgedcom.py:8225
+#, fuzzy
+msgid "Submission: Generations of descendants"
+msgstr "限定父母的数量"
+
+#: ../gramps/plugins/lib/libgedcom.py:8227
+msgid "Submission: Ordinance process flag"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8488
+msgid "Invalid temple code"
+msgstr "模版代码无效"
+
+#: ../gramps/plugins/lib/libgedcom.py:8586
+msgid ""
+"Your GEDCOM file is corrupted. The file appears to be encoded using the "
+"UTF16 character set, but is missing the BOM marker."
+msgstr "您的GEDCOM 文件已经损坏，文件使用UTF16编码，但是丢失了BOM标记."
+
+#: ../gramps/plugins/lib/libgedcom.py:8590
+msgid "Your GEDCOM file is empty."
+msgstr "您的 GEDCOM 文件为空。"

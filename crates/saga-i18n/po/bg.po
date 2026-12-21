@@ -33,6 +33,18 @@ msgstr ""
 "X-Poedit-Country: BULGARIA\n"
 "X-Poedit-SourceCharset: utf-8\n"
 
+#: ../data/org.gramps_project.Gramps.metainfo.xml.in:38
+#: ../gramps/plugins/importer/importxml.py:349
+#: ../gramps/plugins/quickview/filterbyname.py:95
+#: ../gramps/plugins/quickview/filterbyname.py:160
+#: ../gramps/plugins/textreport/tagreport.py:155
+#: ../gramps/plugins/view/view.gpr.py:209
+#: ../gramps/plugins/view/view.gpr.py:218
+#: ../gramps/plugins/view/view.gpr.py:226
+#: ../gramps/plugins/webreport/updates.py:106
+msgid "People"
+msgstr "Хора"
+
 #: ../data/org.gramps_project.Gramps.metainfo.xml.in:46
 #: ../gramps/gen/lib/person.py:186 ../gramps/gui/clipboard.py:729
 #: ../gramps/gui/configure.py:774 ../gramps/gui/editors/editlink.py:99
@@ -1160,6 +1172,419 @@ msgstr "Фризийски"
 #, fuzzy
 msgid "Sat"
 msgstr "Държава"
+
+#: ../gramps/gen/db/base.py:1823 ../gramps/gui/widgets/fanchart.py:2310
+msgid "Add child to family"
+msgstr "Добавяне на дете към семейството"
+
+#: ../gramps/gen/db/base.py:1836 ../gramps/gen/db/base.py:1842
+msgid "Remove child from family"
+msgstr "Премахване на дете от семейството"
+
+#: ../gramps/gen/db/base.py:1921 ../gramps/gen/db/base.py:1925
+msgid "Remove Family"
+msgstr "Премахване на семейство"
+
+#: ../gramps/gen/db/base.py:1964
+msgid "Remove father from family"
+msgstr "Премахване на бащата от семейството"
+
+#: ../gramps/gen/db/base.py:1966
+msgid "Remove mother from family"
+msgstr "Премахване на майката от семейството"
+
+#: ../gramps/gen/db/exceptions.py:98
+#, fuzzy, python-format
+msgid ""
+"The schema version is not supported by this version of Gramps.\n"
+"\n"
+"This Family Tree is schema version %(tree_vers)s, and this version of Gramps "
+"supports versions %(min_vers)s to %(max_vers)s\n"
+"\n"
+"Please upgrade to the corresponding version or use XML for porting data "
+"between different schema versions."
+msgstr ""
+"Версията на базата от данни не е поддържана от настоящата версия на Gramps.\n"
+"Моля, обновете до нужната версия или използвайте XML за прехвърляне на "
+"данните между различните версии на базата данни."
+
+#: ../gramps/gen/db/exceptions.py:126
+#, fuzzy, python-format
+msgid ""
+"The Python version is not supported by this version of Gramps.\n"
+"\n"
+"This Family Tree is Python version %(tree_vers)s, and this version of Gramps "
+"supports versions %(min_vers)s to %(max_vers)s\n"
+"\n"
+"Please upgrade to the corresponding version or use XML for porting data "
+"between different Python versions."
+msgstr ""
+"Версията на базата от данни не е поддържана от настоящата версия на Gramps.\n"
+"Моля, обновете до нужната версия или използвайте XML за прехвърляне на "
+"данните между различните версии на базата данни."
+
+#: ../gramps/gen/db/exceptions.py:153
+#, python-format
+msgid ""
+"The Family Tree you are trying to load is in the schema version "
+"%(oldschema)s format. This version of Gramps uses schema version "
+"%(newschema)s. Therefore you cannot load this Family Tree without upgrading "
+"the schema version of the Family Tree.\n"
+"\n"
+"If you upgrade then you won't be able to use the previous version of Gramps, "
+"even if you subsequently %(wiki_manual_backup_html_start)sbackup%(html_end)s "
+"or %(wiki_manual_export_html_start)sexport%(html_end)s your upgraded Family "
+"Tree.\n"
+"\n"
+"Upgrading is a difficult task which could irretrievably corrupt your Family "
+"Tree if it is interrupted or fails.\n"
+"\n"
+"If you have not already made a backup of your Family Tree, then you should "
+"start your %(bold_start)sold%(bold_end)s version of Gramps and "
+"%(wiki_backup_html_start)smake a backup%(html_end)s of your Family Tree."
+msgstr ""
+
+#: ../gramps/gen/db/exceptions.py:194
+#, python-format
+msgid ""
+"Database connection failed.\n"
+"\n"
+"%(message)s\n"
+"Please check your connection settings file:\n"
+"%(settings_file)s"
+msgstr ""
+
+#: ../gramps/gen/db/exceptions.py:212
+#, python-format
+msgid ""
+"The Family Tree you are trying to load is in the %(dbtype)s database, which "
+"is no longer supported.\n"
+"Therefore you cannot load this Family Tree without upgrading.\n"
+"\n"
+"If you upgrade then you won't be able to use the previous version of Gramps, "
+"even if you subsequently %(wiki_manual_backup_html_start)sbackup%(html_end)s "
+"or %(wiki_manual_export_html_start)sexport%(html_end)s your upgraded Family "
+"Tree.\n"
+"\n"
+"You are strongly advised to backup your Family Tree.\n"
+"\n"
+"If you have not already made a backup of your Family Tree, then you should "
+"start your previous version of Gramps and %(wiki_backup_html_start)smake a "
+"backup%(html_end)s of your Family Tree."
+msgstr ""
+
+#: ../gramps/gen/db/generic.py:230 ../gramps/gen/db/generic.py:280
+#: ../gramps/gen/db/generic.py:2312
+#, python-format
+msgid "_Undo %s"
+msgstr "_Отмяна на %s"
+
+#: ../gramps/gen/db/generic.py:235 ../gramps/gen/db/generic.py:285
+#, python-format
+msgid "_Redo %s"
+msgstr "_Възстановяване на %s"
+
+#: ../gramps/gen/db/generic.py:2703
+#, fuzzy
+msgid "Number of people"
+msgstr "Брой на лицата"
+
+#: ../gramps/gen/db/generic.py:2704
+#: ../gramps/plugins/gramplet/statsgramplet.py:186
+#: ../gramps/plugins/webreport/statistics.py:147
+#: ../gramps/plugins/webreport/statistics.py:257
+msgid "Number of families"
+msgstr "Брой на семействата"
+
+#: ../gramps/gen/db/generic.py:2705
+#: ../gramps/plugins/webreport/statistics.py:202
+#: ../gramps/plugins/webreport/statistics.py:281
+#, fuzzy
+msgid "Number of sources"
+msgstr "Брой на семействата"
+
+#: ../gramps/gen/db/generic.py:2706
+#: ../gramps/plugins/webreport/statistics.py:208
+#: ../gramps/plugins/webreport/statistics.py:288
+#, fuzzy
+msgid "Number of citations"
+msgstr "Брой поколения:"
+
+#: ../gramps/gen/db/generic.py:2707
+#: ../gramps/plugins/webreport/statistics.py:187
+#: ../gramps/plugins/webreport/statistics.py:267
+#, fuzzy
+msgid "Number of events"
+msgstr "Брой бракове"
+
+#: ../gramps/gen/db/generic.py:2708
+#, fuzzy
+msgid "Number of media"
+msgstr "Брой на семействата"
+
+#: ../gramps/gen/db/generic.py:2709
+#: ../gramps/plugins/webreport/statistics.py:194
+#: ../gramps/plugins/webreport/statistics.py:274
+#, fuzzy
+msgid "Number of places"
+msgstr "Брой на лицата"
+
+#: ../gramps/gen/db/generic.py:2710
+#: ../gramps/plugins/webreport/statistics.py:214
+#: ../gramps/plugins/webreport/statistics.py:295
+#, fuzzy
+msgid "Number of repositories"
+msgstr "Търсене за хранилища"
+
+#: ../gramps/gen/db/generic.py:2711
+#, fuzzy
+msgid "Number of notes"
+msgstr "Брой бракове"
+
+#: ../gramps/gen/db/generic.py:2712
+#, fuzzy
+msgid "Number of tags"
+msgstr "Брой бракове"
+
+#: ../gramps/gen/db/generic.py:2713
+#, fuzzy
+msgid "Schema version"
+msgstr "Премахване на версия"
+
+#: ../gramps/gen/db/upgrade.py:672
+#, python-format
+msgid ""
+"%(n1)6d  People        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+
+#: ../gramps/gen/db/upgrade.py:676
+#, python-format
+msgid ""
+"%(n1)6d  Families      upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+
+#: ../gramps/gen/db/upgrade.py:680
+#, python-format
+msgid ""
+"%(n1)6d  Events        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+
+#: ../gramps/gen/db/upgrade.py:684
+#, python-format
+msgid ""
+"%(n1)6d  Media Objects upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+
+#: ../gramps/gen/db/upgrade.py:688
+#, python-format
+msgid ""
+"%(n1)6d  Places        upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+
+#: ../gramps/gen/db/upgrade.py:692
+#, python-format
+msgid ""
+"%(n1)6d  Repositories  upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+
+#: ../gramps/gen/db/upgrade.py:696
+#, python-format
+msgid ""
+"%(n1)6d  Sources       upgraded with %(n2)6d citations in %(n3)6d secs\n"
+msgstr ""
+
+#: ../gramps/gen/db/upgrade.py:1261
+#, fuzzy
+msgid "Number of new objects upgraded:\n"
+msgstr "Брой на новите внесени обекти:\n"
+
+#: ../gramps/gen/db/upgrade.py:1272
+msgid ""
+"\n"
+"\n"
+"You may want to run\n"
+"Tools -> Family Tree Processing -> Merge\n"
+"in order to merge citations that contain similar\n"
+"information"
+msgstr ""
+
+#: ../gramps/gen/db/upgrade.py:1277
+#, fuzzy
+msgid "Upgrade Statistics"
+msgstr "Статистика на внасянето"
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/gen/display/name.py:392 ../gramps/plugins/lib/libtreebase.py:724
+#, fuzzy
+msgid ","
+msgstr ", "
+
+#: ../gramps/gen/display/name.py:395
+msgid "Default format (defined by Gramps preferences)"
+msgstr "Подразбиращ се формат (дефиниран в предпочитанията на Gramps)"
+
+#: ../gramps/gen/display/name.py:396
+#, fuzzy
+msgid "Surname, Given Suffix"
+msgstr "Фамилно, Собствено Бащино"
+
+#: ../gramps/gen/display/name.py:397 ../gramps/gen/utils/keyword.py:56
+#: ../gramps/gui/configure.py:1086 ../gramps/gui/configure.py:1087
+#: ../gramps/gui/configure.py:1091 ../gramps/gui/configure.py:1092
+#: ../gramps/gui/configure.py:1094 ../gramps/gui/configure.py:1095
+#: ../gramps/gui/configure.py:1096 ../gramps/gui/configure.py:1098
+#: ../gramps/gui/configure.py:1099 ../gramps/gui/configure.py:1100
+#: ../gramps/gui/configure.py:1101 ../gramps/gui/configure.py:1102
+#: ../gramps/gui/configure.py:1103 ../gramps/gui/configure.py:1104
+#: ../gramps/plugins/export/exportcsv.py:420
+#: ../gramps/plugins/importer/importcsv.py:205
+msgid "Given"
+msgstr "Собствено"
+
+#: ../gramps/gen/display/name.py:398
+#, fuzzy
+msgid "Given Surname Suffix"
+msgstr "Собствено Фамилия"
+
+#: ../gramps/gen/display/name.py:403
+#, fuzzy
+msgid "Main Surnames, Given Patronymic Suffix Prefix"
+msgstr "Фамилно, Собствено Бащино"
+
+#: ../gramps/gen/display/name.py:408
+msgid "Patronymic, Given"
+msgstr "Бащино, Собствено"
+
+#: ../gramps/gen/display/name.py:639 ../gramps/gen/display/name.py:770
+msgctxt "Person"
+msgid "title"
+msgstr "звание"
+
+#: ../gramps/gen/display/name.py:640 ../gramps/gen/display/name.py:771
+#: ../gramps/plugins/importer/importcsv.py:204
+msgid "given"
+msgstr "собствено"
+
+#: ../gramps/gen/display/name.py:644 ../gramps/gen/display/name.py:772
+#: ../gramps/plugins/importer/importcsv.py:196
+#: ../gramps/plugins/tool/removespaces.py:148
+msgid "surname"
+msgstr "фамилия"
+
+#: ../gramps/gen/display/name.py:646 ../gramps/gen/display/name.py:773
+#: ../gramps/gui/editors/editperson.py:407
+#: ../gramps/plugins/importer/importcsv.py:232
+msgid "suffix"
+msgstr "наставка"
+
+#: ../gramps/gen/display/name.py:647 ../gramps/gen/display/name.py:774
+#, fuzzy
+msgctxt "Name"
+msgid "call"
+msgstr "Име"
+
+#: ../gramps/gen/display/name.py:651 ../gramps/gen/display/name.py:778
+#, fuzzy
+msgctxt "Name"
+msgid "common"
+msgstr "основно"
+
+#: ../gramps/gen/display/name.py:657 ../gramps/gen/display/name.py:783
+msgid "initials"
+msgstr "инициали"
+
+#: ../gramps/gen/display/name.py:662 ../gramps/gen/display/name.py:788
+#, fuzzy
+msgctxt "Name"
+msgid "primary"
+msgstr "Първоначален"
+
+#: ../gramps/gen/display/name.py:667 ../gramps/gen/display/name.py:793
+#, fuzzy
+msgid "primary[pre]"
+msgstr "Първоначален"
+
+#: ../gramps/gen/display/name.py:672 ../gramps/gen/display/name.py:798
+#, fuzzy
+msgid "primary[sur]"
+msgstr "Основен източник"
+
+#: ../gramps/gen/display/name.py:677 ../gramps/gen/display/name.py:803
+#, fuzzy
+msgid "primary[con]"
+msgstr "Първоначален"
+
+#: ../gramps/gen/display/name.py:682 ../gramps/gen/display/name.py:808
+msgid "patronymic"
+msgstr "бащино"
+
+#: ../gramps/gen/display/name.py:687 ../gramps/gen/display/name.py:813
+#, fuzzy
+msgid "patronymic[pre]"
+msgstr "бащино"
+
+#: ../gramps/gen/display/name.py:692 ../gramps/gen/display/name.py:818
+#, fuzzy
+msgid "patronymic[sur]"
+msgstr "бащино"
+
+#: ../gramps/gen/display/name.py:697 ../gramps/gen/display/name.py:823
+#, fuzzy
+msgid "patronymic[con]"
+msgstr "бащино"
+
+#: ../gramps/gen/display/name.py:702 ../gramps/gen/display/name.py:828
+#, fuzzy
+msgid "notpatronymic"
+msgstr "бащино"
+
+#: ../gramps/gen/display/name.py:707 ../gramps/gen/display/name.py:833
+#, fuzzy
+msgctxt "Remaining names"
+msgid "rest"
+msgstr "Търсене на фамилни имена"
+
+#: ../gramps/gen/display/name.py:712 ../gramps/gen/display/name.py:835
+#: ../gramps/gui/editors/editperson.py:431
+#: ../gramps/plugins/importer/importcsv.py:231
+msgid "prefix"
+msgstr "представка"
+
+#: ../gramps/gen/display/name.py:717 ../gramps/gen/display/name.py:839
+#, fuzzy
+msgid "rawsurnames"
+msgstr "фамилия"
+
+#: ../gramps/gen/display/name.py:719 ../gramps/gen/display/name.py:841
+#: ../gramps/plugins/importer/importcsv.py:219
+#, fuzzy
+msgid "nickname"
+msgstr "Прякор"
+
+#: ../gramps/gen/display/name.py:720 ../gramps/gen/display/name.py:842
+#, fuzzy
+msgid "familynick"
+msgstr "семейство"
+
+#: ../gramps/gen/display/name.py:1276
+#, python-format
+msgid "Wrong name format string %s"
+msgstr ""
+
+#: ../gramps/gen/display/name.py:1283
+#, fuzzy
+msgid "ERROR, Edit Name format in Preferences"
+msgstr "Преглеждане за отпратки с невалиден формат на името"
+
+#: ../gramps/gen/display/place.py:73 ../gramps/gen/plug/utils.py:397
+#, python-format
+msgid "Error in '%s' file: cannot load."
+msgstr "Грешка във файл „%s“: не можи да се зареди."
+
+#: ../gramps/gen/display/place.py:74 ../gramps/gen/plug/docgen/treedoc.py:66
+#, fuzzy
+msgid "Full"
+msgstr "Наричан/а"
 
 #: ../gramps/gen/filters/rules/person/_hasnameof.py:64
 #: ../gramps/gen/lib/surname.py:119
@@ -4006,3 +4431,2072 @@ msgstr "Интернет търсене"
 #: ../gramps/gen/lib/urltype.py:61
 msgid "FTP"
 msgstr "FTP"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:159
+#: ../gramps/gen/plug/docbackend/docbackend.py:162
+#: ../gramps/gen/plug/docgen/treedoc.py:832
+#: ../gramps/gen/utils/docgen/odstab.py:341
+#: ../gramps/gen/utils/docgen/odstab.py:343
+#: ../gramps/gen/utils/docgen/odstab.py:400
+#: ../gramps/gen/utils/docgen/odstab.py:403
+#: ../gramps/gen/utils/docgen/odstab.py:423
+#: ../gramps/gen/utils/docgen/odstab.py:426
+#: ../gramps/gen/utils/docgen/odstab.py:453
+#: ../gramps/gen/utils/docgen/odstab.py:456
+#: ../gramps/gen/utils/docgen/odstab.py:468
+#: ../gramps/gen/utils/docgen/odstab.py:471
+#: ../gramps/gen/utils/docgen/odstab.py:492
+#: ../gramps/gen/utils/docgen/odstab.py:495
+#: ../gramps/plugins/docgen/asciidoc.py:184
+#: ../gramps/plugins/docgen/cairodoc.py:208
+#: ../gramps/plugins/docgen/cairodoc.py:211
+#: ../gramps/plugins/docgen/odfdoc.py:1191
+#: ../gramps/plugins/docgen/odfdoc.py:1194
+#: ../gramps/plugins/docgen/rtfdoc.py:101
+#: ../gramps/plugins/docgen/rtfdoc.py:104
+#: ../gramps/plugins/docgen/svgdrawdoc.py:90
+#: ../gramps/plugins/docgen/svgdrawdoc.py:92
+#: ../gramps/plugins/export/exportcsv.py:280
+#: ../gramps/plugins/export/exportcsv.py:284
+#: ../gramps/plugins/export/exportftree.py:138
+#: ../gramps/plugins/export/exportgedcom.py:1666
+#: ../gramps/plugins/export/exportgeneweb.py:110
+#: ../gramps/plugins/export/exportgeneweb.py:114
+#: ../gramps/plugins/export/exportvcalendar.py:122
+#: ../gramps/plugins/export/exportvcalendar.py:126
+#: ../gramps/plugins/export/exportvcard.py:73
+#: ../gramps/plugins/export/exportvcard.py:77
+#: ../gramps/plugins/lib/libhtmlbackend.py:257
+#: ../gramps/plugins/lib/libhtmlbackend.py:260
+#: ../gramps/plugins/lib/libhtmlbackend.py:265
+#: ../gramps/plugins/lib/libhtmlbackend.py:268
+#: ../gramps/plugins/webreport/narrativeweb.py:418
+#, python-format
+msgid "Could not create %s"
+msgstr "Не може да се създаде %s"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
+#: ../gramps/gui/editors/editcitation.py:239
+#: ../gramps/plugins/graph/gvfamilylines.py:321
+#: ../gramps/plugins/graph/gvrelgraph.py:1081
+#: ../gramps/plugins/importer/importprogen.py:515
+msgid "Normal"
+msgstr "Нормална"
+
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/gen/plug/report/endnotes.py:180
+#: ../gramps/gui/editors/editfamily.py:1111
+#: ../gramps/gui/editors/editfamily.py:1118
+#: ../gramps/gui/plug/report/_docreportdialog.py:184
+#: ../gramps/gui/plug/report/_docreportdialog.py:234
+#: ../gramps/gui/plug/report/_graphreportdialog.py:157
+#: ../gramps/gui/plug/report/_reportdialog.py:331
+#: ../gramps/gui/plug/report/_reportdialog.py:385
+#: ../gramps/gui/plug/report/_reportdialog.py:410
+#: ../gramps/gui/plug/report/_reportdialog.py:480
+#: ../gramps/gui/plug/report/_reportdialog.py:656
+#: ../gramps/plugins/gramplet/statsgramplet.py:149
+#: ../gramps/plugins/gramplet/statsgramplet.py:152
+#: ../gramps/plugins/gramplet/statsgramplet.py:156
+#: ../gramps/plugins/gramplet/statsgramplet.py:163
+#: ../gramps/plugins/gramplet/statsgramplet.py:169
+#: ../gramps/plugins/gramplet/statsgramplet.py:173
+#: ../gramps/plugins/gramplet/statsgramplet.py:180
+#: ../gramps/plugins/gramplet/statsgramplet.py:186
+#: ../gramps/plugins/gramplet/statsgramplet.py:190
+#: ../gramps/plugins/gramplet/statsgramplet.py:196
+#: ../gramps/plugins/gramplet/statsgramplet.py:203
+#: ../gramps/plugins/gramplet/statsgramplet.py:210
+#: ../gramps/plugins/gramplet/statsgramplet.py:216
+#: ../gramps/plugins/gramplet/statsgramplet.py:220
+#: ../gramps/plugins/importer/importxml.py:363
+#: ../gramps/plugins/textreport/indivcomplete.py:953
+#: ../gramps/plugins/textreport/indivcomplete.py:955
+#: ../gramps/plugins/textreport/indivcomplete.py:956
+#: ../gramps/plugins/textreport/indivcomplete.py:957
+#: ../gramps/plugins/textreport/indivcomplete.py:958
+#: ../gramps/plugins/view/relview.py:687 ../gramps/plugins/view/relview.py:747
+#: ../gramps/plugins/view/relview.py:800 ../gramps/plugins/view/relview.py:1066
+#: ../gramps/plugins/view/relview.py:1104
+#: ../gramps/plugins/view/relview.py:1623
+#: ../gramps/plugins/view/relview.py:1647
+#, fuzzy, python-format
+msgid "%s:"
+msgstr "%s, ..."
+
+#: ../gramps/gen/utils/alive.py:193 ../gramps/gen/utils/alive.py:229
+#: ../gramps/plugins/importer/importcsv.py:382
+msgid "date"
+msgstr "дата"
+
+#: ../gramps/gen/utils/alive.py:212 ../gramps/gen/utils/alive.py:243
+msgid "date fallback"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:262 ../gramps/gen/utils/alive.py:440
+#, python-brace-format
+msgid ""
+"Direct evidence for this person - birth: {birth_min_src}, death: {death_src}"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:351
+#, fuzzy
+#| msgid "Mother's Age"
+msgid "mother's age"
+msgstr "Възраст на майката"
+
+#: ../gramps/gen/utils/alive.py:356
+#, fuzzy
+#| msgid "Father's Age"
+msgid "father's age"
+msgstr "Възраст на бащата"
+
+#: ../gramps/gen/utils/alive.py:360
+#, fuzzy
+#| msgid "death date"
+msgid "from death date"
+msgstr "дата на смъртта"
+
+#: ../gramps/gen/utils/alive.py:364
+#, fuzzy
+#| msgid "Mother's Age"
+msgid "mother's death"
+msgstr "Възраст на майката"
+
+#: ../gramps/gen/utils/alive.py:369
+#, fuzzy
+#| msgid "Father's Age"
+msgid "father's death"
+msgstr "Възраст на бащата"
+
+#: ../gramps/gen/utils/alive.py:373
+#, fuzzy
+msgid "person's death"
+msgstr "%(person)s, родено%(relation)s"
+
+#: ../gramps/gen/utils/alive.py:380
+#, fuzzy
+msgid "oldest sibling's age"
+msgstr "Показване на братята и сестрите"
+
+#: ../gramps/gen/utils/alive.py:385
+#, fuzzy
+msgid "youngest sibling's age"
+msgstr "Показване на братята и сестрите"
+
+#: ../gramps/gen/utils/alive.py:428
+msgid "birth date and known to be dead"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:431
+#, fuzzy
+#| msgid "ancestor birth date"
+msgid "offset from birth date"
+msgstr "дата на раждане на прародител"
+
+#: ../gramps/gen/utils/alive.py:447
+#, python-brace-format
+msgid ""
+"inferred from parents and siblings - birth: {birth_min_src}, death: "
+"{death_src}"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:454
+#, python-brace-format
+msgid ""
+"inferred from parents and siblings - birth: {birth_min_src} (earliest) to "
+"{birth_max_src} (latest), death: {death_src}"
+msgstr ""
+
+#: ../gramps/gen/utils/alive.py:543
+#, fuzzy
+msgid "a spouse's birth-related date, "
+msgstr "дата свързана с раждане на прародител"
+
+#: ../gramps/gen/utils/alive.py:556
+#, fuzzy
+msgid "a spouse's death-related date, "
+msgstr "дата свързана със смъртта на прародител"
+
+#: ../gramps/gen/utils/alive.py:586
+msgid "event with spouse"
+msgstr "събитие със съпруг/а"
+
+#: ../gramps/gen/utils/alive.py:764
+#, fuzzy, python-brace-format
+msgid "descendant birth: {number_of} generation "
+msgid_plural "descendant birth: {number_of} generations "
+msgstr[0] "Максимален брой поколения на наследниците"
+msgstr[1] "Максимален брой поколения на наследниците"
+
+#: ../gramps/gen/utils/alive.py:787
+#, fuzzy, python-brace-format
+msgid "descendant death: {number_of} generation "
+msgid_plural "descendant death: {number_of} generations "
+msgstr[0] "Максимален брой поколения на наследниците"
+msgstr[1] "Максимален брой поколения на наследниците"
+
+#: ../gramps/gen/utils/alive.py:802
+#, fuzzy, python-format
+msgid "Database error: loop in descendants of %s."
+msgstr "Грешка в база от данни: %s е дефиниран като свой прародител"
+
+#: ../gramps/gen/utils/alive.py:854
+#, fuzzy
+#| msgid "Death before birth"
+msgid "mother birth "
+msgstr "Смърт преди раждане"
+
+#: ../gramps/gen/utils/alive.py:858 ../gramps/gen/utils/alive.py:864
+#, fuzzy
+#| msgid "Death before birth"
+msgid "father birth "
+msgstr "Смърт преди раждане"
+
+#: ../gramps/gen/utils/alive.py:872 ../gramps/gen/utils/alive.py:903
+#, fuzzy
+msgid "ancestor "
+msgstr "Прародители"
+
+#: ../gramps/gen/utils/alive.py:878
+#, fuzzy
+#| msgid "Compute death age"
+msgid "mother death "
+msgstr "Изчисляване възрастта на смъртта"
+
+#: ../gramps/gen/utils/alive.py:882 ../gramps/gen/utils/alive.py:888
+#, fuzzy
+#| msgid "Age at death"
+msgid "father death "
+msgstr "Възраст на смъртта"
+
+#: ../gramps/gen/utils/alive.py:961
+#, fuzzy, python-format
+msgid "Database error: loop in ancestors of %s."
+msgstr "Грешка в база от данни: %s е дефиниран като свой прародител"
+
+#: ../gramps/gen/utils/alive.py:1043 ../gramps/gen/utils/alive.py:1052
+msgid "no evidence"
+msgstr "няма свидетелства"
+
+#: ../gramps/gen/utils/cast.py:48
+msgid "True"
+msgstr ""
+
+#: ../gramps/gen/utils/cast.py:48
+msgid "true"
+msgstr ""
+
+#: ../gramps/gen/utils/configmanager.py:279
+#, python-format
+msgid ""
+"WARNING: could not parse file:\n"
+"%(file)s\n"
+"because %(error)s -- recreating it\n"
+msgstr ""
+
+#: ../gramps/gen/utils/db.py:286 ../gramps/gen/utils/db.py:304
+#, python-format
+msgid "%s, ..."
+msgstr "%s, ..."
+
+#: ../gramps/gen/utils/db.py:547 ../gramps/plugins/lib/librecords.py:407
+#, python-format
+msgid "%(father)s and %(mother)s"
+msgstr "%(father)s и %(mother)s"
+
+#: ../gramps/gen/utils/grampslocale.py:766
+#, fuzzy
+msgid "the person"
+msgstr "лице"
+
+#: ../gramps/gen/utils/grampslocale.py:768
+#, fuzzy
+msgid "the family"
+msgstr "Шрифтова фамилия"
+
+#: ../gramps/gen/utils/grampslocale.py:770
+#, fuzzy
+msgid "the place"
+msgstr "Място на раждане"
+
+#: ../gramps/gen/utils/grampslocale.py:772
+#, fuzzy
+msgid "the event"
+msgstr "Всяко събитие"
+
+#: ../gramps/gen/utils/grampslocale.py:774
+#, fuzzy
+msgid "the repository"
+msgstr "Всяко хранилище"
+
+#: ../gramps/gen/utils/grampslocale.py:776
+#, fuzzy
+msgid "the note"
+msgstr "Всяка бележка"
+
+#: ../gramps/gen/utils/grampslocale.py:778
+#, fuzzy
+msgid "the media"
+msgstr "медия"
+
+#: ../gramps/gen/utils/grampslocale.py:780
+#, fuzzy
+msgid "the source"
+msgstr "Източник за раждането"
+
+#: ../gramps/gen/utils/grampslocale.py:782
+#, fuzzy
+msgid "the filter"
+msgstr "Филтри за бащата"
+
+#: ../gramps/gen/utils/grampslocale.py:784
+#, fuzzy
+msgid "the citation"
+msgstr "Цитат"
+
+#: ../gramps/gen/utils/grampslocale.py:786
+#, fuzzy
+msgid "See details"
+msgstr "Показване на подробности"
+
+#: ../gramps/gen/utils/image.py:132
+msgid ""
+"WARNING: PIL module not loaded.  Image cropping in report files will be "
+"impaired."
+msgstr ""
+
+#: ../gramps/gen/utils/keyword.py:55
+msgctxt "Person"
+msgid "TITLE"
+msgstr "ЗВАНИЕ"
+
+#: ../gramps/gen/utils/keyword.py:55 ../gramps/plugins/export/exportcsv.py:425
+#: ../gramps/plugins/tool/patchnames.py:497
+msgctxt "Person"
+msgid "Title"
+msgstr "Звание"
+
+#: ../gramps/gen/utils/keyword.py:56
+msgid "GIVEN"
+msgstr "СОБСТВЕНО"
+
+#: ../gramps/gen/utils/keyword.py:57 ../gramps/gui/configure.py:1091
+#: ../gramps/gui/configure.py:1098 ../gramps/gui/configure.py:1099
+#: ../gramps/gui/configure.py:1100 ../gramps/gui/configure.py:1101
+#: ../gramps/gui/configure.py:1102 ../gramps/gui/configure.py:1103
+msgid "SURNAME"
+msgstr "ФАМИЛИЯ"
+
+#: ../gramps/gen/utils/keyword.py:58
+#, fuzzy
+msgctxt "Name"
+msgid "CALL"
+msgstr "Име"
+
+#: ../gramps/gen/utils/keyword.py:58
+#, fuzzy
+msgctxt "Name"
+msgid "Call"
+msgstr "Име"
+
+#: ../gramps/gen/utils/keyword.py:59
+#, fuzzy
+msgctxt "Name"
+msgid "COMMON"
+msgstr "ОСНОВНО"
+
+#: ../gramps/gen/utils/keyword.py:59 ../gramps/gui/configure.py:1086
+#: ../gramps/gui/configure.py:1089 ../gramps/gui/configure.py:1090
+#: ../gramps/gui/configure.py:1092 ../gramps/gui/configure.py:1093
+#: ../gramps/gui/configure.py:1098 ../gramps/gui/configure.py:1099
+#, fuzzy
+msgctxt "Name"
+msgid "Common"
+msgstr "Основно"
+
+#: ../gramps/gen/utils/keyword.py:60
+msgid "INITIALS"
+msgstr "ИНИЦИАЛИ"
+
+#: ../gramps/gen/utils/keyword.py:60
+msgid "Initials"
+msgstr "Инициали"
+
+#: ../gramps/gen/utils/keyword.py:61
+msgid "SUFFIX"
+msgstr "НАСТАВКА"
+
+#: ../gramps/gen/utils/keyword.py:62
+msgid "PRIMARY"
+msgstr ""
+
+#: ../gramps/gen/utils/keyword.py:62
+#: ../gramps/gui/editors/displaytabs/surnametab.py:83
+#, fuzzy
+msgctxt "Name"
+msgid "Primary"
+msgstr "Първоначален"
+
+#: ../gramps/gen/utils/keyword.py:63
+msgid "PRIMARY[PRE]"
+msgstr ""
+
+#: ../gramps/gen/utils/keyword.py:63
+#, fuzzy
+msgid "Primary[pre]"
+msgstr "Първоначален"
+
+#: ../gramps/gen/utils/keyword.py:64
+msgid "PRIMARY[SUR]"
+msgstr ""
+
+#: ../gramps/gen/utils/keyword.py:64
+#, fuzzy
+msgid "Primary[sur]"
+msgstr "Основен източник"
+
+#: ../gramps/gen/utils/keyword.py:65
+msgid "PRIMARY[CON]"
+msgstr ""
+
+#: ../gramps/gen/utils/keyword.py:65
+#, fuzzy
+msgid "Primary[con]"
+msgstr "Първоначален"
+
+#: ../gramps/gen/utils/keyword.py:66
+msgid "PATRONYMIC"
+msgstr "БАЩИНО"
+
+#: ../gramps/gen/utils/keyword.py:67
+#, fuzzy
+msgid "PATRONYMIC[PRE]"
+msgstr "БАЩИНО"
+
+#: ../gramps/gen/utils/keyword.py:67
+#, fuzzy
+msgid "Patronymic[pre]"
+msgstr "Бащино"
+
+#: ../gramps/gen/utils/keyword.py:68
+#, fuzzy
+msgid "PATRONYMIC[SUR]"
+msgstr "БАЩИНО"
+
+#: ../gramps/gen/utils/keyword.py:68
+#, fuzzy
+msgid "Patronymic[sur]"
+msgstr "Бащино"
+
+#: ../gramps/gen/utils/keyword.py:69
+#, fuzzy
+msgid "PATRONYMIC[CON]"
+msgstr "БАЩИНО"
+
+#: ../gramps/gen/utils/keyword.py:69
+#, fuzzy
+msgid "Patronymic[con]"
+msgstr "Бащино"
+
+#: ../gramps/gen/utils/keyword.py:70
+#, fuzzy
+msgid "RAWSURNAMES"
+msgstr "ФАМИЛИЯ"
+
+#: ../gramps/gen/utils/keyword.py:70 ../gramps/gui/configure.py:1104
+#, fuzzy
+msgid "Rawsurnames"
+msgstr "фамилия"
+
+#: ../gramps/gen/utils/keyword.py:71
+#, fuzzy
+msgid "NOTPATRONYMIC"
+msgstr "БАЩИНО"
+
+#: ../gramps/gen/utils/keyword.py:71
+#, fuzzy
+msgid "Notpatronymic"
+msgstr "бащино"
+
+#: ../gramps/gen/utils/keyword.py:72
+msgid "PREFIX"
+msgstr "ПРЕДСТАВКА"
+
+#: ../gramps/gen/utils/keyword.py:73
+msgid "NICKNAME"
+msgstr ""
+
+#: ../gramps/gen/utils/keyword.py:74
+msgid "FAMILYNICK"
+msgstr ""
+
+#: ../gramps/gen/utils/keyword.py:74
+#, fuzzy
+msgid "Familynick"
+msgstr "Семейство"
+
+#: ../gramps/gen/utils/place.py:50
+#, python-format
+msgid "%(north_latitude)s N"
+msgstr "%(north_latitude)s С"
+
+#: ../gramps/gen/utils/place.py:51
+#, python-format
+msgid "%(south_latitude)s S"
+msgstr "%(south_latitude)s Ю"
+
+#: ../gramps/gen/utils/place.py:52
+#, python-format
+msgid "%(east_longitude)s E"
+msgstr "%(east_longitude)s И"
+
+#: ../gramps/gen/utils/place.py:53
+#, python-format
+msgid "%(west_longitude)s W"
+msgstr "%(west_longitude)s З"
+
+#: ../gramps/gen/utils/place.py:83
+msgid "DEG"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:85
+msgid "DEG-:"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:87
+msgid "D.D4"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:89
+msgid "D.D8"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:91
+msgid "RT90"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:99
+#, fuzzy
+msgid "Degree, minutes, seconds notation"
+msgstr "Изтриване на избраното семейство"
+
+#: ../gramps/gen/utils/place.py:100
+msgid "Degree, minutes, seconds notation with :"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:101
+msgid "Degree notation, 4 decimals"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:102
+msgid "Degree notation, 8 decimals (precision like ISO-DMS)"
+msgstr ""
+
+#: ../gramps/gen/utils/place.py:103
+msgid "Output format for the Swedish coordinate system RT90"
+msgstr ""
+
+#: ../gramps/gen/utils/requirements.py:157
+msgid "Python modules"
+msgstr ""
+
+#: ../gramps/gen/utils/requirements.py:164
+msgid "GObject introspection modules"
+msgstr ""
+
+#: ../gramps/gen/utils/requirements.py:171
+msgid "Executables"
+msgstr ""
+
+#: ../gramps/gen/utils/string.py:49 ../gramps/gui/editors/editperson.py:363
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:111
+#: ../gramps/gui/merge/mergeperson.py:64
+#: ../gramps/gui/views/treemodels/peoplemodel.py:92
+#: ../gramps/plugins/tool/dumpgenderstats.py:46
+#: ../gramps/plugins/webreport/person.py:585
+msgid "male"
+msgstr "мъжки"
+
+#: ../gramps/gen/utils/string.py:50 ../gramps/gui/editors/editperson.py:362
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:112
+#: ../gramps/gui/merge/mergeperson.py:64
+#: ../gramps/gui/views/treemodels/peoplemodel.py:92
+#: ../gramps/plugins/tool/dumpgenderstats.py:46
+#: ../gramps/plugins/webreport/person.py:586
+msgid "female"
+msgstr "женски"
+
+#: ../gramps/gen/utils/string.py:51 ../gramps/gui/editors/editperson.py:364
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:114
+msgctxt "gender"
+msgid "unknown"
+msgstr "неизвестен пол"
+
+#: ../gramps/gen/utils/string.py:52 ../gramps/gui/editors/editperson.py:365
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:113
+#, fuzzy
+#| msgid "Mother"
+msgctxt "gender"
+msgid "other"
+msgstr "Майка"
+
+#: ../gramps/gen/utils/string.py:57
+msgid "Invalid"
+msgstr "Невалиден"
+
+#: ../gramps/gen/utils/string.py:61 ../gramps/gui/editors/editcitation.py:241
+#: ../gramps/plugins/importer/importprogen.py:517
+msgid "Very High"
+msgstr "Много висока"
+
+#: ../gramps/gen/utils/string.py:62 ../gramps/gui/editors/editcitation.py:240
+#: ../gramps/plugins/importer/importprogen.py:516
+#: ../gramps/plugins/tool/finddupes.py:62
+msgid "High"
+msgstr "Висока"
+
+#: ../gramps/gen/utils/string.py:64 ../gramps/gui/editors/editcitation.py:238
+#: ../gramps/plugins/importer/importprogen.py:514
+#: ../gramps/plugins/tool/finddupes.py:60
+msgid "Low"
+msgstr "Ниска"
+
+#: ../gramps/gen/utils/string.py:65 ../gramps/gui/editors/editcitation.py:237
+#: ../gramps/plugins/importer/importprogen.py:513
+msgid "Very Low"
+msgstr "Много ниска"
+
+#: ../gramps/gen/utils/string.py:72
+msgid "A legal or common-law relationship between a husband and wife"
+msgstr "Законна връзка или брачно съжителство между съпруг и съпруга"
+
+#: ../gramps/gen/utils/string.py:75
+msgid "No legal or common-law relationship between man and woman"
+msgstr "Няма законна връзка или брачно съжителство между съпруг и съпруга"
+
+#: ../gramps/gen/utils/string.py:78
+msgid "An established relationship between members of the same sex"
+msgstr "Доказана връзка между лица от еднакъв пол"
+
+#: ../gramps/gen/utils/string.py:80
+msgid "Unknown relationship between a man and woman"
+msgstr "Неизвестна връзка между мъж и жена"
+
+#: ../gramps/gen/utils/string.py:81
+msgid "An unspecified relationship between a man and woman"
+msgstr "Неуточнена връзка между мъж и жена"
+
+#: ../gramps/gen/utils/string.py:85
+msgid ""
+"The data can only be recovered by Undo operation or by quitting with "
+"abandoning changes."
+msgstr ""
+"Информацията може да се възстанови само от „Отмяна“ или след напускане и "
+"отказване на промените."
+
+#: ../gramps/gen/utils/symbols.py:83 ../gramps/gui/editors/editfamily.py:986
+#: ../gramps/plugins/graph/gvfamilylines.py:96
+#: ../gramps/plugins/textreport/indivcomplete.py:966
+#: ../gramps/plugins/tool/dumpgenderstats.py:72
+#: ../gramps/plugins/tool/dumpgenderstats.py:96
+#: ../gramps/plugins/tool/dumpgenderstats.py:101
+msgid "Female"
+msgstr "Женски"
+
+#: ../gramps/gen/utils/symbols.py:84 ../gramps/gui/editors/editfamily.py:1035
+#: ../gramps/plugins/graph/gvfamilylines.py:97
+#: ../gramps/plugins/textreport/indivcomplete.py:964
+#: ../gramps/plugins/tool/dumpgenderstats.py:71
+#: ../gramps/plugins/tool/dumpgenderstats.py:95
+#: ../gramps/plugins/tool/dumpgenderstats.py:101
+msgid "Male"
+msgstr "Мъжки"
+
+#: ../gramps/gen/utils/symbols.py:85
+msgid "Asexuality, sexless, genderless"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:86
+msgid "Transgender, hermaphrodite (in entomology)"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:87
+msgid "Lesbianism"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:88
+msgid "Male homosexuality"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:89
+msgid "Heterosexuality"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:90
+#, fuzzy
+msgid "Transgender"
+msgstr "пол"
+
+#: ../gramps/gen/utils/symbols.py:91
+msgid "Neuter"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:92
+#, fuzzy
+msgid "Illegitimate"
+msgstr "приблизително"
+
+#: ../gramps/gen/utils/symbols.py:94
+#, fuzzy
+msgid "Baptism/Christening"
+msgstr "Кръщене"
+
+#: ../gramps/gen/utils/symbols.py:95 ../gramps/gui/configure.py:2799
+#, fuzzy
+msgid "Engaged"
+msgstr "Годеж"
+
+#: ../gramps/gen/utils/symbols.py:98
+#, fuzzy
+msgid "Unmarried partnership"
+msgstr "без брак съпруг"
+
+#: ../gramps/gen/utils/symbols.py:99 ../gramps/gui/configure.py:2805
+#, fuzzy
+msgid "Buried"
+msgstr "Погребение"
+
+#: ../gramps/gen/utils/symbols.py:100 ../gramps/gui/configure.py:2806
+msgid "Cremated/Funeral urn"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:101
+#, fuzzy
+msgid "Killed in action"
+msgstr "Колекция"
+
+#: ../gramps/gen/utils/symbols.py:102
+msgid "Extinct"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:108
+#, fuzzy
+msgid "Nothing"
+msgstr "_С:"
+
+#: ../gramps/gen/utils/symbols.py:110
+msgid "Skull and crossbones"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:111
+msgid "Ankh"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:112
+msgid "Orthodox cross"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:113
+msgid "Chi rho"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:114
+msgid "Cross of Lorraine"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:115
+msgid "Cross of Jerusalem"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:116
+msgid "Star and crescent"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:117
+msgid "West Syriac cross"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:118
+#, fuzzy
+msgid "East Syriac cross"
+msgstr "Последно променен"
+
+#: ../gramps/gen/utils/symbols.py:119
+msgid "Heavy Greek cross"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:120
+#, fuzzy
+msgid "Latin cross"
+msgstr "Латински"
+
+#: ../gramps/gen/utils/symbols.py:121
+msgid "Shadowed White Latin cross"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:122
+#, fuzzy
+msgid "Maltese cross"
+msgstr "Малтийски"
+
+#: ../gramps/gen/utils/symbols.py:123
+msgid "Star of David"
+msgstr ""
+
+#: ../gramps/gen/utils/symbols.py:124
+#, fuzzy
+msgid "Dead"
+msgstr "Мъж за съпруга"
+
+#: ../gramps/gen/utils/unknown.py:153
+msgid "Unknown, created to replace a missing note object."
+msgstr ""
+
+#: ../gramps/gen/utils/unknown.py:177
+#, python-format
+msgid "Unknown, was missing %(time)s (%(count)d)"
+msgstr ""
+
+#: ../gramps/gen/utils/unknown.py:198
+#, python-format
+msgid "Objects referenced by this note were missing in a file imported on %s."
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:44
+msgid "Arabic"
+msgstr "Арабски"
+
+#: ../gramps/gen/utils/win32locale.py:46
+msgid "Bashkir"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:47
+msgid "Bulgarian"
+msgstr "Български"
+
+#: ../gramps/gen/utils/win32locale.py:49
+msgid "Breton"
+msgstr "Бретон"
+
+#: ../gramps/gen/utils/win32locale.py:50
+msgid "Catalan"
+msgstr "Каталунски"
+
+#: ../gramps/gen/utils/win32locale.py:51
+msgid "Czech"
+msgstr "Чешки"
+
+#: ../gramps/gen/utils/win32locale.py:52
+msgid "Danish"
+msgstr "Датски"
+
+#: ../gramps/gen/utils/win32locale.py:53
+msgid "German"
+msgstr "Немски"
+
+#: ../gramps/gen/utils/win32locale.py:54
+msgid "German (Austria)"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:55
+msgid "Greek"
+msgstr "Гръцки"
+
+#: ../gramps/gen/utils/win32locale.py:56
+#, fuzzy
+msgid "English (USA)"
+msgstr "Английски"
+
+#: ../gramps/gen/utils/win32locale.py:57
+msgid "English"
+msgstr "Английски"
+
+#: ../gramps/gen/utils/win32locale.py:59
+msgid "Esperanto"
+msgstr "Есперанто"
+
+#: ../gramps/gen/utils/win32locale.py:60
+msgid "Spanish"
+msgstr "Испански"
+
+#: ../gramps/gen/utils/win32locale.py:61
+msgid "Farsi"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:62
+msgid "Finnish"
+msgstr "Финландски"
+
+#: ../gramps/gen/utils/win32locale.py:63
+msgid "French"
+msgstr "Френски"
+
+#: ../gramps/gen/utils/win32locale.py:65
+#, fuzzy
+msgid "Gaelic"
+msgstr "Манкс Галски"
+
+#: ../gramps/gen/utils/win32locale.py:66
+msgid "Galician"
+msgstr "Галисийски"
+
+#: ../gramps/gen/utils/win32locale.py:67
+msgid "Hebrew"
+msgstr "Иврит"
+
+#: ../gramps/gen/utils/win32locale.py:68
+msgid "Croatian"
+msgstr "Хърватски"
+
+#: ../gramps/gen/utils/win32locale.py:69
+msgid "Hungarian"
+msgstr "Унгарски"
+
+#: ../gramps/gen/utils/win32locale.py:70
+msgid "Indonesian"
+msgstr "Индонезийски"
+
+#: ../gramps/gen/utils/win32locale.py:71
+msgid "Icelandic"
+msgstr "Исландски"
+
+#: ../gramps/gen/utils/win32locale.py:72
+msgid "Italian"
+msgstr "Италиански"
+
+#: ../gramps/gen/utils/win32locale.py:73
+msgid "Japanese"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:74
+msgid "Korean"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:75
+msgid "Lithuanian"
+msgstr "Литовски"
+
+#: ../gramps/gen/utils/win32locale.py:77
+msgid "Macedonian"
+msgstr "Македонски"
+
+#: ../gramps/gen/utils/win32locale.py:78
+msgid "Norwegian Bokmal"
+msgstr "Норвежки Букмол"
+
+#: ../gramps/gen/utils/win32locale.py:79
+msgid "Dutch"
+msgstr "Холандски"
+
+#: ../gramps/gen/utils/win32locale.py:80
+msgid "Norwegian Nynorsk"
+msgstr "Норвежки Нинорск"
+
+#: ../gramps/gen/utils/win32locale.py:81
+msgid "Polish"
+msgstr "Полски"
+
+#: ../gramps/gen/utils/win32locale.py:82
+#, fuzzy
+msgid "Portuguese (Brazil)"
+msgstr "Португалски"
+
+#: ../gramps/gen/utils/win32locale.py:83
+#, fuzzy
+msgid "Portuguese (Portugal)"
+msgstr "Португалски"
+
+#: ../gramps/gen/utils/win32locale.py:84
+msgid "Romanian"
+msgstr "Румънски"
+
+#: ../gramps/gen/utils/win32locale.py:85
+msgid "Russian"
+msgstr "Руски"
+
+#: ../gramps/gen/utils/win32locale.py:86
+msgid "Slovak"
+msgstr "Словашки"
+
+#: ../gramps/gen/utils/win32locale.py:87
+msgid "Slovenian"
+msgstr "Словенски"
+
+#: ../gramps/gen/utils/win32locale.py:88
+msgid "Albanian"
+msgstr "Азербайджански"
+
+#: ../gramps/gen/utils/win32locale.py:89
+msgid "Serbian"
+msgstr "Сръбски"
+
+#: ../gramps/gen/utils/win32locale.py:90
+msgid "Swedish"
+msgstr "Шведски"
+
+#: ../gramps/gen/utils/win32locale.py:92
+msgid "Tamil"
+msgstr "Тамилски"
+
+#: ../gramps/gen/utils/win32locale.py:93
+msgid "Turkish"
+msgstr "Турски"
+
+#: ../gramps/gen/utils/win32locale.py:94
+msgid "Ukrainian"
+msgstr "Украински"
+
+#: ../gramps/gen/utils/win32locale.py:95
+msgid "Vietnamese"
+msgstr "Виетнамски"
+
+#: ../gramps/gen/utils/win32locale.py:96
+msgid "Chinese (Simplified)"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:97
+msgid "Chinese (Hong Kong)"
+msgstr ""
+
+#: ../gramps/gen/utils/win32locale.py:98
+msgid "Chinese (Traditional)"
+msgstr ""
+
+#: ../gramps/gui/configure.py:819 ../gramps/plugins/importer/importxml.py:325
+msgid "Media Object"
+msgstr "Медиен обект"
+
+#: ../gramps/gui/editors/displaytabs/surnametab.py:82
+#: ../gramps/plugins/lib/libgedcom.py:754
+#, fuzzy
+msgid "Origin"
+msgstr "Оригинално време"
+
+#: ../gramps/gui/plug/report/_reportdialog.py:561
+#: ../gramps/plugins/export/exportxml.py:161
+#, fuzzy
+msgid "No directory"
+msgstr "Няма активно хранилище"
+
+#: ../gramps/gui/plug/report/_reportdialog.py:563
+#: ../gramps/plugins/export/exportxml.py:163
+#, fuzzy, python-format
+msgid ""
+"There is no directory %s.\n"
+"\n"
+"Please select another directory or create it."
+msgstr ""
+"Нямате права за писане в директория %s\n"
+"\n"
+"Моля изберете друга директория или променете правата."
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:26
+msgid "BSDDB"
+msgstr ""
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:27
+#, fuzzy
+msgid "_BSDDB Database"
+msgstr "Цялата база от данни"
+
+#: ../gramps/plugins/db/bsddb/bsddb.gpr.py:28
+msgid "Berkeley Software Distribution Database Backend"
+msgstr ""
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:27
+msgid "SQLite"
+msgstr ""
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:28
+#, fuzzy
+msgid "_SQLite Database"
+msgstr "Цялата база от данни"
+
+#: ../gramps/plugins/db/dbapi/sqlite.gpr.py:29
+#, fuzzy
+msgid "SQLite Database"
+msgstr "Цялата база от данни"
+
+#: ../gramps/plugins/db/dbapi/sqlite.py:66
+#, fuzzy
+msgid "Database version"
+msgstr "Версия:"
+
+#: ../gramps/plugins/db/dbapi/sqlite.py:67
+#, fuzzy
+msgid "Database module location"
+msgstr "Системна информация"
+
+#: ../gramps/plugins/drawreport/timeline.py:323
+#: ../gramps/plugins/lib/libgedcom.py:8391
+#, fuzzy
+msgid "No Date Information"
+msgstr "Системна информация"
+
+#: ../gramps/plugins/export/exportgedcom.py:438
+msgid "Writing individuals"
+msgstr "Записване на лица"
+
+#: ../gramps/plugins/export/exportgedcom.py:866
+#: ../gramps/plugins/export/exportgedcom.py:1155
+#: ../gramps/plugins/export/exportgedcom.py:1255
+#: ../gramps/plugins/lib/libgedcom.py:4603
+#: ../gramps/plugins/lib/libgedcom.py:6401
+#: ../gramps/plugins/lib/libgedcom.py:7541
+#, fuzzy
+msgid "FAX"
+msgstr "Често задавани въпроси"
+
+#: ../gramps/plugins/export/exportgedcom.py:880
+#: ../gramps/plugins/textreport/familygroup.py:682
+msgid "Writing families"
+msgstr "Записване на семейства"
+
+#: ../gramps/plugins/export/exportgedcom.py:1047
+msgid "Writing sources"
+msgstr "Записване на източници"
+
+#: ../gramps/plugins/export/exportgedcom.py:1088
+msgid "Writing notes"
+msgstr "Записване на бележки"
+
+#: ../gramps/plugins/export/exportgedcom.py:1131
+msgid "Writing repositories"
+msgstr "Записване на хранилища"
+
+#: ../gramps/plugins/export/exportgedcom.py:1257
+#: ../gramps/plugins/lib/libgedcom.py:6413
+msgid "EMAIL"
+msgstr ""
+
+#: ../gramps/plugins/export/exportgedcom.py:1259
+#: ../gramps/plugins/lib/libgedcom.py:6425
+msgid "WWW"
+msgstr ""
+
+#: ../gramps/plugins/export/exportgedcom.py:1529
+#, fuzzy
+msgid "Writing media"
+msgstr "Записване на бележки"
+
+#: ../gramps/plugins/export/exportgedcom.py:1669
+#, fuzzy
+msgid "GEDCOM Export failed"
+msgstr "Изнасянето се провали"
+
+#: ../gramps/plugins/export/exportpkg.py:212
+#: ../gramps/plugins/export/exportxml.py:150
+#: ../gramps/plugins/export/exportxml.py:174
+#: ../gramps/plugins/export/exportxml.py:195
+#, python-format
+msgid "Failure writing %s"
+msgstr "Грешка при запис %s"
+
+#: ../gramps/plugins/export/exportxml.py:152
+msgid ""
+"The database cannot be saved because you do not have permission to write to "
+"the directory. Please make sure you have write access to the directory and "
+"try again."
+msgstr ""
+"Базата от данни не може да бъде запазена защото нямате права за писане в "
+"директорията. Моля осигурете си права за писане в директорията и опитайте "
+"отново."
+
+#: ../gramps/plugins/export/exportxml.py:176
+msgid ""
+"The database cannot be saved because you do not have permission to write to "
+"the file. Please make sure you have write access to the file and try again."
+msgstr ""
+"Базата от данни не може да бъде запазена защото нямате права за писане във "
+"файла. Моля осигурете си права за писане във файла и опитайте отново."
+
+#: ../gramps/plugins/gramplet/statsgramplet.py:193
+#: ../gramps/plugins/importer/importxml.py:353
+#: ../gramps/plugins/textreport/summary.py:321
+#: ../gramps/plugins/webreport/statistics.py:157
+msgid "Media Objects"
+msgstr "Медийни обекти"
+
+#: ../gramps/plugins/importer/importcsv.py:158
+#: ../gramps/plugins/importer/importgedcom.py:142
+#: ../gramps/plugins/importer/importgedcom.py:158
+#: ../gramps/plugins/importer/importgeneweb.py:176
+#: ../gramps/plugins/importer/importgeneweb.py:182
+#: ../gramps/plugins/importer/importvcard.py:83
+#: ../gramps/plugins/importer/importvcard.py:86
+#, python-format
+msgid "%s could not be opened\n"
+msgstr "%s не може да бъде отворен\n"
+
+#: ../gramps/plugins/importer/importcsv.py:160
+#: ../gramps/plugins/importer/importgedcom.py:169
+#: ../gramps/plugins/importer/importgeneweb.py:185
+#: ../gramps/plugins/importer/importprogen.py:218
+#: ../gramps/plugins/importer/importvcard.py:90
+msgid "Results"
+msgstr ""
+
+#: ../gramps/plugins/importer/importcsv.py:160
+#: ../gramps/plugins/importer/importgedcom.py:169
+#: ../gramps/plugins/importer/importgeneweb.py:185
+#: ../gramps/plugins/importer/importprogen.py:218
+#: ../gramps/plugins/importer/importvcard.py:90
+msgid "done"
+msgstr ""
+
+#: ../gramps/plugins/importer/importcsv.py:550
+#: ../gramps/plugins/importer/importgeneweb.py:301
+#: ../gramps/plugins/importer/importvcard.py:267
+#, fuzzy, python-brace-format
+msgid "Import Complete: {number_of} second"
+msgid_plural "Import Complete: {number_of} seconds"
+msgstr[0] "Внасянето завършва след: %d секунда"
+msgstr[1] "Внасянето завършва след: %d секунди"
+
+#: ../gramps/plugins/importer/importgedcom.py:146
+msgid "Invalid GEDCOM file"
+msgstr "Невалиден файл GEDCOM"
+
+#: ../gramps/plugins/importer/importgedcom.py:147
+#, python-format
+msgid "%s could not be imported"
+msgstr "%s не може да бъде внесен"
+
+#: ../gramps/plugins/importer/importgedcom.py:165
+msgid "Error reading GEDCOM file"
+msgstr "Грешка при четене на файл във формат GEDCOM"
+
+#: ../gramps/plugins/importer/importgeneweb.py:101
+#, fuzzy
+msgid "Accomplishment"
+msgstr "<b>Подравняване</b>"
+
+#: ../gramps/plugins/importer/importgeneweb.py:102
+#, fuzzy
+msgid "Acquisition"
+msgstr "Действие"
+
+#: ../gramps/plugins/importer/importgeneweb.py:103
+#, fuzzy
+msgid "Adhesion"
+msgstr "Версия:"
+
+#: ../gramps/plugins/importer/importgeneweb.py:104
+#: ../gramps/plugins/importer/importgeneweb.py:116
+#, fuzzy
+msgid "Award"
+msgstr "На_пред"
+
+#: ../gramps/plugins/importer/importgeneweb.py:110
+#, fuzzy
+msgid "Change Name"
+msgstr "_Промяна на името"
+
+#: ../gramps/plugins/importer/importgeneweb.py:111
+#: ../gramps/plugins/lib/libgedcom.py:739
+msgid "Circumcision"
+msgstr ""
+
+#: ../gramps/plugins/importer/importgeneweb.py:115
+msgid "Military Demobilisation"
+msgstr ""
+
+#: ../gramps/plugins/importer/importgeneweb.py:121
+#, fuzzy
+msgid "Dotation"
+msgstr "Цитат"
+
+#: ../gramps/plugins/importer/importgeneweb.py:122
+#: ../gramps/plugins/lib/libgedcom.py:745
+#, fuzzy
+msgid "Excommunication"
+msgstr "Образование"
+
+#: ../gramps/plugins/importer/importgeneweb.py:124
+#, fuzzy
+msgid "LDS Family Link"
+msgstr "Диаграма Семейни линии"
+
+#: ../gramps/plugins/importer/importgeneweb.py:125
+#: ../gramps/plugins/lib/libgedcom.py:747
+#, fuzzy
+msgid "Funeral"
+msgstr "Основни"
+
+#: ../gramps/plugins/importer/importgeneweb.py:127
+#, fuzzy
+msgid "Hospitalisation"
+msgstr "Натурализация"
+
+#: ../gramps/plugins/importer/importgeneweb.py:128
+msgid "Illness"
+msgstr ""
+
+#: ../gramps/plugins/importer/importgeneweb.py:130
+#, fuzzy
+msgid "List Passenger"
+msgstr "Цяла на страница"
+
+#: ../gramps/plugins/importer/importgeneweb.py:131
+#, fuzzy
+msgid "Military Distinction"
+msgstr "Военна служба"
+
+#: ../gramps/plugins/importer/importgeneweb.py:132
+msgid "Militaty Mobilisation"
+msgstr ""
+
+#: ../gramps/plugins/importer/importgeneweb.py:133
+#, fuzzy
+msgid "Military Promotion"
+msgstr "Военна служба"
+
+#: ../gramps/plugins/importer/importgeneweb.py:142
+#, fuzzy
+msgid "LDS Seal to child"
+msgstr "Избор на дете"
+
+#: ../gramps/plugins/importer/importgeneweb.py:146
+#, fuzzy
+msgid "Sold property"
+msgstr "Собственост/Имот"
+
+#: ../gramps/plugins/importer/importgeneweb.py:153
+#, fuzzy
+msgid "No mention"
+msgstr "Без описание"
+
+#: ../gramps/plugins/importer/importgeneweb.py:156
+#, fuzzy
+msgid "Separated"
+msgstr "Пенсиониране"
+
+#: ../gramps/plugins/importer/importgeneweb.py:221
+msgid "GeneWeb import"
+msgstr "Внасяне на GeneWeb"
+
+#: ../gramps/plugins/importer/importgeneweb.py:975
+#, python-brace-format
+msgid "Invalid date {date} in {gw_snippet}, preserving date as text."
+msgstr ""
+
+#: ../gramps/plugins/importer/importgrdb.py:64
+#: ../gramps/plugins/importer/importprogen.py:210
+#: ../gramps/plugins/importer/importxml.py:521
+#: ../gramps/plugins/importer/importxml.py:524
+#, python-format
+msgid "%s could not be opened"
+msgstr "%s не може да бъди отворен"
+
+#: ../gramps/plugins/importer/importxml.py:150
+#: ../gramps/plugins/tool/eventnames.py:140
+#, python-format
+msgid "%(event_name)s of %(family)s"
+msgstr "%(event_name)s на %(family)s"
+
+#: ../gramps/plugins/importer/importxml.py:152
+#: ../gramps/plugins/tool/eventnames.py:142
+#, python-format
+msgid "%(event_name)s of %(person)s"
+msgstr "%(event_name)s на %(person)s"
+
+#: ../gramps/plugins/importer/importxml.py:209
+#: ../gramps/plugins/importer/importxml.py:216
+#, python-format
+msgid "Error reading %s"
+msgstr "Грешка при четенето на %s"
+
+#: ../gramps/plugins/importer/importxml.py:220
+msgid "The file is probably either corrupt or not a valid Gramps database."
+msgstr "Вероятно файлът е повреден или не е база данни на Gramps."
+
+#: ../gramps/plugins/importer/importxml.py:332
+#, python-brace-format
+msgid "  {id1} - {text} with {id2}"
+msgstr "  {id1} - {text} с {id2}"
+
+#: ../gramps/plugins/importer/importxml.py:340
+#, python-brace-format
+msgid "  {obj} {id1} with {id2}"
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:351
+#: ../gramps/plugins/quickview/filterbyname.py:127
+#: ../gramps/plugins/quickview/filterbyname.py:192
+#: ../gramps/plugins/view/sourceview.py:127
+#: ../gramps/plugins/view/view.gpr.py:283
+#: ../gramps/plugins/view/view.gpr.py:291
+#: ../gramps/plugins/view/view.gpr.py:324
+#: ../gramps/plugins/webreport/basepage.py:864
+#: ../gramps/plugins/webreport/basepage.py:1324
+#: ../gramps/plugins/webreport/basepage.py:1522
+#: ../gramps/plugins/webreport/basepage.py:1662
+#: ../gramps/plugins/webreport/basepage.py:2063
+#: ../gramps/plugins/webreport/basepage.py:2127
+#: ../gramps/plugins/webreport/basepage.py:2264
+#: ../gramps/plugins/webreport/person.py:1642
+#: ../gramps/plugins/webreport/source.py:151
+#: ../gramps/plugins/webreport/source.py:354
+#: ../gramps/plugins/webreport/updates.py:134
+msgid "Sources"
+msgstr "Източници"
+
+#: ../gramps/plugins/importer/importxml.py:360
+msgid "Number of new objects imported:"
+msgstr "Брой на нововнесените обекти:"
+
+#: ../gramps/plugins/importer/importxml.py:375
+#, python-format
+msgid ""
+"\n"
+"The imported file was not self-contained.\n"
+"To correct for that, %(new)d objects were created and\n"
+"their typifying attribute was set to 'Unknown'.\n"
+"The breakdown per category is depicted by the\n"
+"number in parentheses. Where possible these\n"
+"'Unknown' objects are referenced by note %(unknown)s."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:387
+msgid ""
+"\n"
+"Media objects with relative paths have been\n"
+"imported. These paths are considered relative to\n"
+"the media directory you can set in the preferences,\n"
+"or, if not set, relative to the user's directory."
+msgstr ""
+"\n"
+"Бяха внесени медийни обекти с относителни\n"
+"пътища. Тези пътища се считат относителни за\n"
+"медийната папка, която можете да посочите в\n"
+"настройките, или ако не е посочена, за основната потребителска папка."
+
+#: ../gramps/plugins/importer/importxml.py:399
+msgid ""
+"\n"
+"Objects that are candidates to be merged:"
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:906
+#: ../gramps/plugins/importer/importxml.py:1443
+#: ../gramps/plugins/importer/importxml.py:1736
+#: ../gramps/plugins/importer/importxml.py:2168
+msgid "The Gramps Xml you are trying to import is malformed."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:907
+msgid "Attributes that link the data together are missing."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1052
+msgid "Gramps XML import"
+msgstr "Внасяне на Gramps XML"
+
+#: ../gramps/plugins/importer/importxml.py:1089
+msgid "Could not change media path"
+msgstr "Пътят на медията не може да бъде променен"
+
+#: ../gramps/plugins/importer/importxml.py:1091
+#, fuzzy, python-format
+msgid ""
+"The opened file has media path %s, which conflicts with the media path of "
+"the Family Tree you import into. The original media path has been retained. "
+"Copy the files to a correct directory or change the media path in the "
+"Preferences."
+msgstr ""
+"Отвореният файл има път за достъп до медията %s, влизащ в конфликт с пътя за "
+"достъп до медийните файлове на родословното дърво, в което го внасяте. "
+"Оригиналният път за достъп до медийните файлове беше задържан. Копирайте "
+"файловете в правилната папка или променете пътя за достъп до медийте в "
+"Предпочитания."
+
+#: ../gramps/plugins/importer/importxml.py:1153
+msgid ""
+"The .gramps file you are importing does not contain information about the "
+"version of Gramps with, which it was produced.\n"
+"\n"
+"The file will not be imported."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1157
+msgid "Import file misses Gramps version"
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:1160
+#, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(newer)s of Gramps, "
+"while you are running an older version %(older)s. The file will not be "
+"imported. Please upgrade to the latest version of Gramps and try again."
+msgstr ""
+"Файлът .gramps, който внасяте е направен с версия %(newer)s на Gramps, а вие "
+"използвате по-стара версия %(older)s. Файлът няма да бъде внесен. Моля "
+"обновете до последната версия на Gramps и опитайте отново."
+
+#: ../gramps/plugins/importer/importxml.py:1169
+#, fuzzy, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(oldgramps)s of "
+"Gramps, while you are running a more recent version %(newgramps)s.\n"
+"\n"
+"The file will not be imported. Please use an older version of Gramps that "
+"supports version %(xmlversion)s of the xml.\n"
+"See\n"
+"  %(gramps_wiki_xml_url)s\n"
+" for more info."
+msgstr ""
+"Файлът .gramps, който внасяте е направен с версия %(oldgramps)s на Gramps, а "
+"вие използвате по-нова версия %(newgramps)s.\n"
+"\n"
+"Файлът няма да бъде внесен. Моля използвайте по-стара версия на Gramps която "
+"поддържа %(xmlversion)s на xml.\n"
+"Вижте на\n"
+"  http://gramps-project.org/wiki/index.php?title=Gramps_XML\n"
+"за повече информация."
+
+#: ../gramps/plugins/importer/importxml.py:1181
+msgid "The file will not be imported"
+msgstr "Файлът няма да бъде внесен"
+
+#: ../gramps/plugins/importer/importxml.py:1184
+#, fuzzy, python-format
+msgid ""
+"The .gramps file you are importing was made by version %(oldgramps)s of "
+"Gramps, while you are running a much more recent version %(newgramps)s.\n"
+"\n"
+"Ensure after import everything is imported correctly. In the event of "
+"problems, please submit a bug and use an older version of Gramps in the "
+"meantime to import this file, which is version %(xmlversion)s of the xml.\n"
+"See\n"
+"  %(gramps_wiki_xml_url)s\n"
+"for more info."
+msgstr ""
+"Файлът на Gramps който внасяте е направен във версия %(oldgramps)s на "
+"Gramps, докато вие ползвате по-нова версия %(newgramps)s.\n"
+"\n"
+"След внасянето проверете дали всичко е както трябва. При проблеми, моля "
+"докладвайте за грешка и ползвайте по-стара версия за внесете този файл, "
+"който е версия %(xmlversion)s на xml.\n"
+"Вижте на\n"
+"  http://gramps-project.org/wiki/index.php?title=Gramps_XML\n"
+"за повече информация."
+
+#: ../gramps/plugins/importer/importxml.py:1198
+msgid "Old xml file"
+msgstr "Стар xml файл"
+
+#: ../gramps/plugins/importer/importxml.py:1356
+#: ../gramps/plugins/importer/importxml.py:2935
+#, python-format
+msgid "Witness name: %s"
+msgstr "Име на свидетел: %s"
+
+#: ../gramps/plugins/importer/importxml.py:1444
+#, fuzzy
+msgid "Any event reference must have a 'hlink' attribute."
+msgstr "Всички карти на отпратките бяха възстановени."
+
+#: ../gramps/plugins/importer/importxml.py:1737
+#, fuzzy
+msgid "Any person reference must have a 'hlink' attribute."
+msgstr "Всички карти на отпратките бяха възстановени."
+
+#: ../gramps/plugins/importer/importxml.py:1929
+#, fuzzy, python-format
+msgid ""
+"Your Family Tree groups name \"%(key)s\" together with \"%(parent)s\", did "
+"not change this grouping to \"%(value)s\"."
+msgstr ""
+"Родословното ви дърво групира името %(key)s с %(parent)s, да не се променя "
+"това групиране на %(value)s"
+
+#: ../gramps/plugins/importer/importxml.py:1932
+#, fuzzy
+msgid "Gramps ignored a name grouping"
+msgstr "Домашна страница на Gramps"
+
+#: ../gramps/plugins/importer/importxml.py:1996
+#, fuzzy
+msgid "Unknown when imported"
+msgstr "Неизвестна майка"
+
+#: ../gramps/plugins/importer/importxml.py:2169
+#, fuzzy
+msgid "Any note reference must have a 'hlink' attribute."
+msgstr "Всички карти на отпратките бяха възстановени."
+
+#: ../gramps/plugins/importer/importxml.py:2750
+#, python-brace-format
+msgid "Invalid date {date} in XML {xml}, preserving XML as text"
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:2804
+#, python-format
+msgid "Witness comment: %s"
+msgstr "Бележка за свидетел: %s"
+
+#: ../gramps/plugins/importer/importxml.py:3487
+#, python-format
+msgctxt "father"
+msgid ""
+"Error: family '%(family)s' father '%(father)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:3509
+#, python-format
+msgctxt "mother"
+msgid ""
+"Error: family '%(family)s' mother '%(mother)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+
+#: ../gramps/plugins/importer/importxml.py:3537
+#, python-format
+msgctxt "child"
+msgid ""
+"Error: family '%(family)s' child '%(child)s' does not refer back to the "
+"family. Reference added."
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:740
+#, fuzzy
+msgid "Common Law Marriage"
+msgstr "Късен брак"
+
+#: ../gramps/plugins/lib/libgedcom.py:741
+#: ../gramps/plugins/tool/dateparserdisplaytest.py:326
+#: ../gramps/plugins/webreport/narrativeweb.py:2119
+#: ../gramps/plugins/webreport/webcal.py:1836
+msgid "Destination"
+msgstr "Местоположение"
+
+#: ../gramps/plugins/lib/libgedcom.py:742
+#, fuzzy
+msgid "DNA"
+msgstr "Не предоставяй"
+
+#: ../gramps/plugins/lib/libgedcom.py:743
+#, fuzzy
+msgid "Cause of Death"
+msgstr "Причина за смъртта"
+
+#: ../gramps/plugins/lib/libgedcom.py:744
+#, fuzzy
+msgid "Employment"
+msgstr "Дарение"
+
+#: ../gramps/plugins/lib/libgedcom.py:746
+#, fuzzy
+msgid "Eye Color"
+msgstr "Цвят"
+
+#: ../gramps/plugins/lib/libgedcom.py:748
+#, fuzzy
+msgid "Height"
+msgstr "Височина:"
+
+#: ../gramps/plugins/lib/libgedcom.py:749
+msgid "Initiatory (LDS)"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:750
+#, fuzzy
+msgid "Military ID"
+msgstr "Военна служба"
+
+#: ../gramps/plugins/lib/libgedcom.py:751
+msgid "Mission (LDS)"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:752
+#, fuzzy
+msgid "Namesake"
+msgstr "_Имена"
+
+#: ../gramps/plugins/lib/libgedcom.py:753
+#, fuzzy
+msgid "Ordinance"
+msgstr "Обред:"
+
+#: ../gramps/plugins/lib/libgedcom.py:755
+#, fuzzy
+msgid "Separation"
+msgstr "Пенсиониране"
+
+#: ../gramps/plugins/lib/libgedcom.py:756
+#, fuzzy
+msgid "Weight"
+msgstr "_Десен"
+
+#: ../gramps/plugins/lib/libgedcom.py:1020
+#, fuzzy
+msgid "Line ignored "
+msgstr "Ред %d: беше пренебрегната празна бележка."
+
+#: ../gramps/plugins/lib/libgedcom.py:1878
+#, python-format
+msgid "Illegal character%s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:2166
+msgid "Your GEDCOM file is corrupted. It appears to have been truncated."
+msgstr "Файлът във формат GEDCOM е повреден. Изглежда прекъснат."
+
+#: ../gramps/plugins/lib/libgedcom.py:2258
+#, python-format
+msgid "Import from GEDCOM (%s)"
+msgstr "Внасяне от GEDCOM (%s)"
+
+#: ../gramps/plugins/lib/libgedcom.py:3109
+#: ../gramps/plugins/lib/libgedcom.py:3574
+msgid "GEDCOM import"
+msgstr "Внасяне от файл във формат GEDCOM"
+
+#: ../gramps/plugins/lib/libgedcom.py:3135
+msgid "GEDCOM import report: No errors detected"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3138
+#, python-format
+msgid "GEDCOM import report: %s errors detected"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3464
+#: ../gramps/plugins/lib/libgedcom.py:3488
+#: ../gramps/plugins/lib/libgedcom.py:3501
+#, fuzzy
+msgid "Line ignored as not understood"
+msgstr "Ред %d не може да бъде разбран затова е игнориран."
+
+#: ../gramps/plugins/lib/libgedcom.py:3490
+msgid "Tag recognized but not supported"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3526
+#, fuzzy
+msgid "Skipped subordinate line"
+msgstr "пропуск на %(skip)d подчинен/ите в ред %(line)d"
+
+#: ../gramps/plugins/lib/libgedcom.py:3563
+#, fuzzy
+msgid "Records not imported into "
+msgstr "%s не може да бъде внесен"
+
+#: ../gramps/plugins/lib/libgedcom.py:3606
+#, python-format
+msgid ""
+"Error: %(msg)s  '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. "
+"Record synthesised"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3623
+#, python-format
+msgid ""
+"Error: %(msg)s '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. "
+"Record with typifying attribute 'Unknown' created"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3703
+#, python-format
+msgid ""
+"Error: family '%(family)s' (input as @%(orig_family)s@) person %(person)s "
+"(input as %(orig_person)s) is not a member of the referenced family. Family "
+"reference removed from person"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3791
+#, python-format
+msgid ""
+"\n"
+"The imported file was not self-contained.\n"
+"To correct for that, %(new)d objects were created and\n"
+"their typifying attribute was set to 'Unknown'.\n"
+"Where possible these 'Unknown' objects are \n"
+"referenced by note %(unknown)s.\n"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3871
+#, python-format
+msgid "ADDR element ignored '%s'"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3891
+msgid "TRLR (trailer)"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:3920
+#, fuzzy
+msgid "(Submitter):"
+msgstr "Предоставен"
+
+#: ../gramps/plugins/lib/libgedcom.py:3945
+#: ../gramps/plugins/lib/libgedcom.py:7795
+#, fuzzy
+msgid "GEDCOM data"
+msgstr "GEDCOM"
+
+#: ../gramps/plugins/lib/libgedcom.py:3990
+#, fuzzy
+msgid "Unknown tag"
+msgstr "Неизвестен"
+
+#: ../gramps/plugins/lib/libgedcom.py:3992
+#: ../gramps/plugins/lib/libgedcom.py:4006
+#: ../gramps/plugins/lib/libgedcom.py:4010
+#: ../gramps/plugins/lib/libgedcom.py:4030
+#, fuzzy
+msgid "Top Level"
+msgstr "_Ляво"
+
+#: ../gramps/plugins/lib/libgedcom.py:4106
+#, python-format
+msgid "INDI (individual) Gramps ID %s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:4233
+msgid "Empty Alias <NAME PERSONAL> ignored"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:5489
+#, fuzzy, python-format
+msgid "FAM (family) Gramps ID %s"
+msgstr "Gramps индекс: %s "
+
+#: ../gramps/plugins/lib/libgedcom.py:5860
+#: ../gramps/plugins/lib/libgedcom.py:7230
+#, fuzzy
+msgid "Filename omitted"
+msgstr "Име на файла"
+
+#: ../gramps/plugins/lib/libgedcom.py:5895
+#: ../gramps/plugins/lib/libgedcom.py:7285
+#, python-format
+msgid "Could not import %s"
+msgstr "Не може да бъде внесен %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:5961
+#: ../gramps/plugins/lib/libgedcom.py:7370
+#, fuzzy
+msgid "Media-Type"
+msgstr "_Тип медия:"
+
+#: ../gramps/plugins/lib/libgedcom.py:5985
+#: ../gramps/plugins/lib/libgedcom.py:7274
+msgid "Multiple FILE in a single OBJE ignored"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:6125
+msgid "A second PLAC ignored"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:6263
+#, fuzzy
+msgid "Detail"
+msgstr "Показване на подробности"
+
+#: ../gramps/plugins/lib/libgedcom.py:6279
+msgid "Location already populated; ADDR ignored"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:6681
+#: ../gramps/plugins/lib/libgedcom.py:7578
+msgid "Warn: ADDR overwritten"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:6844
+#, fuzzy
+msgid "Citation Justification"
+msgstr "<b> Информация за връзка</b>"
+
+#: ../gramps/plugins/lib/libgedcom.py:6882
+msgid "REFN ignored"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:6981
+#, python-format
+msgid "No title - ID %s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:6986
+#, fuzzy, python-format
+msgid "SOUR (source) Gramps ID %s"
+msgstr "Преподреждане на индексите на Gramps"
+
+#: ../gramps/plugins/lib/libgedcom.py:7248
+#, python-format
+msgid "OBJE (multi-media object) Gramps ID %s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7467
+#, fuzzy, python-format
+msgid "REPO (repository) Gramps ID %s"
+msgstr "Преподреждане на индексите на Gramps"
+
+#: ../gramps/plugins/lib/libgedcom.py:7528
+#: ../gramps/plugins/lib/libgedcom.py:8550
+msgid "Only one phone number supported"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7713
+#, fuzzy
+msgid "HEAD (header)"
+msgstr "Потребителски HTML горен колонтитул"
+
+#: ../gramps/plugins/lib/libgedcom.py:7734
+msgid "Approved system identification"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7745
+#, fuzzy
+msgid "Generated By"
+msgstr "_Създаване"
+
+#: ../gramps/plugins/lib/libgedcom.py:7761
+msgid "Name of software product"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7775
+msgid "Version number of software product"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7793
+#, python-format
+msgid "Business that produced the product: %s"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7814
+#, fuzzy
+msgid "Name of source data"
+msgstr "Формат на името"
+
+#: ../gramps/plugins/lib/libgedcom.py:7830
+msgid "Copyright of source data"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7847
+#, fuzzy
+msgid "Publication date of source data"
+msgstr "Информация за публикацията"
+
+#: ../gramps/plugins/lib/libgedcom.py:7861
+#, python-format
+msgid "Import from %s"
+msgstr "Внасяне от %s"
+
+#: ../gramps/plugins/lib/libgedcom.py:7900
+msgid "Submission record identifier"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7913
+msgid "Language of GEDCOM text"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7936
+#, python-format
+msgid ""
+"Import of GEDCOM file %(filename)s with DEST=%(by)s, could cause errors in "
+"the resulting database!"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7940
+#, fuzzy
+msgid "Look for nameless events."
+msgstr "Преглеждане за празни записи на събития"
+
+#: ../gramps/plugins/lib/libgedcom.py:7964
+#, fuzzy
+msgid "Character set"
+msgstr "Кодова таблица"
+
+#: ../gramps/plugins/lib/libgedcom.py:7969
+#, fuzzy
+msgid "Character set and version"
+msgstr "Кодова таблица"
+
+#: ../gramps/plugins/lib/libgedcom.py:7986
+msgid "GEDCOM version not supported"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:7989
+#, fuzzy
+msgid "GEDCOM version"
+msgstr "Настройки за доклада"
+
+#: ../gramps/plugins/lib/libgedcom.py:7998
+msgid "GEDCOM FORM should be in uppercase"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8000
+#, fuzzy
+msgid "GEDCOM FORM not supported"
+msgstr "Внасяне от файл във формат GEDCOM"
+
+#: ../gramps/plugins/lib/libgedcom.py:8003
+#, fuzzy
+msgid "GEDCOM form"
+msgstr "Внасяне от файл във формат GEDCOM"
+
+#: ../gramps/plugins/lib/libgedcom.py:8054
+msgid "Creation date of GEDCOM"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8059
+msgid "Creation date and time of GEDCOM"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8101
+#: ../gramps/plugins/lib/libgedcom.py:8145
+#, fuzzy
+msgid "Empty note ignored"
+msgstr "Ред %d: беше пренебрегната празна бележка."
+
+#: ../gramps/plugins/lib/libgedcom.py:8162
+#, fuzzy, python-format
+msgid "NOTE Gramps ID %s"
+msgstr "Gramps индекс: %s "
+
+#: ../gramps/plugins/lib/libgedcom.py:8217
+msgid "Submission: Submitter"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8219
+#, fuzzy
+msgid "Submission: Family file"
+msgstr "Родословно дърво на Иванови"
+
+#: ../gramps/plugins/lib/libgedcom.py:8221
+msgid "Submission: Temple code"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8223
+#, fuzzy
+msgid "Submission: Generations of ancestors"
+msgstr "Ограничаване на броя на родителите"
+
+#: ../gramps/plugins/lib/libgedcom.py:8225
+#, fuzzy
+msgid "Submission: Generations of descendants"
+msgstr "Ограничаване на броя на родителите"
+
+#: ../gramps/plugins/lib/libgedcom.py:8227
+msgid "Submission: Ordinance process flag"
+msgstr ""
+
+#: ../gramps/plugins/lib/libgedcom.py:8488
+#, fuzzy
+msgid "Invalid temple code"
+msgstr "Невалидно име на файл"
+
+#: ../gramps/plugins/lib/libgedcom.py:8586
+msgid ""
+"Your GEDCOM file is corrupted. The file appears to be encoded using the "
+"UTF16 character set, but is missing the BOM marker."
+msgstr ""
+"Вашият GEDCOM файл е счупен. Изглежда е кодиран в кодова таблица UTF16, но "
+"му липсва BOM маркер."
+
+#: ../gramps/plugins/lib/libgedcom.py:8590
+msgid "Your GEDCOM file is empty."
+msgstr "Вашият файл GEDCOM е празен."
