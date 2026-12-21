@@ -20,8 +20,37 @@ pub struct ImportOutcome {
     pub notify_error: Vec<(String, String)>,
 }
 
-/// `importData(database, filename, user)`. Gramps asks the user for the character set of an ANSEL file without a `SOUR GRAMPS` header only when it has a window; without one, as here, it reads the file as its header says.
+/// What Saga reads beyond Gramps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GedcomOptions {
+    /// Read the witnesses written as associations (`ASSO` under an event, `ASSO` with `TYPE FAM`), which Gramps drops; see `libgedcom/witnesses.rs`.
+    pub witnesses: bool,
+}
+
+impl Default for GedcomOptions {
+    fn default() -> Self {
+        GedcomOptions { witnesses: true }
+    }
+}
+
+impl GedcomOptions {
+    /// Exactly what Gramps does, for the oracle tests.
+    pub fn gramps() -> Self {
+        GedcomOptions { witnesses: false }
+    }
+}
+
+/// [`import_data_with`] with the default options, which keep the witnesses Gramps drops.
 pub fn import_data(database: &mut DbGeneric, filename: &str) -> ImportOutcome {
+    import_data_with(database, filename, GedcomOptions::default())
+}
+
+/// `importData(database, filename, user)`. Gramps asks the user for the character set of an ANSEL file without a `SOUR GRAMPS` header only when it has a window; without one, as here, it reads the file as its header says.
+pub fn import_data_with(
+    database: &mut DbGeneric,
+    filename: &str,
+    options: GedcomOptions,
+) -> ImportOutcome {
     let mut outcome = ImportOutcome::default();
     let data = match std::fs::read(filename) {
         Ok(data) => data,
@@ -68,6 +97,7 @@ pub fn import_data(database: &mut DbGeneric, filename: &str) -> ImportOutcome {
             return outcome;
         }
     };
+    gedparse.witnesses = options.witnesses;
     let result = gedparse.parse_gedcom_file();
     outcome.report = gedparse.report.take();
     *database = gedparse.dbase;

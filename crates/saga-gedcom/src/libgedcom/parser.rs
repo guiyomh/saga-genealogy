@@ -162,6 +162,10 @@ pub struct GedcomParser {
     pub explanation: Option<Note>,
     pub missing_references: i64,
     pub report: Option<ImportReport>,
+    /// Saga: read the witnesses Gramps drops (`witnesses.rs`). `false` behaves as Gramps.
+    pub witnesses: bool,
+    /// Saga: the witnesses of a family, resolved once every record is read.
+    pub family_witnesses: Vec<super::witnesses::FamilyWitness>,
 }
 
 /// `os.path.basename(filename)`.
@@ -303,6 +307,8 @@ impl GedcomParser {
             explanation: None,
             missing_references: 0,
             report: None,
+            witnesses: false,
+            family_witnesses: Vec::new(),
         })
     }
 
@@ -351,6 +357,7 @@ impl GedcomParser {
         self.parse_header()?;
         self.parse_record()?;
         self.parse_trailer()?;
+        self.resolve_family_witnesses()?;
         let inline: Vec<(String, String)> = self
             .inline_srcs
             .iter()

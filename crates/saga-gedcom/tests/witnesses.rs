@@ -1,0 +1,96 @@
+//! The witnesses Gramps drops and Saga keeps (`saga_gedcom::libgedcom::witnesses`), on a synthetic file written as Geneanet writes them: `ASSO` under an event, and `ASSO` with `TYPE FAM` in the witness's record.
+
+use std::path::PathBuf;
+
+use saga_db::{DbGeneric, id};
+use saga_gedcom::importgedcom::{GedcomOptions, ImportOutcome, import_data_with};
+use saga_model::eventroletype::EventRoleType;
+use saga_model::eventtype::EventType;
+use saga_model::grampstype::GrampsType;
+use saga_model::person::Person;
+use saga_model::refbase::RefBase;
+
+fn import(options: GedcomOptions) -> (DbGeneric, ImportOutcome) {
+    let file = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/witnesses/witnesses.ged");
+    id::set_det_id(true);
+    let mut db = DbGeneric::new();
+    let outcome = import_data_with(&mut db, &file.to_string_lossy(), options);
+    assert!(
+        outcome.info.is_some(),
+        "import failed: {:?}",
+        outcome.notify_error
+    );
+    (db, outcome)
+}
+
+fn person(db: &DbGeneric, first_name: &str) -> Person {
+    db.iter_people()
+        .map(|p| p.expect("person"))
+        .find(|p| p.get_primary_name().get_first_name() == first_name)
+        .unwrap_or_else(|| panic!("no person {first_name}"))
+}
+
+/// The non-primary references of a person: (event type, role), in order.
+fn witness_of(db: &DbGeneric, person: &Person) -> Vec<(String, String)> {
+    person
+        .event_ref_list
+        .iter()
+        .filter(|r| r.get_role().value() != EventRoleType::PRIMARY)
+        .map(|r| {
+            let handle = r.get_reference_handle().expect("event handle");
+            let event = db.get_event_from_handle(handle).expect("event");
+            (event.get_type().xml_str(), r.get_role().string())
+        })
+        .collect()
+}
+
+fn pair(event: i32, role: &str) -> (String, String) {
+    (EventType::from_value(event).xml_str(), role.to_owned())
+}
+
+#[test]
+fn witnesses_are_kept() {
+    let (db, outcome) = import(GedcomOptions::default());
+    // A witness of the birth (ASSO under BIRT) and of the marriage (ASSO under MARR, with a custom role): the ASSO with TYPE FAM says the same from the witness's record, and adds nothing.
+    let gamma = person(&db, "Gamma");
+    assert_eq!(
+        witness_of(&db, &gamma),
+        [
+            pair(EventType::BIRTH, "Witness"),
+            pair(EventType::MARRIAGE, "Best man")
+        ]
+    );
+    // A custom role, read before the witness's record; a marriage witness known only from ASSO with TYPE FAM, given the marriage and not the engagement before it.
+    let delta = person(&db, "Delta");
+    assert_eq!(
+        witness_of(&db, &delta),
+        [
+            pair(EventType::BIRTH, "Godfather"),
+            pair(EventType::MARRIAGE, "Witness")
+        ]
+    );
+    // No "Unknown" person for the families named by ASSO.
+    assert_eq!(db.get_number_of_people(), 4);
+    let errors = outcome.report.expect("report").errors;
+    assert!(!errors.contains("not supported"), "{errors}");
+    // F2 has no event: its witness cannot be kept, and the report says so.
+    assert!(
+        errors.contains("Witness of a family without event, not kept"),
+        "{errors}"
+    );
+}
+
+#[test]
+fn gramps_mode_drops_witnesses() {
+    let (db, outcome) = import(GedcomOptions::gramps());
+    for name in ["Gamma", "Delta"] {
+        assert!(witness_of(&db, &person(&db, name)).is_empty());
+    }
+    // Gramps reads @F1@ and @F2@ as people, and creates them as "Unknown".
+    assert_eq!(db.get_number_of_people(), 6);
+    let errors = outcome.report.expect("report").errors;
+    assert!(
+        errors.contains("Tag recognized but not supported"),
+        "{errors}"
+    );
+}

@@ -175,8 +175,11 @@ pub fn lookup(tbl: Tbl, token: i32) -> Option<Handler> {
             TOKEN__PRIV => GedcomParser::event_privacy,
             TOKEN_PHON => GedcomParser::event_phon,
             TOKEN__GODP | TOKEN__WITN | TOKEN__WTN => GedcomParser::event_witness,
-            TOKEN_RELI | TOKEN_ASSO | TOKEN_IGNORE | TOKEN_STAT | TOKEN_TEMP | TOKEN_CHAN
-            | TOKEN_QUAY => GedcomParser::ignore,
+            // Saga: `ASSO` reads a witness (`witnesses.rs`); Gramps ignores it.
+            TOKEN_ASSO => GedcomParser::event_asso,
+            TOKEN_RELI | TOKEN_IGNORE | TOKEN_STAT | TOKEN_TEMP | TOKEN_CHAN | TOKEN_QUAY => {
+                GedcomParser::ignore
+            }
             TOKEN_TIME => GedcomParser::event_time,
             TOKEN_HUSB => GedcomParser::event_husb,
             TOKEN_WIFE => GedcomParser::event_wife,
@@ -201,8 +204,10 @@ pub fn lookup(tbl: Tbl, token: i32) -> Option<Handler> {
             TOKEN_AGE => GedcomParser::event_age,
             TOKEN_NOTE | TOKEN_RNOTE | TOKEN_OFFI => GedcomParser::event_note,
             TOKEN__GODP | TOKEN__WITN | TOKEN__WTN => GedcomParser::event_witness,
-            TOKEN_RELI | TOKEN_TIME | TOKEN_ASSO | TOKEN_IGNORE | TOKEN_STAT | TOKEN_TEMP
-            | TOKEN_CHAN | TOKEN_QUAY => GedcomParser::ignore,
+            // Saga: `ASSO` reads a witness (`witnesses.rs`); Gramps ignores it.
+            TOKEN_ASSO => GedcomParser::event_asso,
+            TOKEN_RELI | TOKEN_TIME | TOKEN_IGNORE | TOKEN_STAT | TOKEN_TEMP | TOKEN_CHAN
+            | TOKEN_QUAY => GedcomParser::ignore,
             TOKEN_OBJE => GedcomParser::event_object,
             TOKEN_FAMC => GedcomParser::person_adopt_famc,
             _ => return None,
@@ -245,6 +250,8 @@ pub fn lookup(tbl: Tbl, token: i32) -> Option<Handler> {
         },
         Tbl::AssoParseTbl => match token {
             TOKEN_RELA => GedcomParser::person_asso_rela,
+            // Saga: the record type of the association (`witnesses.rs`); Gramps reports it as not supported.
+            TOKEN_TYPE => GedcomParser::person_asso_type,
             TOKEN_SOUR => GedcomParser::person_asso_sour,
             TOKEN_NOTE | TOKEN_RNOTE => GedcomParser::person_asso_note,
             _ => return None,

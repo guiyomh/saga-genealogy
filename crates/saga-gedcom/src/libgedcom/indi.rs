@@ -964,6 +964,9 @@ impl GedcomParser {
 
     /// `__person_asso`.
     pub fn person_asso(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
+        if self.witnesses {
+            return self.person_asso_typed(line, state);
+        }
         let pid = self.pid(&line.data.to_str())?;
         let handle = self.find_person_handle(&pid);
         let mut r = PersonRef::new();

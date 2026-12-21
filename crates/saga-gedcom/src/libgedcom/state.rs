@@ -348,6 +348,8 @@ pub struct CurrentState {
     pub note: Option<Shared<Note>>,
     pub lds_ord: Option<Shared<LdsOrd>>,
     pub msg: String,
+    /// Saga: the `TYPE` of an `ASSO` (`witnesses.rs`).
+    pub asso_type: Option<String>,
     /// `_PRIMARY` tag on an `INDI.FAMC` tag.
     pub primary: bool,
     pub filename: String,

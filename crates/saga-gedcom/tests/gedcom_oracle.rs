@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use saga_db::dump::dump;
 use saga_db::{DbGeneric, clock, id};
 use saga_gedcom::exportgedcom::export_data;
-use saga_gedcom::importgedcom::import_data;
+use saga_gedcom::importgedcom::{GedcomOptions, import_data_with};
 use serde_json::Value;
 
 /// `gramps_cli.FIXED_TIME`.
@@ -127,7 +127,7 @@ fn gedcom_imports_match_gramps() {
         id::set_det_id(true);
         clock::set_fixed(Some(FIXED_TIME));
         let mut db = DbGeneric::new();
-        let outcome = import_data(&mut db, &file);
+        let outcome = import_data_with(&mut db, &file, GedcomOptions::gramps());
         let result = outcome.info.as_ref().map(|i| {
             Value::Object(
                 i.info
