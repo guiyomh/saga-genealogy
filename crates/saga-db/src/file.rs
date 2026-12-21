@@ -1,0 +1,562 @@
+//! Port of gramps/gen/utils/file.py
+//!
+//! File and folder utilities: media paths, relative paths, checksums. Paths follow the POSIX rules of Python's `posixpath` on every system (`os.path.normpath`, `os.path.isabs`, `os.path.join`), as Gramps runs them on Linux and macOS.
+//!
+//! Deviations (`port/notes.md`, M3): Gramps reads its environment from `gramps/gen/const.py` (`USER_HOME`, `USER_PICTURES`, `ENV`); here the caller passes it as a [`FileEnv`], which [`FileEnv::from_process`] builds the way `const.py` does from `GRAMPSHOME` or `HOME`. The database's save path, `db.get_save_path()`, is an argument, since the in-memory database has no directory. `get_empty_tempdir` and `rm_tempdir` are not ported: nothing in the file formats uses them. `create_checksum` computes MD5 itself, as `hashlib.md5` does.
+
+use std::collections::BTreeMap;
+use std::fs::File;
+use std::io::Read;
+use std::path::Path;
+
+use crate::generic::DbGeneric;
+
+/// `_NEW_NAME_PATTERN`.
+const NEW_NAME_PATTERN: (&str, &str) = ("Untitled_", ".");
+
+/// What gramps/gen/const.py gives these functions: `USER_HOME`, `USER_PICTURES` and the `ENV` dictionary (`os.environ` updated with Gramps' own variables).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FileEnv {
+    /// `USER_HOME`.
+    pub user_home: String,
+    /// `USER_PICTURES`.
+    pub user_pictures: String,
+    /// `dict(os.environ)` updated with `ENV`, for `str.format` in `expand_path`.
+    pub vars: BTreeMap<String, String>,
+}
+
+impl FileEnv {
+    /// The environment of this process, as gramps/gen/const.py reads it on Linux and macOS: `USER_HOME` from `GRAMPSHOME`, else `HOME` with the XDG directories GLib gives (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` or their defaults); `USER_PICTURES` is `USER_DATA`, Saga having no desktop pictures directory. `vars` holds the variables of `os.environ` and the directories of `const.ENV` that do not depend on the installation (`ROOT_DIR`, `GLADE_DIR`, `PLUGINS_DIR`, `DATA_DIR` and `IMAGE_DIR` are left out).
+    pub fn from_process() -> Self {
+        Self::from_vars(std::env::vars().collect())
+    }
+
+    /// [`FileEnv::from_process`] on the given environment variables.
+    pub fn from_vars(vars: BTreeMap<String, String>) -> Self {
+        let home = vars.get("HOME").cloned().unwrap_or_default();
+        let xdg = |name: &str, default: &str| match vars.get(name) {
+            Some(dir) if !dir.is_empty() => dir.clone(),
+            _ => join(&[&home, default]),
+        };
+        let (user_home, user_data, mut user_config) = match vars.get("GRAMPSHOME") {
+            Some(gramps_home) => {
+                let data = join(&[gramps_home, "gramps"]);
+                (gramps_home.clone(), data.clone(), data)
+            }
+            None => (
+                home.clone(),
+                join(&[&xdg("XDG_DATA_HOME", ".local/share"), "gramps"]),
+                join(&[&xdg("XDG_CONFIG_HOME", ".config"), "gramps"]),
+            ),
+        };
+        let user_cache = join(&[&xdg("XDG_CACHE_HOME", ".cache"), "gramps"]);
+        if let Some(safe) = vars.get("SAFEMODE") {
+            user_config = safe.clone();
+        }
+        let version_dir_name = "gramps60";
+        let version_dir = join(&[&user_config, version_dir_name]);
+        let user_data_version = join(&[&user_data, version_dir_name]);
+        let thumb_dir = join(&[&user_cache, "thumb"]);
+        let mut vars = vars;
+        for (key, value) in [
+            ("USER_HOME", user_home.clone()),
+            ("USER_CACHE", user_cache),
+            ("USER_CONFIG", user_config),
+            ("USER_DATA", user_data.clone()),
+            ("VERSION", "6.0.8".to_owned()),
+            ("major_version", "6.0".to_owned()),
+            ("VERSION_DIR", version_dir),
+            ("USER_DATA_VERSION", user_data_version.clone()),
+            ("THUMB_NORMAL", join(&[&thumb_dir, "normal"])),
+            ("THUMB_LARGE", join(&[&thumb_dir, "large"])),
+            ("THUMB_DIR", thumb_dir),
+            ("USER_PLUGINS", join(&[&user_data_version, "plugins"])),
+        ] {
+            vars.insert(key.to_owned(), value);
+        }
+        Self {
+            user_home,
+            user_pictures: user_data,
+            vars,
+        }
+    }
+}
+
+/// `os.path.isabs` (POSIX).
+pub fn isabs(path: &str) -> bool {
+    path.starts_with('/')
+}
+
+/// `os.path.join` (POSIX): a later absolute part restarts the path.
+pub fn join(parts: &[&str]) -> String {
+    let mut path = String::new();
+    for (i, part) in parts.iter().enumerate() {
+        if i == 0 || isabs(part) {
+            path = (*part).to_owned();
+        } else if path.is_empty() || path.ends_with('/') {
+            path.push_str(part);
+        } else {
+            path.push('/');
+            path.push_str(part);
+        }
+    }
+    path
+}
+
+/// `os.path.normpath` (POSIX).
+pub fn normpath(path: &str) -> String {
+    if path.is_empty() {
+        return ".".to_owned();
+    }
+    // POSIX allows one or two leading slashes, but treats three or more as one.
+    let initial = if path.starts_with('/') {
+        if path.starts_with("//") && !path.starts_with("///") {
+            2
+        } else {
+            1
+        }
+    } else {
+        0
+    };
+    let mut comps: Vec<&str> = Vec::new();
+    for comp in path.split('/') {
+        if comp.is_empty() || comp == "." {
+            continue;
+        }
+        if comp != ".." || (initial == 0 && comps.is_empty()) || comps.last() == Some(&"..") {
+            comps.push(comp);
+        } else if !comps.is_empty() {
+            comps.pop();
+        }
+    }
+    let mut result = "/".repeat(initial);
+    result.push_str(&comps.join("/"));
+    if result.is_empty() {
+        ".".to_owned()
+    } else {
+        result
+    }
+}
+
+/// `os.path.abspath` (POSIX), against the current directory.
+pub fn abspath(path: &str) -> String {
+    if isabs(path) {
+        normpath(path)
+    } else {
+        let cwd = std::env::current_dir()
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        normpath(&join(&[&cwd, path]))
+    }
+}
+
+/// `find_file`: the name if it is a file, else "".
+pub fn find_file(filename: &str) -> String {
+    if Path::new(filename).is_file() {
+        filename.to_owned()
+    } else {
+        String::new()
+    }
+}
+
+/// `find_folder`: the name if it is a directory, else "".
+pub fn find_folder(filename: &str) -> String {
+    if Path::new(filename).is_dir() {
+        filename.to_owned()
+    } else {
+        String::new()
+    }
+}
+
+/// `os.path.expanduser`, for a leading `~` alone or followed by a slash.
+fn expanduser(path: &str, env: &FileEnv) -> String {
+    if path == "~" || path.starts_with("~/") {
+        let home = env.vars.get("HOME").cloned().unwrap_or_default();
+        let home = home.trim_end_matches('/');
+        let rest = &path[1..];
+        if home.is_empty() {
+            format!("/{}", rest.trim_start_matches('/'))
+        } else {
+            format!("{home}{rest}")
+        }
+    } else {
+        path.to_owned()
+    }
+}
+
+/// `get_new_filename`: the first `folder/Untitled_<n>.<ext>` that is not a file.
+pub fn get_new_filename(ext: &str, folder: Option<&str>, env: &FileEnv) -> String {
+    let folder = folder.unwrap_or("~/");
+    let name = |ix: u64| {
+        expanduser(
+            &format!(
+                "{folder}/{}{ix}{}{ext}",
+                NEW_NAME_PATTERN.0, NEW_NAME_PATTERN.1
+            ),
+            env,
+        )
+    };
+    let mut ix = 1;
+    while Path::new(&name(ix)).is_file() {
+        ix += 1;
+    }
+    name(ix)
+}
+
+/// `relative_path`: the path of `original` relative to the directory `base`; `original` unchanged when either is not absolute or `base` is not a directory.
+pub fn relative_path(original: &str, base: &str) -> String {
+    if !Path::new(base).is_dir() || !isabs(base) || !isabs(original) {
+        return original.to_owned();
+    }
+    let original = normpath(original);
+    let base = normpath(base);
+    let base_list: Vec<&str> = base.split('/').filter(|s| !s.is_empty()).collect();
+    let target_list: Vec<&str> = original.split('/').filter(|s| !s.is_empty()).collect();
+    let common = base_list
+        .iter()
+        .zip(&target_list)
+        .take_while(|(a, b)| a == b)
+        .count();
+    let mut rel_list: Vec<&str> = vec![".."; base_list.len() - common];
+    rel_list.extend(&target_list[common..]);
+    if rel_list.is_empty() {
+        // `os.path.join(*[])` raises in Python; the path is the base itself.
+        return String::new();
+    }
+    join(&rel_list)
+}
+
+/// Python `str.format(**environment)` for the simple `{NAME}` fields `expand_path` documents. A doubled brace is a literal brace; an unknown name is a `KeyError` in Gramps, returned here as `Err(name)`.
+fn format_vars(path: &str, vars: &BTreeMap<String, String>) -> Result<String, String> {
+    let mut out = String::new();
+    let mut chars = path.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '{' if chars.peek() == Some(&'{') => {
+                chars.next();
+                out.push('{');
+            }
+            '}' if chars.peek() == Some(&'}') => {
+                chars.next();
+                out.push('}');
+            }
+            '{' => {
+                let mut name = String::new();
+                for c in chars.by_ref() {
+                    if c == '}' {
+                        break;
+                    }
+                    name.push(c);
+                }
+                match vars.get(&name) {
+                    Some(value) => out.push_str(value),
+                    None => return Err(name),
+                }
+            }
+            _ => out.push(c),
+        }
+    }
+    Ok(out)
+}
+
+/// `expand_path`: expand `{NAME}` variables from the environment and Gramps' `ENV`, then, if asked, make the path absolute and normal.
+pub fn expand_path(path: &str, normalize: bool, env: &FileEnv) -> Result<String, String> {
+    let mut vars = env.vars.clone();
+    vars.entry("GRAMPSHOME".to_owned())
+        .or_insert_with(|| env.user_home.clone());
+    let path = format_vars(path, &vars)?;
+    Ok(if normalize { abspath(&path) } else { path })
+}
+
+/// `media_path`: the database's media directory, expanded (`save_path` is `db.get_save_path()`).
+pub fn media_path(
+    db: &DbGeneric,
+    save_path: Option<&str>,
+    env: &FileEnv,
+) -> Result<String, String> {
+    expand_media_path(db.get_mediapath().as_deref(), save_path, env)
+}
+
+/// `expand_media_path`: a relative media path is relative to the database directory (`save_path`), else to `USER_HOME`; variables are expanded and the result is absolute and normal. `None` is `USER_PICTURES`.
+pub fn expand_media_path(
+    mpath: Option<&str>,
+    save_path: Option<&str>,
+    env: &FileEnv,
+) -> Result<String, String> {
+    let mpath = match mpath {
+        Some(m) => m.to_owned(),
+        None => abspath(&env.user_pictures),
+    };
+    let mut mpath = expand_path(&mpath, false, env)?;
+    if !isabs(&mpath) {
+        let basepath = match save_path {
+            Some(p) if !p.is_empty() => p.to_owned(),
+            _ => env.user_home.clone(),
+        };
+        mpath = join(&[&abspath(&basepath), &mpath]);
+    }
+    Ok(abspath(&mpath))
+}
+
+/// `media_path_full`: the full name of a media file, `filename` unchanged when it is a URL or absolute.
+pub fn media_path_full(
+    db: &DbGeneric,
+    filename: &str,
+    save_path: Option<&str>,
+    env: &FileEnv,
+) -> Result<String, String> {
+    if filename.starts_with("http://") || filename.starts_with("https://") || isabs(filename) {
+        return Ok(filename.to_owned());
+    }
+    Ok(join(&[&media_path(db, save_path, env)?, filename]))
+}
+
+fn is_executable(path: &str) -> bool {
+    let p = Path::new(path);
+    if p.is_dir() {
+        return false;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        p.metadata()
+            .map(|m| m.permissions().mode() & 0o111 != 0)
+            .unwrap_or(false)
+    }
+    #[cfg(not(unix))]
+    {
+        p.is_file()
+    }
+}
+
+/// `search_for`: whether the program of a command line (first word, or the quoted first part) is an executable in `PATH`.
+pub fn search_for(name: &str) -> bool {
+    let name = if let Some(rest) = name.strip_prefix('"') {
+        rest.split('"').next().unwrap_or("")
+    } else {
+        name.split_whitespace().next().unwrap_or("")
+    };
+    let path = std::env::var("PATH").unwrap_or_default();
+    path.split(':')
+        .any(|dir| is_executable(&join(&[dir, name])))
+}
+
+/// `where_is`: the first executable of that name in `PATH` and the usual binary directories, or "". Gramps scans a set, in no fixed order; this scans `PATH` first.
+pub fn where_is(name: &str) -> String {
+    let path = std::env::var("PATH").unwrap_or_default();
+    let mut dirs: Vec<String> = Vec::new();
+    for dir in path.split(':').map(str::to_owned).chain(
+        [
+            "/bin",
+            "/usr/bin",
+            "/usr/local/bin",
+            "/opt/local/bin",
+            "/opt/bin",
+        ]
+        .map(String::from),
+    ) {
+        if !dirs.contains(&dir) {
+            dirs.push(dir);
+        }
+    }
+    dirs.iter()
+        .map(|dir| join(&[dir, name]))
+        .find(|f| is_executable(f))
+        .unwrap_or_default()
+}
+
+/// `create_checksum`: the MD5 of a file, in hexadecimal, or "" when it cannot be read.
+pub fn create_checksum(full_path: &str) -> String {
+    let full_path = normpath(full_path);
+    let mut data = Vec::new();
+    match File::open(&full_path).and_then(|mut f| f.read_to_end(&mut data)) {
+        Ok(_) => md5_hex(&data),
+        Err(_) => String::new(),
+    }
+}
+
+/// MD5 (RFC 1321), as `hashlib.md5(...).hexdigest()`.
+pub fn md5_hex(data: &[u8]) -> String {
+    const S: [u32; 64] = [
+        7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 7, 12, 17, 22, 5, 9, 14, 20, 5, 9, 14, 20, 5,
+        9, 14, 20, 5, 9, 14, 20, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 4, 11, 16, 23, 6, 10,
+        15, 21, 6, 10, 15, 21, 6, 10, 15, 21, 6, 10, 15, 21,
+    ];
+    let k: Vec<u32> = (0..64)
+        .map(|i: u32| ((f64::from(i) + 1.0).sin().abs() * 4_294_967_296.0) as u32)
+        .collect();
+    let mut msg = data.to_vec();
+    let bit_len = (data.len() as u64).wrapping_mul(8);
+    msg.push(0x80);
+    while msg.len() % 64 != 56 {
+        msg.push(0);
+    }
+    msg.extend_from_slice(&bit_len.to_le_bytes());
+    let (mut a0, mut b0, mut c0, mut d0) = (
+        0x6745_2301u32,
+        0xefcd_ab89u32,
+        0x98ba_dcfeu32,
+        0x1032_5476u32,
+    );
+    for chunk in msg.chunks(64) {
+        let m: Vec<u32> = chunk
+            .chunks(4)
+            .map(|w| u32::from_le_bytes([w[0], w[1], w[2], w[3]]))
+            .collect();
+        let (mut a, mut b, mut c, mut d) = (a0, b0, c0, d0);
+        for i in 0..64 {
+            let (f, g) = match i / 16 {
+                0 => ((b & c) | (!b & d), i),
+                1 => ((d & b) | (!d & c), (5 * i + 1) % 16),
+                2 => (b ^ c ^ d, (3 * i + 5) % 16),
+                _ => (c ^ (b | !d), (7 * i) % 16),
+            };
+            let f = f.wrapping_add(a).wrapping_add(k[i]).wrapping_add(m[g]);
+            a = d;
+            d = c;
+            c = b;
+            b = b.wrapping_add(f.rotate_left(S[i]));
+        }
+        a0 = a0.wrapping_add(a);
+        b0 = b0.wrapping_add(b);
+        c0 = c0.wrapping_add(c);
+        d0 = d0.wrapping_add(d);
+    }
+    [a0, b0, c0, d0]
+        .iter()
+        .flat_map(|w| w.to_le_bytes())
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn md5_matches_rfc_1321() {
+        assert_eq!(md5_hex(b""), "d41d8cd98f00b204e9800998ecf8427e");
+        assert_eq!(md5_hex(b"abc"), "900150983cd24fb0d6963f7d28e17f72");
+        assert_eq!(
+            md5_hex(
+                b"12345678901234567890123456789012345678901234567890123456789012345678901234567890"
+            ),
+            "57edf4a22be3c955ac49da2e2107b67a"
+        );
+    }
+
+    #[test]
+    fn create_checksum_reads_the_example_media() {
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../upstream/example/gramps/1897_expeditionsmannschaft_rio_a.jpg"
+        );
+        // The checksum example.gramps records for this file.
+        assert_eq!(create_checksum(path), "352c7ae13b8b642471ecae6fa78ce206");
+        assert_eq!(create_checksum("/no/such/file"), "");
+    }
+
+    #[test]
+    fn normpath_matches_posixpath() {
+        for (path, expected) in [
+            ("", "."),
+            ("/", "/"),
+            ("//", "//"),
+            ("///", "/"),
+            ("a/./b/../c/", "a/c"),
+            ("../a", "../a"),
+            ("/../a", "/a"),
+            ("a/../..", ".."),
+        ] {
+            assert_eq!(normpath(path), expected, "{path}");
+        }
+    }
+
+    #[test]
+    fn expand_path_formats_variables() {
+        let mut env = FileEnv {
+            user_home: "/home/u".to_owned(),
+            ..FileEnv::default()
+        };
+        env.vars
+            .insert("GRAMPS_RESOURCES".to_owned(), "/res".to_owned());
+        assert_eq!(
+            expand_path("{GRAMPS_RESOURCES}/example/gramps", false, &env),
+            Ok("/res/example/gramps".to_owned())
+        );
+        assert_eq!(
+            expand_path("{GRAMPSHOME}/x", true, &env),
+            Ok("/home/u/x".to_owned())
+        );
+        assert_eq!(expand_path("{NOPE}", false, &env), Err("NOPE".to_owned()));
+        assert_eq!(
+            expand_media_path(Some("media"), Some("/db/tree"), &env),
+            Ok("/db/tree/media".to_owned())
+        );
+        assert_eq!(
+            expand_media_path(Some("media"), None, &env),
+            Ok("/home/u/media".to_owned())
+        );
+    }
+
+    /// Port of gramps/gen/utils/test/file_test.py, `FileTest.test_mediapath`; the database directory is a fixed path (`save_path`), not a temporary one.
+    mod file_test {
+        use super::super::*;
+
+        #[test]
+        fn test_mediapath() {
+            let tmpdirname = "/tmp/saga-file-test";
+            let save = join(&[tmpdirname, "utils_file_test"]);
+            let save_path = Some(save.as_str());
+            let mut vars = BTreeMap::new();
+            vars.insert("HOME".to_owned(), "/home/u".to_owned());
+            let env = FileEnv::from_vars(vars.clone());
+            let user_home = env.user_home.clone();
+            let user_plugins = env.vars["USER_PLUGINS"].clone();
+            let mut db = DbGeneric::new();
+            let media = |db: &DbGeneric, env: &FileEnv| media_path(db, save_path, env).unwrap();
+
+            // Test without db.mediapath set
+            assert_eq!(media(&db, &env), normpath(&abspath(&env.user_pictures)));
+            // Test with absolute db.mediapath
+            db.set_mediapath(Some(&format!("{}/test_abs", abspath(&user_home))));
+            assert_eq!(
+                media(&db, &env),
+                normpath(&abspath(&format!("{user_home}/test_abs")))
+            );
+            // Test with relative db.mediapath
+            db.set_mediapath(Some("test_rel"));
+            assert_eq!(
+                media(&db, &env),
+                normpath(&abspath(&format!("{tmpdirname}/utils_file_test/test_rel")))
+            );
+            // Test with environment variable
+            db.set_mediapath(Some("/test/{VERSION}/test_var"));
+            assert_eq!(media(&db, &env), "/test/6.0.8/test_var");
+            db.set_mediapath(Some("{USER_PLUGINS}/test_var"));
+            assert_eq!(
+                media(&db, &env),
+                normpath(&abspath(&format!("{user_plugins}/test_var")))
+            );
+            assert_eq!(user_plugins, "/home/u/.local/share/gramps/gramps60/plugins");
+            db.set_mediapath(Some("{VERSION}/test_var"));
+            assert_eq!(
+                media(&db, &env),
+                normpath(&abspath(&format!(
+                    "{tmpdirname}/utils_file_test/6.0.8/test_var"
+                )))
+            );
+            // Test with $GRAMPSHOME environment variable not set
+            db.set_mediapath(Some("{GRAMPSHOME}/test_var"));
+            assert_eq!(
+                media(&db, &env),
+                normpath(&abspath(&format!("{user_home}/test_var")))
+            );
+            // Test with $GRAMPSHOME environment variable set (USER_HOME keeps its value, as const.py read it at startup)
+            let mut env2 = env.clone();
+            env2.vars
+                .insert("GRAMPSHOME".to_owned(), "/this/is/a/test".to_owned());
+            assert_eq!(media(&db, &env2), "/this/is/a/test/test_var");
+        }
+    }
+}
