@@ -11,6 +11,7 @@ pub mod date_de;
 pub mod date_fr;
 pub mod date_nb;
 pub mod date_nl;
+pub mod date_sv;
 pub mod datedisplay;
 pub mod datehandler;
 pub mod dateparser;

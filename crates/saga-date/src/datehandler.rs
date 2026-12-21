@@ -99,6 +99,7 @@ pub const HANDLERS: &[&Handler] = &[
     &crate::date_fr::HANDLER,
     &crate::date_nb::HANDLER,
     &crate::date_nl::HANDLER,
+    &crate::date_sv::HANDLER,
 ];
 
 /// The last registration of a locale name, as the Gramps dictionaries keep it.

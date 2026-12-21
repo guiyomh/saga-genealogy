@@ -60,5 +60,6 @@ oracle:
     python3 port/tools/oracle/date_lang_fixture.py nb nb_NO
     python3 port/tools/oracle/date_lang_fixture.py nn nn_NO nb
     python3 port/tools/oracle/date_lang_fixture.py nl nl_NL
+    python3 port/tools/oracle/date_lang_fixture.py sv sv_SE
     python3 port/tools/oracle/grampstype_fixture.py
     python3 port/tools/oracle/gettext_fixture.py

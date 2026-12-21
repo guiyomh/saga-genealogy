@@ -181,7 +181,7 @@ mod date_handler_test {
     /// The locales with an English handler, as `LANG_TO_PARSER` keys that are in `_LOCALE_NAMES`.
     /// The ported languages, as `LANG_TO_PARSER` keys that are in `_LOCALE_NAMES`, with their catalogue (English is untranslated).
     /// nn is left out: Gramps fails this test for it too, as the Nynorsk catalogue shows words ("berekna", and "from" left untranslated) that are not in the Bokmål tables of `DateParserNb`; `date_language_oracle.rs` checks that Saga reads them as Gramps does.
-    const LANGUAGES: [(&str, Option<&str>); 9] = [
+    const LANGUAGES: [(&str, Option<&str>); 10] = [
         ("da", Some("da")),
         ("de", Some("de")),
         ("de_AT", Some("de_AT")),
@@ -191,6 +191,7 @@ mod date_handler_test {
         ("fr_FR", Some("fr")),
         ("nb", Some("nb")),
         ("nl", Some("nl")),
+        ("sv", Some("sv")),
     ];
 
     fn set(
