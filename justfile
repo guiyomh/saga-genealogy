@@ -102,6 +102,7 @@ oracle:
     python3 -I port/tools/oracle/db_fixture.py
     python3 -I port/tools/oracle/xml_fixture.py
     python3 -I port/tools/oracle/gedcom_fixture.py
+    python3 -I port/tools/oracle/cli_fixture.py
 
 # Compare a GEDCOM file kept out of the repository (a real tree in private/) between Gramps and Saga.
 compare-gedcom file:

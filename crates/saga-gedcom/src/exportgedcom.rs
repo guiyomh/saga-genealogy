@@ -1320,7 +1320,6 @@ pub struct ExportOutcome {
     pub errors: Vec<String>,
 }
 
-/// `export_data(database, filename, user)`.
 /// [`export_data_with`] with the default options, which write the witnesses Gramps leaves out.
 pub fn export_data(database: &DbGeneric, filename: &str) -> ExportOutcome {
     export_data_with(database, filename, GedcomOptions::default())

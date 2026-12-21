@@ -1,6 +1,6 @@
 """Shared logic of po-extract.py and po-check.py.
 
-Saga copies from `upstream/po/<lang>.po` only the entries the ported code needs, unchanged, into `crates/saga-i18n/po/<lang>.po`. An entry is needed when it is the header (it carries `Plural-Forms`), or when its `#:` references, in the language file or in `upstream/po/gramps.pot`, point to one of the `SOURCES`: `gramps/gen/datehandler/` and `gramps/gen/lib/` (the dates, and the model objects, which translate their type names and JSON schema titles) since M2; the database, the utilities and the file formats since M3 and M4. The date code looks up no other msgid: its only translation call whose argument is not a literal, `trans_text(fmt)` in `gramps/gen/datehandler/_dateutils.py`, translates the `formats` names of `gramps/gen/datehandler/_datedisplay.py`, which are marked there and so referenced.
+Saga copies from `upstream/po/<lang>.po` only the entries the ported code needs, unchanged, into `crates/saga-i18n/po/<lang>.po`. An entry is needed when it is the header (it carries `Plural-Forms`), or when its `#:` references, in the language file or in `upstream/po/gramps.pot`, point to one of the `SOURCES`: `gramps/gen/datehandler/` and `gramps/gen/lib/` (the dates, and the model objects, which translate their type names and JSON schema titles) since M2; the database, the utilities, the file formats and the command line since M3 and M4. The date code looks up no other msgid: its only translation call whose argument is not a literal, `trans_text(fmt)` in `gramps/gen/datehandler/_dateutils.py`, translates the `formats` names of `gramps/gen/datehandler/_datedisplay.py`, which are marked there and so referenced.
 
 The languages are the `.po` files whose name a `gramps/gen/datehandler/_date_<lang>.py` module registers with `register_datehandler`: the 29 date languages, plus the regional files that Gramps picks for the same date handler (`de_AT`, `nn`, `pt_BR`, `pt_PT`, `sr_Latn`, `zh_HK`; there is no `pt.po`).
 """
@@ -28,6 +28,7 @@ SOURCES = (
     "gramps/gen/utils/",
     "gramps/gen/display/",
     "gramps/gen/errors.py",
+    "gramps/cli/",
     "gramps/plugins/db/",
     "gramps/plugins/lib/libgedcom.py",
     "gramps/plugins/lib/libgrampsxml.py",

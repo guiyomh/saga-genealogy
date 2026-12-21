@@ -77,6 +77,482 @@ msgstr "Osobe"
 msgid "Person"
 msgstr "Osoba"
 
+#: ../gramps/cli/arghandler.py:232
+#, python-format
+msgid ""
+"Error: Family Tree '%s' already exists.\n"
+"The '-C' option cannot be used."
+msgstr ""
+"Greška: Rodoslov „%s” već postoji.\n"
+"Nije moguće koristiti opciju -C."
+
+#: ../gramps/cli/arghandler.py:247
+#, python-format
+msgid ""
+"Error: Input Family Tree \"%s\" does not exist.\n"
+"If GEDCOM, Gramps-xml or grdb, use the -i option to import into a Family "
+"Tree instead."
+msgstr ""
+"Greška: Rodoslov „%s” ne postoji.\n"
+"Ako se radi o GEDCOM, Grampsxml ili grdb datoteci, koristi opciju -i za uvoz "
+"u rodoslov."
+
+#: ../gramps/cli/arghandler.py:263
+#, python-format
+msgid "Error: Import file %s not found."
+msgstr "Greška: Uvozna datoteka %s nije pronađena."
+
+#: ../gramps/cli/arghandler.py:283
+#, python-format
+msgid "Error: Unrecognized type: \"%(format)s\" for import file: %(filename)s"
+msgstr "Greška: Neprepoznata vrsta: „%(format)s” uvozne datoteke: %(filename)s"
+
+#: ../gramps/cli/arghandler.py:306
+#, python-format
+msgid ""
+"WARNING: Output file already exists!\n"
+"WARNING: It will be overwritten:\n"
+"   %s"
+msgstr ""
+"UPOZORENJE: Izlazna datoteka već postoji!\n"
+"UPOZORENJE: Podaci će biti prepisani preko nje:\n"
+"   %s"
+
+#: ../gramps/cli/arghandler.py:312
+msgid "OK to overwrite?"
+msgstr "Dozvoliti prepisivanje?"
+
+#: ../gramps/cli/arghandler.py:314 ../gramps/cli/arghandler.py:316
+#: ../gramps/cli/clidbman.py:468
+msgid "yes"
+msgstr "da"
+
+#: ../gramps/cli/arghandler.py:315 ../gramps/cli/clidbman.py:469
+#: ../gramps/cli/clidbman.py:470
+msgid "no"
+msgstr "ne"
+
+#: ../gramps/cli/arghandler.py:319
+#, python-format
+msgid "Will overwrite the existing file: %s"
+msgstr "Prepisat će postojeću datoteku: %s"
+
+#: ../gramps/cli/arghandler.py:338
+#, python-format
+msgid "ERROR: Unrecognized format for export file %s"
+msgstr "GREŠKA: Neprepoznat format izvozne datoteke %s"
+
+#: ../gramps/cli/arghandler.py:402 ../gramps/gen/plug/utils.py:373
+#, python-format
+msgid "Error: cannot open '%s'"
+msgstr "Greška: nije moguće otvoriti „%s”"
+
+#: ../gramps/cli/arghandler.py:421
+msgid "List of known Family Trees in your database path\n"
+msgstr "Popis poznatih rodoslova u stazi tvoje baze podataka\n"
+
+#: ../gramps/cli/arghandler.py:433
+#, python-format
+msgid "%(full_DB_path)s with name \"%(f_t_name)s\""
+msgstr "%(full_DB_path)s s imenom „%(f_t_name)s”"
+
+#: ../gramps/cli/arghandler.py:451 ../gramps/cli/clidbman.py:196
+msgid "Gramps Family Trees:"
+msgstr "Gramps rodoslovi:"
+
+#: ../gramps/cli/arghandler.py:457 ../gramps/cli/arghandler.py:459
+#: ../gramps/cli/arghandler.py:463 ../gramps/cli/arghandler.py:465
+#: ../gramps/cli/arghandler.py:467 ../gramps/cli/clidbman.py:69
+#: ../gramps/cli/clidbman.py:176 ../gramps/cli/clidbman.py:215
+#: ../gramps/gui/clipboard.py:926 ../gramps/gui/configure.py:2382
+msgid "Family Tree"
+msgstr "Rodoslov"
+
+#. Translators: used in French+Russian, ignore otherwise
+#: ../gramps/cli/arghandler.py:465 ../gramps/cli/arghandler.py:469
+#: ../gramps/plugins/cite/legacy.py:90
+#, python-format
+msgid "\"%s\""
+msgstr "„%s”"
+
+#: ../gramps/cli/arghandler.py:477
+#, python-format
+msgid "Performing action: %s."
+msgstr "Izvršavanje akcije: %s."
+
+#: ../gramps/cli/arghandler.py:479 ../gramps/gen/plug/report/stdoptions.py:337
+#, python-format
+msgid "Using options string: %s"
+msgstr "Korištenje znakovnog niza opcija: %s"
+
+#: ../gramps/cli/arghandler.py:484
+#, python-format
+msgid "Exporting: file %(filename)s, format %(format)s."
+msgstr "Izvoz: datoteka %(filename)s, format %(format)s."
+
+#: ../gramps/cli/arghandler.py:495
+msgid "Cleaning up."
+msgstr "Čišćenje."
+
+#: ../gramps/cli/arghandler.py:532
+msgid "Created empty Family Tree successfully"
+msgstr "Prazan rodoslov je uspješno stvoren"
+
+#: ../gramps/cli/arghandler.py:535 ../gramps/cli/arghandler.py:562
+msgid "Error opening the file."
+msgstr "Greška prilikom otvaranja datoteke."
+
+#: ../gramps/cli/arghandler.py:536 ../gramps/cli/arghandler.py:563
+msgid "Exiting..."
+msgstr "Izlaz ..."
+
+#: ../gramps/cli/arghandler.py:540
+#, python-format
+msgid "Importing: file %(filename)s, format %(format)s."
+msgstr "Uvoz: datoteka %(filename)s, format %(format)s."
+
+#: ../gramps/cli/arghandler.py:560
+msgid "Opened successfully!"
+msgstr "Uspješno otvoren!"
+
+#: ../gramps/cli/arghandler.py:575
+#, python-format
+msgid "  Info: %s"
+msgstr "  Informacije: %s"
+
+#: ../gramps/cli/arghandler.py:575
+msgid "Database is locked, cannot open it!"
+msgstr "Baza podataka je zaključana, otvaranje nije moguće!"
+
+#: ../gramps/cli/arghandler.py:580
+msgid "Database needs recovery, cannot open it!"
+msgstr "Bazu podataka treba obnoviti, otvaranje nije moguće!"
+
+#: ../gramps/cli/arghandler.py:583
+msgid "Database backend unavailable, cannot open it!"
+msgstr "Pozadinski sustav baze podataka nije dostupan, otvaranje nije moguće!"
+
+#: ../gramps/cli/arghandler.py:634 ../gramps/cli/arghandler.py:691
+#: ../gramps/cli/arghandler.py:739
+msgid "Ignoring invalid options string."
+msgstr "Zanemarivanje neispravnog znakovnog niza opcije."
+
+#: ../gramps/cli/arghandler.py:663
+msgid "Unknown report name."
+msgstr "Nepoznato ime izvještaja."
+
+#: ../gramps/cli/arghandler.py:666
+#, python-format
+msgid "Report name not given. Please use one of %(donottranslate)s=reportname"
+msgstr "Ime izvještaja nije zadano. Koristi %(donottranslate)s=reportname"
+
+#: ../gramps/cli/arghandler.py:670 ../gramps/cli/arghandler.py:722
+#: ../gramps/cli/arghandler.py:759
+#, python-format
+msgid ""
+"%s\n"
+" Available names are:"
+msgstr ""
+"%s\n"
+" Dostupna imena su:"
+
+#: ../gramps/cli/arghandler.py:715
+msgid "Unknown tool name."
+msgstr "Nepoznato ime alata."
+
+#: ../gramps/cli/arghandler.py:718
+#, python-format
+msgid "Tool name not given. Please use one of %(donottranslate)s=toolname."
+msgstr "Ime alata nije zadano. Koristi jedno od %(donottranslate)s=toolname."
+
+#: ../gramps/cli/arghandler.py:752
+msgid "Unknown book name."
+msgstr "Nepoznato ime knjige."
+
+#: ../gramps/cli/arghandler.py:755
+#, python-format
+msgid "Book name not given. Please use one of %(donottranslate)s=bookname."
+msgstr "Ime knjige nije zadano. Koristi jedno od %(donottranslate)s=bookname."
+
+#: ../gramps/cli/arghandler.py:764
+#, python-format
+msgid "Unknown action: %s."
+msgstr "Nepoznata akcija: %s."
+
+#: ../gramps/cli/argparser.py:65
+msgid ""
+"\n"
+"Usage: gramps [OPTION...]\n"
+"  --load-modules=MODULE1,MODULE2,...     Dynamic modules to load\n"
+"\n"
+"Help options\n"
+"  -?, --help                             Show this help message\n"
+"  --usage                                Display brief usage message\n"
+"\n"
+"Application options\n"
+"  -O, --open=FAMILY_TREE                 Open Family Tree\n"
+"  -U, --username=USERNAME                Database username\n"
+"  -P, --password=PASSWORD                Database password\n"
+"  -C, --create=FAMILY_TREE               Create on open if new Family Tree\n"
+"  -i, --import=FILENAME                  Import file\n"
+"  -e, --export=FILENAME                  Export file\n"
+"  -r, --remove=FAMILY_TREE_PATTERN       Remove matching Family Tree(s) (use "
+"regular expressions)\n"
+"  -f, --format=FORMAT                    Specify Family Tree format\n"
+"  -a, --action=ACTION                    Specify action\n"
+"  -p, --options=OPTIONS_STRING           Specify options\n"
+"  -d, --debug=LOGGER_NAME                Enable debug logs\n"
+"  -l [FAMILY_TREE_PATTERN...]            List Family Trees\n"
+"  -L [FAMILY_TREE_PATTERN...]            List Family Trees in Detail\n"
+"  -t [FAMILY_TREE_PATTERN...]            List Family Trees, tab delimited\n"
+"  -u, --force-unlock                     Force unlock of Family Tree\n"
+"  -s, --show                             Show config settings\n"
+"  -c, --config=[config.setting[:value]]  Set config setting(s) and start "
+"Gramps\n"
+"  -y, --yes                              Don't ask to confirm dangerous "
+"actions (non-GUI mode only)\n"
+"  -q, --quiet                            Suppress progress indication output "
+"(non-GUI mode only)\n"
+"  -v, --version                          Show versions\n"
+"  -S, --safe                             Start Gramps in 'Safe mode'\n"
+"                                          (temporarily use default "
+"settings)\n"
+"  -D, --default=[APXFE]                  Reset settings to default;\n"
+"                 A - addons are cleared\n"
+"                 P - Preferences to default\n"
+"                 X - Books are cleared, reports and tool settings to "
+"default\n"
+"                 F - filters are cleared\n"
+"                 E - Everything is set to default or cleared\n"
+msgstr ""
+"\n"
+"Upotreba: gramps [OPCIJA…]\n"
+"  --load-modules=MODUL1,MODUL2,...       Dinamički moduli za učitavanje\n"
+"\n"
+"Opcije pomoći\n"
+"  -?, --help                             Prikaži ovu poruku\n"
+"  --usage                                Prikaži kratku uputu za upotrebu\n"
+"\n"
+"Opcije programa\n"
+"  -O, --open=RODOSLOV                    Otvori rodoslov\n"
+"  -U, --username=KORISNIČKO_IME          Korisničko ime baze podataka\n"
+"  -P, --password=LOZINKA                 Lozinka za bazu podataka\n"
+"  -C, --create=RODOSLOV                  Stvori novi rodoslov prilikom "
+"otvaranja\n"
+"  -i, --import=DATOTEKA                  Uvoz datoteke\n"
+"  -e, --export=DATOTEKA                  Izvoz datoteke\n"
+"  -r, --remove=RODOSLOV_MODEL            Ukloni poklapajuće rodoslove "
+"(koristi regularne pojmove)\n"
+"  -f, --format=FORMAT                    Odaberi format rodoslova\n"
+"  -a, --action=RADNJA                    Odaberi radnju\n"
+"  -p, --options=ZNAKOVNI_NIZ_OPCIJA       Odaberi opcije\n"
+"  -d, --debug=LOGGER_IME                 Omogući zapise ispitivanja\n"
+"  -l [RODOSLOV_MODEL...]                 Popis rodoslova\n"
+"  -L [RODOSLOV_MODEL...]                 Detaljan popis rodoslova\n"
+"  -t [RODOSLOV_MODEL...]                 Popis rodoslova, odijeljeni "
+"tabulatorima\n"
+"  -u, --force-unlock                     Prisilno otključaj rodoslov\n"
+"  -s, --show                             Prikaži postavke konfiguracije\n"
+"  -c, --config=[config.setting[:value]]  Postavi postavke konfiguracije i "
+"pokreni Gramps\n"
+"  -y, --yes                              Ne pitaj za potvrde opasnih akcija "
+"(samo u radu bez grafičkog sučelja)\n"
+"  -q, --quiet                            Ne prikazuj napredak (samo u radu "
+"bez grafičkog sučelja)\n"
+"  -v, --version                          Prikaži verziju\n"
+"  -S, --safe                             Pokreni Gramps u 'sigurnom stanju'\n"
+"                                          (privremeno koristi zadane "
+"postavke)\n"
+"  -D, --default=[APXFE]                  Vraćanje postavki na zadane "
+"vrijednosti;\n"
+"                 A - dodatci se brišu\n"
+"                 P - postavke na zadane vrijednosti\n"
+"                 X - knjige se brišu, postavke izvještaja i alata na zadane "
+"vrijednosti\n"
+"                 F - filtri se brišu\n"
+"                 E - sve se postavlja na zadane vrijednosti ili briše\n"
+
+#: ../gramps/cli/argparser.py:104
+msgid ""
+"\n"
+"Example of usage of Gramps command line interface\n"
+"\n"
+"1. To import four databases (whose formats can be determined from their "
+"names)\n"
+"and then check the resulting database for errors, one may type:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps -i file4.wft -a tool -p "
+"name=check.\n"
+"\n"
+"2. To explicitly specify the formats in the above example, append filenames "
+"with appropriate -f options:\n"
+"gramps -i file1.ged -f gedcom -i file2.gpkg -f gramps-pkg -i ~/db3.gramps -f "
+"gramps -i file4.wft -f wft -a tool -p name=check.\n"
+"\n"
+"3. To record the database resulting from all imports, supply -e flag\n"
+"(use -f if the filename does not allow Gramps to guess the format):\n"
+"gramps -i file1.ged -i file2.gpkg -e ~/new-package -f gramps-pkg\n"
+"\n"
+"4. To save any error messages of the above example into files outfile and "
+"errfile, run:\n"
+"gramps -i file1.ged -i file2.dpkg -e ~/new-package -f gramps-pkg >outfile "
+"2>errfile\n"
+"\n"
+"5. To import three databases and start interactive Gramps session with the "
+"result:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps\n"
+"\n"
+"6. To open a database and, based on that data, generate timeline report in "
+"PDF format\n"
+"putting the output into the my_timeline.pdf file:\n"
+"gramps -O 'Family Tree 1' -a report -p "
+"name=timeline,off=pdf,of=my_timeline.pdf\n"
+"\n"
+"7. To generate a summary of a database:\n"
+"gramps -O 'Family Tree 1' -a report -p name=summary\n"
+"\n"
+"8. Listing report options\n"
+"Use the name=timeline,show=all to find out about all available options for "
+"the timeline report.\n"
+"To find out details of a particular option, use show=option_name , e.g. "
+"name=timeline,show=off string.\n"
+"To learn about available report names, use name=show string.\n"
+"\n"
+"9. To convert a Family Tree on the fly to a .gramps xml file:\n"
+"gramps -O 'Family Tree 1' -e output.gramps -f gramps\n"
+"\n"
+"10. To generate a web site into an other locale (in german):\n"
+"LANGUAGE=de_DE; LANG=de_DE.UTF-8 gramps -O 'Family Tree 1' -a report -p "
+"name=navwebpage,target=/../de\n"
+"\n"
+"11. Finally, to start normal interactive session type:\n"
+"gramps\n"
+"\n"
+"Note: These examples are for bash shell.\n"
+"Syntax may be different for other shells and for Windows.\n"
+msgstr ""
+"\n"
+"Primjer korištenja Grampsovog sučelja linijskih naredbi.\n"
+"\n"
+"1. Za uvoz četiriju baza podataka (sufiks datoteke određuje njihove "
+"formate)\n"
+"i naknadnu provjeru rezultirajućih baza podataka, može se pisati:\n"
+"gramps -i datoteka1.ged -i datoteka2.gpkg -i ~/db3.gramps -i datoteka4.wft "
+"-a tool -p name=check.\n"
+"\n"
+"2. Za izričito određivanje formata u gornjem primjeru, pridodaj imena "
+"datoteka odgovarujućom -f opcijom:\n"
+"gramps -i datoteka1.ged -f gedcom -i datoteka2.gpkg -f gramps-pkg -i ~/"
+"db3.gramps -f gramps -i datoteka4.wft -f wft -a tool -p name=check.\n"
+"\n"
+"3. Za zapis baze podataka dobivene svim uvozima, pridodaj -e opciju\n"
+"(koristi -f ako ime datoteke ne dozvoljava Grampsu pogađanje formata):\n"
+"gramps -i datoteka1.ged -i datoteka2.gpkg -e ~/novi-paket -f gramps-pkg\n"
+"\n"
+"4. Za spremanje svih poruka o greškama iz gornjeg primjera, u datoteke "
+"„outfile” i „errfile”, pokreni:\n"
+"gramps -i datoteka1.ged -i datoteka2.dpkg -e ~/novi-paket -f gramps-pkg "
+">outfile 2>errfile\n"
+"\n"
+"5. Za uvoz triju baza podataka i pokretanje interaktivne sesije Grampsa s "
+"rezultatom:\n"
+"gramps -i datoteka1.ged -i datoteka2.gpkg -i ~/db3.gramps\n"
+"\n"
+"6. Za otvaranje baze podataka i, na osnovi tih podataka, izradu izvještaja s "
+"vremenskom\n"
+"crtom u PDF formatu, te spremanje ispisa u datoteku „moja_vremenska "
+"crta.pdf”:\n"
+"gramps -O 'Rodoslov 1' -a report -p name=timeline,off=pdf,of=moja_vremenska "
+"crta.pdf\n"
+"\n"
+"7. Za stvaranje sažetka baze podataka:\n"
+"gramps -O 'Rodoslov 1' -a report -p name=summary\n"
+"\n"
+"8. Popis opcija izvještaja\n"
+"Koristi name=timeline,show=all, za prikaz svih dostupnih opcija za izvještaj "
+"s vremenskom crtom.\n"
+"Za prikaz detalja određene opcije, koristi show=option_name, npr. "
+"name=timeline,show=off.\n"
+"Za prikaz dostupnih imena izvještaja, koristi name=show.\n"
+"\n"
+"9. Za konvertiranje rodoslova u letu, u jednu .gramps xml datoteku:\n"
+"gramps -O 'Rodoslov 1' -e output.gramps -f gramps\n"
+"\n"
+"10. Za stvaranje web stranice u nekom drugom jeziku (na hrvatskom):\n"
+"LANGUAGE=hr_HR; LANG=hr_HR.UTF-8 gramps -O 'Rodoslov 1' -a report -p "
+"name=navwebpage,target=/../hr\n"
+"\n"
+"11. Na kraju, za pokretanje normalne interaktivne sesije, upiši:\n"
+"gramps\n"
+"\n"
+"Napomena: Ovi primjeri su za „bash shell” komandni jezik.\n"
+"Sintaksa se može razlikovati u drugim komandnim jezicima i za Windows.\n"
+
+#: ../gramps/cli/argparser.py:276
+#, python-format
+msgid "Trying to open: %s ..."
+msgstr "Pokušaj otvoranja: %s ..."
+
+#: ../gramps/cli/argparser.py:321
+#, python-format
+msgid ""
+"WARNING: %(strerr)s (errno=%(errno)s):\n"
+"WARNING: %(name)s\n"
+msgstr ""
+"UPOZORENJE: %(strerr)s (errno=%(errno)s):\n"
+"UPOZORENJE: %(name)s\n"
+
+#: ../gramps/cli/argparser.py:331
+#, python-format
+msgid "Unknown action: %s. Ignoring."
+msgstr "Nepoznata akcija: %s. Preskočeno."
+
+#: ../gramps/cli/argparser.py:341
+msgid "setup debugging"
+msgstr "ispravljanje grešaka pripreme"
+
+#: ../gramps/cli/argparser.py:354
+#, python-format
+msgid "Gramps config settings from %s:"
+msgstr "Grampsove konfiguracijske postavke od %s:"
+
+#: ../gramps/cli/argparser.py:372
+#, python-format
+msgid "Current Gramps config setting: %(name)s:%(value)s"
+msgstr "Trenutačna Grampsova konfiguracijska postavka: %(name)s:%(value)s"
+
+#: ../gramps/cli/argparser.py:378
+msgid "DEFAULT"
+msgstr "ZADANO"
+
+#: ../gramps/cli/argparser.py:387
+#, python-format
+msgid "    New Gramps config setting: %(name)s:%(value)s"
+msgstr "    Nova Gramps konfiguracijska postavka: %(name)s:%(value)s"
+
+#: ../gramps/cli/argparser.py:400
+#, python-format
+msgid "Gramps: no such config setting: '%s'"
+msgstr "Gramps: nema takve konfiguracijske postavke: „%s”"
+
+#: ../gramps/cli/argparser.py:493
+msgid "Error parsing the arguments"
+msgstr "Greška pri obradi argumenata"
+
+#: ../gramps/cli/clidbman.py:72 ../gramps/cli/clidbman.py:171
+#: ../gramps/cli/clidbman.py:173 ../gramps/gui/clipboard.py:207
+#: ../gramps/gui/clipboard.py:208 ../gramps/gui/plug/_windows.py:1504
+msgid "Unavailable"
+msgstr "Nedostupno"
+
+#: ../gramps/cli/clidbman.py:85
+#, python-format
+msgid ""
+"ERROR: %(title)s \n"
+"       %(message)s"
+msgstr ""
+"GREŠKA: %(title)s \n"
+"       %(message)s"
+
 #: ../gramps/cli/clidbman.py:177 ../gramps/gen/lib/media.py:151
 #: ../gramps/gen/lib/url.py:93
 #: ../gramps/gui/editors/displaytabs/webembedlist.py:66
@@ -87,6 +563,110 @@ msgstr "Osoba"
 #: ../gramps/plugins/view/mediaview.py:102
 msgid "Path"
 msgstr "Staza"
+
+#: ../gramps/cli/clidbman.py:178 ../gramps/gen/plug/_pluginreg.py:130
+msgid "Database"
+msgstr "Baza podataka"
+
+#: ../gramps/cli/clidbman.py:179 ../gramps/gui/dbman.py:433
+msgid "Last accessed"
+msgstr "Zadnje pristupljeno"
+
+#: ../gramps/cli/clidbman.py:180
+msgid "Locked?"
+msgstr "Zaključano?"
+
+#: ../gramps/cli/clidbman.py:215
+#, python-format
+msgid "Family Tree \"%s\":"
+msgstr "Rodoslov „%s”:"
+
+#. Translators: needed for French, ignore otherwise
+#. Translators: for French, else ignore
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/cli/clidbman.py:221 ../gramps/gen/plug/report/utils.py:186
+#: ../gramps/gui/editors/editattribute.py:139
+#: ../gramps/gui/editors/editname.py:340 ../gramps/gui/plug/_windows.py:1709
+#: ../gramps/gui/plug/_windows.py:2153
+#: ../gramps/plugins/gramplet/whatsnext.py:494
+#: ../gramps/plugins/textreport/birthdayreport.py:212
+#: ../gramps/plugins/textreport/birthdayreport.py:217
+#: ../gramps/plugins/textreport/detancestralreport.py:503
+#: ../gramps/plugins/textreport/detdescendantreport.py:539
+#: ../gramps/plugins/textreport/familygroup.py:148
+#: ../gramps/plugins/textreport/indivcomplete.py:945
+#: ../gramps/plugins/textreport/indivcomplete.py:988
+#: ../gramps/plugins/textreport/indivcomplete.py:1063
+#: ../gramps/plugins/textreport/placereport.py:192
+#: ../gramps/plugins/webreport/basepage.py:1084
+#: ../gramps/plugins/webreport/basepage.py:3058
+#: ../gramps/plugins/webreport/basepage.py:3112
+#, python-format
+msgid "%(str1)s: %(str2)s"
+msgstr "%(str1)s: %(str2)s"
+
+#: ../gramps/cli/clidbman.py:314
+#, python-format
+msgid "Starting Import, %s"
+msgstr "Početak uvoza, %s"
+
+#: ../gramps/cli/clidbman.py:320
+msgid "Import finished..."
+msgstr "Uvoz završen ..."
+
+#: ../gramps/cli/clidbman.py:405 ../gramps/plugins/importer/importcsv.py:536
+msgid "Importing data..."
+msgstr "Uvoz podataka ..."
+
+#: ../gramps/cli/clidbman.py:465
+msgid "Remove family tree warning"
+msgstr "Ukloni upozorenje rodoslova"
+
+#: ../gramps/cli/clidbman.py:466
+#, python-format
+msgid ""
+"Are you sure you want to remove the family tree named\n"
+"\"%s\"?"
+msgstr ""
+"Stvarno želiš ukloniti rodoslov\n"
+"„%s”?"
+
+#: ../gramps/cli/clidbman.py:478 ../gramps/gui/dbman.py:790
+msgid "Could not delete Family Tree"
+msgstr "Nije bilo moguće izbrisati rodoslov"
+
+#: ../gramps/cli/clidbman.py:491
+msgid "Could not rename Family Tree"
+msgstr "Nije bilo moguće preimenovati rodoslov"
+
+#: ../gramps/cli/clidbman.py:527
+#, python-format
+msgid ""
+"\n"
+"ERROR: Wrong database path in Edit Menu->Preferences.\n"
+"Open preferences and set correct database path.\n"
+"\n"
+"Details: Could not make database directory:\n"
+"    %s\n"
+"\n"
+msgstr ""
+"\n"
+"GREŠKA: Pogrešna staza do baze podataka u postavkama „Uredi > Postavke”.\n"
+"Otvori postavke i postavi ispravnu stazu do baze podataka.\n"
+"\n"
+"Detalji: Nije bilo moguće stvoriti mapu baze podataka:\n"
+"    %s\n"
+"\n"
+
+#: ../gramps/cli/clidbman.py:584 ../gramps/gui/configure.py:2327
+#: ../gramps/gui/plug/_windows.py:779
+msgid "Never"
+msgstr "Nikada"
+
+#: ../gramps/cli/clidbman.py:601
+#, python-format
+msgid "Locked by %s"
+msgstr "Zaključano od %s"
 
 #: ../gramps/cli/clidbman.py:603 ../gramps/gen/lib/attrtype.py:73
 #: ../gramps/gen/lib/childreftype.py:79 ../gramps/gen/lib/eventroletype.py:70
@@ -167,6 +747,176 @@ msgstr "Staza"
 msgid "Unknown"
 msgstr "Nepoznato"
 
+#: ../gramps/cli/grampscli.py:85
+#, python-format
+msgid "WARNING: %s"
+msgstr "UPOZORENJE: %s"
+
+#: ../gramps/cli/grampscli.py:92 ../gramps/cli/grampscli.py:246
+#, python-format
+msgid "ERROR: %s"
+msgstr "GREŠKA: %s"
+
+#: ../gramps/cli/grampscli.py:106 ../gramps/cli/user.py:218
+#: ../gramps/gui/dialog.py:316
+msgid "Low level database corruption detected"
+msgstr "Otkrivena je greška u bazi podataka, na niskoj razini"
+
+#: ../gramps/cli/grampscli.py:109 ../gramps/cli/user.py:220
+#: ../gramps/gui/dialog.py:318
+msgid ""
+"Gramps has detected a problem in the underlying database. This can sometimes "
+"be repaired from the Family Tree Manager. Select the database and click on "
+"the Repair button"
+msgstr ""
+"Gramps je otkrio problem u ishodišnoj bazi podataka. Problem možeš popraviti "
+"u upravljaču rodoslova. Odaberi bazu podataka i pritisni gumb „Popravi”"
+
+#: ../gramps/cli/grampscli.py:158 ../gramps/gui/dbloader.py:164
+msgid "Read only database"
+msgstr "Baza podataka samo za čitanje"
+
+#: ../gramps/cli/grampscli.py:159 ../gramps/gui/dbloader.py:165
+#: ../gramps/gui/dbloader.py:509
+msgid "You do not have write access to the selected file."
+msgstr "Nemaš pravo pisanja po odabranoj datoteci."
+
+#: ../gramps/cli/grampscli.py:197 ../gramps/gui/dbloader.py:237
+#: ../gramps/gui/dbloader.py:240 ../gramps/gui/dbloader.py:243
+msgid "Cannot open database"
+msgstr "Nije moguće otvoriti bazu podataka"
+
+#: ../gramps/cli/grampscli.py:200 ../gramps/gui/dbloader.py:246
+#: ../gramps/gui/dbloader.py:460
+#, python-format
+msgid "Could not open file: %s"
+msgstr "Nije bilo moguće otvoriti datoteku: %s"
+
+#: ../gramps/cli/grampscli.py:259
+msgid "Could not load a recent Family Tree."
+msgstr "Nije bilo moguće učitati nedavno korišten rodoslov."
+
+#: ../gramps/cli/grampscli.py:260
+msgid "Family Tree does not exist, as it has been deleted."
+msgstr "Rodoslov ne postoji, budući da je izbrisan."
+
+#: ../gramps/cli/grampscli.py:266
+msgid "The database is locked."
+msgstr "Baza podataka je zaključana."
+
+#: ../gramps/cli/grampscli.py:268
+msgid ""
+"Use the --force-unlock option if you are sure that the database is not in "
+"use."
+msgstr ""
+"Koristi --force-unlock (opcija prisilnog otključavanja), ukoliko je sigurno, "
+"da baza podataka nije u upotrebi."
+
+#: ../gramps/cli/grampscli.py:347
+#, python-format
+msgid "Error encountered: %s"
+msgstr "Greška otkrivena: %s"
+
+#: ../gramps/cli/grampscli.py:349 ../gramps/cli/grampscli.py:356
+#, python-format
+msgid "  Details: %s"
+msgstr "  Detalji: %s"
+
+#: ../gramps/cli/grampscli.py:354
+#, python-format
+msgid "Error encountered in argument parsing: %s"
+msgstr "Greška otkrivena prilikom obrade argumenata: %s"
+
+#: ../gramps/cli/plug/__init__.py:197
+msgid "ERROR: Please specify a person"
+msgstr "GREŠKA: Moraš odrediti osobu"
+
+#: ../gramps/cli/plug/__init__.py:221
+msgid "ERROR: Please specify a family"
+msgstr "GREŠKA: Moraš odrediti obitelj"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "=filename"
+msgstr "=datoteka"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "Output file name. MANDATORY"
+msgstr "Ime izlazne datoteke. OBAVEZNO"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "=format"
+msgstr "=format"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "Output file format."
+msgstr "Format izlazne datoteke."
+
+#: ../gramps/cli/plug/__init__.py:324 ../gramps/cli/plug/__init__.py:325
+msgid "=name"
+msgstr "=ime"
+
+#: ../gramps/cli/plug/__init__.py:324
+msgid "Style name."
+msgstr "Ime stila."
+
+#: ../gramps/cli/plug/__init__.py:325
+msgid "Paper size name."
+msgstr "Ime formata papira."
+
+#: ../gramps/cli/plug/__init__.py:326 ../gramps/cli/plug/__init__.py:327
+#: ../gramps/cli/plug/__init__.py:328 ../gramps/cli/plug/__init__.py:329
+#: ../gramps/cli/plug/__init__.py:330
+msgid "=number"
+msgstr "=broj"
+
+#: ../gramps/cli/plug/__init__.py:326
+msgid "Paper orientation number."
+msgstr "Položaj papira."
+
+#: ../gramps/cli/plug/__init__.py:327
+msgid "Left paper margin"
+msgstr "Lijeva margina papira"
+
+#: ../gramps/cli/plug/__init__.py:327 ../gramps/cli/plug/__init__.py:328
+#: ../gramps/cli/plug/__init__.py:329 ../gramps/cli/plug/__init__.py:330
+msgid "Size in cm"
+msgstr "Veličina u cm"
+
+#: ../gramps/cli/plug/__init__.py:328
+msgid "Right paper margin"
+msgstr "Desna margina papira"
+
+#: ../gramps/cli/plug/__init__.py:329
+msgid "Top paper margin"
+msgstr "Gornja margina papira"
+
+#: ../gramps/cli/plug/__init__.py:330
+msgid "Bottom paper margin"
+msgstr "Donja margina papira"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "=css filename"
+msgstr "=css datoteka"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "CSS filename to use, html format only"
+msgstr "Korištena CSS datoteka, samo za HTML format"
+
+#. Translators: needed for French, Hebrew and Arabic
+#: ../gramps/cli/plug/__init__.py:446
+#, python-format
+msgid "%(id)s:\t%(father)s, %(mother)s"
+msgstr "%(id)s:\t%(father)s, %(mother)s"
+
+#: ../gramps/cli/plug/__init__.py:494
+#, python-format
+msgid "Unknown option: %s"
+msgstr "Nepoznata opcija: %s"
+
+#: ../gramps/cli/plug/__init__.py:496 ../gramps/cli/plug/__init__.py:601
+msgid "   Valid options are:"
+msgstr "   Valjane opcije su:"
+
 #. Translators: needed for Arabic, ignore otherwise
 #: ../gramps/cli/plug/__init__.py:497 ../gramps/cli/plug/__init__.py:602
 #: ../gramps/gen/lib/date.py:479 ../gramps/gen/lib/date.py:490
@@ -189,6 +939,83 @@ msgstr "Nepoznato"
 #: ../gramps/plugins/textreport/placereport.py:202
 msgid ", "
 msgstr ", "
+
+#: ../gramps/cli/plug/__init__.py:502 ../gramps/cli/plug/__init__.py:607
+#: ../gramps/cli/plug/__init__.py:690
+#, python-format
+msgid "   Use '%(donottranslate)s' to see description and acceptable values"
+msgstr "   Upotrijebi „%(donottranslate)s” za opis i dopuštene vrijednosti"
+
+#: ../gramps/cli/plug/__init__.py:568
+#, python-format
+msgid ""
+"Ignoring '%(notranslate1)s=%(notranslate2)s' and using "
+"'%(notranslate1)s=%(notranslate3)s'."
+msgstr ""
+"Zanemaruje se „%(notranslate1)s=%(notranslate2)s” i koristi se "
+"„%(notranslate1)s=%(notranslate3)s”."
+
+#: ../gramps/cli/plug/__init__.py:579
+#, python-format
+msgid "Use '%(notranslate)s' to see valid values."
+msgstr "Koristi „%(notranslate)s” za popis valjanih opcija."
+
+#: ../gramps/cli/plug/__init__.py:599
+#: ../gramps/gen/plug/report/stdoptions.py:333
+#, python-format
+msgid "Ignoring unknown option: %s"
+msgstr "Zanemarivanje nepoznate opcije: %s"
+
+#: ../gramps/cli/plug/__init__.py:678
+msgid "   Available options:"
+msgstr "   Dostupne opcije:"
+
+#: ../gramps/cli/plug/__init__.py:686
+msgid "(no help available)"
+msgstr "(pomoć nije dostupna)"
+
+#: ../gramps/cli/plug/__init__.py:698
+msgid "   Available values are:"
+msgstr "   Dostupne vrijednosti su:"
+
+#: ../gramps/cli/plug/__init__.py:711
+#, python-format
+msgid ""
+"option '%(optionname)s' not valid. Use '%(donottranslate)s' to see all valid "
+"options."
+msgstr ""
+"opcija „%(optionname)s” nije valjana. Upotrijebi „%(donottranslate)s” za "
+"prikaz svih valjanih opcija."
+
+#: ../gramps/cli/plug/__init__.py:729
+msgid "Failed to write report. "
+msgstr "Neuspjelo pisanje izvještaja. "
+
+#: ../gramps/cli/plug/__init__.py:904
+#, python-format
+msgid "Failed to make '%s' report."
+msgstr "Neuspjelo stvaranje izvještaja „%s”."
+
+#: ../gramps/cli/user.py:240 ../gramps/gui/dialog.py:297
+msgid "Error detected in database"
+msgstr "Otkrivena greška u bazi podataka"
+
+#: ../gramps/cli/user.py:242 ../gramps/gui/dialog.py:299
+#, python-format
+msgid ""
+"Gramps has detected an error in the database. This can usually be resolved "
+"by running the \"Check and Repair Database\" tool.\n"
+"\n"
+"If this problem continues to exist after running this tool, please file a "
+"bug report at %(gramps_bugtracker_url)s\n"
+"\n"
+msgstr ""
+"Gramps je otkrio grešku u bazi podataka. U pravilu se greške mogu popraviti "
+"pokretanjem alata „Provjeri i popravi bazu podataka”.\n"
+"\n"
+"Ako se greška pojavi i nakon pokretanja ovog alata, prijavi grešku na "
+"%(gramps_bugtracker_url)s\n"
+"\n"
 
 #. Translators: see
 #. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates

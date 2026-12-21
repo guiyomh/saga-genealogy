@@ -184,6 +184,15 @@ impl GedcomParser {
 
     /// `__header_dest`: Gramps warns the user about Legacy files; the warning changes no data and Saga has no user to warn.
     pub fn header_dest(&mut self, _line: &mut GedLine, _state: &mut CurrentState) -> PResult {
+        if self.genby.to_uppercase() == "LEGACY" {
+            let fname = super::parser::basename(&self.filename);
+            self.warnings.push((
+                tr("Import of GEDCOM file %(filename)s with DEST=%(by)s, could cause errors in the resulting database!")
+                    .replace("%(filename)s", &fname)
+                    .replace("%(by)s", &self.genby),
+                tr("Look for nameless events."),
+            ));
+        }
         Ok(())
     }
 

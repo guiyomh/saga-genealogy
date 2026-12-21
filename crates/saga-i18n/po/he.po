@@ -77,6 +77,476 @@ msgstr "אנשים"
 msgid "Person"
 msgstr "אדם"
 
+#: ../gramps/cli/arghandler.py:232
+#, python-format
+msgid ""
+"Error: Family Tree '%s' already exists.\n"
+"The '-C' option cannot be used."
+msgstr ""
+"שגיאה: אילן־יוחסין '%s' קיים כבר.\n"
+"אין אפשרות להשתמש באפשרות '‎-C'."
+
+#: ../gramps/cli/arghandler.py:247
+#, python-format
+msgid ""
+"Error: Input Family Tree \"%s\" does not exist.\n"
+"If GEDCOM, Gramps-xml or grdb, use the -i option to import into a Family "
+"Tree instead."
+msgstr ""
+"שגיאה: קלט אילן־היוחסין '%s' לא קיים.\n"
+"אם זה קובץ GEDCOM‏, Gramps-xml או grdb, נא להשתמש באפשרות i- כדי לייבא לאילן־"
+"היוחסין, במקום זאת."
+
+#: ../gramps/cli/arghandler.py:263
+#, python-format
+msgid "Error: Import file %s not found."
+msgstr "שגיאה: לא נמצא הקובץ לייבוא %s."
+
+#: ../gramps/cli/arghandler.py:283
+#, python-format
+msgid "Error: Unrecognized type: \"%(format)s\" for import file: %(filename)s"
+msgstr "שגיאה: סוג לא מזוהה: '%(format)s' לקובץ יבוא: %(filename)s"
+
+#: ../gramps/cli/arghandler.py:306
+#, python-format
+msgid ""
+"WARNING: Output file already exists!\n"
+"WARNING: It will be overwritten:\n"
+"   %s"
+msgstr ""
+"אזהרה: הקובץ כבר קיים.\n"
+"אזהרה: הוא יכתב מחדש\n"
+" %s"
+
+#: ../gramps/cli/arghandler.py:312
+msgid "OK to overwrite?"
+msgstr "האם בסדר לכתוב על הקיים?"
+
+#: ../gramps/cli/arghandler.py:314 ../gramps/cli/arghandler.py:316
+#: ../gramps/cli/clidbman.py:468
+msgid "yes"
+msgstr "כן"
+
+#: ../gramps/cli/arghandler.py:315 ../gramps/cli/clidbman.py:469
+#: ../gramps/cli/clidbman.py:470
+msgid "no"
+msgstr "לא"
+
+#: ../gramps/cli/arghandler.py:319
+#, python-format
+msgid "Will overwrite the existing file: %s"
+msgstr "הקובץ הקיים יידרס: %s"
+
+#: ../gramps/cli/arghandler.py:338
+#, python-format
+msgid "ERROR: Unrecognized format for export file %s"
+msgstr "שגיאה: תסדיר ייצוא קובץ %s לא מזוהה"
+
+#: ../gramps/cli/arghandler.py:402 ../gramps/gen/plug/utils.py:373
+#, python-format
+msgid "Error: cannot open '%s'"
+msgstr "שגיאה: לא ניתן לפתוח '%s'"
+
+#: ../gramps/cli/arghandler.py:421
+msgid "List of known Family Trees in your database path\n"
+msgstr "רשימת אילנות יוחסין מוכרים בנתיב מסד־הנתונים\n"
+
+#: ../gramps/cli/arghandler.py:433
+#, python-format
+msgid "%(full_DB_path)s with name \"%(f_t_name)s\""
+msgstr "%(full_DB_path)s בשם '%(f_t_name)s'"
+
+#: ../gramps/cli/arghandler.py:451 ../gramps/cli/clidbman.py:196
+msgid "Gramps Family Trees:"
+msgstr "אילנות יוחסין של גרמפס:"
+
+#: ../gramps/cli/arghandler.py:457 ../gramps/cli/arghandler.py:459
+#: ../gramps/cli/arghandler.py:463 ../gramps/cli/arghandler.py:465
+#: ../gramps/cli/arghandler.py:467 ../gramps/cli/clidbman.py:69
+#: ../gramps/cli/clidbman.py:176 ../gramps/cli/clidbman.py:215
+#: ../gramps/gui/clipboard.py:926 ../gramps/gui/configure.py:2382
+msgid "Family Tree"
+msgstr "אילן־יוחסין"
+
+#. Translators: used in French+Russian, ignore otherwise
+#: ../gramps/cli/arghandler.py:465 ../gramps/cli/arghandler.py:469
+#: ../gramps/plugins/cite/legacy.py:90
+#, python-format
+msgid "\"%s\""
+msgstr "\"%s\""
+
+#: ../gramps/cli/arghandler.py:477
+#, python-format
+msgid "Performing action: %s."
+msgstr "ביצוע פעולה: %s."
+
+#: ../gramps/cli/arghandler.py:479 ../gramps/gen/plug/report/stdoptions.py:337
+#, python-format
+msgid "Using options string: %s"
+msgstr "שימוש במחרוזת אפשרות: %s"
+
+#: ../gramps/cli/arghandler.py:484
+#, python-format
+msgid "Exporting: file %(filename)s, format %(format)s."
+msgstr "ייצוא: קובץ %(filename)s, תסדיר %(format)s."
+
+#: ../gramps/cli/arghandler.py:495
+msgid "Cleaning up."
+msgstr "ניקיון."
+
+#: ../gramps/cli/arghandler.py:532
+msgid "Created empty Family Tree successfully"
+msgstr "אילן־יוחסין ריק נוצר בהצלחה"
+
+#: ../gramps/cli/arghandler.py:535 ../gramps/cli/arghandler.py:562
+msgid "Error opening the file."
+msgstr "שגיאה בפתיחת הקובץ."
+
+#: ../gramps/cli/arghandler.py:536 ../gramps/cli/arghandler.py:563
+msgid "Exiting..."
+msgstr "יציאה..."
+
+#: ../gramps/cli/arghandler.py:540
+#, python-format
+msgid "Importing: file %(filename)s, format %(format)s."
+msgstr "ייבוא: קובץ %(filename)s, תסדיר %(format)s."
+
+#: ../gramps/cli/arghandler.py:560
+msgid "Opened successfully!"
+msgstr "נפתח בהצלחה!"
+
+#: ../gramps/cli/arghandler.py:575
+#, python-format
+msgid "  Info: %s"
+msgstr "  מידע: %s"
+
+#: ../gramps/cli/arghandler.py:575
+msgid "Database is locked, cannot open it!"
+msgstr "מסד הנתונים נעול. לא ניתן לפתוח אותו!"
+
+#: ../gramps/cli/arghandler.py:580
+msgid "Database needs recovery, cannot open it!"
+msgstr "לא ניתן לפתוח את מסד־הנתונים!"
+
+#: ../gramps/cli/arghandler.py:583
+msgid "Database backend unavailable, cannot open it!"
+msgstr "שרת מסד־הנתונים לא זמין. לא ניתן לפתוח אותו!"
+
+#: ../gramps/cli/arghandler.py:634 ../gramps/cli/arghandler.py:691
+#: ../gramps/cli/arghandler.py:739
+msgid "Ignoring invalid options string."
+msgstr "המערכת תתעלם ממחרוזת אפשרויות לא חוקית."
+
+#: ../gramps/cli/arghandler.py:663
+msgid "Unknown report name."
+msgstr "שם דוח לא ידוע."
+
+#: ../gramps/cli/arghandler.py:666
+#, python-format
+msgid "Report name not given. Please use one of %(donottranslate)s=reportname"
+msgstr "לא הוזן שם לדוח. נא להשתמש באחד מתוך%(donottranslate)s=reportname"
+
+#: ../gramps/cli/arghandler.py:670 ../gramps/cli/arghandler.py:722
+#: ../gramps/cli/arghandler.py:759
+#, python-format
+msgid ""
+"%s\n"
+" Available names are:"
+msgstr ""
+"%s\n"
+"השמות האפשריים הם:"
+
+#: ../gramps/cli/arghandler.py:715
+msgid "Unknown tool name."
+msgstr "שם כלי לא ידוע."
+
+#: ../gramps/cli/arghandler.py:718
+#, python-format
+msgid "Tool name not given. Please use one of %(donottranslate)s=toolname."
+msgstr "לא הוזן שם לכלי. נא להשתמש באחד מתוך %(donottranslate)s=toolname."
+
+#: ../gramps/cli/arghandler.py:752
+msgid "Unknown book name."
+msgstr "שם ספר לא ידוע."
+
+#: ../gramps/cli/arghandler.py:755
+#, python-format
+msgid "Book name not given. Please use one of %(donottranslate)s=bookname."
+msgstr "לא הוזן שם לספר, נא להשתמש באחד מתוך %(donottranslate)s=bookname."
+
+#: ../gramps/cli/arghandler.py:764
+#, python-format
+msgid "Unknown action: %s."
+msgstr "פעולה לא ידועה: %s."
+
+#: ../gramps/cli/argparser.py:65
+msgid ""
+"\n"
+"Usage: gramps [OPTION...]\n"
+"  --load-modules=MODULE1,MODULE2,...     Dynamic modules to load\n"
+"\n"
+"Help options\n"
+"  -?, --help                             Show this help message\n"
+"  --usage                                Display brief usage message\n"
+"\n"
+"Application options\n"
+"  -O, --open=FAMILY_TREE                 Open Family Tree\n"
+"  -U, --username=USERNAME                Database username\n"
+"  -P, --password=PASSWORD                Database password\n"
+"  -C, --create=FAMILY_TREE               Create on open if new Family Tree\n"
+"  -i, --import=FILENAME                  Import file\n"
+"  -e, --export=FILENAME                  Export file\n"
+"  -r, --remove=FAMILY_TREE_PATTERN       Remove matching Family Tree(s) (use "
+"regular expressions)\n"
+"  -f, --format=FORMAT                    Specify Family Tree format\n"
+"  -a, --action=ACTION                    Specify action\n"
+"  -p, --options=OPTIONS_STRING           Specify options\n"
+"  -d, --debug=LOGGER_NAME                Enable debug logs\n"
+"  -l [FAMILY_TREE_PATTERN...]            List Family Trees\n"
+"  -L [FAMILY_TREE_PATTERN...]            List Family Trees in Detail\n"
+"  -t [FAMILY_TREE_PATTERN...]            List Family Trees, tab delimited\n"
+"  -u, --force-unlock                     Force unlock of Family Tree\n"
+"  -s, --show                             Show config settings\n"
+"  -c, --config=[config.setting[:value]]  Set config setting(s) and start "
+"Gramps\n"
+"  -y, --yes                              Don't ask to confirm dangerous "
+"actions (non-GUI mode only)\n"
+"  -q, --quiet                            Suppress progress indication output "
+"(non-GUI mode only)\n"
+"  -v, --version                          Show versions\n"
+"  -S, --safe                             Start Gramps in 'Safe mode'\n"
+"                                          (temporarily use default "
+"settings)\n"
+"  -D, --default=[APXFE]                  Reset settings to default;\n"
+"                 A - addons are cleared\n"
+"                 P - Preferences to default\n"
+"                 X - Books are cleared, reports and tool settings to "
+"default\n"
+"                 F - filters are cleared\n"
+"                 E - Everything is set to default or cleared\n"
+msgstr ""
+"\n"
+"אופן שימוש: \t\t\t\t\t\t\t\t\t\t\t\t\t\t\tgramps [OPTION ...]\n"
+" טעינת רכיבים דינמיים\t\t\t\t\t\t\t... ,load-modules = MODULE1, MODULE2--\n"
+"\n"
+"אפשרויות עזרה\n"
+" הצגת הודעת עזרה זו \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t?-, help--\n"
+" הצגת הודעת שימוש קצרה    \t\t\t\t\t\t\t\t\t\t\t\t\t\tusage--\n"
+"\n"
+"אפשרויות יישום\n"
+" פתיחת אילן־יוחסין\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tO, --open=FAMILY_TREE-\n"
+" שם משתמש מסד־נתונים\t\t\t\t\t\t\t\t\t\t\t\t U, --username=USERNAME-\n"
+" ססמת מסד־נתונים\t\t\t\t\t\t\t\t\t\t\t\t\t\tP, --password=PASSWORD-\n"
+" יצירת אילן־יוחסין בפתיחה, במידה וחדש\t\t\t\t\t\t\t\t C, --"
+"create=FAMILY_TREE-\n"
+" ייבוא קובץ\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\ti, --import=FILENAME-\n"
+" ייצוא קובץ \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\te, --export=FILENAME-\n"
+" הסרת אילנות־יוחסין תואמים (שימוש בביטויים סדירים)\t\t\tr, --"
+"remove=FAMILY_TREE_PATTERN-\n"
+" הגדרת תסדיר אילן־יוחסין \t\t\t\t\t\t\t\t\t\t\t\t\t\tf, --format=FORMAT-\n"
+" הגדרת פעולה\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\ta, --action=ACTION-\n"
+" הגדרת אפשרויות\t\t\t\t\t\t\t\t\t\t\t\t\tp,--options=OPTIONS_STRING-\n"
+" אפשור יומני ניפוי־תקלים \t\t\t\t\t\t\t\t\t\t\t\td, --debug=LOGGER_NAME-\n"
+" רשימת אילנות־יוחסין\t\t\t\t\t\t\t\t\t\t\t\t\tl [FAMILY_TREE_PATTERN ...]-\n"
+" רשימת אילנות־יוחסין מפורטת \t\t\t\t\t\t\t\t\t\t\tL "
+"[FAMILY_TREE_PATTERN ...]-\n"
+" רשימת אילנות־יוחסין, מופרדים בתו 'טבלר' \t\t\t\t\t\t\t\tt "
+"[FAMILY_TREE_PATTERN...]-\n"
+" אילוץ ביטול נעילת אילן־יוחסין\t\t\t\t\t\t\t\t\t\t\t\t\t\tu, --force-"
+"unlock-\n"
+" הצגת הגדרות תצורה\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t-s, --show-\n"
+" קביעת הגדרות תצורה ואיתחול גרמפס\t\t\t\t\t\t      c, --"
+"config=[config.setting [: value]]-\n"
+" ויתור על בקשת אפשור פעולות מסוכנות (מצב שורת פקודה בלבד)\t\t\t\t\t\t\t\ty, "
+"--yes-\n"
+" דיכוי פלט חיווי התקדמות (מצב שורת פקודה בלבד)\t\t\t\t\t\t\t\t\t\tq, --"
+"quiet-\n"
+" פלט גרסת חבילה\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t    v, --version-\n"
+" איתחול ב'מצב בטוח' \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t          S, --safe-\n"
+"    (שימוש זמני בהגדרות ברירת מחדל)\n"
+" החזרת כל ההגדרות לברירת המחדל;\t\t\t\t\t\t\t\t\t\t\tD, --default=[APXFE]-\n"
+" \tללא תוספים\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tA-\n"
+" \tשיצוב 'העדפות' לברירת מחדל\t\t\t\t\t\t\t\t\t\t\t\tP-\n"
+" \tללא ספרים, דוחות והגדרות כלים יוחזרו לברירת מחדל \t\t\t\t\t\t\tX-\n"
+" \tללא מסננים\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tF-\n"
+" \tחזרה לכול הגדרות ברירת המחדל, או ללא הגדרות כלל\t\t\t\t\t\tE-\n"
+
+#: ../gramps/cli/argparser.py:104
+msgid ""
+"\n"
+"Example of usage of Gramps command line interface\n"
+"\n"
+"1. To import four databases (whose formats can be determined from their "
+"names)\n"
+"and then check the resulting database for errors, one may type:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps -i file4.wft -a tool -p "
+"name=check.\n"
+"\n"
+"2. To explicitly specify the formats in the above example, append filenames "
+"with appropriate -f options:\n"
+"gramps -i file1.ged -f gedcom -i file2.gpkg -f gramps-pkg -i ~/db3.gramps -f "
+"gramps -i file4.wft -f wft -a tool -p name=check.\n"
+"\n"
+"3. To record the database resulting from all imports, supply -e flag\n"
+"(use -f if the filename does not allow Gramps to guess the format):\n"
+"gramps -i file1.ged -i file2.gpkg -e ~/new-package -f gramps-pkg\n"
+"\n"
+"4. To save any error messages of the above example into files outfile and "
+"errfile, run:\n"
+"gramps -i file1.ged -i file2.dpkg -e ~/new-package -f gramps-pkg >outfile "
+"2>errfile\n"
+"\n"
+"5. To import three databases and start interactive Gramps session with the "
+"result:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps\n"
+"\n"
+"6. To open a database and, based on that data, generate timeline report in "
+"PDF format\n"
+"putting the output into the my_timeline.pdf file:\n"
+"gramps -O 'Family Tree 1' -a report -p "
+"name=timeline,off=pdf,of=my_timeline.pdf\n"
+"\n"
+"7. To generate a summary of a database:\n"
+"gramps -O 'Family Tree 1' -a report -p name=summary\n"
+"\n"
+"8. Listing report options\n"
+"Use the name=timeline,show=all to find out about all available options for "
+"the timeline report.\n"
+"To find out details of a particular option, use show=option_name , e.g. "
+"name=timeline,show=off string.\n"
+"To learn about available report names, use name=show string.\n"
+"\n"
+"9. To convert a Family Tree on the fly to a .gramps xml file:\n"
+"gramps -O 'Family Tree 1' -e output.gramps -f gramps\n"
+"\n"
+"10. To generate a web site into an other locale (in german):\n"
+"LANGUAGE=de_DE; LANG=de_DE.UTF-8 gramps -O 'Family Tree 1' -a report -p "
+"name=navwebpage,target=/../de\n"
+"\n"
+"11. Finally, to start normal interactive session type:\n"
+"gramps\n"
+"\n"
+"Note: These examples are for bash shell.\n"
+"Syntax may be different for other shells and for Windows.\n"
+msgstr ""
+"\n"
+"דוגמאות לשימוש בממשק שורת הפקודה של גרמפס\n"
+"\n"
+"1. ליבוא ארבעה מסדי נתונים (את התסדיר ניתן לקבוע מתןך שמם)\n"
+"ובדיקת שגיאות מסד־נתונים כתוצאה, ניתן להקליד:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~ / db3.gramps -i file4.wft -a tool -p "
+"name = check.\n"
+"\n"
+"2. להגדרת תסדיר מפורשת בדוגמה לעיל, ניתן להוסיף לפקודה שמות קבצים בלווית "
+"אפשרות 'f-' המתאימה:\n"
+"gramps -i file1.ged -f gedcom -i file2.gpkg -f gramps-pkg -i ~ / db3.gramps "
+"-f gramps -i file4.wft -f wft -a tool -p name = check.\n"
+"\n"
+"3. לרישום רשומות תוצאת היבוא למסד הנתונים, ניתן להשתמש דגל 'e-'\n"
+"(נא להשתמש ב־f אם שם הקובץ לא מאפשר לגרמפס לנחש את התבנית):\n"
+"gramps -i file1.ged -i file2.gpkg -e ~/new-package -f gramps-pkg\n"
+"\n"
+"4. לשמירת הודעות שגיאה מהדוגמה שלעיל בקבצים outfile ו־errfile, נא להריץ:\n"
+"gramps -i file1.ged -i file2.dpkg -e ~/new-package -f gramps-pkg >outfile "
+"2>errfile\n"
+"\n"
+"5. ליבוא שלושה מסדי נתונים ואתחול שיח גרמפס הִדּוּדִי עם התוצאה:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps\n"
+"\n"
+"6. לפתיחת מסד־נתונים, ובהתבסס על הנתונים, ליצור דוח ציר זמן בתסדיר PDF\n"
+"ורישום הפלט לקובץ my_timeline.pdf:\n"
+"gramps -O 'Family Tree 1' -a report -p "
+"name=timeline,off=pdf,of=my_timeline.pdf\n"
+"\n"
+"7. ליצרת דוח סיכום מסד־נתונים:\n"
+"gramps -O 'Family Tree 1' -a report -p name=summary\n"
+"\n"
+"8. להצגת רשימת אפשרויות דוח\n"
+"נא להשתמש ב־name=timeline,show=all להצגת כל האפשרויות הזמינות לדוח ציר "
+"הזמן.\n"
+"כדי לברר פרטים על אפשרות מסוימת, נא להשתמש ב־show=option_name , e.g. "
+"name=timeline,show=off string.\n"
+"למידע על שמות דוחות זמינים, נא להשתמש name=show string.\n"
+"\n"
+"9. להמרת אילן־יוחסין בחטף לקובץ .gramps xml:\n"
+"gramps -O 'Family Tree 1' -e output.gramps -f gramps\n"
+"\n"
+"10.ליצירת אתר מרשתת בסביבה מקומית אחרת (בגרמנית):\n"
+"LANGUAGE=de_DE; LANG=de_DE.UTF-8 gramps -O 'Family Tree 1' -a report -p "
+"name=navwebpage,target=/../de\n"
+"\n"
+"11. לבסוף, לאתחלב שיח הידודי רגיל:\n"
+"gramps\n"
+"\n"
+"הערה: דוגמאות אלה מיועדות למעטפת bash.\n"
+"תחביר עשוי להיות שונה עבור מעטפות אחרות כמו גם עבור וינדוס.\n"
+
+#: ../gramps/cli/argparser.py:276
+#, python-format
+msgid "Trying to open: %s ..."
+msgstr "ניסיון לפתיחת: %s ..."
+
+#: ../gramps/cli/argparser.py:321
+#, python-format
+msgid ""
+"WARNING: %(strerr)s (errno=%(errno)s):\n"
+"WARNING: %(name)s\n"
+msgstr ""
+"אזהרה: %(strerr)s (errno=%(errno)s):\n"
+"אזהרה: %(name)s\n"
+
+#: ../gramps/cli/argparser.py:331
+#, python-format
+msgid "Unknown action: %s. Ignoring."
+msgstr "פעולה לא ידועה: %s. להתעלם."
+
+#: ../gramps/cli/argparser.py:341
+msgid "setup debugging"
+msgstr "הגדרת ניפוי תקלים"
+
+#: ../gramps/cli/argparser.py:354
+#, python-format
+msgid "Gramps config settings from %s:"
+msgstr "הגדרות תצורת גרמפס מתוך %s:"
+
+#: ../gramps/cli/argparser.py:372
+#, python-format
+msgid "Current Gramps config setting: %(name)s:%(value)s"
+msgstr "הגדרת תצורת גרמפס נוכחית: %(name)s:%(value)s"
+
+#: ../gramps/cli/argparser.py:378
+msgid "DEFAULT"
+msgstr "ברירת מחדל"
+
+#: ../gramps/cli/argparser.py:387
+#, python-format
+msgid "    New Gramps config setting: %(name)s:%(value)s"
+msgstr "    הגדרת תצורת גרמפס חדשה: %(name)s:%(value)s"
+
+#: ../gramps/cli/argparser.py:400
+#, python-format
+msgid "Gramps: no such config setting: '%s'"
+msgstr "גרמפס: אין הגדרות תיצור כאלו: '%s'"
+
+#: ../gramps/cli/argparser.py:493
+msgid "Error parsing the arguments"
+msgstr "שגיאה בפרישת המשתנים"
+
+#: ../gramps/cli/clidbman.py:72 ../gramps/cli/clidbman.py:171
+#: ../gramps/cli/clidbman.py:173 ../gramps/gui/clipboard.py:207
+#: ../gramps/gui/clipboard.py:208 ../gramps/gui/plug/_windows.py:1504
+msgid "Unavailable"
+msgstr "לא זמין"
+
+#: ../gramps/cli/clidbman.py:85
+#, python-format
+msgid ""
+"ERROR: %(title)s \n"
+"       %(message)s"
+msgstr ""
+"שגיאה:%(title)s \n"
+"  %(message)s"
+
 #: ../gramps/cli/clidbman.py:177 ../gramps/gen/lib/media.py:151
 #: ../gramps/gen/lib/url.py:93
 #: ../gramps/gui/editors/displaytabs/webembedlist.py:66
@@ -87,6 +557,110 @@ msgstr "אדם"
 #: ../gramps/plugins/view/mediaview.py:102
 msgid "Path"
 msgstr "נתיב"
+
+#: ../gramps/cli/clidbman.py:178 ../gramps/gen/plug/_pluginreg.py:130
+msgid "Database"
+msgstr "מסד נתונים"
+
+#: ../gramps/cli/clidbman.py:179 ../gramps/gui/dbman.py:433
+msgid "Last accessed"
+msgstr "גישה אחרונה"
+
+#: ../gramps/cli/clidbman.py:180
+msgid "Locked?"
+msgstr "נעול?"
+
+#: ../gramps/cli/clidbman.py:215
+#, python-format
+msgid "Family Tree \"%s\":"
+msgstr "אילן־יוחסין '%s':"
+
+#. Translators: needed for French, ignore otherwise
+#. Translators: for French, else ignore
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/cli/clidbman.py:221 ../gramps/gen/plug/report/utils.py:186
+#: ../gramps/gui/editors/editattribute.py:139
+#: ../gramps/gui/editors/editname.py:340 ../gramps/gui/plug/_windows.py:1709
+#: ../gramps/gui/plug/_windows.py:2153
+#: ../gramps/plugins/gramplet/whatsnext.py:494
+#: ../gramps/plugins/textreport/birthdayreport.py:212
+#: ../gramps/plugins/textreport/birthdayreport.py:217
+#: ../gramps/plugins/textreport/detancestralreport.py:503
+#: ../gramps/plugins/textreport/detdescendantreport.py:539
+#: ../gramps/plugins/textreport/familygroup.py:148
+#: ../gramps/plugins/textreport/indivcomplete.py:945
+#: ../gramps/plugins/textreport/indivcomplete.py:988
+#: ../gramps/plugins/textreport/indivcomplete.py:1063
+#: ../gramps/plugins/textreport/placereport.py:192
+#: ../gramps/plugins/webreport/basepage.py:1084
+#: ../gramps/plugins/webreport/basepage.py:3058
+#: ../gramps/plugins/webreport/basepage.py:3112
+#, python-format
+msgid "%(str1)s: %(str2)s"
+msgstr "%(str1)s: %(str2)s"
+
+#: ../gramps/cli/clidbman.py:314
+#, python-format
+msgid "Starting Import, %s"
+msgstr "התחלת ייבוא, %s"
+
+#: ../gramps/cli/clidbman.py:320
+msgid "Import finished..."
+msgstr "ייבוא הסתיים..."
+
+#: ../gramps/cli/clidbman.py:405 ../gramps/plugins/importer/importcsv.py:536
+msgid "Importing data..."
+msgstr "נתונים מיובאים..."
+
+#: ../gramps/cli/clidbman.py:465
+msgid "Remove family tree warning"
+msgstr "הסרת התראת אילן־יוחסין"
+
+#: ../gramps/cli/clidbman.py:466
+#, python-format
+msgid ""
+"Are you sure you want to remove the family tree named\n"
+"\"%s\"?"
+msgstr ""
+"האם להסיר את אילן־היוחסין\n"
+"'%s'?"
+
+#: ../gramps/cli/clidbman.py:478 ../gramps/gui/dbman.py:790
+msgid "Could not delete Family Tree"
+msgstr "לא ניתן למחוק אילן יוחסים"
+
+#: ../gramps/cli/clidbman.py:491
+msgid "Could not rename Family Tree"
+msgstr "לא ניתן לשנות שם אילן־יוחסין"
+
+#: ../gramps/cli/clidbman.py:527
+#, python-format
+msgid ""
+"\n"
+"ERROR: Wrong database path in Edit Menu->Preferences.\n"
+"Open preferences and set correct database path.\n"
+"\n"
+"Details: Could not make database directory:\n"
+"    %s\n"
+"\n"
+msgstr ""
+"\n"
+"שגיאה: נתיב מסד־נתונים שגוי בתפריט עריכה>  העדפות.\n"
+"נא לפתוח העדפות ולקבוע נתיב מסד־נתונים נכון.\n"
+"\n"
+"פרטים: לא ניתן ליצור מחיצת מסד־נתונים:\n"
+" %s\n"
+"\n"
+
+#: ../gramps/cli/clidbman.py:584 ../gramps/gui/configure.py:2327
+#: ../gramps/gui/plug/_windows.py:779
+msgid "Never"
+msgstr "אף פעם"
+
+#: ../gramps/cli/clidbman.py:601
+#, python-format
+msgid "Locked by %s"
+msgstr "נעול על־ידי %s"
 
 #: ../gramps/cli/clidbman.py:603 ../gramps/gen/lib/attrtype.py:73
 #: ../gramps/gen/lib/childreftype.py:79 ../gramps/gen/lib/eventroletype.py:70
@@ -167,6 +741,176 @@ msgstr "נתיב"
 msgid "Unknown"
 msgstr "לא ידוע"
 
+#: ../gramps/cli/grampscli.py:85
+#, python-format
+msgid "WARNING: %s"
+msgstr "אזהרה: %s"
+
+#: ../gramps/cli/grampscli.py:92 ../gramps/cli/grampscli.py:246
+#, python-format
+msgid "ERROR: %s"
+msgstr "שגיאה: %s"
+
+#: ../gramps/cli/grampscli.py:106 ../gramps/cli/user.py:218
+#: ../gramps/gui/dialog.py:316
+msgid "Low level database corruption detected"
+msgstr "זוהתה פגיעה ברמה נמוכה במסד נתונים"
+
+#: ../gramps/cli/grampscli.py:109 ../gramps/cli/user.py:220
+#: ../gramps/gui/dialog.py:318
+msgid ""
+"Gramps has detected a problem in the underlying database. This can sometimes "
+"be repaired from the Family Tree Manager. Select the database and click on "
+"the Repair button"
+msgstr ""
+"גרמפס זיהה בעיה בבסיס מסד־הנתונים. ניתן לתקן זאת מדו־שיח מנהל אילן־היוחסין. "
+"נא לבחור את מסד־הנתונים ולהקיש על 'תיקון'"
+
+#: ../gramps/cli/grampscli.py:158 ../gramps/gui/dbloader.py:164
+msgid "Read only database"
+msgstr "מסד נתונים לקריאה בלבד"
+
+#: ../gramps/cli/grampscli.py:159 ../gramps/gui/dbloader.py:165
+#: ../gramps/gui/dbloader.py:509
+msgid "You do not have write access to the selected file."
+msgstr "אין הרשאות כתיבה לקובץ שנבחר."
+
+#: ../gramps/cli/grampscli.py:197 ../gramps/gui/dbloader.py:237
+#: ../gramps/gui/dbloader.py:240 ../gramps/gui/dbloader.py:243
+msgid "Cannot open database"
+msgstr "לא ניתן לפתוח את מסד־הנתונים"
+
+#: ../gramps/cli/grampscli.py:200 ../gramps/gui/dbloader.py:246
+#: ../gramps/gui/dbloader.py:460
+#, python-format
+msgid "Could not open file: %s"
+msgstr "לא ניתן לפתוח את הקובץ: %s"
+
+#: ../gramps/cli/grampscli.py:259
+msgid "Could not load a recent Family Tree."
+msgstr "לא ניתן לטעון אילן־יוחסין אחרון."
+
+#: ../gramps/cli/grampscli.py:260
+msgid "Family Tree does not exist, as it has been deleted."
+msgstr "אילן־יוחסין לא קיים מאחר והוא נמחק."
+
+#: ../gramps/cli/grampscli.py:266
+msgid "The database is locked."
+msgstr "מסד הנתונים נעול."
+
+#: ../gramps/cli/grampscli.py:268
+msgid ""
+"Use the --force-unlock option if you are sure that the database is not in "
+"use."
+msgstr ""
+"שימוש באפשרות --force-unlock- (אילוץ שחרור נעילה) אם ידוע בוודאות שמסד "
+"הנתונים אינו בשימוש על־ידי אדם אחר."
+
+#: ../gramps/cli/grampscli.py:347
+#, python-format
+msgid "Error encountered: %s"
+msgstr "זוהתה שגיאה: %s"
+
+#: ../gramps/cli/grampscli.py:349 ../gramps/cli/grampscli.py:356
+#, python-format
+msgid "  Details: %s"
+msgstr "  פרטים: %s"
+
+#: ../gramps/cli/grampscli.py:354
+#, python-format
+msgid "Error encountered in argument parsing: %s"
+msgstr "זוהתה שגיאה בניתוח שורת הפקודה: %s"
+
+#: ../gramps/cli/plug/__init__.py:197
+msgid "ERROR: Please specify a person"
+msgstr "שגיאה: נא להגדיר אדם"
+
+#: ../gramps/cli/plug/__init__.py:221
+msgid "ERROR: Please specify a family"
+msgstr "שגיאה: נא להגדיר משפחה"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "=filename"
+msgstr "=שם קובץ"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "Output file name. MANDATORY"
+msgstr "שם קובץ פלט. חובה"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "=format"
+msgstr "=תסדיר"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "Output file format."
+msgstr "תסדיר קובץ פלט."
+
+#: ../gramps/cli/plug/__init__.py:324 ../gramps/cli/plug/__init__.py:325
+msgid "=name"
+msgstr "=שם"
+
+#: ../gramps/cli/plug/__init__.py:324
+msgid "Style name."
+msgstr "שם סגנון."
+
+#: ../gramps/cli/plug/__init__.py:325
+msgid "Paper size name."
+msgstr "שם גודל נייר."
+
+#: ../gramps/cli/plug/__init__.py:326 ../gramps/cli/plug/__init__.py:327
+#: ../gramps/cli/plug/__init__.py:328 ../gramps/cli/plug/__init__.py:329
+#: ../gramps/cli/plug/__init__.py:330
+msgid "=number"
+msgstr "=מספר"
+
+#: ../gramps/cli/plug/__init__.py:326
+msgid "Paper orientation number."
+msgstr "מספר פריסת נייר."
+
+#: ../gramps/cli/plug/__init__.py:327
+msgid "Left paper margin"
+msgstr "שול עמוד שמאלי"
+
+#: ../gramps/cli/plug/__init__.py:327 ../gramps/cli/plug/__init__.py:328
+#: ../gramps/cli/plug/__init__.py:329 ../gramps/cli/plug/__init__.py:330
+msgid "Size in cm"
+msgstr "גודל בסנטימטרים"
+
+#: ../gramps/cli/plug/__init__.py:328
+msgid "Right paper margin"
+msgstr "שול עמוד ימני"
+
+#: ../gramps/cli/plug/__init__.py:329
+msgid "Top paper margin"
+msgstr "שול עמוד עליון"
+
+#: ../gramps/cli/plug/__init__.py:330
+msgid "Bottom paper margin"
+msgstr "שול עמוד תחתון"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "=css filename"
+msgstr "=שם קובץ css"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "CSS filename to use, html format only"
+msgstr "שם קובץ CSS לשימוש, תסדיר html בלבד"
+
+#. Translators: needed for French, Hebrew and Arabic
+#: ../gramps/cli/plug/__init__.py:446
+#, python-format
+msgid "%(id)s:\t%(father)s, %(mother)s"
+msgstr "%(id)s:\t%(father)s, %(mother)s"
+
+#: ../gramps/cli/plug/__init__.py:494
+#, python-format
+msgid "Unknown option: %s"
+msgstr "אפשרות לא ידועה: %s"
+
+#: ../gramps/cli/plug/__init__.py:496 ../gramps/cli/plug/__init__.py:601
+msgid "   Valid options are:"
+msgstr "   האפשרויות התקפות הן:"
+
 #. Translators: needed for Arabic, ignore otherwise
 #: ../gramps/cli/plug/__init__.py:497 ../gramps/cli/plug/__init__.py:602
 #: ../gramps/gen/lib/date.py:479 ../gramps/gen/lib/date.py:490
@@ -189,6 +933,83 @@ msgstr "לא ידוע"
 #: ../gramps/plugins/textreport/placereport.py:202
 msgid ", "
 msgstr ", "
+
+#: ../gramps/cli/plug/__init__.py:502 ../gramps/cli/plug/__init__.py:607
+#: ../gramps/cli/plug/__init__.py:690
+#, python-format
+msgid "   Use '%(donottranslate)s' to see description and acceptable values"
+msgstr "   נא להשתמש ב־'%(donottranslate)s' להצגת תיאור וערכים תקינים"
+
+#: ../gramps/cli/plug/__init__.py:568
+#, python-format
+msgid ""
+"Ignoring '%(notranslate1)s=%(notranslate2)s' and using "
+"'%(notranslate1)s=%(notranslate3)s'."
+msgstr ""
+"המערכת תתעלם מ '%(notranslate1)s=%(notranslate2)s' במקום זה "
+"'%(notranslate1)s=%(notranslate3)s'."
+
+#: ../gramps/cli/plug/__init__.py:579
+#, python-format
+msgid "Use '%(notranslate)s' to see valid values."
+msgstr "שימוש ב־'%(notranslate)s' לצפיה בערכים תקינים."
+
+#: ../gramps/cli/plug/__init__.py:599
+#: ../gramps/gen/plug/report/stdoptions.py:333
+#, python-format
+msgid "Ignoring unknown option: %s"
+msgstr "המערכת תתעלם מאפשרות לא ידועה: %s"
+
+#: ../gramps/cli/plug/__init__.py:678
+msgid "   Available options:"
+msgstr "   אפשרויות זמינות:"
+
+#: ../gramps/cli/plug/__init__.py:686
+msgid "(no help available)"
+msgstr "(אין עזרה זמניה)"
+
+#: ../gramps/cli/plug/__init__.py:698
+msgid "   Available values are:"
+msgstr "   הערכים הזמינים:"
+
+#: ../gramps/cli/plug/__init__.py:711
+#, python-format
+msgid ""
+"option '%(optionname)s' not valid. Use '%(donottranslate)s' to see all valid "
+"options."
+msgstr ""
+"אפשרות '%(optionname)s' לא תקינה. אפשר להשתמש ב־'%(donottranslate)s' להצגת "
+"כל האפשרויות התקינות."
+
+#: ../gramps/cli/plug/__init__.py:729
+msgid "Failed to write report. "
+msgstr "כשל בכתיבת הדוח. "
+
+#: ../gramps/cli/plug/__init__.py:904
+#, python-format
+msgid "Failed to make '%s' report."
+msgstr "כתיבת הדוח '%s' כשלה."
+
+#: ../gramps/cli/user.py:240 ../gramps/gui/dialog.py:297
+msgid "Error detected in database"
+msgstr "זוהתה שגיאה במסד הנתונים"
+
+#: ../gramps/cli/user.py:242 ../gramps/gui/dialog.py:299
+#, python-format
+msgid ""
+"Gramps has detected an error in the database. This can usually be resolved "
+"by running the \"Check and Repair Database\" tool.\n"
+"\n"
+"If this problem continues to exist after running this tool, please file a "
+"bug report at %(gramps_bugtracker_url)s\n"
+"\n"
+msgstr ""
+"גרמפס זיהה שגיאה במסד הנתונים. בדרך כלל ניתן לפתור בעיה זו על־ידי הרצת כלי "
+"'בדיקה ותיקון מסד־נתונים'\n"
+"\n"
+"אם הבעיה ממשיכה גם אחרי הרצת הכלי נא למלא דוח תקלים "
+"ב־%(gramps_bugtracker_url)s\n"
+"\n"
 
 #. Translators: see
 #. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates

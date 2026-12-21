@@ -89,6 +89,467 @@ msgstr "成员"
 msgid "Person"
 msgstr "成员"
 
+#: ../gramps/cli/arghandler.py:232
+#, python-format
+msgid ""
+"Error: Family Tree '%s' already exists.\n"
+"The '-C' option cannot be used."
+msgstr ""
+"错误：家谱 '%s' 已经存在。\n"
+"不可使用 '-C' 选项。"
+
+#: ../gramps/cli/arghandler.py:247
+#, python-format
+msgid ""
+"Error: Input Family Tree \"%s\" does not exist.\n"
+"If GEDCOM, Gramps-xml or grdb, use the -i option to import into a Family "
+"Tree instead."
+msgstr ""
+"错误：输入的家谱 \"%s\" 不存在。\n"
+"若是 GEDCOM、Gramps-xml 或者 grdb 格式，可使用 -i 选项将其导入家谱。"
+
+#: ../gramps/cli/arghandler.py:263
+#, python-format
+msgid "Error: Import file %s not found."
+msgstr "错误：导入文件 %s 未找到。"
+
+#: ../gramps/cli/arghandler.py:283
+#, python-format
+msgid "Error: Unrecognized type: \"%(format)s\" for import file: %(filename)s"
+msgstr "错误：导入的文件 %(filename)s 类型为 \"%(format)s”，无法识别该类型"
+
+#: ../gramps/cli/arghandler.py:306
+#, python-format
+msgid ""
+"WARNING: Output file already exists!\n"
+"WARNING: It will be overwritten:\n"
+"   %s"
+msgstr ""
+"警告：导出的文件已经存在！\n"
+"警告：该文件将会被覆盖：\n"
+"   %s"
+
+#: ../gramps/cli/arghandler.py:312
+msgid "OK to overwrite?"
+msgstr "确认覆盖吗？"
+
+#: ../gramps/cli/arghandler.py:314 ../gramps/cli/arghandler.py:316
+#: ../gramps/cli/clidbman.py:468
+msgid "yes"
+msgstr "是"
+
+#: ../gramps/cli/arghandler.py:315 ../gramps/cli/clidbman.py:469
+#: ../gramps/cli/clidbman.py:470
+msgid "no"
+msgstr "否"
+
+#: ../gramps/cli/arghandler.py:319
+#, python-format
+msgid "Will overwrite the existing file: %s"
+msgstr "将会覆盖现有文件：%s"
+
+#: ../gramps/cli/arghandler.py:338
+#, python-format
+msgid "ERROR: Unrecognized format for export file %s"
+msgstr "错误：导出的文件 %s 格式无法识别"
+
+#: ../gramps/cli/arghandler.py:402 ../gramps/gen/plug/utils.py:373
+#, python-format
+msgid "Error: cannot open '%s'"
+msgstr "错误：无法打开 '%s'"
+
+#: ../gramps/cli/arghandler.py:421
+msgid "List of known Family Trees in your database path\n"
+msgstr "在您的数据库路径下的家谱列表\n"
+
+#: ../gramps/cli/arghandler.py:433
+#, python-format
+msgid "%(full_DB_path)s with name \"%(f_t_name)s\""
+msgstr "名称为 %(f_t_name)s 的 %(full_DB_path)s"
+
+#: ../gramps/cli/arghandler.py:451 ../gramps/cli/clidbman.py:196
+msgid "Gramps Family Trees:"
+msgstr "Gramps 家谱："
+
+#: ../gramps/cli/arghandler.py:457 ../gramps/cli/arghandler.py:459
+#: ../gramps/cli/arghandler.py:463 ../gramps/cli/arghandler.py:465
+#: ../gramps/cli/arghandler.py:467 ../gramps/cli/clidbman.py:69
+#: ../gramps/cli/clidbman.py:176 ../gramps/cli/clidbman.py:215
+#: ../gramps/gui/clipboard.py:926 ../gramps/gui/configure.py:2382
+msgid "Family Tree"
+msgstr "家谱"
+
+#. Translators: used in French+Russian, ignore otherwise
+#: ../gramps/cli/arghandler.py:465 ../gramps/cli/arghandler.py:469
+#: ../gramps/plugins/cite/legacy.py:90
+#, python-format
+msgid "\"%s\""
+msgstr "“%s”"
+
+#: ../gramps/cli/arghandler.py:477
+#, python-format
+msgid "Performing action: %s."
+msgstr "采取行动：%s。"
+
+#: ../gramps/cli/arghandler.py:479 ../gramps/gen/plug/report/stdoptions.py:337
+#, python-format
+msgid "Using options string: %s"
+msgstr "使用选项字符串：%s"
+
+#: ../gramps/cli/arghandler.py:484
+#, python-format
+msgid "Exporting: file %(filename)s, format %(format)s."
+msgstr "正在导出：文件 %(filename)s，格式为 %(format)s。"
+
+#: ../gramps/cli/arghandler.py:495
+msgid "Cleaning up."
+msgstr "清理中。"
+
+#: ../gramps/cli/arghandler.py:532
+msgid "Created empty Family Tree successfully"
+msgstr "已成功创建空白家谱"
+
+#: ../gramps/cli/arghandler.py:535 ../gramps/cli/arghandler.py:562
+msgid "Error opening the file."
+msgstr "打开文件出错。"
+
+#: ../gramps/cli/arghandler.py:536 ../gramps/cli/arghandler.py:563
+msgid "Exiting..."
+msgstr "退出…"
+
+#: ../gramps/cli/arghandler.py:540
+#, python-format
+msgid "Importing: file %(filename)s, format %(format)s."
+msgstr "导入：文件 %(filename)s，格式 %(format)s。"
+
+#: ../gramps/cli/arghandler.py:560
+msgid "Opened successfully!"
+msgstr "已成功打开！"
+
+#: ../gramps/cli/arghandler.py:575
+#, python-format
+msgid "  Info: %s"
+msgstr "  信息: %s"
+
+#: ../gramps/cli/arghandler.py:575
+msgid "Database is locked, cannot open it!"
+msgstr "数据库被锁定，无法打开！"
+
+#: ../gramps/cli/arghandler.py:580
+msgid "Database needs recovery, cannot open it!"
+msgstr "需要恢复数据库，无法打开！"
+
+#: ../gramps/cli/arghandler.py:583
+msgid "Database backend unavailable, cannot open it!"
+msgstr "数据库后段不可用，无法打开！"
+
+#: ../gramps/cli/arghandler.py:634 ../gramps/cli/arghandler.py:691
+#: ../gramps/cli/arghandler.py:739
+msgid "Ignoring invalid options string."
+msgstr "忽略无效的选项字符。"
+
+#: ../gramps/cli/arghandler.py:663
+msgid "Unknown report name."
+msgstr "未知报告名称。"
+
+#: ../gramps/cli/arghandler.py:666
+#, python-format
+msgid "Report name not given. Please use one of %(donottranslate)s=reportname"
+msgstr "没有起报告名称。请使用 %(donottranslate)s=reportname 其中之一"
+
+#: ../gramps/cli/arghandler.py:670 ../gramps/cli/arghandler.py:722
+#: ../gramps/cli/arghandler.py:759
+#, python-format
+msgid ""
+"%s\n"
+" Available names are:"
+msgstr ""
+"%s\n"
+" 可用名称为："
+
+#: ../gramps/cli/arghandler.py:715
+msgid "Unknown tool name."
+msgstr "未知工具名称。"
+
+#: ../gramps/cli/arghandler.py:718
+#, python-format
+msgid "Tool name not given. Please use one of %(donottranslate)s=toolname."
+msgstr "工具名称未设定。请使用 %(donottranslate)s=toolname 之一。"
+
+#: ../gramps/cli/arghandler.py:752
+msgid "Unknown book name."
+msgstr "未知书名。"
+
+#: ../gramps/cli/arghandler.py:755
+#, python-format
+msgid "Book name not given. Please use one of %(donottranslate)s=bookname."
+msgstr "书名为设定。请使用 %(donottranslate)s=bookname 之一。"
+
+#: ../gramps/cli/arghandler.py:764
+#, python-format
+msgid "Unknown action: %s."
+msgstr "未知行动：%s。"
+
+#: ../gramps/cli/argparser.py:65
+msgid ""
+"\n"
+"Usage: gramps [OPTION...]\n"
+"  --load-modules=MODULE1,MODULE2,...     Dynamic modules to load\n"
+"\n"
+"Help options\n"
+"  -?, --help                             Show this help message\n"
+"  --usage                                Display brief usage message\n"
+"\n"
+"Application options\n"
+"  -O, --open=FAMILY_TREE                 Open Family Tree\n"
+"  -U, --username=USERNAME                Database username\n"
+"  -P, --password=PASSWORD                Database password\n"
+"  -C, --create=FAMILY_TREE               Create on open if new Family Tree\n"
+"  -i, --import=FILENAME                  Import file\n"
+"  -e, --export=FILENAME                  Export file\n"
+"  -r, --remove=FAMILY_TREE_PATTERN       Remove matching Family Tree(s) (use "
+"regular expressions)\n"
+"  -f, --format=FORMAT                    Specify Family Tree format\n"
+"  -a, --action=ACTION                    Specify action\n"
+"  -p, --options=OPTIONS_STRING           Specify options\n"
+"  -d, --debug=LOGGER_NAME                Enable debug logs\n"
+"  -l [FAMILY_TREE_PATTERN...]            List Family Trees\n"
+"  -L [FAMILY_TREE_PATTERN...]            List Family Trees in Detail\n"
+"  -t [FAMILY_TREE_PATTERN...]            List Family Trees, tab delimited\n"
+"  -u, --force-unlock                     Force unlock of Family Tree\n"
+"  -s, --show                             Show config settings\n"
+"  -c, --config=[config.setting[:value]]  Set config setting(s) and start "
+"Gramps\n"
+"  -y, --yes                              Don't ask to confirm dangerous "
+"actions (non-GUI mode only)\n"
+"  -q, --quiet                            Suppress progress indication output "
+"(non-GUI mode only)\n"
+"  -v, --version                          Show versions\n"
+"  -S, --safe                             Start Gramps in 'Safe mode'\n"
+"                                          (temporarily use default "
+"settings)\n"
+"  -D, --default=[APXFE]                  Reset settings to default;\n"
+"                 A - addons are cleared\n"
+"                 P - Preferences to default\n"
+"                 X - Books are cleared, reports and tool settings to "
+"default\n"
+"                 F - filters are cleared\n"
+"                 E - Everything is set to default or cleared\n"
+msgstr ""
+"\n"
+"用法：gramps [选项...]\n"
+"  --load-modules=MODULE1,MODULE2,...     要载入的动态模块\n"
+"\n"
+"帮助选项\n"
+"  -?, --help                             显示本帮助信息\n"
+"  --usage                                显示简短的使用信息\n"
+"\n"
+"应用选项\n"
+"  -O, --open=FAMILY_TREE                 打开家谱\n"
+"  -U, --username=USERNAME                数据库用户名\n"
+"  -P, --password=PASSWORD                数据库密码\n"
+"  -C, --create=FAMILY_TREE                创建新的家谱\n"
+"  -i, --import=FILENAME                  导入文件\n"
+"  -e, --export=FILENAME                  导出文件\n"
+"  -r, --remove=FAMILY_TREE_PATTERN       删除匹配的家谱 (使用正则表达式)\n"
+"  -f, --format=FORMAT                    指定家谱的格式\n"
+"  -a, --action=ACTION                    指定动作\n"
+"  -p, --options=OPTIONS_STRING           指定选项\n"
+"  -d, --debug=LOGGER_NAME                启用调试日志\n"
+"  -l [FAMILY_TREE_PATTERN…]            列出家谱\n"
+"  -L [FAMILY_TREE_PATTERN…]            详细列出家谱\n"
+"  -t [FAMILY_TREE_PATTERN…]            列出家谱，以跳格(Tab)分隔\n"
+"  -u, --force-unlock                     强制解锁家谱\n"
+"  -s, --show                             显示配置参数n\n"
+"  -c, --config=[config.setting[:value]]  设置配置参数并启动 Gramps\n"
+"  -y, --yes                              不询问确认，直接执行危险动作（仅限于"
+"非图形界面模式）\n"
+"  -q, --quiet                            阻止进度指示输出（仅限于非图形界面模"
+"式）\n"
+"  -v, --version                          显示版本信息\n"
+"  -S, --safe                             启动 Gramps 到安全模式\n"
+"                                          (临时使用默认设置)\n"
+"  -D, --default=[APXFE]                  重置为默认设置;\n"
+"                 A - 清除附加项\n"
+"                 P - 使用默认偏好设置\n"
+"                 X - 清理书籍，报告和工具使用默认\n"
+"                 F - 清理筛选器\n"
+"                 E - 清理所有内容或设为默认\n"
+
+#: ../gramps/cli/argparser.py:104
+msgid ""
+"\n"
+"Example of usage of Gramps command line interface\n"
+"\n"
+"1. To import four databases (whose formats can be determined from their "
+"names)\n"
+"and then check the resulting database for errors, one may type:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps -i file4.wft -a tool -p "
+"name=check.\n"
+"\n"
+"2. To explicitly specify the formats in the above example, append filenames "
+"with appropriate -f options:\n"
+"gramps -i file1.ged -f gedcom -i file2.gpkg -f gramps-pkg -i ~/db3.gramps -f "
+"gramps -i file4.wft -f wft -a tool -p name=check.\n"
+"\n"
+"3. To record the database resulting from all imports, supply -e flag\n"
+"(use -f if the filename does not allow Gramps to guess the format):\n"
+"gramps -i file1.ged -i file2.gpkg -e ~/new-package -f gramps-pkg\n"
+"\n"
+"4. To save any error messages of the above example into files outfile and "
+"errfile, run:\n"
+"gramps -i file1.ged -i file2.dpkg -e ~/new-package -f gramps-pkg >outfile "
+"2>errfile\n"
+"\n"
+"5. To import three databases and start interactive Gramps session with the "
+"result:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps\n"
+"\n"
+"6. To open a database and, based on that data, generate timeline report in "
+"PDF format\n"
+"putting the output into the my_timeline.pdf file:\n"
+"gramps -O 'Family Tree 1' -a report -p "
+"name=timeline,off=pdf,of=my_timeline.pdf\n"
+"\n"
+"7. To generate a summary of a database:\n"
+"gramps -O 'Family Tree 1' -a report -p name=summary\n"
+"\n"
+"8. Listing report options\n"
+"Use the name=timeline,show=all to find out about all available options for "
+"the timeline report.\n"
+"To find out details of a particular option, use show=option_name , e.g. "
+"name=timeline,show=off string.\n"
+"To learn about available report names, use name=show string.\n"
+"\n"
+"9. To convert a Family Tree on the fly to a .gramps xml file:\n"
+"gramps -O 'Family Tree 1' -e output.gramps -f gramps\n"
+"\n"
+"10. To generate a web site into an other locale (in german):\n"
+"LANGUAGE=de_DE; LANG=de_DE.UTF-8 gramps -O 'Family Tree 1' -a report -p "
+"name=navwebpage,target=/../de\n"
+"\n"
+"11. Finally, to start normal interactive session type:\n"
+"gramps\n"
+"\n"
+"Note: These examples are for bash shell.\n"
+"Syntax may be different for other shells and for Windows.\n"
+msgstr ""
+"\n"
+"Gramps 命令行界面使用示例\n"
+"\n"
+"1. 导入四个数据库（数据库格式可根据其名称确定）\n"
+"然后检查最终数据库有无错误，可输入：\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps -i file4.wft -a tool -p "
+"name=check.\n"
+"\n"
+"2. 如要在上例中明确指定数据库格式，可在文件名后附加相应的 -f 选项：\n"
+"gramps -i file1.ged -f gedcom -i file2.gpkg -f gramps-pkg -i ~/db3.gramps -f "
+"gramps-xml -i file4.wft -f wft -a tool -p name=check.\n"
+"\n"
+"3. 要记录导入后生成的数据库，使用 -e 选项\n"
+"（如果 Gramps 无法根据文件名确定数据库格式时，可使用 -f 选项）：\n"
+"gramps -i file1.ged -i file2.gpkg -e ~/new-package -f gramps-pkg\n"
+"\n"
+"4. 把上述示例中的错误信息保存为文件 outfile 和 errfile，可执行：\n"
+"gramps -i file1.ged -i file2.dpkg -e ~/new-package -f gramps-pkg >outfile "
+"2>errfile\n"
+"\n"
+"5. 导入三个数据库并用最终结果启动交互式 Gramps 会话，可执行：\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps\n"
+"\n"
+"6. 打开数据库然后根据数据生成 PDF 格式时间线报告，\n"
+"并将输出保存为 my_timeline.pdf 文件，可执行：\n"
+"gramps -O 'Family Tree 1' -a report -p "
+"name=timeline,off=pdf,of=my_timeline.pdf\n"
+"\n"
+"7. 如果要生成数据库摘要，可执行：\n"
+"gramps -O 'Family Tree 1' -a report -p name=summary\n"
+"\n"
+"8. 列出报告选项\n"
+"使用 name=timeline,show=all 可查找有关时间线报告的所有可用选项。\n"
+"如需查找某个选项的详情，使用 show=option_name，例如：name=timeline,show=off "
+"string。\n"
+"要了解可用的报告名称，使用 name=show string。\n"
+"\n"
+"9. 要将正在运行的家谱转换为 .gramps xml 文件，可执行：\n"
+"gramps -O 'Family Tree 1' -e output.gramps -f gramps\n"
+"\n"
+"10. 如果要生成其他语言的网页（比如德语），可执行：\n"
+"LANGUAGE=de_DE; LANG=de_DE.UTF-8 gramps -O 'Family Tree 1' -a report -p "
+"name=navwebpage,target=/../de\n"
+"\n"
+"11. 最后，如果想启动普通的交互式会话，可执行：\n"
+"gramps\n"
+"\n"
+"注意：以上命令行示例适用于 bash shell。\n"
+"在其他 shell 及 Windows 环境下，语法会有所不同。\n"
+
+#: ../gramps/cli/argparser.py:276
+#, python-format
+msgid "Trying to open: %s ..."
+msgstr "尝试打开：%s…"
+
+#: ../gramps/cli/argparser.py:321
+#, python-format
+msgid ""
+"WARNING: %(strerr)s (errno=%(errno)s):\n"
+"WARNING: %(name)s\n"
+msgstr ""
+"警告：%(strerr)s (errno=%(errno)s):\n"
+"警告：%(name)s\n"
+
+#: ../gramps/cli/argparser.py:331
+#, python-format
+msgid "Unknown action: %s. Ignoring."
+msgstr "未知操作：%s。忽略。"
+
+#: ../gramps/cli/argparser.py:341
+msgid "setup debugging"
+msgstr "调试设置"
+
+#: ../gramps/cli/argparser.py:354
+#, python-format
+msgid "Gramps config settings from %s:"
+msgstr "来自 %s 的 Gramps 配置设定："
+
+#: ../gramps/cli/argparser.py:372
+#, python-format
+msgid "Current Gramps config setting: %(name)s:%(value)s"
+msgstr "当前 Gramps 配置设定：%(name)s:%(value)s"
+
+#: ../gramps/cli/argparser.py:378
+msgid "DEFAULT"
+msgstr "默认"
+
+#: ../gramps/cli/argparser.py:387
+#, python-format
+msgid "    New Gramps config setting: %(name)s:%(value)s"
+msgstr "    新 Gramps 配置设定：%(name)s:%(value)s"
+
+#: ../gramps/cli/argparser.py:400
+#, python-format
+msgid "Gramps: no such config setting: '%s'"
+msgstr "Gramps：没有此配置设定：’%s’"
+
+#: ../gramps/cli/argparser.py:493
+msgid "Error parsing the arguments"
+msgstr "解析参数错误"
+
+#: ../gramps/cli/clidbman.py:72 ../gramps/cli/clidbman.py:171
+#: ../gramps/cli/clidbman.py:173 ../gramps/gui/clipboard.py:207
+#: ../gramps/gui/clipboard.py:208 ../gramps/gui/plug/_windows.py:1504
+msgid "Unavailable"
+msgstr "无效"
+
+#: ../gramps/cli/clidbman.py:85
+#, python-format
+msgid ""
+"ERROR: %(title)s \n"
+"       %(message)s"
+msgstr ""
+"错误：%(title)s \n"
+"       %(message)s"
+
 #: ../gramps/cli/clidbman.py:177 ../gramps/gen/lib/media.py:151
 #: ../gramps/gen/lib/url.py:93
 #: ../gramps/gui/editors/displaytabs/webembedlist.py:66
@@ -99,6 +560,110 @@ msgstr "成员"
 #: ../gramps/plugins/view/mediaview.py:102
 msgid "Path"
 msgstr "路径"
+
+#: ../gramps/cli/clidbman.py:178 ../gramps/gen/plug/_pluginreg.py:130
+msgid "Database"
+msgstr "数据库"
+
+#: ../gramps/cli/clidbman.py:179 ../gramps/gui/dbman.py:433
+msgid "Last accessed"
+msgstr "上次修订时间"
+
+#: ../gramps/cli/clidbman.py:180
+msgid "Locked?"
+msgstr "被锁定？"
+
+#: ../gramps/cli/clidbman.py:215
+#, python-format
+msgid "Family Tree \"%s\":"
+msgstr "家谱 \"%s\"："
+
+#. Translators: needed for French, ignore otherwise
+#. Translators: for French, else ignore
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/cli/clidbman.py:221 ../gramps/gen/plug/report/utils.py:186
+#: ../gramps/gui/editors/editattribute.py:139
+#: ../gramps/gui/editors/editname.py:340 ../gramps/gui/plug/_windows.py:1709
+#: ../gramps/gui/plug/_windows.py:2153
+#: ../gramps/plugins/gramplet/whatsnext.py:494
+#: ../gramps/plugins/textreport/birthdayreport.py:212
+#: ../gramps/plugins/textreport/birthdayreport.py:217
+#: ../gramps/plugins/textreport/detancestralreport.py:503
+#: ../gramps/plugins/textreport/detdescendantreport.py:539
+#: ../gramps/plugins/textreport/familygroup.py:148
+#: ../gramps/plugins/textreport/indivcomplete.py:945
+#: ../gramps/plugins/textreport/indivcomplete.py:988
+#: ../gramps/plugins/textreport/indivcomplete.py:1063
+#: ../gramps/plugins/textreport/placereport.py:192
+#: ../gramps/plugins/webreport/basepage.py:1084
+#: ../gramps/plugins/webreport/basepage.py:3058
+#: ../gramps/plugins/webreport/basepage.py:3112
+#, python-format
+msgid "%(str1)s: %(str2)s"
+msgstr "%(str1)s：%(str2)s"
+
+#: ../gramps/cli/clidbman.py:314
+#, python-format
+msgid "Starting Import, %s"
+msgstr "开始导入, %s"
+
+#: ../gramps/cli/clidbman.py:320
+msgid "Import finished..."
+msgstr "导入完成..."
+
+#: ../gramps/cli/clidbman.py:405 ../gramps/plugins/importer/importcsv.py:536
+msgid "Importing data..."
+msgstr "导入数据中..."
+
+#: ../gramps/cli/clidbman.py:465
+msgid "Remove family tree warning"
+msgstr "移除家谱警告"
+
+#: ../gramps/cli/clidbman.py:466
+#, python-format
+msgid ""
+"Are you sure you want to remove the family tree named\n"
+"\"%s\"?"
+msgstr ""
+"您确定要删除名称为 %s 的\n"
+"家谱吗？"
+
+#: ../gramps/cli/clidbman.py:478 ../gramps/gui/dbman.py:790
+msgid "Could not delete Family Tree"
+msgstr "无法删除家谱"
+
+#: ../gramps/cli/clidbman.py:491
+msgid "Could not rename Family Tree"
+msgstr "无法重命名家谱"
+
+#: ../gramps/cli/clidbman.py:527
+#, python-format
+msgid ""
+"\n"
+"ERROR: Wrong database path in Edit Menu->Preferences.\n"
+"Open preferences and set correct database path.\n"
+"\n"
+"Details: Could not make database directory:\n"
+"    %s\n"
+"\n"
+msgstr ""
+"\n"
+"错误：编辑 菜单->偏好设置中的数据库路径有误。\n"
+"打开偏好设置设定正确的数据库路径。\n"
+"\n"
+"详情：无法创建数据库目录：\n"
+"    %s\n"
+"\n"
+
+#: ../gramps/cli/clidbman.py:584 ../gramps/gui/configure.py:2327
+#: ../gramps/gui/plug/_windows.py:779
+msgid "Never"
+msgstr "从不"
+
+#: ../gramps/cli/clidbman.py:601
+#, python-format
+msgid "Locked by %s"
+msgstr "被 %s 锁定"
 
 #: ../gramps/cli/clidbman.py:603 ../gramps/gen/lib/attrtype.py:73
 #: ../gramps/gen/lib/childreftype.py:79 ../gramps/gen/lib/eventroletype.py:70
@@ -179,6 +744,175 @@ msgstr "路径"
 msgid "Unknown"
 msgstr "未知"
 
+#: ../gramps/cli/grampscli.py:85
+#, python-format
+msgid "WARNING: %s"
+msgstr "警告：%s"
+
+#: ../gramps/cli/grampscli.py:92 ../gramps/cli/grampscli.py:246
+#, python-format
+msgid "ERROR: %s"
+msgstr "错误：%s"
+
+#: ../gramps/cli/grampscli.py:106 ../gramps/cli/user.py:218
+#: ../gramps/gui/dialog.py:316
+msgid "Low level database corruption detected"
+msgstr "侦测到低层数据库损坏"
+
+#: ../gramps/cli/grampscli.py:109 ../gramps/cli/user.py:220
+#: ../gramps/gui/dialog.py:318
+msgid ""
+"Gramps has detected a problem in the underlying database. This can sometimes "
+"be repaired from the Family Tree Manager. Select the database and click on "
+"the Repair button"
+msgstr ""
+"Gramps 检测到当前数据库中存在问题。问题有时可以从“家谱管理器”中进行修复。选择"
+"“数据库”并点击“修复”按钮"
+
+#: ../gramps/cli/grampscli.py:158 ../gramps/gui/dbloader.py:164
+msgid "Read only database"
+msgstr "只读数据库"
+
+#: ../gramps/cli/grampscli.py:159 ../gramps/gui/dbloader.py:165
+#: ../gramps/gui/dbloader.py:509
+msgid "You do not have write access to the selected file."
+msgstr "您没有写入该文档的权限。"
+
+#: ../gramps/cli/grampscli.py:197 ../gramps/gui/dbloader.py:237
+#: ../gramps/gui/dbloader.py:240 ../gramps/gui/dbloader.py:243
+msgid "Cannot open database"
+msgstr "无法打开数据库"
+
+#: ../gramps/cli/grampscli.py:200 ../gramps/gui/dbloader.py:246
+#: ../gramps/gui/dbloader.py:460
+#, python-format
+msgid "Could not open file: %s"
+msgstr "无法打开文件: %s"
+
+#: ../gramps/cli/grampscli.py:259
+msgid "Could not load a recent Family Tree."
+msgstr "无法载入最近打开的家谱。"
+
+#: ../gramps/cli/grampscli.py:260
+msgid "Family Tree does not exist, as it has been deleted."
+msgstr "家谱不存在，可能已经被删除。"
+
+#: ../gramps/cli/grampscli.py:266
+msgid "The database is locked."
+msgstr "数据库被锁定。"
+
+#: ../gramps/cli/grampscli.py:268
+msgid ""
+"Use the --force-unlock option if you are sure that the database is not in "
+"use."
+msgstr "如果您肯定没有人正在使用该数据库，可以使用 --force-unlock 选项解锁。"
+
+#: ../gramps/cli/grampscli.py:347
+#, python-format
+msgid "Error encountered: %s"
+msgstr "遇到错误：%s"
+
+#: ../gramps/cli/grampscli.py:349 ../gramps/cli/grampscli.py:356
+#, python-format
+msgid "  Details: %s"
+msgstr "  详细内容: %s"
+
+#: ../gramps/cli/grampscli.py:354
+#, python-format
+msgid "Error encountered in argument parsing: %s"
+msgstr "解析参数时遇到错误：%s"
+
+#: ../gramps/cli/plug/__init__.py:197
+msgid "ERROR: Please specify a person"
+msgstr "错误：请指定一个人员"
+
+#: ../gramps/cli/plug/__init__.py:221
+msgid "ERROR: Please specify a family"
+msgstr "错误：请指定一个家庭"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "=filename"
+msgstr "=文件名"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "Output file name. MANDATORY"
+msgstr "输出文件名。（必须提供）"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "=format"
+msgstr "=格式"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "Output file format."
+msgstr "输出文件格式。"
+
+#: ../gramps/cli/plug/__init__.py:324 ../gramps/cli/plug/__init__.py:325
+msgid "=name"
+msgstr "=名称"
+
+#: ../gramps/cli/plug/__init__.py:324
+msgid "Style name."
+msgstr "样式名称。"
+
+#: ../gramps/cli/plug/__init__.py:325
+msgid "Paper size name."
+msgstr "纸张尺寸名称。"
+
+#: ../gramps/cli/plug/__init__.py:326 ../gramps/cli/plug/__init__.py:327
+#: ../gramps/cli/plug/__init__.py:328 ../gramps/cli/plug/__init__.py:329
+#: ../gramps/cli/plug/__init__.py:330
+msgid "=number"
+msgstr "=编号"
+
+#: ../gramps/cli/plug/__init__.py:326
+#, fuzzy
+msgid "Paper orientation number."
+msgstr "纸张方向编号。"
+
+#: ../gramps/cli/plug/__init__.py:327
+msgid "Left paper margin"
+msgstr "纸张左边界"
+
+#: ../gramps/cli/plug/__init__.py:327 ../gramps/cli/plug/__init__.py:328
+#: ../gramps/cli/plug/__init__.py:329 ../gramps/cli/plug/__init__.py:330
+msgid "Size in cm"
+msgstr "尺寸（厘米）"
+
+#: ../gramps/cli/plug/__init__.py:328
+msgid "Right paper margin"
+msgstr "纸张右边界"
+
+#: ../gramps/cli/plug/__init__.py:329
+msgid "Top paper margin"
+msgstr "纸张上边界"
+
+#: ../gramps/cli/plug/__init__.py:330
+msgid "Bottom paper margin"
+msgstr "纸张下边界"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "=css filename"
+msgstr "=css 文件名"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "CSS filename to use, html format only"
+msgstr "要使用的 CSS 文件名，仅可用 html 格式"
+
+#. Translators: needed for French, Hebrew and Arabic
+#: ../gramps/cli/plug/__init__.py:446
+#, python-format
+msgid "%(id)s:\t%(father)s, %(mother)s"
+msgstr "%(id)s:\t%(father)s，%(mother)s"
+
+#: ../gramps/cli/plug/__init__.py:494
+#, python-format
+msgid "Unknown option: %s"
+msgstr "未知选项：%s"
+
+#: ../gramps/cli/plug/__init__.py:496 ../gramps/cli/plug/__init__.py:601
+msgid "   Valid options are:"
+msgstr "   有效选项为："
+
 #. Translators: needed for Arabic, ignore otherwise
 #: ../gramps/cli/plug/__init__.py:497 ../gramps/cli/plug/__init__.py:602
 #: ../gramps/gen/lib/date.py:479 ../gramps/gen/lib/date.py:490
@@ -201,6 +935,81 @@ msgstr "未知"
 #: ../gramps/plugins/textreport/placereport.py:202
 msgid ", "
 msgstr ""
+
+#: ../gramps/cli/plug/__init__.py:502 ../gramps/cli/plug/__init__.py:607
+#: ../gramps/cli/plug/__init__.py:690
+#, python-format
+msgid "   Use '%(donottranslate)s' to see description and acceptable values"
+msgstr "   使用 ‘%(donottranslate)s’ 查看描述和可用值"
+
+#: ../gramps/cli/plug/__init__.py:568
+#, python-format
+msgid ""
+"Ignoring '%(notranslate1)s=%(notranslate2)s' and using "
+"'%(notranslate1)s=%(notranslate3)s'."
+msgstr ""
+"忽略 ‘%(notranslate1)s=%(notranslate2)s’ 并使用 "
+"‘%(notranslate1)s=%(notranslate3)s’。"
+
+#: ../gramps/cli/plug/__init__.py:579
+#, python-format
+msgid "Use '%(notranslate)s' to see valid values."
+msgstr "用 ‘%(notranslate)s’ 查看有效值。"
+
+#: ../gramps/cli/plug/__init__.py:599
+#: ../gramps/gen/plug/report/stdoptions.py:333
+#, python-format
+msgid "Ignoring unknown option: %s"
+msgstr "忽略未知选项：%s"
+
+#: ../gramps/cli/plug/__init__.py:678
+msgid "   Available options:"
+msgstr "   可用选项："
+
+#: ../gramps/cli/plug/__init__.py:686
+msgid "(no help available)"
+msgstr "（无可用帮助）"
+
+#: ../gramps/cli/plug/__init__.py:698
+msgid "   Available values are:"
+msgstr "   可用值为："
+
+#: ../gramps/cli/plug/__init__.py:711
+#, python-format
+msgid ""
+"option '%(optionname)s' not valid. Use '%(donottranslate)s' to see all valid "
+"options."
+msgstr ""
+"选项 ‘%(optionname)s’ 无效。使用 ‘%(donottranslate)s’ 查看全部有效选项。"
+
+#: ../gramps/cli/plug/__init__.py:729
+msgid "Failed to write report. "
+msgstr "写报告失败. "
+
+#: ../gramps/cli/plug/__init__.py:904
+#, python-format
+msgid "Failed to make '%s' report."
+msgstr "创建 ‘%s’ 报告失败。"
+
+#: ../gramps/cli/user.py:240 ../gramps/gui/dialog.py:297
+msgid "Error detected in database"
+msgstr "数据库中探测到一个错误"
+
+#: ../gramps/cli/user.py:242 ../gramps/gui/dialog.py:299
+#, python-format
+msgid ""
+"Gramps has detected an error in the database. This can usually be resolved "
+"by running the \"Check and Repair Database\" tool.\n"
+"\n"
+"If this problem continues to exist after running this tool, please file a "
+"bug report at %(gramps_bugtracker_url)s\n"
+"\n"
+msgstr ""
+"Gramps 检测到数据库的一个错误。这通常可通过运行“检查和修复数据库”工具来解"
+"决。\n"
+"\n"
+"如果运行工具后问题依然存在，请到 %(gramps_bugtracker_url)s提交错误报告。\n"
+"\n"
 
 # yīyuè
 #. Translators: see

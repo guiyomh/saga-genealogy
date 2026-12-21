@@ -90,6 +90,485 @@ msgstr "Henkilöt"
 msgid "Person"
 msgstr "Henkilö"
 
+#: ../gramps/cli/arghandler.py:232
+#, python-format
+msgid ""
+"Error: Family Tree '%s' already exists.\n"
+"The '-C' option cannot be used."
+msgstr ""
+"Virhe: Sukupuu '%s' löytyy jo.\n"
+"'-C' valintaa ei voi käyttää."
+
+#: ../gramps/cli/arghandler.py:247
+#, python-format
+msgid ""
+"Error: Input Family Tree \"%s\" does not exist.\n"
+"If GEDCOM, Gramps-xml or grdb, use the -i option to import into a Family "
+"Tree instead."
+msgstr ""
+"Virhe: Syötettävää \"%s\" sukupuuta ei ole vielä olemassa.\n"
+"Jos tuot GEDCOM, Gramps-xml tai grdb tiedostoa, käytä tuonnissa sen sijaan "
+"-i valintaa."
+
+#: ../gramps/cli/arghandler.py:263
+#, python-format
+msgid "Error: Import file %s not found."
+msgstr "Virhe: Tuotavaa tiedostoa %s ei löytynyt."
+
+#: ../gramps/cli/arghandler.py:283
+#, python-format
+msgid "Error: Unrecognized type: \"%(format)s\" for import file: %(filename)s"
+msgstr ""
+"Virhe: Tunnistamaton tyyppi: \"%(format)s\" tuotaessa tiedostoa: %(filename)s"
+
+#: ../gramps/cli/arghandler.py:306
+#, python-format
+msgid ""
+"WARNING: Output file already exists!\n"
+"WARNING: It will be overwritten:\n"
+"   %s"
+msgstr ""
+"VAROITUS: Tulostustiedosto löytyy jo!\n"
+"VAROITUS: Se korvataan uudella:\n"
+"   %s"
+
+#: ../gramps/cli/arghandler.py:312
+msgid "OK to overwrite?"
+msgstr "Onko korvaaminen OK?"
+
+#: ../gramps/cli/arghandler.py:314 ../gramps/cli/arghandler.py:316
+#: ../gramps/cli/clidbman.py:468
+msgid "yes"
+msgstr "kyllä"
+
+#: ../gramps/cli/arghandler.py:315 ../gramps/cli/clidbman.py:469
+#: ../gramps/cli/clidbman.py:470
+msgid "no"
+msgstr "ei"
+
+#: ../gramps/cli/arghandler.py:319
+#, python-format
+msgid "Will overwrite the existing file: %s"
+msgstr "Korvaa aiemman tiedoston: %s"
+
+#: ../gramps/cli/arghandler.py:338
+#, python-format
+msgid "ERROR: Unrecognized format for export file %s"
+msgstr "VIRHE: Tuotavan tiedoston %s tyyppi tuntematon"
+
+#: ../gramps/cli/arghandler.py:402 ../gramps/gen/plug/utils.py:373
+#, python-format
+msgid "Error: cannot open '%s'"
+msgstr "Virhe: ei voi avata ”%s”"
+
+#: ../gramps/cli/arghandler.py:421
+msgid "List of known Family Trees in your database path\n"
+msgstr "Tietokantapolussasi olevien sukupuiden luettelo\n"
+
+#: ../gramps/cli/arghandler.py:433
+#, python-format
+msgid "%(full_DB_path)s with name \"%(f_t_name)s\""
+msgstr "%(full_DB_path)s nimeltään \"%(f_t_name)s\""
+
+#: ../gramps/cli/arghandler.py:451 ../gramps/cli/clidbman.py:196
+msgid "Gramps Family Trees:"
+msgstr "Gramps-sukupuut:"
+
+#: ../gramps/cli/arghandler.py:457 ../gramps/cli/arghandler.py:459
+#: ../gramps/cli/arghandler.py:463 ../gramps/cli/arghandler.py:465
+#: ../gramps/cli/arghandler.py:467 ../gramps/cli/clidbman.py:69
+#: ../gramps/cli/clidbman.py:176 ../gramps/cli/clidbman.py:215
+#: ../gramps/gui/clipboard.py:926 ../gramps/gui/configure.py:2382
+msgid "Family Tree"
+msgstr "Sukupuu"
+
+#. Translators: used in French+Russian, ignore otherwise
+#: ../gramps/cli/arghandler.py:465 ../gramps/cli/arghandler.py:469
+#: ../gramps/plugins/cite/legacy.py:90
+#, python-format
+msgid "\"%s\""
+msgstr "\"%s\""
+
+#: ../gramps/cli/arghandler.py:477
+#, python-format
+msgid "Performing action: %s."
+msgstr "Suorittaa toimintoa: %s."
+
+#: ../gramps/cli/arghandler.py:479 ../gramps/gen/plug/report/stdoptions.py:337
+#, python-format
+msgid "Using options string: %s"
+msgstr "Käyttää valittua merkkijonoa: %s"
+
+#: ../gramps/cli/arghandler.py:484
+#, python-format
+msgid "Exporting: file %(filename)s, format %(format)s."
+msgstr "Viedään: tiedosto %(filename)s, muodossa %(format)s."
+
+#: ../gramps/cli/arghandler.py:495
+msgid "Cleaning up."
+msgstr "Siivotaan."
+
+#: ../gramps/cli/arghandler.py:532
+msgid "Created empty Family Tree successfully"
+msgstr "Tyhjä sukupuu luotu onnistuneesti"
+
+#: ../gramps/cli/arghandler.py:535 ../gramps/cli/arghandler.py:562
+msgid "Error opening the file."
+msgstr "Virhe tiedoston avauksessa."
+
+#: ../gramps/cli/arghandler.py:536 ../gramps/cli/arghandler.py:563
+msgid "Exiting..."
+msgstr "Lopettamassa..."
+
+#: ../gramps/cli/arghandler.py:540
+#, python-format
+msgid "Importing: file %(filename)s, format %(format)s."
+msgstr "Tuodaan: tiedosto %(filename)s, muotoa %(format)s."
+
+#: ../gramps/cli/arghandler.py:560
+msgid "Opened successfully!"
+msgstr "Avattu onnistuneesti!"
+
+#: ../gramps/cli/arghandler.py:575
+#, python-format
+msgid "  Info: %s"
+msgstr "  Tiedot: %s"
+
+#: ../gramps/cli/arghandler.py:575
+msgid "Database is locked, cannot open it!"
+msgstr "Sukupuu on lukittu, avaus ei onnistu!"
+
+#: ../gramps/cli/arghandler.py:580
+msgid "Database needs recovery, cannot open it!"
+msgstr "Tietokanta pitää palauttaa (recovery), sitä ei voi avata!"
+
+#: ../gramps/cli/arghandler.py:583
+msgid "Database backend unavailable, cannot open it!"
+msgstr "Tietokantaohjelmisto ei ole käytettävissä, sukupuuta ei voi avata!"
+
+#: ../gramps/cli/arghandler.py:634 ../gramps/cli/arghandler.py:691
+#: ../gramps/cli/arghandler.py:739
+msgid "Ignoring invalid options string."
+msgstr "Virheellinen merkkijono valinta ohitetaan."
+
+#: ../gramps/cli/arghandler.py:663
+msgid "Unknown report name."
+msgstr "Raportin nimi tuntematon."
+
+#: ../gramps/cli/arghandler.py:666
+#, python-format
+msgid "Report name not given. Please use one of %(donottranslate)s=reportname"
+msgstr ""
+"Raportin nimeä ei annettu. Käytä jotain näistä %(donottranslate)s=reportname"
+
+#: ../gramps/cli/arghandler.py:670 ../gramps/cli/arghandler.py:722
+#: ../gramps/cli/arghandler.py:759
+#, python-format
+msgid ""
+"%s\n"
+" Available names are:"
+msgstr ""
+"%s\n"
+" Saatavilla olevat nimet ovat:"
+
+#: ../gramps/cli/arghandler.py:715
+msgid "Unknown tool name."
+msgstr "Työkalun nimi tuntematon."
+
+#: ../gramps/cli/arghandler.py:718
+#, python-format
+msgid "Tool name not given. Please use one of %(donottranslate)s=toolname."
+msgstr ""
+"Työkalun nimi puuttuu. Käytä jotain näistä %(donottranslate)s=toolname."
+
+#: ../gramps/cli/arghandler.py:752
+msgid "Unknown book name."
+msgstr "Tuntematon kirjan nimi."
+
+#: ../gramps/cli/arghandler.py:755
+#, python-format
+msgid "Book name not given. Please use one of %(donottranslate)s=bookname."
+msgstr "Kirjan nimi puuttuu. Käytä jotain näistä %(donottranslate)s=bookname."
+
+#: ../gramps/cli/arghandler.py:764
+#, python-format
+msgid "Unknown action: %s."
+msgstr "Toimenpide tuntematon: %s."
+
+#: ../gramps/cli/argparser.py:65
+msgid ""
+"\n"
+"Usage: gramps [OPTION...]\n"
+"  --load-modules=MODULE1,MODULE2,...     Dynamic modules to load\n"
+"\n"
+"Help options\n"
+"  -?, --help                             Show this help message\n"
+"  --usage                                Display brief usage message\n"
+"\n"
+"Application options\n"
+"  -O, --open=FAMILY_TREE                 Open Family Tree\n"
+"  -U, --username=USERNAME                Database username\n"
+"  -P, --password=PASSWORD                Database password\n"
+"  -C, --create=FAMILY_TREE               Create on open if new Family Tree\n"
+"  -i, --import=FILENAME                  Import file\n"
+"  -e, --export=FILENAME                  Export file\n"
+"  -r, --remove=FAMILY_TREE_PATTERN       Remove matching Family Tree(s) (use "
+"regular expressions)\n"
+"  -f, --format=FORMAT                    Specify Family Tree format\n"
+"  -a, --action=ACTION                    Specify action\n"
+"  -p, --options=OPTIONS_STRING           Specify options\n"
+"  -d, --debug=LOGGER_NAME                Enable debug logs\n"
+"  -l [FAMILY_TREE_PATTERN...]            List Family Trees\n"
+"  -L [FAMILY_TREE_PATTERN...]            List Family Trees in Detail\n"
+"  -t [FAMILY_TREE_PATTERN...]            List Family Trees, tab delimited\n"
+"  -u, --force-unlock                     Force unlock of Family Tree\n"
+"  -s, --show                             Show config settings\n"
+"  -c, --config=[config.setting[:value]]  Set config setting(s) and start "
+"Gramps\n"
+"  -y, --yes                              Don't ask to confirm dangerous "
+"actions (non-GUI mode only)\n"
+"  -q, --quiet                            Suppress progress indication output "
+"(non-GUI mode only)\n"
+"  -v, --version                          Show versions\n"
+"  -S, --safe                             Start Gramps in 'Safe mode'\n"
+"                                          (temporarily use default "
+"settings)\n"
+"  -D, --default=[APXFE]                  Reset settings to default;\n"
+"                 A - addons are cleared\n"
+"                 P - Preferences to default\n"
+"                 X - Books are cleared, reports and tool settings to "
+"default\n"
+"                 F - filters are cleared\n"
+"                 E - Everything is set to default or cleared\n"
+msgstr ""
+"\n"
+"Käyttö: gramps [OPTION...]\n"
+"  --load-modules=MODULE1,MODULE2,...     Dynaamiset moduulit ladattavaksi\n"
+"\n"
+"Ohjeiden optiot\n"
+"  -?, --help                             Näytä tämä ohjeilmoitus\n"
+"  --usage                                Näytä lyhyt käyttöviesti\n"
+"\n"
+"Sovelluksen optiot\n"
+"  -O, --open=FAMILY_TREE                 Avaa sukupuu\n"
+"  -U, --username=USERNAME                Tietokannan käyttäjätunnus\n"
+"  -P, --password=PASSWORD                Tietokannan salasana\n"
+"  -C, --create=FAMILY_TREE               Luo avatessa jos uusi sukupuu\n"
+"  -i, --import=FILENAME                  Tuo tiedosto\n"
+"  -e, --export=FILENAME                  Vie tiedosto\n"
+"  -r, --remove=FAMILY_TREE_PATTERN       Poista vastaava Sukupuu(t)(käytä "
+"säännöllisiä lausekkeita)\n"
+"  -f, --format=FORMAT                    Määritä sukupuun muoto\n"
+"  -a, --action=ACTION                    Määritä toiminto\n"
+"  -p, --option=OPTIONS_STRING            Määritä optiot\n"
+"  -d, --debug=LOGGER_NAME                Virheenkorjaus lokit käyttöön\n"
+"  -l  [FAMILY_TREE_PATTERN...]           Listaa sukupuut\n"
+"  -L  [FAMILY_TREE_PATTERN...]           Listaa sukupuut tarkemmilla "
+"tiedoilla\n"
+"  -t  [FAMILY_TREE_PATTERN...]           Listaa sukupuut, sarkainerotettuna\n"
+"  -u, --force-unlock                     Pakota sukupuu avautumaan\n"
+"  -s, --show                             Näytä asetukset\n"
+"  -c, --config=[config.setting[:value]]  Anna asetukset ja käynnistä Gramps\n"
+"  -y, --yes                              Älä kysy vahvistusta, vaarallisia "
+"toimia (non-GUI tilassa)\n"
+"  -q, --quiet                            Jätä pois edistys merkinnän lähtö "
+"(non-GUI tila)\n"
+"  -v, --version                          Näytä versiot\n"
+"  -S, --safe                             Käynnistä Gramps "
+"'vikasietotilassa'\n"
+"                                          (käytetään oletusasetuksia "
+"tilapäisesti)\n"
+"  -D, --default=[APXFE]                  Palauta oletusasetukset;\n"
+"                 A - laajennukset poistetaan\n"
+"                 P - Oletusasetukset\n"
+"                 X - Kirjat poistetaan, raportit ja työkaluasetukset "
+"oletusarvoiksi\n"
+"                 F - suodattimet poistetaan\n"
+"                 E - Kaikki on asetettu oletusarvoon tai tyhjennetty\n"
+
+#: ../gramps/cli/argparser.py:104
+msgid ""
+"\n"
+"Example of usage of Gramps command line interface\n"
+"\n"
+"1. To import four databases (whose formats can be determined from their "
+"names)\n"
+"and then check the resulting database for errors, one may type:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps -i file4.wft -a tool -p "
+"name=check.\n"
+"\n"
+"2. To explicitly specify the formats in the above example, append filenames "
+"with appropriate -f options:\n"
+"gramps -i file1.ged -f gedcom -i file2.gpkg -f gramps-pkg -i ~/db3.gramps -f "
+"gramps -i file4.wft -f wft -a tool -p name=check.\n"
+"\n"
+"3. To record the database resulting from all imports, supply -e flag\n"
+"(use -f if the filename does not allow Gramps to guess the format):\n"
+"gramps -i file1.ged -i file2.gpkg -e ~/new-package -f gramps-pkg\n"
+"\n"
+"4. To save any error messages of the above example into files outfile and "
+"errfile, run:\n"
+"gramps -i file1.ged -i file2.dpkg -e ~/new-package -f gramps-pkg >outfile "
+"2>errfile\n"
+"\n"
+"5. To import three databases and start interactive Gramps session with the "
+"result:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps\n"
+"\n"
+"6. To open a database and, based on that data, generate timeline report in "
+"PDF format\n"
+"putting the output into the my_timeline.pdf file:\n"
+"gramps -O 'Family Tree 1' -a report -p "
+"name=timeline,off=pdf,of=my_timeline.pdf\n"
+"\n"
+"7. To generate a summary of a database:\n"
+"gramps -O 'Family Tree 1' -a report -p name=summary\n"
+"\n"
+"8. Listing report options\n"
+"Use the name=timeline,show=all to find out about all available options for "
+"the timeline report.\n"
+"To find out details of a particular option, use show=option_name , e.g. "
+"name=timeline,show=off string.\n"
+"To learn about available report names, use name=show string.\n"
+"\n"
+"9. To convert a Family Tree on the fly to a .gramps xml file:\n"
+"gramps -O 'Family Tree 1' -e output.gramps -f gramps\n"
+"\n"
+"10. To generate a web site into an other locale (in german):\n"
+"LANGUAGE=de_DE; LANG=de_DE.UTF-8 gramps -O 'Family Tree 1' -a report -p "
+"name=navwebpage,target=/../de\n"
+"\n"
+"11. Finally, to start normal interactive session type:\n"
+"gramps\n"
+"\n"
+"Note: These examples are for bash shell.\n"
+"Syntax may be different for other shells and for Windows.\n"
+msgstr ""
+"\n"
+"Esimerkki komentorivin käyttämisestä Grampsissa\n"
+"\n"
+"1. Neljän tiedoston (joiden muoto ilmenee niiden nimistä) tuomiseksi\n"
+"ja syntyneen tietokannan virheiden tarkastamiseksi voidaan kirjoittaa:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.Gramps -i file4.wft -a tool -p "
+"name=check.\n"
+"\n"
+"2. Tiedostomuodot lisätään yo. esimerkissä suoraan tiedostonimiin -f "
+"optioilla:\n"
+"Gramps -i file1.ged -f GEDCOM -i file2.gpkg -f Gramps-pkg -i ~/db3.Gramps -f "
+"Gramps -i file4.wft -f wft -a tool -p name=check. \n"
+"\n"
+"3. Käytä -e flag määritettä antamaan kaikista tuonneista syntyvä tietokanta\n"
+"(käytä -f optiota, jos Gramps ei kykene päättelemään tiedoston nimestä "
+"tiedoston muotoa):\n"
+"Gramps -i file1.ged -i file2.gpkg -e ~/new-package -f Gramps-pkg\n"
+"\n"
+"4. Virheilmoitusten tallentamiseksi yo. esimerkissä tulostiedostoon(outfile) "
+"ja virhelokiin (errfile), aja:\n"
+"Gramps -i file1.ged -i file2.dpkg -e ~/new-package -f Gramps-pkg >outfile "
+"2>errfile\n"
+"\n"
+"5. Tuodaksesi kolme tietokantaa ja käynnistääksesi interaktiivinen Gramps "
+"istunnon tuloksella:\n"
+"Gramps -i file1.ged -i file2.gpkg -i ~/db3.Gramps\n"
+"\n"
+"6. Avataksesi sukupuun, ja tuottaaksesi sen datasta \"timeline\" raportin "
+"PDF muodossa\n"
+", jonka viet tulostiedostoon my_timeline.pdf file:\n"
+"gramps -O 'Family Tree 1' -a report -p "
+"name=timeline,off=pdf,of=my_timeline.pdf\n"
+"\n"
+"7. Tuottaaksesi yhteenvedon (summary) sukupuusta:\n"
+"gramps -O 'Family Tree 1' -a report -p name=summary\n"
+"\n"
+"8. Listataksesi raporttien optiot\n"
+"Käytä nimeä=timeline, näytä=all (kaikki) löytääksesi kaikki käytettävissä "
+"olevat timelime raportin optiot.\n"
+"Löytääksesi tietyn option yksityiskohdat käytä näytä=option_nimi, esim. "
+"nimi=timeline,näytä=off string.\n"
+"Käytettävissä olevien raporttien nimet saa selville, käytä name=show "
+"string.\n"
+"\n"
+"9. Sukupuun muunto lennosta Gramps xml muotoiseksi tiedostoksi:\n"
+"gramps -O 'Family Tree 1' -e output.gramps -f gramps\n"
+"\n"
+"10. Tuottaaksesi nettisivuston paikallisasetuksilla (local) (esim. "
+"saksaksi):\n"
+"LANGUAGE=de_DE; LANG=de_DE.UTF-8 Gramps -O 'Family Tree 1' -a report -p "
+"name=navwebpage,target=/../de\n"
+"\n"
+"11. Lopulta, avataksesi Grampsin normaaliin interaktiiviseen tilaan "
+"kirjoita:\n"
+"gramps\n"
+"\n"
+"Huomaa: Nämä esimerkit pätevät Linuxin oletuskomentotulkkiin.\n"
+"Muiden tulkkien ja Windowsin syntaksi voi olla erilainen.\n"
+
+#: ../gramps/cli/argparser.py:276
+#, python-format
+msgid "Trying to open: %s ..."
+msgstr "Yritän avata: %s ..."
+
+#: ../gramps/cli/argparser.py:321
+#, python-format
+msgid ""
+"WARNING: %(strerr)s (errno=%(errno)s):\n"
+"WARNING: %(name)s\n"
+msgstr ""
+"VAROITUS: %(strerr)s (errno=%(errno)s):\n"
+"VAROITUS: %(name)s\n"
+
+#: ../gramps/cli/argparser.py:331
+#, python-format
+msgid "Unknown action: %s. Ignoring."
+msgstr "Tuntematon toimenpide: %s. Jätetään huomiotta."
+
+#: ../gramps/cli/argparser.py:341
+msgid "setup debugging"
+msgstr "virheenhaun asetukset"
+
+#: ../gramps/cli/argparser.py:354
+#, python-format
+msgid "Gramps config settings from %s:"
+msgstr "Grampsin asetukset (config settings from) %s:"
+
+#: ../gramps/cli/argparser.py:372
+#, python-format
+msgid "Current Gramps config setting: %(name)s:%(value)s"
+msgstr "Grampsin nykyinen asetus (config setting): %(name)s:%(value)s"
+
+#: ../gramps/cli/argparser.py:378
+msgid "DEFAULT"
+msgstr "OLETUS"
+
+#: ../gramps/cli/argparser.py:387
+#, python-format
+msgid "    New Gramps config setting: %(name)s:%(value)s"
+msgstr "    Uusi Gramps-asetusmääritys: %(name)s:%(value)s"
+
+#: ../gramps/cli/argparser.py:400
+#, python-format
+msgid "Gramps: no such config setting: '%s'"
+msgstr "Gramps: tällaista asetusta (config setting) ei ole: '%s'"
+
+#: ../gramps/cli/argparser.py:493
+msgid "Error parsing the arguments"
+msgstr "Virhe argumenttien jäsentämisessä"
+
+#: ../gramps/cli/clidbman.py:72 ../gramps/cli/clidbman.py:171
+#: ../gramps/cli/clidbman.py:173 ../gramps/gui/clipboard.py:207
+#: ../gramps/gui/clipboard.py:208 ../gramps/gui/plug/_windows.py:1504
+msgid "Unavailable"
+msgstr "Ei saatavilla"
+
+#: ../gramps/cli/clidbman.py:85
+#, python-format
+msgid ""
+"ERROR: %(title)s \n"
+"       %(message)s"
+msgstr ""
+"VIRHE: %(title)s \n"
+"       %(message)s"
+
 #: ../gramps/cli/clidbman.py:177 ../gramps/gen/lib/media.py:151
 #: ../gramps/gen/lib/url.py:93
 #: ../gramps/gui/editors/displaytabs/webembedlist.py:66
@@ -100,6 +579,110 @@ msgstr "Henkilö"
 #: ../gramps/plugins/view/mediaview.py:102
 msgid "Path"
 msgstr "Polku"
+
+#: ../gramps/cli/clidbman.py:178 ../gramps/gen/plug/_pluginreg.py:130
+msgid "Database"
+msgstr "Tietokanta"
+
+#: ../gramps/cli/clidbman.py:179 ../gramps/gui/dbman.py:433
+msgid "Last accessed"
+msgstr "Käytetty viimeksi"
+
+#: ../gramps/cli/clidbman.py:180
+msgid "Locked?"
+msgstr "Lukittu?"
+
+#: ../gramps/cli/clidbman.py:215
+#, python-format
+msgid "Family Tree \"%s\":"
+msgstr "Sukupuu \"%s\":"
+
+#. Translators: needed for French, ignore otherwise
+#. Translators: for French, else ignore
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/cli/clidbman.py:221 ../gramps/gen/plug/report/utils.py:186
+#: ../gramps/gui/editors/editattribute.py:139
+#: ../gramps/gui/editors/editname.py:340 ../gramps/gui/plug/_windows.py:1709
+#: ../gramps/gui/plug/_windows.py:2153
+#: ../gramps/plugins/gramplet/whatsnext.py:494
+#: ../gramps/plugins/textreport/birthdayreport.py:212
+#: ../gramps/plugins/textreport/birthdayreport.py:217
+#: ../gramps/plugins/textreport/detancestralreport.py:503
+#: ../gramps/plugins/textreport/detdescendantreport.py:539
+#: ../gramps/plugins/textreport/familygroup.py:148
+#: ../gramps/plugins/textreport/indivcomplete.py:945
+#: ../gramps/plugins/textreport/indivcomplete.py:988
+#: ../gramps/plugins/textreport/indivcomplete.py:1063
+#: ../gramps/plugins/textreport/placereport.py:192
+#: ../gramps/plugins/webreport/basepage.py:1084
+#: ../gramps/plugins/webreport/basepage.py:3058
+#: ../gramps/plugins/webreport/basepage.py:3112
+#, python-format
+msgid "%(str1)s: %(str2)s"
+msgstr "%(str1)s: %(str2)s"
+
+#: ../gramps/cli/clidbman.py:314
+#, python-format
+msgid "Starting Import, %s"
+msgstr "Aloitetaan tuonti, %s"
+
+#: ../gramps/cli/clidbman.py:320
+msgid "Import finished..."
+msgstr "Tuonti valmis..."
+
+#: ../gramps/cli/clidbman.py:405 ../gramps/plugins/importer/importcsv.py:536
+msgid "Importing data..."
+msgstr "Tuodaan tietoja..."
+
+#: ../gramps/cli/clidbman.py:465
+msgid "Remove family tree warning"
+msgstr "Poista sukupuu varoitus"
+
+#: ../gramps/cli/clidbman.py:466
+#, python-format
+msgid ""
+"Are you sure you want to remove the family tree named\n"
+"\"%s\"?"
+msgstr ""
+"Oletko varma, että haluat poistaa sukupuun nimeltä\n"
+"\"%s\"?"
+
+#: ../gramps/cli/clidbman.py:478 ../gramps/gui/dbman.py:790
+msgid "Could not delete Family Tree"
+msgstr "Sukupuun poisto epäonnistui"
+
+#: ../gramps/cli/clidbman.py:491
+msgid "Could not rename Family Tree"
+msgstr "Sukupuun nimeäminen epäonnistui"
+
+#: ../gramps/cli/clidbman.py:527
+#, python-format
+msgid ""
+"\n"
+"ERROR: Wrong database path in Edit Menu->Preferences.\n"
+"Open preferences and set correct database path.\n"
+"\n"
+"Details: Could not make database directory:\n"
+"    %s\n"
+"\n"
+msgstr ""
+"\n"
+"VIRHE: Väärä tietokantapolku valinnassa Muokkaa->Asetukset.\n"
+"Avaa asetukset ja aseta oikea polku.\n"
+"\n"
+"Yksityiskohta: Tietokannan hakemiston luonti ei onnistunut:\n"
+"    %s\n"
+"\n"
+
+#: ../gramps/cli/clidbman.py:584 ../gramps/gui/configure.py:2327
+#: ../gramps/gui/plug/_windows.py:779
+msgid "Never"
+msgstr "Ei koskaan"
+
+#: ../gramps/cli/clidbman.py:601
+#, python-format
+msgid "Locked by %s"
+msgstr "Lukittu %s toimesta"
 
 #: ../gramps/cli/clidbman.py:603 ../gramps/gen/lib/attrtype.py:73
 #: ../gramps/gen/lib/childreftype.py:79 ../gramps/gen/lib/eventroletype.py:70
@@ -180,6 +763,177 @@ msgstr "Polku"
 msgid "Unknown"
 msgstr "Tuntematon"
 
+#: ../gramps/cli/grampscli.py:85
+#, python-format
+msgid "WARNING: %s"
+msgstr "VAROITUS: %s"
+
+#: ../gramps/cli/grampscli.py:92 ../gramps/cli/grampscli.py:246
+#, python-format
+msgid "ERROR: %s"
+msgstr "VIRHE: %s"
+
+#: ../gramps/cli/grampscli.py:106 ../gramps/cli/user.py:218
+#: ../gramps/gui/dialog.py:316
+msgid "Low level database corruption detected"
+msgstr "Tietokanta havaittu rikkoutuneeksi"
+
+#: ../gramps/cli/grampscli.py:109 ../gramps/cli/user.py:220
+#: ../gramps/gui/dialog.py:318
+msgid ""
+"Gramps has detected a problem in the underlying database. This can sometimes "
+"be repaired from the Family Tree Manager. Select the database and click on "
+"the Repair button"
+msgstr ""
+"Gramps on havainnut ongelman taustalla olevassa tietokannassa. Tämä voidaan "
+"joskus korjata sukupuun hallinnasta. Valitse tietokanta ja napsauta Korjaa-"
+"painiketta"
+
+#: ../gramps/cli/grampscli.py:158 ../gramps/gui/dbloader.py:164
+msgid "Read only database"
+msgstr "Tietokanta on kirjoitussuojattu"
+
+#: ../gramps/cli/grampscli.py:159 ../gramps/gui/dbloader.py:165
+#: ../gramps/gui/dbloader.py:509
+msgid "You do not have write access to the selected file."
+msgstr "Sinulla ei ole kirjoitusoikeutta valittuun tiedostoon."
+
+#: ../gramps/cli/grampscli.py:197 ../gramps/gui/dbloader.py:237
+#: ../gramps/gui/dbloader.py:240 ../gramps/gui/dbloader.py:243
+msgid "Cannot open database"
+msgstr "Tietokannan aukaisu ei onnistu"
+
+#: ../gramps/cli/grampscli.py:200 ../gramps/gui/dbloader.py:246
+#: ../gramps/gui/dbloader.py:460
+#, python-format
+msgid "Could not open file: %s"
+msgstr "Ei voitu avata tiedostoa: %s"
+
+#: ../gramps/cli/grampscli.py:259
+msgid "Could not load a recent Family Tree."
+msgstr "Sukupuun lataus ei onnistu."
+
+#: ../gramps/cli/grampscli.py:260
+msgid "Family Tree does not exist, as it has been deleted."
+msgstr "Sukupuuta ei ole olemassa, koska se on poistettu."
+
+#: ../gramps/cli/grampscli.py:266
+msgid "The database is locked."
+msgstr "Tietokanta on lukittu."
+
+#: ../gramps/cli/grampscli.py:268
+msgid ""
+"Use the --force-unlock option if you are sure that the database is not in "
+"use."
+msgstr ""
+"Käytä --force-unlock -valintaa jos olet varma, että tietokanta ei ole "
+"käytössä."
+
+#: ../gramps/cli/grampscli.py:347
+#, python-format
+msgid "Error encountered: %s"
+msgstr "Virhe kohdattu: %s"
+
+#: ../gramps/cli/grampscli.py:349 ../gramps/cli/grampscli.py:356
+#, python-format
+msgid "  Details: %s"
+msgstr "  Lisätiedot: %s"
+
+#: ../gramps/cli/grampscli.py:354
+#, python-format
+msgid "Error encountered in argument parsing: %s"
+msgstr "Argumenttien jäsentämisessä kohdattu virhe: %s"
+
+#: ../gramps/cli/plug/__init__.py:197
+msgid "ERROR: Please specify a person"
+msgstr "VIRHE: Määritä henkilö"
+
+#: ../gramps/cli/plug/__init__.py:221
+msgid "ERROR: Please specify a family"
+msgstr "VIRHE: Määritä perhe"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "=filename"
+msgstr "=tiedostonimi"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "Output file name. MANDATORY"
+msgstr "Tulostiedoston nimi. PAKOLLINEN"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "=format"
+msgstr "=muoto"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "Output file format."
+msgstr "Tulostiedoston muoto."
+
+#: ../gramps/cli/plug/__init__.py:324 ../gramps/cli/plug/__init__.py:325
+msgid "=name"
+msgstr "=nimi"
+
+#: ../gramps/cli/plug/__init__.py:324
+msgid "Style name."
+msgstr "Tyylin nimi."
+
+#: ../gramps/cli/plug/__init__.py:325
+msgid "Paper size name."
+msgstr "Paperinkoon nimi."
+
+#: ../gramps/cli/plug/__init__.py:326 ../gramps/cli/plug/__init__.py:327
+#: ../gramps/cli/plug/__init__.py:328 ../gramps/cli/plug/__init__.py:329
+#: ../gramps/cli/plug/__init__.py:330
+msgid "=number"
+msgstr "=numero"
+
+#: ../gramps/cli/plug/__init__.py:326
+msgid "Paper orientation number."
+msgstr "Paperin suunnan numero."
+
+#: ../gramps/cli/plug/__init__.py:327
+msgid "Left paper margin"
+msgstr "Paperin vasen reunus"
+
+#: ../gramps/cli/plug/__init__.py:327 ../gramps/cli/plug/__init__.py:328
+#: ../gramps/cli/plug/__init__.py:329 ../gramps/cli/plug/__init__.py:330
+msgid "Size in cm"
+msgstr "Koko senteissä"
+
+#: ../gramps/cli/plug/__init__.py:328
+msgid "Right paper margin"
+msgstr "Paperin oikea reunus"
+
+#: ../gramps/cli/plug/__init__.py:329
+msgid "Top paper margin"
+msgstr "Paperin yläreunus"
+
+#: ../gramps/cli/plug/__init__.py:330
+msgid "Bottom paper margin"
+msgstr "Paperin alareunus"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "=css filename"
+msgstr "=tyylitiedoston (css) nimi"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "CSS filename to use, html format only"
+msgstr "Käytettävä CSS-tiedostonimi, vain html-muoto"
+
+#. Translators: needed for French, Hebrew and Arabic
+#: ../gramps/cli/plug/__init__.py:446
+#, python-format
+msgid "%(id)s:\t%(father)s, %(mother)s"
+msgstr "%(id)s:\t%(father)s, %(mother)s"
+
+#: ../gramps/cli/plug/__init__.py:494
+#, python-format
+msgid "Unknown option: %s"
+msgstr "Tuntematon valinta: %s"
+
+#: ../gramps/cli/plug/__init__.py:496 ../gramps/cli/plug/__init__.py:601
+msgid "   Valid options are:"
+msgstr "   Käytettävissä olevat valinnat:"
+
 #. Translators: needed for Arabic, ignore otherwise
 #: ../gramps/cli/plug/__init__.py:497 ../gramps/cli/plug/__init__.py:602
 #: ../gramps/gen/lib/date.py:479 ../gramps/gen/lib/date.py:490
@@ -202,6 +956,83 @@ msgstr "Tuntematon"
 #: ../gramps/plugins/textreport/placereport.py:202
 msgid ", "
 msgstr ", "
+
+#: ../gramps/cli/plug/__init__.py:502 ../gramps/cli/plug/__init__.py:607
+#: ../gramps/cli/plug/__init__.py:690
+#, python-format
+msgid "   Use '%(donottranslate)s' to see description and acceptable values"
+msgstr "   Käytä '%(donottranslate)s' nähdäksesi kuvaus ja sallitut arvot"
+
+#: ../gramps/cli/plug/__init__.py:568
+#, python-format
+msgid ""
+"Ignoring '%(notranslate1)s=%(notranslate2)s' and using "
+"'%(notranslate1)s=%(notranslate3)s'."
+msgstr ""
+"Hylätään '%(notranslate1)s=%(notranslate2)s' ja käytetään "
+"'%(notranslate1)s=%(notranslate3)s'."
+
+#: ../gramps/cli/plug/__init__.py:579
+#, python-format
+msgid "Use '%(notranslate)s' to see valid values."
+msgstr "Käytä '%(notranslate)s' nähdäksesi sallitut arvot."
+
+#: ../gramps/cli/plug/__init__.py:599
+#: ../gramps/gen/plug/report/stdoptions.py:333
+#, python-format
+msgid "Ignoring unknown option: %s"
+msgstr "Ohitetaan tuntematon valinta: %s"
+
+#: ../gramps/cli/plug/__init__.py:678
+msgid "   Available options:"
+msgstr "   Käytettävissä olevat valinnat:"
+
+#: ../gramps/cli/plug/__init__.py:686
+msgid "(no help available)"
+msgstr "(ohjetta ei saatavilla)"
+
+#: ../gramps/cli/plug/__init__.py:698
+msgid "   Available values are:"
+msgstr "   Käytettävissä on arvot:"
+
+#: ../gramps/cli/plug/__init__.py:711
+#, python-format
+msgid ""
+"option '%(optionname)s' not valid. Use '%(donottranslate)s' to see all valid "
+"options."
+msgstr ""
+"valinta '%(optionname)s' ei ole oikea. Käytä '%(donottranslate)s' nähdäksesi "
+"kaikki käytettävissä olevat valinnat."
+
+#: ../gramps/cli/plug/__init__.py:729
+msgid "Failed to write report. "
+msgstr "Raportin kirjoitus epäonnistui. "
+
+#: ../gramps/cli/plug/__init__.py:904
+#, python-format
+msgid "Failed to make '%s' report."
+msgstr "Raportti '%s' epäonnistui."
+
+#: ../gramps/cli/user.py:240 ../gramps/gui/dialog.py:297
+msgid "Error detected in database"
+msgstr "Tietokannassa on havaittu virhe"
+
+#: ../gramps/cli/user.py:242 ../gramps/gui/dialog.py:299
+#, python-format
+msgid ""
+"Gramps has detected an error in the database. This can usually be resolved "
+"by running the \"Check and Repair Database\" tool.\n"
+"\n"
+"If this problem continues to exist after running this tool, please file a "
+"bug report at %(gramps_bugtracker_url)s\n"
+"\n"
+msgstr ""
+"Gramps on havainnut tietokannassa virheen. Yleensä sen saa korjattua "
+"ajamalla \"Tarkista ja korjaa tietokanta\"-työkalun.\n"
+"\n"
+"Jos ongelma ei korjaannu tällä työkalulla, kirjaa virheraportti osoitteessa "
+"%(gramps_bugtracker_url)s\n"
+"\n"
 
 # älä muuta
 #. Translators: see

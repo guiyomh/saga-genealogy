@@ -97,6 +97,498 @@ msgstr "Personas"
 msgid "Person"
 msgstr "Persona"
 
+#: ../gramps/cli/arghandler.py:232
+#, python-format
+msgid ""
+"Error: Family Tree '%s' already exists.\n"
+"The '-C' option cannot be used."
+msgstr ""
+"Error: el árbol genealógico «%s» ya existe.\n"
+"No puede usarse la opción «-C»."
+
+#: ../gramps/cli/arghandler.py:247
+#, python-format
+msgid ""
+"Error: Input Family Tree \"%s\" does not exist.\n"
+"If GEDCOM, Gramps-xml or grdb, use the -i option to import into a Family "
+"Tree instead."
+msgstr ""
+"Error: el árbol genealógico de entrada «%s» no existe.\n"
+"Si se trata de GEDCOM, Gramps-xml o grdb, utilice la opción -i para "
+"importarlo a un árbol genealógico."
+
+#: ../gramps/cli/arghandler.py:263
+#, python-format
+msgid "Error: Import file %s not found."
+msgstr "Error: no se encontró el archivo para importar %s."
+
+#: ../gramps/cli/arghandler.py:283
+#, python-format
+msgid "Error: Unrecognized type: \"%(format)s\" for import file: %(filename)s"
+msgstr ""
+"Error: tipo no reconocido: «%(format)s» para el archivo importado: "
+"%(filename)s"
+
+#: ../gramps/cli/arghandler.py:306
+#, python-format
+msgid ""
+"WARNING: Output file already exists!\n"
+"WARNING: It will be overwritten:\n"
+"   %s"
+msgstr ""
+"ATENCIÓN: el archivo de salida ya existe.\n"
+"ATENCIÓN: se sobrescribirá:\n"
+"   %s"
+
+#: ../gramps/cli/arghandler.py:312
+msgid "OK to overwrite?"
+msgstr "¿Está de acuerdo en sobrescribir?"
+
+#: ../gramps/cli/arghandler.py:314 ../gramps/cli/arghandler.py:316
+#: ../gramps/cli/clidbman.py:468
+msgid "yes"
+msgstr "sí"
+
+#: ../gramps/cli/arghandler.py:315 ../gramps/cli/clidbman.py:469
+#: ../gramps/cli/clidbman.py:470
+msgid "no"
+msgstr "no"
+
+#: ../gramps/cli/arghandler.py:319
+#, python-format
+msgid "Will overwrite the existing file: %s"
+msgstr "Se sobrescribirá el archivo existente: %s"
+
+#: ../gramps/cli/arghandler.py:338
+#, python-format
+msgid "ERROR: Unrecognized format for export file %s"
+msgstr "ERROR: Formato no reconocido para el archivo de exportación %s"
+
+#: ../gramps/cli/arghandler.py:402 ../gramps/gen/plug/utils.py:373
+#, python-format
+msgid "Error: cannot open '%s'"
+msgstr "Error: no se puede abrir «%s»"
+
+#: ../gramps/cli/arghandler.py:421
+msgid "List of known Family Trees in your database path\n"
+msgstr "Lista de árboles genealógicos conocidos en su ruta de base de datos\n"
+
+#: ../gramps/cli/arghandler.py:433
+#, python-format
+msgid "%(full_DB_path)s with name \"%(f_t_name)s\""
+msgstr "%(full_DB_path)s con nombre «%(f_t_name)s»"
+
+#: ../gramps/cli/arghandler.py:451 ../gramps/cli/clidbman.py:196
+msgid "Gramps Family Trees:"
+msgstr "Árboles genealógicos de Gramps:"
+
+#: ../gramps/cli/arghandler.py:457 ../gramps/cli/arghandler.py:459
+#: ../gramps/cli/arghandler.py:463 ../gramps/cli/arghandler.py:465
+#: ../gramps/cli/arghandler.py:467 ../gramps/cli/clidbman.py:69
+#: ../gramps/cli/clidbman.py:176 ../gramps/cli/clidbman.py:215
+#: ../gramps/gui/clipboard.py:926 ../gramps/gui/configure.py:2382
+msgid "Family Tree"
+msgstr "Árbol genealógico"
+
+#. Translators: used in French+Russian, ignore otherwise
+#: ../gramps/cli/arghandler.py:465 ../gramps/cli/arghandler.py:469
+#: ../gramps/plugins/cite/legacy.py:90
+#, python-format
+msgid "\"%s\""
+msgstr "«%s»"
+
+#: ../gramps/cli/arghandler.py:477
+#, python-format
+msgid "Performing action: %s."
+msgstr "Efectuando la acción: %s."
+
+#: ../gramps/cli/arghandler.py:479 ../gramps/gen/plug/report/stdoptions.py:337
+#, python-format
+msgid "Using options string: %s"
+msgstr "Usando la cadena de opciones: %s"
+
+#: ../gramps/cli/arghandler.py:484
+#, python-format
+msgid "Exporting: file %(filename)s, format %(format)s."
+msgstr "Exportando: archivo %(filename)s, formato %(format)s."
+
+#: ../gramps/cli/arghandler.py:495
+msgid "Cleaning up."
+msgstr "Limpiando."
+
+#: ../gramps/cli/arghandler.py:532
+msgid "Created empty Family Tree successfully"
+msgstr "Creado un árbol genealógico vacío con éxito"
+
+#: ../gramps/cli/arghandler.py:535 ../gramps/cli/arghandler.py:562
+msgid "Error opening the file."
+msgstr "Error al abrir el archivo."
+
+#: ../gramps/cli/arghandler.py:536 ../gramps/cli/arghandler.py:563
+msgid "Exiting..."
+msgstr "Saliendo..."
+
+#: ../gramps/cli/arghandler.py:540
+#, python-format
+msgid "Importing: file %(filename)s, format %(format)s."
+msgstr "Importando: archivo %(filename)s, formato %(format)s."
+
+#: ../gramps/cli/arghandler.py:560
+msgid "Opened successfully!"
+msgstr "Se abrió correctamente."
+
+#: ../gramps/cli/arghandler.py:575
+#, python-format
+msgid "  Info: %s"
+msgstr "  Información: %s"
+
+#: ../gramps/cli/arghandler.py:575
+msgid "Database is locked, cannot open it!"
+msgstr "La base de datos está bloqueada, ¡no pudo abrirse!"
+
+#: ../gramps/cli/arghandler.py:580
+msgid "Database needs recovery, cannot open it!"
+msgstr "La base de datos necesita recuperación, ¡no se pudo abrir!"
+
+#: ../gramps/cli/arghandler.py:583
+msgid "Database backend unavailable, cannot open it!"
+msgstr "La base de datos está bloqueada, ¡no pudo abrirse!"
+
+#: ../gramps/cli/arghandler.py:634 ../gramps/cli/arghandler.py:691
+#: ../gramps/cli/arghandler.py:739
+msgid "Ignoring invalid options string."
+msgstr "Se ignora la cadena de opciones no válida."
+
+#: ../gramps/cli/arghandler.py:663
+msgid "Unknown report name."
+msgstr "Nombre de informe desconocido."
+
+#: ../gramps/cli/arghandler.py:666
+#, python-format
+msgid "Report name not given. Please use one of %(donottranslate)s=reportname"
+msgstr ""
+"No se proporcionó el nombre del informe. Utilice uno de "
+"%(donottranslate)s=reportname"
+
+#: ../gramps/cli/arghandler.py:670 ../gramps/cli/arghandler.py:722
+#: ../gramps/cli/arghandler.py:759
+#, python-format
+msgid ""
+"%s\n"
+" Available names are:"
+msgstr ""
+"%s\n"
+" Los nombres disponibles son:"
+
+#: ../gramps/cli/arghandler.py:715
+msgid "Unknown tool name."
+msgstr "Nombre de herramienta desconocido."
+
+#: ../gramps/cli/arghandler.py:718
+#, python-format
+msgid "Tool name not given. Please use one of %(donottranslate)s=toolname."
+msgstr ""
+"No se proporcionó el nombre de la herramienta. Utilice uno de "
+"%(donottranslate)s=toolname."
+
+#: ../gramps/cli/arghandler.py:752
+msgid "Unknown book name."
+msgstr "Nombre de libro desconocido."
+
+#: ../gramps/cli/arghandler.py:755
+#, python-format
+msgid "Book name not given. Please use one of %(donottranslate)s=bookname."
+msgstr ""
+"No se proporcionó el nombre del libro. Utilice uno de "
+"%(donottranslate)s=bookname."
+
+#: ../gramps/cli/arghandler.py:764
+#, python-format
+msgid "Unknown action: %s."
+msgstr "Acción desconocida: %s."
+
+#: ../gramps/cli/argparser.py:65
+msgid ""
+"\n"
+"Usage: gramps [OPTION...]\n"
+"  --load-modules=MODULE1,MODULE2,...     Dynamic modules to load\n"
+"\n"
+"Help options\n"
+"  -?, --help                             Show this help message\n"
+"  --usage                                Display brief usage message\n"
+"\n"
+"Application options\n"
+"  -O, --open=FAMILY_TREE                 Open Family Tree\n"
+"  -U, --username=USERNAME                Database username\n"
+"  -P, --password=PASSWORD                Database password\n"
+"  -C, --create=FAMILY_TREE               Create on open if new Family Tree\n"
+"  -i, --import=FILENAME                  Import file\n"
+"  -e, --export=FILENAME                  Export file\n"
+"  -r, --remove=FAMILY_TREE_PATTERN       Remove matching Family Tree(s) (use "
+"regular expressions)\n"
+"  -f, --format=FORMAT                    Specify Family Tree format\n"
+"  -a, --action=ACTION                    Specify action\n"
+"  -p, --options=OPTIONS_STRING           Specify options\n"
+"  -d, --debug=LOGGER_NAME                Enable debug logs\n"
+"  -l [FAMILY_TREE_PATTERN...]            List Family Trees\n"
+"  -L [FAMILY_TREE_PATTERN...]            List Family Trees in Detail\n"
+"  -t [FAMILY_TREE_PATTERN...]            List Family Trees, tab delimited\n"
+"  -u, --force-unlock                     Force unlock of Family Tree\n"
+"  -s, --show                             Show config settings\n"
+"  -c, --config=[config.setting[:value]]  Set config setting(s) and start "
+"Gramps\n"
+"  -y, --yes                              Don't ask to confirm dangerous "
+"actions (non-GUI mode only)\n"
+"  -q, --quiet                            Suppress progress indication output "
+"(non-GUI mode only)\n"
+"  -v, --version                          Show versions\n"
+"  -S, --safe                             Start Gramps in 'Safe mode'\n"
+"                                          (temporarily use default "
+"settings)\n"
+"  -D, --default=[APXFE]                  Reset settings to default;\n"
+"                 A - addons are cleared\n"
+"                 P - Preferences to default\n"
+"                 X - Books are cleared, reports and tool settings to "
+"default\n"
+"                 F - filters are cleared\n"
+"                 E - Everything is set to default or cleared\n"
+msgstr ""
+"\n"
+"Uso: gramps.py [OPTION...]\n"
+"  --load-modules=MODULE1,MODULE2,...     Módulos dinámicos a cargar\n"
+"\n"
+"Opciones de ayuda\n"
+"  -?, --help                             Muestra este mensaje de ayuda\n"
+"  --usage                                Muestra un breve mensaje de uso\n"
+"\n"
+"Opciones de la aplicación\n"
+"  -O, --open=FAMILY_TREE                 Abrir árbol genealógico\n"
+"  -U, --username=USERNAME                Nombre de usuario de la base de "
+"datos\n"
+"  -P, --password=PASSWORD                Contraseña de la base de datos\n"
+"  -C, --create=FAMILY_TREE               Crear al abrir si es un árbol "
+"genealógico nuevo\n"
+"  -i, --import=FILENAME                  Importar archivo\n"
+"  -e, --export=FILENAME                  Exportar archivo\n"
+"  -r, --remove=FAMILY_TREE_PATTERN       Quitar árboles familiares que "
+"coincidan (usar expresiones regulares)\n"
+"  -f, --format=FORMAT                    Especificar el formato del árbol "
+"genealógico\n"
+"  -a, --action=ACTION                    Especificar acción\n"
+"  -p, --options=OPTIONS_STRING           Especificar opciones\n"
+"  -d, --debug=LOGGER_NAME                Activar registros de depuración\n"
+"  -l [FAMILY_TREE_PATTERN...]            Listar árboles genealógicos\n"
+"  -L [FAMILY_TREE_PATTERN...]            Listar árboles genealógicos en "
+"detalle\n"
+"  -t [FAMILY_TREE_PATTERN...]            Listar árboles genealógicos, "
+"delimitados por tabulación\n"
+"  -u, --force-unlock                     Forzar desbloque de árbol "
+"genealógico\n"
+"  -s, --show                             Mostrar opciones de configuración\n"
+"  -c, --config=[config.setting[:value]]  Definir ajustes de configuración e "
+"iniciar Gramps\n"
+"  -y, --yes                              No preguntar para confirmar "
+"acciones peligrosas (sólo en modo sin interfaz gráfica)\n"
+"  -q, --quiet                            Quitar la salida de indicación de "
+"progreso (sólo en modo sin interfaz gráfica)\n"
+"  -v, --version                          Mostrar versiones\n"
+"  -S, --safe                             Iniciar Gramps en 'Modo seguro'\n"
+"                                          (usar temporalmente la "
+"configuración por defecto)\n"
+"  -D, --default=[APXFE]                  Reiniciar las configuraciones a los "
+"valores por defecto;\n"
+"                 A - extensiones se limpian\n"
+"                 P - Preferencias a configuaración por defecto\n"
+"                 X - Libros se limpian, configuraciones de reportes y "
+"herramientas se vuelven a su configuración por defecto\n"
+"                 F - filtros se limpian\n"
+"                 E - Todo se limpia o vuelve a su configuración por defecto\n"
+
+#: ../gramps/cli/argparser.py:104
+msgid ""
+"\n"
+"Example of usage of Gramps command line interface\n"
+"\n"
+"1. To import four databases (whose formats can be determined from their "
+"names)\n"
+"and then check the resulting database for errors, one may type:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps -i file4.wft -a tool -p "
+"name=check.\n"
+"\n"
+"2. To explicitly specify the formats in the above example, append filenames "
+"with appropriate -f options:\n"
+"gramps -i file1.ged -f gedcom -i file2.gpkg -f gramps-pkg -i ~/db3.gramps -f "
+"gramps -i file4.wft -f wft -a tool -p name=check.\n"
+"\n"
+"3. To record the database resulting from all imports, supply -e flag\n"
+"(use -f if the filename does not allow Gramps to guess the format):\n"
+"gramps -i file1.ged -i file2.gpkg -e ~/new-package -f gramps-pkg\n"
+"\n"
+"4. To save any error messages of the above example into files outfile and "
+"errfile, run:\n"
+"gramps -i file1.ged -i file2.dpkg -e ~/new-package -f gramps-pkg >outfile "
+"2>errfile\n"
+"\n"
+"5. To import three databases and start interactive Gramps session with the "
+"result:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps\n"
+"\n"
+"6. To open a database and, based on that data, generate timeline report in "
+"PDF format\n"
+"putting the output into the my_timeline.pdf file:\n"
+"gramps -O 'Family Tree 1' -a report -p "
+"name=timeline,off=pdf,of=my_timeline.pdf\n"
+"\n"
+"7. To generate a summary of a database:\n"
+"gramps -O 'Family Tree 1' -a report -p name=summary\n"
+"\n"
+"8. Listing report options\n"
+"Use the name=timeline,show=all to find out about all available options for "
+"the timeline report.\n"
+"To find out details of a particular option, use show=option_name , e.g. "
+"name=timeline,show=off string.\n"
+"To learn about available report names, use name=show string.\n"
+"\n"
+"9. To convert a Family Tree on the fly to a .gramps xml file:\n"
+"gramps -O 'Family Tree 1' -e output.gramps -f gramps\n"
+"\n"
+"10. To generate a web site into an other locale (in german):\n"
+"LANGUAGE=de_DE; LANG=de_DE.UTF-8 gramps -O 'Family Tree 1' -a report -p "
+"name=navwebpage,target=/../de\n"
+"\n"
+"11. Finally, to start normal interactive session type:\n"
+"gramps\n"
+"\n"
+"Note: These examples are for bash shell.\n"
+"Syntax may be different for other shells and for Windows.\n"
+msgstr ""
+"\n"
+"Ejemplo de uso de la interfaz de línea de órdenes de Gramps\n"
+"\n"
+"1. Para importar cuatro bases de datos (cuyos formatos pueden determinarse "
+"de sus nombres)\n"
+"y verificar si la base de datos resultante contiene errores, puede "
+"teclearse:\n"
+"gramps -i archivo1.ged -i archivo2.gpkg -i ~/bd3.gramps -i archivo4.wft -a "
+"tool -p name=check.\n"
+"\n"
+"2. Para especificar explícitamente los formatos en el ejemplo anterior, "
+"añada las opciones apropiadas -f a los nombres de archivo:\n"
+"gramps -i archivo1.ged -f gedcom -i archivo2.gpkg -f gramps-pkg -i ~/"
+"bd3.gramps -f gramps -i archivo4.wft -f wft -a tool -p name=check.\n"
+"\n"
+"3. Para guardar la base de datos resultante de todas las importaciones, use "
+"la opción -e\n"
+"(use también -f si el nombre de archivo no permite a Gramps adivinar el "
+"formato):\n"
+"gramps -i archivo1.ged -i archivo2.gpkg -e ~/nuevo-paquete -f gramps-pkg\n"
+"\n"
+"4. Para guardar los posibles mensajes de error del ejemplo anterior en los "
+"archivos archivosalida y archivoerror, ejecute:\n"
+"gramps -i archivo1.ged -i archivo2.dpkg -e ~/nuevo-paquete -f gramps-pkg "
+">archivosalida 2>archivoerror\n"
+"\n"
+"5. Para importar tres bases de datos y arrancar una sesión interactiva de "
+"Gramps con el resultado:\n"
+"gramps -i archivo1.ged -i archivo2.gpkg -i ~/bd3.gramps\n"
+"\n"
+"6. Para abrir una base de datos y, a partir de esos datos, generar un "
+"reporte de timeline en formato PDF\n"
+"colocando la salida en el archivo mi_timeline:\n"
+"gramps -O 'Árbol genealógico 1' -a report -p "
+"name=timeline,off=pdf,of=mi_timeline.pdf\n"
+"\n"
+"7. Para generar un resumen de una base de datos:\n"
+"gramps -O 'Árbol genealógico 1' -a report -p name=summary\n"
+"\n"
+"8. Lista de opciones de un reporte\n"
+"Use la opción name=timeline,show=all para saber de las opciones disponibles "
+"para el reporte línea de tiempo.\n"
+"Para saber detalles de una opción particular, use la cadena "
+"show=option_name , p.ej. name=timeline,show=off.\n"
+"Para conocer los nombres de reportes disponibles, utilice la cadena "
+"name=show.\n"
+"\n"
+"9. Para convertir un árbol genealógico sobre la marcha a un archivo "
+"XML .gramps:\n"
+"gramps -O 'Árbol genealógico 1' -e salida.gramps -f gramps\n"
+"\n"
+"10. Para generar un sitio web en otro idioma (en alemán):\n"
+"LANGUAGE=de_DE; LANG=de_DE.UTF-8 gramps -O 'Árbol genealógico 1' -a report "
+"-p name=navwebpage,target=/../de\n"
+"\n"
+"11. Por último, para comenzar una sesión interactiva normal teclee:\n"
+"gramps\n"
+"\n"
+"Nota: Estos ejemplos son para el intérprete de órdenes Bash.\n"
+"La sintaxis puede ser diferente con otros intépretes o en Windows.\n"
+
+#: ../gramps/cli/argparser.py:276
+#, python-format
+msgid "Trying to open: %s ..."
+msgstr "Intentando abrir: %s ..."
+
+#: ../gramps/cli/argparser.py:321
+#, python-format
+msgid ""
+"WARNING: %(strerr)s (errno=%(errno)s):\n"
+"WARNING: %(name)s\n"
+msgstr ""
+"ATENCIÓN: %(strerr)s (errno=%(errno)s):\n"
+"ATENCIÓN: %(name)s\n"
+
+#: ../gramps/cli/argparser.py:331
+#, python-format
+msgid "Unknown action: %s. Ignoring."
+msgstr "Acción desconocida: %s. Ignorando."
+
+#: ../gramps/cli/argparser.py:341
+msgid "setup debugging"
+msgstr "activar depuración"
+
+#: ../gramps/cli/argparser.py:354
+#, python-format
+msgid "Gramps config settings from %s:"
+msgstr "Ajustes de configuración de Gramps en %s:"
+
+#: ../gramps/cli/argparser.py:372
+#, python-format
+msgid "Current Gramps config setting: %(name)s:%(value)s"
+msgstr "Ajuste actual de configuración de Gramps: %(name)s:%(value)s"
+
+#: ../gramps/cli/argparser.py:378
+msgid "DEFAULT"
+msgstr "PREDETERMINADO"
+
+#: ../gramps/cli/argparser.py:387
+#, python-format
+msgid "    New Gramps config setting: %(name)s:%(value)s"
+msgstr "    Nuevo ajuste de configuración de Gramps: %(name)s:%(value)s"
+
+#: ../gramps/cli/argparser.py:400
+#, python-format
+msgid "Gramps: no such config setting: '%s'"
+msgstr "Gramps: no existe el parámetro de configuración: «%s»"
+
+#: ../gramps/cli/argparser.py:493
+msgid "Error parsing the arguments"
+msgstr "Error al analizar los argumentos"
+
+#: ../gramps/cli/clidbman.py:72 ../gramps/cli/clidbman.py:171
+#: ../gramps/cli/clidbman.py:173 ../gramps/gui/clipboard.py:207
+#: ../gramps/gui/clipboard.py:208 ../gramps/gui/plug/_windows.py:1504
+msgid "Unavailable"
+msgstr "No disponible"
+
+#: ../gramps/cli/clidbman.py:85
+#, python-format
+msgid ""
+"ERROR: %(title)s \n"
+"       %(message)s"
+msgstr ""
+"ERROR: %(title)s \n"
+"       %(message)s"
+
 #: ../gramps/cli/clidbman.py:177 ../gramps/gen/lib/media.py:151
 #: ../gramps/gen/lib/url.py:93
 #: ../gramps/gui/editors/displaytabs/webembedlist.py:66
@@ -107,6 +599,110 @@ msgstr "Persona"
 #: ../gramps/plugins/view/mediaview.py:102
 msgid "Path"
 msgstr "Ruta"
+
+#: ../gramps/cli/clidbman.py:178 ../gramps/gen/plug/_pluginreg.py:130
+msgid "Database"
+msgstr "Base de datos"
+
+#: ../gramps/cli/clidbman.py:179 ../gramps/gui/dbman.py:433
+msgid "Last accessed"
+msgstr "Último acceso"
+
+#: ../gramps/cli/clidbman.py:180
+msgid "Locked?"
+msgstr "¿Bloqueado?"
+
+#: ../gramps/cli/clidbman.py:215
+#, python-format
+msgid "Family Tree \"%s\":"
+msgstr "Árbol genealógico «%s»:"
+
+#. Translators: needed for French, ignore otherwise
+#. Translators: for French, else ignore
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/cli/clidbman.py:221 ../gramps/gen/plug/report/utils.py:186
+#: ../gramps/gui/editors/editattribute.py:139
+#: ../gramps/gui/editors/editname.py:340 ../gramps/gui/plug/_windows.py:1709
+#: ../gramps/gui/plug/_windows.py:2153
+#: ../gramps/plugins/gramplet/whatsnext.py:494
+#: ../gramps/plugins/textreport/birthdayreport.py:212
+#: ../gramps/plugins/textreport/birthdayreport.py:217
+#: ../gramps/plugins/textreport/detancestralreport.py:503
+#: ../gramps/plugins/textreport/detdescendantreport.py:539
+#: ../gramps/plugins/textreport/familygroup.py:148
+#: ../gramps/plugins/textreport/indivcomplete.py:945
+#: ../gramps/plugins/textreport/indivcomplete.py:988
+#: ../gramps/plugins/textreport/indivcomplete.py:1063
+#: ../gramps/plugins/textreport/placereport.py:192
+#: ../gramps/plugins/webreport/basepage.py:1084
+#: ../gramps/plugins/webreport/basepage.py:3058
+#: ../gramps/plugins/webreport/basepage.py:3112
+#, python-format
+msgid "%(str1)s: %(str2)s"
+msgstr "%(str1)s: %(str2)s"
+
+#: ../gramps/cli/clidbman.py:314
+#, python-format
+msgid "Starting Import, %s"
+msgstr "Comenzando la importación, %s"
+
+#: ../gramps/cli/clidbman.py:320
+msgid "Import finished..."
+msgstr "Terminada la importación..."
+
+#: ../gramps/cli/clidbman.py:405 ../gramps/plugins/importer/importcsv.py:536
+msgid "Importing data..."
+msgstr "Importando datos..."
+
+#: ../gramps/cli/clidbman.py:465
+msgid "Remove family tree warning"
+msgstr "Quitar alerta de árbol genealógico"
+
+#: ../gramps/cli/clidbman.py:466
+#, python-format
+msgid ""
+"Are you sure you want to remove the family tree named\n"
+"\"%s\"?"
+msgstr ""
+"¿Confirma que quiere borrar el árbol genealógico llamado\n"
+"«%s»?"
+
+#: ../gramps/cli/clidbman.py:478 ../gramps/gui/dbman.py:790
+msgid "Could not delete Family Tree"
+msgstr "No se pudo eliminar el árbol genealógico"
+
+#: ../gramps/cli/clidbman.py:491
+msgid "Could not rename Family Tree"
+msgstr "No se pudo cambiar el nombre al árbol genealógico"
+
+#: ../gramps/cli/clidbman.py:527
+#, python-format
+msgid ""
+"\n"
+"ERROR: Wrong database path in Edit Menu->Preferences.\n"
+"Open preferences and set correct database path.\n"
+"\n"
+"Details: Could not make database directory:\n"
+"    %s\n"
+"\n"
+msgstr ""
+"\n"
+"ERROR: Ruta incorrecta a la base de datos en el menú Editar->Preferencias.\n"
+"Abra las preferencias y corrija la ruta a la base de datos.\n"
+"\n"
+"Detalles: No se pudo crear el directorio para la base de datos:\n"
+"    %s\n"
+"\n"
+
+#: ../gramps/cli/clidbman.py:584 ../gramps/gui/configure.py:2327
+#: ../gramps/gui/plug/_windows.py:779
+msgid "Never"
+msgstr "Nunca"
+
+#: ../gramps/cli/clidbman.py:601
+#, python-format
+msgid "Locked by %s"
+msgstr "Bloqueado por %s"
 
 #: ../gramps/cli/clidbman.py:603 ../gramps/gen/lib/attrtype.py:73
 #: ../gramps/gen/lib/childreftype.py:79 ../gramps/gen/lib/eventroletype.py:70
@@ -187,6 +783,177 @@ msgstr "Ruta"
 msgid "Unknown"
 msgstr "Desconocido"
 
+#: ../gramps/cli/grampscli.py:85
+#, python-format
+msgid "WARNING: %s"
+msgstr "ATENCIÓN: %s"
+
+#: ../gramps/cli/grampscli.py:92 ../gramps/cli/grampscli.py:246
+#, python-format
+msgid "ERROR: %s"
+msgstr "ERROR: %s"
+
+#: ../gramps/cli/grampscli.py:106 ../gramps/cli/user.py:218
+#: ../gramps/gui/dialog.py:316
+msgid "Low level database corruption detected"
+msgstr "Detectada corrupción a bajo nivel de la base de datos"
+
+#: ../gramps/cli/grampscli.py:109 ../gramps/cli/user.py:220
+#: ../gramps/gui/dialog.py:318
+msgid ""
+"Gramps has detected a problem in the underlying database. This can sometimes "
+"be repaired from the Family Tree Manager. Select the database and click on "
+"the Repair button"
+msgstr ""
+"Gramps ha detectado un problema en la base de datos subyacente. Este "
+"problema puede repararse utilizando el Administrador de Árboles "
+"Genealógicos. Seleccione la base de datos y haga clic en el botón Reparar"
+
+#: ../gramps/cli/grampscli.py:158 ../gramps/gui/dbloader.py:164
+msgid "Read only database"
+msgstr "Base de datos de solo lectura"
+
+#: ../gramps/cli/grampscli.py:159 ../gramps/gui/dbloader.py:165
+#: ../gramps/gui/dbloader.py:509
+msgid "You do not have write access to the selected file."
+msgstr "No tiene acceso en escritura al archivo seleccionado."
+
+#: ../gramps/cli/grampscli.py:197 ../gramps/gui/dbloader.py:237
+#: ../gramps/gui/dbloader.py:240 ../gramps/gui/dbloader.py:243
+msgid "Cannot open database"
+msgstr "No se pudo abrir la base de datos"
+
+#: ../gramps/cli/grampscli.py:200 ../gramps/gui/dbloader.py:246
+#: ../gramps/gui/dbloader.py:460
+#, python-format
+msgid "Could not open file: %s"
+msgstr "No se pudo abrir el archivo: %s"
+
+#: ../gramps/cli/grampscli.py:259
+msgid "Could not load a recent Family Tree."
+msgstr "No se pudo cargar un árbol genealógico reciente."
+
+#: ../gramps/cli/grampscli.py:260
+msgid "Family Tree does not exist, as it has been deleted."
+msgstr "No existe el árbol genealógico porque ha sido eliminado."
+
+#: ../gramps/cli/grampscli.py:266
+msgid "The database is locked."
+msgstr "La base de datos está bloqueada."
+
+#: ../gramps/cli/grampscli.py:268
+msgid ""
+"Use the --force-unlock option if you are sure that the database is not in "
+"use."
+msgstr ""
+"Use la opción --force-unlock si está seguro de que la base de datos no está "
+"en uso."
+
+#: ../gramps/cli/grampscli.py:347
+#, python-format
+msgid "Error encountered: %s"
+msgstr "Error encontrado: %s"
+
+#: ../gramps/cli/grampscli.py:349 ../gramps/cli/grampscli.py:356
+#, python-format
+msgid "  Details: %s"
+msgstr "  Detalles: %s"
+
+#: ../gramps/cli/grampscli.py:354
+#, python-format
+msgid "Error encountered in argument parsing: %s"
+msgstr "Error encontrado al analizar los argumentos: %s"
+
+#: ../gramps/cli/plug/__init__.py:197
+msgid "ERROR: Please specify a person"
+msgstr "ERROR: especifique una persona"
+
+#: ../gramps/cli/plug/__init__.py:221
+msgid "ERROR: Please specify a family"
+msgstr "ERROR: especifique una familia"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "=filename"
+msgstr "=nombre de archivo"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "Output file name. MANDATORY"
+msgstr "Nombre de archivo de salida. OBLIGATORIO"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "=format"
+msgstr "=formato"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "Output file format."
+msgstr "Formato del archivo de salida."
+
+#: ../gramps/cli/plug/__init__.py:324 ../gramps/cli/plug/__init__.py:325
+msgid "=name"
+msgstr "=nombre"
+
+#: ../gramps/cli/plug/__init__.py:324
+msgid "Style name."
+msgstr "Nombre del estilo."
+
+#: ../gramps/cli/plug/__init__.py:325
+msgid "Paper size name."
+msgstr "Nombre del tamaño de papel."
+
+#: ../gramps/cli/plug/__init__.py:326 ../gramps/cli/plug/__init__.py:327
+#: ../gramps/cli/plug/__init__.py:328 ../gramps/cli/plug/__init__.py:329
+#: ../gramps/cli/plug/__init__.py:330
+msgid "=number"
+msgstr "=número"
+
+#: ../gramps/cli/plug/__init__.py:326
+msgid "Paper orientation number."
+msgstr "Número de orientación de papel."
+
+#: ../gramps/cli/plug/__init__.py:327
+msgid "Left paper margin"
+msgstr "Margen izquierdo del papel"
+
+#: ../gramps/cli/plug/__init__.py:327 ../gramps/cli/plug/__init__.py:328
+#: ../gramps/cli/plug/__init__.py:329 ../gramps/cli/plug/__init__.py:330
+msgid "Size in cm"
+msgstr "Tamaño en cm"
+
+#: ../gramps/cli/plug/__init__.py:328
+msgid "Right paper margin"
+msgstr "Margen derecho del papel"
+
+#: ../gramps/cli/plug/__init__.py:329
+msgid "Top paper margin"
+msgstr "Margen superior del papel"
+
+#: ../gramps/cli/plug/__init__.py:330
+msgid "Bottom paper margin"
+msgstr "Margen inferior del papel"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "=css filename"
+msgstr "=nombre de archivo css"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "CSS filename to use, html format only"
+msgstr "Nombre del archivo CSS a utilizar, sólo para el formato HTML"
+
+#. Translators: needed for French, Hebrew and Arabic
+#: ../gramps/cli/plug/__init__.py:446
+#, python-format
+msgid "%(id)s:\t%(father)s, %(mother)s"
+msgstr "%(id)s:\t%(father)s, %(mother)s"
+
+#: ../gramps/cli/plug/__init__.py:494
+#, python-format
+msgid "Unknown option: %s"
+msgstr "Opción desconocida: %s"
+
+#: ../gramps/cli/plug/__init__.py:496 ../gramps/cli/plug/__init__.py:601
+msgid "   Valid options are:"
+msgstr "   Las opciones válidas son:"
+
 #. Translators: needed for Arabic, ignore otherwise
 #: ../gramps/cli/plug/__init__.py:497 ../gramps/cli/plug/__init__.py:602
 #: ../gramps/gen/lib/date.py:479 ../gramps/gen/lib/date.py:490
@@ -209,6 +976,86 @@ msgstr "Desconocido"
 #: ../gramps/plugins/textreport/placereport.py:202
 msgid ", "
 msgstr ", "
+
+#: ../gramps/cli/plug/__init__.py:502 ../gramps/cli/plug/__init__.py:607
+#: ../gramps/cli/plug/__init__.py:690
+#, python-format
+msgid "   Use '%(donottranslate)s' to see description and acceptable values"
+msgstr ""
+"   Utilice «%(donottranslate)s» para ver la descripción y los valores "
+"aceptables"
+
+#: ../gramps/cli/plug/__init__.py:568
+#, python-format
+msgid ""
+"Ignoring '%(notranslate1)s=%(notranslate2)s' and using "
+"'%(notranslate1)s=%(notranslate3)s'."
+msgstr ""
+"Ignorando '%(notranslate1)s=%(notranslate2)s' y utilizando "
+"'%(notranslate1)s=%(notranslate3)s'."
+
+#: ../gramps/cli/plug/__init__.py:579
+#, python-format
+msgid "Use '%(notranslate)s' to see valid values."
+msgstr "Utilice «%(notranslate)s» para ver los valores válidos."
+
+#: ../gramps/cli/plug/__init__.py:599
+#: ../gramps/gen/plug/report/stdoptions.py:333
+#, python-format
+msgid "Ignoring unknown option: %s"
+msgstr "Ignorando opción desconocida: %s"
+
+#: ../gramps/cli/plug/__init__.py:678
+msgid "   Available options:"
+msgstr "   Opciones disponibles:"
+
+#: ../gramps/cli/plug/__init__.py:686
+msgid "(no help available)"
+msgstr "(no hay ayuda disponible)"
+
+#: ../gramps/cli/plug/__init__.py:698
+msgid "   Available values are:"
+msgstr "   Los valores disponibles son:"
+
+#: ../gramps/cli/plug/__init__.py:711
+#, python-format
+msgid ""
+"option '%(optionname)s' not valid. Use '%(donottranslate)s' to see all valid "
+"options."
+msgstr ""
+"la opción «%(optionname)s» no es válida. Utilice «%(donottranslate)s» para "
+"ver todas las opciones válidas."
+
+#: ../gramps/cli/plug/__init__.py:729
+msgid "Failed to write report. "
+msgstr "Fallo al escribir el reporte. "
+
+#: ../gramps/cli/plug/__init__.py:904
+#, python-format
+msgid "Failed to make '%s' report."
+msgstr "No se pudo crear el informe «%s»."
+
+#: ../gramps/cli/user.py:240 ../gramps/gui/dialog.py:297
+msgid "Error detected in database"
+msgstr "Detectado error en la base de datos"
+
+#: ../gramps/cli/user.py:242 ../gramps/gui/dialog.py:299
+#, python-format
+msgid ""
+"Gramps has detected an error in the database. This can usually be resolved "
+"by running the \"Check and Repair Database\" tool.\n"
+"\n"
+"If this problem continues to exist after running this tool, please file a "
+"bug report at %(gramps_bugtracker_url)s\n"
+"\n"
+msgstr ""
+"Gramps ha detectado un error en la base de datos. Esto puede resolverse "
+"normamente ejecutando la herramienta \"Comprobar y reparar la base de "
+"datos\".\n"
+"\n"
+"Si el problema persiste tras ejecutar la herramienta, por favor reporte el "
+"error en %(gramps_bugtracker_url)s\n"
+"\n"
 
 #. Translators: see
 #. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates

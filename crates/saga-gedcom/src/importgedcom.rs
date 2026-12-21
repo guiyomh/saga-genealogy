@@ -18,6 +18,8 @@ pub struct ImportOutcome {
     pub report: Option<ImportReport>,
     /// What `user.notify_error` received, title then text.
     pub notify_error: Vec<(String, String)>,
+    /// What `user.warn` received, title then text.
+    pub warnings: Vec<(String, String)>,
 }
 
 pub use crate::options::GedcomOptions;
@@ -82,6 +84,7 @@ pub fn import_data_with(
     gedparse.witnesses = options.witnesses;
     let result = gedparse.parse_gedcom_file();
     outcome.report = gedparse.report.take();
+    outcome.warnings = std::mem::take(&mut gedparse.warnings);
     *database = gedparse.dbase;
     match result {
         Ok(()) => {

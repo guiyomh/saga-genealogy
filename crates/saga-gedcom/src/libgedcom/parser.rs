@@ -162,6 +162,8 @@ pub struct GedcomParser {
     pub explanation: Option<Note>,
     pub missing_references: i64,
     pub report: Option<ImportReport>,
+    /// What `user.warn` received, title then text.
+    pub warnings: Vec<(String, String)>,
     /// Saga: read the witnesses Gramps drops (`witnesses.rs`). `false` behaves as Gramps.
     pub witnesses: bool,
     /// Saga: the witnesses of a family, resolved once every record is read.
@@ -307,6 +309,7 @@ impl GedcomParser {
             explanation: None,
             missing_references: 0,
             report: None,
+            warnings: Vec::new(),
             witnesses: false,
             family_witnesses: Vec::new(),
         })

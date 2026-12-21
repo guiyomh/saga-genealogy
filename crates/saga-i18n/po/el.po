@@ -74,6 +74,485 @@ msgstr "Άτομα"
 msgid "Person"
 msgstr "Άτομο"
 
+#: ../gramps/cli/arghandler.py:232
+#, python-format
+msgid ""
+"Error: Family Tree '%s' already exists.\n"
+"The '-C' option cannot be used."
+msgstr ""
+"Σφάλμα: Το οικογενειακό δέντρο '%s' υπάρχει ήδη.\n"
+"Η επιλογή '-C' δεν μπορεί να χρησιμοποιηθεί."
+
+#: ../gramps/cli/arghandler.py:247
+#, fuzzy, python-format
+msgid ""
+"Error: Input Family Tree \"%s\" does not exist.\n"
+"If GEDCOM, Gramps-xml or grdb, use the -i option to import into a Family "
+"Tree instead."
+msgstr ""
+"Σφάλμα: Το οικογενειακό δέντρο εισόδου «%s» δεν υπάρχει.\n"
+"Εάν είναι τύπου GEDCOM, Gramps-xml ή grdb, χρησιμοποιήστε καλύτερα την "
+"επιλογή -i για το εισάγετε σε ένα οικογενειακό δέντρο."
+
+#: ../gramps/cli/arghandler.py:263
+#, python-format
+msgid "Error: Import file %s not found."
+msgstr "Σφάλμα: Το εισαγώμενο αρχείο %s δεν βρέθηκε."
+
+#: ../gramps/cli/arghandler.py:283
+#, python-format
+msgid "Error: Unrecognized type: \"%(format)s\" for import file: %(filename)s"
+msgstr ""
+"Σφάλμα: Άγνωστη μορφή: «%(format)s» για το εισαγώμενο αρχείο: %(filename)s"
+
+#: ../gramps/cli/arghandler.py:306
+#, python-format
+msgid ""
+"WARNING: Output file already exists!\n"
+"WARNING: It will be overwritten:\n"
+"   %s"
+msgstr ""
+"ΠΡΟΣΟΧΗ: Το εξαγώμενο αρχείο υπάρχει ήδη!\n"
+"ΠΡΟΣΟΧΗ: Θα αντικατασταθεί:\n"
+"   %s"
+
+#: ../gramps/cli/arghandler.py:312
+#, fuzzy
+msgid "OK to overwrite?"
+msgstr "Συμφωνείτε να αντικατασταθεί; (ναι/όχι)"
+
+#: ../gramps/cli/arghandler.py:314 ../gramps/cli/arghandler.py:316
+#: ../gramps/cli/clidbman.py:468
+msgid "yes"
+msgstr "ναι"
+
+#: ../gramps/cli/arghandler.py:315 ../gramps/cli/clidbman.py:469
+#: ../gramps/cli/clidbman.py:470
+msgid "no"
+msgstr "όχι"
+
+#: ../gramps/cli/arghandler.py:319
+#, python-format
+msgid "Will overwrite the existing file: %s"
+msgstr "Θα αντικατασταθεί το υφιστάμενο αρχείο: %s "
+
+#: ../gramps/cli/arghandler.py:338
+#, python-format
+msgid "ERROR: Unrecognized format for export file %s"
+msgstr "ΣΦΑΛΜΑ: Άγνωστη μορφή για το εξαγώμενο αρχείο %s"
+
+#: ../gramps/cli/arghandler.py:402 ../gramps/gen/plug/utils.py:373
+#, python-format
+msgid "Error: cannot open '%s'"
+msgstr "Σφάλμα: αδύνατο το άνοιγμα του '%s'"
+
+#: ../gramps/cli/arghandler.py:421
+msgid "List of known Family Trees in your database path\n"
+msgstr ""
+"Λίστα γνωστών οικογενειακών δέντρων στη διαδρομή της βάσης δεδομένων σας\n"
+
+#: ../gramps/cli/arghandler.py:433
+#, python-format
+msgid "%(full_DB_path)s with name \"%(f_t_name)s\""
+msgstr "%(full_DB_path)s με το όνομα «%(f_t_name)s»"
+
+#: ../gramps/cli/arghandler.py:451 ../gramps/cli/clidbman.py:196
+msgid "Gramps Family Trees:"
+msgstr "Γενεαλογικά Δέντρα Gramps:"
+
+#: ../gramps/cli/arghandler.py:457 ../gramps/cli/arghandler.py:459
+#: ../gramps/cli/arghandler.py:463 ../gramps/cli/arghandler.py:465
+#: ../gramps/cli/arghandler.py:467 ../gramps/cli/clidbman.py:69
+#: ../gramps/cli/clidbman.py:176 ../gramps/cli/clidbman.py:215
+#: ../gramps/gui/clipboard.py:926 ../gramps/gui/configure.py:2382
+msgid "Family Tree"
+msgstr "Οικογενειακό Δέντρο"
+
+#. Translators: used in French+Russian, ignore otherwise
+#: ../gramps/cli/arghandler.py:465 ../gramps/cli/arghandler.py:469
+#: ../gramps/plugins/cite/legacy.py:90
+#, python-format
+msgid "\"%s\""
+msgstr "\"%s\""
+
+#: ../gramps/cli/arghandler.py:477
+#, python-format
+msgid "Performing action: %s."
+msgstr "Εκτέλεση ενέργειας: %s."
+
+#: ../gramps/cli/arghandler.py:479 ../gramps/gen/plug/report/stdoptions.py:337
+#, python-format
+msgid "Using options string: %s"
+msgstr "Χρήση σειράς χαρακτήρων των επιλογών: %s"
+
+#: ../gramps/cli/arghandler.py:484
+#, python-format
+msgid "Exporting: file %(filename)s, format %(format)s."
+msgstr "Εξαγωγή: αρχείο %(filename)s, τύπου %(format)s."
+
+#: ../gramps/cli/arghandler.py:495
+msgid "Cleaning up."
+msgstr "Εκκαθάριση."
+
+#: ../gramps/cli/arghandler.py:532
+msgid "Created empty Family Tree successfully"
+msgstr "Επιτυχής δημιουργία κενού οικογενειακού δέντρου"
+
+#: ../gramps/cli/arghandler.py:535 ../gramps/cli/arghandler.py:562
+msgid "Error opening the file."
+msgstr "Σφάλμα κατά το άνοιγμα του αρχείου."
+
+#: ../gramps/cli/arghandler.py:536 ../gramps/cli/arghandler.py:563
+msgid "Exiting..."
+msgstr "Τερματισμός..."
+
+#: ../gramps/cli/arghandler.py:540
+#, python-format
+msgid "Importing: file %(filename)s, format %(format)s."
+msgstr "Εισαγωγή: αρχείο %(filename)s, τύπου %(format)s."
+
+#: ../gramps/cli/arghandler.py:560
+msgid "Opened successfully!"
+msgstr "Άνοιξε επιτυχώς!"
+
+#: ../gramps/cli/arghandler.py:575
+#, python-format
+msgid "  Info: %s"
+msgstr "  Πληροφορίες: %s"
+
+#: ../gramps/cli/arghandler.py:575
+msgid "Database is locked, cannot open it!"
+msgstr "Η βάση δεδομένων είναι κλειδωμένη, δεν μπορεί να ανοίξει!"
+
+#: ../gramps/cli/arghandler.py:580
+msgid "Database needs recovery, cannot open it!"
+msgstr "Η βάση δεδομένων χρειάζεται επιδιόρθωση, δεν μπορεί να ανοίξει!"
+
+#: ../gramps/cli/arghandler.py:583
+#, fuzzy
+msgid "Database backend unavailable, cannot open it!"
+msgstr "Η βάση δεδομένων είναι κλειδωμένη, δεν μπορεί να ανοίξει!"
+
+#: ../gramps/cli/arghandler.py:634 ../gramps/cli/arghandler.py:691
+#: ../gramps/cli/arghandler.py:739
+msgid "Ignoring invalid options string."
+msgstr "Αγνόηση μη έγκυρου τύπου σειράς χαρακτήρων επιλογών."
+
+#: ../gramps/cli/arghandler.py:663
+msgid "Unknown report name."
+msgstr "Άγνωστο όνομα αναφοράς."
+
+#: ../gramps/cli/arghandler.py:666
+#, python-format
+msgid "Report name not given. Please use one of %(donottranslate)s=reportname"
+msgstr ""
+"Δεν δόθηκε όνομα αναφοράς. Παρακαλούμε χρησιμοποιήστε ένα από "
+"%(donottranslate)s=reportname"
+
+#: ../gramps/cli/arghandler.py:670 ../gramps/cli/arghandler.py:722
+#: ../gramps/cli/arghandler.py:759
+#, python-format
+msgid ""
+"%s\n"
+" Available names are:"
+msgstr ""
+"%s\n"
+" Τα διαθέσιμα ονόματα είναι:"
+
+#: ../gramps/cli/arghandler.py:715
+msgid "Unknown tool name."
+msgstr "Άγνωστο όνομα εργαλείου"
+
+#: ../gramps/cli/arghandler.py:718
+#, python-format
+msgid "Tool name not given. Please use one of %(donottranslate)s=toolname."
+msgstr ""
+"Απουσιάζει το όνομα εργαλείου. Παρακαλούμε χρησιμοποιήστε ένα από "
+"%(donottranslate)s=toolname."
+
+#: ../gramps/cli/arghandler.py:752
+msgid "Unknown book name."
+msgstr "Άγνωστο όνομα βιβλίου."
+
+#: ../gramps/cli/arghandler.py:755
+#, python-format
+msgid "Book name not given. Please use one of %(donottranslate)s=bookname."
+msgstr ""
+"Απουσιάζει το όνομα βιβλίου. Παρακαλούμε χρησιμοποιήστε ένα από "
+"%(donottranslate)s=bookname."
+
+#: ../gramps/cli/arghandler.py:764
+#, python-format
+msgid "Unknown action: %s."
+msgstr "Άγνωστη ενέργεια: %s."
+
+#: ../gramps/cli/argparser.py:65
+#, fuzzy
+msgid ""
+"\n"
+"Usage: gramps [OPTION...]\n"
+"  --load-modules=MODULE1,MODULE2,...     Dynamic modules to load\n"
+"\n"
+"Help options\n"
+"  -?, --help                             Show this help message\n"
+"  --usage                                Display brief usage message\n"
+"\n"
+"Application options\n"
+"  -O, --open=FAMILY_TREE                 Open Family Tree\n"
+"  -U, --username=USERNAME                Database username\n"
+"  -P, --password=PASSWORD                Database password\n"
+"  -C, --create=FAMILY_TREE               Create on open if new Family Tree\n"
+"  -i, --import=FILENAME                  Import file\n"
+"  -e, --export=FILENAME                  Export file\n"
+"  -r, --remove=FAMILY_TREE_PATTERN       Remove matching Family Tree(s) (use "
+"regular expressions)\n"
+"  -f, --format=FORMAT                    Specify Family Tree format\n"
+"  -a, --action=ACTION                    Specify action\n"
+"  -p, --options=OPTIONS_STRING           Specify options\n"
+"  -d, --debug=LOGGER_NAME                Enable debug logs\n"
+"  -l [FAMILY_TREE_PATTERN...]            List Family Trees\n"
+"  -L [FAMILY_TREE_PATTERN...]            List Family Trees in Detail\n"
+"  -t [FAMILY_TREE_PATTERN...]            List Family Trees, tab delimited\n"
+"  -u, --force-unlock                     Force unlock of Family Tree\n"
+"  -s, --show                             Show config settings\n"
+"  -c, --config=[config.setting[:value]]  Set config setting(s) and start "
+"Gramps\n"
+"  -y, --yes                              Don't ask to confirm dangerous "
+"actions (non-GUI mode only)\n"
+"  -q, --quiet                            Suppress progress indication output "
+"(non-GUI mode only)\n"
+"  -v, --version                          Show versions\n"
+"  -S, --safe                             Start Gramps in 'Safe mode'\n"
+"                                          (temporarily use default "
+"settings)\n"
+"  -D, --default=[APXFE]                  Reset settings to default;\n"
+"                 A - addons are cleared\n"
+"                 P - Preferences to default\n"
+"                 X - Books are cleared, reports and tool settings to "
+"default\n"
+"                 F - filters are cleared\n"
+"                 E - Everything is set to default or cleared\n"
+msgstr ""
+"\n"
+"Χρήση: gramps.py [OPTION...]\n"
+"  --load-modules=MODULE1,MODULE2,...     Δυναμικές ενότητες για φόρτωση\n"
+"\n"
+"Επιλογές βοήθειας\n"
+"  -?, --help                             Προβολή αυτού του μηνύματος "
+"βοήθειας\n"
+"  --usage                                Προβολή σύντομου μηνύματος χρήσης\n"
+"\n"
+"Επιλογές εφαρμογής\n"
+"  -O, --open=ΟΙΚΟΓ_ΔΕΝΤΡΟ                Άνοιγμα οικογενειακού δέντρου\n"
+"  -C, --create=ΟΙΚΟΓ_ΔΕΝΤΡΟ              Δημιουργία κατά το άνοιγμα αφόσον "
+"είναι νέο οικογενειακό δέντρο\n"
+"  -i, --import=ΑΡΧΕΙΟ                    Εισαγωγή αρχείου\n"
+"  -e, --export=ΑΡΧΕΙΟ                    Εξαγωγή αρχείου\n"
+"  -f, --format=ΤΥΠΟΣ                     Διευκρινήστε τον τύπο οικογενειακού "
+"δέντρου\n"
+"  -a, --action=ΕΝΕΡΓΕΙΑ                  Διευκρινήστε την ενέργεια\n"
+"  -p, --options=ΕΠΙΛΟΓΕΣ                 Διευκρινήστε τις επιλογές\n"
+"  -d, --debug=ΟΝ_ΚΑΤΑΓΡΑΦ                Ενεργοποίηση καταχωρήσεων "
+"εκσφαλμάτωσης\n"
+"  -l                                     Κατάλογος οικογενειακών δέντρων\n"
+"  -L                                     Λεπτομερής κατάλογος οικογενειακών "
+"δέντρων\n"
+"  -t                                     Κατάλογος οικογενειακών δέντρων, "
+"διαχωρισμένος με tab\n"
+"  -u, --force-unlock                     Βεβιασμένο ξεκλείδωμα οικογενειακού "
+"δέντρου\n"
+"  -s, --show                             Προβολή παραμέτρων ρύθμισης\n"
+"  -c, --config=[config.setting[:value]]  Ορισμός παραμέτρων ρύθμισης και "
+"εκκίνηση Gramps\n"
+"  -v, --version                          Προβολή των εκδόσεων των "
+"βιβλιοθηκών\n"
+
+#: ../gramps/cli/argparser.py:104
+#, fuzzy
+msgid ""
+"\n"
+"Example of usage of Gramps command line interface\n"
+"\n"
+"1. To import four databases (whose formats can be determined from their "
+"names)\n"
+"and then check the resulting database for errors, one may type:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps -i file4.wft -a tool -p "
+"name=check.\n"
+"\n"
+"2. To explicitly specify the formats in the above example, append filenames "
+"with appropriate -f options:\n"
+"gramps -i file1.ged -f gedcom -i file2.gpkg -f gramps-pkg -i ~/db3.gramps -f "
+"gramps -i file4.wft -f wft -a tool -p name=check.\n"
+"\n"
+"3. To record the database resulting from all imports, supply -e flag\n"
+"(use -f if the filename does not allow Gramps to guess the format):\n"
+"gramps -i file1.ged -i file2.gpkg -e ~/new-package -f gramps-pkg\n"
+"\n"
+"4. To save any error messages of the above example into files outfile and "
+"errfile, run:\n"
+"gramps -i file1.ged -i file2.dpkg -e ~/new-package -f gramps-pkg >outfile "
+"2>errfile\n"
+"\n"
+"5. To import three databases and start interactive Gramps session with the "
+"result:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps\n"
+"\n"
+"6. To open a database and, based on that data, generate timeline report in "
+"PDF format\n"
+"putting the output into the my_timeline.pdf file:\n"
+"gramps -O 'Family Tree 1' -a report -p "
+"name=timeline,off=pdf,of=my_timeline.pdf\n"
+"\n"
+"7. To generate a summary of a database:\n"
+"gramps -O 'Family Tree 1' -a report -p name=summary\n"
+"\n"
+"8. Listing report options\n"
+"Use the name=timeline,show=all to find out about all available options for "
+"the timeline report.\n"
+"To find out details of a particular option, use show=option_name , e.g. "
+"name=timeline,show=off string.\n"
+"To learn about available report names, use name=show string.\n"
+"\n"
+"9. To convert a Family Tree on the fly to a .gramps xml file:\n"
+"gramps -O 'Family Tree 1' -e output.gramps -f gramps\n"
+"\n"
+"10. To generate a web site into an other locale (in german):\n"
+"LANGUAGE=de_DE; LANG=de_DE.UTF-8 gramps -O 'Family Tree 1' -a report -p "
+"name=navwebpage,target=/../de\n"
+"\n"
+"11. Finally, to start normal interactive session type:\n"
+"gramps\n"
+"\n"
+"Note: These examples are for bash shell.\n"
+"Syntax may be different for other shells and for Windows.\n"
+msgstr ""
+"\n"
+"Παράδειγμα χρήσης της γραμμής εκτέλεσης εντολών του Gramps (cli)\n"
+"\n"
+"1. Προκειμένου να εισάγετε τέσσερις βάσεις δεδομένων (οι τύποι των οποίων "
+"προκύπτουν από το όνομά τους)\n"
+"και στην συνέχεια να ελέγξετε την προκύπτουσα βάση δεδομένων για σφάλματα, "
+"μπορείτε να πληκτρολογήσετε:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps -i file4.wft -a tool -p "
+"name=check. \n"
+"\n"
+"2. Για να ορίσετε ρητά τους τύπους στο ανωτέρω παράδειγμα, προσθέστε την "
+"επιλογή -f μετά το όνομα του αρχείου\n"
+"gramps -i file1.ged -f gedcom -i file2.gpkg -f gramps-pkg -i ~/db3.gramps -f "
+"gramps-xml -i file4.wft -f wft -a tool -p name=check. \n"
+"\n"
+"3. Για να εγγράψτε τη βάση δεδομένων που προέκυψε από τις εισαγωγές, "
+"χρησιμοποιείστε την επιλογή -e\n"
+"(προτιμήστε την επιλογή -f εάν το Gramps δεν μπορεί να μαντέψει τον τύπο του "
+"αρχείου από το όνομά του):\n"
+"gramps -i file1.ged -i file2.gpkg -e ~/new-package -f gramps-pkg\n"
+"\n"
+"4. Για να αποθηκεύσετε τυχόν μηνύματα λάθους στο παραπάνω παράδειγμα σε "
+"αρχεία outfile και errfile, εκτελέστε:\n"
+"gramps -i file1.ged -i file2.dpkg -e ~/new-package -f gramps-pkg >outfile "
+"2>errfile\n"
+"\n"
+"5. Για να εισάγετε τρεις βάσεις δεδομένων και να αρχίσετε διαδραστική "
+"συνεδρία Gramps με το αποτέλεσμα:\n"
+"gramps -i file1.ged -i file2.gpkg -i ~/db3.gramps\n"
+"\n"
+"6. Για να ανοίξετε μια βάση δεδομένων και, βασισμένοι σε αυτά τα δεδομένα, "
+"να δημιουργήσετε μια αναφορά χρονολογίου σε μορφή PDF όπου το αρχείο εξόδου "
+"θα ονομάζεται my_timeline.pdf:\n"
+"gramps -O 'Family Tree 1' -a report -p "
+"name=timeline,off=pdf,of=my_timeline.pdf\n"
+"\n"
+"7. Για να δημιουργήσετε την περίληψη μίας βάσης δεδομένων:\n"
+"gramps -O 'Family Tree 1' -a report -p name=summary\n"
+"\n"
+"8. Εμφάνιση επιλογών αναφοράς\n"
+"Χρησιμοποιήστε name=timeline,show=all για να βρείτε όλες τις διαθέσιμες "
+"επιλογές για την αναφορά χρονολογίου.\n"
+"Για τις λεπτομέρεις μιας συγκεκριμένης επιλογής, χρησιμοποιήστε "
+"show=option_name , π.χ. name=timeline,show=off.\n"
+"Για να μάθετε για τα διαθέσιμα ονόματα αναφορών, χρησιμοποιήστε τη "
+"συμβολοσειρά name=show.\n"
+"\n"
+"9. Για να μετατρέψετε άμεσα ένα οικογενειακό δέντρο σε ένα .gramps xml "
+"αρχείο:\n"
+"gramps -O 'Family Tree 1' -e output.gramps -f gramps-xml\n"
+"\n"
+"10. Για να δημιουργήσετε μια ιστοσελίδα σε διαφορετική γλώσσα (π.χ. "
+"γερμανικά):\n"
+"LANGUAGE=de_DE; LANG=de_DE.UTF-8 gramps -O 'Family Tree 1' -a report -p "
+"name=navwebpage,target=/../de\n"
+"\n"
+"11. Τέλος, για να ξεκινήσετε μια κανονική διαδραστική συνεδρία, "
+"πληκτρολογήστε:\n"
+"gramps\n"
+"\n"
+"Σημείωση: Αυτά τα παραδείγματα είναι για bash shell.\n"
+"Η σύνταξη μπορεί να διαφέρει για άλλα shells και σε περιβάλλον Windows.\n"
+
+#: ../gramps/cli/argparser.py:276
+#, python-format
+msgid "Trying to open: %s ..."
+msgstr "Προσπάθεια να ανοιχθεί το: %s ..."
+
+#: ../gramps/cli/argparser.py:321
+#, python-format
+msgid ""
+"WARNING: %(strerr)s (errno=%(errno)s):\n"
+"WARNING: %(name)s\n"
+msgstr ""
+
+#: ../gramps/cli/argparser.py:331
+#, python-format
+msgid "Unknown action: %s. Ignoring."
+msgstr "Άγνωστη ενέργεια: %s. Αγνόηση."
+
+#: ../gramps/cli/argparser.py:341
+msgid "setup debugging"
+msgstr "ρύθμιση εκσφαλμάτωσης"
+
+#: ../gramps/cli/argparser.py:354
+#, python-format
+msgid "Gramps config settings from %s:"
+msgstr "Ρύθμιση παραμέτρων του Gramps από %s:"
+
+#: ../gramps/cli/argparser.py:372
+#, fuzzy, python-format
+msgid "Current Gramps config setting: %(name)s:%(value)s"
+msgstr "Τρέχουσα ρύθμιση παραμέτρων του Gramps: %s:%s"
+
+#: ../gramps/cli/argparser.py:378
+msgid "DEFAULT"
+msgstr ""
+
+#: ../gramps/cli/argparser.py:387
+#, fuzzy, python-format
+msgid "    New Gramps config setting: %(name)s:%(value)s"
+msgstr "    Νέα ρύθμιση παραμέτρων του Gramps: %s:%s"
+
+#: ../gramps/cli/argparser.py:400
+#, python-format
+msgid "Gramps: no such config setting: '%s'"
+msgstr "Gramps: δεν υπάρχει ρύθμιση παραμέτρων αυτού του τύπου: '%s'"
+
+#: ../gramps/cli/argparser.py:493
+msgid "Error parsing the arguments"
+msgstr "Σφάλμα κατά την ανάλυση των παραμέτρων"
+
+#: ../gramps/cli/clidbman.py:72 ../gramps/cli/clidbman.py:171
+#: ../gramps/cli/clidbman.py:173 ../gramps/gui/clipboard.py:207
+#: ../gramps/gui/clipboard.py:208 ../gramps/gui/plug/_windows.py:1504
+msgid "Unavailable"
+msgstr "Μη διαθέσιμο"
+
+#: ../gramps/cli/clidbman.py:85
+#, python-format
+msgid ""
+"ERROR: %(title)s \n"
+"       %(message)s"
+msgstr ""
+"ΣΦΑΛΜΑ: %(title)s \n"
+"        %(message)s"
+
 #: ../gramps/cli/clidbman.py:177 ../gramps/gen/lib/media.py:151
 #: ../gramps/gen/lib/url.py:93
 #: ../gramps/gui/editors/displaytabs/webembedlist.py:66
@@ -84,6 +563,113 @@ msgstr "Άτομο"
 #: ../gramps/plugins/view/mediaview.py:102
 msgid "Path"
 msgstr "Διαδρομή"
+
+#: ../gramps/cli/clidbman.py:178 ../gramps/gen/plug/_pluginreg.py:130
+#, fuzzy
+msgid "Database"
+msgstr "Ολόκληρη η βάση δεδομένων"
+
+#: ../gramps/cli/clidbman.py:179 ../gramps/gui/dbman.py:433
+msgid "Last accessed"
+msgstr "Προσπελάστηκε τελευταία"
+
+# ή κλειδωμένη;
+#: ../gramps/cli/clidbman.py:180
+msgid "Locked?"
+msgstr "Κλειδωμένο;"
+
+#: ../gramps/cli/clidbman.py:215
+#, python-format
+msgid "Family Tree \"%s\":"
+msgstr "Οικογενειακό Δέντρο «%s»:"
+
+#. Translators: needed for French, ignore otherwise
+#. Translators: for French, else ignore
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/cli/clidbman.py:221 ../gramps/gen/plug/report/utils.py:186
+#: ../gramps/gui/editors/editattribute.py:139
+#: ../gramps/gui/editors/editname.py:340 ../gramps/gui/plug/_windows.py:1709
+#: ../gramps/gui/plug/_windows.py:2153
+#: ../gramps/plugins/gramplet/whatsnext.py:494
+#: ../gramps/plugins/textreport/birthdayreport.py:212
+#: ../gramps/plugins/textreport/birthdayreport.py:217
+#: ../gramps/plugins/textreport/detancestralreport.py:503
+#: ../gramps/plugins/textreport/detdescendantreport.py:539
+#: ../gramps/plugins/textreport/familygroup.py:148
+#: ../gramps/plugins/textreport/indivcomplete.py:945
+#: ../gramps/plugins/textreport/indivcomplete.py:988
+#: ../gramps/plugins/textreport/indivcomplete.py:1063
+#: ../gramps/plugins/textreport/placereport.py:192
+#: ../gramps/plugins/webreport/basepage.py:1084
+#: ../gramps/plugins/webreport/basepage.py:3058
+#: ../gramps/plugins/webreport/basepage.py:3112
+#, fuzzy, python-format
+msgid "%(str1)s: %(str2)s"
+msgstr "%(type)s: %(list)s"
+
+#: ../gramps/cli/clidbman.py:314
+#, python-format
+msgid "Starting Import, %s"
+msgstr "Εκκίνηση Εισαγωγής, %s"
+
+#: ../gramps/cli/clidbman.py:320
+msgid "Import finished..."
+msgstr "Εισαγωγή ολοκληρώθηκε..."
+
+#: ../gramps/cli/clidbman.py:405 ../gramps/plugins/importer/importcsv.py:536
+msgid "Importing data..."
+msgstr "Εισαγωγή δεδομένων..."
+
+#: ../gramps/cli/clidbman.py:465
+#, fuzzy
+msgid "Remove family tree warning"
+msgstr "Διαγραφή του οικογενειακού δέντρου"
+
+#: ../gramps/cli/clidbman.py:466
+#, fuzzy, python-format
+msgid ""
+"Are you sure you want to remove the family tree named\n"
+"\"%s\"?"
+msgstr "Σίγουρα θέλετε να αναβαθμίσετε αυτό το οικογενειακό δέντρο;"
+
+#: ../gramps/cli/clidbman.py:478 ../gramps/gui/dbman.py:790
+msgid "Could not delete Family Tree"
+msgstr "Αδυναμία διαγραφής του οικογενειακού δέντρου"
+
+#: ../gramps/cli/clidbman.py:491
+msgid "Could not rename Family Tree"
+msgstr "Αδύνατη η μετονομασία του οικογενειακού δέντρου"
+
+#: ../gramps/cli/clidbman.py:527
+#, python-format
+msgid ""
+"\n"
+"ERROR: Wrong database path in Edit Menu->Preferences.\n"
+"Open preferences and set correct database path.\n"
+"\n"
+"Details: Could not make database directory:\n"
+"    %s\n"
+"\n"
+msgstr ""
+"\n"
+"ΣΦΑΛΜΑ: Λανθασμένη διαδρομή βάσης δεδομένων στο μενού Επεξεργασία -> "
+"Προτιμήσεις.\n"
+"Ανοίξτε τις Προτιμήσεις και ορίστε την σωστή διαδρομή.\n"
+"\n"
+"Λεπτομέρειες: Αδυναμία δημιουργίας της διαδρομής της βάσης δεδομένων:\n"
+"    %s\n"
+"\n"
+
+#: ../gramps/cli/clidbman.py:584 ../gramps/gui/configure.py:2327
+#: ../gramps/gui/plug/_windows.py:779
+msgid "Never"
+msgstr "Ποτέ"
+
+# ή κλειδωμένη;
+#: ../gramps/cli/clidbman.py:601
+#, python-format
+msgid "Locked by %s"
+msgstr "Κλειδωμένο από %s"
 
 # Σχέση με πατέρα ή μητέρα
 #: ../gramps/cli/clidbman.py:603 ../gramps/gen/lib/attrtype.py:73
@@ -165,6 +751,179 @@ msgstr "Διαδρομή"
 msgid "Unknown"
 msgstr "Άγνωστη"
 
+#: ../gramps/cli/grampscli.py:85
+#, python-format
+msgid "WARNING: %s"
+msgstr "ΠΡΟΣΟΧΗ: %s"
+
+#: ../gramps/cli/grampscli.py:92 ../gramps/cli/grampscli.py:246
+#, python-format
+msgid "ERROR: %s"
+msgstr "ΣΦΑΛΜΑ: %s"
+
+#: ../gramps/cli/grampscli.py:106 ../gramps/cli/user.py:218
+#: ../gramps/gui/dialog.py:316
+msgid "Low level database corruption detected"
+msgstr "Ανιχνεύθηκε φθορά χαμηλού επιπέδου της βάσης δεδομένων"
+
+# Family Tree Manager
+# Διαχείριση Οικογενειακού Δέντρου
+#: ../gramps/cli/grampscli.py:109 ../gramps/cli/user.py:220
+#: ../gramps/gui/dialog.py:318
+#, fuzzy
+msgid ""
+"Gramps has detected a problem in the underlying database. This can sometimes "
+"be repaired from the Family Tree Manager. Select the database and click on "
+"the Repair button"
+msgstr ""
+"Ανιχνεύθηκε από το Gramps ένα πρόβλημα στην υποκείμενη βάση δεδομένων "
+"Berkeley. Αυτό μπορεί να διορθωθεί από την Διαχείριση Οικογενειακών Δέντρων. "
+"Επιλέξτε την βάση δεδομένων και κάντε κλικ στο κουμπί Επιδιόρθωση"
+
+#: ../gramps/cli/grampscli.py:158 ../gramps/gui/dbloader.py:164
+msgid "Read only database"
+msgstr "Βάση δεδομένων μόνον ανάγνωσης"
+
+#: ../gramps/cli/grampscli.py:159 ../gramps/gui/dbloader.py:165
+#: ../gramps/gui/dbloader.py:509
+msgid "You do not have write access to the selected file."
+msgstr "Δεν έχετε δικαίωμα εγγραφής στο επιλεγμένο αρχείο."
+
+#: ../gramps/cli/grampscli.py:197 ../gramps/gui/dbloader.py:237
+#: ../gramps/gui/dbloader.py:240 ../gramps/gui/dbloader.py:243
+msgid "Cannot open database"
+msgstr "Αδύνατο το άνοιγμα της βάσης δεδομένων"
+
+#: ../gramps/cli/grampscli.py:200 ../gramps/gui/dbloader.py:246
+#: ../gramps/gui/dbloader.py:460
+#, python-format
+msgid "Could not open file: %s"
+msgstr "Αδύνατο το άνοιγμα του αρχείου: %s"
+
+#: ../gramps/cli/grampscli.py:259
+msgid "Could not load a recent Family Tree."
+msgstr "Αδυναμία φόρτωσης πρόσφατου οικογενειακού δέντρου."
+
+#: ../gramps/cli/grampscli.py:260
+msgid "Family Tree does not exist, as it has been deleted."
+msgstr "Οικογενειακό δέντρο δεν υπάρχει, διότι έχει διαγραφεί."
+
+#: ../gramps/cli/grampscli.py:266
+msgid "The database is locked."
+msgstr ""
+
+#: ../gramps/cli/grampscli.py:268
+msgid ""
+"Use the --force-unlock option if you are sure that the database is not in "
+"use."
+msgstr ""
+
+#: ../gramps/cli/grampscli.py:347
+#, python-format
+msgid "Error encountered: %s"
+msgstr "Προέκυψε σφάλμα: %s"
+
+#: ../gramps/cli/grampscli.py:349 ../gramps/cli/grampscli.py:356
+#, python-format
+msgid "  Details: %s"
+msgstr "  Λεπτομέρειες: %s"
+
+#: ../gramps/cli/grampscli.py:354
+#, python-format
+msgid "Error encountered in argument parsing: %s"
+msgstr "Προέκυψε σφάλμα κατά την ανάλυση των παραμέτρων: %s"
+
+#: ../gramps/cli/plug/__init__.py:197
+msgid "ERROR: Please specify a person"
+msgstr "ΣΦΑΛΜΑ: Παρακαλούμε καθορίστε ένα άτομο"
+
+#: ../gramps/cli/plug/__init__.py:221
+msgid "ERROR: Please specify a family"
+msgstr "ΣΦΑΛΜΑ: Παρακαλούμε καθορίστε μία οικογένεια"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "=filename"
+msgstr "=όνομα_αρχείου"
+
+#: ../gramps/cli/plug/__init__.py:322
+msgid "Output file name. MANDATORY"
+msgstr "Όνομα εξαγώμενου αρχείου. ΥΠΟΧΡΕΩΤΙΚΟ"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "=format"
+msgstr "=μορφή"
+
+#: ../gramps/cli/plug/__init__.py:323
+msgid "Output file format."
+msgstr "Μορφή εξαγώμενου αρχείου."
+
+#: ../gramps/cli/plug/__init__.py:324 ../gramps/cli/plug/__init__.py:325
+msgid "=name"
+msgstr "=επώνυμο"
+
+#: ../gramps/cli/plug/__init__.py:324
+msgid "Style name."
+msgstr "Όνομα στυλ."
+
+# Ταιριάζει;
+#: ../gramps/cli/plug/__init__.py:325
+msgid "Paper size name."
+msgstr "Μέγεθος σελίδας."
+
+#: ../gramps/cli/plug/__init__.py:326 ../gramps/cli/plug/__init__.py:327
+#: ../gramps/cli/plug/__init__.py:328 ../gramps/cli/plug/__init__.py:329
+#: ../gramps/cli/plug/__init__.py:330
+msgid "=number"
+msgstr "=αριθμός"
+
+#: ../gramps/cli/plug/__init__.py:326
+msgid "Paper orientation number."
+msgstr "Αριθμός προσανατολισμού σελίδας."
+
+#: ../gramps/cli/plug/__init__.py:327
+msgid "Left paper margin"
+msgstr "Αριστερό περιθώριο σελίδας"
+
+#: ../gramps/cli/plug/__init__.py:327 ../gramps/cli/plug/__init__.py:328
+#: ../gramps/cli/plug/__init__.py:329 ../gramps/cli/plug/__init__.py:330
+msgid "Size in cm"
+msgstr "Μέγεθος σε εκατοστά"
+
+#: ../gramps/cli/plug/__init__.py:328
+msgid "Right paper margin"
+msgstr "Δεξί περιθώριο σελίδας"
+
+#: ../gramps/cli/plug/__init__.py:329
+msgid "Top paper margin"
+msgstr "Επάνω περιθώριο σελίδας"
+
+#: ../gramps/cli/plug/__init__.py:330
+msgid "Bottom paper margin"
+msgstr "Κάτω περιθώριο σελίδας"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "=css filename"
+msgstr "=όνομα στυλ css"
+
+#: ../gramps/cli/plug/__init__.py:331
+msgid "CSS filename to use, html format only"
+msgstr "Όνομα στυλ CSS προς χρήση, μόνον σε html φορμά "
+
+#. Translators: needed for French, Hebrew and Arabic
+#: ../gramps/cli/plug/__init__.py:446
+#, fuzzy, python-format
+msgid "%(id)s:\t%(father)s, %(mother)s"
+msgstr "%(gramps_id)s : %(father)s and %(mother)s"
+
+#: ../gramps/cli/plug/__init__.py:494
+#, python-format
+msgid "Unknown option: %s"
+msgstr "Άγνωστη επιλογή: %s"
+
+#: ../gramps/cli/plug/__init__.py:496 ../gramps/cli/plug/__init__.py:601
+msgid "   Valid options are:"
+msgstr "   Οι έγκυρες επιλογές είναι:"
+
 #. Translators: needed for Arabic, ignore otherwise
 #: ../gramps/cli/plug/__init__.py:497 ../gramps/cli/plug/__init__.py:602
 #: ../gramps/gen/lib/date.py:479 ../gramps/gen/lib/date.py:490
@@ -187,6 +946,87 @@ msgstr "Άγνωστη"
 #: ../gramps/plugins/textreport/placereport.py:202
 msgid ", "
 msgstr ","
+
+#: ../gramps/cli/plug/__init__.py:502 ../gramps/cli/plug/__init__.py:607
+#: ../gramps/cli/plug/__init__.py:690
+#, python-format
+msgid "   Use '%(donottranslate)s' to see description and acceptable values"
+msgstr ""
+"   Χρησιμοποιήστε '%(donottranslate)s' για να δείτε την περιγραφή και τις "
+"αποδεκτές τιμές"
+
+#: ../gramps/cli/plug/__init__.py:568
+#, python-format
+msgid ""
+"Ignoring '%(notranslate1)s=%(notranslate2)s' and using "
+"'%(notranslate1)s=%(notranslate3)s'."
+msgstr ""
+"Αγνοήστε '%(notranslate1)s=%(notranslate2)s' και χρησιμοποιήστε "
+"'%(notranslate1)s=%(notranslate3)s'."
+
+#: ../gramps/cli/plug/__init__.py:579
+#, python-format
+msgid "Use '%(notranslate)s' to see valid values."
+msgstr "Χρησιμοποιήστε '%(notranslate)s' για να δείτε τις έγκυρες τιμές."
+
+#: ../gramps/cli/plug/__init__.py:599
+#: ../gramps/gen/plug/report/stdoptions.py:333
+#, python-format
+msgid "Ignoring unknown option: %s"
+msgstr "Αγνόηση άγνωστης επιλογής: %s"
+
+#: ../gramps/cli/plug/__init__.py:678
+msgid "   Available options:"
+msgstr "   Διαθέσιμες επιλογές:"
+
+#: ../gramps/cli/plug/__init__.py:686
+msgid "(no help available)"
+msgstr "(δεν υπάρχει διαθέσιμη βοήθεια)"
+
+#: ../gramps/cli/plug/__init__.py:698
+msgid "   Available values are:"
+msgstr "   Οι διαθέσιμες επιλογές είναι:"
+
+#: ../gramps/cli/plug/__init__.py:711
+#, python-format
+msgid ""
+"option '%(optionname)s' not valid. Use '%(donottranslate)s' to see all valid "
+"options."
+msgstr ""
+"Η επιλογή '%(optionname)s' δεν είναι έγκυρη. Χρησιμοποιήστε "
+"'%(donottranslate)s' για να δείτε τις έγκυρες επιλογές."
+
+#: ../gramps/cli/plug/__init__.py:729
+msgid "Failed to write report. "
+msgstr "Αποτυχία εγγραφής αναφοράς."
+
+#: ../gramps/cli/plug/__init__.py:904
+#, fuzzy, python-format
+msgid "Failed to make '%s' report."
+msgstr "Αποτυχία εγγραφής αναφοράς."
+
+#: ../gramps/cli/user.py:240 ../gramps/gui/dialog.py:297
+msgid "Error detected in database"
+msgstr "Ανιχνεύθηκε σφάλμα στη βάση δεδομένων"
+
+# εργαλείο «Έλεγχος και επιδιόρθωση βάσης δεδομένων»
+#: ../gramps/cli/user.py:242 ../gramps/gui/dialog.py:299
+#, fuzzy, python-format
+msgid ""
+"Gramps has detected an error in the database. This can usually be resolved "
+"by running the \"Check and Repair Database\" tool.\n"
+"\n"
+"If this problem continues to exist after running this tool, please file a "
+"bug report at %(gramps_bugtracker_url)s\n"
+"\n"
+msgstr ""
+"Ανιχνεύθηκε από το Gramps σφάλμα στη βάση δεδομένων. Αυτό συνήθως μπορεί να "
+"επιλυθεί εκτελώντας το εργαλείο «Έλεγχος και επιδιόρθωση βάσης δεδομένων».\n"
+"\n"
+"Εάν το πρόβλημα συνεχιστεί και μετά την εκτέλεση αυτού του εργαλείου, "
+"παρακαλούμε υποβάλλετε αναφορά σφάλματος στην ηλεκτρονική διεύθυνση "
+"(gramps_bugtracker_url)s\n"
+"\n"
 
 #. Translators: see
 #. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates

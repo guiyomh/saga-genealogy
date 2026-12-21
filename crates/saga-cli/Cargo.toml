@@ -1,0 +1,26 @@
+[package]
+name = "saga-cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "saga"
+path = "src/main.rs"
+
+[dependencies]
+indexmap = "2"
+saga-db = { path = "../saga-db" }
+saga-gedcom = { path = "../saga-gedcom" }
+saga-i18n = { path = "../saga-i18n" }
+saga-xml = { path = "../saga-xml" }
+
+[dev-dependencies]
+saga-db = { path = "../saga-db" }
+flate2 = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
