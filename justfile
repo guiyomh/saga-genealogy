@@ -56,5 +56,6 @@ oracle:
     python3 port/tools/oracle/date_lang_fixture.py de de_DE
     python3 port/tools/oracle/date_lang_fixture.py de_AT de_AT de
     python3 port/tools/oracle/date_lang_fixture.py fr fr_FR
+    python3 port/tools/oracle/date_lang_fixture.py nl nl_NL
     python3 port/tools/oracle/grampstype_fixture.py
     python3 port/tools/oracle/gettext_fixture.py

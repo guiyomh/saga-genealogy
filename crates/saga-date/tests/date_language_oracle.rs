@@ -11,7 +11,7 @@ use saga_i18n::{Catalogue, Translation};
 use serde_json::{Value, json};
 
 /// (catalogue code, locale, recorded cases).
-const LANGUAGES: [(&str, &str, &str); 3] = [
+const LANGUAGES: [(&str, &str, &str); 4] = [
     ("de", "de_DE", include_str!("data/date_de_oracle.jsonl")),
     (
         "de_AT",
@@ -19,6 +19,7 @@ const LANGUAGES: [(&str, &str, &str); 3] = [
         include_str!("data/date_de_AT_oracle.jsonl"),
     ),
     ("fr", "fr_FR", include_str!("data/date_fr_oracle.jsonl")),
+    ("nl", "nl_NL", include_str!("data/date_nl_oracle.jsonl")),
 ];
 
 fn int(v: &Value) -> i64 {
