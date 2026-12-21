@@ -38,3 +38,8 @@ ledger-gen:
 # Check the ledger against upstream/
 ledger-check:
     python3 port/tools/ledger-check.py
+
+# Regenerate the test tables recorded from the Gramps code in upstream/
+oracle:
+    python3 port/tools/oracle/gcalendar_fixture.py
+    python3 port/tools/oracle/date_fixture.py

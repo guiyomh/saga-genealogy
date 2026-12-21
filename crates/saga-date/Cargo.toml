@@ -8,3 +8,9 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+saga-i18n = { path = "../saga-i18n" }
+
+[dev-dependencies]
+serde_json = "1"

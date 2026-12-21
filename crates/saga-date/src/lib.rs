@@ -4,4 +4,10 @@
 
 #![forbid(unsafe_code)]
 
+pub mod config;
+pub mod date;
 pub mod gcalendar;
+
+pub use date::{
+    Calendar, Date, DateError, DateVal, Dmy, Modifier, NewYear, Quality, SetArgs, Span,
+};
