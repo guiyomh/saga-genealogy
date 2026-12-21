@@ -94,12 +94,13 @@ Un seul espace de travail Cargo, découpé en crates dont les dépendances vont 
 
 Deux règles tiennent partout. Seule `saga-app` dépend du framework d'interface. Le code `unsafe` est interdit dans les crates du cœur.
 
+Décision (2026-12-21, étape 5) : un arbre est un fichier `.saga`, ouvert et enregistré là où l'utilisateur le choisit. Ce fichier est directement une base SQLite, avec un schéma propre à Saga, dérivé de celui de Gramps et versionné. Il contient toutes les données et tous les réglages de l'arbre, sauf les médias, rangés dans un dossier choisi pour chaque arbre. Une liste de fichiers récents remplace le dossier des arbres de Gramps. Saga n'ouvre pas les bases de Gramps : pour passer de Gramps à Saga, on exporte en XML Gramps, et un export XML Gramps depuis Saga reste toujours fidèle.
+
 ## Questions ouvertes
 
-- Forme de la future version web : un serveur qui fait tourner le moteur Rust (comme Gramps Web), ou le moteur compilé en WebAssembly et exécuté dans le navigateur, avec les données chez l'utilisateur. Le choix pèse sur la conception du stockage (`saga-db`) dès l'étape 5, sans bloquer les étapes précédentes.
+- Forme de la future version web : un serveur qui fait tourner le moteur Rust (comme Gramps Web), ou le moteur compilé en WebAssembly et exécuté dans le navigateur, avec les données chez l'utilisateur. La version web viendra beaucoup plus tard, à l'étape 10 ; ce choix sera fait à ce moment-là. Le stockage de l'étape 5 vise donc la version de bureau seule.
 - Plateformes visées : macOS, Windows et Linux dès la première version, ou macOS d'abord. Les deux premiers sont ceux où Gramps est le moins confortable, donc ceux où Saga apporte le plus.
 - GEDCOM 7 : Gramps travaille surtout en GEDCOM 5.5.1. Faut-il viser aussi GEDCOM 7, et si oui, est-ce un écart assumé avec Gramps ?
-- Format de fichier de Saga : SQLite (comme Gramps) avec un schéma proche du sien, ou un format propre. L'objectif reste qu'un export XML Gramps soit toujours fidèle.
 - Domaine : `sagagenealogy.org` est le choix recommandé (libre le 2026-12-21), avec éventuellement `sagagenealogy.com` et `saga-genealogy.org` pour se protéger. Rien n'est réservé.
 - Nom et marque : vérifier qu'aucun logiciel de généalogie existant n'utilise déjà « Saga » avant de communiquer.
 
