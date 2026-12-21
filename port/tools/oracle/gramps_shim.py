@@ -63,6 +63,8 @@ class _Locale:
 
     translation = _EnglishTranslation()
 
+    encoding = "utf-8"
+
     def __init__(self, lang="C", translation=None, **kwargs):
         self.lang = lang
         self.calendar = lang
@@ -114,6 +116,25 @@ def _load(name, path):
     return module
 
 
+class _OrJson(types.ModuleType):
+    """Stand-in for orjson, which json_utils.py imports: compact UTF-8 JSON as bytes, as orjson writes it."""
+
+    def __init__(self):
+        super().__init__("orjson")
+
+    @staticmethod
+    def dumps(obj, default=None):
+        import json
+
+        return json.dumps(obj, default=default, ensure_ascii=False, separators=(",", ":")).encode()
+
+    @staticmethod
+    def loads(data):
+        import json
+
+        return json.loads(data)
+
+
 def setup():
     """Register the stand-ins; return the in-memory config."""
     if "gramps.gen.config" in sys.modules:
@@ -121,6 +142,7 @@ def setup():
     _package("gramps", GRAMPS)
     _package("gramps.gen", GRAMPS / "gen")
     _package("gramps.gen.lib", GRAMPS / "gen" / "lib")
+    sys.modules.setdefault("orjson", _OrJson())
     config_module = types.ModuleType("gramps.gen.config")
     config_module.config = _Config()
     sys.modules["gramps.gen.config"] = config_module
@@ -197,3 +219,24 @@ def load_lib(name):
     if full in sys.modules:
         return sys.modules[full]
     return _load(full, GRAMPS / "gen" / "lib" / f"{name}.py")
+
+
+def load_lib_package():
+    """Every module of gramps/gen/lib, with its classes set on the `gramps.gen.lib` package as `gramps/gen/lib/__init__.py` does, so that `json_utils.data_to_object` finds a class by name. Returns the package."""
+    import inspect
+
+    setup()
+    package = sys.modules["gramps.gen.lib"]
+    if getattr(package, "_saga_loaded", False):
+        return package
+    for path in sorted((GRAMPS / "gen" / "lib").glob("*.py")):
+        if path.name == "__init__.py":
+            continue
+        load_lib(path.stem)
+    for name, module in list(sys.modules.items()):
+        if name.startswith("gramps.gen.lib.") and module is not None:
+            for key, value in vars(module).items():
+                if inspect.isclass(value) and value.__module__ == name:
+                    setattr(package, key, value)
+    package._saga_loaded = True
+    return package

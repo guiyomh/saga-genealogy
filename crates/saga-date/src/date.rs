@@ -2,11 +2,12 @@
 //!
 //! `Date` holds partial dates, compound dates (ranges and spans), text-only dates and dates in other calendars; `Span` is the difference between two dates. Behaviour follows Gramps exactly, including its known quirks, which `port/notes.md` lists under M2.
 //!
-//! Not ported here: `serialize`, `unserialize`, `set_object_state` and `get_schema`, which come with the serialization of `gramps/gen/lib` later in M2.
+//! `serialize`, `unserialize`, `get_object_state`, `set_object_state` and `get_schema` use `serde_json::Value` for the Python tuples, lists and dictionaries: a tuple is a JSON array, as in the Gramps JSON format.
 
 use std::fmt;
 
 use saga_i18n::{Translation, glocale};
+use serde_json::{Value, json};
 
 use crate::config;
 use crate::gcalendar::{self, Ymd};
@@ -1277,6 +1278,175 @@ impl Date {
             }
         }
         (month, day)
+    }
+}
+
+/// Serialization: the tuple of `Date.serialize` and the dictionary of `Date.get_object_state`, as JSON values.
+impl Date {
+    fn dateval_value(&self) -> Value {
+        let d = self.dateval.start;
+        let mut items = vec![json!(d.day), json!(d.month), json!(d.year), json!(d.slash)];
+        if let Some(r) = self.dateval.stop {
+            items.extend([json!(r.day), json!(r.month), json!(r.year), json!(r.slash)]);
+        }
+        Value::Array(items)
+    }
+
+    fn newyear_value(&self) -> Value {
+        match self.newyear {
+            NewYear::Jan1 => json!(0),
+            NewYear::Mar1 => json!(1),
+            NewYear::Mar25 => json!(2),
+            NewYear::Sep1 => json!(3),
+            NewYear::Code(code) => json!(code),
+            NewYear::MonthDay(month, day) => json!([month, day]),
+        }
+    }
+
+    /// `Date.serialize`: (calendar, modifier, quality, dateval, text, sortval, newyear), without the text when `no_text_date` is set.
+    pub fn serialize(&self, no_text_date: bool) -> Value {
+        json!([
+            self.calendar.code(),
+            self.modifier.code(),
+            self.quality.code(),
+            self.dateval_value(),
+            if no_text_date { "" } else { self.text.as_str() },
+            self.sortval,
+            self.newyear_value(),
+        ])
+    }
+
+    /// `Date.unserialize`: from the 7 items of `serialize`, or the 6 items Gramps 3.1.0 wrote, without the new year.
+    pub fn unserialize(&mut self, data: &Value) -> Result<(), DateError> {
+        let items = data
+            .as_array()
+            .ok_or_else(|| DateError::new("Invalid date to unserialize"))?;
+        if items.len() != 7 && items.len() != 6 {
+            return Err(DateError::new("Invalid date to unserialize"));
+        }
+        let invalid = || DateError::new("Invalid date to unserialize");
+        self.calendar = Calendar::from_code(items[0].as_i64().ok_or_else(invalid)?)?;
+        self.modifier = Modifier::from_code(items[1].as_i64().ok_or_else(invalid)?)?;
+        self.quality = Quality::from_code(items[2].as_i64().ok_or_else(invalid)?)?;
+        self.dateval = dateval_from_value(&items[3]).ok_or_else(invalid)?;
+        self.text = items[4].as_str().ok_or_else(invalid)?.to_owned();
+        self.sortval = items[5].as_i64().ok_or_else(invalid)?;
+        self.newyear = match items.get(6) {
+            Some(value) => newyear_from_value(value).ok_or_else(invalid)?,
+            None => NewYear::Jan1,
+        };
+        Ok(())
+    }
+
+    /// `Date.get_object_state`: the public attributes in the order `Date.__init__` sets them, then `_class`. `format` is always `None` in Gramps: nothing sets it after `__init__`.
+    pub fn get_object_state(&self) -> Value {
+        json!({
+            "format": null,
+            "calendar": self.calendar.code(),
+            "modifier": self.modifier.code(),
+            "quality": self.quality.code(),
+            "dateval": self.dateval_value(),
+            "text": self.text,
+            "sortval": self.sortval,
+            "newyear": self.newyear_value(),
+            "_class": "Date",
+        })
+    }
+
+    /// `Date.set_object_state`: Gramps updates the attributes present in the dictionary and keeps the others; an attribute of the wrong type is a `DateError` here, where Gramps would store it and fail later.
+    pub fn set_object_state(&mut self, state: &Value) -> Result<(), DateError> {
+        let state = state
+            .as_object()
+            .ok_or_else(|| DateError::new("Invalid date state"))?;
+        let invalid = |key: &str| DateError::new(format!("Invalid date state: {key}"));
+        for (key, value) in state {
+            match key.as_str() {
+                "calendar" => {
+                    self.calendar =
+                        Calendar::from_code(value.as_i64().ok_or_else(|| invalid(key))?)?
+                }
+                "modifier" => {
+                    self.modifier =
+                        Modifier::from_code(value.as_i64().ok_or_else(|| invalid(key))?)?
+                }
+                "quality" => {
+                    self.quality = Quality::from_code(value.as_i64().ok_or_else(|| invalid(key))?)?
+                }
+                "dateval" => {
+                    self.dateval = dateval_from_value(value).ok_or_else(|| invalid(key))?
+                }
+                "text" => self.text = value.as_str().ok_or_else(|| invalid(key))?.to_owned(),
+                "sortval" => self.sortval = value.as_i64().ok_or_else(|| invalid(key))?,
+                "newyear" => {
+                    self.newyear = newyear_from_value(value).ok_or_else(|| invalid(key))?
+                }
+                // `format` (always None) and `_class` carry nothing; Gramps would also store unknown keys.
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// `Date.get_schema`: the JSON Schema of the state, with translated titles.
+    pub fn get_schema() -> Value {
+        let t = glocale();
+        let tr = |msgid: &str| t.sgettext(msgid, "");
+        json!({
+            "type": "object",
+            "title": tr("Date"),
+            "properties": {
+                "_class": {"enum": ["Date"]},
+                "calendar": {"type": "integer", "title": tr("Calendar")},
+                "modifier": {"type": "integer", "title": tr("Modifier")},
+                "quality": {"type": "integer", "title": tr("Quality")},
+                "dateval": {
+                    "type": "array",
+                    "title": tr("Values"),
+                    "items": {"type": ["integer", "boolean"]},
+                },
+                "text": {"type": "string", "title": tr("Text")},
+                "sortval": {"type": "integer", "title": tr("Sort value")},
+                "newyear": {"type": "integer", "title": tr("New year begins")},
+            },
+        })
+    }
+}
+
+/// A `dateval` of 4 or 8 items; slashes may be booleans or 0 and 1, as Gramps accepts both.
+fn dateval_from_value(value: &Value) -> Option<DateVal> {
+    let items = value.as_array()?;
+    let half = |chunk: &[Value]| -> Option<Dmy> {
+        let slash = match &chunk[3] {
+            Value::Bool(b) => *b,
+            other => other.as_i64()? != 0,
+        };
+        Some(Dmy::new(
+            chunk[0].as_i64()?,
+            chunk[1].as_i64()?,
+            chunk[2].as_i64()?,
+            slash,
+        ))
+    };
+    match items.len() {
+        4 => Some(DateVal {
+            start: half(&items[..4])?,
+            stop: None,
+        }),
+        8 => Some(DateVal {
+            start: half(&items[..4])?,
+            stop: Some(half(&items[4..])?),
+        }),
+        _ => None,
+    }
+}
+
+/// A new year: an integer code, or a (month, day) pair.
+fn newyear_from_value(value: &Value) -> Option<NewYear> {
+    match value {
+        Value::Array(md) if md.len() == 2 => {
+            Some(NewYear::MonthDay(md[0].as_i64()?, md[1].as_i64()?))
+        }
+        other => Some(NewYear::from_code(other.as_i64()?)),
     }
 }
 

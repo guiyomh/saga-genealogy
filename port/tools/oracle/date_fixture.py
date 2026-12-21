@@ -116,6 +116,10 @@ def describe(date):
         return fields(copy)
 
     record["vague"] = guard(vague)
+    # Serialization, as JSON (tuples become arrays).
+    record["serialize"] = guard(lambda: json.loads(json.dumps(date.serialize())))
+    record["serialize_no_text"] = guard(lambda: json.loads(json.dumps(date.serialize(no_text_date=True))))
+    record["state"] = guard(lambda: json.loads(json.dumps(date.get_object_state())))
     return record
 
 
@@ -145,7 +149,7 @@ def span_record(d1, d2):
 
 def main():
     rng = random.Random(20261221)
-    lines = []
+    lines = [{"kind": "schema", "schema": Date.get_schema()}]
     made = []
     for _ in range(800):
         spec = random_spec(rng)

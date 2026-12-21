@@ -1,6 +1,6 @@
-# Gramps translations of dates
+# Gramps translations of dates and model objects
 
-These files are extracts of the translation files of Gramps 6.0.8 (`po/<lang>.po` at the commit pinned in `port/upstream.md`), copied unchanged by `port/tools/po-extract.py` (`just po-extract`). Each file keeps, byte for byte and in upstream order, the header entry and the entries the date code needs: those whose references point to `gramps/gen/datehandler/` or `gramps/gen/lib/date.py`. `port/tools/po_lib.py` explains the selection and why no other entry is needed.
+These files are extracts of the translation files of Gramps 6.0.8 (`po/<lang>.po` at the commit pinned in `port/upstream.md`), copied unchanged by `port/tools/po-extract.py` (`just po-extract`). Each file keeps, byte for byte and in upstream order, the header entry and the entries the date code and the model objects need: those whose references point to `gramps/gen/datehandler/` or `gramps/gen/lib/`. `port/tools/po_lib.py` explains the selection and why no other entry is needed.
 
 Do not edit them: `port/tools/po-check.py` (`just po-check`, run by `just check` and CI) fails if an entry differs from `upstream/` or if a needed entry is missing. To change a translation, contribute it to Gramps.
 

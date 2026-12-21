@@ -10,5 +10,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+regex = "1"
+saga-date = { path = "../saga-date" }
 saga-i18n = { path = "../saga-i18n" }
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }

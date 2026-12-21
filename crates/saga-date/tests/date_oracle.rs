@@ -134,6 +134,9 @@ fn describe(date: &Date) -> Value {
         "offsets": offsets,
         "anniversary": [anniversary.0, anniversary.1],
         "vague": fields(&vague),
+        "serialize": date.serialize(false),
+        "serialize_no_text": date.serialize(true),
+        "state": date.get_object_state(),
     })
 }
 
@@ -173,8 +176,13 @@ fn compare(
     match (gramps, ours) {
         (Value::Object(g), Value::Object(o)) => {
             for (key, gv) in g {
-                let ov = o.get(key).unwrap_or(&Value::Null);
-                compare(&format!("{path}.{key}"), gv, ov, mismatches, exceptions);
+                match o.get(key) {
+                    Some(ov) => compare(&format!("{path}.{key}"), gv, ov, mismatches, exceptions),
+                    None => mismatches.push(format!("{path}.{key}: missing in Saga")),
+                }
+            }
+            for key in o.keys().filter(|k| !g.contains_key(*k)) {
+                mismatches.push(format!("{path}.{key}: not in Gramps"));
             }
         }
         (Value::Array(g), Value::Array(o)) if g.len() == o.len() => {
@@ -197,6 +205,13 @@ fn date_matches_gramps() {
         let path = format!("line {}", n + 1);
         records += 1;
         match record["kind"].as_str() {
+            Some("schema") => compare(
+                &path,
+                &record["schema"],
+                &Date::get_schema(),
+                &mut mismatches,
+                &mut exceptions,
+            ),
             Some("set") => match (make(&record["spec"]), record.get("error")) {
                 (Err(err), Some(expected)) => compare(
                     &format!("{path}.error"),

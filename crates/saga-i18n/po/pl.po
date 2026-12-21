@@ -38,6 +38,138 @@ msgstr ""
 "X-Poedit-Basepath: .\n"
 "X-Poedit-SearchPath-0: ~/.poedit/a\n"
 
+#: ../data/org.gramps_project.Gramps.metainfo.xml.in:46
+#: ../gramps/gen/lib/person.py:186 ../gramps/gui/clipboard.py:729
+#: ../gramps/gui/configure.py:774 ../gramps/gui/editors/editlink.py:99
+#: ../gramps/gui/editors/filtereditor.py:308
+#: ../gramps/gui/glade/editpersonref.glade:177
+#: ../gramps/gui/glade/editpersonref.glade:241 ../gramps/gui/grampsgui.py:57
+#: ../gramps/plugins/export/exportcsv.py:418
+#: ../gramps/plugins/gramplet/quickviewgramplet.py:119
+#: ../gramps/plugins/importer/importcsv.py:304
+#: ../gramps/plugins/importer/importprogen.glade:681
+#: ../gramps/plugins/importer/importprogen.glade:1175
+#: ../gramps/plugins/importer/importprogen.glade:1277
+#: ../gramps/plugins/quickview/ageondate.py:53
+#: ../gramps/plugins/quickview/attributematch.py:35
+#: ../gramps/plugins/quickview/filterbyname.py:237
+#: ../gramps/plugins/quickview/filterbyname.py:316
+#: ../gramps/plugins/quickview/filterbyname.py:364
+#: ../gramps/plugins/quickview/filterbyname.py:375
+#: ../gramps/plugins/quickview/filterbyname.py:386
+#: ../gramps/plugins/quickview/filterbyname.py:397
+#: ../gramps/plugins/quickview/filterbyname.py:437
+#: ../gramps/plugins/quickview/filterbyname.py:450
+#: ../gramps/plugins/quickview/filterbyname.py:481
+#: ../gramps/plugins/quickview/filterbyname.py:489
+#: ../gramps/plugins/quickview/filterbyname.py:525
+#: ../gramps/plugins/quickview/quickview.gpr.py:222
+#: ../gramps/plugins/quickview/references.py:88
+#: ../gramps/plugins/quickview/samesurnames.py:128
+#: ../gramps/plugins/quickview/samesurnames.py:178
+#: ../gramps/plugins/textreport/placereport.py:242
+#: ../gramps/plugins/textreport/placereport.py:326
+#: ../gramps/plugins/textreport/placereport.py:490
+#: ../gramps/plugins/tool/dateparserdisplaytest.py:267
+#: ../gramps/plugins/tool/eventcmp.py:259
+#: ../gramps/plugins/tool/removespaces.py:137
+#: ../gramps/plugins/tool/reorderids.glade:762
+#: ../gramps/plugins/webreport/event.py:330
+#: ../gramps/plugins/webreport/family.py:314
+#: ../gramps/plugins/webreport/person.py:1639
+msgid "Person"
+msgstr "Osoba"
+
+#: ../gramps/cli/clidbman.py:177 ../gramps/gen/lib/media.py:151
+#: ../gramps/gen/lib/url.py:93
+#: ../gramps/gui/editors/displaytabs/webembedlist.py:66
+#: ../gramps/gui/filters/sidebar/_mediasidebarfilter.py:97
+#: ../gramps/gui/glade/editmedia.glade:285
+#: ../gramps/gui/glade/editmediaref.glade:672
+#: ../gramps/gui/selectors/selectobject.py:83
+#: ../gramps/plugins/view/mediaview.py:102
+msgid "Path"
+msgstr "Ścieżka"
+
+#: ../gramps/cli/clidbman.py:603 ../gramps/gen/lib/attrtype.py:73
+#: ../gramps/gen/lib/childreftype.py:79 ../gramps/gen/lib/eventroletype.py:70
+#: ../gramps/gen/lib/eventtype.py:197 ../gramps/gen/lib/familyreltype.py:59
+#: ../gramps/gen/lib/grampstype.py:44 ../gramps/gen/lib/nametype.py:55
+#: ../gramps/gen/lib/notetype.py:83 ../gramps/gen/lib/placetype.py:72
+#: ../gramps/gen/lib/repotype.py:61 ../gramps/gen/lib/srcattrtype.py:52
+#: ../gramps/gen/lib/srcmediatype.py:65 ../gramps/gen/lib/urltype.py:56
+#: ../gramps/gen/utils/lds.py:81 ../gramps/gen/utils/lds.py:87
+#: ../gramps/gen/utils/unknown.py:132 ../gramps/gen/utils/unknown.py:133
+#: ../gramps/gen/utils/unknown.py:135 ../gramps/gen/utils/unknown.py:139
+#: ../gramps/gen/utils/unknown.py:145 ../gramps/gen/utils/unknown.py:150
+#: ../gramps/gui/clipboard.py:204
+#: ../gramps/gui/editors/displaytabs/personrefembedlist.py:185
+#: ../gramps/gui/editors/displaytabs/personrefembedlist.py:203
+#: ../gramps/gui/editors/editmedia.py:203
+#: ../gramps/gui/editors/editmediaref.py:163
+#: ../gramps/plugins/gramplet/persondetails.py:220
+#: ../gramps/plugins/gramplet/persondetails.py:226
+#: ../gramps/plugins/gramplet/persondetails.py:228
+#: ../gramps/plugins/gramplet/persondetails.py:229
+#: ../gramps/plugins/gramplet/relativegramplet.py:132
+#: ../gramps/plugins/gramplet/relativegramplet.py:143
+#: ../gramps/plugins/graph/gvfamilylines.py:352
+#: ../gramps/plugins/graph/gvhourglass.py:516
+#: ../gramps/plugins/graph/gvrelgraph.py:1058
+#: ../gramps/plugins/importer/importcsv.py:566
+#: ../gramps/plugins/importer/importcsv.py:1095
+#: ../gramps/plugins/lib/libprogen.py:1139
+#: ../gramps/plugins/lib/maps/geography.py:914
+#: ../gramps/plugins/lib/maps/geography.py:924
+#: ../gramps/plugins/lib/maps/geography.py:925
+#: ../gramps/plugins/quickview/all_relations.py:331
+#: ../gramps/plugins/quickview/all_relations.py:353
+#: ../gramps/plugins/textreport/descendreport.py:352
+#: ../gramps/plugins/textreport/detancestralreport.py:228
+#: ../gramps/plugins/textreport/detancestralreport.py:319
+#: ../gramps/plugins/textreport/detancestralreport.py:622
+#: ../gramps/plugins/textreport/detancestralreport.py:624
+#: ../gramps/plugins/textreport/detancestralreport.py:631
+#: ../gramps/plugins/textreport/detancestralreport.py:633
+#: ../gramps/plugins/textreport/detancestralreport.py:648
+#: ../gramps/plugins/textreport/detancestralreport.py:706
+#: ../gramps/plugins/textreport/detancestralreport.py:708
+#: ../gramps/plugins/textreport/detancestralreport.py:715
+#: ../gramps/plugins/textreport/detancestralreport.py:717
+#: ../gramps/plugins/textreport/detancestralreport.py:776
+#: ../gramps/plugins/textreport/detdescendantreport.py:360
+#: ../gramps/plugins/textreport/detdescendantreport.py:463
+#: ../gramps/plugins/textreport/detdescendantreport.py:648
+#: ../gramps/plugins/textreport/detdescendantreport.py:686
+#: ../gramps/plugins/textreport/detdescendantreport.py:688
+#: ../gramps/plugins/textreport/detdescendantreport.py:695
+#: ../gramps/plugins/textreport/detdescendantreport.py:697
+#: ../gramps/plugins/textreport/detdescendantreport.py:725
+#: ../gramps/plugins/textreport/detdescendantreport.py:876
+#: ../gramps/plugins/textreport/indivcomplete.py:98
+#: ../gramps/plugins/textreport/indivcomplete.py:970
+#: ../gramps/plugins/tool/check.py:2807 ../gramps/plugins/tool/check.py:2835
+#: ../gramps/plugins/tool/dumpgenderstats.py:73
+#: ../gramps/plugins/tool/dumpgenderstats.py:96
+#: ../gramps/plugins/tool/dumpgenderstats.py:101
+#: ../gramps/plugins/view/geoclose.py:653
+#: ../gramps/plugins/view/geofamclose.py:362
+#: ../gramps/plugins/view/geofamclose.py:823
+#: ../gramps/plugins/view/geofamily.py:536
+#: ../gramps/plugins/view/geomoves.py:714
+#: ../gramps/plugins/view/geoperson.py:583
+#: ../gramps/plugins/view/geoplaces.py:596
+#: ../gramps/plugins/view/relview.py:615 ../gramps/plugins/view/relview.py:1223
+#: ../gramps/plugins/view/relview.py:1280
+#: ../gramps/plugins/webreport/basepage.py:2468
+#: ../gramps/plugins/webreport/basepage.py:2499
+#: ../gramps/plugins/webreport/basepage.py:2504
+#: ../gramps/plugins/webreport/basepage.py:2510
+#: ../gramps/plugins/webreport/basepage.py:3045
+#: ../gramps/plugins/webreport/basepage.py:3236
+msgid "Unknown"
+msgstr "Nieznany"
+
 #. Translators: needed for Arabic, ignore otherwise
 #: ../gramps/cli/plug/__init__.py:497 ../gramps/cli/plug/__init__.py:602
 #: ../gramps/gen/lib/date.py:479 ../gramps/gen/lib/date.py:490
@@ -1006,6 +1138,589 @@ msgstr "Pt"
 msgid "Sat"
 msgstr "So"
 
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:64
+#: ../gramps/gen/lib/surname.py:119
+#: ../gramps/gui/editors/displaytabs/surnametab.py:80
+msgid "Connector"
+msgstr "Łącznik"
+
+#: ../gramps/gen/lib/address.py:105 ../gramps/gui/clipboard.py:316
+#: ../gramps/gui/configure.py:708 ../gramps/gui/editors/editaddress.py:199
+#: ../gramps/gui/filters/sidebar/_reposidebarfilter.py:114
+#: ../gramps/plugins/gramplet/repositorydetails.py:142
+#: ../gramps/plugins/lib/libgedcom.py:6123
+#: ../gramps/plugins/lib/libgedcom.py:6292
+#: ../gramps/plugins/textreport/familygroup.py:359
+#: ../gramps/plugins/webreport/addressbooklist.py:118
+msgid "Address"
+msgstr "Adres"
+
+#: ../gramps/gen/lib/address.py:108 ../gramps/gen/lib/attribute.py:245
+#: ../gramps/gen/lib/childref.py:108 ../gramps/gen/lib/citation.py:149
+#: ../gramps/gen/lib/event.py:218 ../gramps/gen/lib/eventref.py:124
+#: ../gramps/gen/lib/family.py:217 ../gramps/gen/lib/ldsord.py:206
+#: ../gramps/gen/lib/media.py:177 ../gramps/gen/lib/mediaref.py:98
+#: ../gramps/gen/lib/name.py:168 ../gramps/gen/lib/note.py:122
+#: ../gramps/gen/lib/person.py:267 ../gramps/gen/lib/personref.py:104
+#: ../gramps/gen/lib/place.py:209 ../gramps/gen/lib/repo.py:126
+#: ../gramps/gen/lib/reporef.py:113 ../gramps/gen/lib/src.py:143
+#: ../gramps/gen/lib/srcattribute.py:74 ../gramps/gen/lib/url.py:92
+#: ../gramps/gen/proxy/private.py:871
+#: ../gramps/gui/editors/displaytabs/addrembedlist.py:81
+#: ../gramps/gui/editors/displaytabs/attrembedlist.py:65
+#: ../gramps/gui/editors/displaytabs/citationembedlist.py:88
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:101
+#: ../gramps/gui/editors/displaytabs/familyldsembedlist.py:57
+#: ../gramps/gui/editors/displaytabs/ldsembedlist.py:67
+#: ../gramps/gui/editors/displaytabs/nameembedlist.py:80
+#: ../gramps/gui/editors/displaytabs/notetab.py:80
+#: ../gramps/gui/editors/displaytabs/personrefembedlist.py:69
+#: ../gramps/gui/editors/displaytabs/repoembedlist.py:70
+#: ../gramps/gui/editors/displaytabs/srcattrembedlist.py:64
+#: ../gramps/gui/editors/displaytabs/webembedlist.py:68
+#: ../gramps/gui/editors/editfamily.py:150
+#: ../gramps/gui/glade/editaddress.glade:298
+#: ../gramps/gui/glade/editattribute.glade:150
+#: ../gramps/gui/glade/editchildref.glade:177
+#: ../gramps/gui/glade/editcitation.glade:346
+#: ../gramps/gui/glade/editevent.glade:356
+#: ../gramps/gui/glade/editeventref.glade:147
+#: ../gramps/gui/glade/editeventref.glade:434
+#: ../gramps/gui/glade/editldsord.glade:375
+#: ../gramps/gui/glade/editmedia.glade:327
+#: ../gramps/gui/glade/editmediaref.glade:302
+#: ../gramps/gui/glade/editmediaref.glade:625
+#: ../gramps/gui/glade/editname.glade:151
+#: ../gramps/gui/glade/editnote.glade:228
+#: ../gramps/gui/glade/editperson.glade:413
+#: ../gramps/gui/glade/editpersonref.glade:208
+#: ../gramps/gui/glade/editplace.glade:330
+#: ../gramps/gui/glade/editplaceref.glade:451
+#: ../gramps/gui/glade/editreporef.glade:193
+#: ../gramps/gui/glade/editreporef.glade:411
+#: ../gramps/gui/glade/editrepository.glade:213
+#: ../gramps/gui/glade/editsource.glade:296
+#: ../gramps/gui/glade/editurl.glade:153
+#: ../gramps/plugins/importer/importprogen.glade:167
+#: ../gramps/plugins/importer/importprogen.glade:290
+#: ../gramps/plugins/lib/libpersonview.py:111
+#: ../gramps/plugins/lib/libplaceview.py:92
+#: ../gramps/plugins/view/citationlistview.py:103
+#: ../gramps/plugins/view/citationtreeview.py:99
+#: ../gramps/plugins/view/eventview.py:85
+#: ../gramps/plugins/view/familyview.py:86
+#: ../gramps/plugins/view/mediaview.py:104
+#: ../gramps/plugins/view/noteview.py:85 ../gramps/plugins/view/repoview.py:97
+#: ../gramps/plugins/view/sourceview.py:88
+msgid "Private"
+msgstr "Poufny"
+
+#: ../gramps/gen/lib/address.py:111 ../gramps/gen/lib/attribute.py:248
+#: ../gramps/gen/lib/childref.py:112 ../gramps/gen/lib/event.py:195
+#: ../gramps/gen/lib/eventref.py:127 ../gramps/gen/lib/family.py:204
+#: ../gramps/gen/lib/ldsord.py:192 ../gramps/gen/lib/media.py:163
+#: ../gramps/gen/lib/mediaref.py:101 ../gramps/gen/lib/name.py:172
+#: ../gramps/gen/lib/person.py:254 ../gramps/gen/lib/personref.py:107
+#: ../gramps/gen/lib/place.py:196
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:912
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:928
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:944
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:960
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:976
+#: ../gramps/plugins/importer/importxml.py:358
+#: ../gramps/plugins/textreport/tagreport.py:818
+#: ../gramps/plugins/view/view.gpr.py:300
+#: ../gramps/plugins/view/view.gpr.py:308
+msgid "Citations"
+msgstr "Cytaty"
+
+#: ../gramps/gen/lib/address.py:116 ../gramps/gen/lib/attribute.py:254
+#: ../gramps/gen/lib/childref.py:117 ../gramps/gen/lib/citation.py:131
+#: ../gramps/gen/lib/event.py:200 ../gramps/gen/lib/eventref.py:133
+#: ../gramps/gen/lib/family.py:209 ../gramps/gen/lib/ldsord.py:197
+#: ../gramps/gen/lib/media.py:168 ../gramps/gen/lib/mediaref.py:106
+#: ../gramps/gen/lib/name.py:177 ../gramps/gen/lib/person.py:259
+#: ../gramps/gen/lib/personref.py:112 ../gramps/gen/lib/place.py:201
+#: ../gramps/gen/lib/repo.py:108 ../gramps/gen/lib/reporef.py:103
+#: ../gramps/gen/lib/src.py:119 ../gramps/plugins/gramplet/gramplet.gpr.py:768
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:784
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:800
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:816
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:832
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:848
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:864
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:880
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:888
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:896
+#: ../gramps/plugins/importer/importxml.py:356
+#: ../gramps/plugins/quickview/filterbyname.py:151
+#: ../gramps/plugins/quickview/filterbyname.py:216
+#: ../gramps/plugins/textreport/indivcomplete.py:291
+#: ../gramps/plugins/textreport/tagreport.py:495
+#: ../gramps/plugins/view/noteview.py:113
+#: ../gramps/plugins/view/view.gpr.py:102
+#: ../gramps/plugins/view/view.gpr.py:110
+#: ../gramps/plugins/webreport/basepage.py:1661
+#: ../gramps/plugins/webreport/basepage.py:2828
+#: ../gramps/plugins/webreport/person.py:1641
+#: ../gramps/plugins/webreport/updates.py:158
+msgid "Notes"
+msgstr "Notatki"
+
+#: ../gramps/gen/lib/address.py:120 ../gramps/gen/lib/location.py:91
+#: ../gramps/gen/lib/placetype.py:80
+#: ../gramps/gui/editors/displaytabs/addrembedlist.py:73
+#: ../gramps/gui/editors/displaytabs/locationembedlist.py:54
+#: ../gramps/plugins/view/geoplaces.py:601
+#: ../gramps/plugins/view/repoview.py:89
+#: ../gramps/plugins/webreport/basepage.py:1510
+#: ../gramps/plugins/webreport/basepage.py:3422
+#: ../gramps/plugins/webreport/basepage.py:3500
+msgid "Street"
+msgstr "Ulica"
+
+#: ../gramps/gen/lib/address.py:121 ../gramps/gen/lib/location.py:92
+#: ../gramps/gen/lib/placetype.py:79 ../gramps/gui/configure.py:712
+#: ../gramps/gui/editors/displaytabs/addrembedlist.py:74
+#: ../gramps/gui/editors/displaytabs/locationembedlist.py:55
+#: ../gramps/plugins/view/geoplaces.py:599
+#: ../gramps/plugins/view/repoview.py:90
+#: ../gramps/plugins/webreport/basepage.py:1511
+#: ../gramps/plugins/webreport/basepage.py:3423
+#: ../gramps/plugins/webreport/basepage.py:3501
+msgid "Locality"
+msgstr "Okolica"
+
+#: ../gramps/gen/lib/address.py:122 ../gramps/gen/lib/location.py:93
+#: ../gramps/gen/lib/placetype.py:77 ../gramps/gui/configure.py:715
+#: ../gramps/gui/editors/displaytabs/addrembedlist.py:75
+#: ../gramps/gui/editors/displaytabs/locationembedlist.py:56
+#: ../gramps/plugins/view/geoplaces.py:627
+#: ../gramps/plugins/view/repoview.py:91
+#: ../gramps/plugins/webreport/basepage.py:1512
+#: ../gramps/plugins/webreport/basepage.py:3424
+#: ../gramps/plugins/webreport/basepage.py:3502
+msgid "City"
+msgstr "Miasto"
+
+#: ../gramps/gen/lib/address.py:123 ../gramps/gen/lib/location.py:94
+#: ../gramps/gen/lib/placetype.py:76
+#: ../gramps/gui/editors/displaytabs/locationembedlist.py:57
+#: ../gramps/gui/views/treemodels/placemodel.py:350
+#: ../gramps/plugins/lib/maps/placeselection.py:161
+#: ../gramps/plugins/view/geoplaces.py:615
+#: ../gramps/plugins/webreport/basepage.py:1514
+#: ../gramps/plugins/webreport/basepage.py:3426
+#: ../gramps/plugins/webreport/basepage.py:3504
+msgid "County"
+msgstr "Powiat"
+
+#: ../gramps/gen/lib/address.py:124 ../gramps/gen/lib/location.py:95
+#: ../gramps/gen/lib/placetype.py:75
+#: ../gramps/gui/editors/displaytabs/locationembedlist.py:58
+#: ../gramps/gui/views/treemodels/placemodel.py:350
+#: ../gramps/plugins/lib/maps/placeselection.py:160
+#: ../gramps/plugins/view/geoplaces.py:614
+msgid "State"
+msgstr "Województwo"
+
+#: ../gramps/gen/lib/address.py:125 ../gramps/gen/lib/location.py:96
+#: ../gramps/gen/lib/placetype.py:74 ../gramps/gui/configure.py:722
+#: ../gramps/gui/editors/displaytabs/addrembedlist.py:77
+#: ../gramps/gui/editors/displaytabs/locationembedlist.py:59
+#: ../gramps/gui/views/treemodels/placemodel.py:350
+#: ../gramps/plugins/lib/maps/placeselection.py:159
+#: ../gramps/plugins/view/geoplaces.py:613
+#: ../gramps/plugins/view/repoview.py:93
+#: ../gramps/plugins/webreport/basepage.py:1516
+#: ../gramps/plugins/webreport/basepage.py:3430
+#: ../gramps/plugins/webreport/basepage.py:3507
+#: ../gramps/plugins/webreport/place.py:350
+#: ../gramps/plugins/webreport/place.py:362
+msgid "Country"
+msgstr "Kraj"
+
+#: ../gramps/gen/lib/address.py:126 ../gramps/gen/lib/location.py:97
+#: ../gramps/plugins/webreport/basepage.py:1515
+#: ../gramps/plugins/webreport/basepage.py:3428
+#: ../gramps/plugins/webreport/basepage.py:3506
+msgid "Postal Code"
+msgstr "Kod pocztowy"
+
+#: ../gramps/gen/lib/address.py:127 ../gramps/gen/lib/location.py:98
+#: ../gramps/gui/configure.py:734
+#: ../gramps/gui/editors/displaytabs/addrembedlist.py:79
+#: ../gramps/plugins/export/exportgedcom.py:864
+#: ../gramps/plugins/export/exportgedcom.py:1253
+#: ../gramps/plugins/gramplet/repositorydetails.py:130
+#: ../gramps/plugins/lib/libgedcom.py:4588
+#: ../gramps/plugins/lib/libgedcom.py:6389
+#: ../gramps/plugins/webreport/basepage.py:1517
+msgid "Phone"
+msgstr "Telefon"
+
+#: ../gramps/gen/lib/attribute.py:242 ../gramps/gen/lib/srcattribute.py:71
+#: ../gramps/gui/clipboard.py:450 ../gramps/gui/editors/editattribute.py:139
+#: ../gramps/plugins/importer/importprogen.glade:209
+#: ../gramps/plugins/importer/importprogen.glade:363
+msgid "Attribute"
+msgstr "Atrybut"
+
+#: ../gramps/gen/lib/attribute.py:257 ../gramps/gen/lib/srcattribute.py:76
+#: ../gramps/gen/lib/styledtexttag.py:120 ../gramps/gui/clipboard.py:923
+#: ../gramps/gui/dbman.py:125
+#: ../gramps/gui/editors/displaytabs/attrembedlist.py:63
+#: ../gramps/gui/editors/displaytabs/srcattrembedlist.py:63
+#: ../gramps/plugins/gramplet/attributes.py:60
+#: ../gramps/plugins/lib/libmetadata.py:229
+#: ../gramps/plugins/tool/patchnames.py:462
+#: ../gramps/plugins/webreport/basepage.py:1400
+#: ../gramps/plugins/webreport/basepage.py:1660
+msgid "Value"
+msgstr "Wartość"
+
+#: ../gramps/gen/lib/attrtype.py:74 ../gramps/gen/lib/childreftype.py:80
+#: ../gramps/gen/lib/eventroletype.py:71 ../gramps/gen/lib/eventtype.py:198
+#: ../gramps/gen/lib/familyreltype.py:60 ../gramps/gen/lib/markertype.py:58
+#: ../gramps/gen/lib/nameorigintype.py:80 ../gramps/gen/lib/nametype.py:56
+#: ../gramps/gen/lib/notetype.py:84 ../gramps/gen/lib/placetype.py:73
+#: ../gramps/gen/lib/repotype.py:62 ../gramps/gen/lib/srcattrtype.py:53
+#: ../gramps/gen/lib/srcmediatype.py:66 ../gramps/gen/lib/urltype.py:57
+#: ../gramps/gui/autocomp.py:190 ../gramps/gui/csvdialect.py:99
+#: ../gramps/gui/csvdialect.py:130 ../gramps/gui/csvdialect.py:155
+#: ../gramps/plugins/export/exportcsv.py:275
+#: ../gramps/plugins/importer/importcsv.py:423
+#: ../gramps/plugins/textreport/indivcomplete.py:87
+#: ../gramps/plugins/view/geoplaces.py:597
+msgid "Custom"
+msgstr "Własny"
+
+#: ../gramps/gen/lib/attrtype.py:75
+msgid "Caste"
+msgstr "Kasta"
+
+#: ../gramps/gen/lib/attrtype.py:76 ../gramps/gen/lib/event.py:186
+#: ../gramps/gen/lib/media.py:153 ../gramps/gen/lib/url.py:94
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:76
+#: ../gramps/gui/editors/displaytabs/webembedlist.py:67
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:112
+#: ../gramps/gui/glade/rule.glade:914 ../gramps/gui/glade/styleeditor.glade:276
+#: ../gramps/gui/plug/_windows.py:1075 ../gramps/gui/plug/_windows.py:1190
+#: ../gramps/gui/plug/_windows.py:1647 ../gramps/gui/plug/_windows.py:2140
+#: ../gramps/gui/selectors/selectevent.py:70
+#: ../gramps/plugins/gramplet/coordinates.py:99
+#: ../gramps/plugins/gramplet/events.py:102
+#: ../gramps/plugins/textreport/placereport.py:243
+#: ../gramps/plugins/textreport/placereport.py:328
+#: ../gramps/plugins/tool/sortevents.py:62
+#: ../gramps/plugins/view/eventview.py:80
+#: ../gramps/plugins/webreport/basepage.py:863
+#: ../gramps/plugins/webreport/basepage.py:1281
+#: ../gramps/plugins/webreport/basepage.py:2915
+#: ../gramps/plugins/webreport/basepage.py:3707
+#: ../gramps/plugins/webreport/download.py:129
+#: ../gramps/plugins/webreport/heatmap.py:247
+#: ../gramps/plugins/webreport/heatmap.py:379
+#: ../gramps/plugins/webreport/heatmap.py:511
+msgid "Description"
+msgstr "Opis"
+
+#: ../gramps/gen/lib/attrtype.py:77
+msgid "Identification Number"
+msgstr "Numer identyfikacyjny"
+
+#: ../gramps/gen/lib/attrtype.py:78
+msgid "National Origin"
+msgstr "Kraj pochodzenia"
+
+#: ../gramps/gen/lib/attrtype.py:79 ../gramps/plugins/lib/libpersonview.py:109
+msgid "Number of Children"
+msgstr "Liczba dzieci"
+
+#: ../gramps/gen/lib/attrtype.py:80
+msgid "Social Security Number"
+msgstr "Numer ubezpieczenia społecznego"
+
+#: ../gramps/gen/lib/attrtype.py:81 ../gramps/gen/utils/keyword.py:73
+#: ../gramps/gui/configure.py:1087 ../gramps/gui/configure.py:1089
+#: ../gramps/gui/configure.py:1093 ../gramps/gui/configure.py:1100
+#: ../gramps/plugins/export/exportcsv.py:422
+#: ../gramps/plugins/importer/importcsv.py:221
+#: ../gramps/plugins/tool/patchnames.py:487
+msgid "Nickname"
+msgstr "Pseudonim"
+
+#: ../gramps/gen/lib/attrtype.py:82
+msgid "Cause"
+msgstr "Powód"
+
+#: ../gramps/gen/lib/attrtype.py:83
+msgid "Agency"
+msgstr "Udział"
+
+#: ../gramps/gen/lib/attrtype.py:84
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:99
+#: ../gramps/plugins/drawreport/statisticschart.py:456
+#: ../gramps/plugins/gramplet/agestats.py:171
+#: ../gramps/plugins/gramplet/events.py:105
+#: ../gramps/plugins/quickview/ageondate.py:53
+msgid "Age"
+msgstr "Wiek"
+
+#: ../gramps/gen/lib/attrtype.py:85
+msgid "Father's Age"
+msgstr "Wiek ojca"
+
+#: ../gramps/gen/lib/attrtype.py:86
+msgid "Mother's Age"
+msgstr "Wiek matki"
+
+#: ../gramps/gen/lib/attrtype.py:87 ../gramps/gen/lib/eventroletype.py:78
+msgid "Witness"
+msgstr "Świadek"
+
+#: ../gramps/gen/lib/attrtype.py:88
+msgid "Time"
+msgstr "Czas"
+
+#: ../gramps/gen/lib/attrtype.py:89 ../gramps/gen/lib/eventtype.py:225
+#: ../gramps/gen/plug/docgen/treedoc.py:589
+#: ../gramps/plugins/gramplet/persondetails.py:170
+msgid "Occupation"
+msgstr "Zawód"
+
+#: ../gramps/gen/lib/childref.py:105 ../gramps/gui/editors/editchildref.py:201
+msgid "Child Reference"
+msgstr "Odniesienie do dziecka"
+
+#: ../gramps/gen/lib/childref.py:122 ../gramps/gen/lib/citation.py:112
+#: ../gramps/gen/lib/event.py:181 ../gramps/gen/lib/family.py:163
+#: ../gramps/gen/lib/media.py:148 ../gramps/gen/lib/mediaref.py:116
+#: ../gramps/gen/lib/note.py:110 ../gramps/gen/lib/person.py:189
+#: ../gramps/gen/lib/personref.py:117 ../gramps/gen/lib/place.py:159
+#: ../gramps/gen/lib/placeref.py:92 ../gramps/gen/lib/repo.py:100
+#: ../gramps/gen/lib/reporef.py:108 ../gramps/gen/lib/src.py:110
+#: ../gramps/gen/lib/tag.py:152
+msgid "Handle"
+msgstr "Uchwyt"
+
+#: ../gramps/gen/lib/childreftype.py:73 ../gramps/gen/plug/docgen/treedoc.py:92
+#: ../gramps/gui/configure.py:93
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:233
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:196
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:267
+#: ../gramps/gui/filters/sidebar/_mediasidebarfilter.py:167
+#: ../gramps/gui/filters/sidebar/_notesidebarfilter.py:158
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:321
+#: ../gramps/gui/filters/sidebar/_placesidebarfilter.py:211
+#: ../gramps/gui/filters/sidebar/_reposidebarfilter.py:184
+#: ../gramps/gui/filters/sidebar/_sourcesidebarfilter.py:166
+#: ../gramps/gui/glade/editplaceformat.glade:186
+#: ../gramps/plugins/graph/gvfamilylines.py:95
+#: ../gramps/plugins/tool/check.py:2863
+msgid "None"
+msgstr "Brak"
+
+#: ../gramps/gen/lib/childreftype.py:74
+msgctxt "relationship"
+msgid "Birth"
+msgstr "Urodzenie"
+
+#: ../gramps/gen/lib/childreftype.py:75
+msgctxt "relationship"
+msgid "Adopted"
+msgstr "Adoptowany(a)"
+
+#: ../gramps/gen/lib/childreftype.py:76
+msgid "Stepchild"
+msgstr "Pasierb(ica)"
+
+#: ../gramps/gen/lib/childreftype.py:77
+msgid "Sponsored"
+msgstr "Utrzymanek"
+
+#: ../gramps/gen/lib/childreftype.py:78
+msgid "Foster"
+msgstr "Przybrany"
+
+#: ../gramps/gen/lib/citation.py:106 ../gramps/gen/lib/notetype.py:90
+#: ../gramps/gui/clipboard.py:481 ../gramps/gui/configure.py:810
+#: ../gramps/gui/editors/editcitation.py:133
+#: ../gramps/gui/editors/editcitation.py:138
+#: ../gramps/gui/editors/editlink.py:103
+#: ../gramps/gui/editors/filtereditor.py:316 ../gramps/gui/grampsgui.py:57
+#: ../gramps/gui/views/treemodels/citationtreemodel.py:190
+#: ../gramps/plugins/gramplet/quickviewgramplet.py:127
+#: ../gramps/plugins/importer/importprogen.glade:257
+#: ../gramps/plugins/importer/importprogen.glade:743
+#: ../gramps/plugins/importer/importxml.py:329
+#: ../gramps/plugins/lib/libprogen.py:1002
+#: ../gramps/plugins/quickview/quickview.gpr.py:229
+#: ../gramps/plugins/quickview/references.py:92
+#: ../gramps/plugins/tool/reorderids.glade:824
+#: ../gramps/plugins/webreport/updates.py:259
+msgid "Citation"
+msgstr "Cytat"
+
+#: ../gramps/gen/lib/citation.py:114 ../gramps/gen/lib/event.py:183
+#: ../gramps/gen/lib/family.py:164 ../gramps/gen/lib/media.py:150
+#: ../gramps/gen/lib/note.py:112 ../gramps/gen/lib/person.py:190
+#: ../gramps/gen/lib/place.py:161 ../gramps/gen/lib/repo.py:102
+#: ../gramps/gen/lib/src.py:112 ../gramps/gen/plug/report/stdoptions.py:393
+#: ../gramps/plugins/importer/importcsv.py:303
+#: ../gramps/plugins/quickview/filterbyname.py:237
+#: ../gramps/plugins/quickview/filterbyname.py:247
+#: ../gramps/plugins/quickview/filterbyname.py:257
+#: ../gramps/plugins/quickview/filterbyname.py:267
+#: ../gramps/plugins/quickview/filterbyname.py:277
+#: ../gramps/plugins/quickview/filterbyname.py:287
+#: ../gramps/plugins/quickview/filterbyname.py:297
+#: ../gramps/plugins/quickview/filterbyname.py:307
+#: ../gramps/plugins/quickview/filterbyname.py:316
+#: ../gramps/plugins/quickview/filterbyname.py:322
+#: ../gramps/plugins/quickview/filterbyname.py:328
+#: ../gramps/plugins/quickview/filterbyname.py:334
+#: ../gramps/plugins/quickview/filterbyname.py:340
+#: ../gramps/plugins/quickview/filterbyname.py:346
+#: ../gramps/plugins/quickview/filterbyname.py:352
+#: ../gramps/plugins/quickview/filterbyname.py:358
+#: ../gramps/plugins/tool/findloop.py:115
+#: ../gramps/plugins/tool/findloop.py:117
+#: ../gramps/plugins/webreport/basepage.py:3372
+#: ../gramps/plugins/webreport/event.py:329
+#: ../gramps/plugins/webreport/event.py:554
+#: ../gramps/plugins/webreport/media.py:626
+#: ../gramps/plugins/webreport/person.py:1885
+#: ../gramps/plugins/webreport/repository.py:264
+#: ../gramps/plugins/webreport/source.py:398
+msgid "Gramps ID"
+msgstr "identyfikator Gramps ID"
+
+#: ../gramps/gen/lib/citation.py:116
+#: ../gramps/gui/editors/displaytabs/citationembedlist.py:86
+#: ../gramps/plugins/importer/importprogen.glade:336
+#: ../gramps/plugins/webreport/basepage.py:3052
+msgid "Page"
+msgstr "Strona"
+
+#: ../gramps/gen/lib/citation.py:121
+#: ../gramps/gui/editors/displaytabs/citationembedlist.py:85
+#: ../gramps/plugins/importer/importprogen.glade:305
+#: ../gramps/plugins/view/citationlistview.py:102
+#: ../gramps/plugins/view/citationtreeview.py:98
+#: ../gramps/plugins/webreport/basepage.py:3053
+msgid "Confidence"
+msgstr "Ufność"
+
+#: ../gramps/gen/lib/citation.py:126 ../gramps/gen/lib/src.py:104
+#: ../gramps/gui/clipboard.py:770 ../gramps/gui/configure.py:801
+#: ../gramps/gui/editors/displaytabs/addrembedlist.py:80
+#: ../gramps/gui/editors/displaytabs/attrembedlist.py:64
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:103
+#: ../gramps/gui/editors/displaytabs/familyldsembedlist.py:56
+#: ../gramps/gui/editors/displaytabs/ldsembedlist.py:66
+#: ../gramps/gui/editors/displaytabs/nameembedlist.py:78
+#: ../gramps/gui/editors/displaytabs/personrefembedlist.py:68
+#: ../gramps/gui/editors/editfamily.py:149
+#: ../gramps/gui/editors/editlink.py:102 ../gramps/gui/editors/editsource.py:98
+#: ../gramps/gui/editors/filtereditor.py:312 ../gramps/gui/grampsgui.py:57
+#: ../gramps/gui/views/treemodels/citationtreemodel.py:190
+#: ../gramps/plugins/export/exportcsv.py:585
+#: ../gramps/plugins/gramplet/quickviewgramplet.py:126
+#: ../gramps/plugins/importer/importcsv.py:234
+#: ../gramps/plugins/importer/importprogen.glade:116
+#: ../gramps/plugins/importer/importprogen.glade:730
+#: ../gramps/plugins/importer/importxml.py:323
+#: ../gramps/plugins/lib/libprogen.py:948
+#: ../gramps/plugins/quickview/filterbyname.py:277
+#: ../gramps/plugins/quickview/filterbyname.py:340
+#: ../gramps/plugins/quickview/quickview.gpr.py:225
+#: ../gramps/plugins/quickview/references.py:91
+#: ../gramps/plugins/quickview/reporef.py:63
+#: ../gramps/plugins/textreport/tagreport.py:736
+#: ../gramps/plugins/textreport/tagreport.py:847
+#: ../gramps/plugins/tool/dateparserdisplaytest.py:276
+#: ../gramps/plugins/tool/reorderids.glade:812
+msgid "Source"
+msgstr "Źródło"
+
+#: ../gramps/gen/lib/citation.py:136 ../gramps/gen/lib/event.py:205
+#: ../gramps/gen/lib/family.py:189 ../gramps/gen/lib/media.py:142
+#: ../gramps/gen/lib/person.py:229 ../gramps/gen/lib/place.py:191
+#: ../gramps/gen/lib/src.py:124 ../gramps/gui/clipboard.py:654
+#: ../gramps/gui/editors/editlink.py:97
+#: ../gramps/gui/editors/filtereditor.py:313 ../gramps/gui/grampsgui.py:57
+#: ../gramps/plugins/gramplet/quickviewgramplet.py:122
+#: ../gramps/plugins/quickview/filterbyname.py:143
+#: ../gramps/plugins/quickview/filterbyname.py:208
+#: ../gramps/plugins/quickview/filterbyname.py:297
+#: ../gramps/plugins/quickview/filterbyname.py:352
+#: ../gramps/plugins/quickview/filterbyname.py:514
+#: ../gramps/plugins/quickview/quickview.gpr.py:227
+#: ../gramps/plugins/quickview/references.py:97
+#: ../gramps/plugins/textreport/tagreport.py:567
+#: ../gramps/plugins/tool/reorderids.glade:849
+#: ../gramps/plugins/view/mediaview.py:144
+#: ../gramps/plugins/view/view.gpr.py:86 ../gramps/plugins/view/view.gpr.py:94
+#: ../gramps/plugins/webreport/basepage.py:2067
+#: ../gramps/plugins/webreport/basepage.py:2142
+#: ../gramps/plugins/webreport/basepage.py:2271
+#: ../gramps/plugins/webreport/basepage.py:2316
+#: ../gramps/plugins/webreport/basepage.py:2630
+#: ../gramps/plugins/webreport/media.py:212
+#: ../gramps/plugins/webreport/media.py:418
+#: ../gramps/plugins/webreport/updates.py:152
+msgid "Media"
+msgstr "Media"
+
+#: ../gramps/gen/lib/citation.py:141 ../gramps/gen/lib/src.py:131
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:728
+msgid "Source Attributes"
+msgstr "Atrybuty źródła"
+
+#: ../gramps/gen/lib/citation.py:143 ../gramps/gen/lib/event.py:212
+#: ../gramps/gen/lib/family.py:211 ../gramps/gen/lib/media.py:170
+#: ../gramps/gen/lib/note.py:116 ../gramps/gen/lib/person.py:261
+#: ../gramps/gen/lib/place.py:203 ../gramps/gen/lib/repo.py:120
+#: ../gramps/gen/lib/src.py:127 ../gramps/gen/lib/tag.py:165
+msgid "Last changed"
+msgstr "Ostatnio zmienione"
+
+#: ../gramps/gen/lib/citation.py:147 ../gramps/gen/lib/event.py:216
+#: ../gramps/gen/lib/family.py:215 ../gramps/gen/lib/media.py:175
+#: ../gramps/gen/lib/note.py:120 ../gramps/gen/lib/person.py:265
+#: ../gramps/gen/lib/place.py:207 ../gramps/gen/lib/repo.py:124
+#: ../gramps/gen/lib/src.py:141 ../gramps/gen/plug/report/stdoptions.py:368
+#: ../gramps/gui/glade/editfamily.glade:787
+#: ../gramps/gui/glade/editmedia.glade:390
+#: ../gramps/gui/glade/editmediaref.glade:728
+#: ../gramps/gui/glade/editnote.glade:278
+#: ../gramps/gui/glade/editperson.glade:677
+#: ../gramps/gui/selectors/selectnote.py:73
+#: ../gramps/plugins/importer/importprogen.glade:561
+#: ../gramps/plugins/importer/importxml.py:357
+#: ../gramps/plugins/lib/libpersonview.py:112
+#: ../gramps/plugins/lib/libplaceview.py:93
+#: ../gramps/plugins/textreport/indivcomplete.py:571
+#: ../gramps/plugins/tool/notrelated.py:132
+#: ../gramps/plugins/view/citationlistview.py:104
+#: ../gramps/plugins/view/citationtreeview.py:100
+#: ../gramps/plugins/view/eventview.py:86
+#: ../gramps/plugins/view/familyview.py:87
+#: ../gramps/plugins/view/mediaview.py:105
+#: ../gramps/plugins/view/noteview.py:86 ../gramps/plugins/view/repoview.py:98
+#: ../gramps/plugins/view/sourceview.py:89
+#: ../gramps/plugins/webreport/basepage.py:3521
+#: ../gramps/plugins/webreport/event.py:581
+#: ../gramps/plugins/webreport/family.py:519
+#: ../gramps/plugins/webreport/media.py:672
+#: ../gramps/plugins/webreport/narrativeweb.py:3243
+#: ../gramps/plugins/webreport/person.py:1980
+#: ../gramps/plugins/webreport/repository.py:287
+#: ../gramps/plugins/webreport/source.py:414
+msgid "Tags"
+msgstr "Tagi"
+
 #: ../gramps/gen/lib/date.py:295 ../gramps/gen/lib/date.py:458
 #: ../gramps/gen/mime/_pythonmime.py:52 ../gramps/gen/mime/_pythonmime.py:63
 #: ../gramps/gen/mime/_winmime.py:58 ../gramps/gen/utils/db.py:530
@@ -1262,3 +1977,1880 @@ msgstr "Zakres"
 #: ../gramps/gen/lib/date.py:2008
 msgid "textonly"
 msgstr "Tylko tekst"
+
+#: ../gramps/gen/lib/event.py:175 ../gramps/gen/lib/eventref.py:140
+#: ../gramps/gui/clipboard.py:355 ../gramps/gui/configure.py:828
+#: ../gramps/gui/editors/editlink.py:95
+#: ../gramps/gui/editors/filtereditor.py:310
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:174
+#: ../gramps/gui/grampsgui.py:57
+#: ../gramps/plugins/gramplet/quickviewgramplet.py:120
+#: ../gramps/plugins/importer/importprogen.glade:706
+#: ../gramps/plugins/importer/importxml.py:324
+#: ../gramps/plugins/quickview/filterbyname.py:257
+#: ../gramps/plugins/quickview/filterbyname.py:328
+#: ../gramps/plugins/quickview/quickview.gpr.py:224
+#: ../gramps/plugins/quickview/references.py:90
+#: ../gramps/plugins/textreport/placereport.py:490
+#: ../gramps/plugins/tool/reorderids.glade:788
+#: ../gramps/plugins/webreport/basepage.py:860
+msgid "Event"
+msgstr "Zdarzenie"
+
+#: ../gramps/gen/lib/event.py:190 ../gramps/gen/lib/ldsord.py:202
+#: ../gramps/gen/lib/place.py:153 ../gramps/gui/clipboard.py:374
+#: ../gramps/gui/configure.py:792
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:93
+#: ../gramps/gui/editors/displaytabs/familyldsembedlist.py:55
+#: ../gramps/gui/editors/displaytabs/ldsembedlist.py:65
+#: ../gramps/gui/editors/editlink.py:100
+#: ../gramps/gui/editors/filtereditor.py:311
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:116
+#: ../gramps/gui/glade/editevent.glade:271 ../gramps/gui/grampsgui.py:57
+#: ../gramps/gui/plug/_guioptions.py:1372
+#: ../gramps/gui/selectors/selectevent.py:69
+#: ../gramps/gui/views/treemodels/placemodel.py:350
+#: ../gramps/plugins/export/exportcsv.py:306
+#: ../gramps/plugins/export/exportcsv.py:584
+#: ../gramps/plugins/gramplet/coordinates.py:102
+#: ../gramps/plugins/gramplet/events.py:107
+#: ../gramps/plugins/gramplet/personresidence.py:68
+#: ../gramps/plugins/gramplet/quickviewgramplet.py:124
+#: ../gramps/plugins/importer/importcsv.py:383
+#: ../gramps/plugins/importer/importprogen.glade:718
+#: ../gramps/plugins/importer/importxml.py:326
+#: ../gramps/plugins/quickview/filterbyname.py:267
+#: ../gramps/plugins/quickview/filterbyname.py:334
+#: ../gramps/plugins/quickview/onthisday.py:81
+#: ../gramps/plugins/quickview/onthisday.py:82
+#: ../gramps/plugins/quickview/onthisday.py:83
+#: ../gramps/plugins/quickview/quickview.gpr.py:226
+#: ../gramps/plugins/quickview/references.py:96
+#: ../gramps/plugins/textreport/indivcomplete.py:533
+#: ../gramps/plugins/textreport/indivcomplete.py:738
+#: ../gramps/plugins/tool/removespaces.py:186
+#: ../gramps/plugins/tool/reorderids.glade:800
+#: ../gramps/plugins/tool/sortevents.py:63
+#: ../gramps/plugins/view/eventview.py:84
+#: ../gramps/plugins/webreport/basepage.py:862
+#: ../gramps/plugins/webreport/basepage.py:1280
+#: ../gramps/plugins/webreport/basepage.py:1322
+msgid "Place"
+msgstr "Miejsce"
+
+#: ../gramps/gen/lib/event.py:210 ../gramps/gen/lib/eventref.py:138
+#: ../gramps/gen/lib/family.py:194 ../gramps/gen/lib/media.py:158
+#: ../gramps/gen/lib/mediaref.py:111 ../gramps/gen/lib/person.py:239
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:672
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:688
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:704
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:720
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:736
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:752
+#: ../gramps/plugins/textreport/indivcomplete.py:495
+#: ../gramps/plugins/textreport/indivcomplete.py:721
+#: ../gramps/plugins/webreport/basepage.py:603
+#: ../gramps/plugins/webreport/basepage.py:1384
+#: ../gramps/plugins/webreport/basepage.py:1634
+#: ../gramps/plugins/webreport/basepage.py:1643
+msgid "Attributes"
+msgstr "Atrybuty"
+
+#: ../gramps/gen/lib/eventref.py:121
+msgid "Event reference"
+msgstr "Odwołanie do zdarzenia"
+
+#: ../gramps/gen/lib/eventroletype.py:72
+msgctxt "Role"
+msgid "Primary"
+msgstr "Podstawowa"
+
+#: ../gramps/gen/lib/eventroletype.py:73
+msgid "Clergy"
+msgstr "Duchowny"
+
+#: ../gramps/gen/lib/eventroletype.py:74
+msgid "Celebrant"
+msgstr "Odprawiający"
+
+#: ../gramps/gen/lib/eventroletype.py:75
+msgid "Aide"
+msgstr "Pomocnik"
+
+#: ../gramps/gen/lib/eventroletype.py:76
+msgid "Bride"
+msgstr "Panna młoda"
+
+#: ../gramps/gen/lib/eventroletype.py:77
+msgid "Groom"
+msgstr "Pan młody"
+
+#: ../gramps/gen/lib/eventroletype.py:79
+msgctxt "Role"
+msgid "Family"
+msgstr "Rodzina"
+
+#: ../gramps/gen/lib/eventroletype.py:80
+msgid "Informant"
+msgstr "Informator"
+
+#: ../gramps/gen/lib/eventroletype.py:81
+msgid "Godparent"
+msgstr "Rodzic chrzestny"
+
+#: ../gramps/gen/lib/eventroletype.py:82 ../gramps/gen/lib/family.py:168
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:60
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:133
+#: ../gramps/gui/glade/editfamily.glade:189
+#: ../gramps/gui/merge/mergeperson.py:247
+#: ../gramps/gui/selectors/selectfamily.py:67
+#: ../gramps/gui/widgets/reorderfam.py:98
+#: ../gramps/plugins/gramplet/persondetails.py:231
+#: ../gramps/plugins/importer/importcsv.py:374
+#: ../gramps/plugins/quickview/all_relations.py:357
+#: ../gramps/plugins/textreport/familygroup.py:241
+#: ../gramps/plugins/textreport/familygroup.py:252
+#: ../gramps/plugins/textreport/indivcomplete.py:352
+#: ../gramps/plugins/textreport/indivcomplete.py:354
+#: ../gramps/plugins/textreport/indivcomplete.py:957
+#: ../gramps/plugins/textreport/tagreport.py:260
+#: ../gramps/plugins/view/familyview.py:82
+#: ../gramps/plugins/view/relview.py:1105
+#: ../gramps/plugins/webreport/person.py:2119
+msgid "Father"
+msgstr "Ojciec"
+
+#: ../gramps/gen/lib/eventroletype.py:83 ../gramps/gen/lib/family.py:173
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:61
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:134
+#: ../gramps/gui/glade/editfamily.glade:476
+#: ../gramps/gui/merge/mergeperson.py:251
+#: ../gramps/gui/selectors/selectfamily.py:68
+#: ../gramps/gui/widgets/reorderfam.py:98
+#: ../gramps/plugins/gramplet/persondetails.py:232
+#: ../gramps/plugins/importer/importcsv.py:364
+#: ../gramps/plugins/quickview/all_relations.py:355
+#: ../gramps/plugins/textreport/familygroup.py:258
+#: ../gramps/plugins/textreport/familygroup.py:269
+#: ../gramps/plugins/textreport/indivcomplete.py:361
+#: ../gramps/plugins/textreport/indivcomplete.py:363
+#: ../gramps/plugins/textreport/indivcomplete.py:958
+#: ../gramps/plugins/textreport/tagreport.py:266
+#: ../gramps/plugins/view/familyview.py:83
+#: ../gramps/plugins/view/relview.py:1106
+#: ../gramps/plugins/webreport/person.py:2132
+msgid "Mother"
+msgstr "Matka"
+
+#: ../gramps/gen/lib/eventroletype.py:84
+#: ../gramps/plugins/quickview/all_relations.py:324
+#: ../gramps/plugins/tool/findloop.py:116
+msgid "Parent"
+msgstr "Rodzic"
+
+#: ../gramps/gen/lib/eventroletype.py:85 ../gramps/gen/lib/ldsord.py:106
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:135
+#: ../gramps/gui/glade/editchildref.glade:246
+#: ../gramps/gui/merge/mergeperson.py:284
+#: ../gramps/plugins/export/exportcsv.py:629
+#: ../gramps/plugins/gramplet/children.py:107
+#: ../gramps/plugins/gramplet/children.py:218
+#: ../gramps/plugins/importer/importcsv.py:358
+#: ../gramps/plugins/importer/importprogen.glade:1209
+#: ../gramps/plugins/tool/findloop.py:118
+msgid "Child"
+msgstr "Dziecko"
+
+#: ../gramps/gen/lib/eventroletype.py:86
+msgid "Multiple birth"
+msgstr "Poród mnogi"
+
+#: ../gramps/gen/lib/eventroletype.py:87
+msgid "Friend"
+msgstr "Przyjaciel"
+
+#: ../gramps/gen/lib/eventroletype.py:88
+msgid "Neighbor"
+msgstr "Sąsiad"
+
+#: ../gramps/gen/lib/eventroletype.py:89
+msgid "Officiator"
+msgstr "Duchowny/urzędnik"
+
+#: ../gramps/gen/lib/eventtype.py:151
+msgid "Life Events"
+msgstr "Zdarzenia życiowe"
+
+#: ../gramps/gen/lib/eventtype.py:155 ../gramps/gen/lib/family.py:160
+#: ../gramps/gen/lib/ldsord.py:203 ../gramps/gui/clipboard.py:748
+#: ../gramps/gui/configure.py:783
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:59
+#: ../gramps/gui/editors/displaytabs/personeventembedlist.py:52
+#: ../gramps/gui/editors/editfamily.py:603 ../gramps/gui/editors/editlink.py:96
+#: ../gramps/gui/editors/filtereditor.py:309
+#: ../gramps/gui/glade/editldsord.glade:263 ../gramps/gui/grampsgui.py:57
+#: ../gramps/plugins/export/exportcsv.py:629
+#: ../gramps/plugins/gramplet/quickviewgramplet.py:121
+#: ../gramps/plugins/importer/importcsv.py:359
+#: ../gramps/plugins/importer/importprogen.glade:694
+#: ../gramps/plugins/importer/importprogen.glade:1192
+#: ../gramps/plugins/importer/importprogen.glade:1293
+#: ../gramps/plugins/importer/importxml.py:322
+#: ../gramps/plugins/quickview/all_relations.py:324
+#: ../gramps/plugins/quickview/filterbyname.py:247
+#: ../gramps/plugins/quickview/filterbyname.py:322
+#: ../gramps/plugins/quickview/quickview.gpr.py:223
+#: ../gramps/plugins/quickview/references.py:89
+#: ../gramps/plugins/textreport/recordsreport.py:295
+#: ../gramps/plugins/tool/reorderids.glade:775
+#: ../gramps/plugins/view/relview.py:1623
+#: ../gramps/plugins/view/relview.py:1647
+#: ../gramps/plugins/webreport/family.py:315
+#: ../gramps/plugins/webreport/updates.py:228
+msgid "Family"
+msgstr "Rodzina"
+
+#: ../gramps/gen/lib/eventtype.py:170
+msgid "Religious"
+msgstr "Wyznanie"
+
+#: ../gramps/gen/lib/eventtype.py:183
+msgid "Vocational"
+msgstr "Zawodowy"
+
+#: ../gramps/gen/lib/eventtype.py:186
+msgid "Academic"
+msgstr "Naukowy"
+
+#: ../gramps/gen/lib/eventtype.py:187
+msgid "Travel"
+msgstr "Podróż"
+
+#: ../gramps/gen/lib/eventtype.py:188
+msgid "Legal"
+msgstr "Zgodny z prawem"
+
+#: ../gramps/gen/lib/eventtype.py:189 ../gramps/gen/lib/eventtype.py:230
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:528
+#: ../gramps/plugins/lib/libprogen.py:2016
+#: ../gramps/plugins/lib/libprogen.py:2018
+#: ../gramps/plugins/webreport/addressbooklist.py:119
+#: ../gramps/plugins/webreport/basepage.py:3682
+msgid "Residence"
+msgstr "Zamieszkanie"
+
+#: ../gramps/gen/lib/eventtype.py:190 ../gramps/gui/glade/mergedata.glade:542
+#: ../gramps/gui/glade/mergedata.glade:627
+#: ../gramps/plugins/drawreport/statisticschart.py:336
+#: ../gramps/plugins/drawreport/statisticschart.py:505
+#: ../gramps/plugins/drawreport/statisticschart.py:896
+#: ../gramps/plugins/graph/gvfamilylines.py:346
+#: ../gramps/plugins/graph/gvhourglass.py:510
+#: ../gramps/plugins/graph/gvrelgraph.py:1052
+#: ../gramps/plugins/lib/maps/placeselection.py:162
+#: ../gramps/plugins/lib/maps/placeselection.py:218
+#: ../gramps/plugins/textreport/indivcomplete.py:968
+msgid "Other"
+msgstr "Inne"
+
+#: ../gramps/gen/lib/eventtype.py:199
+msgid "Adopted"
+msgstr "Adoptowany(a)"
+
+#: ../gramps/gen/lib/eventtype.py:200 ../gramps/gen/utils/symbols.py:93
+#: ../gramps/gui/configure.py:2797 ../gramps/gui/merge/mergeperson.py:205
+#: ../gramps/plugins/export/exportvcalendar.py:148
+#: ../gramps/plugins/gramplet/ancestor.py:68
+#: ../gramps/plugins/gramplet/descendant.py:66
+#: ../gramps/plugins/importer/importprogen.glade:1405
+#: ../gramps/plugins/quickview/all_relations.py:324
+#: ../gramps/plugins/quickview/lineage.py:99
+#: ../gramps/plugins/textreport/familygroup.py:327
+#: ../gramps/plugins/textreport/familygroup.py:538
+#: ../gramps/plugins/textreport/familygroup.py:540
+#: ../gramps/plugins/textreport/tagreport.py:178
+#: ../gramps/plugins/webreport/person.py:427
+#: ../gramps/plugins/webreport/surname.py:152
+msgid "Birth"
+msgstr "Narodziny"
+
+#: ../gramps/gen/lib/eventtype.py:201 ../gramps/gui/configure.py:2803
+#: ../gramps/gui/merge/mergeperson.py:212
+#: ../gramps/plugins/export/exportvcalendar.py:157
+#: ../gramps/plugins/importer/importprogen.glade:1422
+#: ../gramps/plugins/textreport/familygroup.py:335
+#: ../gramps/plugins/textreport/familygroup.py:544
+#: ../gramps/plugins/textreport/familygroup.py:546
+#: ../gramps/plugins/textreport/tagreport.py:184
+#: ../gramps/plugins/webreport/person.py:432
+#: ../gramps/plugins/webreport/surname.py:157
+msgid "Death"
+msgstr "Śmierć"
+
+#: ../gramps/gen/lib/eventtype.py:202
+msgid "Adult Christening"
+msgstr "Chrzest dorosłych"
+
+#: ../gramps/gen/lib/eventtype.py:203 ../gramps/gen/lib/ldsord.py:94
+#: ../gramps/gui/configure.py:2798
+msgid "Baptism"
+msgstr "Baptyzm"
+
+#: ../gramps/gen/lib/eventtype.py:204
+msgid "Bar Mitzvah"
+msgstr "Bar micwa"
+
+#: ../gramps/gen/lib/eventtype.py:205
+msgid "Bat Mitzvah"
+msgstr "Bar micwa"
+
+#: ../gramps/gen/lib/eventtype.py:206
+msgid "Blessing"
+msgstr "Błogosławieństwo"
+
+#: ../gramps/gen/lib/eventtype.py:207
+msgid "Burial"
+msgstr "Pogrzeb"
+
+#: ../gramps/gen/lib/eventtype.py:208
+msgid "Cause Of Death"
+msgstr "Powód śmierci"
+
+#: ../gramps/gen/lib/eventtype.py:209
+msgid "Census"
+msgstr "Spis ludności"
+
+#: ../gramps/gen/lib/eventtype.py:210
+msgid "Christening"
+msgstr "Chrzest"
+
+#: ../gramps/gen/lib/eventtype.py:211 ../gramps/gen/lib/ldsord.py:95
+msgid "Confirmation"
+msgstr "Bierzmowanie"
+
+#: ../gramps/gen/lib/eventtype.py:212
+msgid "Cremation"
+msgstr "Kremacja"
+
+#: ../gramps/gen/lib/eventtype.py:213
+msgid "Degree"
+msgstr "Stopień naukowy"
+
+#: ../gramps/gen/lib/eventtype.py:214
+msgid "Education"
+msgstr "Wykształcenie"
+
+#: ../gramps/gen/lib/eventtype.py:215
+msgid "Elected"
+msgstr "Wybór na stanowisko"
+
+#: ../gramps/gen/lib/eventtype.py:216
+msgid "Emigration"
+msgstr "Emigracja"
+
+#: ../gramps/gen/lib/eventtype.py:217
+msgid "First Communion"
+msgstr "Pierwsza komunia"
+
+#: ../gramps/gen/lib/eventtype.py:218
+msgid "Immigration"
+msgstr "Imigracja"
+
+#: ../gramps/gen/lib/eventtype.py:219
+msgid "Graduation"
+msgstr "Wręczenie dyplomu"
+
+#: ../gramps/gen/lib/eventtype.py:220
+msgid "Medical Information"
+msgstr "Informacje medyczne"
+
+#: ../gramps/gen/lib/eventtype.py:221
+msgid "Military Service"
+msgstr "Służba wojskowa"
+
+#: ../gramps/gen/lib/eventtype.py:222
+msgid "Naturalization"
+msgstr "Naturalizacja"
+
+#: ../gramps/gen/lib/eventtype.py:223
+msgid "Nobility Title"
+msgstr "Nadanie tytułu szlacheckiego"
+
+#: ../gramps/gen/lib/eventtype.py:224
+#: ../gramps/plugins/lib/libpersonview.py:108
+msgid "Number of Marriages"
+msgstr "Liczba małżeństw"
+
+#: ../gramps/gen/lib/eventtype.py:226
+msgid "Ordination"
+msgstr "Święcenie"
+
+#: ../gramps/gen/lib/eventtype.py:227
+msgid "Probate"
+msgstr "Poświadczenie"
+
+#: ../gramps/gen/lib/eventtype.py:228
+msgid "Property"
+msgstr "Własność"
+
+#: ../gramps/gen/lib/eventtype.py:229
+#: ../gramps/plugins/gramplet/persondetails.py:172
+msgid "Religion"
+msgstr "Religia"
+
+#: ../gramps/gen/lib/eventtype.py:231
+msgid "Retirement"
+msgstr "Odejście na emeryturę"
+
+#: ../gramps/gen/lib/eventtype.py:232
+msgid "Will"
+msgstr "Testament"
+
+#: ../gramps/gen/lib/eventtype.py:233 ../gramps/gen/plug/docgen/treedoc.py:223
+#: ../gramps/gen/utils/symbols.py:96 ../gramps/gui/configure.py:2800
+#: ../gramps/gui/merge/mergeperson.py:277
+#: ../gramps/plugins/export/exportcsv.py:580
+#: ../gramps/plugins/export/exportvcalendar.py:136
+#: ../gramps/plugins/importer/importcsv.py:381
+#: ../gramps/plugins/textreport/familygroup.py:422
+#: ../gramps/plugins/textreport/familygroup.py:616
+#: ../gramps/plugins/webreport/family.py:316
+msgid "Marriage"
+msgstr "Małżeństwo"
+
+#: ../gramps/gen/lib/eventtype.py:234
+msgid "Marriage Settlement"
+msgstr "Umowa małżeńska"
+
+#: ../gramps/gen/lib/eventtype.py:235
+msgid "Marriage License"
+msgstr "Zezwolenie na małżeństwo"
+
+#: ../gramps/gen/lib/eventtype.py:236
+msgid "Marriage Contract"
+msgstr "Kontrakt małżeński"
+
+#: ../gramps/gen/lib/eventtype.py:237
+msgid "Marriage Banns"
+msgstr "Zapowiedzi przedślubne"
+
+#: ../gramps/gen/lib/eventtype.py:238
+msgid "Engagement"
+msgstr "Zaręczyny"
+
+#: ../gramps/gen/lib/eventtype.py:239 ../gramps/gen/utils/symbols.py:97
+#: ../gramps/gui/configure.py:2802 ../gramps/plugins/webreport/family.py:317
+msgid "Divorce"
+msgstr "Rozwód"
+
+#: ../gramps/gen/lib/eventtype.py:240
+msgid "Divorce Filing"
+msgstr "Wniosek rozwodowy"
+
+#: ../gramps/gen/lib/eventtype.py:241
+msgid "Annulment"
+msgstr "Zerwanie"
+
+#: ../gramps/gen/lib/eventtype.py:242
+msgid "Alternate Marriage"
+msgstr "Zawarcie małżeństwa alternatywnego"
+
+#: ../gramps/gen/lib/eventtype.py:243
+msgid "Stillbirth"
+msgstr "Martwy poród"
+
+#: ../gramps/gen/lib/eventtype.py:247
+#: ../gramps/plugins/drawreport/ancestortree.py:73
+#: ../gramps/plugins/drawreport/descendtree.py:71
+msgctxt "birth abbreviation"
+msgid "b."
+msgstr "ur."
+
+#: ../gramps/gen/lib/eventtype.py:248
+#: ../gramps/plugins/drawreport/ancestortree.py:74
+#: ../gramps/plugins/drawreport/descendtree.py:72
+msgctxt "death abbreviation"
+msgid "d."
+msgstr "zm."
+
+#: ../gramps/gen/lib/eventtype.py:249
+#: ../gramps/plugins/drawreport/ancestortree.py:75
+#: ../gramps/plugins/drawreport/descendtree.py:73
+msgctxt "marriage abbreviation"
+msgid "m."
+msgstr "mał."
+
+#: ../gramps/gen/lib/eventtype.py:250
+msgctxt "Unknown abbreviation"
+msgid "unkn."
+msgstr "niezn."
+
+#: ../gramps/gen/lib/eventtype.py:251
+msgctxt "Custom abbreviation"
+msgid "cust."
+msgstr "własne."
+
+#: ../gramps/gen/lib/eventtype.py:252
+msgctxt "Adopted abbreviation"
+msgid "adop."
+msgstr "adop."
+
+#: ../gramps/gen/lib/eventtype.py:253
+msgctxt "Adult Christening abbreviation"
+msgid "a.chr."
+msgstr "d.chrz."
+
+#: ../gramps/gen/lib/eventtype.py:254
+msgctxt "Baptism abbreviation"
+msgid "bap."
+msgstr "bap."
+
+#: ../gramps/gen/lib/eventtype.py:255
+msgctxt "Bar Mitzvah abbreviation"
+msgid "bar."
+msgstr "bar."
+
+#: ../gramps/gen/lib/eventtype.py:256
+msgctxt "Bat Mitzvah abbreviation"
+msgid "bat."
+msgstr "bat."
+
+#: ../gramps/gen/lib/eventtype.py:257
+msgctxt "Blessing abbreviation"
+msgid "bles."
+msgstr "bles."
+
+#: ../gramps/gen/lib/eventtype.py:258
+msgctxt "Burial abbreviation"
+msgid "bur."
+msgstr "poch."
+
+#: ../gramps/gen/lib/eventtype.py:259
+msgctxt "Cause Of Death abbreviation"
+msgid "d.cau."
+msgstr "przycz.śm."
+
+#: ../gramps/gen/lib/eventtype.py:260
+msgctxt "Census abbreviation"
+msgid "cens."
+msgstr "cens."
+
+#: ../gramps/gen/lib/eventtype.py:261
+msgctxt "Christening abbreviation"
+msgid "chr."
+msgstr "chr."
+
+#: ../gramps/gen/lib/eventtype.py:262
+msgctxt "Confirmation abbreviation"
+msgid "conf."
+msgstr "conf."
+
+#: ../gramps/gen/lib/eventtype.py:263
+msgctxt "Cremation abbreviation"
+msgid "crem."
+msgstr "krem."
+
+#: ../gramps/gen/lib/eventtype.py:264
+msgctxt "Degree abbreviation"
+msgid "deg."
+msgstr "stop."
+
+#: ../gramps/gen/lib/eventtype.py:265
+msgctxt "Education abbreviation"
+msgid "edu."
+msgstr "edu."
+
+#: ../gramps/gen/lib/eventtype.py:266
+msgctxt "Elected abbreviation"
+msgid "elec."
+msgstr "elek."
+
+#: ../gramps/gen/lib/eventtype.py:267
+msgctxt "Emigration abbreviation"
+msgid "em."
+msgstr "em."
+
+#: ../gramps/gen/lib/eventtype.py:268
+msgctxt "First Communion abbreviation"
+msgid "f.comm."
+msgstr "p.komun."
+
+#: ../gramps/gen/lib/eventtype.py:269
+msgctxt "Immigration abbreviation"
+msgid "im."
+msgstr "imigr."
+
+#: ../gramps/gen/lib/eventtype.py:270
+msgctxt "Graduation abbreviation"
+msgid "grad."
+msgstr "wykszt."
+
+#: ../gramps/gen/lib/eventtype.py:271
+msgctxt "Medical Information abbreviation"
+msgid "medinf."
+msgstr "medinf."
+
+#: ../gramps/gen/lib/eventtype.py:272
+msgctxt "Military Service abbreviation"
+msgid "milser."
+msgstr "sł.wojsk."
+
+#: ../gramps/gen/lib/eventtype.py:273
+msgctxt "Naturalization abbreviation"
+msgid "nat."
+msgstr "nat."
+
+#: ../gramps/gen/lib/eventtype.py:274
+msgctxt "Nobility Title abbreviation"
+msgid "nob."
+msgstr "nob."
+
+#: ../gramps/gen/lib/eventtype.py:275
+msgctxt "Number of Marriages abbreviation"
+msgid "n.o.mar."
+msgstr "n.o.małż."
+
+#: ../gramps/gen/lib/eventtype.py:276
+msgctxt "Occupation abbreviation"
+msgid "occ."
+msgstr "praca."
+
+#: ../gramps/gen/lib/eventtype.py:277
+msgctxt "Ordination abbreviation"
+msgid "ord."
+msgstr "wyśw."
+
+#: ../gramps/gen/lib/eventtype.py:278
+msgctxt "Probate abbreviation"
+msgid "prob."
+msgstr "spad."
+
+#: ../gramps/gen/lib/eventtype.py:279
+msgctxt "Property abbreviation"
+msgid "prop."
+msgstr "własn."
+
+#: ../gramps/gen/lib/eventtype.py:280
+msgctxt "Religion abbreviation"
+msgid "rel."
+msgstr "rel."
+
+#: ../gramps/gen/lib/eventtype.py:281
+msgctxt "Residence abbreviation"
+msgid "res."
+msgstr "zam."
+
+#: ../gramps/gen/lib/eventtype.py:282
+msgctxt "Retirement abbreviation"
+msgid "ret."
+msgstr "ret."
+
+#: ../gramps/gen/lib/eventtype.py:283
+msgctxt "Will abbreviation"
+msgid "will."
+msgstr "testam."
+
+#: ../gramps/gen/lib/eventtype.py:284
+msgctxt "Marriage Settlement abbreviation"
+msgid "m.set."
+msgstr "mał.odszk."
+
+#: ../gramps/gen/lib/eventtype.py:285
+msgctxt "Marriage License abbreviation"
+msgid "m.lic."
+msgstr "małż.lic."
+
+#: ../gramps/gen/lib/eventtype.py:286
+msgctxt "Marriage Contract abbreviation"
+msgid "m.con."
+msgstr "małż.kontr."
+
+#: ../gramps/gen/lib/eventtype.py:287
+msgctxt "Marriage Banns abbreviation"
+msgid "m.ban."
+msgstr "małż.zapow."
+
+#: ../gramps/gen/lib/eventtype.py:288
+msgctxt "Alternate Marriage abbreviation"
+msgid "alt.mar."
+msgstr "małż.alt."
+
+#: ../gramps/gen/lib/eventtype.py:289
+msgctxt "Engagement abbreviation"
+msgid "engd."
+msgstr "zaręcz."
+
+#: ../gramps/gen/lib/eventtype.py:290
+msgctxt "Divorce abbreviation"
+msgid "div."
+msgstr "rozw."
+
+#: ../gramps/gen/lib/eventtype.py:291
+msgctxt "Divorce Filing abbreviation"
+msgid "div.f."
+msgstr "wnios.rozw."
+
+#: ../gramps/gen/lib/eventtype.py:292
+msgctxt "Annulment abbreviation"
+msgid "annul."
+msgstr "unieważ."
+
+#: ../gramps/gen/lib/eventtype.py:293
+msgctxt "Stillbirth abbreviation"
+msgid "still."
+msgstr "martw."
+
+#: ../gramps/gen/lib/family.py:178 ../gramps/gui/widgets/fanchart.py:2191
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:992
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1008
+#: ../gramps/plugins/textreport/familygroup.py:656
+#: ../gramps/plugins/textreport/indivcomplete.py:707
+#: ../gramps/plugins/view/pedigreeview.py:1966
+#: ../gramps/plugins/view/relview.py:1664
+#: ../gramps/plugins/webreport/basepage.py:531
+msgid "Children"
+msgstr "Dzieci"
+
+#: ../gramps/gen/lib/family.py:184 ../gramps/gui/merge/mergeperson.py:223
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:544
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:560
+#: ../gramps/plugins/importer/importxml.py:352
+#: ../gramps/plugins/quickview/filterbyname.py:111
+#: ../gramps/plugins/quickview/filterbyname.py:176
+#: ../gramps/plugins/textreport/tagreport.py:332
+#: ../gramps/plugins/view/eventview.py:139
+#: ../gramps/plugins/view/view.gpr.py:38 ../gramps/plugins/view/view.gpr.py:46
+#: ../gramps/plugins/webreport/basepage.py:2060
+#: ../gramps/plugins/webreport/basepage.py:2139
+#: ../gramps/plugins/webreport/basepage.py:2262
+#: ../gramps/plugins/webreport/event.py:267
+#: ../gramps/plugins/webreport/event.py:515
+#: ../gramps/plugins/webreport/narrativeweb.py:3237
+#: ../gramps/plugins/webreport/person.py:2006
+#: ../gramps/plugins/webreport/updates.py:120
+msgid "Events"
+msgstr "Wydarzenia"
+
+#: ../gramps/gen/lib/family.py:199 ../gramps/gen/lib/person.py:249
+msgid "LDS ordinances"
+msgstr "Ordynacje LDS"
+
+#: ../gramps/gen/lib/familyreltype.py:56
+#: ../gramps/plugins/webreport/calendar.py:1452
+#: ../gramps/plugins/webreport/webcal.py:2339
+msgid "Married"
+msgstr "Związek małżeński"
+
+#: ../gramps/gen/lib/familyreltype.py:57
+msgid "Unmarried"
+msgstr "Bez ślubu"
+
+#: ../gramps/gen/lib/familyreltype.py:58
+msgid "Civil Union"
+msgstr "Związek cywilny"
+
+#: ../gramps/gen/lib/grampstype.py:267 ../gramps/gen/lib/ldsord.py:201
+#: ../gramps/gui/clipboard.py:917
+#: ../gramps/gui/editors/displaytabs/attrembedlist.py:62
+#: ../gramps/gui/editors/displaytabs/backreflist.py:59
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:84
+#: ../gramps/gui/editors/displaytabs/familyldsembedlist.py:51
+#: ../gramps/gui/editors/displaytabs/ldsembedlist.py:61
+#: ../gramps/gui/editors/displaytabs/nameembedlist.py:74
+#: ../gramps/gui/editors/displaytabs/notetab.py:78
+#: ../gramps/gui/editors/displaytabs/placerefembedlist.py:61
+#: ../gramps/gui/editors/displaytabs/repoembedlist.py:69
+#: ../gramps/gui/editors/displaytabs/srcattrembedlist.py:62
+#: ../gramps/gui/editors/displaytabs/webembedlist.py:65
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:113
+#: ../gramps/gui/filters/sidebar/_mediasidebarfilter.py:96
+#: ../gramps/gui/filters/sidebar/_notesidebarfilter.py:104
+#: ../gramps/gui/filters/sidebar/_placesidebarfilter.py:117
+#: ../gramps/gui/filters/sidebar/_reposidebarfilter.py:113
+#: ../gramps/gui/merge/mergeperson.py:272 ../gramps/gui/plug/_windows.py:237
+#: ../gramps/gui/plug/_windows.py:1064 ../gramps/gui/plug/_windows.py:1187
+#: ../gramps/gui/plug/_windows.py:2138
+#: ../gramps/gui/plug/report/_bookdialog.py:396
+#: ../gramps/gui/plug/report/_bookdialog.py:400
+#: ../gramps/gui/selectors/selectevent.py:66
+#: ../gramps/gui/selectors/selectnote.py:72
+#: ../gramps/gui/selectors/selectobject.py:81
+#: ../gramps/gui/selectors/selectplace.py:69
+#: ../gramps/plugins/export/exportcsv.py:309
+#: ../gramps/plugins/gramplet/backlinks.py:91
+#: ../gramps/plugins/gramplet/coordinates.py:98
+#: ../gramps/plugins/gramplet/events.py:101
+#: ../gramps/plugins/gramplet/locations.py:89
+#: ../gramps/plugins/gramplet/placedetails.py:131
+#: ../gramps/plugins/importer/importcsv.py:386
+#: ../gramps/plugins/lib/libplaceview.py:88
+#: ../gramps/plugins/quickview/filterbyname.py:437
+#: ../gramps/plugins/quickview/linkreferences.py:46
+#: ../gramps/plugins/quickview/onthisday.py:81
+#: ../gramps/plugins/quickview/onthisday.py:82
+#: ../gramps/plugins/quickview/onthisday.py:83
+#: ../gramps/plugins/quickview/references.py:72
+#: ../gramps/plugins/quickview/siblings.py:49
+#: ../gramps/plugins/textreport/indivcomplete.py:529
+#: ../gramps/plugins/textreport/indivcomplete.py:734
+#: ../gramps/plugins/textreport/tagreport.py:349
+#: ../gramps/plugins/textreport/tagreport.py:443
+#: ../gramps/plugins/textreport/tagreport.py:512
+#: ../gramps/plugins/textreport/tagreport.py:590
+#: ../gramps/plugins/textreport/tagreport.py:674
+#: ../gramps/plugins/tool/patchnames.py:459
+#: ../gramps/plugins/tool/sortevents.py:60
+#: ../gramps/plugins/view/eventview.py:82
+#: ../gramps/plugins/view/mediaview.py:101
+#: ../gramps/plugins/view/noteview.py:84 ../gramps/plugins/view/repoview.py:87
+#: ../gramps/plugins/webreport/basepage.py:1319
+#: ../gramps/plugins/webreport/basepage.py:1659
+#: ../gramps/plugins/webreport/basepage.py:2914
+#: ../gramps/plugins/webreport/basepage.py:3637
+#: ../gramps/plugins/webreport/event.py:327
+#: ../gramps/plugins/webreport/repository.py:174
+#: ../gramps/plugins/webreport/repository.py:273
+msgid "Type"
+msgstr "Rodzaj"
+
+#: ../gramps/gen/lib/grampstype.py:270
+msgid "Custom type"
+msgstr "Własny typ"
+
+#: ../gramps/gen/lib/grampstype.py:271
+msgid "Type code"
+msgstr "Kod typu"
+
+#: ../gramps/gen/lib/ldsord.py:96
+msgid "Initiatory"
+msgstr "Inicjator"
+
+#: ../gramps/gen/lib/ldsord.py:97
+msgid "Endowment"
+msgstr "Uzdolnienie"
+
+#: ../gramps/gen/lib/ldsord.py:98
+msgid "Sealed to Parents"
+msgstr "Przywiązany do rodziców"
+
+#: ../gramps/gen/lib/ldsord.py:99
+msgid "Sealed to Spouse"
+msgstr "Przywiązany do partnera"
+
+#: ../gramps/gen/lib/ldsord.py:103
+msgid "<No Status>"
+msgstr "<Brak statusu>"
+
+#: ../gramps/gen/lib/ldsord.py:104
+msgid "Born in Covenant"
+msgstr "Urodzony w Przymierzu"
+
+#: ../gramps/gen/lib/ldsord.py:105
+msgid "Canceled"
+msgstr "Anulowany"
+
+#: ../gramps/gen/lib/ldsord.py:107
+msgid "Cleared"
+msgstr "Wyczyszczony"
+
+#: ../gramps/gen/lib/ldsord.py:108
+msgid "Completed"
+msgstr "Ukończony"
+
+#: ../gramps/gen/lib/ldsord.py:109
+msgid "Do not seal"
+msgstr "Nie zapieczętowywać"
+
+#: ../gramps/gen/lib/ldsord.py:110
+msgid "Infant"
+msgstr "Niemowle"
+
+#: ../gramps/gen/lib/ldsord.py:111
+msgid "Pre-1970"
+msgstr "Przed-1970"
+
+#: ../gramps/gen/lib/ldsord.py:112
+msgid "Qualified"
+msgstr "Kwalifikowany"
+
+#: ../gramps/gen/lib/ldsord.py:113
+msgid "Do not seal/Cancel"
+msgstr "Nie zamykaj/Anuluj"
+
+#: ../gramps/gen/lib/ldsord.py:114
+msgid "Stillborn"
+msgstr "Zm.przy narodzinach"
+
+#: ../gramps/gen/lib/ldsord.py:115
+msgid "Submitted"
+msgstr "Wysłany"
+
+#: ../gramps/gen/lib/ldsord.py:116
+msgid "Uncleared"
+msgstr "Nieoczyszczony"
+
+#: ../gramps/gen/lib/ldsord.py:187 ../gramps/gui/editors/editldsord.py:349
+#: ../gramps/gui/editors/editldsord.py:497
+#: ../gramps/plugins/textreport/indivcomplete.py:522
+#: ../gramps/plugins/textreport/indivcomplete.py:733
+#: ../gramps/plugins/webreport/basepage.py:588
+msgid "LDS Ordinance"
+msgstr "Ordynacja LDS"
+
+#: ../gramps/gen/lib/ldsord.py:204
+#: ../gramps/gui/editors/displaytabs/familyldsembedlist.py:54
+#: ../gramps/gui/editors/displaytabs/ldsembedlist.py:64
+#: ../gramps/plugins/textreport/indivcomplete.py:532
+#: ../gramps/plugins/textreport/indivcomplete.py:737
+#: ../gramps/plugins/webreport/basepage.py:1321
+msgid "Temple"
+msgstr "Świątynia"
+
+#: ../gramps/gen/lib/ldsord.py:205 ../gramps/gui/dbman.py:418
+#: ../gramps/gui/editors/displaytabs/familyldsembedlist.py:53
+#: ../gramps/gui/editors/displaytabs/ldsembedlist.py:63
+#: ../gramps/gui/plug/_windows.py:241 ../gramps/gui/plug/_windows.py:1068
+#: ../gramps/gui/plug/_windows.py:1130
+#: ../gramps/plugins/quickview/ageondate.py:53
+#: ../gramps/plugins/textreport/indivcomplete.py:531
+#: ../gramps/plugins/textreport/indivcomplete.py:736
+#: ../gramps/plugins/textreport/notelinkreport.py:102
+#: ../gramps/plugins/webreport/basepage.py:1323
+msgid "Status"
+msgstr "Stan"
+
+#: ../gramps/gen/lib/location.py:88 ../gramps/gui/clipboard.py:337
+#: ../gramps/gui/plug/_windows.py:1652
+msgid "Location"
+msgstr "Położenie"
+
+#: ../gramps/gen/lib/location.py:99 ../gramps/gen/lib/placetype.py:78
+#: ../gramps/plugins/view/geoplaces.py:626
+msgid "Parish"
+msgstr "Parafia"
+
+#: ../gramps/gen/lib/markertype.py:59
+#: ../gramps/gui/logger/_errorreportassistant.py:791
+msgid "Complete"
+msgstr "Gotowe"
+
+#: ../gramps/gen/lib/markertype.py:60 ../gramps/plugins/tool/notrelated.py:104
+msgid "ToDo"
+msgstr "Do zrobienia"
+
+#: ../gramps/gen/lib/media.py:152
+msgid "MIME"
+msgstr "MIME"
+
+#: ../gramps/gen/lib/media.py:154
+msgid "Checksum"
+msgstr "Suma kontrolna"
+
+#: ../gramps/gen/lib/mediaref.py:95 ../gramps/gui/clipboard.py:673
+msgid "Media ref"
+msgstr "Obiekt medialny ref"
+
+#: ../gramps/gen/lib/mediaref.py:129 ../gramps/gen/lib/placetype.py:82
+#: ../gramps/plugins/view/geoplaces.py:619
+msgid "Region"
+msgstr "Region"
+
+#: ../gramps/gen/lib/name.py:165 ../gramps/gen/lib/repo.py:104
+#: ../gramps/gen/lib/tag.py:154 ../gramps/gui/clipboard.py:584
+#: ../gramps/gui/configure.py:705
+#: ../gramps/gui/editors/displaytabs/backreflist.py:61
+#: ../gramps/gui/editors/displaytabs/nameembedlist.py:73
+#: ../gramps/gui/editors/displaytabs/personrefembedlist.py:65
+#: ../gramps/gui/editors/displaytabs/placenameembedlist.py:63
+#: ../gramps/gui/editors/displaytabs/placerefembedlist.py:60
+#: ../gramps/gui/editors/displaytabs/repoembedlist.py:67
+#: ../gramps/gui/editors/editfamily.py:138
+#: ../gramps/gui/editors/editname.py:340
+#: ../gramps/gui/editors/filtereditor.py:912
+#: ../gramps/gui/editors/filtereditor.py:1088
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:159
+#: ../gramps/gui/filters/sidebar/_placesidebarfilter.py:116
+#: ../gramps/gui/filters/sidebar/_reposidebarfilter.py:112
+#: ../gramps/gui/plug/_guioptions.py:1189 ../gramps/gui/plug/_windows.py:1071
+#: ../gramps/gui/plug/_windows.py:2139
+#: ../gramps/gui/plug/report/_bookdialog.py:396
+#: ../gramps/gui/selectors/selectperson.py:105
+#: ../gramps/gui/selectors/selectplace.py:67
+#: ../gramps/gui/views/bookmarks.py:298 ../gramps/gui/views/tags.py:480
+#: ../gramps/gui/views/treemodels/peoplemodel.py:635
+#: ../gramps/plugins/export/exportcsv.py:308
+#: ../gramps/plugins/gramplet/ancestor.py:67
+#: ../gramps/plugins/gramplet/backlinks.py:92
+#: ../gramps/plugins/gramplet/descendant.py:65
+#: ../gramps/plugins/gramplet/locations.py:88
+#: ../gramps/plugins/gramplet/placedetails.py:130
+#: ../gramps/plugins/importer/importcsv.py:385
+#: ../gramps/plugins/lib/libpersonview.py:99
+#: ../gramps/plugins/lib/libplaceview.py:85
+#: ../gramps/plugins/quickview/filterbyname.py:408
+#: ../gramps/plugins/textreport/indivcomplete.py:955
+#: ../gramps/plugins/textreport/tagreport.py:172
+#: ../gramps/plugins/textreport/tagreport.py:437
+#: ../gramps/plugins/textreport/tagreport.py:668
+#: ../gramps/plugins/tool/dumpgenderstats.py:70
+#: ../gramps/plugins/tool/dumpgenderstats.py:93
+#: ../gramps/plugins/tool/dumpgenderstats.py:95
+#: ../gramps/plugins/tool/dumpgenderstats.py:100
+#: ../gramps/plugins/tool/notrelated.py:129
+#: ../gramps/plugins/tool/removeunused.py:223
+#: ../gramps/plugins/tool/verify.py:822 ../gramps/plugins/view/repoview.py:85
+#: ../gramps/plugins/webreport/basepage.py:546
+#: ../gramps/plugins/webreport/person.py:423
+#: ../gramps/plugins/webreport/person.py:2349
+#: ../gramps/plugins/webreport/surname.py:148
+msgid "Name"
+msgstr "Nazwa"
+
+#: ../gramps/gen/lib/name.py:180 ../gramps/plugins/importer/importcsv.py:206
+msgid "Given name"
+msgstr "Imię"
+
+#: ../gramps/gen/lib/name.py:184 ../gramps/plugins/webreport/basepage.py:2058
+#: ../gramps/plugins/webreport/basepage.py:2116
+#: ../gramps/plugins/webreport/basepage.py:2119
+#: ../gramps/plugins/webreport/basepage.py:2253
+#: ../gramps/plugins/webreport/narrativeweb.py:3240
+#: ../gramps/plugins/webreport/person.py:234
+#: ../gramps/plugins/webreport/surnamelist.py:111
+#: ../gramps/plugins/webreport/surnamelist.py:184
+msgid "Surnames"
+msgstr "Nazwiska"
+
+#: ../gramps/gen/lib/name.py:186 ../gramps/gen/utils/keyword.py:61
+#: ../gramps/gui/configure.py:1086 ../gramps/gui/configure.py:1087
+#: ../gramps/gui/configure.py:1089 ../gramps/gui/configure.py:1090
+#: ../gramps/gui/configure.py:1091 ../gramps/gui/configure.py:1095
+#: ../gramps/gui/configure.py:1098 ../gramps/gui/configure.py:1102
+#: ../gramps/gui/configure.py:1104 ../gramps/gui/glade/editperson.glade:227
+#: ../gramps/plugins/export/exportcsv.py:423
+#: ../gramps/plugins/importer/importcsv.py:232
+msgid "Suffix"
+msgstr "Przyrostek"
+
+#: ../gramps/gen/lib/name.py:187 ../gramps/gen/lib/place.py:162
+#: ../gramps/gen/lib/src.py:113 ../gramps/gui/clipboard.py:920
+#: ../gramps/gui/editors/displaytabs/citationembedlist.py:81
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:114
+#: ../gramps/gui/filters/sidebar/_mediasidebarfilter.py:95
+#: ../gramps/gui/filters/sidebar/_sourcesidebarfilter.py:94
+#: ../gramps/gui/selectors/selectobject.py:79
+#: ../gramps/gui/selectors/selectplace.py:70
+#: ../gramps/gui/selectors/selectrepository.py:66
+#: ../gramps/gui/selectors/selectsource.py:66
+#: ../gramps/gui/widgets/grampletpane.py:1676
+#: ../gramps/plugins/export/exportcsv.py:307
+#: ../gramps/plugins/gramplet/persondetails.py:171
+#: ../gramps/plugins/importer/importprogen.glade:195
+#: ../gramps/plugins/lib/libplaceview.py:87
+#: ../gramps/plugins/textreport/simplebooktitle.py:144
+#: ../gramps/plugins/textreport/tagreport.py:431
+#: ../gramps/plugins/textreport/tagreport.py:584
+#: ../gramps/plugins/textreport/tagreport.py:753
+#: ../gramps/plugins/view/mediaview.py:99
+#: ../gramps/plugins/view/sourceview.py:83
+#: ../gramps/plugins/webreport/basepage.py:3636
+msgid "Title"
+msgstr "Tytuł"
+
+#: ../gramps/gen/lib/name.py:189 ../gramps/plugins/webreport/person.py:421
+msgid "Group as"
+msgstr "Grupuj jako"
+
+#: ../gramps/gen/lib/name.py:190
+msgid "Sort as"
+msgstr "Sortuj jako"
+
+#: ../gramps/gen/lib/name.py:191
+msgid "Display as"
+msgstr "Wyświetlaj jako"
+
+#: ../gramps/gen/lib/name.py:192 ../gramps/plugins/importer/importcsv.py:210
+msgid "Call name"
+msgstr "Używane imię"
+
+#: ../gramps/gen/lib/name.py:193
+msgid "Nick name"
+msgstr "Pseudonim"
+
+#: ../gramps/gen/lib/name.py:194
+msgid "Family nick name"
+msgstr "Przydomek rodzinny"
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/gen/lib/name.py:499 ../gramps/gen/lib/name.py:516
+#, python-format
+msgid "%(surname)s, %(first)s %(suffix)s"
+msgstr "%(surname)s, %(first)s %(suffix)s"
+
+#. Translators: needed for Arabic, ignore otherwise
+#. Translators: needed for Arabic, ignore otherwise
+#. make sure it's translated, so it can be used below, in "combine"
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/gen/lib/name.py:505 ../gramps/gen/lib/name.py:522
+#: ../gramps/gen/plug/report/utils.py:287
+#: ../gramps/plugins/graph/gvfamilylines.py:559
+#: ../gramps/plugins/textreport/detancestralreport.py:483
+#: ../gramps/plugins/textreport/detdescendantreport.py:522
+#: ../gramps/plugins/textreport/indivcomplete.py:219
+#: ../gramps/plugins/textreport/indivcomplete.py:226
+#: ../gramps/plugins/textreport/indivcomplete.py:1053
+#, python-format
+msgid "%(str1)s, %(str2)s"
+msgstr "%(str1)s, %(str2)s"
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/gen/lib/name.py:534
+#, python-format
+msgid "%(first)s %(surname)s, %(suffix)s"
+msgstr "%(first)s %(surname)s, %(suffix)s"
+
+#: ../gramps/gen/lib/nameorigintype.py:79
+msgctxt "Surname"
+msgid "Unknown"
+msgstr "Nieznany"
+
+#: ../gramps/gen/lib/nameorigintype.py:82
+msgctxt "Surname"
+msgid "Inherited"
+msgstr "Dziedziczone"
+
+#: ../gramps/gen/lib/nameorigintype.py:83
+msgctxt "Surname"
+msgid "Given"
+msgstr "Nadane"
+
+#: ../gramps/gen/lib/nameorigintype.py:84
+msgctxt "Surname"
+msgid "Taken"
+msgstr "Wzięte"
+
+#: ../gramps/gen/lib/nameorigintype.py:85 ../gramps/gen/utils/keyword.py:66
+#: ../gramps/gui/configure.py:1096
+msgid "Patronymic"
+msgstr "Patronimiczne"
+
+#: ../gramps/gen/lib/nameorigintype.py:86
+msgid "Matronymic"
+msgstr "Matronimiczne"
+
+#: ../gramps/gen/lib/nameorigintype.py:87
+msgctxt "Surname"
+msgid "Feudal"
+msgstr "Tytuł szlachecki"
+
+#: ../gramps/gen/lib/nameorigintype.py:88
+msgid "Pseudonym"
+msgstr "Pseudonim"
+
+#: ../gramps/gen/lib/nameorigintype.py:89
+msgid "Patrilineal"
+msgstr "Po ojcu"
+
+#: ../gramps/gen/lib/nameorigintype.py:90
+msgid "Matrilineal"
+msgstr "Po matce"
+
+#: ../gramps/gen/lib/nameorigintype.py:91
+msgctxt "Surname"
+msgid "Occupation"
+msgstr "Zawód"
+
+#: ../gramps/gen/lib/nameorigintype.py:92
+msgctxt "Surname"
+msgid "Location"
+msgstr "Lokalizacja"
+
+#: ../gramps/gen/lib/nametype.py:57
+msgid "Also Known As"
+msgstr "Osoba także znana jako"
+
+#: ../gramps/gen/lib/nametype.py:58
+msgid "Birth Name"
+msgstr "Nazwisko rodowe"
+
+#: ../gramps/gen/lib/nametype.py:59
+msgid "Married Name"
+msgstr "Nazwisko po małżeństwie"
+
+#: ../gramps/gen/lib/note.py:104 ../gramps/gen/plug/docgen/graphdoc.py:305
+#: ../gramps/gen/plug/docgen/treedoc.py:291 ../gramps/gui/clipboard.py:393
+#: ../gramps/gui/configure.py:846 ../gramps/gui/editors/editlink.py:98
+#: ../gramps/gui/editors/editmedia.py:107
+#: ../gramps/gui/editors/editmedia.py:206
+#: ../gramps/gui/editors/editmediaref.py:166
+#: ../gramps/gui/editors/filtereditor.py:315
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:118
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:126
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:117
+#: ../gramps/gui/filters/sidebar/_mediasidebarfilter.py:99
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:175
+#: ../gramps/gui/filters/sidebar/_placesidebarfilter.py:121
+#: ../gramps/gui/filters/sidebar/_reposidebarfilter.py:116
+#: ../gramps/gui/filters/sidebar/_sourcesidebarfilter.py:98
+#: ../gramps/gui/glade/editnote.glade:320 ../gramps/gui/grampsgui.py:57
+#: ../gramps/gui/views/treemodels/mediamodel.py:130
+#: ../gramps/plugins/drawreport/ancestortree.py:1035
+#: ../gramps/plugins/drawreport/descendtree.py:1754
+#: ../gramps/plugins/export/exportcsv.py:439
+#: ../gramps/plugins/export/exportcsv.py:586
+#: ../gramps/plugins/gramplet/quickviewgramplet.py:123
+#: ../gramps/plugins/importer/importcsv.py:235
+#: ../gramps/plugins/importer/importprogen.glade:755
+#: ../gramps/plugins/importer/importxml.py:328
+#: ../gramps/plugins/quickview/filterbyname.py:307
+#: ../gramps/plugins/quickview/filterbyname.py:358
+#: ../gramps/plugins/quickview/quickview.gpr.py:228
+#: ../gramps/plugins/quickview/references.py:98
+#: ../gramps/plugins/textreport/familygroup.py:377
+#: ../gramps/plugins/textreport/familygroup.py:439
+#: ../gramps/plugins/tool/reorderids.glade:861
+#: ../gramps/plugins/webreport/basepage.py:838
+#: ../gramps/plugins/webreport/basepage.py:2862
+msgid "Note"
+msgstr "Notatka"
+
+#: ../gramps/gen/lib/note.py:114 ../gramps/gui/configure.py:1253
+#: ../gramps/gui/editors/editplaceformat.py:73
+#: ../gramps/plugins/tool/reorderids.glade:1428
+msgid "Format"
+msgstr "Format"
+
+#: ../gramps/gen/lib/notetype.py:85 ../gramps/gui/configure.py:2203
+#: ../gramps/gui/editors/editeventref.py:101
+#: ../gramps/gui/editors/editmediaref.py:120
+#: ../gramps/gui/editors/editplaceref.py:83
+#: ../gramps/gui/editors/editreporef.py:82
+#: ../gramps/gui/glade/editeventref.glade:199
+#: ../gramps/gui/glade/editeventref.glade:615
+#: ../gramps/gui/glade/editmediaref.glade:343
+#: ../gramps/gui/glade/editmediaref.glade:758
+#: ../gramps/gui/glade/editname.glade:686
+#: ../gramps/gui/glade/editperson.glade:379
+#: ../gramps/gui/glade/editplaceref.glade:178
+#: ../gramps/gui/glade/editplaceref.glade:690
+#: ../gramps/gui/glade/editreporef.glade:232
+#: ../gramps/gui/glade/editreporef.glade:464 ../gramps/gui/plug/_windows.py:740
+#: ../gramps/plugins/tool/verify.glade:426
+msgid "General"
+msgstr "Ogólne"
+
+#: ../gramps/gen/lib/notetype.py:86
+msgid "Research"
+msgstr "Badania"
+
+#: ../gramps/gen/lib/notetype.py:87
+msgid "Analysis"
+msgstr "Analiza"
+
+#: ../gramps/gen/lib/notetype.py:88
+msgid "Transcript"
+msgstr "Rękopis"
+
+#: ../gramps/gen/lib/notetype.py:89
+msgid "Source text"
+msgstr "Tekst źródłowy"
+
+#: ../gramps/gen/lib/notetype.py:91 ../gramps/gen/plug/_pluginreg.py:118
+#: ../gramps/gui/logger/_errorview.py:188
+msgid "Report"
+msgstr "Raporty"
+
+#: ../gramps/gen/lib/notetype.py:92
+msgid "Html code"
+msgstr "Kod html"
+
+#: ../gramps/gen/lib/notetype.py:93
+msgctxt "notetype"
+msgid "To Do"
+msgstr "Do zrobienia"
+
+#: ../gramps/gen/lib/notetype.py:94
+msgctxt "notetype"
+msgid "Link"
+msgstr "Link"
+
+#: ../gramps/gen/lib/notetype.py:98
+msgid "Person Note"
+msgstr "Notatka o osobie"
+
+#: ../gramps/gen/lib/notetype.py:99
+msgid "Name Note"
+msgstr "Nazwa notatki"
+
+#: ../gramps/gen/lib/notetype.py:100
+msgid "Attribute Note"
+msgstr "Artybuty notatki"
+
+#: ../gramps/gen/lib/notetype.py:101
+msgid "Address Note"
+msgstr "Notatka adresu"
+
+#: ../gramps/gen/lib/notetype.py:102
+msgid "Association Note"
+msgstr "Notatka zależności"
+
+#: ../gramps/gen/lib/notetype.py:103
+msgid "LDS Note"
+msgstr "Notatka o LDS"
+
+#: ../gramps/gen/lib/notetype.py:104
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:138
+msgid "Family Note"
+msgstr "Notatka rodzinna"
+
+#: ../gramps/gen/lib/notetype.py:105
+msgid "Event Note"
+msgstr "Notatka zdarzenia"
+
+#: ../gramps/gen/lib/notetype.py:106
+msgid "Event Reference Note"
+msgstr "Notatka o zdarzeniu"
+
+#: ../gramps/gen/lib/notetype.py:107
+msgid "Source Note"
+msgstr "Notatka o źródle"
+
+#: ../gramps/gen/lib/notetype.py:108
+msgid "Source Reference Note"
+msgstr "Notatka o źródle"
+
+#: ../gramps/gen/lib/notetype.py:109
+msgid "Place Note"
+msgstr "Notatka o miejscu"
+
+#: ../gramps/gen/lib/notetype.py:110
+msgid "Repository Note"
+msgstr "Notatka o repozytorium"
+
+#: ../gramps/gen/lib/notetype.py:111
+msgid "Repository Reference Note"
+msgstr "Notatka o odwołaniu do źródła"
+
+#: ../gramps/gen/lib/notetype.py:112
+msgid "Media Note"
+msgstr "Notatka o obiekcie medialnym"
+
+#: ../gramps/gen/lib/notetype.py:113
+msgid "Media Reference Note"
+msgstr "Notatka o referencji do mediów"
+
+#: ../gramps/gen/lib/notetype.py:114
+msgid "Child Reference Note"
+msgstr "Notatka o referencji do dziecka"
+
+#: ../gramps/gen/lib/person.py:195 ../gramps/gui/editors/editfamily.py:139
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:161
+#: ../gramps/gui/merge/mergeperson.py:198
+#: ../gramps/gui/selectors/selectperson.py:107
+#: ../gramps/plugins/drawreport/statisticschart.py:377
+#: ../gramps/plugins/export/exportcsv.py:426
+#: ../gramps/plugins/importer/importcsv.py:233
+#: ../gramps/plugins/lib/libpersonview.py:101
+#: ../gramps/plugins/quickview/siblings.py:49
+#: ../gramps/plugins/textreport/indivcomplete.py:956
+#: ../gramps/plugins/webreport/person.py:1896
+msgid "Gender"
+msgstr "Płeć"
+
+#: ../gramps/gen/lib/person.py:201
+msgid "Alternate names"
+msgstr "Alternatywne nazwiska"
+
+#: ../gramps/gen/lib/person.py:205
+msgid "Death reference index"
+msgstr "Numer odniesienia do śmierci"
+
+#: ../gramps/gen/lib/person.py:209
+msgid "Birth reference index"
+msgstr "Numer odwołania do narodzin"
+
+#: ../gramps/gen/lib/person.py:214
+msgid "Event references"
+msgstr "Odwołania do zdarzenia"
+
+#: ../gramps/gen/lib/person.py:219 ../gramps/plugins/graph/gvfamilylines.py:356
+#: ../gramps/plugins/graph/gvhourglass.py:520
+#: ../gramps/plugins/graph/gvrelgraph.py:1062
+#: ../gramps/plugins/importer/importxml.py:350
+#: ../gramps/plugins/quickview/filterbyname.py:103
+#: ../gramps/plugins/quickview/filterbyname.py:168
+#: ../gramps/plugins/textreport/indivcomplete.py:672
+#: ../gramps/plugins/textreport/tagreport.py:243
+#: ../gramps/plugins/tool/verify.glade:803
+#: ../gramps/plugins/view/familyview.py:128
+#: ../gramps/plugins/view/view.gpr.py:54 ../gramps/plugins/view/view.gpr.py:62
+#: ../gramps/plugins/webreport/basepage.py:402
+#: ../gramps/plugins/webreport/basepage.py:462
+#: ../gramps/plugins/webreport/basepage.py:2059
+#: ../gramps/plugins/webreport/basepage.py:2124
+#: ../gramps/plugins/webreport/basepage.py:2254
+#: ../gramps/plugins/webreport/family.py:251
+#: ../gramps/plugins/webreport/updates.py:113
+msgid "Families"
+msgstr "Rodziny"
+
+#: ../gramps/gen/lib/person.py:224
+msgid "Parent families"
+msgstr "Nadrzędne rodziny"
+
+#: ../gramps/gen/lib/person.py:234 ../gramps/gen/lib/repo.py:113
+#: ../gramps/gui/merge/mergeperson.py:291
+#: ../gramps/plugins/textreport/indivcomplete.py:443
+#: ../gramps/plugins/webreport/basepage.py:1463
+msgid "Addresses"
+msgstr "Adresy"
+
+#: ../gramps/gen/lib/person.py:244
+msgid "Urls"
+msgstr "Adresy URL"
+
+#: ../gramps/gen/lib/person.py:271
+msgid "Person references"
+msgstr "Odwołania do osoby"
+
+#: ../gramps/gen/lib/person.py:606
+msgid "Merged Gramps ID"
+msgstr "Połączone identyfikatory Gramps ID"
+
+#: ../gramps/gen/lib/personref.py:101 ../gramps/gui/clipboard.py:691
+msgid "Person ref"
+msgstr "Osoba ref"
+
+#: ../gramps/gen/lib/personref.py:120
+#: ../gramps/gui/editors/displaytabs/personrefembedlist.py:67
+msgid "Association"
+msgstr "Zależność"
+
+#: ../gramps/gen/lib/place.py:163 ../gramps/plugins/export/exportcsv.py:311
+#: ../gramps/plugins/gramplet/coordinates.py:105
+#: ../gramps/plugins/gramplet/placedetails.py:143
+#: ../gramps/plugins/lib/libplaceview.py:91
+#: ../gramps/plugins/webreport/basepage.py:3415
+#: ../gramps/plugins/webreport/place.py:352
+msgid "Longitude"
+msgstr "Długość geogr."
+
+#: ../gramps/gen/lib/place.py:164 ../gramps/plugins/export/exportcsv.py:310
+#: ../gramps/plugins/gramplet/coordinates.py:104
+#: ../gramps/plugins/gramplet/placedetails.py:141
+#: ../gramps/plugins/lib/libplaceview.py:90
+#: ../gramps/plugins/webreport/basepage.py:3394
+#: ../gramps/plugins/webreport/place.py:351
+msgid "Latitude"
+msgstr "Szerokość geogr."
+
+#: ../gramps/gen/lib/place.py:168 ../gramps/plugins/importer/importxml.py:354
+#: ../gramps/plugins/quickview/filterbyname.py:119
+#: ../gramps/plugins/quickview/filterbyname.py:184
+#: ../gramps/plugins/textreport/tagreport.py:414
+#: ../gramps/plugins/view/view.gpr.py:234
+#: ../gramps/plugins/view/view.gpr.py:242
+#: ../gramps/plugins/view/view.gpr.py:258
+#: ../gramps/plugins/webreport/basepage.py:2061
+#: ../gramps/plugins/webreport/basepage.py:2133
+#: ../gramps/plugins/webreport/basepage.py:2263
+#: ../gramps/plugins/webreport/place.py:284
+#: ../gramps/plugins/webreport/place.py:484
+#: ../gramps/plugins/webreport/updates.py:127
+msgid "Places"
+msgstr "Miejsca"
+
+#: ../gramps/gen/lib/place.py:174 ../gramps/gui/merge/mergeperson.py:217
+#: ../gramps/plugins/textreport/indivcomplete.py:415
+#: ../gramps/plugins/webreport/basepage.py:3461
+msgid "Alternate Names"
+msgstr "Alternatywne nazwiska"
+
+#: ../gramps/gen/lib/place.py:177
+#: ../gramps/gui/filters/sidebar/_placesidebarfilter.py:118
+#: ../gramps/plugins/export/exportcsv.py:312
+#: ../gramps/plugins/importer/importcsv.py:389
+#: ../gramps/plugins/lib/libplaceview.py:89
+msgid "Code"
+msgstr "Kod"
+
+#: ../gramps/gen/lib/place.py:181 ../gramps/plugins/webreport/basepage.py:3491
+msgid "Alternate Locations"
+msgstr "Alternatywne lokalizacje"
+
+#: ../gramps/gen/lib/place.py:186 ../gramps/gen/lib/repo.py:118
+msgid "URLs"
+msgstr "Adresy URL"
+
+#: ../gramps/gen/lib/placename.py:94 ../gramps/gui/clipboard.py:600
+#: ../gramps/gui/editors/editplacename.py:135
+msgid "Place Name"
+msgstr "Nazwa miejsca"
+
+#: ../gramps/gen/lib/placename.py:99
+#: ../gramps/gui/editors/displaytabs/placenameembedlist.py:65
+#: ../gramps/plugins/webreport/basepage.py:2177
+#: ../gramps/plugins/webreport/basepage.py:3468
+msgid "Language"
+msgstr "Język"
+
+#: ../gramps/gen/lib/placeref.py:87 ../gramps/gui/clipboard.py:566
+msgid "Place ref"
+msgstr "Odnośnik miejsca"
+
+#: ../gramps/gen/lib/placetype.py:81 ../gramps/plugins/view/geoplaces.py:617
+#: ../gramps/plugins/webreport/basepage.py:3429
+msgid "Province"
+msgstr "-"
+
+#: ../gramps/gen/lib/placetype.py:83 ../gramps/plugins/view/geoplaces.py:621
+msgid "Department"
+msgstr "Wydział"
+
+#: ../gramps/gen/lib/placetype.py:84 ../gramps/plugins/view/geoplaces.py:603
+msgid "Neighborhood"
+msgstr "Sąsiedztwo"
+
+#: ../gramps/gen/lib/placetype.py:85 ../gramps/plugins/view/geoplaces.py:624
+msgid "District"
+msgstr "Dystrykt"
+
+#: ../gramps/gen/lib/placetype.py:86 ../gramps/plugins/view/geoplaces.py:605
+msgid "Borough"
+msgstr "Dzielnica"
+
+#: ../gramps/gen/lib/placetype.py:87 ../gramps/plugins/view/geoplaces.py:630
+msgid "Municipality"
+msgstr "Okręg miejski"
+
+#: ../gramps/gen/lib/placetype.py:88 ../gramps/plugins/view/geoplaces.py:628
+msgid "Town"
+msgstr "Miasteczko"
+
+#: ../gramps/gen/lib/placetype.py:89 ../gramps/plugins/view/geoplaces.py:606
+msgid "Village"
+msgstr "Wieś"
+
+#: ../gramps/gen/lib/placetype.py:90 ../gramps/plugins/view/geoplaces.py:607
+msgid "Hamlet"
+msgstr "Osada"
+
+#: ../gramps/gen/lib/placetype.py:91 ../gramps/plugins/view/geoplaces.py:608
+msgid "Farm"
+msgstr "Gospodarstwo"
+
+#: ../gramps/gen/lib/placetype.py:92 ../gramps/plugins/view/geoplaces.py:610
+msgid "Building"
+msgstr "Budynek"
+
+#: ../gramps/gen/lib/placetype.py:93 ../gramps/plugins/gramplet/leak.py:98
+#: ../gramps/plugins/view/geoplaces.py:612
+#: ../gramps/plugins/webreport/basepage.py:3635
+#: ../gramps/plugins/webreport/source.py:206
+msgid "Number"
+msgstr "Numer"
+
+#: ../gramps/gen/lib/repo.py:94 ../gramps/gui/clipboard.py:789
+#: ../gramps/gui/configure.py:837 ../gramps/gui/editors/editlink.py:101
+#: ../gramps/gui/editors/editrepository.py:82
+#: ../gramps/gui/editors/editrepository.py:84
+#: ../gramps/gui/editors/filtereditor.py:314 ../gramps/gui/grampsgui.py:57
+#: ../gramps/plugins/gramplet/quickviewgramplet.py:125
+#: ../gramps/plugins/importer/importxml.py:327
+#: ../gramps/plugins/quickview/filterbyname.py:287
+#: ../gramps/plugins/quickview/filterbyname.py:346
+#: ../gramps/plugins/tool/reorderids.glade:836
+msgid "Repository"
+msgstr "Repozytorium"
+
+#: ../gramps/gen/lib/reporef.py:98 ../gramps/gui/clipboard.py:530
+msgid "Repository ref"
+msgstr "Repozytorium ref"
+
+#: ../gramps/gen/lib/reporef.py:111
+#: ../gramps/gui/editors/displaytabs/repoembedlist.py:68
+msgid "Call Number"
+msgstr "Numer odniesienia"
+
+#: ../gramps/gen/lib/repotype.py:63
+msgid "Library"
+msgstr "Biblioteka"
+
+#: ../gramps/gen/lib/repotype.py:64
+msgid "Cemetery"
+msgstr "Cmentarz"
+
+#: ../gramps/gen/lib/repotype.py:65
+msgid "Church"
+msgstr "Kościół"
+
+#: ../gramps/gen/lib/repotype.py:66
+msgid "Archive"
+msgstr "Archiwum"
+
+#: ../gramps/gen/lib/repotype.py:67
+msgid "Album"
+msgstr "Album"
+
+#: ../gramps/gen/lib/repotype.py:68
+msgid "Web site"
+msgstr "Strona internetowa"
+
+#: ../gramps/gen/lib/repotype.py:69
+msgid "Bookstore"
+msgstr "Księgarnia"
+
+#: ../gramps/gen/lib/repotype.py:70
+msgid "Collection"
+msgstr "Kolekcja"
+
+#: ../gramps/gen/lib/repotype.py:71
+msgid "Safe"
+msgstr "Sejf"
+
+#: ../gramps/gen/lib/src.py:114
+#: ../gramps/gui/editors/displaytabs/citationembedlist.py:82
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:115
+#: ../gramps/gui/filters/sidebar/_sourcesidebarfilter.py:95
+#: ../gramps/gui/selectors/selectsource.py:68
+#: ../gramps/plugins/gramplet/citations.py:105
+#: ../gramps/plugins/textreport/tagreport.py:759
+#: ../gramps/plugins/view/sourceview.py:85
+#: ../gramps/plugins/webreport/source.py:207
+#: ../gramps/plugins/webreport/source.py:399
+msgid "Author"
+msgstr "Autor"
+
+#: ../gramps/gen/lib/src.py:115
+msgid "Publication info"
+msgstr "Informacje o publikacji"
+
+#: ../gramps/gen/lib/src.py:126
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:116
+#: ../gramps/gui/filters/sidebar/_sourcesidebarfilter.py:96
+#: ../gramps/gui/selectors/selectcitation.py:72
+#: ../gramps/gui/selectors/selectsource.py:67
+#: ../gramps/plugins/view/sourceview.py:86
+#: ../gramps/plugins/webreport/source.py:400
+msgid "Abbreviation"
+msgstr "Skrót"
+
+#: ../gramps/gen/lib/src.py:136 ../gramps/plugins/importer/importxml.py:355
+#: ../gramps/plugins/quickview/filterbyname.py:135
+#: ../gramps/plugins/quickview/filterbyname.py:200
+#: ../gramps/plugins/textreport/tagreport.py:651
+#: ../gramps/plugins/view/repoview.py:155
+#: ../gramps/plugins/view/view.gpr.py:267
+#: ../gramps/plugins/view/view.gpr.py:275
+#: ../gramps/plugins/webreport/basepage.py:2064
+#: ../gramps/plugins/webreport/basepage.py:2130
+#: ../gramps/plugins/webreport/basepage.py:2265
+#: ../gramps/plugins/webreport/basepage.py:3626
+#: ../gramps/plugins/webreport/repository.py:146
+#: ../gramps/plugins/webreport/repository.py:243
+#: ../gramps/plugins/webreport/updates.py:141
+msgid "Repositories"
+msgstr "Repozytoria"
+
+#: ../gramps/gen/lib/srcmediatype.py:67
+msgid "Audio"
+msgstr "Dźwięk"
+
+#: ../gramps/gen/lib/srcmediatype.py:68 ../gramps/gui/glade/book.glade:135
+msgid "Book"
+msgstr "Książka"
+
+#: ../gramps/gen/lib/srcmediatype.py:69
+msgid "Card"
+msgstr "Wizytówka"
+
+#: ../gramps/gen/lib/srcmediatype.py:70
+msgid "Electronic"
+msgstr "Elektroniczny"
+
+#: ../gramps/gen/lib/srcmediatype.py:71
+msgid "Fiche"
+msgstr "Fiszka"
+
+#: ../gramps/gen/lib/srcmediatype.py:72
+msgid "Film"
+msgstr "Mikrofilm"
+
+#: ../gramps/gen/lib/srcmediatype.py:73
+msgid "Magazine"
+msgstr "Magazyn"
+
+#: ../gramps/gen/lib/srcmediatype.py:74
+msgid "Manuscript"
+msgstr "Rękopis"
+
+#: ../gramps/gen/lib/srcmediatype.py:75
+msgid "Map"
+msgstr "Mapa"
+
+#: ../gramps/gen/lib/srcmediatype.py:76
+msgid "Newspaper"
+msgstr "Gazeta"
+
+#: ../gramps/gen/lib/srcmediatype.py:77
+msgid "Photo"
+msgstr "Zdjęcie"
+
+#: ../gramps/gen/lib/srcmediatype.py:78
+msgid "Tombstone"
+msgstr "Grób"
+
+#: ../gramps/gen/lib/srcmediatype.py:79
+msgid "Video"
+msgstr "Wideo"
+
+#: ../gramps/gen/lib/styledtext.py:339
+msgid "Styled Text"
+msgstr "Tekst stylizowany"
+
+#: ../gramps/gen/lib/styledtext.py:346
+msgid "Styled Text Tags"
+msgstr "Styl tekstu Tagów"
+
+#: ../gramps/gen/lib/styledtexttag.py:114 ../gramps/gen/lib/tag.py:146
+#: ../gramps/gui/editors/edittaglist.py:111
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:127
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:118
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:139
+#: ../gramps/gui/filters/sidebar/_mediasidebarfilter.py:100
+#: ../gramps/gui/filters/sidebar/_notesidebarfilter.py:105
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:176
+#: ../gramps/gui/filters/sidebar/_placesidebarfilter.py:122
+#: ../gramps/gui/filters/sidebar/_reposidebarfilter.py:117
+#: ../gramps/gui/filters/sidebar/_sourcesidebarfilter.py:99
+#: ../gramps/gui/views/tags.py:63 ../gramps/gui/views/tags.py:73
+#: ../gramps/plugins/importer/importcsv.py:229
+#: ../gramps/plugins/textreport/tagreport.py:919
+#: ../gramps/plugins/textreport/tagreport.py:923
+#: ../gramps/plugins/webreport/heatmap.py:510
+#: ../gramps/plugins/webreport/multiselect.py:298
+msgid "Tag"
+msgstr "Tag"
+
+#: ../gramps/gen/lib/styledtexttag.py:130
+msgid "Ranges"
+msgstr "Przedziały"
+
+#: ../gramps/gen/lib/styledtexttagtype.py:65
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Bold"
+msgstr "Pogubienie"
+
+#: ../gramps/gen/lib/styledtexttagtype.py:66
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Italic"
+msgstr "Pochyły"
+
+#: ../gramps/gen/lib/styledtexttagtype.py:67
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Underline"
+msgstr "Podkreślenie"
+
+#: ../gramps/gen/lib/styledtexttagtype.py:68
+msgid "Fontface"
+msgstr "Czcionka"
+
+#: ../gramps/gen/lib/styledtexttagtype.py:69
+msgid "Fontsize"
+msgstr "Wielkość czcionki"
+
+#: ../gramps/gen/lib/styledtexttagtype.py:70
+msgid "Fontcolor"
+msgstr "Kolor czcionki"
+
+#: ../gramps/gen/lib/styledtexttagtype.py:71
+msgid "Highlight"
+msgstr "Wyróżnienie"
+
+#: ../gramps/gen/lib/styledtexttagtype.py:72
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Superscript"
+msgstr "Indeks górny"
+
+#: ../gramps/gen/lib/styledtexttagtype.py:73
+#: ../gramps/gui/glade/editlink.glade:168
+#: ../gramps/gui/widgets/styledtextbuffer.py:606
+#: ../gramps/gui/widgets/styledtextbuffer.py:650
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Link"
+msgstr "Odnośnik"
+
+#: ../gramps/gen/lib/styledtexttagtype.py:74
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Strikethrough"
+msgstr "Przekreślenie"
+
+#: ../gramps/gen/lib/styledtexttagtype.py:75
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Subscript"
+msgstr "Indeks"
+
+#: ../gramps/gen/lib/surname.py:112 ../gramps/gen/lib/surname.py:115
+#: ../gramps/gen/utils/keyword.py:57 ../gramps/gui/clipboard.py:616
+#: ../gramps/gui/configure.py:1086 ../gramps/gui/configure.py:1087
+#: ../gramps/gui/configure.py:1089 ../gramps/gui/configure.py:1090
+#: ../gramps/gui/configure.py:1092 ../gramps/gui/configure.py:1093
+#: ../gramps/gui/configure.py:1094 ../gramps/gui/configure.py:1095
+#: ../gramps/gui/plug/_guioptions.py:91 ../gramps/gui/plug/_guioptions.py:1524
+#: ../gramps/plugins/drawreport/statisticschart.py:367
+#: ../gramps/plugins/export/exportcsv.py:419
+#: ../gramps/plugins/importer/importcsv.py:196
+#: ../gramps/plugins/quickview/filterbyname.py:469
+#: ../gramps/plugins/webreport/surname.py:105
+#: ../gramps/plugins/webreport/surnamelist.py:184
+msgid "Surname"
+msgstr "Nazwisko"
+
+#: ../gramps/gen/lib/surname.py:116 ../gramps/gen/utils/keyword.py:72
+#: ../gramps/gui/editors/displaytabs/surnametab.py:78
+#: ../gramps/gui/glade/editperson.glade:466
+#: ../gramps/plugins/export/exportcsv.py:424
+#: ../gramps/plugins/importer/importcsv.py:231
+msgid "Prefix"
+msgstr "Prefiks"
+
+#: ../gramps/gen/lib/surname.py:117
+msgid "Primary"
+msgstr "Podstawowa"
+
+#: ../gramps/gen/lib/surnamebase.py:188 ../gramps/gen/lib/surnamebase.py:196
+#: ../gramps/gen/lib/surnamebase.py:201 ../gramps/gen/lib/surnamebase.py:214
+#, python-format
+msgid "%(first)s %(second)s"
+msgstr "%(first)s %(second)s"
+
+#: ../gramps/gen/lib/tag.py:158 ../gramps/gen/plug/docgen/treedoc.py:252
+#: ../gramps/gui/glade/styleeditor.glade:397
+#: ../gramps/gui/glade/styleeditor.glade:1482
+#: ../gramps/gui/plug/_guioptions.py:1525 ../gramps/gui/views/tags.py:481
+msgid "Color"
+msgstr "Kolor"
+
+#: ../gramps/gen/lib/tag.py:163
+msgid "Priority"
+msgstr "Priorytet"
+
+#: ../gramps/gen/lib/url.py:89 ../gramps/gui/clipboard.py:434
+msgid "Url"
+msgstr "Url"
+
+#: ../gramps/gen/lib/urltype.py:58
+msgid "E-mail"
+msgstr "E-mail"
+
+#: ../gramps/gen/lib/urltype.py:59
+msgid "Web Home"
+msgstr "Strona domowa"
+
+#: ../gramps/gen/lib/urltype.py:60
+msgid "Web Search"
+msgstr "Wyszukiwanie w Internecie"
+
+#: ../gramps/gen/lib/urltype.py:61
+msgid "FTP"
+msgstr "FTP"

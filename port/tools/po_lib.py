@@ -1,6 +1,6 @@
 """Shared logic of po-extract.py and po-check.py.
 
-Saga copies from `upstream/po/<lang>.po` only the entries the date code needs, unchanged, into `crates/saga-i18n/po/<lang>.po`. An entry is needed when it is the header (it carries `Plural-Forms`), or when its `#:` references, in the language file or in `upstream/po/gramps.pot`, point to `gramps/gen/datehandler/` or `gramps/gen/lib/date.py`. The date code looks up no other msgid: its only translation call whose argument is not a literal, `trans_text(fmt)` in `gramps/gen/datehandler/_dateutils.py`, translates the `formats` names of `gramps/gen/datehandler/_datedisplay.py`, which are marked there and so referenced.
+Saga copies from `upstream/po/<lang>.po` only the entries the date code needs, unchanged, into `crates/saga-i18n/po/<lang>.po`. An entry is needed when it is the header (it carries `Plural-Forms`), or when its `#:` references, in the language file or in `upstream/po/gramps.pot`, point to `gramps/gen/datehandler/` or `gramps/gen/lib/` (the model objects, which translate their type names and JSON schema titles, and `gramps/gen/lib/date.py`). The date code looks up no other msgid: its only translation call whose argument is not a literal, `trans_text(fmt)` in `gramps/gen/datehandler/_dateutils.py`, translates the `formats` names of `gramps/gen/datehandler/_datedisplay.py`, which are marked there and so referenced.
 
 The languages are the `.po` files whose name a `gramps/gen/datehandler/_date_<lang>.py` module registers with `register_datehandler`: the 29 date languages, plus the regional files that Gramps picks for the same date handler (`de_AT`, `nn`, `pt_BR`, `pt_PT`, `sr_Latn`, `zh_HK`; there is no `pt.po`).
 """
@@ -21,7 +21,7 @@ LANGUAGES = (
     "zh_HK", "zh_TW",
 )  # fmt: skip
 
-DATE_SOURCES = ("gramps/gen/datehandler/", "gramps/gen/lib/date.py")
+DATE_SOURCES = ("gramps/gen/datehandler/", "gramps/gen/lib/")
 
 Key = tuple[str | None, str]
 
