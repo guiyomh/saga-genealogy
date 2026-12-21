@@ -363,12 +363,13 @@ pub struct Patterns {
 }
 
 /// `DateParser`.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct DateParser {
     pub dhformat: String,
     pub ds: DateStrings,
+    /// `DateParser.month_to_int`, the dictionary of the base class: the prefix tables are built in it. Gramps binds `swedish_to_int` to the same dictionary. A language that defines its own `month_to_int` puts it in `own`.
     pub month_to_int: OrderedTable,
-    /// Gramps binds `swedish_to_int` and `month_to_int` to the same dictionary.
+    /// `DateParser.hebrew_to_int`, and so on: the base class dictionaries, which receive the prefix tables.
     pub hebrew_to_int: OrderedTable,
     pub french_to_int: OrderedTable,
     pub islamic_to_int: OrderedTable,
@@ -384,6 +385,28 @@ pub struct DateParser {
     pub ymd: bool,
     pub ddmy: bool,
     pub patterns: Patterns,
+    /// The tables a language subclass defines as its own class attributes, which `self.<table>` then reads instead of the base class dictionary.
+    pub own: OwnTables,
+    locale: Arc<dyn ParserLocale>,
+}
+
+impl std::fmt::Debug for DateParser {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DateParser")
+            .field("dhformat", &self.dhformat)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Tables a language subclass of `DateParser` defines as class attributes of its own (`month_to_int = {…}` in `_date_de.py`, for instance). Python then reads them through `self`, while `__init_prefix_tables` keeps writing to the base class dictionaries.
+#[derive(Debug, Clone, Default)]
+pub struct OwnTables {
+    pub month_to_int: Option<OrderedTable>,
+    pub hebrew_to_int: Option<OrderedTable>,
+    pub french_to_int: Option<OrderedTable>,
+    pub islamic_to_int: Option<OrderedTable>,
+    pub persian_to_int: Option<OrderedTable>,
+    pub calendar_to_int: Option<OrderedTable>,
 }
 
 /// `_rfc_mons_to_int`.
@@ -396,6 +419,8 @@ const RFC_DAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum MonthMap {
     Gregorian,
+    /// `swedish_to_int`, the base class `month_to_int`.
+    Swedish,
     Hebrew,
     French,
     Islamic,
@@ -403,9 +428,17 @@ enum MonthMap {
 }
 
 /// What a language subclass of Gramps `DateParser` changes. Each hook has an empty default, which is the English base class.
-pub trait ParserLocale {
-    /// The class attributes the subclass redefines (`modifier_to_int`, `quality_to_int`, `bce`…).
+pub trait ParserLocale: Send + Sync {
+    /// The class attributes the subclass redefines (`modifier_to_int`, `quality_to_int`, `bce`…). Tables that shadow a base class dictionary go in `parser.own`.
     fn class_tables(&self, _parser: &mut DateParser) {}
+
+    /// `dhformat_changed`: lets the subclass change `dhformat` before the patterns are built.
+    fn dhformat_changed(&self, _parser: &mut DateParser) {}
+
+    /// `_get_int`: the integer of a regular expression group, 0 for a group that did not take part.
+    fn get_int(&self, val: Option<&str>) -> Result<i64, ParseError> {
+        get_int(val)
+    }
 
     /// What the subclass's `init_strings` does before it calls `DateParser.init_strings`, such as adding month names to `month_to_int`.
     fn before_init_strings(&self, _parser: &mut DateParser) {}
@@ -422,11 +455,15 @@ impl ParserLocale for BaseLocale {}
 impl DateParser {
     /// `DateParser(plocale)`; `dhformat` is `locale_tformat` of the locale.
     pub fn new(dhformat: &str, t: Arc<dyn Translation>) -> Self {
-        Self::new_with(dhformat, t, &BaseLocale)
+        Self::new_with(dhformat, t, Arc::new(BaseLocale))
     }
 
     /// A language subclass of `DateParser`, as `locale` describes it.
-    pub fn new_with(dhformat: &str, t: Arc<dyn Translation>, locale: &dyn ParserLocale) -> Self {
+    pub fn new_with(
+        dhformat: &str,
+        t: Arc<dyn Translation>,
+        locale: Arc<dyn ParserLocale>,
+    ) -> Self {
         let ds = DateStrings::new(t.as_ref());
         let mut parser = Self {
             dhformat: dhformat.to_owned(),
@@ -555,8 +592,11 @@ impl DateParser {
             ddmy: false,
             patterns: Self::placeholder_patterns(),
             ds,
+            own: OwnTables::default(),
+            locale: locale.clone(),
         };
         locale.class_tables(&mut parser);
+        locale.dhformat_changed(&mut parser);
         // init_strings: the subclass's additions, the prefix tables, the base patterns, the subclass's patterns.
         locale.before_init_strings(&mut parser);
         parser.init_prefix_tables();
@@ -579,6 +619,56 @@ impl DateParser {
             parser.ddmy = false;
         }
         parser
+    }
+
+    /// `self.month_to_int`: the language's own table, or the base class dictionary.
+    pub fn month_to_int_view(&self) -> &OrderedTable {
+        self.own.month_to_int.as_ref().unwrap_or(&self.month_to_int)
+    }
+
+    /// `self.hebrew_to_int`.
+    pub fn hebrew_to_int_view(&self) -> &OrderedTable {
+        self.own
+            .hebrew_to_int
+            .as_ref()
+            .unwrap_or(&self.hebrew_to_int)
+    }
+
+    /// `self.french_to_int`.
+    pub fn french_to_int_view(&self) -> &OrderedTable {
+        self.own
+            .french_to_int
+            .as_ref()
+            .unwrap_or(&self.french_to_int)
+    }
+
+    /// `self.islamic_to_int`.
+    pub fn islamic_to_int_view(&self) -> &OrderedTable {
+        self.own
+            .islamic_to_int
+            .as_ref()
+            .unwrap_or(&self.islamic_to_int)
+    }
+
+    /// `self.persian_to_int`.
+    pub fn persian_to_int_view(&self) -> &OrderedTable {
+        self.own
+            .persian_to_int
+            .as_ref()
+            .unwrap_or(&self.persian_to_int)
+    }
+
+    /// `self.calendar_to_int`.
+    pub fn calendar_to_int_view(&self) -> &OrderedTable {
+        self.own
+            .calendar_to_int
+            .as_ref()
+            .unwrap_or(&self.calendar_to_int)
+    }
+
+    /// `self._get_int`, which a language may override.
+    pub fn get_int(&self, val: Option<&str>) -> Result<i64, ParseError> {
+        self.locale.get_int(val)
     }
 
     fn placeholder_patterns() -> Patterns {
@@ -668,13 +758,14 @@ impl DateParser {
         let qual_str = re_longest_first(self.quality_to_int.keys());
         let mod_str = re_longest_first(self.modifier_to_int.keys());
         let mod_after_str = re_longest_first(self.modifier_after_to_int.keys());
-        let mon_str = re_longest_first(self.month_to_int.keys());
-        let jmon_str = re_longest_first(self.hebrew_to_int.keys());
-        let fmon_str = re_longest_first(self.french_to_int.keys());
-        let pmon_str = re_longest_first(self.persian_to_int.keys());
-        let imon_str = re_longest_first(self.islamic_to_int.keys());
+        let mon_str = re_longest_first(self.month_to_int_view().keys());
+        let jmon_str = re_longest_first(self.hebrew_to_int_view().keys());
+        let fmon_str = re_longest_first(self.french_to_int_view().keys());
+        let pmon_str = re_longest_first(self.persian_to_int_view().keys());
+        let imon_str = re_longest_first(self.islamic_to_int_view().keys());
+        // `swedish_to_int` is the base class `month_to_int`; no language redefines it.
         let smon_str = re_longest_first(self.month_to_int.keys());
-        let cal_str = re_longest_first(self.calendar_to_int.keys());
+        let cal_str = re_longest_first(self.calendar_to_int_view().keys());
         let ny_str = re_longest_first(self.newyear_to_int.keys());
         let mut today = self.today.clone();
         today.push(t.gettext("today", ""));
@@ -753,11 +844,12 @@ impl DateParser {
 
     fn map(&self, which: MonthMap) -> &OrderedTable {
         match which {
-            MonthMap::Gregorian => &self.month_to_int,
-            MonthMap::Hebrew => &self.hebrew_to_int,
-            MonthMap::French => &self.french_to_int,
-            MonthMap::Islamic => &self.islamic_to_int,
-            MonthMap::Persian => &self.persian_to_int,
+            MonthMap::Gregorian => self.month_to_int_view(),
+            MonthMap::Swedish => &self.month_to_int,
+            MonthMap::Hebrew => self.hebrew_to_int_view(),
+            MonthMap::French => self.french_to_int_view(),
+            MonthMap::Islamic => self.islamic_to_int_view(),
+            MonthMap::Persian => self.persian_to_int_view(),
         }
     }
 
@@ -799,7 +891,7 @@ impl DateParser {
                 text,
                 &p.stext,
                 &p.stext2,
-                MonthMap::Gregorian,
+                MonthMap::Swedish,
                 Some(swedish_valid),
             ),
         }
@@ -832,12 +924,20 @@ impl DateParser {
             let g = |i| group(&caps, i);
             let m = self.month_of(mmap, g(1))?;
             let (d, y, s) = if g(3).is_none() {
-                (0, get_int(g(2))?, false)
+                (0, self.get_int(g(2))?, false)
             } else if g(5).is_some() {
                 // Full year + 1: a slash year.
-                (get_int(g(2))?, py_int(g(4).unwrap_or_default())? + 1, true)
+                (
+                    self.get_int(g(2))?,
+                    py_int(g(4).unwrap_or_default())? + 1,
+                    true,
+                )
             } else {
-                (get_int(g(2))?, py_int(g(4).unwrap_or_default())?, false)
+                (
+                    self.get_int(g(2))?,
+                    py_int(g(4).unwrap_or_default())?,
+                    false,
+                )
             };
             let value = SubDate::new(d, m, y, s);
             if s && julian_valid(d, m, Some(y)) {
@@ -856,7 +956,7 @@ impl DateParser {
             let (d, m, y, s);
             if self.ymd {
                 m = self.month_of(mmap, g(4))?;
-                d = get_int(g(5))?;
+                d = self.get_int(g(5))?;
                 if g(1).is_none() {
                     y = None;
                     s = false;
@@ -869,7 +969,7 @@ impl DateParser {
                 }
             } else {
                 m = self.month_of(mmap, g(2))?;
-                d = get_int(g(1))?;
+                d = self.get_int(g(1))?;
                 if g(3).is_none() {
                     y = None;
                     s = false;
@@ -921,9 +1021,9 @@ impl DateParser {
 
         if let Some(caps) = p.iso.captures(text) {
             let g = |i| group(&caps, i);
-            let y = get_int(g(1))?;
-            let m = get_int(g(4))?;
-            let d = get_int(g(6))?;
+            let y = self.get_int(g(1))?;
+            let m = self.get_int(g(4))?;
+            let d = self.get_int(g(6))?;
             if g(3).is_some_and(|s| !s.is_empty()) && julian_valid(d, m, Some(y + 1)) {
                 // A slash year.
                 return Ok(SubDate::new(d, m, y + 1, true));
@@ -937,9 +1037,9 @@ impl DateParser {
         // Database datetime format, as in MSSQL: YYYYMMDD HH:MM:SS, YYYYMMDD or YYYYMMDDHHMMSS.
         if let Some(caps) = p.isotimestamp.captures(text) {
             let g = |i| group(&caps, i);
-            let y = get_int(g(1))?;
-            let m = get_int(g(2))?;
-            let d = get_int(g(3))?;
+            let y = self.get_int(g(1))?;
+            let m = self.get_int(g(2))?;
+            let d = self.get_int(g(3))?;
             let Some(check) = check else {
                 // Gramps calls `check` unconditionally here, which fails when it is None.
                 return Err(ParseError::Python(
@@ -955,11 +1055,11 @@ impl DateParser {
 
         if let Some(caps) = p.rfc.captures(text) {
             let g = |i| group(&caps, i);
-            let d = get_int(g(3))?;
+            let d = self.get_int(g(3))?;
             let m = g(4)
                 .and_then(|mon| RFC_MONS.iter().position(|x| *x == mon))
                 .map_or(0, |i| i64::try_from(i + 1).unwrap_or(0));
-            let y = get_int(g(5))?;
+            let y = self.get_int(g(5))?;
             if let Some(check) = check {
                 if !check(d, m, Some(y))? {
                     return Ok(SubDate::EMPTY);
@@ -982,17 +1082,17 @@ impl DateParser {
             if self.ymd {
                 // '1789' and ymd: an incomplete date.
                 if groups[1].is_none() {
-                    y = get_int(groups[4])?;
+                    y = self.get_int(groups[4])?;
                     m = 0;
                     d = 0;
                 } else if groups[3].is_none() {
-                    y = get_int(groups[1])?;
-                    m = get_int(groups[4])?;
+                    y = self.get_int(groups[1])?;
+                    m = self.get_int(groups[4])?;
                     d = 0;
                 } else {
-                    y = get_int(groups[1])?;
-                    m = get_int(groups[3])?;
-                    d = get_int(groups[4])?;
+                    y = self.get_int(groups[1])?;
+                    m = self.get_int(groups[3])?;
+                    d = self.get_int(groups[4])?;
                 }
                 if m > 12 {
                     // Maybe a slash year, not a month (1722/3 is March).
@@ -1008,18 +1108,18 @@ impl DateParser {
                     }
                 }
             } else {
-                y = get_int(groups[4])?;
+                y = self.get_int(groups[4])?;
                 if self.dmy {
                     if groups[3].is_none() {
-                        m = get_int(groups[1])?;
+                        m = self.get_int(groups[1])?;
                         d = 0;
                     } else {
-                        m = get_int(groups[3])?;
-                        d = get_int(groups[1])?;
+                        m = self.get_int(groups[3])?;
+                        d = self.get_int(groups[1])?;
                     }
                 } else {
-                    m = get_int(groups[1])?;
-                    d = get_int(groups[3])?;
+                    m = self.get_int(groups[1])?;
+                    d = self.get_int(groups[3])?;
                 }
                 if m > 12 {
                     // Maybe a slash year, not a month.
@@ -1076,7 +1176,7 @@ impl DateParser {
     fn calendar_code(&self, name: Option<&str>) -> Result<Calendar, ParseError> {
         let key = name.unwrap_or_default().to_lowercase();
         let code = self
-            .calendar_to_int
+            .calendar_to_int_view()
             .get(&key)
             .ok_or_else(|| ParseError::Python(format!("KeyError: '{key}'")))?;
         Calendar::from_code(code).map_err(ParseError::Date)
@@ -1304,7 +1404,7 @@ impl DateParser {
         let Some(caps) = self.patterns.quarter.captures(text) else {
             return Ok(false);
         };
-        let quarter = get_int(caps.name("quarter").map(|m| m.as_str()))?;
+        let quarter = self.get_int(caps.name("quarter").map(|m| m.as_str()))?;
         let (year_text, bc) =
             self.match_bce(caps.name("year").map_or("", |m| m.as_str()).to_owned());
         let mut start = self.parse_subdate(&year_text, Some(cal), Some(cal))?;

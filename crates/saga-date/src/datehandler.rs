@@ -2,89 +2,137 @@
 //!
 //! The table of date handlers by locale (`LANG_TO_PARSER`, `LANG_TO_DISPLAY`, `locale_tformat`), and the process-wide parser and displayer Gramps creates at import time for the user's locale, with the functions of `_dateutils.py` that use them.
 //!
-//! Only the English handlers exist so far (the locales of `_datehandler.py` itself); the 28 other languages of `gramps/gen/datehandler/_date_<lang>.py` register here as they are ported.
+//! Each ported language module of `gramps/gen/datehandler/_date_<lang>.py` exports a [`Handler`] and adds one line to [`HANDLERS`].
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use saga_i18n::{Translation, glocale};
 
 use crate::date::Date;
-use crate::datedisplay::{self, DateDisplay};
-use crate::dateparser::DateParser;
+use crate::datedisplay::{DateDisplay, DateDisplayBase, DateDisplayEn, DateDisplayGB, DisplayBase};
+use crate::dateparser::{BaseLocale, DateParser, ParserLocale};
 
-/// Which `DateDisplay` class a locale uses.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DisplayClass {
-    /// `DateDisplay`: ISO only, whatever the format.
-    Base,
-    /// `DateDisplayEn`.
-    En,
-    /// `DateDisplayGB`.
-    Gb,
-    /// `DateDisplayFR`, with `DateParserFR`.
-    Fr,
+/// A `register_datehandler` call: the locale names, the numerical format and the classes. Each language module exports one as `HANDLER`, and [`HANDLERS`] lists them.
+pub struct Handler {
+    /// The locale names; the first is `main_locale` of the others.
+    pub locales: &'static [&'static str],
+    /// The numerical date format, with "%y" already turned into "%Y" as `register_datehandler` does.
+    pub tformat: &'static str,
+    /// The `DateParser` subclass, or `None` when the locale has no `LANG_TO_PARSER` entry.
+    pub parser: Option<fn() -> Arc<dyn ParserLocale>>,
+    /// The `DateDisplay` subclass, or `None` when the locale has no `LANG_TO_DISPLAY` entry.
+    pub displayer: Option<fn(DisplayBase) -> Box<dyn DateDisplay>>,
 }
 
-/// The locale strings of `_datehandler.py`: (names, date format, has a parser and displayer of its own).
-const LOCALES: &[(&[&str], &str, Option<DisplayClass>)] = &[
-    // Locales with no handler of their own (the `no_handler` table).
-    (&["C"], "%d/%m/%Y", Some(DisplayClass::En)),
-    (&["eo_EO", "eo", "Esperanto"], "%d/%m/%Y", None),
-    (&["sq_AL", "sq", "Albanian"], "%Y/%b/%d", None),
-    (&["ta_IN", "ta", "Tamil"], "%A %d %B %Y", None),
-    (&["tr_TR", "tr", "Turkish"], "%d/%m/%Y", None),
-    (&["vi_VN", "vi", "Vietnamese"], "%d/%m/%Y", None),
-    // register_datehandler calls of `_datehandler.py`; "%y" becomes "%Y" as in Gramps.
-    (
-        &["en_GB", "English_United Kingdom"],
-        "%d/%m/%Y",
-        Some(DisplayClass::Gb),
-    ),
-    (
-        &["en_US", "en", "English_United States"],
-        "%m/%d/%Y",
-        Some(DisplayClass::En),
-    ),
-    // gramps/gen/datehandler/_date_fr.py
-    (
-        &crate::date_fr::LOCALES,
-        crate::date_fr::TFORMAT,
-        Some(DisplayClass::Fr),
-    ),
+fn base_parser() -> Arc<dyn ParserLocale> {
+    Arc::new(BaseLocale)
+}
+
+fn display_en(base: DisplayBase) -> Box<dyn DateDisplay> {
+    Box::new(DateDisplayEn(base))
+}
+
+fn display_gb(base: DisplayBase) -> Box<dyn DateDisplay> {
+    Box::new(DateDisplayGB(base))
+}
+
+fn display_base(base: DisplayBase) -> Box<dyn DateDisplay> {
+    Box::new(DateDisplayBase(base))
+}
+
+const fn no_handler(locales: &'static [&'static str], tformat: &'static str) -> Handler {
+    Handler {
+        locales,
+        tformat,
+        parser: None,
+        displayer: None,
+    }
+}
+
+/// The `no_handler` table of `_datehandler.py`: locales with a date format but no handler of their own. "C" has the English classes.
+const C: Handler = Handler {
+    locales: &["C"],
+    tformat: "%d/%m/%Y",
+    parser: Some(base_parser),
+    displayer: Some(display_en),
+};
+const EO: Handler = no_handler(&["eo_EO", "eo", "Esperanto"], "%d/%m/%Y");
+const SQ: Handler = no_handler(&["sq_AL", "sq", "Albanian"], "%Y/%b/%d");
+const TA: Handler = no_handler(&["ta_IN", "ta", "Tamil"], "%A %d %B %Y");
+const TR: Handler = no_handler(&["tr_TR", "tr", "Turkish"], "%d/%m/%Y");
+const VI: Handler = no_handler(&["vi_VN", "vi", "Vietnamese"], "%d/%m/%Y");
+/// `LANG_TO_DISPLAY["ko_KR"] = DateDisplay`, with no parser and no format of its own.
+const KO: Handler = Handler {
+    locales: &["ko_KR"],
+    tformat: "",
+    parser: None,
+    displayer: Some(display_base),
+};
+/// The `register_datehandler` calls of `_datehandler.py`.
+const EN_GB: Handler = Handler {
+    locales: &["en_GB", "English_United Kingdom"],
+    tformat: "%d/%m/%Y",
+    parser: Some(base_parser),
+    displayer: Some(display_gb),
+};
+const EN_US: Handler = Handler {
+    locales: &["en_US", "en", "English_United States"],
+    tformat: "%m/%d/%Y",
+    parser: Some(base_parser),
+    displayer: Some(display_en),
+};
+
+/// Every handler, in registration order: those of `_datehandler.py`, then one line per ported language module, in alphabetical order.
+pub const HANDLERS: &[&Handler] = &[
+    &C,
+    &EO,
+    &SQ,
+    &TA,
+    &TR,
+    &VI,
+    &KO,
+    &EN_GB,
+    &EN_US,
+    &crate::date_fr::HANDLER,
 ];
+
+/// The last registration of a locale name, as the Gramps dictionaries keep it.
+fn handler(lang: &str) -> Option<&'static Handler> {
+    HANDLERS
+        .iter()
+        .rev()
+        .find(|h| h.locales.contains(&lang))
+        .copied()
+}
 
 /// `locale_tformat[lang]`: the numerical date format of a locale.
 pub fn locale_tformat(lang: &str) -> Option<&'static str> {
-    LOCALES
-        .iter()
-        .find(|(names, _, _)| names.contains(&lang))
-        .map(|(_, f, _)| *f)
+    handler(lang).map(|h| h.tformat).filter(|f| !f.is_empty())
 }
 
 /// `main_locale[lang]`: the first name of the locale's entry.
 pub fn main_locale(lang: &str) -> Option<&'static str> {
-    LOCALES
-        .iter()
-        .find(|(names, _, _)| names.contains(&lang))
-        .map(|(names, _, _)| names[0])
+    handler(lang)
+        .filter(|h| !h.tformat.is_empty())
+        .map(|h| h.locales[0])
 }
 
-/// `LANG_TO_DISPLAY[lang]`. `ko_KR` uses the base `DateDisplay` in Gramps.
-pub fn display_class(lang: &str) -> Option<DisplayClass> {
-    if lang == "ko_KR" {
-        return Some(DisplayClass::Base);
-    }
-    LOCALES
+/// `LANG_TO_PARSER[lang]`.
+pub fn parser_class(lang: &str) -> Option<fn() -> Arc<dyn ParserLocale>> {
+    HANDLERS
         .iter()
-        .find(|(names, _, _)| names.contains(&lang))
-        .and_then(|(_, _, d)| *d)
+        .rev()
+        .find(|h| h.locales.contains(&lang) && h.parser.is_some())
+        .and_then(|h| h.parser)
 }
 
-/// `LANG_TO_PARSER[lang]` exists: every locale with a displayer of its own also has `DateParser`.
-pub fn has_parser(lang: &str) -> bool {
-    LOCALES
+/// `LANG_TO_DISPLAY[lang]`.
+pub fn display_class(lang: &str) -> Option<fn(DisplayBase) -> Box<dyn DateDisplay>> {
+    HANDLERS
         .iter()
-        .any(|(names, _, d)| names.contains(&lang) && d.is_some())
+        .rev()
+        .find(|h| h.locales.contains(&lang) && h.displayer.is_some())
+        .and_then(|h| h.displayer)
 }
 
 /// `LANG` and `LANG_SHORT` of `_datehandler.py`, from a locale name such as "fr_FR.UTF-8".
@@ -115,32 +163,26 @@ pub fn make_displayer(lang: &str, format: usize, t: Arc<dyn Translation>) -> Box
     let (lang_full, short) = lang_and_short(lang);
     let class = display_class(&lang_full)
         .or_else(|| display_class(&short))
-        .unwrap_or(DisplayClass::En);
-    datedisplay::new_displayer(class, dhformat_for(lang), format, t)
+        .unwrap_or(display_en);
+    class(DisplayBase::new(dhformat_for(lang), format, t))
 }
 
 /// A date parser for a locale, like `LANG_TO_PARSER[LANG]` (or `[LANG_SHORT]`, or `["C"]`) with `plocale` for that locale.
 pub fn make_parser(lang: &str, t: Arc<dyn Translation>) -> DateParser {
     let (lang_full, short) = lang_and_short(lang);
-    let class = [lang_full.as_str(), short.as_str()]
-        .into_iter()
-        .find(|l| has_parser(l))
-        .and_then(display_class);
-    match class {
-        Some(DisplayClass::Fr) => {
-            DateParser::new_with(dhformat_for(lang), t, &crate::date_fr::ParserFR)
-        }
-        _ => DateParser::new(dhformat_for(lang), t),
-    }
+    let class = parser_class(&lang_full)
+        .or_else(|| parser_class(&short))
+        .unwrap_or(base_parser);
+    DateParser::new_with(dhformat_for(lang), t, class())
 }
 
-struct Handlers {
+struct ProcessHandlers {
     lang: String,
     parser: DateParser,
     displayer: Box<dyn DateDisplay>,
 }
 
-static HANDLERS: Mutex<Option<Handlers>> = Mutex::new(None);
+static PROCESS_HANDLERS: Mutex<Option<ProcessHandlers>> = Mutex::new(None);
 
 fn default_lang() -> String {
     std::env::var("LC_ALL")
@@ -151,11 +193,13 @@ fn default_lang() -> String {
         .unwrap_or_default()
 }
 
-fn handlers() -> MutexGuard<'static, Option<Handlers>> {
-    let mut guard = HANDLERS.lock().unwrap_or_else(PoisonError::into_inner);
+fn handlers() -> MutexGuard<'static, Option<ProcessHandlers>> {
+    let mut guard = PROCESS_HANDLERS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
     if guard.is_none() {
         let lang = default_lang();
-        *guard = Some(Handlers {
+        *guard = Some(ProcessHandlers {
             parser: make_parser(&lang, glocale()),
             displayer: make_displayer(&lang, 0, glocale()),
             lang,
@@ -166,9 +210,11 @@ fn handlers() -> MutexGuard<'static, Option<Handlers>> {
 
 /// Choose the locale of the process-wide parser and displayer, as Gramps does at import time from the user's locale (`LC_ALL`, `LC_TIME` or `LANG` by default).
 pub fn set_lang(lang: &str) {
-    let mut guard = HANDLERS.lock().unwrap_or_else(PoisonError::into_inner);
+    let mut guard = PROCESS_HANDLERS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
     let format = guard.as_ref().map_or(0, |h| h.displayer.base().format);
-    *guard = Some(Handlers {
+    *guard = Some(ProcessHandlers {
         parser: make_parser(lang, glocale()),
         displayer: make_displayer(lang, format, glocale()),
         lang: lang.to_owned(),

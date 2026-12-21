@@ -2,15 +2,20 @@
 //!
 //! French date parsing (`DateParserFR`) and display (`DateDisplayFR`), registered for fr_FR, fr, french, French, fr_CA, fr_BE and fr_CH with the numerical format "%d/%m/%Y".
 
+use std::sync::Arc;
+
 use crate::date::{Calendar, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
+use crate::datehandler::Handler;
 use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
 
-/// The locale names `_date_fr.py` registers.
-pub const LOCALES: [&str; 7] = ["fr_FR", "fr", "french", "French", "fr_CA", "fr_BE", "fr_CH"];
-
-/// The numerical format `_date_fr.py` registers.
-pub const TFORMAT: &str = "%d/%m/%Y";
+/// The `register_datehandler` call of `_date_fr.py`.
+pub const HANDLER: Handler = Handler {
+    locales: &["fr_FR", "fr", "french", "French", "fr_CA", "fr_BE", "fr_CH"],
+    tformat: "%d/%m/%Y",
+    parser: Some(|| Arc::new(ParserFR)),
+    displayer: Some(|base| Box::new(DateDisplayFR::new(base))),
+};
 
 /// `DateParserFR`.
 pub struct ParserFR;

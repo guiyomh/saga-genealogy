@@ -8,8 +8,6 @@ use std::sync::Arc;
 use saga_i18n::Translation;
 
 use crate::date::{Calendar, Date, Dmy, Modifier, NewYear, Quality};
-use crate::date_fr::DateDisplayFR;
-use crate::datehandler::DisplayClass;
 use crate::datestrings::DateStrings;
 use crate::gcalendar;
 use saga_i18n::lexeme::{Arg, Lexeme, py_format};
@@ -688,21 +686,5 @@ impl DateDisplay for DateDisplayGB {
     }
     fn display(&self, date: &Date) -> String {
         self.display_formatted(date)
-    }
-}
-
-/// A displayer of the given class.
-pub fn new_displayer(
-    class: DisplayClass,
-    dhformat: &str,
-    format: usize,
-    t: Arc<dyn Translation>,
-) -> Box<dyn DateDisplay> {
-    let base = DisplayBase::new(dhformat, format, t);
-    match class {
-        DisplayClass::Base => Box::new(DateDisplayBase(base)),
-        DisplayClass::En => Box::new(DateDisplayEn(base)),
-        DisplayClass::Gb => Box::new(DateDisplayGB(base)),
-        DisplayClass::Fr => Box::new(DateDisplayFR::new(base)),
     }
 }
