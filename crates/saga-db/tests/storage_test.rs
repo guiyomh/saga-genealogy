@@ -228,3 +228,104 @@ fn iteration_reads_every_page() {
     assert_eq!(read, handles);
     assert_eq!(db.iter_people().count(), 2500);
 }
+
+/// `get_person_list_rows` (Saga's addition, `port/notes.md`, M7) gives the same rows as reading each person's JSON, on every storage, after adds, an update and a removal.
+#[test]
+fn person_list_rows_match_the_json() {
+    use saga_db::storage::PersonListRow;
+    use saga_model::name::Name;
+    use saga_model::surname::Surname;
+    use saga_model::surnamebase::SurnameBase;
+
+    let dir = TempDir::new("rows");
+    let storages: Vec<Box<dyn Storage>> = vec![
+        Box::new(MemoryStorage::new()),
+        Box::new(SqliteStorage::create(&dir.file("rows.saga")).unwrap()),
+    ];
+    for storage in storages {
+        let mut db = DbGeneric::with_storage(storage);
+        let mut trans = db.transaction_begin("people", false);
+        let mut handles = Vec::new();
+        for (given, surname, gender) in [
+            ("Augustin", "Delorme", 1),
+            ("Joséphine", "Le Bihan", 0),
+            ("", "", 2),
+            ("Marie-Anne", "Kervella", 0),
+        ] {
+            let mut name = Name::default();
+            name.set_first_name(given);
+            if !surname.is_empty() {
+                let mut s = Surname::default();
+                s.set_surname(surname);
+                name.add_surname(s);
+            }
+            let mut person = Person::default();
+            person.set_primary_name(name);
+            person.set_gender(gender).unwrap();
+            handles.push(db.add_person(&mut person, &mut trans, true).unwrap());
+        }
+        db.transaction_commit(&mut trans).unwrap();
+
+        let mut trans = db.transaction_begin("edit", false);
+        let mut person = db.get_person_from_handle(&handles[0]).unwrap();
+        person.set_gender(3).unwrap();
+        db.commit_person(&mut person, &mut trans, None);
+        db.remove_person(&handles[1], &mut trans);
+        db.transaction_commit(&mut trans).unwrap();
+
+        let mut expected: Vec<PersonListRow> = db
+            .iter_raw_data(ObjKey::Person)
+            .map(|(handle, data)| PersonListRow::from_data(&handle, &data))
+            .collect();
+        expected.sort_by(|a, b| a.handle.cmp(&b.handle));
+        let mut rows = db.get_person_list_rows();
+        rows.sort_by(|a, b| a.handle.cmp(&b.handle));
+        assert_eq!(rows, expected);
+        assert_eq!(rows.len(), 3);
+        let row = |handle: &str| rows.iter().find(|r| r.handle == handle).unwrap();
+        assert_eq!(row(&handles[0]).surname, "Delorme");
+        assert_eq!(row(&handles[0]).given_name, "Augustin");
+        assert_eq!(row(&handles[0]).gender, 3);
+        assert!(row(&handles[0]).gramps_id.starts_with('I'));
+        assert_eq!(row(&handles[2]).surname, "");
+        assert_eq!(row(&handles[3]).given_name, "Marie-Anne");
+    }
+}
+
+/// The query plan of a statement, as `EXPLAIN QUERY PLAN` gives it.
+fn query_plan(path: &Path, sql: &str) -> String {
+    let conn = rusqlite::Connection::open(path).unwrap();
+    let mut stmt = conn.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
+    let details = stmt
+        .query_map([], |row| row.get::<_, String>(3))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    details.join("\n")
+}
+
+/// The person list reads Saga's covering index `person_list`, not the `person` table and its JSON (`port/notes.md`, M7); a tree written before the index gets it when it is opened for writing, not when it is read.
+#[test]
+fn person_list_reads_its_covering_index() {
+    const LIST: &str = "SELECT handle, gramps_id, surname, given_name, gender FROM person";
+    let dir = TempDir::new("listindex");
+    let path = dir.file("list.saga");
+    drop(SqliteStorage::create(&path).unwrap());
+    assert_eq!(
+        query_plan(&path, LIST),
+        "SCAN person USING COVERING INDEX person_list"
+    );
+
+    rusqlite::Connection::open(&path)
+        .unwrap()
+        .execute_batch("DROP INDEX person_list;")
+        .unwrap();
+    assert_eq!(query_plan(&path, LIST), "SCAN person");
+    drop(SqliteStorage::open(&path, true).unwrap());
+    assert_eq!(query_plan(&path, LIST), "SCAN person");
+    drop(SqliteStorage::open(&path, false).unwrap());
+    assert_eq!(
+        query_plan(&path, LIST),
+        "SCAN person USING COVERING INDEX person_list"
+    );
+}

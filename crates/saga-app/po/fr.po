@@ -1,0 +1,903 @@
+# French catalogue of the strings of the Saga application (saga-app).
+# Saga's own strings, and the strings of gramps/gui that saga-app shows with their Gramps translation (marked "Gramps:"), until saga-i18n copies the gramps/gui entries (M9). See port/notes.md, M7.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. Gramps: gramps/gui/views/navigationview.py
+msgid "_Back"
+msgstr "_Précédent"
+
+#. Gramps: gramps/gui/glade/book.glade
+msgid "_Delete"
+msgstr "_Supprimer"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "_Female"
+msgstr "_Féminin"
+
+#. Gramps: gramps/gui/views/navigationview.py
+msgid "_Forward"
+msgstr "_Suivant"
+
+#. Gramps: gramps/gui/grampsgui.py
+msgid "_Go"
+msgstr "A_ller à"
+
+#. Gramps: gramps/gui/views/navigationview.py
+msgid "_Home"
+msgstr "S_ouche"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "_Male"
+msgstr "_Masculin"
+
+#. Gramps: gramps/gui/glade/dialog.glade
+msgid "_No"
+msgstr "_Non"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "_Other"
+msgstr "_Autre"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "_Unknown"
+msgstr "_Inconnu"
+
+#. Gramps: gramps/gui/glade/dialog.glade
+msgid "_Yes"
+msgstr "_Oui"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "%s is listed as both the father and child of the family."
+msgstr "%s est défini comme le père et l'enfant de la famille."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "%s is listed as both the mother and child of the family."
+msgstr "%s est définie comme la mère et l'enfant de la famille."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "A family with these parents already exists in the database. If you save, you will create a duplicate family. It is recommended that you cancel the editing of this window, and select the existing family"
+msgstr "Une famille avec ces parents existe déjà dans la base de données. Si vous l'enregistrez, vous créerez une famille dupliquée. Il est recommandé d'annuler l'édition de cette fenêtre et de sélectionner la famille existante"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "A father cannot be his own child"
+msgstr "Un père ne peut pas être son propre enfant"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "A mother cannot be her own child"
+msgstr "Une mère ne peut pas être son propre enfant"
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "A source is anything (personal testimony, video recording, photograph, newspaper column, gravestone...) from which information can be derived. To create a citation, first select the required source, and then record the location of the information referenced within the source in the 'Volume/Page' field."
+msgstr "Une source est tout (témoignage personnel, enregistrement vidéo, photographie, journal, tombe...) ce qui fournit une information. Pour créer une citation, sélectionnez d'abord une source requise, puis l'enregistrement de cette information référencée dans la source par le champ « Volume/Page »."
+
+#. Gramps: gramps/gui/editors/editdate.py
+msgid "About"
+msgstr "Vers"
+
+#. Gramps: gramps/gui/editors/displaytabs/buttontab.py
+msgid "Add"
+msgstr "Ajouter"
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "Add Citation (%s)"
+msgstr "Ajout de la citation (%s)"
+
+#. Gramps: gramps/gui/editors/editeventref.py
+msgid "Add Event"
+msgstr "Ajouter un évènement"
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "Add Event (%s)"
+msgstr "Ajouter l'évènement (%s)"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "Add Family"
+msgstr "Ajouter une famille"
+
+#. Gramps: gramps/gui/editors/editnote.py
+msgid "Add Note"
+msgstr "Ajouter une note"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "Add Person (%s)"
+msgstr "Ajouter l'individu (%s)"
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "Add Place (%s)"
+msgstr "Ajouter le lieu (%s)"
+
+#. Gramps: gramps/gui/editors/editrepository.py
+msgid "Add Repository (%s)"
+msgstr "Ajouter le dépôt (%s)"
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "Add Source (%s)"
+msgstr "Ajouter la source (%s)"
+
+#. Gramps: gramps/gui/editors/editdate.py
+msgid "After"
+msgstr "Après"
+
+#. Gramps: gramps/plugins/gramplet/gramplet.gpr.py
+msgid "Ancestors"
+msgstr "Ascendants"
+
+#. Gramps: gramps/plugins/textreport/indivcomplete.py
+msgid "Associations"
+msgstr "Associations"
+
+#. Gramps: gramps/gui/editors/editdate.py
+msgid "Before"
+msgstr "Avant"
+
+#. Gramps: gramps/gui/dbman.py
+msgid "Break lock"
+msgstr "Enlever le verrou"
+
+#. Gramps: gramps/gui/dbman.py
+msgid "Break the lock on the '%s' database?"
+msgstr "Enlever le verrou sur la base de données « %s » ?"
+
+#. Gramps: gramps/gui/editors/editdate.py
+msgid "Calculated"
+msgstr "Calculé(e)"
+
+#. Gramps: gramps/gui/viewmanager.py
+msgid "Cancel"
+msgstr "Annuler"
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "Cannot save citation. ID already exists."
+msgstr "Impossible d'enregistrer la citation. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "Cannot save event"
+msgstr "Impossible d'enregistrer l'évènement"
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "Cannot save event. ID already exists."
+msgstr "Impossible d'enregistrer l'évènement. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "Cannot save family"
+msgstr "Impossible d'enregistrer la famille"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "Cannot save family. ID already exists."
+msgstr "Impossible d'enregistrer la famille. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editreference.py
+msgid "Cannot save item. ID already exists."
+msgstr "Impossible d'enregistrer cet article. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editnote.py
+msgid "Cannot save note"
+msgstr "Impossible d'enregistrer la note"
+
+#. Gramps: gramps/gui/editors/editnote.py
+msgid "Cannot save note. ID already exists."
+msgstr "Impossible d'enregistrer la note. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "Cannot save person"
+msgstr "Impossible d'enregistrer l'individu"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "Cannot save person. ID already exists."
+msgstr "Impossible d'enregistrer l'individu. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "Cannot save place. ID already exists."
+msgstr "Impossible d'enregistrer le lieu. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "Cannot save place. Name not entered."
+msgstr "Impossible d'enregistrer le lieu. Le nom est absent."
+
+#. Gramps: gramps/gui/editors/editrepository.py
+msgid "Cannot save repository"
+msgstr "Impossible d'enregistrer le dépôt"
+
+#. Gramps: gramps/gui/editors/editreference.py
+msgid "Cannot save repository. ID already exists."
+msgstr "Impossible d'enregistrer le dépôt. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "Cannot save source"
+msgstr "Impossible d'enregistrer la source"
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "Cannot save source. ID already exists."
+msgstr "Impossible d'enregistrer la source. L'identifiant existe déjà."
+
+#. Gramps: gramps/gui/glade/grampletpane.glade
+msgid "Delete"
+msgstr "Supprimer"
+
+#. Gramps: gramps/gui/views/listview.py
+msgid "Delete %s?"
+msgstr "Supprimer %s ?"
+
+#. Gramps: gramps/plugins/lib/libpersonview.py
+msgid "Delete Person (%s)"
+msgstr "Supprimer l'individu (%s)"
+
+#. Gramps: gramps/gui/views/listview.py
+msgid "Delete {type} [{gid}]?"
+msgstr "Supprimer {type} [{gid}] ?"
+
+#. Gramps: gramps/gui/views/listview.py
+msgid "Deleting item will remove it from the database."
+msgstr "La suppression de l'article l'enlèvera de la base de données."
+
+#. Gramps: gramps/plugins/lib/libpersonview.py
+msgid "Deleting the person will remove the person from the database."
+msgstr "La suppression de l'individu l'enlèvera de la base de données."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "Duplicate Family"
+msgstr "Famille double"
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "Edit Citation"
+msgstr "Éditer une citation"
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "Edit Citation (%s)"
+msgstr "Édition de la citation (%s)"
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "Edit Event (%s)"
+msgstr "Éditer l'évènement (%s)"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "Edit Family"
+msgstr "Éditer la famille"
+
+#. Gramps: gramps/gui/editors/editnote.py
+msgid "Edit Note"
+msgstr "Éditer la note"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "Edit Person"
+msgstr "Éditeur d'individu"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "Edit Person (%s)"
+msgstr "Éditeur d'individu (%s)"
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "Edit Place"
+msgstr "Éditer le lieu"
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "Edit Place (%s)"
+msgstr "Éditer le lieu (%s)"
+
+#. Gramps: gramps/gui/editors/editrepository.py
+msgid "Edit Repository"
+msgstr "Éditer le dépôt"
+
+#. Gramps: gramps/gui/editors/editrepository.py
+msgid "Edit Repository (%s)"
+msgstr "Éditeur de dépôt (%s)"
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "Edit Source"
+msgstr "Éditer la source"
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "Edit Source (%s)"
+msgstr "Éditer la source (%s)"
+
+#. Gramps: gramps/gui/editors/editdate.py
+msgid "Estimated"
+msgstr "Estimé(e)"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "family"
+msgstr "famille"
+
+#. Gramps: gramps/gui/editors/editdate.py
+msgid "From"
+msgstr "De"
+
+#. Gramps: gramps/plugins/textreport/ancestorreport.py
+msgid "Generations"
+msgstr "Générations"
+
+#. Gramps: gramps/gui/dbman.py
+msgid "Gramps believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database."
+msgstr "Gramps pense que cette base de données est déjà en cours d'édition. Vous ne pouvez pas l'éditer tant qu'elle est verrouillée. Si personne ne l'édite vous pouvez enlever le verrou en toute sécurité. Par contre, si quelqu'un d'autre que vous édite effectivement cette base de données et que vous enlevez le verrou, vous allez probablement la corrompre."
+
+#. Gramps: gramps/gui/editors/editeventref.py
+msgid "Modify Event"
+msgstr "Modifier l'évènement"
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "New Citation"
+msgstr "Ajouter une citation"
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "New Family"
+msgstr "Nouvelle famille"
+
+#. Gramps: gramps/gui/editors/editnote.py
+msgid "New Note"
+msgstr "Nouvelle note"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "New Person"
+msgstr "Nouvel individu"
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "New Place"
+msgstr "Nouveau lieu"
+
+#. Gramps: gramps/gui/editors/editreporef.py
+msgid "New Repository"
+msgstr "Nouveau dépôt"
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "New Source"
+msgstr "Nouvelle source"
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "No data exists for this event. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour cet évènement. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "No data exists for this family. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour cette famille. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editnote.py
+msgid "No data exists for this note. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour cette note. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "No data exists for this person. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour cet individu. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editrepository.py
+msgid "No data exists for this repository. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour ce dépôt. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editsource.py
+msgid "No data exists for this source. Please enter data or cancel the edit."
+msgstr "Aucune donnée n'existe pour cette source. Veuillez entrer une donnée ou annuler l'édition."
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "No source selected"
+msgstr "Aucune source sélectionnée"
+
+#. Gramps: gramps/plugins/view/relview.py
+msgid "Parents"
+msgstr "Parents"
+
+#. Gramps: gramps/gui/editors/displaytabs/notetab.py
+msgid "Preview"
+msgstr "Aperçu"
+
+#. Gramps: gramps/gui/editors/editdate.py
+msgid "Range"
+msgstr "Étendu(e)"
+
+#. Gramps: gramps/gui/editors/editdate.py
+msgid "Regular"
+msgstr "Normal"
+
+#. Gramps: gramps/gui/editors/displaytabs/buttontab.py
+msgid "Remove"
+msgstr "Enlever"
+
+#. Gramps: gramps/gui/widgets/reorderfam.py
+msgid "Reorder Relationships"
+msgstr "Réorganiser les relations"
+
+#. Gramps: gramps/gui/widgets/reorderfam.py
+msgid "Reorder Relationships: %s"
+msgstr "Réorganiser les relations : %s"
+
+#. Gramps: gramps/plugins/webreport/person.py
+msgid "Sources"
+msgstr "Sources"
+
+#. Gramps: gramps/gui/editors/editdate.py
+msgid "Span"
+msgstr "Incrémenté(e)"
+
+#. Gramps: gramps/gui/configure.py
+msgid "Text only"
+msgstr "Texte seulement"
+
+#. Gramps: gramps/gui/editors/editevent.py
+msgid "The event type cannot be empty"
+msgstr "Cet évènement ne peut pas être vide"
+
+#. Gramps: gramps/gui/editors/editdate.py
+msgid "To"
+msgstr "A"
+
+#. Gramps: gramps/gui/editors/editperson.py
+msgid "Unknown gender specified"
+msgstr "Genre inconnu"
+
+#. Gramps: gramps/gui/editors/editcitation.py
+msgid "You have attempted to use the existing Gramps ID with value %(id)s. This value is already used by '%(prim_object)s'. Please enter a different ID or leave blank to get the next available ID value."
+msgstr "Vous avez essayé d'utiliser l'identifiant Gramps existant %(id)s. Cette valeur est déjà utilisée par « %(prim_object)s ». Veuillez entrer un identifiant différent ou laissez vide pour obtenir la valeur du prochain identifiant disponible."
+
+#. Gramps: gramps/gui/editors/editfamily.py
+msgid "You have attempted to use the existing Gramps ID with value %(id)s. This value is already used. Please enter a different ID or leave blank to get the next available ID value."
+msgstr "Vous tentez d'utiliser la valeur de l'identifiant Gramps %(id)s. Cette valeur est déjà utilisée. Veuillez entrer un identifiant différent ou ne mettez rien pour obtenir la valeur du prochain identifiant disponible."
+
+#. Gramps: gramps/gui/editors/editplace.py
+msgid "You must enter a name before saving."
+msgstr "Vous devez d'abord créer un nom avant d'enregistrer."
+
+#. Gramps: gramps/plugins/webreport/narrativeweb.py
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "%d more; refine the search"
+msgstr "%d de plus ; affinez la recherche"
+
+msgid "%d results"
+msgstr "%d résultats"
+
+msgid "%s has another union:"
+msgstr "%s a une autre union :"
+
+msgid "(no surname)"
+msgstr "(sans nom)"
+
+msgid "+ Rule"
+msgstr "+ Règle"
+
+msgid "18* — any year 18xx"
+msgstr "18* — toute année 18xx"
+
+msgid "A file with this name exists already"
+msgstr "Un fichier de ce nom existe déjà"
+
+msgid "A filter of that name exists; choose another name."
+msgstr "Un filtre de ce nom existe ; choisissez un autre nom."
+
+msgid "About Saga"
+msgstr "À propos de Saga"
+
+msgid "Add a child"
+msgstr "Ajouter un enfant"
+
+msgid "Add a note"
+msgstr "Ajouter une note"
+
+msgid "Add a spouse"
+msgstr "Ajouter un conjoint"
+
+msgid "Add a spouse…"
+msgstr "Ajouter un conjoint…"
+
+msgid "Add an attribute"
+msgstr "Ajouter un attribut"
+
+msgid "Add an event…"
+msgstr "Ajouter un événement…"
+
+msgid "Add Event…"
+msgstr "Ajouter un événement…"
+
+msgid "Add parents…"
+msgstr "Ajouter des parents…"
+
+msgid "Add Person…"
+msgstr "Ajouter une personne…"
+
+msgid "Add the father"
+msgstr "Ajouter le père"
+
+msgid "Add the mother"
+msgstr "Ajouter la mère"
+
+msgid "An event at"
+msgstr "Un événement à"
+
+msgid "An event at %s"
+msgstr "Un événement à %s"
+
+msgid "Ancestor tree"
+msgstr "Arbre d'ascendance"
+
+msgid "Applying the rules…"
+msgstr "Application des règles…"
+
+msgid "Centre the tree on this person"
+msgstr "Centrer l'arbre sur cette personne"
+
+msgid "children: %d"
+msgstr "enfants : %d"
+
+msgid "Choose a result to see it here."
+msgstr "Choisissez un résultat pour le voir ici."
+
+msgid "Civil status"
+msgstr "État civil"
+
+msgid "Civil status complete and sourced"
+msgstr "État civil complet et sourcé"
+
+msgid "Civil status partly sourced"
+msgstr "État civil partiellement sourcé"
+
+msgid "Civil status without source"
+msgstr "État civil sans source"
+
+msgid "Clear Menu"
+msgstr "Effacer le menu"
+
+msgid "Click: preview · Double click: centre on the person · Right click: actions"
+msgstr "Clic : aperçu · Double-clic : centrer sur la personne · Clic droit : actions"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Close the preview"
+msgstr "Fermer l'aperçu"
+
+msgid "complete"
+msgstr "complet"
+
+msgid "Complete"
+msgstr "Complet"
+
+msgid "Date between"
+msgstr "Date entre"
+
+msgid "Date between %1 and %2"
+msgstr "Date entre %1 et %2"
+
+msgid "Delete Family…"
+msgstr "Supprimer la famille…"
+
+msgid "Delete Person…"
+msgstr "Supprimer la personne…"
+
+msgid "Delete…"
+msgstr "Supprimer…"
+
+msgid "Draft kept in memory"
+msgstr "Brouillon gardé en mémoire"
+
+msgid "Edit"
+msgstr "Édition"
+
+msgid "Edit event"
+msgstr "Modifier l’événement"
+
+msgid "Edit Person…"
+msgstr "Modifier la personne…"
+
+msgid "Edit the person"
+msgstr "Modifier la personne"
+
+msgid "Export…"
+msgstr "Exporter…"
+
+msgid "Facts"
+msgstr "Faits"
+
+msgid "Family"
+msgstr "Famille"
+
+msgid "Family events"
+msgstr "Événements de la famille"
+
+msgid "Family events and sources"
+msgstr "Événements et sources de la famille"
+
+msgid "Family Tree"
+msgstr "Arbre familial"
+
+msgid "Family view ›"
+msgstr "Vue famille ›"
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "Filter by name or ID"
+msgstr "Filtrer par nom ou identifiant"
+
+msgid "Filter name"
+msgstr "Nom du filtre"
+
+msgid "Filter “%s” saved."
+msgstr "Filtre « %s » enregistré."
+
+msgid "For example: 3 March 1850, about 1850, between 1850 and 1855"
+msgstr "Par exemple : 3 mars 1850, vers 1850, entre 1850 et 1855"
+
+msgid "Free software under the AGPL v3 · based on Gramps"
+msgstr "Logiciel libre sous licence AGPL v3 · d'après Gramps"
+
+msgid "Free software under the GNU Affero General Public License, version 3. A port of Gramps, the free genealogy program."
+msgstr "Logiciel libre sous licence publique générale GNU Affero, version 3. Un portage de Gramps, le logiciel libre de généalogie."
+
+msgid "From year"
+msgstr "De l'année"
+
+msgid "Give the filter a name."
+msgstr "Donnez un nom au filtre."
+
+msgid "Go to"
+msgstr "Aller à"
+
+msgid "Help"
+msgstr "Aide"
+
+msgid "home person"
+msgstr "personne de référence"
+
+msgid "I0042 — go to an ID"
+msgstr "I0042 — aller à un identifiant"
+
+msgid "Import and export"
+msgstr "Import et export"
+
+msgid "Import…"
+msgstr "Importer…"
+
+msgid "in the family's order"
+msgstr "dans l'ordre de la famille"
+
+msgid "In the tree"
+msgstr "Dans l'arbre"
+
+msgid "Indexing the tree…"
+msgstr "Indexation de l'arbre…"
+
+msgid "Loading preferences…"
+msgstr "Chargement des préférences…"
+
+msgid "Name contains"
+msgstr "Nom contient"
+
+msgid "Name contains “%s”"
+msgstr "Nom contient « %s »"
+
+msgid "Names"
+msgstr "Noms"
+
+msgid "New event"
+msgstr "Nouvel événement"
+
+msgid "New Family Tree…"
+msgstr "Nouvel arbre familial…"
+
+msgid "New person…"
+msgstr "Nouvelle personne…"
+
+msgid "New place…"
+msgstr "Nouveau lieu…"
+
+msgid "New repository…"
+msgstr "Nouveau dépôt…"
+
+msgid "New source…"
+msgstr "Nouvelle source…"
+
+msgid "No birth or death is recorded."
+msgstr "Aucune naissance ni aucun décès n'est enregistré."
+
+msgid "No child."
+msgstr "Aucun enfant."
+
+msgid "No event."
+msgstr "Aucun événement."
+
+msgid "No family is recorded."
+msgstr "Aucune famille n'est enregistrée."
+
+msgid "No family."
+msgstr "Aucune famille."
+
+msgid "No person is selected."
+msgstr "Aucune personne n'est sélectionnée."
+
+msgid "No place"
+msgstr "Aucun lieu"
+
+msgid "No recent family tree"
+msgstr "Aucun arbre familial récent"
+
+msgid "no source"
+msgstr "sans source"
+
+msgid "No source"
+msgstr "Sans source"
+
+msgid "No source: to be researched"
+msgstr "Aucune source : à rechercher"
+
+msgid "Nobody"
+msgstr "Personne"
+
+msgid "Not understood: kept as text"
+msgstr "Non comprise : gardée comme texte"
+
+msgid "Nothing"
+msgstr "Aucun"
+
+msgid "of"
+msgstr "de"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "One generation fewer"
+msgstr "Une génération de moins"
+
+msgid "One generation more"
+msgstr "Une génération de plus"
+
+msgid "Open"
+msgstr "Ouvrir"
+
+msgid "Open Recent"
+msgstr "Ouvrir un fichier récent"
+
+msgid "Open the sheet"
+msgstr "Ouvrir la fiche"
+
+msgid "Opening %s…"
+msgstr "Ouverture de %s…"
+
+msgid "Open…"
+msgstr "Ouvrir…"
+
+msgid "Other type…"
+msgstr "Autre type…"
+
+msgid "Parents of %s"
+msgstr "Parents de %s"
+
+msgid "Partial"
+msgstr "Partiel"
+
+msgid "partial"
+msgstr "partiel"
+
+msgid "People: %d"
+msgstr "Individus : %d"
+
+msgid "Person"
+msgstr "Individu"
+
+msgid "Photos and documents"
+msgstr "Photos et documents"
+
+msgid "Pub. info."
+msgstr "Infos de publication"
+
+msgid "Quit Saga"
+msgstr "Quitter Saga"
+
+msgid "Ready"
+msgstr "Prêt"
+
+msgid "Recent family trees"
+msgstr "Arbres familiaux récents"
+
+msgid "Redo"
+msgstr "Rétablir"
+
+msgid "Relationship type"
+msgstr "Type de relation"
+
+msgid "Reorder…"
+msgstr "Réordonner…"
+
+msgid "Reset the view"
+msgstr "Réinitialiser la vue"
+
+msgid "Rules"
+msgstr "Règles"
+
+msgid "Save"
+msgstr "Enregistrer"
+
+msgid "Save and add another"
+msgstr "Enregistrer et en ajouter un autre"
+
+msgid "Save as filter"
+msgstr "Enregistrer comme filtre"
+
+msgid "Save the family to add its events."
+msgstr "Enregistrez la famille pour ajouter ses événements."
+
+msgid "Search"
+msgstr "Recherche"
+
+msgid "Search a person"
+msgstr "Chercher une personne"
+
+msgid "Search a place"
+msgstr "Chercher un lieu"
+
+msgid "Search a source"
+msgstr "Chercher une source"
+
+msgid "Search people, events, places, sources, notes, or a Gramps ID"
+msgstr "Rechercher des personnes, événements, lieux, sources, notes, ou un identifiant Gramps"
+
+msgid "Search…"
+msgstr "Rechercher…"
+
+msgid "Services"
+msgstr "Services"
+
+msgid "siblings:"
+msgstr "fratrie :"
+
+msgid "Sounds like"
+msgstr "Se prononce comme"
+
+msgid "Source Citations"
+msgstr "Citations"
+
+msgid "spouse unknown"
+msgstr "conjoint inconnu"
+
+msgid "Starting…"
+msgstr "Démarrage…"
+
+msgid "The change could not be saved"
+msgstr "La modification n’a pas pu être enregistrée"
+
+msgid "To year"
+msgstr "À l'année"
+
+msgid "Tree"
+msgstr "Arbre"
+
+msgid "Understood as:"
+msgstr "Comprise comme :"
+
+msgid "Undo"
+msgstr "Annuler"
+
+msgid "Union %d"
+msgstr "Union %d"
+
+msgid "Union %d of %d"
+msgstr "Union %d sur %d"
+
+msgid "Version %s · development"
+msgstr "Version %s · développement"
+
+msgid "View"
+msgstr "Présentation"
+
+msgid "Views"
+msgstr "Vues"
+
+msgid "Welcome to Saga"
+msgstr "Bienvenue dans Saga"
+
+msgid "Window"
+msgstr "Fenêtre"
+
+msgid "with"
+msgstr "avec"
+
+
+msgid "With:"
+msgstr "Avec :"
+
+msgid "Zoom in"
+msgstr "Zoom avant"
+
+msgid "Zoom out"
+msgstr "Zoom arrière"

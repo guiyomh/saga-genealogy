@@ -1,0 +1,1020 @@
+//! Port of the rules of gramps/gui/editors/ that do not need GTK: the checks and transactions of the `save` method of `EditPerson`, `EditFamily`, `EditEvent`, `EditSource`, `EditCitation`, `EditPlace`, `EditRepository` and `EditNote`, `EditEventRef.ok_clicked`, `EditPrimary.object_is_empty`, `data_has_changed` and `_uses_duplicate_id`, `EditReference.check_for_duplicate_id`, the surname guessing of `EditFamily` and `ChildEmbedList` (gramps/gui/editors/displaytabs/childembedlist.py), `EditFamily.check_for_existing_family`, `EditPerson._given_focus_out_event` and `editplacename.validate_iso`.
+//!
+//! An `ErrorDialog` of Gramps is a [`SaveError::Dialog`] here, and its `WarningDialog` a [`Warning`]; the views of `saga-app` show them. A save returns the description of the transaction it committed, or `None` when nothing changed.
+
+use saga_calc::config::config;
+use saga_calc::display_name;
+use saga_calc::display_place;
+use saga_calc::utils_db::preset_name;
+use saga_db::dbconst::ObjKey;
+use saga_db::generic::{DbError, DbGeneric, DbObject};
+use saga_model::baseobj::{BaseObject, Handle};
+use saga_model::childref::ChildRef;
+use saga_model::citation::Citation;
+use saga_model::event::Event;
+use saga_model::eventbase::EventBase;
+use saga_model::eventref::EventRef;
+use saga_model::eventroletype::EventRoleType;
+use saga_model::family::Family;
+use saga_model::grampstype::GrampsType;
+use saga_model::name::Name;
+use saga_model::note::Note;
+use saga_model::person::Person;
+use saga_model::place::Place;
+use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::repo::Repository;
+use saga_model::src::Source;
+use saga_model::surname::Surname;
+use saga_model::surnamebase::SurnameBase;
+use saga_model::tableobj::TableObject;
+use serde_json::Value;
+
+use crate::i18n::{gramps, tr};
+
+/// Why a save did not happen.
+#[derive(Debug)]
+pub enum SaveError {
+    /// Gramps' `ErrorDialog(msg1, msg2)`.
+    Dialog { title: String, text: String },
+    /// The database failed.
+    Db(DbError),
+}
+
+impl From<DbError> for SaveError {
+    fn from(err: DbError) -> Self {
+        SaveError::Db(err)
+    }
+}
+
+/// The Gramps ID, empty when there is none.
+pub fn gid<T: BasicPrimaryObject>(obj: &T) -> String {
+    obj.get_gramps_id().cloned().unwrap_or_default()
+}
+
+fn dialog(title: String, text: String) -> SaveError {
+    SaveError::Dialog { title, text }
+}
+
+/// Gramps' `WarningDialog(msg1, msg2)`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Warning {
+    pub title: String,
+    pub text: String,
+}
+
+/// The committed transaction's description, or `None` when the object did not change.
+pub type Saved = Result<Option<String>, SaveError>;
+
+// ---- EditPrimary -----------------------------------------------------
+
+/// `serialize()[1:]`: the state without the handle; `no_text` drops the date's text, as `serialize(True)`.
+fn state_but_handle<T: BaseObject>(obj: &T, no_text: bool) -> Value {
+    let mut state = obj.get_object_state();
+    if let Some(map) = state.as_object_mut() {
+        map.remove("handle");
+        if no_text {
+            if let Some(Value::Object(date)) = map.get_mut("date") {
+                date.remove("text");
+            }
+        }
+    }
+    state
+}
+
+/// `object_is_empty`: the object is its editor's `empty_object`, the handle aside.
+pub fn object_is_empty<T: BaseObject>(obj: &T, empty: &T) -> bool {
+    state_but_handle(obj, false) == state_but_handle(empty, false)
+}
+
+/// `data_has_changed`: the object differs from `original`, or from `empty` for a new object.
+pub fn data_has_changed<T: BaseObject>(
+    db: &DbGeneric,
+    obj: &T,
+    original: Option<&T>,
+    empty: &T,
+) -> bool {
+    if db.readonly {
+        return false;
+    }
+    state_but_handle(original.unwrap_or(empty), false) != state_but_handle(obj, false)
+}
+
+/// The object as the database holds it: `EditPrimary.original`.
+fn original_of<T: DbObject + BasicPrimaryObject>(db: &DbGeneric, obj: &T) -> Option<T> {
+    let handle = obj.get_handle()?;
+    db.get_from_handle(handle).ok()
+}
+
+/// `_uses_duplicate_id`: the Gramps ID of the object when another object holds it.
+pub fn uses_duplicate_id<T: DbObject + BasicPrimaryObject>(
+    db: &DbGeneric,
+    obj: &T,
+) -> Result<Option<(String, T)>, DbError> {
+    let idval = gid(obj);
+    let Some(existing) = db.get_from_gramps_id::<T>(&idval)? else {
+        return Ok(None);
+    };
+    if existing.get_handle() == obj.get_handle() {
+        Ok(None)
+    } else {
+        Ok(Some((idval, existing)))
+    }
+}
+
+/// The second message of the duplicate ID dialogs, with or without the object that holds the ID.
+fn duplicate_text(id: &str, prim_object: Option<&str>) -> String {
+    match prim_object {
+        Some(name) => tr("You have attempted to use the existing Gramps ID with value %(id)s. This value is already used by '%(prim_object)s'. Please enter a different ID or leave blank to get the next available ID value.")
+            .replace("%(id)s", id)
+            .replace("%(prim_object)s", name),
+        None => tr("You have attempted to use the existing Gramps ID with value %(id)s. This value is already used. Please enter a different ID or leave blank to get the next available ID value.")
+            .replace("%(id)s", id),
+    }
+}
+
+/// The add or edit transaction that ends every `save`: `add_<class>` for an object without handle, else `commit_<class>` if it changed, with the next Gramps ID when it has none.
+fn add_or_commit<T: DbObject + BasicPrimaryObject>(
+    db: &mut DbGeneric,
+    obj: &mut T,
+    changed: bool,
+    add_msg: &str,
+    edit_msg: &str,
+) -> Saved {
+    if obj.get_handle().is_none_or(String::is_empty) {
+        let mut trans = db.transaction_begin(add_msg, false);
+        db.add(obj, &mut trans, true)?;
+        db.transaction_commit(&mut trans)?;
+        Ok(Some(add_msg.to_owned()))
+    } else if changed {
+        let mut trans = db.transaction_begin(edit_msg, false);
+        if gid(obj).is_empty() {
+            let gid = db.find_next_gramps_id(T::KEY)?;
+            obj.db_set_gramps_id(gid);
+        }
+        db.commit(obj, &mut trans, None);
+        db.transaction_commit(&mut trans)?;
+        Ok(Some(edit_msg.to_owned()))
+    } else {
+        Ok(None)
+    }
+}
+
+fn person_name(person: &Person) -> String {
+    display_name::displayer()
+        .display(person)
+        .unwrap_or_default()
+}
+
+// ---- EditPerson ------------------------------------------------------
+
+/// `EditPerson.empty_object`: a person whose primary name has one empty surname.
+pub fn empty_person() -> Person {
+    let mut person = Person::default();
+    person.primary_name.add_surname(Surname::new());
+    person.primary_name.set_primary_surname(0);
+    person
+}
+
+/// `should_guess_gender`: a new person of unknown gender.
+pub fn should_guess_gender(person: &Person) -> bool {
+    gid(person).is_empty() && person.gender == Person::UNKNOWN
+}
+
+/// `_given_focus_out_event`: the gender the database's statistics guess from a given name.
+pub fn guess_gender(db: &DbGeneric, given: &str) -> i64 {
+    db.gender_stats.guess_gender(given)
+}
+
+/// The surname fix of `EditPerson.save`: no empty surname in a list of several, at least one surname, and a primary one.
+fn fix_surnames(name: &mut Name) {
+    if name.get_surname_list().len() > 1 {
+        let newlist: Vec<Surname> = name
+            .get_surname_list()
+            .iter()
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .collect();
+        if newlist.len() != name.get_surname_list().len() {
+            name.set_surname_list(newlist);
+        }
+    }
+    if name.get_surname_list().is_empty() {
+        name.set_surname_list(vec![Surname::new()]);
+    }
+    let primind = name
+        .get_surname_list()
+        .iter()
+        .position(Surname::get_primary)
+        .unwrap_or(0);
+    name.set_primary_surname(primind);
+}
+
+/// The refusals of `EditPerson.save` that come before `_check_for_unknown_gender`: no data, or a Gramps ID already used. The surnames are fixed on the way, as in Gramps.
+pub fn check_person(db: &DbGeneric, person: &mut Person) -> Result<(), SaveError> {
+    if object_is_empty(person, &empty_person()) {
+        return Err(dialog(
+            tr("Cannot save person"),
+            tr("No data exists for this person. Please enter data or cancel the edit."),
+        ));
+    }
+    fix_surnames(&mut person.primary_name);
+    for name in &mut person.alternate_names {
+        fix_surnames(name);
+    }
+    if let Some((id, prim_object)) = uses_duplicate_id(db, person)? {
+        return Err(dialog(
+            tr("Cannot save person. ID already exists."),
+            duplicate_text(&id, Some(&person_name(&prim_object))),
+        ));
+    }
+    Ok(())
+}
+
+/// Whether the `GenderDialog` must be asked before saving (`_check_for_unknown_gender`).
+pub fn needs_gender_dialog(person: &Person) -> bool {
+    person.gender == Person::UNKNOWN
+}
+
+/// The `GenderDialog`: title, text and the buttons with the gender each gives.
+pub fn gender_dialog() -> (String, String, Vec<(String, i64)>) {
+    (
+        tr("Unknown gender specified"),
+        tr(
+            "The gender of the person is currently unknown. Usually, this is a mistake. Please specify the gender.",
+        ),
+        vec![
+            (tr("_Male").replace('_', ""), Person::MALE),
+            (tr("_Female").replace('_', ""), Person::FEMALE),
+            (tr("_Other").replace('_', ""), Person::OTHER),
+            (tr("_Unknown").replace('_', ""), Person::UNKNOWN),
+        ],
+    )
+}
+
+/// `EditPerson.save`. A person of unknown gender has been through the `GenderDialog` before (`_check_for_unknown_gender`).
+pub fn save_person(db: &mut DbGeneric, person: &mut Person) -> Saved {
+    check_person(db, person)?;
+    db.set_birth_death_index(person)?;
+    let original = original_of(db, person);
+    let changed = data_has_changed(db, person, original.as_ref(), &empty_person());
+    let name = person_name(person);
+    add_or_commit(
+        db,
+        person,
+        changed,
+        &tr("Add Person (%s)").replace("%s", &name),
+        &tr("Edit Person (%s)").replace("%s", &name),
+    )
+}
+
+// ---- EditFamily ------------------------------------------------------
+
+/// `no_name`: a name with one empty primary surname.
+pub fn no_name() -> Name {
+    let mut name = Name::new();
+    name.add_surname(Surname::new());
+    name.set_primary_surname(0);
+    name
+}
+
+fn surname_guessing() -> i64 {
+    config()
+        .get("behavior.surname-guessing")
+        .ok()
+        .and_then(|v| v.as_int())
+        .unwrap_or(0)
+}
+
+fn person_of(db: &DbGeneric, handle: Option<&Handle>) -> Option<Person> {
+    handle
+        .filter(|h| !h.is_empty())
+        .and_then(|h| db.get_from_handle(h).ok())
+}
+
+/// `ChildEmbedList.north_american`: the child takes the father's surnames.
+pub fn north_american(db: &DbGeneric, family: &Family) -> Name {
+    let mut name = no_name();
+    if let Some(father) = person_of(db, family.get_father_handle()) {
+        preset_name(&father, &mut name, false);
+    }
+    name
+}
+
+/// `ChildEmbedList.latin_american`: the child takes the father's first surname and the mother's.
+pub fn latin_american(db: &DbGeneric, family: &Family) -> Name {
+    let mut name = no_name();
+    let father = person_of(db, family.get_father_handle());
+    let mother = person_of(db, family.get_mother_handle());
+    match (father, mother) {
+        (None, None) => {}
+        (None, Some(mother)) => preset_name(&mother, &mut name, false),
+        (Some(father), None) => preset_name(&father, &mut name, false),
+        (Some(father), Some(mother)) => {
+            let mut mothername = Name::new();
+            preset_name(&mother, &mut mothername, false);
+            preset_name(&father, &mut name, false);
+            let mut mothersurname = mothername.get_surname_list()[0].clone();
+            mothersurname.set_primary(false);
+            let first = name.get_surname_list()[0].clone();
+            name.set_surname_list(vec![first, mothersurname]);
+        }
+    }
+    name
+}
+
+/// `ChildEmbedList.add_button_clicked`: the name of a new child, per `behavior.surname-guessing`.
+pub fn child_name(db: &DbGeneric, family: &Family) -> Name {
+    match surname_guessing() {
+        0 => north_american(db, family),
+        2 => latin_american(db, family),
+        _ => no_name(),
+    }
+}
+
+/// `EditFamily.north_american_child`: the father takes the surnames of the first child.
+pub fn north_american_child(db: &DbGeneric, family: &Family) -> Name {
+    let mut name = no_name();
+    for child_ref in family.get_child_ref_list() {
+        if let Some(child) = person_of(db, child_ref.r#ref.as_ref()) {
+            preset_name(&child, &mut name, false);
+            return name;
+        }
+    }
+    name
+}
+
+/// Which parent `latin_american_child` names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Parent {
+    Father,
+    Mother,
+}
+
+/// `EditFamily.latin_american_child`: of the first child's surnames, the first for the father, the last for the mother.
+pub fn latin_american_child(db: &DbGeneric, family: &Family, parent: Parent) -> Name {
+    let mut name = no_name();
+    for child_ref in family.get_child_ref_list() {
+        if let Some(child) = person_of(db, child_ref.r#ref.as_ref()) {
+            preset_name(&child, &mut name, false);
+            let surnames = name.get_surname_list().clone();
+            if surnames.len() >= 2 {
+                let kept = match parent {
+                    Parent::Father => surnames[0].clone(),
+                    Parent::Mother => surnames[surnames.len() - 1].clone(),
+                };
+                name.set_surname_list(vec![kept]);
+            }
+            return name;
+        }
+    }
+    name
+}
+
+/// `EditFamily.add_father_clicked`: a new male person, named per `behavior.surname-guessing`.
+pub fn new_father(db: &DbGeneric, family: &Family) -> Person {
+    let mut person = Person {
+        gender: Person::MALE,
+        ..Default::default()
+    };
+    person.set_primary_name(match surname_guessing() {
+        0 => north_american_child(db, family),
+        2 => latin_american_child(db, family, Parent::Father),
+        _ => no_name(),
+    });
+    person
+}
+
+/// `EditFamily.add_mother_clicked`: a new female person, named per `behavior.surname-guessing`.
+pub fn new_mother(db: &DbGeneric, family: &Family) -> Person {
+    let mut person = Person {
+        gender: Person::FEMALE,
+        ..Default::default()
+    };
+    person.set_primary_name(match surname_guessing() {
+        2 => latin_american_child(db, family, Parent::Mother),
+        _ => no_name(),
+    });
+    person
+}
+
+/// `ChildEmbedList.add_button_clicked`: a new person to add as a child of the family.
+pub fn new_child(db: &DbGeneric, family: &Family) -> Person {
+    let mut person = Person::default();
+    person.set_primary_name(child_name(db, family));
+    person
+}
+
+/// `check_for_existing_family`: the warning when the father and mother already have a family together.
+pub fn check_for_existing_family(
+    db: &DbGeneric,
+    father_handle: Option<&Handle>,
+    mother_handle: Option<&Handle>,
+    family_handle: Option<&Handle>,
+    add_parent: bool,
+) -> Option<Warning> {
+    let father = person_of(db, father_handle)?;
+    let mother = person_of(db, mother_handle)?;
+    let common: Vec<&Handle> = mother
+        .get_family_handle_list()
+        .iter()
+        .filter(|h| father.get_family_handle_list().contains(h))
+        .collect();
+    if !common.is_empty() && (add_parent || family_handle.is_none_or(|h| !common.contains(&h))) {
+        return Some(Warning {
+            title: tr("Duplicate Family"),
+            text: tr(
+                "A family with these parents already exists in the database. If you save, you will create a duplicate family. It is recommended that you cancel the editing of this window, and select the existing family",
+            ),
+        });
+    }
+    None
+}
+
+/// `fix_parent_handles`: the old parent forgets the family, the new one gets it.
+fn fix_parent_handles(
+    db: &mut DbGeneric,
+    family_handle: &str,
+    orig_handle: Option<&Handle>,
+    new_handle: Option<&Handle>,
+    trans: &mut saga_db::DbTxn,
+) -> Result<(), DbError> {
+    if orig_handle != new_handle {
+        if let Some(mut person) = person_of(db, orig_handle) {
+            person.remove_family_handle(family_handle);
+            db.commit(&mut person, trans, None);
+        }
+        if let Some(mut person) = person_of(db, new_handle) {
+            person.add_family_handle(family_handle.to_owned());
+            db.commit(&mut person, trans, None);
+        }
+    }
+    Ok(())
+}
+
+/// `EditFamily.save`. A new family carries the handle its editor gave it (`_local_init`); `original` is the family as the database holds it, `None` for a new one.
+pub fn save_family(db: &mut DbGeneric, family: &mut Family) -> Saved {
+    let original = original_of(db, family);
+    let child_list: Vec<Handle> = family
+        .get_child_ref_list()
+        .iter()
+        .filter_map(|r| r.r#ref.clone())
+        .collect();
+    let label = |db: &DbGeneric, handle: &Handle| {
+        person_of(db, Some(handle))
+            .map(|p| format!("{} [{}]", person_name(&p), gid(&p)))
+            .unwrap_or_default()
+    };
+    if let Some(father) = family
+        .get_father_handle()
+        .filter(|h| child_list.contains(h))
+    {
+        return Err(dialog(
+            tr("A father cannot be his own child"),
+            tr("%s is listed as both the father and child of the family.")
+                .replace("%s", &label(db, father)),
+        ));
+    }
+    if let Some(mother) = family
+        .get_mother_handle()
+        .filter(|h| child_list.contains(h))
+    {
+        return Err(dialog(
+            tr("A mother cannot be her own child"),
+            tr("%s is listed as both the mother and child of the family.")
+                .replace("%s", &label(db, mother)),
+        ));
+    }
+    let empty = Family::default();
+    if original.is_none() && object_is_empty(family, &empty) {
+        return Err(dialog(
+            tr("Cannot save family"),
+            tr("No data exists for this family. Please enter data or cancel the edit."),
+        ));
+    }
+    if let Some((id, _)) = uses_duplicate_id(db, family)? {
+        return Err(dialog(
+            tr("Cannot save family. ID already exists."),
+            duplicate_text(&id, None),
+        ));
+    }
+    let handle = family.handle.clone().unwrap_or_default();
+    match original {
+        None => {
+            let msg = tr("Add Family");
+            let mut trans = db.transaction_begin(&msg, false);
+            for parent in [
+                family.get_father_handle().cloned(),
+                family.get_mother_handle().cloned(),
+            ] {
+                if let Some(mut person) = person_of(db, parent.as_ref()) {
+                    person.add_family_handle(handle.clone());
+                    db.commit(&mut person, &mut trans, None);
+                }
+            }
+            for child_ref in family.get_child_ref_list().clone() {
+                if let Some(mut child) = person_of(db, child_ref.r#ref.as_ref()) {
+                    child.add_parent_family_handle(handle.clone());
+                    db.commit(&mut child, &mut trans, None);
+                }
+            }
+            db.add(family, &mut trans, true)?;
+            db.transaction_commit(&mut trans)?;
+            Ok(Some(msg))
+        }
+        Some(original) if data_has_changed(db, family, Some(&original), &empty) => {
+            let mut trans = db.transaction_begin(&tr("Edit Family"), false);
+            fix_parent_handles(
+                db,
+                &handle,
+                original.get_father_handle(),
+                family.get_father_handle(),
+                &mut trans,
+            )?;
+            fix_parent_handles(
+                db,
+                &handle,
+                original.get_mother_handle(),
+                family.get_mother_handle(),
+                &mut trans,
+            )?;
+            // Gramps compares the child references by identity: every child of the original is removed, then every child of the edited family added (`port/notes.md`, M7).
+            let removed: Vec<ChildRef> = original.get_child_ref_list().clone();
+            for child_ref in &removed {
+                if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
+                    person.remove_parent_family_handle(&handle);
+                    db.commit(&mut person, &mut trans, None);
+                }
+            }
+            for child_ref in family.get_child_ref_list().clone() {
+                if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
+                    person.add_parent_family_handle(handle.clone());
+                    db.commit(&mut person, &mut trans, None);
+                }
+            }
+            if object_is_empty(family, &empty) {
+                db.remove_family_relationships(&handle, &mut trans)?;
+            } else {
+                if gid(family).is_empty() {
+                    let gid = db.find_next_gramps_id(ObjKey::Family)?;
+                    family.db_set_gramps_id(gid);
+                }
+                db.commit(family, &mut trans, None);
+            }
+            let msg = trans.get_description().to_owned();
+            db.transaction_commit(&mut trans)?;
+            Ok(Some(msg))
+        }
+        Some(_) => Ok(None),
+    }
+}
+
+// ---- EditEvent and EditEventRef --------------------------------------
+
+/// The checks of `EditEvent.save` before its transaction.
+fn check_event(db: &DbGeneric, event: &Event) -> Result<(), SaveError> {
+    if object_is_empty(event, &Event::default()) {
+        return Err(dialog(
+            tr("Cannot save event"),
+            tr("No data exists for this event. Please enter data or cancel the edit."),
+        ));
+    }
+    if let Some((id, prim_object)) = uses_duplicate_id(db, event)? {
+        return Err(dialog(
+            tr("Cannot save event. ID already exists."),
+            duplicate_text(&id, Some(prim_object.get_description())),
+        ));
+    }
+    let t = event.get_type();
+    if t.is_custom() && t.string().is_empty() {
+        return Err(dialog(
+            tr("Cannot save event"),
+            tr("The event type cannot be empty"),
+        ));
+    }
+    Ok(())
+}
+
+/// `EditEvent.data_has_changed`: the comparison leaves out the date's text.
+fn event_has_changed(db: &DbGeneric, event: &Event) -> bool {
+    if db.readonly {
+        return false;
+    }
+    let empty = Event::default();
+    match event.get_handle() {
+        Some(_) => {
+            let original = original_of(db, event);
+            state_but_handle(original.as_ref().unwrap_or(&empty), true)
+                != state_but_handle(event, true)
+        }
+        None => state_but_handle(&empty, true) != state_but_handle(event, false),
+    }
+}
+
+/// `EditEvent.save`.
+pub fn save_event(db: &mut DbGeneric, event: &mut Event) -> Saved {
+    check_event(db, event)?;
+    let changed = event_has_changed(db, event);
+    let event_id = gid(event);
+    add_or_commit(
+        db,
+        event,
+        changed,
+        &tr("Add Event (%s)").replace("%s", &event_id),
+        &tr("Edit Event (%s)").replace("%s", &event_id),
+    )
+}
+
+/// `EditReference.check_for_duplicate_id`: the dialog when the Gramps ID of a new object is already used.
+pub fn check_for_duplicate_id(db: &DbGeneric, key: ObjKey, new_id: &str) -> Result<(), SaveError> {
+    if new_id.is_empty() {
+        return Ok(());
+    }
+    let (title, description) = match key {
+        ObjKey::Event => match db.get_from_gramps_id::<Event>(new_id)? {
+            Some(old) => (
+                tr("Cannot save event. ID already exists."),
+                Some(old.get_description().to_owned()),
+            ),
+            None => return Ok(()),
+        },
+        ObjKey::Repository => match db.get_from_gramps_id::<Repository>(new_id)? {
+            Some(old) => (
+                tr("Cannot save repository. ID already exists."),
+                Some(old.get_name().to_owned()),
+            ),
+            None => return Ok(()),
+        },
+        _ => {
+            if !db.has_gramps_id(key, new_id) {
+                return Ok(());
+            }
+            (tr("Cannot save item. ID already exists."), None)
+        }
+    };
+    let description = description.filter(|d| !d.is_empty());
+    Err(dialog(
+        title,
+        duplicate_text(new_id, description.as_deref()),
+    ))
+}
+
+/// `EditEventRef.ok_clicked`: "Modify Event" when the event exists and changed, "Add Event" for a new one. The caller then adds the reference to the person or family, in the same transaction (`port/notes.md`, M7): `with_referrer` commits it before the end.
+pub fn save_event_ref(
+    db: &mut DbGeneric,
+    event: &mut Event,
+    with_referrer: impl FnOnce(&mut DbGeneric, &Event, &mut saga_db::DbTxn) -> Result<(), DbError>,
+) -> Saved {
+    let exists = event
+        .get_handle()
+        .is_some_and(|h| db.has_handle(ObjKey::Event, h));
+    if exists {
+        let original = original_of(db, event);
+        let changed =
+            original.as_ref().map(|o| o.get_object_state()) != Some(event.get_object_state());
+        let msg = tr("Modify Event");
+        let mut trans = db.transaction_begin(&msg, false);
+        if changed {
+            db.commit(event, &mut trans, None);
+        }
+        with_referrer(db, event, &mut trans)?;
+        let touched = !trans.records.is_empty();
+        db.transaction_commit(&mut trans)?;
+        Ok(touched.then_some(msg))
+    } else {
+        check_for_duplicate_id(db, ObjKey::Event, &gid(event))?;
+        let msg = tr("Add Event");
+        let mut trans = db.transaction_begin(&msg, false);
+        db.add(event, &mut trans, true)?;
+        with_referrer(db, event, &mut trans)?;
+        db.transaction_commit(&mut trans)?;
+        Ok(Some(msg))
+    }
+}
+
+/// What an event belongs to: the person or family whose reference the event editor saves with it.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum EventTarget {
+    Person(Handle),
+    Family(Handle),
+}
+
+/// The save of the D7 editor: `save_event_ref`, with in the same transaction the new citation, if any, and the reference of the person or family, added or given its role; a person's birth and death indexes follow (`set_birth_death_index`, as `EditPerson.save`).
+pub fn save_event_for(
+    db: &mut DbGeneric,
+    target: &EventTarget,
+    event: &mut Event,
+    role: EventRoleType,
+    citation: Option<Citation>,
+) -> Saved {
+    save_event_ref(db, event, |db, event, trans| {
+        if let Some(mut citation) = citation {
+            db.add(&mut citation, trans, true)?;
+        }
+        let handle = event.handle.clone();
+        let set_ref = |list: &mut Vec<EventRef>| match list.iter_mut().find(|r| r.r#ref == handle) {
+            Some(event_ref) => event_ref.set_role(role.clone()),
+            None => {
+                let mut event_ref = EventRef::new();
+                event_ref.r#ref = handle.clone();
+                event_ref.set_role(role.clone());
+                list.push(event_ref);
+            }
+        };
+        match target {
+            EventTarget::Person(h) => {
+                let mut person: Person = db.get_from_handle(h)?;
+                let before = person.get_object_state();
+                set_ref(person.event_ref_list_mut());
+                db.set_birth_death_index(&mut person)?;
+                if person.get_object_state() != before {
+                    db.commit(&mut person, trans, None);
+                }
+            }
+            EventTarget::Family(h) => {
+                let mut family: Family = db.get_from_handle(h)?;
+                let before = family.get_object_state();
+                set_ref(family.event_ref_list_mut());
+                if family.get_object_state() != before {
+                    db.commit(&mut family, trans, None);
+                }
+            }
+        }
+        Ok(())
+    })
+}
+
+// ---- EditSource, EditCitation, EditPlace, EditRepository, EditNote ----
+
+/// `EditSource.save`.
+pub fn save_source(db: &mut DbGeneric, source: &mut Source) -> Saved {
+    let empty = Source::new();
+    if object_is_empty(source, &empty) {
+        return Err(dialog(
+            tr("Cannot save source"),
+            tr("No data exists for this source. Please enter data or cancel the edit."),
+        ));
+    }
+    if let Some((id, prim_object)) = uses_duplicate_id(db, source)? {
+        return Err(dialog(
+            tr("Cannot save source. ID already exists."),
+            duplicate_text(&id, Some(prim_object.get_title())),
+        ));
+    }
+    let original = original_of(db, source);
+    let changed = data_has_changed(db, source, original.as_ref(), &empty);
+    let title = source.get_title().clone();
+    add_or_commit(
+        db,
+        source,
+        changed,
+        &tr("Add Source (%s)").replace("%s", &title),
+        &tr("Edit Source (%s)").replace("%s", &title),
+    )
+}
+
+/// `EditCitation.save`.
+pub fn save_citation(db: &mut DbGeneric, citation: &mut Citation) -> Saved {
+    if citation.get_reference_handle().is_none_or(String::is_empty) {
+        return Err(dialog(
+            tr("No source selected"),
+            tr(
+                "A source is anything (personal testimony, video recording, photograph, newspaper column, gravestone...) from which information can be derived. To create a citation, first select the required source, and then record the location of the information referenced within the source in the 'Volume/Page' field.",
+            ),
+        ));
+    }
+    if let Some((id, prim_object)) = uses_duplicate_id(db, citation)? {
+        return Err(dialog(
+            tr("Cannot save citation. ID already exists."),
+            duplicate_text(&id, Some(prim_object.get_page())),
+        ));
+    }
+    let original = original_of(db, citation);
+    let changed = data_has_changed(db, citation, original.as_ref(), &Citation::new());
+    let page = citation.get_page().clone();
+    add_or_commit(
+        db,
+        citation,
+        changed,
+        &tr("Add Citation (%s)").replace("%s", &page),
+        &tr("Edit Citation (%s)").replace("%s", &page),
+    )
+}
+
+fn place_title(db: &DbGeneric, place: &Place) -> String {
+    display_place::displayer()
+        .display(db, Some(place), None, 0)
+        .unwrap_or_default()
+}
+
+/// `EditPlace.save`.
+pub fn save_place(db: &mut DbGeneric, place: &mut Place) -> Saved {
+    if place.get_name().get_value().trim().is_empty() {
+        return Err(dialog(
+            tr("Cannot save place. Name not entered."),
+            tr("You must enter a name before saving."),
+        ));
+    }
+    if let Some((id, prim_object)) = uses_duplicate_id(db, place)? {
+        return Err(dialog(
+            tr("Cannot save place. ID already exists."),
+            duplicate_text(&id, Some(&place_title(db, &prim_object))),
+        ));
+    }
+    let title = place_title(db, place);
+    let original = original_of(db, place);
+    let changed = data_has_changed(db, place, original.as_ref(), &Place::new());
+    add_or_commit(
+        db,
+        place,
+        changed,
+        &tr("Add Place (%s)").replace("%s", &title),
+        &tr("Edit Place (%s)").replace("%s", &title),
+    )
+}
+
+/// `editplacename.validate_iso`. Gramps checks the code with `pycountry` when it is installed and accepts any code otherwise; Saga has no ISO 639 table and accepts any code (`port/notes.md`, M7).
+pub fn validate_iso(_text: &str) -> bool {
+    true
+}
+
+/// `EditRepository.save`.
+pub fn save_repository(db: &mut DbGeneric, repository: &mut Repository) -> Saved {
+    let empty = Repository::new();
+    if object_is_empty(repository, &empty) {
+        return Err(dialog(
+            tr("Cannot save repository"),
+            tr("No data exists for this repository. Please enter data or cancel the edit."),
+        ));
+    }
+    if let Some((id, prim_object)) = uses_duplicate_id(db, repository)? {
+        return Err(dialog(
+            tr("Cannot save repository. ID already exists."),
+            duplicate_text(&id, Some(prim_object.get_name())),
+        ));
+    }
+    let original = original_of(db, repository);
+    let changed = data_has_changed(db, repository, original.as_ref(), &empty);
+    let name = repository.get_name().to_owned();
+    add_or_commit(
+        db,
+        repository,
+        changed,
+        &tr("Add Repository (%s)").replace("%s", &name),
+        &tr("Edit Repository (%s)").replace("%s", &name),
+    )
+}
+
+/// `EditNote.save`.
+pub fn save_note(db: &mut DbGeneric, note: &mut Note) -> Saved {
+    let empty = Note::default();
+    if object_is_empty(note, &empty) {
+        return Err(dialog(
+            tr("Cannot save note"),
+            tr("No data exists for this note. Please enter data or cancel the edit."),
+        ));
+    }
+    if let Some((id, _)) = uses_duplicate_id(db, note)? {
+        return Err(dialog(
+            tr("Cannot save note. ID already exists."),
+            duplicate_text(&id, None),
+        ));
+    }
+    let original = original_of(db, note);
+    let changed = data_has_changed(db, note, original.as_ref(), &empty);
+    add_or_commit(db, note, changed, &tr("Add Note"), &tr("Edit Note"))
+}
+
+// ---- Undo and redo ----------------------------------------------------
+
+/// The label of Edit > Undo: `_("_Undo %s") % transaction.get_description()` of gramps/gen/db/generic.py, without the mnemonic; `None` when there is nothing to undo.
+pub fn undo_label(db: &DbGeneric) -> Option<String> {
+    db.get_undodb().last_undo().map(|txn| {
+        gramps("_Undo %s")
+            .replace('_', "")
+            .replace("%s", txn.get_description())
+    })
+}
+
+/// The label of Edit > Redo: `_("_Redo %s")`.
+pub fn redo_label(db: &DbGeneric) -> Option<String> {
+    db.get_undodb().last_redo().map(|txn| {
+        gramps("_Redo %s")
+            .replace('_', "")
+            .replace("%s", txn.get_description())
+    })
+}
+
+// ---- Deleting ----------------------------------------------------------
+
+/// The question of `ListView.remove_selected_objects` for one person (`PersonView._message1_format`, `_message2_format` and `data_recover_msg` of gramps/gen/utils/string.py), and the label of its button.
+pub fn delete_person_question(person: &Person) -> (String, String, String) {
+    let title =
+        tr("Delete %s?").replace("%s", &format!("{} [{}]", person_name(person), gid(person)));
+    let text = format!(
+        "{} {}",
+        tr("Deleting the person will remove the person from the database."),
+        gramps(
+            "The data can only be recovered by Undo operation or by quitting with abandoning changes."
+        )
+    );
+    (title, text, tr("_Delete").replace('_', ""))
+}
+
+/// `data_recover_msg` of gramps/gen/utils/string.py.
+fn data_recover_msg() -> String {
+    gramps(
+        "The data can only be recovered by Undo operation or by quitting with abandoning changes.",
+    )
+}
+
+/// The question of `ListView.remove_selected_objects` for a family: `FamilyView._message1_format` and the default `_message2_format`.
+pub fn delete_family_question(family: &Family) -> (String, String, String) {
+    (
+        tr("Delete %s?").replace("%s", &format!("{} [{}]", tr("family"), gid(family))),
+        format!(
+            "{} {}",
+            tr("Deleting item will remove it from the database."),
+            data_recover_msg()
+        ),
+        tr("_Delete").replace('_', ""),
+    )
+}
+
+/// `FamilyView.remove_object_from_handle`: `remove_family_relationships` in the transaction `_message3_format` names, which it renames "Remove Family".
+pub fn delete_family(db: &mut DbGeneric, handle: &str) -> Saved {
+    let family: Family = db.get_from_handle(handle)?;
+    let msg = format!("{} {} [{}]", tr("Delete"), tr("Family"), gid(&family));
+    let mut trans = db.transaction_begin(&msg, false);
+    db.remove_family_relationships(handle, &mut trans)?;
+    let msg = trans.get_description().to_owned();
+    db.transaction_commit(&mut trans)?;
+    Ok(Some(msg))
+}
+
+/// The first question of `ListView.remove_selected_objects` for an event: `EventView._message1_format`.
+pub fn delete_event_question(event: &Event) -> (String, String, String) {
+    (
+        tr("Delete {type} [{gid}]?")
+            .replace("{type}", &event.get_type().to_string())
+            .replace("{gid}", &gid(event)),
+        format!(
+            "{} {}",
+            tr("Deleting item will remove it from the database."),
+            data_recover_msg()
+        ),
+        tr("_Delete").replace('_', ""),
+    )
+}
+
+/// The second question, `ListView._in_use_prompt`: title, text, Yes and No.
+pub fn in_use_question(
+    db: &DbGeneric,
+    handle: &str,
+    gramps_id: &str,
+) -> (String, String, String, String) {
+    let used = !db.find_backlink_handles(handle, None).is_empty();
+    let msg = if used {
+        tr(
+            "This item is currently being used. Deleting it will remove it from the database and from all other items that reference it.",
+        )
+    } else {
+        tr("Deleting item will remove it from the database.")
+    };
+    (
+        tr("Delete %s?").replace("%s", gramps_id),
+        format!("{msg} {}", data_recover_msg()),
+        tr("_Yes").replace('_', ""),
+        tr("_No").replace('_', ""),
+    )
+}
+
+/// `ListView.delete_object_response` for an event: every reference to it removed, then the event, in the transaction "Delete Event [ID]".
+pub fn delete_event(db: &mut DbGeneric, handle: &str) -> Saved {
+    let event: Event = db.get_from_handle(handle)?;
+    let msg = format!("{} {} [{}]", tr("Delete"), tr("Event"), gid(&event));
+    let mut trans = db.transaction_begin(&msg, false);
+    db.remove_backlinks("Event", handle, &mut trans)?;
+    db.remove_event(handle, &mut trans);
+    db.transaction_commit(&mut trans)?;
+    Ok(Some(msg))
+}
+
+/// `Reorder.ok_clicked` (gramps/gui/widgets/reorderfam.py): the person with its families in the new order.
+pub fn save_reorder(db: &mut DbGeneric, person: &mut Person) -> Saved {
+    let msg = tr("Reorder Relationships: %s").replace("%s", &person_name(person));
+    let mut trans = db.transaction_begin(&msg, false);
+    db.commit(person, &mut trans, None);
+    db.transaction_commit(&mut trans)?;
+    Ok(Some(msg))
+}
+
+/// `ListView.delete_object_response` of the person view: `delete_person_from_database` in a transaction labelled `_message3_format`. The description is the one Gramps leaves: "Remove Family" when a family left empty is removed with the person.
+pub fn delete_person(db: &mut DbGeneric, handle: &str) -> Saved {
+    let person: Person = db.get_from_handle(handle)?;
+    let msg = tr("Delete Person (%s)").replace("%s", &person_name(&person));
+    let mut trans = db.transaction_begin(&msg, false);
+    db.delete_person_from_database(&person, &mut trans)?;
+    let msg = trans.get_description().to_owned();
+    db.transaction_commit(&mut trans)?;
+    Ok(Some(msg))
+}

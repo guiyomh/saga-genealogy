@@ -34,6 +34,16 @@ cargo deny check licenses
 python3 port/tools/ledger-check.py
 ```
 
+## The desktop application
+
+The application is the crate `saga-app`, on [GPUI](https://gpui.rs) and gpui-component (stage 7, [port/plans/etape-7.md](port/plans/etape-7.md)). Run it, optionally with a tree to open:
+
+```bash
+cargo run --release -p saga-app -- path/to/tree.saga
+```
+
+Building it needs, on macOS, Xcode with its Metal Toolchain, which compiles GPUI's shaders (`xcodebuild -downloadComponent MetalToolchain`); on Linux, the development packages of X11, Wayland, xkbcommon, fontconfig and FreeType (the list continuous integration installs is in `.github/workflows/ci.yml`). `RUST_LOG` sets what the application logs, for example `RUST_LOG=debug`.
+
 ## Repository layout
 
 | Path | Content |

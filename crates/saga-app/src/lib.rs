@@ -1,0 +1,40 @@
+//! The Saga desktop application, on GPUI and gpui-component (stage 7, `port/plans/etape-7.md`).
+//!
+//! The interface is new and ports no file of `gramps/gui` (`n/a` in the ledger). Where Gramps keeps a rule in its GTK code, the module that ports it names the Gramps file and function in its header. The view data (`session`) is built without GPUI and tested with plain `cargo test`; the views are tested with GPUI's headless test context.
+
+#![forbid(unsafe_code)]
+
+pub mod app;
+pub mod callman;
+pub mod datefield;
+pub mod edit;
+pub mod editor;
+pub mod family;
+pub mod family_editor;
+pub mod family_view;
+pub mod fonts;
+pub mod graph_colors;
+pub mod i18n;
+pub mod libformatting;
+pub mod pedigree;
+pub mod person_editor;
+pub mod record_editor;
+pub mod reorder;
+pub mod reorder_editor;
+pub mod search;
+pub mod search_view;
+pub mod session;
+pub mod sheet;
+pub mod sheet_view;
+pub mod shell;
+pub mod splash;
+pub mod theme;
+pub mod tree_view;
+
+/// Install the logger. GPUI logs through the `log` crate and prints nothing without one (`port/plans/etape-6-framework.md`). `RUST_LOG` chooses the levels; by default, warnings, and information from Saga.
+pub fn install_logger() {
+    let env = env_logger::Env::default().default_filter_or("warn,saga_app=info");
+    let _ = env_logger::Builder::from_env(env)
+        .format_timestamp_millis()
+        .try_init();
+}

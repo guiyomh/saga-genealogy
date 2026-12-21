@@ -24,6 +24,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      # saga-app builds GPUI (port/plans/etape-7.md): on Linux its X11, Wayland and font libraries, on macOS Xcode's Metal Toolchain for its shaders.
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libfontconfig1-dev libfreetype-dev
+      - if: runner.os == 'macOS'
+        run: xcodebuild -downloadComponent MetalToolchain
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace

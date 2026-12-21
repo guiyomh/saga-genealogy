@@ -17,3 +17,6 @@ saga-model = { path = "../saga-model" }
 regex = "1"
 rusqlite = { version = "0.44", features = ["bundled"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+
+[dev-dependencies]
+saga-xml = { path = "../saga-xml" }
