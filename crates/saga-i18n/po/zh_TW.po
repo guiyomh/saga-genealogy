@@ -958,6 +958,30 @@ msgstr ""
 "如果運行工具後問題依然存在，請到 %(gramps_bugtracker_url)s 提交錯誤報告。\n"
 "\n"
 
+#: ../gramps/gen/config.py:301
+msgid "Imported %Y/%m/%d %H:%M:%S"
+msgstr ""
+
+#: ../gramps/gen/config.py:313
+msgid "Missing Given Name"
+msgstr "缺失的名"
+
+#: ../gramps/gen/config.py:314
+msgid "Missing Record"
+msgstr "遺失的記錄"
+
+#: ../gramps/gen/config.py:315
+msgid "Missing Surname"
+msgstr "缺失的姓"
+
+#: ../gramps/gen/config.py:322 ../gramps/gen/config.py:324
+msgid "[Living]"
+msgstr "[健在]"
+
+#: ../gramps/gen/config.py:323
+msgid "Private Record"
+msgstr "私人記錄"
+
 # yīyuè
 #. Translators: see
 #. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates

@@ -1,6 +1,6 @@
 # Stage 6: calculations, read-only part
 
-Status: approved by the user, 2026-12-21, with the proposed answers to the four questions below (recorded in `port/notes.md`, M6). Batch 1 done.
+Status: approved by the user, 2026-12-21, with the proposed answers to the four questions below (recorded in `port/notes.md`, M6). Batches 1 and 2 done.
 
 Work plan of the read-only part of milestone M6 (`port/ledger.md`): relationships, preferences, utilities, displayers, sorting, filters and proxies, in a new crate `saga-calc`. It runs in parallel with stage 5 (storage), on its own branch. Out of scope, waiting for stage 5's transactions and undo: `gramps/gen/merge/` and `gramps/plugins/tool/` (`check.py`, `finddupes.py`, `findloop.py`, `verify.py`, `relcalc.py`… are tools Gramps runs through its plugin and GUI framework, and several write to the tree). Also out of scope: the user interface framework prototype (the user's decision). Done when every in-scope unit is `verified`, or carries a recorded reason, and `just check` passes.
 

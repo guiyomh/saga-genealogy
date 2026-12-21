@@ -1104,6 +1104,30 @@ msgstr ""
 "preencha um relatório de erro em %(gramps_bugtracker_url)s\n"
 "\n"
 
+#: ../gramps/gen/config.py:301
+msgid "Imported %Y/%m/%d %H:%M:%S"
+msgstr "Importado em %d/%m/%Y %H:%M:%S"
+
+#: ../gramps/gen/config.py:313
+msgid "Missing Given Name"
+msgstr "Nome próprio faltando"
+
+#: ../gramps/gen/config.py:314
+msgid "Missing Record"
+msgstr "Registro faltando"
+
+#: ../gramps/gen/config.py:315
+msgid "Missing Surname"
+msgstr "Sobrenome faltando"
+
+#: ../gramps/gen/config.py:322 ../gramps/gen/config.py:324
+msgid "[Living]"
+msgstr "[Vivo]"
+
+#: ../gramps/gen/config.py:323
+msgid "Private Record"
+msgstr "Registro privado"
+
 #. Translators: see
 #. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
 #. to learn how to select proper inflection to be used in your localized

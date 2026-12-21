@@ -99,6 +99,7 @@ oracle:
     python3 port/tools/oracle/date_lang_fixture.py uk uk_UA
     python3 port/tools/oracle/grampstype_fixture.py
     python3 -I port/tools/oracle/dbread_fixture.py
+    python3 -I port/tools/oracle/config_fixture.py
     python3 port/tools/oracle/gettext_fixture.py
     python3 -I port/tools/oracle/db_fixture.py
     python3 -I port/tools/oracle/xml_fixture.py

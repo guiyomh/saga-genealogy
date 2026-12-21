@@ -12,6 +12,7 @@ import contextlib
 import gzip
 import io
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -197,12 +198,93 @@ def cli_case(argv):
         }
 
 
+# Command lines that read or reset the preferences, run in this order in one process, as `-c` changes the preferences in memory.
+CONFIG = [
+    ["-s"],
+    ["--show"],
+    ["-c", "behavior.autoload"],
+    ["-c", "behavior.autoload:True"],
+    ["-c", "behavior.autoload"],
+    ["-c", "behavior.autoload:DEFAULT"],
+    ["-c", "behavior.generation-depth:20", "-c", "behavior.generation-depth"],
+    ["-c", "preferences.name-format:x"],
+    ["-c", "no.such"],
+    ["-c", "nodot"],
+    ["-c", ""],
+    ["-c", "behavior.check-for-addon-update-types:abc"],
+    ["-c", "geography.center-lon:2.5", "-c", "geography.center-lon"],
+    ["-c", "interface.view:0", "-i", "file.ged"],
+    ["--config=behavior.welcome:7", "-s"],
+    ["-c", "no.such", "-i", "file.ged"],
+    ["-D", "P"],
+    ["-D", "A"],
+    ["-D", "F"],
+    ["-D", "X"],
+    ["-D", "Z"],
+    ["-D", "E"],
+    ["-D", "Q"],
+    ["--default=PF"],
+]
+
+# Files made under the user directories before each `-D`, relative to `GRAMPSHOME` (where the oracle's GLib directories are too).
+CONFIG_FILES = [
+    "gramps/gramps60/gramps.ini",
+    "gramps/gramps60/custom_filters.xml",
+    "gramps/gramps60/notes.txt",
+    "gramps/gramps60/noext",
+    "gramps/gramps60/.hidden.txt",
+    "gramps/gramps60/plugins/p.py",
+    "gramps/report_options.xml",
+    "gramps/upgrade.zip",
+    "gramps/notes.txt",
+    "gramps/thumb/t.png",
+    "gramps/css/a.css",
+    "gramps/maps/m.png",
+    "gramps/sub/keep.txt",
+]
+
+
+def config_case(argv):
+    from gramps.gen.config import config  # noqa: PLC0415
+
+    home = Path(os.environ["GRAMPSHOME"]).resolve()
+    user = home / "gramps"
+    if any(a.startswith("-D") or a.startswith("--default") for a in argv):
+        shutil.rmtree(user, ignore_errors=True)
+        for rel in CONFIG_FILES:
+            path = home / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(rel, encoding="utf-8")
+    err, out = io.StringIO(), io.StringIO()
+    code, exception = None, None
+    with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+        try:
+            ArgParser(["gramps"] + argv)
+        except SystemExit as e:
+            code = e.code
+        except Exception as e:  # noqa: BLE001
+            exception = type(e).__name__
+    left = sorted(str(p.relative_to(home)) for p in home.rglob("*") if p.is_file() and str(p.relative_to(home)).startswith("gramps/"))
+
+    def norm(text):
+        return text.replace(config.filename, "$INIFILE").replace(str(home), "$HOME")
+
+    record = {"argv": argv, "exit": code, "stdout": norm(out.getvalue()), "stderr": norm(clean_stderr(err.getvalue()))}
+    if exception:
+        record["exception"] = exception
+    if any(a.startswith("-D") or a.startswith("--default") for a in argv):
+        record["files"] = left
+    return record
+
+
 def main():
     # The first session scans the plugins, and prints what fails without GTK: a session run first takes that noise.
     cli_case(CLI[0])
     record = {
         "parse": [parse_case(a) for a in PARSE],
         "cli": [cli_case(a) for a in CLI],
+        "config_files": CONFIG_FILES,
+        "config": [config_case(a) for a in CONFIG],
     }
     text = json.dumps(record, ensure_ascii=False, indent=1) + "\n"
     OUT.write_text(text.replace(str(gramps_cli.ROOT), "$ROOT"), encoding="utf-8")

@@ -1080,6 +1080,30 @@ msgstr ""
 "извештај о грешци на „%(gramps_bugtracker_url)s“\n"
 "\n"
 
+#: ../gramps/gen/config.py:301
+msgid "Imported %Y/%m/%d %H:%M:%S"
+msgstr "Увезен %d.%m.%Y. у %H:%M:%S"
+
+#: ../gramps/gen/config.py:313
+msgid "Missing Given Name"
+msgstr "Недостаје име"
+
+#: ../gramps/gen/config.py:314
+msgid "Missing Record"
+msgstr "Недостаје запис"
+
+#: ../gramps/gen/config.py:315
+msgid "Missing Surname"
+msgstr "Недостаје презиме"
+
+#: ../gramps/gen/config.py:322 ../gramps/gen/config.py:324
+msgid "[Living]"
+msgstr "[У животу]"
+
+#: ../gramps/gen/config.py:323
+msgid "Private Record"
+msgstr "Лични запис"
+
 #. Translators: see
 #. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
 #. to learn how to select proper inflection to be used in your localized

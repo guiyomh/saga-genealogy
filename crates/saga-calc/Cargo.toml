@@ -10,7 +10,9 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+saga-date = { path = "../saga-date" }
 saga-db = { path = "../saga-db" }
+saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
 
 [dev-dependencies]

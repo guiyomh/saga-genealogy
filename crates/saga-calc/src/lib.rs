@@ -4,6 +4,11 @@
 
 #![forbid(unsafe_code)]
 
+pub mod cast;
+pub mod config;
+pub mod configmanager;
 pub mod dbread;
+pub mod pyvalue;
+pub mod utils_config;
 
 pub use dbread::ReadDb;

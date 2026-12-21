@@ -1011,6 +1011,31 @@ msgstr ""
 "https://gramps-project.org/bugs/\n"
 "\n"
 
+#: ../gramps/gen/config.py:301
+msgid "Imported %Y/%m/%d %H:%M:%S"
+msgstr "تم الاستيراد في %Y/%m/%d %H:%M:%S"
+
+#: ../gramps/gen/config.py:313
+msgid "Missing Given Name"
+msgstr "اسم مفقود"
+
+#: ../gramps/gen/config.py:314
+msgid "Missing Record"
+msgstr "سجل مفقود"
+
+#: ../gramps/gen/config.py:315
+msgid "Missing Surname"
+msgstr "اسم عائلة مفقود"
+
+#: ../gramps/gen/config.py:322 ../gramps/gen/config.py:324
+#, fuzzy
+msgid "[Living]"
+msgstr "على قيد الحياة"
+
+#: ../gramps/gen/config.py:323
+msgid "Private Record"
+msgstr "سجل خاص"
+
 #. Translators: see
 #. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
 #. to learn how to select proper inflection to be used in your localized

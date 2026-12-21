@@ -1033,6 +1033,30 @@ msgstr ""
 "el egy hibajelentést a %(gramps_bugtracker_url)s címen.\n"
 "\n"
 
+#: ../gramps/gen/config.py:301
+msgid "Imported %Y/%m/%d %H:%M:%S"
+msgstr "Importált %Y/%m/%d %H:%M:%S"
+
+#: ../gramps/gen/config.py:313
+msgid "Missing Given Name"
+msgstr "Hiányzó keresztnév"
+
+#: ../gramps/gen/config.py:314
+msgid "Missing Record"
+msgstr "Hiányzó felvétel"
+
+#: ../gramps/gen/config.py:315
+msgid "Missing Surname"
+msgstr "Hiányzó vezetéknév"
+
+#: ../gramps/gen/config.py:322 ../gramps/gen/config.py:324
+msgid "[Living]"
+msgstr "[Élő]"
+
+#: ../gramps/gen/config.py:323
+msgid "Private Record"
+msgstr "Bizalmas felvétel"
+
 #. Translators: see
 #. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
 #. to learn how to select proper inflection to be used in your localized

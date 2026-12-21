@@ -1034,6 +1034,30 @@ msgstr ""
 "%(gramps_bugtracker_url)s\n"
 "\n"
 
+#: ../gramps/gen/config.py:301
+msgid "Imported %Y/%m/%d %H:%M:%S"
+msgstr "Tuotu %Y/%m/%d %H:%M:%S"
+
+#: ../gramps/gen/config.py:313
+msgid "Missing Given Name"
+msgstr "Etunimi puuttuu"
+
+#: ../gramps/gen/config.py:314
+msgid "Missing Record"
+msgstr "Tietue puuttuu"
+
+#: ../gramps/gen/config.py:315
+msgid "Missing Surname"
+msgstr "Sukunimi puuttuu"
+
+#: ../gramps/gen/config.py:322 ../gramps/gen/config.py:324
+msgid "[Living]"
+msgstr "[Elossa]"
+
+#: ../gramps/gen/config.py:323
+msgid "Private Record"
+msgstr "Yksityinen tietue"
+
 # älä muuta
 #. Translators: see
 #. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates

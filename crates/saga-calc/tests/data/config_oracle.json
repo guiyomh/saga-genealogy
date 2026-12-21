@@ -1,0 +1,2021 @@
+{
+ "registry": [
+  {
+   "key": "behavior.addmedia-image-dir",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "behavior.addmedia-relative-path",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "behavior.autoload",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "behavior.avg-generation-gap",
+   "value": "20",
+   "default": "20"
+  },
+  {
+   "key": "behavior.check-for-addon-updates",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "behavior.check-for-addon-update-types",
+   "value": "['new']",
+   "default": "['new']"
+  },
+  {
+   "key": "behavior.last-check-for-addon-updates",
+   "value": "'1970/01/01'",
+   "default": "'1970/01/01'"
+  },
+  {
+   "key": "behavior.previously-seen-addon-updates",
+   "value": "[]",
+   "default": "[]"
+  },
+  {
+   "key": "behavior.do-not-show-previously-seen-addon-updates",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "behavior.date-about-range",
+   "value": "50",
+   "default": "50"
+  },
+  {
+   "key": "behavior.date-after-range",
+   "value": "50",
+   "default": "50"
+  },
+  {
+   "key": "behavior.date-before-range",
+   "value": "50",
+   "default": "50"
+  },
+  {
+   "key": "behavior.generation-depth",
+   "value": "15",
+   "default": "15"
+  },
+  {
+   "key": "behavior.max-age-prob-alive",
+   "value": "110",
+   "default": "110"
+  },
+  {
+   "key": "behavior.max-sib-age-diff",
+   "value": "20",
+   "default": "20"
+  },
+  {
+   "key": "behavior.min-generation-years",
+   "value": "13",
+   "default": "13"
+  },
+  {
+   "key": "behavior.owner-warn",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "behavior.immediate-warn",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "behavior.pop-plugin-status",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "behavior.recent-export-type",
+   "value": "3",
+   "default": "3"
+  },
+  {
+   "key": "behavior.runcheck",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "behavior.spellcheck",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "behavior.startup",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "behavior.surname-guessing",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "behavior.translator-needed",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "behavior.use-tips",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "behavior.welcome",
+   "value": "100",
+   "default": "100"
+  },
+  {
+   "key": "behavior.web-search-url",
+   "value": "'https://google.com/search?q=%(text)s'",
+   "default": "'https://google.com/search?q=%(text)s'"
+  },
+  {
+   "key": "behavior.addons-url",
+   "value": "'https://raw.githubusercontent.com/gramps-project/addons/master/gramps60'",
+   "default": "'https://raw.githubusercontent.com/gramps-project/addons/master/gramps60'"
+  },
+  {
+   "key": "behavior.addons-projects",
+   "value": "[['Gramps', 'https://raw.githubusercontent.com/gramps-project/addons/master/gramps60', True]]",
+   "default": "[['Gramps', 'https://raw.githubusercontent.com/gramps-project/addons/master/gramps60', True]]"
+  },
+  {
+   "key": "behavior.addons-allow-install",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "csv.dialect",
+   "value": "'excel'",
+   "default": "'excel'"
+  },
+  {
+   "key": "csv.delimiter",
+   "value": "','",
+   "default": "','"
+  },
+  {
+   "key": "database.backend",
+   "value": "'sqlite'",
+   "default": "'sqlite'"
+  },
+  {
+   "key": "database.compress-backup",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "database.backup-path",
+   "value": "'$HOME'",
+   "default": "'$HOME'"
+  },
+  {
+   "key": "database.backup-on-exit",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "database.autobackup",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "database.path",
+   "value": "'$USER_DATA/grampsdb'",
+   "default": "'$USER_DATA/grampsdb'"
+  },
+  {
+   "key": "database.host",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "database.port",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "export.proxy-order",
+   "value": "[['privacy', 0], ['living', 0], ['person', 0], ['note', 0], ['reference', 0]]",
+   "default": "[['privacy', 0], ['living', 0], ['person', 0], ['note', 0], ['reference', 0]]"
+  },
+  {
+   "key": "geography.center-lon",
+   "value": "0.0",
+   "default": "0.0"
+  },
+  {
+   "key": "geography.lock",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "geography.center-lat",
+   "value": "0.0",
+   "default": "0.0"
+  },
+  {
+   "key": "geography.map_service",
+   "value": "1",
+   "default": "1"
+  },
+  {
+   "key": "geography.zoom",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "geography.zoom_when_center",
+   "value": "12",
+   "default": "12"
+  },
+  {
+   "key": "geography.show_cross",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "geography.path",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "geography.use-keypad",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "geography.personal-map",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "interface.dont-ask",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "interface.view-categories",
+   "value": "['Dashboard', 'People', 'Relationships', 'Families', 'Ancestry', 'Events', 'Places', 'Geography', 'Sources', 'Citations', 'Repositories', 'Media', 'Notes']",
+   "default": "['Dashboard', 'People', 'Relationships', 'Families', 'Ancestry', 'Events', 'Places', 'Geography', 'Sources', 'Citations', 'Repositories', 'Media', 'Notes']"
+  },
+  {
+   "key": "interface.filter",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "interface.fullscreen",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "interface.grampletbar-close",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "interface.ignore-gexiv2",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "interface.ignore-pil",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "interface.ignore-osmgpsmap",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "interface.main-window-height",
+   "value": "500",
+   "default": "500"
+  },
+  {
+   "key": "interface.main-window-horiz-position",
+   "value": "15",
+   "default": "15"
+  },
+  {
+   "key": "interface.main-window-vert-position",
+   "value": "10",
+   "default": "10"
+  },
+  {
+   "key": "interface.main-window-width",
+   "value": "775",
+   "default": "775"
+  },
+  {
+   "key": "interface.mapservice",
+   "value": "'OpenStreetMap'",
+   "default": "'OpenStreetMap'"
+  },
+  {
+   "key": "interface.open-with-default-viewer",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "interface.pedview-layout",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "interface.pedview-show-images",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "interface.pedview-show-marriage",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "interface.pedview-tree-size",
+   "value": "5",
+   "default": "5"
+  },
+  {
+   "key": "interface.pedview-tree-direction",
+   "value": "2",
+   "default": "2"
+  },
+  {
+   "key": "interface.pedview-show-unknown-people",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "interface.place-name-height",
+   "value": "100",
+   "default": "100"
+  },
+  {
+   "key": "interface.place-name-width",
+   "value": "450",
+   "default": "450"
+  },
+  {
+   "key": "interface.sidebar-text",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "interface.size-checked",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "interface.statusbar",
+   "value": "1",
+   "default": "1"
+  },
+  {
+   "key": "interface.toolbar-on",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "interface.toolbar-style",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "interface.hide-lds",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "interface.toolbar-clipboard",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "interface.toolbar-addons",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "interface.toolbar-preference",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "interface.toolbar-reports",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "interface.toolbar-tools",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "interface.view",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "interface.surname-box-height",
+   "value": "150",
+   "default": "150"
+  },
+  {
+   "key": "interface.treemodel-cache-size",
+   "value": "1000",
+   "default": "1000"
+  },
+  {
+   "key": "paths.recent-export-dir",
+   "value": "'$HOME'",
+   "default": "'$HOME'"
+  },
+  {
+   "key": "paths.recent-file",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "paths.recent-import-dir",
+   "value": "'$HOME'",
+   "default": "'$HOME'"
+  },
+  {
+   "key": "paths.report-directory",
+   "value": "'$HOME'",
+   "default": "'$HOME'"
+  },
+  {
+   "key": "paths.website-directory",
+   "value": "'$HOME'",
+   "default": "'$HOME'"
+  },
+  {
+   "key": "paths.website-cms-uri",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "paths.website-cal-uri",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "paths.website-extra-page-uri",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "paths.website-extra-page-name",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "paths.quick-backup-directory",
+   "value": "'$HOME'",
+   "default": "'$HOME'"
+  },
+  {
+   "key": "paths.quick-backup-filename",
+   "value": "'%(filename)s_%(year)d-%(month)02d-%(day)02d.%(extension)s'",
+   "default": "'%(filename)s_%(year)d-%(month)02d-%(day)02d.%(extension)s'"
+  },
+  {
+   "key": "preferences.quick-backup-include-mode",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "preferences.date-format",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "preferences.calendar-format-report",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "preferences.calendar-format-input",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "preferences.february-29",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "preferences.cprefix",
+   "value": "'C%04d'",
+   "default": "'C%04d'"
+  },
+  {
+   "key": "preferences.default-source",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "preferences.tag-on-import",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "preferences.tag-on-import-format",
+   "value": "'Imported %Y/%m/%d %H:%M:%S'",
+   "default": "'Imported %Y/%m/%d %H:%M:%S'"
+  },
+  {
+   "key": "preferences.eprefix",
+   "value": "'E%04d'",
+   "default": "'E%04d'"
+  },
+  {
+   "key": "preferences.family-warn",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "preferences.fprefix",
+   "value": "'F%04d'",
+   "default": "'F%04d'"
+  },
+  {
+   "key": "preferences.hide-ep-msg",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "preferences.invalid-date-format",
+   "value": "'<b>%s</b>'",
+   "default": "'<b>%s</b>'"
+  },
+  {
+   "key": "preferences.iprefix",
+   "value": "'I%04d'",
+   "default": "'I%04d'"
+  },
+  {
+   "key": "preferences.name-format",
+   "value": "1",
+   "default": "1"
+  },
+  {
+   "key": "preferences.place-format",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "preferences.place-auto",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "preferences.coord-format",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "preferences.patronimic-surname",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "preferences.no-given-text",
+   "value": "'[Missing Given Name]'",
+   "default": "'[Missing Given Name]'"
+  },
+  {
+   "key": "preferences.no-record-text",
+   "value": "'[Missing Record]'",
+   "default": "'[Missing Record]'"
+  },
+  {
+   "key": "preferences.no-surname-text",
+   "value": "'[Missing Surname]'",
+   "default": "'[Missing Surname]'"
+  },
+  {
+   "key": "preferences.nprefix",
+   "value": "'N%04d'",
+   "default": "'N%04d'"
+  },
+  {
+   "key": "preferences.online-maps",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "preferences.oprefix",
+   "value": "'O%04d'",
+   "default": "'O%04d'"
+  },
+  {
+   "key": "preferences.paper-metric",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "preferences.paper-preference",
+   "value": "'Letter'",
+   "default": "'Letter'"
+  },
+  {
+   "key": "preferences.pprefix",
+   "value": "'P%04d'",
+   "default": "'P%04d'"
+  },
+  {
+   "key": "preferences.private-given-text",
+   "value": "'[Living]'",
+   "default": "'[Living]'"
+  },
+  {
+   "key": "preferences.private-record-text",
+   "value": "'[Private Record]'",
+   "default": "'[Private Record]'"
+  },
+  {
+   "key": "preferences.private-surname-text",
+   "value": "'[Living]'",
+   "default": "'[Living]'"
+  },
+  {
+   "key": "preferences.rprefix",
+   "value": "'R%04d'",
+   "default": "'R%04d'"
+  },
+  {
+   "key": "preferences.sprefix",
+   "value": "'S%04d'",
+   "default": "'S%04d'"
+  },
+  {
+   "key": "preferences.use-last-view",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "preferences.last-view",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "preferences.last-views",
+   "value": "[]",
+   "default": "[]"
+  },
+  {
+   "key": "preferences.family-relation-type",
+   "value": "3",
+   "default": "3"
+  },
+  {
+   "key": "preferences.age-display-precision",
+   "value": "1",
+   "default": "1"
+  },
+  {
+   "key": "preferences.age-after-death",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "preferences.age-rounded-year",
+   "value": "True",
+   "default": "True"
+  },
+  {
+   "key": "preferences.cite-plugin",
+   "value": "'cite-legacy'",
+   "default": "'cite-legacy'"
+  },
+  {
+   "key": "colors.scheme",
+   "value": "0",
+   "default": "0"
+  },
+  {
+   "key": "colors.male-alive",
+   "value": "['#b8cee6', '#1f344a']",
+   "default": "['#b8cee6', '#1f344a']"
+  },
+  {
+   "key": "colors.male-dead",
+   "value": "['#b8cee6', '#2d3039']",
+   "default": "['#b8cee6', '#2d3039']"
+  },
+  {
+   "key": "colors.female-alive",
+   "value": "['#feccf0', '#62242D']",
+   "default": "['#feccf0', '#62242D']"
+  },
+  {
+   "key": "colors.female-dead",
+   "value": "['#feccf0', '#3a292b']",
+   "default": "['#feccf0', '#3a292b']"
+  },
+  {
+   "key": "colors.other-alive",
+   "value": "['#94ef9e', '#285b27']",
+   "default": "['#94ef9e', '#285b27']"
+  },
+  {
+   "key": "colors.other-dead",
+   "value": "['#94ef9e', '#062304']",
+   "default": "['#94ef9e', '#062304']"
+  },
+  {
+   "key": "colors.unknown-alive",
+   "value": "['#f3dbb6', '#75507B']",
+   "default": "['#f3dbb6', '#75507B']"
+  },
+  {
+   "key": "colors.unknown-dead",
+   "value": "['#f3dbb6', '#35103b']",
+   "default": "['#f3dbb6', '#35103b']"
+  },
+  {
+   "key": "colors.family",
+   "value": "['#eeeeee', '#454545']",
+   "default": "['#eeeeee', '#454545']"
+  },
+  {
+   "key": "colors.family-married",
+   "value": "['#eeeeee', '#454545']",
+   "default": "['#eeeeee', '#454545']"
+  },
+  {
+   "key": "colors.family-unmarried",
+   "value": "['#eeeeee', '#454545']",
+   "default": "['#eeeeee', '#454545']"
+  },
+  {
+   "key": "colors.family-civil-union",
+   "value": "['#eeeeee', '#454545']",
+   "default": "['#eeeeee', '#454545']"
+  },
+  {
+   "key": "colors.family-unknown",
+   "value": "['#eeeeee', '#454545']",
+   "default": "['#eeeeee', '#454545']"
+  },
+  {
+   "key": "colors.family-divorced",
+   "value": "['#ffdede', '#5c3636']",
+   "default": "['#ffdede', '#5c3636']"
+  },
+  {
+   "key": "colors.home-person",
+   "value": "['#bbe68a', '#304918']",
+   "default": "['#bbe68a', '#304918']"
+  },
+  {
+   "key": "colors.border-male-alive",
+   "value": "['#1f4986', '#171d26']",
+   "default": "['#1f4986', '#171d26']"
+  },
+  {
+   "key": "colors.border-male-dead",
+   "value": "['#000000', '#000000']",
+   "default": "['#000000', '#000000']"
+  },
+  {
+   "key": "colors.border-female-alive",
+   "value": "['#861f69', '#261111']",
+   "default": "['#861f69', '#261111']"
+  },
+  {
+   "key": "colors.border-female-dead",
+   "value": "['#000000', '#000000']",
+   "default": "['#000000', '#000000']"
+  },
+  {
+   "key": "colors.border-other-alive",
+   "value": "['#2a5f16', '#26a269']",
+   "default": "['#2a5f16', '#26a269']"
+  },
+  {
+   "key": "colors.border-other-dead",
+   "value": "['#000000', '#000000']",
+   "default": "['#000000', '#000000']"
+  },
+  {
+   "key": "colors.border-unknown-alive",
+   "value": "['#8e5801', '#8e5801']",
+   "default": "['#8e5801', '#8e5801']"
+  },
+  {
+   "key": "colors.border-unknown-dead",
+   "value": "['#000000', '#000000']",
+   "default": "['#000000', '#000000']"
+  },
+  {
+   "key": "colors.border-family",
+   "value": "['#cccccc', '#252525']",
+   "default": "['#cccccc', '#252525']"
+  },
+  {
+   "key": "colors.border-family-divorced",
+   "value": "['#ff7373', '#720b0b']",
+   "default": "['#ff7373', '#720b0b']"
+  },
+  {
+   "key": "researcher.researcher-addr",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "researcher.researcher-locality",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "researcher.researcher-city",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "researcher.researcher-country",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "researcher.researcher-email",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "researcher.researcher-name",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "researcher.researcher-phone",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "researcher.researcher-postal",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "researcher.researcher-state",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "plugin.hiddenplugins",
+   "value": "[]",
+   "default": "[]"
+  },
+  {
+   "key": "plugin.addonplugins",
+   "value": "[]",
+   "default": "[]"
+  },
+  {
+   "key": "utf8.in-use",
+   "value": "False",
+   "default": "False"
+  },
+  {
+   "key": "utf8.selected-font",
+   "value": "''",
+   "default": "''"
+  },
+  {
+   "key": "utf8.death-symbol",
+   "value": "2",
+   "default": "2"
+  },
+  {
+   "key": "utf8.birth-symbol",
+   "value": "'*'",
+   "default": "'*'"
+  },
+  {
+   "key": "utf8.baptism-symbol",
+   "value": "'~'",
+   "default": "'~'"
+  },
+  {
+   "key": "utf8.marriage-symbol",
+   "value": "'oo'",
+   "default": "'oo'"
+  },
+  {
+   "key": "utf8.engaged-symbol",
+   "value": "'o'",
+   "default": "'o'"
+  },
+  {
+   "key": "utf8.divorce-symbol",
+   "value": "'o|o'",
+   "default": "'o|o'"
+  },
+  {
+   "key": "utf8.partner-symbol",
+   "value": "'o-o'",
+   "default": "'o-o'"
+  },
+  {
+   "key": "utf8.dead-symbol",
+   "value": "'✝'",
+   "default": "'✝'"
+  },
+  {
+   "key": "utf8.buried-symbol",
+   "value": "'[]'",
+   "default": "'[]'"
+  },
+  {
+   "key": "utf8.cremated-symbol",
+   "value": "'⚱'",
+   "default": "'⚱'"
+  },
+  {
+   "key": "utf8.killed-symbol",
+   "value": "'x'",
+   "default": "'x'"
+  },
+  {
+   "key": "test.january",
+   "value": "'January'",
+   "default": "'January'"
+  }
+ ],
+ "save": ";; Gramps key file\n;; Automatically created at 2026/04/09 00:00:00\n\n\n;; first comment\n;; second\n[a-first]\n;;aa='first'\n;;zz='last'\n\n[behavior]\n;;big=1e+16\ncount=7\n;;dict={'a': 'apple', 'b': [1, 2.5, None]}\n;;empty-list=[]\n;;flag=1\n;;nested=[['privacy', 0], ['living', 1]]\nother-flag=1\nratio=2\n;;single=('x',)\n;;small=1e-05\ntext='changed'\n;;tuple=(1, 'a')\n;;unicode='Raötröme ✝ \\xa0'\n\n",
+ "load": [
+  {
+   "text": "[behavior]\nflag=0\ncount=12\nratio=3\ntext='new'\nunknown='kept'\n",
+   "data": {
+    "behavior.flag": "False",
+    "behavior.other-flag": "True",
+    "behavior.count": "12",
+    "behavior.ratio": "3",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'new'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "behavior.unknown": "'kept'",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  },
+  {
+   "text": "[Behavior]\nFLAG=1\nCount = 4\n;;count=99\n# comment\n",
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "4",
+    "behavior.ratio": "2",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'changed'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  },
+  {
+   "text": "[behavior]\ncount='wrong type'\nflag='yes'\nratio=None\ntext=12\n",
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "7",
+    "behavior.ratio": "2",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'changed'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  },
+  {
+   "text": "[behavior]\ntext=u'old style'\nnested=[u'a', u'b']\nbig=inf\nsmall=undefined_name\n",
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "7",
+    "behavior.ratio": "2",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'old style'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "['a', 'b']",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  },
+  {
+   "text": "[behavior]\nnested=[\n  ['privacy', 0],\n  ['living', 1]]\ncount=5\n",
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "5",
+    "behavior.ratio": "2",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'changed'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  },
+  {
+   "text": "[DEFAULT]\ncount=9\n[behavior]\nflag=1\n[newsection]\nx=1\n",
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "9",
+    "behavior.ratio": "2",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'changed'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'",
+    "newsection.x": "1",
+    "newsection.count": "9"
+   }
+  },
+  {
+   "text": "count=1\n",
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "7",
+    "behavior.ratio": "2",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'changed'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  },
+  {
+   "text": "[behavior]\ncount=1\ncount=2\n",
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "7",
+    "behavior.ratio": "2",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'changed'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  },
+  {
+   "text": "[behavior]\ncount=1\n[behavior]\nflag=1\n",
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "7",
+    "behavior.ratio": "2",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'changed'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  },
+  {
+   "text": "[behavior]\ncount=1\nnot an option\n",
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "7",
+    "behavior.ratio": "2",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'changed'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  },
+  {
+   "text": "[behavior]\ncount: 8\ntext:'colon'\n",
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "8",
+    "behavior.ratio": "2",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'colon'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  },
+  {
+   "text": "[behavior]\ncount=0x1f\nratio=1_000.5\ntext='a' 'b'\n",
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "31",
+    "behavior.ratio": "1000.5",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'ab'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  },
+  {
+   "text": "[behavior]\nflag=True\ncount=12\nratio=2.5\ntext=plain text\nnested=x\nunknown=1\n",
+   "oldstyle": true,
+   "data": {
+    "behavior.flag": "True",
+    "behavior.other-flag": "True",
+    "behavior.count": "12",
+    "behavior.ratio": "2.5",
+    "behavior.big": "1e+16",
+    "behavior.small": "1e-05",
+    "behavior.text": "'plain text'",
+    "behavior.unicode": "'Raötröme ✝ \\xa0'",
+    "behavior.empty-list": "[]",
+    "behavior.nested": "[['privacy', 0], ['living', 1]]",
+    "behavior.tuple": "(1, 'a')",
+    "behavior.single": "('x',)",
+    "behavior.dict": "{'a': 'apple', 'b': [1, 2.5, None]}",
+    "a-first.zz": "'last'",
+    "a-first.aa": "'first'"
+   }
+  }
+ ],
+ "repr": {
+  "floats": [
+   [
+    "0x1.999999999999ap-4",
+    "0.1"
+   ],
+   [
+    "0x1.3333333333334p-2",
+    "0.30000000000000004"
+   ],
+   [
+    "0x1.5555555555555p-2",
+    "0.3333333333333333"
+   ],
+   [
+    "0x1.0000000000000p+1",
+    "2.0"
+   ],
+   [
+    "0x1.9000000000000p+6",
+    "100.0"
+   ],
+   [
+    "0x1.c6bf526340000p+49",
+    "1000000000000000.0"
+   ],
+   [
+    "0x1.1c37937e08000p+53",
+    "1e+16"
+   ],
+   [
+    "0x1.aa535d3d0c000p+53",
+    "1.5e+16"
+   ],
+   [
+    "0x1.c12218377de66p+46",
+    "123456789012345.6"
+   ],
+   [
+    "0x1.a36e2eb1c432dp-14",
+    "0.0001"
+   ],
+   [
+    "0x1.a302cee759401p-14",
+    "9.99e-05"
+   ],
+   [
+    "0x1.ad7f29abcaf48p-24",
+    "1e-07"
+   ],
+   [
+    "-0x0.0p+0",
+    "-0.0"
+   ],
+   [
+    "0x0.0000000000001p-1022",
+    "5e-324"
+   ],
+   [
+    "0x1.fffffffffffffp+1023",
+    "1.7976931348623157e+308"
+   ],
+   [
+    "-0x1.ba80446231c64p+19",
+    "-906242.1369866249"
+   ],
+   [
+    "-0x1.a32a417059b4ap+19",
+    "-858450.04496465"
+   ],
+   [
+    "-0x1.a0f4a1585c2a0p+16",
+    "-106740.63025451684"
+   ],
+   [
+    "-0x1.a7681a2a4ea73p+19",
+    "-867136.8176644578"
+   ],
+   [
+    "0x1.aff53098f6d48p+19",
+    "884649.5186723853"
+   ],
+   [
+    "-0x1.67b4aa523fc20p+19",
+    "-736677.3225401677"
+   ],
+   [
+    "-0x1.b3277f7a154c4p+19",
+    "-891195.9836527337"
+   ],
+   [
+    "-0x1.2a4502263c887p+19",
+    "-610856.0671675362"
+   ],
+   [
+    "0x1.17fd9fb839c78p+18",
+    "286710.4956192444"
+   ],
+   [
+    "0x1.a1f4a91f23800p+12",
+    "6687.291289461777"
+   ],
+   [
+    "0x1.0756c6a11a742p+19",
+    "539318.2071659344"
+   ],
+   [
+    "0x1.c47f441e32e48p+17",
+    "231678.5321715942"
+   ],
+   [
+    "-0x1.56af391256564p+19",
+    "-701817.7834884343"
+   ],
+   [
+    "0x1.5995c509e8d60p+14",
+    "22117.4424206143"
+   ],
+   [
+    "-0x1.d60449261e34dp+19",
+    "-962594.2859030754"
+   ],
+   [
+    "0x1.ead0f1dac3840p+17",
+    "251297.8894886393"
+   ],
+   [
+    "-0x1.a54ee0688798cp+17",
+    "-215709.7531899925"
+   ],
+   [
+    "-0x1.b9f2a15a9a8dap+18",
+    "-452554.5211550124"
+   ],
+   [
+    "0x1.477d935d3167cp+18",
+    "335350.30256304867"
+   ],
+   [
+    "-0x1.a149e9f5928c2p+19",
+    "-854607.3112271058"
+   ],
+   [
+    "-0x1.120421a05497cp+17",
+    "-140296.26270539674"
+   ],
+   [
+    "0x1.4b69375e5460cp+18",
+    "339364.86513242195"
+   ],
+   [
+    "-0x1.6b8863f39419cp+17",
+    "-186128.78087092645"
+   ],
+   [
+    "0x1.7a539b7537bd0p+15",
+    "48425.80362867529"
+   ],
+   [
+    "-0x1.58b88cc6d4cccp+19",
+    "-705988.3992713927"
+   ],
+   [
+    "0x1.79d00e3b5e7f8p+18",
+    "386880.2223736043"
+   ],
+   [
+    "0x1.2779ebdf74b50p+17",
+    "151283.84275683248"
+   ],
+   [
+    "0x1.c2b2ef8dcd764p+18",
+    "461515.74302994297"
+   ],
+   [
+    "-0x1.e7e9bce865a9cp+19",
+    "-999245.9033687892"
+   ],
+   [
+    "0x1.e36cc3b7c6bb0p+19",
+    "990054.1161836293"
+   ],
+   [
+    "0x1.19a848a455482p+48",
+    "309685540640072.1"
+   ],
+   [
+    "0x1.ee551affb4fa7p+33",
+    "16587044351.413893"
+   ],
+   [
+    "0x1.80ba78f67c113p+67",
+    "2.217808276501704e+20"
+   ],
+   [
+    "0x1.637f58bc12d7dp+51",
+    "3126988619421374.5"
+   ],
+   [
+    "0x1.e0cf996a2cd89p+25",
+    "63020850.82949359"
+   ],
+   [
+    "0x1.72ff01ba154dep-41",
+    "6.590214953309706e-13"
+   ],
+   [
+    "0x1.1e0b9e37d61d9p-86",
+    "1.4441601263453763e-26"
+   ],
+   [
+    "0x1.1f19406785e98p+3",
+    "8.971832468217414"
+   ],
+   [
+    "0x1.2f0bc7713372ep+76",
+    "8.944339561367298e+22"
+   ],
+   [
+    "0x1.449bf8f0418acp+69",
+    "7.484980096145361e+20"
+   ],
+   [
+    "0x1.be91f3bfaff15p+31",
+    "3746101727.843638"
+   ],
+   [
+    "0x1.81dcdb08bcb7dp-64",
+    "8.170960864543143e-20"
+   ],
+   [
+    "0x1.530cd7bc03615p+29",
+    "711039735.5016505"
+   ],
+   [
+    "0x1.873bc94394f70p+82",
+    "7.390192621205575e+24"
+   ],
+   [
+    "0x1.ce643209512acp+85",
+    "6.987461103985177e+25"
+   ],
+   [
+    "0x1.9837f3023895cp+18",
+    "418015.7970105612"
+   ],
+   [
+    "0x1.a1aeb2f075e60p+68",
+    "4.815550416896561e+20"
+   ],
+   [
+    "0x1.6fd1f65e608f6p+80",
+    "1.7369816214575151e+24"
+   ],
+   [
+    "0x1.74bdd18dfd53dp-23",
+    "1.7357127685106888e-07"
+   ],
+   [
+    "0x1.b029fb700634ap+15",
+    "55316.99108905213"
+   ],
+   [
+    "0x1.2a4fc0ef54048p-90",
+    "9.413052386796917e-28"
+   ],
+   [
+    "0x1.1752da0a8db73p-14",
+    "6.65959452498097e-05"
+   ],
+   [
+    "0x1.7d039a4e0886dp+64",
+    "2.7454957413321855e+19"
+   ],
+   [
+    "0x1.ecea1f3013f9dp+88",
+    "5.9589711232084255e+26"
+   ],
+   [
+    "0x1.ed9717e15f4e5p+15",
+    "63179.54664132911"
+   ],
+   [
+    "0x1.3fd4371c72509p+52",
+    "5626490671015177.0"
+   ],
+   [
+    "0x1.ab45d3ae17c04p-13",
+    "0.00020373952924310223"
+   ],
+   [
+    "0x1.39a91c5c47d01p+50",
+    "1379493859106624.2"
+   ],
+   [
+    "0x1.cad9a56a5450bp-92",
+    "3.619689685827521e-28"
+   ],
+   [
+    "0x1.1d73eb7d7641ep+89",
+    "6.901825495220848e+26"
+   ]
+  ],
+  "strings": [
+   [
+    "",
+    "''"
+   ],
+   [
+    "plain",
+    "'plain'"
+   ],
+   [
+    "it's",
+    "\"it's\""
+   ],
+   [
+    "say \"hi\"",
+    "'say \"hi\"'"
+   ],
+   [
+    "both ' and \"",
+    "'both \\' and \"'"
+   ],
+   [
+    "tab\there",
+    "'tab\\there'"
+   ],
+   [
+    "new\nline",
+    "'new\\nline'"
+   ],
+   [
+    "\\",
+    "'\\\\'"
+   ],
+   [
+    "\u0000\u001f",
+    "'\\x00\\x1f\\x7f\\x80\\x9f'"
+   ],
+   [
+    "é ✝ 中文",
+    "'é ✝ 中文'"
+   ],
+   [
+    " ­ ​﻿　",
+    "'\\xa0\\xad\\u2028\\u200b\\ufeff\\u3000'"
+   ],
+   [
+    "😀",
+    "'😀'"
+   ],
+   [
+    "",
+    "'\\ue000'"
+   ]
+  ],
+  "str": [
+   [
+    "True",
+    "True"
+   ],
+   [
+    "False",
+    "False"
+   ],
+   [
+    "None",
+    "None"
+   ],
+   [
+    "3",
+    "3"
+   ],
+   [
+    "-7",
+    "-7"
+   ],
+   [
+    "2.5",
+    "2.5"
+   ],
+   [
+    "'text'",
+    "text"
+   ],
+   [
+    "[1, 'a', [None]]",
+    "[1, 'a', [None]]"
+   ],
+   [
+    "(1,)",
+    "(1,)"
+   ],
+   [
+    "()",
+    "()"
+   ],
+   [
+    "{'k': (1, 2)}",
+    "{'k': (1, 2)}"
+   ]
+  ]
+ },
+ "cast": [
+  {
+   "value": "True",
+   "text": "1",
+   "result": "True"
+  },
+  {
+   "value": "True",
+   "text": "0",
+   "result": "False"
+  },
+  {
+   "value": "True",
+   "text": "True",
+   "result": "True"
+  },
+  {
+   "value": "True",
+   "text": "true",
+   "result": "True"
+  },
+  {
+   "value": "True",
+   "text": "yes",
+   "result": "False"
+  },
+  {
+   "value": "True",
+   "text": " 12 ",
+   "result": "False"
+  },
+  {
+   "value": "True",
+   "text": "1.5",
+   "result": "False"
+  },
+  {
+   "value": "True",
+   "text": "1e3",
+   "result": "False"
+  },
+  {
+   "value": "True",
+   "text": "abc",
+   "result": "False"
+  },
+  {
+   "value": "True",
+   "text": "",
+   "result": "False"
+  },
+  {
+   "value": "True",
+   "text": "1_000",
+   "result": "False"
+  },
+  {
+   "value": "True",
+   "text": "-3",
+   "result": "False"
+  },
+  {
+   "value": "1",
+   "text": "1",
+   "result": "1"
+  },
+  {
+   "value": "1",
+   "text": "0",
+   "result": "0"
+  },
+  {
+   "value": "1",
+   "text": "True",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1",
+   "text": "true",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1",
+   "text": "yes",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1",
+   "text": " 12 ",
+   "result": "12"
+  },
+  {
+   "value": "1",
+   "text": "1.5",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1",
+   "text": "1e3",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1",
+   "text": "abc",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1",
+   "text": "",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1",
+   "text": "1_000",
+   "result": "1000"
+  },
+  {
+   "value": "1",
+   "text": "-3",
+   "result": "-3"
+  },
+  {
+   "value": "1.5",
+   "text": "1",
+   "result": "1.0"
+  },
+  {
+   "value": "1.5",
+   "text": "0",
+   "result": "0.0"
+  },
+  {
+   "value": "1.5",
+   "text": "True",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1.5",
+   "text": "true",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1.5",
+   "text": "yes",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1.5",
+   "text": " 12 ",
+   "result": "12.0"
+  },
+  {
+   "value": "1.5",
+   "text": "1.5",
+   "result": "1.5"
+  },
+  {
+   "value": "1.5",
+   "text": "1e3",
+   "result": "1000.0"
+  },
+  {
+   "value": "1.5",
+   "text": "abc",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1.5",
+   "text": "",
+   "result": {
+    "error": "ValueError"
+   }
+  },
+  {
+   "value": "1.5",
+   "text": "1_000",
+   "result": "1000.0"
+  },
+  {
+   "value": "1.5",
+   "text": "-3",
+   "result": "-3.0"
+  },
+  {
+   "value": "'s'",
+   "text": "1",
+   "result": "'1'"
+  },
+  {
+   "value": "'s'",
+   "text": "0",
+   "result": "'0'"
+  },
+  {
+   "value": "'s'",
+   "text": "True",
+   "result": "'True'"
+  },
+  {
+   "value": "'s'",
+   "text": "true",
+   "result": "'true'"
+  },
+  {
+   "value": "'s'",
+   "text": "yes",
+   "result": "'yes'"
+  },
+  {
+   "value": "'s'",
+   "text": " 12 ",
+   "result": "' 12 '"
+  },
+  {
+   "value": "'s'",
+   "text": "1.5",
+   "result": "'1.5'"
+  },
+  {
+   "value": "'s'",
+   "text": "1e3",
+   "result": "'1e3'"
+  },
+  {
+   "value": "'s'",
+   "text": "abc",
+   "result": "'abc'"
+  },
+  {
+   "value": "'s'",
+   "text": "",
+   "result": "''"
+  },
+  {
+   "value": "'s'",
+   "text": "1_000",
+   "result": "'1_000'"
+  },
+  {
+   "value": "'s'",
+   "text": "-3",
+   "result": "'-3'"
+  },
+  {
+   "value": "[1]",
+   "text": "1",
+   "result": "['1']"
+  },
+  {
+   "value": "[1]",
+   "text": "0",
+   "result": "['0']"
+  },
+  {
+   "value": "[1]",
+   "text": "True",
+   "result": "['T', 'r', 'u', 'e']"
+  },
+  {
+   "value": "[1]",
+   "text": "true",
+   "result": "['t', 'r', 'u', 'e']"
+  },
+  {
+   "value": "[1]",
+   "text": "yes",
+   "result": "['y', 'e', 's']"
+  },
+  {
+   "value": "[1]",
+   "text": " 12 ",
+   "result": "[' ', '1', '2', ' ']"
+  },
+  {
+   "value": "[1]",
+   "text": "1.5",
+   "result": "['1', '.', '5']"
+  },
+  {
+   "value": "[1]",
+   "text": "1e3",
+   "result": "['1', 'e', '3']"
+  },
+  {
+   "value": "[1]",
+   "text": "abc",
+   "result": "['a', 'b', 'c']"
+  },
+  {
+   "value": "[1]",
+   "text": "",
+   "result": "[]"
+  },
+  {
+   "value": "[1]",
+   "text": "1_000",
+   "result": "['1', '_', '0', '0', '0']"
+  },
+  {
+   "value": "[1]",
+   "text": "-3",
+   "result": "['-', '3']"
+  },
+  {
+   "value": "()",
+   "text": "1",
+   "result": "['1']"
+  },
+  {
+   "value": "()",
+   "text": "0",
+   "result": "['0']"
+  },
+  {
+   "value": "()",
+   "text": "True",
+   "result": "['T', 'r', 'u', 'e']"
+  },
+  {
+   "value": "()",
+   "text": "true",
+   "result": "['t', 'r', 'u', 'e']"
+  },
+  {
+   "value": "()",
+   "text": "yes",
+   "result": "['y', 'e', 's']"
+  },
+  {
+   "value": "()",
+   "text": " 12 ",
+   "result": "[' ', '1', '2', ' ']"
+  },
+  {
+   "value": "()",
+   "text": "1.5",
+   "result": "['1', '.', '5']"
+  },
+  {
+   "value": "()",
+   "text": "1e3",
+   "result": "['1', 'e', '3']"
+  },
+  {
+   "value": "()",
+   "text": "abc",
+   "result": "['a', 'b', 'c']"
+  },
+  {
+   "value": "()",
+   "text": "",
+   "result": "[]"
+  },
+  {
+   "value": "()",
+   "text": "1_000",
+   "result": "['1', '_', '0', '0', '0']"
+  },
+  {
+   "value": "()",
+   "text": "-3",
+   "result": "['-', '3']"
+  }
+ ]
+}
