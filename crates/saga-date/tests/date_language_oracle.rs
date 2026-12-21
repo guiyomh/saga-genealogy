@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 const LANGUAGES: &[(&str, &str, &str)] = &[
     ("fr", "fr_FR", include_str!("data/date_fr_oracle.jsonl")),
     ("ru", "ru_RU", include_str!("data/date_ru_oracle.jsonl")),
+    ("uk", "uk_UA", include_str!("data/date_uk_oracle.jsonl")),
 ];
 
 fn int(v: &Value) -> i64 {

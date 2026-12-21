@@ -445,6 +445,11 @@ pub trait ParserLocale: Send + Sync {
 
     /// What the subclass's `init_strings` does after `DateParser.init_strings`, such as replacing regular expressions.
     fn after_init_strings(&self, _parser: &mut DateParser) {}
+
+    /// `self._span.match(text)` for a span pattern the `regex` crate cannot compile, such as one with a look-ahead: `Some` of the `start` and `stop` groups, or `Some(None)` when it does not match. `None`, the default, uses `parser.patterns.span`.
+    fn match_span_groups(&self, _text: &str) -> Option<Option<(String, String)>> {
+        None
+    }
 }
 
 /// The English base class: no change.
@@ -1359,12 +1364,20 @@ impl DateParser {
         qual: Quality,
         date: &mut Date,
     ) -> Result<bool, ParseError> {
-        let Some(caps) = self.patterns.span.captures(text) else {
-            return Ok(false);
+        let (start_text, stop_text) = match self.locale.match_span_groups(text) {
+            Some(Some(groups)) => groups,
+            Some(None) => return Ok(false),
+            None => {
+                let Some(caps) = self.patterns.span.captures(text) else {
+                    return Ok(false);
+                };
+                (
+                    caps.name("start").map_or("", |m| m.as_str()).to_owned(),
+                    caps.name("stop").map_or("", |m| m.as_str()).to_owned(),
+                )
+            }
         };
-        let start_text = caps.name("start").map_or("", |m| m.as_str());
-        let stop_text = caps.name("stop").map_or("", |m| m.as_str());
-        let Some((start, stop)) = self.compound_halves(start_text, stop_text, cal)? else {
+        let Some((start, stop)) = self.compound_halves(&start_text, &stop_text, cal)? else {
             return Ok(false);
         };
         self.set_compound(date, qual, Modifier::Span, cal, start, stop, ny)?;

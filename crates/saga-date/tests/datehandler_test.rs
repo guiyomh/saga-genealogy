@@ -439,6 +439,7 @@ mod date_handler_test {
         ("en", None),
         ("fr_FR", Some("fr")),
         ("ru_RU", Some("ru")),
+        ("uk_UA", Some("uk")),
     ];
 
     fn set(
