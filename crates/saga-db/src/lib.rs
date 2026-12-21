@@ -8,6 +8,7 @@ pub mod bookmarks;
 pub mod clock;
 pub mod dbconst;
 pub mod dump;
+pub mod file;
 pub mod generic;
 pub mod id;
 pub mod libplaceimport;

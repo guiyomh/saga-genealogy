@@ -100,3 +100,4 @@ oracle:
     python3 port/tools/oracle/grampstype_fixture.py
     python3 port/tools/oracle/gettext_fixture.py
     python3 -I port/tools/oracle/db_fixture.py
+    python3 -I port/tools/oracle/xml_fixture.py
