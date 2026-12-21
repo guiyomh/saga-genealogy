@@ -2505,11 +2505,3183 @@ msgstr "Errore nel file «%s»: impossibile caricare."
 msgid "Full"
 msgstr "Completo"
 
+#: ../gramps/gen/filters/_filterparser.py:131
+#, python-format
+msgid ""
+"WARNING: Too many arguments in filter '%s'!\n"
+"Trying to load with subset of arguments."
+msgstr ""
+"ATTENZIONE: troppi argomenti nel filtro «%s».\n"
+"Sarà usato un sottoinsieme degli argomenti."
+
+#: ../gramps/gen/filters/_filterparser.py:143
+#, python-format
+msgid ""
+"WARNING: Too few arguments in filter '%s'!\n"
+"         Trying to load anyway in the hope this will be upgraded."
+msgstr ""
+"ATTENZIONE: Troppo pochi argomenti per il filtro «%s».\n"
+"            Saranno caricati ugualmente nella speranza che questo venga "
+"aggiornato."
+
+#: ../gramps/gen/filters/_filterparser.py:155
+#, python-format
+msgid "ERROR: filter %s could not be correctly loaded. Edit the filter!"
+msgstr ""
+"ERRORE: impossibile caricare correttamente il filtro «%s». Modificare il "
+"filtro!"
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:68
+#: ../gramps/gen/filters/rules/_everything.py:54
+#: ../gramps/gen/filters/rules/_hasattributebase.py:59
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:57
+#: ../gramps/gen/filters/rules/_hasgrampsid.py:58
+#: ../gramps/gen/filters/rules/_hasldsbase.py:60
+#: ../gramps/gen/filters/rules/_hasnotebase.py:58
+#: ../gramps/gen/filters/rules/_hasnoteregexbase.py:58
+#: ../gramps/gen/filters/rules/_hasnotesubstrbase.py:54
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:57
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:54
+#: ../gramps/gen/filters/rules/_hastagbase.py:61
+#: ../gramps/gen/filters/rules/_hastextmatchingsubstringof.py:46
+#: ../gramps/gen/filters/rules/_isprivate.py:51
+#: ../gramps/gen/filters/rules/_ispublic.py:49
+#: ../gramps/gen/filters/rules/_matcheseventfilterbase.py:62
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:69
+#: ../gramps/gen/filters/rules/_regexpidbase.py:63
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:60
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:56
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:64
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:62
+#: ../gramps/gen/filters/rules/event/_hasdata.py:60
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:51
+#: ../gramps/gen/filters/rules/event/_hastype.py:58
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:64
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:64
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:58
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:64
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:55
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:64
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:62
+#: ../gramps/gen/filters/rules/note/_hasnote.py:61
+#: ../gramps/gen/filters/rules/note/_hastype.py:58
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:56
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:55
+#: ../gramps/gen/filters/rules/person/_disconnected.py:54
+#: ../gramps/gen/filters/rules/person/_everyone.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:60
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:56
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:56
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:60
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:56
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:70
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:58
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:58
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:56
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:54
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:62
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:67
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:54
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:55
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:56
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:55
+#: ../gramps/gen/filters/rules/person/_isfemale.py:54
+#: ../gramps/gen/filters/rules/person/_ismale.py:54
+#: ../gramps/gen/filters/rules/person/_matchidof.py:56
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:53
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:53
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:45
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:46
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:56
+#: ../gramps/gen/filters/rules/person/_regexpname.py:60
+#: ../gramps/gen/filters/rules/person/_searchname.py:57
+#: ../gramps/gen/filters/rules/place/_hasdata.py:62
+#: ../gramps/gen/filters/rules/place/_hasplace.py:70
+#: ../gramps/gen/filters/rules/place/_hastitle.py:60
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:60
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:64
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:62
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:54
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:58
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:58
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:58
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:54
+#: ../gramps/plugins/quickview/samesurnames.py:43
+#: ../gramps/plugins/quickview/samesurnames.py:58
+#: ../gramps/plugins/quickview/samesurnames.py:74
+#: ../gramps/plugins/quickview/samesurnames.py:101
+msgid "General filters"
+msgstr "Filtri generali"
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:94
+msgid "Wrong format of date-time"
+msgstr "Formato errato per data-ora"
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:96
+#, python-format
+msgid ""
+"Only date-times in the iso format of yyyy-mm-dd hh:mm:ss, where the time "
+"part is optional, are accepted. %s does not satisfy."
+msgstr ""
+"Sono riconosciute solo data ed ora in formato ISO, aaaa-mm-gg oo:mm:ss, dove "
+"l'ora è opzionale. %s non rispetta tale formato."
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gui/glade/mergecitation.glade:270
+#: ../gramps/gui/glade/mergecitation.glade:285
+msgid "Confidence:"
+msgstr "Confidenza:"
+
+# Data:
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:51
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_hasevent.py:59
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:58
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:57
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gui/editors/filtereditor.py:627
+#: ../gramps/gui/glade/mergecitation.glade:239
+#: ../gramps/gui/glade/mergecitation.glade:254
+#: ../gramps/gui/glade/mergeevent.glade:239
+#: ../gramps/gui/glade/mergeevent.glade:254
+#: ../gramps/gui/glade/mergemedia.glade:270
+#: ../gramps/gui/glade/mergemedia.glade:285
+msgid "Date:"
+msgstr "Data:"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gui/glade/mergecitation.glade:208
+#: ../gramps/gui/glade/mergecitation.glade:223
+msgid "Volume/Page:"
+msgstr "Volume/Pagina:"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:60
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:59
+msgid "Citations matching parameters"
+msgstr "Citazioni che corrispondono a parametri"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:61
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:61
+msgid "Matches citations with particular parameters"
+msgstr "Estrae le citazioni con particolari parametri"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:62
+#: ../gramps/gen/filters/rules/_hassourcebase.py:57
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:60
+#: ../gramps/gen/filters/rules/_hassourceofbase.py:56
+#: ../gramps/gen/filters/rules/_matchessourceconfidencebase.py:61
+#: ../gramps/gen/filters/rules/_matchessourcefilterbase.py:61
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:54
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:48
+msgid "Citation/source filters"
+msgstr "Filtri citazione/fonte"
+
+#: ../gramps/gen/filters/rules/_haseventbase.py:61
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:55
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:60
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:60
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:60
+#: ../gramps/gen/filters/rules/person/_iswitness.py:58
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:57
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:53
+msgid "Event filters"
+msgstr "Filtri evento"
+
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:54
+#: ../gramps/gen/filters/rules/_hasldsbase.py:57
+#: ../gramps/gen/filters/rules/_hasnotebase.py:55
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:57
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:57
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:55
+#: ../gramps/gui/editors/filtereditor.py:552
+msgid "Number must be:"
+msgstr "Il valore deve essere:"
+
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:54
+#: ../gramps/gen/filters/rules/_hasldsbase.py:57
+#: ../gramps/gen/filters/rules/_hasnotebase.py:55
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:57
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:57
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:55
+#: ../gramps/gui/editors/filtereditor.py:548
+msgid "Number of instances:"
+msgstr "Numero istanze:"
+
+#: ../gramps/gen/filters/rules/_hasgrampsid.py:55
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:62
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:62
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:148
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:55
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:55
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:61
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:55
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:55
+#: ../gramps/gen/filters/rules/person/_matchidof.py:53
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:56
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:57
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gui/editors/filtereditor.py:556
+#: ../gramps/gui/glade/editplaceref.glade:264
+msgid "ID:"
+msgstr "ID:"
+
+#: ../gramps/gen/filters/rules/_hasnoteregexbase.py:52
+#: ../gramps/gen/filters/rules/_regexpidbase.py:57
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:51
+#: ../gramps/gen/filters/rules/note/_hasnote.py:56
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:51
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:51
+#: ../gramps/gen/filters/rules/person/_regexpname.py:54
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:51
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:52
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:51
+#: ../gramps/gui/glade/mergenote.glade:208
+#: ../gramps/gui/glade/mergenote.glade:223
+msgid "Text:"
+msgstr "Testo:"
+
+#: ../gramps/gen/filters/rules/_hasnotesubstrbase.py:51
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:52
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:64
+#: ../gramps/gen/filters/rules/person/_searchname.py:54
+#: ../gramps/plugins/quickview/samesurnames.py:55
+#: ../gramps/plugins/quickview/samesurnames.py:71
+msgid "Substring:"
+msgstr "Sottostringa:"
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:54
+#: ../gramps/gen/filters/rules/note/_hasnote.py:57
+#: ../gramps/gen/filters/rules/note/_hastype.py:55
+#: ../gramps/gui/editors/filtereditor.py:118
+#: ../gramps/gui/editors/filtereditor.py:595
+msgid "Note type:"
+msgstr "Tipo nota:"
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:55
+msgid "Objects with notes with the particular type"
+msgstr "Oggetti con note di un tipo particolare"
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:56
+#: ../gramps/gen/filters/rules/note/_hastype.py:57
+msgid "Matches notes with the particular type "
+msgstr "Estrae le note di un particolare tipo "
+
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:51
+#: ../gramps/gui/editors/filtereditor.py:550
+msgid "Reference count must be:"
+msgstr "Il totale dei riferimenti deve essere:"
+
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:51
+#: ../gramps/gui/editors/filtereditor.py:548
+msgid "Reference count:"
+msgstr "Totale riferimenti:"
+
+#: ../gramps/gen/filters/rules/_hassourceofbase.py:54
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:46
+#: ../gramps/gui/editors/filtereditor.py:558
+msgid "Source ID:"
+msgstr "ID fonte:"
+
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:66
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:148
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:48
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:51
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:55
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:55
+#: ../gramps/gui/editors/filtereditor.py:560
+msgid "Filter name:"
+msgstr "Nome filtro:"
+
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:81
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:86
+#, python-format
+msgid "Can't find filter %s in the defined custom filters"
+msgstr "Impossibile trovare il filtro %s nei filtri personalizzati definiti"
+
+#: ../gramps/gen/filters/rules/_matchessourcefilterbase.py:56
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:57
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:49
+#: ../gramps/gui/editors/filtereditor.py:571
+msgid "Source filter name:"
+msgstr "Nome filtro fonti:"
+
+#: ../gramps/gen/filters/rules/_rule.py:67
+msgid "Miscellaneous filters"
+msgstr "Altri filtri"
+
+#: ../gramps/gen/filters/rules/_rule.py:68 ../gramps/gui/glade/rule.glade:933
+#: ../gramps/plugins/view/geoclose.py:667
+#: ../gramps/plugins/view/geofamclose.py:837
+#: ../gramps/plugins/view/geofamily.py:552
+#: ../gramps/plugins/view/geomoves.py:729
+#: ../gramps/plugins/view/geoperson.py:597
+msgid "No description"
+msgstr "Nessuna descrizione"
+
+#: ../gramps/gen/filters/rules/_rule.py:111
+msgid "The filter definition contains a loop."
+msgstr "La definizione del filtro contiene un ciclo."
+
+#: ../gramps/gen/filters/rules/_rule.py:113
+msgid "One rule references another which eventually references the first."
+msgstr ""
+"Una regola fa rifermento ad un altra che eventualmente fa riferimento alla "
+"prima."
+
+#: ../gramps/gen/filters/rules/citation/_allcitations.py:46
+msgid "Every citation"
+msgstr "Ogni citazione"
+
+#: ../gramps/gen/filters/rules/citation/_allcitations.py:47
+msgid "Matches every citation in the database"
+msgstr "Estrae tutte le citazioni nel database"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:46
+#: ../gramps/gen/filters/rules/event/_changedsince.py:47
+#: ../gramps/gen/filters/rules/family/_changedsince.py:47
+#: ../gramps/gen/filters/rules/media/_changedsince.py:45
+#: ../gramps/gen/filters/rules/note/_changedsince.py:47
+#: ../gramps/gen/filters/rules/person/_changedsince.py:47
+#: ../gramps/gen/filters/rules/place/_changedsince.py:47
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:47
+#: ../gramps/gen/filters/rules/source/_changedsince.py:47
+msgid "Changed after:"
+msgstr "Modificato dopo:"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:46
+#: ../gramps/gen/filters/rules/event/_changedsince.py:47
+#: ../gramps/gen/filters/rules/family/_changedsince.py:47
+#: ../gramps/gen/filters/rules/media/_changedsince.py:45
+#: ../gramps/gen/filters/rules/note/_changedsince.py:47
+#: ../gramps/gen/filters/rules/person/_changedsince.py:47
+#: ../gramps/gen/filters/rules/place/_changedsince.py:47
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:47
+#: ../gramps/gen/filters/rules/source/_changedsince.py:47
+msgid "but before:"
+msgstr "ma prima di:"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:47
+msgid "Citations changed after <date time>"
+msgstr "Citazioni modificate dopo <data ora>"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:49
+msgid ""
+"Matches citation records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Estrae informazioni della citazione modificate dopo una specifica data/ora "
+"(aaaa-mm-gg oo:mm:ss), o in un intervallo se è indicata un'ulteriore data/"
+"ora."
+
+#: ../gramps/gen/filters/rules/citation/_citationprivate.py:44
+msgid "Citations marked private"
+msgstr "Citazioni marcate come private"
+
+#: ../gramps/gen/filters/rules/citation/_citationprivate.py:45
+msgid "Matches citations that are indicated as private"
+msgstr "Estrae le citazioni che sono indicate come private"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:46
+msgid "Citation attribute:"
+msgstr "Attributo citazione:"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:46
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:53
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:46
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:46
+msgid "Value:"
+msgstr "Valore:"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:47
+msgid "Citations with the attribute <attribute>"
+msgstr "Citazioni con attributo <attributo>"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:48
+msgid "Matches citations with the attribute of a particular value"
+msgstr "Estrae le citazioni con uno specifico valore per un certo attributo"
+
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:45
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:44
+#: ../gramps/gui/editors/filtereditor.py:622
+msgid "Confidence level:"
+msgstr "Livello di confidenza:"
+
+#: ../gramps/gen/filters/rules/citation/_hasgallery.py:46
+msgid "Citations with <count> media"
+msgstr "Citazioni con <totale> oggetti multimediali"
+
+#: ../gramps/gen/filters/rules/citation/_hasgallery.py:47
+msgid "Matches citations with a certain number of items in the gallery"
+msgstr "Estrae le citazioni con certo numero di elementi nella galleria"
+
+#: ../gramps/gen/filters/rules/citation/_hasidof.py:47
+msgid "Citation with <Id>"
+msgstr "Citazioni con <Id>"
+
+#: ../gramps/gen/filters/rules/citation/_hasidof.py:48
+msgid "Matches a citation with a specified Gramps ID"
+msgstr "Estrae le citazioni con un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/citation/_hasnote.py:47
+msgid "Citations having <count> notes"
+msgstr "Citazioni con <totale> note"
+
+#: ../gramps/gen/filters/rules/citation/_hasnote.py:48
+msgid "Matches citations having a certain number of notes"
+msgstr "Estrae le citazioni con un certo numero di note"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotematchingsubstringof.py:44
+msgid "Citations having notes containing <substring>"
+msgstr "Citazioni con note contenenti <sottostringa>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotematchingsubstringof.py:46
+msgid "Matches citations whose notes contain text matching a substring"
+msgstr ""
+"Estrae le citazioni le cui note contengono testo corrispondente ad una "
+"sottostringa"
+
+#: ../gramps/gen/filters/rules/citation/_hasnoteregexp.py:42
+msgid "Citations having notes containing <text>"
+msgstr "Citazioni con note contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnoteregexp.py:44
+msgid ""
+"Matches citations whose notes contain text matching a regular expression"
+msgstr ""
+"Estrae le citazioni le cui note contengono testo corrispondente ad "
+"un'espressione regolare"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:47
+msgid "Citations with a note of type <type>"
+msgstr "Citazioni con una nota di tipo <tipo>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:48
+msgid "Matches citations with a note of the specified type"
+msgstr "Estrae le citazioni con una nota del tipo specificato"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:49
+msgid "Note filters"
+msgstr "Filtri note"
+
+#: ../gramps/gen/filters/rules/citation/_hasreferencecountof.py:44
+msgid "Citations with a reference count of <count>"
+msgstr "Citazioni con un numero di riferimenti pari a <totale>"
+
+#: ../gramps/gen/filters/rules/citation/_hasreferencecountof.py:45
+msgid "Matches citations with a certain reference count"
+msgstr "Estrae le citazioni con un certo numero di riferimenti"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/mergedata.glade:847
+#: ../gramps/gui/glade/mergedata.glade:862
+#: ../gramps/gui/glade/mergesource.glade:270
+#: ../gramps/gui/glade/mergesource.glade:285
+msgid "Abbreviation:"
+msgstr "Abbreviazione:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/editcitation.glade:396
+#: ../gramps/gui/glade/mergedata.glade:816
+#: ../gramps/gui/glade/mergedata.glade:831
+#: ../gramps/gui/glade/mergesource.glade:239
+#: ../gramps/gui/glade/mergesource.glade:254
+#: ../gramps/gui/glade/plugins.glade:206
+msgid "Author:"
+msgstr "Autore:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/mergedata.glade:878
+#: ../gramps/gui/glade/mergedata.glade:893
+#: ../gramps/gui/glade/mergesource.glade:301
+#: ../gramps/gui/glade/mergesource.glade:316
+msgid "Publication:"
+msgstr "Pubblicazione:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:55
+#: ../gramps/gen/filters/rules/place/_hasplace.py:58
+#: ../gramps/gen/filters/rules/place/_hastitle.py:57
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/editplaceref.glade:220
+#: ../gramps/gui/glade/mergedata.glade:785
+#: ../gramps/gui/glade/mergedata.glade:800
+#: ../gramps/gui/glade/mergemedia.glade:208
+#: ../gramps/gui/glade/mergemedia.glade:223
+#: ../gramps/gui/glade/mergeplace.glade:206
+#: ../gramps/gui/glade/mergeplace.glade:221
+#: ../gramps/gui/glade/mergesource.glade:208
+#: ../gramps/gui/glade/mergesource.glade:223
+msgid "Title:"
+msgstr "Titolo:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:59
+#: ../gramps/gen/filters/rules/source/_hassource.py:50
+msgid "Sources matching parameters"
+msgstr "Fonti che corrispondono a parametri"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:60
+msgid "Matches citations with a source of a particular value"
+msgstr "Estrae le citazioni con una fonte avente uno specifico valore"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:61
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:57
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:66
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:62
+msgid "Source filters"
+msgstr "Filtri fonti"
+
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:55
+msgid "Citation with Source <Id>"
+msgstr "Citazioni con fonte <Id>"
+
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:56
+msgid "Matches a citation with a source with a specified Gramps ID"
+msgstr "Estrae le citazioni con fonte avente un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:61
+msgid "Citations having source notes containing <text>"
+msgstr "Citazioni con note fonte contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:63
+msgid ""
+"Matches citations whose source notes contain a substring or match a regular "
+"expression"
+msgstr ""
+"Estrae le citazioni le cui note fonte contengono una sotto-stringa o "
+"corrispondono ad un'espressione regolare"
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:50
+#: ../gramps/gen/filters/rules/event/_hastag.py:50
+#: ../gramps/gen/filters/rules/family/_hastag.py:50
+#: ../gramps/gen/filters/rules/media/_hastag.py:50
+#: ../gramps/gen/filters/rules/note/_hastag.py:50
+#: ../gramps/gen/filters/rules/person/_hastag.py:50
+#: ../gramps/gen/filters/rules/place/_hastag.py:50
+#: ../gramps/gen/filters/rules/repository/_hastag.py:50
+#: ../gramps/gen/filters/rules/source/_hastag.py:50
+#: ../gramps/gui/editors/filtereditor.py:616
+msgid "Tag:"
+msgstr "Etichetta:"
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:51
+msgid "Citations with the <tag>"
+msgstr "Citazioni con <etichetta>"
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:52
+msgid "Matches citations with the particular tag"
+msgstr "Estrae le citazioni con una particolare etichetta"
+
+#: ../gramps/gen/filters/rules/citation/_matchesfilter.py:46
+msgid "Citations matching the <filter>"
+msgstr "Citazioni corrispondenti al <filtro>"
+
+#: ../gramps/gen/filters/rules/citation/_matchesfilter.py:47
+msgid "Matches citations matched by the specified filter name"
+msgstr "Estrae le citazioni che corrispondono al filtro indicato"
+
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:52
+msgid "Citations with Volume/Page containing <text>"
+msgstr "Citazioni con volume/pagina contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:54
+msgid "Matches citations whose Volume/Page contains a certain substring"
+msgstr ""
+"Estrae le citazioni il cui volume/pagina contiene una certa sotto-stringa"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:55
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:52
+#: ../gramps/gui/editors/filtereditor.py:573
+msgid "Repository filter name:"
+msgstr "Nome filtro depositi:"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:57
+msgid ""
+"Citations with a source with a repository reference matching the <repository "
+"filter>"
+msgstr ""
+"Citazioni con fonte con un riferimento a deposito che corrisponde al <filtro "
+"deposito>"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:61
+msgid ""
+"Matches citations with sources with a repository reference that match a "
+"certain repository filter"
+msgstr ""
+"Estrae le citazioni con fonti con riferimenti a depiositi corrispondenti ad "
+"un certo filtro depositi"
+
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:58
+msgid "Citations with source matching the <source filter>"
+msgstr "Citazioni con fonti che corrispondono al <filtro fonti>"
+
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:60
+msgid ""
+"Matches citations with sources that match the specified source filter name"
+msgstr ""
+"Estrae le citazioni le cui fonti corrispondono al filtro di fonti indicato"
+
+#: ../gramps/gen/filters/rules/citation/_regexpidof.py:49
+msgid "Citations with Id containing <text>"
+msgstr "Citazioni con ID contenente <testo>"
+
+#: ../gramps/gen/filters/rules/citation/_regexpidof.py:51
+msgid "Matches citations whose Gramps ID matches the regular expression"
+msgstr ""
+"Estrae le citazioni il cui ID Gramps corrisponde all'espressione regolare"
+
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:57
+msgid "Citations with Source Id containing <text>"
+msgstr "Citazioni con ID fonte contenente <testo>"
+
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:59
+msgid ""
+"Matches citations whose source has a Gramps ID that matches the regular "
+"expression"
+msgstr ""
+"Estrae le citazioni la cui fonte ha un ID Gramps corrisponde all'espressione "
+"regolare"
+
+#: ../gramps/gen/filters/rules/event/_allevents.py:45
+msgid "Every event"
+msgstr "Tutti gli eventi"
+
+#: ../gramps/gen/filters/rules/event/_allevents.py:46
+msgid "Matches every event in the database"
+msgstr "Estrae tutti gli eventi nel database"
+
+#: ../gramps/gen/filters/rules/event/_changedsince.py:48
+msgid "Events changed after <date time>"
+msgstr "Eventi modificati dopo <data ora>"
+
+#: ../gramps/gen/filters/rules/event/_changedsince.py:50
+msgid ""
+"Matches event records changed after a specified date/time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date/time is given."
+msgstr ""
+"Estrae gli eventi le cui informazioni sono state modificate dopo una "
+"specifica data/ora (aaaa-mm-gg oo:mm:ss), o in un intervallo se è indicata "
+"un'ulteriore data/ora."
+
+#: ../gramps/gen/filters/rules/event/_eventprivate.py:43
+msgid "Events marked private"
+msgstr "Eventi marcati come privati"
+
+#: ../gramps/gen/filters/rules/event/_eventprivate.py:44
+msgid "Matches events that are indicated as private"
+msgstr "Estrae gli eventi che sono indicati come privati"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:115
+#: ../gramps/gui/editors/filtereditor.py:589
+msgid "Event attribute:"
+msgstr "Attributo evento:"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:46
+msgid "Events with the attribute <attribute>"
+msgstr "Eventi con attributo <attributo>"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:47
+msgid "Matches events with the event attribute of a particular value"
+msgstr ""
+"Estrae gli eventi con uno specifico valore per un certo attributo evento"
+
+#: ../gramps/gen/filters/rules/event/_hascitation.py:51
+msgid "Events with the <citation>"
+msgstr "Evento con la <citazione>"
+
+#: ../gramps/gen/filters/rules/event/_hascitation.py:52
+msgid "Matches events with a citation of a particular value"
+msgstr "Estrae gli eventi con una citazione avente uno specifico valore"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:53
+#: ../gramps/gen/filters/rules/family/_hasevent.py:61
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:59
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/glade/mergeevent.glade:301
+#: ../gramps/gui/glade/mergeevent.glade:316
+msgid "Description:"
+msgstr "Descrizione:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:50
+#: ../gramps/gen/filters/rules/event/_hastype.py:55
+#: ../gramps/gen/filters/rules/person/_iswitness.py:55
+#: ../gramps/gui/editors/filtereditor.py:112
+#: ../gramps/gui/editors/filtereditor.py:580
+msgid "Event type:"
+msgstr "Tipo evento:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:52
+#: ../gramps/gen/filters/rules/family/_hasevent.py:60
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:58
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/editors/filtereditor.py:546
+#: ../gramps/gui/glade/mergeevent.glade:270
+#: ../gramps/gui/glade/mergeevent.glade:285
+msgid "Place:"
+msgstr "Luogo:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:58
+msgid "Events with <data>"
+msgstr "Evento con <dati>"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:59
+msgid "Matches events with data of a particular value"
+msgstr "Estrae gli eventi con specifici dati"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:48
+#: ../gramps/gui/editors/filtereditor.py:629
+msgid "Day of Week:"
+msgstr "Giorno della settimana:"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:49
+msgid "Events occurring on a particular day of the week"
+msgstr "Eventi che accandono in un giorno della settimana in particolare"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:50
+msgid "Matches events occurring on a particular day of the week"
+msgstr ""
+"Estrae gli eventi che accadono in un particolare giorno della settimana"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:54
+#: ../gramps/gen/filters/rules/person/_hasevent.py:60
+msgid "Main Participants:"
+msgstr "Partecipanti principali:"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:56
+msgid "Events matching parameters"
+msgstr "Eventi che corrispondono a parametri"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:57
+msgid "Matches events with particular parameters"
+msgstr "Estrae gli eventi con particolari parametri"
+
+#: ../gramps/gen/filters/rules/event/_hasgallery.py:46
+msgid "Events with <count> media"
+msgstr "Eventi con <totale> oggetti multimediali"
+
+#: ../gramps/gen/filters/rules/event/_hasgallery.py:47
+msgid "Matches events with a certain number of items in the gallery"
+msgstr "Estrae gli eventi con un certo numero di elementi nella galleria"
+
+#: ../gramps/gen/filters/rules/event/_hasidof.py:46
+msgid "Event with <Id>"
+msgstr "Evento con <Id>"
+
+#: ../gramps/gen/filters/rules/event/_hasidof.py:47
+msgid "Matches an event with a specified Gramps ID"
+msgstr "Estrae l'evento con un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/event/_hasnote.py:46
+msgid "Events having <count> notes"
+msgstr "Eventi con <totale> note"
+
+#: ../gramps/gen/filters/rules/event/_hasnote.py:47
+msgid "Matches events having a certain number of notes"
+msgstr "Estrae gli eventi con un certo numero di note"
+
+#: ../gramps/gen/filters/rules/event/_hasnotematchingsubstringof.py:43
+msgid "Events having notes containing <substring>"
+msgstr "Eventi con note contenenti <sottostringa>"
+
+#: ../gramps/gen/filters/rules/event/_hasnotematchingsubstringof.py:44
+msgid "Matches events whose notes contain text matching a substring"
+msgstr ""
+"Estrae gli eventi le cui note contengono testo corrispondente ad una "
+"sottostringa"
+
+#: ../gramps/gen/filters/rules/event/_hasnoteregexp.py:41
+msgid "Events having notes containing <text>"
+msgstr "Eventi con note contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/event/_hasnoteregexp.py:43
+msgid "Matches events whose notes contain text matching a regular expression"
+msgstr ""
+"Estrae gli eventi le cui note contengono testo corrispondente ad "
+"un'espressione regolare"
+
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:47
+msgid "Events with a note of type <type>"
+msgstr "Evento con una nota di tipo <tipo>"
+
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:48
+msgid "Matches events with a note of the specified type"
+msgstr "Estrae gli eventi con una nota del tipo specificato"
+
+#: ../gramps/gen/filters/rules/event/_hasreferencecountof.py:43
+msgid "Events with a reference count of <count>"
+msgstr "Eventi con un numero di riferimenti pari a <totale>"
+
+#: ../gramps/gen/filters/rules/event/_hasreferencecountof.py:44
+msgid "Matches events with a certain reference count"
+msgstr "Estrae gli eventi con un certo numero di riferimenti"
+
+#: ../gramps/gen/filters/rules/event/_hassourcecount.py:45
+msgid "Events with <count> sources"
+msgstr "Eventi con <totale> fonti"
+
+#: ../gramps/gen/filters/rules/event/_hassourcecount.py:46
+msgid "Matches events with a certain number of sources connected to it"
+msgstr "Estrae gli eventi con un certo numero di fonti connesse ad essi"
+
+#: ../gramps/gen/filters/rules/event/_hastag.py:51
+msgid "Events with the <tag>"
+msgstr "Evento con <etichetta>"
+
+#: ../gramps/gen/filters/rules/event/_hastag.py:52
+msgid "Matches events with the particular tag"
+msgstr "Estrae gli eventi con una particolare etichetta"
+
+#: ../gramps/gen/filters/rules/event/_hastype.py:56
+msgid "Events with the particular type"
+msgstr "Eventi di un particolare tipo"
+
+#: ../gramps/gen/filters/rules/event/_hastype.py:57
+msgid "Matches events with the particular type "
+msgstr "Estrae gli eventi di un particolare tipo "
+
+#: ../gramps/gen/filters/rules/event/_matchesfilter.py:45
+msgid "Events matching the <filter>"
+msgstr "Eventi corrispondenti al <filtro>"
+
+#: ../gramps/gen/filters/rules/event/_matchesfilter.py:46
+msgid "Matches events matched by the specified filter name"
+msgstr "Estrae gli eventi che corrispondono al filtro indicato"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:59
+#: ../gramps/gui/editors/filtereditor.py:612
+msgid "Include Family events:"
+msgstr "Includere eventi familiari:"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:59
+#: ../gramps/gui/editors/filtereditor.py:565
+msgid "Person filter name:"
+msgstr "Nome filtro persona:"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:60
+msgid "Events of persons matching the <person filter>"
+msgstr "Eventi di persone che corrispondono al <filtro persona>"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:62
+msgid "Matches events of persons matched by the specified person filter name"
+msgstr ""
+"Estrae gli eventi di persone che corrispondono al filtro di persone indicato"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:58
+#: ../gramps/gui/editors/filtereditor.py:575
+msgid "Place filter name:"
+msgstr "Nome filtro luoghi:"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:59
+msgid "Events of places matching the <place filter>"
+msgstr "Eventi di luoghi che corrispondono al <filtro luogo>"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:61
+msgid ""
+"Matches events that occurred at places that match the specified place filter "
+"name"
+msgstr ""
+"Estrae gli eventi accaduti in un posto che corrisponde al filtro di nomi di "
+"luoghi indicato"
+
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:46
+msgid "Events with at least one direct source >= <confidence level>"
+msgstr "Eventi con almeno una fonte diretta >= <livello di confidenza>"
+
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:48
+msgid "Matches events with at least one direct source with confidence level(s)"
+msgstr ""
+"Estrae gli eventi con almeno una fonte diretta avente un certo livello di "
+"confidenza"
+
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:50
+msgid "Events with source matching the <source filter>"
+msgstr "Eventi con fonti che corrispondono al <filtro fonti>"
+
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:52
+msgid "Matches events with sources that match the specified source filter name"
+msgstr ""
+"Estrae gli eventi le cui fonti corrispondono al filtro di fonti indicato"
+
+#: ../gramps/gen/filters/rules/event/_regexpidof.py:48
+msgid "Events with Id containing <text>"
+msgstr "Eventi con Id contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/event/_regexpidof.py:49
+msgid "Matches events whose Gramps ID matches the regular expression"
+msgstr ""
+"Estrae gli eventi il cui ID Gramps corrisponde all'espressione regolare"
+
+#: ../gramps/gen/filters/rules/family/_allfamilies.py:45
+#: ../gramps/gen/plug/report/utils.py:413
+msgid "Every family"
+msgstr "Tutte le famiglie"
+
+#: ../gramps/gen/filters/rules/family/_allfamilies.py:46
+msgid "Matches every family in the database"
+msgstr "Estrae tutte le famiglie nel database"
+
+#: ../gramps/gen/filters/rules/family/_changedsince.py:48
+msgid "Families changed after <date time>"
+msgstr "Famiglie modificate dopo <data ora>"
+
+#: ../gramps/gen/filters/rules/family/_changedsince.py:50
+msgid ""
+"Matches family records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Estrae le famiglie le cui informazioni sono state modificate dopo una "
+"specifica data/ora (aaaa-mm-gg oo:mm:ss), o in un intervallo se è indicata "
+"un'ulteriore data/ora."
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:53
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:53
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:53
+msgid "Person ID:"
+msgstr "ID persona:"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:54
+msgid "Families having child with Id containing <text>"
+msgstr "Famiglie con figli con Id contenent <testo>"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:55
+msgid "Matches families where child has a specified Gramps ID"
+msgstr "Estrae le famiglie dove un figlio ha un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:56
+#: ../gramps/gen/filters/rules/family/_hastwins.py:57
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:58
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:57
+msgid "Child filters"
+msgstr "Filtri figlio/a"
+
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:54
+msgid "Families with child with the <name>"
+msgstr "Famiglie con figlio/a avente <nome>"
+
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:55
+msgid "Matches families where child has a specified (partial) name"
+msgstr ""
+"Estrae le famiglie dove un figlio ha un nome specificato (parziale o meno)"
+
+#: ../gramps/gen/filters/rules/family/_familyprivate.py:43
+msgid "Families marked private"
+msgstr "Famiglie marcate come private"
+
+#: ../gramps/gen/filters/rules/family/_familyprivate.py:44
+msgid "Matches families that are indicated as private"
+msgstr "Estrae le famiglie che sono indicate come private"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:54
+msgid "Families having father with Id containing <text>"
+msgstr "Famiglie con padre con Id contenente <testo>"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:55
+msgid "Matches families whose father has a specified Gramps ID"
+msgstr "Estrae le famiglie il cui padre ha un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:55
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:58
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:55
+msgid "Father filters"
+msgstr "Filtri padre"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:53
+msgid "Families with father with the <name>"
+msgstr "Famiglie con padre avente <nome>"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:54
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:54
+msgid "Matches families whose father has a specified (partial) name"
+msgstr ""
+"Estrae le famiglie dove il padre ha un nome specificato (parziale o meno)"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:53
+#: ../gramps/gui/editors/filtereditor.py:114
+#: ../gramps/gui/editors/filtereditor.py:587
+msgid "Family attribute:"
+msgstr "Attributo famiglia:"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:46
+msgid "Families with the family <attribute>"
+msgstr "Famiglie che possiedono l'<attributo> familiare"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:48
+msgid "Matches families with the family attribute of a particular value"
+msgstr ""
+"Estrae le famiglie che possiedono un attributo familiare con uno specifico "
+"valore"
+
+#: ../gramps/gen/filters/rules/family/_hascitation.py:51
+msgid "Families with the <citation>"
+msgstr "Famiglie con <citazione>"
+
+#: ../gramps/gen/filters/rules/family/_hascitation.py:52
+msgid "Matches families with a citation of a particular value"
+msgstr "Estrae le famiglie con una citazione avente uno specifico valore"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:58
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/editors/filtereditor.py:111
+#: ../gramps/gui/editors/filtereditor.py:582
+msgid "Family event:"
+msgstr "Evento familiare:"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:62
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:95
+#: ../gramps/gui/selectors/selectevent.py:67
+#: ../gramps/plugins/gramplet/events.py:108
+#: ../gramps/plugins/view/eventview.py:88
+msgid "Main Participants"
+msgstr "Partecipanti principali"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:64
+msgid "Families with the <event>"
+msgstr "Famiglie con <evento>"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:65
+msgid "Matches families with an event of a particular value"
+msgstr "Estrae le famiglie con un evento avente uno specifico valore"
+
+#: ../gramps/gen/filters/rules/family/_hasgallery.py:46
+msgid "Families with <count> media"
+msgstr "Famiglie con <totale> oggetti multimediali"
+
+#: ../gramps/gen/filters/rules/family/_hasgallery.py:47
+msgid "Matches families with a certain number of items in the gallery"
+msgstr "Estrae le famiglie con certo numero di elementi nella galleria"
+
+#: ../gramps/gen/filters/rules/family/_hasidof.py:46
+msgid "Family with <Id>"
+msgstr "Famiglia con <Id>"
+
+#: ../gramps/gen/filters/rules/family/_hasidof.py:47
+msgid "Matches a family with a specified Gramps ID"
+msgstr "Estrae la famiglia con un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/family/_haslds.py:49
+msgid "Families with <count> LDS events"
+msgstr "Famiglie con <totale> eventi LDS"
+
+#: ../gramps/gen/filters/rules/family/_haslds.py:50
+msgid "Matches families with a certain number of LDS events"
+msgstr "Estrae le famiglie con un certo numero di eventi LDS"
+
+#: ../gramps/gen/filters/rules/family/_hasnote.py:46
+msgid "Families having <count> notes"
+msgstr "Famiglie con <totale> note"
+
+#: ../gramps/gen/filters/rules/family/_hasnote.py:47
+msgid "Matches families having a certain number notes"
+msgstr "Estrae le famiglie con un certo numero di note"
+
+#: ../gramps/gen/filters/rules/family/_hasnotematchingsubstringof.py:43
+msgid "Families having notes containing <substring>"
+msgstr "Famiglie con note contenenti <sottostringa>"
+
+#: ../gramps/gen/filters/rules/family/_hasnotematchingsubstringof.py:44
+msgid "Matches families whose notes contain text matching a substring"
+msgstr ""
+"Estrae le famiglie le cui note contengono testo corrispondente ad una "
+"sottostringa"
+
+#: ../gramps/gen/filters/rules/family/_hasnoteregexp.py:41
+msgid "Families having notes containing <text>"
+msgstr "Famiglie con note contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/family/_hasnoteregexp.py:43
+msgid "Matches families whose notes contain text matching a regular expression"
+msgstr ""
+"Estrae le famiglie le cui note contengono testo corrispondente ad "
+"un'espressione regolare"
+
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:47
+msgid "Families with a note of type <type>"
+msgstr "Famiglie con una nota di tipo <tipo>"
+
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:48
+msgid "Matches families with a note of the specified type"
+msgstr "Estrae le famiglie con una nota del tipo specificato"
+
+#: ../gramps/gen/filters/rules/family/_hasreferencecountof.py:43
+msgid "Families with a reference count of <count>"
+msgstr "Famiglie con un numero di riferimenti pari a <totale>"
+
+#: ../gramps/gen/filters/rules/family/_hasreferencecountof.py:44
+msgid "Matches family objects with a certain reference count"
+msgstr "Estrae le famiglie con un certo numero di riferimenti"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:55
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:57
+#: ../gramps/gui/editors/filtereditor.py:117
+#: ../gramps/gui/editors/filtereditor.py:593
+msgid "Relationship type:"
+msgstr "Tipo relazione:"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:56
+msgid "Families with the relationship type"
+msgstr "Famiglie con un tipo di relazione"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:57
+msgid "Matches families with the relationship type of a particular value"
+msgstr "Estrae le famiglie con un particolare tipo di relazione"
+
+#: ../gramps/gen/filters/rules/family/_hassourcecount.py:46
+msgid "Families with <count> sources"
+msgstr "Famiglie con <totale> fonti"
+
+#: ../gramps/gen/filters/rules/family/_hassourcecount.py:47
+msgid "Matches families with a certain number of sources connected to it"
+msgstr "Estrae le famiglie con un certo numero di fonti connesse ad esse"
+
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:47
+msgid "Families with the <source>"
+msgstr "Famiglie con <fonte>"
+
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:49
+msgid "Matches families who have a particular source"
+msgstr "Estrae le famiglie a cui è associata una specifica fonte"
+
+#: ../gramps/gen/filters/rules/family/_hastag.py:51
+msgid "Families with the <tag>"
+msgstr "Famiglie con <etichetta>"
+
+#: ../gramps/gen/filters/rules/family/_hastag.py:52
+msgid "Matches families with the particular tag"
+msgstr "Estrae le famiglie con una particolare etichetta"
+
+#: ../gramps/gen/filters/rules/family/_hastwins.py:55
+msgid "Families with twins"
+msgstr "Famiglie con gemelli"
+
+#: ../gramps/gen/filters/rules/family/_hastwins.py:56
+msgid "Matches families with twins"
+msgstr "Estrae le famiglie con gemelli"
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:62
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:62
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:55
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:61
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:56
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:57
+#: ../gramps/gui/editors/filtereditor.py:606
+msgid "Inclusive:"
+msgstr "Inclusivo:"
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:63
+msgid "Ancestor families of <family>"
+msgstr "Famiglie ascendenti di <famiglia>"
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:65
+msgid "Matches ancestor families of the specified family"
+msgstr "Estrae le famiglie ascendenti della famiglia specificata"
+
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:54
+msgid "Bookmarked families"
+msgstr "Famiglie nei segnalibri"
+
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:56
+msgid "Matches the families on the bookmark list"
+msgstr "Estrae le famiglie presenti nei segnalibri"
+
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:63
+msgid "Descendant families of <family>"
+msgstr "Famiglie discendenti da <famiglia>"
+
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:65
+msgid "Matches descendant families of the specified family"
+msgstr "Estrae tutte le famiglie discendenti della famiglia specificata"
+
+#: ../gramps/gen/filters/rules/family/_matchesfilter.py:45
+msgid "Families matching the <filter>"
+msgstr "Famiglie corrispondenti al <filtro>"
+
+#: ../gramps/gen/filters/rules/family/_matchesfilter.py:46
+msgid "Matches families matched by the specified filter name"
+msgstr "Estrae le famiglie che corrispondono al filtro indicato"
+
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:45
+msgid "Families with at least one direct source >= <confidence level>"
+msgstr "Famiglie con almeno una fonte diretta >= <livello di confidenza>"
+
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:47
+msgid ""
+"Matches families with at least one direct source with confidence level(s)"
+msgstr ""
+"Estrae le famiglie con almeno una fonte diretta avente un certo livello di "
+"confidenza"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:54
+msgid "Families having mother with Id containing <text>"
+msgstr "Famiglie con madre con Id contenente <testo>"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:55
+msgid "Matches families whose mother has a specified Gramps ID"
+msgstr "Estrae le famiglie la cui madre ha un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:55
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:58
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:55
+msgid "Mother filters"
+msgstr "Filtri madre"
+
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:53
+msgid "Families with mother with the <name>"
+msgstr "Famiglie con madre avente <nome>"
+
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:54
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:54
+msgid "Matches families whose mother has a specified (partial) name"
+msgstr ""
+"Estrae le famiglie dove la madre ha un nome specificato (parziale o meno)"
+
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:53
+msgid "Families with child matching the <regex_name>"
+msgstr "Famiglie con figli corrispondenti a <espressione_regolare_nome>"
+
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:55
+msgid ""
+"Matches families where some child has a name that matches a specified "
+"regular expression"
+msgstr ""
+"Estrae le famiglie in cui un qualche figlio ha un nome corrispondente ad "
+"un'espressione regolare specificata"
+
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:53
+msgid "Families with father matching the <regex_name>"
+msgstr "Famiglie con padre corrispondente a <espressione_regolare_nome>"
+
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:55
+msgid ""
+"Matches families whose father has a name matching a specified regular "
+"expression"
+msgstr ""
+"Estrae le famiglie il cui padre ha un nome corrispondente ad un'espressione "
+"regolare specificata"
+
+#: ../gramps/gen/filters/rules/family/_regexpidof.py:48
+msgid "Families with Id containing <text>"
+msgstr "Famiglie con ID contenente <testo>"
+
+#: ../gramps/gen/filters/rules/family/_regexpidof.py:50
+msgid "Matches families whose Gramps ID matches the regular expression"
+msgstr ""
+"Estrae le famiglie il cui ID Gramps corrisponde all'espressione regolare"
+
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:53
+msgid "Families with mother matching the <regex_name>"
+msgstr "Famiglie con madre corrispondente a <espressione_regolare_nome>"
+
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:55
+msgid ""
+"Matches families whose mother has a name matching a specified regular "
+"expression"
+msgstr ""
+"Estrae le famiglie la cui madre ha un nome corrispondente ad un'espressione "
+"regolare specificata"
+
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:53
+msgid "Families with any child matching the <name>"
+msgstr "Famiglie con un qualsiasi figlio corrispondente a <nome>"
+
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:55
+msgid "Matches families where any child has a specified (partial) name"
+msgstr ""
+"Estrae le famiglie dove qualsiasi figlio ha un nome specificato (parziale o "
+"meno)"
+
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:53
+msgid "Families with father matching the <name>"
+msgstr "Famiglie con padre corrispondente a <nome>"
+
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:53
+msgid "Families with mother matching the <name>"
+msgstr "Famiglie con madre corrispondente a <nome>"
+
+#: ../gramps/gen/filters/rules/media/_allmedia.py:45
+msgid "Every media object"
+msgstr "Tutti gli oggetti multimediali"
+
+#: ../gramps/gen/filters/rules/media/_allmedia.py:46
+msgid "Matches every media object in the database"
+msgstr "Estrae tutti gli oggetti multimediali nel database"
+
+#: ../gramps/gen/filters/rules/media/_changedsince.py:46
+msgid "Media objects changed after <date time>"
+msgstr "Oggetti multimediali modificati dopo <data ora>"
+
+#: ../gramps/gen/filters/rules/media/_changedsince.py:48
+msgid ""
+"Matches media objects changed after a specified date:time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date:time is given."
+msgstr ""
+"Estrae gli oggetti multimediali le cui informazioni sono state modificate "
+"dopo una specifica data:ora (aaaa-mm-gg oo:mm:ss), o in un intervallo se è "
+"indicata un'ulteriore data:ora."
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:116
+#: ../gramps/gui/editors/filtereditor.py:591
+msgid "Media attribute:"
+msgstr "Attributo multimediale:"
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:46
+msgid "Media objects with the attribute <attribute>"
+msgstr "Oggetti multimediali con <attributo>"
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:47
+msgid "Matches media objects with the attribute of a particular value"
+msgstr ""
+"Estrae gli oggetti multimediali con uno specifico valore per un certo "
+"attributo"
+
+#: ../gramps/gen/filters/rules/media/_hascitation.py:50
+msgid "Media with the <citation>"
+msgstr "Oggetto multimediale con <citazione>"
+
+#: ../gramps/gen/filters/rules/media/_hascitation.py:51
+msgid "Matches media with a citation of a particular value"
+msgstr ""
+"Estrae gli oggetti multimediali con una citazione avente uno specifico valore"
+
+#: ../gramps/gen/filters/rules/media/_hasidof.py:46
+msgid "Media object with <Id>"
+msgstr "Oggetto multimediale con <Id>"
+
+#: ../gramps/gen/filters/rules/media/_hasidof.py:47
+msgid "Matches a media object with a specified Gramps ID"
+msgstr "Estrae l'oggetto multimediale con un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:56
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:56
+#: ../gramps/gui/glade/editmediaref.glade:523
+#: ../gramps/gui/glade/editplace.glade:368
+#: ../gramps/gui/glade/editplaceref.glade:337
+#: ../gramps/gui/glade/mergeevent.glade:208
+#: ../gramps/gui/glade/mergeevent.glade:223
+#: ../gramps/gui/glade/mergenote.glade:239
+#: ../gramps/gui/glade/mergenote.glade:254
+#: ../gramps/gui/glade/mergeplace.glade:486
+#: ../gramps/gui/glade/mergeplace.glade:503
+#: ../gramps/gui/glade/mergerepository.glade:239
+#: ../gramps/gui/glade/mergerepository.glade:254
+msgid "Type:"
+msgstr "Tipo:"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:57
+#: ../gramps/gui/glade/mergemedia.glade:239
+#: ../gramps/gui/glade/mergemedia.glade:254 ../gramps/gui/viewmanager.py:1804
+msgid "Path:"
+msgstr "Percorso:"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:60
+msgid "Media objects matching parameters"
+msgstr "Oggetti multimediali che corrispondono a parametri"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:61
+msgid "Matches media objects with particular parameters"
+msgstr "Estrae gli oggetti multimediali con particolari parametri"
+
+#: ../gramps/gen/filters/rules/media/_hasnotematchingsubstringof.py:43
+msgid "Media objects having notes containing <substring>"
+msgstr "Oggetti multimediali con note contenenti <sottostringa>"
+
+#: ../gramps/gen/filters/rules/media/_hasnotematchingsubstringof.py:45
+msgid "Matches media objects whose notes contain text matching a substring"
+msgstr ""
+"Estrae gli oggetti multimediali le cui note contengono testo corrispondente "
+"ad una sottostringa"
+
+#: ../gramps/gen/filters/rules/media/_hasnoteregexp.py:41
+msgid "Media objects having notes containing <text>"
+msgstr "Oggetti multimediali con note contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/media/_hasnoteregexp.py:43
+msgid ""
+"Matches media objects whose notes contain text matching a regular expression"
+msgstr ""
+"Estrae gli oggetti multimediali le cui note contengono testo corrispondente "
+"ad un'espressione regolare"
+
+#: ../gramps/gen/filters/rules/media/_hasreferencecountof.py:43
+msgid "Media objects with a reference count of <count>"
+msgstr "Oggetti multimediali con un numero di riferimenti pari a <totale>"
+
+#: ../gramps/gen/filters/rules/media/_hasreferencecountof.py:44
+msgid "Matches media objects with a certain reference count"
+msgstr "Estrae gli oggetti multimediali con un certo numero di riferimenti"
+
+#: ../gramps/gen/filters/rules/media/_hassourcecount.py:46
+msgid "Media with <count> sources"
+msgstr "Oggetti multimediali con <totale> fonti"
+
+#: ../gramps/gen/filters/rules/media/_hassourcecount.py:47
+msgid "Matches media with a certain number of sources connected to it"
+msgstr ""
+"Estrae gli oggetti multimediali con un certo numero di fonti connesse ad essi"
+
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:47
+msgid "Media with the <source>"
+msgstr "Oggetti multimediali con <fonte>"
+
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:49
+msgid "Matches media who have a particular source"
+msgstr "Estrae gli oggetti multimediali a cui è associata una specifica fonte"
+
+#: ../gramps/gen/filters/rules/media/_hastag.py:51
+msgid "Media objects with the <tag>"
+msgstr "Oggetti multimediali con <etichetta>"
+
+#: ../gramps/gen/filters/rules/media/_hastag.py:52
+msgid "Matches media objects with the particular tag"
+msgstr "Estrae gli oggetti multimediali con una particolare etichetta"
+
+#: ../gramps/gen/filters/rules/media/_matchesfilter.py:45
+msgid "Media objects matching the <filter>"
+msgstr "Oggetti multimediali corrispondenti al <filtro>"
+
+#: ../gramps/gen/filters/rules/media/_matchesfilter.py:46
+msgid "Matches media objects matched by the specified filter name"
+msgstr "Estrae gli oggetti multimediali che corrispondono al filtro indicato"
+
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:45
+msgid "Media with a direct source >= <confidence level>"
+msgstr "Oggetti multimediali una fonte diretta >= <livello di confidenza>"
+
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:47
+msgid "Matches media with at least one direct source with confidence level(s)"
+msgstr ""
+"Estrae gli oggetti multimediali con almeno una fonte diretta avente un certo "
+"livello di confidenza"
+
+#: ../gramps/gen/filters/rules/media/_mediaprivate.py:43
+msgid "Media objects marked private"
+msgstr "Oggetti multimediali marcati come privati"
+
+#: ../gramps/gen/filters/rules/media/_mediaprivate.py:44
+msgid "Matches Media objects that are indicated as private"
+msgstr "Estrae gli oggetti multimediali che sono indicati come privati"
+
+#: ../gramps/gen/filters/rules/media/_regexpidof.py:48
+msgid "Media objects with Id containing <text>"
+msgstr "Oggetti multimediali con ID contenente <testo>"
+
+#: ../gramps/gen/filters/rules/media/_regexpidof.py:50
+msgid "Matches media objects whose Gramps ID matches the regular expression"
+msgstr ""
+"Estrae gli oggetti multimediali il cui ID Gramps corrisponde all'espressione "
+"regolare"
+
+#: ../gramps/gen/filters/rules/note/_allnotes.py:45
+msgid "Every note"
+msgstr "Tutte le note"
+
+#: ../gramps/gen/filters/rules/note/_allnotes.py:46
+msgid "Matches every note in the database"
+msgstr "Estrae tutte le note nel database"
+
+#: ../gramps/gen/filters/rules/note/_changedsince.py:48
+msgid "Notes changed after <date time>"
+msgstr "Note modificate dopo <data ora>"
+
+#: ../gramps/gen/filters/rules/note/_changedsince.py:50
+msgid ""
+"Matches note records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Estrae le note le cui informazioni sono state modificate dopo una specifica "
+"data/ora (aaaa-mm-gg oo:mm:ss), o in un intervallo se è indicata "
+"un'ulteriore data/ora."
+
+#: ../gramps/gen/filters/rules/note/_hasidof.py:46
+msgid "Note with <Id>"
+msgstr "Nota con <Id>"
+
+#: ../gramps/gen/filters/rules/note/_hasidof.py:47
+msgid "Matches a note with a specified Gramps ID"
+msgstr "Estrae la nota con un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/note/_hasnote.py:59
+msgid "Notes matching parameters"
+msgstr "Note che corrispondono a parametri"
+
+#: ../gramps/gen/filters/rules/note/_hasnote.py:60
+msgid "Matches Notes with particular parameters"
+msgstr "Estrae le note con particolari parametri"
+
+#: ../gramps/gen/filters/rules/note/_hasreferencecountof.py:43
+msgid "Notes with a reference count of <count>"
+msgstr "Note con un numero di riferimenti pari a <totale>"
+
+#: ../gramps/gen/filters/rules/note/_hasreferencecountof.py:44
+msgid "Matches notes with a certain reference count"
+msgstr "Estrae le note con un certo numero di riferimenti"
+
+#: ../gramps/gen/filters/rules/note/_hastag.py:51
+msgid "Notes with the <tag>"
+msgstr "Note con <etichetta>"
+
+#: ../gramps/gen/filters/rules/note/_hastag.py:52
+msgid "Matches notes with the particular tag"
+msgstr "Estrae le note con una particolare etichetta"
+
+#: ../gramps/gen/filters/rules/note/_hastype.py:56
+msgid "Notes with the particular type"
+msgstr "Note di un particolare tipo"
+
+#: ../gramps/gen/filters/rules/note/_matchesfilter.py:45
+msgid "Notes matching the <filter>"
+msgstr "Note corrispondenti al <filtro>"
+
+#: ../gramps/gen/filters/rules/note/_matchesfilter.py:46
+msgid "Matches notes matched by the specified filter name"
+msgstr "Estrae le note che corrispondono al filtro indicato"
+
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:52
+msgid "Notes containing <text>"
+msgstr "Note contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:54
+msgid "Matches notes that contain a substring or match a regular expression"
+msgstr ""
+"Estrae le note che contengono una sottostringa o del testo corrispondente ad "
+"un'espressione regolare"
+
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:53
+msgid "Notes containing <substring>"
+msgstr "Note contenenti <sottostringa>"
+
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:54
+msgid "Matches notes that contain text which matches a substring"
+msgstr "Estrae le note che contengono testo corrispondente ad una sottostringa"
+
+#: ../gramps/gen/filters/rules/note/_noteprivate.py:43
+msgid "Notes marked private"
+msgstr "Note marcate come private"
+
+#: ../gramps/gen/filters/rules/note/_noteprivate.py:44
+msgid "Matches notes that are indicated as private"
+msgstr "Estrae le note che sono indicate come private"
+
+#: ../gramps/gen/filters/rules/note/_regexpidof.py:48
+msgid "Notes with Id containing <text>"
+msgstr "Note con ID contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/note/_regexpidof.py:49
+msgid "Matches notes whose Gramps ID matches the regular expression"
+msgstr "Estrae le note il cui ID Gramps corrisponde all'espressione regolare"
+
+#: ../gramps/gen/filters/rules/person/_changedsince.py:48
+msgid "Persons changed after <date time>"
+msgstr "Persone modificate dopo <data ora>"
+
+#: ../gramps/gen/filters/rules/person/_changedsince.py:50
+msgid ""
+"Matches person records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Estrae le persone le cui informazioni sono state modificate dopo una "
+"specifica data/ora (aaaa-mm-gg oo:mm:ss), o in un intervallo se è indicata "
+"un'ulteriore data/ora."
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:149
+msgid "Relationship path between <person> and people matching <filter>"
+msgstr ""
+"Percorso delle relazioni fra le <persone> e le persone che corrispondono a "
+"<filtro>"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:150
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:57
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:58
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:63
+msgid "Relationship filters"
+msgstr "Filtri relazione"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:152
+msgid ""
+"Searches over the database starting from a specified person and returns "
+"everyone between that person and a set of target people specified with a "
+"filter.  This produces a set of relationship paths (including by marriage) "
+"between the specified person and the target people.  Each path is not "
+"necessarily the shortest path."
+msgstr ""
+"Cerca nel database a partire da una persona specificata e restituisce tutte "
+"le persone tra quella specificata ed un insieme di persone-obiettivo "
+"specificate con un filtro. In questo modo viene prodotto un insieme di "
+"percorsi di relazioni (incluse quelle per matrimonio) tra la persona "
+"specificata e le persone-obiettivo. Ogni percorso non è necessariamente "
+"quello più breve."
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:171
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:184
+msgid "Finding relationship paths"
+msgstr "Ricerca di percorsi di relazioni"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:172
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:72
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:79
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:69
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:68
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:79
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:69
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:68
+msgid "Retrieving all sub-filter matches"
+msgstr "Recupero di tutti i sotto-filtri di corrispondenza"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:185
+msgid "Evaluating people"
+msgstr "Valutazione persone"
+
+#: ../gramps/gen/filters/rules/person/_disconnected.py:53
+msgid "Disconnected people"
+msgstr "Persone senza nessi"
+
+#: ../gramps/gen/filters/rules/person/_disconnected.py:56
+msgid ""
+"Matches people that have no family relationships to any other person in the "
+"database"
+msgstr ""
+"Estrae le persone che non hanno alcuna relazione familiare con altre persone "
+"nel database"
+
+#: ../gramps/gen/filters/rules/person/_everyone.py:53
+#: ../gramps/gen/plug/_pluginreg.py:79
+msgid "Everyone"
+msgstr "Tutti"
+
+#: ../gramps/gen/filters/rules/person/_everyone.py:55
+msgid "Matches everyone in the database"
+msgstr "Estrae tutte le persone nel database"
+
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:51
+msgid "Families with incomplete events"
+msgstr "Famiglie con eventi incompleti"
+
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:53
+msgid "Matches people with missing date or place in an event of the family"
+msgstr "Estrae le persone con date o luoghi mancanti in un evento familiare"
+
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:58
+msgid "People with <count> addresses"
+msgstr "Persone con <totale> indirizzi"
+
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:59
+msgid "Matches people with a certain number of personal addresses"
+msgstr "Estrae le persone con un certo numero di indirizzi"
+
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:52
+msgid "People with an address containing <text>"
+msgstr "Persone con un indirizzo contenente <testo>"
+
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:54
+msgid "Matches people with a personal address containing the given text"
+msgstr ""
+"Estrae le persone con un indirizzo personale contenente uno specifico testo"
+
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:54
+msgid "People with an alternate name"
+msgstr "Persone con un nome alternativo"
+
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:55
+msgid "Matches people with an alternate name"
+msgstr "Estrae le persone con un nome alternativo"
+
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:58
+msgid "People with <count> associations"
+msgstr "Persone con <totale> associazioni"
+
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:59
+msgid "Matches people with a certain number of associations"
+msgstr "Estrae le persone con un certo numero di associazioni"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:113
+#: ../gramps/gui/editors/filtereditor.py:585
+msgid "Personal attribute:"
+msgstr "Attributo personale:"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:46
+msgid "People with the personal <attribute>"
+msgstr "Persone con <attributo> personale"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:48
+msgid "Matches people with the personal attribute of a particular value"
+msgstr ""
+"Estrae le persone che possiedono un attributo personale con uno specifico "
+"valore"
+
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:58
+msgid "People with the <birth data>"
+msgstr "Persone con <dati di nascita>"
+
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:59
+msgid "Matches people with birth data of a particular value"
+msgstr "Estrae le persone con dati di nascita aventi uno specifico valore"
+
+#: ../gramps/gen/filters/rules/person/_hascitation.py:50
+msgid "People with the <citation>"
+msgstr "Persone con <citazione>"
+
+#: ../gramps/gen/filters/rules/person/_hascitation.py:51
+msgid "Matches people with a citation of a particular value"
+msgstr "Estrae le persone con una citazione avente uno specifico valore"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:56
+msgid "People with a common ancestor with <person>"
+msgstr "Persone il cui ascendente comune è <persona>"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:57
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:53
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:57
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:64
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:59
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:58
+msgid "Ancestral filters"
+msgstr "Filtri ascendenza"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:59
+msgid "Matches people that have a common ancestor with a specified person"
+msgstr ""
+"Estrae le persone che possiedono un ascendente comune ad una persona "
+"specificata"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:49
+msgid "People with a common ancestor with <filter> match"
+msgstr "Ascendenti comuni con persone corrispondenti a <filtro>"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:51
+msgid ""
+"Matches people that have a common ancestor with anybody matched by a filter"
+msgstr ""
+"Estrae le persone che possiedono un ascendente comune a qualcuno estratto "
+"con un filtro"
+
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:58
+msgid "People with the <death data>"
+msgstr "Persone con <dati sul decesso>"
+
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:59
+msgid "Matches people with death data of a particular value"
+msgstr "Estrae le persone con dati sul decesso aventi uno specifico valore"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:56
+#: ../gramps/gui/editors/filtereditor.py:110
+#: ../gramps/gui/editors/filtereditor.py:581
+msgid "Personal event:"
+msgstr "Evento personale:"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:61
+#: ../gramps/gui/editors/filtereditor.py:614
+msgid "Primary Role:"
+msgstr "Ruolo primario:"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:63
+msgid "People with the personal <event>"
+msgstr "Persone con <evento> personale"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:64
+msgid "Matches people with a personal event of a particular value"
+msgstr ""
+"Estrae le persone che possiedono un evento personale con uno specifico valore"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:54
+msgid "People with the family <attribute>"
+msgstr "Persone con <attributo> familiare"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:55
+msgid "Matches people with the family attribute of a particular value"
+msgstr ""
+"Estrae le persone la cui famiglia possiede un attributo familiare con uno "
+"specifico valore"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:58
+msgid "People with the family <event>"
+msgstr "Persone con <evento> familiare"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:59
+msgid "Matches people with a family event of a particular value"
+msgstr ""
+"Estrae le persone che possiedono un evento familiare con uno specifico valore"
+
+#: ../gramps/gen/filters/rules/person/_hasgallery.py:43
+msgid "People with <count> media"
+msgstr "Persone con <totale> oggetti multimediali"
+
+#: ../gramps/gen/filters/rules/person/_hasgallery.py:44
+msgid "Matches people with a certain number of items in the gallery"
+msgstr "Estrae le persone con un certo numero di elementi nella galleria"
+
+#: ../gramps/gen/filters/rules/person/_hasidof.py:46
+#: ../gramps/gen/filters/rules/person/_matchidof.py:54
+msgid "Person with <Id>"
+msgstr "Persone con <Id>"
+
+#: ../gramps/gen/filters/rules/person/_hasidof.py:47
+#: ../gramps/gen/filters/rules/person/_matchidof.py:55
+msgid "Matches person with a specified Gramps ID"
+msgstr "Estrae la persona con un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/person/_haslds.py:49
+msgid "People with <count> LDS events"
+msgstr "Persone con <totale> eventi LDS"
+
+#: ../gramps/gen/filters/rules/person/_haslds.py:50
+msgid "Matches people with a certain number of LDS events"
+msgstr "Estrae le persone con un certo numero di eventi LDS"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:56
+msgid "Given name:"
+msgstr "Nome:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:57
+msgid "Full Family name:"
+msgstr "Nome di famiglia completo:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:58
+msgctxt "person"
+msgid "Title:"
+msgstr "Titolo:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:59
+msgid "Suffix:"
+msgstr "Suffisso:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:60
+msgid "Call Name:"
+msgstr "Pseudonimo:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:61
+msgid "Nick Name:"
+msgstr "Soprannome:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:62
+msgid "Prefix:"
+msgstr "Prefisso:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:63
+msgid "Single Surname:"
+msgstr "Cognome singolo:"
+
 #: ../gramps/gen/filters/rules/person/_hasnameof.py:64
 #: ../gramps/gen/lib/surname.py:119
 #: ../gramps/gui/editors/displaytabs/surnametab.py:80
 msgid "Connector"
 msgstr "Connettore"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:65
+msgid "Patronymic:"
+msgstr "Patronimico:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:66
+msgid "Family Nick Name:"
+msgstr "Soprannome familiare:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:68
+msgid "People with the <name>"
+msgstr "Persone con <nome>"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:69
+#: ../gramps/gen/filters/rules/person/_searchname.py:56
+msgid "Matches people with a specified (partial) name"
+msgstr "Estrae le persone con un nome specificato (parziale o meno)"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:55
+#: ../gramps/gui/editors/filtereditor.py:120
+#: ../gramps/gui/editors/filtereditor.py:599
+msgid "Surname origin type:"
+msgstr "Tipo di origine del cognome:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:56
+msgid "People with the <Surname origin type>"
+msgstr "Persone con <tipo di origine del cognome>"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:57
+msgid "Matches people with a surname origin"
+msgstr "Estrae le persone con un tipo di origine del cognome"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:55
+#: ../gramps/gui/editors/filtereditor.py:119
+#: ../gramps/gui/editors/filtereditor.py:597
+msgid "Name type:"
+msgstr "Tipo nome:"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:56
+msgid "People with the <Name type>"
+msgstr "Persone con <tipo di nome>"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:57
+msgid "Matches people with a type of name"
+msgstr "Estrae le persone con un certo tipo di nome"
+
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:54
+msgid "People with a nickname"
+msgstr "Persone con un soprannome"
+
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:55
+msgid "Matches people with a nickname"
+msgstr "Estrae le persone con un soprannome"
+
+#: ../gramps/gen/filters/rules/person/_hasnote.py:46
+msgid "People having <count> notes"
+msgstr "Persone con <totale> note"
+
+#: ../gramps/gen/filters/rules/person/_hasnote.py:47
+msgid "Matches people having a certain number of notes"
+msgstr "Estrae le persone con un certo numero di note"
+
+#: ../gramps/gen/filters/rules/person/_hasnotematchingsubstringof.py:43
+msgid "People having notes containing <substring>"
+msgstr "Persone con note contenenti <sottostringa>"
+
+#: ../gramps/gen/filters/rules/person/_hasnotematchingsubstringof.py:44
+msgid "Matches people whose notes contain text matching a substring"
+msgstr ""
+"Estrae le persone le cui note contengono testo corrispondente ad una "
+"sottostringa"
+
+#: ../gramps/gen/filters/rules/person/_hasnoteregexp.py:41
+msgid "People having notes containing <text>"
+msgstr "Persone con note contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/person/_hasnoteregexp.py:43
+msgid "Matches people whose notes contain text matching a regular expression"
+msgstr ""
+"Estrae le persone le cui note contengono testo corrispondente ad "
+"un'espressione regolare"
+
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:47
+msgid "People with a note of type <type>"
+msgstr "Persone con una nota di tipo <tipo>"
+
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:48
+msgid "Matches people with a note of the specified type"
+msgstr "Estrae le persone con una nota del tipo specificato"
+
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:53
+msgid "People who are neither male nor female"
+msgstr "Persone di genere né maschile né femminile"
+
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:55
+msgid "Matches all people with other gender"
+msgstr "Estrae tutte le persone con altro genere"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:56
+msgid "Number of relationships:"
+msgstr "Numero relazioni:"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:58
+msgid "Number of children:"
+msgstr "Numero figli:"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:60
+msgid "People with the <relationships>"
+msgstr "Persone con <relazione>"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:61
+msgid "Matches people with a particular relationship"
+msgstr "Estrae le persone che possiedono una specifica relazione"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:62
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:54
+#: ../gramps/gen/filters/rules/person/_havechildren.py:56
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:57
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_missingparent.py:58
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:53
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:53
+msgid "Family filters"
+msgstr "Filtri famiglia"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:56
+#: ../gramps/plugins/gramplet/soundgen.py:67
+msgid "Name:"
+msgstr "Nome:"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:57
+msgid "Soundex match of People with the <name>"
+msgstr "Corrispondenza Soundex di persone con <nome>"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:59
+msgid ""
+"Soundex Match of people with a specified name. First name, Surname, Call "
+"name, and Nickname are searched in primary and alternate names."
+msgstr ""
+"Corrispondenza Soundex di persone con il nome specificato. Nome, cognome, "
+"soprannome e pseudonimo sono ricercati tra i nomi primari e alternativi."
+
+#: ../gramps/gen/filters/rules/person/_hassourcecount.py:46
+msgid "People with <count> sources"
+msgstr "Persone con <totale> fonti"
+
+#: ../gramps/gen/filters/rules/person/_hassourcecount.py:47
+msgid "Matches people with a certain number of sources connected to it"
+msgstr "Estrae le persone con un certo numero di fonti connesse ad esse"
+
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:47
+msgid "People with the <source>"
+msgstr "Persone con <fonte>"
+
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:49
+msgid "Matches people who have a particular source"
+msgstr "Estrae le persone a cui è associata una specifica fonte"
+
+#: ../gramps/gen/filters/rules/person/_hastag.py:51
+msgid "People with the <tag>"
+msgstr "Persone con <etichetta>"
+
+#: ../gramps/gen/filters/rules/person/_hastag.py:52
+msgid "Matches people with the particular tag"
+msgstr "Estrae le persone con una particolare etichetta"
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:64
+#: ../gramps/gui/editors/filtereditor.py:608
+msgid "Case sensitive:"
+msgstr "Distingui maiuscole:"
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:65
+msgid "People with records containing <substring>"
+msgstr "Persone con dati contenenti <sottostringa>"
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:66
+msgid "Matches people whose records contain text matching a substring"
+msgstr ""
+"Estrae le persone i cui dati contengono testo corrispondente ad una "
+"sottostringa"
+
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:53
+msgid "People with unknown gender"
+msgstr "Persone dal genere sconosciuto"
+
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:55
+msgid "Matches all people with unknown gender"
+msgstr "Estrae tutte le persone con genere sconosciuto"
+
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:52
+msgid "Adopted people"
+msgstr "Persone adottate"
+
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:53
+msgid "Matches people who were adopted"
+msgstr "Estrae le persone adottate"
+
+#: ../gramps/gen/filters/rules/person/_havechildren.py:54
+msgid "People with children"
+msgstr "Persone con figli"
+
+#: ../gramps/gen/filters/rules/person/_havechildren.py:55
+msgid "Matches people who have children"
+msgstr "Estrae le persone con figli"
+
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:53
+msgid "People with incomplete names"
+msgstr "Persone con nome incompleto"
+
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:54
+msgid "Matches people with firstname or lastname missing"
+msgstr "Estrae le persone con nome o cognome mancante"
+
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:56
+msgid "Ancestors of <person>"
+msgstr "Ascendenti di <persona>"
+
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:58
+msgid "Matches people that are ancestors of a specified person"
+msgstr "Estrae gli ascendenti di una persona specificata"
+
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:57
+msgid "Ancestors of <filter> match"
+msgstr "Ascendenti di persone corrispondenti a <filtro>"
+
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:60
+msgid "Matches people that are ancestors of anybody matched by a filter"
+msgstr "Estrae gli ascendenti di qualcuno corrispondente ad un filtro"
+
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:55
+msgid "Bookmarked people"
+msgstr "Persone nei segnalibri"
+
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:57
+msgid "Matches the people on the bookmark list"
+msgstr "Estrae le persone inserite nei segnalibri"
+
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:57
+msgid "Children of <filter> match"
+msgstr "Figli di persone corrispondenti a <filtro>"
+
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:59
+msgid "Matches children of anybody matched by a filter"
+msgstr "Estrae le persone figlie di qualcuno corrispondente ad un filtro"
+
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:54
+msgid "Home Person"
+msgstr "Persona principale"
+
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:56
+msgid "Matches the Home Person"
+msgstr "Estrae la persona principale"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:62
+msgid "Descendant family members of <person>"
+msgstr "Membri della famiglia discendenti da <persona>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:63
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:53
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:58
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:58
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:57
+msgid "Descendant filters"
+msgstr "Filtri discendenza"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:65
+msgid ""
+"Matches people that are descendants or the spouse of a descendant of a "
+"specified person"
+msgstr ""
+"Estrae le persone che discendono o sono coniugati con un discendente di una "
+"persona specificata"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:52
+msgid "Descendant family members of <filter> match"
+msgstr ""
+"Membri della famiglia discendenti dalle persone corrispondenti a <filtro>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:55
+msgid ""
+"Matches people that are descendants or the spouse of anybody matched by a "
+"filter"
+msgstr ""
+"Estrae le persone che discendono da o sono coniugi di qualcuno "
+"corrispondente ad un filtro"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:57
+msgid "Descendants of <person>"
+msgstr "Discendenti di <persona>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:59
+msgid "Matches all descendants for the specified person"
+msgstr "Estrae tutti i discendenti della persona specificata"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:57
+msgid "Descendants of <filter> match"
+msgstr "Discendenti di persone corrispondenti a <filtro>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:60
+msgid "Matches people that are descendants of anybody matched by a filter"
+msgstr ""
+"Estrae le persone che discendono da qualcuno corrispondente ad un filtro"
+
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:57
+msgid "Duplicated ancestors of <person>"
+msgstr "Ascendenti duplicati di <persona>"
+
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:60
+msgid "Matches people that are ancestors twice or more of a specified person"
+msgstr ""
+"Estrae le persone che sono ascendenti due o più volte di una persona "
+"specificata"
+
+#: ../gramps/gen/filters/rules/person/_isfemale.py:53
+#: ../gramps/plugins/gramplet/statsgramplet.py:152
+#: ../gramps/plugins/graph/gvfamilylines.py:342
+#: ../gramps/plugins/graph/gvhourglass.py:506
+#: ../gramps/plugins/graph/gvrelgraph.py:1048
+#: ../gramps/plugins/webreport/statistics.py:130
+#: ../gramps/plugins/webreport/statistics.py:240
+msgid "Females"
+msgstr "Femmine"
+
+#: ../gramps/gen/filters/rules/person/_isfemale.py:55
+msgid "Matches all females"
+msgstr "Estrae tutte le femmine"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:62
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:57
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:55
+#: ../gramps/gui/editors/filtereditor.py:554
+msgid "Number of generations:"
+msgstr "Numero di generazioni:"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:57
+msgid "Ancestors of <person> not more than <N> generations away"
+msgstr "Ascendenti di <persona> da non più di <N> generazioni"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:60
+msgid ""
+"Matches people that are ancestors of a specified person not more than N "
+"generations away"
+msgstr ""
+"Estrae gli ascendenti da non più di N generazioni di una persona specificata"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:63
+msgid "Ancestors of bookmarked people not more than <N> generations away"
+msgstr "Ascendenti da non più di <N> generazioni di persone nei segnalibri"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:66
+msgid ""
+"Matches ancestors of the people on the bookmark list not more than N "
+"generations away"
+msgstr ""
+"Estrae gli ascendenti da non più di N generazioni di persone nei segnalibri"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:58
+msgid "Ancestors of the Home Person not more than <N> generations away"
+msgstr "Ascendenti da non più di <N> generazioni della persona principale"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:61
+msgid "Matches ancestors of the Home Person not more than N generations away"
+msgstr ""
+"Estrae gli ascendenti da non più di N generazioni della persona principale"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:57
+msgid "Descendants of <person> not more than <N> generations away"
+msgstr "Discendenti di <persona> da non più di <N> generazioni"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:60
+msgid ""
+"Matches people that are descendants of a specified person not more than N "
+"generations away"
+msgstr ""
+"Estrae i discendenti da non più di N generazioni di un persona specificata"
+
+#: ../gramps/gen/filters/rules/person/_ismale.py:53
+#: ../gramps/plugins/gramplet/statsgramplet.py:149
+#: ../gramps/plugins/graph/gvfamilylines.py:338
+#: ../gramps/plugins/graph/gvhourglass.py:502
+#: ../gramps/plugins/graph/gvrelgraph.py:1044
+#: ../gramps/plugins/webreport/statistics.py:128
+#: ../gramps/plugins/webreport/statistics.py:238
+msgid "Males"
+msgstr "Maschi"
+
+#: ../gramps/gen/filters/rules/person/_ismale.py:55
+msgid "Matches all males"
+msgstr "Estrae tutti i maschi"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:57
+msgid "Ancestors of <person> at least <N> generations away"
+msgstr "Ascendenti di <persona> da almeno <N> generazioni"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:60
+msgid ""
+"Matches people that are ancestors of a specified person at least N "
+"generations away"
+msgstr ""
+"Estrae gli ascendenti da almeno N generazioni di una persona specificata"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:56
+msgid "Descendants of <person> at least <N> generations away"
+msgstr "Discendenti di <persona> da almeno <N> generazioni"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:59
+msgid ""
+"Matches people that are descendants of a specified person at least N "
+"generations away"
+msgstr ""
+"Estrae i discendenti da almeno N generazioni di una persona specificata"
+
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:57
+msgid "Parents of <filter> match"
+msgstr "Genitori di persone corrispondenti a <filtro>"
+
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:59
+msgid "Matches parents of anybody matched by a filter"
+msgstr "Estrae i genitori di qualcuno corrispondente ad un filtro"
+
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:56
+msgid "People related to <Person>"
+msgstr "Persone correlate a <persona>"
+
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:58
+msgid "Matches people related to a specified person"
+msgstr "Estrae le persone correlate ad una persona specificata"
+
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:56
+msgid "Siblings of <filter> match"
+msgstr "Fratelli di persone corrispondenti a <filtro>"
+
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:58
+msgid "Matches siblings of anybody matched by a filter"
+msgstr "Estrae i fratelli di qualcuno corrispondente ad un filtro"
+
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:56
+msgid "Spouses of <filter> match"
+msgstr "Coniugi di persone corrispondenti a <filtro>"
+
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:57
+msgid "Matches people married to anybody matching a filter"
+msgstr "Estrae le persone sposate con qualcuno corrispondente ad un filtro"
+
+#: ../gramps/gen/filters/rules/person/_iswitness.py:56
+msgid "Witnesses"
+msgstr "Testimoni"
+
+#: ../gramps/gen/filters/rules/person/_iswitness.py:57
+msgid "Matches people who are witnesses in any event"
+msgstr "Estrae i testimoni di un evento"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:52
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:58
+#: ../gramps/gui/editors/filtereditor.py:569
+msgid "Event filter name:"
+msgstr "Nome filtro evento:"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:53
+msgid "Persons with events matching the <event filter>"
+msgstr "Persone con eventi corrispondenti a <filtro eventi>"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:55
+msgid "Matches persons who have events that match a certain event filter"
+msgstr ""
+"Estrae le persone che hanno eventi corrispondenti ad un certo filtro eventi"
+
+#: ../gramps/gen/filters/rules/person/_matchesfilter.py:45
+msgid "People matching the <filter>"
+msgstr "Persone corrispondenti al <filtro>"
+
+#: ../gramps/gen/filters/rules/person/_matchesfilter.py:46
+msgid "Matches people matched by the specified filter name"
+msgstr "Estrae le persone che corrispondono al filtro indicato"
+
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:45
+msgid "Persons with at least one direct source >= <confidence level>"
+msgstr "Persone con almeno una fonte diretta >= <livello di confidenza>"
+
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:47
+msgid ""
+"Matches persons with at least one direct source with confidence level(s)"
+msgstr ""
+"Estrae le persone con almeno una fonte diretta avente un certo livello di "
+"confidenza"
+
+#: ../gramps/gen/filters/rules/person/_missingparent.py:52
+msgid "People missing parents"
+msgstr "Persone senza genitori"
+
+#: ../gramps/gen/filters/rules/person/_missingparent.py:54
+msgid ""
+"Matches people that are children in a family with less than two parents or "
+"are not children in any family."
+msgstr ""
+"Estrae le persone che sono figlie in famiglie con meno di due genitori o che "
+"non sono figlie di alcuna famiglia."
+
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:51
+msgid "People with multiple marriage records"
+msgstr "Persone con più di un matrimonio"
+
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:52
+msgid "Matches people who have more than one spouse"
+msgstr "Estrae le persone con più di un coniuge"
+
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:51
+msgid "People with no marriage records"
+msgstr "Persone senza matrimoni"
+
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:52
+msgid "Matches people who have no spouse"
+msgstr "Estrae le persone mai coniugate"
+
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:51
+msgid "People without a known birth date"
+msgstr "Persone senza una data di nascita nota"
+
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:52
+msgid "Matches people without a known birthdate"
+msgstr "Estrae le persone senza una data di nascita nota"
+
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:51
+msgid "People without a known death date"
+msgstr "Persone senza una data di decesso nota"
+
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:52
+msgid "Matches people without a known deathdate"
+msgstr "Estrae le persone senza una data di decesso nota"
+
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:43
+msgid "People marked private"
+msgstr "Persone marcate come private"
+
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:44
+msgid "Matches people that are indicated as private"
+msgstr "Estrae le persone che sono indicate come private"
+
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:44
+msgid "People not marked private"
+msgstr "Persone non marcate come private"
+
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:45
+msgid "Matches people that are not indicated as private"
+msgstr "Estrae le persone che non sono indicate come private"
+
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:51
+msgid "People with incomplete events"
+msgstr "Persone con eventi incompleti"
+
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:52
+msgid "Matches people with missing date or place in an event"
+msgstr "Estrae le persone con data o luogo mancante in un evento"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:53
+msgid "On date:"
+msgstr "In data:"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:54
+msgid "People probably alive"
+msgstr "Persone probabilmente in vita"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:55
+msgid "Matches people without indications of death that are not too old"
+msgstr "Estrae le persone non troppo anziane e senza dati relativi al decesso"
+
+#: ../gramps/gen/filters/rules/person/_regexpidof.py:47
+msgid "People with Id containing <text>"
+msgstr "Persone con Id contenente <testo>"
+
+#: ../gramps/gen/filters/rules/person/_regexpidof.py:48
+msgid "Matches people whose Gramps ID matches the regular expression"
+msgstr ""
+"Estrae le persone il cui ID Gramps corrisponde all'espressione regolare"
+
+#: ../gramps/gen/filters/rules/person/_regexpname.py:55
+msgid "People with a name matching <text>"
+msgstr "Persone con un nome contenente <testo>"
+
+#: ../gramps/gen/filters/rules/person/_regexpname.py:57
+msgid ""
+"Matches people's names containing a substring or matching a regular "
+"expression"
+msgstr ""
+"Estrae le persone i cui nomi contengono una sottostringa o del testo "
+"corrispondente ad un'espressione regolare"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:57
+msgid "Relationship path between <persons>"
+msgstr "Percorso relazioni fra le <persone>"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:60
+msgid ""
+"Matches the ancestors of two persons back to a common ancestor, producing "
+"the relationship path between two persons."
+msgstr ""
+"Estrae gli ascendenti di due persone fino ad un ascendente comune e produce "
+"il percorso delle relazioni fra le due persone."
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:62
+msgid "Relationship path between bookmarked persons"
+msgstr "Percorso relazioni fra persone inserite nei segnalibri"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:65
+msgid ""
+"Matches the ancestors of bookmarked individuals back to common ancestors, "
+"producing the relationship path(s) between bookmarked persons."
+msgstr ""
+"Estrae gli ascendenti delle persone inserite nei segnalibri fino agli "
+"ascendenti comuni, e produce il/i percorso/i delle relazioni fra "
+"questepersone."
+
+#: ../gramps/gen/filters/rules/person/_searchname.py:55
+msgid "People matching the <name>"
+msgstr "Persone corrispondenti a <nome>"
+
+#: ../gramps/gen/filters/rules/place/_allplaces.py:45
+msgid "Every place"
+msgstr "Tutti i luoghi"
+
+#: ../gramps/gen/filters/rules/place/_allplaces.py:46
+msgid "Matches every place in the database"
+msgstr "Estrae tutte i luoghi nel database"
+
+#: ../gramps/gen/filters/rules/place/_changedsince.py:48
+msgid "Places changed after <date time>"
+msgstr "Luoghi modificati dopo <data ora>"
+
+#: ../gramps/gen/filters/rules/place/_changedsince.py:50
+msgid ""
+"Matches place records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Estrae i luoghi le cui informazioni sono state modificate dopo una specifica "
+"data/ora (aaaa-mm-gg oo:mm:ss), o in un intervallo se è indicata "
+"un'ulteriore data/ora."
+
+#: ../gramps/gen/filters/rules/place/_hascitation.py:51
+msgid "Place with the <citation>"
+msgstr "Luoghi con <citazione>"
+
+#: ../gramps/gen/filters/rules/place/_hascitation.py:52
+msgid "Matches places with a citation of a particular value"
+msgstr "Estrae i luoghi con una citazione avente uno specifico valore"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:56
+#: ../gramps/gui/editors/editplace.py:105
+#: ../gramps/gui/glade/editplace.glade:356
+#: ../gramps/gui/glade/editplaceformat.glade:201
+#: ../gramps/gui/glade/editplacename.glade:184
+#: ../gramps/gui/glade/editplaceref.glade:234
+#: ../gramps/gui/glade/mergeplace.glade:426
+#: ../gramps/gui/glade/mergeplace.glade:443
+#: ../gramps/gui/merge/mergeplace.py:55
+#: ../gramps/plugins/tool/removespaces.py:240
+msgctxt "place"
+msgid "Name:"
+msgstr "Nome:"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:57
+#: ../gramps/gui/editors/filtereditor.py:121
+#: ../gramps/gui/editors/filtereditor.py:601
+msgid "Place type:"
+msgstr "Tipo luogo:"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:58
+#: ../gramps/gui/glade/editplace.glade:281
+#: ../gramps/gui/glade/editplaceref.glade:530
+#: ../gramps/gui/glade/mergeplace.glade:546
+#: ../gramps/gui/glade/mergeplace.glade:563
+msgid "Code:"
+msgstr "Codice:"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:60
+#: ../gramps/gen/filters/rules/place/_hasplace.py:68
+msgid "Places matching parameters"
+msgstr "Luoghi che corrispondono a parametri"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:61
+#: ../gramps/gen/filters/rules/place/_hasplace.py:69
+msgid "Matches places with particular parameters"
+msgstr "Estrae i luoghi con particolari parametri"
+
+#: ../gramps/gen/filters/rules/place/_hasgallery.py:46
+msgid "Places with <count> media"
+msgstr "Luoghi con <totale> oggetti multimediali"
+
+#: ../gramps/gen/filters/rules/place/_hasgallery.py:47
+msgid "Matches places with a certain number of items in the gallery"
+msgstr "Estrae i luoghi con un certo numero di elementi nella galleria"
+
+#: ../gramps/gen/filters/rules/place/_hasidof.py:46
+msgid "Place with <Id>"
+msgstr "Luogo con <Id>"
+
+#: ../gramps/gen/filters/rules/place/_hasidof.py:47
+msgid "Matches a place with a specified Gramps ID"
+msgstr "Estrae il luogo con un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:56
+msgid "Places with no latitude or longitude given"
+msgstr "Posti senza dati di latitudine o longitudine"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:57
+msgid "Matches places with empty latitude or longitude"
+msgstr "Estrae i luoghi con latitudine o longitudine vuota"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:58
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:70
+#: ../gramps/gen/filters/rules/place/_withinarea.py:70
+msgid "Position filters"
+msgstr "Filtri posizione"
+
+#: ../gramps/gen/filters/rules/place/_hasnote.py:46
+msgid "Places having <count> notes"
+msgstr "Luoghi con <totale> note"
+
+#: ../gramps/gen/filters/rules/place/_hasnote.py:47
+msgid "Matches places having a certain number of notes"
+msgstr "Estrae i luoghi con un certo numero di note"
+
+#: ../gramps/gen/filters/rules/place/_hasnotematchingsubstringof.py:43
+msgid "Places having notes containing <substring>"
+msgstr "Luoghi con note contenenti <sottostringa>"
+
+#: ../gramps/gen/filters/rules/place/_hasnotematchingsubstringof.py:44
+msgid "Matches places whose notes contain text matching a substring"
+msgstr ""
+"Estrae i luoghi le cui note contengono testo corrispondente ad una "
+"sottostringa"
+
+#: ../gramps/gen/filters/rules/place/_hasnoteregexp.py:41
+msgid "Places having notes containing <text>"
+msgstr "Luoghi con note contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/place/_hasnoteregexp.py:43
+msgid "Matches places whose notes contain text matching a regular expression"
+msgstr ""
+"Estrae i luoghi le cui note contengono testo corrispondente ad "
+"un'espressione regolare"
+
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:47
+msgid "Places with a note of type <type>"
+msgstr "Luoghi con una nota di tipo <tipo>"
+
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:48
+msgid "Matches places with a note of the specified type"
+msgstr "Estrae i luoghi che una nota del tipo specificato"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:59
+msgid "Street:"
+msgstr "Via:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:60
+msgid "Locality:"
+msgstr "Località:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:61
+msgid "City:"
+msgstr "Città:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:62
+msgid "County:"
+msgstr "Contea/Provincia:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:63
+msgid "State:"
+msgstr "Regione:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:64
+msgid "Country:"
+msgstr "Nazione:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:65
+msgid "ZIP/Postal Code:"
+msgstr "CAP:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:66
+msgid "Church Parish:"
+msgstr "Parrocchia:"
+
+#: ../gramps/gen/filters/rules/place/_hasreferencecountof.py:43
+msgid "Places with a reference count of <count>"
+msgstr "Luoghi con un numero di riferimenti pari a <totale>"
+
+#: ../gramps/gen/filters/rules/place/_hasreferencecountof.py:44
+msgid "Matches places with a certain reference count"
+msgstr "Estrae i luoghi con un certo numero di riferimenti"
+
+#: ../gramps/gen/filters/rules/place/_hassourcecount.py:46
+msgid "Place with <count> sources"
+msgstr "Luoghi con <totale> fonti"
+
+#: ../gramps/gen/filters/rules/place/_hassourcecount.py:47
+msgid "Matches places with a certain number of sources connected to it"
+msgstr "Estrae i luoghi con un certo numero di fonti ad essi collegate"
+
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:47
+msgid "Places with the <source>"
+msgstr "Luoghi con <fonte>"
+
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:49
+msgid "Matches places who have a particular source"
+msgstr "Estrae i luoghi a cui è associata una specifica fonte"
+
+#: ../gramps/gen/filters/rules/place/_hastag.py:51
+msgid "Places with the <tag>"
+msgstr "Luoghi con <etichetta>"
+
+#: ../gramps/gen/filters/rules/place/_hastag.py:52
+msgid "Matches places with the particular tag"
+msgstr "Estrae i luoghi con una particolare etichetta"
+
+#: ../gramps/gen/filters/rules/place/_hastitle.py:58
+msgid "Places matching a title"
+msgstr "Luoghi corrispondenti ad un titolo"
+
+#: ../gramps/gen/filters/rules/place/_hastitle.py:59
+msgid "Matches places with a particular title"
+msgstr "Estrae i luoghi con un titolo particolare"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:59
+#: ../gramps/gui/glade/editplaceref.glade:278
+#: ../gramps/gui/glade/mergeplace.glade:237
+#: ../gramps/gui/glade/mergeplace.glade:252
+#: ../gramps/plugins/tool/removespaces.py:247
+msgid "Latitude:"
+msgstr "Latitudine:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:60
+#: ../gramps/gui/glade/editplaceref.glade:351
+#: ../gramps/gui/glade/mergeplace.glade:268
+#: ../gramps/gui/glade/mergeplace.glade:283
+#: ../gramps/plugins/tool/removespaces.py:257
+msgid "Longitude:"
+msgstr "Longitudine:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:61
+msgid "Rectangle height:"
+msgstr "Altezza rettangolo:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:62
+msgid "Rectangle width:"
+msgstr "Larghezza rettangolo:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:64
+msgid "Places in neighborhood of given position"
+msgstr "Luoghi nelle vicinanze di una data posizione"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:66
+msgid ""
+"Matches places with latitude or longitude positioned in a rectangle of given "
+"height and width (in degrees), and with middlepoint the given latitude and "
+"longitude."
+msgstr ""
+"Estrae i luoghi con latitudine o longitudine posizionate in un rettangolo di "
+"altezza e larghezza data (in gradi), e avente punto centrale la latitudine e "
+"la longitudine date."
+
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:58
+msgid "Places enclosed by another place"
+msgstr "Luoghi delimitati da un altro luogo"
+
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:59
+msgid "Matches a place enclosed by a particular place"
+msgstr "Estrae i luoghi delimitati da uno specifico luogo"
+
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:59
+msgid "Places of events matching the <event filter>"
+msgstr "Luoghi di eventi che corrispondono al <filtro eventi>"
+
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:61
+msgid ""
+"Matches places where events happened that match the specified event filter "
+"name"
+msgstr ""
+"Estrae i luoghi dove sono accaduti eventi che corrispondono al filtro "
+"specificato"
+
+#: ../gramps/gen/filters/rules/place/_matchesfilter.py:45
+msgid "Places matching the <filter>"
+msgstr "Luoghi corrispondenti al <filtro>"
+
+#: ../gramps/gen/filters/rules/place/_matchesfilter.py:46
+msgid "Matches places matched by the specified filter name"
+msgstr "Estrae i luoghi che corrispondono al filtro indicato"
+
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:45
+msgid "Place with a direct source >= <confidence level>"
+msgstr "Luoghi con una fonte diretta >= <livello di confidenza>"
+
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:47
+msgid "Matches places with at least one direct source with confidence level(s)"
+msgstr ""
+"Estrae i luoghi con almeno una fonte diretta avente un certo livello di "
+"confidenza"
+
+#: ../gramps/gen/filters/rules/place/_placeprivate.py:43
+msgid "Places marked private"
+msgstr "Luoghi marcati come privati"
+
+#: ../gramps/gen/filters/rules/place/_placeprivate.py:44
+msgid "Matches places that are indicated as private"
+msgstr "Estrae i luoghi che sono indicati come privati"
+
+#: ../gramps/gen/filters/rules/place/_regexpidof.py:48
+msgid "Places with Id containing <text>"
+msgstr "Luoghi con Id contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/place/_regexpidof.py:49
+msgid "Matches places whose Gramps ID matches the regular expression"
+msgstr "Estrae i luoghi il cui ID Gramps corrisponde all'espressione regolare"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gui/editors/filtereditor.py:633
+msgid "Units:"
+msgstr "Unità:"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:68
+msgid "Places within an area"
+msgstr "Luoghi in un'area"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:69
+msgid "Matches places within a given distance of another place"
+msgstr "Estrae i luoghi entro una certa distanza da un altro luogo"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:91
+msgid "Cannot use the filter 'within area'"
+msgstr "Impossibile usare il filtro «dentro l'area»"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:93
+msgid ""
+"The place you selected contains bad coordinates. Please, run the tool 'clean "
+"input data'"
+msgstr ""
+"Il luogo selezionato contiene coordinate scorrette. Eseguire lo strumento "
+"«Pulisci dati in ingresso»"
+
+#: ../gramps/gen/filters/rules/repository/_allrepos.py:45
+msgid "Every repository"
+msgstr "Tutti i depositi"
+
+#: ../gramps/gen/filters/rules/repository/_allrepos.py:46
+msgid "Matches every repository in the database"
+msgstr "Estrae tutte i depositi nel database"
+
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:48
+msgid "Repositories changed after <date time>"
+msgstr "Depositi modificati dopo <data ora>"
+
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:50
+msgid ""
+"Matches repository records changed after a specified date/time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date/time is given."
+msgstr ""
+"Estrae i depositi le cui informazioni sono state modificate dopo una "
+"specifica data/ora (aaaa-mm-gg oo:mm:ss), o in un intervallo se è indicata "
+"un'ulteriore data/ora."
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:46
+msgid "Repository attribute:"
+msgstr "Attributo deposito:"
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:47
+msgid "Repositories with the attribute <attribute>"
+msgstr "Depositi con attributo <attributo>"
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:48
+msgid "Matches repositories with the attribute of a particular value"
+msgstr "Estrae i depositi con uno specifico valore per un certo attributo"
+
+#: ../gramps/gen/filters/rules/repository/_hasidof.py:46
+msgid "Repository with <Id>"
+msgstr "Deposito con <Id>"
+
+#: ../gramps/gen/filters/rules/repository/_hasidof.py:47
+msgid "Matches a repository with a specified Gramps ID"
+msgstr "Estrae il deposito con un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/repository/_hasnotematchingsubstringof.py:43
+msgid "Repositories having notes containing <substring>"
+msgstr "Depositi con note contenenti <sottostringa>"
+
+#: ../gramps/gen/filters/rules/repository/_hasnotematchingsubstringof.py:45
+msgid "Matches repositories whose notes contain text matching a substring"
+msgstr ""
+"Estrae i depositi le cui note contengono testo corrispondente ad una "
+"sottostringa"
+
+#: ../gramps/gen/filters/rules/repository/_hasnoteregexp.py:41
+msgid "Repositories having notes containing <text>"
+msgstr "Depositi con note contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/repository/_hasnoteregexp.py:43
+msgid ""
+"Matches repositories whose notes contain text matching a regular expression"
+msgstr ""
+"Estrae i depositi le cui note contengono testo corrispondente ad "
+"un'espressione regolare"
+
+#: ../gramps/gen/filters/rules/repository/_hasreferencecountof.py:43
+msgid "Repositories with a reference count of <count>"
+msgstr "Depositi con un numero di riferimenti pari a <totale>"
+
+#: ../gramps/gen/filters/rules/repository/_hasreferencecountof.py:44
+msgid "Matches repositories with a certain reference count"
+msgstr "Estrae i depositi con un certo numero di riferimenti"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:55
+#: ../gramps/gui/glade/mergerepository.glade:208
+#: ../gramps/gui/glade/mergerepository.glade:223
+#: ../gramps/gui/merge/mergerepository.py:46
+msgctxt "repo"
+msgid "Name:"
+msgstr "Nome:"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:57
+msgid "Address:"
+msgstr "Indirizzo:"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:58
+msgid "URL:"
+msgstr "URL:"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:60
+msgid "Repositories matching parameters"
+msgstr "Depositi che corrispondono a parametri"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:61
+msgid "Matches Repositories with particular parameters"
+msgstr "Estrae i depositi con particolari parametri"
+
+#: ../gramps/gen/filters/rules/repository/_hastag.py:51
+msgid "Repositories with the <tag>"
+msgstr "Deposito con <etichetta>"
+
+#: ../gramps/gen/filters/rules/repository/_hastag.py:52
+msgid "Matches repositories with the particular tag"
+msgstr "Estrae i depositi con una particolare etichetta"
+
+#: ../gramps/gen/filters/rules/repository/_matchesfilter.py:45
+msgid "Repositories matching the <filter>"
+msgstr "Depositi corrispondenti al <filtro>"
+
+#: ../gramps/gen/filters/rules/repository/_matchesfilter.py:46
+msgid "Matches repositories matched by the specified filter name"
+msgstr "Estrae i depositi che corrispondono al filtro indicato"
+
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:52
+msgid "Repositories with name containing <text>"
+msgstr "Nomi di depositi contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:53
+msgid "Matches repositories whose name contains a certain substring"
+msgstr "Estrae i depositi il cui nome contiene una certa sottostringa"
+
+#: ../gramps/gen/filters/rules/repository/_regexpidof.py:48
+msgid "Repositories with Id containing <text>"
+msgstr "Depositi con ID contenente <testo>"
+
+#: ../gramps/gen/filters/rules/repository/_regexpidof.py:50
+msgid "Matches repositories whose Gramps ID matches the regular expression"
+msgstr ""
+"Estrae i depositi il cui ID Gramps corrisponde all'espressione regolare"
+
+#: ../gramps/gen/filters/rules/repository/_repoprivate.py:43
+msgid "Repositories marked private"
+msgstr "Depositi marcati come privati"
+
+#: ../gramps/gen/filters/rules/repository/_repoprivate.py:44
+msgid "Matches repositories that are indicated as private"
+msgstr "Estrae i depositi che sono indicati come privati"
+
+#: ../gramps/gen/filters/rules/source/_allsources.py:45
+msgid "Every source"
+msgstr "Tutte le fonti"
+
+#: ../gramps/gen/filters/rules/source/_allsources.py:46
+msgid "Matches every source in the database"
+msgstr "Estrae tutte le fonti nel database"
+
+#: ../gramps/gen/filters/rules/source/_changedsince.py:48
+msgid "Sources changed after <date time>"
+msgstr "Fonti modificate dopo <data ora>"
+
+#: ../gramps/gen/filters/rules/source/_changedsince.py:50
+msgid ""
+"Matches source records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Estrae le fonti le cui informazioni sono state modificate dopo una specifica "
+"data/ora (aaaa-mm-gg oo:mm:ss), o in un intervallo se è indicata "
+"un'ulteriore data/ora."
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:46
+msgid "Source attribute:"
+msgstr "Attributo fonte:"
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:47
+msgid "Sources with the attribute <attribute>"
+msgstr "Fonti con attributo <attributo>"
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:48
+msgid "Matches sources with the attribute of a particular value"
+msgstr "Estrae le fonti con uno specifico valore per un certo attributo"
+
+#: ../gramps/gen/filters/rules/source/_hasgallery.py:46
+msgid "Sources with <count> media"
+msgstr "Fonte con <totale> oggetti multimediali"
+
+#: ../gramps/gen/filters/rules/source/_hasgallery.py:47
+msgid "Matches sources with a certain number of items in the gallery"
+msgstr "Estrae le fonti con un certo numero di elementi nella galleria"
+
+#: ../gramps/gen/filters/rules/source/_hasidof.py:46
+msgid "Source with <Id>"
+msgstr "Fonte con <Id>"
+
+#: ../gramps/gen/filters/rules/source/_hasidof.py:47
+msgid "Matches a source with a specified Gramps ID"
+msgstr "Estrae la fonte con un ID Gramps specifico"
+
+#: ../gramps/gen/filters/rules/source/_hasnote.py:46
+msgid "Sources having <count> notes"
+msgstr "Fonti con <totale> note"
+
+#: ../gramps/gen/filters/rules/source/_hasnote.py:47
+msgid "Matches sources having a certain number of notes"
+msgstr "Estrae le fonti con un certo numero di note"
+
+#: ../gramps/gen/filters/rules/source/_hasnotematchingsubstringof.py:43
+msgid "Sources having notes containing <substring>"
+msgstr "Fonti con note contenenti <sottostringa>"
+
+#: ../gramps/gen/filters/rules/source/_hasnotematchingsubstringof.py:44
+msgid "Matches sources whose notes contain text matching a substring"
+msgstr ""
+"Estrae le fonti le cui note contengono testo corrispondente ad una "
+"sottostringa"
+
+#: ../gramps/gen/filters/rules/source/_hasnoteregexp.py:41
+msgid "Sources having notes containing <text>"
+msgstr "Fonti con note contenenti <testo>"
+
+#: ../gramps/gen/filters/rules/source/_hasnoteregexp.py:43
+msgid "Matches sources whose notes contain text matching a regular expression"
+msgstr ""
+"Estrae le fonti le cui note contengono testo corrispondente ad "
+"un'espressione regolare"
+
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:47
+msgid "Sources with a note of type <type>"
+msgstr "Fonti con una nota di tipo <tipo>"
+
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:48
+msgid "Matches sources with a note of the specified type"
+msgstr "Estrae le fonti con una nota del tipo specificato"
+
+#: ../gramps/gen/filters/rules/source/_hasreferencecountof.py:43
+msgid "Sources with a reference count of <count>"
+msgstr "Fonti con un numero di riferimenti pari a <totale>"
+
+#: ../gramps/gen/filters/rules/source/_hasreferencecountof.py:44
+msgid "Matches sources with a certain reference count"
+msgstr "Estrae le fonti con un certo numero di riferimenti"
+
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:56
+msgid "Sources with <count> Repository references"
+msgstr "Fonti con <totale> riferimenti a depositi"
+
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:57
+msgid "Matches sources with a certain number of repository references"
+msgstr "Estrae le fonti con un certo numero di riferimenti a depositi"
+
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:53
+msgid "Sources with repository reference containing <text> in \"Call Number\""
+msgstr "Fonti con riferimento a deposito contente <testo> in «Segnatura»"
+
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:55
+msgid ""
+"Matches sources with a repository reference\n"
+"containing a substring in \"Call Number\""
+msgstr ""
+"Estrae le fonti con riferimenti a deposito contenti\n"
+"una sottostringa nella «Segnatura»"
+
+#: ../gramps/gen/filters/rules/source/_hassource.py:51
+msgid "Matches sources with particular parameters"
+msgstr "Estrae le fonti con particolari parametri"
+
+#: ../gramps/gen/filters/rules/source/_hastag.py:51
+msgid "Sources with the <tag>"
+msgstr "Fonti con <etichetta>"
+
+#: ../gramps/gen/filters/rules/source/_hastag.py:52
+msgid "Matches sources with the particular tag"
+msgstr "Estrae le fonti con una particolare etichetta"
+
+#: ../gramps/gen/filters/rules/source/_matchesfilter.py:45
+msgid "Sources matching the <filter>"
+msgstr "Fonti corrispondenti al <filtro>"
+
+#: ../gramps/gen/filters/rules/source/_matchesfilter.py:46
+msgid "Matches sources matched by the specified filter name"
+msgstr "Estrae le fonti che corrispondono al filtro indicato"
+
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:53
+msgid "Sources with repository reference matching the <repository filter>"
+msgstr ""
+"Fonti con riferimenti a deposito che corrispondono al <filtro depositi>"
+
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:55
+msgid ""
+"Matches sources with a repository reference that match a certain\n"
+"repository filter"
+msgstr ""
+"Estrae le fonti con riferimenti a deposito che corrispondono\n"
+"ad un certo filtro per depositi"
+
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:52
+msgid "Sources with title containing <text>"
+msgstr "Fonti con titolo contenente <testo>"
+
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:53
+msgid "Matches sources whose title contains a certain substring"
+msgstr "Estrae le fonti il cui titolo contiene una certa sottostringa"
+
+#: ../gramps/gen/filters/rules/source/_regexpidof.py:48
+msgid "Sources with Id containing <text>"
+msgstr "Fonti con Id contenente <testo>"
+
+#: ../gramps/gen/filters/rules/source/_regexpidof.py:49
+msgid "Matches sources whose Gramps ID matches the regular expression"
+msgstr "Estrae le fonti il cui ID Gramps corrisponde all'espressione regolare"
+
+#: ../gramps/gen/filters/rules/source/_sourceprivate.py:43
+msgid "Sources marked private"
+msgstr "Fonti marcate come private"
+
+#: ../gramps/gen/filters/rules/source/_sourceprivate.py:44
+msgid "Matches sources that are indicated as private"
+msgstr "Estrae le fonti che sono indicate come private"
 
 #: ../gramps/gen/lib/address.py:105 ../gramps/gui/clipboard.py:316
 #: ../gramps/gui/configure.py:708 ../gramps/gui/editors/editaddress.py:199

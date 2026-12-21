@@ -2367,11 +2367,3295 @@ msgstr "Грешка във файл „%s“: не можи да се заре�
 msgid "Full"
 msgstr "Наричан/а"
 
+#: ../gramps/gen/filters/_filterparser.py:131
+#, python-format
+msgid ""
+"WARNING: Too many arguments in filter '%s'!\n"
+"Trying to load with subset of arguments."
+msgstr ""
+"ПРЕДУПРЕЖДЕНИЕ: Прекалено много аргументи във филтъра „%s“!\n"
+"Опит за зареждане с част от аргументите."
+
+#: ../gramps/gen/filters/_filterparser.py:143
+#, python-format
+msgid ""
+"WARNING: Too few arguments in filter '%s'!\n"
+"         Trying to load anyway in the hope this will be upgraded."
+msgstr ""
+"ПРЕДУПРЕЖДЕНИЕ: Прекалено малко аргументи във филтъра „%s“!\n"
+"         Опит за зареждане с надежда, че ще бъде подобрен."
+
+#: ../gramps/gen/filters/_filterparser.py:155
+#, python-format
+msgid "ERROR: filter %s could not be correctly loaded. Edit the filter!"
+msgstr ""
+"ГРЕШКА: филтъра %s не може да се зареди правилно. Редактирайте филтъра!"
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:68
+#: ../gramps/gen/filters/rules/_everything.py:54
+#: ../gramps/gen/filters/rules/_hasattributebase.py:59
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:57
+#: ../gramps/gen/filters/rules/_hasgrampsid.py:58
+#: ../gramps/gen/filters/rules/_hasldsbase.py:60
+#: ../gramps/gen/filters/rules/_hasnotebase.py:58
+#: ../gramps/gen/filters/rules/_hasnoteregexbase.py:58
+#: ../gramps/gen/filters/rules/_hasnotesubstrbase.py:54
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:57
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:54
+#: ../gramps/gen/filters/rules/_hastagbase.py:61
+#: ../gramps/gen/filters/rules/_hastextmatchingsubstringof.py:46
+#: ../gramps/gen/filters/rules/_isprivate.py:51
+#: ../gramps/gen/filters/rules/_ispublic.py:49
+#: ../gramps/gen/filters/rules/_matcheseventfilterbase.py:62
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:69
+#: ../gramps/gen/filters/rules/_regexpidbase.py:63
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:60
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:56
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:64
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:62
+#: ../gramps/gen/filters/rules/event/_hasdata.py:60
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:51
+#: ../gramps/gen/filters/rules/event/_hastype.py:58
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:64
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:64
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:58
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:64
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:55
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:64
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:62
+#: ../gramps/gen/filters/rules/note/_hasnote.py:61
+#: ../gramps/gen/filters/rules/note/_hastype.py:58
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:56
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:55
+#: ../gramps/gen/filters/rules/person/_disconnected.py:54
+#: ../gramps/gen/filters/rules/person/_everyone.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:60
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:56
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:56
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:60
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:56
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:70
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:58
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:58
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:56
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:54
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:62
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:67
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:54
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:55
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:56
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:55
+#: ../gramps/gen/filters/rules/person/_isfemale.py:54
+#: ../gramps/gen/filters/rules/person/_ismale.py:54
+#: ../gramps/gen/filters/rules/person/_matchidof.py:56
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:53
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:53
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:45
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:46
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:56
+#: ../gramps/gen/filters/rules/person/_regexpname.py:60
+#: ../gramps/gen/filters/rules/person/_searchname.py:57
+#: ../gramps/gen/filters/rules/place/_hasdata.py:62
+#: ../gramps/gen/filters/rules/place/_hasplace.py:70
+#: ../gramps/gen/filters/rules/place/_hastitle.py:60
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:60
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:64
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:62
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:54
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:58
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:58
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:58
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:54
+#: ../gramps/plugins/quickview/samesurnames.py:43
+#: ../gramps/plugins/quickview/samesurnames.py:58
+#: ../gramps/plugins/quickview/samesurnames.py:74
+#: ../gramps/plugins/quickview/samesurnames.py:101
+msgid "General filters"
+msgstr "Основни филтри"
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:94
+msgid "Wrong format of date-time"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:96
+#, python-format
+msgid ""
+"Only date-times in the iso format of yyyy-mm-dd hh:mm:ss, where the time "
+"part is optional, are accepted. %s does not satisfy."
+msgstr ""
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gui/glade/mergecitation.glade:270
+#: ../gramps/gui/glade/mergecitation.glade:285
+#, fuzzy
+msgid "Confidence:"
+msgstr "_Поверителност:"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:51
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_hasevent.py:59
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:58
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:57
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gui/editors/filtereditor.py:627
+#: ../gramps/gui/glade/mergecitation.glade:239
+#: ../gramps/gui/glade/mergecitation.glade:254
+#: ../gramps/gui/glade/mergeevent.glade:239
+#: ../gramps/gui/glade/mergeevent.glade:254
+#: ../gramps/gui/glade/mergemedia.glade:270
+#: ../gramps/gui/glade/mergemedia.glade:285
+msgid "Date:"
+msgstr "Дата:"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gui/glade/mergecitation.glade:208
+#: ../gramps/gui/glade/mergecitation.glade:223
+#, fuzzy
+msgid "Volume/Page:"
+msgstr "_Том/Страница:"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:60
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:59
+#, fuzzy
+msgid "Citations matching parameters"
+msgstr "Параметри за подбирането на бележки"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:61
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:61
+#, fuzzy
+msgid "Matches citations with particular parameters"
+msgstr "Подбира бележки с точно определени параметри"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:62
+#: ../gramps/gen/filters/rules/_hassourcebase.py:57
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:60
+#: ../gramps/gen/filters/rules/_hassourceofbase.py:56
+#: ../gramps/gen/filters/rules/_matchessourceconfidencebase.py:61
+#: ../gramps/gen/filters/rules/_matchessourcefilterbase.py:61
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:54
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:48
+#, fuzzy
+msgid "Citation/source filters"
+msgstr "Филтри Позиция"
+
+#: ../gramps/gen/filters/rules/_haseventbase.py:61
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:55
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:60
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:60
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:60
+#: ../gramps/gen/filters/rules/person/_iswitness.py:58
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:57
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:53
+msgid "Event filters"
+msgstr "Филтри за събития"
+
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:54
+#: ../gramps/gen/filters/rules/_hasldsbase.py:57
+#: ../gramps/gen/filters/rules/_hasnotebase.py:55
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:57
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:57
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:55
+#: ../gramps/gui/editors/filtereditor.py:552
+msgid "Number must be:"
+msgstr "Числото трябва да е:"
+
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:54
+#: ../gramps/gen/filters/rules/_hasldsbase.py:57
+#: ../gramps/gen/filters/rules/_hasnotebase.py:55
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:57
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:57
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:55
+#: ../gramps/gui/editors/filtereditor.py:548
+msgid "Number of instances:"
+msgstr "Брой случаи:"
+
+#: ../gramps/gen/filters/rules/_hasgrampsid.py:55
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:62
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:62
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:148
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:55
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:55
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:61
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:55
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:55
+#: ../gramps/gen/filters/rules/person/_matchidof.py:53
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:56
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:57
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gui/editors/filtereditor.py:556
+#: ../gramps/gui/glade/editplaceref.glade:264
+msgid "ID:"
+msgstr "Индекс:"
+
+#: ../gramps/gen/filters/rules/_hasnoteregexbase.py:52
+#: ../gramps/gen/filters/rules/_regexpidbase.py:57
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:51
+#: ../gramps/gen/filters/rules/note/_hasnote.py:56
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:51
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:51
+#: ../gramps/gen/filters/rules/person/_regexpname.py:54
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:51
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:52
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:51
+#: ../gramps/gui/glade/mergenote.glade:208
+#: ../gramps/gui/glade/mergenote.glade:223
+msgid "Text:"
+msgstr "Текст"
+
+#: ../gramps/gen/filters/rules/_hasnotesubstrbase.py:51
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:52
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:64
+#: ../gramps/gen/filters/rules/person/_searchname.py:54
+#: ../gramps/plugins/quickview/samesurnames.py:55
+#: ../gramps/plugins/quickview/samesurnames.py:71
+msgid "Substring:"
+msgstr "Подниз:"
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:54
+#: ../gramps/gen/filters/rules/note/_hasnote.py:57
+#: ../gramps/gen/filters/rules/note/_hastype.py:55
+#: ../gramps/gui/editors/filtereditor.py:118
+#: ../gramps/gui/editors/filtereditor.py:595
+msgid "Note type:"
+msgstr "Вид бележка:"
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:55
+#, fuzzy
+msgid "Objects with notes with the particular type"
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:56
+#: ../gramps/gen/filters/rules/note/_hastype.py:57
+#, fuzzy
+msgid "Matches notes with the particular type "
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:51
+#: ../gramps/gui/editors/filtereditor.py:550
+msgid "Reference count must be:"
+msgstr "Броят на отпратките трябва да е:"
+
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:51
+#: ../gramps/gui/editors/filtereditor.py:548
+msgid "Reference count:"
+msgstr "Брой отпратки:"
+
+#: ../gramps/gen/filters/rules/_hassourceofbase.py:54
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:46
+#: ../gramps/gui/editors/filtereditor.py:558
+msgid "Source ID:"
+msgstr "Индекс на източник:"
+
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:66
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:148
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:48
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:51
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:55
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:55
+#: ../gramps/gui/editors/filtereditor.py:560
+msgid "Filter name:"
+msgstr "Име на филтъра:"
+
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:81
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:86
+#, python-format
+msgid "Can't find filter %s in the defined custom filters"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/_matchessourcefilterbase.py:56
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:57
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:49
+#: ../gramps/gui/editors/filtereditor.py:571
+msgid "Source filter name:"
+msgstr "Име на филтъра за източници:"
+
+#: ../gramps/gen/filters/rules/_rule.py:67
+msgid "Miscellaneous filters"
+msgstr "Разни филтри"
+
+#: ../gramps/gen/filters/rules/_rule.py:68 ../gramps/gui/glade/rule.glade:933
+#: ../gramps/plugins/view/geoclose.py:667
+#: ../gramps/plugins/view/geofamclose.py:837
+#: ../gramps/plugins/view/geofamily.py:552
+#: ../gramps/plugins/view/geomoves.py:729
+#: ../gramps/plugins/view/geoperson.py:597
+msgid "No description"
+msgstr "Без описание"
+
+#: ../gramps/gen/filters/rules/_rule.py:111
+msgid "The filter definition contains a loop."
+msgstr ""
+
+#: ../gramps/gen/filters/rules/_rule.py:113
+msgid "One rule references another which eventually references the first."
+msgstr ""
+
+#: ../gramps/gen/filters/rules/citation/_allcitations.py:46
+#, fuzzy
+msgid "Every citation"
+msgstr "Цитат"
+
+#: ../gramps/gen/filters/rules/citation/_allcitations.py:47
+#, fuzzy
+msgid "Matches every citation in the database"
+msgstr "Подбира всички лица от базата данни"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:46
+#: ../gramps/gen/filters/rules/event/_changedsince.py:47
+#: ../gramps/gen/filters/rules/family/_changedsince.py:47
+#: ../gramps/gen/filters/rules/media/_changedsince.py:45
+#: ../gramps/gen/filters/rules/note/_changedsince.py:47
+#: ../gramps/gen/filters/rules/person/_changedsince.py:47
+#: ../gramps/gen/filters/rules/place/_changedsince.py:47
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:47
+#: ../gramps/gen/filters/rules/source/_changedsince.py:47
+#, fuzzy
+msgid "Changed after:"
+msgstr "Променен след:"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:46
+#: ../gramps/gen/filters/rules/event/_changedsince.py:47
+#: ../gramps/gen/filters/rules/family/_changedsince.py:47
+#: ../gramps/gen/filters/rules/media/_changedsince.py:45
+#: ../gramps/gen/filters/rules/note/_changedsince.py:47
+#: ../gramps/gen/filters/rules/person/_changedsince.py:47
+#: ../gramps/gen/filters/rules/place/_changedsince.py:47
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:47
+#: ../gramps/gen/filters/rules/source/_changedsince.py:47
+#, fuzzy
+msgid "but before:"
+msgstr "преди"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:47
+#, fuzzy
+msgid "Citations changed after <date time>"
+msgstr "Лицето е променено след <date time>"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:49
+#, fuzzy
+msgid ""
+"Matches citation records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Съвпадащите записи на местоположения са променени след определена дата/време "
+"(yyyy-mm-dd hh:mm:ss) или в промеждутък ако е зададена втора дата/време."
+
+#: ../gramps/gen/filters/rules/citation/_citationprivate.py:44
+#, fuzzy
+msgid "Citations marked private"
+msgstr "Бележки, маркирани като поверителни"
+
+#: ../gramps/gen/filters/rules/citation/_citationprivate.py:45
+#, fuzzy
+msgid "Matches citations that are indicated as private"
+msgstr "Подбира обекти, обозначени като поверителни"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:46
+#, fuzzy
+msgid "Citation attribute:"
+msgstr "Признак на медията :"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:46
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:53
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:46
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:46
+msgid "Value:"
+msgstr "Стойност:"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:47
+#, fuzzy
+msgid "Citations with the attribute <attribute>"
+msgstr "Събития с признака <признак>"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:48
+#, fuzzy
+msgid "Matches citations with the attribute of a particular value"
+msgstr "Подбира медийни обекти с точно определен признак"
+
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:45
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:44
+#: ../gramps/gui/editors/filtereditor.py:622
+#, fuzzy
+msgid "Confidence level:"
+msgstr "_Поверителност:"
+
+#: ../gramps/gen/filters/rules/citation/_hasgallery.py:46
+#, fuzzy
+msgid "Citations with <count> media"
+msgstr "Семейства с <брой> медии"
+
+#: ../gramps/gen/filters/rules/citation/_hasgallery.py:47
+#, fuzzy
+msgid "Matches citations with a certain number of items in the gallery"
+msgstr "Подбира семейства с медиен обект в галерията"
+
+#: ../gramps/gen/filters/rules/citation/_hasidof.py:47
+#, fuzzy
+msgid "Citation with <Id>"
+msgstr "Лице с <Id>"
+
+#: ../gramps/gen/filters/rules/citation/_hasidof.py:48
+#, fuzzy
+msgid "Matches a citation with a specified Gramps ID"
+msgstr "Подбира семейство с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/citation/_hasnote.py:47
+#, fuzzy
+msgid "Citations having <count> notes"
+msgstr "Лица, имащи <брой> бележки"
+
+#: ../gramps/gen/filters/rules/citation/_hasnote.py:48
+#, fuzzy
+msgid "Matches citations having a certain number of notes"
+msgstr "Подбира събития с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotematchingsubstringof.py:44
+#, fuzzy
+msgid "Citations having notes containing <substring>"
+msgstr "Семейства с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotematchingsubstringof.py:46
+#, fuzzy
+msgid "Matches citations whose notes contain text matching a substring"
+msgstr "Подбира семейства с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/citation/_hasnoteregexp.py:42
+#, fuzzy
+msgid "Citations having notes containing <text>"
+msgstr "Семейства с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnoteregexp.py:44
+#, fuzzy
+msgid ""
+"Matches citations whose notes contain text matching a regular expression"
+msgstr ""
+"Подбира семейства с бележки, съдържащи текст, отговарящ на регулярен израз"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:47
+#, fuzzy
+msgid "Citations with a note of type <type>"
+msgstr "Бележки с <маркер>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:48
+#, fuzzy
+msgid "Matches citations with a note of the specified type"
+msgstr "Подбира семейство с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:49
+#, fuzzy
+#| msgid "Note Filters"
+msgid "Note filters"
+msgstr "Филтри за бележки"
+
+#: ../gramps/gen/filters/rules/citation/_hasreferencecountof.py:44
+#, fuzzy
+msgid "Citations with a reference count of <count>"
+msgstr "Бележки с брой на отпратките, възлизащ на <брой>"
+
+#: ../gramps/gen/filters/rules/citation/_hasreferencecountof.py:45
+#, fuzzy
+msgid "Matches citations with a certain reference count"
+msgstr "Подбира бележки с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/mergedata.glade:847
+#: ../gramps/gui/glade/mergedata.glade:862
+#: ../gramps/gui/glade/mergesource.glade:270
+#: ../gramps/gui/glade/mergesource.glade:285
+msgid "Abbreviation:"
+msgstr "Съкращение:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/editcitation.glade:396
+#: ../gramps/gui/glade/mergedata.glade:816
+#: ../gramps/gui/glade/mergedata.glade:831
+#: ../gramps/gui/glade/mergesource.glade:239
+#: ../gramps/gui/glade/mergesource.glade:254
+#: ../gramps/gui/glade/plugins.glade:206
+msgid "Author:"
+msgstr "Автор:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/mergedata.glade:878
+#: ../gramps/gui/glade/mergedata.glade:893
+#: ../gramps/gui/glade/mergesource.glade:301
+#: ../gramps/gui/glade/mergesource.glade:316
+msgid "Publication:"
+msgstr "Публикация:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:55
+#: ../gramps/gen/filters/rules/place/_hasplace.py:58
+#: ../gramps/gen/filters/rules/place/_hastitle.py:57
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/editplaceref.glade:220
+#: ../gramps/gui/glade/mergedata.glade:785
+#: ../gramps/gui/glade/mergedata.glade:800
+#: ../gramps/gui/glade/mergemedia.glade:208
+#: ../gramps/gui/glade/mergemedia.glade:223
+#: ../gramps/gui/glade/mergeplace.glade:206
+#: ../gramps/gui/glade/mergeplace.glade:221
+#: ../gramps/gui/glade/mergesource.glade:208
+#: ../gramps/gui/glade/mergesource.glade:223
+msgid "Title:"
+msgstr "Титла:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:59
+#: ../gramps/gen/filters/rules/source/_hassource.py:50
+msgid "Sources matching parameters"
+msgstr "Източници, отговарящи на параметри"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:60
+#, fuzzy
+msgid "Matches citations with a source of a particular value"
+msgstr "Подбира семейства със събития с определена стойност"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:61
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:57
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:66
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:62
+#, fuzzy
+msgid "Source filters"
+msgstr "Филтри за източници"
+
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:55
+#, fuzzy
+msgid "Citation with Source <Id>"
+msgstr "Лице с <Id>"
+
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:56
+#, fuzzy
+msgid "Matches a citation with a source with a specified Gramps ID"
+msgstr "Подбира семейство с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:61
+#, fuzzy
+msgid "Citations having source notes containing <text>"
+msgstr "Семейства с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:63
+#, fuzzy
+msgid ""
+"Matches citations whose source notes contain a substring or match a regular "
+"expression"
+msgstr ""
+"Подбира семейства с бележки, съдържащи текст, отговарящ на регулярен израз"
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:50
+#: ../gramps/gen/filters/rules/event/_hastag.py:50
+#: ../gramps/gen/filters/rules/family/_hastag.py:50
+#: ../gramps/gen/filters/rules/media/_hastag.py:50
+#: ../gramps/gen/filters/rules/note/_hastag.py:50
+#: ../gramps/gen/filters/rules/person/_hastag.py:50
+#: ../gramps/gen/filters/rules/place/_hastag.py:50
+#: ../gramps/gen/filters/rules/repository/_hastag.py:50
+#: ../gramps/gen/filters/rules/source/_hastag.py:50
+#: ../gramps/gui/editors/filtereditor.py:616
+msgid "Tag:"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:51
+#, fuzzy
+msgid "Citations with the <tag>"
+msgstr "Бележки с <маркер>"
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:52
+#, fuzzy
+msgid "Matches citations with the particular tag"
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/citation/_matchesfilter.py:46
+#, fuzzy
+msgid "Citations matching the <filter>"
+msgstr "Бележки, отговарящи на <филтър>"
+
+#: ../gramps/gen/filters/rules/citation/_matchesfilter.py:47
+#, fuzzy
+msgid "Matches citations matched by the specified filter name"
+msgstr "Подбира бележки, отговарящи на посоченото име на филтър"
+
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:52
+#, fuzzy
+msgid "Citations with Volume/Page containing <text>"
+msgstr "Събития с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:54
+#, fuzzy
+msgid "Matches citations whose Volume/Page contains a certain substring"
+msgstr "Подбира семейства с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:55
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:52
+#: ../gramps/gui/editors/filtereditor.py:573
+#, fuzzy
+msgid "Repository filter name:"
+msgstr "Филтри за хранилищата"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:57
+#, fuzzy
+msgid ""
+"Citations with a source with a repository reference matching the <repository "
+"filter>"
+msgstr "Събития с източник, отговарящ на <филтър за източник>"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:61
+#, fuzzy
+msgid ""
+"Matches citations with sources with a repository reference that match a "
+"certain repository filter"
+msgstr ""
+"Подбира хора, имащи събития, които отговарят на определен филтър на събитие"
+
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:58
+#, fuzzy
+msgid "Citations with source matching the <source filter>"
+msgstr "Събития с източник, отговарящ на <филтър за източник>"
+
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:60
+#, fuzzy
+msgid ""
+"Matches citations with sources that match the specified source filter name"
+msgstr ""
+"Подбира събития с източници, които отговарят на посоченото име на филтъра на "
+"източника"
+
+#: ../gramps/gen/filters/rules/citation/_regexpidof.py:49
+#, fuzzy
+msgid "Citations with Id containing <text>"
+msgstr "Семейства с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/citation/_regexpidof.py:51
+#, fuzzy
+msgid "Matches citations whose Gramps ID matches the regular expression"
+msgstr "Подбира бележки с индекс на Gramps, отговарящ на регулярния израз"
+
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:57
+#, fuzzy
+msgid "Citations with Source Id containing <text>"
+msgstr "Семейства с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:59
+#, fuzzy
+msgid ""
+"Matches citations whose source has a Gramps ID that matches the regular "
+"expression"
+msgstr "Подбира бележки с индекс на Gramps, отговарящ на регулярния израз"
+
+#: ../gramps/gen/filters/rules/event/_allevents.py:45
+msgid "Every event"
+msgstr "Всяко събитие"
+
+#: ../gramps/gen/filters/rules/event/_allevents.py:46
+msgid "Matches every event in the database"
+msgstr "Подбира всяко събитие в базата данни"
+
+#: ../gramps/gen/filters/rules/event/_changedsince.py:48
+msgid "Events changed after <date time>"
+msgstr "Събития, променяни след <дата/час>"
+
+#: ../gramps/gen/filters/rules/event/_changedsince.py:50
+msgid ""
+"Matches event records changed after a specified date/time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date/time is given."
+msgstr ""
+"Съвпадащите събитийни записи са променени след определена дата/време (yyyy-"
+"mm-dd hh:mm:ss) или в промеждутък ако е зададена втора дата/време."
+
+#: ../gramps/gen/filters/rules/event/_eventprivate.py:43
+msgid "Events marked private"
+msgstr "Събития, отбелязани като лични"
+
+#: ../gramps/gen/filters/rules/event/_eventprivate.py:44
+msgid "Matches events that are indicated as private"
+msgstr "Подбира събития, отбелязани като поверителни"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:115
+#: ../gramps/gui/editors/filtereditor.py:589
+msgid "Event attribute:"
+msgstr "Признак на събитие:"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:46
+msgid "Events with the attribute <attribute>"
+msgstr "Събития с признака <признак>"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:47
+msgid "Matches events with the event attribute of a particular value"
+msgstr "Подбира събития с тип на признака с определена стойност"
+
+#: ../gramps/gen/filters/rules/event/_hascitation.py:51
+#, fuzzy
+msgid "Events with the <citation>"
+msgstr "Събития с <дата>"
+
+#: ../gramps/gen/filters/rules/event/_hascitation.py:52
+#, fuzzy
+msgid "Matches events with a citation of a particular value"
+msgstr "Подбира събития с дата с определена стойност"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:53
+#: ../gramps/gen/filters/rules/family/_hasevent.py:61
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:59
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/glade/mergeevent.glade:301
+#: ../gramps/gui/glade/mergeevent.glade:316
+msgid "Description:"
+msgstr "Описание:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:50
+#: ../gramps/gen/filters/rules/event/_hastype.py:55
+#: ../gramps/gen/filters/rules/person/_iswitness.py:55
+#: ../gramps/gui/editors/filtereditor.py:112
+#: ../gramps/gui/editors/filtereditor.py:580
+msgid "Event type:"
+msgstr "Вид събитие:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:52
+#: ../gramps/gen/filters/rules/family/_hasevent.py:60
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:58
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/editors/filtereditor.py:546
+#: ../gramps/gui/glade/mergeevent.glade:270
+#: ../gramps/gui/glade/mergeevent.glade:285
+msgid "Place:"
+msgstr "Място:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:58
+msgid "Events with <data>"
+msgstr "Събития с <дата>"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:59
+msgid "Matches events with data of a particular value"
+msgstr "Подбира събития с дата с определена стойност"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:48
+#: ../gramps/gui/editors/filtereditor.py:629
+#, fuzzy
+msgid "Day of Week:"
+msgstr "Първи ден от седмицата"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:49
+#, fuzzy
+msgid "Events occurring on a particular day of the week"
+msgstr "Показване на събития на точно определен ден"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:50
+#, fuzzy
+msgid "Matches events occurring on a particular day of the week"
+msgstr "Подбира събития с дата с определена стойност"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:54
+#: ../gramps/gen/filters/rules/person/_hasevent.py:60
+#, fuzzy
+msgid "Main Participants:"
+msgstr "Главни участници"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:56
+#, fuzzy
+#| msgid "Notes matching parameters"
+msgid "Events matching parameters"
+msgstr "Параметри за подбирането на бележки"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:57
+#, fuzzy
+#| msgid "Matches Notes with particular parameters"
+msgid "Matches events with particular parameters"
+msgstr "Подбира бележки с точно определени параметри"
+
+#: ../gramps/gen/filters/rules/event/_hasgallery.py:46
+msgid "Events with <count> media"
+msgstr "Събития с <брой> медии"
+
+#: ../gramps/gen/filters/rules/event/_hasgallery.py:47
+msgid "Matches events with a certain number of items in the gallery"
+msgstr "Подбира събития с медиен обект в галерията"
+
+#: ../gramps/gen/filters/rules/event/_hasidof.py:46
+msgid "Event with <Id>"
+msgstr "Събитие с <индекс>"
+
+#: ../gramps/gen/filters/rules/event/_hasidof.py:47
+msgid "Matches an event with a specified Gramps ID"
+msgstr "Подбира събитие с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/event/_hasnote.py:46
+msgid "Events having <count> notes"
+msgstr "Събития, имащи <брой> бележки"
+
+#: ../gramps/gen/filters/rules/event/_hasnote.py:47
+msgid "Matches events having a certain number of notes"
+msgstr "Подбира събития с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/event/_hasnotematchingsubstringof.py:43
+msgid "Events having notes containing <substring>"
+msgstr "Събития с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/event/_hasnotematchingsubstringof.py:44
+msgid "Matches events whose notes contain text matching a substring"
+msgstr "Подбира събития с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/event/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Events having notes containing <text>"
+msgstr "Събития с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/event/_hasnoteregexp.py:43
+msgid "Matches events whose notes contain text matching a regular expression"
+msgstr ""
+"Подбира събития с бележки, съдържащи текст, отговарящ на регулярен израз"
+
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:47
+#, fuzzy
+msgid "Events with a note of type <type>"
+msgstr "Бележки с <маркер>"
+
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:48
+#, fuzzy
+#| msgid "Matches events matched by the specified filter name"
+msgid "Matches events with a note of the specified type"
+msgstr "Подбира събития, отговарящи на посоченото име на филтъра"
+
+#: ../gramps/gen/filters/rules/event/_hasreferencecountof.py:43
+msgid "Events with a reference count of <count>"
+msgstr "Събития с брой на отпратките, възлизащ на <брой>"
+
+#: ../gramps/gen/filters/rules/event/_hasreferencecountof.py:44
+msgid "Matches events with a certain reference count"
+msgstr "Подбира събития с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/event/_hassourcecount.py:45
+msgid "Events with <count> sources"
+msgstr "Събития с <брой> източници"
+
+#: ../gramps/gen/filters/rules/event/_hassourcecount.py:46
+msgid "Matches events with a certain number of sources connected to it"
+msgstr "Подбира места с определен брой източници свързани с тях"
+
+#: ../gramps/gen/filters/rules/event/_hastag.py:51
+#, fuzzy
+msgid "Events with the <tag>"
+msgstr "Бележки с <маркер>"
+
+#: ../gramps/gen/filters/rules/event/_hastag.py:52
+#, fuzzy
+msgid "Matches events with the particular tag"
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/event/_hastype.py:56
+msgid "Events with the particular type"
+msgstr "Събития с точно определения тип"
+
+#: ../gramps/gen/filters/rules/event/_hastype.py:57
+msgid "Matches events with the particular type "
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/event/_matchesfilter.py:45
+msgid "Events matching the <filter>"
+msgstr "Събития, отговарящи на <филтър>"
+
+#: ../gramps/gen/filters/rules/event/_matchesfilter.py:46
+msgid "Matches events matched by the specified filter name"
+msgstr "Подбира събития, отговарящи на посоченото име на филтъра"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:59
+#: ../gramps/gui/editors/filtereditor.py:612
+msgid "Include Family events:"
+msgstr "Включване на семейни събития:"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:59
+#: ../gramps/gui/editors/filtereditor.py:565
+msgid "Person filter name:"
+msgstr "Име на филтъра за лица:"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:60
+msgid "Events of persons matching the <person filter>"
+msgstr "Събития на лица, отговарящи на <филтър за човек>"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:62
+msgid "Matches events of persons matched by the specified person filter name"
+msgstr "Подбира събития, подбрани от зададения филтър за име на лицето"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:58
+#: ../gramps/gui/editors/filtereditor.py:575
+#, fuzzy
+msgid "Place filter name:"
+msgstr "Име на филтъра за източници:"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:59
+#, fuzzy
+msgid "Events of places matching the <place filter>"
+msgstr "Събития на лица, отговарящи на <филтър за човек>"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:61
+#, fuzzy
+msgid ""
+"Matches events that occurred at places that match the specified place filter "
+"name"
+msgstr ""
+"Подбира събития с източници, които отговарят на посоченото име на филтъра на "
+"източника"
+
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:46
+msgid "Events with at least one direct source >= <confidence level>"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:48
+#, fuzzy
+msgid "Matches events with at least one direct source with confidence level(s)"
+msgstr "Подбира места с определен брой източници свързани с тях"
+
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:50
+msgid "Events with source matching the <source filter>"
+msgstr "Събития с източник, отговарящ на <филтър за източник>"
+
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:52
+msgid "Matches events with sources that match the specified source filter name"
+msgstr ""
+"Подбира събития с източници, които отговарят на посоченото име на филтъра на "
+"източника"
+
+#: ../gramps/gen/filters/rules/event/_regexpidof.py:48
+#, fuzzy
+msgid "Events with Id containing <text>"
+msgstr "Обекти със записи, съдържащи <substring>"
+
+#: ../gramps/gen/filters/rules/event/_regexpidof.py:49
+msgid "Matches events whose Gramps ID matches the regular expression"
+msgstr "Подбира събития, чиито Gramps индекс отговаря на регулярен израз"
+
+#: ../gramps/gen/filters/rules/family/_allfamilies.py:45
+#: ../gramps/gen/plug/report/utils.py:413
+msgid "Every family"
+msgstr "Всяко семейство"
+
+#: ../gramps/gen/filters/rules/family/_allfamilies.py:46
+msgid "Matches every family in the database"
+msgstr "Подбира всяко семейство в базата данни"
+
+#: ../gramps/gen/filters/rules/family/_changedsince.py:48
+msgid "Families changed after <date time>"
+msgstr "Семейства, променени след <дата/час>"
+
+#: ../gramps/gen/filters/rules/family/_changedsince.py:50
+msgid ""
+"Matches family records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Съвпадащите семейни записи са променени след определена дата/време (yyyy-mm-"
+"dd hh:mm:ss) или в промеждутък ако е зададена втора дата/време."
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:53
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:53
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:53
+msgid "Person ID:"
+msgstr "Индекс на лицето:"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:54
+#, fuzzy
+msgid "Families having child with Id containing <text>"
+msgstr "Семейства с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:55
+msgid "Matches families where child has a specified Gramps ID"
+msgstr "Подбира семейства с деца, имащи определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:56
+#: ../gramps/gen/filters/rules/family/_hastwins.py:57
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:58
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:57
+msgid "Child filters"
+msgstr "Филтри за деца"
+
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:54
+msgid "Families with child with the <name>"
+msgstr "Семейства с дете с името <име>"
+
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:55
+msgid "Matches families where child has a specified (partial) name"
+msgstr "Подбира семейства, в които детето има определено (частично) име"
+
+#: ../gramps/gen/filters/rules/family/_familyprivate.py:43
+msgid "Families marked private"
+msgstr "Семейства маркирани като поверителни"
+
+#: ../gramps/gen/filters/rules/family/_familyprivate.py:44
+msgid "Matches families that are indicated as private"
+msgstr "Подбира семейства, отбелязани като поверителни"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:54
+#, fuzzy
+msgid "Families having father with Id containing <text>"
+msgstr "Семейства с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:55
+msgid "Matches families whose father has a specified Gramps ID"
+msgstr "Подбира семейства, чиито баща е с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:55
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:58
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:55
+msgid "Father filters"
+msgstr "Филтри за бащата"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:53
+msgid "Families with father with the <name>"
+msgstr "Семейства с баща с името <име>"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:54
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:54
+msgid "Matches families whose father has a specified (partial) name"
+msgstr "Подбира семейства, в които бащата има определено (частично) име"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:53
+#: ../gramps/gui/editors/filtereditor.py:114
+#: ../gramps/gui/editors/filtereditor.py:587
+msgid "Family attribute:"
+msgstr "Семеен признак:"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:46
+msgid "Families with the family <attribute>"
+msgstr "Семейства със семеен атрибут <признак>"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:48
+msgid "Matches families with the family attribute of a particular value"
+msgstr "Подбира семейства със семеен признак с определена стойност"
+
+#: ../gramps/gen/filters/rules/family/_hascitation.py:51
+#, fuzzy
+msgid "Families with the <citation>"
+msgstr "Семейства с <събитие>"
+
+#: ../gramps/gen/filters/rules/family/_hascitation.py:52
+#, fuzzy
+msgid "Matches families with a citation of a particular value"
+msgstr "Подбира семейства със събития с определена стойност"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:58
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/editors/filtereditor.py:111
+#: ../gramps/gui/editors/filtereditor.py:582
+msgid "Family event:"
+msgstr "Семейно събитие:"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:62
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:95
+#: ../gramps/gui/selectors/selectevent.py:67
+#: ../gramps/plugins/gramplet/events.py:108
+#: ../gramps/plugins/view/eventview.py:88
+msgid "Main Participants"
+msgstr "Главни участници"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:64
+msgid "Families with the <event>"
+msgstr "Семейства с <събитие>"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:65
+msgid "Matches families with an event of a particular value"
+msgstr "Подбира семейства със събития с определена стойност"
+
+#: ../gramps/gen/filters/rules/family/_hasgallery.py:46
+msgid "Families with <count> media"
+msgstr "Семейства с <брой> медии"
+
+#: ../gramps/gen/filters/rules/family/_hasgallery.py:47
+msgid "Matches families with a certain number of items in the gallery"
+msgstr "Подбира семейства с медиен обект в галерията"
+
+#: ../gramps/gen/filters/rules/family/_hasidof.py:46
+msgid "Family with <Id>"
+msgstr "Семейство с <индекс>"
+
+#: ../gramps/gen/filters/rules/family/_hasidof.py:47
+msgid "Matches a family with a specified Gramps ID"
+msgstr "Подбира семейство с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/family/_haslds.py:49
+msgid "Families with <count> LDS events"
+msgstr "Семейства с <брой> събития в Мормонска църква"
+
+#: ../gramps/gen/filters/rules/family/_haslds.py:50
+msgid "Matches families with a certain number of LDS events"
+msgstr "Подбира семейства със събитие в Мормонска църква"
+
+#: ../gramps/gen/filters/rules/family/_hasnote.py:46
+msgid "Families having <count> notes"
+msgstr "Лица, имащи <брой> бележки"
+
+#: ../gramps/gen/filters/rules/family/_hasnote.py:47
+msgid "Matches families having a certain number notes"
+msgstr "Подбира хора, които имат определен брой бележки"
+
+#: ../gramps/gen/filters/rules/family/_hasnotematchingsubstringof.py:43
+msgid "Families having notes containing <substring>"
+msgstr "Семейства с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/family/_hasnotematchingsubstringof.py:44
+msgid "Matches families whose notes contain text matching a substring"
+msgstr "Подбира семейства с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/family/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Families having notes containing <text>"
+msgstr "Семейства с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/family/_hasnoteregexp.py:43
+msgid "Matches families whose notes contain text matching a regular expression"
+msgstr ""
+"Подбира семейства с бележки, съдържащи текст, отговарящ на регулярен израз"
+
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:47
+#, fuzzy
+#| msgid "Families with father with the <name>"
+msgid "Families with a note of type <type>"
+msgstr "Семейства с баща с името <име>"
+
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:48
+#, fuzzy
+#| msgid "Matches families matched by the specified filter name"
+msgid "Matches families with a note of the specified type"
+msgstr "Подбира семейства отговарящи на посоченото име на филтъра"
+
+#: ../gramps/gen/filters/rules/family/_hasreferencecountof.py:43
+msgid "Families with a reference count of <count>"
+msgstr "Семейства с брой на отпратките, възлизащ на <брой>"
+
+#: ../gramps/gen/filters/rules/family/_hasreferencecountof.py:44
+msgid "Matches family objects with a certain reference count"
+msgstr "Подбира семейства с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:55
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:57
+#: ../gramps/gui/editors/filtereditor.py:117
+#: ../gramps/gui/editors/filtereditor.py:593
+msgid "Relationship type:"
+msgstr "Вид семейна връзка:"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:56
+msgid "Families with the relationship type"
+msgstr "Семейства с тип на взаимоотношенията"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:57
+msgid "Matches families with the relationship type of a particular value"
+msgstr "Подбира семейства с тип на взаимоотношения с определена стойност"
+
+#: ../gramps/gen/filters/rules/family/_hassourcecount.py:46
+msgid "Families with <count> sources"
+msgstr "Семейства с <брой> източници"
+
+#: ../gramps/gen/filters/rules/family/_hassourcecount.py:47
+#, fuzzy
+msgid "Matches families with a certain number of sources connected to it"
+msgstr "Подбира семейства с определен брой източници свързани с тях"
+
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:47
+#, fuzzy
+msgid "Families with the <source>"
+msgstr "Семейства с <събитие>"
+
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:49
+#, fuzzy
+msgid "Matches families who have a particular source"
+msgstr "Подбира хора с точно определен източник"
+
+#: ../gramps/gen/filters/rules/family/_hastag.py:51
+#, fuzzy
+msgid "Families with the <tag>"
+msgstr "Семейства с <събитие>"
+
+#: ../gramps/gen/filters/rules/family/_hastag.py:52
+#, fuzzy
+msgid "Matches families with the particular tag"
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/family/_hastwins.py:55
+#, fuzzy
+msgid "Families with twins"
+msgstr "Семейства с <събитие>"
+
+#: ../gramps/gen/filters/rules/family/_hastwins.py:56
+#, fuzzy
+msgid "Matches families with twins"
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:62
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:62
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:55
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:61
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:56
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:57
+#: ../gramps/gui/editors/filtereditor.py:606
+msgid "Inclusive:"
+msgstr "Включително:"
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:63
+#, fuzzy
+msgid "Ancestor families of <family>"
+msgstr "Прародителите на <филтър> съвпадат"
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:65
+#, fuzzy
+msgid "Matches ancestor families of the specified family"
+msgstr "Подбира семейства отговарящи на посоченото име на филтъра"
+
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:54
+msgid "Bookmarked families"
+msgstr "Семейства с отметки"
+
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:56
+msgid "Matches the families on the bookmark list"
+msgstr "Подбира хората в списъка с отметките"
+
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:63
+#, fuzzy
+msgid "Descendant families of <family>"
+msgstr "Семейства на потомците на %s"
+
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:65
+#, fuzzy
+msgid "Matches descendant families of the specified family"
+msgstr "Подбира всички наследници на определеното лице"
+
+#: ../gramps/gen/filters/rules/family/_matchesfilter.py:45
+msgid "Families matching the <filter>"
+msgstr "Семейства, отговарящи на <филтър>"
+
+#: ../gramps/gen/filters/rules/family/_matchesfilter.py:46
+msgid "Matches families matched by the specified filter name"
+msgstr "Подбира семейства отговарящи на посоченото име на филтъра"
+
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:45
+msgid "Families with at least one direct source >= <confidence level>"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:47
+#, fuzzy
+msgid ""
+"Matches families with at least one direct source with confidence level(s)"
+msgstr "Подбира семейства с определен брой източници свързани с тях"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:54
+#, fuzzy
+msgid "Families having mother with Id containing <text>"
+msgstr "Семейства с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:55
+msgid "Matches families whose mother has a specified Gramps ID"
+msgstr "Подбира семейства, чиято майка има определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:55
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:58
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:55
+msgid "Mother filters"
+msgstr "Филтри за майката"
+
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:53
+msgid "Families with mother with the <name>"
+msgstr "Семейства с майка с <име>"
+
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:54
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:54
+msgid "Matches families whose mother has a specified (partial) name"
+msgstr "Подбира семейства, в които майката има определено (частично) име"
+
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:53
+msgid "Families with child matching the <regex_name>"
+msgstr "Семейства с дете, отговарящо на <регулярен израз за име>"
+
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:55
+msgid ""
+"Matches families where some child has a name that matches a specified "
+"regular expression"
+msgstr ""
+"Подбира семейства, в които детето е с име, отговарящо на определен регулярен "
+"израз"
+
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:53
+msgid "Families with father matching the <regex_name>"
+msgstr "Семейства с баща, отговарящ на <регулярен израз за име>"
+
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:55
+msgid ""
+"Matches families whose father has a name matching a specified regular "
+"expression"
+msgstr ""
+"Подбира семейства, в които бащата е с име, отговарящо на определен регулярен "
+"израз"
+
+#: ../gramps/gen/filters/rules/family/_regexpidof.py:48
+#, fuzzy
+msgid "Families with Id containing <text>"
+msgstr "Семейства с <събитие>"
+
+#: ../gramps/gen/filters/rules/family/_regexpidof.py:50
+msgid "Matches families whose Gramps ID matches the regular expression"
+msgstr "Подбира семейства, чиито Gramps индекс отговаря на регулярния израз"
+
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:53
+msgid "Families with mother matching the <regex_name>"
+msgstr "Семейства с майка, отговаряща на <регулярен израз за име>"
+
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:55
+msgid ""
+"Matches families whose mother has a name matching a specified regular "
+"expression"
+msgstr ""
+"Подбира семейства, в които майката е с име, отговарящо на определен "
+"регулярен израз"
+
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:53
+msgid "Families with any child matching the <name>"
+msgstr "Семейства с дете, отговарящо на <име>"
+
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:55
+msgid "Matches families where any child has a specified (partial) name"
+msgstr ""
+"Подбира семейства, в които някое от децата има определено (частично) име"
+
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:53
+msgid "Families with father matching the <name>"
+msgstr "Семейства с баща, отговарящ на <име>"
+
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:53
+msgid "Families with mother matching the <name>"
+msgstr "Семейства с майка, отговаряща на <име>"
+
+#: ../gramps/gen/filters/rules/media/_allmedia.py:45
+msgid "Every media object"
+msgstr "Всеки медиен обект"
+
+#: ../gramps/gen/filters/rules/media/_allmedia.py:46
+msgid "Matches every media object in the database"
+msgstr "Подбира всеки медиен обект в базата данни"
+
+#: ../gramps/gen/filters/rules/media/_changedsince.py:46
+msgid "Media objects changed after <date time>"
+msgstr "Медийни обекти, променяни след <дата/час>"
+
+#: ../gramps/gen/filters/rules/media/_changedsince.py:48
+msgid ""
+"Matches media objects changed after a specified date:time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date:time is given."
+msgstr ""
+"Съвпадащите медийни обекти са променени след определена дата/време (yyyy-mm-"
+"dd hh:mm:ss) или в промеждутък ако е зададена втора дата/време."
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:116
+#: ../gramps/gui/editors/filtereditor.py:591
+msgid "Media attribute:"
+msgstr "Признак на медията :"
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:46
+msgid "Media objects with the attribute <attribute>"
+msgstr "Медийни обекти с признак <признак>"
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:47
+msgid "Matches media objects with the attribute of a particular value"
+msgstr "Подбира медийни обекти с точно определен признак"
+
+#: ../gramps/gen/filters/rules/media/_hascitation.py:50
+#, fuzzy
+msgid "Media with the <citation>"
+msgstr "Събития с <дата>"
+
+#: ../gramps/gen/filters/rules/media/_hascitation.py:51
+#, fuzzy
+msgid "Matches media with a citation of a particular value"
+msgstr "Подбира семейства със събития с определена стойност"
+
+#: ../gramps/gen/filters/rules/media/_hasidof.py:46
+msgid "Media object with <Id>"
+msgstr "Медиен обект с <индекс>"
+
+#: ../gramps/gen/filters/rules/media/_hasidof.py:47
+msgid "Matches a media object with a specified Gramps ID"
+msgstr "Подбира медиен обект с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:56
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:56
+#: ../gramps/gui/glade/editmediaref.glade:523
+#: ../gramps/gui/glade/editplace.glade:368
+#: ../gramps/gui/glade/editplaceref.glade:337
+#: ../gramps/gui/glade/mergeevent.glade:208
+#: ../gramps/gui/glade/mergeevent.glade:223
+#: ../gramps/gui/glade/mergenote.glade:239
+#: ../gramps/gui/glade/mergenote.glade:254
+#: ../gramps/gui/glade/mergeplace.glade:486
+#: ../gramps/gui/glade/mergeplace.glade:503
+#: ../gramps/gui/glade/mergerepository.glade:239
+#: ../gramps/gui/glade/mergerepository.glade:254
+msgid "Type:"
+msgstr "Тип:"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:57
+#: ../gramps/gui/glade/mergemedia.glade:239
+#: ../gramps/gui/glade/mergemedia.glade:254 ../gramps/gui/viewmanager.py:1804
+msgid "Path:"
+msgstr "Път:"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:60
+msgid "Media objects matching parameters"
+msgstr "Медийни обекти, отговарящи на параметри"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:61
+msgid "Matches media objects with particular parameters"
+msgstr "Подбира медийни обекти точно определени параметри"
+
+#: ../gramps/gen/filters/rules/media/_hasnotematchingsubstringof.py:43
+msgid "Media objects having notes containing <substring>"
+msgstr "Медийни обекти с бележки, съдържащи <substring>"
+
+#: ../gramps/gen/filters/rules/media/_hasnotematchingsubstringof.py:45
+msgid "Matches media objects whose notes contain text matching a substring"
+msgstr "Подбира медийни обекти с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/media/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Media objects having notes containing <text>"
+msgstr "Медийни обекти с бележки, съдържащи <substring>"
+
+#: ../gramps/gen/filters/rules/media/_hasnoteregexp.py:43
+msgid ""
+"Matches media objects whose notes contain text matching a regular expression"
+msgstr ""
+"Подбира медийни обекти с бележки, съдържащи текст, отговарящ на регулярен "
+"израз"
+
+#: ../gramps/gen/filters/rules/media/_hasreferencecountof.py:43
+msgid "Media objects with a reference count of <count>"
+msgstr "Медийни обекти с брой на отпратките, възлизащ на <count>"
+
+#: ../gramps/gen/filters/rules/media/_hasreferencecountof.py:44
+msgid "Matches media objects with a certain reference count"
+msgstr "Подбира медийни обекти с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/media/_hassourcecount.py:46
+#, fuzzy
+msgid "Media with <count> sources"
+msgstr "Хора с <брой> източници"
+
+#: ../gramps/gen/filters/rules/media/_hassourcecount.py:47
+#, fuzzy
+msgid "Matches media with a certain number of sources connected to it"
+msgstr "Подбира семейства с определен брой източници свързани с тях"
+
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:47
+#, fuzzy
+msgid "Media with the <source>"
+msgstr "Хора с <източник>"
+
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:49
+#, fuzzy
+msgid "Matches media who have a particular source"
+msgstr "Подбира хора с точно определен източник"
+
+#: ../gramps/gen/filters/rules/media/_hastag.py:51
+#, fuzzy
+msgid "Media objects with the <tag>"
+msgstr "Медиен обект с <индекс>"
+
+#: ../gramps/gen/filters/rules/media/_hastag.py:52
+#, fuzzy
+msgid "Matches media objects with the particular tag"
+msgstr "Подбира медийни обекти точно определени параметри"
+
+#: ../gramps/gen/filters/rules/media/_matchesfilter.py:45
+msgid "Media objects matching the <filter>"
+msgstr "Медийни обекти, отговарящи на <filter>"
+
+#: ../gramps/gen/filters/rules/media/_matchesfilter.py:46
+msgid "Matches media objects matched by the specified filter name"
+msgstr "Подбира медийни обекти, отговарящи на посоченото име на филтъра"
+
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:45
+#, fuzzy
+msgid "Media with a direct source >= <confidence level>"
+msgstr "Подбира семейства с определен брой източници свързани с тях"
+
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:47
+#, fuzzy
+msgid "Matches media with at least one direct source with confidence level(s)"
+msgstr "Подбира семейства с определен брой източници свързани с тях"
+
+#: ../gramps/gen/filters/rules/media/_mediaprivate.py:43
+msgid "Media objects marked private"
+msgstr "Медийни обекти, отбелязани като поверителни"
+
+#: ../gramps/gen/filters/rules/media/_mediaprivate.py:44
+msgid "Matches Media objects that are indicated as private"
+msgstr "Подбира медийни обекти, посочени като поверителни"
+
+#: ../gramps/gen/filters/rules/media/_regexpidof.py:48
+#, fuzzy
+msgid "Media objects with Id containing <text>"
+msgstr "Медиен обект с <индекс>"
+
+#: ../gramps/gen/filters/rules/media/_regexpidof.py:50
+msgid "Matches media objects whose Gramps ID matches the regular expression"
+msgstr ""
+"Подбира медийни обекти, чиито Gramps индекс отговаря на регулярния израз"
+
+#: ../gramps/gen/filters/rules/note/_allnotes.py:45
+msgid "Every note"
+msgstr "Всяка бележка"
+
+#: ../gramps/gen/filters/rules/note/_allnotes.py:46
+msgid "Matches every note in the database"
+msgstr "Подбира всички бележки от базата данни"
+
+#: ../gramps/gen/filters/rules/note/_changedsince.py:48
+msgid "Notes changed after <date time>"
+msgstr "Бележки, променяни след <дата/час>"
+
+#: ../gramps/gen/filters/rules/note/_changedsince.py:50
+msgid ""
+"Matches note records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Съвпадащите записи на бележки са променени след определена дата/време (yyyy-"
+"mm-dd hh:mm:ss) или в промеждутък ако е зададена втора дата/време."
+
+#: ../gramps/gen/filters/rules/note/_hasidof.py:46
+msgid "Note with <Id>"
+msgstr "Бележка с <индекс>"
+
+#: ../gramps/gen/filters/rules/note/_hasidof.py:47
+msgid "Matches a note with a specified Gramps ID"
+msgstr "Подбира бележка с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/note/_hasnote.py:59
+msgid "Notes matching parameters"
+msgstr "Параметри за подбирането на бележки"
+
+#: ../gramps/gen/filters/rules/note/_hasnote.py:60
+msgid "Matches Notes with particular parameters"
+msgstr "Подбира бележки с точно определени параметри"
+
+#: ../gramps/gen/filters/rules/note/_hasreferencecountof.py:43
+msgid "Notes with a reference count of <count>"
+msgstr "Бележки с брой на отпратките, възлизащ на <брой>"
+
+#: ../gramps/gen/filters/rules/note/_hasreferencecountof.py:44
+msgid "Matches notes with a certain reference count"
+msgstr "Подбира бележки с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/note/_hastag.py:51
+#, fuzzy
+msgid "Notes with the <tag>"
+msgstr "Бележки с <маркер>"
+
+#: ../gramps/gen/filters/rules/note/_hastag.py:52
+#, fuzzy
+msgid "Matches notes with the particular tag"
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/note/_hastype.py:56
+#, fuzzy
+msgid "Notes with the particular type"
+msgstr "Събития с точно определения тип"
+
+#: ../gramps/gen/filters/rules/note/_matchesfilter.py:45
+msgid "Notes matching the <filter>"
+msgstr "Бележки, отговарящи на <филтър>"
+
+#: ../gramps/gen/filters/rules/note/_matchesfilter.py:46
+msgid "Matches notes matched by the specified filter name"
+msgstr "Подбира бележки, отговарящи на посоченото име на филтър"
+
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:52
+#, fuzzy
+msgid "Notes containing <text>"
+msgstr "Бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:54
+#, fuzzy
+msgid "Matches notes that contain a substring or match a regular expression"
+msgstr ""
+"Подбира събития с бележки, съдържащи текст, отговарящ на регулярен израз"
+
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:53
+msgid "Notes containing <substring>"
+msgstr "Бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:54
+#, fuzzy
+msgid "Matches notes that contain text which matches a substring"
+msgstr "Подбира бележки, съдържащи текст, съответстващ на подниз"
+
+#: ../gramps/gen/filters/rules/note/_noteprivate.py:43
+msgid "Notes marked private"
+msgstr "Бележки, маркирани като поверителни"
+
+#: ../gramps/gen/filters/rules/note/_noteprivate.py:44
+msgid "Matches notes that are indicated as private"
+msgstr "Подбира бележки, отбелязани като поверителни"
+
+#: ../gramps/gen/filters/rules/note/_regexpidof.py:48
+#, fuzzy
+msgid "Notes with Id containing <text>"
+msgstr "Бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/note/_regexpidof.py:49
+msgid "Matches notes whose Gramps ID matches the regular expression"
+msgstr "Подбира бележки с индекс на Gramps, отговарящ на регулярния израз"
+
+#: ../gramps/gen/filters/rules/person/_changedsince.py:48
+msgid "Persons changed after <date time>"
+msgstr "Лицето е променено след <date time>"
+
+#: ../gramps/gen/filters/rules/person/_changedsince.py:50
+msgid ""
+"Matches person records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Съвпадащите записи на местоположения са променени след определена дата/време "
+"(yyyy-mm-dd hh:mm:ss) или в промеждутък ако е зададена втора дата/време."
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:149
+msgid "Relationship path between <person> and people matching <filter>"
+msgstr "Роднински връзки между <persons>"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:150
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:57
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:58
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:63
+msgid "Relationship filters"
+msgstr "Филтри за роднински връзки"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:152
+msgid ""
+"Searches over the database starting from a specified person and returns "
+"everyone between that person and a set of target people specified with a "
+"filter.  This produces a set of relationship paths (including by marriage) "
+"between the specified person and the target people.  Each path is not "
+"necessarily the shortest path."
+msgstr ""
+"Търсенията в базата от данни започват от определената личност и връщат като "
+"резултат всеки между този човек и целева група от хора определена с филтъра. "
+"Така се възпроизвеждат група от родствени връзки (включително и чрез "
+"женитба) между посоченият човек и целевата група хора. Всеки от пътищата на "
+"родствените връзки не е задължително най-краткият път."
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:171
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:184
+msgid "Finding relationship paths"
+msgstr "Откриване на пътищата на връзките"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:172
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:72
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:79
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:69
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:68
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:79
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:69
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:68
+#, fuzzy
+msgid "Retrieving all sub-filter matches"
+msgstr "Братята и сестрите <филтър> съвпадат"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:185
+msgid "Evaluating people"
+msgstr "Избиране на лица"
+
+#: ../gramps/gen/filters/rules/person/_disconnected.py:53
+msgid "Disconnected people"
+msgstr "Изолирани лица"
+
+#: ../gramps/gen/filters/rules/person/_disconnected.py:56
+msgid ""
+"Matches people that have no family relationships to any other person in the "
+"database"
+msgstr "Подбира хора без роднински връзки с други лица от базата данни"
+
+#: ../gramps/gen/filters/rules/person/_everyone.py:53
+#: ../gramps/gen/plug/_pluginreg.py:79
+msgid "Everyone"
+msgstr "Всички"
+
+#: ../gramps/gen/filters/rules/person/_everyone.py:55
+msgid "Matches everyone in the database"
+msgstr "Подбира всички лица от базата данни"
+
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:51
+msgid "Families with incomplete events"
+msgstr "Семейства с непълни събития"
+
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:53
+msgid "Matches people with missing date or place in an event of the family"
+msgstr "Подбира хора с липсваща дата или място в събитие на семейството"
+
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:58
+msgid "People with <count> addresses"
+msgstr "Хора с <count> адреса"
+
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:59
+msgid "Matches people with a certain number of personal addresses"
+msgstr "Подбира хора с определен брой лични адреси"
+
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:52
+#, fuzzy
+msgid "People with an address containing <text>"
+msgstr "Хора със записи, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:54
+#, fuzzy
+msgid "Matches people with a personal address containing the given text"
+msgstr "Подбира хора с лично събитие с определена стойност"
+
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:54
+#, fuzzy
+msgid "People with an alternate name"
+msgstr "Хора с непълни имена"
+
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:55
+#, fuzzy
+msgid "Matches people with an alternate name"
+msgstr "Подбира хора с еднакво фамилно име"
+
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:58
+msgid "People with <count> associations"
+msgstr "Хора с <count> връзки"
+
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:59
+msgid "Matches people with a certain number of associations"
+msgstr "Подбира хора с определен брой връзки"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:113
+#: ../gramps/gui/editors/filtereditor.py:585
+msgid "Personal attribute:"
+msgstr "Личен признак:"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:46
+msgid "People with the personal <attribute>"
+msgstr "Хора личен атрибут <attribute>"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:48
+msgid "Matches people with the personal attribute of a particular value"
+msgstr "Подбира хора с личен признак, отговарящ на определена стойност"
+
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:58
+msgid "People with the <birth data>"
+msgstr "Хора с <birth data>"
+
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:59
+msgid "Matches people with birth data of a particular value"
+msgstr "Подбира хора с рождена дата, отговаряща на определена стойност"
+
+#: ../gramps/gen/filters/rules/person/_hascitation.py:50
+#, fuzzy
+msgid "People with the <citation>"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/person/_hascitation.py:51
+#, fuzzy
+msgid "Matches people with a citation of a particular value"
+msgstr "Подбира хора с рождена дата, отговаряща на определена стойност"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:56
+msgid "People with a common ancestor with <person>"
+msgstr "Хора с общо прародител с <person>"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:57
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:53
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:57
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:64
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:59
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:58
+msgid "Ancestral filters"
+msgstr "Родови филтри"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:59
+msgid "Matches people that have a common ancestor with a specified person"
+msgstr "Подбира хора, имащи общ прародител с определено лице"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:49
+msgid "People with a common ancestor with <filter> match"
+msgstr "Хора с общ прародител, отговарящ на филтъра <filter>"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:51
+msgid ""
+"Matches people that have a common ancestor with anybody matched by a filter"
+msgstr "Подбира хора, имащи общ прародител с някого, отговарящ на филтър"
+
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:58
+msgid "People with the <death data>"
+msgstr "Лица с <death data>"
+
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:59
+msgid "Matches people with death data of a particular value"
+msgstr "Подбира хора с дата на смъртта с определена стойност"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:56
+#: ../gramps/gui/editors/filtereditor.py:110
+#: ../gramps/gui/editors/filtereditor.py:581
+msgid "Personal event:"
+msgstr "Лично събитие:"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:61
+#: ../gramps/gui/editors/filtereditor.py:614
+#, fuzzy
+msgid "Primary Role:"
+msgstr "Основен източник"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:63
+msgid "People with the personal <event>"
+msgstr "Хора със собствен <event>"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:64
+msgid "Matches people with a personal event of a particular value"
+msgstr "Подбира хора с лично събитие с определена стойност"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:54
+msgid "People with the family <attribute>"
+msgstr "Хора със семейството <attribute>"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:55
+msgid "Matches people with the family attribute of a particular value"
+msgstr "Подбира хора със семеен признак с определена стойност"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:58
+msgid "People with the family <event>"
+msgstr "Хора със семейство <event>"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:59
+msgid "Matches people with a family event of a particular value"
+msgstr "Подбира хора със семейно събитие с определена стойност"
+
+#: ../gramps/gen/filters/rules/person/_hasgallery.py:43
+msgid "People with <count> media"
+msgstr "Хора с <count> медия"
+
+#: ../gramps/gen/filters/rules/person/_hasgallery.py:44
+msgid "Matches people with a certain number of items in the gallery"
+msgstr "Подбира хора с медиен обект в галерията"
+
+#: ../gramps/gen/filters/rules/person/_hasidof.py:46
+#: ../gramps/gen/filters/rules/person/_matchidof.py:54
+msgid "Person with <Id>"
+msgstr "Лице с <Id>"
+
+#: ../gramps/gen/filters/rules/person/_hasidof.py:47
+#: ../gramps/gen/filters/rules/person/_matchidof.py:55
+msgid "Matches person with a specified Gramps ID"
+msgstr "Подбира лице с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/person/_haslds.py:49
+msgid "People with <count> LDS events"
+msgstr "Хора със събитие в Мормонска църква"
+
+#: ../gramps/gen/filters/rules/person/_haslds.py:50
+msgid "Matches people with a certain number of LDS events"
+msgstr "Подбира хора, имащи събитие в Мормонска църква"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:56
+msgid "Given name:"
+msgstr "Собствено:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:57
+#, fuzzy
+msgid "Full Family name:"
+msgstr "Фамилно:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:58
+msgctxt "person"
+msgid "Title:"
+msgstr "Титла:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:59
+msgid "Suffix:"
+msgstr "Наставка:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:60
+msgid "Call Name:"
+msgstr "Наричан/а:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:61
+#, fuzzy
+msgid "Nick Name:"
+msgstr "Прякор"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:62
+msgid "Prefix:"
+msgstr "Представка:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:63
+#, fuzzy
+msgid "Single Surname:"
+msgstr "Липсваща фамилия"
+
 #: ../gramps/gen/filters/rules/person/_hasnameof.py:64
 #: ../gramps/gen/lib/surname.py:119
 #: ../gramps/gui/editors/displaytabs/surnametab.py:80
 msgid "Connector"
 msgstr ""
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:65
+msgid "Patronymic:"
+msgstr "Бащино име:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:66
+#, fuzzy
+msgid "Family Nick Name:"
+msgstr "Фамилно:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:68
+msgid "People with the <name>"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:69
+#: ../gramps/gen/filters/rules/person/_searchname.py:56
+msgid "Matches people with a specified (partial) name"
+msgstr "Подбира хора с определено (частично) име"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:55
+#: ../gramps/gui/editors/filtereditor.py:120
+#: ../gramps/gui/editors/filtereditor.py:599
+#, fuzzy
+msgid "Surname origin type:"
+msgstr "Отгатване на фамилията"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:56
+#, fuzzy
+msgid "People with the <Surname origin type>"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:57
+#, fuzzy
+msgid "Matches people with a surname origin"
+msgstr "Подбира хора с липсващо последно име"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:55
+#: ../gramps/gui/editors/filtereditor.py:119
+#: ../gramps/gui/editors/filtereditor.py:597
+#, fuzzy
+msgid "Name type:"
+msgstr "Тип на името"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:56
+#, fuzzy
+msgid "People with the <Name type>"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:57
+#, fuzzy
+msgid "Matches people with a type of name"
+msgstr "Подбира хора с еднакво собствено име"
+
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:54
+#, fuzzy
+msgid "People with a nickname"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:55
+#, fuzzy
+msgid "Matches people with a nickname"
+msgstr "Подбира хора с еднакво собствено име"
+
+#: ../gramps/gen/filters/rules/person/_hasnote.py:46
+msgid "People having <count> notes"
+msgstr "Лица, имащи <брой> бележки"
+
+#: ../gramps/gen/filters/rules/person/_hasnote.py:47
+msgid "Matches people having a certain number of notes"
+msgstr "Подбира хора, имащи бележка"
+
+#: ../gramps/gen/filters/rules/person/_hasnotematchingsubstringof.py:43
+msgid "People having notes containing <substring>"
+msgstr "Хора с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/person/_hasnotematchingsubstringof.py:44
+msgid "Matches people whose notes contain text matching a substring"
+msgstr "Подбира хора с бележки, съдържащи текст, който отговаря на подниз"
+
+#: ../gramps/gen/filters/rules/person/_hasnoteregexp.py:41
+#, fuzzy
+msgid "People having notes containing <text>"
+msgstr "Хора с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/person/_hasnoteregexp.py:43
+msgid "Matches people whose notes contain text matching a regular expression"
+msgstr ""
+"Подбира хора с бележки, съдържащи текст, който отговаря на регулярен израз"
+
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:47
+#, fuzzy
+msgid "People with a note of type <type>"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:48
+#, fuzzy
+#| msgid "Matches people that are ancestors of a specified person"
+msgid "Matches people with a note of the specified type"
+msgstr "Подбира хора, които са прародители на определено лице"
+
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:53
+#, fuzzy
+msgid "People who are neither male nor female"
+msgstr "Хора с непълни имена"
+
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:55
+#, fuzzy
+#| msgid "Matches all people with unknown gender"
+msgid "Matches all people with other gender"
+msgstr "Подбира всички хора с неизвестен пол"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:56
+msgid "Number of relationships:"
+msgstr "Брой на семейните връзки:"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:58
+msgid "Number of children:"
+msgstr "Брой деца:"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:60
+msgid "People with the <relationships>"
+msgstr "Хора с <връзки>"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:61
+msgid "Matches people with a particular relationship"
+msgstr "Подбира хора с точно определена връзка"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:62
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:54
+#: ../gramps/gen/filters/rules/person/_havechildren.py:56
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:57
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_missingparent.py:58
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:53
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:53
+msgid "Family filters"
+msgstr "Семейни филтри"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:56
+#: ../gramps/plugins/gramplet/soundgen.py:67
+msgid "Name:"
+msgstr "Име:"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:57
+#, fuzzy
+msgid "Soundex match of People with the <name>"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:59
+msgid ""
+"Soundex Match of people with a specified name. First name, Surname, Call "
+"name, and Nickname are searched in primary and alternate names."
+msgstr ""
+
+#: ../gramps/gen/filters/rules/person/_hassourcecount.py:46
+msgid "People with <count> sources"
+msgstr "Хора с <брой> източници"
+
+#: ../gramps/gen/filters/rules/person/_hassourcecount.py:47
+#, fuzzy
+msgid "Matches people with a certain number of sources connected to it"
+msgstr "Подбира места с определен брой източници свързани с тях"
+
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:47
+msgid "People with the <source>"
+msgstr "Хора с <източник>"
+
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:49
+msgid "Matches people who have a particular source"
+msgstr "Подбира хора с точно определен източник"
+
+#: ../gramps/gen/filters/rules/person/_hastag.py:51
+#, fuzzy
+msgid "People with the <tag>"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/person/_hastag.py:52
+#, fuzzy
+msgid "Matches people with the particular tag"
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:64
+#: ../gramps/gui/editors/filtereditor.py:608
+msgid "Case sensitive:"
+msgstr "Чувствително към регистъра:"
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:65
+msgid "People with records containing <substring>"
+msgstr "Хора със записи, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:66
+msgid "Matches people whose records contain text matching a substring"
+msgstr "Подбира хора със записи, съдържащи текст, който отговаря на подниз"
+
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:53
+msgid "People with unknown gender"
+msgstr "Хора с неизвестен пол"
+
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:55
+msgid "Matches all people with unknown gender"
+msgstr "Подбира всички хора с неизвестен пол"
+
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:52
+msgid "Adopted people"
+msgstr "Осиновени лица"
+
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:53
+msgid "Matches people who were adopted"
+msgstr "Подбира хора, които са били осиновени"
+
+#: ../gramps/gen/filters/rules/person/_havechildren.py:54
+msgid "People with children"
+msgstr "Хора с деца"
+
+#: ../gramps/gen/filters/rules/person/_havechildren.py:55
+msgid "Matches people who have children"
+msgstr "Подбира хора, които имат деца"
+
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:53
+msgid "People with incomplete names"
+msgstr "Хора с непълни имена"
+
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:54
+msgid "Matches people with firstname or lastname missing"
+msgstr "Подбира хора с липсващо лично или фамилно име"
+
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:56
+msgid "Ancestors of <person>"
+msgstr "Прародители на <човек>"
+
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:58
+msgid "Matches people that are ancestors of a specified person"
+msgstr "Подбира хора, които са прародители на определено лице"
+
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:57
+msgid "Ancestors of <filter> match"
+msgstr "Прародителите на <филтър> съвпадат"
+
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:60
+msgid "Matches people that are ancestors of anybody matched by a filter"
+msgstr "Подбира хора, които са прародители на някого, отговарящ на филтър"
+
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:55
+msgid "Bookmarked people"
+msgstr "Лицата с отметки"
+
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:57
+msgid "Matches the people on the bookmark list"
+msgstr "Подбира хората в списъка с отметките"
+
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:57
+msgid "Children of <filter> match"
+msgstr "Децата на <филтър> съвпадат"
+
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:59
+msgid "Matches children of anybody matched by a filter"
+msgstr "Подбира деца на някой, отговарящ на филтър"
+
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:54
+msgid "Home Person"
+msgstr "Лице по подразбиране"
+
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:56
+msgid "Matches the Home Person"
+msgstr "Подбира подразбиращото се лице"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:62
+msgid "Descendant family members of <person>"
+msgstr "Членове на семейството, потомци на <person>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:63
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:53
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:58
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:58
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:57
+msgid "Descendant filters"
+msgstr "Филтри за потомци"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:65
+msgid ""
+"Matches people that are descendants or the spouse of a descendant of a "
+"specified person"
+msgstr ""
+"Подбира хора, които са наследници или брачен партньор на наследник на "
+"определено лице"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:52
+#, fuzzy
+msgid "Descendant family members of <filter> match"
+msgstr "Членове на семейството, потомци на <person>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:55
+#, fuzzy
+msgid ""
+"Matches people that are descendants or the spouse of anybody matched by a "
+"filter"
+msgstr "Подбира хора, които са наследници на някого, отговарящ на филтър"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:57
+msgid "Descendants of <person>"
+msgstr "Наследници на <човек>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:59
+msgid "Matches all descendants for the specified person"
+msgstr "Подбира всички наследници на определеното лице"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:57
+msgid "Descendants of <filter> match"
+msgstr "Наследниците на <филтър> съвпадат"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:60
+msgid "Matches people that are descendants of anybody matched by a filter"
+msgstr "Подбира хора, които са наследници на някого, отговарящ на филтър"
+
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:57
+#, fuzzy
+msgid "Duplicated ancestors of <person>"
+msgstr "Прародители на <човек>"
+
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:60
+#, fuzzy
+msgid "Matches people that are ancestors twice or more of a specified person"
+msgstr "Подбира хора, които са прародители на определено лице"
+
+#: ../gramps/gen/filters/rules/person/_isfemale.py:53
+#: ../gramps/plugins/gramplet/statsgramplet.py:152
+#: ../gramps/plugins/graph/gvfamilylines.py:342
+#: ../gramps/plugins/graph/gvhourglass.py:506
+#: ../gramps/plugins/graph/gvrelgraph.py:1048
+#: ../gramps/plugins/webreport/statistics.py:130
+#: ../gramps/plugins/webreport/statistics.py:240
+msgid "Females"
+msgstr "Жени"
+
+#: ../gramps/gen/filters/rules/person/_isfemale.py:55
+msgid "Matches all females"
+msgstr "Подбира всички жени"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:62
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:57
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:55
+#: ../gramps/gui/editors/filtereditor.py:554
+msgid "Number of generations:"
+msgstr "Брой поколения:"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:57
+msgid "Ancestors of <person> not more than <N> generations away"
+msgstr "Прародители на <човек>, отдалечени на не повече от <N> поколения"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:60
+msgid ""
+"Matches people that are ancestors of a specified person not more than N "
+"generations away"
+msgstr ""
+"Подбира хора, които са прародители на определено лице, отдалечени на не "
+"повече от N поколения"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:63
+msgid "Ancestors of bookmarked people not more than <N> generations away"
+msgstr ""
+"Прародители на отбелязаните хора, отдалечени на не повече от <N> поколения"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:66
+msgid ""
+"Matches ancestors of the people on the bookmark list not more than N "
+"generations away"
+msgstr ""
+"Подбира прародители на хората в списъка с отметки, отдалечени на не повече "
+"от N поколения"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:58
+msgid "Ancestors of the Home Person not more than <N> generations away"
+msgstr ""
+"Прародители на лицето по подразбиране, отдалечени на не повече от <N> "
+"поколения"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:61
+msgid "Matches ancestors of the Home Person not more than N generations away"
+msgstr ""
+"Подбира прародители на лицето по подразбиране, отдалечени на не повече от N "
+"поколения"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:57
+msgid "Descendants of <person> not more than <N> generations away"
+msgstr "Наследници на <човек>, отдалечен на не повече от <N> поколения"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:60
+msgid ""
+"Matches people that are descendants of a specified person not more than N "
+"generations away"
+msgstr ""
+"Подбира хора, които са наследници на определено лице, отдалечено на не "
+"повече от N поколения"
+
+#: ../gramps/gen/filters/rules/person/_ismale.py:53
+#: ../gramps/plugins/gramplet/statsgramplet.py:149
+#: ../gramps/plugins/graph/gvfamilylines.py:338
+#: ../gramps/plugins/graph/gvhourglass.py:502
+#: ../gramps/plugins/graph/gvrelgraph.py:1044
+#: ../gramps/plugins/webreport/statistics.py:128
+#: ../gramps/plugins/webreport/statistics.py:238
+msgid "Males"
+msgstr "Мъже"
+
+#: ../gramps/gen/filters/rules/person/_ismale.py:55
+msgid "Matches all males"
+msgstr "Подбира всички мъже"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:57
+msgid "Ancestors of <person> at least <N> generations away"
+msgstr "Прародители на <човек>, отдалечени на най-малко <N> поколения"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:60
+msgid ""
+"Matches people that are ancestors of a specified person at least N "
+"generations away"
+msgstr ""
+"Подбира хора, които са прародители на определено лице, отдалечено поне на N "
+"поколения"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:56
+msgid "Descendants of <person> at least <N> generations away"
+msgstr "Наследници на <човек>, отдалечени поне на <N> поколения"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:59
+msgid ""
+"Matches people that are descendants of a specified person at least N "
+"generations away"
+msgstr ""
+"Подбира хора, които са наследници на определено лице, отдалечено поне на N "
+"поколения"
+
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:57
+msgid "Parents of <filter> match"
+msgstr "Родителите от <филтър> съвпадат"
+
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:59
+msgid "Matches parents of anybody matched by a filter"
+msgstr "Подбира родители на някого, отговарящ на филтър"
+
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:56
+#, fuzzy
+msgid "People related to <Person>"
+msgstr "Няма връзка с „%s“"
+
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:58
+#, fuzzy
+msgid "Matches people related to a specified person"
+msgstr "Подбира хора, които са прародители на определено лице"
+
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:56
+msgid "Siblings of <filter> match"
+msgstr "Братята и сестрите <филтър> съвпадат"
+
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:58
+msgid "Matches siblings of anybody matched by a filter"
+msgstr "Подбира братя/сестри на някого, отговарящ на филтър"
+
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:56
+msgid "Spouses of <filter> match"
+msgstr "Съпрузите на <фиртър> съвпадат"
+
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:57
+msgid "Matches people married to anybody matching a filter"
+msgstr "Подбира хора, сключили брак с някой, отговарящ на филтъра"
+
+#: ../gramps/gen/filters/rules/person/_iswitness.py:56
+msgid "Witnesses"
+msgstr "Свидетели"
+
+#: ../gramps/gen/filters/rules/person/_iswitness.py:57
+msgid "Matches people who are witnesses in any event"
+msgstr "Подбира хора, които са свидетели в някакво събитие"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:52
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:58
+#: ../gramps/gui/editors/filtereditor.py:569
+msgid "Event filter name:"
+msgstr "Име на филтъра за събития:"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:53
+msgid "Persons with events matching the <event filter>"
+msgstr "Хора със събития, отговарящи на <филтър за сабития>"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:55
+msgid "Matches persons who have events that match a certain event filter"
+msgstr ""
+"Подбира хора, имащи събития, които отговарят на определен филтър на събитие"
+
+#: ../gramps/gen/filters/rules/person/_matchesfilter.py:45
+msgid "People matching the <filter>"
+msgstr "Хора, отговарящи на <филтър>"
+
+#: ../gramps/gen/filters/rules/person/_matchesfilter.py:46
+msgid "Matches people matched by the specified filter name"
+msgstr "Подбира хора, отговарящи на определеното име на филтър"
+
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:45
+msgid "Persons with at least one direct source >= <confidence level>"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:47
+msgid ""
+"Matches persons with at least one direct source with confidence level(s)"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/person/_missingparent.py:52
+msgid "People missing parents"
+msgstr "Хора с липсващи родители"
+
+#: ../gramps/gen/filters/rules/person/_missingparent.py:54
+msgid ""
+"Matches people that are children in a family with less than two parents or "
+"are not children in any family."
+msgstr ""
+"Подбира хора, които са деца в семейство с по-малко от двама родителя, или не "
+"са деца в нито едно семейство."
+
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:51
+msgid "People with multiple marriage records"
+msgstr "Хора с множество брачни записи"
+
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:52
+msgid "Matches people who have more than one spouse"
+msgstr "Подбира хора с повече от един брачен партньор"
+
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:51
+msgid "People with no marriage records"
+msgstr "Хора без брачни записи"
+
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:52
+msgid "Matches people who have no spouse"
+msgstr "Подбира хора без брачен партньор"
+
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:51
+msgid "People without a known birth date"
+msgstr "Хора с неизвестна дата на раждане"
+
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:52
+msgid "Matches people without a known birthdate"
+msgstr "Подбира хора без известна дата на раждане"
+
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:51
+#, fuzzy
+msgid "People without a known death date"
+msgstr "Хора с неизвестна дата на раждане"
+
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:52
+#, fuzzy
+msgid "Matches people without a known deathdate"
+msgstr "Подбира хора без известна дата на раждане"
+
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:43
+msgid "People marked private"
+msgstr "Хора, маркирани като поверителни"
+
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:44
+msgid "Matches people that are indicated as private"
+msgstr "Подбира хора, отбелязани като поверителни"
+
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:44
+#, fuzzy
+msgid "People not marked private"
+msgstr "Хора, маркирани като поверителни"
+
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:45
+#, fuzzy
+msgid "Matches people that are not indicated as private"
+msgstr "Подбира хора, отбелязани като поверителни"
+
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:51
+msgid "People with incomplete events"
+msgstr "Хора с непълни събития"
+
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:52
+msgid "Matches people with missing date or place in an event"
+msgstr "Подбира хора с липсващата дата или място в събитие"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:53
+msgid "On date:"
+msgstr "На дата:"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:54
+msgid "People probably alive"
+msgstr "Хора, които вероятно са живи"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:55
+msgid "Matches people without indications of death that are not too old"
+msgstr "Подбира хора без индикации да са починали и не твърде стари"
+
+#: ../gramps/gen/filters/rules/person/_regexpidof.py:47
+#, fuzzy
+msgid "People with Id containing <text>"
+msgstr "Хора със записи, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/person/_regexpidof.py:48
+msgid "Matches people whose Gramps ID matches the regular expression"
+msgstr "Подбира хора, чиито Gramps индекс отговаря на регулярния израз"
+
+#: ../gramps/gen/filters/rules/person/_regexpname.py:55
+#, fuzzy
+msgid "People with a name matching <text>"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/person/_regexpname.py:57
+#, fuzzy
+msgid ""
+"Matches people's names containing a substring or matching a regular "
+"expression"
+msgstr ""
+"Подбира хора с бележки, съдържащи текст, който отговаря на регулярен израз"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:57
+msgid "Relationship path between <persons>"
+msgstr "Роднински връзки между <хора>"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:60
+msgid ""
+"Matches the ancestors of two persons back to a common ancestor, producing "
+"the relationship path between two persons."
+msgstr ""
+"Подбира прародителите на две лица назад до общ прародител, като създава път "
+"на връзката между двете лица."
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:62
+msgid "Relationship path between bookmarked persons"
+msgstr "Роднинска връзка между отметнатите лица"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:65
+msgid ""
+"Matches the ancestors of bookmarked individuals back to common ancestors, "
+"producing the relationship path(s) between bookmarked persons."
+msgstr ""
+"Подбира прародителите на отбелязаните лица назад до общи прародители, като "
+"създава път на връзката между отбелязаните лица."
+
+#: ../gramps/gen/filters/rules/person/_searchname.py:55
+msgid "People matching the <name>"
+msgstr "Хора, отговарящи на <име>"
+
+#: ../gramps/gen/filters/rules/place/_allplaces.py:45
+msgid "Every place"
+msgstr "Всяко място"
+
+#: ../gramps/gen/filters/rules/place/_allplaces.py:46
+msgid "Matches every place in the database"
+msgstr "Подбира всяко място в базата данни"
+
+#: ../gramps/gen/filters/rules/place/_changedsince.py:48
+msgid "Places changed after <date time>"
+msgstr "Места променени след <дата/час>"
+
+#: ../gramps/gen/filters/rules/place/_changedsince.py:50
+msgid ""
+"Matches place records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Съвпадащите записи на местоположения са променени след определена дата/време "
+"(yyyy-mm-dd hh:mm:ss) или в промеждутък ако е зададена втора дата/време."
+
+#: ../gramps/gen/filters/rules/place/_hascitation.py:51
+#, fuzzy
+msgid "Place with the <citation>"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/place/_hascitation.py:52
+#, fuzzy
+msgid "Matches places with a citation of a particular value"
+msgstr "Подбира хора с рождена дата, отговаряща на определена стойност"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:56
+#: ../gramps/gui/editors/editplace.py:105
+#: ../gramps/gui/glade/editplace.glade:356
+#: ../gramps/gui/glade/editplaceformat.glade:201
+#: ../gramps/gui/glade/editplacename.glade:184
+#: ../gramps/gui/glade/editplaceref.glade:234
+#: ../gramps/gui/glade/mergeplace.glade:426
+#: ../gramps/gui/glade/mergeplace.glade:443
+#: ../gramps/gui/merge/mergeplace.py:55
+#: ../gramps/plugins/tool/removespaces.py:240
+#, fuzzy
+msgctxt "place"
+msgid "Name:"
+msgstr "Име на мястото:"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:57
+#: ../gramps/gui/editors/filtereditor.py:121
+#: ../gramps/gui/editors/filtereditor.py:601
+#, fuzzy
+msgid "Place type:"
+msgstr "Тип на името"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:58
+#: ../gramps/gui/glade/editplace.glade:281
+#: ../gramps/gui/glade/editplaceref.glade:530
+#: ../gramps/gui/glade/mergeplace.glade:546
+#: ../gramps/gui/glade/mergeplace.glade:563
+msgid "Code:"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:60
+#: ../gramps/gen/filters/rules/place/_hasplace.py:68
+msgid "Places matching parameters"
+msgstr "Места, отговарящи на параметри"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:61
+#: ../gramps/gen/filters/rules/place/_hasplace.py:69
+msgid "Matches places with particular parameters"
+msgstr "Подбира места с точно определени параметри"
+
+#: ../gramps/gen/filters/rules/place/_hasgallery.py:46
+msgid "Places with <count> media"
+msgstr "Места с <брой> медии"
+
+#: ../gramps/gen/filters/rules/place/_hasgallery.py:47
+msgid "Matches places with a certain number of items in the gallery"
+msgstr "Подбира места с медиен обект в галерията"
+
+#: ../gramps/gen/filters/rules/place/_hasidof.py:46
+msgid "Place with <Id>"
+msgstr "Място с <индекс>"
+
+#: ../gramps/gen/filters/rules/place/_hasidof.py:47
+msgid "Matches a place with a specified Gramps ID"
+msgstr "Подбира място с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:56
+msgid "Places with no latitude or longitude given"
+msgstr "Места без посочена географска ширина и дължина"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:57
+#, fuzzy
+msgid "Matches places with empty latitude or longitude"
+msgstr "Побира места с празни географска ширина и дължина"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:58
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:70
+#: ../gramps/gen/filters/rules/place/_withinarea.py:70
+msgid "Position filters"
+msgstr "Филтри Позиция"
+
+#: ../gramps/gen/filters/rules/place/_hasnote.py:46
+msgid "Places having <count> notes"
+msgstr "Места, имащи <брой> бележки"
+
+#: ../gramps/gen/filters/rules/place/_hasnote.py:47
+msgid "Matches places having a certain number of notes"
+msgstr "Подбира места с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/place/_hasnotematchingsubstringof.py:43
+msgid "Places having notes containing <substring>"
+msgstr "Места с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/place/_hasnotematchingsubstringof.py:44
+msgid "Matches places whose notes contain text matching a substring"
+msgstr "Подбира места с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/place/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Places having notes containing <text>"
+msgstr "Места с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/place/_hasnoteregexp.py:43
+msgid "Matches places whose notes contain text matching a regular expression"
+msgstr "Подбира места с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:47
+#, fuzzy
+msgid "Places with a note of type <type>"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:48
+#, fuzzy
+#| msgid "Matches places matched by the specified filter name"
+msgid "Matches places with a note of the specified type"
+msgstr "Подбира места, отговарящи на посоченото име на филтъра"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:59
+msgid "Street:"
+msgstr "Улица:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:60
+msgid "Locality:"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:61
+msgid "City:"
+msgstr "Населено място:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:62
+msgid "County:"
+msgstr "Окръг:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:63
+msgid "State:"
+msgstr "Щат:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:64
+msgid "Country:"
+msgstr "Държава:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:65
+msgid "ZIP/Postal Code:"
+msgstr "ZIP/Пощенски код:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:66
+msgid "Church Parish:"
+msgstr "Църковна енория:"
+
+#: ../gramps/gen/filters/rules/place/_hasreferencecountof.py:43
+msgid "Places with a reference count of <count>"
+msgstr "Места с брой на отпратките, възлизащ на <брой>"
+
+#: ../gramps/gen/filters/rules/place/_hasreferencecountof.py:44
+msgid "Matches places with a certain reference count"
+msgstr "Подбира места с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/place/_hassourcecount.py:46
+#, fuzzy
+msgid "Place with <count> sources"
+msgstr "Хора с <брой> източници"
+
+#: ../gramps/gen/filters/rules/place/_hassourcecount.py:47
+#, fuzzy
+msgid "Matches places with a certain number of sources connected to it"
+msgstr "Подбира места с определен брой източници свързани с тях"
+
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:47
+#, fuzzy
+msgid "Places with the <source>"
+msgstr "Хора с <източник>"
+
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:49
+#, fuzzy
+msgid "Matches places who have a particular source"
+msgstr "Подбира хора с точно определен източник"
+
+#: ../gramps/gen/filters/rules/place/_hastag.py:51
+#, fuzzy
+msgid "Places with the <tag>"
+msgstr "Хора с името <име>"
+
+#: ../gramps/gen/filters/rules/place/_hastag.py:52
+#, fuzzy
+msgid "Matches places with the particular tag"
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/place/_hastitle.py:58
+#, fuzzy
+msgid "Places matching a title"
+msgstr "Места, отговарящи <филтър>"
+
+#: ../gramps/gen/filters/rules/place/_hastitle.py:59
+#, fuzzy
+msgid "Matches places with a particular title"
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:59
+#: ../gramps/gui/glade/editplaceref.glade:278
+#: ../gramps/gui/glade/mergeplace.glade:237
+#: ../gramps/gui/glade/mergeplace.glade:252
+#: ../gramps/plugins/tool/removespaces.py:247
+msgid "Latitude:"
+msgstr "Географска ширина:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:60
+#: ../gramps/gui/glade/editplaceref.glade:351
+#: ../gramps/gui/glade/mergeplace.glade:268
+#: ../gramps/gui/glade/mergeplace.glade:283
+#: ../gramps/plugins/tool/removespaces.py:257
+msgid "Longitude:"
+msgstr "Географска дължина:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:61
+msgid "Rectangle height:"
+msgstr "Височина на правоъгълника:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:62
+msgid "Rectangle width:"
+msgstr "Ширина на правоъгълника:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:64
+msgid "Places in neighborhood of given position"
+msgstr "Места в съседство с дадена позиция"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:66
+msgid ""
+"Matches places with latitude or longitude positioned in a rectangle of given "
+"height and width (in degrees), and with middlepoint the given latitude and "
+"longitude."
+msgstr ""
+"Подбира места с географска ширина или дължина, разположени в правоъгълник с "
+"дадена височина и ширина (в градуси) и със средна точка дадената географска "
+"ширина и дължина."
+
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:58
+msgid "Places enclosed by another place"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:59
+#, fuzzy
+msgid "Matches a place enclosed by a particular place"
+msgstr "Подбира хора с точно определен източник"
+
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:59
+msgid "Places of events matching the <event filter>"
+msgstr "Места на събития, отговарящи на <филтър за събития>"
+
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:61
+msgid ""
+"Matches places where events happened that match the specified event filter "
+"name"
+msgstr ""
+"Подбира места, където са се случили събития, отговарящи на посоченият "
+"филтъра с име"
+
+#: ../gramps/gen/filters/rules/place/_matchesfilter.py:45
+msgid "Places matching the <filter>"
+msgstr "Места, отговарящи <филтър>"
+
+#: ../gramps/gen/filters/rules/place/_matchesfilter.py:46
+msgid "Matches places matched by the specified filter name"
+msgstr "Подбира места, отговарящи на посоченото име на филтъра"
+
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:45
+#, fuzzy
+msgid "Place with a direct source >= <confidence level>"
+msgstr "Подбира места с определен брой източници свързани с тях"
+
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:47
+#, fuzzy
+msgid "Matches places with at least one direct source with confidence level(s)"
+msgstr "Подбира семейства с определен брой източници свързани с тях"
+
+#: ../gramps/gen/filters/rules/place/_placeprivate.py:43
+msgid "Places marked private"
+msgstr "Места, отбелязани като поверителни"
+
+#: ../gramps/gen/filters/rules/place/_placeprivate.py:44
+msgid "Matches places that are indicated as private"
+msgstr "Подбира места, отбелязани като поверителни"
+
+#: ../gramps/gen/filters/rules/place/_regexpidof.py:48
+#, fuzzy
+msgid "Places with Id containing <text>"
+msgstr "Хора със записи, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/place/_regexpidof.py:49
+msgid "Matches places whose Gramps ID matches the regular expression"
+msgstr "Подбира места, чиито Gramps индекс отговаря на регулярен израз"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gui/editors/filtereditor.py:633
+msgid "Units:"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:68
+#, fuzzy
+msgid "Places within an area"
+msgstr "Места с <брой> медии"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:69
+#, fuzzy
+msgid "Matches places within a given distance of another place"
+msgstr "Подбира хора с рождена дата, отговаряща на определена стойност"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:91
+msgid "Cannot use the filter 'within area'"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:93
+msgid ""
+"The place you selected contains bad coordinates. Please, run the tool 'clean "
+"input data'"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/repository/_allrepos.py:45
+msgid "Every repository"
+msgstr "Всяко хранилище"
+
+#: ../gramps/gen/filters/rules/repository/_allrepos.py:46
+msgid "Matches every repository in the database"
+msgstr "Подбира всяко хранилище в базата данни"
+
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:48
+msgid "Repositories changed after <date time>"
+msgstr "Хранилища, променяни след <дата/час>"
+
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:50
+msgid ""
+"Matches repository records changed after a specified date/time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date/time is given."
+msgstr ""
+"Съвпадащите записи на хранилища са променени след определена дата/време "
+"(yyyy-mm-dd hh:mm:ss) или в промеждутък ако е зададена втора дата/време."
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:46
+#, fuzzy
+msgid "Repository attribute:"
+msgstr "Хранилище"
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:47
+#, fuzzy
+msgid "Repositories with the attribute <attribute>"
+msgstr "Събития с признака <признак>"
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:48
+#, fuzzy
+msgid "Matches repositories with the attribute of a particular value"
+msgstr "Подбира медийни обекти с точно определен признак"
+
+#: ../gramps/gen/filters/rules/repository/_hasidof.py:46
+msgid "Repository with <Id>"
+msgstr "Хранилище с <индекс>"
+
+#: ../gramps/gen/filters/rules/repository/_hasidof.py:47
+msgid "Matches a repository with a specified Gramps ID"
+msgstr "Подбира хранилище с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/repository/_hasnotematchingsubstringof.py:43
+msgid "Repositories having notes containing <substring>"
+msgstr "Хранилища, имащи бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/repository/_hasnotematchingsubstringof.py:45
+msgid "Matches repositories whose notes contain text matching a substring"
+msgstr "Подбира хранилища с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/repository/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Repositories having notes containing <text>"
+msgstr "Хранилища, имащи бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/repository/_hasnoteregexp.py:43
+msgid ""
+"Matches repositories whose notes contain text matching a regular expression"
+msgstr ""
+"Подбира хранилища с бележки, съдържащи текст, отговарящ на регулярен израз"
+
+#: ../gramps/gen/filters/rules/repository/_hasreferencecountof.py:43
+msgid "Repositories with a reference count of <count>"
+msgstr "Хранилища с брой на отпратките, възлизащ на <брой>"
+
+#: ../gramps/gen/filters/rules/repository/_hasreferencecountof.py:44
+msgid "Matches repositories with a certain reference count"
+msgstr "Подбира хранилища с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:55
+#: ../gramps/gui/glade/mergerepository.glade:208
+#: ../gramps/gui/glade/mergerepository.glade:223
+#: ../gramps/gui/merge/mergerepository.py:46
+#, fuzzy
+msgctxt "repo"
+msgid "Name:"
+msgstr "Име:"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:57
+msgid "Address:"
+msgstr "Адрес:"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:58
+msgid "URL:"
+msgstr "Интернет адрес:"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:60
+msgid "Repositories matching parameters"
+msgstr "Хранилища, отговарящи на параметри"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:61
+msgid "Matches Repositories with particular parameters"
+msgstr "Подбира хранилища, отговарящи на точно определени параметри"
+
+#: ../gramps/gen/filters/rules/repository/_hastag.py:51
+#, fuzzy
+msgid "Repositories with the <tag>"
+msgstr "Бележки с <маркер>"
+
+#: ../gramps/gen/filters/rules/repository/_hastag.py:52
+#, fuzzy
+msgid "Matches repositories with the particular tag"
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/repository/_matchesfilter.py:45
+msgid "Repositories matching the <filter>"
+msgstr "Хранилища, отговарящи на <филтър>"
+
+#: ../gramps/gen/filters/rules/repository/_matchesfilter.py:46
+msgid "Matches repositories matched by the specified filter name"
+msgstr "Подбира хранилища, отговарящи на посоченото име на филтъра"
+
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:52
+#, fuzzy
+msgid "Repositories with name containing <text>"
+msgstr "Хранилища, имащи бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:53
+#, fuzzy
+msgid "Matches repositories whose name contains a certain substring"
+msgstr "Подбира хранилища с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/repository/_regexpidof.py:48
+#, fuzzy
+msgid "Repositories with Id containing <text>"
+msgstr "Хранилища, имащи бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/repository/_regexpidof.py:50
+msgid "Matches repositories whose Gramps ID matches the regular expression"
+msgstr "Подбира хранилища, чиито Gramps индекс отговаря на регулярен израз"
+
+#: ../gramps/gen/filters/rules/repository/_repoprivate.py:43
+msgid "Repositories marked private"
+msgstr "Хранилища, маркирани като лични"
+
+#: ../gramps/gen/filters/rules/repository/_repoprivate.py:44
+msgid "Matches repositories that are indicated as private"
+msgstr "Подбира хранилища, отбелязани като поверителни"
+
+#: ../gramps/gen/filters/rules/source/_allsources.py:45
+msgid "Every source"
+msgstr "Всеки източник"
+
+#: ../gramps/gen/filters/rules/source/_allsources.py:46
+msgid "Matches every source in the database"
+msgstr "Подбира всеки източник в базата данни"
+
+#: ../gramps/gen/filters/rules/source/_changedsince.py:48
+msgid "Sources changed after <date time>"
+msgstr "Източници, променяни след <дата/час>"
+
+#: ../gramps/gen/filters/rules/source/_changedsince.py:50
+msgid ""
+"Matches source records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Съвпадащите записи на източници са променени след определена дата/време "
+"(yyyy-mm-dd hh:mm:ss) или в промеждутък ако е зададена втора дата/време."
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:46
+#, fuzzy
+msgid "Source attribute:"
+msgstr "Признаци на родителя"
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:47
+#, fuzzy
+msgid "Sources with the attribute <attribute>"
+msgstr "Събития с признака <признак>"
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:48
+#, fuzzy
+msgid "Matches sources with the attribute of a particular value"
+msgstr "Подбира медийни обекти с точно определен признак"
+
+#: ../gramps/gen/filters/rules/source/_hasgallery.py:46
+msgid "Sources with <count> media"
+msgstr "Източници с <брой> медии"
+
+#: ../gramps/gen/filters/rules/source/_hasgallery.py:47
+msgid "Matches sources with a certain number of items in the gallery"
+msgstr "Подбира източници с медиен обект в галерията"
+
+#: ../gramps/gen/filters/rules/source/_hasidof.py:46
+msgid "Source with <Id>"
+msgstr "Източник с <индекс>"
+
+#: ../gramps/gen/filters/rules/source/_hasidof.py:47
+msgid "Matches a source with a specified Gramps ID"
+msgstr "Подбира източник с определен Gramps индекс"
+
+#: ../gramps/gen/filters/rules/source/_hasnote.py:46
+msgid "Sources having <count> notes"
+msgstr "Лица, имащи <брой> бележки"
+
+#: ../gramps/gen/filters/rules/source/_hasnote.py:47
+msgid "Matches sources having a certain number of notes"
+msgstr "Подбира източници с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/source/_hasnotematchingsubstringof.py:43
+msgid "Sources having notes containing <substring>"
+msgstr "Източници с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/source/_hasnotematchingsubstringof.py:44
+msgid "Matches sources whose notes contain text matching a substring"
+msgstr "Подбира източници с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/source/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Sources having notes containing <text>"
+msgstr "Източници с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/source/_hasnoteregexp.py:43
+msgid "Matches sources whose notes contain text matching a regular expression"
+msgstr ""
+"Подбира източници с бележки, съдържащи текст, отговарящ на регулярен израз"
+
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:47
+#, fuzzy
+msgid "Sources with a note of type <type>"
+msgstr "Бележки с <маркер>"
+
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:48
+#, fuzzy
+#| msgid "Matches sources matched by the specified filter name"
+msgid "Matches sources with a note of the specified type"
+msgstr "Подбира източници, отговарящи на посоченото име на филтъра"
+
+#: ../gramps/gen/filters/rules/source/_hasreferencecountof.py:43
+msgid "Sources with a reference count of <count>"
+msgstr "Източници с брой на отпратките, възлизащ на <брой>"
+
+#: ../gramps/gen/filters/rules/source/_hasreferencecountof.py:44
+msgid "Matches sources with a certain reference count"
+msgstr "Подбира източници с определен брой отпратки"
+
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:56
+msgid "Sources with <count> Repository references"
+msgstr "Източници с <брой> отпратки към хранилища"
+
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:57
+msgid "Matches sources with a certain number of repository references"
+msgstr "Подбира източници с определен брой отпратки към хранилища"
+
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:53
+#, fuzzy
+msgid "Sources with repository reference containing <text> in \"Call Number\""
+msgstr "Източници с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:55
+#, fuzzy
+msgid ""
+"Matches sources with a repository reference\n"
+"containing a substring in \"Call Number\""
+msgstr "Подбира източници с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/source/_hassource.py:51
+msgid "Matches sources with particular parameters"
+msgstr "Подбира източници с точно определени параметри"
+
+#: ../gramps/gen/filters/rules/source/_hastag.py:51
+#, fuzzy
+msgid "Sources with the <tag>"
+msgstr "Бележки с <маркер>"
+
+#: ../gramps/gen/filters/rules/source/_hastag.py:52
+#, fuzzy
+msgid "Matches sources with the particular tag"
+msgstr "Подбира събития с точно определения тип "
+
+#: ../gramps/gen/filters/rules/source/_matchesfilter.py:45
+msgid "Sources matching the <filter>"
+msgstr "Източници, отговарящи на <филтър>"
+
+#: ../gramps/gen/filters/rules/source/_matchesfilter.py:46
+msgid "Matches sources matched by the specified filter name"
+msgstr "Подбира източници, отговарящи на посоченото име на филтъра"
+
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:53
+#, fuzzy
+msgid "Sources with repository reference matching the <repository filter>"
+msgstr "Събития с източник, отговарящ на <филтър за източник>"
+
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:55
+#, fuzzy
+msgid ""
+"Matches sources with a repository reference that match a certain\n"
+"repository filter"
+msgstr ""
+"Подбира хора, имащи събития, които отговарят на определен филтър на събитие"
+
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:52
+#, fuzzy
+msgid "Sources with title containing <text>"
+msgstr "Източници с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:53
+#, fuzzy
+msgid "Matches sources whose title contains a certain substring"
+msgstr "Подбира източници с бележки, съдържащи текст, отговарящ на подниз"
+
+#: ../gramps/gen/filters/rules/source/_regexpidof.py:48
+#, fuzzy
+msgid "Sources with Id containing <text>"
+msgstr "Източници с бележки, съдържащи <подниз>"
+
+#: ../gramps/gen/filters/rules/source/_regexpidof.py:49
+msgid "Matches sources whose Gramps ID matches the regular expression"
+msgstr "Подбира източници, чиито Gramps индекс съвпада с регулярен израз"
+
+#: ../gramps/gen/filters/rules/source/_sourceprivate.py:43
+msgid "Sources marked private"
+msgstr "Източници, маркирани като поверителни"
+
+#: ../gramps/gen/filters/rules/source/_sourceprivate.py:44
+msgid "Matches sources that are indicated as private"
+msgstr "Подбира източници, отбелязани като поверителни"
 
 #: ../gramps/gen/lib/address.py:105 ../gramps/gui/clipboard.py:316
 #: ../gramps/gui/configure.py:708 ../gramps/gui/editors/editaddress.py:199
