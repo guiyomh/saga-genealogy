@@ -348,6 +348,9 @@ These deviations from Gramps were decided before the port started. The full reas
 
 ## M6: calculations
 
+- **User interface framework: GPUI** (user's decision, 2026-12-21). Saga's interface (`saga-app`, M7) is built on GPUI with gpui-component, both Apache-2.0. The user dropped Tauri before it was prototyped, so the cadrage's comparison of two prototypes became a measure of GPUI alone. The prototype (`prototypes/gpui/`, its own Cargo workspace outside `just check`), its measures on a tree of 100,000 people and the points M7 must handle (the `font-kit` feature of `gpui_platform`, Xcode's Metal Toolchain, a light read of the person list in `saga-db`) are in `port/plans/etape-6-framework.md`.
+- **Licences 0BSD, BSL-1.0 and CC0-1.0 allowed** (user's decision, 2026-12-21). gpui-component pulls `enum-iterator` (0BSD), `notify` (CC0-1.0) and `xxhash-rust` (BSL-1.0). All three are permissive and compatible with the AGPL v3, so `deny.toml` now allows them.
+
 ## M7: user interface v1
 
 ## M8: reports and charts
