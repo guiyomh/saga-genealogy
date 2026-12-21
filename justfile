@@ -56,6 +56,7 @@ oracle:
     python3 port/tools/oracle/places_fixture.py
     python3 port/tools/oracle/refs_fixture.py
     python3 port/tools/oracle/names_fixture.py
+    python3 port/tools/oracle/sources_fixture.py
     python3 port/tools/oracle/datehandler_fixture.py
     python3 port/tools/oracle/date_test_tables.py en_US
     python3 port/tools/oracle/date_lang_fixture.py ar ar
