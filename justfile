@@ -61,6 +61,8 @@ oracle:
     python3 port/tools/oracle/date_lang_fixture.py da da_DK
     python3 port/tools/oracle/date_lang_fixture.py de de_DE
     python3 port/tools/oracle/date_lang_fixture.py de_AT de_AT de
+    python3 port/tools/oracle/date_lang_fixture.py bg bg_BG
+    python3 port/tools/oracle/date_lang_fixture.py cs cs_CZ
     python3 port/tools/oracle/date_lang_fixture.py fr fr_FR
     python3 port/tools/oracle/date_lang_fixture.py he he
     python3 port/tools/oracle/date_lang_fixture.py ja ja
@@ -77,5 +79,13 @@ oracle:
     python3 port/tools/oracle/date_lang_fixture.py nn nn_NO nb
     python3 port/tools/oracle/date_lang_fixture.py nl nl_NL
     python3 port/tools/oracle/date_lang_fixture.py sv sv_SE
+    python3 port/tools/oracle/date_lang_fixture.py hr hr_HR
+    python3 port/tools/oracle/date_lang_fixture.py pl pl_PL
+    python3 port/tools/oracle/date_lang_fixture.py ru ru_RU
+    python3 port/tools/oracle/date_lang_fixture.py sk sk_SK
+    python3 port/tools/oracle/date_lang_fixture.py sl sl_SI
+    python3 port/tools/oracle/date_lang_fixture.py sr sr_RS
+    python3 port/tools/oracle/date_lang_fixture.py sr_Latn sr_Latn sr
+    python3 port/tools/oracle/date_lang_fixture.py uk uk_UA
     python3 port/tools/oracle/grampstype_fixture.py
     python3 port/tools/oracle/gettext_fixture.py

@@ -13,31 +13,31 @@ use serde_json::{Value, json};
 /// (catalogue code, locale, recorded cases).
 const LANGUAGES: &[(&str, &str, &str)] = &[
     ("ar", "ar", include_str!("data/date_ar_oracle.jsonl")),
-    ("fr", "fr_FR", include_str!("data/date_fr_oracle.jsonl")),
-    ("he", "he", include_str!("data/date_he_oracle.jsonl")),
-    ("ja", "ja", include_str!("data/date_ja_oracle.jsonl")),
-    (
-        "zh_CN",
-        "zh_CN",
-        include_str!("data/date_zh_CN_oracle.jsonl"),
-    ),
-    (
-        "zh_TW",
-        "zh_TW",
-        include_str!("data/date_zh_TW_oracle.jsonl"),
-    ),
-    (
-        "zh_HK",
-        "zh_HK",
-        include_str!("data/date_zh_HK_oracle.jsonl"),
-    ),
+    ("bg", "bg_BG", include_str!("data/date_bg_oracle.jsonl")),
     ("ca", "ca_ES", include_str!("data/date_ca_oracle.jsonl")),
+    ("cs", "cs_CZ", include_str!("data/date_cs_oracle.jsonl")),
+    ("da", "da_DK", include_str!("data/date_da_oracle.jsonl")),
+    ("de", "de_DE", include_str!("data/date_de_oracle.jsonl")),
+    (
+        "de_AT",
+        "de_AT",
+        include_str!("data/date_de_AT_oracle.jsonl"),
+    ),
     ("el", "el_GR", include_str!("data/date_el_oracle.jsonl")),
     ("es", "es_ES", include_str!("data/date_es_oracle.jsonl")),
     ("fi", "fi_FI", include_str!("data/date_fi_oracle.jsonl")),
+    ("fr", "fr_FR", include_str!("data/date_fr_oracle.jsonl")),
+    ("he", "he", include_str!("data/date_he_oracle.jsonl")),
+    ("hr", "hr_HR", include_str!("data/date_hr_oracle.jsonl")),
     ("hu", "hu_HU", include_str!("data/date_hu_oracle.jsonl")),
+    ("is", "is_IS", include_str!("data/date_is_oracle.jsonl")),
     ("it", "it_IT", include_str!("data/date_it_oracle.jsonl")),
+    ("ja", "ja", include_str!("data/date_ja_oracle.jsonl")),
     ("lt", "lt_LT", include_str!("data/date_lt_oracle.jsonl")),
+    ("nb", "nb_NO", include_str!("data/date_nb_oracle.jsonl")),
+    ("nl", "nl_NL", include_str!("data/date_nl_oracle.jsonl")),
+    ("nn", "nn_NO", include_str!("data/date_nn_oracle.jsonl")),
+    ("pl", "pl_PL", include_str!("data/date_pl_oracle.jsonl")),
     (
         "pt_BR",
         "pt_BR",
@@ -48,18 +48,32 @@ const LANGUAGES: &[(&str, &str, &str)] = &[
         "pt_PT",
         include_str!("data/date_pt_PT_oracle.jsonl"),
     ),
-    ("da", "da_DK", include_str!("data/date_da_oracle.jsonl")),
-    ("de", "de_DE", include_str!("data/date_de_oracle.jsonl")),
+    ("ru", "ru_RU", include_str!("data/date_ru_oracle.jsonl")),
+    ("sk", "sk_SK", include_str!("data/date_sk_oracle.jsonl")),
+    ("sl", "sl_SI", include_str!("data/date_sl_oracle.jsonl")),
+    ("sr", "sr_RS", include_str!("data/date_sr_oracle.jsonl")),
     (
-        "de_AT",
-        "de_AT",
-        include_str!("data/date_de_AT_oracle.jsonl"),
+        "sr_Latn",
+        "sr_Latn",
+        include_str!("data/date_sr_Latn_oracle.jsonl"),
     ),
-    ("is", "is_IS", include_str!("data/date_is_oracle.jsonl")),
-    ("nb", "nb_NO", include_str!("data/date_nb_oracle.jsonl")),
-    ("nn", "nn_NO", include_str!("data/date_nn_oracle.jsonl")),
     ("sv", "sv_SE", include_str!("data/date_sv_oracle.jsonl")),
-    ("nl", "nl_NL", include_str!("data/date_nl_oracle.jsonl")),
+    ("uk", "uk_UA", include_str!("data/date_uk_oracle.jsonl")),
+    (
+        "zh_CN",
+        "zh_CN",
+        include_str!("data/date_zh_CN_oracle.jsonl"),
+    ),
+    (
+        "zh_HK",
+        "zh_HK",
+        include_str!("data/date_zh_HK_oracle.jsonl"),
+    ),
+    (
+        "zh_TW",
+        "zh_TW",
+        include_str!("data/date_zh_TW_oracle.jsonl"),
+    ),
 ];
 
 fn int(v: &Value) -> i64 {
@@ -133,7 +147,7 @@ fn make(spec: &Value) -> Date {
 #[test]
 fn date_languages_match_gramps() {
     let mut mismatches = Vec::new();
-    for (code, locale, fixture) in LANGUAGES {
+    for &(code, locale, fixture) in LANGUAGES {
         let t: Arc<dyn Translation> =
             Catalogue::for_language(code).unwrap_or_else(|| panic!("no {code} catalogue"));
         let parser = make_parser(locale, t.clone());
