@@ -186,6 +186,11 @@ pub trait ReadDb {
     /// `get_bookmarks().get()`: the bookmarked people.
     fn get_bookmarks(&self) -> Vec<Handle>;
 
+    /// The database a proxy wraps (`ProxyDbBase.db`), `None` for a database that is not a proxy.
+    fn proxied_db(&self) -> Option<&dyn ReadDb> {
+        None
+    }
+
     /// `get_family_bookmarks().get()`: the bookmarked families.
     fn get_family_bookmarks(&self) -> Vec<Handle>;
 

@@ -17,6 +17,7 @@ pub mod keyword;
 pub mod location;
 pub mod lru;
 pub mod minixml;
+pub mod proxy;
 pub mod pyconv;
 pub mod pyvalue;
 pub mod relationship;
