@@ -57,6 +57,7 @@ oracle:
     python3 port/tools/oracle/date_lang_fixture.py de de_DE
     python3 port/tools/oracle/date_lang_fixture.py de_AT de_AT de
     python3 port/tools/oracle/date_lang_fixture.py fr fr_FR
+    python3 port/tools/oracle/date_lang_fixture.py is is_IS
     python3 port/tools/oracle/date_lang_fixture.py nb nb_NO
     python3 port/tools/oracle/date_lang_fixture.py nn nn_NO nb
     python3 port/tools/oracle/date_lang_fixture.py nl nl_NL

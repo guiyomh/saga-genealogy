@@ -384,6 +384,8 @@ pub struct DateParser {
     pub dmy: bool,
     pub ymd: bool,
     pub ddmy: bool,
+    /// `_dhformat_parse`: reads the order of day, month and year in `dhformat`. A language's `dhformat_changed` may replace it (Icelandic reads four fields).
+    pub dhformat_parse: Regex,
     pub patterns: Patterns,
     /// The tables a language subclass defines as its own class attributes, which `self.<table>` then reads instead of the base class dictionary.
     pub own: OwnTables,
@@ -590,6 +592,8 @@ impl DateParser {
             dmy: true,
             ymd: false,
             ddmy: false,
+            dhformat_parse: Regex::new(r"^(?:.*%(\S).*%(\S).*%(\S).*)")
+                .unwrap_or_else(|_| unreachable!("fixed pattern")),
             patterns: Self::placeholder_patterns(),
             ds,
             own: OwnTables::default(),
@@ -604,14 +608,15 @@ impl DateParser {
         locale.after_init_strings(&mut parser);
 
         // `_dhformat_parse`: the order of day, month and year in the numerical format.
-        let format_re = Regex::new(r"^(?:.*%(\S).*%(\S).*%(\S).*)")
-            .unwrap_or_else(|_| unreachable!("fixed pattern"));
         let lower = parser.dhformat.to_lowercase();
-        if let Some(caps) = format_re.captures(&lower) {
-            let g: Vec<&str> = (1..=3).filter_map(|i| group(&caps, i)).collect();
-            // Gramps compares the three groups with four-item tuples too, which never match.
-            parser.ddmy = false;
-            parser.dmy = g == ["d", "m", "y"] || g == ["e", "m", "y"] || g == ["d", "b", "y"];
+        if let Some(caps) = parser.dhformat_parse.captures(&lower) {
+            let g: Vec<&str> = (1..caps.len()).filter_map(|i| group(&caps, i)).collect();
+            // The four-item tuples match only where `dhformat_changed` reads four fields (Icelandic).
+            parser.ddmy = g == ["a", "e", "b", "y"];
+            parser.dmy = g == ["d", "m", "y"]
+                || g == ["e", "m", "y"]
+                || g == ["d", "b", "y"]
+                || g == ["a", "e", "b", "y"];
             parser.ymd = g == ["y", "m", "d"] || g == ["y", "b", "d"];
         } else {
             parser.dmy = true;
@@ -1069,15 +1074,17 @@ impl DateParser {
         }
 
         if let Some(caps) = p.numeric.captures(text) {
-            let mut groups: Vec<Option<&str>> = (1..=5).map(|i| group(&caps, i)).collect();
-            if groups.iter().all(Option::is_none) {
+            let mut groups: Vec<Option<&str>> = (1..caps.len()).map(|i| group(&caps, i)).collect();
+            // Gramps compares with five Nones: a pattern with more groups (Icelandic) never returns here.
+            if groups.len() == 5 && groups.iter().all(Option::is_none) {
                 return Ok(SubDate::EMPTY);
             }
             if self.ddmy {
                 // Icelandic: ignore the day of the week at the start.
                 groups.remove(0);
-                groups.push(None);
             }
+            // Python would raise an IndexError on a shorter tuple; no Gramps pattern has fewer than five groups.
+            groups.resize(groups.len().max(5), None);
             let (d, m, y);
             if self.ymd {
                 // '1789' and ymd: an incomplete date.

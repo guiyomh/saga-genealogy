@@ -9,6 +9,7 @@ pub mod date;
 pub mod date_da;
 pub mod date_de;
 pub mod date_fr;
+pub mod date_is;
 pub mod date_nb;
 pub mod date_nl;
 pub mod date_sv;
