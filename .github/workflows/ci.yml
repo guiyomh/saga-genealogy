@@ -51,3 +51,4 @@ jobs:
           python-version: "3.x"
       - run: port/tools/fetch-upstream.sh
       - run: python3 port/tools/ledger-check.py
+      - run: python3 port/tools/po-check.py
