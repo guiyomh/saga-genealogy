@@ -1,0 +1,730 @@
+//! Port of gramps/plugins/db/dbapi/dbapi.py and gramps/plugins/db/dbapi/sqlite.py
+//!
+//! The SQLite storage of a `.saga` file, through `rusqlite`. The schema derives from Gramps' schema 21 (`DBAPI._create_schema`): one table per primary object and `tag`, with `handle`, `json_data` and one column per scalar property of the class schema (`_create_secondary_columns`, filled by `_update_secondary_values`), `given_name` and `surname` for `person`, `enclosed_by` for `place`; the `reference`, `name_group`, `metadata` and `gender_stats` tables; Gramps' indexes. Saga's own changes (`port/notes.md`, M5): the metadata are JSON only (no pickled `value` column), the columns are created with the table rather than added one by one, and the queries whose order Gramps leaves to SQLite's plan say it (`ORDER BY`), with the order that plan gives.
+//!
+//! The file carries Saga's format version in its metadata (`saga_format_version`), checked at opening as `DbGeneric.load` checks Gramps' schema version.
+
+use std::cell::RefCell;
+use std::collections::VecDeque;
+use std::path::Path;
+
+use indexmap::IndexMap;
+use rusqlite::types::Value as SqlValue;
+use rusqlite::{Connection, OpenFlags, OptionalExtension, params};
+use saga_model::baseobj::Handle;
+use saga_model::citation::Citation;
+use saga_model::event::Event;
+use saga_model::family::Family;
+use saga_model::genderstats::NameCounts;
+use saga_model::media::Media;
+use saga_model::note::Note;
+use saga_model::person::Person;
+use saga_model::place::Place;
+use saga_model::repo::Repository;
+use saga_model::src::Source;
+use saga_model::tableobj::get_secondary_fields;
+use saga_model::tag::Tag;
+use serde_json::Value;
+
+use crate::dbconst::{ALL_KEYS, ObjKey};
+use crate::exceptions::DbException;
+use crate::generic::DbError;
+use crate::storage::{ReferenceRow, Storage, person_names, secondary_column};
+
+/// `_()`: the Gramps translation of a message.
+fn tr(msgid: &str) -> String {
+    saga_i18n::glocale().gettext(msgid, "")
+}
+
+/// Saga's format version, written in new trees and the newest this version reads.
+pub const FORMAT_VERSION: i64 = 1;
+
+/// The oldest format version this version reads.
+pub const MIN_FORMAT_VERSION: i64 = 1;
+
+/// The metadata holding the format version.
+pub const FORMAT_KEY: &str = "saga_format_version";
+
+/// Rows read at a time by an iteration, as `fetchmany` reads them in `_iter_raw_data`.
+const PAGE: i64 = 1000;
+
+/// A secondary column: name, SQL type, and the key of the state it is read from.
+#[derive(Debug, Clone)]
+struct Column {
+    name: String,
+    sql_type: String,
+    key: String,
+}
+
+/// `_sql_type`.
+fn sql_type(schema_type: &str, max_length: Option<&Value>) -> String {
+    match schema_type {
+        "string" => match max_length.and_then(Value::as_i64) {
+            Some(n) if n != 0 => format!("VARCHAR({n})"),
+            _ => "TEXT".to_owned(),
+        },
+        "boolean" | "integer" => "INTEGER".to_owned(),
+        "number" => "REAL".to_owned(),
+        _ => "BLOB".to_owned(),
+    }
+}
+
+/// The secondary columns of a table, `get_secondary_fields` without `handle`.
+fn columns(key: ObjKey) -> Vec<Column> {
+    let fields = match key {
+        ObjKey::Person => get_secondary_fields::<Person>(),
+        ObjKey::Family => get_secondary_fields::<Family>(),
+        ObjKey::Source => get_secondary_fields::<Source>(),
+        ObjKey::Event => get_secondary_fields::<Event>(),
+        ObjKey::Media => get_secondary_fields::<Media>(),
+        ObjKey::Place => get_secondary_fields::<Place>(),
+        ObjKey::Repository => get_secondary_fields::<Repository>(),
+        ObjKey::Note => get_secondary_fields::<Note>(),
+        ObjKey::Citation => get_secondary_fields::<Citation>(),
+        ObjKey::Tag => get_secondary_fields::<Tag>(),
+    };
+    fields
+        .into_iter()
+        .filter(|(name, _, _)| name != "handle")
+        .map(|(name, schema_type, max_length)| Column {
+            sql_type: sql_type(&schema_type, max_length.as_ref()),
+            key: name.clone(),
+            name,
+        })
+        .collect()
+}
+
+/// A JSON scalar as SQLite stores it (`_sql_cast_list`: booleans as integers).
+fn sql_value(value: Option<&Value>) -> SqlValue {
+    match value {
+        Some(Value::Bool(b)) => SqlValue::Integer(i64::from(*b)),
+        Some(Value::Number(n)) => match n.as_i64() {
+            Some(i) => SqlValue::Integer(i),
+            None => SqlValue::Real(n.as_f64().unwrap_or(0.0)),
+        },
+        Some(Value::String(s)) => SqlValue::Text(s.clone()),
+        Some(other @ (Value::Array(_) | Value::Object(_))) => SqlValue::Text(other.to_string()),
+        Some(Value::Null) | None => SqlValue::Null,
+    }
+}
+
+/// The table of a key, `KEY_TO_NAME_MAP`.
+fn table_name(key: ObjKey) -> String {
+    key.class_name().to_lowercase()
+}
+
+/// The SQLite storage of one `.saga` file.
+#[derive(Debug)]
+pub struct SqliteStorage {
+    conn: Option<Connection>,
+    /// The secondary columns of each table, in key order.
+    columns: Vec<Vec<Column>>,
+    error: RefCell<Option<String>>,
+}
+
+impl SqliteStorage {
+    /// A new tree at `path`, which must not exist: the schema, then the format version (`_create_schema`, and `load` for a new database).
+    pub fn create(path: &Path) -> Result<Self, DbError> {
+        if path.exists() {
+            return Err(DbError::Storage(format!("{}: file exists", path.display())));
+        }
+        let conn = Connection::open_with_flags(
+            path,
+            OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_CREATE,
+        )
+        .map_err(storage_error)?;
+        let storage = Self::from_connection(conn);
+        storage.create_schema().map_err(storage_error)?;
+        Ok(storage)
+    }
+
+    /// A new tree in memory (`:memory:`), for tests.
+    pub fn in_memory() -> Result<Self, DbError> {
+        let conn = Connection::open_in_memory().map_err(storage_error)?;
+        let storage = Self::from_connection(conn);
+        storage.create_schema().map_err(storage_error)?;
+        Ok(storage)
+    }
+
+    /// An existing tree at `path`, read-only if asked: refused when it is not a Saga tree, or of a format this version does not read (`DbVersionError`); an older format would be upgraded here.
+    pub fn open(path: &Path, readonly: bool) -> Result<Self, DbError> {
+        if !path.is_file() {
+            return Err(DbError::Storage(format!(
+                "{}: no such file",
+                path.display()
+            )));
+        }
+        let flags = if readonly {
+            OpenFlags::SQLITE_OPEN_READ_ONLY
+        } else {
+            OpenFlags::SQLITE_OPEN_READ_WRITE
+        };
+        let conn = Connection::open_with_flags(path, flags).map_err(storage_error)?;
+        let storage = Self::from_connection(conn);
+        let version = storage.format_version(path)?;
+        if version > FORMAT_VERSION || version < MIN_FORMAT_VERSION {
+            return Err(DbError::Exception(DbException::Version(
+                version,
+                MIN_FORMAT_VERSION,
+                FORMAT_VERSION,
+            )));
+        }
+        Ok(storage)
+    }
+
+    fn from_connection(conn: Connection) -> Self {
+        Self {
+            conn: Some(conn),
+            columns: ALL_KEYS.iter().map(|k| columns(*k)).collect(),
+            error: RefCell::new(None),
+        }
+    }
+
+    /// The format version of an opened file; an error when the file is not a Saga tree.
+    fn format_version(&self, path: &Path) -> Result<i64, DbError> {
+        let not_saga = || DbError::NotSagaTree(path.display().to_string());
+        let conn = self.conn.as_ref().ok_or_else(not_saga)?;
+        let exists: Option<i64> = conn
+            .query_row(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'metadata'",
+                [],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(|_| not_saga())?;
+        if exists.is_none() {
+            return Err(not_saga());
+        }
+        let value: Option<String> = conn
+            .query_row(
+                "SELECT json_data FROM metadata WHERE setting = ?1",
+                [FORMAT_KEY],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(|_| not_saga())?;
+        value
+            .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+            .and_then(|v| v.as_i64())
+            .ok_or_else(not_saga)
+    }
+
+    fn create_schema(&self) -> rusqlite::Result<()> {
+        let conn = self.conn()?;
+        let mut sql = String::from("BEGIN;\n");
+        for (i, key) in ALL_KEYS.iter().enumerate() {
+            let mut cols = vec!["handle VARCHAR(50) PRIMARY KEY NOT NULL".to_owned()];
+            match key {
+                ObjKey::Person => {
+                    cols.push("given_name TEXT".to_owned());
+                    cols.push("surname TEXT".to_owned());
+                }
+                ObjKey::Place => cols.push("enclosed_by VARCHAR(50)".to_owned()),
+                _ => {}
+            }
+            cols.push("json_data TEXT".to_owned());
+            for column in &self.columns[i] {
+                cols.push(format!("\"{}\" {}", column.name, column.sql_type));
+            }
+            sql.push_str(&format!(
+                "CREATE TABLE {} ({});\n",
+                table_name(*key),
+                cols.join(", ")
+            ));
+        }
+        sql.push_str(
+            "CREATE TABLE reference (obj_handle VARCHAR(50), obj_class TEXT, ref_handle VARCHAR(50), ref_class TEXT);
+CREATE TABLE name_group (name VARCHAR(50) PRIMARY KEY NOT NULL, grouping TEXT);
+CREATE TABLE metadata (setting VARCHAR(50) PRIMARY KEY NOT NULL, json_data TEXT);
+CREATE TABLE gender_stats (given_name TEXT, female INTEGER, male INTEGER, unknown INTEGER);
+CREATE INDEX person_gramps_id ON person(gramps_id);
+CREATE INDEX person_surname ON person(surname);
+CREATE INDEX person_given_name ON person(given_name);
+CREATE INDEX source_title ON source(title);
+CREATE INDEX source_gramps_id ON source(gramps_id);
+CREATE INDEX citation_page ON citation(page);
+CREATE INDEX citation_gramps_id ON citation(gramps_id);
+CREATE INDEX media_desc ON media(\"desc\");
+CREATE INDEX media_gramps_id ON media(gramps_id);
+CREATE INDEX place_title ON place(title);
+CREATE INDEX place_enclosed_by ON place(enclosed_by);
+CREATE INDEX place_gramps_id ON place(gramps_id);
+CREATE INDEX tag_name ON tag(name);
+CREATE INDEX reference_ref_handle ON reference(ref_handle);
+CREATE INDEX family_gramps_id ON family(gramps_id);
+CREATE INDEX event_gramps_id ON event(gramps_id);
+CREATE INDEX repository_gramps_id ON repository(gramps_id);
+CREATE INDEX note_gramps_id ON note(gramps_id);
+CREATE INDEX reference_obj_handle ON reference(obj_handle);
+",
+        );
+        sql.push_str(&format!(
+            "INSERT INTO metadata (setting, json_data) VALUES ('{FORMAT_KEY}', '{FORMAT_VERSION}');\nCOMMIT;"
+        ));
+        conn.execute_batch(&sql)
+    }
+
+    fn conn(&self) -> rusqlite::Result<&Connection> {
+        self.conn
+            .as_ref()
+            .ok_or_else(|| rusqlite::Error::InvalidParameterName("closed".to_owned()))
+    }
+
+    /// Record the first error.
+    fn record(&self, err: rusqlite::Error) {
+        let mut error = self.error.borrow_mut();
+        if error.is_none() {
+            *error = Some(err.to_string());
+        }
+    }
+
+    /// The result of an operation, its error recorded.
+    fn check<T: Default>(&self, result: rusqlite::Result<T>) -> T {
+        match result {
+            Ok(value) => value,
+            Err(err) => {
+                self.record(err);
+                T::default()
+            }
+        }
+    }
+
+    /// Run several statements as one: in their own transaction when none is open (`_txn_begin`, `_txn_commit`).
+    fn atomically(&self, f: impl FnOnce(&Connection) -> rusqlite::Result<()>) {
+        let result = self.conn().and_then(|conn| {
+            let own = conn.is_autocommit();
+            if own {
+                conn.execute_batch("BEGIN")?;
+            }
+            match f(conn) {
+                Ok(()) if own => conn.execute_batch("COMMIT"),
+                Ok(()) => Ok(()),
+                Err(err) => {
+                    if own {
+                        let _ = conn.execute_batch("ROLLBACK");
+                    }
+                    Err(err)
+                }
+            }
+        });
+        self.check(result);
+    }
+
+    fn parse(text: &str) -> rusqlite::Result<Value> {
+        serde_json::from_str(text).map_err(|e| {
+            rusqlite::Error::FromSqlConversionFailure(0, rusqlite::types::Type::Text, Box::new(e))
+        })
+    }
+
+    fn query_value(&self, sql: &str, param: &str) -> Option<Value> {
+        let result = self.conn().and_then(|conn| {
+            let text: Option<String> = conn
+                .prepare_cached(sql)?
+                .query_row([param], |row| row.get(0))
+                .optional()?;
+            text.map(|t| Self::parse(&t)).transpose()
+        });
+        self.check(result)
+    }
+
+    fn query_strings(&self, sql: &str, param: Option<&str>) -> Vec<String> {
+        let result = self.conn().and_then(|conn| {
+            let mut stmt = conn.prepare_cached(sql)?;
+            let rows = stmt.query_map(rusqlite::params_from_iter(param), |row| {
+                row.get::<_, Option<String>>(0)
+            })?;
+            let mut list = Vec::new();
+            for row in rows {
+                if let Some(text) = row? {
+                    list.push(text);
+                }
+            }
+            Ok(list)
+        });
+        self.check(result)
+    }
+
+    fn query_pairs(&self, sql: &str, param: &str) -> Vec<(String, String)> {
+        let result = self.conn().and_then(|conn| {
+            let mut stmt = conn.prepare_cached(sql)?;
+            let rows = stmt.query_map([param], |row| Ok((row.get(0)?, row.get(1)?)))?;
+            rows.collect()
+        });
+        self.check(result)
+    }
+
+    fn exists(&self, sql: &str, param: &str) -> bool {
+        let result = self.conn().and_then(|conn| {
+            conn.prepare_cached(sql)?
+                .query_row([param], |_| Ok(()))
+                .optional()
+                .map(|r| r.is_some())
+        });
+        self.check(result)
+    }
+
+    fn execute(&self, sql: &str, params: &[&dyn rusqlite::ToSql]) {
+        let result = self
+            .conn()
+            .and_then(|conn| conn.prepare_cached(sql)?.execute(params).map(|_| ()));
+        self.check(result);
+    }
+}
+
+fn storage_error(err: rusqlite::Error) -> DbError {
+    DbError::Storage(err.to_string())
+}
+
+/// `_iter_raw_data`: pages of rows in rowid order.
+struct RawIter<'a> {
+    storage: &'a SqliteStorage,
+    sql: String,
+    last: i64,
+    buffer: VecDeque<(Handle, Value)>,
+    done: bool,
+}
+
+impl RawIter<'_> {
+    fn fetch(&mut self) -> rusqlite::Result<()> {
+        let conn = self.storage.conn()?;
+        let mut stmt = conn.prepare_cached(&self.sql)?;
+        let mut rows = stmt.query(params![self.last, PAGE])?;
+        let mut count = 0;
+        while let Some(row) = rows.next()? {
+            count += 1;
+            self.last = row.get(0)?;
+            let handle: String = row.get(1)?;
+            let text: String = row.get(2)?;
+            self.buffer
+                .push_back((handle, SqliteStorage::parse(&text)?));
+        }
+        if count < PAGE {
+            self.done = true;
+        }
+        Ok(())
+    }
+}
+
+impl Iterator for RawIter<'_> {
+    type Item = (Handle, Value);
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.buffer.is_empty() && !self.done {
+            if let Err(err) = self.fetch() {
+                self.storage.record(err);
+                self.done = true;
+            }
+        }
+        self.buffer.pop_front()
+    }
+}
+
+impl Storage for SqliteStorage {
+    /// `get_summary` of `SQLite`: the version of SQLite. Gramps also gives the place of Python's `sqlite3` module, which Saga has no counterpart of.
+    fn summary(&self) -> Vec<(String, String)> {
+        vec![(tr("Database version"), rusqlite::version().to_owned())]
+    }
+
+    fn get_raw_data(&self, key: ObjKey, handle: &str) -> Option<Value> {
+        self.query_value(
+            &format!(
+                "SELECT json_data FROM {} WHERE handle = ?1",
+                table_name(key)
+            ),
+            handle,
+        )
+    }
+
+    fn get_raw_from_secondary(&self, key: ObjKey, value: &str) -> Option<Value> {
+        self.query_value(
+            &format!(
+                "SELECT json_data FROM {} WHERE {} = ?1 ORDER BY rowid LIMIT 1",
+                table_name(key),
+                secondary_column(key)
+            ),
+            value,
+        )
+    }
+
+    fn has_handle(&self, key: ObjKey, handle: &str) -> bool {
+        self.exists(
+            &format!("SELECT 1 FROM {} WHERE handle = ?1", table_name(key)),
+            handle,
+        )
+    }
+
+    fn has_secondary(&self, key: ObjKey, value: &str) -> bool {
+        self.exists(
+            &format!(
+                "SELECT 1 FROM {} WHERE {} = ?1",
+                table_name(key),
+                secondary_column(key)
+            ),
+            value,
+        )
+    }
+
+    fn get_handles(&self, key: ObjKey) -> Vec<Handle> {
+        self.query_strings(
+            &format!("SELECT handle FROM {} ORDER BY handle", table_name(key)),
+            None,
+        )
+    }
+
+    fn get_gramps_ids(&self, key: ObjKey) -> Vec<String> {
+        if key == ObjKey::Tag {
+            return Vec::new();
+        }
+        self.query_strings(
+            &format!(
+                "SELECT gramps_id FROM {} ORDER BY gramps_id, rowid",
+                table_name(key)
+            ),
+            None,
+        )
+    }
+
+    fn get_number_of(&self, key: ObjKey) -> usize {
+        let result = self.conn().and_then(|conn| {
+            conn.prepare_cached(&format!("SELECT count(1) FROM {}", table_name(key)))?
+                .query_row([], |row| row.get::<_, i64>(0))
+        });
+        usize::try_from(self.check(result)).unwrap_or(0)
+    }
+
+    fn iter_raw_data(&self, key: ObjKey) -> Box<dyn Iterator<Item = (Handle, Value)> + '_> {
+        Box::new(RawIter {
+            storage: self,
+            sql: format!(
+                "SELECT rowid, handle, json_data FROM {} WHERE rowid > ?1 ORDER BY rowid LIMIT ?2",
+                table_name(key)
+            ),
+            last: i64::MIN,
+            buffer: VecDeque::new(),
+            done: false,
+        })
+    }
+
+    fn put(&mut self, key: ObjKey, handle: &str, data: &Value) {
+        let columns = &self.columns[key.index()];
+        let mut names = vec!["handle".to_owned(), "json_data".to_owned()];
+        let mut values = vec![
+            SqlValue::Text(handle.to_owned()),
+            SqlValue::Text(data.to_string()),
+        ];
+        for column in columns {
+            names.push(format!("\"{}\"", column.name));
+            values.push(sql_value(data.get(&column.key)));
+        }
+        match key {
+            ObjKey::Person => {
+                let (given, surname) = person_names(data);
+                names.push("given_name".to_owned());
+                values.push(SqlValue::Text(given));
+                names.push("surname".to_owned());
+                values.push(SqlValue::Text(surname));
+            }
+            ObjKey::Place => {
+                let enclosed_by = data["placeref_list"]
+                    .get(0)
+                    .and_then(|r| r["ref"].as_str())
+                    .unwrap_or("")
+                    .to_owned();
+                names.push("enclosed_by".to_owned());
+                values.push(SqlValue::Text(enclosed_by));
+            }
+            _ => {}
+        }
+        let placeholders: Vec<String> = (1..=names.len()).map(|i| format!("?{i}")).collect();
+        let updates: Vec<String> = names[1..]
+            .iter()
+            .map(|n| format!("{n} = excluded.{n}"))
+            .collect();
+        let sql = format!(
+            "INSERT INTO {} ({}) VALUES ({}) ON CONFLICT(handle) DO UPDATE SET {}",
+            table_name(key),
+            names.join(", "),
+            placeholders.join(", "),
+            updates.join(", ")
+        );
+        let result = self.conn().and_then(|conn| {
+            conn.prepare_cached(&sql)?
+                .execute(rusqlite::params_from_iter(values))
+                .map(|_| ())
+        });
+        self.check(result);
+    }
+
+    fn remove(&mut self, key: ObjKey, handle: &str) -> Option<Value> {
+        self.query_value(
+            &format!(
+                "DELETE FROM {} WHERE handle = ?1 RETURNING json_data",
+                table_name(key)
+            ),
+            handle,
+        )
+    }
+
+    fn get_references(&self, obj_handle: &str) -> Vec<(String, Handle)> {
+        self.query_pairs(
+            "SELECT ref_class, ref_handle FROM reference WHERE obj_handle = ?1 ORDER BY rowid",
+            obj_handle,
+        )
+    }
+
+    fn delete_references(&mut self, obj_handle: &str) {
+        self.execute(
+            "DELETE FROM reference WHERE obj_handle = ?1",
+            &[&obj_handle],
+        );
+    }
+
+    fn delete_reference(&mut self, obj_handle: &str, ref_handle: &str) {
+        self.execute(
+            "DELETE FROM reference WHERE obj_handle = ?1 AND ref_handle = ?2",
+            &[&obj_handle, &ref_handle],
+        );
+    }
+
+    fn insert_reference(&mut self, row: &ReferenceRow) {
+        self.execute(
+            "INSERT INTO reference (obj_handle, obj_class, ref_handle, ref_class) VALUES (?1, ?2, ?3, ?4)",
+            &[&row.0, &row.1, &row.2, &row.3],
+        );
+    }
+
+    fn clear_references(&mut self) {
+        self.execute("DELETE FROM reference", &[]);
+    }
+
+    fn find_backlinks(&self, ref_handle: &str) -> Vec<(String, Handle)> {
+        self.query_pairs(
+            "SELECT obj_class, obj_handle FROM reference WHERE ref_handle = ?1 ORDER BY rowid",
+            ref_handle,
+        )
+    }
+
+    fn get_metadata(&self, key: &str) -> Option<Value> {
+        self.query_value("SELECT json_data FROM metadata WHERE setting = ?1", key)
+    }
+
+    fn set_metadata(&mut self, key: &str, value: &Value) {
+        let text = value.to_string();
+        self.execute(
+            "INSERT INTO metadata (setting, json_data) VALUES (?1, ?2) ON CONFLICT(setting) DO UPDATE SET json_data = excluded.json_data",
+            &[&key, &text],
+        );
+    }
+
+    fn get_metadata_keys(&self) -> Vec<String> {
+        self.query_strings("SELECT setting FROM metadata ORDER BY setting", None)
+    }
+
+    fn get_name_group_keys(&self) -> Vec<String> {
+        self.query_strings(
+            "SELECT name FROM name_group WHERE grouping IS NOT NULL ORDER BY name",
+            None,
+        )
+    }
+
+    fn get_name_group(&self, name: &str) -> Option<String> {
+        self.query_strings(
+            "SELECT grouping FROM name_group WHERE name = ?1",
+            Some(name),
+        )
+        .into_iter()
+        .next()
+    }
+
+    fn set_name_group(&mut self, name: &str, group: Option<&str>) {
+        match group {
+            Some(group) => self.execute(
+                "INSERT INTO name_group (name, grouping) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET grouping = excluded.grouping",
+                &[&name, &group],
+            ),
+            None => self.execute("DELETE FROM name_group WHERE name = ?1", &[&name]),
+        }
+    }
+
+    fn get_surname_list(&self) -> Vec<String> {
+        self.query_strings("SELECT DISTINCT surname FROM person ORDER BY surname", None)
+    }
+
+    fn get_gender_stats(&self) -> IndexMap<String, NameCounts> {
+        let result = self.conn().and_then(|conn| {
+            let mut stmt = conn.prepare_cached(
+                "SELECT given_name, female, male, unknown FROM gender_stats ORDER BY rowid",
+            )?;
+            let rows = stmt.query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    (row.get(1)?, row.get(2)?, row.get(3)?),
+                ))
+            })?;
+            rows.collect::<rusqlite::Result<IndexMap<String, NameCounts>>>()
+        });
+        self.check(result)
+    }
+
+    fn save_gender_stats(&mut self, stats: &IndexMap<String, NameCounts>) {
+        // As Gramps, the first count of a name goes to the `female` column and the second to `male`, and `get_gender_stats` reads them back in that order.
+        self.atomically(|conn| {
+            conn.execute("DELETE FROM gender_stats", [])?;
+            let mut stmt = conn.prepare_cached(
+                "INSERT INTO gender_stats (given_name, female, male, unknown) VALUES (?1, ?2, ?3, ?4)",
+            )?;
+            for (name, (first, second, unknown)) in stats {
+                stmt.execute(params![name, first, second, unknown])?;
+            }
+            Ok(())
+        });
+    }
+
+    fn begin(&mut self) {
+        let result = self.conn().and_then(|conn| {
+            if conn.is_autocommit() {
+                conn.execute_batch("BEGIN")
+            } else {
+                Ok(())
+            }
+        });
+        self.check(result);
+    }
+
+    fn commit(&mut self) {
+        let result = self.conn().and_then(|conn| {
+            if conn.is_autocommit() {
+                Ok(())
+            } else {
+                conn.execute_batch("COMMIT")
+            }
+        });
+        self.check(result);
+    }
+
+    fn rollback(&mut self) {
+        let result = self.conn().and_then(|conn| {
+            if conn.is_autocommit() {
+                Ok(())
+            } else {
+                conn.execute_batch("ROLLBACK")
+            }
+        });
+        self.check(result);
+    }
+
+    fn take_error(&mut self) -> Option<String> {
+        self.error.borrow_mut().take()
+    }
+
+    fn close(&mut self) {
+        if let Some(conn) = self.conn.take() {
+            if !conn.is_autocommit() {
+                let _ = conn.execute_batch("ROLLBACK");
+            }
+            if let Err((_, err)) = conn.close() {
+                self.record(err);
+            }
+        }
+    }
+}

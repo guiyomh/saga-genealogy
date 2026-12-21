@@ -238,6 +238,9 @@ fn command_line_matches_gramps() {
     for (ix, case) in record()["cli"].as_array().expect("cli").iter().enumerate() {
         let dir = fresh_dir("cli", ix);
         let paths = Paths::new(&dir);
+        // Gramps runs with an empty database path; Saga with an empty list of recent trees, outside the case's directory.
+        let recent = fresh_dir("cli-recent", ix);
+        saga_db::recentfiles::set_path_override(Some(recent.join("recent-files.json")));
         id::set_det_id(true);
         clock::set_fixed(Some(FIXED_TIME));
         let (mut out, mut err) = (Vec::new(), Vec::new());
@@ -285,7 +288,9 @@ fn command_line_matches_gramps() {
             ));
         }
         let _ = std::fs::remove_dir_all(&dir);
+        let _ = std::fs::remove_dir_all(&recent);
     }
+    saga_db::recentfiles::set_path_override(None);
     clock::set_fixed(None);
     assert!(
         failures.is_empty(),

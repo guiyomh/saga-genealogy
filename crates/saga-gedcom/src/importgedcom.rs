@@ -58,13 +58,13 @@ pub fn import_data_with(
         ));
         return outcome;
     }
-    // Gramps parses in one batch transaction, which a `GedcomError` rolls back: Saga keeps a copy to restore.
-    let backup = database.clone();
+    // Gramps parses in one batch transaction, which a `GedcomError` rolls back.
+    let mut txn = database.transaction_begin(&tr("GEDCOM import"), true);
     let db = std::mem::take(database);
     let mut gedparse = match GedcomParser::new(db, &data, filename, &stage_one, false, None) {
         Ok(parser) => parser,
         Err(ParseError::Gedcom(msg)) => {
-            *database = backup;
+            database.transaction_abort(&mut txn);
             outcome.notify_error.push((
                 tr("Invalid GEDCOM file"),
                 format!(
@@ -76,7 +76,7 @@ pub fn import_data_with(
             return outcome;
         }
         Err(ParseError::Db(err)) => {
-            *database = backup;
+            database.transaction_abort(&mut txn);
             outcome.notify_error.push((String::new(), err.to_string()));
             return outcome;
         }
@@ -86,6 +86,15 @@ pub fn import_data_with(
     outcome.report = gedparse.report.take();
     outcome.warnings = std::mem::take(&mut gedparse.warnings);
     *database = gedparse.dbase;
+    let result = match result {
+        Ok(()) => database
+            .transaction_commit(&mut txn)
+            .map_err(ParseError::Db),
+        Err(err) => {
+            database.transaction_abort(&mut txn);
+            Err(err)
+        }
+    };
     match result {
         Ok(()) => {
             let mut info = indexmap::IndexMap::new();
@@ -93,13 +102,11 @@ pub fn import_data_with(
             outcome.info = Some(ImportInfo::new(Some(info)));
         }
         Err(ParseError::Gedcom(msg)) => {
-            *database = backup;
             outcome
                 .notify_error
                 .push((tr("Error reading GEDCOM file"), msg.0));
         }
         Err(ParseError::Db(err)) => {
-            *database = backup;
             outcome.notify_error.push((String::new(), err.to_string()));
         }
     }

@@ -46,7 +46,7 @@ mod database_check {
                 assert!(first.is_string(), "Test list access");
             }
             assert!(data.get("_object").is_none(), "Object not created");
-            let object = data_to_object(data).unwrap();
+            let object = data_to_object(&data).unwrap();
             assert_eq!(
                 object.get_object_state()["handle"],
                 data["handle"],

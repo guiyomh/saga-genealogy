@@ -112,3 +112,18 @@ compare-gedcom file:
     trap 'rm -rf "$dir"' EXIT
     python3 -I port/tools/oracle/gedcom_fixture.py "{{file}}" --out "$dir"
     SAGA_GEDCOM_FIXTURES="$dir" cargo test --release -p saga-gedcom --test gedcom_oracle gedcom_imports_match_gramps
+
+# Time the import, opening and listing of a synthetic tree of 100,000 people, written to private/synthetic/ (stage 5 size check).
+size-check people="100000":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir=private/synthetic
+    export SAGAHOME="$PWD/$dir/home"
+    python3 port/tools/synthetic-tree.py "$dir/tree.ged" {{people}}
+    cargo build -q --release -p saga-cli
+    rm -f "$dir/tree.saga" "$dir/tree.saga.lock" "$dir/out.gramps" "$dir/out.ged"
+    echo "== import"; /usr/bin/time target/release/saga -q -i "$dir/tree.ged" -C "$dir/tree.saga"
+    echo "== open, export .gramps"; /usr/bin/time target/release/saga -q -O "$dir/tree.saga" -e "$dir/out.gramps"
+    echo "== open, export .ged"; /usr/bin/time target/release/saga -q -O "$dir/tree.saga" -e "$dir/out.ged"
+    echo "== -L"; /usr/bin/time target/release/saga -L
+    echo "== -t"; /usr/bin/time target/release/saga -t > /dev/null

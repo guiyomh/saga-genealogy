@@ -2,7 +2,7 @@
 //!
 //! Gramps' `parse_geneweb_file` never reaches its `end` branch nor its unknown-token warning: the condition `fields[0] == "pages-ext" or "wizard-note"` before them is always true. So `read_fevent_line`, `read_pevent_line`, `new_gwplus_fevent` and `new_gwplus_pevent`, which nothing calls, are not ported. The `LOG` messages are not either: they are debugging output, not data.
 //!
-//! Where Gramps raises a Python exception it does not catch (a line that is not UTF-8, a missing field), the import stops and its batch transaction is rolled back: Saga returns [`GwError::Exception`] and restores the database.
+//! Where Gramps raises a Python exception it does not catch (a line that is not UTF-8, a missing field), the import stops and its batch transaction is rolled back: Saga returns [`GwError::Exception`] and rolls the transaction back.
 
 use std::sync::LazyLock;
 
@@ -1126,10 +1126,18 @@ pub fn import_data(database: &mut DbGeneric, filename: &str) -> GwOutcome {
             return outcome;
         }
     };
-    let backup = database.clone();
+    let mut txn = database.transaction_begin(&tr("GeneWeb import"), true);
     let mut parser = GeneWebParser::new(std::mem::take(database), &data);
     let result = parser.parse_geneweb_file();
     *database = parser.db;
+    let result = match result {
+        Ok(()) => database.transaction_commit(&mut txn).map_err(GwError::Db),
+        Err(err) => {
+            // The batch transaction is rolled back.
+            database.transaction_abort(&mut txn);
+            Err(err)
+        }
+    };
     match result {
         Ok(()) => {
             let mut info = IndexMap::new();
@@ -1137,8 +1145,6 @@ pub fn import_data(database: &mut DbGeneric, filename: &str) -> GwOutcome {
             outcome.info = Some(ImportInfo::new(Some(info)));
         }
         Err(err) => {
-            // The batch transaction is rolled back.
-            *database = backup;
             outcome.exception = Some(match err {
                 GwError::Exception(name) => name,
                 GwError::Db(err) => err.to_string(),

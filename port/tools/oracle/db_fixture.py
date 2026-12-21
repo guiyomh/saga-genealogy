@@ -3,6 +3,7 @@
 
 Runs the real Gramps through gramps_cli.py, with deterministic handles and a fixed clock. Records:
 - `templates`: for ID templates good and bad, `_validated_id_prefix`, the template applied to numbers (or the exception), and the `id2user_format` method made from it on sample IDs;
+- `undo`: a scripted session of undo and redo, with gender statistics, the surname list and the custom type sets after each step (`undo_session`);
 - `session`: a list of operations (add with and without handle or ID, with references to earlier objects, commit, remove, backlinks, find the next ID after changing templates, look up by handle and ID, handle lists, counts, tags by name, name groups, metadata, researcher, bookmarks), each with its result, then each transaction's records, then the database dump.
 
 The Rust test replays the operations and compares every result.
@@ -177,6 +178,20 @@ def make(cls_name, rng, with_handle, with_id, added):
     return obj
 
 
+def transaction_records(trans):
+    """A transaction's records: those of objects in order, those of the reference table sorted (Gramps adds them in the order of a Python set)."""
+    records = []
+    references = []
+    for recno in trans.get_recnos():
+        obj_type, trans_type, handle, old, new = trans.get_record(recno)
+        if obj_type == REFERENCE_KEY:
+            references.append([trans_type, list(handle), list(old) if old else None, list(new) if new else None])
+        else:
+            records.append(normalize([obj_type, trans_type, handle, plain(old), plain(new)]))
+    references.sort(key=lambda r: json.dumps(r, separators=(",", ":")))
+    return {"msg": trans.get_description(), "batch": trans.batch, "records": records, "references": references}
+
+
 def method(db, fmt, cls_name):
     return db.method(fmt, cls_name)
 
@@ -196,13 +211,7 @@ def session():
 
     def close_transaction(batch_next):
         nonlocal trans
-        records = []
-        for recno in trans.get_recnos():
-            obj_type, trans_type, handle, old, new = trans.get_record(recno)
-            if obj_type == REFERENCE_KEY:
-                continue  # Saga does not record the reference table's changes (port/notes.md, M3).
-            records.append(normalize([obj_type, trans_type, handle, plain(old), plain(new)]))
-        transactions.append({"msg": trans.get_description(), "batch": trans.batch, "records": records})
+        transactions.append(transaction_records(trans))
         db.transaction_commit(trans)
         trans = DbTxn("batch" if batch_next else "session", db, batch=batch_next)
         db.transaction_begin(trans)
@@ -408,8 +417,230 @@ def unknown():
     return {"steps": steps, "dump": dump}
 
 
+CUSTOM_GETTERS = {
+    "event_names": "get_event_types",
+    "fattr_names": "get_family_attribute_types",
+    "pattr_names": "get_person_attribute_types",
+    "sattr_names": "get_source_attribute_types",
+    "child_refs": "get_child_reference_types",
+    "family_rels": "get_family_relation_types",
+    "event_roles": "get_event_roles",
+    "name_types": "get_name_types",
+    "origin_types": "get_origin_types",
+    "repo_types": "get_repository_types",
+    "note_types": "get_note_types",
+    "sm_types": "get_source_media_types",
+    "url_types": "get_url_types",
+    "mattr_names": "get_media_attribute_types",
+    "eattr_names": "get_event_attribute_types",
+    "place_types": "get_place_types",
+}
+
+
+def undo_session():
+    """Undo and redo (`DbGenericUndo`), with what `commit_*` keep beside the tables: gender statistics, the surname list, the sets of custom types. A scripted session; after each step, the database, the backlinks of every object, those three, the undo and redo counts, and the signals emitted. The transactions' records, with the reference table's."""
+    from gramps.gen.lib import (  # noqa: PLC0415
+        Attribute,
+        AttributeType,
+        ChildRef,
+        ChildRefType,
+        EventRoleType,
+        FamilyRelType,
+        MediaRef,
+        NameOriginType,
+        NameType,
+        NoteType,
+        PlaceType,
+        RepoRef,
+        RepositoryType,
+        SourceMediaType,
+        SrcAttribute,
+        SrcAttributeType,
+        Url,
+        UrlType,
+    )
+
+    gramps_id.set_det_id(None, True)
+    db = gramps_cli.open_db()
+    steps = []
+    transactions = []
+    signals = []
+    for name in ["person", "family", "source", "event", "media", "place", "repository", "note", "tag", "citation"]:
+        for kind in ["add", "update", "delete"]:
+            db.connect(f"{name}-{kind}", lambda handles, signal=f"{name}-{kind}": signals.append([signal, list(handles)]))
+
+    ops = []
+
+    def add(obj, trans):
+        name = obj.__class__.__name__
+        ops.append({"op": "add", "class": name, "obj": object_to_dict(obj)})
+        method(db, "add_%s", name)(obj, trans)
+
+    def commit(obj, trans):
+        name = obj.__class__.__name__
+        ops.append({"op": "commit", "class": name, "obj": object_to_dict(obj)})
+        method(db, "commit_%s", name)(obj, trans)
+
+    def remove(name, handle, trans):
+        ops.append({"op": "remove", "class": name, "handle": handle})
+        method(db, "remove_%s", name)(handle, trans)
+
+    def begin(msg, batch=False):
+        ops.append({"op": "begin", "msg": msg, "batch": batch})
+        trans = DbTxn(msg, db, batch=batch)
+        db.transaction_begin(trans)
+        return trans
+
+    def end(trans):
+        transactions.append(transaction_records(trans))
+        db.transaction_commit(trans)
+        ops.append({"op": "commit_transaction"})
+
+    def snapshot(label):
+        handles = []
+        for name in CLASSES:
+            handles += list(method(db, "get_%s_handles", name)())
+        steps.append({
+            "label": label,
+            "ops": list(ops),
+            "dump": normalize(gramps_cli.dump(db)),
+            "backlinks": {h: sorted([list(b) for b in db.find_backlink_handles(h)]) for h in sorted(handles)},
+            "surnames": list(db.get_surname_list()),
+            "gender_stats": {k: list(v) for k, v in db.genderStats.stats.items()},
+            "custom": {key: sorted(getattr(db, getter)()) for key, getter in CUSTOM_GETTERS.items()},
+            "undo_count": db.undodb.undo_count,
+            "redo_count": db.undodb.redo_count,
+            "signals": list(signals),
+        })
+        signals.clear()
+        ops.clear()
+
+    def attribute(cls, type_cls, text):
+        attr = cls()
+        attr.set_type(type_cls(text))
+        attr.set_value("value")
+        return attr
+
+    def person(first, surname_text, gender, origin=None):
+        p = Person()
+        name = Name()
+        name.set_first_name(first)
+        surname = Surname()
+        surname.set_surname(surname_text)
+        if origin:
+            surname.set_origintype(NameOriginType(origin))
+        name.add_surname(surname)
+        p.set_primary_name(name)
+        p.set_gender(gender)
+        return p
+
+    trans = begin("add")
+    note = Note()
+    note.set("A diary")
+    note.set_type(NoteType("Journal"))
+    add(note, trans)
+    place = Place()
+    place.set_name(PlaceName(value="Le Bourg"))
+    place.set_type(PlaceType("Lieu-dit"))
+    url = Url()
+    url.set_type(UrlType("Plan"))
+    place.add_url(url)
+    add(place, trans)
+    event = Event()
+    event.set_type(EventType("Baptême civil"))
+    event.set_place_handle(place.handle)
+    event.add_attribute(attribute(Attribute, AttributeType, "Officiant"))
+    event.add_note(note.handle)
+    add(event, trans)
+    p1 = person("John", "Allen", Person.MALE, "Clan")
+    p1.add_attribute(attribute(Attribute, AttributeType, "Hobby"))
+    p1.get_primary_name().set_type(NameType("Nom de guerre"))
+    ref = EventRef()
+    ref.set_reference_handle(event.handle)
+    ref.set_role(EventRoleType("Parrain"))
+    p1.add_event_ref(ref)
+    add(p1, trans)
+    p2 = person("Mary", "Baker", Person.FEMALE)
+    url = Url()
+    url.set_type(UrlType("Blog"))
+    p2.add_url(url)
+    add(p2, trans)
+    p3 = person("John", "Clark", Person.UNKNOWN)
+    add(p3, trans)
+    p4 = person("Mary", "Allen", Person.FEMALE)
+    add(p4, trans)
+    media = Media()
+    media.set_path("scan.jpg")
+    media.add_attribute(attribute(Attribute, AttributeType, "Scanner"))
+    add(media, trans)
+    family = Family()
+    family.set_father_handle(p1.handle)
+    family.set_mother_handle(p2.handle)
+    family.set_relationship(FamilyRelType("Union libre"))
+    child = ChildRef()
+    child.set_reference_handle(p3.handle)
+    child.set_father_relation(ChildRefType("Élevé"))
+    family.add_child_ref(child)
+    family.add_attribute(attribute(Attribute, AttributeType, "Contrat"))
+    mref = MediaRef()
+    mref.set_reference_handle(media.handle)
+    mref.add_attribute(attribute(Attribute, AttributeType, "Cadrage"))
+    family.add_media_reference(mref)
+    add(family, trans)
+    repo = Repository()
+    repo.set_name("Archives")
+    repo.set_type(RepositoryType("Grenier"))
+    add(repo, trans)
+    source = Source()
+    source.set_title("Register")
+    reporef = RepoRef()
+    reporef.set_reference_handle(repo.handle)
+    reporef.set_media_type(SourceMediaType("Microfilm"))
+    source.add_repo_reference(reporef)
+    source.add_attribute(attribute(SrcAttribute, SrcAttributeType, "Cote"))
+    add(source, trans)
+    citation = Citation()
+    citation.set_reference_handle(source.handle)
+    citation.add_attribute(attribute(SrcAttribute, SrcAttributeType, "Folio"))
+    add(citation, trans)
+    end(trans)
+    snapshot("add")
+
+    trans = begin("edit")
+    p1 = db.get_person_from_handle(p1.handle)
+    p1.set_gender(Person.FEMALE)
+    p1.get_primary_name().set_first_name("Jean")
+    p1.set_event_ref_list([])
+    p1.add_citation(citation.handle)
+    commit(p1, trans)
+    p2 = db.get_person_from_handle(p2.handle)
+    p2.get_primary_name().get_surname_list()[0].set_surname("Baxter")
+    commit(p2, trans)
+    end(trans)
+    snapshot("edit")
+
+    trans = begin("remove")
+    remove("Person", p3.handle, trans)
+    remove("Event", event.handle, trans)
+    end(trans)
+    snapshot("remove")
+
+    for label, action in [("undo remove", db.undo), ("undo edit", db.undo), ("redo edit", db.redo), ("undo edit again", db.undo), ("undo add", db.undo), ("undo nothing", db.undo), ("redo add", db.redo), ("redo edit again", db.redo), ("redo remove", db.redo), ("redo nothing", db.redo)]:
+        ops.append({"op": "undo" if label.startswith("undo") else "redo", "result": bool(action())})
+        snapshot(label)
+
+    trans = begin("batch", True)
+    add(person("Anna", "Zorn", Person.FEMALE), trans)
+    end(trans)
+    snapshot("batch")
+    ops.append({"op": "undo", "result": bool(db.undo())})
+    snapshot("undo batch")
+    db.close()
+    return {"steps": steps, "transactions": transactions}
+
+
 def main():
-    data = {"templates": template_cases(), "session": session(), "place_import": place_import(), "unknown": unknown()}
+    data = {"templates": template_cases(), "session": session(), "place_import": place_import(), "unknown": unknown(), "undo": undo_session()}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {OUT.relative_to(gramps_cli.ROOT)}: {len(data['templates'])} templates, {len(data['session']['ops'])} operations")

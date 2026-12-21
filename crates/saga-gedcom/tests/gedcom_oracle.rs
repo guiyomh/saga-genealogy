@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 use saga_db::dump::dump;
+use saga_db::sqlite::SqliteStorage;
 use saga_db::{DbGeneric, clock, id};
 use saga_gedcom::exportgedcom::export_data_with;
 use saga_gedcom::importgedcom::{GedcomOptions, import_data_with};
@@ -45,6 +46,59 @@ fn fixtures() -> Vec<(String, Value)> {
             )
         })
         .collect()
+}
+
+/// Where an import goes: the database in memory, or a `.saga` file that is closed and opened again before the comparison (the storage oracle of M5).
+#[derive(Clone, Copy, PartialEq)]
+enum Store {
+    Memory,
+    Saga,
+}
+
+/// A directory removed when dropped.
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new(tag: &str) -> Self {
+        let path = std::env::temp_dir().join(format!(
+            "saga-gedcom-{tag}-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir_all(&path).expect("temporary directory");
+        Self(path)
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// A new database for `store`, in `dir` for a `.saga` file.
+fn new_db(store: Store, dir: &TempDir) -> DbGeneric {
+    match store {
+        Store::Memory => DbGeneric::new(),
+        Store::Saga => {
+            let path = dir.0.join("tree.saga");
+            let _ = std::fs::remove_file(&path);
+            DbGeneric::with_storage(Box::new(SqliteStorage::create(&path).expect("create")))
+        }
+    }
+}
+
+/// The database to compare: a `.saga` file is closed and opened again.
+fn reopen(mut db: DbGeneric, store: Store, dir: &TempDir) -> DbGeneric {
+    match store {
+        Store::Memory => db,
+        Store::Saga => {
+            db.close().expect("close");
+            let path = dir.0.join("tree.saga");
+            DbGeneric::with_storage(Box::new(SqliteStorage::open(&path, false).expect("open")))
+        }
+    }
 }
 
 /// The first difference between two JSON values, as a path.
@@ -117,6 +171,17 @@ fn first_line_diff(got: &str, want: &str) -> Option<String> {
 
 #[test]
 fn gedcom_imports_match_gramps() {
+    check_gedcom(Store::Memory);
+}
+
+/// The storage oracle: each GEDCOM file imported into a `.saga` file, closed and opened again, gives Gramps' database and export.
+#[test]
+fn gedcom_imports_saved_match_gramps() {
+    check_gedcom(Store::Saga);
+}
+
+fn check_gedcom(store: Store) {
+    let dir = TempDir::new("ged");
     let root = root();
     let mut failures = Vec::new();
     for (name, case) in fixtures() {
@@ -126,8 +191,9 @@ fn gedcom_imports_match_gramps() {
         }
         id::set_det_id(true);
         clock::set_fixed(Some(FIXED_TIME));
-        let mut db = DbGeneric::new();
+        let mut db = new_db(store, &dir);
         let outcome = import_data_with(&mut db, &file, GedcomOptions::gramps());
+        let db = reopen(db, store, &dir);
         let result = outcome.info.as_ref().map(|i| {
             Value::Object(
                 i.info
@@ -184,6 +250,17 @@ fn gedcom_imports_match_gramps() {
 
 #[test]
 fn geneweb_imports_match_gramps() {
+    check_geneweb(Store::Memory);
+}
+
+/// The storage oracle for GeneWeb, through a `.saga` file closed and opened again.
+#[test]
+fn geneweb_imports_saved_match_gramps() {
+    check_geneweb(Store::Saga);
+}
+
+fn check_geneweb(store: Store) {
+    let dir = TempDir::new("gw");
     let root = root();
     let mut failures = Vec::new();
     let mut count = 0;
@@ -195,8 +272,9 @@ fn geneweb_imports_match_gramps() {
         count += 1;
         id::set_det_id(true);
         clock::set_fixed(Some(FIXED_TIME));
-        let mut db = DbGeneric::new();
+        let mut db = new_db(store, &dir);
         let outcome = saga_gedcom::importgeneweb::import_data(&mut db, &file);
+        let db = reopen(db, store, &dir);
         if outcome.exception.as_deref() != case["exception"].as_str() {
             failures.push(format!(
                 "{name}: exception {:?} != {}",

@@ -30,10 +30,7 @@ pub fn dump(db: &DbGeneric) -> Value {
         handles.sort();
         let mut rows = Map::new();
         for handle in handles {
-            let data = db
-                .get_raw_data(key, &handle)
-                .cloned()
-                .unwrap_or(Value::Null);
+            let data = db.get_raw_data(key, &handle).unwrap_or(Value::Null);
             rows.insert(handle, data);
         }
         tables.insert(key.class_name().to_owned(), Value::Object(rows));

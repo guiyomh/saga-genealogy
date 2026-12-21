@@ -1,0 +1,230 @@
+//! Saga's own storage tests (M5): transactions on every storage, storage errors, the format version of `.saga` files, and the attributes `close` writes and `load` reads back. Gramps' own cases are in `db_test.rs`.
+
+use std::path::{Path, PathBuf};
+
+use saga_db::dbconst::ObjKey;
+use saga_db::exceptions::DbException;
+use saga_db::sqlite::{FORMAT_KEY, FORMAT_VERSION, SqliteStorage};
+use saga_db::storage::{MemoryStorage, Storage};
+use saga_db::{DbError, DbGeneric};
+use saga_model::person::Person;
+use saga_model::researcher::Researcher;
+use saga_model::tableobj::TableObject;
+use serde_json::{Value, json};
+
+/// A directory removed when dropped.
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new(tag: &str) -> Self {
+        let path = std::env::temp_dir().join(format!(
+            "saga-storage-{tag}-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&path);
+        std::fs::create_dir_all(&path).unwrap();
+        Self(path)
+    }
+
+    fn file(&self, name: &str) -> PathBuf {
+        self.0.join(name)
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn open(path: &Path) -> DbGeneric {
+    DbGeneric::with_storage(Box::new(SqliteStorage::open(path, false).unwrap()))
+}
+
+fn add_person(db: &mut DbGeneric, trans: &mut saga_db::DbTxn) -> String {
+    let mut person = Person::default();
+    db.add_person(&mut person, trans, true).unwrap()
+}
+
+/// `transaction_abort` leaves the database as `transaction_begin` found it, on every storage; the attributes kept outside the storage (bookmarks) stay, as in Gramps.
+#[test]
+fn transaction_abort_rolls_back() {
+    let dir = TempDir::new("abort");
+    let storages: Vec<Box<dyn Storage>> = vec![
+        Box::new(MemoryStorage::new()),
+        Box::new(SqliteStorage::in_memory().unwrap()),
+        Box::new(SqliteStorage::create(&dir.file("abort.saga")).unwrap()),
+    ];
+    for storage in storages {
+        let mut db = DbGeneric::with_storage(storage);
+        let mut trans = db.transaction_begin("first", false);
+        let kept = add_person(&mut db, &mut trans);
+        db.transaction_commit(&mut trans).unwrap();
+        let mut trans = db.transaction_begin("second", true);
+        let dropped = add_person(&mut db, &mut trans);
+        db.set_name_group_mapping("Clark", Some("Clarke"));
+        db.set_metadata("media-path", json!("/somewhere"));
+        db.bookmarks.append(dropped.clone());
+        db.remove_person(&kept, &mut trans);
+        db.transaction_abort(&mut trans);
+        assert_eq!(db.get_person_handles(), vec![kept.clone()]);
+        assert!(db.find_backlink_handles(&dropped, None).is_empty());
+        assert!(!db.has_name_group_key("Clark"));
+        assert_eq!(db.get_mediapath(), None);
+        assert_eq!(db.bookmarks.get(), &[dropped]);
+        db.close().unwrap();
+    }
+}
+
+/// A write that fails makes `transaction_commit` fail and roll back.
+#[test]
+fn failed_write_fails_the_commit() {
+    let dir = TempDir::new("readonly");
+    let path = dir.file("tree.saga");
+    DbGeneric::with_storage(Box::new(SqliteStorage::create(&path).unwrap()))
+        .close()
+        .unwrap();
+    let mut db = DbGeneric::with_storage(Box::new(SqliteStorage::open(&path, true).unwrap()));
+    let mut trans = db.transaction_begin("write", false);
+    add_person(&mut db, &mut trans);
+    let err = db.transaction_commit(&mut trans).unwrap_err();
+    assert!(
+        matches!(err, DbError::Storage(ref m) if m.contains("readonly")),
+        "{err}"
+    );
+    assert_eq!(db.get_number_of_people(), 0);
+    db.readonly = true;
+    db.close().unwrap();
+}
+
+/// A new file carries the format version; a newer one is refused with `DbVersionError`, an older one too while no upgrade exists.
+#[test]
+fn format_version_is_checked() {
+    let dir = TempDir::new("version");
+    let path = dir.file("tree.saga");
+    let mut db = DbGeneric::with_storage(Box::new(SqliteStorage::create(&path).unwrap()));
+    assert_eq!(
+        db.get_metadata(FORMAT_KEY, Value::Null),
+        json!(FORMAT_VERSION)
+    );
+    db.set_metadata(FORMAT_KEY, json!(FORMAT_VERSION + 1));
+    db.close().unwrap();
+    match SqliteStorage::open(&path, false) {
+        Err(DbError::Exception(DbException::Version(found, min, max))) => {
+            assert_eq!((found, min, max), (FORMAT_VERSION + 1, 1, FORMAT_VERSION));
+        }
+        other => panic!("{other:?}"),
+    }
+    let mut db = DbGeneric::with_storage(Box::new(
+        SqliteStorage::create(&dir.file("old.saga")).unwrap(),
+    ));
+    db.set_metadata(FORMAT_KEY, json!(0));
+    db.close().unwrap();
+    assert!(matches!(
+        SqliteStorage::open(&dir.file("old.saga"), false),
+        Err(DbError::Exception(DbException::Version(0, 1, _)))
+    ));
+}
+
+/// Files that are not Saga trees are refused; `create` never overwrites a file.
+#[test]
+fn other_files_are_refused() {
+    let dir = TempDir::new("other");
+    let text = dir.file("notes.saga");
+    std::fs::write(&text, "not a database, just some text that is long enough").unwrap();
+    assert!(matches!(
+        SqliteStorage::open(&text, false),
+        Err(DbError::NotSagaTree(_))
+    ));
+    assert!(matches!(
+        SqliteStorage::create(&text),
+        Err(DbError::Storage(_))
+    ));
+    assert_eq!(
+        std::fs::read_to_string(&text).unwrap(),
+        "not a database, just some text that is long enough"
+    );
+    assert!(matches!(
+        SqliteStorage::open(&dir.file("missing.saga"), false),
+        Err(DbError::Storage(_))
+    ));
+}
+
+/// What `close` writes (`_set_all_metadata`) comes back at opening (`load`): name formats, researcher, bookmarks, ID counters.
+#[test]
+fn attributes_survive_reopening() {
+    let dir = TempDir::new("attributes");
+    let path = dir.file("tree.saga");
+    let mut db = DbGeneric::with_storage(Box::new(SqliteStorage::create(&path).unwrap()));
+    let mut trans = db.transaction_begin("add", false);
+    let handle = add_person(&mut db, &mut trans);
+    db.transaction_commit(&mut trans).unwrap();
+    let owner = Researcher {
+        name: "Owner".to_owned(),
+        email: "owner@example.org".to_owned(),
+        ..Researcher::default()
+    };
+    db.set_researcher(&owner);
+    db.name_formats = vec![json!([1, "Custom", "%f %l", true])];
+    db.bookmarks.append(handle.clone());
+    db.note_bookmarks.append("N".to_owned());
+    db.set_default_person_handle(Some(&handle));
+    db.close().unwrap();
+
+    let mut db = open(&path);
+    assert_eq!(db.get_researcher(), &owner);
+    assert_eq!(db.name_formats, vec![json!([1, "Custom", "%f %l", true])]);
+    assert_eq!(db.bookmarks.get(), std::slice::from_ref(&handle));
+    assert_eq!(db.note_bookmarks.get(), &["N".to_owned()]);
+    assert_eq!(db.map_index(ObjKey::Person), 1);
+    assert_eq!(db.get_default_handle(), Some(handle.clone()));
+    let person = db.get_person_from_handle(&handle).unwrap();
+    assert_eq!(person.handle(), Some(&handle));
+    assert_eq!(db.find_next_person_gramps_id().unwrap(), "I0001");
+    db.close().unwrap();
+}
+
+/// The gender statistics and the sets of custom types `close` writes come back at the next opening; statistics are written only after a committed transaction, as Gramps writes them when `has_changed`.
+#[test]
+fn gender_stats_and_custom_types_survive_reopening() {
+    use saga_model::eventtype::EventType;
+    use saga_model::grampstype::GrampsType;
+
+    let dir = TempDir::new("stats");
+    let path = dir.file("tree.saga");
+    let mut db = DbGeneric::with_storage(Box::new(SqliteStorage::create(&path).unwrap()));
+    let mut trans = db.transaction_begin("add", false);
+    let mut person = Person {
+        gender: Person::FEMALE,
+        ..Default::default()
+    };
+    person.primary_name.first_name = "Anna".to_owned();
+    db.add_person(&mut person, &mut trans, true).unwrap();
+    let mut event = saga_model::event::Event {
+        r#type: EventType::from_string("Baptême civil"),
+        ..Default::default()
+    };
+    db.add_event(&mut event, &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+    assert!(db.get_gender_stats().is_empty(), "written at close");
+    db.close().unwrap();
+
+    let mut db = open(&path);
+    assert_eq!(db.gender_stats.name_stats("Anna"), (0, 1, 0));
+    assert_eq!(db.get_event_types(), vec!["Baptême civil".to_owned()]);
+    assert_eq!(db.get_surname_list(), vec![String::new()]);
+    db.close().unwrap();
+}
+
+/// Iterations read SQLite in pages: more rows than a page come back in insertion order.
+#[test]
+fn iteration_reads_every_page() {
+    let mut db = DbGeneric::with_storage(Box::new(SqliteStorage::in_memory().unwrap()));
+    let mut trans = db.transaction_begin("many", true);
+    let handles: Vec<String> = (0..2500).map(|_| add_person(&mut db, &mut trans)).collect();
+    db.transaction_commit(&mut trans).unwrap();
+    let read: Vec<String> = db.iter_raw_data(ObjKey::Person).map(|(h, _)| h).collect();
+    assert_eq!(read, handles);
+    assert_eq!(db.iter_people().count(), 2500);
+}

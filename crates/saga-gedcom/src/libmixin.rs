@@ -196,7 +196,7 @@ impl DbMixin for DbGeneric {
     ) -> Result<(T, bool), DbError> {
         let mut obj = T::default();
         let mut new = true;
-        if let Some(raw) = self.get_raw_data(T::KEY, handle).cloned() {
+        if let Some(raw) = self.get_raw_data(T::KEY, handle) {
             obj.set_object_state(&raw)?;
             if obj.db_gramps_id().is_some() {
                 new = false;
@@ -214,7 +214,7 @@ impl DbMixin for DbGeneric {
         trans: &mut DbTxn,
     ) -> Result<(T, bool), DbError> {
         let mut obj = T::default();
-        if let Some(raw) = self.get_raw_data(T::KEY, handle).cloned() {
+        if let Some(raw) = self.get_raw_data(T::KEY, handle) {
             obj.set_object_state(&raw)?;
             Ok((obj, false))
         } else {

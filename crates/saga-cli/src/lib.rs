@@ -1,12 +1,14 @@
 //! Saga's command line: a port of gramps/cli.
 //!
-//! `saga -i FILE -e FILE` imports and exports as `gramps -i FILE -e FILE` does. The entry point Gramps has in gramps/grampsapp.py (`run`), which chooses between the graphical and the command line session, is [`run`] here, reduced to the command line.
+//! `saga -i FILE -e FILE` imports and exports as `gramps -i FILE -e FILE` does; `saga -i FILE -C family.saga` imports into a new family tree, and `saga -O family.saga -e FILE` exports it. The entry point Gramps has in gramps/grampsapp.py (`run`), which chooses between the graphical and the command line session, is [`run`] here, reduced to the command line.
 
 #![forbid(unsafe_code)]
 
 pub mod arghandler;
 pub mod argparser;
+pub mod clidbman;
 pub mod getopt;
+pub mod grampscli;
 pub mod user;
 
 use std::io::Write;

@@ -86,6 +86,11 @@ impl ObjKey {
         }
     }
 
+    /// The key of a Gramps key number; `None` for `REFERENCE_KEY` and unknown numbers.
+    pub fn from_number(number: i32) -> Option<ObjKey> {
+        ALL_KEYS.into_iter().find(|k| k.number() == number)
+    }
+
     /// `CLASS_TO_KEY_MAP`.
     pub fn from_class_name(name: &str) -> Option<ObjKey> {
         ALL_KEYS.into_iter().find(|k| k.class_name() == name)
