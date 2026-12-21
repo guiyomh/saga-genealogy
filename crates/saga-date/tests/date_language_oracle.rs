@@ -11,8 +11,10 @@ use saga_i18n::{Catalogue, Translation};
 use serde_json::{Value, json};
 
 /// (catalogue code, locale, recorded cases).
-const LANGUAGES: [(&str, &str, &str); 1] =
-    [("fr", "fr_FR", include_str!("data/date_fr_oracle.jsonl"))];
+const LANGUAGES: &[(&str, &str, &str)] = &[
+    ("fr", "fr_FR", include_str!("data/date_fr_oracle.jsonl")),
+    ("ru", "ru_RU", include_str!("data/date_ru_oracle.jsonl")),
+];
 
 fn int(v: &Value) -> i64 {
     v.as_i64()
@@ -85,7 +87,7 @@ fn make(spec: &Value) -> Date {
 #[test]
 fn date_languages_match_gramps() {
     let mut mismatches = Vec::new();
-    for (code, locale, fixture) in LANGUAGES {
+    for &(code, locale, fixture) in LANGUAGES {
         let t: Arc<dyn Translation> =
             Catalogue::for_language(code).unwrap_or_else(|| panic!("no {code} catalogue"));
         let parser = make_parser(locale, t.clone());

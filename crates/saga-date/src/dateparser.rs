@@ -233,7 +233,7 @@ fn build_prefix_table(month_to_int: &mut OrderedTable, month_variants: &[Vec<Str
 }
 
 /// `_generate_variants`: for each month, every variant once; a Lexeme gives its forms, a string its non-empty "|"-separated parts.
-fn generate_variants(months: &[Vec<Lexeme>]) -> Vec<Vec<String>> {
+pub fn generate_variants(months: &[Vec<Lexeme>]) -> Vec<Vec<String>> {
     months
         .iter()
         .map(|alternatives| {

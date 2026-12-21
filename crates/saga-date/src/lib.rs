@@ -7,6 +7,7 @@
 pub mod config;
 pub mod date;
 pub mod date_fr;
+pub mod date_ru;
 pub mod datedisplay;
 pub mod datehandler;
 pub mod dateparser;
