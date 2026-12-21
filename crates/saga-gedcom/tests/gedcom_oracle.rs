@@ -20,8 +20,12 @@ fn root() -> String {
         .into_owned()
 }
 
+/// The recorded cases: `tests/data/gedcom`, or the directory `SAGA_GEDCOM_FIXTURES` names, for files that stay out of the repository (a real tree in `private/`).
 fn fixtures() -> Vec<(String, Value)> {
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/gedcom");
+    let dir = std::env::var_os("SAGA_GEDCOM_FIXTURES").map_or_else(
+        || PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/gedcom"),
+        PathBuf::from,
+    );
     let mut names: Vec<_> = std::fs::read_dir(&dir)
         .expect("run `just oracle` to write tests/data/gedcom")
         .filter_map(|e| e.ok().map(|e| e.path()))

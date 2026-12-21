@@ -10,6 +10,8 @@ Runs the real Gramps through gramps_cli.py, with deterministic handles (reset be
 The repository's absolute path becomes `$ROOT`, the default media directory (which depends on the machine) `$MEDIA`, so the data do not depend on where the repository is. Python's `mimetypes` reads only its own defaults, as Saga does, not the system's files.
 
 The Rust tests import each file with the same deterministic handles and clock, and compare.
+
+`gedcom_fixture.py FILE... --out DIR` records other files (a real tree kept in `private/`) in DIR, outside the repository; `SAGA_GEDCOM_FIXTURES=DIR cargo test -p saga-gedcom --test gedcom_oracle` then compares them (`just compare-gedcom FILE`).
 """
 
 import json
@@ -17,6 +19,8 @@ import mimetypes
 import sys
 import tempfile
 from pathlib import Path
+
+ARGS = sys.argv[1:]  # read before Gramps loads, which resets sys.argv
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gramps_cli  # noqa: E402
@@ -65,6 +69,12 @@ def normalize(text):
 
 
 def main():
+    global OUT, FILES  # noqa: PLW0603
+    args = ARGS
+    if "--out" in args:
+        i = args.index("--out")
+        OUT = Path(args[i + 1]).resolve()
+        FILES = [Path(f).resolve() for f in args[:i] + args[i + 2 :]]
     OUT.mkdir(parents=True, exist_ok=True)
     latin1 = (gramps_cli.UPSTREAM / "data" / "tests" / "exp_sample.gw").read_bytes().decode("latin-1")
     GW_UTF8.write_bytes(latin1.encode("utf-8"))

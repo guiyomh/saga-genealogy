@@ -1,6 +1,6 @@
 # Stages 3 and 4: Gramps XML and GEDCOM
 
-Status: the file formats are done (2026-12-21). Gramps XML (`saga-xml`) and GEDCOM and GeneWeb (`saga-gedcom`) are merged into `main` and match Gramps on every test file of Gramps. Left in M3 and M4: the command line units of `gramps/cli` (`saga-cli`), and the comparison of a real Geneanet export kept in `private/`.
+Status: the file formats are done (2026-12-21). Gramps XML (`saga-xml`) and GEDCOM and GeneWeb (`saga-gedcom`) are merged into `main` and match Gramps on every test file of Gramps. A real Geneanet export kept in `private/` matches Gramps too (`just compare-gedcom FILE`). Left in M3 and M4: the command line units of `gramps/cli` (`saga-cli`).
 
 Work plan of milestones M3 (Gramps XML) and M4 (GEDCOM) of `docs/cadrage.md`, run together at the user's request (2026-12-21): a shared base first, in the main session, then one session per format, in parallel. Done when every M3 and M4 unit of the ledger is `verified`, or `partial` with a recorded reason.
 
