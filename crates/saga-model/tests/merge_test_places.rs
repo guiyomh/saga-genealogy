@@ -1,9 +1,11 @@
 //! Port of the classes of gramps/gen/lib/test/merge_test.py for the place and address group: `PrivacyCheck`, `UrlCheck`, `UrlBaseCheck`, `AddressCheck` and `AddressBaseCheck`, with the mixed-in `PrivacyBaseTest`, `NoteBaseTest` and `UrlBaseTest`.
 //!
-//! `AddressCheck.test_citation_merge` (`CitationBaseTest`) builds a `Citation`, a primary object of a later group: it waits for it. `UrlBaseTest` is mixed only into `RepoCheck`, which waits for `Repository`; its body is ported here on a minimal `UrlBase` object.
+//! `AddressCheck.test_citation_merge` (`CitationBaseTest`) adds `citation.handle` of a new `Citation`, which is `None` in Gramps; Saga handle lists hold strings, so it adds the empty handle, which plays the same part. `UrlBaseTest` is mixed only into `RepoCheck`, which waits for `Repository`; its body is ported here on a minimal `UrlBase` object.
 
 use saga_date::Date;
 use saga_model::baseobj::{BaseObject, Equivalence};
+use saga_model::citation::Citation;
+use saga_model::citationbase::CitationBase;
 use saga_model::locationbase::LocationBase;
 use saga_model::notebase::NoteBase;
 use saga_model::privacybase::PrivacyBase;
@@ -239,6 +241,19 @@ mod address_check {
             titanic,
             ref_obj,
         }
+    }
+
+    #[test]
+    fn test_citation_merge() {
+        let mut f = set_up();
+        let mut citation = Citation::new();
+        citation.set_reference_handle(Some("123456".to_owned()));
+        citation.set_page("p.10".to_owned());
+        let handle = citation.handle.clone().unwrap_or_default();
+        f.titanic.add_citation(handle.clone());
+        f.ref_obj.add_citation(handle);
+        f.phoenix.merge(&f.titanic);
+        assert_eq!(f.phoenix.serialize(), f.ref_obj.serialize());
     }
 
     #[test]

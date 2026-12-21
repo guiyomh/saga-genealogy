@@ -1,10 +1,12 @@
-//! Port of the gramps/gen/lib/test/merge_test.py classes for attributes and secondary references: `AttributeCheck`, `AttributeBaseCheck`, `EventRefCheck`, `MediaBaseCheck`, `MediaRefCheck`, `RepoRefCheck`, with the mixin tests they use (`PrivacyBaseTest`, `NoteBaseTest`, `AttrBaseTest`, `MediaBaseTest`).
+//! Port of the gramps/gen/lib/test/merge_test.py classes for attributes and secondary references: `AttributeCheck`, `AttributeBaseCheck`, `EventRefCheck`, `MediaBaseCheck`, `MediaRefCheck`, `RepoRefCheck`, with the mixin tests they use (`PrivacyBaseTest`, `NoteBaseTest`, `AttrBaseTest`, `MediaBaseTest`, `CitationBaseTest`).
 //!
-//! Not ported yet: `CitationBaseTest` and `EventRefCheck.test_replace`, which build `Citation` objects (a primary object, ported later). Gramps passes an integer to `set_value` and a string to `set_rectangle`; Saga takes the string "10" and the four integers.
+//! `CitationBaseTest` and `EventRefCheck.test_replace` add `citation.handle` of a new `Citation`, which is `None` in Gramps; Saga handle lists hold strings, so they add the empty handle, which plays the same part. Gramps passes an integer to `set_value` and a string to `set_rectangle`; Saga takes the string "10" and the four integers.
 
 use saga_model::attrbase::AttributeRootBase;
 use saga_model::attribute::{Attribute, AttributeRoot};
 use saga_model::baseobj::Equivalence;
+use saga_model::citation::Citation;
+use saga_model::citationbase::CitationBase;
 use saga_model::eventref::EventRef;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::MediaRef;
@@ -33,6 +35,27 @@ fn note_base_test<T: SecondaryObject + NoteBase>(mut phoenix: T, mut titanic: T,
     let note_handle = "123456";
     titanic.add_note(note_handle.to_owned());
     ref_obj.add_note(note_handle.to_owned());
+    phoenix.merge(&titanic);
+    assert_eq!(phoenix.serialize(), ref_obj.serialize());
+}
+
+/// The handle of a new `Citation` of the source `source`, page `page`: Gramps `None`, the empty handle here.
+fn citation_handle(source: &str, page: &str) -> String {
+    let mut citation = Citation::new();
+    citation.set_reference_handle(Some(source.to_owned()));
+    citation.set_page(page.to_owned());
+    citation.handle.clone().unwrap_or_default()
+}
+
+/// `CitationBaseTest.test_citation_merge`.
+fn citation_base_test<T: SecondaryObject + CitationBase>(
+    mut phoenix: T,
+    mut titanic: T,
+    mut ref_obj: T,
+) {
+    let handle = citation_handle("123456", "p.10");
+    titanic.add_citation(handle.clone());
+    ref_obj.add_citation(handle);
     phoenix.merge(&titanic);
     assert_eq!(phoenix.serialize(), ref_obj.serialize());
 }
@@ -131,6 +154,12 @@ mod attribute_check {
     fn test_note_merge() {
         let (p, t, r) = set_up();
         note_base_test(p, t, r);
+    }
+
+    #[test]
+    fn test_citation_merge() {
+        let (p, t, r) = set_up();
+        citation_base_test(p, t, r);
     }
 
     #[test]
@@ -268,6 +297,21 @@ mod event_ref_check {
         let (phoenix, mut titanic, _) = set_up();
         titanic.set_privacy(true);
         assert_eq!(phoenix.is_equivalent(&titanic), Equivalence::Equal);
+    }
+
+    #[test]
+    fn test_replace() {
+        let (mut phoenix, _, mut ref_obj) = set_up();
+        let mut attr1 = age_10();
+        attr1.add_citation(citation_handle("123456", "p.10"));
+        attr1.add_citation(citation_handle("234567", "p.20"));
+        let mut attr2 = age_10();
+        attr2.add_citation(citation_handle("123456", "p.10"));
+        attr2.add_citation(citation_handle("654321", "p.20"));
+        phoenix.add_attribute(attr1);
+        ref_obj.add_attribute(attr2);
+        phoenix.replace_citation_references("234567", "654321");
+        assert!(phoenix.is_equal(&ref_obj));
     }
 }
 
@@ -414,6 +458,12 @@ mod media_ref_check {
     fn test_note_merge() {
         let (p, t, r) = set_up();
         note_base_test(p, t, r);
+    }
+
+    #[test]
+    fn test_citation_merge() {
+        let (p, t, r) = set_up();
+        citation_base_test(p, t, r);
     }
 
     #[test]

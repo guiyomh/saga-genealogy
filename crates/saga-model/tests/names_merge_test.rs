@@ -1,11 +1,13 @@
-//! Port of the gramps/gen/lib/test/merge_test.py classes for `Surname`, `SurnameBase`, `Name`, `LdsOrd`, `LdsOrdBase` and `ChildRef`: `SurnameCheck`, `SurnameBaseCheck`, `NameCheck`, `LdsordCheck`, `LdsordBaseCheck` and `ChildRefCheck`, one module each, with the mixed-in `PrivacyBaseTest` and `NoteBaseTest` (`test_privacy_merge`, `test_note_merge`).
+//! Port of the gramps/gen/lib/test/merge_test.py classes for `Surname`, `SurnameBase`, `Name`, `LdsOrd`, `LdsOrdBase` and `ChildRef`: `SurnameCheck`, `SurnameBaseCheck`, `NameCheck`, `LdsordCheck`, `LdsordBaseCheck` and `ChildRefCheck`, one module each, with the mixed-in `PrivacyBaseTest`, `NoteBaseTest` and `CitationBaseTest` (`test_privacy_merge`, `test_note_merge`, `test_citation_merge`).
 //!
-//! `CitationBaseTest.test_citation_merge` builds a `Citation`, which is ported in a later wave; it waits for it.
+//! `CitationBaseTest` adds `citation.handle` of a new `Citation`, which is `None` in Gramps; Saga handle lists hold strings, so it adds the empty handle, which plays the same part.
 
 use saga_date::Date;
 use saga_model::baseobj::{BaseObject, Equivalence};
 use saga_model::childref::ChildRef;
 use saga_model::childreftype::ChildRefType;
+use saga_model::citation::Citation;
+use saga_model::citationbase::CitationBase;
 use saga_model::datebase::DateBase;
 use saga_model::grampstype::GrampsType;
 use saga_model::ldsord::LdsOrd;
@@ -22,7 +24,7 @@ const DIFFERENT: Equivalence = Equivalence::Different;
 const EQUAL: Equivalence = Equivalence::Equal;
 const IDENTICAL: Equivalence = Equivalence::Identical;
 
-/// `PrivacyBaseTest.test_privacy_merge` and `NoteBaseTest.test_note_merge` for a class with `merge`.
+/// `PrivacyBaseTest.test_privacy_merge`, `NoteBaseTest.test_note_merge` and `CitationBaseTest.test_citation_merge` for a class with `merge`.
 macro_rules! privacy_and_note_tests {
     () => {
         #[test]
@@ -41,6 +43,19 @@ macro_rules! privacy_and_note_tests {
             let note_handle = "123456".to_owned();
             titanic.add_note(note_handle.clone());
             ref_obj.add_note(note_handle);
+            phoenix.merge(&titanic);
+            assert_eq!(phoenix.serialize(), ref_obj.serialize());
+        }
+
+        #[test]
+        fn test_citation_merge() {
+            let (mut phoenix, mut titanic, mut ref_obj) = set_up();
+            let mut citation = Citation::new();
+            citation.set_reference_handle(Some("123456".to_owned()));
+            citation.set_page("p.10".to_owned());
+            let handle = citation.handle.clone().unwrap_or_default();
+            titanic.add_citation(handle.clone());
+            ref_obj.add_citation(handle);
             phoenix.merge(&titanic);
             assert_eq!(phoenix.serialize(), ref_obj.serialize());
         }
