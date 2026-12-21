@@ -47,4 +47,4 @@ python3 port/tools/ledger-check.py
 | `docs/` | Project documents |
 | `upstream/` | Gramps 6.0.8, fetched locally, never modified |
 
-Contributions are welcome under the same license. Read [CLAUDE.md](CLAUDE.md) first: its rules apply to humans and agents alike.
+Contributions are welcome under the same license. Read [CLAUDE.md](CLAUDE.md) and the rules in [.claude/rules/](.claude/rules/) first: they apply to humans and agents alike.
