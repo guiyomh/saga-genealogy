@@ -10,6 +10,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+indexmap = "2"
 regex = "1"
 saga-date = { path = "../saga-date" }
 saga-i18n = { path = "../saga-i18n" }
