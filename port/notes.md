@@ -306,6 +306,12 @@ These deviations from Gramps were decided before the port started. The full reas
 
 ## M5: storage
 
+- **Storage engine: SQLite through `rusqlite`** (user's decision, 2026-12-21). Turso may replace it later behind the same storage trait, reading the same file. Study and plan: `port/plans/etape-5-stockage.md`.
+- **Saga's own schema; compatibility with Gramps is not a goal** (user's decision, 2026-12-21). The schema derives from Gramps' schema 21, without the pickled copy of the metadata. Gramps does not have to open Saga's trees. Saga's format carries its own version number in its metadata from format V1, so that a later format or engine has an upgrade path. This deviates from `gramps/plugins/db/dbapi/`, whose schema and upgrades Saga does not reproduce on disk.
+- **Media stay outside the tree** (user's decision, 2026-12-21), in a directory set per tree, as Gramps does with its media base path (`DbGeneric.get_mediapath`); the tree keeps their paths, not their content.
+- **A tree is one `.saga` file** (user's decision, 2026-12-21), opened and saved where the user chooses, holding all the tree's data and settings except the media. This replaces Gramps' directory of trees and its manager (`gramps/cli/clidbman.py`) with a list of recent files. The `.saga` file is the SQLite database itself, not a zip: every change is written at once and safely, with no working copy to extract and rewrite.
+- **No direct import of Gramps trees** (user's decision, 2026-12-21). Saga never reads nor writes Gramps' `grampsdb` directory. A Gramps user moves to Saga through a Gramps XML export (M3), upgrading an old tree in Gramps 6 first if needed; opening a Gramps SQLite tree directly is left for later. The schema upgrades of `gramps/plugins/db/dbapi/` and `gramps/gen/db/upgrade.py` (from schema 18) are not ported.
+
 ## M6: calculations
 
 ## M7: user interface v1
