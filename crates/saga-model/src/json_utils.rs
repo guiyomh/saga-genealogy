@@ -24,11 +24,15 @@ pub fn construct<T: FromState + BaseObject + 'static>(
 pub const REGISTRY: &[(&str, Constructor)] = &[
     ("Address", construct::<crate::address::Address>),
     ("Attribute", construct::<crate::attribute::Attribute>),
+    ("ChildRef", construct::<crate::childref::ChildRef>),
     ("Date", construct::<saga_date::Date>),
     ("EventRef", construct::<crate::eventref::EventRef>),
+    ("LdsOrd", construct::<crate::ldsord::LdsOrd>),
     ("Location", construct::<crate::location::Location>),
     ("MediaRef", construct::<crate::mediaref::MediaRef>),
+    ("Name", construct::<crate::name::Name>),
     ("Note", construct::<crate::note::Note>),
+    ("PersonRef", construct::<crate::personref::PersonRef>),
     ("PlaceName", construct::<crate::placename::PlaceName>),
     ("PlaceRef", construct::<crate::placeref::PlaceRef>),
     ("RepoRef", construct::<crate::reporef::RepoRef>),
@@ -36,6 +40,7 @@ pub const REGISTRY: &[(&str, Constructor)] = &[
     ("SrcAttribute", construct::<crate::srcattribute::SrcAttribute>),
     ("StyledText", construct::<crate::styledtext::StyledText>),
     ("StyledTextTag", construct::<crate::styledtexttag::StyledTextTag>),
+    ("Surname", construct::<crate::surname::Surname>),
     ("Tag", construct::<crate::tag::Tag>),
     ("Url", construct::<crate::url::Url>),
 ];
