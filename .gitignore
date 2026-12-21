@@ -1,0 +1,10 @@
+# Pinned Gramps checkout, recreated by port/tools/fetch-upstream.sh
+/upstream
+# Cargo build output
+/target
+# Real family trees and other personal data: never committed
+/private
+# Python caches from the port tools
+__pycache__/
+*.pyc
+.DS_Store

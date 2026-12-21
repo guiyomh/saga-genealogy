@@ -1,0 +1,20 @@
+Saga Genealogy
+Copyright (C) 2026 The Saga Genealogy contributors
+
+Saga Genealogy is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, version 3 of the License. See the LICENSE file for the full text.
+
+Saga Genealogy is a port to Rust of Gramps, the free genealogy program.
+
+Gramps
+Copyright (C) 2001-2006 Donald N. Allingham
+Copyright (C) 2007-2026 The Gramps Developers
+https://gramps-project.org
+https://github.com/gramps-project/gramps
+
+The authors of Gramps are listed in the AUTHORS file of the Gramps source distribution, and the authors of each Gramps file in its copyright header. Saga ports Gramps 6.0.8 (see port/upstream.md).
+
+Gramps is distributed under the GNU General Public License, version 2 or (at your option) any later version. Saga reproduces the behaviour, data model, test cases, example files and translations of Gramps and is therefore a work derived from Gramps. The parts of Saga that derive from Gramps are used under the terms of the GNU General Public License, version 3, as the "or any later version" clause of Gramps permits, and are combined with the rest of Saga under the GNU Affero General Public License, version 3, as section 13 of the GNU General Public License, version 3 permits.
+
+The copyright notices of Gramps and of its authors must be kept in every copy and every modified version of Saga.
+
+Saga takes inspiration from the usability of commercial genealogy programs but contains no code, artwork or other material from them.

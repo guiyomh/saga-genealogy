@@ -1,0 +1,50 @@
+# Saga Genealogy
+
+Saga Genealogy is a free and open-source genealogy program. It ports the core of Gramps (data model, file formats, calculations and tests) to Rust, unchanged in behaviour, and gives it an entirely new, modern user interface.
+
+Your data stays on your computer, in open formats (GEDCOM and Gramps XML). A file that goes from Gramps to Saga and back loses nothing.
+
+## Status
+
+The port has just started: the repository holds the project foundations (pinned Gramps reference, ledger of every Gramps unit to port, empty core crates, continuous integration). There is nothing to use yet. Progress is tracked unit by unit in [port/ledger.md](port/ledger.md).
+
+The project framing (vision, method, architecture and roadmap) is in [docs/cadrage.md](docs/cadrage.md), in French.
+
+## License
+
+Saga is licensed under the GNU Affero General Public License, version 3 ([LICENSE](LICENSE)). It derives from Gramps, which is licensed under the GNU General Public License, version 2 or later; see [NOTICE](NOTICE).
+
+## Getting started
+
+Requirements: a recent stable Rust toolchain, Python 3, git and [cargo-deny](https://github.com/EmbarkStudios/cargo-deny).
+
+Fetch the pinned Gramps reference into `upstream/` (it is never committed):
+
+```bash
+port/tools/fetch-upstream.sh
+```
+
+Run the checks that continuous integration runs:
+
+```bash
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo deny check licenses
+python3 port/tools/ledger-check.py
+```
+
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `crates/` | The Rust crates of Saga |
+| `port/upstream.md` | The pinned Gramps version |
+| `port/ledger.md`, `port/ledger/units/` | The port ledger: one line per Gramps unit |
+| `port/notes.md` | Decisions, pitfalls and every deviation from Gramps |
+| `port/tools/` | Scripts that fetch `upstream/` and maintain the ledger |
+| `port/plans/` | Work plans of each stage |
+| `docs/` | Project documents |
+| `upstream/` | Gramps 6.0.8, fetched locally, never modified |
+
+Contributions are welcome under the same license. Read [CLAUDE.md](CLAUDE.md) first: its rules apply to humans and agents alike.
