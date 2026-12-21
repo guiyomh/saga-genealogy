@@ -13,4 +13,11 @@ pub trait SecondaryObject: BaseObject {
     fn is_equivalent(&self, other: &Self) -> Equivalence
     where
         Self: Sized;
+
+    /// `merge`: take what a merge keeps of `acquisition`. Gramps `BaseObject.merge` does nothing; each class that merges overrides it here, so that generic list merges (`reflist`) reach it.
+    fn merge(&mut self, _acquisition: &Self)
+    where
+        Self: Sized,
+    {
+    }
 }
