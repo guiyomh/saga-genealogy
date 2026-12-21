@@ -1,0 +1,394 @@
+{
+ "file": "$ROOT/upstream/data/tests/imp_FTM_LINK.ged",
+ "result": {
+  "Results": "done"
+ },
+ "exception": null,
+ "report": {
+  "message": "GEDCOM import report: No errors detected",
+  "errors": ""
+ },
+ "dump": {
+  "tables": {
+   "Person": {
+    "0000000100000001": {
+     "handle": "0000000100000001",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0937",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Raffath",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [
+       "0000000400000004"
+      ],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "François Joseph",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 2
+    },
+    "0000000500000005": {
+     "handle": "0000000500000005",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0001",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Sullivan",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [
+       "0000000900000009"
+      ],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Michael",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 2
+    }
+   },
+   "Family": {},
+   "Source": {
+    "0000000200000002": {
+     "handle": "0000000200000002",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "S0241",
+     "media_list": [],
+     "note_list": [],
+     "attribute_list": [],
+     "title": "Daniel NOGUE family tree",
+     "author": "",
+     "pubinfo": "",
+     "abbrev": "",
+     "reporef_list": [],
+     "_class": "Source"
+    },
+    "0000000600000006": {
+     "handle": "0000000600000006",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "S0118",
+     "media_list": [],
+     "note_list": [],
+     "attribute_list": [],
+     "title": "Michigan, Marriages, 1868-1925",
+     "author": "",
+     "pubinfo": "",
+     "abbrev": "",
+     "reporef_list": [],
+     "_class": "Source"
+    }
+   },
+   "Event": {},
+   "Media": {},
+   "Place": {},
+   "Repository": {},
+   "Note": {
+    "0000000300000003": {
+     "handle": "0000000300000003",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0000",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 8,
+         "string": ""
+        },
+        "value": "http://gw.geneanet.org/danynogue2?lang=en&pz=anny+lise+marie&nz=le+vaillant&ocz=0&p=francois+joseph&n=raffath&oc=6",
+        "ranges": [
+         [
+          0,
+          114
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "http://gw.geneanet.org/danynogue2?lang=en&pz=anny+lise+marie&nz=le+vaillant&ocz=0&p=francois+joseph&n=raffath&oc=6"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 22,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000700000007": {
+     "handle": "0000000700000007",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0001",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Name: Michael Sullivan  Race (Original):   Age (Expanded):  25 years  Birth Year:  1866  Birthplace:  Ireland  Spouse's Name:  Nellie Moynahan  Spouse's Race (Original):   Spouse's Age (Expanded):  25 years  Spouse's Birth Year:  1866  Spouse's Birthplace:  Ireland  Event Date:  04 Nov 1891  Event Place:  Wayne, Michigan  Father's Name: Michael Sullivan  Mother's Name: Julia Brosnahan  Spouse's Father's Name: Mich. Moynahan  Spouse's Mother's Name: Ellen Quinlan"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 21,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000800000008": {
+     "handle": "0000000800000008",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0002",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 8,
+         "string": ""
+        },
+        "value": "https://familysearch.org/pal:/MM9.1.1/N3XS-1BL",
+        "ranges": [
+         [
+          0,
+          46
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "https://familysearch.org/pal:/MM9.1.1/N3XS-1BL"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 22,
+      "string": ""
+     },
+     "_class": "Note"
+    }
+   },
+   "Tag": {},
+   "Citation": {
+    "0000000400000004": {
+     "handle": "0000000400000004",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "C0000",
+     "media_list": [],
+     "note_list": [
+      "0000000300000003"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "source_handle": "0000000200000002",
+     "page": "",
+     "confidence": 2,
+     "attribute_list": [],
+     "_class": "Citation"
+    },
+    "0000000900000009": {
+     "handle": "0000000900000009",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "C0001",
+     "media_list": [],
+     "note_list": [
+      "0000000700000007",
+      "0000000800000008"
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       0,
+       false
+      ],
+      "text": "",
+      "sortval": 0,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "source_handle": "0000000600000006",
+     "page": "GS Film number: 2342492  Frame Number:   Digital Folder Number: 4208243  Image Number:  339  Reference ID:  p 493 rn 9850",
+     "confidence": 2,
+     "attribute_list": [],
+     "_class": "Citation"
+    }
+   }
+  },
+  "researcher": {
+   "street": "",
+   "locality": "",
+   "city": "",
+   "county": "",
+   "state": "",
+   "country": "",
+   "postal": "",
+   "phone": "",
+   "name": "",
+   "addr": "",
+   "email": "",
+   "_class": "Researcher"
+  },
+  "default_person_handle": null,
+  "mediapath": null,
+  "name_groups": {},
+  "bookmarks": {
+   "": [],
+   "family_": [],
+   "event_": [],
+   "place_": [],
+   "source_": [],
+   "citation_": [],
+   "repo_": [],
+   "media_": [],
+   "note_": []
+  }
+ },
+ "export": "0 HEAD\n1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n1 DATE 9 APR 2026\n2 TIME 00:00:00\n1 SUBM @SUBM@\n1 FILE $OUT\n1 COPR Copyright (c) 2026 .\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 LANG English\n0 @SUBM@ SUBM\n1 NAME\n0 @I0001@ INDI\n1 NAME Michael /Sullivan/\n2 TYPE birth\n2 GIVN Michael\n2 SURN Sullivan\n2 SOUR @S0118@\n3 PAGE GS Film number: 2342492  Frame Number:   Digital Folder Number: 4208243  Image Number:  339  Reference ID:  p 493 rn 9850\n3 DATA\n4 TEXT Name: Michael Sullivan  Race (Original):   Age (Expanded):  25 years  Bi\n5 CONC rth Year:  1866  Birthplace:  Ireland  Spouse's Name:  Nellie Moynaha\n5 CONC n  Spouse's Race (Original):   Spouse's Age (Expanded):  25 years  Spous\n5 CONC e's Birth Year:  1866  Spouse's Birthplace:  Ireland  Event Date:  04 No\n5 CONC v 1891  Event Place:  Wayne, Michigan  Father's Name: Michael Sulliva\n5 CONC n  Mother's Name: Julia Brosnahan  Spouse's Father's Name: Mich. Moynaha\n5 CONC n  Spouse's Mother's Name: Ellen Quinlan\n3 NOTE @N0002@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @I0937@ INDI\n1 NAME François Joseph /Raffath/\n2 TYPE birth\n2 GIVN François Joseph\n2 SURN Raffath\n2 SOUR @S0241@\n3 NOTE @N0000@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @S0118@ SOUR\n1 TITL Michigan, Marriages, 1868-1925\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @S0241@ SOUR\n1 TITL Daniel NOGUE family tree\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @N0000@ NOTE http://gw.geneanet.org/danynogue2?lang=en&pz=anny+lise+marie&nz=le+\n1 CONC vaillant&ocz=0&p=francois+joseph&n=raffath&oc=6\n0 @N0001@ NOTE Name: Michael Sullivan  Race (Original):   Age (Expanded):  25 year\n1 CONC s  Birth Year:  1866  Birthplace:  Ireland  Spouse's Name:  Nellie Moyna\n1 CONC han  Spouse's Race (Original):   Spouse's Age (Expanded):  25 years  Spo\n1 CONC use's Birth Year:  1866  Spouse's Birthplace:  Ireland  Event Date:  0\n1 CONC 4 Nov 1891  Event Place:  Wayne, Michigan  Father's Name: Michael Sulliv\n1 CONC an  Mother's Name: Julia Brosnahan  Spouse's Father's Name: Mich. Moynah\n1 CONC an  Spouse's Mother's Name: Ellen Quinlan\n0 @N0002@ NOTE https://familysearch.org/pal:/MM9.1.1/N3XS-1BL\n0 TRLR\n"
+}

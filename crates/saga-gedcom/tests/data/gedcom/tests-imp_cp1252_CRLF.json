@@ -1,0 +1,248 @@
+{
+ "file": "$ROOT/upstream/data/tests/imp_cp1252_CRLF.ged",
+ "result": {
+  "Results": "done"
+ },
+ "exception": null,
+ "report": {
+  "message": "GEDCOM import report: No errors detected",
+  "errors": ""
+ },
+ "dump": {
+  "tables": {
+   "Person": {
+    "0000000100000001": {
+     "handle": "0000000100000001",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0001",
+     "citation_list": [],
+     "note_list": [
+      "0000000400000004"
+     ],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000200000002",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000300000003",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Thomas",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Jean",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": 1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 0
+    }
+   },
+   "Family": {},
+   "Source": {},
+   "Event": {
+    "0000000200000002": {
+     "handle": "0000000200000002",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0000",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1830,
+       false
+      ],
+      "text": "1830",
+      "sortval": 2389454,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000000300000003": {
+     "handle": "0000000300000003",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0001",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1904,
+       false
+      ],
+      "text": "1904",
+      "sortval": 2416481,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 13,
+      "string": ""
+     },
+     "description": ""
+    }
+   },
+   "Media": {},
+   "Place": {},
+   "Repository": {},
+   "Note": {
+    "0000000400000004": {
+     "handle": "0000000400000004",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0000",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "\nTable de caractères Windows cp1252\n32 [ ]\n33 [!]\n34 [\"]\n35 [#]\n36 [$]\n37 [%]\n38 [&]\n39 [']\n40 [(]\n41 [)]\n42 [*]\n43 [+]\n44 [,]\n45 [-]\n46 [.]\n47 [/]\n48 [0]\n49 [1]\n50 [2]\n51 [3]\n52 [4]\n53 [5]\n54 [6]\n55 [7]\n56 [8]\n57 [9]\n58 [:]\n59 [;]\n60 [<]\n61 [=]\n62 [>]\n63 [?]\n64 [@]\n65 [A]\n66 [B]\n67 [C]\n68 [D]\n69 [E]\n70 [F]\n71 [G]\n72 [H]\n73 [I]\n74 [J]\n75 [K]\n76 [L]\n77 [M]\n78 [N]\n79 [O]\n80 [P]\n81 [Q]\n82 [R]\n83 [S]\n84 [T]\n85 [U]\n86 [V]\n87 [W]\n88 [X]\n89 [Y]\n90 [Z]\n91 [[]\n92 [\\]\n93 []]\n94 [^]\n95 [_]\n96 [`]\n97 [a]\n98 [b]\n99 [c]\n100 [d]\n101 [e]\n102 [f]\n103 [g]\n104 [h]\n105 [i]\n106 [j]\n107 [k]\n108 [l]\n109 [m]\n110 [n]\n111 [o]\n112 [p]\n113 [q]\n114 [r]\n115 [s]\n116 [t]\n117 [u]\n118 [v]\n119 [w]\n120 [x]\n121 [y]\n122 [z]\n123 [{]\n124 [|]\n125 [}]\n126 [~]\n128 [€]\n130 [‚]\n131 [ƒ]\n132 [„]\n133 […]\n134 [†]\n135 [‡]\n136 [ˆ]\n137 [‰]\n138 [Š]\n139 [‹]\n140 [Œ]\n145 [‘]\n146 [’]\n147 [“]\n148 [”]\n149 [•]\n150 [–]\n151 [—]\n152 [˜]\n153 [™]\n154 [š]\n155 [›]\n156 [œ]\n159 [Ÿ]\n160 [ ]\n161 [¡]\n162 [¢]\n163 [£]\n164 [¤]\n165 [¥]\n166 [¦]\n167 [§]\n168 [¨]\n169 [©]\n170 [ª]\n171 [«]\n172 [¬]\n173 [­]\n174 [®]\n175 [¯]\n176 [°]\n177 [±]\n178 [²]\n179 [³]\n180 [´]\n181 [µ]\n182 [¶]\n183 [·]\n184 [¸]\n185 [¹]\n186 [º]\n187 [»]\n188 [¼]\n189 [½]\n190 [¾]\n191 [¿]\n192 [À]\n193 [Á]\n194 [Â]\n195 [Ã]\n196 [Ä]\n197 [Å]\n198 [Æ]\n199 [Ç]\n200 [È]\n201 [É]\n202 [Ê]\n203 [Ë]\n204 [Ì]\n205 [Í]\n206 [Î]\n207 [Ï]\n208 [Ð]\n209 [Ñ]\n210 [Ò]\n211 [Ó]\n212 [Ô]\n213 [Õ]\n214 [Ö]\n215 [×]\n216 [Ø]\n217 [Ù]\n218 [Ú]\n219 [Û]\n220 [Ü]\n221 [Ý]\n222 [Þ]\n223 [ß]\n224 [à]\n225 [á]\n226 [â]\n227 [ã]\n228 [ä]\n229 [å]\n230 [æ]\n231 [ç]\n232 [è]\n233 [é]\n234 [ê]\n235 [ë]\n236 [ì]\n237 [í]\n238 [î]\n239 [ï]\n240 [ð]\n241 [ñ]\n242 [ò]\n243 [ó]\n244 [ô]\n245 [õ]\n246 [ö]\n247 [÷]\n248 [ø]\n249 [ù]\n250 [ú]\n251 [û]\n252 [ü]\n253 [ý]\n254 [þ]\n255 [ÿ]"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 4,
+      "string": ""
+     },
+     "_class": "Note"
+    }
+   },
+   "Tag": {},
+   "Citation": {}
+  },
+  "researcher": {
+   "street": "",
+   "locality": "",
+   "city": "",
+   "county": "",
+   "state": "",
+   "country": "",
+   "postal": "",
+   "phone": "",
+   "name": "",
+   "addr": "",
+   "email": "",
+   "_class": "Researcher"
+  },
+  "default_person_handle": null,
+  "mediapath": null,
+  "name_groups": {},
+  "bookmarks": {
+   "": [],
+   "family_": [],
+   "event_": [],
+   "place_": [],
+   "source_": [],
+   "citation_": [],
+   "repo_": [],
+   "media_": [],
+   "note_": []
+  }
+ },
+ "export": "0 HEAD\n1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n1 DATE 9 APR 2026\n2 TIME 00:00:00\n1 SUBM @SUBM@\n1 FILE $OUT\n1 COPR Copyright (c) 2026 .\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 LANG English\n0 @SUBM@ SUBM\n1 NAME\n0 @I0001@ INDI\n1 NAME Jean /Thomas/\n2 TYPE birth\n2 GIVN Jean\n2 SURN Thomas\n1 SEX F\n1 BIRT\n2 DATE 1830\n1 DEAT\n2 DATE 1904\n1 NOTE @N0000@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @N0000@ NOTE \n1 CONT Table de caractères Windows cp1252\n1 CONT 32 [ ]\n1 CONT 33 [!]\n1 CONT 34 [\"]\n1 CONT 35 [#]\n1 CONT 36 [$]\n1 CONT 37 [%]\n1 CONT 38 [&]\n1 CONT 39 [']\n1 CONT 40 [(]\n1 CONT 41 [)]\n1 CONT 42 [*]\n1 CONT 43 [+]\n1 CONT 44 [,]\n1 CONT 45 [-]\n1 CONT 46 [.]\n1 CONT 47 [/]\n1 CONT 48 [0]\n1 CONT 49 [1]\n1 CONT 50 [2]\n1 CONT 51 [3]\n1 CONT 52 [4]\n1 CONT 53 [5]\n1 CONT 54 [6]\n1 CONT 55 [7]\n1 CONT 56 [8]\n1 CONT 57 [9]\n1 CONT 58 [:]\n1 CONT 59 [;]\n1 CONT 60 [<]\n1 CONT 61 [=]\n1 CONT 62 [>]\n1 CONT 63 [?]\n1 CONT 64 [@@]\n1 CONT 65 [A]\n1 CONT 66 [B]\n1 CONT 67 [C]\n1 CONT 68 [D]\n1 CONT 69 [E]\n1 CONT 70 [F]\n1 CONT 71 [G]\n1 CONT 72 [H]\n1 CONT 73 [I]\n1 CONT 74 [J]\n1 CONT 75 [K]\n1 CONT 76 [L]\n1 CONT 77 [M]\n1 CONT 78 [N]\n1 CONT 79 [O]\n1 CONT 80 [P]\n1 CONT 81 [Q]\n1 CONT 82 [R]\n1 CONT 83 [S]\n1 CONT 84 [T]\n1 CONT 85 [U]\n1 CONT 86 [V]\n1 CONT 87 [W]\n1 CONT 88 [X]\n1 CONT 89 [Y]\n1 CONT 90 [Z]\n1 CONT 91 [[]\n1 CONT 92 [\\]\n1 CONT 93 []]\n1 CONT 94 [^]\n1 CONT 95 [_]\n1 CONT 96 [`]\n1 CONT 97 [a]\n1 CONT 98 [b]\n1 CONT 99 [c]\n1 CONT 100 [d]\n1 CONT 101 [e]\n1 CONT 102 [f]\n1 CONT 103 [g]\n1 CONT 104 [h]\n1 CONT 105 [i]\n1 CONT 106 [j]\n1 CONT 107 [k]\n1 CONT 108 [l]\n1 CONT 109 [m]\n1 CONT 110 [n]\n1 CONT 111 [o]\n1 CONT 112 [p]\n1 CONT 113 [q]\n1 CONT 114 [r]\n1 CONT 115 [s]\n1 CONT 116 [t]\n1 CONT 117 [u]\n1 CONT 118 [v]\n1 CONT 119 [w]\n1 CONT 120 [x]\n1 CONT 121 [y]\n1 CONT 122 [z]\n1 CONT 123 [{]\n1 CONT 124 [|]\n1 CONT 125 [}]\n1 CONT 126 [~]\n1 CONT 128 [€]\n1 CONT 130 [‚]\n1 CONT 131 [ƒ]\n1 CONT 132 [„]\n1 CONT 133 […]\n1 CONT 134 [†]\n1 CONT 135 [‡]\n1 CONT 136 [ˆ]\n1 CONT 137 [‰]\n1 CONT 138 [Š]\n1 CONT 139 [‹]\n1 CONT 140 [Œ]\n1 CONT 145 [‘]\n1 CONT 146 [’]\n1 CONT 147 [“]\n1 CONT 148 [”]\n1 CONT 149 [•]\n1 CONT 150 [–]\n1 CONT 151 [—]\n1 CONT 152 [˜]\n1 CONT 153 [™]\n1 CONT 154 [š]\n1 CONT 155 [›]\n1 CONT 156 [œ]\n1 CONT 159 [Ÿ]\n1 CONT 160 [ ]\n1 CONT 161 [¡]\n1 CONT 162 [¢]\n1 CONT 163 [£]\n1 CONT 164 [¤]\n1 CONT 165 [¥]\n1 CONT 166 [¦]\n1 CONT 167 [§]\n1 CONT 168 [¨]\n1 CONT 169 [©]\n1 CONT 170 [ª]\n1 CONT 171 [«]\n1 CONT 172 [¬]\n1 CONT 173 [­]\n1 CONT 174 [®]\n1 CONT 175 [¯]\n1 CONT 176 [°]\n1 CONT 177 [±]\n1 CONT 178 [²]\n1 CONT 179 [³]\n1 CONT 180 [´]\n1 CONT 181 [µ]\n1 CONT 182 [¶]\n1 CONT 183 [·]\n1 CONT 184 [¸]\n1 CONT 185 [¹]\n1 CONT 186 [º]\n1 CONT 187 [»]\n1 CONT 188 [¼]\n1 CONT 189 [½]\n1 CONT 190 [¾]\n1 CONT 191 [¿]\n1 CONT 192 [À]\n1 CONT 193 [Á]\n1 CONT 194 [Â]\n1 CONT 195 [Ã]\n1 CONT 196 [Ä]\n1 CONT 197 [Å]\n1 CONT 198 [Æ]\n1 CONT 199 [Ç]\n1 CONT 200 [È]\n1 CONT 201 [É]\n1 CONT 202 [Ê]\n1 CONT 203 [Ë]\n1 CONT 204 [Ì]\n1 CONT 205 [Í]\n1 CONT 206 [Î]\n1 CONT 207 [Ï]\n1 CONT 208 [Ð]\n1 CONT 209 [Ñ]\n1 CONT 210 [Ò]\n1 CONT 211 [Ó]\n1 CONT 212 [Ô]\n1 CONT 213 [Õ]\n1 CONT 214 [Ö]\n1 CONT 215 [×]\n1 CONT 216 [Ø]\n1 CONT 217 [Ù]\n1 CONT 218 [Ú]\n1 CONT 219 [Û]\n1 CONT 220 [Ü]\n1 CONT 221 [Ý]\n1 CONT 222 [Þ]\n1 CONT 223 [ß]\n1 CONT 224 [à]\n1 CONT 225 [á]\n1 CONT 226 [â]\n1 CONT 227 [ã]\n1 CONT 228 [ä]\n1 CONT 229 [å]\n1 CONT 230 [æ]\n1 CONT 231 [ç]\n1 CONT 232 [è]\n1 CONT 233 [é]\n1 CONT 234 [ê]\n1 CONT 235 [ë]\n1 CONT 236 [ì]\n1 CONT 237 [í]\n1 CONT 238 [î]\n1 CONT 239 [ï]\n1 CONT 240 [ð]\n1 CONT 241 [ñ]\n1 CONT 242 [ò]\n1 CONT 243 [ó]\n1 CONT 244 [ô]\n1 CONT 245 [õ]\n1 CONT 246 [ö]\n1 CONT 247 [÷]\n1 CONT 248 [ø]\n1 CONT 249 [ù]\n1 CONT 250 [ú]\n1 CONT 251 [û]\n1 CONT 252 [ü]\n1 CONT 253 [ý]\n1 CONT 254 [þ]\n1 CONT 255 [ÿ]\n0 TRLR\n"
+}

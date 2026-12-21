@@ -1,0 +1,49 @@
+{
+ "file": "$ROOT/upstream/data/tests/exp_sample.gw",
+ "result": null,
+ "exception": "UnicodeDecodeError",
+ "report": {},
+ "dump": {
+  "tables": {
+   "Person": {},
+   "Family": {},
+   "Source": {},
+   "Event": {},
+   "Media": {},
+   "Place": {},
+   "Repository": {},
+   "Note": {},
+   "Tag": {},
+   "Citation": {}
+  },
+  "researcher": {
+   "street": "",
+   "locality": "",
+   "city": "",
+   "county": "",
+   "state": "",
+   "country": "",
+   "postal": "",
+   "phone": "",
+   "name": "",
+   "addr": "",
+   "email": "",
+   "_class": "Researcher"
+  },
+  "default_person_handle": null,
+  "mediapath": null,
+  "name_groups": {},
+  "bookmarks": {
+   "": [],
+   "family_": [],
+   "event_": [],
+   "place_": [],
+   "source_": [],
+   "citation_": [],
+   "repo_": [],
+   "media_": [],
+   "note_": []
+  }
+ },
+ "export": "0 HEAD\n1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n1 DATE 9 APR 2026\n2 TIME 00:00:00\n1 SUBM @SUBM@\n1 FILE $OUT\n1 COPR Copyright (c) 2026 .\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 LANG English\n0 @SUBM@ SUBM\n1 NAME\n0 TRLR\n"
+}

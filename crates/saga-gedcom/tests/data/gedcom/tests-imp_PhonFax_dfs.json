@@ -1,0 +1,1319 @@
+{
+ "file": "$ROOT/upstream/data/tests/imp_PhonFax_dfs.ged",
+ "result": {
+  "Results": "done"
+ },
+ "exception": null,
+ "report": {
+  "message": "GEDCOM import report: 5 errors detected",
+  "errors": "Only one phone number supported                                     Line     9: 3 PHON (800) 705-7000\nLine ignored as not understood                                      Line    15: 2 DATE 1111-01-01\nGEDCOM FORM should be in uppercase                                  Line    26: 2 FORM Lineage-Linked\nOnly one phone number supported                                     Line    35: 1 PHON 800-871-3401\nOnly one phone number supported                                     Line    93: 1 PHON 800-765-4321\n"
+ },
+ "dump": {
+  "tables": {
+   "Person": {
+    "0000000300000003": {
+     "handle": "0000000300000003",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0000",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000400000004",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Tester",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "The",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": 0,
+     "_class": "Person",
+     "gender": 2
+    },
+    "0000000600000006": {
+     "handle": "0000000600000006",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0001",
+     "citation_list": [],
+     "note_list": [
+      "0000000700000007"
+     ],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000800000008",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "street": "123 Main St.",
+       "locality": "",
+       "city": "Winslow",
+       "county": "",
+       "state": "PA",
+       "country": "",
+       "postal": "12345",
+       "phone": "",
+       "_class": "Address"
+      }
+     ],
+     "urls": [
+      {
+       "private": false,
+       "path": "440-871-3401",
+       "desc": "",
+       "type": {
+        "_class": "UrlType",
+        "value": 0,
+        "string": "Phone"
+       },
+       "_class": "Url"
+      },
+      {
+       "private": false,
+       "path": "800-871-3401",
+       "desc": "",
+       "type": {
+        "_class": "UrlType",
+        "value": 0,
+        "string": "Phone"
+       },
+       "_class": "Url"
+      },
+      {
+       "private": false,
+       "path": "mrstester@gmail.com",
+       "desc": "",
+       "type": {
+        "_class": "UrlType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "Url"
+      },
+      {
+       "private": false,
+       "path": "440-321-4568",
+       "desc": "",
+       "type": {
+        "_class": "UrlType",
+        "value": 0,
+        "string": "FAX"
+       },
+       "_class": "Url"
+      },
+      {
+       "private": false,
+       "path": "http://mrstester.com",
+       "desc": "",
+       "type": {
+        "_class": "UrlType",
+        "value": 2,
+        "string": ""
+       },
+       "_class": "Url"
+      }
+     ],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Tester",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Mrs",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 2
+    },
+    "0000000b0000000b": {
+     "handle": "0000000b0000000b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0002",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000c0000000c",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Tester",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Tom",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 2
+    }
+   },
+   "Family": {},
+   "Source": {
+    "0000000d0000000d": {
+     "handle": "0000000d0000000d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "S0006",
+     "media_list": [],
+     "note_list": [],
+     "attribute_list": [],
+     "title": "Ohio Births, 1958-2002",
+     "author": "",
+     "pubinfo": "",
+     "abbrev": "",
+     "reporef_list": [
+      {
+       "private": false,
+       "note_list": [],
+       "ref": "0000000e0000000e",
+       "call_number": "",
+       "media_type": {
+        "_class": "SourceMediaType",
+        "value": 2,
+        "string": ""
+       },
+       "_class": "RepoRef"
+      }
+     ],
+     "_class": "Source"
+    }
+   },
+   "Event": {
+    "0000000400000004": {
+     "handle": "0000000400000004",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0000",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "Phone"
+       },
+       "value": "440-871-3400",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "Phone"
+       },
+       "value": "800-871-3400",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "EMAIL"
+       },
+       "value": "thetester@gmail.com",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "FAX"
+       },
+       "value": "440-123-4567",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "WWW"
+       },
+       "value": "http://thetester.com",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      }
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       29,
+       12,
+       1954,
+       false
+      ],
+      "text": "29 DEC 1954",
+      "sortval": 2435106,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000500000005",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 12,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000000800000008": {
+     "handle": "0000000800000008",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0001",
+     "citation_list": [],
+     "note_list": [
+      "0000000900000009"
+     ],
+     "media_list": [],
+     "attribute_list": [
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "Phone"
+       },
+       "value": "440-871-3401",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "EMAIL"
+       },
+       "value": "mrstester@gmail.com",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "FAX"
+       },
+       "value": "440-321-4568",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "WWW"
+       },
+       "value": "http://mrstester.com",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      }
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       30,
+       12,
+       1954,
+       false
+      ],
+      "text": "30 DEC 1954",
+      "sortval": 2435107,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000a0000000a",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000000c0000000c": {
+     "handle": "0000000c0000000c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0002",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "Phone"
+       },
+       "value": "440-871-3402",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "EMAIL"
+       },
+       "value": "tomtester@gmail.com",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "FAX"
+       },
+       "value": "440-321-4569",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      },
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "WWW"
+       },
+       "value": "http://tomtester.com",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      }
+     ],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1964,
+       false
+      ],
+      "text": "1964",
+      "sortval": 2438396,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    }
+   },
+   "Media": {},
+   "Place": {
+    "0000000500000005": {
+     "handle": "0000000500000005",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0000",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "123 High St, Cleveland, Cuyahoga, Ohio, USA, 44140",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "123 High St",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000001400000014",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 7,
+      "string": ""
+     },
+     "code": "44140",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000a0000000a": {
+     "handle": "0000000a0000000a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0001",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "123 Main St., Winslow, PA, 12345",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "123 Main St., Winslow, PA, 12345",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "123 Main St.",
+       "locality": "",
+       "city": "Winslow",
+       "county": "",
+       "state": "PA",
+       "country": "",
+       "postal": "12345",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    },
+    "0000001100000011": {
+     "handle": "0000001100000011",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0002",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "USA",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "USA",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001200000012": {
+     "handle": "0000001200000012",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0003",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Ohio, USA",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Ohio",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000001100000011",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 2,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001300000013": {
+     "handle": "0000001300000013",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0004",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Cuyahoga, Ohio, USA",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Cuyahoga",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000001200000012",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 3,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001400000014": {
+     "handle": "0000001400000014",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0005",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Cleveland, Cuyahoga, Ohio, USA",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Cleveland",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000001300000013",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 4,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    }
+   },
+   "Repository": {
+    "0000000e0000000e": {
+     "handle": "0000000e0000000e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "R0001",
+     "note_list": [
+      "0000000f0000000f",
+      "0000001000000010"
+     ],
+     "address_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "street": "123 High St., OSF village, CA, USA",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "988-765-4321",
+       "_class": "Address"
+      }
+     ],
+     "urls": [
+      {
+       "private": false,
+       "path": "tester_repo@osf.com",
+       "desc": "",
+       "type": {
+        "_class": "UrlType",
+        "value": 1,
+        "string": ""
+       },
+       "_class": "Url"
+      },
+      {
+       "private": false,
+       "path": "987-654-3210",
+       "desc": "",
+       "type": {
+        "_class": "UrlType",
+        "value": 0,
+        "string": "FAX"
+       },
+       "_class": "Url"
+      },
+      {
+       "private": false,
+       "path": "http://www.tester_repo.com",
+       "desc": "",
+       "type": {
+        "_class": "UrlType",
+        "value": 2,
+        "string": ""
+       },
+       "_class": "Url"
+      }
+     ],
+     "type": {
+      "_class": "RepositoryType",
+      "value": 1,
+      "string": ""
+     },
+     "name": "Testers Repository",
+     "_class": "Repository"
+    }
+   },
+   "Note": {
+    "0000000100000001": {
+     "handle": "0000000100000001",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0000",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          344
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into HEAD (header):\n\nOnly one phone number supported                                     Line     9: 3 PHON (800) 705-7000\nLine ignored as not understood                                      Line    15: 2 DATE 1111-01-01\nGEDCOM FORM should be in uppercase                                  Line    26: 2 FORM Lineage-Linked\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000000200000002": {
+     "handle": "0000000200000002",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0001",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          173
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into SUBM (Submitter): (@SUBM@) The Subm /Tester/:\n\nOnly one phone number supported                                     Line    35: 1 PHON 800-871-3401\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    },
+    "0000000700000007": {
+     "handle": "0000000700000007",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0002",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Address with PHON,FAX,EMAIL,WWW. attached directly to person is not legal Gedcom, but allowed here."
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 4,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000900000009": {
+     "handle": "0000000900000009",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0003",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Address as event is legal, with PHON,FAX,EMAIL,WWW"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 10,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000f0000000f": {
+     "handle": "0000000f0000000f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0004",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "The repository record"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 15,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001000000010": {
+     "handle": "0000001000000010",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0005",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          162
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into REPO (repository) Gramps ID R0001:\n\nOnly one phone number supported                                     Line    93: 1 PHON 800-765-4321\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    }
+   },
+   "Tag": {},
+   "Citation": {}
+  },
+  "researcher": {
+   "street": "123 Main St.",
+   "locality": "",
+   "city": "Winslow",
+   "county": "",
+   "state": "PA",
+   "country": "",
+   "postal": "12345",
+   "phone": "440-871-3401",
+   "name": "The Subm /Tester/",
+   "addr": "123 Main St.",
+   "email": "mrstester@gmail.com",
+   "_class": "Researcher"
+  },
+  "default_person_handle": null,
+  "mediapath": null,
+  "name_groups": {},
+  "bookmarks": {
+   "": [],
+   "family_": [],
+   "event_": [],
+   "place_": [],
+   "source_": [],
+   "citation_": [],
+   "repo_": [],
+   "media_": [],
+   "note_": []
+  }
+ },
+ "export": "0 HEAD\n1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n1 DATE 9 APR 2026\n2 TIME 00:00:00\n1 SUBM @SUBM@\n1 FILE $OUT\n1 COPR Copyright (c) 2026 The Subm /Tester/.\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 LANG English\n0 @SUBM@ SUBM\n1 NAME The Subm /Tester/\n1 ADDR 123 Main St.\n2 CONT Winslow\n2 CONT PA\n2 CONT 12345\n2 ADR1 123 Main St.\n2 CITY Winslow\n2 STAE PA\n2 POST 12345\n1 PHON 440-871-3401\n1 EMAIL mrstester@@gmail.com\n0 @I0000@ INDI\n1 NAME The /Tester/\n2 TYPE birth\n2 GIVN The\n2 SURN Tester\n1 BIRT\n2 DATE 29 DEC 1954\n2 PLAC 123 High St, Cleveland, Cuyahoga, Ohio, USA\n2 PHON 440-871-3400\n2 PHON 800-871-3400\n2 EMAIL thetester@@gmail.com\n2 FAX 440-123-4567\n2 WWW http://thetester.com\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @I0001@ INDI\n1 NAME Mrs /Tester/\n2 TYPE birth\n2 GIVN Mrs\n2 SURN Tester\n1 RESI\n2 DATE 30 DEC 1954\n2 PLAC 123 Main St., Winslow, PA, 12345\n2 PHON 440-871-3401\n2 EMAIL mrstester@@gmail.com\n2 FAX 440-321-4568\n2 WWW http://mrstester.com\n2 NOTE @N0003@\n1 RESI\n2 ADDR 123 Main St.\n3 CONT Winslow\n3 CONT PA\n3 CONT 12345\n3 ADR1 123 Main St.\n3 CITY Winslow\n3 STAE PA\n3 POST 12345\n1 PHON 440-871-3401\n1 PHON 800-871-3401\n1 EMAIL mrstester@@gmail.com\n1 FAX 440-321-4568\n1 WWW http://mrstester.com\n1 NOTE @N0002@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @I0002@ INDI\n1 NAME Tom /Tester/\n2 TYPE birth\n2 GIVN Tom\n2 SURN Tester\n1 RESI\n2 DATE 1964\n2 PHON 440-871-3402\n2 EMAIL tomtester@@gmail.com\n2 FAX 440-321-4569\n2 WWW http://tomtester.com\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @S0006@ SOUR\n1 TITL Ohio Births, 1958-2002\n1 REPO @R0001@\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 @R0001@ REPO\n1 NAME Testers Repository\n1 ADDR 123 High St., OSF village, CA, USA\n2 ADR1 123 High St., OSF village, CA, USA\n1 PHON 988-765-4321\n1 EMAIL tester_repo@@osf.com\n1 FAX 987-654-3210\n1 WWW http://www.tester_repo.com\n1 NOTE @N0004@\n1 NOTE @N0005@\n0 @N0000@ NOTE Records not imported into HEAD (header):\n1 CONT \n1 CONT Only one phone number supported                                     Lin\n1 CONC e     9: 3 PHON (800) 705-7000\n1 CONT Line ignored as not understood                                      Lin\n1 CONC e    15: 2 DATE 1111-01-01\n1 CONT GEDCOM FORM should be in uppercase                                  Lin\n1 CONC e    26: 2 FORM Lineage-Linked\n1 CONT \n0 @N0001@ NOTE Records not imported into SUBM (Submitter): (@@SUBM@@) The Subm /Te\n1 CONC ster/:\n1 CONT \n1 CONT Only one phone number supported                                     Lin\n1 CONC e    35: 1 PHON 800-871-3401\n1 CONT \n0 @N0002@ NOTE Address with PHON,FAX,EMAIL,WWW. attached directly to person is no\n1 CONC t legal Gedcom, but allowed here.\n0 @N0003@ NOTE Address as event is legal, with PHON,FAX,EMAIL,WWW\n0 @N0004@ NOTE The repository record\n0 @N0005@ NOTE Records not imported into REPO (repository) Gramps ID R0001:\n1 CONT \n1 CONT Only one phone number supported                                     Lin\n1 CONC e    93: 1 PHON 800-765-4321\n1 CONT \n0 TRLR\n"
+}

@@ -1,0 +1,509 @@
+{
+ "file": "$ROOT/upstream/data/tests/imp_FTM_OCCU_bug.ged",
+ "result": {
+  "Results": "done"
+ },
+ "exception": null,
+ "report": {
+  "message": "GEDCOM import report: No errors detected",
+  "errors": ""
+ },
+ "dump": {
+  "tables": {
+   "Person": {
+    "0000000100000001": {
+     "handle": "0000000100000001",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0001",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000200000002",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000400000004",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000500000005",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000600000006",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000700000007",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000900000009",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [
+       {
+        "surname": "Tester",
+        "prefix": "",
+        "primary": true,
+        "origintype": {
+         "_class": "NameOriginType",
+         "value": 1,
+         "string": ""
+        },
+        "connector": "",
+        "_class": "Surname"
+       }
+      ],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "The",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 2
+    }
+   },
+   "Family": {},
+   "Source": {},
+   "Event": {
+    "0000000200000002": {
+     "handle": "0000000200000002",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0000",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       16,
+       10,
+       1946,
+       false
+      ],
+      "text": "16 OCT 1946",
+      "sortval": 2432110,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000300000003",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 37,
+      "string": ""
+     },
+     "description": "Working at Halle's Department Store"
+    },
+    "0000000400000004": {
+     "handle": "0000000400000004",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0001",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       6,
+       7,
+       1950,
+       false
+      ],
+      "text": "06 JUL 1950",
+      "sortval": 2433469,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 37,
+      "string": ""
+     },
+     "description": "Shoemaker"
+    },
+    "0000000500000005": {
+     "handle": "0000000500000005",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0002",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       6,
+       7,
+       1940,
+       false
+      ],
+      "text": "06 JUL 1940",
+      "sortval": 2429817,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 41,
+      "string": ""
+     },
+     "description": "Methodist"
+    },
+    "0000000600000006": {
+     "handle": "0000000600000006",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0003",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       6,
+       7,
+       1950,
+       false
+      ],
+      "text": "06 JUL 1950",
+      "sortval": 2433469,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 41,
+      "string": ""
+     },
+     "description": "Lutherin"
+    },
+    "0000000700000007": {
+     "handle": "0000000700000007",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0004",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       6,
+       7,
+       1935,
+       false
+      ],
+      "text": "06 JUL 1935",
+      "sortval": 2427990,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000800000008",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 25,
+      "string": ""
+     },
+     "description": "High School"
+    },
+    "0000000900000009": {
+     "handle": "0000000900000009",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0005",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       6,
+       7,
+       1939,
+       false
+      ],
+      "text": "06 JUL 1939",
+      "sortval": 2429451,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 25,
+      "string": ""
+     },
+     "description": "Case Western University"
+    }
+   },
+   "Media": {},
+   "Place": {
+    "0000000300000003": {
+     "handle": "0000000300000003",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0000",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Cleveland, Cuyahoga, Ohio, United States of America",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Cleveland, Cuyahoga, Ohio, United States of America",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000800000008": {
+     "handle": "0000000800000008",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0001",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Norwalk, Ohio, USA",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Norwalk, Ohio, USA",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    }
+   },
+   "Repository": {},
+   "Note": {},
+   "Tag": {},
+   "Citation": {}
+  },
+  "researcher": {
+   "street": "",
+   "locality": "",
+   "city": "",
+   "county": "",
+   "state": "",
+   "country": "",
+   "postal": "",
+   "phone": "",
+   "name": "",
+   "addr": "",
+   "email": "",
+   "_class": "Researcher"
+  },
+  "default_person_handle": null,
+  "mediapath": null,
+  "name_groups": {},
+  "bookmarks": {
+   "": [],
+   "family_": [],
+   "event_": [],
+   "place_": [],
+   "source_": [],
+   "citation_": [],
+   "repo_": [],
+   "media_": [],
+   "note_": []
+  }
+ },
+ "export": "0 HEAD\n1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n1 DATE 9 APR 2026\n2 TIME 00:00:00\n1 SUBM @SUBM@\n1 FILE $OUT\n1 COPR Copyright (c) 2026 .\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 LANG English\n0 @SUBM@ SUBM\n1 NAME\n0 @I0001@ INDI\n1 NAME The /Tester/\n2 TYPE birth\n2 GIVN The\n2 SURN Tester\n1 OCCU Working at Halle's Department Store\n2 DATE 16 OCT 1946\n2 PLAC Cleveland, Cuyahoga, Ohio, United States of America\n1 OCCU Shoemaker\n2 DATE 6 JUL 1950\n1 RELI Methodist\n2 DATE 6 JUL 1940\n1 RELI Lutherin\n2 DATE 6 JUL 1950\n1 _DEG\n2 TYPE High School\n2 DATE 6 JUL 1935\n2 PLAC Norwalk, Ohio, USA\n1 _DEG\n2 TYPE Case Western University\n2 DATE 6 JUL 1939\n1 CHAN\n2 DATE 9 APR 2026\n3 TIME 00:00:00\n0 TRLR\n"
+}

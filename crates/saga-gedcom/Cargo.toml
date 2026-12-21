@@ -1,0 +1,19 @@
+[package]
+name = "saga-gedcom"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+indexmap = "2"
+regex = "1"
+saga-date = { path = "../saga-date" }
+saga-db = { path = "../saga-db" }
+saga-i18n = { path = "../saga-i18n" }
+saga-model = { path = "../saga-model" }
+serde_json = { version = "1", features = ["preserve_order"] }

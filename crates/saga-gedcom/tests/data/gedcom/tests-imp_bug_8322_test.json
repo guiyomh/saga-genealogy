@@ -1,0 +1,4256 @@
+{
+ "file": "$ROOT/upstream/data/tests/imp_bug_8322_test.ged",
+ "result": {
+  "Results": "done"
+ },
+ "exception": null,
+ "report": {
+  "message": "GEDCOM import report: 2 errors detected",
+  "errors": "A second PLAC ignored                                               Line   109: 2 PLAC a second PLACe ignored\nA second PLAC ignored                                               Line   110: 2 PLAC and a third one also ignored\n"
+ },
+ "dump": {
+  "tables": {
+   "Person": {
+    "0000000100000001": {
+     "handle": "0000000100000001",
+     "change": 1422230400,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "I0310",
+     "citation_list": [],
+     "note_list": [
+      "0000005e0000005e"
+     ],
+     "media_list": [],
+     "event_ref_list": [
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000200000002",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000600000006",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000a0000000a",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000c0000000c",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000000f0000000f",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001200000012",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001500000015",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001700000017",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001900000019",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000001d0000001d",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002200000022",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002500000025",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002800000028",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002b0000002b",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000002d0000002d",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000003000000030",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000003300000033",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000003800000038",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000003b0000003b",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000003f0000003f",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000004300000043",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000004600000046",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000004900000049",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000004c0000004c",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000004d0000004d",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000004f0000004f",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000005100000051",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000005400000054",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000005600000056",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000005900000059",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      },
+      {
+       "private": false,
+       "citation_list": [],
+       "note_list": [],
+       "attribute_list": [],
+       "ref": "0000005c0000005c",
+       "_class": "EventRef",
+       "role": {
+        "_class": "EventRoleType",
+        "value": 1,
+        "string": ""
+       }
+      }
+     ],
+     "attribute_list": [
+      {
+       "private": false,
+       "type": {
+        "_class": "AttributeType",
+        "value": 0,
+        "string": "_UID"
+       },
+       "value": "B9C4D3F0D254674AA1B9023745BEBFE551C1",
+       "citation_list": [],
+       "note_list": [],
+       "_class": "Attribute"
+      }
+     ],
+     "address_list": [],
+     "urls": [],
+     "lds_ord_list": [],
+     "primary_name": {
+      "private": false,
+      "surname_list": [],
+      "citation_list": [],
+      "note_list": [],
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "first_name": "Living",
+      "suffix": "",
+      "title": "",
+      "type": {
+       "_class": "NameType",
+       "value": 2,
+       "string": ""
+      },
+      "group_as": "",
+      "sort_as": 0,
+      "display_as": 0,
+      "call": "",
+      "nick": "",
+      "famnick": "",
+      "_class": "Name"
+     },
+     "family_list": [],
+     "parent_family_list": [],
+     "alternate_names": [],
+     "person_ref_list": [],
+     "death_ref_index": -1,
+     "birth_ref_index": -1,
+     "_class": "Person",
+     "gender": 1
+    }
+   },
+   "Family": {},
+   "Source": {},
+   "Event": {
+    "0000000200000002": {
+     "handle": "0000000200000002",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0000",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1960,
+       false
+      ],
+      "text": "1960",
+      "sortval": 2436935,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000500000005",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000000600000006": {
+     "handle": "0000000600000006",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0001",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1961,
+       false
+      ],
+      "text": "1961",
+      "sortval": 2437301,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000900000009",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000000a0000000a": {
+     "handle": "0000000a0000000a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0002",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1962,
+       false
+      ],
+      "text": "1962",
+      "sortval": 2437666,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000400000004",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000000c0000000c": {
+     "handle": "0000000c0000000c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0003",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1962,
+       false
+      ],
+      "text": "1962",
+      "sortval": 2437666,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000000e0000000e",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000000f0000000f": {
+     "handle": "0000000f0000000f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0004",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1963,
+       false
+      ],
+      "text": "1963",
+      "sortval": 2438031,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001100000011",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000001200000012": {
+     "handle": "0000001200000012",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0005",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1964,
+       false
+      ],
+      "text": "1964",
+      "sortval": 2438396,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001400000014",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000001500000015": {
+     "handle": "0000001500000015",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0006",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1965,
+       false
+      ],
+      "text": "1965",
+      "sortval": 2438762,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001600000016",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000001700000017": {
+     "handle": "0000001700000017",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0007",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1966,
+       false
+      ],
+      "text": "1966",
+      "sortval": 2439127,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001400000014",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000001900000019": {
+     "handle": "0000001900000019",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0008",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1967,
+       false
+      ],
+      "text": "1967",
+      "sortval": 2439492,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000001c0000001c",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000001d0000001d": {
+     "handle": "0000001d0000001d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0009",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1968,
+       false
+      ],
+      "text": "1968",
+      "sortval": 2439857,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002100000021",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000002200000022": {
+     "handle": "0000002200000022",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0010",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1971,
+       false
+      ],
+      "text": "1971",
+      "sortval": 2440953,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002400000024",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000002500000025": {
+     "handle": "0000002500000025",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0011",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1972,
+       false
+      ],
+      "text": "1972",
+      "sortval": 2441318,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002400000024",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000002800000028": {
+     "handle": "0000002800000028",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0012",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1973,
+       false
+      ],
+      "text": "1973",
+      "sortval": 2441684,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002a0000002a",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000002b0000002b": {
+     "handle": "0000002b0000002b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0013",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1973,
+       false
+      ],
+      "text": "1973",
+      "sortval": 2441684,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002400000024",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000002d0000002d": {
+     "handle": "0000002d0000002d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0014",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1974,
+       false
+      ],
+      "text": "1974",
+      "sortval": 2442049,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000002f0000002f",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000003000000030": {
+     "handle": "0000003000000030",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0015",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1975,
+       false
+      ],
+      "text": "1975",
+      "sortval": 2442414,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000003200000032",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000003300000033": {
+     "handle": "0000003300000033",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0016",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1976,
+       false
+      ],
+      "text": "1976",
+      "sortval": 2442779,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000003700000037",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000003800000038": {
+     "handle": "0000003800000038",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0017",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1977,
+       false
+      ],
+      "text": "1977",
+      "sortval": 2443145,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000003a0000003a",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000003b0000003b": {
+     "handle": "0000003b0000003b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0018",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1966,
+       false
+      ],
+      "text": "1966",
+      "sortval": 2439127,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000003e0000003e",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000003f0000003f": {
+     "handle": "0000003f0000003f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0019",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1969,
+       false
+      ],
+      "text": "1969",
+      "sortval": 2440223,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004200000042",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000004300000043": {
+     "handle": "0000004300000043",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0020",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1978,
+       false
+      ],
+      "text": "1978",
+      "sortval": 2443510,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004500000045",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000004600000046": {
+     "handle": "0000004600000046",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0021",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1979,
+       false
+      ],
+      "text": "1979",
+      "sortval": 2443875,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004800000048",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000004900000049": {
+     "handle": "0000004900000049",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0022",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1984,
+       false
+      ],
+      "text": "1984",
+      "sortval": 2445701,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004b0000004b",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000004c0000004c": {
+     "handle": "0000004c0000004c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0023",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1984,
+       false
+      ],
+      "text": "1984",
+      "sortval": 2445701,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004400000044",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000004d0000004d": {
+     "handle": "0000004d0000004d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0024",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1984,
+       false
+      ],
+      "text": "1984",
+      "sortval": 2445701,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004e0000004e",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000004f0000004f": {
+     "handle": "0000004f0000004f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0025",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1984,
+       false
+      ],
+      "text": "1984",
+      "sortval": 2445701,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000004b0000004b",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000005100000051": {
+     "handle": "0000005100000051",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0026",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1988,
+       false
+      ],
+      "text": "1988",
+      "sortval": 2447162,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000005300000053",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000005400000054": {
+     "handle": "0000005400000054",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0027",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1994,
+       false
+      ],
+      "text": "1994",
+      "sortval": 2449354,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000005200000052",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000005600000056": {
+     "handle": "0000005600000056",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0028",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1994,
+       false
+      ],
+      "text": "1994",
+      "sortval": 2449354,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000005800000058",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000005900000059": {
+     "handle": "0000005900000059",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0029",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1988,
+       false
+      ],
+      "text": "1988",
+      "sortval": 2447162,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000005b0000005b",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    },
+    "0000005c0000005c": {
+     "handle": "0000005c0000005c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "E0030",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "attribute_list": [],
+     "date": {
+      "format": null,
+      "calendar": 0,
+      "modifier": 0,
+      "quality": 0,
+      "dateval": [
+       0,
+       0,
+       1994,
+       false
+      ],
+      "text": "1994",
+      "sortval": 2449354,
+      "newyear": 0,
+      "_class": "Date"
+     },
+     "place": "0000005d0000005d",
+     "_class": "Event",
+     "type": {
+      "_class": "EventType",
+      "value": 42,
+      "string": ""
+     },
+     "description": ""
+    }
+   },
+   "Media": {},
+   "Place": {
+    "0000000400000004": {
+     "handle": "0000000400000004",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0000",
+     "citation_list": [],
+     "note_list": [
+      "0000000700000007",
+      "0000000b0000000b"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "the place",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "the place",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000500000005": {
+     "handle": "0000000500000005",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0001",
+     "citation_list": [],
+     "note_list": [
+      "0000000300000003"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "the address",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "the address",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000000400000004",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000900000009": {
+     "handle": "0000000900000009",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0002",
+     "citation_list": [],
+     "note_list": [
+      "0000000800000008"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "the address",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "the address",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000000400000004",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000000e0000000e": {
+     "handle": "0000000e0000000e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0003",
+     "citation_list": [],
+     "note_list": [
+      "0000000d0000000d"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "another address",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "another address",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000000400000004",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001100000011": {
+     "handle": "0000001100000011",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0004",
+     "citation_list": [],
+     "note_list": [
+      "0000001000000010"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "another address",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "another address",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000000400000004",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001400000014": {
+     "handle": "0000001400000014",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0005",
+     "citation_list": [],
+     "note_list": [
+      "0000001300000013",
+      "0000001800000018"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "the place",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "the place",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "the address",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    },
+    "0000001600000016": {
+     "handle": "0000001600000016",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0006",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "the address",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "the address",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "the address",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    },
+    "0000001b0000001b": {
+     "handle": "0000001b0000001b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0007",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "the address",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "the address",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000000400000004",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001c0000001c": {
+     "handle": "0000001c0000001c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0008",
+     "citation_list": [],
+     "note_list": [
+      "0000001a0000001a"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "second address",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "second address",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000001b0000001b",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000001f0000001f": {
+     "handle": "0000001f0000001f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0009",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "the place 2",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "the place 2",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "the address 2",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    },
+    "0000002000000020": {
+     "handle": "0000002000000020",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0010",
+     "citation_list": [],
+     "note_list": [
+      "0000001e0000001e"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "second address",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "second address",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000001f0000001f",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000002100000021": {
+     "handle": "0000002100000021",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0011",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "a third address ignored again",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "a third address ignored again",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000002000000020",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000002400000024": {
+     "handle": "0000002400000024",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0012",
+     "citation_list": [],
+     "note_list": [
+      "0000002300000023",
+      "0000002600000026",
+      "0000002700000027",
+      "0000002c0000002c"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "place test",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "place test",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "address place test",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    },
+    "0000002a0000002a": {
+     "handle": "0000002a0000002a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0013",
+     "citation_list": [],
+     "note_list": [
+      "0000002900000029"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "address place test",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "address place test",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "address place test",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    },
+    "0000002f0000002f": {
+     "handle": "0000002f0000002f",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0014",
+     "citation_list": [],
+     "note_list": [
+      "0000002e0000002e"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "different place test",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "different place test",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "address place test",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    },
+    "0000003200000032": {
+     "handle": "0000003200000032",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0015",
+     "citation_list": [],
+     "note_list": [
+      "0000003100000031"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "address place test",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "address place test",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000000400000004",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000003500000035": {
+     "handle": "0000003500000035",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0016",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "a new place",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "a new place",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000003600000036": {
+     "handle": "0000003600000036",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0017",
+     "citation_list": [],
+     "note_list": [
+      "0000003400000034"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "address place test",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "address place test",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000003500000035",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000003700000037": {
+     "handle": "0000003700000037",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0018",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "plus an address just for good measure also ignored",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "plus an address just for good measure also ignored",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000003600000036",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000003a0000003a": {
+     "handle": "0000003a0000003a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0019",
+     "citation_list": [],
+     "note_list": [
+      "0000003900000039"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "address with no place",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "address with no place",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "address with no place",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    },
+    "0000003d0000003d": {
+     "handle": "0000003d0000003d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0020",
+     "citation_list": [],
+     "note_list": [
+      "0000003c0000003c"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Woerden, Zuid-Holland, Netherlands",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Woerden, Zuid-Holland, Netherlands",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000003e0000003e": {
+     "handle": "0000003e0000003e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0021",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Kromwijkerkade 63",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Kromwijkerkade 63",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000003d0000003d",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000004100000041": {
+     "handle": "0000004100000041",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0022",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Hasselt, Overijssel, Netherlands",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Hasselt, Overijssel, Netherlands",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000004200000042": {
+     "handle": "0000004200000042",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0023",
+     "citation_list": [],
+     "note_list": [
+      "0000004000000040"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Prinsenstraat 69",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Prinsenstraat 69",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000004100000041",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000004400000044": {
+     "handle": "0000004400000044",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0024",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Enschede, Overijssel, Netherlands",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Enschede, Overijssel, Netherlands",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000004500000045": {
+     "handle": "0000004500000045",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0025",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Calslaan 26-52",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Calslaan 26-52",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000004400000044",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000004800000048": {
+     "handle": "0000004800000048",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0026",
+     "citation_list": [],
+     "note_list": [
+      "0000004700000047"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Calslaan 26-44",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Calslaan 26-44",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000004400000044",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000004b0000004b": {
+     "handle": "0000004b0000004b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0027",
+     "citation_list": [],
+     "note_list": [
+      "0000004a0000004a",
+      "0000005000000050"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Enschede, Overijssel, Netherlands",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Enschede, Overijssel, Netherlands",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "Calslaan 26-61",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    },
+    "0000004e0000004e": {
+     "handle": "0000004e0000004e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0028",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Calslaan 26-61",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Calslaan 26-61",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "Calslaan 26-61",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    },
+    "0000005200000052": {
+     "handle": "0000005200000052",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0029",
+     "citation_list": [],
+     "note_list": [
+      "0000005500000055"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Amsterdam, Noord-Holland, Netherlands",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Amsterdam, Noord-Holland, Netherlands",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": -1,
+      "string": ""
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000005300000053": {
+     "handle": "0000005300000053",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0030",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Papendrechtstraat 37",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Papendrechtstraat 37",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000005200000052",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000005800000058": {
+     "handle": "0000005800000058",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0031",
+     "citation_list": [],
+     "note_list": [
+      "0000005700000057"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Olympiaplein 46-2",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Olympiaplein 46-2",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000005200000052",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000005b0000005b": {
+     "handle": "0000005b0000005b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0032",
+     "citation_list": [],
+     "note_list": [
+      "0000005a0000005a"
+     ],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Papendrechtstraat 37",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Papendrechtstraat 37",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [
+      {
+       "ref": "0000005200000052",
+       "date": {
+        "format": null,
+        "calendar": 0,
+        "modifier": 0,
+        "quality": 0,
+        "dateval": [
+         0,
+         0,
+         0,
+         false
+        ],
+        "text": "",
+        "sortval": 0,
+        "newyear": 0,
+        "_class": "Date"
+       },
+       "_class": "PlaceRef"
+      }
+     ],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Detail"
+     },
+     "code": "",
+     "alt_loc": [],
+     "_class": "Place"
+    },
+    "0000005d0000005d": {
+     "handle": "0000005d0000005d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "P0033",
+     "citation_list": [],
+     "note_list": [],
+     "media_list": [],
+     "urls": [],
+     "long": "",
+     "lat": "",
+     "title": "Amsterdam, Noord-Holland, Netherlands",
+     "name": {
+      "date": {
+       "format": null,
+       "calendar": 0,
+       "modifier": 0,
+       "quality": 0,
+       "dateval": [
+        0,
+        0,
+        0,
+        false
+       ],
+       "text": "",
+       "sortval": 0,
+       "newyear": 0,
+       "_class": "Date"
+      },
+      "value": "Amsterdam, Noord-Holland, Netherlands",
+      "lang": "",
+      "_class": "PlaceName"
+     },
+     "alt_names": [],
+     "placeref_list": [],
+     "place_type": {
+      "_class": "PlaceType",
+      "value": 0,
+      "string": "Address"
+     },
+     "code": "",
+     "alt_loc": [
+      {
+       "street": "remembered address that should be set into place",
+       "locality": "",
+       "city": "",
+       "county": "",
+       "state": "",
+       "country": "",
+       "postal": "",
+       "phone": "",
+       "parish": "",
+       "_class": "Location"
+      }
+     ],
+     "_class": "Place"
+    }
+   },
+   "Repository": {},
+   "Note": {
+    "0000000300000003": {
+     "handle": "0000000300000003",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0000",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "the place created not previously used so changed to add the address; __event_addr(len==0, place is None)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000700000007": {
+     "handle": "0000000700000007",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0001",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "check that this note is retained when the place is deleted. it should be merged into place"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000800000008": {
+     "handle": "0000000800000008",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0002",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "the place created and then deleted and old data reused; __event_addr(len==0, place is not None)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000b0000000b": {
+     "handle": "0000000b0000000b",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0003",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "setup the place"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000000d0000000d": {
+     "handle": "0000000d0000000d",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0004",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "the place already exists; but now set doesn't match ; __event_addr(len!=0, place is None)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001000000010": {
+     "handle": "0000001000000010",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0005",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "the place already exists but now set matches; __event_addr(len!=0, place is not None)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001300000013": {
+     "handle": "0000001300000013",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0006",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "the address created, then destroyed as we find a matching set; __event_addr(no place_handle, create place)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001800000018": {
+     "handle": "0000001800000018",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0007",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "address reused, then destroyed as we find a matching set; __event_addr(no place_handle, place found)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001a0000001a": {
+     "handle": "0000001a0000001a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0008",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "second address ignored"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000001e0000001e": {
+     "handle": "0000001e0000001e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0009",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "second address ignored again"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002300000023": {
+     "handle": "0000002300000023",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0010",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "ADDR created; __event_place finds it but place does not match; __event_place(len==0, place is None)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002600000026": {
+     "handle": "0000002600000026",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0011",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "this note is stored with the old address and then merged into the matching place"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002700000027": {
+     "handle": "0000002700000027",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0012",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "ADDR created; __event_place finds it and now place does match; __event_place(len==0, place is not None)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002900000029": {
+     "handle": "0000002900000029",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0013",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "setup address place test"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002c0000002c": {
+     "handle": "0000002c0000002c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0014",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "address place test found; place exists and can be reused; __event_place(len!=0, place is not None)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000002e0000002e": {
+     "handle": "0000002e0000002e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0015",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "address place test found; but matching addr/plac not found; __event_place(len!=0, place is not None)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003100000031": {
+     "handle": "0000003100000031",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0016",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "PLAC occurs first; matching entry found; __event_place(no place handle, place is not None)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003400000034": {
+     "handle": "0000003400000034",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0017",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "PLAC occurs first; matching entry not found; __event_place(no place handle, place is None)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003900000039": {
+     "handle": "0000003900000039",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0018",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "note is stashed with a Place, and then merged into the address"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000003c0000003c": {
+     "handle": "0000003c0000003c",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0019",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "Place note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000004000000040": {
+     "handle": "0000004000000040",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0020",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "ADDR note"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000004700000047": {
+     "handle": "0000004700000047",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0021",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "PLAC previously encountered, new ADDR, so new Place"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000004a0000004a": {
+     "handle": "0000004a0000004a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0022",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "ADDR before PLAC (check ADDR is removed)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000005000000050": {
+     "handle": "0000005000000050",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0023",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "ADDR before PLAC (address matches previous one, then needs to be reassigned)"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000005500000055": {
+     "handle": "0000005500000055",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0024",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "PLAC and no ADDR"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000005700000057": {
+     "handle": "0000005700000057",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0025",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "PLAC matches previous one, then when ADDR is read need to create a new Place"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000005a0000005a": {
+     "handle": "0000005a0000005a",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0026",
+     "text": {
+      "_class": "StyledText",
+      "tags": [],
+      "string": "PLAC and ADDR match, use existing one"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 14,
+      "string": ""
+     },
+     "_class": "Note"
+    },
+    "0000005e0000005e": {
+     "handle": "0000005e0000005e",
+     "change": 1775692800,
+     "private": false,
+     "tag_list": [],
+     "gramps_id": "N0027",
+     "text": {
+      "_class": "StyledText",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 3,
+         "string": ""
+        },
+        "value": "Monospace",
+        "ranges": [
+         [
+          0,
+          288
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ],
+      "string": "Records not imported into INDI (individual) Gramps ID I0310:\n\nA second PLAC ignored                                               Line   109: 2 PLAC a second PLACe ignored\nA second PLAC ignored                                               Line   110: 2 PLAC and a third one also ignored\n"
+     },
+     "format": 0,
+     "type": {
+      "_class": "NoteType",
+      "value": 0,
+      "string": "GEDCOM import"
+     },
+     "_class": "Note"
+    }
+   },
+   "Tag": {},
+   "Citation": {}
+  },
+  "researcher": {
+   "street": "",
+   "locality": "",
+   "city": "",
+   "county": "",
+   "state": "",
+   "country": "",
+   "postal": "",
+   "phone": "",
+   "name": "",
+   "addr": "",
+   "email": "",
+   "_class": "Researcher"
+  },
+  "default_person_handle": null,
+  "mediapath": null,
+  "name_groups": {},
+  "bookmarks": {
+   "": [],
+   "family_": [],
+   "event_": [],
+   "place_": [],
+   "source_": [],
+   "citation_": [],
+   "repo_": [],
+   "media_": [],
+   "note_": []
+  }
+ },
+ "export": "0 HEAD\n1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n1 DATE 9 APR 2026\n2 TIME 00:00:00\n1 SUBM @SUBM@\n1 FILE $OUT\n1 COPR Copyright (c) 2026 .\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 LANG English\n0 @SUBM@ SUBM\n1 NAME\n0 @I0310@ INDI\n1 NAME Living //\n2 TYPE birth\n2 GIVN Living\n1 SEX M\n1 RESI\n2 DATE 1960\n2 PLAC the address, the place\n3 NOTE @N0000@\n1 RESI\n2 DATE 1961\n2 PLAC the address, the place\n3 NOTE @N0002@\n1 RESI\n2 DATE 1962\n2 PLAC the place\n3 NOTE @N0001@\n3 NOTE @N0003@\n1 RESI\n2 DATE 1962\n2 PLAC another address, the place\n3 NOTE @N0004@\n1 RESI\n2 DATE 1963\n2 PLAC another address, the place\n3 NOTE @N0005@\n1 RESI\n2 DATE 1964\n2 PLAC the place\n3 NOTE @N0006@\n3 NOTE @N0007@\n1 RESI\n2 DATE 1965\n2 PLAC the address\n1 RESI\n2 DATE 1966\n2 PLAC the place\n3 NOTE @N0006@\n3 NOTE @N0007@\n1 RESI\n2 DATE 1967\n2 PLAC second address, the address, the place\n3 NOTE @N0008@\n1 RESI\n2 DATE 1968\n2 PLAC a third address ignored again, second address, the place 2\n1 RESI\n2 DATE 1971\n2 PLAC place test\n3 NOTE @N0010@\n3 NOTE @N0011@\n3 NOTE @N0012@\n3 NOTE @N0014@\n1 RESI\n2 DATE 1972\n2 PLAC place test\n3 NOTE @N0010@\n3 NOTE @N0011@\n3 NOTE @N0012@\n3 NOTE @N0014@\n1 RESI\n2 DATE 1973\n2 PLAC address place test\n3 NOTE @N0013@\n1 RESI\n2 DATE 1973\n2 PLAC place test\n3 NOTE @N0010@\n3 NOTE @N0011@\n3 NOTE @N0012@\n3 NOTE @N0014@\n1 RESI\n2 DATE 1974\n2 PLAC different place test\n3 NOTE @N0015@\n1 RESI\n2 DATE 1975\n2 PLAC address place test, the place\n3 NOTE @N0016@\n1 RESI\n2 DATE 1976\n2 PLAC plus an address just for good measure also ignored, address place test, a new place\n1 RESI\n2 DATE 1977\n2 PLAC address with no place\n3 NOTE @N0018@\n1 RESI\n2 DATE 1966\n2 PLAC Kromwijkerkade 63, Woerden, Zuid-Holland, Netherlands\n1 RESI\n2 DATE 1969\n2 PLAC Prinsenstraat 69, Hasselt, Overijssel, Netherlands\n3 NOTE @N0020@\n1 RESI\n2 DATE 1978\n2 PLAC Calslaan 26-52, Enschede, Overijssel, Netherlands\n1 RESI\n2 DATE 1979\n2 PLAC Calslaan 26-44, Enschede, Overijssel, Netherlands\n3 NOTE @N0021@\n1 RESI\n2 DATE 1984\n2 PLAC Enschede, Overijssel, Netherlands\n3 NOTE @N0022@\n3 NOTE @N0023@\n1 RESI\n2 DATE 1984\n2 PLAC Enschede, Overijssel, Netherlands\n1 RESI\n2 DATE 1984\n2 PLAC Calslaan 26-61\n1 RESI\n2 DATE 1984\n2 PLAC Enschede, Overijssel, Netherlands\n3 NOTE @N0022@\n3 NOTE @N0023@\n1 RESI\n2 DATE 1988\n2 PLAC Papendrechtstraat 37, Amsterdam, Noord-Holland, Netherlands\n1 RESI\n2 DATE 1994\n2 PLAC Amsterdam, Noord-Holland, Netherlands\n3 NOTE @N0024@\n1 RESI\n2 DATE 1994\n2 PLAC Olympiaplein 46-2, Amsterdam, Noord-Holland, Netherlands\n3 NOTE @N0025@\n1 RESI\n2 DATE 1988\n2 PLAC Papendrechtstraat 37, Amsterdam, Noord-Holland, Netherlands\n3 NOTE @N0026@\n1 RESI\n2 DATE 1994\n2 PLAC Amsterdam, Noord-Holland, Netherlands\n1 _UID B9C4D3F0D254674AA1B9023745BEBFE551C1\n1 NOTE @N0027@\n1 CHAN\n2 DATE 26 JAN 2015\n3 TIME 00:00:00\n0 @N0000@ NOTE the place created not previously used so changed to add the address\n1 CONC ; __event_addr(len==0, place is None)\n0 @N0001@ NOTE check that this note is retained when the place is deleted. it shou\n1 CONC ld be merged into place\n0 @N0002@ NOTE the place created and then deleted and old data reused; __event_add\n1 CONC r(len==0, place is not None)\n0 @N0003@ NOTE setup the place\n0 @N0004@ NOTE the place already exists; but now set doesn't match ; __event_addr(\n1 CONC len!=0, place is None)\n0 @N0005@ NOTE the place already exists but now set matches; __event_addr(len!=0\n1 CONC , place is not None)\n0 @N0006@ NOTE the address created, then destroyed as we find a matching set; __ev\n1 CONC ent_addr(no place_handle, create place)\n0 @N0007@ NOTE address reused, then destroyed as we find a matching set; __event_a\n1 CONC ddr(no place_handle, place found)\n0 @N0008@ NOTE second address ignored\n0 @N0009@ NOTE second address ignored again\n0 @N0010@ NOTE ADDR created; __event_place finds it but place does not match; __ev\n1 CONC ent_place(len==0, place is None)\n0 @N0011@ NOTE this note is stored with the old address and then merged into the m\n1 CONC atching place\n0 @N0012@ NOTE ADDR created; __event_place finds it and now place does match; __ev\n1 CONC ent_place(len==0, place is not None)\n0 @N0013@ NOTE setup address place test\n0 @N0014@ NOTE address place test found; place exists and can be reused; __event_p\n1 CONC lace(len!=0, place is not None)\n0 @N0015@ NOTE address place test found; but matching addr/plac not found; __event\n1 CONC _place(len!=0, place is not None)\n0 @N0016@ NOTE PLAC occurs first; matching entry found; __event_place(no place han\n1 CONC dle, place is not None)\n0 @N0017@ NOTE PLAC occurs first; matching entry not found; __event_place(no plac\n1 CONC e handle, place is None)\n0 @N0018@ NOTE note is stashed with a Place, and then merged into the address\n0 @N0019@ NOTE Place note\n0 @N0020@ NOTE ADDR note\n0 @N0021@ NOTE PLAC previously encountered, new ADDR, so new Place\n0 @N0022@ NOTE ADDR before PLAC (check ADDR is removed)\n0 @N0023@ NOTE ADDR before PLAC (address matches previous one, then needs to be re\n1 CONC assigned)\n0 @N0024@ NOTE PLAC and no ADDR\n0 @N0025@ NOTE PLAC matches previous one, then when ADDR is read need to creat\n1 CONC e a new Place\n0 @N0026@ NOTE PLAC and ADDR match, use existing one\n0 @N0027@ NOTE Records not imported into INDI (individual) Gramps ID I0310:\n1 CONT \n1 CONT A second PLAC ignored                                               Lin\n1 CONC e   109: 2 PLAC a second PLACe ignored\n1 CONT A second PLAC ignored                                               Lin\n1 CONC e   110: 2 PLAC and a third one also ignored\n1 CONT \n0 TRLR\n"
+}
