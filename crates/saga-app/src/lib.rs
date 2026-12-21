@@ -5,15 +5,21 @@
 #![forbid(unsafe_code)]
 
 pub mod app;
+pub mod family;
+pub mod family_view;
 pub mod fonts;
+pub mod graph_colors;
 pub mod i18n;
 pub mod libformatting;
+pub mod pedigree;
+pub mod reorder;
 pub mod session;
 pub mod sheet;
 pub mod sheet_view;
 pub mod shell;
 pub mod splash;
 pub mod theme;
+pub mod tree_view;
 
 /// Install the logger. GPUI logs through the `log` crate and prints nothing without one (`port/plans/etape-6-framework.md`). `RUST_LOG` chooses the levels; by default, warnings, and information from Saga.
 pub fn install_logger() {

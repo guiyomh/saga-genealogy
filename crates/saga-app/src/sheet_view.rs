@@ -16,7 +16,7 @@ use crate::{fonts, theme};
 pub type Navigate = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 /// Colours of D1 that the other screens do not use.
-mod colors {
+pub(crate) mod colors {
     pub const SUBTLE: u32 = 0xf7f8f6;
     pub const RULE: u32 = 0xe3e6e2;
     pub const TEXT_2: u32 = 0x3d474f;
@@ -47,7 +47,7 @@ pub fn sourcing_label(sourcing: Sourcing) -> String {
     }
 }
 
-fn caption(text: String) -> impl IntoElement {
+pub(crate) fn caption(text: String) -> impl IntoElement {
     div()
         .text_size(px(11.))
         .font_weight(FontWeight::SEMIBOLD)
@@ -55,7 +55,7 @@ fn caption(text: String) -> impl IntoElement {
         .child(text.to_uppercase())
 }
 
-fn section_title(text: String) -> impl IntoElement {
+pub(crate) fn section_title(text: String) -> impl IntoElement {
     div()
         .flex()
         .items_center()
@@ -72,7 +72,7 @@ fn section_title(text: String) -> impl IntoElement {
         .child(div().flex_1().h(px(1.)).bg(rgb(colors::RULE)))
 }
 
-fn section(id: &'static str, title: String) -> Stateful<gpui::Div> {
+pub(crate) fn section(id: &'static str, title: String) -> Stateful<gpui::Div> {
     div()
         .id(id)
         .role(Role::Region)
@@ -84,7 +84,7 @@ fn section(id: &'static str, title: String) -> Stateful<gpui::Div> {
 }
 
 /// A link to a person: their name, in the accent colour.
-fn person_link(
+pub(crate) fn person_link(
     id: SharedString,
     card: &PersonCard,
     nav: &dyn Fn(Handle) -> Navigate,
@@ -102,7 +102,7 @@ fn person_link(
 }
 
 /// A person card: a coloured edge for the gender, the name and the years.
-fn person_card(
+pub(crate) fn person_card(
     id: SharedString,
     card: &PersonCard,
     top_edge: bool,
@@ -142,7 +142,7 @@ fn person_card(
 }
 
 /// Five bars, as many lit as the confidence level plus one.
-fn confidence_bars(id: SharedString, level: Option<i64>) -> impl IntoElement {
+pub(crate) fn confidence_bars(id: SharedString, level: Option<i64>) -> impl IntoElement {
     let lit = level.map(|l| l + 1).unwrap_or(0);
     let label = match level {
         Some(level) => saga_calc::string::conf_strings()
@@ -171,7 +171,7 @@ fn confidence_bars(id: SharedString, level: Option<i64>) -> impl IntoElement {
         }))
 }
 
-fn citations_line(id: SharedString, citations: &[CitationLine]) -> impl IntoElement {
+pub(crate) fn citations_line(id: SharedString, citations: &[CitationLine]) -> impl IntoElement {
     let best = citations.iter().map(|c| c.confidence).max();
     let text = if citations.is_empty() {
         tr("No source: to be researched")
@@ -196,7 +196,7 @@ fn citations_line(id: SharedString, citations: &[CitationLine]) -> impl IntoElem
         .child(div().flex_1().min_w_0().child(text))
 }
 
-fn participants_line(
+pub(crate) fn participants_line(
     event: &EventLine,
     key: &str,
     nav: &dyn Fn(Handle) -> Navigate,
@@ -437,7 +437,11 @@ fn render_media(sheet: &PersonSheet) -> Option<impl IntoElement> {
     Some(media)
 }
 
-fn render_families(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl IntoElement {
+fn render_families(
+    sheet: &PersonSheet,
+    nav: &dyn Fn(Handle) -> Navigate,
+    family_nav: &dyn Fn(Handle) -> Navigate,
+) -> impl IntoElement {
     let mut panel = div()
         .id("sheet-families")
         .role(Role::Complementary)
@@ -487,10 +491,20 @@ fn render_families(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> imp
                 .gap_1p5()
                 .child(
                     div()
-                        .text_size(px(12.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(colors::MUTED_2))
-                        .child(tr("Parents")),
+                        .flex()
+                        .justify_between()
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(rgb(colors::MUTED_2))
+                                .child(tr("Parents")),
+                        )
+                        .child(family_link(
+                            SharedString::from(format!("parfam{f}")),
+                            &family.handle,
+                            family_nav,
+                        )),
                 )
                 .child(cards)
                 .child(siblings),
@@ -521,10 +535,16 @@ fn render_families(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> imp
                     )
                     .child(
                         div()
+                            .flex_1()
                             .text_size(px(12.))
                             .text_color(rgb(colors::MUTED_2))
                             .child(union.relationship.clone()),
-                    ),
+                    )
+                    .child(family_link(
+                        SharedString::from(format!("unionfam{u}")),
+                        &union.handle,
+                        family_nav,
+                    )),
             );
         if let Some(spouse) = &union.spouse {
             block = block.child(person_card(
@@ -791,7 +811,30 @@ fn render_header(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl 
 }
 
 /// The whole sheet: header, page and side column.
-pub fn render(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> AnyElement {
+/// A link to the family view of a family.
+pub(crate) fn family_link(
+    id: SharedString,
+    handle: &Handle,
+    family_nav: &dyn Fn(Handle) -> Navigate,
+) -> impl IntoElement {
+    div()
+        .id(id)
+        .role(Role::Link)
+        .text_size(px(12.))
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(rgb(theme::ACCENT))
+        .cursor_pointer()
+        .hover(|d| d.underline())
+        .on_click(family_nav(handle.clone()))
+        .child(tr("Family view ›"))
+}
+
+/// The sheet; `nav` opens a person's sheet, `family_nav` a family's view.
+pub fn render(
+    sheet: &PersonSheet,
+    nav: &dyn Fn(Handle) -> Navigate,
+    family_nav: &dyn Fn(Handle) -> Navigate,
+) -> AnyElement {
     div()
         .id("sheet")
         .role(Role::Main)
@@ -836,7 +879,7 @@ pub fn render(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> AnyEleme
                         .flex()
                         .flex_col()
                         .gap_5()
-                        .child(render_families(sheet, nav))
+                        .child(render_families(sheet, nav, family_nav))
                         .children(render_notes(sheet)),
                 ),
         )

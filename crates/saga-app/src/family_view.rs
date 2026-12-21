@@ -1,0 +1,554 @@
+//! The family view of the D6 mockup, drawn: both spouses under their parents, the marriage band in the family's colours (`color_graph_family`), the children in the family's order with their relationship to each parent, the other unions of each spouse, and on the right the family's events with their sources, the witnesses, the notes and the media.
+//!
+//! Read only until batch 4: the edit button, the "+ Child" and "+ Event" controls and reordering the children by drag come with editing (`crate::reorder::move_child`).
+
+use gpui::{AnyElement, FontWeight, Role, SharedString, div, prelude::*, px, rgb};
+use saga_model::baseobj::Handle;
+
+use crate::family::{ChildLine, FamilySheet, Spouse};
+use crate::i18n::{gramps, tr};
+use crate::sheet::PersonCard;
+use crate::sheet_view::{
+    Navigate, caption, citations_line, colors, family_link, participants_line, person_card,
+    person_link,
+};
+use crate::{fonts, theme};
+
+/// The initials of a displayed name ("Surname, Given" gives "GS").
+fn initials(name: &str) -> String {
+    let (surname, given) = name.split_once(", ").unwrap_or(("", name));
+    [given, surname]
+        .iter()
+        .filter_map(|part| part.chars().find(|c| c.is_alphabetic()))
+        .flat_map(char::to_uppercase)
+        .collect()
+}
+
+/// The text of a union's rank: "Union 2 of 3".
+fn rank_text(spouse: &Spouse) -> String {
+    tr("Union %d of %d")
+        .replacen("%d", &spouse.rank.to_string(), 1)
+        .replacen("%d", &spouse.unions.to_string(), 1)
+}
+
+fn spouse_card(
+    id: &'static str,
+    spouse: &Spouse,
+    nav: &dyn Fn(Handle) -> Navigate,
+) -> impl IntoElement {
+    let edge = theme::gender_color(spouse.card.gender);
+    div()
+        .id(id)
+        .role(Role::Link)
+        .aria_label(format!("{} {}", spouse.card.name, spouse.card.years))
+        .flex()
+        .gap_3()
+        .px_4()
+        .py_3()
+        .rounded(px(14.))
+        .bg(rgb(colors::SUBTLE))
+        .border_l_4()
+        .border_color(rgb(edge))
+        .cursor_pointer()
+        .hover(|d| d.bg(rgb(theme::HOVER)))
+        .on_click(nav(spouse.card.handle.clone()))
+        .child(
+            div()
+                .size(px(54.))
+                .flex_none()
+                .rounded(px(12.))
+                .bg(rgb(theme::PANEL))
+                .text_color(rgb(edge))
+                .font_weight(FontWeight::SEMIBOLD)
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(initials(&spouse.card.name)),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .gap_0p5()
+                .child(
+                    div()
+                        .font_family(fonts::TITLE)
+                        .text_size(px(17.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(theme::INK))
+                        .child(spouse.card.name.clone()),
+                )
+                .child(
+                    div()
+                        .text_size(px(13.))
+                        .text_color(rgb(colors::TEXT_2))
+                        .child(spouse.card.years.clone()),
+                )
+                .child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(rank_text(spouse)),
+                ),
+        )
+}
+
+/// One side of the couple: the spouse's parents, then the spouse.
+fn side(
+    key: &'static str,
+    title: &str,
+    spouse: Option<&Spouse>,
+    nav: &dyn Fn(Handle) -> Navigate,
+) -> impl IntoElement {
+    let mut column = div().flex_1().min_w_0().flex().flex_col().gap_2();
+    let Some(spouse) = spouse else {
+        return column.child(
+            div()
+                .p_4()
+                .rounded(px(14.))
+                .border_1()
+                .border_dashed()
+                .border_color(rgb(0xb9c4c0))
+                .text_color(rgb(colors::MUTED_2))
+                .child(gramps(title)),
+        );
+    };
+    let given = spouse
+        .card
+        .name
+        .split_once(", ")
+        .map_or(spouse.card.name.as_str(), |(_, given)| given);
+    column = column.child(caption(tr("Parents of %s").replace("%s", given)));
+    let mut parents = div().flex().gap_2();
+    for (p, parent) in [&spouse.father, &spouse.mother].into_iter().enumerate() {
+        parents = parents.child(match parent {
+            Some(parent) => person_card(
+                SharedString::from(format!("{key}-gp{p}")),
+                parent,
+                true,
+                nav,
+            )
+            .into_any_element(),
+            None => div()
+                .flex_1()
+                .px_3()
+                .py_1p5()
+                .rounded(px(9.))
+                .border_1()
+                .border_dashed()
+                .border_color(rgb(0xb9c4c0))
+                .text_size(px(12.))
+                .text_color(rgb(colors::MUTED_2))
+                .child(gramps(if p == 0 { "Father" } else { "Mother" }))
+                .into_any_element(),
+        });
+    }
+    column
+        .child(parents)
+        .child(div().ml(px(84.)).w(px(2.)).h(px(14.)).bg(rgb(0xcfd6d2)))
+        .child(spouse_card(
+            if key == "f" { "spouse-f" } else { "spouse-m" },
+            spouse,
+            nav,
+        ))
+}
+
+/// The relationship of a child to each parent, as a chip: nothing to say when both are birth ones.
+fn relation_chip(child: &ChildLine) -> Option<impl IntoElement> {
+    if child.birth {
+        return None;
+    }
+    let text = if child.father_relation == child.mother_relation {
+        child.father_relation.clone()
+    } else {
+        format!(
+            "{} {} · {} {}",
+            gramps("Father"),
+            child.father_relation.to_lowercase(),
+            gramps("Mother"),
+            child.mother_relation.to_lowercase()
+        )
+    };
+    Some(
+        div()
+            .px_1p5()
+            .rounded(px(5.))
+            .bg(rgb(0xfdf0dc))
+            .text_size(px(11.))
+            .text_color(rgb(0x8a4b00))
+            .child(text),
+    )
+}
+
+fn child_card(
+    index: usize,
+    child: &ChildLine,
+    nav: &dyn Fn(Handle) -> Navigate,
+) -> impl IntoElement {
+    let card: &PersonCard = &child.card;
+    let given = card
+        .name
+        .split_once(", ")
+        .map_or(card.name.as_str(), |(_, given)| given)
+        .to_owned();
+    div()
+        .id(SharedString::from(format!("child-{index}")))
+        .role(Role::Link)
+        .aria_label(format!("{} {}", card.name, card.years))
+        .w(px(150.))
+        .flex()
+        .flex_col()
+        .gap_0p5()
+        .px_3()
+        .py_2()
+        .rounded(px(12.))
+        .bg(rgb(colors::SUBTLE))
+        .border_t_3()
+        .border_color(rgb(theme::gender_color(card.gender)))
+        .cursor_pointer()
+        .hover(|d| d.bg(rgb(theme::HOVER)))
+        .on_click(nav(card.handle.clone()))
+        .child(
+            div()
+                .text_size(px(14.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(theme::INK))
+                .child(given),
+        )
+        .child(
+            div()
+                .text_size(px(12.))
+                .text_color(rgb(colors::TEXT_2))
+                .child(card.years.clone()),
+        )
+        .children(relation_chip(child))
+}
+
+fn marriage_band(sheet: &FamilySheet) -> impl IntoElement {
+    let title = if sheet.marriage.is_empty() {
+        sheet.relationship.clone()
+    } else {
+        format!("⚭ {}", sheet.marriage)
+    };
+    div()
+        .id("marriage")
+        .role(Role::Group)
+        .aria_label(title.clone())
+        .mx_auto()
+        .w(px(470.))
+        .flex()
+        .flex_col()
+        .gap_1()
+        .px_4()
+        .py_2()
+        .rounded(px(12.))
+        .bg(rgb(sheet.fill))
+        .border_1()
+        .border_color(rgb(sheet.border))
+        .child(
+            div()
+                .text_size(px(14.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(theme::INK))
+                .child(title),
+        )
+        .child(citations_line(
+            SharedString::from("marriage-sources"),
+            &sheet.marriage_citations,
+        ))
+}
+
+fn other_unions(
+    sheet: &FamilySheet,
+    nav: &dyn Fn(Handle) -> Navigate,
+    family_nav: &dyn Fn(Handle) -> Navigate,
+) -> Vec<AnyElement> {
+    let mut rows = Vec::new();
+    for (s, spouse) in [&sheet.father, &sheet.mother]
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
+        for (u, union) in spouse.other_unions.iter().enumerate() {
+            let key = format!("other{s}-{u}");
+            let mut line = div()
+                .flex()
+                .flex_wrap()
+                .flex_1()
+                .gap_x_1()
+                .child(tr("%s has another union:").replace("%s", &spouse.card.name));
+            match &union.spouse {
+                Some(partner) => {
+                    line = line.child(tr("with")).child(person_link(
+                        SharedString::from(format!("{key}-sp")),
+                        partner,
+                        nav,
+                    ));
+                }
+                None => line = line.child(tr("spouse unknown")),
+            }
+            if !union.marriage.is_empty() {
+                line = line.child(format!("(⚭ {})", union.marriage));
+            }
+            line = line.child(format!(
+                "· {}",
+                tr("children: %d").replace("%d", &union.children.to_string())
+            ));
+            rows.push(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .px_4()
+                    .py_2p5()
+                    .rounded(px(10.))
+                    .bg(rgb(colors::SUBTLE))
+                    .text_size(px(13.))
+                    .text_color(rgb(colors::TEXT_2))
+                    .child(line)
+                    .child(family_link(
+                        SharedString::from(key),
+                        &union.handle,
+                        family_nav,
+                    ))
+                    .into_any_element(),
+            );
+        }
+    }
+    rows
+}
+
+fn aside(sheet: &FamilySheet, nav: &dyn Fn(Handle) -> Navigate) -> impl IntoElement {
+    let rule = || div().h(px(1.)).bg(rgb(0xeceeec));
+    let mut panel = div()
+        .id("family-aside")
+        .role(Role::Complementary)
+        .aria_label(tr("Family events and sources"))
+        .w(px(340.))
+        .flex_none()
+        .flex()
+        .flex_col()
+        .gap_4()
+        .p_5()
+        .rounded(px(14.))
+        .bg(rgb(theme::PANEL))
+        .child(caption(tr("Family events")));
+    if sheet.events.is_empty() {
+        panel = panel.child(
+            div()
+                .text_size(px(13.))
+                .text_color(rgb(colors::MUTED_2))
+                .child(tr("No event.")),
+        );
+    }
+    for (e, event) in sheet.events.iter().enumerate() {
+        let key = format!("fev{e}");
+        let mut title = event.type_name.clone();
+        if let Some(role) = &event.role {
+            title = format!("{title} ({role})");
+        }
+        panel = panel.child(
+            div()
+                .flex()
+                .flex_col()
+                .gap_0p5()
+                .child(
+                    div()
+                        .flex()
+                        .justify_between()
+                        .gap_2()
+                        .text_size(px(14.))
+                        .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
+                        .child(event.date.clone()),
+                )
+                .when(!event.place.is_empty(), |d| {
+                    d.child(
+                        div()
+                            .text_size(px(12.))
+                            .text_color(rgb(colors::MUTED_2))
+                            .child(event.place.clone()),
+                    )
+                })
+                .when(!event.description.is_empty(), |d| {
+                    d.child(
+                        div()
+                            .text_size(px(12.))
+                            .text_color(rgb(colors::TEXT_2))
+                            .child(event.description.clone()),
+                    )
+                })
+                .child(citations_line(
+                    SharedString::from(format!("{key}-src")),
+                    &event.citations,
+                ))
+                .children(participants_line(event, &key, nav)),
+        );
+    }
+    if !sheet.notes.is_empty() {
+        panel = panel.child(rule()).child(caption(gramps("Notes")));
+        for note in &sheet.notes {
+            panel = panel.child(
+                div()
+                    .text_size(px(13.))
+                    .line_height(px(20.))
+                    .text_color(rgb(colors::TEXT_2))
+                    .child(note.clone()),
+            );
+        }
+    }
+    if !sheet.media.is_empty() {
+        panel = panel
+            .child(rule())
+            .child(caption(tr("Photos and documents")));
+        for media in &sheet.media {
+            panel = panel.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .text_size(px(13.))
+                    .child(media.title.clone())
+                    .child(
+                        div()
+                            .text_size(px(11.))
+                            .text_color(rgb(colors::MUTED_2))
+                            .child(media.path.clone()),
+                    ),
+            );
+        }
+    }
+    panel
+}
+
+/// The family view; `nav` opens a person's sheet, `family_nav` another family's view.
+pub fn render(
+    sheet: &FamilySheet,
+    nav: &dyn Fn(Handle) -> Navigate,
+    family_nav: &dyn Fn(Handle) -> Navigate,
+) -> AnyElement {
+    let name = |s: &Option<Spouse>| {
+        s.as_ref()
+            .map(|s| s.card.name.clone())
+            .unwrap_or_else(|| "?".to_owned())
+    };
+    let title = format!("{} ⚭ {}", name(&sheet.father), name(&sheet.mother));
+    let header = div()
+        .flex()
+        .items_center()
+        .gap_3()
+        .child(
+            div()
+                .font_family(fonts::TITLE)
+                .text_size(px(24.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(theme::INK))
+                .child(title.clone()),
+        )
+        .child(
+            div()
+                .px_2()
+                .rounded(px(8.))
+                .bg(rgb(theme::ACCENT_TINT))
+                .border_1()
+                .border_color(rgb(colors::CHIP_BORDER))
+                .text_size(px(13.))
+                .text_color(rgb(colors::CHIP_TEXT))
+                .child(format!("ID {}", sheet.gramps_id)),
+        )
+        .child(
+            div()
+                .px_2()
+                .rounded(px(8.))
+                .border_1()
+                .border_color(rgb(0xd5dadf))
+                .bg(rgb(theme::PANEL))
+                .text_size(px(13.))
+                .child(sheet.relationship.clone()),
+        );
+    let mut children = div().flex().flex_wrap().gap_3();
+    for (k, child) in sheet.children.iter().enumerate() {
+        children = children.child(child_card(k, child, nav));
+    }
+    let main = div()
+        .flex_1()
+        .min_w_0()
+        .flex()
+        .flex_col()
+        .gap_4()
+        .px_6()
+        .py_5()
+        .rounded(px(14.))
+        .bg(rgb(theme::PANEL))
+        .child(
+            div()
+                .flex()
+                .gap_6()
+                .child(side("f", "Father", sheet.father.as_ref(), nav))
+                .child(side("m", "Mother", sheet.mother.as_ref(), nav)),
+        )
+        .child(marriage_band(sheet))
+        .child(
+            div()
+                .flex()
+                .items_baseline()
+                .gap_2()
+                .child(caption(format!(
+                    "{} · {}",
+                    gramps("Children"),
+                    sheet.children.len()
+                )))
+                .child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(tr("in the family's order")),
+                ),
+        )
+        .child(if sheet.children.is_empty() {
+            div()
+                .text_size(px(13.))
+                .text_color(rgb(colors::MUTED_2))
+                .child(tr("No child."))
+                .into_any_element()
+        } else {
+            children.into_any_element()
+        })
+        .children(other_unions(sheet, nav, family_nav));
+    div()
+        .id("family")
+        .role(Role::Main)
+        .aria_label(title)
+        .flex_1()
+        .h_full()
+        .min_w_0()
+        .overflow_y_scroll()
+        .flex()
+        .flex_col()
+        .gap_4()
+        .px_7()
+        .py_5()
+        .child(header)
+        .child(
+            div()
+                .flex()
+                .gap_5()
+                .items_start()
+                .child(main)
+                .child(aside(sheet, nav)),
+        )
+        .into_any_element()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::initials;
+
+    #[test]
+    fn initials_of_a_name() {
+        assert_eq!(initials("Delorme, Augustin"), "AD");
+        assert_eq!(initials("Garner von Zieliński, Lewis Anderson Sr"), "LG");
+        assert_eq!(initials("Augustin"), "A");
+        assert_eq!(initials(", ?"), "");
+    }
+}

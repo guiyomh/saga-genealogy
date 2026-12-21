@@ -180,7 +180,7 @@ pub fn card(db: &dyn ReadDb, person: &Person) -> PersonCard {
     }
 }
 
-fn card_of(db: &dyn ReadDb, handle: Option<&Handle>) -> Option<PersonCard> {
+pub(crate) fn card_of(db: &dyn ReadDb, handle: Option<&Handle>) -> Option<PersonCard> {
     let handle = handle.filter(|h| !h.is_empty())?;
     db.get_person_from_handle(handle)
         .ok()
@@ -188,13 +188,13 @@ fn card_of(db: &dyn ReadDb, handle: Option<&Handle>) -> Option<PersonCard> {
 }
 
 /// The place of an event, as the place displayer gives it at the event's date.
-fn place_of(db: &dyn ReadDb, event: &Event) -> String {
+pub(crate) fn place_of(db: &dyn ReadDb, event: &Event) -> String {
     display_place::displayer()
         .display_event(db, Some(event), -1)
         .unwrap_or_default()
 }
 
-fn citations(db: &dyn ReadDb, handles: &[Handle]) -> Vec<CitationLine> {
+pub(crate) fn citations(db: &dyn ReadDb, handles: &[Handle]) -> Vec<CitationLine> {
     handles
         .iter()
         .filter_map(|handle| db.get_citation_from_handle(handle).ok())
@@ -219,7 +219,7 @@ fn citations(db: &dyn ReadDb, handles: &[Handle]) -> Vec<CitationLine> {
 }
 
 /// An event as the sheet shows it, for `person` with `role`.
-fn event_line(
+pub(crate) fn event_line(
     db: &dyn ReadDb,
     event: &Event,
     person_handle: &str,
@@ -253,7 +253,7 @@ fn event_line(
     }
 }
 
-fn marriage_text(db: &dyn ReadDb, family: &Family) -> String {
+pub(crate) fn marriage_text(db: &dyn ReadDb, family: &Family) -> String {
     let Some(found) = get_marriage_or_fallback(db, family, None).ok().flatten() else {
         return String::new();
     };

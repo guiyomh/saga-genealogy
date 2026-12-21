@@ -22,6 +22,10 @@ msgstr "A_ller à"
 msgid "_Home"
 msgstr "S_ouche"
 
+#. Gramps: gramps/plugins/gramplet/gramplet.gpr.py
+msgid "Ancestors"
+msgstr "Ascendants"
+
 #. Gramps: gramps/plugins/textreport/indivcomplete.py
 msgid "Associations"
 msgstr "Associations"
@@ -38,6 +42,10 @@ msgstr "Enlever le verrou sur la base de données « %s » ?"
 msgid "Cancel"
 msgstr "Annuler"
 
+#. Gramps: gramps/plugins/textreport/ancestorreport.py
+msgid "Generations"
+msgstr "Générations"
+
 #. Gramps: gramps/gui/dbman.py
 msgid "Gramps believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database."
 msgstr "Gramps pense que cette base de données est déjà en cours d'édition. Vous ne pouvez pas l'éditer tant qu'elle est verrouillée. Si personne ne l'édite vous pouvez enlever le verrou en toute sécurité. Par contre, si quelqu'un d'autre que vous édite effectivement cette base de données et que vous enlevez le verrou, vous allez probablement la corrompre."
@@ -45,6 +53,17 @@ msgstr "Gramps pense que cette base de données est déjà en cours d'édition. 
 #. Gramps: gramps/plugins/view/relview.py
 msgid "Parents"
 msgstr "Parents"
+
+#. Gramps: gramps/plugins/webreport/person.py
+msgid "Sources"
+msgstr "Sources"
+
+#. Gramps: gramps/plugins/webreport/narrativeweb.py
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "%s has another union:"
+msgstr "%s a une autre union :"
 
 msgid "(no surname)"
 msgstr "(sans nom)"
@@ -54,6 +73,27 @@ msgstr "Un fichier de ce nom existe déjà"
 
 msgid "About Saga"
 msgstr "À propos de Saga"
+
+msgid "Add a child"
+msgstr "Ajouter un enfant"
+
+msgid "Add a spouse"
+msgstr "Ajouter un conjoint"
+
+msgid "Add the father"
+msgstr "Ajouter le père"
+
+msgid "Add the mother"
+msgstr "Ajouter la mère"
+
+msgid "Ancestor tree"
+msgstr "Arbre d'ascendance"
+
+msgid "Centre the tree on this person"
+msgstr "Centrer l'arbre sur cette personne"
+
+msgid "children: %d"
+msgstr "enfants : %d"
 
 msgid "Civil status"
 msgstr "État civil"
@@ -70,8 +110,14 @@ msgstr "État civil sans source"
 msgid "Clear Menu"
 msgstr "Effacer le menu"
 
+msgid "Click: preview · Double click: centre on the person · Right click: actions"
+msgstr "Clic : aperçu · Double-clic : centrer sur la personne · Clic droit : actions"
+
 msgid "Close"
 msgstr "Fermer"
+
+msgid "Close the preview"
+msgstr "Fermer l'aperçu"
 
 msgid "complete"
 msgstr "complet"
@@ -82,14 +128,29 @@ msgstr "Complet"
 msgid "Edit"
 msgstr "Édition"
 
+msgid "Edit the person"
+msgstr "Modifier la personne"
+
 msgid "Export…"
 msgstr "Exporter…"
+
+msgid "Facts"
+msgstr "Faits"
 
 msgid "Family"
 msgstr "Famille"
 
+msgid "Family events"
+msgstr "Événements de la famille"
+
+msgid "Family events and sources"
+msgstr "Événements et sources de la famille"
+
 msgid "Family Tree"
 msgstr "Arbre familial"
+
+msgid "Family view ›"
+msgstr "Vue famille ›"
 
 msgid "File"
 msgstr "Fichier"
@@ -115,6 +176,9 @@ msgstr "Import et export"
 msgid "Import…"
 msgstr "Importer…"
 
+msgid "in the family's order"
+msgstr "dans l'ordre de la famille"
+
 msgid "Loading preferences…"
 msgstr "Chargement des préférences…"
 
@@ -127,8 +191,17 @@ msgstr "Nouvel arbre familial…"
 msgid "No birth or death is recorded."
 msgstr "Aucune naissance ni aucun décès n'est enregistré."
 
+msgid "No child."
+msgstr "Aucun enfant."
+
+msgid "No event."
+msgstr "Aucun événement."
+
 msgid "No family is recorded."
 msgstr "Aucune famille n'est enregistrée."
+
+msgid "No family."
+msgstr "Aucune famille."
 
 msgid "No person is selected."
 msgstr "Aucune personne n'est sélectionnée."
@@ -151,17 +224,29 @@ msgstr "de"
 msgid "OK"
 msgstr "OK"
 
+msgid "One generation fewer"
+msgstr "Une génération de moins"
+
+msgid "One generation more"
+msgstr "Une génération de plus"
+
 msgid "Open"
 msgstr "Ouvrir"
 
 msgid "Open Recent"
 msgstr "Ouvrir un fichier récent"
 
+msgid "Open the sheet"
+msgstr "Ouvrir la fiche"
+
 msgid "Opening %s…"
 msgstr "Ouverture de %s…"
 
 msgid "Open…"
 msgstr "Ouvrir…"
+
+msgid "Parents of %s"
+msgstr "Parents de %s"
 
 msgid "Partial"
 msgstr "Partiel"
@@ -190,6 +275,9 @@ msgstr "Arbres familiaux récents"
 msgid "Redo"
 msgstr "Rétablir"
 
+msgid "Reset the view"
+msgstr "Réinitialiser la vue"
+
 msgid "Search"
 msgstr "Recherche"
 
@@ -198,6 +286,9 @@ msgstr "Services"
 
 msgid "siblings:"
 msgstr "fratrie :"
+
+msgid "spouse unknown"
+msgstr "conjoint inconnu"
 
 msgid "Starting…"
 msgstr "Démarrage…"
@@ -210,6 +301,9 @@ msgstr "Annuler"
 
 msgid "Union %d"
 msgstr "Union %d"
+
+msgid "Union %d of %d"
+msgstr "Union %d sur %d"
 
 msgid "Version %s · development"
 msgstr "Version %s · développement"
@@ -226,6 +320,15 @@ msgstr "Bienvenue dans Saga"
 msgid "Window"
 msgstr "Fenêtre"
 
+msgid "with"
+msgstr "avec"
+
 
 msgid "With:"
 msgstr "Avec :"
+
+msgid "Zoom in"
+msgstr "Zoom avant"
+
+msgid "Zoom out"
+msgstr "Zoom arrière"

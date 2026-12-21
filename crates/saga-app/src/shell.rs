@@ -18,10 +18,14 @@ use gpui_component::input::{Input, InputEvent, InputState};
 use saga_model::baseobj::Handle;
 
 use crate::app::{self, error_dialog};
+use crate::family::{FamilySheet, family_of};
+use crate::family_view;
 use crate::i18n::{gramps, tr};
+use crate::pedigree::Pedigree;
 use crate::session::{self, OpenError, Tree};
 use crate::sheet::{self, PersonSheet, Sourcing};
 use crate::sheet_view::{self, Navigate};
+use crate::tree_view::{TreeEvent, TreeView};
 use crate::{fonts, theme};
 
 /// The metadata key of the tree where Saga keeps the active person.
@@ -68,7 +72,7 @@ impl Section {
 
     /// Available in this batch.
     fn enabled(self) -> bool {
-        self == Section::Person
+        matches!(self, Section::Person | Section::Family | Section::Tree)
     }
 }
 
@@ -92,6 +96,12 @@ pub struct Workspace {
     /// The years and sourcing of the list rows drawn so far.
     extras: HashMap<Handle, (String, Sourcing)>,
     section: Section,
+    /// The family the family view shows: the one chosen, else the active person's (`family_of`).
+    family_handle: Option<Handle>,
+    family: Option<FamilySheet>,
+    tree_view: Entity<TreeView>,
+    /// The generations the tree view shows.
+    generations: usize,
     status: SharedString,
 }
 
@@ -105,6 +115,11 @@ impl Workspace {
                 this.apply_filter(&text);
                 cx.notify();
             }
+        })
+        .detach();
+        let tree_view = cx.new(|_| TreeView::new());
+        cx.subscribe(&tree_view, |this, _, event: &TreeEvent, cx| {
+            this.tree_event(event, cx);
         })
         .detach();
         cx.on_app_quit(|this, _| {
@@ -125,7 +140,110 @@ impl Workspace {
             history_pos: 0,
             extras: HashMap::new(),
             section: Section::Person,
+            family_handle: None,
+            family: None,
+            tree_view,
+            generations: 4,
             status: SharedString::default(),
+        }
+    }
+
+    /// The section shown.
+    pub fn section(&self) -> Section {
+        self.section
+    }
+
+    /// Show a section of the rail: its view is built for the active person.
+    pub fn set_section(&mut self, section: Section, cx: &mut Context<Self>) {
+        if section.enabled() {
+            self.section = section;
+            self.refresh_section(cx);
+        }
+    }
+
+    /// The family view's family.
+    pub fn family(&self) -> Option<&FamilySheet> {
+        self.family.as_ref()
+    }
+
+    /// The tree view.
+    pub fn tree_view(&self) -> &Entity<TreeView> {
+        &self.tree_view
+    }
+
+    /// Show a family in the family view.
+    pub fn show_family(&mut self, handle: &str, cx: &mut Context<Self>) {
+        self.family_handle = Some(handle.to_owned());
+        self.section = Section::Family;
+        self.refresh_section(cx);
+    }
+
+    /// Build the view of the section shown, for the active person.
+    fn refresh_section(&mut self, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            self.family = None;
+            self.tree_view.update(cx, |view, cx| {
+                view.set_pedigree(None, cx);
+                view.set_preview(None, cx);
+            });
+            cx.notify();
+            return;
+        };
+        let started = Instant::now();
+        match self.section {
+            Section::Family => {
+                if self.family_handle.is_none() {
+                    self.family_handle = self
+                        .selected
+                        .as_ref()
+                        .and_then(|h| tree.db.get_person_from_handle(h).ok())
+                        .and_then(|p| family_of(&p));
+                }
+                self.family = self
+                    .family_handle
+                    .as_ref()
+                    .and_then(|h| FamilySheet::build(&tree.db, h));
+                log::debug!("family view built in {} ms", started.elapsed().as_millis());
+            }
+            Section::Tree => {
+                let pedigree = self
+                    .selected
+                    .as_ref()
+                    .and_then(|h| Pedigree::build(&tree.db, h, self.generations));
+                log::debug!(
+                    "tree of {} generations built in {} ms",
+                    self.generations,
+                    started.elapsed().as_millis()
+                );
+                self.tree_view
+                    .update(cx, |view, cx| view.set_pedigree(pedigree, cx));
+            }
+            _ => {}
+        }
+        cx.notify();
+    }
+
+    /// What the tree view asks.
+    fn tree_event(&mut self, event: &TreeEvent, cx: &mut Context<Self>) {
+        match event {
+            TreeEvent::Preview(handle) => {
+                let preview = handle.as_ref().and_then(|h| {
+                    self.tree
+                        .as_ref()
+                        .and_then(|tree| PersonSheet::build(&tree.db, h))
+                });
+                self.tree_view
+                    .update(cx, |view, cx| view.set_preview(preview, cx));
+            }
+            TreeEvent::Activate(handle) => self.select(handle, cx),
+            TreeEvent::OpenSheet(handle) => {
+                self.section = Section::Person;
+                self.select(handle, cx);
+            }
+            TreeEvent::Generations(generations) => {
+                self.generations = *generations;
+                self.refresh_section(cx);
+            }
         }
     }
 
@@ -181,14 +299,20 @@ impl Workspace {
             "sheet of {handle} built in {} ms",
             started.elapsed().as_millis()
         );
+        let family = tree
+            .db
+            .get_person_from_handle(handle)
+            .ok()
+            .and_then(|p| family_of(&p));
         self.selected = Some(handle.to_owned());
         self.sheet = Some(sheet);
+        self.family_handle = family;
         if let Some(ix) = self.items.iter().position(
             |item| matches!(item, ListItem::Person(i) if tree.people[*i].row.handle == handle),
         ) {
             self.list_scroll.scroll_to_item(ix, ScrollStrategy::Center);
         }
-        cx.notify();
+        self.refresh_section(cx);
         true
     }
 
@@ -355,11 +479,15 @@ impl Workspace {
         self.history.clear();
         self.history_pos = 0;
         self.extras.clear();
+        self.family_handle = None;
+        self.family = None;
     }
 
     /// File > Close.
     pub fn close_tree(&mut self, cx: &mut Context<Self>) {
         self.close_current();
+        self.section = Section::Person;
+        self.refresh_section(cx);
         self.status = SharedString::default();
         cx.notify();
     }
@@ -489,8 +617,7 @@ impl Workspace {
                     .when(!enabled, |d| d.text_color(rgb(theme::LINE)))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if enabled {
-                            this.section = section;
-                            cx.notify();
+                            this.set_section(section, cx);
                         }
                     }))
                     .child(section.label()),
@@ -802,7 +929,13 @@ impl Workspace {
             .map(|t| t.title.clone())
             .unwrap_or_default();
         let navigate = |handle: Handle| -> Navigate {
-            Box::new(cx.listener(move |this: &mut Self, _, _, cx| this.select(&handle, cx)))
+            Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
+                this.section = Section::Person;
+                this.select(&handle, cx);
+            }))
+        };
+        let family_navigate = |handle: Handle| -> Navigate {
+            Box::new(cx.listener(move |this: &mut Self, _, _, cx| this.show_family(&handle, cx)))
         };
         let toolbar = div()
             .h(px(56.))
@@ -833,14 +966,26 @@ impl Workspace {
             .flex()
             .flex_col()
             .child(toolbar)
-            .child(match &self.sheet {
-                Some(sheet) => sheet_view::render(sheet, &navigate),
-                None => div()
-                    .flex_1()
-                    .p_8()
-                    .text_color(rgb(theme::MUTED))
-                    .child(tr("No person is selected."))
-                    .into_any_element(),
+            .child(match self.section {
+                Section::Family => match &self.family {
+                    Some(family) => family_view::render(family, &navigate, &family_navigate),
+                    None => div()
+                        .flex_1()
+                        .p_8()
+                        .text_color(rgb(theme::MUTED))
+                        .child(tr("No family."))
+                        .into_any_element(),
+                },
+                Section::Tree => self.tree_view.clone().into_any_element(),
+                _ => match &self.sheet {
+                    Some(sheet) => sheet_view::render(sheet, &navigate, &family_navigate),
+                    None => div()
+                        .flex_1()
+                        .p_8()
+                        .text_color(rgb(theme::MUTED))
+                        .child(tr("No person is selected."))
+                        .into_any_element(),
+                },
             })
     }
 }
@@ -889,7 +1034,9 @@ impl Render for Workspace {
                 .flex()
                 .flex_1()
                 .overflow_hidden()
-                .child(self.render_list(cx))
+                .when(self.section == Section::Person, |d| {
+                    d.child(self.render_list(cx))
+                })
                 .child(self.render_person(cx))
                 .into_any_element()
         } else {

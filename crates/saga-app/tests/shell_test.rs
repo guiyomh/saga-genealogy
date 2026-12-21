@@ -5,8 +5,9 @@ mod common;
 use common::{TempDir, example_saga};
 use gpui::{AppContext, TestAppContext, VisualTestContext};
 use saga_app::session;
-use saga_app::shell::{ListItem, Workspace};
+use saga_app::shell::{ListItem, Section, Workspace};
 use saga_app::splash::Splash;
+use saga_app::tree_view::TreeEvent;
 
 fn init(cx: &mut TestAppContext) {
     cx.update(|cx| {
@@ -120,6 +121,127 @@ async fn open_navigate_filter_close(cx: &mut TestAppContext) {
         assert_eq!(ws.selected(), Some(father.as_str()))
     });
     workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
+}
+
+/// The family view follows the active person and opens any family; the tree view shows the active person's ancestors, previews a box, centres on a person with a double click, opens a sheet from the menu, and shows more or fewer generations; links of the other views go back to the person sheet.
+#[gpui::test]
+async fn family_and_tree_views(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("views");
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    let tree = session::open_tree(&path, false).unwrap();
+    let home = tree.db.get_default_handle().unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+
+    // The family view: the home person's union, then their parents' family.
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Family, cx));
+    cx.run_until_parked();
+    let (union, parents) = workspace.read_with(&cx, |ws, _| {
+        let sheet = ws.sheet().unwrap();
+        (
+            sheet.unions[0].handle.clone(),
+            sheet.parents[0].handle.clone(),
+        )
+    });
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(ws.section(), Section::Family);
+        let family = ws.family().unwrap();
+        assert_eq!(family.handle, union);
+        assert_eq!(family.father.as_ref().unwrap().card.handle, home);
+    });
+    workspace.update(&mut cx, |ws, cx| ws.show_family(&parents, cx));
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(ws.family().unwrap().handle, parents);
+        assert_eq!(ws.family().unwrap().children.len(), 12);
+    });
+
+    // The tree view on the home person.
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tree, cx));
+    cx.run_until_parked();
+    let tree_view = workspace.read_with(&cx, |ws, _| ws.tree_view().clone());
+    let father = tree_view.read_with(&cx, |view, _| {
+        let pedigree = view.pedigree().unwrap();
+        assert_eq!(pedigree.generations, 4);
+        assert_eq!(pedigree.boxes[0].as_ref().unwrap().card.handle, home);
+        pedigree.boxes[1].as_ref().unwrap().card.clone()
+    });
+    // A click shows the preview, a second click makes the father active.
+    tree_view.update(&mut cx, |view, cx| view.click_box(&father.handle, 1, cx));
+    cx.run_until_parked();
+    tree_view.read_with(&cx, |view, _| {
+        assert_eq!(view.preview().unwrap().card.handle, father.handle);
+    });
+    tree_view.update(&mut cx, |view, cx| view.click_box(&father.handle, 2, cx));
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(ws.selected(), Some(father.handle.as_str()));
+        assert_eq!(ws.section(), Section::Tree);
+    });
+    tree_view.read_with(&cx, |view, _| {
+        assert_eq!(
+            view.pedigree().unwrap().boxes[0]
+                .as_ref()
+                .unwrap()
+                .card
+                .handle,
+            father.handle
+        );
+    });
+    // More generations, then fewer than the least.
+    tree_view.update(&mut cx, |_, cx| cx.emit(TreeEvent::Generations(6)));
+    cx.run_until_parked();
+    tree_view.read_with(&cx, |view, _| {
+        assert_eq!(view.pedigree().unwrap().boxes.len(), 63)
+    });
+    tree_view.update(&mut cx, |_, cx| cx.emit(TreeEvent::Generations(1)));
+    cx.run_until_parked();
+    tree_view.read_with(&cx, |view, _| {
+        assert_eq!(view.pedigree().unwrap().generations, 2)
+    });
+    // Zoom stays within its bounds.
+    tree_view.update(&mut cx, |view, cx| {
+        for _ in 0..20 {
+            view.zoom_by(1.2, cx);
+        }
+    });
+    tree_view.read_with(&cx, |view, _| {
+        assert_eq!(view.zoom(), saga_app::tree_view::MAX_ZOOM)
+    });
+    // The action menu opens the sheet.
+    tree_view.update(&mut cx, |view, cx| {
+        view.open_menu(
+            father.clone(),
+            gpui::point(gpui::px(100.), gpui::px(100.)),
+            cx,
+        )
+    });
+    cx.run_until_parked();
+    tree_view.read_with(&cx, |view, _| {
+        assert_eq!(view.menu().unwrap().handle, father.handle)
+    });
+    tree_view.update(&mut cx, |_, cx| cx.emit(TreeEvent::OpenSheet(home.clone())));
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(ws.section(), Section::Person);
+        assert_eq!(ws.selected(), Some(home.as_str()));
+        assert_eq!(ws.can_go(), (true, false));
+    });
+    workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
+    workspace.read_with(&cx, |ws, _| {
+        assert!(ws.family().is_none());
+        assert_eq!(ws.section(), Section::Person);
+    });
+    tree_view.read_with(&cx, |view, _| assert!(view.pedigree().is_none()));
 }
 
 /// The splash screen shows the start-up step it is told.
