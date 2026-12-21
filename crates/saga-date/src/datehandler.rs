@@ -93,12 +93,16 @@ pub const HANDLERS: &[&Handler] = &[
     &KO,
     &EN_GB,
     &EN_US,
+    &crate::date_bg::HANDLER,
     &crate::date_cs::HANDLER,
     &crate::date_fr::HANDLER,
     &crate::date_hr::HANDLER,
+    &crate::date_pl::HANDLER,
     &crate::date_ru::HANDLER,
     &crate::date_sk::HANDLER,
     &crate::date_sl::HANDLER,
+    &crate::date_sr::HANDLER_LATIN,
+    &crate::date_sr::HANDLER,
     &crate::date_uk::HANDLER,
 ];
 

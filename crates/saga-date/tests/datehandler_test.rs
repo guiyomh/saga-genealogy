@@ -432,17 +432,20 @@ mod date_handler_test {
     use super::*;
 
     /// The locales with an English handler, as `LANG_TO_PARSER` keys that are in `_LOCALE_NAMES`.
-    /// The ported languages, as `LANG_TO_PARSER` keys that are in `_LOCALE_NAMES`, with their catalogue (English is untranslated).
+    /// The ported languages, as `LANG_TO_PARSER` keys that are in `_LOCALE_NAMES`, with their catalogue (English is untranslated). Serbian in Latin script is not one of them: Gramps does not run this test for it (and it would fail: its catalogue leaves the calendar names in English, which the Serbian parser does not read).
     const LANGUAGES: &[(&str, Option<&str>)] = &[
+        ("bg_BG", Some("bg")),
         ("cs_CZ", Some("cs")),
         ("en_GB", None),
         ("en_US", None),
         ("en", None),
         ("fr_FR", Some("fr")),
         ("hr_HR", Some("hr")),
+        ("pl_PL", Some("pl")),
         ("ru_RU", Some("ru")),
         ("sk_SK", Some("sk")),
         ("sl_SI", Some("sl")),
+        ("sr_RS", Some("sr")),
         ("uk_UA", Some("uk")),
     ];
 
