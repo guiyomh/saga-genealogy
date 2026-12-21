@@ -180,17 +180,25 @@ mod date_handler_test {
 
     /// The locales with an English handler, as `LANG_TO_PARSER` keys that are in `_LOCALE_NAMES`.
     /// The ported languages, as `LANG_TO_PARSER` keys that are in `_LOCALE_NAMES`, with their catalogue (English is untranslated).
-    const LANGUAGES: [(&str, Option<&str>); 10] = [
+    const LANGUAGES: &[(&str, Option<&str>)] = &[
         ("ar", Some("ar")),
+        ("ca", Some("ca")),
+        ("el", Some("el")),
         ("en_GB", None),
         ("en_US", None),
         ("en", None),
+        ("es", Some("es")),
+        ("fi", Some("fi")),
         ("fr_FR", Some("fr")),
         ("he", Some("he")),
         ("ja", Some("ja")),
         ("zh_CN", Some("zh_CN")),
         ("zh_TW", Some("zh_TW")),
         ("zh_HK", Some("zh_HK")),
+        ("hu", Some("hu")),
+        ("it", Some("it")),
+        ("lt", Some("lt")),
+        ("pt_PT", Some("pt_PT")),
     ];
 
     fn set(
