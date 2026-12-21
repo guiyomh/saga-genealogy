@@ -6,7 +6,12 @@
 
 pub mod config;
 pub mod date;
+pub mod datedisplay;
+pub mod datehandler;
+pub mod dateparser;
+pub mod datestrings;
 pub mod gcalendar;
+pub mod lexeme;
 
 pub use date::{
     Calendar, Date, DateError, DateVal, Dmy, Modifier, NewYear, Quality, SetArgs, Span,

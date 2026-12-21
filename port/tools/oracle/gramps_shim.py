@@ -47,9 +47,24 @@ class _EnglishTranslation:
     def ngettext(self, singular, plural, n):
         return singular if n == 1 else plural
 
+    def lexgettext(self, msgid, context=""):
+        # GrampsTranslations.lexgettext on an untranslated catalogue.
+        variants = self.sgettext(msgid, context).split("|")
+        if len(variants) > 1:
+            from gramps.gen.utils.grampstranslation import Lexeme
+
+            return Lexeme([v.split("=") for v in variants])
+        return variants[0]
+
 
 class _Locale:
+    """Stand-in for GrampsLocale: an English catalogue for any locale name."""
+
     translation = _EnglishTranslation()
+
+    def __init__(self, lang="C", **kwargs):
+        self.lang = lang
+        self.calendar = lang
 
 
 def _package(name, path):
@@ -86,9 +101,62 @@ def setup():
     return config_module.config
 
 
+def load_datehandler():
+    """The real _datestrings, _dateparser, _datedisplay and _datehandler modules, without the package __init__ that imports every language."""
+    load_date()
+    if "gramps.gen.datehandler._datehandler" in sys.modules:
+        return sys.modules["gramps.gen.datehandler._datehandler"]
+    _package("gramps.gen.utils", GRAMPS / "gen" / "utils")
+    _package("gramps.gen.datehandler", GRAMPS / "gen" / "datehandler")
+    locale_module = types.ModuleType("gramps.gen.utils.grampslocale")
+    locale_module.GrampsLocale = _Locale
+    sys.modules["gramps.gen.utils.grampslocale"] = locale_module
+    constfunc = types.ModuleType("gramps.gen.constfunc")
+    constfunc.win = lambda: False
+    sys.modules["gramps.gen.constfunc"] = constfunc
+    translation_module = types.ModuleType("gramps.gen.utils.grampstranslation")
+    sys.modules["gramps.gen.utils.grampstranslation"] = translation_module
+    source = (GRAMPS / "gen" / "utils" / "grampstranslation.py").read_text(encoding="utf-8")
+    # Only the Lexeme class is needed; the rest imports the GTK-free gettext machinery too.
+    start = source.index("class Lexeme(str):")
+    end = source.index("class GrampsTranslations(")
+    exec(compile("import collections\n" + source[start:end], "grampstranslation.py", "exec"), translation_module.__dict__)
+    const = sys.modules["gramps.gen.const"]
+    const.GRAMPS_LOCALE = _Locale("C")
+    for name in ("_datestrings", "_dateparser", "_datedisplay", "_datehandler"):
+        _load(f"gramps.gen.datehandler.{name}", GRAMPS / "gen" / "datehandler" / f"{name}.py")
+    return sys.modules["gramps.gen.datehandler._datehandler"]
+
+
 def load_date():
     """The real gramps/gen/lib/date.py."""
     setup()
     if "gramps.gen.lib.date" in sys.modules:
         return sys.modules["gramps.gen.lib.date"]
     return _load("gramps.gen.lib.date", GRAMPS / "gen" / "lib" / "date.py")
+
+
+def load_datehandler_package(lang):
+    """A `gramps.gen.datehandler` package as its `__init__.py` sets it up for `lang`, limited to the English handlers: `parser`, `displayer`, `get_date_formats`, `set_format`."""
+    handler = load_datehandler()
+    package = sys.modules["gramps.gen.datehandler"]
+    locale = _Locale(lang)
+    lang_full = lang.split(".")[0]
+    short = lang_full.split("_")[0]
+    parser_class = handler.LANG_TO_PARSER.get(lang_full) or handler.LANG_TO_PARSER.get(short) or handler.LANG_TO_PARSER["C"]
+    display_class = handler.LANG_TO_DISPLAY.get(lang_full) or handler.LANG_TO_DISPLAY.get(short) or handler.LANG_TO_DISPLAY["C"]
+    package.parser = parser_class(plocale=locale)
+    package.displayer = display_class(0, blocale=locale)
+    package.LANG_TO_DISPLAY = handler.LANG_TO_DISPLAY
+    sys.modules["gramps.gen.const"].GRAMPS_LOCALE = locale
+
+    def get_date_formats(flocale=locale):
+        cls = handler.LANG_TO_DISPLAY.get(flocale.lang) or handler.LANG_TO_DISPLAY["C"]
+        return tuple(flocale.translation.sgettext(fmt) for fmt in cls(0).formats)
+
+    def set_format(value):
+        package.displayer.set_format(value)
+
+    package.get_date_formats = get_date_formats
+    package.set_format = set_format
+    return package
