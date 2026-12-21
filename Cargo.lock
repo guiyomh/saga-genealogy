@@ -47,6 +47,10 @@ version = "0.0.0"
 [[package]]
 name = "saga-model"
 version = "0.0.0"
+dependencies = [
+ "saga-i18n",
+ "serde_json",
+]
 
 [[package]]
 name = "serde"

@@ -43,3 +43,4 @@ ledger-check:
 oracle:
     python3 port/tools/oracle/gcalendar_fixture.py
     python3 port/tools/oracle/date_fixture.py
+    python3 port/tools/oracle/grampstype_fixture.py
