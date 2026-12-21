@@ -97,6 +97,7 @@ pub const HANDLERS: &[&Handler] = &[
     &crate::date_de::HANDLER,
     &crate::date_de::HANDLER_AT,
     &crate::date_fr::HANDLER,
+    &crate::date_nb::HANDLER,
     &crate::date_nl::HANDLER,
 ];
 
