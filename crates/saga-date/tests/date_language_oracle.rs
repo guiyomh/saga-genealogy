@@ -48,6 +48,18 @@ const LANGUAGES: &[(&str, &str, &str)] = &[
         "pt_PT",
         include_str!("data/date_pt_PT_oracle.jsonl"),
     ),
+    ("da", "da_DK", include_str!("data/date_da_oracle.jsonl")),
+    ("de", "de_DE", include_str!("data/date_de_oracle.jsonl")),
+    (
+        "de_AT",
+        "de_AT",
+        include_str!("data/date_de_AT_oracle.jsonl"),
+    ),
+    ("is", "is_IS", include_str!("data/date_is_oracle.jsonl")),
+    ("nb", "nb_NO", include_str!("data/date_nb_oracle.jsonl")),
+    ("nn", "nn_NO", include_str!("data/date_nn_oracle.jsonl")),
+    ("sv", "sv_SE", include_str!("data/date_sv_oracle.jsonl")),
+    ("nl", "nl_NL", include_str!("data/date_nl_oracle.jsonl")),
 ];
 
 fn int(v: &Value) -> i64 {

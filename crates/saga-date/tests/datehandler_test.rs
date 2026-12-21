@@ -178,27 +178,35 @@ mod date_display_calendar_test {
 mod date_handler_test {
     use super::*;
 
-    /// The locales with an English handler, as `LANG_TO_PARSER` keys that are in `_LOCALE_NAMES`.
     /// The ported languages, as `LANG_TO_PARSER` keys that are in `_LOCALE_NAMES`, with their catalogue (English is untranslated).
+    ///
+    /// nn is left out: Gramps fails this test for it too, as the Nynorsk catalogue shows words ("berekna", and "from" left untranslated) that are not in the Bokmål tables of `DateParserNb`; `date_language_oracle.rs` checks that Saga reads them as Gramps does.
     const LANGUAGES: &[(&str, Option<&str>)] = &[
         ("ar", Some("ar")),
         ("ca", Some("ca")),
+        ("da", Some("da")),
+        ("de", Some("de")),
+        ("de_AT", Some("de_AT")),
         ("el", Some("el")),
+        ("en", None),
         ("en_GB", None),
         ("en_US", None),
-        ("en", None),
         ("es", Some("es")),
         ("fi", Some("fi")),
         ("fr_FR", Some("fr")),
         ("he", Some("he")),
-        ("ja", Some("ja")),
-        ("zh_CN", Some("zh_CN")),
-        ("zh_TW", Some("zh_TW")),
-        ("zh_HK", Some("zh_HK")),
         ("hu", Some("hu")),
+        ("is", Some("is")),
         ("it", Some("it")),
+        ("ja", Some("ja")),
         ("lt", Some("lt")),
+        ("nb", Some("nb")),
+        ("nl", Some("nl")),
         ("pt_PT", Some("pt_PT")),
+        ("sv", Some("sv")),
+        ("zh_CN", Some("zh_CN")),
+        ("zh_HK", Some("zh_HK")),
+        ("zh_TW", Some("zh_TW")),
     ];
 
     fn set(

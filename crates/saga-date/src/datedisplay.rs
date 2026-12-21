@@ -440,8 +440,13 @@ pub trait DateDisplay: Send {
         year
     }
 
-    /// `dd_dformat01`: the locale's numerical format.
+    /// `dd_dformat01`: the locale's numerical format; a language may override it.
     fn dd_dformat01(&self, date_val: Dmy) -> String {
+        self.dd_dformat01_base(date_val)
+    }
+
+    /// `DateDisplay.dd_dformat01`, the base class method, which an override may call (Norwegian).
+    fn dd_dformat01_base(&self, date_val: Dmy) -> String {
         if date_val.slash {
             return self.display_iso(date_val);
         }
