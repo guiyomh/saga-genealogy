@@ -6,7 +6,12 @@
 
 pub mod config;
 pub mod date;
+pub mod date_ar;
 pub mod date_fr;
+pub mod date_he;
+pub mod date_ja;
+pub mod date_zh_cn;
+pub mod date_zh_tw;
 pub mod datedisplay;
 pub mod datehandler;
 pub mod dateparser;

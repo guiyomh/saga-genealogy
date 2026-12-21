@@ -126,6 +126,7 @@ def setup():
     sys.modules["gramps.gen.config"] = config_module
     const_module = types.ModuleType("gramps.gen.const")
     const_module.GRAMPS_LOCALE = _Locale()
+    const_module.ARABIC_COMMA = "،"  # gramps/gen/const.py, for _date_ar.py
     sys.modules["gramps.gen.const"] = const_module
     _load("gramps.gen.errors", GRAMPS / "gen" / "errors.py")
     _load("gramps.gen.lib.baseobj", GRAMPS / "gen" / "lib" / "baseobj.py")
