@@ -31,3 +31,37 @@ pub fn fixture(name: &str) -> Value {
         .unwrap_or_else(|err| panic!("read {}: {err}", path.display()));
     serde_json::from_str(&text).expect("fixture is JSON")
 }
+
+/// The example database, imported once per test thread: a `DbGeneric` is not `Sync` once its storage is a `Box<dyn Storage>` (stage 5), so it cannot be a shared static.
+pub fn shared_example_db() -> &'static DbGeneric {
+    thread_local! {
+        static DB: &'static DbGeneric = Box::leak(Box::new(example_db()));
+    }
+    DB.with(|db| *db)
+}
+
+/// The arguments of a rule.
+pub fn args(items: &[&str]) -> Vec<String> {
+    items.iter().map(|s| (*s).to_owned()).collect()
+}
+
+/// A set of handles.
+pub fn set(items: &[&str]) -> std::collections::BTreeSet<String> {
+    items.iter().map(|s| (*s).to_owned()).collect()
+}
+
+/// `filter_with_rule` of Gramps' rule tests: the handles a filter of the namespace with this one rule matches.
+pub fn filter_with_rule(
+    db: &DbGeneric,
+    namespace: saga_calc::filters::Namespace,
+    rule: std::sync::Arc<dyn saga_calc::filters::Rule>,
+    tree: bool,
+) -> std::collections::BTreeSet<String> {
+    let mut filter = saga_calc::filters::GenericFilter::new(namespace);
+    filter.add_rule(rule);
+    filter
+        .apply(db, None, tree)
+        .expect("apply the filter")
+        .into_iter()
+        .collect()
+}

@@ -2497,11 +2497,3341 @@ msgstr "Σφάλμα στο αρχείο '%s': αδύνατη η φόρτωση.
 msgid "Full"
 msgstr "Πλήρες όνομα"
 
+#: ../gramps/gen/filters/_filterparser.py:131
+#, python-format
+msgid ""
+"WARNING: Too many arguments in filter '%s'!\n"
+"Trying to load with subset of arguments."
+msgstr ""
+"ΠΡΟΣΟΧΗ: Πάρα πολλές παράμετροι στο φίλτρο '%s'!\n"
+"Δοκιμάστε να φορτώσετε με άλλες παραμέτρους."
+
+#: ../gramps/gen/filters/_filterparser.py:143
+#, python-format
+msgid ""
+"WARNING: Too few arguments in filter '%s'!\n"
+"         Trying to load anyway in the hope this will be upgraded."
+msgstr ""
+"ΠΡΟΣΟΧΗ: Πολύ λίγες παράμετροι στο φίλτρο '%s'!\n"
+"         Προσπάθεια φόρτωσης παρόλα αυτά ευελπιστώντας αναβάθμιση."
+
+#: ../gramps/gen/filters/_filterparser.py:155
+#, python-format
+msgid "ERROR: filter %s could not be correctly loaded. Edit the filter!"
+msgstr "ΣΦΑΛΜΑ: Το φίλτρο %s δεν μπόρεσε να φορτωθεί. Διορθώστε το φίλτρο!"
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:68
+#: ../gramps/gen/filters/rules/_everything.py:54
+#: ../gramps/gen/filters/rules/_hasattributebase.py:59
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:57
+#: ../gramps/gen/filters/rules/_hasgrampsid.py:58
+#: ../gramps/gen/filters/rules/_hasldsbase.py:60
+#: ../gramps/gen/filters/rules/_hasnotebase.py:58
+#: ../gramps/gen/filters/rules/_hasnoteregexbase.py:58
+#: ../gramps/gen/filters/rules/_hasnotesubstrbase.py:54
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:57
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:54
+#: ../gramps/gen/filters/rules/_hastagbase.py:61
+#: ../gramps/gen/filters/rules/_hastextmatchingsubstringof.py:46
+#: ../gramps/gen/filters/rules/_isprivate.py:51
+#: ../gramps/gen/filters/rules/_ispublic.py:49
+#: ../gramps/gen/filters/rules/_matcheseventfilterbase.py:62
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:69
+#: ../gramps/gen/filters/rules/_regexpidbase.py:63
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:60
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:56
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:64
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:62
+#: ../gramps/gen/filters/rules/event/_hasdata.py:60
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:51
+#: ../gramps/gen/filters/rules/event/_hastype.py:58
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:64
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:64
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:58
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:64
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:55
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:64
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:62
+#: ../gramps/gen/filters/rules/note/_hasnote.py:61
+#: ../gramps/gen/filters/rules/note/_hastype.py:58
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:56
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:55
+#: ../gramps/gen/filters/rules/person/_disconnected.py:54
+#: ../gramps/gen/filters/rules/person/_everyone.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:60
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:56
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:56
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:60
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:56
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:70
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:58
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:58
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:56
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:54
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:62
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:67
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:54
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:55
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:56
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:55
+#: ../gramps/gen/filters/rules/person/_isfemale.py:54
+#: ../gramps/gen/filters/rules/person/_ismale.py:54
+#: ../gramps/gen/filters/rules/person/_matchidof.py:56
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:53
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:53
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:45
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:46
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:56
+#: ../gramps/gen/filters/rules/person/_regexpname.py:60
+#: ../gramps/gen/filters/rules/person/_searchname.py:57
+#: ../gramps/gen/filters/rules/place/_hasdata.py:62
+#: ../gramps/gen/filters/rules/place/_hasplace.py:70
+#: ../gramps/gen/filters/rules/place/_hastitle.py:60
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:60
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:64
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:62
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:54
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:58
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:58
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:58
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:54
+#: ../gramps/plugins/quickview/samesurnames.py:43
+#: ../gramps/plugins/quickview/samesurnames.py:58
+#: ../gramps/plugins/quickview/samesurnames.py:74
+#: ../gramps/plugins/quickview/samesurnames.py:101
+msgid "General filters"
+msgstr "Γενικά φίλτρα"
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:94
+msgid "Wrong format of date-time"
+msgstr "Λανθασμένη μορφοποίηση ημερομηνίας-ώρας"
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:96
+#, python-format
+msgid ""
+"Only date-times in the iso format of yyyy-mm-dd hh:mm:ss, where the time "
+"part is optional, are accepted. %s does not satisfy."
+msgstr ""
+"Μόνο ημερομηνία-ώρα σε μορφή τύπου iso εεεε-μμ-ηη ωω:λλ:δδ, όπου η ώρα είναι "
+"προαιρετική, είναι αποδεκτές. %s δεν ανταποκρίνεται."
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gui/glade/mergecitation.glade:270
+#: ../gramps/gui/glade/mergecitation.glade:285
+msgid "Confidence:"
+msgstr "Επίπεδο αξιοπιστίας:"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:51
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_hasevent.py:59
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:58
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:57
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gui/editors/filtereditor.py:627
+#: ../gramps/gui/glade/mergecitation.glade:239
+#: ../gramps/gui/glade/mergecitation.glade:254
+#: ../gramps/gui/glade/mergeevent.glade:239
+#: ../gramps/gui/glade/mergeevent.glade:254
+#: ../gramps/gui/glade/mergemedia.glade:270
+#: ../gramps/gui/glade/mergemedia.glade:285
+msgid "Date:"
+msgstr "Ημερομηνία:"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gui/glade/mergecitation.glade:208
+#: ../gramps/gui/glade/mergecitation.glade:223
+msgid "Volume/Page:"
+msgstr "Τόμος/Σελίδα"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:60
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:59
+msgid "Citations matching parameters"
+msgstr "Παραπομπές που ταιριάζουν με τις παραμέτρους"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:61
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:61
+msgid "Matches citations with particular parameters"
+msgstr "Αντιστοιχίζει παραπομπές με συγκεκριμένες παραμέτρους"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:62
+#: ../gramps/gen/filters/rules/_hassourcebase.py:57
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:60
+#: ../gramps/gen/filters/rules/_hassourceofbase.py:56
+#: ../gramps/gen/filters/rules/_matchessourceconfidencebase.py:61
+#: ../gramps/gen/filters/rules/_matchessourcefilterbase.py:61
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:54
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:48
+msgid "Citation/source filters"
+msgstr "Φίλτρα παραπομπών/πηγών"
+
+#: ../gramps/gen/filters/rules/_haseventbase.py:61
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:55
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:60
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:60
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:60
+#: ../gramps/gen/filters/rules/person/_iswitness.py:58
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:57
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:53
+msgid "Event filters"
+msgstr "Φίλτρα συμβάντων"
+
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:54
+#: ../gramps/gen/filters/rules/_hasldsbase.py:57
+#: ../gramps/gen/filters/rules/_hasnotebase.py:55
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:57
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:57
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:55
+#: ../gramps/gui/editors/filtereditor.py:552
+msgid "Number must be:"
+msgstr "Ο αριθμός πρέπει να είναι:"
+
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:54
+#: ../gramps/gen/filters/rules/_hasldsbase.py:57
+#: ../gramps/gen/filters/rules/_hasnotebase.py:55
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:57
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:57
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:55
+#: ../gramps/gui/editors/filtereditor.py:548
+msgid "Number of instances:"
+msgstr "Αριθμός περιπτώσεων:"
+
+#: ../gramps/gen/filters/rules/_hasgrampsid.py:55
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:62
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:62
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:148
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:55
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:55
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:61
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:55
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:55
+#: ../gramps/gen/filters/rules/person/_matchidof.py:53
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:56
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:57
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gui/editors/filtereditor.py:556
+#: ../gramps/gui/glade/editplaceref.glade:264
+msgid "ID:"
+msgstr "ΑΑ:"
+
+#: ../gramps/gen/filters/rules/_hasnoteregexbase.py:52
+#: ../gramps/gen/filters/rules/_regexpidbase.py:57
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:51
+#: ../gramps/gen/filters/rules/note/_hasnote.py:56
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:51
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:51
+#: ../gramps/gen/filters/rules/person/_regexpname.py:54
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:51
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:52
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:51
+#: ../gramps/gui/glade/mergenote.glade:208
+#: ../gramps/gui/glade/mergenote.glade:223
+msgid "Text:"
+msgstr "Κείμενο:"
+
+#: ../gramps/gen/filters/rules/_hasnotesubstrbase.py:51
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:52
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:64
+#: ../gramps/gen/filters/rules/person/_searchname.py:54
+#: ../gramps/plugins/quickview/samesurnames.py:55
+#: ../gramps/plugins/quickview/samesurnames.py:71
+msgid "Substring:"
+msgstr "Υπό-σειρά χαρακτήρων:"
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:54
+#: ../gramps/gen/filters/rules/note/_hasnote.py:57
+#: ../gramps/gen/filters/rules/note/_hastype.py:55
+#: ../gramps/gui/editors/filtereditor.py:118
+#: ../gramps/gui/editors/filtereditor.py:595
+msgid "Note type:"
+msgstr "Τύπος σημείωσης:"
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:55
+#, fuzzy
+#| msgid "Matches notes with the particular type "
+msgid "Objects with notes with the particular type"
+msgstr "Αντιστοιχίζει σημειώσεις συγκεκριμένου τύπου"
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:56
+#: ../gramps/gen/filters/rules/note/_hastype.py:57
+msgid "Matches notes with the particular type "
+msgstr "Αντιστοιχίζει σημειώσεις συγκεκριμένου τύπου"
+
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:51
+#: ../gramps/gui/editors/filtereditor.py:550
+msgid "Reference count must be:"
+msgstr "Ο μετρητής αναφορών πρέπει να είναι:"
+
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:51
+#: ../gramps/gui/editors/filtereditor.py:548
+msgid "Reference count:"
+msgstr "Μετρητής αναφορών:"
+
+#: ../gramps/gen/filters/rules/_hassourceofbase.py:54
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:46
+#: ../gramps/gui/editors/filtereditor.py:558
+msgid "Source ID:"
+msgstr "ΑΑ πηγής:"
+
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:66
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:148
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:48
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:51
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:55
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:55
+#: ../gramps/gui/editors/filtereditor.py:560
+msgid "Filter name:"
+msgstr "Όνομα φίλτρου:"
+
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:81
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:86
+#, python-format
+msgid "Can't find filter %s in the defined custom filters"
+msgstr ""
+"Δεν είναι δυνατή η εύρεση του φίλτρου %s στα καθορισμένα προσαρμοσμένα φίλτρα"
+
+#: ../gramps/gen/filters/rules/_matchessourcefilterbase.py:56
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:57
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:49
+#: ../gramps/gui/editors/filtereditor.py:571
+msgid "Source filter name:"
+msgstr "Όνομα φίλτρου πηγής:"
+
+#: ../gramps/gen/filters/rules/_rule.py:67
+msgid "Miscellaneous filters"
+msgstr "Διάφορα φίλτρα"
+
+#: ../gramps/gen/filters/rules/_rule.py:68 ../gramps/gui/glade/rule.glade:933
+#: ../gramps/plugins/view/geoclose.py:667
+#: ../gramps/plugins/view/geofamclose.py:837
+#: ../gramps/plugins/view/geofamily.py:552
+#: ../gramps/plugins/view/geomoves.py:729
+#: ../gramps/plugins/view/geoperson.py:597
+msgid "No description"
+msgstr "Χωρίς περιγραφή"
+
+#: ../gramps/gen/filters/rules/_rule.py:111
+msgid "The filter definition contains a loop."
+msgstr ""
+
+#: ../gramps/gen/filters/rules/_rule.py:113
+msgid "One rule references another which eventually references the first."
+msgstr ""
+
+#: ../gramps/gen/filters/rules/citation/_allcitations.py:46
+msgid "Every citation"
+msgstr "Όλες οι παραπομπές"
+
+#: ../gramps/gen/filters/rules/citation/_allcitations.py:47
+msgid "Matches every citation in the database"
+msgstr "Αντιστοιχίζει κάθε παραπομπή στη βάση δεδομένων"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:46
+#: ../gramps/gen/filters/rules/event/_changedsince.py:47
+#: ../gramps/gen/filters/rules/family/_changedsince.py:47
+#: ../gramps/gen/filters/rules/media/_changedsince.py:45
+#: ../gramps/gen/filters/rules/note/_changedsince.py:47
+#: ../gramps/gen/filters/rules/person/_changedsince.py:47
+#: ../gramps/gen/filters/rules/place/_changedsince.py:47
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:47
+#: ../gramps/gen/filters/rules/source/_changedsince.py:47
+msgid "Changed after:"
+msgstr "Μεταβολή προ:"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:46
+#: ../gramps/gen/filters/rules/event/_changedsince.py:47
+#: ../gramps/gen/filters/rules/family/_changedsince.py:47
+#: ../gramps/gen/filters/rules/media/_changedsince.py:45
+#: ../gramps/gen/filters/rules/note/_changedsince.py:47
+#: ../gramps/gen/filters/rules/person/_changedsince.py:47
+#: ../gramps/gen/filters/rules/place/_changedsince.py:47
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:47
+#: ../gramps/gen/filters/rules/source/_changedsince.py:47
+msgid "but before:"
+msgstr "αλλά πριν:"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:47
+msgid "Citations changed after <date time>"
+msgstr "Παραπομπές που τροποποιήθηκαν μετά την <ημερομηνία>"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:49
+msgid ""
+"Matches citation records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Αντιστοιχίζει τις παραπομπές που τροποποιήθηκαν μετά από μια συγκεκριμένη "
+"ημερομηνία (εεεε-μμ-ηη ωω:λλ:δδ) ή μέσα σε μια περίοδο, εφόσον έχει οριστεί "
+"και δεύτερη ημερομηνία."
+
+#: ../gramps/gen/filters/rules/citation/_citationprivate.py:44
+msgid "Citations marked private"
+msgstr "Παραπομπές με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/citation/_citationprivate.py:45
+msgid "Matches citations that are indicated as private"
+msgstr "Αντισοτιχίζει παραπομπές με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:46
+#, fuzzy
+msgid "Citation attribute:"
+msgstr "Χαρακτηριστικά μέσων"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:46
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:53
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:46
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:46
+msgid "Value:"
+msgstr "Τιμή:"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:47
+#, fuzzy
+msgid "Citations with the attribute <attribute>"
+msgstr "Συμβάντα με ένα <χαρακτηριστικό>"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:48
+#, fuzzy
+msgid "Matches citations with the attribute of a particular value"
+msgstr ""
+"Αντιστοιχίζει τα αντικείμενα μέσων που έχουν ένα χαρακτηριστικό με "
+"συγκεκριμένη τιμή"
+
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:45
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:44
+#: ../gramps/gui/editors/filtereditor.py:622
+msgid "Confidence level:"
+msgstr "Βαθμός αξιοπιστίας:"
+
+#: ../gramps/gen/filters/rules/citation/_hasgallery.py:46
+msgid "Citations with <count> media"
+msgstr "Παραπομπές με <αριθμό> μέσων"
+
+#: ../gramps/gen/filters/rules/citation/_hasgallery.py:47
+msgid "Matches citations with a certain number of items in the gallery"
+msgstr ""
+"Αντιστοιχίζει παραπομπές με συγκεκριμένο αριθμό αντικειμένων στη συλλογή"
+
+#: ../gramps/gen/filters/rules/citation/_hasidof.py:47
+msgid "Citation with <Id>"
+msgstr "Παραπομπή με <ΑΑ>"
+
+#: ../gramps/gen/filters/rules/citation/_hasidof.py:48
+msgid "Matches a citation with a specified Gramps ID"
+msgstr ""
+"Αντιστοιχίζει μια παραπομπή με συγκεκριμένο αναγνωριστικό αριθμό Gramps"
+
+#: ../gramps/gen/filters/rules/citation/_hasnote.py:47
+msgid "Citations having <count> notes"
+msgstr "Παραπομπές με <αριθμό> σημειώσεων"
+
+#: ../gramps/gen/filters/rules/citation/_hasnote.py:48
+msgid "Matches citations having a certain number of notes"
+msgstr "Αντιστοιχίζει παραπομπές που έχουν συγκεκριμένο αριθμό σημειώσεων"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotematchingsubstringof.py:44
+msgid "Citations having notes containing <substring>"
+msgstr "Παραπομπές στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotematchingsubstringof.py:46
+msgid "Matches citations whose notes contain text matching a substring"
+msgstr ""
+"Αντιστοιχίζει παραπομπές στις σημειώσεις των οποίων περιέχεται μια σειρά-"
+"χαρακτήρων"
+
+#: ../gramps/gen/filters/rules/citation/_hasnoteregexp.py:42
+#, fuzzy
+msgid "Citations having notes containing <text>"
+msgstr "Παραπομπές στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnoteregexp.py:44
+msgid ""
+"Matches citations whose notes contain text matching a regular expression"
+msgstr ""
+"Αντιστοιχίζει παραπομπές στις σημειώσεις των οποίων περιέχεται κείμενο με "
+"μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:47
+#, fuzzy
+msgid "Citations with a note of type <type>"
+msgstr "Σημειώσεις με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:48
+#, fuzzy
+msgid "Matches citations with a note of the specified type"
+msgstr ""
+"Αντιστοιχίζει μια παραπομπή με συγκεκριμένο αναγνωριστικό αριθμό Gramps"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:49
+#, fuzzy
+#| msgid "Note Filters"
+msgid "Note filters"
+msgstr "Φίλτρα σημειώσεων"
+
+#: ../gramps/gen/filters/rules/citation/_hasreferencecountof.py:44
+msgid "Citations with a reference count of <count>"
+msgstr "Παραπομπές με <αριθμό> αναφορών"
+
+#: ../gramps/gen/filters/rules/citation/_hasreferencecountof.py:45
+msgid "Matches citations with a certain reference count"
+msgstr "Αντιστοιχίζει παραπομπές με συγκεκριμένο αριθμό αναφορών"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/mergedata.glade:847
+#: ../gramps/gui/glade/mergedata.glade:862
+#: ../gramps/gui/glade/mergesource.glade:270
+#: ../gramps/gui/glade/mergesource.glade:285
+msgid "Abbreviation:"
+msgstr "Συντομογραφία:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/editcitation.glade:396
+#: ../gramps/gui/glade/mergedata.glade:816
+#: ../gramps/gui/glade/mergedata.glade:831
+#: ../gramps/gui/glade/mergesource.glade:239
+#: ../gramps/gui/glade/mergesource.glade:254
+#: ../gramps/gui/glade/plugins.glade:206
+msgid "Author:"
+msgstr "Δημιουργός:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/mergedata.glade:878
+#: ../gramps/gui/glade/mergedata.glade:893
+#: ../gramps/gui/glade/mergesource.glade:301
+#: ../gramps/gui/glade/mergesource.glade:316
+msgid "Publication:"
+msgstr "Έκδοση:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:55
+#: ../gramps/gen/filters/rules/place/_hasplace.py:58
+#: ../gramps/gen/filters/rules/place/_hastitle.py:57
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/editplaceref.glade:220
+#: ../gramps/gui/glade/mergedata.glade:785
+#: ../gramps/gui/glade/mergedata.glade:800
+#: ../gramps/gui/glade/mergemedia.glade:208
+#: ../gramps/gui/glade/mergemedia.glade:223
+#: ../gramps/gui/glade/mergeplace.glade:206
+#: ../gramps/gui/glade/mergeplace.glade:221
+#: ../gramps/gui/glade/mergesource.glade:208
+#: ../gramps/gui/glade/mergesource.glade:223
+msgid "Title:"
+msgstr "Τίτλος:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:59
+#: ../gramps/gen/filters/rules/source/_hassource.py:50
+msgid "Sources matching parameters"
+msgstr "Παραπομπές που ταιριάζουν με τις παραμέτρους"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:60
+msgid "Matches citations with a source of a particular value"
+msgstr "Αντιστοιχίζει τις παραπομπές που έχουν πηγή με συγκεκριμένη τιμή"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:61
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:57
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:66
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:62
+msgid "Source filters"
+msgstr "Φίλτρα πηγών"
+
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:55
+#, fuzzy
+msgid "Citation with Source <Id>"
+msgstr "Παραπομπή με <ΑΑ>"
+
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:56
+#, fuzzy
+msgid "Matches a citation with a source with a specified Gramps ID"
+msgstr ""
+"Αντιστοιχίζει μια παραπομπή με συγκεκριμένο αναγνωριστικό αριθμό Gramps"
+
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:61
+#, fuzzy
+msgid "Citations having source notes containing <text>"
+msgstr "Παραπομπές στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:63
+#, fuzzy
+msgid ""
+"Matches citations whose source notes contain a substring or match a regular "
+"expression"
+msgstr ""
+"Αντιστοιχίζει παραπομπές στις σημειώσεις των οποίων περιέχεται κείμενο με "
+"μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:50
+#: ../gramps/gen/filters/rules/event/_hastag.py:50
+#: ../gramps/gen/filters/rules/family/_hastag.py:50
+#: ../gramps/gen/filters/rules/media/_hastag.py:50
+#: ../gramps/gen/filters/rules/note/_hastag.py:50
+#: ../gramps/gen/filters/rules/person/_hastag.py:50
+#: ../gramps/gen/filters/rules/place/_hastag.py:50
+#: ../gramps/gen/filters/rules/repository/_hastag.py:50
+#: ../gramps/gen/filters/rules/source/_hastag.py:50
+#: ../gramps/gui/editors/filtereditor.py:616
+msgid "Tag:"
+msgstr "Ετικέτα:"
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:51
+#, fuzzy
+msgid "Citations with the <tag>"
+msgstr "Σημειώσεις με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:52
+#, fuzzy
+msgid "Matches citations with the particular tag"
+msgstr "Αντιστοιχίζει σημειώσεις με μια συγκεκριμένη ετικέτα"
+
+#: ../gramps/gen/filters/rules/citation/_matchesfilter.py:46
+msgid "Citations matching the <filter>"
+msgstr "Παραπομπές που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/citation/_matchesfilter.py:47
+msgid "Matches citations matched by the specified filter name"
+msgstr "Αντιστοιχίζει παραπομπές που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:52
+#, fuzzy
+msgid "Citations with Volume/Page containing <text>"
+msgstr "Παραπομπές στον Τόμο/Σελίδα των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:54
+msgid "Matches citations whose Volume/Page contains a certain substring"
+msgstr ""
+"Αντιστοιχίζει παραπομπές στον Τόμο/Σελίδα των οποίων περιέχεται η <σειρά-"
+"χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:55
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:52
+#: ../gramps/gui/editors/filtereditor.py:573
+msgid "Repository filter name:"
+msgstr "Όνομα φίλτρου αποθετηρίου:"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:57
+msgid ""
+"Citations with a source with a repository reference matching the <repository "
+"filter>"
+msgstr ""
+"Παραπομπές, οι αναφορές αποθετηρίου των οποίων αντιστοιχούν στο <φίλτρο "
+"αποθετηρίου>"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:61
+msgid ""
+"Matches citations with sources with a repository reference that match a "
+"certain repository filter"
+msgstr ""
+"Αντιστοιχίζει παραπομπές, οι αναφορές αποθετηρίου των οποίων αντιστοιχούν σε "
+"συγκεκριμένο φίλτρο αποθετηρίου"
+
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:58
+msgid "Citations with source matching the <source filter>"
+msgstr "Παραπομπές με πηγές που αντιστοιχούν στο <φίλτρο πηγών>"
+
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:60
+msgid ""
+"Matches citations with sources that match the specified source filter name"
+msgstr "Αντιστοιχίζει παραπομπές με πηγές που αντιστοιχούν στο φίλτρο πηγής"
+
+#: ../gramps/gen/filters/rules/citation/_regexpidof.py:49
+#, fuzzy
+msgid "Citations with Id containing <text>"
+msgstr "Παραπομπές στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/citation/_regexpidof.py:51
+msgid "Matches citations whose Gramps ID matches the regular expression"
+msgstr ""
+"Αντιστοιχίζει παραπομπές, των οποίων ο αναγνωριστικός αριθμός Gramps "
+"αντιστοιχεί σε μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:57
+#, fuzzy
+msgid "Citations with Source Id containing <text>"
+msgstr "Παραπομπές στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:59
+#, fuzzy
+msgid ""
+"Matches citations whose source has a Gramps ID that matches the regular "
+"expression"
+msgstr ""
+"Αντιστοιχίζει παραπομπές, των οποίων ο αναγνωριστικός αριθμός Gramps "
+"αντιστοιχεί σε μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/event/_allevents.py:45
+msgid "Every event"
+msgstr "Όλα τα συμβάντα"
+
+#: ../gramps/gen/filters/rules/event/_allevents.py:46
+msgid "Matches every event in the database"
+msgstr "Αντιστοιχίζει κάθε συμβάν στη βάση δεδομένων"
+
+#: ../gramps/gen/filters/rules/event/_changedsince.py:48
+msgid "Events changed after <date time>"
+msgstr "Συμβάντα που τροποποιήθηκαν μετά την <ημερομηνία>"
+
+#: ../gramps/gen/filters/rules/event/_changedsince.py:50
+msgid ""
+"Matches event records changed after a specified date/time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date/time is given."
+msgstr ""
+"Αντιστοιχίζει τα συμβάντα που τροποποιήθηκαν μετά από μια συγκεκριμένη "
+"ημερομηνία (εεεε-μμ-ηη ωω:λλ:δδ) ή μέσα σε μια περίοδο, εφόσον έχει οριστεί "
+"και δεύτερη ημερομηνία."
+
+#: ../gramps/gen/filters/rules/event/_eventprivate.py:43
+msgid "Events marked private"
+msgstr "Συμβάντα σημειωμένα ως 'προσωπικά'"
+
+#: ../gramps/gen/filters/rules/event/_eventprivate.py:44
+msgid "Matches events that are indicated as private"
+msgstr "Αντιστοιχίζει συμβάντα με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:115
+#: ../gramps/gui/editors/filtereditor.py:589
+msgid "Event attribute:"
+msgstr "Χαρακτηριστικό συμβάντος:"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:46
+msgid "Events with the attribute <attribute>"
+msgstr "Συμβάντα με ένα <χαρακτηριστικό>"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:47
+msgid "Matches events with the event attribute of a particular value"
+msgstr ""
+"Αντιστοιχίζει τα συμβάντα που έχουν ένα χαρακτηριστικό με συγκεκριμένη τιμή"
+
+#: ../gramps/gen/filters/rules/event/_hascitation.py:51
+#, fuzzy
+msgid "Events with the <citation>"
+msgstr "Συμβάν με την <παραπομπή>"
+
+#: ../gramps/gen/filters/rules/event/_hascitation.py:52
+msgid "Matches events with a citation of a particular value"
+msgstr "Αντιστοιχίζει συμβάντα με μια παραπομπή συγκεκριμένου περιεχομένου"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:53
+#: ../gramps/gen/filters/rules/family/_hasevent.py:61
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:59
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/glade/mergeevent.glade:301
+#: ../gramps/gui/glade/mergeevent.glade:316
+msgid "Description:"
+msgstr "Περιγραφή:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:50
+#: ../gramps/gen/filters/rules/event/_hastype.py:55
+#: ../gramps/gen/filters/rules/person/_iswitness.py:55
+#: ../gramps/gui/editors/filtereditor.py:112
+#: ../gramps/gui/editors/filtereditor.py:580
+msgid "Event type:"
+msgstr "Τύπος συμβάντος:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:52
+#: ../gramps/gen/filters/rules/family/_hasevent.py:60
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:58
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/editors/filtereditor.py:546
+#: ../gramps/gui/glade/mergeevent.glade:270
+#: ../gramps/gui/glade/mergeevent.glade:285
+msgid "Place:"
+msgstr "Τόπος:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:58
+msgid "Events with <data>"
+msgstr "Συμβάντα με το <δεδομένο>"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:59
+msgid "Matches events with data of a particular value"
+msgstr "Αντιστοιχίζει τα συμβάντα που έχουν δεδομένα με συγκεκριμένη τιμή"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:48
+#: ../gramps/gui/editors/filtereditor.py:629
+#, fuzzy
+msgid "Day of Week:"
+msgstr "Πρώτη ημέρα της εβδομάδας"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:49
+#, fuzzy
+msgid "Events occurring on a particular day of the week"
+msgstr "Εμφάνιση των συμβάντων σε δεδομένη ημερομηνία"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:50
+#, fuzzy
+msgid "Matches events occurring on a particular day of the week"
+msgstr "Αντιστοιχίζει συμβάντα με μια παραπομπή συγκεκριμένου περιεχομένου"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:54
+#: ../gramps/gen/filters/rules/person/_hasevent.py:60
+#, fuzzy
+msgid "Main Participants:"
+msgstr "Κύριοι συμμετέχοντες"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:56
+#, fuzzy
+#| msgid "Notes matching parameters"
+msgid "Events matching parameters"
+msgstr "Σημειώσεις που ταιριάζουν με τις παραμέτρους"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:57
+#, fuzzy
+#| msgid "Matches Notes with particular parameters"
+msgid "Matches events with particular parameters"
+msgstr "Αντιστοιχίζει σημειώσεις με μια συγκεκριμένες παραμέτρους"
+
+#: ../gramps/gen/filters/rules/event/_hasgallery.py:46
+msgid "Events with <count> media"
+msgstr "Συμβάντα με <αριθμό> μέσων"
+
+#: ../gramps/gen/filters/rules/event/_hasgallery.py:47
+msgid "Matches events with a certain number of items in the gallery"
+msgstr "Αντιστοιχίζει συμβάντα με συγκεκριμένο αριθμό αντικειμένων στη συλλογή"
+
+#: ../gramps/gen/filters/rules/event/_hasidof.py:46
+msgid "Event with <Id>"
+msgstr "  Συμβάν με <ΑΑ>"
+
+#: ../gramps/gen/filters/rules/event/_hasidof.py:47
+msgid "Matches an event with a specified Gramps ID"
+msgstr "Αντιστοιχίζει τα συμβάντα με συγκεκριμένο αναγνωριστικό αριθμό Gramps"
+
+#: ../gramps/gen/filters/rules/event/_hasnote.py:46
+msgid "Events having <count> notes"
+msgstr "Συμβάντα με <αριθμό> σημειώσεων"
+
+#: ../gramps/gen/filters/rules/event/_hasnote.py:47
+msgid "Matches events having a certain number of notes"
+msgstr "Αντιστοιχίζει συμβάντα που έχουν συγκεκριμένο αριθμό σημειώσεων"
+
+#: ../gramps/gen/filters/rules/event/_hasnotematchingsubstringof.py:43
+msgid "Events having notes containing <substring>"
+msgstr "Συμβάντα στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/event/_hasnotematchingsubstringof.py:44
+msgid "Matches events whose notes contain text matching a substring"
+msgstr ""
+"Αντιστοιχίζει συμβάντα στις σημειώσεις των οποίων περιέχεται μια σειρά-"
+"χαρακτήρων"
+
+#: ../gramps/gen/filters/rules/event/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Events having notes containing <text>"
+msgstr "Συμβάντα στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/event/_hasnoteregexp.py:43
+msgid "Matches events whose notes contain text matching a regular expression"
+msgstr ""
+"Αντιστοιχίζει συμβάντα στις σημειώσεις των οποίων περιέχεται κείμενο με μια "
+"κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:47
+#, fuzzy
+msgid "Events with a note of type <type>"
+msgstr "Σημειώσεις με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:48
+#, fuzzy
+#| msgid "Matches events matched by the specified filter name"
+msgid "Matches events with a note of the specified type"
+msgstr "Αντιστοιχίζει συμβάντα που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/event/_hasreferencecountof.py:43
+msgid "Events with a reference count of <count>"
+msgstr "Συμβάντα με <αριθμό> αναφορών"
+
+#: ../gramps/gen/filters/rules/event/_hasreferencecountof.py:44
+msgid "Matches events with a certain reference count"
+msgstr "Αντιστοιχίζει συμβάντα με συγκεκριμένο αριθμό αναφορών"
+
+#: ../gramps/gen/filters/rules/event/_hassourcecount.py:45
+msgid "Events with <count> sources"
+msgstr "Συμβάντα με <αριθμό> πηγών"
+
+#: ../gramps/gen/filters/rules/event/_hassourcecount.py:46
+msgid "Matches events with a certain number of sources connected to it"
+msgstr "Αντιστοιχίζει συμβάντα με συγκεκριμένο αριθμό συνδεδεμένων πηγών"
+
+#: ../gramps/gen/filters/rules/event/_hastag.py:51
+#, fuzzy
+msgid "Events with the <tag>"
+msgstr "Σημειώσεις με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/event/_hastag.py:52
+#, fuzzy
+msgid "Matches events with the particular tag"
+msgstr "Αντιστοιχίζει σημειώσεις με μια συγκεκριμένη ετικέτα"
+
+#: ../gramps/gen/filters/rules/event/_hastype.py:56
+msgid "Events with the particular type"
+msgstr "Συμβάντα συγκεκριμένου τύπου"
+
+#: ../gramps/gen/filters/rules/event/_hastype.py:57
+msgid "Matches events with the particular type "
+msgstr "Αντιστοιχίζει συμβάντα συγκεκριμένου τύπου"
+
+#: ../gramps/gen/filters/rules/event/_matchesfilter.py:45
+msgid "Events matching the <filter>"
+msgstr "Συμβάντα που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/event/_matchesfilter.py:46
+msgid "Matches events matched by the specified filter name"
+msgstr "Αντιστοιχίζει συμβάντα που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:59
+#: ../gramps/gui/editors/filtereditor.py:612
+msgid "Include Family events:"
+msgstr "Να συμπεριληφθούν τα οικογενειακά συμβάντα:"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:59
+#: ../gramps/gui/editors/filtereditor.py:565
+msgid "Person filter name:"
+msgstr "Όνομα φίλτρου ατόμου:"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:60
+msgid "Events of persons matching the <person filter>"
+msgstr "Συμβάντα ατόμων που αντιστοιχούν στο <φίλτρο ατόμου>"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:62
+msgid "Matches events of persons matched by the specified person filter name"
+msgstr "Αντιστοιχίζει συμβάντα ατόμων που αντιστοιχούν στο φίλτρο ατόμου"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:58
+#: ../gramps/gui/editors/filtereditor.py:575
+#, fuzzy
+msgid "Place filter name:"
+msgstr "Όνομα φίλτρου πηγής:"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:59
+#, fuzzy
+msgid "Events of places matching the <place filter>"
+msgstr "Συμβάντα ατόμων που αντιστοιχούν στο <φίλτρο ατόμου>"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:61
+#, fuzzy
+msgid ""
+"Matches events that occurred at places that match the specified place filter "
+"name"
+msgstr "Αντιστοιχίζει συμβάντα με πηγές που αντιστοιχούν στο φίλτρο πηγής"
+
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:46
+msgid "Events with at least one direct source >= <confidence level>"
+msgstr ""
+"Συμβάντα με τουλάχιστον μια άμεση πηγή μεγαλύτερου ή ίσου <βαθμού "
+"αξιοπιστίας>"
+
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:48
+msgid "Matches events with at least one direct source with confidence level(s)"
+msgstr ""
+"Αντιστοιχίζει συμβάντα με τουλάχιστον μια άμεση πηγή με επίπεδα αξιοπιστίας"
+
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:50
+msgid "Events with source matching the <source filter>"
+msgstr "Συμβάντα με πηγές που αντιστοιχούν στο <φίλτρο πηγών>"
+
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:52
+msgid "Matches events with sources that match the specified source filter name"
+msgstr "Αντιστοιχίζει συμβάντα με πηγές που αντιστοιχούν στο φίλτρο πηγής"
+
+#: ../gramps/gen/filters/rules/event/_regexpidof.py:48
+#, fuzzy
+msgid "Events with Id containing <text>"
+msgstr "Συμβάντα στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/event/_regexpidof.py:49
+msgid "Matches events whose Gramps ID matches the regular expression"
+msgstr ""
+"Αντιστοιχίζει συμβάντα των οποίων ο αναγνωριστικός αριθμός Gramps "
+"αντιστοιχεί σε μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/family/_allfamilies.py:45
+#: ../gramps/gen/plug/report/utils.py:413
+msgid "Every family"
+msgstr "Όλες οι οικογένειες"
+
+#: ../gramps/gen/filters/rules/family/_allfamilies.py:46
+msgid "Matches every family in the database"
+msgstr "Αντιστοιχίζει κάθε οικογένεια στη βάση δεδομένων"
+
+#: ../gramps/gen/filters/rules/family/_changedsince.py:48
+msgid "Families changed after <date time>"
+msgstr "Οικογένειες που τροποποιήθηκαν μετά την <ημερομηνία>"
+
+#: ../gramps/gen/filters/rules/family/_changedsince.py:50
+msgid ""
+"Matches family records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Αντιστοιχίζει τις οικογένειες που τροποποιήθηκαν μετά από μια συγκεκριμένη "
+"ημερομηνία (εεεε-μμ-ηη ωω:λλ:δδ) ή μέσα σε μια περίοδο, εφόσον έχει οριστεί "
+"και δεύτερη ημερομηνία."
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:53
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:53
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:53
+msgid "Person ID:"
+msgstr "ΑΑ ατόμου:"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:54
+#, fuzzy
+msgid "Families having child with Id containing <text>"
+msgstr "Οικογένειες στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:55
+msgid "Matches families where child has a specified Gramps ID"
+msgstr ""
+"Αντιστοιχίζει οικογένειες των οποίων το τέκνο έχει συγκεκριμένο "
+"αναγνωριστικό αριθμό Gramps"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:56
+#: ../gramps/gen/filters/rules/family/_hastwins.py:57
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:58
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:57
+msgid "Child filters"
+msgstr "Φίλτρα τέκνων"
+
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:54
+msgid "Families with child with the <name>"
+msgstr "Οικογένειες των οποίων το τέκνο έχει το <όνομα>"
+
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:55
+msgid "Matches families where child has a specified (partial) name"
+msgstr ""
+"Αντιστοιχίζει οικογένειες των οποίων το τέκνο έχει συγκεκριμένο (μερικό) "
+"όνομα"
+
+#: ../gramps/gen/filters/rules/family/_familyprivate.py:43
+msgid "Families marked private"
+msgstr "Οικογένειες με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/family/_familyprivate.py:44
+msgid "Matches families that are indicated as private"
+msgstr "Αντιστοιχίζει άτομα με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:54
+#, fuzzy
+msgid "Families having father with Id containing <text>"
+msgstr "Οικογένειες στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:55
+msgid "Matches families whose father has a specified Gramps ID"
+msgstr ""
+"Αντιστοιχίζει οικογένειες των οποίων ο πατέρας έχει συγκεκριμένο "
+"αναγνωριστικό αριθμό Gramps"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:55
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:58
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:55
+msgid "Father filters"
+msgstr "Φίλτρα οικογενειών"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:53
+msgid "Families with father with the <name>"
+msgstr "Οικογένειες των οποίων ο πατέρας έχει το <όνομα>"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:54
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:54
+msgid "Matches families whose father has a specified (partial) name"
+msgstr ""
+"Αντιστοιχίζει οικογένειες των οποίων ο πατέρας έχει συγκεκριμένο (μερικό) "
+"όνομα"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:53
+#: ../gramps/gui/editors/filtereditor.py:114
+#: ../gramps/gui/editors/filtereditor.py:587
+msgid "Family attribute:"
+msgstr "Χαρακτηριστικό οικογενειακό:"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:46
+msgid "Families with the family <attribute>"
+msgstr "Οικογένειες με ένα οικογενειακό <χαρακτηριστικό>"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:48
+msgid "Matches families with the family attribute of a particular value"
+msgstr ""
+"Αντιστοιχίζει τις οικογένειες που έχουν ένα οικογενειακό <χαρακτηριστικό> με "
+"συγκεκριμένη τιμή"
+
+#: ../gramps/gen/filters/rules/family/_hascitation.py:51
+#, fuzzy
+msgid "Families with the <citation>"
+msgstr "Οικογένεια με την <παραπομπή>"
+
+#: ../gramps/gen/filters/rules/family/_hascitation.py:52
+msgid "Matches families with a citation of a particular value"
+msgstr "Αντιστοιχίζει οικογένειες με μια παραπομπή συγκεκριμένου περιεχομένου"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:58
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/editors/filtereditor.py:111
+#: ../gramps/gui/editors/filtereditor.py:582
+msgid "Family event:"
+msgstr "Οικογενειακό συμβάν:"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:62
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:95
+#: ../gramps/gui/selectors/selectevent.py:67
+#: ../gramps/plugins/gramplet/events.py:108
+#: ../gramps/plugins/view/eventview.py:88
+msgid "Main Participants"
+msgstr "Κύριοι συμμετέχοντες"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:64
+msgid "Families with the <event>"
+msgstr "Οικογένεια με το <συμβάν>"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:65
+msgid "Matches families with an event of a particular value"
+msgstr ""
+"Αντιστοιχίζει τις οικογένειες που έχουν ένα συμβάν με συγκεκριμένη τιμή"
+
+#: ../gramps/gen/filters/rules/family/_hasgallery.py:46
+msgid "Families with <count> media"
+msgstr "Οικογένειες με <αριθμό> μέσων"
+
+#: ../gramps/gen/filters/rules/family/_hasgallery.py:47
+msgid "Matches families with a certain number of items in the gallery"
+msgstr ""
+"Αντιστοιχίζει οικογένειες με συγκεκριμένο αριθμό αντικειμένων στη συλλογή"
+
+#: ../gramps/gen/filters/rules/family/_hasidof.py:46
+msgid "Family with <Id>"
+msgstr "Οικογένεια με <ΑΑ>"
+
+#: ../gramps/gen/filters/rules/family/_hasidof.py:47
+msgid "Matches a family with a specified Gramps ID"
+msgstr "Αντιστοιχίζει τις οικογένειες με συγκεκριμένο ΑΑ Gramps"
+
+#: ../gramps/gen/filters/rules/family/_haslds.py:49
+msgid "Families with <count> LDS events"
+msgstr "Οικογένειες με <αριθμό> συμβάντα LDS"
+
+#: ../gramps/gen/filters/rules/family/_haslds.py:50
+msgid "Matches families with a certain number of LDS events"
+msgstr "Αντιστοιχίζει οικογένειες με συγκεκριμένο αριθμό συμβάντων LDS"
+
+#: ../gramps/gen/filters/rules/family/_hasnote.py:46
+msgid "Families having <count> notes"
+msgstr "Οικογένειες με <αριθμό> σημειώσεων"
+
+#: ../gramps/gen/filters/rules/family/_hasnote.py:47
+msgid "Matches families having a certain number notes"
+msgstr "Αντιστοιχίζει οικογένειες που έχουν συγκεκριμένο αριθμό σημειώσεων"
+
+#: ../gramps/gen/filters/rules/family/_hasnotematchingsubstringof.py:43
+msgid "Families having notes containing <substring>"
+msgstr "Οικογένειες στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/family/_hasnotematchingsubstringof.py:44
+msgid "Matches families whose notes contain text matching a substring"
+msgstr ""
+"Αντιστοιχίζει οικογένειες στις σημειώσεις των οποίων περιέχεται μια σειρά-"
+"χαρακτήρων"
+
+#: ../gramps/gen/filters/rules/family/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Families having notes containing <text>"
+msgstr "Οικογένειες στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/family/_hasnoteregexp.py:43
+msgid "Matches families whose notes contain text matching a regular expression"
+msgstr ""
+"Αντιστοιχίζει οικογένειες στις σημειώσεις των οποίων περιέχεται κείμενο με "
+"μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:47
+#, fuzzy
+#| msgid "Families with father with the <name>"
+msgid "Families with a note of type <type>"
+msgstr "Οικογένειες των οποίων ο πατέρας έχει το <όνομα>"
+
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:48
+#, fuzzy
+#| msgid "Matches families matched by the specified filter name"
+msgid "Matches families with a note of the specified type"
+msgstr "Αντιστοιχίζει οικογένειες που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/family/_hasreferencecountof.py:43
+msgid "Families with a reference count of <count>"
+msgstr "Οικογένειες με <αριθμό> αναφορών"
+
+#: ../gramps/gen/filters/rules/family/_hasreferencecountof.py:44
+msgid "Matches family objects with a certain reference count"
+msgstr "Αντιστοιχίζει οικογένειες με συγκεκριμένο αριθμό αναφορών"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:55
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:57
+#: ../gramps/gui/editors/filtereditor.py:117
+#: ../gramps/gui/editors/filtereditor.py:593
+msgid "Relationship type:"
+msgstr "Τύπος σχέσης:"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:56
+msgid "Families with the relationship type"
+msgstr "Οικογένειες με τύπο συγγένειας"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:57
+msgid "Matches families with the relationship type of a particular value"
+msgstr "Αντιστοιχίζει οικογένειες με συγκεκριμένο τύπο συγγένειας"
+
+#: ../gramps/gen/filters/rules/family/_hassourcecount.py:46
+msgid "Families with <count> sources"
+msgstr "Οικογένειες με <αριθμό> πηγών"
+
+#: ../gramps/gen/filters/rules/family/_hassourcecount.py:47
+msgid "Matches families with a certain number of sources connected to it"
+msgstr "Αντιστοιχίζει οικογένειες με συγκεκριμένο αριθμό συνδεδεμένων πηγών"
+
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:47
+msgid "Families with the <source>"
+msgstr "Οικογένειες με την <πηγή>"
+
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:49
+msgid "Matches families who have a particular source"
+msgstr "Αντιστοιχίζει οικογένειες που έχουν μια συγκεκριμένη πηγή"
+
+#: ../gramps/gen/filters/rules/family/_hastag.py:51
+msgid "Families with the <tag>"
+msgstr "Οικογένειες με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/family/_hastag.py:52
+msgid "Matches families with the particular tag"
+msgstr "Αντιστοιχίζει οικογένειες με μια συγκεκριμένη ετικέτα"
+
+#: ../gramps/gen/filters/rules/family/_hastwins.py:55
+msgid "Families with twins"
+msgstr "Οικογένειες με δίδυμα"
+
+#: ../gramps/gen/filters/rules/family/_hastwins.py:56
+msgid "Matches families with twins"
+msgstr "Αντιστοιχίζει οικογένειες με δίδυμα"
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:62
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:62
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:55
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:61
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:56
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:57
+#: ../gramps/gui/editors/filtereditor.py:606
+msgid "Inclusive:"
+msgstr "Όλων συμπεριλαμβανομένων:"
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:63
+#, fuzzy
+msgid "Ancestor families of <family>"
+msgstr "Πρόγονοι του <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:65
+#, fuzzy
+msgid "Matches ancestor families of the specified family"
+msgstr "Αντιστοιχίζει οικογένειες που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:54
+msgid "Bookmarked families"
+msgstr "Οικογένειες με σελιδοδείκτη"
+
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:56
+msgid "Matches the families on the bookmark list"
+msgstr "Αντιστοιχίζει τις οικογένειες του καταλόγου σελιδοδεικτών"
+
+# ΓΕΝΙΚΗ! ίσως:
+# %s: οικογένειες απογόνων του(της)
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:63
+#, fuzzy
+msgid "Descendant families of <family>"
+msgstr "Οικογένειες απογόνων του(ης) %s"
+
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:65
+#, fuzzy
+msgid "Matches descendant families of the specified family"
+msgstr "Αντιστοιχίζει όλους τους απογόνους ενός συγκεκριμένου ατόμου"
+
+#: ../gramps/gen/filters/rules/family/_matchesfilter.py:45
+msgid "Families matching the <filter>"
+msgstr "Οικογένειες που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/family/_matchesfilter.py:46
+msgid "Matches families matched by the specified filter name"
+msgstr "Αντιστοιχίζει οικογένειες που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:45
+msgid "Families with at least one direct source >= <confidence level>"
+msgstr ""
+"Οικογένειες με τουλάχιστον μια άμεση πηγή μεγαλύτερου ή ίσου <βαθμού "
+"αξιοπιστίας>"
+
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:47
+msgid ""
+"Matches families with at least one direct source with confidence level(s)"
+msgstr ""
+"Αντιστοιχίζει οικογένειες με τουλάχιστον μια άμεση πηγή με επίπεδα "
+"αξιοπιστίας"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:54
+#, fuzzy
+msgid "Families having mother with Id containing <text>"
+msgstr "Οικογένειες στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:55
+msgid "Matches families whose mother has a specified Gramps ID"
+msgstr ""
+"Αντιστοιχίζει οικογένειες των οποίων η μητέρα έχει συγκεκριμένο "
+"αναγνωριστικό αριθμό Gramps"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:55
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:58
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:55
+msgid "Mother filters"
+msgstr "Φίλτρα μητέρας"
+
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:53
+msgid "Families with mother with the <name>"
+msgstr "Οικογένειες των οποίων η μητέρα έχει το <όνομα>"
+
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:54
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:54
+msgid "Matches families whose mother has a specified (partial) name"
+msgstr ""
+"Αντιστοιχίζει οικογένειες των οποίων η μητέρα έχει συγκεκριμένο (μερικό) "
+"όνομα"
+
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:53
+msgid "Families with child matching the <regex_name>"
+msgstr ""
+"Οικογένειες των οποίων ένα τέκνο αντιστοιχίζεται με συγκεκριμένη κανονική "
+"έκφραση"
+
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:55
+msgid ""
+"Matches families where some child has a name that matches a specified "
+"regular expression"
+msgstr ""
+"Αντιστοιχίζει οικογένειες των οποίων κάποιο τέκνο ταιριάζει με συγκεκριμένη "
+"κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:53
+msgid "Families with father matching the <regex_name>"
+msgstr ""
+"Οικογένειες των οποίων ο πατέρας αντιστοιχίζεται με το <όνομα_κανονικής "
+"έκφρασης>"
+
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:55
+msgid ""
+"Matches families whose father has a name matching a specified regular "
+"expression"
+msgstr ""
+"Αντιστοιχίζει οικογένειες των οποίων ο πατέρας ταιριάζει με συγκεκριμένη "
+"κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/family/_regexpidof.py:48
+#, fuzzy
+msgid "Families with Id containing <text>"
+msgstr "Οικογένεια με το <συμβάν>"
+
+#: ../gramps/gen/filters/rules/family/_regexpidof.py:50
+msgid "Matches families whose Gramps ID matches the regular expression"
+msgstr ""
+"Αντιστοιχίζει οικογένειες των οποίων ο αναγνωριστικός αριθμός Gramps "
+"αντιστοιχεί σε μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:53
+msgid "Families with mother matching the <regex_name>"
+msgstr ""
+"Οικογένειες των οποίων η μητέρα αντιστοιχίζεται με το <όνομα_κανονικής "
+"έκφρασης>"
+
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:55
+msgid ""
+"Matches families whose mother has a name matching a specified regular "
+"expression"
+msgstr ""
+"Αντιστοιχίζει οικογένειες των οποίων η μητέρα ταιριάζει με συγκεκριμένη "
+"κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:53
+msgid "Families with any child matching the <name>"
+msgstr "Οικογένειες των οποίων ένα τέκνο αντιστοιχεί στο <όνομα>"
+
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:55
+msgid "Matches families where any child has a specified (partial) name"
+msgstr ""
+"Αντιστοιχίζει οικογένειες των οποίων ένα τέκνο έχει συγκεκριμένο (μερικό) "
+"όνομα"
+
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:53
+msgid "Families with father matching the <name>"
+msgstr "Οικογένειες των οποίων ο πατέρας αντιστοιχεί στο <όνομα>"
+
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:53
+msgid "Families with mother matching the <name>"
+msgstr "Οικογένειες των οποίων η μητέρα αντιστοιχεί στο <όνομα>"
+
+#: ../gramps/gen/filters/rules/media/_allmedia.py:45
+msgid "Every media object"
+msgstr "Όλα τα αντικείμενα μέσων"
+
+#: ../gramps/gen/filters/rules/media/_allmedia.py:46
+msgid "Matches every media object in the database"
+msgstr "Αντιστοιχίζει όλα τα αντικείμενα μέσων της βάσης δεδομένων"
+
+#: ../gramps/gen/filters/rules/media/_changedsince.py:46
+msgid "Media objects changed after <date time>"
+msgstr "Αντικείμενα μέσων που τροποποιήθηκαν μετά την <ημερομηνία>"
+
+#: ../gramps/gen/filters/rules/media/_changedsince.py:48
+msgid ""
+"Matches media objects changed after a specified date:time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date:time is given."
+msgstr ""
+"Αντιστοιχίζει τα αντικείμενα μέσων που τροποποιήθηκαν μετά από μια "
+"συγκεκριμένη ημερομηνία (εεεε-μμ-ηη ωω:λλ:δδ) ή μέσα σε μια περίοδο, εφόσον "
+"έχει οριστεί και δεύτερη ημερομηνία."
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:116
+#: ../gramps/gui/editors/filtereditor.py:591
+msgid "Media attribute:"
+msgstr "Χαρακτηριστικό μέσου:"
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:46
+msgid "Media objects with the attribute <attribute>"
+msgstr "Αντικείμενα μέσων με το <χαρακτηριστικό>"
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:47
+msgid "Matches media objects with the attribute of a particular value"
+msgstr ""
+"Αντιστοιχίζει τα αντικείμενα μέσων που έχουν ένα χαρακτηριστικό με "
+"συγκεκριμένη τιμή"
+
+#: ../gramps/gen/filters/rules/media/_hascitation.py:50
+msgid "Media with the <citation>"
+msgstr "Μέσα με την <παραπομπή>"
+
+#: ../gramps/gen/filters/rules/media/_hascitation.py:51
+msgid "Matches media with a citation of a particular value"
+msgstr ""
+"Αντιστοιχίζει αντικείμενα μέσων με μια παραπομπή συγκεκριμένου περιεχομένου"
+
+#: ../gramps/gen/filters/rules/media/_hasidof.py:46
+msgid "Media object with <Id>"
+msgstr "Αντικείμενο μέσων με <ΑΑ>"
+
+#: ../gramps/gen/filters/rules/media/_hasidof.py:47
+msgid "Matches a media object with a specified Gramps ID"
+msgstr ""
+"Αντιστοιχίζει ένα αντικείμενο μέσων με συγκεκριμένο αναγνωριστικό αριθμό "
+"Gramps"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:56
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:56
+#: ../gramps/gui/glade/editmediaref.glade:523
+#: ../gramps/gui/glade/editplace.glade:368
+#: ../gramps/gui/glade/editplaceref.glade:337
+#: ../gramps/gui/glade/mergeevent.glade:208
+#: ../gramps/gui/glade/mergeevent.glade:223
+#: ../gramps/gui/glade/mergenote.glade:239
+#: ../gramps/gui/glade/mergenote.glade:254
+#: ../gramps/gui/glade/mergeplace.glade:486
+#: ../gramps/gui/glade/mergeplace.glade:503
+#: ../gramps/gui/glade/mergerepository.glade:239
+#: ../gramps/gui/glade/mergerepository.glade:254
+msgid "Type:"
+msgstr "Τύπος:"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:57
+#: ../gramps/gui/glade/mergemedia.glade:239
+#: ../gramps/gui/glade/mergemedia.glade:254 ../gramps/gui/viewmanager.py:1804
+msgid "Path:"
+msgstr "Διαδρομή:"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:60
+msgid "Media objects matching parameters"
+msgstr "Αντικείμενα μέσων με συγκεκριμένες παραμέτρους"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:61
+msgid "Matches media objects with particular parameters"
+msgstr "Αντιστοιχίζει τα αντικείμενα μέσων που έχουν συγκεκριμένες παραμέτρους"
+
+#: ../gramps/gen/filters/rules/media/_hasnotematchingsubstringof.py:43
+msgid "Media objects having notes containing <substring>"
+msgstr ""
+"Αντικείμενα μέσων στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/media/_hasnotematchingsubstringof.py:45
+msgid "Matches media objects whose notes contain text matching a substring"
+msgstr ""
+"Αντιστοιχίζει αντικείμενα μέσων, στις σημειώσεις των οποίων περιέχεται η "
+"<σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/media/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Media objects having notes containing <text>"
+msgstr ""
+"Αντικείμενα μέσων στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/media/_hasnoteregexp.py:43
+msgid ""
+"Matches media objects whose notes contain text matching a regular expression"
+msgstr ""
+"Αντιστοιχίζει αντικείμενα μέσων, στις σημειώσεις των οποίων περιέχεται "
+"κείμενο με μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/media/_hasreferencecountof.py:43
+msgid "Media objects with a reference count of <count>"
+msgstr "Αντικείμενα μέσων με <αριθμό> αναφορών"
+
+#: ../gramps/gen/filters/rules/media/_hasreferencecountof.py:44
+msgid "Matches media objects with a certain reference count"
+msgstr "Αντιστοιχίζει αντικείμενα μέσων με συγκεκριμένο αριθμό αναφορών"
+
+#: ../gramps/gen/filters/rules/media/_hassourcecount.py:46
+msgid "Media with <count> sources"
+msgstr "Μέσα με <αριθμό> πηγών"
+
+#: ../gramps/gen/filters/rules/media/_hassourcecount.py:47
+msgid "Matches media with a certain number of sources connected to it"
+msgstr "Αντιστοιχίζει μέσα με συγκεκριμένο αριθμό συνδεδεμένων πηγών"
+
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:47
+msgid "Media with the <source>"
+msgstr "Μέσα με την <πηγή>"
+
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:49
+msgid "Matches media who have a particular source"
+msgstr "Αντιστοιχίζει μέσα που έχουν μια συγκεκριμένη πηγή"
+
+#: ../gramps/gen/filters/rules/media/_hastag.py:51
+msgid "Media objects with the <tag>"
+msgstr "Αντικείμενα μέσων με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/media/_hastag.py:52
+msgid "Matches media objects with the particular tag"
+msgstr "Αντιστοιχίζει τα αντικείμενα μέσων με τη συγκεκριμένη ετικέτα"
+
+#: ../gramps/gen/filters/rules/media/_matchesfilter.py:45
+msgid "Media objects matching the <filter>"
+msgstr "Αντικείμενα μέσων που ταιριάζουν με το <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/media/_matchesfilter.py:46
+msgid "Matches media objects matched by the specified filter name"
+msgstr ""
+"Αντιστοιχίζει αντικείμενα μέσων που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:45
+msgid "Media with a direct source >= <confidence level>"
+msgstr ""
+"Μέσα με τουλάχιστον μια άμεση πηγή μεγαλύτερου ή ίσου <βαθμού αξιοπιστίας>"
+
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:47
+msgid "Matches media with at least one direct source with confidence level(s)"
+msgstr ""
+"Αντιστοιχίζει αντικείμενα μέσων με τουλάχιστον μια άμεση πηγή με επίπεδο "
+"αξιοπιστίας"
+
+#: ../gramps/gen/filters/rules/media/_mediaprivate.py:43
+msgid "Media objects marked private"
+msgstr "Αντικείμενα μέσων με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/media/_mediaprivate.py:44
+msgid "Matches Media objects that are indicated as private"
+msgstr "Αντιστοιχίζει τα αντικείμενα μέσων με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/media/_regexpidof.py:48
+#, fuzzy
+msgid "Media objects with Id containing <text>"
+msgstr "Αντικείμενα μέσων με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/media/_regexpidof.py:50
+msgid "Matches media objects whose Gramps ID matches the regular expression"
+msgstr ""
+"Αντιστοιχίζει αντικείμενα μέσων, των οποίων ο αναγνωριστικός αριθμός Gramps "
+"αντιστοιχεί σε μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/note/_allnotes.py:45
+msgid "Every note"
+msgstr "Όλες οι σημειώσεις"
+
+#: ../gramps/gen/filters/rules/note/_allnotes.py:46
+msgid "Matches every note in the database"
+msgstr "Αντιστοιχίζει κάθε σημείωση στη βάση δεδομένων"
+
+#: ../gramps/gen/filters/rules/note/_changedsince.py:48
+msgid "Notes changed after <date time>"
+msgstr "Σημειώσεις που τροποποιήθηκαν μετά την <ημερομηνία>"
+
+#: ../gramps/gen/filters/rules/note/_changedsince.py:50
+msgid ""
+"Matches note records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Αντιστοιχίζει τις σημειώσεις που τροποποιήθηκαν μετά από μια συγκεκριμένη "
+"ημερομηνία (εεεε-μμ-ηη ωω:λλ:δδ) ή μέσα σε μια περίοδο, εφόσον έχει οριστεί "
+"και δεύτερη ημερομηνία."
+
+#: ../gramps/gen/filters/rules/note/_hasidof.py:46
+msgid "Note with <Id>"
+msgstr "Σημείωση με <ΑΑ> "
+
+#: ../gramps/gen/filters/rules/note/_hasidof.py:47
+msgid "Matches a note with a specified Gramps ID"
+msgstr "Αντιστοιχίζει μια σημείωση με συγκεκριμένο αναγνωριστικό αριθμό Gramps"
+
+#: ../gramps/gen/filters/rules/note/_hasnote.py:59
+msgid "Notes matching parameters"
+msgstr "Σημειώσεις που ταιριάζουν με τις παραμέτρους"
+
+#: ../gramps/gen/filters/rules/note/_hasnote.py:60
+msgid "Matches Notes with particular parameters"
+msgstr "Αντιστοιχίζει σημειώσεις με μια συγκεκριμένες παραμέτρους"
+
+#: ../gramps/gen/filters/rules/note/_hasreferencecountof.py:43
+msgid "Notes with a reference count of <count>"
+msgstr "Σημειώσεις με <αριθμό> αναφορών"
+
+#: ../gramps/gen/filters/rules/note/_hasreferencecountof.py:44
+msgid "Matches notes with a certain reference count"
+msgstr "Αντιστοιχίζει σημειώσεις με συγκεκριμένο αριθμό αναφορών"
+
+#: ../gramps/gen/filters/rules/note/_hastag.py:51
+msgid "Notes with the <tag>"
+msgstr "Σημειώσεις με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/note/_hastag.py:52
+msgid "Matches notes with the particular tag"
+msgstr "Αντιστοιχίζει σημειώσεις με μια συγκεκριμένη ετικέτα"
+
+#: ../gramps/gen/filters/rules/note/_hastype.py:56
+msgid "Notes with the particular type"
+msgstr "Σημειώσεις συγκεκριμένου τύπου"
+
+#: ../gramps/gen/filters/rules/note/_matchesfilter.py:45
+msgid "Notes matching the <filter>"
+msgstr "Σημειώσεις που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/note/_matchesfilter.py:46
+msgid "Matches notes matched by the specified filter name"
+msgstr "Αντιστοιχίζει σημειώσεις που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:52
+#, fuzzy
+msgid "Notes containing <text>"
+msgstr "Σημειώσεις στις οποίες περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:54
+#, fuzzy
+msgid "Matches notes that contain a substring or match a regular expression"
+msgstr "Αντιστοιχίζει σημειώσεις στις οποίες περιέχεται μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:53
+msgid "Notes containing <substring>"
+msgstr "Σημειώσεις στις οποίες περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:54
+msgid "Matches notes that contain text which matches a substring"
+msgstr "Αντιστοιχίζει σημειώσεις στις οποίες περιέχεται μια σειρά-χαρακτήρων"
+
+#: ../gramps/gen/filters/rules/note/_noteprivate.py:43
+msgid "Notes marked private"
+msgstr "Σημειώσεις με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/note/_noteprivate.py:44
+msgid "Matches notes that are indicated as private"
+msgstr "Αντιστοιχίζει σημειώσεις με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/note/_regexpidof.py:48
+#, fuzzy
+msgid "Notes with Id containing <text>"
+msgstr "Σημειώσεις στις οποίες περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/note/_regexpidof.py:49
+msgid "Matches notes whose Gramps ID matches the regular expression"
+msgstr ""
+"Αντιστοιχίζει σημειώσεις, των οποίων ο αναγνωριστικός αριθμός Gramps "
+"αντιστοιχεί σε μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/person/_changedsince.py:48
+msgid "Persons changed after <date time>"
+msgstr "Άτομα που τροποποιήθηκαν μετά την <ημερομηνία>"
+
+#: ../gramps/gen/filters/rules/person/_changedsince.py:50
+msgid ""
+"Matches person records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Αντιστοιχίζει τα άτομα που τροποποιήθηκαν μετά από μια συγκεκριμένη "
+"ημερομηνία (εεεε-μμ-ηη ωω:λλ:δδ) ή μέσα σε μια περίοδο, εφόσον έχει οριστεί "
+"και δεύτερη ημερομηνία."
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:149
+msgid "Relationship path between <person> and people matching <filter>"
+msgstr ""
+"Διαδρομή συγγενείας μεταξύ <ατόμου> και ατόμων που ταιριάζουν με το <φίλτρο> "
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:150
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:57
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:58
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:63
+msgid "Relationship filters"
+msgstr "Φίλτρα συγγενειών"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:152
+msgid ""
+"Searches over the database starting from a specified person and returns "
+"everyone between that person and a set of target people specified with a "
+"filter.  This produces a set of relationship paths (including by marriage) "
+"between the specified person and the target people.  Each path is not "
+"necessarily the shortest path."
+msgstr ""
+"Έρευνα της βάσης δεδομένων ξεκινώντας από ένα συγκεκριμένο άτομο ώστε να "
+"εντοπιστούν όλα τα άτομα μεταξύ αυτού και μιας ομάδας ατόμων που ορίζονται "
+"από το φίλτρο. Δημιουργία των συγγενικών σχέσεων (συμπεριλαμβανομένων των "
+"γάμων) μεταξύ του συγκεκριμένου ατόμου και της ομάδας στόχου. Η κάθε "
+"διαδρομή δεν είναι απαραίτητα και η πλέον σύντομη."
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:171
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:184
+msgid "Finding relationship paths"
+msgstr "Εύρεση συγγενικών διαδρομών"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:172
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:72
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:79
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:69
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:68
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:79
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:69
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:68
+msgid "Retrieving all sub-filter matches"
+msgstr "Επιστρέφει τις αντιστοιχίσεις όλων των δευτερευόντων φίλτρων"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:185
+msgid "Evaluating people"
+msgstr "Αξιολόγηση των ατόμων"
+
+#: ../gramps/gen/filters/rules/person/_disconnected.py:53
+msgid "Disconnected people"
+msgstr "Αποσυνδεδεμένα άτομα"
+
+#: ../gramps/gen/filters/rules/person/_disconnected.py:56
+msgid ""
+"Matches people that have no family relationships to any other person in the "
+"database"
+msgstr ""
+"Αντιστοιχίζει τα άτομα τα οποία δεν έχουν συγγενικούς δεσμούς με κανένα άλλο "
+"άτομο μέσα στη βάση δεδομένων"
+
+#: ../gramps/gen/filters/rules/person/_everyone.py:53
+#: ../gramps/gen/plug/_pluginreg.py:79
+msgid "Everyone"
+msgstr "Όλοι"
+
+#: ../gramps/gen/filters/rules/person/_everyone.py:55
+msgid "Matches everyone in the database"
+msgstr "Αντιστοιχίζει όλα τα άτομα της βάσης δεδομένων"
+
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:51
+msgid "Families with incomplete events"
+msgstr "Οικογένειες με ανολοκλήρωτα συμβάντα"
+
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:53
+msgid "Matches people with missing date or place in an event of the family"
+msgstr ""
+"Αντιστοιχίζει τα άτομα για τα οποία λείπει μια ημερομηνία ή μια τοποθεσία σε "
+"ένα οικογενειακό συμβάν"
+
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:58
+msgid "People with <count> addresses"
+msgstr "Άτομα με <αριθμό> διευθύνσεων"
+
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:59
+msgid "Matches people with a certain number of personal addresses"
+msgstr "Αντιστοιχίζει άτομα με συγκεκριμένο αριθμό διευθύνσεων"
+
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:52
+#, fuzzy
+msgid "People with an address containing <text>"
+msgstr "Άτομα στις εγγραφές των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:54
+#, fuzzy
+msgid "Matches people with a personal address containing the given text"
+msgstr "Αντιστοιχίζει τα άτομα που έχουν ένα ίδιο ατομικό <συμβάν>"
+
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:54
+msgid "People with an alternate name"
+msgstr "Άτομα με εναλλακτικό όνομα"
+
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:55
+msgid "Matches people with an alternate name"
+msgstr "Αντιστοιχίζει τα άτομα με εναλλακτικό όνομα"
+
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:58
+msgid "People with <count> associations"
+msgstr "Άτομα με <αριθμός> συσχετίσεις"
+
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:59
+msgid "Matches people with a certain number of associations"
+msgstr "Αντιστοιχίζει άτομα με συγκεκριμένο αριθμό συσχετίσεων"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:113
+#: ../gramps/gui/editors/filtereditor.py:585
+msgid "Personal attribute:"
+msgstr "Χαρακτηριστικό προσωπικό:"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:46
+msgid "People with the personal <attribute>"
+msgstr "Άτομα με ένα ατομικό <χαρακτηριστικό>"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:48
+msgid "Matches people with the personal attribute of a particular value"
+msgstr ""
+"Αντιστοιχίζει τα άτομα που έχουν ένα ατομικό <χαρακτηριστικό> με ίδια τιμή"
+
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:58
+msgid "People with the <birth data>"
+msgstr "Άτομα με ένα <δεδομένο γέννησης>"
+
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:59
+msgid "Matches people with birth data of a particular value"
+msgstr "Αντιστοιχίζει άτομα με ένα συγκεκριμένο <δεδομένο γέννησης>"
+
+#: ../gramps/gen/filters/rules/person/_hascitation.py:50
+msgid "People with the <citation>"
+msgstr "Άτομα με την <παραπομπή>"
+
+#: ../gramps/gen/filters/rules/person/_hascitation.py:51
+msgid "Matches people with a citation of a particular value"
+msgstr "Αντιστοιχίζει άτομα με μια παραπομπή συγκεκριμένου περιεχομένου"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:56
+msgid "People with a common ancestor with <person>"
+msgstr "Άτομα με κοινό πρόγονο με αυτό το <άτομο>"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:57
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:53
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:57
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:64
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:59
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:58
+msgid "Ancestral filters"
+msgstr "Φίλτρα προγόνων"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:59
+msgid "Matches people that have a common ancestor with a specified person"
+msgstr ""
+"Αντιστοιχίζει τα άτομα τα οποία μοιράζονται έναν κοινό πρόγονο με κάποιο "
+"συγκεκριμένο άτομο"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:49
+msgid "People with a common ancestor with <filter> match"
+msgstr "Κοινός πρόγονος με το <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:51
+msgid ""
+"Matches people that have a common ancestor with anybody matched by a filter"
+msgstr ""
+"Αντιστοιχίζει τα άτομα τα οποία μοιράζονται έναν κοινό πρόγονο με όσα άτομα "
+"προέκυψαν από τη χρήση ενός φίλτρου"
+
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:58
+msgid "People with the <death data>"
+msgstr "Άτομα με ένα <δεδομένο θανάτου>"
+
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:59
+msgid "Matches people with death data of a particular value"
+msgstr "Αντιστοιχίζει άτομα με ένα συγκεκριμένο <δεδομένο θανάτου>"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:56
+#: ../gramps/gui/editors/filtereditor.py:110
+#: ../gramps/gui/editors/filtereditor.py:581
+msgid "Personal event:"
+msgstr "Προσωπικό συμβάν:"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:61
+#: ../gramps/gui/editors/filtereditor.py:614
+#, fuzzy
+msgid "Primary Role:"
+msgstr "Κύρια πηγή"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:63
+msgid "People with the personal <event>"
+msgstr "Άτομα με ένα ατομικό <συμβάν>"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:64
+msgid "Matches people with a personal event of a particular value"
+msgstr "Αντιστοιχίζει τα άτομα που έχουν ένα ίδιο ατομικό <συμβάν>"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:54
+msgid "People with the family <attribute>"
+msgstr "Άτομα με ένα οικογενειακό <χαρακτηριστικό>"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:55
+msgid "Matches people with the family attribute of a particular value"
+msgstr ""
+"Αντιστοιχίζει τα άτομα που έχουν ένα οικογενειακό <χαρακτηριστικό> με "
+"συγκεκριμένη τιμή"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:58
+msgid "People with the family <event>"
+msgstr "Άτομα με το οικογενειακό <συμβάν>"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:59
+msgid "Matches people with a family event of a particular value"
+msgstr "Αντιστοιχίζει τα άτομα που έχουν ένα ίδιο οικογενειακό συμβάν"
+
+#: ../gramps/gen/filters/rules/person/_hasgallery.py:43
+msgid "People with <count> media"
+msgstr "Άτομα με <αριθμό> μέσων"
+
+#: ../gramps/gen/filters/rules/person/_hasgallery.py:44
+msgid "Matches people with a certain number of items in the gallery"
+msgstr "Αντιστοιχίζει άτομα με συγκεκριμένο αριθμό αντικειμένων στη συλλογή"
+
+#: ../gramps/gen/filters/rules/person/_hasidof.py:46
+#: ../gramps/gen/filters/rules/person/_matchidof.py:54
+msgid "Person with <Id>"
+msgstr "Άτομο με <ΑΑ>"
+
+#: ../gramps/gen/filters/rules/person/_hasidof.py:47
+#: ../gramps/gen/filters/rules/person/_matchidof.py:55
+msgid "Matches person with a specified Gramps ID"
+msgstr "Αντιστοιχίζει τα άτομα με συγκεκριμένο ΑΑ Gramps"
+
+#: ../gramps/gen/filters/rules/person/_haslds.py:49
+msgid "People with <count> LDS events"
+msgstr "Άτομα με <αριθμό> συμβάντα LDS"
+
+#: ../gramps/gen/filters/rules/person/_haslds.py:50
+msgid "Matches people with a certain number of LDS events"
+msgstr "Αντιστοιχίζει άτομα με συγκεκριμένο αριθμό συμβάντων LDS"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:56
+msgid "Given name:"
+msgstr "Όνομα (βαπτιστικό)"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:57
+msgid "Full Family name:"
+msgstr "Πλήρες επώνυμο:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:58
+msgctxt "person"
+msgid "Title:"
+msgstr "Τίτλος:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:59
+msgid "Suffix:"
+msgstr "Κατάληξη:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:60
+msgid "Call Name:"
+msgstr "Υποκοριστικό:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:61
+msgid "Nick Name:"
+msgstr "Παρατσούκλι:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:62
+msgid "Prefix:"
+msgstr "Πρόθεμα:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:63
+msgid "Single Surname:"
+msgstr "Μονό επώνυμο:"
+
 #: ../gramps/gen/filters/rules/person/_hasnameof.py:64
 #: ../gramps/gen/lib/surname.py:119
 #: ../gramps/gui/editors/displaytabs/surnametab.py:80
 msgid "Connector"
 msgstr "Σύνδεσμος"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:65
+msgid "Patronymic:"
+msgstr "Πατρωνυμικό:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:66
+msgid "Family Nick Name:"
+msgstr "Οικογενειακό παρατσούκλι:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:68
+msgid "People with the <name>"
+msgstr "Άτομα με το <όνομα>"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:69
+#: ../gramps/gen/filters/rules/person/_searchname.py:56
+msgid "Matches people with a specified (partial) name"
+msgstr "Αντιστοιχίζει άτομα με συγκεκριμένο (μερικό) όνομα"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:55
+#: ../gramps/gui/editors/filtereditor.py:120
+#: ../gramps/gui/editors/filtereditor.py:599
+msgid "Surname origin type:"
+msgstr "Τύπος προέλευσης επωνύμου:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:56
+msgid "People with the <Surname origin type>"
+msgstr "Άτομα με <τύπο προέλευσης επωνύμου>"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:57
+msgid "Matches people with a surname origin"
+msgstr "Αντιστοιχίζει άτομα με συγκεκριμένη προέλευση επωνύμου"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:55
+#: ../gramps/gui/editors/filtereditor.py:119
+#: ../gramps/gui/editors/filtereditor.py:597
+msgid "Name type:"
+msgstr "Τύπος ονόματος:"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:56
+msgid "People with the <Name type>"
+msgstr "Άτομα με τον <τύπο ονόματος>"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:57
+msgid "Matches people with a type of name"
+msgstr "Αντιστοιχίζει άτομα με τον ίδιο τύπο ονόματος"
+
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:54
+msgid "People with a nickname"
+msgstr "Άτομα με παρατσούκλι"
+
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:55
+msgid "Matches people with a nickname"
+msgstr "Αντιστοιχίζει άτομα με παρατσούκλι"
+
+#: ../gramps/gen/filters/rules/person/_hasnote.py:46
+msgid "People having <count> notes"
+msgstr "Άτομα με <αριθμό> σημειώσεων"
+
+#: ../gramps/gen/filters/rules/person/_hasnote.py:47
+msgid "Matches people having a certain number of notes"
+msgstr "Αντιστοιχίζει άτομα που έχουν συγκεκριμένο αριθμό σημειώσεων"
+
+#: ../gramps/gen/filters/rules/person/_hasnotematchingsubstringof.py:43
+msgid "People having notes containing <substring>"
+msgstr "Άτομα στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/person/_hasnotematchingsubstringof.py:44
+msgid "Matches people whose notes contain text matching a substring"
+msgstr ""
+"Αντιστοιχίζει άτομα στις σημειώσεις των οποίων περιέχεται μια σειρά-"
+"χαρακτήρων"
+
+#: ../gramps/gen/filters/rules/person/_hasnoteregexp.py:41
+#, fuzzy
+msgid "People having notes containing <text>"
+msgstr "Άτομα στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/person/_hasnoteregexp.py:43
+msgid "Matches people whose notes contain text matching a regular expression"
+msgstr ""
+"Αντιστοιχίζει άτομα στις σημειώσεις των οποίων περιέχεται κείμενο με μια "
+"κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:47
+#, fuzzy
+#| msgid "People with the <Name type>"
+msgid "People with a note of type <type>"
+msgstr "Άτομα με τον <τύπο ονόματος>"
+
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:48
+#, fuzzy
+#| msgid "Matches people that are ancestors of a specified person"
+msgid "Matches people with a note of the specified type"
+msgstr ""
+"Αντιστοιχίζει τα άτομα τα οποία είναι πρόγονοι κάποιου συγκεκριμένου ατόμου"
+
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:53
+#, fuzzy
+#| msgid "People with an alternate name"
+msgid "People who are neither male nor female"
+msgstr "Άτομα με εναλλακτικό όνομα"
+
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:55
+#, fuzzy
+#| msgid "Matches all people with unknown gender"
+msgid "Matches all people with other gender"
+msgstr "Αντιστοιχίζει όλα τα άτομα αγνώστου φύλου"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:56
+msgid "Number of relationships:"
+msgstr "Αριθμός συγγενειών:"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:58
+msgid "Number of children:"
+msgstr "Αριθμός τέκνων:"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:60
+msgid "People with the <relationships>"
+msgstr "Άτομα με <συγγένεια>"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:61
+msgid "Matches people with a particular relationship"
+msgstr "Αντιστοιχίζει άτομα με συγκεκριμένη συγγένεια"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:62
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:54
+#: ../gramps/gen/filters/rules/person/_havechildren.py:56
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:57
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_missingparent.py:58
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:53
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:53
+msgid "Family filters"
+msgstr "Φίλτρα οικογενειών"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:56
+#: ../gramps/plugins/gramplet/soundgen.py:67
+msgid "Name:"
+msgstr "Όνομα:"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:57
+#, fuzzy
+msgid "Soundex match of People with the <name>"
+msgstr "Άτομα με το <όνομα>"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:59
+msgid ""
+"Soundex Match of people with a specified name. First name, Surname, Call "
+"name, and Nickname are searched in primary and alternate names."
+msgstr ""
+
+#: ../gramps/gen/filters/rules/person/_hassourcecount.py:46
+msgid "People with <count> sources"
+msgstr "Άτομα με <αριθμό> πηγών"
+
+#: ../gramps/gen/filters/rules/person/_hassourcecount.py:47
+msgid "Matches people with a certain number of sources connected to it"
+msgstr "Αντιστοιχίζει άτομα με συγκεκριμένο αριθμό συνδεδεμένων πηγών"
+
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:47
+msgid "People with the <source>"
+msgstr "Άτομα με την <πηγή>"
+
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:49
+msgid "Matches people who have a particular source"
+msgstr "Αντιστοιχίζει άτομα που έχουν μια συγκεκριμένη πηγή"
+
+#: ../gramps/gen/filters/rules/person/_hastag.py:51
+msgid "People with the <tag>"
+msgstr "Άτομα με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/person/_hastag.py:52
+msgid "Matches people with the particular tag"
+msgstr "Αντιστοιχίζει άτομα με μια συγκεκριμένη ετικέτα"
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:64
+#: ../gramps/gui/editors/filtereditor.py:608
+msgid "Case sensitive:"
+msgstr "Διάκριση πεζών από κεφαλαία:"
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:65
+msgid "People with records containing <substring>"
+msgstr "Άτομα στις εγγραφές των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:66
+msgid "Matches people whose records contain text matching a substring"
+msgstr ""
+"Αντιστοιχίζει άτομα στις εγγραφές των οποίων περιέχεται μια σειρά-χαρακτήρων"
+
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:53
+msgid "People with unknown gender"
+msgstr "Άτομα αγνώστου φύλου"
+
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:55
+msgid "Matches all people with unknown gender"
+msgstr "Αντιστοιχίζει όλα τα άτομα αγνώστου φύλου"
+
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:52
+msgid "Adopted people"
+msgstr "Υιοθετημένα άτομα"
+
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:53
+msgid "Matches people who were adopted"
+msgstr "Αντιστοιχίζει όλα τα άτομα που έχουν υιοθετηθεί"
+
+#: ../gramps/gen/filters/rules/person/_havechildren.py:54
+msgid "People with children"
+msgstr "Άτομα με τέκνα"
+
+#: ../gramps/gen/filters/rules/person/_havechildren.py:55
+msgid "Matches people who have children"
+msgstr "Αντιστοιχίζει όλα τα άτομα που έχουν παιδιά"
+
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:53
+msgid "People with incomplete names"
+msgstr "Άτομα με ανολοκλήρωτα ονόματα"
+
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:54
+msgid "Matches people with firstname or lastname missing"
+msgstr "Αντιστοιχίζει τα άτομα των οποίων το όνομα ή το επώνυμο λείπει"
+
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:56
+msgid "Ancestors of <person>"
+msgstr "Πρόγονοι του <άτομο>"
+
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:58
+msgid "Matches people that are ancestors of a specified person"
+msgstr ""
+"Αντιστοιχίζει τα άτομα τα οποία είναι πρόγονοι κάποιου συγκεκριμένου ατόμου"
+
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:57
+msgid "Ancestors of <filter> match"
+msgstr "Πρόγονοι του <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:60
+msgid "Matches people that are ancestors of anybody matched by a filter"
+msgstr ""
+"Αντιστοιχίζει όλα τα άτομα που είναι πρόγονοι με όσα άτομα προέκυψαν από τη "
+"χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:55
+msgid "Bookmarked people"
+msgstr "Άτομα τα οποία έχουν σημειωθεί με σελιδοδείκτη"
+
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:57
+msgid "Matches the people on the bookmark list"
+msgstr "Αντιστοιχίζει τα άτομα του καταλόγου σελιδοδεικτών"
+
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:57
+msgid "Children of <filter> match"
+msgstr "Τέκνα του <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:59
+msgid "Matches children of anybody matched by a filter"
+msgstr ""
+"Αντιστοιχίζει τα τέκνα του οποιουδήποτε προέκυψε από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:54
+msgid "Home Person"
+msgstr "Προεπιλεγμένο άτομο"
+
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:56
+msgid "Matches the Home Person"
+msgstr "Αντιστοιχίζει το προεπιλεγμένο άτομο"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:62
+msgid "Descendant family members of <person>"
+msgstr "Απόγονοι της οικογενείας του <άτομο>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:63
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:53
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:58
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:58
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:57
+msgid "Descendant filters"
+msgstr "Φίλτρα απογόνων"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:65
+msgid ""
+"Matches people that are descendants or the spouse of a descendant of a "
+"specified person"
+msgstr "Αντιστοιχίζει τους απογόνους ή τους συζύγους ενός ατόμου"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:52
+msgid "Descendant family members of <filter> match"
+msgstr "Οικογενειακή διαδοχή (κατιόντες) των φιλτραρισμένων <ατόμων>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:55
+msgid ""
+"Matches people that are descendants or the spouse of anybody matched by a "
+"filter"
+msgstr ""
+"Αντιστοιχίζει τα άτομα που είναι είτε απόγονοι ή σύζυγοι του οποιουδήποτε "
+"προέκυψε από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:57
+msgid "Descendants of <person>"
+msgstr "Απόγονοι του <άτομο>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:59
+msgid "Matches all descendants for the specified person"
+msgstr "Αντιστοιχίζει όλους τους απογόνους ενός συγκεκριμένου ατόμου"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:57
+msgid "Descendants of <filter> match"
+msgstr "Απόγονοι που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:60
+msgid "Matches people that are descendants of anybody matched by a filter"
+msgstr ""
+"Αντιστοιχίζει τους απογόνους του οποιουδήποτε προέκυψε από τη χρήση ενός "
+"φίλτρου "
+
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:57
+msgid "Duplicated ancestors of <person>"
+msgstr "Πολλαπλοί πρόγονοι ενός <ατόμου>"
+
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:60
+msgid "Matches people that are ancestors twice or more of a specified person"
+msgstr ""
+"Αντιστοιχίζει τα άτομα που είναι πρόγονοι ενός συγκεκριμένου ατόμου δύο ή "
+"περισσότερες φορές."
+
+#: ../gramps/gen/filters/rules/person/_isfemale.py:53
+#: ../gramps/plugins/gramplet/statsgramplet.py:152
+#: ../gramps/plugins/graph/gvfamilylines.py:342
+#: ../gramps/plugins/graph/gvhourglass.py:506
+#: ../gramps/plugins/graph/gvrelgraph.py:1048
+#: ../gramps/plugins/webreport/statistics.py:130
+#: ../gramps/plugins/webreport/statistics.py:240
+msgid "Females"
+msgstr "Γυναίκες"
+
+#: ../gramps/gen/filters/rules/person/_isfemale.py:55
+msgid "Matches all females"
+msgstr "Αντιστοίχιση όλων των ατόμων θηλυκού φύλου"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:62
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:57
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:55
+#: ../gramps/gui/editors/filtereditor.py:554
+msgid "Number of generations:"
+msgstr "Αριθμός γενεών:"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:57
+msgid "Ancestors of <person> not more than <N> generations away"
+msgstr "Πρόγονοι του <άτομο> όχι περισσότερο από <Α> γενεές"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:60
+msgid ""
+"Matches people that are ancestors of a specified person not more than N "
+"generations away"
+msgstr ""
+"Αντιστοιχίζει τους προγόνους ενός συγκεκριμένου ατόμου όχι περισσότερο από Α "
+"γενεές"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:63
+msgid "Ancestors of bookmarked people not more than <N> generations away"
+msgstr ""
+"Πρόγονοι των ατόμων της λίστας σελιδοδεικτών, όχι περισσότερο από <Α> γενεές"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:66
+msgid ""
+"Matches ancestors of the people on the bookmark list not more than N "
+"generations away"
+msgstr ""
+"Αντιστοιχίζει τους προγόνους των ατόμων της λίστας σελιδοδεικτών, όχι "
+"περισσότερο από <Α> γενεές "
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:58
+msgid "Ancestors of the Home Person not more than <N> generations away"
+msgstr "Πρόγονοι του προεπιλεγμένου ατόμου όχι περισσότερο από <Α> γενεές"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:61
+msgid "Matches ancestors of the Home Person not more than N generations away"
+msgstr ""
+"Αντιστοιχίζει τους προγόνους του προεπιλεγμένου ατόμου όχι περισσότερο από Α "
+"γενεές"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:57
+msgid "Descendants of <person> not more than <N> generations away"
+msgstr "Απόγονοι του <άτομο> όχι περισσότερο από <Α> γενεές"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:60
+msgid ""
+"Matches people that are descendants of a specified person not more than N "
+"generations away"
+msgstr ""
+"Αντιστοιχίζει τα άτομα που είναι απόγονοι του <άτομο> όχι περισσότερο από Α "
+"γενεές"
+
+#: ../gramps/gen/filters/rules/person/_ismale.py:53
+#: ../gramps/plugins/gramplet/statsgramplet.py:149
+#: ../gramps/plugins/graph/gvfamilylines.py:338
+#: ../gramps/plugins/graph/gvhourglass.py:502
+#: ../gramps/plugins/graph/gvrelgraph.py:1044
+#: ../gramps/plugins/webreport/statistics.py:128
+#: ../gramps/plugins/webreport/statistics.py:238
+msgid "Males"
+msgstr "Άνδρες"
+
+#: ../gramps/gen/filters/rules/person/_ismale.py:55
+msgid "Matches all males"
+msgstr "Αντιστοίχιση όλων των ατόμων αρσενικού φύλου"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:57
+msgid "Ancestors of <person> at least <N> generations away"
+msgstr "Πρόγονοι του <άτομο> με απόσταση τουλάχιστον <Α> γενεές"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:60
+msgid ""
+"Matches people that are ancestors of a specified person at least N "
+"generations away"
+msgstr ""
+"Αντιστοιχίζει τους προγόνους ενός συγκεκριμένου ατόμου με απόσταση "
+"τουλάχιστον Α γενεές"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:56
+msgid "Descendants of <person> at least <N> generations away"
+msgstr "Απόγονοι του <άτομο> με απόσταση τουλάχιστον <Α> γενεές"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:59
+msgid ""
+"Matches people that are descendants of a specified person at least N "
+"generations away"
+msgstr ""
+"Αντιστοιχίζει τους απογόνους ενός συγκεκριμένου ατόμου με απόσταση "
+"τουλάχιστον Α γενεές"
+
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:57
+msgid "Parents of <filter> match"
+msgstr "Γονείς που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:59
+msgid "Matches parents of anybody matched by a filter"
+msgstr ""
+"Αντιστοιχίζει τους γονείς οποιουδήποτε προέκυψε από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:56
+msgid "People related to <Person>"
+msgstr "Συγενείς του <ατόμου>"
+
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:58
+msgid "Matches people related to a specified person"
+msgstr "Αντιστοιχίζει τους συγγενείς του συγκεκριμένου ατόμου"
+
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:56
+msgid "Siblings of <filter> match"
+msgstr "Αδέρφια που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:58
+msgid "Matches siblings of anybody matched by a filter"
+msgstr ""
+"Αντιστοιχίζει τα αδέρφια οποιουδήποτε προέκυψε από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:56
+msgid "Spouses of <filter> match"
+msgstr "Σύζυγοι που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:57
+msgid "Matches people married to anybody matching a filter"
+msgstr ""
+"Αντιστοιχίζει τα αδέρφια οποιουδήποτε προέκυψε από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/person/_iswitness.py:56
+msgid "Witnesses"
+msgstr "Μάρτυρες"
+
+#: ../gramps/gen/filters/rules/person/_iswitness.py:57
+msgid "Matches people who are witnesses in any event"
+msgstr "Αντιστοιχίζει τους μάρτυρες ενός συμβάντος"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:52
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:58
+#: ../gramps/gui/editors/filtereditor.py:569
+msgid "Event filter name:"
+msgstr "Όνομα φίλτρου συμβάντος:"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:53
+msgid "Persons with events matching the <event filter>"
+msgstr "Συμβάντα που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:55
+msgid "Matches persons who have events that match a certain event filter"
+msgstr ""
+"Αντιστοιχίζει άτομα των οποίων τα συμβάντα προέκυψαν από τη χρήση ενός "
+"φίλτρου "
+
+#: ../gramps/gen/filters/rules/person/_matchesfilter.py:45
+msgid "People matching the <filter>"
+msgstr "Άτομα που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/person/_matchesfilter.py:46
+msgid "Matches people matched by the specified filter name"
+msgstr "Αντιστοιχίζει άτομα που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:45
+msgid "Persons with at least one direct source >= <confidence level>"
+msgstr ""
+"Άτομα με τουλάχιστον μια άμεση πηγή μεγαλύτερου ή ίσου <βαθμού αξιοπιστίας>"
+
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:47
+msgid ""
+"Matches persons with at least one direct source with confidence level(s)"
+msgstr ""
+"Αντιστοιχίζει άτομα με τουλάχιστον μια άμεση πηγή με επίπεδα αξιοπιστίας"
+
+#: ../gramps/gen/filters/rules/person/_missingparent.py:52
+msgid "People missing parents"
+msgstr "Άτομα άνευ γονέων"
+
+#: ../gramps/gen/filters/rules/person/_missingparent.py:54
+msgid ""
+"Matches people that are children in a family with less than two parents or "
+"are not children in any family."
+msgstr ""
+"Αντιστοιχίζει άτομα τα οποία είναι τέκνα οικογένειας με λιγότερο από δύο "
+"γονείς ή δεν είναι συνδεδεμένα με καμμία οικογένεια"
+
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:51
+msgid "People with multiple marriage records"
+msgstr "Άτομα που έχουν κάνει πολλούς γάμους"
+
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:52
+msgid "Matches people who have more than one spouse"
+msgstr "Αντιστοιχίζει άτομα που έχουν περισσότερους από έναν συζύγους"
+
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:51
+msgid "People with no marriage records"
+msgstr "Άτομα χωρίς γάμο"
+
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:52
+msgid "Matches people who have no spouse"
+msgstr "Αντιστοιχίζει άτομα που δεν έχουν σύζυγο"
+
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:51
+msgid "People without a known birth date"
+msgstr "Άτομα χωρίς γνωστή χρονολογία γέννησης"
+
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:52
+msgid "Matches people without a known birthdate"
+msgstr "Αντιστοιχίζει άτομα χωρίς γνωστή χρονολογία γέννησης"
+
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:51
+msgid "People without a known death date"
+msgstr "Άτομα χωρίς γνωστή χρονολογία θανάτου"
+
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:52
+msgid "Matches people without a known deathdate"
+msgstr "Αντιστοιχίζει άτομα χωρίς γνωστή χρονολογία θανάτου"
+
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:43
+msgid "People marked private"
+msgstr "Άτομα με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:44
+msgid "Matches people that are indicated as private"
+msgstr "Αντιστοιχίζει άτομα με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:44
+msgid "People not marked private"
+msgstr "Άτομα χωρίς την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:45
+msgid "Matches people that are not indicated as private"
+msgstr "Αντιστοιχίζει τα άτομα χωρίς την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:51
+msgid "People with incomplete events"
+msgstr "Άτομα με ανολοκλήρωτα συμβάντα"
+
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:52
+msgid "Matches people with missing date or place in an event"
+msgstr "Αντιστοιχίζει τα άτομα χωρίς ημερομηνία ή τοποθεσία σε κάποιο συμβάν"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:53
+msgid "On date:"
+msgstr "Την ημερομηνία:"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:54
+msgid "People probably alive"
+msgstr "Άτομα πιθανώς εν ζωή"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:55
+msgid "Matches people without indications of death that are not too old"
+msgstr ""
+"Αντιστοιχίζει άτομα χωρίς ένδειξη θανάτου τα οποία δεν είναι πολύ ηλικιωμένα"
+
+#: ../gramps/gen/filters/rules/person/_regexpidof.py:47
+#, fuzzy
+msgid "People with Id containing <text>"
+msgstr "Άτομα στις εγγραφές των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/person/_regexpidof.py:48
+msgid "Matches people whose Gramps ID matches the regular expression"
+msgstr "Άτομα με <ΑΑ> που αντιστοιχούν σε μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/person/_regexpname.py:55
+#, fuzzy
+msgid "People with a name matching <text>"
+msgstr "Άτομα με <τύπο προέλευσης επωνύμου>"
+
+#: ../gramps/gen/filters/rules/person/_regexpname.py:57
+#, fuzzy
+msgid ""
+"Matches people's names containing a substring or matching a regular "
+"expression"
+msgstr ""
+"Αντιστοιχίζει άτομα στις σημειώσεις των οποίων περιέχεται κείμενο με μια "
+"κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:57
+msgid "Relationship path between <persons>"
+msgstr "Σχέση συγγενείας μεταξύ των <ατόμων>"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:60
+msgid ""
+"Matches the ancestors of two persons back to a common ancestor, producing "
+"the relationship path between two persons."
+msgstr ""
+"Βρίσκει τον αρχαιότερο κοινό πρόγονο δύο ατόμων και δημιουργεί τη διαδρομή "
+"συγγενείας ανάμεσα στα άτομα αυτά."
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:62
+msgid "Relationship path between bookmarked persons"
+msgstr "Σχέση συγγενείας μεταξύ δύο ατόμων από τον κατάλογο σελιδοδεικτών"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:65
+msgid ""
+"Matches the ancestors of bookmarked individuals back to common ancestors, "
+"producing the relationship path(s) between bookmarked persons."
+msgstr ""
+"Βρίσκει τους κοινό προγόνους δύο ατόμων από τον κατάλογο σελιδοδεικτών και "
+"δημιουργεί τη διαδρομή συγγενείας ανάμεσα στα άτομα αυτά."
+
+#: ../gramps/gen/filters/rules/person/_searchname.py:55
+msgid "People matching the <name>"
+msgstr "Άτομα που αντιστοιχίζονται με το <όνομα>"
+
+#: ../gramps/gen/filters/rules/place/_allplaces.py:45
+msgid "Every place"
+msgstr "Όλες οι τοποθεσίες"
+
+#: ../gramps/gen/filters/rules/place/_allplaces.py:46
+msgid "Matches every place in the database"
+msgstr "Αντιστοιχίζει κάθε τοποθεσία στη βάση δεδομένων"
+
+#: ../gramps/gen/filters/rules/place/_changedsince.py:48
+msgid "Places changed after <date time>"
+msgstr "Τοποθεσίες που τροποποιήθηκαν μετά την <ημερομηνία>"
+
+#: ../gramps/gen/filters/rules/place/_changedsince.py:50
+msgid ""
+"Matches place records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Αντιστοιχίζει τις τοποθεσίες που τροποποιήθηκαν μετά από μια συγκεκριμένη "
+"ημερομηνία (εεεε-μμ-ηη ωω:λλ:δδ) ή μέσα σε μια περίοδο, εφόσον έχει οριστεί "
+"και δεύτερη ημερομηνία."
+
+#: ../gramps/gen/filters/rules/place/_hascitation.py:51
+msgid "Place with the <citation>"
+msgstr "Τοποθεσία με την <παραπομπή>"
+
+#: ../gramps/gen/filters/rules/place/_hascitation.py:52
+msgid "Matches places with a citation of a particular value"
+msgstr "Αντιστοιχίζει τοποθεσίες με μια παραπομπή συγκεκριμένου περιεχομένου"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:56
+#: ../gramps/gui/editors/editplace.py:105
+#: ../gramps/gui/glade/editplace.glade:356
+#: ../gramps/gui/glade/editplaceformat.glade:201
+#: ../gramps/gui/glade/editplacename.glade:184
+#: ../gramps/gui/glade/editplaceref.glade:234
+#: ../gramps/gui/glade/mergeplace.glade:426
+#: ../gramps/gui/glade/mergeplace.glade:443
+#: ../gramps/gui/merge/mergeplace.py:55
+#: ../gramps/plugins/tool/removespaces.py:240
+#, fuzzy
+msgctxt "place"
+msgid "Name:"
+msgstr "_Τοπωνύμιο:"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:57
+#: ../gramps/gui/editors/filtereditor.py:121
+#: ../gramps/gui/editors/filtereditor.py:601
+#, fuzzy
+msgid "Place type:"
+msgstr "Τύπος ονόματος:"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:58
+#: ../gramps/gui/glade/editplace.glade:281
+#: ../gramps/gui/glade/editplaceref.glade:530
+#: ../gramps/gui/glade/mergeplace.glade:546
+#: ../gramps/gui/glade/mergeplace.glade:563
+msgid "Code:"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:60
+#: ../gramps/gen/filters/rules/place/_hasplace.py:68
+msgid "Places matching parameters"
+msgstr "Τοποθεσίες που ταιριάζουν με τις παραμέτρους"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:61
+#: ../gramps/gen/filters/rules/place/_hasplace.py:69
+msgid "Matches places with particular parameters"
+msgstr "Αντιστοιχίζει τοποθεσίες με μια συγκεκριμένες παραμέτρους"
+
+#: ../gramps/gen/filters/rules/place/_hasgallery.py:46
+msgid "Places with <count> media"
+msgstr "Τοποθεσίες με <αριθμό> μέσων"
+
+#: ../gramps/gen/filters/rules/place/_hasgallery.py:47
+msgid "Matches places with a certain number of items in the gallery"
+msgstr ""
+"Αντιστοιχίζει τοποθεσίες με συγκεκριμένο αριθμό αντικειμένων στη συλλογή"
+
+#: ../gramps/gen/filters/rules/place/_hasidof.py:46
+msgid "Place with <Id>"
+msgstr "Τοποθεσία με <ΑΑ>"
+
+#: ../gramps/gen/filters/rules/place/_hasidof.py:47
+msgid "Matches a place with a specified Gramps ID"
+msgstr ""
+"Αντιστοιχίζει τις τοποθεσίες με συγκεκριμένο αναγνωριστικό αριθμό Gramps"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:56
+msgid "Places with no latitude or longitude given"
+msgstr "Τοποθεσίες χωρίς γεωγραφικό μήκος ή πλάτος"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:57
+msgid "Matches places with empty latitude or longitude"
+msgstr "Αντιστοιχίζει τις τοποθεσίες χωρίς γεωγραφικό μήκος ή πλάτος"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:58
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:70
+#: ../gramps/gen/filters/rules/place/_withinarea.py:70
+msgid "Position filters"
+msgstr "Φίλτρα θέσης"
+
+#: ../gramps/gen/filters/rules/place/_hasnote.py:46
+msgid "Places having <count> notes"
+msgstr "Τοποθεσίες με <αριθμό> σημειώσεων"
+
+#: ../gramps/gen/filters/rules/place/_hasnote.py:47
+msgid "Matches places having a certain number of notes"
+msgstr "Αντιστοιχίζει τοποθεσίες που έχουν συγκεκριμένο αριθμό σημειώσεων"
+
+#: ../gramps/gen/filters/rules/place/_hasnotematchingsubstringof.py:43
+msgid "Places having notes containing <substring>"
+msgstr "Τοποθεσίες στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/place/_hasnotematchingsubstringof.py:44
+msgid "Matches places whose notes contain text matching a substring"
+msgstr ""
+"Αντιστοιχίζει τοποθεσίες στις σημειώσεις των οποίων περιέχεται μια σειρά-"
+"χαρακτήρων"
+
+#: ../gramps/gen/filters/rules/place/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Places having notes containing <text>"
+msgstr "Τοποθεσίες στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/place/_hasnoteregexp.py:43
+msgid "Matches places whose notes contain text matching a regular expression"
+msgstr ""
+"Αντιστοιχίζει τοποθεσίες στις σημειώσεις των οποίων περιέχεται κείμενο με "
+"μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:47
+#, fuzzy
+msgid "Places with a note of type <type>"
+msgstr "Άτομα με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:48
+#, fuzzy
+#| msgid "Matches places matched by the specified filter name"
+msgid "Matches places with a note of the specified type"
+msgstr "Αντιστοιχίζει τοποθεσίες που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:59
+msgid "Street:"
+msgstr "Οδός:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:60
+msgid "Locality:"
+msgstr "Περιοχή:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:61
+msgid "City:"
+msgstr "Πόλη:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:62
+msgid "County:"
+msgstr "Νομός:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:63
+msgid "State:"
+msgstr "Περιφέρεια:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:64
+msgid "Country:"
+msgstr "Χώρα:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:65
+msgid "ZIP/Postal Code:"
+msgstr "ZIP/Ταχυδρομικός Κωδικός:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:66
+msgid "Church Parish:"
+msgstr "Ενορία:"
+
+#: ../gramps/gen/filters/rules/place/_hasreferencecountof.py:43
+msgid "Places with a reference count of <count>"
+msgstr "Τοποθεσίες με <αριθμό> αναφορών"
+
+#: ../gramps/gen/filters/rules/place/_hasreferencecountof.py:44
+msgid "Matches places with a certain reference count"
+msgstr "Αντιστοιχίζει τοποθεσίες με συγκεκριμένο αριθμό αναφορών"
+
+#: ../gramps/gen/filters/rules/place/_hassourcecount.py:46
+msgid "Place with <count> sources"
+msgstr "Τοποθεσία με <αριθμό> πηγών"
+
+#: ../gramps/gen/filters/rules/place/_hassourcecount.py:47
+msgid "Matches places with a certain number of sources connected to it"
+msgstr "Αντιστοιχίζει τοποθεσίες με συγκεκριμένο αριθμό συνδεδεμένων πηγών"
+
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:47
+msgid "Places with the <source>"
+msgstr "Τοποθεσίες με την <πηγή>"
+
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:49
+msgid "Matches places who have a particular source"
+msgstr "Αντιστοιχίζει τοποθεσίες που έχουν μια συγκεκριμένη πηγή"
+
+#: ../gramps/gen/filters/rules/place/_hastag.py:51
+#, fuzzy
+msgid "Places with the <tag>"
+msgstr "Άτομα με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/place/_hastag.py:52
+#, fuzzy
+msgid "Matches places with the particular tag"
+msgstr "Αντιστοιχίζει άτομα με μια συγκεκριμένη ετικέτα"
+
+#: ../gramps/gen/filters/rules/place/_hastitle.py:58
+#, fuzzy
+msgid "Places matching a title"
+msgstr "Τοποθεσίες που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/place/_hastitle.py:59
+#, fuzzy
+msgid "Matches places with a particular title"
+msgstr "Αντιστοιχίζει τοποθεσίες με μια συγκεκριμένες παραμέτρους"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:59
+#: ../gramps/gui/glade/editplaceref.glade:278
+#: ../gramps/gui/glade/mergeplace.glade:237
+#: ../gramps/gui/glade/mergeplace.glade:252
+#: ../gramps/plugins/tool/removespaces.py:247
+msgid "Latitude:"
+msgstr "Γεωγραφικό πλάτος:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:60
+#: ../gramps/gui/glade/editplaceref.glade:351
+#: ../gramps/gui/glade/mergeplace.glade:268
+#: ../gramps/gui/glade/mergeplace.glade:283
+#: ../gramps/plugins/tool/removespaces.py:257
+msgid "Longitude:"
+msgstr "Γεωγραφικό μήκος:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:61
+msgid "Rectangle height:"
+msgstr "Ύψος ορθογωνίου:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:62
+msgid "Rectangle width:"
+msgstr "Πλάτος ορθογωνίου:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:64
+msgid "Places in neighborhood of given position"
+msgstr "Γειτνιάζουσες τοποθεσίες ενός δεδομένου σημείου"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:66
+msgid ""
+"Matches places with latitude or longitude positioned in a rectangle of given "
+"height and width (in degrees), and with middlepoint the given latitude and "
+"longitude."
+msgstr ""
+"Αντιστοιχίζει τοποθεσίες με το γεωγραφικό πλάτος και μήκος τοποθετημένα σε "
+"ένα ορθογώνιο παραλληλόγραμμο δεδομένου ύψους και πλάτους (σε μοίρες) και με "
+"κεντρικό σημείο το δοθέν γεωγραφικό μήκος και πλάτος."
+
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:58
+msgid "Places enclosed by another place"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:59
+#, fuzzy
+msgid "Matches a place enclosed by a particular place"
+msgstr "Αντιστοιχίζει τοποθεσίες που έχουν μια συγκεκριμένη πηγή"
+
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:59
+msgid "Places of events matching the <event filter>"
+msgstr "Τοποθεσίες συμβάντων που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:61
+msgid ""
+"Matches places where events happened that match the specified event filter "
+"name"
+msgstr ""
+"Αντισοιχίζει τοποθεσίες συμβάντων που αντιστοιχούν στο συγκεκριμένο φίλτρο"
+
+#: ../gramps/gen/filters/rules/place/_matchesfilter.py:45
+msgid "Places matching the <filter>"
+msgstr "Τοποθεσίες που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/place/_matchesfilter.py:46
+msgid "Matches places matched by the specified filter name"
+msgstr "Αντιστοιχίζει τοποθεσίες που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:45
+msgid "Place with a direct source >= <confidence level>"
+msgstr ""
+"Τοποθεσία με τουλάχιστον μια άμεση πηγή μεγαλύτερου ή ίσου <βαθμού "
+"αξιοπιστίας>"
+
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:47
+msgid "Matches places with at least one direct source with confidence level(s)"
+msgstr ""
+"Αντιστοιχίζει τοποθεσίες με τουλάχιστον μια άμεση πηγή με επίπεδο αξιοπιστίας"
+
+#: ../gramps/gen/filters/rules/place/_placeprivate.py:43
+msgid "Places marked private"
+msgstr "Τοποθεσίες με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/place/_placeprivate.py:44
+msgid "Matches places that are indicated as private"
+msgstr "Αντιστοιχίζει τοποθεσίες με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/place/_regexpidof.py:48
+#, fuzzy
+msgid "Places with Id containing <text>"
+msgstr "Άτομα στις εγγραφές των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/place/_regexpidof.py:49
+msgid "Matches places whose Gramps ID matches the regular expression"
+msgstr ""
+"Αντιστοιχίζει τοποθεσίες των οποίων ο αναγνωριστικός αριθμός Gramps "
+"αντιστοιχεί σε μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gui/editors/filtereditor.py:633
+msgid "Units:"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:68
+#, fuzzy
+msgid "Places within an area"
+msgstr "Τοποθεσίες με <αριθμό> μέσων"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:69
+#, fuzzy
+msgid "Matches places within a given distance of another place"
+msgstr "Αντιστοιχίζει τοποθεσίες με μια παραπομπή συγκεκριμένου περιεχομένου"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:91
+msgid "Cannot use the filter 'within area'"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:93
+msgid ""
+"The place you selected contains bad coordinates. Please, run the tool 'clean "
+"input data'"
+msgstr ""
+
+#: ../gramps/gen/filters/rules/repository/_allrepos.py:45
+msgid "Every repository"
+msgstr "Όλα τα αποθετήρια"
+
+#: ../gramps/gen/filters/rules/repository/_allrepos.py:46
+msgid "Matches every repository in the database"
+msgstr "Αντιστοιχίζει κάθε αποθετήριο στη βάση δεδομένων"
+
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:48
+msgid "Repositories changed after <date time>"
+msgstr "Αποθετήρια που τροποποιήθηκαν μετά την <ημερομηνία>"
+
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:50
+msgid ""
+"Matches repository records changed after a specified date/time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date/time is given."
+msgstr ""
+"Αντιστοιχίζει τα αποθετήρια που τροποποιήθηκαν μετά από μια συγκεκριμένη "
+"ημερομηνία (εεεε-μμ-ηη ωω:λλ:δδ) ή μέσα σε μια περίοδο, εφόσον έχει οριστεί "
+"και δεύτερη ημερομηνία."
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:46
+#, fuzzy
+msgid "Repository attribute:"
+msgstr "Αναφ. Αποθετηρίου"
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:47
+#, fuzzy
+msgid "Repositories with the attribute <attribute>"
+msgstr "Συμβάντα με ένα <χαρακτηριστικό>"
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:48
+#, fuzzy
+msgid "Matches repositories with the attribute of a particular value"
+msgstr ""
+"Αντιστοιχίζει τα αντικείμενα μέσων που έχουν ένα χαρακτηριστικό με "
+"συγκεκριμένη τιμή"
+
+#: ../gramps/gen/filters/rules/repository/_hasidof.py:46
+msgid "Repository with <Id>"
+msgstr "Αποθετήριο με <ΑΑ>"
+
+#: ../gramps/gen/filters/rules/repository/_hasidof.py:47
+msgid "Matches a repository with a specified Gramps ID"
+msgstr ""
+"Αντιστοιχίζει τα αποθετήρια με συγκεκριμένο αναγνωριστικό αριθμό Gramps"
+
+#: ../gramps/gen/filters/rules/repository/_hasnotematchingsubstringof.py:43
+msgid "Repositories having notes containing <substring>"
+msgstr "Αποθετήρια στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/repository/_hasnotematchingsubstringof.py:45
+msgid "Matches repositories whose notes contain text matching a substring"
+msgstr ""
+"Αντιστοιχίζει αποθετήρια στις σημειώσεις των οποίων περιέχεται μια σειρά-"
+"χαρακτήρων"
+
+#: ../gramps/gen/filters/rules/repository/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Repositories having notes containing <text>"
+msgstr "Αποθετήρια στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/repository/_hasnoteregexp.py:43
+msgid ""
+"Matches repositories whose notes contain text matching a regular expression"
+msgstr ""
+"Αντιστοιχίζει αποθετήρια στις σημειώσεις των οποίων περιέχεται κείμενο με "
+"μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/repository/_hasreferencecountof.py:43
+msgid "Repositories with a reference count of <count>"
+msgstr "Αποθετήρια με <αριθμό> αναφορών"
+
+#: ../gramps/gen/filters/rules/repository/_hasreferencecountof.py:44
+msgid "Matches repositories with a certain reference count"
+msgstr "Αντιστοιχίζει αποθετήρια με συγκεκριμένο αριθμό αναφορών"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:55
+#: ../gramps/gui/glade/mergerepository.glade:208
+#: ../gramps/gui/glade/mergerepository.glade:223
+#: ../gramps/gui/merge/mergerepository.py:46
+#, fuzzy
+msgctxt "repo"
+msgid "Name:"
+msgstr "Όνομα:"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:57
+msgid "Address:"
+msgstr "Διεύθυνση:"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:58
+msgid "URL:"
+msgstr "Διεύθυνση ιστοσελίδας (URL):"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:60
+msgid "Repositories matching parameters"
+msgstr "Αποθετήρια που ταιριάζουν με τις παραμέτρους"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:61
+msgid "Matches Repositories with particular parameters"
+msgstr "Αντιστοιχίζει αποθετήρια με μια συγκεκριμένες παραμέτρους"
+
+#: ../gramps/gen/filters/rules/repository/_hastag.py:51
+#, fuzzy
+msgid "Repositories with the <tag>"
+msgstr "Σημειώσεις με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/repository/_hastag.py:52
+#, fuzzy
+msgid "Matches repositories with the particular tag"
+msgstr "Αντιστοιχίζει σημειώσεις με μια συγκεκριμένη ετικέτα"
+
+#: ../gramps/gen/filters/rules/repository/_matchesfilter.py:45
+msgid "Repositories matching the <filter>"
+msgstr "Αποθετήρια που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/repository/_matchesfilter.py:46
+msgid "Matches repositories matched by the specified filter name"
+msgstr "Αντιστοιχίζει αποθετήρια που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:52
+#, fuzzy
+msgid "Repositories with name containing <text>"
+msgstr "Όνομα αποθετηρίου το οποίο περιέχει τη <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:53
+msgid "Matches repositories whose name contains a certain substring"
+msgstr ""
+"Αντιστοιχίζει αποθετήρια το όνομα των οποίων περιέχει συγκεκριμένη σειρά-"
+"χαρακτήρων"
+
+#: ../gramps/gen/filters/rules/repository/_regexpidof.py:48
+#, fuzzy
+msgid "Repositories with Id containing <text>"
+msgstr "Αποθετήρια στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/repository/_regexpidof.py:50
+msgid "Matches repositories whose Gramps ID matches the regular expression"
+msgstr ""
+"Αντιστοιχίζει αποθετήρια των οποίων ο αναγνωριστικός αριθμός Gramps "
+"αντιστοιχεί σε μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/repository/_repoprivate.py:43
+msgid "Repositories marked private"
+msgstr "Αποθετήρια με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/repository/_repoprivate.py:44
+msgid "Matches repositories that are indicated as private"
+msgstr "Αντιστοιχίζει αποθετήρια με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/source/_allsources.py:45
+msgid "Every source"
+msgstr "Όλες οι πηγές"
+
+#: ../gramps/gen/filters/rules/source/_allsources.py:46
+msgid "Matches every source in the database"
+msgstr "Αντιστοιχίζει κάθε πηγή στη βάση δεδομένων"
+
+#: ../gramps/gen/filters/rules/source/_changedsince.py:48
+msgid "Sources changed after <date time>"
+msgstr "Πηγές που τροποποιήθηκαν μετά την <ημερομηνία>"
+
+#: ../gramps/gen/filters/rules/source/_changedsince.py:50
+msgid ""
+"Matches source records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Αντιστοιχίζει τις πηγές που τροποποιήθηκαν μετά από μια συγκεκριμένη "
+"ημερομηνία (εεεε-μμ-ηη ωω:λλ:δδ) ή μέσα σε μια περίοδο, εφόσον έχει οριστεί "
+"και δεύτερη ημερομηνία."
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:46
+#, fuzzy
+msgid "Source attribute:"
+msgstr "Χαρακτηριστικά γονέων"
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:47
+#, fuzzy
+msgid "Sources with the attribute <attribute>"
+msgstr "Συμβάντα με ένα <χαρακτηριστικό>"
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:48
+#, fuzzy
+msgid "Matches sources with the attribute of a particular value"
+msgstr ""
+"Αντιστοιχίζει τα αντικείμενα μέσων που έχουν ένα χαρακτηριστικό με "
+"συγκεκριμένη τιμή"
+
+#: ../gramps/gen/filters/rules/source/_hasgallery.py:46
+msgid "Sources with <count> media"
+msgstr "Πηγές με <αριθμό> μέσων"
+
+#: ../gramps/gen/filters/rules/source/_hasgallery.py:47
+msgid "Matches sources with a certain number of items in the gallery"
+msgstr "Αντιστοιχίζει πηγές με συγκεκριμένο αριθμό αντικειμένων στη συλλογή"
+
+#: ../gramps/gen/filters/rules/source/_hasidof.py:46
+msgid "Source with <Id>"
+msgstr "Πηγή με <ΑΑ>"
+
+#: ../gramps/gen/filters/rules/source/_hasidof.py:47
+msgid "Matches a source with a specified Gramps ID"
+msgstr "Αντιστοιχίζει μια πηγή με συγκεκριμένο αναγνωριστικό αριθμό Gramps"
+
+#: ../gramps/gen/filters/rules/source/_hasnote.py:46
+msgid "Sources having <count> notes"
+msgstr "Πηγές με <αριθμό> σημειώσεων"
+
+#: ../gramps/gen/filters/rules/source/_hasnote.py:47
+msgid "Matches sources having a certain number of notes"
+msgstr "Αντιστοιχίζει πηγές που έχουν συγκεκριμένο αριθμό σημειώσεων"
+
+#: ../gramps/gen/filters/rules/source/_hasnotematchingsubstringof.py:43
+msgid "Sources having notes containing <substring>"
+msgstr "Πηγές στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/source/_hasnotematchingsubstringof.py:44
+msgid "Matches sources whose notes contain text matching a substring"
+msgstr ""
+"Αντιστοιχίζει πηγές στις σημειώσεις των οποίων περιέχεται μια σειρά-"
+"χαρακτήρων"
+
+#: ../gramps/gen/filters/rules/source/_hasnoteregexp.py:41
+#, fuzzy
+msgid "Sources having notes containing <text>"
+msgstr "Πηγές στις σημειώσεις των οποίων περιέχεται η <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/source/_hasnoteregexp.py:43
+msgid "Matches sources whose notes contain text matching a regular expression"
+msgstr ""
+"Αντιστοιχίζει πηγές στις σημειώσεις των οποίων περιέχεται κείμενο με μια "
+"κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:47
+#, fuzzy
+msgid "Sources with a note of type <type>"
+msgstr "Σημειώσεις με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:48
+#, fuzzy
+#| msgid "Matches sources matched by the specified filter name"
+msgid "Matches sources with a note of the specified type"
+msgstr "Αντιστοιχίζει πηγές που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/source/_hasreferencecountof.py:43
+msgid "Sources with a reference count of <count>"
+msgstr "Πηγές με <αριθμό> αναφορών"
+
+#: ../gramps/gen/filters/rules/source/_hasreferencecountof.py:44
+msgid "Matches sources with a certain reference count"
+msgstr "Αντιστοιχίζει πηγές με συγκεκριμένο αριθμό αναφορών"
+
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:56
+msgid "Sources with <count> Repository references"
+msgstr "Πηγές με <αριθμό> αναφορών αποθετηρίου"
+
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:57
+msgid "Matches sources with a certain number of repository references"
+msgstr "Αντιστοιχίζει πηγές με συγκεκριμένο αριθμό αναφορών αποθετηρίου"
+
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:53
+#, fuzzy
+msgid "Sources with repository reference containing <text> in \"Call Number\""
+msgstr ""
+"Πηγές στις αναφορές αποθετηρίου των οποίων περιέχεται η <σειρά-χαρακτήρων> "
+"στον \"Αναγνωριστικό αριθμό\""
+
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:55
+msgid ""
+"Matches sources with a repository reference\n"
+"containing a substring in \"Call Number\""
+msgstr ""
+"Αντιστοιχίζει πηγές στις αναφορές αποθετηρίου των οποίων περιέχεται η <σειρά-"
+"χαρακτήρων> στον \"Αναγνωριστικό αριθμό\""
+
+#: ../gramps/gen/filters/rules/source/_hassource.py:51
+#, fuzzy
+#| msgid "Matches Notes with particular parameters"
+msgid "Matches sources with particular parameters"
+msgstr "Αντιστοιχίζει σημειώσεις με μια συγκεκριμένες παραμέτρους"
+
+#: ../gramps/gen/filters/rules/source/_hastag.py:51
+#, fuzzy
+msgid "Sources with the <tag>"
+msgstr "Σημειώσεις με την <ετικέτα>"
+
+#: ../gramps/gen/filters/rules/source/_hastag.py:52
+#, fuzzy
+msgid "Matches sources with the particular tag"
+msgstr "Αντιστοιχίζει σημειώσεις με μια συγκεκριμένη ετικέτα"
+
+#: ../gramps/gen/filters/rules/source/_matchesfilter.py:45
+msgid "Sources matching the <filter>"
+msgstr "Πηγές που αντιστοιχούν στο <φίλτρο>"
+
+#: ../gramps/gen/filters/rules/source/_matchesfilter.py:46
+msgid "Matches sources matched by the specified filter name"
+msgstr "Αντιστοιχίζει πηγές που προέκυψαν από τη χρήση ενός φίλτρου "
+
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:53
+msgid "Sources with repository reference matching the <repository filter>"
+msgstr ""
+"Πηγές οι αναφορές αποθετηρίου των οποίων αντιστοιχούν στο <φίλτρο "
+"αποθετηρίου>"
+
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:55
+msgid ""
+"Matches sources with a repository reference that match a certain\n"
+"repository filter"
+msgstr ""
+"Αντιστοιχίζει πηγές, οι αναφορές αποθετηρίου των οποίων αντιστοιχούν στο "
+"<φίλτρο αποθετηρίου>"
+
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:52
+#, fuzzy
+msgid "Sources with title containing <text>"
+msgstr "Πηγές των οποίων ο τίτλος περιέχει τη <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:53
+msgid "Matches sources whose title contains a certain substring"
+msgstr "Αντιστοιχίζει πηγές των οποίων ο τίτλος περιέχει τη <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/source/_regexpidof.py:48
+#, fuzzy
+msgid "Sources with Id containing <text>"
+msgstr "Πηγές των οποίων ο τίτλος περιέχει τη <σειρά-χαρακτήρων>"
+
+#: ../gramps/gen/filters/rules/source/_regexpidof.py:49
+msgid "Matches sources whose Gramps ID matches the regular expression"
+msgstr ""
+"Αντιστοιχίζει πηγές των οποίων ο αναγνωριστικός αριθμός Gramps αντιστοιχεί "
+"σε μια κανονική έκφραση"
+
+#: ../gramps/gen/filters/rules/source/_sourceprivate.py:43
+msgid "Sources marked private"
+msgstr "Πηγές με την ένδειξη 'προσωπικό'"
+
+#: ../gramps/gen/filters/rules/source/_sourceprivate.py:44
+msgid "Matches sources that are indicated as private"
+msgstr "Αντιστοιχίζει πηγές με την ένδειξη 'προσωπικό'"
 
 #: ../gramps/gen/lib/address.py:105 ../gramps/gui/clipboard.py:316
 #: ../gramps/gui/configure.py:708 ../gramps/gui/editors/editaddress.py:199

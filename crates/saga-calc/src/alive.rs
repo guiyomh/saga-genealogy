@@ -913,8 +913,9 @@ pub fn probably_alive_range(
     max_age_prob_alive: Option<i64>,
     avg_generation_gap: Option<i64>,
 ) -> Result<AliveRange, AliveError> {
+    // First, find the real database to use all people for determining alive status.
     let mut pbac = ProbablyAlive::new(
-        db,
+        crate::proxy::basedb(db),
         max_sib_age_diff,
         max_age_prob_alive,
         avg_generation_gap,

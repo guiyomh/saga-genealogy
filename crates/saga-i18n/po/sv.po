@@ -2454,11 +2454,3093 @@ msgstr "Fel i '%s'-fil: kan ej ladda."
 msgid "Full"
 msgstr "Full"
 
+#: ../gramps/gen/filters/_filterparser.py:131
+#, python-format
+msgid ""
+"WARNING: Too many arguments in filter '%s'!\n"
+"Trying to load with subset of arguments."
+msgstr ""
+"VARNING: För många argument i filter '%s'!\n"
+"Försök att ladda en delmängd av argumenten."
+
+#: ../gramps/gen/filters/_filterparser.py:143
+#, python-format
+msgid ""
+"WARNING: Too few arguments in filter '%s'!\n"
+"         Trying to load anyway in the hope this will be upgraded."
+msgstr ""
+"VARNING: För få argument i filter '%s'!\n"
+"         Försöker att ladda ändå i hopp om att detta kommer att uppgraderas."
+
+#: ../gramps/gen/filters/_filterparser.py:155
+#, python-format
+msgid "ERROR: filter %s could not be correctly loaded. Edit the filter!"
+msgstr "FEL: filter %s kunde inte laddas korrekt. Redigera filtret!"
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:68
+#: ../gramps/gen/filters/rules/_everything.py:54
+#: ../gramps/gen/filters/rules/_hasattributebase.py:59
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:57
+#: ../gramps/gen/filters/rules/_hasgrampsid.py:58
+#: ../gramps/gen/filters/rules/_hasldsbase.py:60
+#: ../gramps/gen/filters/rules/_hasnotebase.py:58
+#: ../gramps/gen/filters/rules/_hasnoteregexbase.py:58
+#: ../gramps/gen/filters/rules/_hasnotesubstrbase.py:54
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:57
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:54
+#: ../gramps/gen/filters/rules/_hastagbase.py:61
+#: ../gramps/gen/filters/rules/_hastextmatchingsubstringof.py:46
+#: ../gramps/gen/filters/rules/_isprivate.py:51
+#: ../gramps/gen/filters/rules/_ispublic.py:49
+#: ../gramps/gen/filters/rules/_matcheseventfilterbase.py:62
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:69
+#: ../gramps/gen/filters/rules/_regexpidbase.py:63
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:60
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:56
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:64
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:62
+#: ../gramps/gen/filters/rules/event/_hasdata.py:60
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:51
+#: ../gramps/gen/filters/rules/event/_hastype.py:58
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:64
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:64
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:58
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:64
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:55
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:64
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:62
+#: ../gramps/gen/filters/rules/note/_hasnote.py:61
+#: ../gramps/gen/filters/rules/note/_hastype.py:58
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:56
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:55
+#: ../gramps/gen/filters/rules/person/_disconnected.py:54
+#: ../gramps/gen/filters/rules/person/_everyone.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:60
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:56
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:56
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:60
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:56
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:70
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:58
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:58
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:56
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:54
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:62
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:67
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:54
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:55
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:56
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:55
+#: ../gramps/gen/filters/rules/person/_isfemale.py:54
+#: ../gramps/gen/filters/rules/person/_ismale.py:54
+#: ../gramps/gen/filters/rules/person/_matchidof.py:56
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:53
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:53
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:45
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:46
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:56
+#: ../gramps/gen/filters/rules/person/_regexpname.py:60
+#: ../gramps/gen/filters/rules/person/_searchname.py:57
+#: ../gramps/gen/filters/rules/place/_hasdata.py:62
+#: ../gramps/gen/filters/rules/place/_hasplace.py:70
+#: ../gramps/gen/filters/rules/place/_hastitle.py:60
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:60
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:64
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:62
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:54
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:58
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:58
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:58
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:54
+#: ../gramps/plugins/quickview/samesurnames.py:43
+#: ../gramps/plugins/quickview/samesurnames.py:58
+#: ../gramps/plugins/quickview/samesurnames.py:74
+#: ../gramps/plugins/quickview/samesurnames.py:101
+msgid "General filters"
+msgstr "Allmänna filter"
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:94
+msgid "Wrong format of date-time"
+msgstr "Fel format på datum-tid"
+
+#: ../gramps/gen/filters/rules/_changedsincebase.py:96
+#, python-format
+msgid ""
+"Only date-times in the iso format of yyyy-mm-dd hh:mm:ss, where the time "
+"part is optional, are accepted. %s does not satisfy."
+msgstr ""
+"Endast datum-tid i ISO-format enligt yyyy-mm-dd hh:mm:ss, där tidsdelen är "
+"valfri, godkännes. %s uppfyller ej detta."
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gui/glade/mergecitation.glade:270
+#: ../gramps/gui/glade/mergecitation.glade:285
+msgid "Confidence:"
+msgstr "Tillförlitlighet:"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:51
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_hasevent.py:59
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:58
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:57
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gui/editors/filtereditor.py:627
+#: ../gramps/gui/glade/mergecitation.glade:239
+#: ../gramps/gui/glade/mergecitation.glade:254
+#: ../gramps/gui/glade/mergeevent.glade:239
+#: ../gramps/gui/glade/mergeevent.glade:254
+#: ../gramps/gui/glade/mergemedia.glade:270
+#: ../gramps/gui/glade/mergemedia.glade:285
+msgid "Date:"
+msgstr "Datum:"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:59
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gui/glade/mergecitation.glade:208
+#: ../gramps/gui/glade/mergecitation.glade:223
+msgid "Volume/Page:"
+msgstr "Volym/sida:"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:60
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:59
+msgid "Citations matching parameters"
+msgstr "Citeringar, som matchar parametrar"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:61
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:61
+msgid "Matches citations with particular parameters"
+msgstr "Matchar citeringar med vissa parametrar"
+
+#: ../gramps/gen/filters/rules/_hascitationbase.py:62
+#: ../gramps/gen/filters/rules/_hassourcebase.py:57
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:60
+#: ../gramps/gen/filters/rules/_hassourceofbase.py:56
+#: ../gramps/gen/filters/rules/_matchessourceconfidencebase.py:61
+#: ../gramps/gen/filters/rules/_matchessourcefilterbase.py:61
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:54
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:48
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:48
+msgid "Citation/source filters"
+msgstr "Filter för citeringar/källor"
+
+#: ../gramps/gen/filters/rules/_haseventbase.py:61
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:55
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:60
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:60
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:60
+#: ../gramps/gen/filters/rules/person/_iswitness.py:58
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:57
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:53
+msgid "Event filters"
+msgstr "Händelsefilter"
+
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:54
+#: ../gramps/gen/filters/rules/_hasldsbase.py:57
+#: ../gramps/gen/filters/rules/_hasnotebase.py:55
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:57
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:57
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:55
+#: ../gramps/gui/editors/filtereditor.py:552
+msgid "Number must be:"
+msgstr "Antal måste vara:"
+
+#: ../gramps/gen/filters/rules/_hasgallerybase.py:54
+#: ../gramps/gen/filters/rules/_hasldsbase.py:57
+#: ../gramps/gen/filters/rules/_hasnotebase.py:55
+#: ../gramps/gen/filters/rules/_hassourcecountbase.py:54
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:57
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:57
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:55
+#: ../gramps/gui/editors/filtereditor.py:548
+msgid "Number of instances:"
+msgstr "Antal fall:"
+
+#: ../gramps/gen/filters/rules/_hasgrampsid.py:55
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:62
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:62
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:148
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:55
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:55
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:61
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:55
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:55
+#: ../gramps/gen/filters/rules/person/_matchidof.py:53
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:56
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:57
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gui/editors/filtereditor.py:556
+#: ../gramps/gui/glade/editplaceref.glade:264
+msgid "ID:"
+msgstr "ID:"
+
+#: ../gramps/gen/filters/rules/_hasnoteregexbase.py:52
+#: ../gramps/gen/filters/rules/_regexpidbase.py:57
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:51
+#: ../gramps/gen/filters/rules/note/_hasnote.py:56
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:51
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:51
+#: ../gramps/gen/filters/rules/person/_regexpname.py:54
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:51
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:52
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:51
+#: ../gramps/gui/glade/mergenote.glade:208
+#: ../gramps/gui/glade/mergenote.glade:223
+msgid "Text:"
+msgstr "Text:"
+
+#: ../gramps/gen/filters/rules/_hasnotesubstrbase.py:51
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:52
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:64
+#: ../gramps/gen/filters/rules/person/_searchname.py:54
+#: ../gramps/plugins/quickview/samesurnames.py:55
+#: ../gramps/plugins/quickview/samesurnames.py:71
+msgid "Substring:"
+msgstr "Delsträng:"
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:54
+#: ../gramps/gen/filters/rules/note/_hasnote.py:57
+#: ../gramps/gen/filters/rules/note/_hastype.py:55
+#: ../gramps/gui/editors/filtereditor.py:118
+#: ../gramps/gui/editors/filtereditor.py:595
+msgid "Note type:"
+msgstr "Notistyp:"
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:55
+msgid "Objects with notes with the particular type"
+msgstr "Objekt med notiser av den särskilda typen"
+
+#: ../gramps/gen/filters/rules/_hasnotetypebase.py:56
+#: ../gramps/gen/filters/rules/note/_hastype.py:57
+msgid "Matches notes with the particular type "
+msgstr "Matchar notiser av den särskilda typen "
+
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:51
+#: ../gramps/gui/editors/filtereditor.py:550
+msgid "Reference count must be:"
+msgstr "Referensräknare måste vara:"
+
+#: ../gramps/gen/filters/rules/_hasreferencecountbase.py:51
+#: ../gramps/gui/editors/filtereditor.py:548
+msgid "Reference count:"
+msgstr "Referensräknare:"
+
+#: ../gramps/gen/filters/rules/_hassourceofbase.py:54
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:46
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:46
+#: ../gramps/gui/editors/filtereditor.py:558
+msgid "Source ID:"
+msgstr "Käll-ID:"
+
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:66
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:148
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:48
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:51
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:56
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:55
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:55
+#: ../gramps/gui/editors/filtereditor.py:560
+msgid "Filter name:"
+msgstr "Namn på filter:"
+
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:81
+#: ../gramps/gen/filters/rules/_matchesfilterbase.py:86
+#, python-format
+msgid "Can't find filter %s in the defined custom filters"
+msgstr "Kan ej hitta filtret %s bland de definierade användarfiltren"
+
+#: ../gramps/gen/filters/rules/_matchessourcefilterbase.py:56
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:57
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:49
+#: ../gramps/gui/editors/filtereditor.py:571
+msgid "Source filter name:"
+msgstr "Källfilternamn:"
+
+#: ../gramps/gen/filters/rules/_rule.py:67
+msgid "Miscellaneous filters"
+msgstr "Diverse filter"
+
+#: ../gramps/gen/filters/rules/_rule.py:68 ../gramps/gui/glade/rule.glade:933
+#: ../gramps/plugins/view/geoclose.py:667
+#: ../gramps/plugins/view/geofamclose.py:837
+#: ../gramps/plugins/view/geofamily.py:552
+#: ../gramps/plugins/view/geomoves.py:729
+#: ../gramps/plugins/view/geoperson.py:597
+msgid "No description"
+msgstr "Beskrivning saknas"
+
+#: ../gramps/gen/filters/rules/_rule.py:111
+msgid "The filter definition contains a loop."
+msgstr "Filterdefinitionen innehåller en slinga."
+
+#: ../gramps/gen/filters/rules/_rule.py:113
+msgid "One rule references another which eventually references the first."
+msgstr "En regel hänvisar en annan som så småningom hänvisar den första."
+
+#: ../gramps/gen/filters/rules/citation/_allcitations.py:46
+msgid "Every citation"
+msgstr "Varje citering"
+
+#: ../gramps/gen/filters/rules/citation/_allcitations.py:47
+msgid "Matches every citation in the database"
+msgstr "Matchar varje citering i databasen"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:46
+#: ../gramps/gen/filters/rules/event/_changedsince.py:47
+#: ../gramps/gen/filters/rules/family/_changedsince.py:47
+#: ../gramps/gen/filters/rules/media/_changedsince.py:45
+#: ../gramps/gen/filters/rules/note/_changedsince.py:47
+#: ../gramps/gen/filters/rules/person/_changedsince.py:47
+#: ../gramps/gen/filters/rules/place/_changedsince.py:47
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:47
+#: ../gramps/gen/filters/rules/source/_changedsince.py:47
+msgid "Changed after:"
+msgstr "Ändrat efter:"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:46
+#: ../gramps/gen/filters/rules/event/_changedsince.py:47
+#: ../gramps/gen/filters/rules/family/_changedsince.py:47
+#: ../gramps/gen/filters/rules/media/_changedsince.py:45
+#: ../gramps/gen/filters/rules/note/_changedsince.py:47
+#: ../gramps/gen/filters/rules/person/_changedsince.py:47
+#: ../gramps/gen/filters/rules/place/_changedsince.py:47
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:47
+#: ../gramps/gen/filters/rules/source/_changedsince.py:47
+msgid "but before:"
+msgstr "men före:"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:47
+msgid "Citations changed after <date time>"
+msgstr "Citeringar ändrade efter <datum tid>"
+
+#: ../gramps/gen/filters/rules/citation/_changedsince.py:49
+msgid ""
+"Matches citation records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Matchar citeringar ändrade efter en specificerad datum/tid (yyyy-mm-dd "
+"hh:mm:ss) eller i intervall, om ett andra datum/tid givits."
+
+#: ../gramps/gen/filters/rules/citation/_citationprivate.py:44
+msgid "Citations marked private"
+msgstr "Citeringar markerade som privata"
+
+#: ../gramps/gen/filters/rules/citation/_citationprivate.py:45
+msgid "Matches citations that are indicated as private"
+msgstr "Matchar citeringar som indikerats som privata"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:46
+msgid "Citation attribute:"
+msgstr "Citeringsattribut:"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:46
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:53
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:46
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:46
+msgid "Value:"
+msgstr "Värde:"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:47
+msgid "Citations with the attribute <attribute>"
+msgstr "Citeringar med attributet <attribut>"
+
+#: ../gramps/gen/filters/rules/citation/_hasattribute.py:48
+msgid "Matches citations with the attribute of a particular value"
+msgstr "Matchar citeringar där det angivna attributet har ett specifikt värde"
+
+#: ../gramps/gen/filters/rules/citation/_hascitation.py:58
+#: ../gramps/gen/filters/rules/event/_hascitation.py:50
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:45
+#: ../gramps/gen/filters/rules/family/_hascitation.py:50
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/media/_hascitation.py:49
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/person/_hascitation.py:49
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:44
+#: ../gramps/gen/filters/rules/place/_hascitation.py:50
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:44
+#: ../gramps/gui/editors/filtereditor.py:622
+msgid "Confidence level:"
+msgstr "Konfidensnivå:"
+
+#: ../gramps/gen/filters/rules/citation/_hasgallery.py:46
+msgid "Citations with <count> media"
+msgstr "Citeringar med <antal> media"
+
+#: ../gramps/gen/filters/rules/citation/_hasgallery.py:47
+msgid "Matches citations with a certain number of items in the gallery"
+msgstr "Matchar citeringar som har ett visst antal mediaobjekt i galleriet"
+
+#: ../gramps/gen/filters/rules/citation/_hasidof.py:47
+msgid "Citation with <Id>"
+msgstr "Citering med <Id>"
+
+#: ../gramps/gen/filters/rules/citation/_hasidof.py:48
+msgid "Matches a citation with a specified Gramps ID"
+msgstr "Matchar en citering med ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/citation/_hasnote.py:47
+msgid "Citations having <count> notes"
+msgstr "Citeringar med <antal> notiser"
+
+#: ../gramps/gen/filters/rules/citation/_hasnote.py:48
+msgid "Matches citations having a certain number of notes"
+msgstr "Matchar citeringar, som har ett visst antal notiser"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotematchingsubstringof.py:44
+msgid "Citations having notes containing <substring>"
+msgstr "Citeringar med notiser innehållande <delsträng>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotematchingsubstringof.py:46
+msgid "Matches citations whose notes contain text matching a substring"
+msgstr ""
+"Matchar citeringar vars notiser innehåller text som matchar en delsträng"
+
+#: ../gramps/gen/filters/rules/citation/_hasnoteregexp.py:42
+msgid "Citations having notes containing <text>"
+msgstr "Citeringar med notiser innehållande <text>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnoteregexp.py:44
+msgid ""
+"Matches citations whose notes contain text matching a regular expression"
+msgstr ""
+"Matchar citeringar vars notiser innehåller text som matchar ett reguljärt "
+"uttryck"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:47
+msgid "Citations with a note of type <type>"
+msgstr "Citeringar med en notis av typen <type>"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:48
+msgid "Matches citations with a note of the specified type"
+msgstr "Matchar citeringar med en notis av den specificerade typen"
+
+#: ../gramps/gen/filters/rules/citation/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:49
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:49
+msgid "Note filters"
+msgstr "Notisfilter"
+
+#: ../gramps/gen/filters/rules/citation/_hasreferencecountof.py:44
+msgid "Citations with a reference count of <count>"
+msgstr "Citeringar med en referensräknare på <antal>"
+
+#: ../gramps/gen/filters/rules/citation/_hasreferencecountof.py:45
+msgid "Matches citations with a certain reference count"
+msgstr "Matchar citeringar med en viss referensräknare"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/mergedata.glade:847
+#: ../gramps/gui/glade/mergedata.glade:862
+#: ../gramps/gui/glade/mergesource.glade:270
+#: ../gramps/gui/glade/mergesource.glade:285
+msgid "Abbreviation:"
+msgstr "Förkortning:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/editcitation.glade:396
+#: ../gramps/gui/glade/mergedata.glade:816
+#: ../gramps/gui/glade/mergedata.glade:831
+#: ../gramps/gui/glade/mergesource.glade:239
+#: ../gramps/gui/glade/mergesource.glade:254
+#: ../gramps/gui/glade/plugins.glade:206
+msgid "Author:"
+msgstr "Författare:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/mergedata.glade:878
+#: ../gramps/gui/glade/mergedata.glade:893
+#: ../gramps/gui/glade/mergesource.glade:301
+#: ../gramps/gui/glade/mergesource.glade:316
+msgid "Publication:"
+msgstr "Publicering:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:58
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:55
+#: ../gramps/gen/filters/rules/place/_hasplace.py:58
+#: ../gramps/gen/filters/rules/place/_hastitle.py:57
+#: ../gramps/gen/filters/rules/source/_hassource.py:49
+#: ../gramps/gui/glade/editplaceref.glade:220
+#: ../gramps/gui/glade/mergedata.glade:785
+#: ../gramps/gui/glade/mergedata.glade:800
+#: ../gramps/gui/glade/mergemedia.glade:208
+#: ../gramps/gui/glade/mergemedia.glade:223
+#: ../gramps/gui/glade/mergeplace.glade:206
+#: ../gramps/gui/glade/mergeplace.glade:221
+#: ../gramps/gui/glade/mergesource.glade:208
+#: ../gramps/gui/glade/mergesource.glade:223
+msgid "Title:"
+msgstr "Titel:"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:59
+#: ../gramps/gen/filters/rules/source/_hassource.py:50
+msgid "Sources matching parameters"
+msgstr "Källor som matchar parametrar"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:60
+msgid "Matches citations with a source of a particular value"
+msgstr "Matchar citeringar med en källa av ett visst värde"
+
+#: ../gramps/gen/filters/rules/citation/_hassource.py:61
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:57
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:66
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:62
+msgid "Source filters"
+msgstr "Källfilter"
+
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:55
+msgid "Citation with Source <Id>"
+msgstr "Citering med käll<Id>"
+
+#: ../gramps/gen/filters/rules/citation/_hassourceidof.py:56
+msgid "Matches a citation with a source with a specified Gramps ID"
+msgstr "Matchar en citering med en källa med ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:61
+msgid "Citations having source notes containing <text>"
+msgstr "Citeringar med källnotiser innehållande <text>"
+
+#: ../gramps/gen/filters/rules/citation/_hassourcenoteregexp.py:63
+msgid ""
+"Matches citations whose source notes contain a substring or match a regular "
+"expression"
+msgstr ""
+"Matchar citeringar vars källnotiser innehåller en delsträng eller som "
+"matchar ett reguljärt uttryck"
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:50
+#: ../gramps/gen/filters/rules/event/_hastag.py:50
+#: ../gramps/gen/filters/rules/family/_hastag.py:50
+#: ../gramps/gen/filters/rules/media/_hastag.py:50
+#: ../gramps/gen/filters/rules/note/_hastag.py:50
+#: ../gramps/gen/filters/rules/person/_hastag.py:50
+#: ../gramps/gen/filters/rules/place/_hastag.py:50
+#: ../gramps/gen/filters/rules/repository/_hastag.py:50
+#: ../gramps/gen/filters/rules/source/_hastag.py:50
+#: ../gramps/gui/editors/filtereditor.py:616
+msgid "Tag:"
+msgstr "Tagg:"
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:51
+msgid "Citations with the <tag>"
+msgstr "Notiser med <tagg>"
+
+#: ../gramps/gen/filters/rules/citation/_hastag.py:52
+msgid "Matches citations with the particular tag"
+msgstr "Matchar notiser med den särskilda taggen"
+
+#: ../gramps/gen/filters/rules/citation/_matchesfilter.py:46
+msgid "Citations matching the <filter>"
+msgstr "Citeringar som matchar <filter>"
+
+#: ../gramps/gen/filters/rules/citation/_matchesfilter.py:47
+msgid "Matches citations matched by the specified filter name"
+msgstr "Matchar den citering, som matchas av det angivna filtret"
+
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:52
+msgid "Citations with Volume/Page containing <text>"
+msgstr "Citeringar med Volume/sida innehållande <text>"
+
+#: ../gramps/gen/filters/rules/citation/_matchespagesubstringof.py:54
+msgid "Matches citations whose Volume/Page contains a certain substring"
+msgstr "Matchar citeringar vars Volym/sida innehåller angiven delsträng"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:55
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:52
+#: ../gramps/gui/editors/filtereditor.py:573
+msgid "Repository filter name:"
+msgstr "Arkivplatsfilternamn:"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:57
+msgid ""
+"Citations with a source with a repository reference matching the <repository "
+"filter>"
+msgstr ""
+"Citeringar med en källa med en arkivplatsreferens matchande "
+"<arkivplatsfilter>"
+
+#: ../gramps/gen/filters/rules/citation/_matchesrepositoryfilter.py:61
+msgid ""
+"Matches citations with sources with a repository reference that match a "
+"certain repository filter"
+msgstr ""
+"Matchar citeringar med källor, som har en arkivplatsreferens, som matchar "
+"ett givet arkivplatsfilter"
+
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:58
+msgid "Citations with source matching the <source filter>"
+msgstr "Citeringar med källa matchande <källfilter>"
+
+#: ../gramps/gen/filters/rules/citation/_matchessourcefilter.py:60
+msgid ""
+"Matches citations with sources that match the specified source filter name"
+msgstr "Matchar citeringar med källor som matchar det angivna källfilternamnet"
+
+#: ../gramps/gen/filters/rules/citation/_regexpidof.py:49
+msgid "Citations with Id containing <text>"
+msgstr "Citeringar med Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/citation/_regexpidof.py:51
+msgid "Matches citations whose Gramps ID matches the regular expression"
+msgstr "Matchar citeringar vars Gramps-ID matchar det reguljära uttrycket"
+
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:57
+msgid "Citations with Source Id containing <text>"
+msgstr "Citeringar med käll-Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/citation/_regexpsourceidof.py:59
+msgid ""
+"Matches citations whose source has a Gramps ID that matches the regular "
+"expression"
+msgstr ""
+"Matchar citeringar vars källa har ett Gramps-ID som matchar det reguljära "
+"uttrycket"
+
+#: ../gramps/gen/filters/rules/event/_allevents.py:45
+msgid "Every event"
+msgstr "Alla händelser"
+
+#: ../gramps/gen/filters/rules/event/_allevents.py:46
+msgid "Matches every event in the database"
+msgstr "Matchar alla händelser i databasen"
+
+#: ../gramps/gen/filters/rules/event/_changedsince.py:48
+msgid "Events changed after <date time>"
+msgstr "Händelser ändrade efter <datum tid>"
+
+#: ../gramps/gen/filters/rules/event/_changedsince.py:50
+msgid ""
+"Matches event records changed after a specified date/time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date/time is given."
+msgstr ""
+"Matchar händelseposter ändrade efter en specificerad datum/tid (yyyy-mm-dd "
+"hh:mm:ss) eller i intervall, om ett andra datum/tid givits."
+
+#: ../gramps/gen/filters/rules/event/_eventprivate.py:43
+msgid "Events marked private"
+msgstr "Händelser markerade som privata"
+
+#: ../gramps/gen/filters/rules/event/_eventprivate.py:44
+msgid "Matches events that are indicated as private"
+msgstr "Matchar händelser som indikerats som privata"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:115
+#: ../gramps/gui/editors/filtereditor.py:589
+msgid "Event attribute:"
+msgstr "Händelseattribut:"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:46
+msgid "Events with the attribute <attribute>"
+msgstr "Händelser med attributet <attribut>"
+
+#: ../gramps/gen/filters/rules/event/_hasattribute.py:47
+msgid "Matches events with the event attribute of a particular value"
+msgstr "Matchar händelser där det angivna attributet har ett specifikt värde"
+
+#: ../gramps/gen/filters/rules/event/_hascitation.py:51
+msgid "Events with the <citation>"
+msgstr "Händelser med <citering>"
+
+#: ../gramps/gen/filters/rules/event/_hascitation.py:52
+msgid "Matches events with a citation of a particular value"
+msgstr "Matchar händelser med en citering av ett visst värde"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:53
+#: ../gramps/gen/filters/rules/family/_hasevent.py:61
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:59
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/glade/mergeevent.glade:301
+#: ../gramps/gui/glade/mergeevent.glade:316
+msgid "Description:"
+msgstr "Beskrivning:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:50
+#: ../gramps/gen/filters/rules/event/_hastype.py:55
+#: ../gramps/gen/filters/rules/person/_iswitness.py:55
+#: ../gramps/gui/editors/filtereditor.py:112
+#: ../gramps/gui/editors/filtereditor.py:580
+msgid "Event type:"
+msgstr "Händelsetyp:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:57
+#: ../gramps/gen/filters/rules/event/_hasevent.py:52
+#: ../gramps/gen/filters/rules/family/_hasevent.py:60
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:57
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:57
+#: ../gramps/gen/filters/rules/person/_hasevent.py:58
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/editors/filtereditor.py:546
+#: ../gramps/gui/glade/mergeevent.glade:270
+#: ../gramps/gui/glade/mergeevent.glade:285
+msgid "Place:"
+msgstr "Plats:"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:58
+msgid "Events with <data>"
+msgstr "Händelser med <data>"
+
+#: ../gramps/gen/filters/rules/event/_hasdata.py:59
+msgid "Matches events with data of a particular value"
+msgstr "Matchar händelser med data av ett visst värde"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:48
+#: ../gramps/gui/editors/filtereditor.py:629
+msgid "Day of Week:"
+msgstr "Veckodag:"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:49
+msgid "Events occurring on a particular day of the week"
+msgstr "Händelser på en speciell veckodag"
+
+#: ../gramps/gen/filters/rules/event/_hasdayofweek.py:50
+msgid "Matches events occurring on a particular day of the week"
+msgstr "Matchar händelser på en speciell veckodag"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:54
+#: ../gramps/gen/filters/rules/person/_hasevent.py:60
+msgid "Main Participants:"
+msgstr "Huvuddeltagare:"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:56
+msgid "Events matching parameters"
+msgstr "Parametrar för matchning av händelser"
+
+#: ../gramps/gen/filters/rules/event/_hasevent.py:57
+msgid "Matches events with particular parameters"
+msgstr "Matchar händelser med specifika parametrar"
+
+#: ../gramps/gen/filters/rules/event/_hasgallery.py:46
+msgid "Events with <count> media"
+msgstr "Händelser med <antal> media"
+
+#: ../gramps/gen/filters/rules/event/_hasgallery.py:47
+msgid "Matches events with a certain number of items in the gallery"
+msgstr "Matchar händelser som har ett visst antal mediaobjekt i galleriet"
+
+#: ../gramps/gen/filters/rules/event/_hasidof.py:46
+msgid "Event with <Id>"
+msgstr "Händelser med <Id>"
+
+#: ../gramps/gen/filters/rules/event/_hasidof.py:47
+msgid "Matches an event with a specified Gramps ID"
+msgstr "Matchar en händelse med ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/event/_hasnote.py:46
+msgid "Events having <count> notes"
+msgstr "Händelser med <antal> notiser"
+
+#: ../gramps/gen/filters/rules/event/_hasnote.py:47
+msgid "Matches events having a certain number of notes"
+msgstr "Matchar händelser, som har ett visst antal notiser"
+
+#: ../gramps/gen/filters/rules/event/_hasnotematchingsubstringof.py:43
+msgid "Events having notes containing <substring>"
+msgstr "Händelser med notiser innehållande <delsträng>"
+
+#: ../gramps/gen/filters/rules/event/_hasnotematchingsubstringof.py:44
+msgid "Matches events whose notes contain text matching a substring"
+msgstr ""
+"Matchar händelser vars notiser innehåller text som matchar en delsträng"
+
+#: ../gramps/gen/filters/rules/event/_hasnoteregexp.py:41
+msgid "Events having notes containing <text>"
+msgstr "Händelser med notiser innehållande <text>"
+
+#: ../gramps/gen/filters/rules/event/_hasnoteregexp.py:43
+msgid "Matches events whose notes contain text matching a regular expression"
+msgstr ""
+"Matchar händelser vars notiser innehåller text som matchar ett reguljärt "
+"uttryck"
+
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:47
+msgid "Events with a note of type <type>"
+msgstr "Händelser med en notis av typen <type>"
+
+#: ../gramps/gen/filters/rules/event/_hasnotetype.py:48
+msgid "Matches events with a note of the specified type"
+msgstr "Matchar händelser med en notis av den specificerade typen"
+
+#: ../gramps/gen/filters/rules/event/_hasreferencecountof.py:43
+msgid "Events with a reference count of <count>"
+msgstr "Händelser med en referensräknare på <antal>"
+
+#: ../gramps/gen/filters/rules/event/_hasreferencecountof.py:44
+msgid "Matches events with a certain reference count"
+msgstr "Matchar händelser med en viss referensräknare"
+
+#: ../gramps/gen/filters/rules/event/_hassourcecount.py:45
+msgid "Events with <count> sources"
+msgstr "Händelser med <antal> källor"
+
+#: ../gramps/gen/filters/rules/event/_hassourcecount.py:46
+msgid "Matches events with a certain number of sources connected to it"
+msgstr "Matchar händelser med en viss antal källor kopplade till sig"
+
+#: ../gramps/gen/filters/rules/event/_hastag.py:51
+msgid "Events with the <tag>"
+msgstr "Notiser med <tagg>"
+
+#: ../gramps/gen/filters/rules/event/_hastag.py:52
+msgid "Matches events with the particular tag"
+msgstr "Matchar notiser med den särskilda taggen"
+
+#: ../gramps/gen/filters/rules/event/_hastype.py:56
+msgid "Events with the particular type"
+msgstr "Händelser av den särskilda typen"
+
+#: ../gramps/gen/filters/rules/event/_hastype.py:57
+msgid "Matches events with the particular type "
+msgstr "Matchar händelser av den särskilda typen "
+
+#: ../gramps/gen/filters/rules/event/_matchesfilter.py:45
+msgid "Events matching the <filter>"
+msgstr "Händelser som matchar <filter>"
+
+#: ../gramps/gen/filters/rules/event/_matchesfilter.py:46
+msgid "Matches events matched by the specified filter name"
+msgstr "Matchar händelser, som matchas av det angivna filtret"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:59
+#: ../gramps/gui/editors/filtereditor.py:612
+msgid "Include Family events:"
+msgstr "Ta med familjehändelser:"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:59
+#: ../gramps/gui/editors/filtereditor.py:565
+msgid "Person filter name:"
+msgstr "Personfilternamn:"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:60
+msgid "Events of persons matching the <person filter>"
+msgstr "Händelser för personer matchande <personfilter>"
+
+#: ../gramps/gen/filters/rules/event/_matchespersonfilter.py:62
+msgid "Matches events of persons matched by the specified person filter name"
+msgstr "Matchar händelser, som matchas av det angivna personfilternamnet"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:58
+#: ../gramps/gui/editors/filtereditor.py:575
+msgid "Place filter name:"
+msgstr "Platsfilternamn:"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:59
+msgid "Events of places matching the <place filter>"
+msgstr "Händelser för platser matchande <platsfilter>"
+
+#: ../gramps/gen/filters/rules/event/_matchesplacefilter.py:61
+msgid ""
+"Matches events that occurred at places that match the specified place filter "
+"name"
+msgstr ""
+"Matchar händelser som skedde vid platser, som matchar det angivna "
+"platsfilternamnet"
+
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:46
+msgid "Events with at least one direct source >= <confidence level>"
+msgstr "Händelser med minst en direkt källa >= <konfidensnivå>"
+
+#: ../gramps/gen/filters/rules/event/_matchessourceconfidence.py:48
+msgid "Matches events with at least one direct source with confidence level(s)"
+msgstr "Matchar händelser med minst en direkt källa med konfidensnivå(er)"
+
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:50
+msgid "Events with source matching the <source filter>"
+msgstr "Händelser med källa matchande <källfilter>"
+
+#: ../gramps/gen/filters/rules/event/_matchessourcefilter.py:52
+msgid "Matches events with sources that match the specified source filter name"
+msgstr "Matchar händelser med källor som matchar det angivna källfilternamnet"
+
+#: ../gramps/gen/filters/rules/event/_regexpidof.py:48
+msgid "Events with Id containing <text>"
+msgstr "Händelser med Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/event/_regexpidof.py:49
+msgid "Matches events whose Gramps ID matches the regular expression"
+msgstr "Matchar händelser vars Gramps-ID matchar det reguljära uttrycket"
+
+#: ../gramps/gen/filters/rules/family/_allfamilies.py:45
+#: ../gramps/gen/plug/report/utils.py:413
+msgid "Every family"
+msgstr "Alla familjer"
+
+#: ../gramps/gen/filters/rules/family/_allfamilies.py:46
+msgid "Matches every family in the database"
+msgstr "Matchar varje familj i databasen"
+
+#: ../gramps/gen/filters/rules/family/_changedsince.py:48
+msgid "Families changed after <date time>"
+msgstr "Familjer ändrade efter <datum tid>"
+
+#: ../gramps/gen/filters/rules/family/_changedsince.py:50
+msgid ""
+"Matches family records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Matchar familjeposter ändrade efter en specificerad datum/tid (yyyy-mm-dd "
+"hh:mm:ss) eller i intervall, om ett andra datum/tid givits."
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:53
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:53
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:53
+msgid "Person ID:"
+msgstr "Person-id:"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:54
+msgid "Families having child with Id containing <text>"
+msgstr "Familjer med barn med Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:55
+msgid "Matches families where child has a specified Gramps ID"
+msgstr "Matchar familjer där barn har ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/family/_childhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:56
+#: ../gramps/gen/filters/rules/family/_hastwins.py:57
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:58
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:57
+msgid "Child filters"
+msgstr "Barnfilter"
+
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:54
+msgid "Families with child with the <name>"
+msgstr "Familjer med barn med namnet <namn>"
+
+#: ../gramps/gen/filters/rules/family/_childhasnameof.py:55
+msgid "Matches families where child has a specified (partial) name"
+msgstr "Matchar familjer där barn har ett angivet (del)namn"
+
+#: ../gramps/gen/filters/rules/family/_familyprivate.py:43
+msgid "Families marked private"
+msgstr "Familjer markerade som privata"
+
+#: ../gramps/gen/filters/rules/family/_familyprivate.py:44
+msgid "Matches families that are indicated as private"
+msgstr "Matchar familjer som indikerats som privata"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:54
+msgid "Families having father with Id containing <text>"
+msgstr "Familjer med far med Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:55
+msgid "Matches families whose father has a specified Gramps ID"
+msgstr "Matchar familjer vars far har ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:55
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:58
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:55
+msgid "Father filters"
+msgstr "Faderfilter"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:53
+msgid "Families with father with the <name>"
+msgstr "Familjer vars far har namnet <namn>"
+
+#: ../gramps/gen/filters/rules/family/_fatherhasnameof.py:54
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:54
+msgid "Matches families whose father has a specified (partial) name"
+msgstr "Matchar familjer vars far har ett angivet (del)namn"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:45
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:53
+#: ../gramps/gui/editors/filtereditor.py:114
+#: ../gramps/gui/editors/filtereditor.py:587
+msgid "Family attribute:"
+msgstr "Familjeattribut:"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:46
+msgid "Families with the family <attribute>"
+msgstr "Familjer med familje<attribut>"
+
+#: ../gramps/gen/filters/rules/family/_hasattribute.py:48
+msgid "Matches families with the family attribute of a particular value"
+msgstr "Matchar familjer som har familjeattribut med ett visst värde"
+
+#: ../gramps/gen/filters/rules/family/_hascitation.py:51
+msgid "Families with the <citation>"
+msgstr "Familj med <citering>"
+
+#: ../gramps/gen/filters/rules/family/_hascitation.py:52
+msgid "Matches families with a citation of a particular value"
+msgstr "Matchar familjer som har en citering med ett visst värde"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:58
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:57
+#: ../gramps/gui/editors/filtereditor.py:111
+#: ../gramps/gui/editors/filtereditor.py:582
+msgid "Family event:"
+msgstr "Familjehändelse:"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:62
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:95
+#: ../gramps/gui/selectors/selectevent.py:67
+#: ../gramps/plugins/gramplet/events.py:108
+#: ../gramps/plugins/view/eventview.py:88
+msgid "Main Participants"
+msgstr "Huvuddeltagare"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:64
+msgid "Families with the <event>"
+msgstr "Familjer med <händelse>"
+
+#: ../gramps/gen/filters/rules/family/_hasevent.py:65
+msgid "Matches families with an event of a particular value"
+msgstr "Matchar familjer som har en händelse med ett visst värde"
+
+#: ../gramps/gen/filters/rules/family/_hasgallery.py:46
+msgid "Families with <count> media"
+msgstr "Familjer med <antal> media"
+
+#: ../gramps/gen/filters/rules/family/_hasgallery.py:47
+msgid "Matches families with a certain number of items in the gallery"
+msgstr "Matchar familjer som har ett visst antal mediaobjekt i galleriet"
+
+#: ../gramps/gen/filters/rules/family/_hasidof.py:46
+msgid "Family with <Id>"
+msgstr "Familj med <Id>"
+
+#: ../gramps/gen/filters/rules/family/_hasidof.py:47
+msgid "Matches a family with a specified Gramps ID"
+msgstr "Matchar en familj med ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/family/_haslds.py:49
+msgid "Families with <count> LDS events"
+msgstr "Familjer med <antal> SDH-händelser"
+
+#: ../gramps/gen/filters/rules/family/_haslds.py:50
+msgid "Matches families with a certain number of LDS events"
+msgstr "Matchar familjer med ett visst antal SDH-händelser"
+
+#: ../gramps/gen/filters/rules/family/_hasnote.py:46
+msgid "Families having <count> notes"
+msgstr "Familjer med <antal> notiser"
+
+#: ../gramps/gen/filters/rules/family/_hasnote.py:47
+msgid "Matches families having a certain number notes"
+msgstr "Matchar familjer som har ett visst antal notiser"
+
+#: ../gramps/gen/filters/rules/family/_hasnotematchingsubstringof.py:43
+msgid "Families having notes containing <substring>"
+msgstr "Familjer med notiser innehållande <delsträng>"
+
+#: ../gramps/gen/filters/rules/family/_hasnotematchingsubstringof.py:44
+msgid "Matches families whose notes contain text matching a substring"
+msgstr "Matchar familjer vars notiser innehåller text som matchar delsträng"
+
+#: ../gramps/gen/filters/rules/family/_hasnoteregexp.py:41
+msgid "Families having notes containing <text>"
+msgstr "Familjer med notiser innehållande <text>"
+
+#: ../gramps/gen/filters/rules/family/_hasnoteregexp.py:43
+msgid "Matches families whose notes contain text matching a regular expression"
+msgstr ""
+"Matchar familjer vars notiser innehåller text som matchar ett reguljärt "
+"uttryck"
+
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:47
+msgid "Families with a note of type <type>"
+msgstr "Familjer med en notis av typen <type>"
+
+#: ../gramps/gen/filters/rules/family/_hasnotetype.py:48
+msgid "Matches families with a note of the specified type"
+msgstr "Matchar familjer med en notis av den specificerade typen"
+
+#: ../gramps/gen/filters/rules/family/_hasreferencecountof.py:43
+msgid "Families with a reference count of <count>"
+msgstr "Familjer med en referensräknare på <antal>"
+
+#: ../gramps/gen/filters/rules/family/_hasreferencecountof.py:44
+msgid "Matches family objects with a certain reference count"
+msgstr "Matchar familjer med ett visst antal referenser"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:55
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:57
+#: ../gramps/gui/editors/filtereditor.py:117
+#: ../gramps/gui/editors/filtereditor.py:593
+msgid "Relationship type:"
+msgstr "Typ av relation:"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:56
+msgid "Families with the relationship type"
+msgstr "Familjer med släktskapstypen"
+
+#: ../gramps/gen/filters/rules/family/_hasreltype.py:57
+msgid "Matches families with the relationship type of a particular value"
+msgstr "Matchar familjer med en släktskapstyp av ett visst värde"
+
+#: ../gramps/gen/filters/rules/family/_hassourcecount.py:46
+msgid "Families with <count> sources"
+msgstr "Familjer med <antal> källor"
+
+#: ../gramps/gen/filters/rules/family/_hassourcecount.py:47
+msgid "Matches families with a certain number of sources connected to it"
+msgstr "Matchar familjer med ett visst antal källor kopplade till sig"
+
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:47
+msgid "Families with the <source>"
+msgstr "Familjer med <källa>"
+
+#: ../gramps/gen/filters/rules/family/_hassourceof.py:49
+msgid "Matches families who have a particular source"
+msgstr "Matchar familjer som har en viss källa"
+
+#: ../gramps/gen/filters/rules/family/_hastag.py:51
+msgid "Families with the <tag>"
+msgstr "Familjer med <taggen>"
+
+#: ../gramps/gen/filters/rules/family/_hastag.py:52
+msgid "Matches families with the particular tag"
+msgstr "Matchar familjer med den särskilda taggen"
+
+#: ../gramps/gen/filters/rules/family/_hastwins.py:55
+msgid "Families with twins"
+msgstr "Familjer med tvillingar"
+
+#: ../gramps/gen/filters/rules/family/_hastwins.py:56
+msgid "Matches families with twins"
+msgstr "Matchar familjer med tvillingar"
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:62
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:62
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:55
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:61
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:56
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:57
+#: ../gramps/gui/editors/filtereditor.py:606
+msgid "Inclusive:"
+msgstr "Inkluderande:"
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:63
+msgid "Ancestor families of <family>"
+msgstr "Anor för <familj>"
+
+#: ../gramps/gen/filters/rules/family/_isancestorof.py:65
+msgid "Matches ancestor families of the specified family"
+msgstr "Matchar förfaderfamiljer för den angivna familjen"
+
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:54
+msgid "Bookmarked families"
+msgstr "Bokmärkta familjer"
+
+#: ../gramps/gen/filters/rules/family/_isbookmarked.py:56
+msgid "Matches the families on the bookmark list"
+msgstr "Matchar familjerna i bokmärkeslistan"
+
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:63
+msgid "Descendant families of <family>"
+msgstr "Ättlingafamiljer för <familj>"
+
+#: ../gramps/gen/filters/rules/family/_isdescendantof.py:65
+msgid "Matches descendant families of the specified family"
+msgstr "Matchar ättlingafamiljer för den angivna familjen"
+
+#: ../gramps/gen/filters/rules/family/_matchesfilter.py:45
+msgid "Families matching the <filter>"
+msgstr "Familjer som matchar <filter>"
+
+#: ../gramps/gen/filters/rules/family/_matchesfilter.py:46
+msgid "Matches families matched by the specified filter name"
+msgstr "Matchar familjer, som matchas av det angivna filtret"
+
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:45
+msgid "Families with at least one direct source >= <confidence level>"
+msgstr "Familjer med minst en direkt källa >= <konfidensnivå>"
+
+#: ../gramps/gen/filters/rules/family/_matchessourceconfidence.py:47
+msgid ""
+"Matches families with at least one direct source with confidence level(s)"
+msgstr "Matchar familjer med minst en direkt källa med konfidensnivå(er)"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:54
+msgid "Families having mother with Id containing <text>"
+msgstr "Familjer med mor med Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:55
+msgid "Matches families whose mother has a specified Gramps ID"
+msgstr "Matchar familjer vars mor har ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/family/_motherhasidof.py:56
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:55
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:58
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:55
+msgid "Mother filters"
+msgstr "Moderfilter"
+
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:53
+msgid "Families with mother with the <name>"
+msgstr "Familjer vars mor har namnet <namn>"
+
+#: ../gramps/gen/filters/rules/family/_motherhasnameof.py:54
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:54
+msgid "Matches families whose mother has a specified (partial) name"
+msgstr "Matchar familjer vars mor har ett angivet (del)namn"
+
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:53
+msgid "Families with child matching the <regex_name>"
+msgstr "Familjer med något barn som matchar <reguljärt uttryck för namn>"
+
+#: ../gramps/gen/filters/rules/family/_regexpchildname.py:55
+msgid ""
+"Matches families where some child has a name that matches a specified "
+"regular expression"
+msgstr ""
+"Matchar familjer med något barn som har ett namn som matchar ett angivet "
+"reguljärt uttryck"
+
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:53
+msgid "Families with father matching the <regex_name>"
+msgstr "Familjer med far som matchar <reguljärt uttryck för namn>"
+
+#: ../gramps/gen/filters/rules/family/_regexpfathername.py:55
+msgid ""
+"Matches families whose father has a name matching a specified regular "
+"expression"
+msgstr ""
+"Matchar familjer vars far har ett namn som matchar ett angivet reguljärt "
+"uttryck"
+
+#: ../gramps/gen/filters/rules/family/_regexpidof.py:48
+msgid "Families with Id containing <text>"
+msgstr "Familjer med Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/family/_regexpidof.py:50
+msgid "Matches families whose Gramps ID matches the regular expression"
+msgstr "Matchar familjer vars Gramps-ID matchar det reguljära uttrycket"
+
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:53
+msgid "Families with mother matching the <regex_name>"
+msgstr "Familjer med mor som matchar <reguljärt uttryck för namn>"
+
+#: ../gramps/gen/filters/rules/family/_regexpmothername.py:55
+msgid ""
+"Matches families whose mother has a name matching a specified regular "
+"expression"
+msgstr ""
+"Matchar familjer vars mor har ett namn som matchar ett angivet reguljärt "
+"uttryck"
+
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:53
+msgid "Families with any child matching the <name>"
+msgstr "Familjer med något barn som matchar <namn>"
+
+#: ../gramps/gen/filters/rules/family/_searchchildname.py:55
+msgid "Matches families where any child has a specified (partial) name"
+msgstr "Matchar familjer där något barn har ett angivet (del)namn"
+
+#: ../gramps/gen/filters/rules/family/_searchfathername.py:53
+msgid "Families with father matching the <name>"
+msgstr "Familjer med far som matchar <namn>"
+
+#: ../gramps/gen/filters/rules/family/_searchmothername.py:53
+msgid "Families with mother matching the <name>"
+msgstr "Familjer med mor som matchar <namn>"
+
+#: ../gramps/gen/filters/rules/media/_allmedia.py:45
+msgid "Every media object"
+msgstr "Alla mediaobjekt"
+
+#: ../gramps/gen/filters/rules/media/_allmedia.py:46
+msgid "Matches every media object in the database"
+msgstr "Matchar alla mediaobjekt i databasen"
+
+#: ../gramps/gen/filters/rules/media/_changedsince.py:46
+msgid "Media objects changed after <date time>"
+msgstr "Mediaobjekt ändrade efter <datum tid>"
+
+#: ../gramps/gen/filters/rules/media/_changedsince.py:48
+msgid ""
+"Matches media objects changed after a specified date:time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date:time is given."
+msgstr ""
+"Matchar mediaobjekt ändrade efter en specificerad datum/tid (yyyy-mm-dd "
+"hh:mm:ss) eller i intervall, om ett andra datum/tid givits."
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:116
+#: ../gramps/gui/editors/filtereditor.py:591
+msgid "Media attribute:"
+msgstr "Mediaattribut:"
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:46
+msgid "Media objects with the attribute <attribute>"
+msgstr "Mediaobjekt med attributet <attribut>"
+
+#: ../gramps/gen/filters/rules/media/_hasattribute.py:47
+msgid "Matches media objects with the attribute of a particular value"
+msgstr "Matchar mediaobjekt där det angivna attributet har ett specifikt värde"
+
+#: ../gramps/gen/filters/rules/media/_hascitation.py:50
+msgid "Media with the <citation>"
+msgstr "Media med <citering>"
+
+#: ../gramps/gen/filters/rules/media/_hascitation.py:51
+msgid "Matches media with a citation of a particular value"
+msgstr "Matchar media som har en citering med ett visst värde"
+
+#: ../gramps/gen/filters/rules/media/_hasidof.py:46
+msgid "Media object with <Id>"
+msgstr "Mediaobjekt med <Id>"
+
+#: ../gramps/gen/filters/rules/media/_hasidof.py:47
+msgid "Matches a media object with a specified Gramps ID"
+msgstr "Matchar mediaobjekt med ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:56
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:56
+#: ../gramps/gui/glade/editmediaref.glade:523
+#: ../gramps/gui/glade/editplace.glade:368
+#: ../gramps/gui/glade/editplaceref.glade:337
+#: ../gramps/gui/glade/mergeevent.glade:208
+#: ../gramps/gui/glade/mergeevent.glade:223
+#: ../gramps/gui/glade/mergenote.glade:239
+#: ../gramps/gui/glade/mergenote.glade:254
+#: ../gramps/gui/glade/mergeplace.glade:486
+#: ../gramps/gui/glade/mergeplace.glade:503
+#: ../gramps/gui/glade/mergerepository.glade:239
+#: ../gramps/gui/glade/mergerepository.glade:254
+msgid "Type:"
+msgstr "Typ:"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:57
+#: ../gramps/gui/glade/mergemedia.glade:239
+#: ../gramps/gui/glade/mergemedia.glade:254 ../gramps/gui/viewmanager.py:1804
+msgid "Path:"
+msgstr "Sökväg:"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:60
+msgid "Media objects matching parameters"
+msgstr "Mediaobjekt som matchar parametrar"
+
+#: ../gramps/gen/filters/rules/media/_hasmedia.py:61
+msgid "Matches media objects with particular parameters"
+msgstr "Matchar mediaobjekt med vissa parametrar"
+
+#: ../gramps/gen/filters/rules/media/_hasnotematchingsubstringof.py:43
+msgid "Media objects having notes containing <substring>"
+msgstr "Mediaobjekt med notiser innehållande <delsträng>"
+
+#: ../gramps/gen/filters/rules/media/_hasnotematchingsubstringof.py:45
+msgid "Matches media objects whose notes contain text matching a substring"
+msgstr ""
+"Matchar mediaobjekt vars notiser innehåller text som matchar en delsträng"
+
+#: ../gramps/gen/filters/rules/media/_hasnoteregexp.py:41
+msgid "Media objects having notes containing <text>"
+msgstr "Mediaobjekt med notiser innehållande <text>"
+
+#: ../gramps/gen/filters/rules/media/_hasnoteregexp.py:43
+msgid ""
+"Matches media objects whose notes contain text matching a regular expression"
+msgstr ""
+"Matchar mediaobjekt vars notiser innehåller text som matchar ett reguljärt "
+"uttryck"
+
+#: ../gramps/gen/filters/rules/media/_hasreferencecountof.py:43
+msgid "Media objects with a reference count of <count>"
+msgstr "Mediaobjekt med en referensräknare på <antal>"
+
+#: ../gramps/gen/filters/rules/media/_hasreferencecountof.py:44
+msgid "Matches media objects with a certain reference count"
+msgstr "Matchar mediaobjekt med en viss referensräknare"
+
+#: ../gramps/gen/filters/rules/media/_hassourcecount.py:46
+msgid "Media with <count> sources"
+msgstr "Media med <antal> källor"
+
+#: ../gramps/gen/filters/rules/media/_hassourcecount.py:47
+msgid "Matches media with a certain number of sources connected to it"
+msgstr "Matchar media med ett visst antal källor kopplade till sig"
+
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:47
+msgid "Media with the <source>"
+msgstr "Media med <källa>"
+
+#: ../gramps/gen/filters/rules/media/_hassourceof.py:49
+msgid "Matches media who have a particular source"
+msgstr "Matchar media som har en viss källa"
+
+#: ../gramps/gen/filters/rules/media/_hastag.py:51
+msgid "Media objects with the <tag>"
+msgstr "Mediaobjekt med <taggen>"
+
+#: ../gramps/gen/filters/rules/media/_hastag.py:52
+msgid "Matches media objects with the particular tag"
+msgstr "Matchar mediaobjekt med den särskilda taggen"
+
+#: ../gramps/gen/filters/rules/media/_matchesfilter.py:45
+msgid "Media objects matching the <filter>"
+msgstr "Mediaobjekt som matchar <filter>"
+
+#: ../gramps/gen/filters/rules/media/_matchesfilter.py:46
+msgid "Matches media objects matched by the specified filter name"
+msgstr "Matchar mediaobjekt som matchar det angivna filtret"
+
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:45
+msgid "Media with a direct source >= <confidence level>"
+msgstr "Media med minst en direkt källa >= <konfidensnivå>"
+
+#: ../gramps/gen/filters/rules/media/_matchessourceconfidence.py:47
+msgid "Matches media with at least one direct source with confidence level(s)"
+msgstr "Matchar media med minst en direkt källa med konfidensnivå(er)"
+
+#: ../gramps/gen/filters/rules/media/_mediaprivate.py:43
+msgid "Media objects marked private"
+msgstr "Mediaobjekt markerade som privata"
+
+#: ../gramps/gen/filters/rules/media/_mediaprivate.py:44
+msgid "Matches Media objects that are indicated as private"
+msgstr "Matchar mediaobjekt som indikerats som privata"
+
+#: ../gramps/gen/filters/rules/media/_regexpidof.py:48
+msgid "Media objects with Id containing <text>"
+msgstr "Mediaobjekt med Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/media/_regexpidof.py:50
+msgid "Matches media objects whose Gramps ID matches the regular expression"
+msgstr "Matchar mediaobjekt vars Gramps-ID matchar det reguljära uttrycket"
+
+#: ../gramps/gen/filters/rules/note/_allnotes.py:45
+msgid "Every note"
+msgstr "Varje notis"
+
+#: ../gramps/gen/filters/rules/note/_allnotes.py:46
+msgid "Matches every note in the database"
+msgstr "Matchar alla notiser i databasen"
+
+#: ../gramps/gen/filters/rules/note/_changedsince.py:48
+msgid "Notes changed after <date time>"
+msgstr "Notiser ändrade efter <datum tid>"
+
+#: ../gramps/gen/filters/rules/note/_changedsince.py:50
+msgid ""
+"Matches note records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Matchar notiser ändrade efter en specificerad datum/tid (yyyy-mm-dd "
+"hh:mm:ss) eller i intervall, om ett andra datum/tid givits."
+
+#: ../gramps/gen/filters/rules/note/_hasidof.py:46
+msgid "Note with <Id>"
+msgstr "Notis med <Id>"
+
+#: ../gramps/gen/filters/rules/note/_hasidof.py:47
+msgid "Matches a note with a specified Gramps ID"
+msgstr "Matchar en notis med ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/note/_hasnote.py:59
+msgid "Notes matching parameters"
+msgstr "Notiser som matchar parametrar"
+
+#: ../gramps/gen/filters/rules/note/_hasnote.py:60
+msgid "Matches Notes with particular parameters"
+msgstr "Matchar notiser med vissa parametrar"
+
+#: ../gramps/gen/filters/rules/note/_hasreferencecountof.py:43
+msgid "Notes with a reference count of <count>"
+msgstr "Notiser med en referensräknare på <antal>"
+
+#: ../gramps/gen/filters/rules/note/_hasreferencecountof.py:44
+msgid "Matches notes with a certain reference count"
+msgstr "Matchar notiser med en viss referensräknare"
+
+#: ../gramps/gen/filters/rules/note/_hastag.py:51
+msgid "Notes with the <tag>"
+msgstr "Notiser med <taggen>"
+
+#: ../gramps/gen/filters/rules/note/_hastag.py:52
+msgid "Matches notes with the particular tag"
+msgstr "Matchar notiser med den särskilda taggen"
+
+#: ../gramps/gen/filters/rules/note/_hastype.py:56
+msgid "Notes with the particular type"
+msgstr "Notiser av den särskilda typen"
+
+#: ../gramps/gen/filters/rules/note/_matchesfilter.py:45
+msgid "Notes matching the <filter>"
+msgstr "Notiser som matchar <filter>"
+
+#: ../gramps/gen/filters/rules/note/_matchesfilter.py:46
+msgid "Matches notes matched by the specified filter name"
+msgstr "Matchar notiser som matchas av det angivna filtret"
+
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:52
+msgid "Notes containing <text>"
+msgstr "Notiser innehållande <text>"
+
+#: ../gramps/gen/filters/rules/note/_matchesregexpof.py:54
+msgid "Matches notes that contain a substring or match a regular expression"
+msgstr ""
+"Matchar notiser som innehåller en deltext eller matchar ett reguljärt uttryck"
+
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:53
+msgid "Notes containing <substring>"
+msgstr "Notiser innehållande <delsträng>"
+
+#: ../gramps/gen/filters/rules/note/_matchessubstringof.py:54
+msgid "Matches notes that contain text which matches a substring"
+msgstr "Matchar notiser som innehåller text som matchar en delsträng"
+
+#: ../gramps/gen/filters/rules/note/_noteprivate.py:43
+msgid "Notes marked private"
+msgstr "Notiser markerade som privata"
+
+#: ../gramps/gen/filters/rules/note/_noteprivate.py:44
+msgid "Matches notes that are indicated as private"
+msgstr "Matchar notiser som indikerats som privata"
+
+#: ../gramps/gen/filters/rules/note/_regexpidof.py:48
+msgid "Notes with Id containing <text>"
+msgstr "Notiser med Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/note/_regexpidof.py:49
+msgid "Matches notes whose Gramps ID matches the regular expression"
+msgstr "Matchar notiser vars Gramps-ID matchar det reguljära uttrycket"
+
+#: ../gramps/gen/filters/rules/person/_changedsince.py:48
+msgid "Persons changed after <date time>"
+msgstr "Personer ändrade efter <datum tid>"
+
+#: ../gramps/gen/filters/rules/person/_changedsince.py:50
+msgid ""
+"Matches person records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Matchar personposter ändrade efter en specificerad datum/tid (yyyy-mm-dd "
+"hh:mm:ss) eller i intervall, om ett andra datum/tid givits."
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:149
+msgid "Relationship path between <person> and people matching <filter>"
+msgstr "Släktskapsväg mellan <person> och folk matchande <filter>"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:150
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:57
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:58
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:63
+msgid "Relationship filters"
+msgstr "Släktskapsfilter"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:152
+msgid ""
+"Searches over the database starting from a specified person and returns "
+"everyone between that person and a set of target people specified with a "
+"filter.  This produces a set of relationship paths (including by marriage) "
+"between the specified person and the target people.  Each path is not "
+"necessarily the shortest path."
+msgstr ""
+"Letar igenom hela databasen med början från en bestämd person och visar alla "
+"mellan den personen och en uppsättning målpersoner, beskrivna av ett filter. "
+"Detta åstadkommer en mängd av släktskapsvägar (inklusive giften) mellan den "
+"valda personen och målpersonerna. Varje väg är nödvändigtvis inte den "
+"kortaste vägen."
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:171
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:184
+msgid "Finding relationship paths"
+msgstr "Letar släktskapsvägar"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:172
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:72
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:79
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:69
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:68
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:79
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:69
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:68
+msgid "Retrieving all sub-filter matches"
+msgstr "Hämtar alla matchningar med underordnat filter"
+
+#: ../gramps/gen/filters/rules/person/_deeprelationshippathbetween.py:185
+msgid "Evaluating people"
+msgstr "Utvärderar personer"
+
+#: ../gramps/gen/filters/rules/person/_disconnected.py:53
+msgid "Disconnected people"
+msgstr "Isolerade personer"
+
+#: ../gramps/gen/filters/rules/person/_disconnected.py:56
+msgid ""
+"Matches people that have no family relationships to any other person in the "
+"database"
+msgstr ""
+"Matchar personer som inte har någon släktrelation med någon annan person i "
+"databasen"
+
+#: ../gramps/gen/filters/rules/person/_everyone.py:53
+#: ../gramps/gen/plug/_pluginreg.py:79
+msgid "Everyone"
+msgstr "Alla"
+
+#: ../gramps/gen/filters/rules/person/_everyone.py:55
+msgid "Matches everyone in the database"
+msgstr "Matchar alla i databasen"
+
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:51
+msgid "Families with incomplete events"
+msgstr "Familjer med ofullständiga händelser"
+
+#: ../gramps/gen/filters/rules/person/_familywithincompleteevent.py:53
+msgid "Matches people with missing date or place in an event of the family"
+msgstr "Matchar personer med saknat datum eller plats i en händelse i familjen"
+
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:58
+msgid "People with <count> addresses"
+msgstr "Personer med <antal> adresser"
+
+#: ../gramps/gen/filters/rules/person/_hasaddress.py:59
+msgid "Matches people with a certain number of personal addresses"
+msgstr "Matchar personer med ett visst antal egna adresser"
+
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:52
+msgid "People with an address containing <text>"
+msgstr "Personer med adress innehållande <text>"
+
+#: ../gramps/gen/filters/rules/person/_hasaddresstext.py:54
+msgid "Matches people with a personal address containing the given text"
+msgstr "Matchar personer som har en personlig adress med ett visst värde"
+
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:54
+msgid "People with an alternate name"
+msgstr "Personer med ett alternativt namn"
+
+#: ../gramps/gen/filters/rules/person/_hasalternatename.py:55
+msgid "Matches people with an alternate name"
+msgstr "Matchar personer med ett alternativt namn"
+
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:58
+msgid "People with <count> associations"
+msgstr "Personer med <antal> relationer"
+
+#: ../gramps/gen/filters/rules/person/_hasassociation.py:59
+msgid "Matches people with a certain number of associations"
+msgstr "Matchar personer med ett visst antal relationer"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:45
+#: ../gramps/gui/editors/filtereditor.py:113
+#: ../gramps/gui/editors/filtereditor.py:585
+msgid "Personal attribute:"
+msgstr "Personattribut:"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:46
+msgid "People with the personal <attribute>"
+msgstr "Personer med personligt <attribut>"
+
+#: ../gramps/gen/filters/rules/person/_hasattribute.py:48
+msgid "Matches people with the personal attribute of a particular value"
+msgstr "Matchar personer som har ett personligt attribut med ett visst värde"
+
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:58
+msgid "People with the <birth data>"
+msgstr "Personer med <födelsedatum>"
+
+#: ../gramps/gen/filters/rules/person/_hasbirth.py:59
+msgid "Matches people with birth data of a particular value"
+msgstr "Matchar personer som har födelsedata med ett visst värde"
+
+#: ../gramps/gen/filters/rules/person/_hascitation.py:50
+msgid "People with the <citation>"
+msgstr "Personer med <citering>"
+
+#: ../gramps/gen/filters/rules/person/_hascitation.py:51
+msgid "Matches people with a citation of a particular value"
+msgstr "Matchar personer med en citering av visst värde"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:56
+msgid "People with a common ancestor with <person>"
+msgstr "Personer med ana gemensam med <person>"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:57
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:53
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:57
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:64
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:59
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:58
+msgid "Ancestral filters"
+msgstr "Anfilter"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwith.py:59
+msgid "Matches people that have a common ancestor with a specified person"
+msgstr "Matchar personer som har en ana gemensam med en angiven person"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:49
+msgid "People with a common ancestor with <filter> match"
+msgstr "Personer med en ana gemensam med <filter>träff"
+
+#: ../gramps/gen/filters/rules/person/_hascommonancestorwithfiltermatch.py:51
+msgid ""
+"Matches people that have a common ancestor with anybody matched by a filter"
+msgstr ""
+"Matchar personer som har en ana gemensam med någon som matchas av ett filter"
+
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:58
+msgid "People with the <death data>"
+msgstr "Personer med <dödsdatum>"
+
+#: ../gramps/gen/filters/rules/person/_hasdeath.py:59
+msgid "Matches people with death data of a particular value"
+msgstr "Matchar personer som har dödsdata med ett visst värde"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:56
+#: ../gramps/gui/editors/filtereditor.py:110
+#: ../gramps/gui/editors/filtereditor.py:581
+msgid "Personal event:"
+msgstr "Personlig händelse:"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:61
+#: ../gramps/gui/editors/filtereditor.py:614
+msgid "Primary Role:"
+msgstr "Primär roll:"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:63
+msgid "People with the personal <event>"
+msgstr "Personer med den personliga <händelsen>"
+
+#: ../gramps/gen/filters/rules/person/_hasevent.py:64
+msgid "Matches people with a personal event of a particular value"
+msgstr "Matchar personer som har en personlig händelse med ett visst värde"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:54
+msgid "People with the family <attribute>"
+msgstr "Personer med familje<attribut>"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyattribute.py:55
+msgid "Matches people with the family attribute of a particular value"
+msgstr "Matchar personer som har familjeattribut med ett visst värde"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:58
+msgid "People with the family <event>"
+msgstr "Personer med familje<händelsen>"
+
+#: ../gramps/gen/filters/rules/person/_hasfamilyevent.py:59
+msgid "Matches people with a family event of a particular value"
+msgstr "Matchar personer med en familjehändelse med ett visst värde"
+
+#: ../gramps/gen/filters/rules/person/_hasgallery.py:43
+msgid "People with <count> media"
+msgstr "Personer med <antal> media"
+
+#: ../gramps/gen/filters/rules/person/_hasgallery.py:44
+msgid "Matches people with a certain number of items in the gallery"
+msgstr "Matchar personer som har ett visst antal mediaobjekt i galleriet"
+
+#: ../gramps/gen/filters/rules/person/_hasidof.py:46
+#: ../gramps/gen/filters/rules/person/_matchidof.py:54
+msgid "Person with <Id>"
+msgstr "Person med <Id>"
+
+#: ../gramps/gen/filters/rules/person/_hasidof.py:47
+#: ../gramps/gen/filters/rules/person/_matchidof.py:55
+msgid "Matches person with a specified Gramps ID"
+msgstr "Matchar person med ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/person/_haslds.py:49
+msgid "People with <count> LDS events"
+msgstr "Personer med <antal> SDH-händelser"
+
+#: ../gramps/gen/filters/rules/person/_haslds.py:50
+msgid "Matches people with a certain number of LDS events"
+msgstr "Matchar personer med ett visst antal SDH-händelser"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:56
+msgid "Given name:"
+msgstr "Förnamn:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:57
+msgid "Full Family name:"
+msgstr "Komplett efternamn:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:58
+msgctxt "person"
+msgid "Title:"
+msgstr "Titel:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:59
+msgid "Suffix:"
+msgstr "Suffix:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:60
+msgid "Call Name:"
+msgstr "Tilltalsnamn:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:61
+msgid "Nick Name:"
+msgstr "Smeknamn:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:62
+msgid "Prefix:"
+msgstr "Prefix:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:63
+msgid "Single Surname:"
+msgstr "Enkelt efternamn:"
+
 #: ../gramps/gen/filters/rules/person/_hasnameof.py:64
 #: ../gramps/gen/lib/surname.py:119
 #: ../gramps/gui/editors/displaytabs/surnametab.py:80
 msgid "Connector"
 msgstr "Bindeord"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:65
+msgid "Patronymic:"
+msgstr "Patronymikon:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:66
+msgid "Family Nick Name:"
+msgstr "Familjesmeknamn:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:68
+msgid "People with the <name>"
+msgstr "Personer med <namn>"
+
+#: ../gramps/gen/filters/rules/person/_hasnameof.py:69
+#: ../gramps/gen/filters/rules/person/_searchname.py:56
+msgid "Matches people with a specified (partial) name"
+msgstr "Matchar personer som har ett angivet (del)namn"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:55
+#: ../gramps/gui/editors/filtereditor.py:120
+#: ../gramps/gui/editors/filtereditor.py:599
+msgid "Surname origin type:"
+msgstr "Ursprunglig efternamnstyp:"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:56
+msgid "People with the <Surname origin type>"
+msgstr "Personer med <Efternamnsursprung>"
+
+#: ../gramps/gen/filters/rules/person/_hasnameorigintype.py:57
+msgid "Matches people with a surname origin"
+msgstr "Matchar personer med ett efternamnursprung"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:55
+#: ../gramps/gui/editors/filtereditor.py:119
+#: ../gramps/gui/editors/filtereditor.py:597
+msgid "Name type:"
+msgstr "Namntyp:"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:56
+msgid "People with the <Name type>"
+msgstr "Personer med <Namntyp>"
+
+#: ../gramps/gen/filters/rules/person/_hasnametype.py:57
+msgid "Matches people with a type of name"
+msgstr "Matchar personer med en typ av namn"
+
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:54
+msgid "People with a nickname"
+msgstr "Personer med ett smeknamn"
+
+#: ../gramps/gen/filters/rules/person/_hasnickname.py:55
+msgid "Matches people with a nickname"
+msgstr "Matchar personer med ett smeknamn"
+
+#: ../gramps/gen/filters/rules/person/_hasnote.py:46
+msgid "People having <count> notes"
+msgstr "Personer med <antal> notiser"
+
+#: ../gramps/gen/filters/rules/person/_hasnote.py:47
+msgid "Matches people having a certain number of notes"
+msgstr "Matchar personer som har ett visst antal notiser"
+
+#: ../gramps/gen/filters/rules/person/_hasnotematchingsubstringof.py:43
+msgid "People having notes containing <substring>"
+msgstr "Personer med notiser innehållande <delsträng>"
+
+#: ../gramps/gen/filters/rules/person/_hasnotematchingsubstringof.py:44
+msgid "Matches people whose notes contain text matching a substring"
+msgstr "Matchar personer vars notiser innehåller angiven text"
+
+#: ../gramps/gen/filters/rules/person/_hasnoteregexp.py:41
+msgid "People having notes containing <text>"
+msgstr "Personer med notiser innehållande <text>"
+
+#: ../gramps/gen/filters/rules/person/_hasnoteregexp.py:43
+msgid "Matches people whose notes contain text matching a regular expression"
+msgstr "Matchar personer vars notiser innehåller angivet reguljärt uttryck"
+
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:47
+msgid "People with a note of type <type>"
+msgstr "Personer med en notis av typen <type>"
+
+#: ../gramps/gen/filters/rules/person/_hasnotetype.py:48
+msgid "Matches people with a note of the specified type"
+msgstr "Matchar personer med en notis av den specificerade typen"
+
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:53
+msgid "People who are neither male nor female"
+msgstr "Personer som varken är män eller kvinnor"
+
+#: ../gramps/gen/filters/rules/person/_hasothergender.py:55
+msgid "Matches all people with other gender"
+msgstr "Matchar alla personer med annat kön"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:56
+msgid "Number of relationships:"
+msgstr "Antal relationer:"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:58
+msgid "Number of children:"
+msgstr "Antal barn:"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:60
+msgid "People with the <relationships>"
+msgstr "Personer med <släktskapen/relationen>"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:61
+msgid "Matches people with a particular relationship"
+msgstr "Matchar personer med en viss släktskap/relation"
+
+#: ../gramps/gen/filters/rules/person/_hasrelationship.py:62
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:54
+#: ../gramps/gen/filters/rules/person/_havechildren.py:56
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:57
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_missingparent.py:58
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:53
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:53
+msgid "Family filters"
+msgstr "Släktfilter"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:56
+#: ../gramps/plugins/gramplet/soundgen.py:67
+msgid "Name:"
+msgstr "Namn:"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:57
+msgid "Soundex match of People with the <name>"
+msgstr "Soundex-sökning som matchar personer med <namn>"
+
+#: ../gramps/gen/filters/rules/person/_hassoundexname.py:59
+msgid ""
+"Soundex Match of people with a specified name. First name, Surname, Call "
+"name, and Nickname are searched in primary and alternate names."
+msgstr ""
+"Soundex-sökning av personer med ett angivet namn. Förnamn, efternamn, "
+"tilltalsnamn, och smeknamn söks igenom som huvudnamn och alternativa namn."
+
+#: ../gramps/gen/filters/rules/person/_hassourcecount.py:46
+msgid "People with <count> sources"
+msgstr "Personer med <antal> källor"
+
+#: ../gramps/gen/filters/rules/person/_hassourcecount.py:47
+msgid "Matches people with a certain number of sources connected to it"
+msgstr "Matchar personer med ett visst antal källor kopplade till sig"
+
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:47
+msgid "People with the <source>"
+msgstr "Personer med <källa>"
+
+#: ../gramps/gen/filters/rules/person/_hassourceof.py:49
+msgid "Matches people who have a particular source"
+msgstr "Matchar personer som har en viss källa"
+
+#: ../gramps/gen/filters/rules/person/_hastag.py:51
+msgid "People with the <tag>"
+msgstr "Personer med <taggen>"
+
+#: ../gramps/gen/filters/rules/person/_hastag.py:52
+msgid "Matches people with the particular tag"
+msgstr "Matchar personer med den särskilda taggen"
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:64
+#: ../gramps/gui/editors/filtereditor.py:608
+msgid "Case sensitive:"
+msgstr "Skiftkänslig:"
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:65
+msgid "People with records containing <substring>"
+msgstr "Matchar personer vars poster innehåller <delsträng>"
+
+#: ../gramps/gen/filters/rules/person/_hastextmatchingsubstringof.py:66
+msgid "Matches people whose records contain text matching a substring"
+msgstr "Matchar personer vars poster innehåller text som matchar en delsträng"
+
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:53
+msgid "People with unknown gender"
+msgstr "Personer med okänt kön"
+
+#: ../gramps/gen/filters/rules/person/_hasunknowngender.py:55
+msgid "Matches all people with unknown gender"
+msgstr "Matchar alla personer med okänt kön"
+
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:52
+msgid "Adopted people"
+msgstr "Adopterade personer"
+
+#: ../gramps/gen/filters/rules/person/_havealtfamilies.py:53
+msgid "Matches people who were adopted"
+msgstr "Matchar personer som adopterats"
+
+#: ../gramps/gen/filters/rules/person/_havechildren.py:54
+msgid "People with children"
+msgstr "Personer med barn"
+
+#: ../gramps/gen/filters/rules/person/_havechildren.py:55
+msgid "Matches people who have children"
+msgstr "Matchar personer som har barn"
+
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:53
+msgid "People with incomplete names"
+msgstr "Personer med ofullständiga namn"
+
+#: ../gramps/gen/filters/rules/person/_incompletenames.py:54
+msgid "Matches people with firstname or lastname missing"
+msgstr "Matchar personer utan förnamn eller efternamn"
+
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:56
+msgid "Ancestors of <person>"
+msgstr "Anor till <person>"
+
+#: ../gramps/gen/filters/rules/person/_isancestorof.py:58
+msgid "Matches people that are ancestors of a specified person"
+msgstr "Matchar personer som är anor till en angiven person"
+
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:57
+msgid "Ancestors of <filter> match"
+msgstr "Anor till <filter> träff"
+
+#: ../gramps/gen/filters/rules/person/_isancestoroffiltermatch.py:60
+msgid "Matches people that are ancestors of anybody matched by a filter"
+msgstr "Matchar personer som är anor till någon som matchas av ett filter"
+
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:55
+msgid "Bookmarked people"
+msgstr "Bokmärkta personer"
+
+#: ../gramps/gen/filters/rules/person/_isbookmarked.py:57
+msgid "Matches the people on the bookmark list"
+msgstr "Matchar personerna i bokmärkeslistan"
+
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:57
+msgid "Children of <filter> match"
+msgstr "Barn till <filter>träff"
+
+#: ../gramps/gen/filters/rules/person/_ischildoffiltermatch.py:59
+msgid "Matches children of anybody matched by a filter"
+msgstr "Matchar barn till någon som matchas av ett filter"
+
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:54
+msgid "Home Person"
+msgstr "Standardperson"
+
+#: ../gramps/gen/filters/rules/person/_isdefaultperson.py:56
+msgid "Matches the Home Person"
+msgstr "Matchar standardpersonen"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:62
+msgid "Descendant family members of <person>"
+msgstr "Ättlingafamiljemedlemmar till <person>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:63
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:53
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:58
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:58
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:58
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:57
+msgid "Descendant filters"
+msgstr "Ättlingafilter"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyof.py:65
+msgid ""
+"Matches people that are descendants or the spouse of a descendant of a "
+"specified person"
+msgstr ""
+"Matchar personer som är ättlingar eller maka/make till en ättling till en "
+"angiven person"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:52
+msgid "Descendant family members of <filter> match"
+msgstr "Ättlingafamiljemedlemmar till <filter>-matchning"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantfamilyoffiltermatch.py:55
+msgid ""
+"Matches people that are descendants or the spouse of anybody matched by a "
+"filter"
+msgstr ""
+"Matchar personer som är ättlingar eller maka/make till någon som matchas av "
+"ett filter"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:57
+msgid "Descendants of <person>"
+msgstr "Ättlingar till <person>"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantof.py:59
+msgid "Matches all descendants for the specified person"
+msgstr "Matchar alla ättlingar för den angivna personen"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:57
+msgid "Descendants of <filter> match"
+msgstr "Ättlingar till <filter>-träff"
+
+#: ../gramps/gen/filters/rules/person/_isdescendantoffiltermatch.py:60
+msgid "Matches people that are descendants of anybody matched by a filter"
+msgstr "Matchar personer som är ättlingar till någon som matchas av ett filter"
+
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:57
+msgid "Duplicated ancestors of <person>"
+msgstr "Dubbla förfäder till <person>"
+
+#: ../gramps/gen/filters/rules/person/_isduplicatedancestorof.py:60
+msgid "Matches people that are ancestors twice or more of a specified person"
+msgstr ""
+"Matchar personer som är dubbla förfäder eller mer till en angiven person"
+
+#: ../gramps/gen/filters/rules/person/_isfemale.py:53
+#: ../gramps/plugins/gramplet/statsgramplet.py:152
+#: ../gramps/plugins/graph/gvfamilylines.py:342
+#: ../gramps/plugins/graph/gvhourglass.py:506
+#: ../gramps/plugins/graph/gvrelgraph.py:1048
+#: ../gramps/plugins/webreport/statistics.py:130
+#: ../gramps/plugins/webreport/statistics.py:240
+msgid "Females"
+msgstr "Kvinnor"
+
+#: ../gramps/gen/filters/rules/person/_isfemale.py:55
+msgid "Matches all females"
+msgstr "Matchar alla kvinnor"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:62
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:57
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:56
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:55
+#: ../gramps/gui/editors/filtereditor.py:554
+msgid "Number of generations:"
+msgstr "Antal generationer:"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:57
+msgid "Ancestors of <person> not more than <N> generations away"
+msgstr "Anor till <person> inte mer än <N> generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorof.py:60
+msgid ""
+"Matches people that are ancestors of a specified person not more than N "
+"generations away"
+msgstr ""
+"Matchar personer som är anor till en angiven person högst N generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:63
+msgid "Ancestors of bookmarked people not more than <N> generations away"
+msgstr "Anor till personer med bokmärken inte mer än <N> generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofbookmarked.py:66
+msgid ""
+"Matches ancestors of the people on the bookmark list not more than N "
+"generations away"
+msgstr "Matchar anor till personer i bokmärkeslistan högst N generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:58
+msgid "Ancestors of the Home Person not more than <N> generations away"
+msgstr "Anor till förvald person inte mer än <N> generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationancestorofdefaultperson.py:61
+msgid "Matches ancestors of the Home Person not more than N generations away"
+msgstr "Matchar anor till förvald person högst N generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:57
+msgid "Descendants of <person> not more than <N> generations away"
+msgstr "Ättlingar till <person> inte mer än <N> generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_islessthannthgenerationdescendantof.py:60
+msgid ""
+"Matches people that are descendants of a specified person not more than N "
+"generations away"
+msgstr ""
+"Matchar personer som är ättlingar till en angiven person högst N "
+"generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_ismale.py:53
+#: ../gramps/plugins/gramplet/statsgramplet.py:149
+#: ../gramps/plugins/graph/gvfamilylines.py:338
+#: ../gramps/plugins/graph/gvhourglass.py:502
+#: ../gramps/plugins/graph/gvrelgraph.py:1044
+#: ../gramps/plugins/webreport/statistics.py:128
+#: ../gramps/plugins/webreport/statistics.py:238
+msgid "Males"
+msgstr "Män"
+
+#: ../gramps/gen/filters/rules/person/_ismale.py:55
+msgid "Matches all males"
+msgstr "Matchar alla män"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:57
+msgid "Ancestors of <person> at least <N> generations away"
+msgstr "Anor till <person> minst <N> generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationancestorof.py:60
+msgid ""
+"Matches people that are ancestors of a specified person at least N "
+"generations away"
+msgstr ""
+"Matchar personer som är anor till en angiven person minst N generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:56
+msgid "Descendants of <person> at least <N> generations away"
+msgstr "Ättlingar till <person> minst <N> generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py:59
+msgid ""
+"Matches people that are descendants of a specified person at least N "
+"generations away"
+msgstr ""
+"Matchar personer som är ättlingar till en angiven person minst N "
+"generationer bort"
+
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:57
+msgid "Parents of <filter> match"
+msgstr "Föräldrar till <filter>träff"
+
+#: ../gramps/gen/filters/rules/person/_isparentoffiltermatch.py:59
+msgid "Matches parents of anybody matched by a filter"
+msgstr "Matchar föräldrarna till någon som matchas av ett filter"
+
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:56
+msgid "People related to <Person>"
+msgstr "Personer besläktad med <Person>"
+
+#: ../gramps/gen/filters/rules/person/_isrelatedwith.py:58
+msgid "Matches people related to a specified person"
+msgstr "Matchar personer som är besläktade med en angiven person"
+
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:56
+msgid "Siblings of <filter> match"
+msgstr "Syskon till <filter>träff"
+
+#: ../gramps/gen/filters/rules/person/_issiblingoffiltermatch.py:58
+msgid "Matches siblings of anybody matched by a filter"
+msgstr "Matchar syskon till någon som matchas av ett filter"
+
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:56
+msgid "Spouses of <filter> match"
+msgstr "Makar till <filter>träff"
+
+#: ../gramps/gen/filters/rules/person/_isspouseoffiltermatch.py:57
+msgid "Matches people married to anybody matching a filter"
+msgstr "Matchar personer som är gifta med någon som matchar ett filter"
+
+#: ../gramps/gen/filters/rules/person/_iswitness.py:56
+msgid "Witnesses"
+msgstr "Vittnen"
+
+#: ../gramps/gen/filters/rules/person/_iswitness.py:57
+msgid "Matches people who are witnesses in any event"
+msgstr "Matchar personer som är vittnen till en händelse"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:52
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:58
+#: ../gramps/gui/editors/filtereditor.py:569
+msgid "Event filter name:"
+msgstr "Händelsefilternamn:"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:53
+msgid "Persons with events matching the <event filter>"
+msgstr "Personer med händelser matchande <händelsefilter>"
+
+#: ../gramps/gen/filters/rules/person/_matcheseventfilter.py:55
+msgid "Matches persons who have events that match a certain event filter"
+msgstr ""
+"Matchar personer som har händelser som matchar ett givet händelsefilter"
+
+#: ../gramps/gen/filters/rules/person/_matchesfilter.py:45
+msgid "People matching the <filter>"
+msgstr "Personer som matchar <filter>"
+
+#: ../gramps/gen/filters/rules/person/_matchesfilter.py:46
+msgid "Matches people matched by the specified filter name"
+msgstr "Matchar personer som matchas av det angivna filtret"
+
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:45
+msgid "Persons with at least one direct source >= <confidence level>"
+msgstr "Personer med minst en direkt källa >= <konfidensnivå>"
+
+#: ../gramps/gen/filters/rules/person/_matchessourceconfidence.py:47
+msgid ""
+"Matches persons with at least one direct source with confidence level(s)"
+msgstr "Matchar personer med minst en direkt källa med konfidensnivå(er)"
+
+#: ../gramps/gen/filters/rules/person/_missingparent.py:52
+msgid "People missing parents"
+msgstr "Personer som saknar föräldrar"
+
+#: ../gramps/gen/filters/rules/person/_missingparent.py:54
+msgid ""
+"Matches people that are children in a family with less than two parents or "
+"are not children in any family."
+msgstr ""
+"Matchar personer som är barn i en familj med mindre än två föräldrar eller "
+"som inte är barn i någon familj."
+
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:51
+msgid "People with multiple marriage records"
+msgstr "Personer med flera giften"
+
+#: ../gramps/gen/filters/rules/person/_multiplemarriages.py:52
+msgid "Matches people who have more than one spouse"
+msgstr "Matchar personer som har fler än en maka/make"
+
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:51
+msgid "People with no marriage records"
+msgstr "Personer utan giften"
+
+#: ../gramps/gen/filters/rules/person/_nevermarried.py:52
+msgid "Matches people who have no spouse"
+msgstr "Matchar personer som inte har någon maka/make"
+
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:51
+msgid "People without a known birth date"
+msgstr "Personer utan känt födelsedatum"
+
+#: ../gramps/gen/filters/rules/person/_nobirthdate.py:52
+msgid "Matches people without a known birthdate"
+msgstr "Matchar personer utan känt födelsedatum"
+
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:51
+msgid "People without a known death date"
+msgstr "Personer utan känt dödsdatum"
+
+#: ../gramps/gen/filters/rules/person/_nodeathdate.py:52
+msgid "Matches people without a known deathdate"
+msgstr "Matchar personer utan känt dödsdatum"
+
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:43
+msgid "People marked private"
+msgstr "Personer märkta som privata"
+
+#: ../gramps/gen/filters/rules/person/_peopleprivate.py:44
+msgid "Matches people that are indicated as private"
+msgstr "Matchar personer som indikerats som privata"
+
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:44
+msgid "People not marked private"
+msgstr "Personer ej märkta som privata"
+
+#: ../gramps/gen/filters/rules/person/_peoplepublic.py:45
+msgid "Matches people that are not indicated as private"
+msgstr "Matchar personer som ej indikerats som privata"
+
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:51
+msgid "People with incomplete events"
+msgstr "Personer med ofullständiga händelser"
+
+#: ../gramps/gen/filters/rules/person/_personwithincompleteevent.py:52
+msgid "Matches people with missing date or place in an event"
+msgstr "Matchar personer med saknat datum eller plats i en händelse"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:53
+msgid "On date:"
+msgstr "För datum:"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:54
+msgid "People probably alive"
+msgstr "Personer som troligen lever"
+
+#: ../gramps/gen/filters/rules/person/_probablyalive.py:55
+msgid "Matches people without indications of death that are not too old"
+msgstr "Matchar personer utan indikationer på död som inte är för gamla"
+
+#: ../gramps/gen/filters/rules/person/_regexpidof.py:47
+msgid "People with Id containing <text>"
+msgstr "Personer med Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/person/_regexpidof.py:48
+msgid "Matches people whose Gramps ID matches the regular expression"
+msgstr "Matchar personer vars Gramps-ID matchar det reguljära uttrycket"
+
+#: ../gramps/gen/filters/rules/person/_regexpname.py:55
+msgid "People with a name matching <text>"
+msgstr "Personer med ett namn matchande <text>"
+
+#: ../gramps/gen/filters/rules/person/_regexpname.py:57
+msgid ""
+"Matches people's names containing a substring or matching a regular "
+"expression"
+msgstr ""
+"Matchar personers namn innehållande en delsträng eller matchar ett reguljärt "
+"uttryck"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:57
+msgid "Relationship path between <persons>"
+msgstr "Släktskapsväg mellan <personer>"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetween.py:60
+msgid ""
+"Matches the ancestors of two persons back to a common ancestor, producing "
+"the relationship path between two persons."
+msgstr ""
+"Matchar anorna för två personer tillbaka till en gemensam ana och redovisar "
+"på så vis släktskapsvägen mellan två personer."
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:62
+msgid "Relationship path between bookmarked persons"
+msgstr "Släktskapsväg mellan personer med bokmärken"
+
+#: ../gramps/gen/filters/rules/person/_relationshippathbetweenbookmarks.py:65
+msgid ""
+"Matches the ancestors of bookmarked individuals back to common ancestors, "
+"producing the relationship path(s) between bookmarked persons."
+msgstr ""
+"Matchar anorna för personer med bokmärken tillbaka till gemensamma anor och "
+"redovisar på så vis släktskapsvägen(arna) mellan bokmärkta personer."
+
+#: ../gramps/gen/filters/rules/person/_searchname.py:55
+msgid "People matching the <name>"
+msgstr "Personer som matchar <namn>"
+
+#: ../gramps/gen/filters/rules/place/_allplaces.py:45
+msgid "Every place"
+msgstr "Alla platser"
+
+#: ../gramps/gen/filters/rules/place/_allplaces.py:46
+msgid "Matches every place in the database"
+msgstr "Matchar alla platser i databasen"
+
+#: ../gramps/gen/filters/rules/place/_changedsince.py:48
+msgid "Places changed after <date time>"
+msgstr "Platser ändrade efter <datum tid>"
+
+#: ../gramps/gen/filters/rules/place/_changedsince.py:50
+msgid ""
+"Matches place records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Matchar platsposter ändrade efter en specificerad datum/tid (yyyy-mm-dd "
+"hh:mm:ss) eller i intervall, om ett andra datum/tid givits."
+
+#: ../gramps/gen/filters/rules/place/_hascitation.py:51
+msgid "Place with the <citation>"
+msgstr "Plats med <citering>"
+
+#: ../gramps/gen/filters/rules/place/_hascitation.py:52
+msgid "Matches places with a citation of a particular value"
+msgstr "Matchar platser med en citering av visst värde"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:56
+#: ../gramps/gui/editors/editplace.py:105
+#: ../gramps/gui/glade/editplace.glade:356
+#: ../gramps/gui/glade/editplaceformat.glade:201
+#: ../gramps/gui/glade/editplacename.glade:184
+#: ../gramps/gui/glade/editplaceref.glade:234
+#: ../gramps/gui/glade/mergeplace.glade:426
+#: ../gramps/gui/glade/mergeplace.glade:443
+#: ../gramps/gui/merge/mergeplace.py:55
+#: ../gramps/plugins/tool/removespaces.py:240
+msgctxt "place"
+msgid "Name:"
+msgstr "Platsnamn:"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:57
+#: ../gramps/gui/editors/filtereditor.py:121
+#: ../gramps/gui/editors/filtereditor.py:601
+msgid "Place type:"
+msgstr "Platstyp:"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:58
+#: ../gramps/gui/glade/editplace.glade:281
+#: ../gramps/gui/glade/editplaceref.glade:530
+#: ../gramps/gui/glade/mergeplace.glade:546
+#: ../gramps/gui/glade/mergeplace.glade:563
+msgid "Code:"
+msgstr "Kod:"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:60
+#: ../gramps/gen/filters/rules/place/_hasplace.py:68
+msgid "Places matching parameters"
+msgstr "Platser matchande parametrar"
+
+#: ../gramps/gen/filters/rules/place/_hasdata.py:61
+#: ../gramps/gen/filters/rules/place/_hasplace.py:69
+msgid "Matches places with particular parameters"
+msgstr "Matchar platser med vissa parametrar"
+
+#: ../gramps/gen/filters/rules/place/_hasgallery.py:46
+msgid "Places with <count> media"
+msgstr "Platser med <antal> media"
+
+#: ../gramps/gen/filters/rules/place/_hasgallery.py:47
+msgid "Matches places with a certain number of items in the gallery"
+msgstr "Matchar platser som har ett visst antal mediaobjekt i galleriet"
+
+#: ../gramps/gen/filters/rules/place/_hasidof.py:46
+msgid "Place with <Id>"
+msgstr "Platser med <id>"
+
+#: ../gramps/gen/filters/rules/place/_hasidof.py:47
+msgid "Matches a place with a specified Gramps ID"
+msgstr "Matchar en plats med ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:56
+msgid "Places with no latitude or longitude given"
+msgstr "Platser utan latitud eller longitud angivet"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:57
+msgid "Matches places with empty latitude or longitude"
+msgstr "Matchar platser där latitud eller longitud har ett tomt värde"
+
+#: ../gramps/gen/filters/rules/place/_hasnolatorlon.py:58
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:70
+#: ../gramps/gen/filters/rules/place/_withinarea.py:70
+msgid "Position filters"
+msgstr "Positionsfilter"
+
+#: ../gramps/gen/filters/rules/place/_hasnote.py:46
+msgid "Places having <count> notes"
+msgstr "Platser med <antal> notiser"
+
+#: ../gramps/gen/filters/rules/place/_hasnote.py:47
+msgid "Matches places having a certain number of notes"
+msgstr "Matchar platser som har ett visst antal notiser"
+
+#: ../gramps/gen/filters/rules/place/_hasnotematchingsubstringof.py:43
+msgid "Places having notes containing <substring>"
+msgstr "Platser med notiser innehållande <delsträng>"
+
+#: ../gramps/gen/filters/rules/place/_hasnotematchingsubstringof.py:44
+msgid "Matches places whose notes contain text matching a substring"
+msgstr "Matchar platser vars notiser innehåller angiven text"
+
+#: ../gramps/gen/filters/rules/place/_hasnoteregexp.py:41
+msgid "Places having notes containing <text>"
+msgstr "Platser med notiser innehållande <text>"
+
+#: ../gramps/gen/filters/rules/place/_hasnoteregexp.py:43
+msgid "Matches places whose notes contain text matching a regular expression"
+msgstr "Matchar platser vars notiser innehåller angivet reguljärt uttryck"
+
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:47
+msgid "Places with a note of type <type>"
+msgstr "Platser med en notis av typen <type>"
+
+#: ../gramps/gen/filters/rules/place/_hasnotetype.py:48
+msgid "Matches places with a note of the specified type"
+msgstr "Matchar platser med en notis av den specificerade typen"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:59
+msgid "Street:"
+msgstr "Gatuadress:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:60
+msgid "Locality:"
+msgstr "Trakt/ort:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:61
+msgid "City:"
+msgstr "Stad/Kommun:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:62
+msgid "County:"
+msgstr "Län:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:63
+msgid "State:"
+msgstr "Delstat:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:64
+msgid "Country:"
+msgstr "Land:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:65
+msgid "ZIP/Postal Code:"
+msgstr "Postnummer:"
+
+#: ../gramps/gen/filters/rules/place/_hasplace.py:66
+msgid "Church Parish:"
+msgstr "Församling:"
+
+#: ../gramps/gen/filters/rules/place/_hasreferencecountof.py:43
+msgid "Places with a reference count of <count>"
+msgstr "Platser med en referensräknare på <antal>"
+
+#: ../gramps/gen/filters/rules/place/_hasreferencecountof.py:44
+msgid "Matches places with a certain reference count"
+msgstr "Matchar platser med en viss referensräknare"
+
+#: ../gramps/gen/filters/rules/place/_hassourcecount.py:46
+msgid "Place with <count> sources"
+msgstr "Plats med <antal> källor"
+
+#: ../gramps/gen/filters/rules/place/_hassourcecount.py:47
+msgid "Matches places with a certain number of sources connected to it"
+msgstr "Matchar platser med ett visst antal källor kopplade till sig"
+
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:47
+msgid "Places with the <source>"
+msgstr "Platser med <källan>"
+
+#: ../gramps/gen/filters/rules/place/_hassourceof.py:49
+msgid "Matches places who have a particular source"
+msgstr "Matchar platser som har en viss källa"
+
+#: ../gramps/gen/filters/rules/place/_hastag.py:51
+msgid "Places with the <tag>"
+msgstr "Platser med <taggen>"
+
+#: ../gramps/gen/filters/rules/place/_hastag.py:52
+msgid "Matches places with the particular tag"
+msgstr "Matchar platser med den särskilda taggen"
+
+#: ../gramps/gen/filters/rules/place/_hastitle.py:58
+msgid "Places matching a title"
+msgstr "Platser som matchar en titel"
+
+#: ../gramps/gen/filters/rules/place/_hastitle.py:59
+msgid "Matches places with a particular title"
+msgstr "Matchar platser med en särskild titel"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:59
+#: ../gramps/gui/glade/editplaceref.glade:278
+#: ../gramps/gui/glade/mergeplace.glade:237
+#: ../gramps/gui/glade/mergeplace.glade:252
+#: ../gramps/plugins/tool/removespaces.py:247
+msgid "Latitude:"
+msgstr "Latitud:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:60
+#: ../gramps/gui/glade/editplaceref.glade:351
+#: ../gramps/gui/glade/mergeplace.glade:268
+#: ../gramps/gui/glade/mergeplace.glade:283
+#: ../gramps/plugins/tool/removespaces.py:257
+msgid "Longitude:"
+msgstr "Longitud:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:61
+msgid "Rectangle height:"
+msgstr "Rektangelhöjd:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:62
+msgid "Rectangle width:"
+msgstr "Rektangelbredd:"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:64
+msgid "Places in neighborhood of given position"
+msgstr "Platser i närheten av en given position"
+
+#: ../gramps/gen/filters/rules/place/_inlatlonneighborhood.py:66
+msgid ""
+"Matches places with latitude or longitude positioned in a rectangle of given "
+"height and width (in degrees), and with middlepoint the given latitude and "
+"longitude."
+msgstr ""
+"Matchar platser med latitud- eller longitudposition i en rektangel med given "
+"höjd och bredd (i grader) och med mittpunkt enligt den angivna latituden och "
+"longituden."
+
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:58
+msgid "Places enclosed by another place"
+msgstr "Platser omgivna av annan plats"
+
+#: ../gramps/gen/filters/rules/place/_isenclosedby.py:59
+msgid "Matches a place enclosed by a particular place"
+msgstr "Matchar en plats omgiven av en särskild plats"
+
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:59
+msgid "Places of events matching the <event filter>"
+msgstr "Platser med händelser matchande <händelsefilter>"
+
+#: ../gramps/gen/filters/rules/place/_matcheseventfilter.py:61
+msgid ""
+"Matches places where events happened that match the specified event filter "
+"name"
+msgstr ""
+"Matchar platser där händelser inträffade som matchas av det angivna "
+"händelsefilternamnet"
+
+#: ../gramps/gen/filters/rules/place/_matchesfilter.py:45
+msgid "Places matching the <filter>"
+msgstr "Platser som matchar <filter>"
+
+#: ../gramps/gen/filters/rules/place/_matchesfilter.py:46
+msgid "Matches places matched by the specified filter name"
+msgstr "Matchar platser som matchas av det angivna filtret"
+
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:45
+msgid "Place with a direct source >= <confidence level>"
+msgstr "Plats med en direkt källa >= <konfidensnivå>"
+
+#: ../gramps/gen/filters/rules/place/_matchessourceconfidence.py:47
+msgid "Matches places with at least one direct source with confidence level(s)"
+msgstr "Matchar platser med minst en direkt källa med konfidensnivå(er)"
+
+#: ../gramps/gen/filters/rules/place/_placeprivate.py:43
+msgid "Places marked private"
+msgstr "Platser markerade som privata"
+
+#: ../gramps/gen/filters/rules/place/_placeprivate.py:44
+msgid "Matches places that are indicated as private"
+msgstr "Matchar platser som indikerats som privata"
+
+#: ../gramps/gen/filters/rules/place/_regexpidof.py:48
+msgid "Places with Id containing <text>"
+msgstr "Platser med Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/place/_regexpidof.py:49
+msgid "Matches places whose Gramps ID matches the regular expression"
+msgstr "Matchar platser vars Gramps-ID matchar det reguljära uttrycket"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:67
+#: ../gramps/gui/editors/filtereditor.py:633
+msgid "Units:"
+msgstr "Enheter:"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:68
+msgid "Places within an area"
+msgstr "Platser inom ett område"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:69
+msgid "Matches places within a given distance of another place"
+msgstr "Matchar platser inom ett givet avstånd från en annan plats"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:91
+msgid "Cannot use the filter 'within area'"
+msgstr "Kan inte använda filtret 'inom området'"
+
+#: ../gramps/gen/filters/rules/place/_withinarea.py:93
+msgid ""
+"The place you selected contains bad coordinates. Please, run the tool 'clean "
+"input data'"
+msgstr ""
+"Platsen som valdes innehåller dåliga koordinater. Var vänlig kör verktyget "
+"'ren indata'"
+
+#: ../gramps/gen/filters/rules/repository/_allrepos.py:45
+msgid "Every repository"
+msgstr "Alla arkivplatser"
+
+#: ../gramps/gen/filters/rules/repository/_allrepos.py:46
+msgid "Matches every repository in the database"
+msgstr "Matchar alla arkivplatser i databasen"
+
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:48
+msgid "Repositories changed after <date time>"
+msgstr "Arkivplatser ändrade efter <datum tid>"
+
+#: ../gramps/gen/filters/rules/repository/_changedsince.py:50
+msgid ""
+"Matches repository records changed after a specified date/time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date/time is given."
+msgstr ""
+"Matchar arkivplatsposter ändrade efter en specificerad datum/tid (yyyy-mm-dd "
+"hh:mm:ss) eller i intervall, om ett andra datum/tid givits."
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:46
+msgid "Repository attribute:"
+msgstr "Arkivplatsattribut:"
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:47
+msgid "Repositories with the attribute <attribute>"
+msgstr "Arkivplatser med attributet <attribut>"
+
+#: ../gramps/gen/filters/rules/repository/_hasattribute.py:48
+msgid "Matches repositories with the attribute of a particular value"
+msgstr ""
+"Matchar arkivplatser där det angivna attributet har ett specifikt värde"
+
+#: ../gramps/gen/filters/rules/repository/_hasidof.py:46
+msgid "Repository with <Id>"
+msgstr "Arkivplats med <id>"
+
+#: ../gramps/gen/filters/rules/repository/_hasidof.py:47
+msgid "Matches a repository with a specified Gramps ID"
+msgstr "Matchar en arkivplats med ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/repository/_hasnotematchingsubstringof.py:43
+msgid "Repositories having notes containing <substring>"
+msgstr "Arkivplatser med notiser innehållande <delsträng>"
+
+#: ../gramps/gen/filters/rules/repository/_hasnotematchingsubstringof.py:45
+msgid "Matches repositories whose notes contain text matching a substring"
+msgstr "Matchar arkivplatser vars notiser innehåller angiven delsträng"
+
+#: ../gramps/gen/filters/rules/repository/_hasnoteregexp.py:41
+msgid "Repositories having notes containing <text>"
+msgstr "Arkivplatser med notiser innehållande <text>"
+
+#: ../gramps/gen/filters/rules/repository/_hasnoteregexp.py:43
+msgid ""
+"Matches repositories whose notes contain text matching a regular expression"
+msgstr "Matchar arkivplatser vars notiser matchar ett reguljärt uttryck"
+
+#: ../gramps/gen/filters/rules/repository/_hasreferencecountof.py:43
+msgid "Repositories with a reference count of <count>"
+msgstr "Arkivplatser med en referensräknare på <antal>"
+
+#: ../gramps/gen/filters/rules/repository/_hasreferencecountof.py:44
+msgid "Matches repositories with a certain reference count"
+msgstr "Matchar arkivplatser med en viss referensräknare"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:55
+#: ../gramps/gui/glade/mergerepository.glade:208
+#: ../gramps/gui/glade/mergerepository.glade:223
+#: ../gramps/gui/merge/mergerepository.py:46
+msgctxt "repo"
+msgid "Name:"
+msgstr "Namn:"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:57
+msgid "Address:"
+msgstr "Adress:"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:58
+msgid "URL:"
+msgstr "URL:"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:60
+msgid "Repositories matching parameters"
+msgstr "Arkivplatser som matchar parametrar"
+
+#: ../gramps/gen/filters/rules/repository/_hasrepo.py:61
+msgid "Matches Repositories with particular parameters"
+msgstr "Matchar arkivplatser med vissa parametrar"
+
+#: ../gramps/gen/filters/rules/repository/_hastag.py:51
+msgid "Repositories with the <tag>"
+msgstr "Arkivplatser med <taggen>"
+
+#: ../gramps/gen/filters/rules/repository/_hastag.py:52
+msgid "Matches repositories with the particular tag"
+msgstr "Matchar arkivplatser med den särskilda taggen"
+
+#: ../gramps/gen/filters/rules/repository/_matchesfilter.py:45
+msgid "Repositories matching the <filter>"
+msgstr "Arkivplatser som matchar <filter>"
+
+#: ../gramps/gen/filters/rules/repository/_matchesfilter.py:46
+msgid "Matches repositories matched by the specified filter name"
+msgstr "Matchar arkivplatser som matchar det angivna filtret"
+
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:52
+msgid "Repositories with name containing <text>"
+msgstr "Arkivplatser med namn innehållande <text>"
+
+#: ../gramps/gen/filters/rules/repository/_matchesnamesubstringof.py:53
+msgid "Matches repositories whose name contains a certain substring"
+msgstr "Matchar arkivplatser vars namn innehåller angiven delsträng"
+
+#: ../gramps/gen/filters/rules/repository/_regexpidof.py:48
+msgid "Repositories with Id containing <text>"
+msgstr "Arkivplatser med en Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/repository/_regexpidof.py:50
+msgid "Matches repositories whose Gramps ID matches the regular expression"
+msgstr "Matchar arkivplatser vars Gramps-ID matchar det reguljära uttrycket"
+
+#: ../gramps/gen/filters/rules/repository/_repoprivate.py:43
+msgid "Repositories marked private"
+msgstr "Arkivplatser markerade som privata"
+
+#: ../gramps/gen/filters/rules/repository/_repoprivate.py:44
+msgid "Matches repositories that are indicated as private"
+msgstr "Matchar arkivplatser som indikerats som privata"
+
+#: ../gramps/gen/filters/rules/source/_allsources.py:45
+msgid "Every source"
+msgstr "Alla källor"
+
+#: ../gramps/gen/filters/rules/source/_allsources.py:46
+msgid "Matches every source in the database"
+msgstr "Matchar alla källor i databasen"
+
+#: ../gramps/gen/filters/rules/source/_changedsince.py:48
+msgid "Sources changed after <date time>"
+msgstr "Källor ändrade efter <datum tid>"
+
+#: ../gramps/gen/filters/rules/source/_changedsince.py:50
+msgid ""
+"Matches source records changed after a specified date-time (yyyy-mm-dd "
+"hh:mm:ss) or in the range, if a second date-time is given."
+msgstr ""
+"Matchar källposter ändrade efter en specificerad datum/tid (yyyy-mm-dd "
+"hh:mm:ss) eller i intervall, om ett andra datum/tid givits."
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:46
+msgid "Source attribute:"
+msgstr "Källattribut:"
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:47
+msgid "Sources with the attribute <attribute>"
+msgstr "Källor med attributet <attribut>"
+
+#: ../gramps/gen/filters/rules/source/_hasattribute.py:48
+msgid "Matches sources with the attribute of a particular value"
+msgstr "Matchar källor där det angivna attributet har ett specifikt värde"
+
+#: ../gramps/gen/filters/rules/source/_hasgallery.py:46
+msgid "Sources with <count> media"
+msgstr "Källor med <antal> media"
+
+#: ../gramps/gen/filters/rules/source/_hasgallery.py:47
+msgid "Matches sources with a certain number of items in the gallery"
+msgstr "Matchar källor som har ett visst antal mediaobjekt i galleriet"
+
+#: ../gramps/gen/filters/rules/source/_hasidof.py:46
+msgid "Source with <Id>"
+msgstr "Källor med <Id>"
+
+#: ../gramps/gen/filters/rules/source/_hasidof.py:47
+msgid "Matches a source with a specified Gramps ID"
+msgstr "Matchar en källa med ett angivet Gramps-ID"
+
+#: ../gramps/gen/filters/rules/source/_hasnote.py:46
+msgid "Sources having <count> notes"
+msgstr "Källor med <antal> notiser"
+
+#: ../gramps/gen/filters/rules/source/_hasnote.py:47
+msgid "Matches sources having a certain number of notes"
+msgstr "Matchar källor som har ett visst antal notiser"
+
+#: ../gramps/gen/filters/rules/source/_hasnotematchingsubstringof.py:43
+msgid "Sources having notes containing <substring>"
+msgstr "Källor med notiser innehållande <delsträng>"
+
+#: ../gramps/gen/filters/rules/source/_hasnotematchingsubstringof.py:44
+msgid "Matches sources whose notes contain text matching a substring"
+msgstr "Matchar källor vars notiser innehåller angiven delsträng"
+
+#: ../gramps/gen/filters/rules/source/_hasnoteregexp.py:41
+msgid "Sources having notes containing <text>"
+msgstr "Källor med notiser innehållande <text>"
+
+#: ../gramps/gen/filters/rules/source/_hasnoteregexp.py:43
+msgid "Matches sources whose notes contain text matching a regular expression"
+msgstr "Matchar källor vars notiser innehåller angivet reguljärt uttryck"
+
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:47
+msgid "Sources with a note of type <type>"
+msgstr "Källor med en notis av typen <type>"
+
+#: ../gramps/gen/filters/rules/source/_hasnotetype.py:48
+msgid "Matches sources with a note of the specified type"
+msgstr "Matchar källor med en notis av den specificerade typen"
+
+#: ../gramps/gen/filters/rules/source/_hasreferencecountof.py:43
+msgid "Sources with a reference count of <count>"
+msgstr "Källor med en referensräknare på <antal>"
+
+#: ../gramps/gen/filters/rules/source/_hasreferencecountof.py:44
+msgid "Matches sources with a certain reference count"
+msgstr "Matchar källor med en viss referensräknare"
+
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:56
+msgid "Sources with <count> Repository references"
+msgstr "Källor med <antal> arkivplatsreferenser"
+
+#: ../gramps/gen/filters/rules/source/_hasrepository.py:57
+msgid "Matches sources with a certain number of repository references"
+msgstr "Matchar källor med ett visst antal arkivplatsreferenser"
+
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:53
+msgid "Sources with repository reference containing <text> in \"Call Number\""
+msgstr "Källor med arkivplatsreferens innehållande <text> i \"Referensnummer\""
+
+#: ../gramps/gen/filters/rules/source/_hasrepositorycallnumberref.py:55
+msgid ""
+"Matches sources with a repository reference\n"
+"containing a substring in \"Call Number\""
+msgstr ""
+"Matchar källor vars arkivplatsreferens\n"
+"innehåller en delsträng i \"Referensnummer\""
+
+#: ../gramps/gen/filters/rules/source/_hassource.py:51
+msgid "Matches sources with particular parameters"
+msgstr "Matchar källor med vissa parametrar"
+
+#: ../gramps/gen/filters/rules/source/_hastag.py:51
+msgid "Sources with the <tag>"
+msgstr "Källor med <taggen>"
+
+#: ../gramps/gen/filters/rules/source/_hastag.py:52
+msgid "Matches sources with the particular tag"
+msgstr "Matchar källor med den särskilda taggen"
+
+#: ../gramps/gen/filters/rules/source/_matchesfilter.py:45
+msgid "Sources matching the <filter>"
+msgstr "Källor som matchar <filter>"
+
+#: ../gramps/gen/filters/rules/source/_matchesfilter.py:46
+msgid "Matches sources matched by the specified filter name"
+msgstr "Matchar källor som matchar det angivna filtret"
+
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:53
+msgid "Sources with repository reference matching the <repository filter>"
+msgstr "Källor med arkivplatsreferens matchande <arkivplatsfilter>"
+
+#: ../gramps/gen/filters/rules/source/_matchesrepositoryfilter.py:55
+msgid ""
+"Matches sources with a repository reference that match a certain\n"
+"repository filter"
+msgstr ""
+"Matchar källor med en arkivplatsreferens som matchar ett givet\n"
+" arkivplatsfilter"
+
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:52
+msgid "Sources with title containing <text>"
+msgstr "Källor med titel innehållande <delsträng>"
+
+#: ../gramps/gen/filters/rules/source/_matchestitlesubstringof.py:53
+msgid "Matches sources whose title contains a certain substring"
+msgstr "Matchar källor vars titel innehåller angiven delsträng"
+
+#: ../gramps/gen/filters/rules/source/_regexpidof.py:48
+msgid "Sources with Id containing <text>"
+msgstr "Källor med Id innehållande <text>"
+
+#: ../gramps/gen/filters/rules/source/_regexpidof.py:49
+msgid "Matches sources whose Gramps ID matches the regular expression"
+msgstr "Matchar källor vars Gramps-ID matchar det reguljära uttrycket"
+
+#: ../gramps/gen/filters/rules/source/_sourceprivate.py:43
+msgid "Sources marked private"
+msgstr "Källor markerade som privata"
+
+#: ../gramps/gen/filters/rules/source/_sourceprivate.py:44
+msgid "Matches sources that are indicated as private"
+msgstr "Matchar källor som indikerats som privata"
 
 #: ../gramps/gen/lib/address.py:105 ../gramps/gui/clipboard.py:316
 #: ../gramps/gui/configure.py:708 ../gramps/gui/editors/editaddress.py:199

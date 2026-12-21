@@ -456,64 +456,7 @@ fn start_tags(text: &str, tag: &str) -> Result<Vec<Vec<(String, String)>>, LoadE
 
 /// `name="value"` pairs, the values unescaped and their white space normalised as an XML parser does.
 fn parse_attrs(text: &str) -> Result<Vec<(String, String)>, LoadError> {
-    let bad = || LoadError(format!("not well-formed: {text}"));
-    let mut attrs = Vec::new();
-    let mut rest = text.trim_start();
-    while !rest.is_empty() {
-        let eq = rest.find('=').ok_or_else(bad)?;
-        let name = rest[..eq].trim().to_owned();
-        let value_part = rest[eq + 1..].trim_start();
-        let quote = value_part.chars().next().ok_or_else(bad)?;
-        if quote != '"' && quote != '\'' {
-            return Err(bad());
-        }
-        let close = value_part[1..].find(quote).ok_or_else(bad)?;
-        let raw = &value_part[1..1 + close];
-        attrs.push((name, unescape(raw).ok_or_else(bad)?));
-        rest = value_part[close + 2..].trim_start();
-    }
-    Ok(attrs)
-}
-
-/// Entity and character references; a literal tab or line end is a space.
-fn unescape(raw: &str) -> Option<String> {
-    let raw = raw.replace("\r\n", "\n");
-    let mut out = String::with_capacity(raw.len());
-    let mut chars = raw.chars();
-    while let Some(c) = chars.next() {
-        match c {
-            '&' => {
-                let mut name = String::new();
-                loop {
-                    let n = chars.next()?;
-                    if n == ';' {
-                        break;
-                    }
-                    name.push(n);
-                }
-                let ch = match name.as_str() {
-                    "amp" => '&',
-                    "lt" => '<',
-                    "gt" => '>',
-                    "quot" => '"',
-                    "apos" => '\'',
-                    _ => {
-                        let code = if let Some(hex) = name.strip_prefix("#x") {
-                            u32::from_str_radix(hex, 16).ok()?
-                        } else {
-                            name.strip_prefix('#')?.parse().ok()?
-                        };
-                        char::from_u32(code)?
-                    }
-                };
-                out.push(ch);
-            }
-            '\t' | '\n' | '\r' => out.push(' '),
-            '<' => return None,
-            _ => out.push(c),
-        }
-    }
-    Some(out)
+    crate::minixml::parse_attrs(text).map_err(|err| LoadError(err.0))
 }
 
 #[cfg(test)]

@@ -9,7 +9,8 @@ use crate::pyconv::{py_float, py_int, py_lstrip, py_strip};
 /// `translate_en_loc`: the localised letters of the four directions, or the English ones when they conflict.
 fn translate_en_loc() -> [String; 4] {
     let letter = |msgid: &str, key: &str| {
-        crate::tr(msgid)
+        saga_i18n::glocale()
+            .gettext(msgid, "")
             .replace(&format!("%({key})s"), "1")
             .replace('1', " ")
             .trim()
