@@ -6,6 +6,7 @@
 
 pub mod config;
 pub mod date;
+pub mod date_da;
 pub mod date_de;
 pub mod date_fr;
 pub mod date_nl;
