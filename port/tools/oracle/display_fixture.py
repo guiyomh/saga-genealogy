@@ -5,7 +5,7 @@ Records:
 - for every name of every person, and for made-up names with pa/matronymics, several surnames, nicknames and titles: the display and sort functions of `NameDisplay`, and every format of `FORMATS` with `format_str` and `format_str_raw`, with `PAT_AS_SURN` off and on;
 - the same with the French catalogue and a French `xlocale`, for the formats written with French keywords;
 - `truncate` on a few strings;
-- for every event, `get_participant_from_event` and `navigation_label`; for every family, `family_name`; `navigation_label` of every object of a sample;
+- for every event, `get_participant_from_event` (with several participants, whether the first ends with `, ...` and the sorted parts of the whole list, as Gramps' order changes from run to run) and `navigation_label`; for every family, `family_name`; `navigation_label` of every object of a sample;
 - for every place, `PlaceDisplay.display` with each format of `PLACE_FORMATS`, and with `place-auto` off; for every event, `display_event`; the text `save_formats` writes.
 
 A format string that raises is recorded as `["raise", <exception name>]`.
@@ -239,12 +239,23 @@ def main():
 
     # gramps/gen/utils/db.py
     events = sorted(db.iter_event_handles())
-    data["participants"] = [[h, udb.get_participant_from_event(db, h), udb.get_participant_from_event(db, h, all_=True), len({x[1] for x in db.find_backlink_handles(h, ["Person", "Family"])})] for h in events]
+    # With several participants Gramps takes them in the order of a `set`, which changes from run to run: record what does not depend on it.
+    def participants(h):
+        one, all_ = udb.get_participant_from_event(db, h), udb.get_participant_from_event(db, h, all_=True)
+        count = len({x[1] for x in db.find_backlink_handles(h, ["Person", "Family"])})
+        if count > 1:
+            return [h, one.endswith(", ..."), sorted(all_.split(", ")), count]
+        return [h, one, all_, count]
+
+    data["participants"] = [participants(h) for h in events]
+    several = {p[0] for p in data["participants"] if p[3] > 1}
     data["family_names"] = [[h, udb.family_name(db.get_family_from_handle(h), db)] for h in sorted(db.iter_family_handles())]
     labels = []
     for nav_type in ["Person", "Family", "Event", "Place", "Source", "Citation", "Repository", "Media", "Note"]:
         handles = sorted(db.method("iter_%s_handles", nav_type)())
         for handle in handles[::SAMPLE_EVERY]:
+            if nav_type == "Event" and handle in several:
+                continue
             labels.append([nav_type, handle, udb.navigation_label(db, nav_type, handle)[0]])
     data["navigation_labels"] = labels
 

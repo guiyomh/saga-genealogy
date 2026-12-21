@@ -16,6 +16,8 @@ pub mod keyword;
 pub mod location;
 pub mod lru;
 pub mod pyvalue;
+pub mod relationship;
+pub mod sort;
 pub mod soundex;
 pub mod string;
 pub mod symbols;

@@ -100,15 +100,10 @@ fn db_helpers_match_gramps() {
                 ));
             }
         } else {
-            // Gramps takes the participants in the order of a `set`: compare the names, not their order.
-            let parts = |s: &str| {
-                let mut v: Vec<String> = s.split(", ").map(str::to_owned).collect();
-                v.sort();
-                v
-            };
-            let same_all = parts(&all) == parts(case[2].as_str().unwrap());
-            let same_one = one.ends_with(", ...") == case[1].as_str().unwrap().ends_with(", ...");
-            if !(same_all && same_one) {
+            // Gramps takes the participants in the order of a `set`: the fixture has the sorted parts of the list, and whether the first ends with ", ...".
+            let mut parts: Vec<&str> = all.split(", ").collect();
+            parts.sort();
+            if json!([one.ends_with(", ..."), parts]) != json!([case[1], case[2]]) {
                 failures.push(format!(
                     "{handle}: gramps {} {}, saga {one:?} {all:?}",
                     case[1], case[2]
