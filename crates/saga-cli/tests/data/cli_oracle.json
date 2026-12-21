@@ -2112,5 +2112,348 @@
    "stderr": "",
    "files": {}
   }
+ ],
+ "config_files": [
+  "gramps/gramps60/gramps.ini",
+  "gramps/gramps60/custom_filters.xml",
+  "gramps/gramps60/notes.txt",
+  "gramps/gramps60/noext",
+  "gramps/gramps60/.hidden.txt",
+  "gramps/gramps60/plugins/p.py",
+  "gramps/report_options.xml",
+  "gramps/upgrade.zip",
+  "gramps/notes.txt",
+  "gramps/thumb/t.png",
+  "gramps/css/a.css",
+  "gramps/maps/m.png",
+  "gramps/sub/keep.txt"
+ ],
+ "config": [
+  {
+   "argv": [
+    "-s"
+   ],
+   "exit": 0,
+   "stdout": "Gramps config settings from $INIFILE:\nbehavior.addmedia-image-dir=''\nbehavior.addmedia-relative-path=''\nbehavior.autoload=''\nbehavior.avg-generation-gap=''\nbehavior.check-for-addon-updates=''\nbehavior.check-for-addon-update-types=''\nbehavior.last-check-for-addon-updates=''\nbehavior.previously-seen-addon-updates=''\nbehavior.do-not-show-previously-seen-addon-updates=''\nbehavior.date-about-range=''\nbehavior.date-after-range=''\nbehavior.date-before-range=''\nbehavior.generation-depth=''\nbehavior.max-age-prob-alive=''\nbehavior.max-sib-age-diff=''\nbehavior.min-generation-years=''\nbehavior.owner-warn=''\nbehavior.immediate-warn=''\nbehavior.pop-plugin-status=''\nbehavior.recent-export-type=''\nbehavior.runcheck=''\nbehavior.spellcheck=''\nbehavior.startup=''\nbehavior.surname-guessing=''\nbehavior.translator-needed=''\nbehavior.use-tips=''\nbehavior.welcome=''\nbehavior.web-search-url=''\nbehavior.addons-url=''\nbehavior.addons-projects=''\nbehavior.addons-allow-install=''\n\ncsv.dialect=''\ncsv.delimiter=''\n\ndatabase.backend=''\ndatabase.compress-backup=''\ndatabase.backup-path=''\ndatabase.backup-on-exit=''\ndatabase.autobackup=''\ndatabase.path=''\ndatabase.host=''\ndatabase.port=''\n\nexport.proxy-order=''\n\ngeography.center-lon=''\ngeography.lock=''\ngeography.center-lat=''\ngeography.map_service=''\ngeography.zoom=''\ngeography.zoom_when_center=''\ngeography.show_cross=''\ngeography.path=''\ngeography.use-keypad=''\ngeography.personal-map=''\n\ninterface.dont-ask=''\ninterface.view-categories=''\ninterface.filter=''\ninterface.fullscreen=''\ninterface.grampletbar-close=''\ninterface.ignore-gexiv2=''\ninterface.ignore-pil=''\ninterface.ignore-osmgpsmap=''\ninterface.main-window-height=''\ninterface.main-window-horiz-position=''\ninterface.main-window-vert-position=''\ninterface.main-window-width=''\ninterface.mapservice=''\ninterface.open-with-default-viewer=''\ninterface.pedview-layout=''\ninterface.pedview-show-images=''\ninterface.pedview-show-marriage=''\ninterface.pedview-tree-size=''\ninterface.pedview-tree-direction=''\ninterface.pedview-show-unknown-people=''\ninterface.place-name-height=''\ninterface.place-name-width=''\ninterface.sidebar-text=''\ninterface.size-checked=''\ninterface.statusbar=''\ninterface.toolbar-on=''\ninterface.toolbar-style=''\ninterface.hide-lds=''\ninterface.toolbar-clipboard=''\ninterface.toolbar-addons=''\ninterface.toolbar-preference=''\ninterface.toolbar-reports=''\ninterface.toolbar-tools=''\ninterface.view=''\ninterface.surname-box-height=''\ninterface.treemodel-cache-size=''\n\npaths.recent-export-dir=''\npaths.recent-file=''\npaths.recent-import-dir=''\npaths.report-directory=''\npaths.website-directory=''\npaths.website-cms-uri=''\npaths.website-cal-uri=''\npaths.website-extra-page-uri=''\npaths.website-extra-page-name=''\npaths.quick-backup-directory=''\npaths.quick-backup-filename=''\n\npreferences.quick-backup-include-mode=''\npreferences.date-format=''\npreferences.calendar-format-report=''\npreferences.calendar-format-input=''\npreferences.february-29=''\npreferences.cprefix=''\npreferences.default-source=''\npreferences.tag-on-import=''\npreferences.tag-on-import-format=''\npreferences.eprefix=''\npreferences.family-warn=''\npreferences.fprefix=''\npreferences.hide-ep-msg=''\npreferences.invalid-date-format=''\npreferences.iprefix=''\npreferences.name-format=''\npreferences.place-format=''\npreferences.place-auto=''\npreferences.coord-format=''\npreferences.patronimic-surname=''\npreferences.no-given-text=''\npreferences.no-record-text=''\npreferences.no-surname-text=''\npreferences.nprefix=''\npreferences.online-maps=''\npreferences.oprefix=''\npreferences.paper-metric=''\npreferences.paper-preference=''\npreferences.pprefix=''\npreferences.private-given-text=''\npreferences.private-record-text=''\npreferences.private-surname-text=''\npreferences.rprefix=''\npreferences.sprefix=''\npreferences.use-last-view=''\npreferences.last-view=''\npreferences.last-views=''\npreferences.family-relation-type=''\npreferences.age-display-precision=''\npreferences.age-after-death=''\npreferences.age-rounded-year=''\npreferences.cite-plugin=''\n\ncolors.scheme=''\ncolors.male-alive=''\ncolors.male-dead=''\ncolors.female-alive=''\ncolors.female-dead=''\ncolors.other-alive=''\ncolors.other-dead=''\ncolors.unknown-alive=''\ncolors.unknown-dead=''\ncolors.family=''\ncolors.family-married=''\ncolors.family-unmarried=''\ncolors.family-civil-union=''\ncolors.family-unknown=''\ncolors.family-divorced=''\ncolors.home-person=''\ncolors.border-male-alive=''\ncolors.border-male-dead=''\ncolors.border-female-alive=''\ncolors.border-female-dead=''\ncolors.border-other-alive=''\ncolors.border-other-dead=''\ncolors.border-unknown-alive=''\ncolors.border-unknown-dead=''\ncolors.border-family=''\ncolors.border-family-divorced=''\n\nresearcher.researcher-addr=''\nresearcher.researcher-locality=''\nresearcher.researcher-city=''\nresearcher.researcher-country=''\nresearcher.researcher-email=''\nresearcher.researcher-name=''\nresearcher.researcher-phone=''\nresearcher.researcher-postal=''\nresearcher.researcher-state=''\n\nplugin.hiddenplugins=''\nplugin.addonplugins=''\n\nutf8.in-use=''\nutf8.selected-font=''\nutf8.death-symbol=''\nutf8.birth-symbol=''\nutf8.baptism-symbol=''\nutf8.marriage-symbol=''\nutf8.engaged-symbol=''\nutf8.divorce-symbol=''\nutf8.partner-symbol=''\nutf8.dead-symbol=''\nutf8.buried-symbol=''\nutf8.cremated-symbol=''\nutf8.killed-symbol=''\n\ntest.january=''\n\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "--show"
+   ],
+   "exit": 0,
+   "stdout": "Gramps config settings from $INIFILE:\nbehavior.addmedia-image-dir=''\nbehavior.addmedia-relative-path=''\nbehavior.autoload=''\nbehavior.avg-generation-gap=''\nbehavior.check-for-addon-updates=''\nbehavior.check-for-addon-update-types=''\nbehavior.last-check-for-addon-updates=''\nbehavior.previously-seen-addon-updates=''\nbehavior.do-not-show-previously-seen-addon-updates=''\nbehavior.date-about-range=''\nbehavior.date-after-range=''\nbehavior.date-before-range=''\nbehavior.generation-depth=''\nbehavior.max-age-prob-alive=''\nbehavior.max-sib-age-diff=''\nbehavior.min-generation-years=''\nbehavior.owner-warn=''\nbehavior.immediate-warn=''\nbehavior.pop-plugin-status=''\nbehavior.recent-export-type=''\nbehavior.runcheck=''\nbehavior.spellcheck=''\nbehavior.startup=''\nbehavior.surname-guessing=''\nbehavior.translator-needed=''\nbehavior.use-tips=''\nbehavior.welcome=''\nbehavior.web-search-url=''\nbehavior.addons-url=''\nbehavior.addons-projects=''\nbehavior.addons-allow-install=''\n\ncsv.dialect=''\ncsv.delimiter=''\n\ndatabase.backend=''\ndatabase.compress-backup=''\ndatabase.backup-path=''\ndatabase.backup-on-exit=''\ndatabase.autobackup=''\ndatabase.path=''\ndatabase.host=''\ndatabase.port=''\n\nexport.proxy-order=''\n\ngeography.center-lon=''\ngeography.lock=''\ngeography.center-lat=''\ngeography.map_service=''\ngeography.zoom=''\ngeography.zoom_when_center=''\ngeography.show_cross=''\ngeography.path=''\ngeography.use-keypad=''\ngeography.personal-map=''\n\ninterface.dont-ask=''\ninterface.view-categories=''\ninterface.filter=''\ninterface.fullscreen=''\ninterface.grampletbar-close=''\ninterface.ignore-gexiv2=''\ninterface.ignore-pil=''\ninterface.ignore-osmgpsmap=''\ninterface.main-window-height=''\ninterface.main-window-horiz-position=''\ninterface.main-window-vert-position=''\ninterface.main-window-width=''\ninterface.mapservice=''\ninterface.open-with-default-viewer=''\ninterface.pedview-layout=''\ninterface.pedview-show-images=''\ninterface.pedview-show-marriage=''\ninterface.pedview-tree-size=''\ninterface.pedview-tree-direction=''\ninterface.pedview-show-unknown-people=''\ninterface.place-name-height=''\ninterface.place-name-width=''\ninterface.sidebar-text=''\ninterface.size-checked=''\ninterface.statusbar=''\ninterface.toolbar-on=''\ninterface.toolbar-style=''\ninterface.hide-lds=''\ninterface.toolbar-clipboard=''\ninterface.toolbar-addons=''\ninterface.toolbar-preference=''\ninterface.toolbar-reports=''\ninterface.toolbar-tools=''\ninterface.view=''\ninterface.surname-box-height=''\ninterface.treemodel-cache-size=''\n\npaths.recent-export-dir=''\npaths.recent-file=''\npaths.recent-import-dir=''\npaths.report-directory=''\npaths.website-directory=''\npaths.website-cms-uri=''\npaths.website-cal-uri=''\npaths.website-extra-page-uri=''\npaths.website-extra-page-name=''\npaths.quick-backup-directory=''\npaths.quick-backup-filename=''\n\npreferences.quick-backup-include-mode=''\npreferences.date-format=''\npreferences.calendar-format-report=''\npreferences.calendar-format-input=''\npreferences.february-29=''\npreferences.cprefix=''\npreferences.default-source=''\npreferences.tag-on-import=''\npreferences.tag-on-import-format=''\npreferences.eprefix=''\npreferences.family-warn=''\npreferences.fprefix=''\npreferences.hide-ep-msg=''\npreferences.invalid-date-format=''\npreferences.iprefix=''\npreferences.name-format=''\npreferences.place-format=''\npreferences.place-auto=''\npreferences.coord-format=''\npreferences.patronimic-surname=''\npreferences.no-given-text=''\npreferences.no-record-text=''\npreferences.no-surname-text=''\npreferences.nprefix=''\npreferences.online-maps=''\npreferences.oprefix=''\npreferences.paper-metric=''\npreferences.paper-preference=''\npreferences.pprefix=''\npreferences.private-given-text=''\npreferences.private-record-text=''\npreferences.private-surname-text=''\npreferences.rprefix=''\npreferences.sprefix=''\npreferences.use-last-view=''\npreferences.last-view=''\npreferences.last-views=''\npreferences.family-relation-type=''\npreferences.age-display-precision=''\npreferences.age-after-death=''\npreferences.age-rounded-year=''\npreferences.cite-plugin=''\n\ncolors.scheme=''\ncolors.male-alive=''\ncolors.male-dead=''\ncolors.female-alive=''\ncolors.female-dead=''\ncolors.other-alive=''\ncolors.other-dead=''\ncolors.unknown-alive=''\ncolors.unknown-dead=''\ncolors.family=''\ncolors.family-married=''\ncolors.family-unmarried=''\ncolors.family-civil-union=''\ncolors.family-unknown=''\ncolors.family-divorced=''\ncolors.home-person=''\ncolors.border-male-alive=''\ncolors.border-male-dead=''\ncolors.border-female-alive=''\ncolors.border-female-dead=''\ncolors.border-other-alive=''\ncolors.border-other-dead=''\ncolors.border-unknown-alive=''\ncolors.border-unknown-dead=''\ncolors.border-family=''\ncolors.border-family-divorced=''\n\nresearcher.researcher-addr=''\nresearcher.researcher-locality=''\nresearcher.researcher-city=''\nresearcher.researcher-country=''\nresearcher.researcher-email=''\nresearcher.researcher-name=''\nresearcher.researcher-phone=''\nresearcher.researcher-postal=''\nresearcher.researcher-state=''\n\nplugin.hiddenplugins=''\nplugin.addonplugins=''\n\nutf8.in-use=''\nutf8.selected-font=''\nutf8.death-symbol=''\nutf8.birth-symbol=''\nutf8.baptism-symbol=''\nutf8.marriage-symbol=''\nutf8.engaged-symbol=''\nutf8.divorce-symbol=''\nutf8.partner-symbol=''\nutf8.dead-symbol=''\nutf8.buried-symbol=''\nutf8.cremated-symbol=''\nutf8.killed-symbol=''\n\ntest.january=''\n\n",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "-c",
+    "behavior.autoload"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "Current Gramps config setting: behavior.autoload:False\n"
+  },
+  {
+   "argv": [
+    "-c",
+    "behavior.autoload:True"
+   ],
+   "exit": null,
+   "stdout": "",
+   "stderr": "Current Gramps config setting: behavior.autoload:False\n    New Gramps config setting: behavior.autoload:True\n"
+  },
+  {
+   "argv": [
+    "-c",
+    "behavior.autoload"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "Current Gramps config setting: behavior.autoload:True\n"
+  },
+  {
+   "argv": [
+    "-c",
+    "behavior.autoload:DEFAULT"
+   ],
+   "exit": null,
+   "stdout": "",
+   "stderr": "Current Gramps config setting: behavior.autoload:True\n    New Gramps config setting: behavior.autoload:False\n"
+  },
+  {
+   "argv": [
+    "-c",
+    "behavior.generation-depth:20",
+    "-c",
+    "behavior.generation-depth"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "Current Gramps config setting: behavior.generation-depth:15\n    New Gramps config setting: behavior.generation-depth:20\nCurrent Gramps config setting: behavior.generation-depth:20\n"
+  },
+  {
+   "argv": [
+    "-c",
+    "preferences.name-format:x"
+   ],
+   "exit": null,
+   "stdout": "",
+   "stderr": "Current Gramps config setting: preferences.name-format:1\n",
+   "exception": "ValueError"
+  },
+  {
+   "argv": [
+    "-c",
+    "no.such"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "Gramps: no such config setting: 'no.such'\n"
+  },
+  {
+   "argv": [
+    "-c",
+    "nodot"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "Gramps: no such config setting: 'nodot'\n"
+  },
+  {
+   "argv": [
+    "-c",
+    ""
+   ],
+   "exit": null,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "argv": [
+    "-c",
+    "behavior.check-for-addon-update-types:abc"
+   ],
+   "exit": null,
+   "stdout": "",
+   "stderr": "Current Gramps config setting: behavior.check-for-addon-update-types:['new']\n    New Gramps config setting: behavior.check-for-addon-update-types:['a', 'b', 'c']\n"
+  },
+  {
+   "argv": [
+    "-c",
+    "geography.center-lon:2.5",
+    "-c",
+    "geography.center-lon"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "Current Gramps config setting: geography.center-lon:0.0\n    New Gramps config setting: geography.center-lon:2.5\nCurrent Gramps config setting: geography.center-lon:2.5\n"
+  },
+  {
+   "argv": [
+    "-c",
+    "interface.view:0",
+    "-i",
+    "file.ged"
+   ],
+   "exit": null,
+   "stdout": "",
+   "stderr": "Current Gramps config setting: interface.view:True\n    New Gramps config setting: interface.view:False\n"
+  },
+  {
+   "argv": [
+    "--config=behavior.welcome:7",
+    "-s"
+   ],
+   "exit": 0,
+   "stdout": "Gramps config settings from $INIFILE:\nbehavior.addmedia-image-dir=''\nbehavior.addmedia-relative-path=''\nbehavior.autoload=''\nbehavior.avg-generation-gap=''\nbehavior.check-for-addon-updates=''\nbehavior.check-for-addon-update-types=''\nbehavior.last-check-for-addon-updates=''\nbehavior.previously-seen-addon-updates=''\nbehavior.do-not-show-previously-seen-addon-updates=''\nbehavior.date-about-range=''\nbehavior.date-after-range=''\nbehavior.date-before-range=''\nbehavior.generation-depth=''\nbehavior.max-age-prob-alive=''\nbehavior.max-sib-age-diff=''\nbehavior.min-generation-years=''\nbehavior.owner-warn=''\nbehavior.immediate-warn=''\nbehavior.pop-plugin-status=''\nbehavior.recent-export-type=''\nbehavior.runcheck=''\nbehavior.spellcheck=''\nbehavior.startup=''\nbehavior.surname-guessing=''\nbehavior.translator-needed=''\nbehavior.use-tips=''\nbehavior.welcome=''\nbehavior.web-search-url=''\nbehavior.addons-url=''\nbehavior.addons-projects=''\nbehavior.addons-allow-install=''\n\ncsv.dialect=''\ncsv.delimiter=''\n\ndatabase.backend=''\ndatabase.compress-backup=''\ndatabase.backup-path=''\ndatabase.backup-on-exit=''\ndatabase.autobackup=''\ndatabase.path=''\ndatabase.host=''\ndatabase.port=''\n\nexport.proxy-order=''\n\ngeography.center-lon=''\ngeography.lock=''\ngeography.center-lat=''\ngeography.map_service=''\ngeography.zoom=''\ngeography.zoom_when_center=''\ngeography.show_cross=''\ngeography.path=''\ngeography.use-keypad=''\ngeography.personal-map=''\n\ninterface.dont-ask=''\ninterface.view-categories=''\ninterface.filter=''\ninterface.fullscreen=''\ninterface.grampletbar-close=''\ninterface.ignore-gexiv2=''\ninterface.ignore-pil=''\ninterface.ignore-osmgpsmap=''\ninterface.main-window-height=''\ninterface.main-window-horiz-position=''\ninterface.main-window-vert-position=''\ninterface.main-window-width=''\ninterface.mapservice=''\ninterface.open-with-default-viewer=''\ninterface.pedview-layout=''\ninterface.pedview-show-images=''\ninterface.pedview-show-marriage=''\ninterface.pedview-tree-size=''\ninterface.pedview-tree-direction=''\ninterface.pedview-show-unknown-people=''\ninterface.place-name-height=''\ninterface.place-name-width=''\ninterface.sidebar-text=''\ninterface.size-checked=''\ninterface.statusbar=''\ninterface.toolbar-on=''\ninterface.toolbar-style=''\ninterface.hide-lds=''\ninterface.toolbar-clipboard=''\ninterface.toolbar-addons=''\ninterface.toolbar-preference=''\ninterface.toolbar-reports=''\ninterface.toolbar-tools=''\ninterface.view=''\ninterface.surname-box-height=''\ninterface.treemodel-cache-size=''\n\npaths.recent-export-dir=''\npaths.recent-file=''\npaths.recent-import-dir=''\npaths.report-directory=''\npaths.website-directory=''\npaths.website-cms-uri=''\npaths.website-cal-uri=''\npaths.website-extra-page-uri=''\npaths.website-extra-page-name=''\npaths.quick-backup-directory=''\npaths.quick-backup-filename=''\n\npreferences.quick-backup-include-mode=''\npreferences.date-format=''\npreferences.calendar-format-report=''\npreferences.calendar-format-input=''\npreferences.february-29=''\npreferences.cprefix=''\npreferences.default-source=''\npreferences.tag-on-import=''\npreferences.tag-on-import-format=''\npreferences.eprefix=''\npreferences.family-warn=''\npreferences.fprefix=''\npreferences.hide-ep-msg=''\npreferences.invalid-date-format=''\npreferences.iprefix=''\npreferences.name-format=''\npreferences.place-format=''\npreferences.place-auto=''\npreferences.coord-format=''\npreferences.patronimic-surname=''\npreferences.no-given-text=''\npreferences.no-record-text=''\npreferences.no-surname-text=''\npreferences.nprefix=''\npreferences.online-maps=''\npreferences.oprefix=''\npreferences.paper-metric=''\npreferences.paper-preference=''\npreferences.pprefix=''\npreferences.private-given-text=''\npreferences.private-record-text=''\npreferences.private-surname-text=''\npreferences.rprefix=''\npreferences.sprefix=''\npreferences.use-last-view=''\npreferences.last-view=''\npreferences.last-views=''\npreferences.family-relation-type=''\npreferences.age-display-precision=''\npreferences.age-after-death=''\npreferences.age-rounded-year=''\npreferences.cite-plugin=''\n\ncolors.scheme=''\ncolors.male-alive=''\ncolors.male-dead=''\ncolors.female-alive=''\ncolors.female-dead=''\ncolors.other-alive=''\ncolors.other-dead=''\ncolors.unknown-alive=''\ncolors.unknown-dead=''\ncolors.family=''\ncolors.family-married=''\ncolors.family-unmarried=''\ncolors.family-civil-union=''\ncolors.family-unknown=''\ncolors.family-divorced=''\ncolors.home-person=''\ncolors.border-male-alive=''\ncolors.border-male-dead=''\ncolors.border-female-alive=''\ncolors.border-female-dead=''\ncolors.border-other-alive=''\ncolors.border-other-dead=''\ncolors.border-unknown-alive=''\ncolors.border-unknown-dead=''\ncolors.border-family=''\ncolors.border-family-divorced=''\n\nresearcher.researcher-addr=''\nresearcher.researcher-locality=''\nresearcher.researcher-city=''\nresearcher.researcher-country=''\nresearcher.researcher-email=''\nresearcher.researcher-name=''\nresearcher.researcher-phone=''\nresearcher.researcher-postal=''\nresearcher.researcher-state=''\n\nplugin.hiddenplugins=''\nplugin.addonplugins=''\n\nutf8.in-use=''\nutf8.selected-font=''\nutf8.death-symbol=''\nutf8.birth-symbol=''\nutf8.baptism-symbol=''\nutf8.marriage-symbol=''\nutf8.engaged-symbol=''\nutf8.divorce-symbol=''\nutf8.partner-symbol=''\nutf8.dead-symbol=''\nutf8.buried-symbol=''\nutf8.cremated-symbol=''\nutf8.killed-symbol=''\n\ntest.january=''\n\n",
+   "stderr": "Current Gramps config setting: behavior.welcome:100\n    New Gramps config setting: behavior.welcome:7\n"
+  },
+  {
+   "argv": [
+    "-c",
+    "no.such",
+    "-i",
+    "file.ged"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "Gramps: no such config setting: 'no.such'\n"
+  },
+  {
+   "argv": [
+    "-D",
+    "P"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "files": [
+    "gramps/css/a.css",
+    "gramps/gramps60/.hidden.txt",
+    "gramps/gramps60/custom_filters.xml",
+    "gramps/gramps60/gramps.ini",
+    "gramps/gramps60/noext",
+    "gramps/gramps60/plugins/p.py",
+    "gramps/maps/m.png",
+    "gramps/notes.txt",
+    "gramps/report_options.xml",
+    "gramps/sub/keep.txt",
+    "gramps/thumb/t.png",
+    "gramps/upgrade.zip"
+   ]
+  },
+  {
+   "argv": [
+    "-D",
+    "A"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "files": [
+    "gramps/css/a.css",
+    "gramps/gramps60/.hidden.txt",
+    "gramps/gramps60/custom_filters.xml",
+    "gramps/gramps60/gramps.ini",
+    "gramps/gramps60/noext",
+    "gramps/gramps60/notes.txt",
+    "gramps/maps/m.png",
+    "gramps/notes.txt",
+    "gramps/report_options.xml",
+    "gramps/sub/keep.txt",
+    "gramps/thumb/t.png",
+    "gramps/upgrade.zip"
+   ]
+  },
+  {
+   "argv": [
+    "-D",
+    "F"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "files": [
+    "gramps/css/a.css",
+    "gramps/gramps60/.hidden.txt",
+    "gramps/gramps60/gramps.ini",
+    "gramps/gramps60/noext",
+    "gramps/gramps60/notes.txt",
+    "gramps/gramps60/plugins/p.py",
+    "gramps/maps/m.png",
+    "gramps/notes.txt",
+    "gramps/report_options.xml",
+    "gramps/sub/keep.txt",
+    "gramps/thumb/t.png",
+    "gramps/upgrade.zip"
+   ]
+  },
+  {
+   "argv": [
+    "-D",
+    "X"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "files": [
+    "gramps/css/a.css",
+    "gramps/gramps60/.hidden.txt",
+    "gramps/gramps60/custom_filters.xml",
+    "gramps/gramps60/gramps.ini",
+    "gramps/gramps60/noext",
+    "gramps/gramps60/notes.txt",
+    "gramps/gramps60/plugins/p.py",
+    "gramps/maps/m.png",
+    "gramps/notes.txt",
+    "gramps/sub/keep.txt",
+    "gramps/thumb/t.png",
+    "gramps/upgrade.zip"
+   ]
+  },
+  {
+   "argv": [
+    "-D",
+    "Z"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "files": [
+    "gramps/css/a.css",
+    "gramps/gramps60/.hidden.txt",
+    "gramps/gramps60/custom_filters.xml",
+    "gramps/gramps60/gramps.ini",
+    "gramps/gramps60/noext",
+    "gramps/gramps60/notes.txt",
+    "gramps/gramps60/plugins/p.py",
+    "gramps/maps/m.png",
+    "gramps/notes.txt",
+    "gramps/report_options.xml",
+    "gramps/sub/keep.txt",
+    "gramps/thumb/t.png"
+   ]
+  },
+  {
+   "argv": [
+    "-D",
+    "E"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "files": [
+    "gramps/gramps60/.hidden.txt",
+    "gramps/gramps60/gramps.ini",
+    "gramps/gramps60/noext",
+    "gramps/sub/keep.txt"
+   ]
+  },
+  {
+   "argv": [
+    "-D",
+    "Q"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "files": [
+    "gramps/css/a.css",
+    "gramps/gramps60/.hidden.txt",
+    "gramps/gramps60/custom_filters.xml",
+    "gramps/gramps60/gramps.ini",
+    "gramps/gramps60/noext",
+    "gramps/gramps60/notes.txt",
+    "gramps/gramps60/plugins/p.py",
+    "gramps/maps/m.png",
+    "gramps/notes.txt",
+    "gramps/report_options.xml",
+    "gramps/sub/keep.txt",
+    "gramps/thumb/t.png",
+    "gramps/upgrade.zip"
+   ]
+  },
+  {
+   "argv": [
+    "--default=PF"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "",
+   "files": [
+    "gramps/css/a.css",
+    "gramps/gramps60/.hidden.txt",
+    "gramps/gramps60/gramps.ini",
+    "gramps/gramps60/noext",
+    "gramps/gramps60/plugins/p.py",
+    "gramps/maps/m.png",
+    "gramps/notes.txt",
+    "gramps/report_options.xml",
+    "gramps/sub/keep.txt",
+    "gramps/thumb/t.png",
+    "gramps/upgrade.zip"
+   ]
+  }
  ]
 }

@@ -15,6 +15,7 @@ path = "src/main.rs"
 
 [dependencies]
 indexmap = "2"
+saga-calc = { path = "../saga-calc" }
 saga-db = { path = "../saga-db" }
 saga-gedcom = { path = "../saga-gedcom" }
 saga-i18n = { path = "../saga-i18n" }

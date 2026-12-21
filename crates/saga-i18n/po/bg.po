@@ -956,6 +956,31 @@ msgstr ""
 "докладвайте за грешка на %(gramps_bugtracker_url)s\n"
 "\n"
 
+#: ../gramps/gen/config.py:301
+msgid "Imported %Y/%m/%d %H:%M:%S"
+msgstr ""
+
+#: ../gramps/gen/config.py:313
+msgid "Missing Given Name"
+msgstr "Липсващо собствено име"
+
+#: ../gramps/gen/config.py:314
+msgid "Missing Record"
+msgstr "Липсващ запис"
+
+#: ../gramps/gen/config.py:315
+msgid "Missing Surname"
+msgstr "Липсваща фамилия"
+
+#: ../gramps/gen/config.py:322 ../gramps/gen/config.py:324
+#, fuzzy
+msgid "[Living]"
+msgstr "Жив"
+
+#: ../gramps/gen/config.py:323
+msgid "Private Record"
+msgstr "Поверителен запис"
+
 #. Translators: see
 #. http://gramps-project.org/wiki/index.php?title=Translating_Gramps#Translating_dates
 #. to learn how to select proper inflection to be used in your localized
@@ -5280,6 +5305,158 @@ msgstr "Нормална"
 msgid "%s:"
 msgstr "%s, ..."
 
+#: ../gramps/gen/relationship.py:1418
+#: ../gramps/plugins/view/pedigreeview.py:1726
+msgid "Relationship loop detected"
+msgstr "Установена е затворена верига в роднинските връзки"
+
+#: ../gramps/gen/relationship.py:1493
+#, fuzzy, python-format
+msgid ""
+"Family Tree reaches back more than the maximum %d generations searched.\n"
+"It is possible that relationships have been missed"
+msgstr ""
+"Беше достигнат максимума от %d поколения при търсенето.\n"
+"Възможно е да е пропусната роднинска връзка"
+
+#: ../gramps/gen/relationship.py:1576
+msgid "Relationship loop detected:"
+msgstr "Установена е затворена верига в роднинските връзки:"
+
+#: ../gramps/gen/relationship.py:1579
+#, python-format
+msgid "Person %(person)s connects to himself via %(relation)s"
+msgstr "Лицето %(person)s се свързва със себе си чрез %(relation)s"
+
+#: ../gramps/gen/relationship.py:1910
+msgid "undefined"
+msgstr "неопределен"
+
+#: ../gramps/gen/relationship.py:2466
+#: ../gramps/plugins/importer/importcsv.py:376
+msgid "husband"
+msgstr "съпруг"
+
+#: ../gramps/gen/relationship.py:2468
+#: ../gramps/plugins/importer/importcsv.py:366
+msgid "wife"
+msgstr "съпруга"
+
+#: ../gramps/gen/relationship.py:2470
+msgctxt "gender unknown"
+msgid "spouse"
+msgstr "полът неизвестен съпруг/а"
+
+#: ../gramps/gen/relationship.py:2473
+msgid "ex-husband"
+msgstr "бивш съпруг"
+
+#: ../gramps/gen/relationship.py:2475
+msgid "ex-wife"
+msgstr "бивша съпруга"
+
+#: ../gramps/gen/relationship.py:2477
+msgctxt "gender unknown"
+msgid "ex-spouse"
+msgstr "полът неизвестен бивш/а съпруг/а"
+
+#: ../gramps/gen/relationship.py:2480
+msgctxt "male,unmarried"
+msgid "partner"
+msgstr "без брак съпруг"
+
+#: ../gramps/gen/relationship.py:2482
+msgctxt "female,unmarried"
+msgid "partner"
+msgstr "без брак съпруга"
+
+#: ../gramps/gen/relationship.py:2484
+msgctxt "gender unknown,unmarried"
+msgid "partner"
+msgstr "неизвестен пол, неженен брачен партньор"
+
+#: ../gramps/gen/relationship.py:2487
+msgctxt "male,unmarried"
+msgid "ex-partner"
+msgstr "без брак бивш съпруг"
+
+#: ../gramps/gen/relationship.py:2489
+msgctxt "female,unmarried"
+msgid "ex-partner"
+msgstr "без брак бивша съпруга"
+
+#: ../gramps/gen/relationship.py:2491
+msgctxt "gender unknown,unmarried"
+msgid "ex-partner"
+msgstr "неизвестен пол, неженен бивш брачен партньор"
+
+#: ../gramps/gen/relationship.py:2494
+msgctxt "male,civil union"
+msgid "partner"
+msgstr "мъж, гражданско съжителство партньор"
+
+#: ../gramps/gen/relationship.py:2496
+msgctxt "female,civil union"
+msgid "partner"
+msgstr "жена, гражданско съжителство партньор"
+
+#: ../gramps/gen/relationship.py:2498
+msgctxt "gender unknown,civil union"
+msgid "partner"
+msgstr "неизвестен пол, гражданско съжителство партньор"
+
+#: ../gramps/gen/relationship.py:2501
+msgctxt "male,civil union"
+msgid "former partner"
+msgstr "мъж, гражданско съжителство бивш партньор"
+
+#: ../gramps/gen/relationship.py:2503
+msgctxt "female,civil union"
+msgid "former partner"
+msgstr "жена, гражданско съжителство бивш партньор"
+
+#: ../gramps/gen/relationship.py:2505
+msgctxt "gender unknown,civil union"
+msgid "former partner"
+msgstr "неизвестен пол, гражданско съжителство бивш партньор"
+
+#: ../gramps/gen/relationship.py:2508
+msgctxt "male,unknown relation"
+msgid "partner"
+msgstr "мъж, неизвестна връзка партньор"
+
+#: ../gramps/gen/relationship.py:2510
+msgctxt "female,unknown relation"
+msgid "partner"
+msgstr "жена, неизвестна връзка партньор"
+
+#: ../gramps/gen/relationship.py:2512
+msgctxt "gender unknown,unknown relation"
+msgid "partner"
+msgstr "неизвестен пол, неизвестна връзка партньор"
+
+#: ../gramps/gen/relationship.py:2517
+msgctxt "male,unknown relation"
+msgid "former partner"
+msgstr "мъж, неизвестна връзка бивш партньор"
+
+#: ../gramps/gen/relationship.py:2519
+msgctxt "female,unknown relation"
+msgid "former partner"
+msgstr "жена, неизвестна връзка бивш партньор"
+
+#: ../gramps/gen/relationship.py:2521
+msgctxt "gender unknown,unknown relation"
+msgid "former partner"
+msgstr "неизвестен пол, неизвестна връзка бивш партньор"
+
+#: ../gramps/gen/relationship.py:2628
+#, python-format
+msgid ""
+"Family relationship translator not available for language '%s'. Using "
+"'english' instead."
+msgstr ""
+
 #: ../gramps/gen/utils/alive.py:193 ../gramps/gen/utils/alive.py:229
 #: ../gramps/plugins/importer/importcsv.py:382
 msgid "date"
@@ -7256,3 +7433,136 @@ msgstr ""
 #: ../gramps/plugins/lib/libgedcom.py:8590
 msgid "Your GEDCOM file is empty."
 msgstr "Вашият файл GEDCOM е празен."
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:34
+#, fuzzy
+msgid "Catalan Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:35
+#: ../gramps/plugins/rel/relplugins.gpr.py:49
+#: ../gramps/plugins/rel/relplugins.gpr.py:73
+#: ../gramps/plugins/rel/relplugins.gpr.py:103
+#: ../gramps/plugins/rel/relplugins.gpr.py:133
+#: ../gramps/plugins/rel/relplugins.gpr.py:157
+#: ../gramps/plugins/rel/relplugins.gpr.py:184
+#: ../gramps/plugins/rel/relplugins.gpr.py:211
+#: ../gramps/plugins/rel/relplugins.gpr.py:241
+#: ../gramps/plugins/rel/relplugins.gpr.py:265
+#: ../gramps/plugins/rel/relplugins.gpr.py:289
+#: ../gramps/plugins/rel/relplugins.gpr.py:302
+#: ../gramps/plugins/rel/relplugins.gpr.py:315
+#: ../gramps/plugins/rel/relplugins.gpr.py:328
+#: ../gramps/plugins/rel/relplugins.gpr.py:362
+#: ../gramps/plugins/rel/relplugins.gpr.py:396
+#: ../gramps/plugins/rel/relplugins.gpr.py:423
+#: ../gramps/plugins/rel/relplugins.gpr.py:453
+#: ../gramps/plugins/rel/relplugins.gpr.py:483
+#: ../gramps/plugins/rel/relplugins.gpr.py:507
+#: ../gramps/plugins/rel/relplugins.gpr.py:530
+#: ../gramps/plugins/rel/relplugins.gpr.py:583
+msgid "Calculates relationships between people"
+msgstr "Изчислява връзките между двама души"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:48
+msgid "Czech Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:72
+msgid "Danish Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:102
+msgid "German Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:132
+#, fuzzy
+#| msgid "Russian Relationship Calculator"
+msgid "Austrian Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:156
+msgid "Spanish Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:183
+msgid "Finnish Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:210
+msgid "French Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:240
+#, fuzzy
+#| msgid "Relationship Calculator"
+msgid "Hebrew Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:264
+msgid "Croatian Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:288
+msgid "Hungarian Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:301
+#, fuzzy
+msgid "Icelandic Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:314
+msgid "Italian Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:327
+msgid "Dutch Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:361
+msgid "Norwegian Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:395
+msgid "Polish Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:422
+msgid "Portuguese Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:452
+msgid "Russian Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:482
+msgid "Slovak Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:506
+#, fuzzy
+msgid "Slovenian Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:529
+msgid "Swedish Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:557
+#, fuzzy
+#| msgid "Danish Relationship Calculator"
+msgid "Turkish Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:558
+#, fuzzy
+#| msgid "Calculates relationships between people"
+msgid "Calculates relationship between people"
+msgstr "Изчислява връзките между двама души"
+
+#: ../gramps/plugins/rel/relplugins.gpr.py:582
+#, fuzzy
+msgid "Ukrainian Relationship Calculator"
+msgstr "Калкулатор на семейни връзки"

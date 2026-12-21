@@ -12,3 +12,5 @@ __pycache__/
 /.claude/settings.local.json
 # Throwaway UI prototypes: their own Cargo build output
 /prototypes/target
+# The oracle's Python environment with PyICU, made by `just oracle-venv`
+/port/tools/oracle/.venv

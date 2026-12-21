@@ -1,0 +1,403 @@
+//! Port of gramps/gen/utils/grampslocale.py, its language and sorting parts: which translation a locale gets, the names of the languages, and the collation (`sort_key`, `strcoll`).
+//!
+//! Gramps sorts with ICU (PyICU) when it is installed, as it is for its users, else with the C library's `strxfrm`; Saga always sorts with ICU, through ICU4X (`icu_collator`). ICU4X's sort keys are not ICU4C's bytes, so `sort_key` gives other strings than Gramps but in the same order, which is what the tests check. Gramps reads the locale through Python's `locale` module; Saga reads the same environment variables. The available translations are the catalogues Saga embeds (`saga_i18n::LANGUAGES`) and English. Not ported: `get_addon_translator` (addons), `format_string` and `float` (the C library's numeric locale), the date handler properties (`saga_date::datehandler`); see `port/notes.md`, M6.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, OnceLock};
+
+use icu_collator::options::CollatorOptions;
+use icu_collator::{CollatorBorrowed, CollatorPreferences};
+use icu_locale_core::Locale;
+use saga_i18n::{Catalogue, English, LANGUAGES, Translation};
+
+/// `_RTL_LOCALES`: the languages written right to left.
+const RTL_LOCALES: [&str; 2] = ["ar", "he"];
+
+/// `INCOMPLETE_TRANSLATIONS`: languages less than 70% translated.
+pub const INCOMPLETE_TRANSLATIONS: [&str; 7] = ["ar", "ba", "bg", "ko", "sq", "zh_HK", "zh_TW"];
+
+/// The English name of each language, the third column of `_LOCALE_NAMES` (gramps/gen/utils/win32locale.py).
+const LOCALE_NAMES: [(&str, &str); 49] = [
+    ("ar", "Arabic"),
+    ("ba", "Bashkir"),
+    ("bg", "Bulgarian"),
+    ("br", "Breton"),
+    ("ca", "Catalan"),
+    ("cs", "Czech"),
+    ("da", "Danish"),
+    ("de", "German"),
+    ("de_AT", "German (Austria)"),
+    ("el", "Greek"),
+    ("en", "English (USA)"),
+    ("en_GB", "English"),
+    ("eo", "Esperanto"),
+    ("es", "Spanish"),
+    ("fa", "Farsi"),
+    ("fi", "Finnish"),
+    ("fr", "French"),
+    ("ga", "Gaelic"),
+    ("gl", "Galician"),
+    ("he", "Hebrew"),
+    ("hr", "Croatian"),
+    ("hu", "Hungarian"),
+    ("id", "Indonesian"),
+    ("is", "Icelandic"),
+    ("it", "Italian"),
+    ("ja", "Japanese"),
+    ("ko", "Korean"),
+    ("lt", "Lithuanian"),
+    ("mk", "Macedonian"),
+    ("nb", "Norwegian Bokmal"),
+    ("nl", "Dutch"),
+    ("nn", "Norwegian Nynorsk"),
+    ("pl", "Polish"),
+    ("pt_BR", "Portuguese (Brazil)"),
+    ("pt_PT", "Portuguese (Portugal)"),
+    ("ro", "Romanian"),
+    ("ru", "Russian"),
+    ("sk", "Slovak"),
+    ("sl", "Slovenian"),
+    ("sq", "Albanian"),
+    ("sr", "Serbian"),
+    ("sv", "Swedish"),
+    ("ta", "Tamil"),
+    ("tr", "Turkish"),
+    ("uk", "Ukrainian"),
+    ("vi", "Vietnamese"),
+    ("zh_CN", "Chinese (Simplified)"),
+    ("zh_HK", "Chinese (Hong Kong)"),
+    ("zh_TW", "Chinese (Traditional)"),
+];
+
+/// `GrampsLocale`.
+#[derive(Clone)]
+pub struct GrampsLocale {
+    /// `lang`: the locale, like `fr_FR` or `fr_FR.UTF-8`.
+    pub lang: String,
+    /// `language`: the translations, best first.
+    pub language: Vec<String>,
+    /// `collation`: the locale of the sort order.
+    pub collation: String,
+    /// `calendar`: the locale of the dates.
+    pub calendar: String,
+    /// `rtl_locale`: whether the first language is written right to left.
+    pub rtl_locale: bool,
+    /// `translation`.
+    pub translation: Arc<dyn Translation>,
+    collator: Arc<CollatorBorrowed<'static>>,
+}
+
+impl std::fmt::Debug for GrampsLocale {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("GrampsLocale")
+            .field("lang", &self.lang)
+            .field("language", &self.language)
+            .field("collation", &self.collation)
+            .field("calendar", &self.calendar)
+            .field("rtl_locale", &self.rtl_locale)
+            .finish_non_exhaustive()
+    }
+}
+
+/// `get_available_translations`: English and the catalogues Saga embeds, sorted.
+pub fn get_available_translations() -> Vec<String> {
+    let mut languages: Vec<String> = std::iter::once("en")
+        .chain(LANGUAGES)
+        .map(str::to_owned)
+        .collect();
+    languages.sort();
+    languages
+}
+
+/// `check_available_translations`: the translation for a language code, locale code or locale name, if there is one.
+pub fn check_available_translations(loc: &str) -> Option<String> {
+    if loc.is_empty() {
+        return None;
+    }
+    let languages = get_available_translations();
+    let head = |n: usize| loc.chars().take(n).collect::<String>();
+    if languages.contains(&head(5)) {
+        return Some(head(5));
+    }
+    // US English is the outlier, all other English locales want real English.
+    if head(2) == "en" && head(5) != "en_US" {
+        return Some("en_GB".to_owned());
+    }
+    if languages.contains(&head(2)) {
+        return Some(head(2));
+    }
+    None
+}
+
+/// Python's `locale.getlocale()` of a locale setting: the name before the encoding, `None` for `C` and `POSIX`.
+fn getlocale(value: &str) -> Option<(String, String)> {
+    let value = value.split('@').next().unwrap_or_default();
+    if value.is_empty() || value == "C" || value == "POSIX" || value.starts_with("C.") {
+        return None;
+    }
+    let (name, encoding) = value.split_once('.').unwrap_or((value, ""));
+    Some((name.to_owned(), encoding.to_owned()))
+}
+
+/// The value of a locale category, as `setlocale(LC_ALL, "")` reads it: `LC_ALL`, then the category, then `LANG`.
+fn category(vars: &BTreeMap<String, String>, name: &str) -> Option<(String, String)> {
+    ["LC_ALL", name, "LANG"]
+        .iter()
+        .find_map(|var| vars.get(*var).filter(|v| !v.is_empty()))
+        .and_then(|v| getlocale(v))
+}
+
+/// The ICU collator of a locale name, like `Collator.createInstance(Locale.createFromName(name))`; an unknown name gets the root order, as in ICU.
+fn make_collator(name: &str) -> CollatorBorrowed<'static> {
+    let base = name.split(['.', '@']).next().unwrap_or_default();
+    let prefs = Locale::try_from_str(&base.replace('_', "-"))
+        .map(|locale| CollatorPreferences::from(&locale))
+        .unwrap_or_default();
+    CollatorBorrowed::try_new(prefs, CollatorOptions::default())
+        .or_else(|_| {
+            CollatorBorrowed::try_new(CollatorPreferences::default(), CollatorOptions::default())
+        })
+        .expect("the root collation is compiled in")
+}
+
+/// The catalogue of the first language, English when there is none.
+fn translation_for(language: &[String]) -> Arc<dyn Translation> {
+    language
+        .iter()
+        .find_map(|code| Catalogue::for_language(code))
+        .map_or_else(
+            || Arc::new(English) as Arc<dyn Translation>,
+            |c| c as Arc<dyn Translation>,
+        )
+}
+
+impl GrampsLocale {
+    fn build(lang: String, language: Vec<String>, collation: String, calendar: String) -> Self {
+        let rtl_locale = language
+            .first()
+            .is_some_and(|l| RTL_LOCALES.contains(&l.as_str()));
+        let collator = Arc::new(make_collator(&collation));
+        let translation = translation_for(&language);
+        Self {
+            lang,
+            language,
+            collation,
+            calendar,
+            rtl_locale,
+            translation,
+            collator,
+        }
+    }
+
+    /// The first instance, `_init_from_environment`: the locale of the environment variables `vars`.
+    pub fn from_vars(vars: &BTreeMap<String, String>) -> Self {
+        let mut lang = "C".to_owned();
+        let mut language = vec!["en".to_owned()];
+        if let Some((name, _)) = category(vars, "LC_MESSAGES") {
+            let mut found = check_available_translations(&name);
+            let mut name = name;
+            if found.is_none() && name.starts_with("en") {
+                name = "en_GB".to_owned();
+                found = Some("en_GB".to_owned());
+            }
+            if let Some(found) = found {
+                lang = name;
+                language = vec![found];
+            }
+        }
+        let mut calendar =
+            category(vars, "LC_TIME").map_or_else(|| lang.chars().take(5).collect(), |(n, _)| n);
+        let mut collation = match category(vars, "LC_COLLATE") {
+            Some((name, encoding)) if encoding.is_empty() => name,
+            Some((name, encoding)) => format!("{name}.{encoding}"),
+            None => lang.clone(),
+        };
+        if let Some(value) = vars.get("COLLATION") {
+            collation = value.clone();
+        }
+        if let Some(value) = vars.get("LANGUAGE") {
+            let chosen: Vec<String> = value
+                .split(':')
+                .filter_map(check_available_translations)
+                .collect();
+            if let Some(first) = chosen.first().cloned() {
+                language = chosen;
+                if !lang.starts_with(&first) {
+                    lang = first.clone();
+                    calendar = first;
+                }
+            }
+        }
+        Self::build(lang, language, collation, calendar)
+    }
+
+    /// The first instance, from this process' environment.
+    pub fn from_process() -> Self {
+        Self::from_vars(&std::env::vars().collect())
+    }
+
+    /// `GrampsLocale(lang=..., languages=...)`, a secondary locale (`_init_secondary_locale`): what `first` does not give comes from it.
+    pub fn new(lang: Option<&str>, languages: Option<&str>, first: &GrampsLocale) -> Self {
+        let mut language: Vec<String> = languages
+            .map(|l| {
+                l.split(':')
+                    .filter_map(check_available_translations)
+                    .collect()
+            })
+            .unwrap_or_default();
+        let lang = lang
+            .filter(|l| !l.is_empty())
+            .map_or_else(|| first.lang.clone(), str::to_owned);
+        if language.is_empty() {
+            if let Some(trans) = check_available_translations(&lang) {
+                language = vec![trans];
+            }
+        }
+        if language.is_empty() {
+            language = first.language.clone();
+        }
+        Self::build(lang.clone(), language, lang.clone(), lang)
+    }
+
+    /// `_get_language_string`: the translated name of a language, from its code or the code's first two letters.
+    pub fn get_language_string(&self, lang_code: &str) -> Option<String> {
+        let find = |code: &str| {
+            LOCALE_NAMES
+                .iter()
+                .find(|(c, _)| *c == code)
+                .map(|(_, n)| *n)
+        };
+        let short: String = lang_code.chars().take(2).collect();
+        find(lang_code)
+            .or_else(|| find(&short))
+            .map(|name| self.translation.gettext(name, ""))
+    }
+
+    /// `get_language_list`.
+    pub fn get_language_list(&self) -> &[String] {
+        &self.language
+    }
+
+    /// `locale_code`.
+    pub fn locale_code(&self) -> &str {
+        &self.lang
+    }
+
+    /// `get_language_dict`: language name to code, for the available translations with a name.
+    pub fn get_language_dict(&self) -> BTreeMap<String, String> {
+        get_available_translations()
+            .into_iter()
+            .filter_map(|code| self.get_language_string(&code).map(|name| (name, code)))
+            .collect()
+    }
+
+    /// `trans_objclass`: "the person", "the family"… for an object class name.
+    pub fn trans_objclass(&self, objclass_str: &str) -> String {
+        let msgid = match objclass_str.to_lowercase().as_str() {
+            "person" => "the person",
+            "family" => "the family",
+            "place" => "the place",
+            "event" => "the event",
+            "repository" => "the repository",
+            "note" => "the note",
+            "media" => "the media",
+            "source" => "the source",
+            "filter" => "the filter",
+            "citation" => "the citation",
+            _ => "See details",
+        };
+        self.translation.gettext(msgid, "")
+    }
+
+    /// `sort_key`: a string whose order is the collation order of `string`; the hexadecimal digits of its ICU sort key.
+    pub fn sort_key(&self, string: &str) -> String {
+        let mut key: Vec<u8> = Vec::new();
+        let Ok(()) = self.collator.write_sort_key_to(string, &mut key);
+        key.iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    /// `get_collation`: the collation without its encoding.
+    pub fn get_collation(&self) -> &str {
+        self.collation.split('.').next().unwrap_or_default()
+    }
+
+    /// `strcoll`: -1, 0 or 1 as `string1` sorts before, with or after `string2`.
+    pub fn strcoll(&self, string1: &str, string2: &str) -> i32 {
+        let (key1, key2) = (self.sort_key(string1), self.sort_key(string2));
+        match key1.cmp(&key2) {
+            std::cmp::Ordering::Less => -1,
+            std::cmp::Ordering::Equal => 0,
+            std::cmp::Ordering::Greater => 1,
+        }
+    }
+}
+
+/// `GRAMPS_LOCALE`: the locale of this process.
+pub fn gramps_locale() -> &'static GrampsLocale {
+    static FIRST: OnceLock<GrampsLocale> = OnceLock::new();
+    FIRST.get_or_init(GrampsLocale::from_process)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn vars(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
+        pairs
+            .iter()
+            .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+            .collect()
+    }
+
+    #[test]
+    fn translations_for_locales() {
+        assert_eq!(
+            check_available_translations("fr_FR.UTF-8"),
+            Some("fr".to_owned())
+        );
+        assert_eq!(
+            check_available_translations("pt_BR"),
+            Some("pt_BR".to_owned())
+        );
+        assert_eq!(
+            check_available_translations("en_AU"),
+            Some("en_GB".to_owned())
+        );
+        assert_eq!(check_available_translations("en_US"), Some("en".to_owned()));
+        assert_eq!(check_available_translations("xx_YY"), None);
+        assert_eq!(check_available_translations(""), None);
+    }
+
+    #[test]
+    fn locale_of_the_environment() {
+        let loc = GrampsLocale::from_vars(&vars(&[("LANG", "fr_FR.UTF-8")]));
+        assert_eq!(loc.lang, "fr_FR");
+        assert_eq!(loc.language, vec!["fr"]);
+        assert_eq!(loc.collation, "fr_FR.UTF-8");
+        assert_eq!(loc.get_collation(), "fr_FR");
+        assert_eq!(loc.trans_objclass("Person"), "l'individu");
+        assert_eq!(
+            loc.get_language_string("de_AT").as_deref(),
+            Some("Allemand (Autriche)")
+        );
+        let c = GrampsLocale::from_vars(&vars(&[("LANG", "C")]));
+        assert_eq!(
+            (c.lang.as_str(), c.language.clone()),
+            ("C", vec!["en".to_owned()])
+        );
+        assert_eq!(c.trans_objclass("thing"), "See details");
+        let ar = GrampsLocale::from_vars(&vars(&[("LANG", "ar_EG"), ("COLLATION", "de_DE")]));
+        assert!(ar.rtl_locale);
+        assert_eq!(ar.collation, "de_DE");
+        let lang = GrampsLocale::from_vars(&vars(&[("LANG", "fr_FR"), ("LANGUAGE", "de:fr")]));
+        assert_eq!(
+            (lang.lang.as_str(), lang.language.clone()),
+            ("de", vec!["de".to_owned(), "fr".to_owned()])
+        );
+        let second = GrampsLocale::new(Some("sv_SE"), None, &loc);
+        assert_eq!(
+            (second.language.clone(), second.collation.as_str()),
+            (vec!["sv".to_owned()], "sv_SE")
+        );
+    }
+}

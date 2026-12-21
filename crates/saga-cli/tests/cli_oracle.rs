@@ -299,3 +299,137 @@ fn command_line_matches_gramps() {
         failures.join("\n")
     );
 }
+
+/// The user directories of this test process: a fresh home as `GRAMPSHOME`, where the oracle's GLib directories are too.
+fn config_home() -> &'static PathBuf {
+    static HOME: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    HOME.get_or_init(|| {
+        let home = fresh_dir("config-home", 0);
+        let vars = [
+            ("GRAMPSHOME".to_owned(), home.to_string_lossy().into_owned()),
+            (
+                "XDG_CACHE_HOME".to_owned(),
+                home.to_string_lossy().into_owned(),
+            ),
+        ]
+        .into();
+        assert!(
+            saga_calc::config::init(saga_calc::config::UserDirs::from_vars(&vars)),
+            "the preferences were read before their directories were chosen"
+        );
+        home
+    })
+}
+
+/// A path of Saga's user directories as Gramps names it: `saga/saga<version>/saga.ini` is `gramps/gramps60/gramps.ini`.
+fn gramps_name(rel: &str) -> String {
+    let version = saga_calc::config::version_dir_name();
+    rel.replacen(
+        &format!("saga/{version}/saga.ini"),
+        "gramps/gramps60/gramps.ini",
+        1,
+    )
+    .replacen(&format!("saga/{version}/"), "gramps/gramps60/", 1)
+    .replacen("saga/", "gramps/", 1)
+}
+
+/// The converse of [`gramps_name`].
+fn saga_name(rel: &str) -> String {
+    let version = saga_calc::config::version_dir_name();
+    rel.replacen(
+        "gramps/gramps60/gramps.ini",
+        &format!("saga/{version}/saga.ini"),
+        1,
+    )
+    .replacen("gramps/gramps60/", &format!("saga/{version}/"), 1)
+    .replacen("gramps/", "saga/", 1)
+}
+
+fn files_under(dir: &Path, base: &Path, out: &mut Vec<String>) {
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            files_under(&path, base, out);
+        } else {
+            out.push(
+                path.strip_prefix(base)
+                    .unwrap()
+                    .to_string_lossy()
+                    .into_owned(),
+            );
+        }
+    }
+}
+
+#[test]
+fn config_options_match_gramps() {
+    let home = config_home();
+    let record = record();
+    let inifile = saga_calc::config::user_dirs().inifile.clone();
+    let mut failures = Vec::new();
+    for case in record["config"].as_array().expect("config") {
+        let argv: Vec<String> = std::iter::once("gramps".to_owned())
+            .chain(
+                case["argv"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|a| a.as_str().unwrap().to_owned()),
+            )
+            .collect();
+        let resets = argv
+            .iter()
+            .any(|a| a.starts_with("-D") || a.starts_with("--default"));
+        if resets {
+            let _ = std::fs::remove_dir_all(home.join("saga"));
+            for rel in record["config_files"].as_array().unwrap() {
+                let rel = rel.as_str().unwrap();
+                let path = home.join(saga_name(rel));
+                std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+                std::fs::write(&path, rel).unwrap();
+            }
+        }
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let ap = ArgParser::new(argv, &mut out, &mut err);
+        let norm = |bytes: Vec<u8>| {
+            String::from_utf8(bytes)
+                .unwrap()
+                .replace(&inifile, "$INIFILE")
+                .replace(&home.to_string_lossy().into_owned(), "$HOME")
+        };
+        let (stdout, stderr) = (norm(out), norm(err));
+        let mut got =
+            json!({"argv": case["argv"], "exit": ap.exit, "stdout": stdout, "stderr": stderr});
+        if let Some(exception) = case["exception"].as_str() {
+            // Gramps stops with a traceback; Saga prints the exception's name and message, and exits with 1.
+            let printed = stderr.lines().last().unwrap_or_default().to_owned();
+            if ap.exit == Some(1) && printed.starts_with(&format!("{exception}: ")) {
+                let kept: String = stderr
+                    .lines()
+                    .take(stderr.lines().count() - 1)
+                    .map(|l| format!("{l}\n"))
+                    .collect();
+                got = json!({"argv": case["argv"], "exit": null, "stdout": stdout, "stderr": kept, "exception": exception});
+            }
+        }
+        if resets {
+            let mut left = Vec::new();
+            files_under(&home.join("saga"), home, &mut left);
+            let mut left: Vec<String> = left.iter().map(|rel| gramps_name(rel)).collect();
+            left.sort();
+            got["files"] = json!(left);
+        }
+        if sorted(&got) != sorted(case) {
+            failures.push(format!(
+                "{}\n  gramps: {case}\n  saga:   {got}",
+                case["argv"]
+            ));
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "{} differ:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
+}

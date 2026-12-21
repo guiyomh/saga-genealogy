@@ -1,8 +1,12 @@
 //! Port of gramps/cli/argparser.py: reads the command line and decides between a graphical and a command line session.
 //!
-//! Where Gramps calls `sys.exit` while parsing, [`ArgParser::exit`] holds the code and the parse stops. The options that read or reset the preferences (`-s`, `-c`, `-D`) wait for the configuration manager (M6): Saga says so and exits with 1; see `port/notes.md`, M3.
+//! Where Gramps calls `sys.exit` while parsing, [`ArgParser::exit`] holds the code and the parse stops. The options that read or reset the preferences (`-s`, `-c`, `-D`) work on Saga's preferences and directories (`saga_calc::config`), which are Saga's own, not Gramps'; see `port/notes.md`, M6.
 
 use std::io::Write;
+
+use saga_calc::cast::get_type_converter;
+use saga_calc::config::{UserDirs, config, user_dirs};
+use saga_calc::pyvalue::PyValue;
 
 use crate::getopt::{GetoptError, getopt};
 use crate::tr;
@@ -161,6 +165,7 @@ impl ArgParser {
             return;
         }
         let mut cleandbg: Vec<usize> = Vec::new();
+        let mut need_to_quit = false;
         for opt_ix in 0..options.len() {
             let (option, value) = options[opt_ix].clone();
             let next = options
@@ -226,12 +231,39 @@ impl ArgParser {
                 "-l" => self.list = true,
                 "-L" => self.list_more = true,
                 "-t" => self.list_table = true,
-                "-s" | "--show" | "-c" | "--config" | "-D" | "--default" => {
+                "-s" | "--show" => {
+                    let cfg = config();
                     let _ = writeln!(
-                        err,
-                        "Saga: {option} needs the preferences, which are not ported yet."
+                        out,
+                        "{}",
+                        tr("Gramps config settings from %s:").replacen("%s", &cfg.filename, 1)
                     );
-                    self.exit = Some(1);
+                    // Gramps prints the option's value, not the setting's.
+                    let shown = PyValue::from(value.as_str()).repr();
+                    for (sect, settings) in cfg.data.iter() {
+                        for (setting, _) in settings.iter() {
+                            let _ = writeln!(out, "{sect}.{setting}={shown}");
+                        }
+                        let _ = writeln!(out);
+                    }
+                    self.exit = Some(0);
+                    return;
+                }
+                "-c" | "--config" => {
+                    match config_option(&value, err) {
+                        Ok(quit) => need_to_quit |= quit,
+                        Err(message) => {
+                            // Gramps stops with a traceback.
+                            let _ = writeln!(err, "{message}");
+                            self.exit = Some(1);
+                            return;
+                        }
+                    }
+                    cleandbg.push(opt_ix);
+                }
+                "-D" | "--default" => {
+                    reset_to_default(&value, user_dirs());
+                    self.exit = Some(0);
                     return;
                 }
                 "-h" | "-?" | "--help" => self.help = true,
@@ -257,6 +289,9 @@ impl ArgParser {
                 None,
             );
             self.errors.push(error);
+        }
+        if need_to_quit {
+            self.exit = Some(0);
         }
     }
 
@@ -313,5 +348,139 @@ impl ArgParser {
     /// `print_usage`: the text Gramps prints before `sys.exit(0)`, if `--usage` was given.
     pub fn usage_text(&self) -> Option<String> {
         self.usage.then(|| tr(USAGE))
+    }
+}
+
+/// `-c config.setting[:value]`: show a setting and, with a value, change it (`DEFAULT` for its default). `Ok(true)` when Gramps must quit after the parse; `Err` for the exceptions Gramps does not catch.
+fn config_option(value: &str, err: &mut dyn Write) -> Result<bool, String> {
+    if value.is_empty() {
+        return Ok(false);
+    }
+    let (cfg_name, new_value) = match value.split_once(':') {
+        Some((name, new)) => (name, Some(new)),
+        None => (value, None),
+    };
+    let mut cfg = config();
+    if !cfg.has_default(cfg_name) {
+        let _ = writeln!(
+            err,
+            "{}",
+            tr("Gramps: no such config setting: '%s'").replacen("%s", cfg_name, 1)
+        );
+        return Ok(true);
+    }
+    let setting_value = cfg
+        .get(cfg_name)
+        .map_err(|e| format!("AttributeError: {e}"))?;
+    let _ = writeln!(
+        err,
+        "{}",
+        tr("Current Gramps config setting: %(name)s:%(value)s")
+            .replacen("%(name)s", cfg_name, 1)
+            .replacen("%(value)s", &setting_value.repr(), 1)
+    );
+    let Some(new_value) = new_value else {
+        return Ok(true);
+    };
+    let new_value = if new_value == "DEFAULT" || new_value == tr("DEFAULT") {
+        cfg.get_default(cfg_name)
+            .map_err(|e| format!("AttributeError: {e}"))?
+    } else {
+        get_type_converter(&setting_value)
+            .ok_or_else(|| "TypeError: 'NoneType' object is not callable".to_owned())?
+            .apply(new_value)
+            .map_err(|e| format!("ValueError: {e}"))?
+    };
+    cfg.set(cfg_name, new_value)
+        .map_err(|e| format!("AttributeError: {e}"))?;
+    let current = cfg
+        .get(cfg_name)
+        .map_err(|e| format!("AttributeError: {e}"))?;
+    let _ = writeln!(
+        err,
+        "{}",
+        tr("    New Gramps config setting: %(name)s:%(value)s")
+            .replacen("%(name)s", cfg_name, 1)
+            .replacen("%(value)s", &current.repr(), 1)
+    );
+    Ok(false)
+}
+
+/// `glob(os.path.join(dir, pattern))` for `*` and `*.*`: the entries of `dir`, but hidden ones, whose name has a dot if `dotted`.
+fn glob(dir: &str, dotted: bool) -> Vec<std::path::PathBuf> {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut paths: Vec<std::path::PathBuf> = entries
+        .filter_map(Result::ok)
+        .filter(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            !name.starts_with('.') && (!dotted || name.contains('.'))
+        })
+        .map(|e| e.path())
+        .collect();
+    paths.sort();
+    paths
+}
+
+/// `glob(os.path.join(dir, "*" + suffix))`.
+fn glob_suffix(dir: &str, suffix: &str) -> Vec<std::path::PathBuf> {
+    glob(dir, false)
+        .into_iter()
+        .filter(|p| p.to_string_lossy().ends_with(suffix))
+        .collect()
+}
+
+/// `-D`: clear the addons (`A`), the preferences (`P`), the custom filters (`F`), the report and tool options (`X`), the upgrade archives (`Z`), or everything (`E`). Where Gramps' `os.remove` fails on a directory a pattern matches, and stops, Saga leaves the directory.
+fn reset_to_default(value: &str, dirs: &UserDirs) {
+    let has = |c: char| value.contains('E') || value.contains(c);
+    let rmtree = |path: &str| {
+        if std::path::Path::new(path).is_dir() {
+            let _ = std::fs::remove_dir_all(path);
+        }
+    };
+    let remove = |path: &std::path::Path| {
+        if path.is_file() {
+            let _ = std::fs::remove_file(path);
+        }
+    };
+    if has('A') {
+        rmtree(&dirs.user_plugins);
+    }
+    if has('P') {
+        for fil in glob(&dirs.version_dir, true) {
+            if fil.to_string_lossy().contains("custom_filters.xml") {
+                continue;
+            }
+            remove(&fil);
+        }
+        // An empty preferences file, so that an older version's is not read. Gramps creates the directory at start (`build_user_paths`).
+        let _ = std::fs::create_dir_all(&dirs.version_dir);
+        let _ = std::fs::write(&dirs.inifile, "");
+    }
+    if has('F') {
+        remove(std::path::Path::new(&dirs.custom_filters));
+    }
+    if has('X') {
+        for fil in glob_suffix(&dirs.user_data, ".xml") {
+            remove(&fil);
+        }
+    }
+    if has('Z') {
+        for fil in glob_suffix(&dirs.user_data, ".zip") {
+            remove(&fil);
+        }
+    }
+    if value.contains('E') {
+        rmtree(&dirs.thumb_dir);
+        rmtree(&dirs.user_css);
+        rmtree(&saga_db::file::join(&[&dirs.user_cache, "maps"]));
+        let all: Vec<std::path::PathBuf> = [&dirs.user_cache, &dirs.user_config, &dirs.user_data]
+            .iter()
+            .flat_map(|dir| glob(dir, false))
+            .collect();
+        for fil in all {
+            remove(&fil);
+        }
     }
 }

@@ -1,0 +1,28 @@
+//! Calculations on a family tree: relationships, preferences, displayers, sorting, filters and proxies.
+//!
+//! Ports the read-only part of milestone M6 (`port/plans/etape-6-calc.md`). Everything here reads the tree through [`dbread::ReadDb`], the read side of `gramps/gen/db/base.py`, which both the database and the proxies implement.
+
+#![forbid(unsafe_code)]
+
+pub mod alive;
+pub mod cast;
+pub mod config;
+pub mod configmanager;
+pub mod dbread;
+pub mod display_name;
+pub mod display_place;
+pub mod grampslocale;
+pub mod keyword;
+pub mod location;
+pub mod lru;
+pub mod pyvalue;
+pub mod relationship;
+pub mod sort;
+pub mod soundex;
+pub mod string;
+pub mod symbols;
+pub mod unittest;
+pub mod utils_config;
+pub mod utils_db;
+
+pub use dbread::ReadDb;
