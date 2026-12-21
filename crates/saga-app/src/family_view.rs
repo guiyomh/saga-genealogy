@@ -1,6 +1,6 @@
 //! The family view of the D6 mockup, drawn: both spouses under their parents, the marriage band in the family's colours (`color_graph_family`), the children in the family's order with their relationship to each parent, the other unions of each spouse, and on the right the family's events with their sources, the witnesses, the notes and the media.
 //!
-//! Read only until batch 4: the edit button, the "+ Child" and "+ Event" controls and reordering the children by drag come with editing (`crate::reorder::move_child`).
+//! With batch 4, the header has Edit Family, which opens the family editor (`crate::family_editor`, where children are added and reordered), and Delete Family….
 
 use gpui::{AnyElement, FontWeight, Role, SharedString, div, prelude::*, px, rgb};
 use saga_model::baseobj::Handle;
@@ -426,6 +426,7 @@ pub fn render(
     sheet: &FamilySheet,
     nav: &dyn Fn(Handle) -> Navigate,
     family_nav: &dyn Fn(Handle) -> Navigate,
+    edit: Option<(Navigate, Navigate)>,
 ) -> AnyElement {
     let name = |s: &Option<Spouse>| {
         s.as_ref()
@@ -465,7 +466,33 @@ pub fn render(
                 .bg(rgb(theme::PANEL))
                 .text_size(px(13.))
                 .child(sheet.relationship.clone()),
-        );
+        )
+        .children(edit.map(|(edit, delete)| {
+            let action = |id: &'static str, text: String, on_click: Navigate| {
+                div()
+                    .id(id)
+                    .role(Role::Button)
+                    .aria_label(text.clone())
+                    .px_3()
+                    .py_1()
+                    .rounded(px(8.))
+                    .text_size(px(13.))
+                    .text_color(rgb(theme::ACCENT))
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                    .on_click(on_click)
+                    .child(text)
+            };
+            div()
+                .flex()
+                .gap_1()
+                .child(action(
+                    "family-edit",
+                    format!("✎ {}", tr("Edit Family")),
+                    edit,
+                ))
+                .child(action("family-delete", tr("Delete Family…"), delete))
+        }));
     let mut children = div().flex().flex_wrap().gap_3();
     for (k, child) in sheet.children.iter().enumerate() {
         children = children.child(child_card(k, child, nav));

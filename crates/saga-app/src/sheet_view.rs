@@ -300,7 +300,45 @@ fn render_vitals(sheet: &PersonSheet) -> impl IntoElement {
     vitals
 }
 
-fn render_events(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl IntoElement {
+/// The editing actions of the sheet, when the tree can be changed: open the D7 editor on an event (or a new one), open the person editor.
+pub struct SheetEdit<'a> {
+    pub event: &'a dyn Fn(Option<Handle>) -> Navigate,
+    pub person: &'a dyn Fn() -> Navigate,
+    /// Open the family editor on a family, or on a new one: with the person as child (`add_parents`), or as spouse (`add_spouse`).
+    pub family: &'a dyn Fn(FamilyEdit) -> Navigate,
+}
+
+/// What the family editor opens on, from the sheet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FamilyEdit {
+    Family(Handle),
+    Parents,
+    Spouse,
+    /// The Reorder Relationships dialog.
+    Reorder,
+}
+
+fn edit_button(id: SharedString, label: String, on_click: Navigate) -> impl IntoElement {
+    div()
+        .id(id)
+        .role(Role::Button)
+        .aria_label(label)
+        .flex_none()
+        .px_2()
+        .rounded_md()
+        .text_size(px(13.))
+        .text_color(rgb(theme::ACCENT))
+        .cursor_pointer()
+        .hover(|d| d.bg(rgb(theme::HOVER)))
+        .on_click(on_click)
+        .child("✎")
+}
+
+fn render_events(
+    sheet: &PersonSheet,
+    nav: &dyn Fn(Handle) -> Navigate,
+    edit: Option<&SheetEdit>,
+) -> impl IntoElement {
     let mut events = section("sheet-events", gramps("Events"));
     for (i, event) in sheet.events.iter().enumerate() {
         let key = format!("ev{i}");
@@ -365,7 +403,30 @@ fn render_events(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl 
                             SharedString::from(format!("{key}-conf")),
                             &event.citations,
                         )),
-                ),
+                )
+                .children(edit.map(|edit| {
+                    edit_button(
+                        SharedString::from(format!("{key}-edit")),
+                        tr("Edit event"),
+                        (edit.event)(Some(event.handle.clone())),
+                    )
+                })),
+        );
+    }
+    if let Some(edit) = edit {
+        events = events.child(
+            div()
+                .id("sheet-event-add")
+                .role(Role::Button)
+                .aria_label(tr("Add an event…"))
+                .px_4()
+                .py_2()
+                .text_size(px(14.))
+                .text_color(rgb(theme::ACCENT))
+                .cursor_pointer()
+                .hover(|d| d.underline())
+                .on_click((edit.event)(None))
+                .child(tr("Add an event…")),
         );
     }
     events
@@ -441,6 +502,7 @@ fn render_families(
     sheet: &PersonSheet,
     nav: &dyn Fn(Handle) -> Navigate,
     family_nav: &dyn Fn(Handle) -> Navigate,
+    edit: Option<&SheetEdit>,
 ) -> impl IntoElement {
     let mut panel = div()
         .id("sheet-families")
@@ -500,11 +562,23 @@ fn render_families(
                                 .text_color(rgb(colors::MUTED_2))
                                 .child(tr("Parents")),
                         )
-                        .child(family_link(
-                            SharedString::from(format!("parfam{f}")),
-                            &family.handle,
-                            family_nav,
-                        )),
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .child(family_link(
+                                    SharedString::from(format!("parfam{f}")),
+                                    &family.handle,
+                                    family_nav,
+                                ))
+                                .children(edit.map(|edit| {
+                                    edit_button(
+                                        SharedString::from(format!("parfam{f}-edit")),
+                                        tr("Edit Family"),
+                                        (edit.family)(FamilyEdit::Family(family.handle.clone())),
+                                    )
+                                })),
+                        ),
                 )
                 .child(cards)
                 .child(siblings),
@@ -544,7 +618,14 @@ fn render_families(
                         SharedString::from(format!("unionfam{u}")),
                         &union.handle,
                         family_nav,
-                    )),
+                    ))
+                    .children(edit.map(|edit| {
+                        edit_button(
+                            SharedString::from(format!("unionfam{u}-edit")),
+                            tr("Edit Family"),
+                            (edit.family)(FamilyEdit::Family(union.handle.clone())),
+                        )
+                    })),
             );
         if let Some(spouse) = &union.spouse {
             block = block.child(person_card(
@@ -613,6 +694,39 @@ fn render_families(
                 .text_size(px(13.))
                 .text_color(rgb(theme::MUTED))
                 .child(tr("No family is recorded.")),
+        );
+    }
+    if let Some(edit) = edit {
+        let action = |id: &'static str, text: String, what: FamilyEdit| {
+            div()
+                .id(id)
+                .role(Role::Button)
+                .aria_label(text.clone())
+                .text_size(px(13.))
+                .text_color(rgb(theme::ACCENT))
+                .cursor_pointer()
+                .hover(|d| d.underline())
+                .on_click((edit.family)(what))
+                .child(text)
+        };
+        panel = panel.child(
+            div()
+                .flex()
+                .gap_4()
+                .pt_2()
+                .child(action(
+                    "sheet-add-parents",
+                    tr("Add parents…"),
+                    FamilyEdit::Parents,
+                ))
+                .child(action(
+                    "sheet-add-spouse",
+                    tr("Add a spouse…"),
+                    FamilyEdit::Spouse,
+                ))
+                .when(sheet.parents.len() > 1 || sheet.unions.len() > 1, |d| {
+                    d.child(action("sheet-reorder", tr("Reorder…"), FamilyEdit::Reorder))
+                }),
         );
     }
     panel
@@ -834,6 +948,7 @@ pub fn render(
     sheet: &PersonSheet,
     nav: &dyn Fn(Handle) -> Navigate,
     family_nav: &dyn Fn(Handle) -> Navigate,
+    edit: Option<&SheetEdit>,
 ) -> AnyElement {
     div()
         .id("sheet")
@@ -848,7 +963,19 @@ pub fn render(
         .gap_4()
         .px_7()
         .py_5()
-        .child(render_header(sheet, nav))
+        .child(
+            div()
+                .flex()
+                .items_start()
+                .child(div().flex_1().min_w_0().child(render_header(sheet, nav)))
+                .children(edit.map(|edit| {
+                    edit_button(
+                        "sheet-edit-person".into(),
+                        tr("Edit Person…"),
+                        (edit.person)(),
+                    )
+                })),
+        )
         .child(
             div()
                 .flex()
@@ -868,7 +995,7 @@ pub fn render(
                         .bg(rgb(theme::PANEL))
                         .child(render_names(sheet))
                         .child(render_vitals(sheet))
-                        .child(render_events(sheet, nav))
+                        .child(render_events(sheet, nav, edit))
                         .children(render_associations(sheet, nav))
                         .children(render_media(sheet)),
                 )
@@ -879,7 +1006,7 @@ pub fn render(
                         .flex()
                         .flex_col()
                         .gap_5()
-                        .child(render_families(sheet, nav, family_nav))
+                        .child(render_families(sheet, nav, family_nav, edit))
                         .children(render_notes(sheet)),
                 ),
         )

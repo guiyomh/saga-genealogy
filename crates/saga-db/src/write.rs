@@ -40,8 +40,8 @@ impl DbGeneric {
         Ok(())
     }
 
-    /// The loop of `delete_person_from_database` and `__remove_family_relationships`: every object that references `handle` forgets it.
-    fn remove_backlinks(
+    /// The loop of `delete_person_from_database` and `__remove_family_relationships`: every object that references `handle` forgets it. Also the cleanup of `ListView.remove_object_from_handle` (gramps/gui/views/listview.py), which the views use to delete an event, a place or a source.
+    pub fn remove_backlinks(
         &mut self,
         classname: &str,
         handle: &str,

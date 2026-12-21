@@ -16,17 +16,23 @@ use gpui::{
 };
 use gpui_component::input::{Input, InputEvent, InputState};
 use saga_model::baseobj::Handle;
+use saga_model::grampstype::GrampsType;
 
 use crate::app::{self, error_dialog};
-use crate::edit;
+use crate::edit::{self, EventTarget};
+use crate::editor::{EditorEvent, EventEditor, EventRequest};
 use crate::family::{FamilySheet, family_of};
+use crate::family_editor::{FamilyEditor, FamilyRequest, Slot};
 use crate::family_view;
 use crate::i18n::{gramps, tr};
 use crate::pedigree::Pedigree;
+use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
+use crate::record_editor::{NewRepository, Record, RecordEditor};
+use crate::reorder_editor::ReorderEditor;
 use crate::session::{self, OpenError, Tree};
 use crate::sheet::{self, PersonSheet, Sourcing};
 use crate::sheet_view::{self, Navigate};
-use crate::tree_view::{TreeEvent, TreeView};
+use crate::tree_view::{TreeEdit, TreeEvent, TreeView};
 use crate::{fonts, theme};
 
 /// The metadata key of the tree where Saga keeps the active person.
@@ -77,6 +83,60 @@ impl Section {
     }
 }
 
+/// An editor open over the window, or kept as a draft.
+#[derive(Clone)]
+pub enum OpenEditor {
+    Event(Entity<EventEditor>),
+    Person(Entity<PersonEditor>),
+    Family(Entity<FamilyEditor>),
+    Record(Entity<RecordEditor>),
+    Reorder(Entity<ReorderEditor>),
+}
+
+/// Where what a nested editor saves goes back.
+#[derive(Clone)]
+pub enum Return {
+    /// Nowhere: the editor is not nested.
+    None,
+    /// A new person, into a slot of the family editor.
+    Slot(Entity<FamilyEditor>, Slot),
+    /// A saved event: the person editor's events are reloaded.
+    PersonEvents(Entity<PersonEditor>),
+    /// A saved event: the family editor's events are reloaded.
+    FamilyEvents(Entity<FamilyEditor>),
+    /// A new place, chosen in the event editor.
+    Place(Entity<EventEditor>),
+    /// A new source, chosen for the event editor's citation.
+    Source(Entity<EventEditor>),
+    /// A saved citation: the event editor's citations are reloaded.
+    Citations(Entity<EventEditor>),
+    /// A new repository, chosen in the source editor.
+    Repository(Entity<RecordEditor>),
+    /// A saved note: the person editor's notes are reloaded.
+    Notes(Entity<PersonEditor>),
+}
+
+/// What an editor saved.
+enum Saved {
+    Person(Handle),
+    Event,
+    Family,
+    /// A record, with its label for the editor under it.
+    Record(Handle, String),
+}
+
+impl OpenEditor {
+    fn view(&self) -> gpui::AnyView {
+        match self {
+            OpenEditor::Event(e) => e.clone().into(),
+            OpenEditor::Person(e) => e.clone().into(),
+            OpenEditor::Family(e) => e.clone().into(),
+            OpenEditor::Record(e) => e.clone().into(),
+            OpenEditor::Reorder(e) => e.clone().into(),
+        }
+    }
+}
+
 /// The main window's view.
 pub struct Workspace {
     tree: Option<Tree>,
@@ -104,6 +164,10 @@ pub struct Workspace {
     /// The generations the tree view shows.
     generations: usize,
     status: SharedString,
+    /// The editors open, one over the other, with the key of their draft and where what they save goes back; the last is shown.
+    editors: Vec<(String, OpenEditor, Return)>,
+    /// The editors closed without Cancel or Save, by key: kept in memory for the session.
+    drafts: HashMap<String, OpenEditor>,
 }
 
 impl Workspace {
@@ -119,9 +183,13 @@ impl Workspace {
         })
         .detach();
         let tree_view = cx.new(|_| TreeView::new());
-        cx.subscribe(&tree_view, |this, _, event: &TreeEvent, cx| {
-            this.tree_event(event, cx);
-        })
+        cx.subscribe_in(
+            &tree_view,
+            window,
+            |this, _, event: &TreeEvent, window, cx| {
+                this.tree_event(event, window, cx);
+            },
+        )
         .detach();
         cx.on_app_quit(|this, _| {
             this.close_current();
@@ -146,6 +214,992 @@ impl Workspace {
             tree_view,
             generations: 4,
             status: SharedString::default(),
+            editors: Vec::new(),
+            drafts: HashMap::new(),
+        }
+    }
+
+    /// The editor shown: the top of the stack.
+    pub fn editor(&self) -> Option<&OpenEditor> {
+        self.editors.last().map(|(_, e, _)| e)
+    }
+
+    /// The number of editors open, one over the other.
+    pub fn editor_depth(&self) -> usize {
+        self.editors.len()
+    }
+
+    /// The number of drafts kept.
+    pub fn draft_count(&self) -> usize {
+        self.drafts.len()
+    }
+
+    /// Show an editor alone: the one open, if any, is kept as a draft, its nested editors forgotten.
+    fn show_editor(&mut self, key: String, editor: OpenEditor, cx: &mut Context<Self>) {
+        if !self.editors.is_empty() {
+            let (old_key, old, _) = self.editors.swap_remove(0);
+            self.drafts.insert(old_key, old);
+            self.editors.clear();
+        }
+        self.drafts.remove(&key);
+        self.editors.push((key, editor, Return::None));
+        cx.notify();
+    }
+
+    /// Open an editor over the one shown; what it saves goes back to it.
+    fn push_editor(
+        &mut self,
+        key: String,
+        editor: OpenEditor,
+        back: Return,
+        cx: &mut Context<Self>,
+    ) {
+        if matches!(back, Return::None) {
+            return self.show_editor(key, editor, cx);
+        }
+        self.editors.push((key, editor, back));
+        cx.notify();
+    }
+
+    /// Close the editor shown: kept as a draft when it is not nested, or forgotten.
+    pub fn close_editor(&mut self, keep: bool, cx: &mut Context<Self>) {
+        if let Some((key, editor, back)) = self.editors.pop()
+            && keep
+            && matches!(back, Return::None)
+        {
+            self.drafts.insert(key, editor);
+        }
+        cx.notify();
+    }
+
+    /// Close the editor shown after a save, and give what it saved back to the editor under it.
+    fn editor_saved(&mut self, saved: Saved, cx: &mut Context<Self>) -> Return {
+        let back = self
+            .editors
+            .pop()
+            .map(|(_, _, b)| b)
+            .unwrap_or(Return::None);
+        let Some(tree) = &self.tree else {
+            return back;
+        };
+        match (&back, saved) {
+            (Return::Slot(family, slot), Saved::Person(handle)) => {
+                let label = crate::family_editor::person_label(&tree.db, &handle);
+                family.update(cx, |e, cx| e.set_person(*slot, Some((handle, label)), cx));
+            }
+            (Return::PersonEvents(person), Saved::Event) => {
+                let db = &tree.db;
+                person.update(cx, |e, cx| {
+                    e.refresh_events(db);
+                    cx.notify();
+                });
+            }
+            (Return::FamilyEvents(family), Saved::Event) => {
+                let db = &tree.db;
+                family.update(cx, |e, cx| {
+                    e.refresh_events(db);
+                    cx.notify();
+                });
+            }
+            (Return::Place(event), Saved::Record(handle, label)) => {
+                event.update(cx, |e, cx| e.add_place((handle, label), cx));
+            }
+            (Return::Source(event), Saved::Record(handle, label)) => {
+                event.update(cx, |e, cx| e.add_source((handle, label), cx));
+            }
+            (Return::Citations(event), Saved::Record(..)) => {
+                let db = &tree.db;
+                event.update(cx, |e, cx| e.refresh_citations(db, cx));
+            }
+            (Return::Repository(source), Saved::Record(handle, label)) => {
+                source.update(cx, |e, cx| e.set_link(Some((handle, label)), cx));
+            }
+            (Return::Notes(person), Saved::Record(..)) => {
+                let db = &tree.db;
+                person.update(cx, |e, cx| e.refresh_notes(db, cx));
+            }
+            _ => {}
+        }
+        cx.notify();
+        back
+    }
+
+    /// Open the Reorder Relationships dialog for a person (`RelationshipView.reorder`).
+    pub fn reorder(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let Some(reorder) = crate::reorder::Reorder::new(&tree.db, person) else {
+            return;
+        };
+        let title = format!(
+            "{} · {}",
+            tr("Reorder Relationships"),
+            sheet::card(&tree.db, &reorder.person).name
+        );
+        let entity = cx.new(|_| ReorderEditor::new(reorder, title));
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, event: &EditorEvent, window, cx| match event {
+                EditorEvent::Cancel | EditorEvent::Dismiss => this.close_editor(false, cx),
+                EditorEvent::Save { .. } => {
+                    let Some(tree) = &mut this.tree else {
+                        return;
+                    };
+                    let mut person = editor.read(cx).reorder.result();
+                    let result = edit::save_reorder(&mut tree.db, &mut person);
+                    this.close_editor(false, cx);
+                    this.saved(result, window, cx);
+                }
+            },
+        )
+        .detach();
+        self.show_editor(format!("reorder:{person}"), OpenEditor::Reorder(entity), cx);
+    }
+
+    /// Delete a family, after Gramps' question (`FamilyView.remove`).
+    pub fn delete_family(&mut self, handle: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let Ok(family) = tree.db.get_family_from_handle(handle) else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let (title, text, button) = edit::delete_family_question(&family);
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &title,
+            Some(&text),
+            &[button.as_str(), tr("Cancel").as_str()],
+            cx,
+        );
+        let handle = handle.to_owned();
+        cx.spawn_in(window, async move |this, cx| {
+            if answer.await == Ok(0) {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    let Some(tree) = &mut this.tree else {
+                        return;
+                    };
+                    let result = edit::delete_family(&mut tree.db, &handle);
+                    if result.is_ok() && this.family_handle.as_deref() == Some(handle.as_str()) {
+                        this.family_handle = None;
+                    }
+                    this.saved(result, window, cx);
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// Delete an event, after Gramps' two questions (`EventView.remove`, then `_in_use_prompt`); the event editor showing it closes.
+    pub fn delete_event(&mut self, handle: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let Ok(event) = tree.db.get_event_from_handle(handle) else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let (title, text, button) = edit::delete_event_question(&event);
+        let gid = edit::gid(&event);
+        let (title2, text2, yes, no) = edit::in_use_question(&tree.db, handle, &gid);
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &title,
+            Some(&text),
+            &[button.as_str(), tr("Cancel").as_str()],
+            cx,
+        );
+        let handle = handle.to_owned();
+        cx.spawn_in(window, async move |this, cx| {
+            if answer.await != Ok(0) {
+                return;
+            }
+            let Ok(second) = this.update_in(cx, |_, window, cx| {
+                window.prompt(
+                    PromptLevel::Warning,
+                    &title2,
+                    Some(&text2),
+                    &[yes.as_str(), no.as_str()],
+                    cx,
+                )
+            }) else {
+                return;
+            };
+            if second.await == Ok(0) {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    let Some(tree) = &mut this.tree else {
+                        return;
+                    };
+                    let result = edit::delete_event(&mut tree.db, &handle);
+                    if result.is_ok() {
+                        this.editors
+                            .retain(|(key, _, _)| !key.starts_with(&format!("event:{handle}:")));
+                        this.drafts
+                            .retain(|key, _| !key.starts_with(&format!("event:{handle}:")));
+                        let db = &tree.db;
+                        for (_, editor, _) in &this.editors {
+                            match editor {
+                                OpenEditor::Person(e) => e.update(cx, |e, cx| {
+                                    e.refresh_events(db);
+                                    cx.notify();
+                                }),
+                                OpenEditor::Family(e) => e.update(cx, |e, cx| {
+                                    e.refresh_events(db);
+                                    cx.notify();
+                                }),
+                                _ => {}
+                            }
+                        }
+                    }
+                    this.saved(result, window, cx);
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// Open a record editor over the editor shown.
+    fn open_record(
+        &mut self,
+        record: Record,
+        back: Return,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let new = match &record {
+            Record::Source(o) => o.handle.is_none(),
+            Record::Citation(o) => o.handle.is_none(),
+            Record::Place(o) => o.handle.is_none(),
+            Record::Repository(o) => o.handle.is_none(),
+            Record::Note(o) => o.handle.is_none(),
+        };
+        let kind = match &record {
+            Record::Source(_) => ("Source", tr("New Source"), tr("Edit Source")),
+            Record::Citation(_) => ("Citation", tr("New Citation"), tr("Edit Citation")),
+            Record::Place(_) => ("Place", tr("New Place"), tr("Edit Place")),
+            Record::Repository(_) => ("Repository", tr("New Repository"), tr("Edit Repository")),
+            Record::Note(_) => ("Note", tr("New Note"), tr("Edit Note")),
+        };
+        let title = if new { kind.1 } else { kind.2 };
+        let db = &tree.db;
+        let entity = cx.new(|cx| RecordEditor::new(db, record, title, window, cx));
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, event: &EditorEvent, window, cx| {
+                this.record_editor_event(editor, *event, window, cx)
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, _: &NewRepository, window, cx| {
+                let back = Return::Repository(editor.clone());
+                this.open_record(
+                    Record::Repository(saga_model::repo::Repository::new()),
+                    back,
+                    window,
+                    cx,
+                );
+            },
+        )
+        .detach();
+        self.push_editor(
+            format!("record:{}", kind.0),
+            OpenEditor::Record(entity),
+            back,
+            cx,
+        );
+    }
+
+    fn record_editor_event(
+        &mut self,
+        editor: &Entity<RecordEditor>,
+        event: EditorEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match event {
+            EditorEvent::Cancel | EditorEvent::Dismiss => return self.close_editor(false, cx),
+            EditorEvent::Save { .. } => {}
+        }
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let open = OpenEditor::Record(editor.clone());
+        let record = editor.read(cx).result(cx);
+        let note_text = editor.read(cx).note_text(cx).trim().to_owned();
+        // A source's or citation's new note is saved first, as `EditNote` inside their editor.
+        let mut new_note = None;
+        if matches!(record, Record::Source(_) | Record::Citation(_)) && !note_text.is_empty() {
+            let mut note = saga_model::note::Note::new(&note_text);
+            if let Err(error) = edit::save_note(&mut tree.db, &mut note) {
+                return self.refused(&open, error, window, cx);
+            }
+            new_note = note.handle.clone();
+        }
+        use saga_model::notebase::NoteBase;
+        let (result, saved) = match record {
+            Record::Source(mut o) => {
+                if let Some(h) = new_note {
+                    o.add_note(h);
+                }
+                let r = edit::save_source(&mut tree.db, &mut o);
+                (r, o.handle.clone().map(|h| (h, o.get_title().clone())))
+            }
+            Record::Citation(mut o) => {
+                if let Some(h) = new_note {
+                    o.add_note(h);
+                }
+                let r = edit::save_citation(&mut tree.db, &mut o);
+                (r, o.handle.clone().map(|h| (h, o.get_page().clone())))
+            }
+            Record::Place(mut o) => {
+                let r = edit::save_place(&mut tree.db, &mut o);
+                let title = saga_calc::display_place::displayer()
+                    .display(&tree.db, Some(&o), None, 0)
+                    .unwrap_or_default();
+                (r, o.handle.clone().map(|h| (h, title)))
+            }
+            Record::Repository(mut o) => {
+                let r = edit::save_repository(&mut tree.db, &mut o);
+                (r, o.handle.clone().map(|h| (h, o.get_name().to_owned())))
+            }
+            Record::Note(mut o) => {
+                let r = edit::save_note(&mut tree.db, &mut o);
+                (r, o.handle.clone().map(|h| (h, o.get())))
+            }
+        };
+        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+            return self.refused(&open, error, window, cx);
+        }
+        let Some((handle, label)) = saved else {
+            return;
+        };
+        self.editor_saved(Saved::Record(handle, label), cx);
+        self.saved(result, window, cx);
+    }
+
+    /// Open the event editor (D7) on an event of `target`, or on a new one.
+    pub fn edit_event(
+        &mut self,
+        target: EventTarget,
+        event: Option<Handle>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.open_event(target, event, Return::None, window, cx);
+    }
+
+    fn open_event(
+        &mut self,
+        target: EventTarget,
+        event: Option<Handle>,
+        back: Return,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let owner = match &target {
+            EventTarget::Person(h) | EventTarget::Family(h) => h.clone(),
+        };
+        let key = format!("event:{}:{owner}", event.as_deref().unwrap_or("new"));
+        if matches!(back, Return::None)
+            && let Some(draft) = self.drafts.get(&key).cloned()
+        {
+            self.show_editor(key, draft, cx);
+            return;
+        }
+        let (object, role) = match &event {
+            Some(handle) => {
+                let Ok(object) = tree.db.get_event_from_handle(handle) else {
+                    return;
+                };
+                let role = owner_role(&tree.db, &target, handle);
+                (object, role)
+            }
+            None => (
+                saga_model::event::Event::default(),
+                saga_model::eventroletype::EventRoleType::from_value(match target {
+                    EventTarget::Person(_) => saga_model::eventroletype::EventRoleType::PRIMARY,
+                    EventTarget::Family(_) => saga_model::eventroletype::EventRoleType::FAMILY,
+                }),
+            ),
+        };
+        let owner_name = match &target {
+            EventTarget::Person(h) => tree
+                .db
+                .get_person_from_handle(h)
+                .ok()
+                .map(|p| sheet::card(&tree.db, &p).name)
+                .unwrap_or_default(),
+            EventTarget::Family(h) => tree
+                .db
+                .get_family_from_handle(h)
+                .ok()
+                .map(|f| saga_calc::utils_db::family_name(&f, &tree.db, None).unwrap_or_default())
+                .unwrap_or_default(),
+        };
+        let title = match &event {
+            Some(_) => format!("{} · {owner_name}", object.get_type()),
+            None => format!("{} · {owner_name}", tr("New event")),
+        };
+        let db = &tree.db;
+        let entity = cx.new(|cx| EventEditor::new(db, target, object, role, title, window, cx));
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, event: &EditorEvent, window, cx| {
+                this.event_editor_event(editor, *event, window, cx)
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &EventRequest, window, cx| match request {
+                EventRequest::NewPlace => {
+                    let back = Return::Place(editor.clone());
+                    this.open_record(
+                        Record::Place(saga_model::place::Place::new()),
+                        back,
+                        window,
+                        cx,
+                    );
+                }
+                EventRequest::NewSource => {
+                    let back = Return::Source(editor.clone());
+                    this.open_record(
+                        Record::Source(saga_model::src::Source::new()),
+                        back,
+                        window,
+                        cx,
+                    );
+                }
+                EventRequest::Delete(handle) => this.delete_event(handle, window, cx),
+                EventRequest::Citation(handle) => {
+                    let citation = this
+                        .tree
+                        .as_ref()
+                        .and_then(|t| t.db.get_citation_from_handle(handle).ok());
+                    if let Some(citation) = citation {
+                        let back = Return::Citations(editor.clone());
+                        this.open_record(Record::Citation(citation), back, window, cx);
+                    }
+                }
+            },
+        )
+        .detach();
+        self.push_editor(key, OpenEditor::Event(entity), back, cx);
+    }
+
+    /// Open the person editor on a person of the tree, or on a new one (`EditPerson`).
+    pub fn edit_person(
+        &mut self,
+        person: Option<Handle>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let object = match &person {
+            Some(handle) => self
+                .tree
+                .as_ref()
+                .and_then(|t| t.db.get_person_from_handle(handle).ok()),
+            None => Some(edit::empty_person()),
+        };
+        if let Some(object) = object {
+            self.open_person(object, Return::None, window, cx);
+        }
+    }
+
+    /// Open the person editor on `person`, new (a guessed father, mother or child) or of the tree.
+    fn open_person(
+        &mut self,
+        person: saga_model::person::Person,
+        back: Return,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let key = format!("person:{}", person.handle.as_deref().unwrap_or("new"));
+        if person.handle.is_some()
+            && matches!(back, Return::None)
+            && let Some(draft) = self.drafts.get(&key).cloned()
+        {
+            self.show_editor(key, draft, cx);
+            return;
+        }
+        let title = if person.handle.is_some() {
+            format!(
+                "{} · {}",
+                tr("Edit Person"),
+                sheet::card(&tree.db, &person).name
+            )
+        } else {
+            tr("New Person")
+        };
+        let db = &tree.db;
+        let entity = cx.new(|cx| PersonEditor::new(db, person, title, window, cx));
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, event: &EditorEvent, window, cx| {
+                this.person_editor_event(editor, *event, window, cx)
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, event: &OpenEvent, window, cx| {
+                if let Some(handle) = editor.read(cx).handle() {
+                    let back = Return::PersonEvents(editor.clone());
+                    this.open_event(
+                        EventTarget::Person(handle),
+                        event.0.clone(),
+                        back,
+                        window,
+                        cx,
+                    );
+                }
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, note: &OpenNote, window, cx| {
+                let object = this
+                    .tree
+                    .as_ref()
+                    .and_then(|t| t.db.get_note_from_handle(&note.0).ok());
+                if let Some(object) = object {
+                    this.open_record(
+                        Record::Note(object),
+                        Return::Notes(editor.clone()),
+                        window,
+                        cx,
+                    );
+                }
+            },
+        )
+        .detach();
+        self.push_editor(key, OpenEditor::Person(entity), back, cx);
+    }
+
+    fn person_editor_event(
+        &mut self,
+        editor: &Entity<PersonEditor>,
+        event: EditorEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let another = match event {
+            EditorEvent::Cancel => return self.close_editor(false, cx),
+            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Save { another } => another,
+        };
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let mut person = editor.read(cx).person(cx);
+        if let Err(error) = edit::check_person(&tree.db, &mut person) {
+            return self.refused(&OpenEditor::Person(editor.clone()), error, window, cx);
+        }
+        if edit::needs_gender_dialog(&person) {
+            let (title, text, buttons) = edit::gender_dialog();
+            let labels: Vec<&str> = buttons.iter().map(|(l, _)| l.as_str()).collect();
+            let answer = window.prompt(PromptLevel::Info, &title, Some(&text), &labels, cx);
+            let genders: Vec<i64> = buttons.iter().map(|(_, g)| *g).collect();
+            let editor = editor.clone();
+            cx.spawn_in(window, async move |this, cx| {
+                if let Ok(index) = answer.await {
+                    let _ = this.update_in(cx, |this, window, cx| {
+                        editor.update(cx, |e, cx| e.set_gender(genders[index], cx));
+                        this.save_person_now(&editor, another, window, cx);
+                    });
+                }
+            })
+            .detach();
+            return;
+        }
+        self.save_person_now(editor, another, window, cx);
+    }
+
+    /// Save the person editor's person, its new note first (`EditNote` has its own transaction).
+    pub fn save_person_now(
+        &mut self,
+        editor: &Entity<PersonEditor>,
+        another: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let open = OpenEditor::Person(editor.clone());
+        let mut person = editor.read(cx).person(cx);
+        let note_text = editor.read(cx).new_note(cx);
+        if let Err(error) = edit::check_person(&tree.db, &mut person) {
+            return self.refused(&open, error, window, cx);
+        }
+        if !note_text.is_empty() {
+            let mut note = saga_model::note::Note::default();
+            note.set(&note_text);
+            match edit::save_note(&mut tree.db, &mut note) {
+                Ok(_) => {
+                    if let Some(handle) = note.handle.clone() {
+                        saga_model::notebase::NoteBase::add_note(&mut person, handle);
+                    }
+                }
+                Err(error) => return self.refused(&open, error, window, cx),
+            }
+        }
+        let result = edit::save_person(&mut tree.db, &mut person);
+        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+            return self.refused(&open, error, window, cx);
+        }
+        let Some(handle) = person.handle.clone() else {
+            return;
+        };
+        let back = self.editor_saved(Saved::Person(handle.clone()), cx);
+        if !self.saved(result, window, cx) {
+            return;
+        }
+        match back {
+            Return::None => {
+                self.select(&handle, cx);
+                if another {
+                    self.edit_person(None, window, cx);
+                }
+            }
+            Return::Slot(family, Slot::Child) if another => {
+                self.new_family_member(&family, Slot::Child, window, cx);
+            }
+            _ => {}
+        }
+    }
+
+    /// Show the refusal of a save in its editor.
+    fn refused(
+        &mut self,
+        editor: &OpenEditor,
+        error: edit::SaveError,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match error {
+            edit::SaveError::Dialog { title, text } => match editor {
+                OpenEditor::Event(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
+                OpenEditor::Person(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
+                OpenEditor::Family(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
+                OpenEditor::Record(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
+                OpenEditor::Reorder(_) => {}
+            },
+            edit::SaveError::Db(error) => self.db_error(&error, window, cx),
+        }
+    }
+
+    fn event_editor_event(
+        &mut self,
+        editor: &Entity<EventEditor>,
+        event: EditorEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let another = match event {
+            EditorEvent::Cancel => return self.close_editor(false, cx),
+            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Save { another } => another,
+        };
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let (mut object, citation) = editor.read(cx).event_and_citation(cx);
+        let target = editor.read(cx).target.clone();
+        let role = editor.read(cx).role.clone();
+        let result = edit::save_event_for(&mut tree.db, &target, &mut object, role, citation);
+        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+            return self.refused(&OpenEditor::Event(editor.clone()), error, window, cx);
+        }
+        let back = self.editor_saved(Saved::Event, cx);
+        if self.saved(result, window, cx) && another {
+            self.open_event(target, None, back, window, cx);
+        }
+    }
+
+    /// Open the family editor on a family of the tree, or on a new one (`EditFamily`).
+    pub fn edit_family(
+        &mut self,
+        family: Option<Handle>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let object = match &family {
+            Some(handle) => self
+                .tree
+                .as_ref()
+                .and_then(|t| t.db.get_family_from_handle(handle).ok()),
+            None => Some(saga_model::family::Family::default()),
+        };
+        if let Some(object) = object {
+            self.open_family(object, window, cx);
+        }
+    }
+
+    /// `RelationshipView.add_parents`: a new family with the person as its child.
+    pub fn add_parents(
+        &mut self,
+        person: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<Entity<FamilyEditor>> {
+        let mut family = saga_model::family::Family::default();
+        let mut child_ref = saga_model::childref::ChildRef::new();
+        child_ref.r#ref = Some(person.to_owned());
+        family.add_child_ref(child_ref);
+        self.open_family(family, window, cx)
+    }
+
+    /// `RelationshipView.add_spouse`: a new family with the person as father, or as mother when not a man.
+    pub fn add_spouse(
+        &mut self,
+        person: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<Entity<FamilyEditor>> {
+        let gender = self
+            .tree
+            .as_ref()?
+            .db
+            .get_person_from_handle(person)
+            .ok()?
+            .gender;
+        let mut family = saga_model::family::Family::default();
+        if gender == saga_model::person::Person::MALE {
+            family.set_father_handle(Some(person.to_owned()));
+        } else {
+            family.set_mother_handle(Some(person.to_owned()));
+        }
+        self.open_family(family, window, cx)
+    }
+
+    /// Add a father or mother to a person (the tree's menu): the family editor on the person's main parent family, or on a new one, with the person editor over it for the new parent.
+    pub fn add_parent(
+        &mut self,
+        person: &str,
+        slot: Slot,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let main = self
+            .tree
+            .as_ref()
+            .and_then(|t| t.db.get_person_from_handle(person).ok())
+            .and_then(|p| p.get_main_parents_family_handle().cloned());
+        let editor = match main {
+            Some(family) => {
+                self.edit_family(Some(family), window, cx);
+                match self.editor() {
+                    Some(OpenEditor::Family(e)) => Some(e.clone()),
+                    _ => None,
+                }
+            }
+            None => self.add_parents(person, window, cx),
+        };
+        if let Some(editor) = editor {
+            self.new_family_member(&editor, slot, window, cx);
+        }
+    }
+
+    /// Add a child to a person (the tree's menu): the family editor on the person's first family, or on a new one with the person as parent, with the person editor over it for the new child.
+    pub fn add_child(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let first = self
+            .tree
+            .as_ref()
+            .and_then(|t| t.db.get_person_from_handle(person).ok())
+            .and_then(|p| p.get_family_handle_list().first().cloned());
+        let editor = match first {
+            Some(family) => {
+                self.edit_family(Some(family), window, cx);
+                match self.editor() {
+                    Some(OpenEditor::Family(e)) => Some(e.clone()),
+                    _ => None,
+                }
+            }
+            None => self.add_spouse(person, window, cx),
+        };
+        if let Some(editor) = editor {
+            self.new_family_member(&editor, Slot::Child, window, cx);
+        }
+    }
+
+    fn open_family(
+        &mut self,
+        family: saga_model::family::Family,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<Entity<FamilyEditor>> {
+        let tree = self.tree.as_ref()?;
+        if tree.readonly {
+            return None;
+        }
+        let key = format!("family:{}", family.handle.as_deref().unwrap_or("new"));
+        if family.handle.is_some()
+            && let Some(draft) = self.drafts.get(&key).cloned()
+        {
+            self.show_editor(key, draft.clone(), cx);
+            return match draft {
+                OpenEditor::Family(e) => Some(e),
+                _ => None,
+            };
+        }
+        let title = match &family.handle {
+            Some(_) => format!(
+                "{} · {}",
+                tr("Edit Family"),
+                saga_calc::utils_db::family_name(&family, &tree.db, None).unwrap_or_default()
+            ),
+            None => tr("New Family"),
+        };
+        let people: Vec<(Handle, String)> = tree
+            .people
+            .iter()
+            .map(|p| {
+                (
+                    p.row.handle.clone(),
+                    format!("{} ({})", p.label, p.row.gramps_id),
+                )
+            })
+            .collect();
+        let db = &tree.db;
+        let entity = cx.new(|cx| FamilyEditor::new(db, family, people, title, window, cx));
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, event: &EditorEvent, window, cx| {
+                this.family_editor_event(editor, *event, window, cx)
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &FamilyRequest, window, cx| {
+                this.family_request(editor, request.clone(), window, cx)
+            },
+        )
+        .detach();
+        self.show_editor(key, OpenEditor::Family(entity.clone()), cx);
+        Some(entity)
+    }
+
+    /// Open the person editor over the family editor for a new father, mother or child, with the name Gramps guesses.
+    pub fn new_family_member(
+        &mut self,
+        editor: &Entity<FamilyEditor>,
+        slot: Slot,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let family = editor.read(cx).family(cx);
+        let person = match slot {
+            Slot::Father => edit::new_father(&tree.db, &family),
+            Slot::Mother => edit::new_mother(&tree.db, &family),
+            Slot::Child => edit::new_child(&tree.db, &family),
+        };
+        self.open_person(person, Return::Slot(editor.clone(), slot), window, cx);
+    }
+
+    fn family_request(
+        &mut self,
+        editor: &Entity<FamilyEditor>,
+        request: FamilyRequest,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match request {
+            FamilyRequest::NewPerson(slot) => self.new_family_member(editor, slot, window, cx),
+            FamilyRequest::ParentChosen => {
+                let Some(tree) = &self.tree else {
+                    return;
+                };
+                let family = editor.read(cx).family(cx);
+                if let Some(warning) = edit::check_for_existing_family(
+                    &tree.db,
+                    family.get_father_handle(),
+                    family.get_mother_handle(),
+                    family.handle.as_ref(),
+                    family.handle.is_none(),
+                ) {
+                    drop(window.prompt(
+                        PromptLevel::Warning,
+                        &warning.title,
+                        Some(&warning.text),
+                        &[gramps("Close").as_str()],
+                        cx,
+                    ));
+                }
+            }
+            FamilyRequest::Event(event) => {
+                if let Some(handle) = editor.read(cx).handle() {
+                    let back = Return::FamilyEvents(editor.clone());
+                    self.open_event(EventTarget::Family(handle), event, back, window, cx);
+                }
+            }
+        }
+    }
+
+    fn family_editor_event(
+        &mut self,
+        editor: &Entity<FamilyEditor>,
+        event: EditorEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let another = match event {
+            EditorEvent::Cancel => return self.close_editor(false, cx),
+            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Save { another } => another,
+        };
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let mut family = editor.read(cx).family(cx);
+        let result = edit::save_family(&mut tree.db, &mut family);
+        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+            return self.refused(&OpenEditor::Family(editor.clone()), error, window, cx);
+        }
+        self.editor_saved(Saved::Family, cx);
+        if self.saved(result, window, cx) && another {
+            self.edit_family(None, window, cx);
         }
     }
 
@@ -225,7 +1279,7 @@ impl Workspace {
     }
 
     /// What the tree view asks.
-    fn tree_event(&mut self, event: &TreeEvent, cx: &mut Context<Self>) {
+    fn tree_event(&mut self, event: &TreeEvent, window: &mut Window, cx: &mut Context<Self>) {
         match event {
             TreeEvent::Preview(handle) => {
                 let preview = handle.as_ref().and_then(|h| {
@@ -245,6 +1299,15 @@ impl Workspace {
                 self.generations = *generations;
                 self.refresh_section(cx);
             }
+            TreeEvent::Edit(handle, edit) => match edit {
+                TreeEdit::Person => self.edit_person(Some(handle.clone()), window, cx),
+                TreeEdit::Father => self.add_parent(handle, Slot::Father, window, cx),
+                TreeEdit::Mother => self.add_parent(handle, Slot::Mother, window, cx),
+                TreeEdit::Spouse => {
+                    self.add_spouse(handle, window, cx);
+                }
+                TreeEdit::Child => self.add_child(handle, window, cx),
+            },
         }
     }
 
@@ -626,6 +1689,11 @@ impl Workspace {
             .filter(|h| tree.db.has_handle(saga_db::dbconst::ObjKey::Person, h))
             .or_else(|| tree.db.get_default_handle().filter(|h| !h.is_empty()))
             .or_else(|| tree.people.first().map(|row| row.row.handle.clone()));
+        let writable = !tree.readonly;
+        self.tree_view
+            .update(cx, |view, _| view.set_writable(writable));
+        self.editors.clear();
+        self.drafts.clear();
         self.tree = Some(tree);
         let text = self.filter.read(cx).value().to_lowercase();
         self.apply_filter(&text);
@@ -647,6 +1715,8 @@ impl Workspace {
             }
             tree.close();
         }
+        self.editors.clear();
+        self.drafts.clear();
         self.items.clear();
         self.filtered.clear();
         self.selected = None;
@@ -1143,7 +2213,23 @@ impl Workspace {
             .child(toolbar)
             .child(match self.section {
                 Section::Family => match &self.family {
-                    Some(family) => family_view::render(family, &navigate, &family_navigate),
+                    Some(family) => {
+                        let handle = family.handle.clone();
+                        let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
+                        let edit: Option<(Navigate, Navigate)> = writable.then(|| {
+                            let other = handle.clone();
+                            let edit: Navigate =
+                                Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                    this.edit_family(Some(handle.clone()), window, cx)
+                                }));
+                            let delete: Navigate =
+                                Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                    this.delete_family(&other, window, cx)
+                                }));
+                            (edit, delete)
+                        });
+                        family_view::render(family, &navigate, &family_navigate, edit)
+                    }
                     None => div()
                         .flex_1()
                         .p_8()
@@ -1153,7 +2239,57 @@ impl Workspace {
                 },
                 Section::Tree => self.tree_view.clone().into_any_element(),
                 _ => match &self.sheet {
-                    Some(sheet) => sheet_view::render(sheet, &navigate, &family_navigate),
+                    Some(sheet) => {
+                        let person = sheet.card.handle.clone();
+                        let edit_event = |event: Option<Handle>| -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.edit_event(
+                                    EventTarget::Person(person.clone()),
+                                    event.clone(),
+                                    window,
+                                    cx,
+                                )
+                            }))
+                        };
+                        let edit_person = || -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.edit_person(Some(person.clone()), window, cx)
+                            }))
+                        };
+                        let edit_family = |what: sheet_view::FamilyEdit| -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(
+                                move |this: &mut Self, _, window, cx| match &what {
+                                    sheet_view::FamilyEdit::Family(h) => {
+                                        this.edit_family(Some(h.clone()), window, cx)
+                                    }
+                                    sheet_view::FamilyEdit::Parents => {
+                                        this.add_parents(&person, window, cx);
+                                    }
+                                    sheet_view::FamilyEdit::Spouse => {
+                                        this.add_spouse(&person, window, cx);
+                                    }
+                                    sheet_view::FamilyEdit::Reorder => {
+                                        this.reorder(&person, window, cx)
+                                    }
+                                },
+                            ))
+                        };
+                        let edit = sheet_view::SheetEdit {
+                            event: &edit_event,
+                            person: &edit_person,
+                            family: &edit_family,
+                        };
+                        let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
+                        sheet_view::render(
+                            sheet,
+                            &navigate,
+                            &family_navigate,
+                            writable.then_some(&edit),
+                        )
+                    }
                     None => div()
                         .flex_1()
                         .p_8()
@@ -1217,8 +2353,10 @@ impl Render for Workspace {
         } else {
             self.render_welcome(cx).into_any_element()
         };
+        let editor = self.editor().map(OpenEditor::view);
         div()
             .id("workspace")
+            .relative()
             .role(Role::Application)
             .aria_label("Saga")
             .size_full()
@@ -1249,5 +2387,27 @@ impl Render for Workspace {
                     .text_color(rgb(theme::MUTED))
                     .child(self.status.clone()),
             )
+            .children(editor)
     }
+}
+
+/// The role of the reference of `target` to the event.
+fn owner_role(
+    db: &saga_db::DbGeneric,
+    target: &EventTarget,
+    event: &str,
+) -> saga_model::eventroletype::EventRoleType {
+    use saga_model::eventbase::EventBase;
+    let refs = match target {
+        EventTarget::Person(h) => db
+            .get_person_from_handle(h)
+            .map(|p| p.get_event_ref_list().clone()),
+        EventTarget::Family(h) => db
+            .get_family_from_handle(h)
+            .map(|f| f.get_event_ref_list().clone()),
+    };
+    refs.ok()
+        .and_then(|refs| refs.into_iter().find(|r| r.r#ref.as_deref() == Some(event)))
+        .map(|r| r.get_role().clone())
+        .unwrap_or_default()
 }

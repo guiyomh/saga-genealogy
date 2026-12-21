@@ -12,6 +12,9 @@ use saga_model::baseobj::{BaseObject, Handle};
 use saga_model::childref::ChildRef;
 use saga_model::citation::Citation;
 use saga_model::event::Event;
+use saga_model::eventbase::EventBase;
+use saga_model::eventref::EventRef;
+use saga_model::eventroletype::EventRoleType;
 use saga_model::family::Family;
 use saga_model::grampstype::GrampsType;
 use saga_model::name::Name;
@@ -44,7 +47,7 @@ impl From<DbError> for SaveError {
 }
 
 /// The Gramps ID, empty when there is none.
-fn gid<T: BasicPrimaryObject>(obj: &T) -> String {
+pub fn gid<T: BasicPrimaryObject>(obj: &T) -> String {
     obj.get_gramps_id().cloned().unwrap_or_default()
 }
 
@@ -206,8 +209,8 @@ fn fix_surnames(name: &mut Name) {
     name.set_primary_surname(primind);
 }
 
-/// `EditPerson.save`. A person of unknown gender has been through the `GenderDialog` before (`_check_for_unknown_gender`).
-pub fn save_person(db: &mut DbGeneric, person: &mut Person) -> Saved {
+/// The refusals of `EditPerson.save` that come before `_check_for_unknown_gender`: no data, or a Gramps ID already used. The surnames are fixed on the way, as in Gramps.
+pub fn check_person(db: &DbGeneric, person: &mut Person) -> Result<(), SaveError> {
     if object_is_empty(person, &empty_person()) {
         return Err(dialog(
             tr("Cannot save person"),
@@ -224,6 +227,33 @@ pub fn save_person(db: &mut DbGeneric, person: &mut Person) -> Saved {
             duplicate_text(&id, Some(&person_name(&prim_object))),
         ));
     }
+    Ok(())
+}
+
+/// Whether the `GenderDialog` must be asked before saving (`_check_for_unknown_gender`).
+pub fn needs_gender_dialog(person: &Person) -> bool {
+    person.gender == Person::UNKNOWN
+}
+
+/// The `GenderDialog`: title, text and the buttons with the gender each gives.
+pub fn gender_dialog() -> (String, String, Vec<(String, i64)>) {
+    (
+        tr("Unknown gender specified"),
+        tr(
+            "The gender of the person is currently unknown. Usually, this is a mistake. Please specify the gender.",
+        ),
+        vec![
+            (tr("_Male").replace('_', ""), Person::MALE),
+            (tr("_Female").replace('_', ""), Person::FEMALE),
+            (tr("_Other").replace('_', ""), Person::OTHER),
+            (tr("_Unknown").replace('_', ""), Person::UNKNOWN),
+        ],
+    )
+}
+
+/// `EditPerson.save`. A person of unknown gender has been through the `GenderDialog` before (`_check_for_unknown_gender`).
+pub fn save_person(db: &mut DbGeneric, person: &mut Person) -> Saved {
+    check_person(db, person)?;
     db.set_birth_death_index(person)?;
     let original = original_of(db, person);
     let changed = data_has_changed(db, person, original.as_ref(), &empty_person());
@@ -661,6 +691,58 @@ pub fn save_event_ref(
     }
 }
 
+/// What an event belongs to: the person or family whose reference the event editor saves with it.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum EventTarget {
+    Person(Handle),
+    Family(Handle),
+}
+
+/// The save of the D7 editor: `save_event_ref`, with in the same transaction the new citation, if any, and the reference of the person or family, added or given its role; a person's birth and death indexes follow (`set_birth_death_index`, as `EditPerson.save`).
+pub fn save_event_for(
+    db: &mut DbGeneric,
+    target: &EventTarget,
+    event: &mut Event,
+    role: EventRoleType,
+    citation: Option<Citation>,
+) -> Saved {
+    save_event_ref(db, event, |db, event, trans| {
+        if let Some(mut citation) = citation {
+            db.add(&mut citation, trans, true)?;
+        }
+        let handle = event.handle.clone();
+        let set_ref = |list: &mut Vec<EventRef>| match list.iter_mut().find(|r| r.r#ref == handle) {
+            Some(event_ref) => event_ref.set_role(role.clone()),
+            None => {
+                let mut event_ref = EventRef::new();
+                event_ref.r#ref = handle.clone();
+                event_ref.set_role(role.clone());
+                list.push(event_ref);
+            }
+        };
+        match target {
+            EventTarget::Person(h) => {
+                let mut person: Person = db.get_from_handle(h)?;
+                let before = person.get_object_state();
+                set_ref(person.event_ref_list_mut());
+                db.set_birth_death_index(&mut person)?;
+                if person.get_object_state() != before {
+                    db.commit(&mut person, trans, None);
+                }
+            }
+            EventTarget::Family(h) => {
+                let mut family: Family = db.get_from_handle(h)?;
+                let before = family.get_object_state();
+                set_ref(family.event_ref_list_mut());
+                if family.get_object_state() != before {
+                    db.commit(&mut family, trans, None);
+                }
+            }
+        }
+        Ok(())
+    })
+}
+
 // ---- EditSource, EditCitation, EditPlace, EditRepository, EditNote ----
 
 /// `EditSource.save`.
@@ -836,6 +918,94 @@ pub fn delete_person_question(person: &Person) -> (String, String, String) {
         )
     );
     (title, text, tr("_Delete").replace('_', ""))
+}
+
+/// `data_recover_msg` of gramps/gen/utils/string.py.
+fn data_recover_msg() -> String {
+    gramps(
+        "The data can only be recovered by Undo operation or by quitting with abandoning changes.",
+    )
+}
+
+/// The question of `ListView.remove_selected_objects` for a family: `FamilyView._message1_format` and the default `_message2_format`.
+pub fn delete_family_question(family: &Family) -> (String, String, String) {
+    (
+        tr("Delete %s?").replace("%s", &format!("{} [{}]", tr("family"), gid(family))),
+        format!(
+            "{} {}",
+            tr("Deleting item will remove it from the database."),
+            data_recover_msg()
+        ),
+        tr("_Delete").replace('_', ""),
+    )
+}
+
+/// `FamilyView.remove_object_from_handle`: `remove_family_relationships` in the transaction `_message3_format` names, which it renames "Remove Family".
+pub fn delete_family(db: &mut DbGeneric, handle: &str) -> Saved {
+    let family: Family = db.get_from_handle(handle)?;
+    let msg = format!("{} {} [{}]", tr("Delete"), tr("Family"), gid(&family));
+    let mut trans = db.transaction_begin(&msg, false);
+    db.remove_family_relationships(handle, &mut trans)?;
+    let msg = trans.get_description().to_owned();
+    db.transaction_commit(&mut trans)?;
+    Ok(Some(msg))
+}
+
+/// The first question of `ListView.remove_selected_objects` for an event: `EventView._message1_format`.
+pub fn delete_event_question(event: &Event) -> (String, String, String) {
+    (
+        tr("Delete {type} [{gid}]?")
+            .replace("{type}", &event.get_type().to_string())
+            .replace("{gid}", &gid(event)),
+        format!(
+            "{} {}",
+            tr("Deleting item will remove it from the database."),
+            data_recover_msg()
+        ),
+        tr("_Delete").replace('_', ""),
+    )
+}
+
+/// The second question, `ListView._in_use_prompt`: title, text, Yes and No.
+pub fn in_use_question(
+    db: &DbGeneric,
+    handle: &str,
+    gramps_id: &str,
+) -> (String, String, String, String) {
+    let used = !db.find_backlink_handles(handle, None).is_empty();
+    let msg = if used {
+        tr(
+            "This item is currently being used. Deleting it will remove it from the database and from all other items that reference it.",
+        )
+    } else {
+        tr("Deleting item will remove it from the database.")
+    };
+    (
+        tr("Delete %s?").replace("%s", gramps_id),
+        format!("{msg} {}", data_recover_msg()),
+        tr("_Yes").replace('_', ""),
+        tr("_No").replace('_', ""),
+    )
+}
+
+/// `ListView.delete_object_response` for an event: every reference to it removed, then the event, in the transaction "Delete Event [ID]".
+pub fn delete_event(db: &mut DbGeneric, handle: &str) -> Saved {
+    let event: Event = db.get_from_handle(handle)?;
+    let msg = format!("{} {} [{}]", tr("Delete"), tr("Event"), gid(&event));
+    let mut trans = db.transaction_begin(&msg, false);
+    db.remove_backlinks("Event", handle, &mut trans)?;
+    db.remove_event(handle, &mut trans);
+    db.transaction_commit(&mut trans)?;
+    Ok(Some(msg))
+}
+
+/// `Reorder.ok_clicked` (gramps/gui/widgets/reorderfam.py): the person with its families in the new order.
+pub fn save_reorder(db: &mut DbGeneric, person: &mut Person) -> Saved {
+    let msg = tr("Reorder Relationships: %s").replace("%s", &person_name(person));
+    let mut trans = db.transaction_begin(&msg, false);
+    db.commit(person, &mut trans, None);
+    db.transaction_commit(&mut trans)?;
+    Ok(Some(msg))
 }
 
 /// `ListView.delete_object_response` of the person view: `delete_person_from_database` in a transaction labelled `_message3_format`. The description is the one Gramps leaves: "Remove Family" when a family left empty is removed with the person.

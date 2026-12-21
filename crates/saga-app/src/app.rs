@@ -31,6 +31,9 @@ actions!(
         ExportFile,
         Undo,
         Redo,
+        AddPerson,
+        EditPerson,
+        AddEvent,
         DeletePerson,
         About,
         GoBack,
@@ -107,6 +110,24 @@ pub fn init(cx: &mut App) {
     });
     cx.on_action(|_: &Undo, cx| with_workspace(cx, |ws, window, cx| ws.undo(window, cx)));
     cx.on_action(|_: &Redo, cx| with_workspace(cx, |ws, window, cx| ws.redo(window, cx)));
+    cx.on_action(|_: &AddPerson, cx| {
+        with_workspace(cx, |ws, window, cx| ws.edit_person(None, window, cx))
+    });
+    cx.on_action(|_: &EditPerson, cx| {
+        with_workspace(cx, |ws, window, cx| {
+            let selected = ws.selected().map(str::to_owned);
+            if selected.is_some() {
+                ws.edit_person(selected, window, cx)
+            }
+        })
+    });
+    cx.on_action(|_: &AddEvent, cx| {
+        with_workspace(cx, |ws, window, cx| {
+            if let Some(handle) = ws.selected().map(str::to_owned) {
+                ws.edit_event(crate::edit::EventTarget::Person(handle), None, window, cx)
+            }
+        })
+    });
     cx.on_action(|_: &DeletePerson, cx| {
         with_workspace(cx, |ws, window, cx| ws.delete_person(window, cx))
     });
@@ -124,6 +145,8 @@ pub fn init(cx: &mut App) {
         KeyBinding::new(shortcut!("q"), Quit, None),
         KeyBinding::new(shortcut!("z"), Undo, None),
         KeyBinding::new(shortcut!("shift-z"), Redo, None),
+        KeyBinding::new(shortcut!("shift-n"), AddPerson, None),
+        KeyBinding::new(shortcut!("e"), EditPerson, None),
         KeyBinding::new(nav_shortcut!("left"), GoBack, None),
         KeyBinding::new(nav_shortcut!("right"), GoForward, None),
         KeyBinding::new(nav_shortcut!("home"), GoHome, None),
@@ -160,15 +183,16 @@ pub fn set_menus(cx: &mut App) {
         .try_global::<SagaApp>()
         .and_then(|state| state.workspace.as_ref())
         .and_then(WeakEntity::upgrade);
-    let ((undo, redo), can_delete) = workspace
+    let ((undo, redo), can_delete, can_add) = workspace
         .map(|ws| {
             let ws = ws.read(cx);
             (
                 ws.undo_labels(),
                 ws.selected().is_some() && ws.tree().is_some_and(|t| !t.readonly),
+                ws.tree().is_some_and(|t| !t.readonly),
             )
         })
-        .unwrap_or(((None, None), false));
+        .unwrap_or(((None, None), false, false));
     let recent = session::recent_trees();
     let mut recent_items: Vec<MenuItem> = recent
         .iter()
@@ -208,6 +232,10 @@ pub fn set_menus(cx: &mut App) {
                 .disabled(undo.is_none()),
             MenuItem::action(redo.clone().unwrap_or_else(|| tr("Redo")), Redo)
                 .disabled(redo.is_none()),
+            MenuItem::separator(),
+            MenuItem::action(tr("Add Person…"), AddPerson).disabled(!can_add),
+            MenuItem::action(tr("Edit Person…"), EditPerson).disabled(!can_delete),
+            MenuItem::action(tr("Add Event…"), AddEvent).disabled(!can_delete),
             MenuItem::separator(),
             MenuItem::action(tr("Delete Person…"), DeletePerson).disabled(!can_delete),
         ]),

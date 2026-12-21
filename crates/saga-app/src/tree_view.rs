@@ -26,6 +26,18 @@ pub enum TreeEvent {
     OpenSheet(Handle),
     /// Show this many generations.
     Generations(usize),
+    /// An editing action of the menu on this person.
+    Edit(Handle, TreeEdit),
+}
+
+/// The editing actions of the box menu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TreeEdit {
+    Person,
+    Father,
+    Mother,
+    Spouse,
+    Child,
 }
 
 /// A box's place on the surface, at zoom 1.
@@ -97,6 +109,8 @@ pub struct TreeView {
     drag: Option<(Point<Pixels>, Point<Pixels>)>,
     /// The action menu: its person and where it opens, in window coordinates.
     menu: Option<(PersonCard, Point<Pixels>)>,
+    /// Whether the tree can be changed: the menu's editing actions are enabled.
+    writable: bool,
 }
 
 impl EventEmitter<TreeEvent> for TreeView {}
@@ -116,7 +130,13 @@ impl TreeView {
             pan: point(px(0.), px(0.)),
             drag: None,
             menu: None,
+            writable: false,
         }
+    }
+
+    /// Enable or disable the menu's editing actions.
+    pub fn set_writable(&mut self, writable: bool) {
+        self.writable = writable;
     }
 
     /// Show another tree: the view goes back to its origin when the person changes.
@@ -643,11 +663,25 @@ impl TreeView {
                 ),
             )
             .child(div().my_1().h(px(1.)).bg(rgb(0xeceeec)))
-            .child(item("menu-edit", tr("Edit the person"), false))
-            .child(item("menu-father", tr("Add the father"), false))
-            .child(item("menu-mother", tr("Add the mother"), false))
-            .child(item("menu-spouse", tr("Add a spouse"), false))
-            .child(item("menu-child", tr("Add a child"), false));
+            .children(
+                [
+                    ("menu-edit", tr("Edit the person"), TreeEdit::Person),
+                    ("menu-father", tr("Add the father"), TreeEdit::Father),
+                    ("menu-mother", tr("Add the mother"), TreeEdit::Mother),
+                    ("menu-spouse", tr("Add a spouse"), TreeEdit::Spouse),
+                    ("menu-child", tr("Add a child"), TreeEdit::Child),
+                ]
+                .into_iter()
+                .map(|(id, text, edit)| {
+                    let handle = card.handle.clone();
+                    item(id, text, self.writable).when(self.writable, |d| {
+                        d.on_click(cx.listener(move |this, _, _, cx| {
+                            this.menu = None;
+                            cx.emit(TreeEvent::Edit(handle.clone(), edit));
+                        }))
+                    })
+                }),
+            );
         Some(
             deferred(anchored().position(at).snap_to_window().child(menu))
                 .with_priority(1)

@@ -6,15 +6,21 @@
 
 pub mod app;
 pub mod callman;
+pub mod datefield;
 pub mod edit;
+pub mod editor;
 pub mod family;
+pub mod family_editor;
 pub mod family_view;
 pub mod fonts;
 pub mod graph_colors;
 pub mod i18n;
 pub mod libformatting;
 pub mod pedigree;
+pub mod person_editor;
+pub mod record_editor;
 pub mod reorder;
+pub mod reorder_editor;
 pub mod session;
 pub mod sheet;
 pub mod sheet_view;
