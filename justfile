@@ -53,6 +53,7 @@ oracle:
     python3 port/tools/oracle/date_fixture.py
     python3 port/tools/oracle/handlebase_fixture.py
     python3 port/tools/oracle/notes_fixture.py
+    python3 port/tools/oracle/places_fixture.py
     python3 port/tools/oracle/datehandler_fixture.py
     python3 port/tools/oracle/date_test_tables.py en_US
     python3 port/tools/oracle/date_lang_fixture.py ar ar

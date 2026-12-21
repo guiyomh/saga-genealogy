@@ -22,14 +22,17 @@ pub fn construct<T: FromState + BaseObject + 'static>(
 
 /// The classes `data_to_object` knows, by `_class` (`gramps.gen.lib.__dict__` in Gramps). One line per class, in alphabetical order.
 pub const REGISTRY: &[(&str, Constructor)] = &[
+    ("Address", construct::<crate::address::Address>),
     ("Date", construct::<saga_date::Date>),
+    ("Location", construct::<crate::location::Location>),
     ("Note", construct::<crate::note::Note>),
+    ("PlaceName", construct::<crate::placename::PlaceName>),
+    ("PlaceRef", construct::<crate::placeref::PlaceRef>),
+    ("Researcher", construct::<crate::researcher::Researcher>),
     ("StyledText", construct::<crate::styledtext::StyledText>),
-    (
-        "StyledTextTag",
-        construct::<crate::styledtexttag::StyledTextTag>,
-    ),
+    ("StyledTextTag", construct::<crate::styledtexttag::StyledTextTag>),
     ("Tag", construct::<crate::tag::Tag>),
+    ("Url", construct::<crate::url::Url>),
 ];
 
 /// `object_to_dict`: the state of the object, with its children's states.
