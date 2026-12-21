@@ -16,12 +16,21 @@ pub fn init() {
     init_language(&code);
 }
 
-/// [`init`] for a given locale code (`fr_FR`, `en_GB`…).
+/// [`init`] for a given locale code (`fr_FR`, `pt_BR.UTF-8`, `en_GB`…).
 pub fn init_language(code: &str) {
-    if let Some(catalogue) = Catalogue::for_language(code) {
+    if let Some(catalogue) = gramps_catalogue(code) {
         saga_i18n::set_glocale(catalogue);
     }
     let _ = SAGA.set(saga_catalogue(code));
+}
+
+/// The Gramps catalogue of a locale code: the one of the language and region (`pt_BR`), else of the language (`fr` for `fr_FR`), as `GrampsLocale.check_available_translations` (gramps/gen/utils/grampslocale.py) chooses it.
+pub fn gramps_catalogue(code: &str) -> Option<Arc<Catalogue>> {
+    let code = code.split(['.', '@']).next().unwrap_or_default();
+    Catalogue::for_language(code).or_else(|| {
+        let language = code.split('_').next().unwrap_or_default();
+        Catalogue::for_language(language)
+    })
 }
 
 fn saga_catalogue(code: &str) -> Option<Catalogue> {
@@ -71,5 +80,14 @@ mod tests {
             "Ouvrir un fichier récent"
         );
         assert!(saga_catalogue("de_DE").is_none());
+    }
+
+    #[test]
+    fn gramps_catalogue_of_a_locale() {
+        assert_eq!(gramps_catalogue("fr_FR").unwrap().language(), "fr");
+        assert_eq!(gramps_catalogue("fr_FR.UTF-8").unwrap().language(), "fr");
+        assert_eq!(gramps_catalogue("pt_BR").unwrap().language(), "pt_BR");
+        assert_eq!(gramps_catalogue("de").unwrap().language(), "de");
+        assert!(gramps_catalogue("xx_YY").is_none());
     }
 }

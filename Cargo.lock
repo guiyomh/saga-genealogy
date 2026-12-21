@@ -5476,10 +5476,12 @@ dependencies = [
  "gpui_platform",
  "log",
  "saga-calc",
+ "saga-date",
  "saga-db",
  "saga-i18n",
  "saga-model",
  "saga-xml",
+ "serde_json",
 ]
 
 [[package]]

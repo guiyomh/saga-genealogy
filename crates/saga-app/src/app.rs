@@ -15,7 +15,7 @@ use gpui_component::Root;
 
 use crate::i18n::{gramps, tr};
 use crate::session::{self, OpenError, PreparedTree};
-use crate::shell::Workspace;
+use crate::shell::{Workspace, menu_label};
 use crate::splash::{self, Splash};
 use crate::{fonts, theme};
 
@@ -31,7 +31,10 @@ actions!(
         ExportFile,
         Undo,
         Redo,
-        About
+        About,
+        GoBack,
+        GoForward,
+        GoHome
     ]
 );
 
@@ -42,6 +45,17 @@ macro_rules! shortcut {
             concat!("cmd-", $key)
         } else {
             concat!("ctrl-", $key)
+        }
+    };
+}
+
+/// The modifier of Gramps' navigation shortcuts (`mod_key` of gramps/gen/constfunc.py): Ctrl on macOS, Alt elsewhere.
+macro_rules! nav_shortcut {
+    ($key:literal) => {
+        if cfg!(target_os = "macos") {
+            concat!("ctrl-", $key)
+        } else {
+            concat!("alt-", $key)
         }
     };
 }
@@ -90,6 +104,9 @@ pub fn init(cx: &mut App) {
             ws.open_path(path, false, window, cx)
         });
     });
+    cx.on_action(|_: &GoBack, cx| with_workspace(cx, |ws, _, cx| ws.go_back(cx)));
+    cx.on_action(|_: &GoForward, cx| with_workspace(cx, |ws, _, cx| ws.go_forward(cx)));
+    cx.on_action(|_: &GoHome, cx| with_workspace(cx, |ws, _, cx| ws.go_home(cx)));
     cx.on_action(|_: &ClearRecent, cx| {
         session::clear_recent_trees();
         set_menus(cx);
@@ -101,6 +118,9 @@ pub fn init(cx: &mut App) {
         KeyBinding::new(shortcut!("q"), Quit, None),
         KeyBinding::new(shortcut!("z"), Undo, None),
         KeyBinding::new(shortcut!("shift-z"), Redo, None),
+        KeyBinding::new(nav_shortcut!("left"), GoBack, None),
+        KeyBinding::new(nav_shortcut!("right"), GoForward, None),
+        KeyBinding::new(nav_shortcut!("home"), GoHome, None),
     ]);
     cx.on_window_closed(|cx, _| {
         if cx.windows().is_empty() {
@@ -128,7 +148,7 @@ fn with_workspace(
     });
 }
 
-/// The menu bar: Saga, File, Edit, View, Window, Help. Rebuilt when the recent trees change.
+/// The menu bar: Saga, File, Edit, View, Go (Gramps' navigation menu), Window, Help. Rebuilt when the recent trees change.
 pub fn set_menus(cx: &mut App) {
     let recent = session::recent_trees();
     let mut recent_items: Vec<MenuItem> = recent
@@ -169,6 +189,12 @@ pub fn set_menus(cx: &mut App) {
             MenuItem::action(tr("Redo"), Redo).disabled(true),
         ]),
         Menu::new(tr("View")),
+        Menu::new(menu_label("_Go")).items([
+            MenuItem::action(menu_label("_Back"), GoBack),
+            MenuItem::action(menu_label("_Forward"), GoForward),
+            MenuItem::separator(),
+            MenuItem::action(menu_label("_Home"), GoHome),
+        ]),
         Menu::new(tr("Window")),
         Menu::new(tr("Help")).items([MenuItem::action(tr("About Saga"), About)]),
     ]);

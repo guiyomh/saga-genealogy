@@ -22,3 +22,5 @@ Saga takes inspiration from the usability of commercial genealogy programs but c
 Fonts
 
 Saga's desktop application embeds the Inter typeface, Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter), under the SIL Open Font License, Version 1.1. Its licence is in crates/saga-app/assets/fonts/Inter-OFL.txt.
+
+It also embeds the Poppins typeface, Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins), under the SIL Open Font License, Version 1.1, taken from https://github.com/google/fonts (ofl/poppins). Its licence is in crates/saga-app/assets/fonts/Poppins-OFL.txt.

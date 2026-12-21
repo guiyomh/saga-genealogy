@@ -1,22 +1,38 @@
-//! The main window: the left rail, the welcome screen when no tree is open, and the person list of the open tree.
+//! The main window: the left rail, the welcome screen when no tree is open, and, with a tree, the person list beside the person sheet (`crate::sheet_view`).
 //!
-//! The welcome screen is what Gramps does with its empty database (gramps/gen/db/dummydb.py, `n/a`): the open tree is an `Option`, and without one the window offers New, Open and the recent trees. The person sheet, family, tree, search and import views come in the next batches (`port/plans/etape-7.md`).
+//! The welcome screen is what Gramps does with its empty database (gramps/gen/db/dummydb.py, `n/a`): the open tree is an `Option`, and without one the window offers New, Open and the recent trees. The family, tree, search and import views come in the next batches (`port/plans/etape-7.md`).
+//!
+//! Navigation keeps a history of the people shown, with a cursor, as Gramps' navigation views do (gramps/gui/views/navigationview.py, `History` of gramps/gui/navigator… is `n/a`): Go > Back, Forward and Home. The active person is remembered in the tree's metadata (`saga-active-person`) and shown again when the tree is opened; without one, the home person, else the first of the list.
 
+use std::collections::HashMap;
 use std::ops::Range;
 use std::path::PathBuf;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use gpui::{
-    Context, Entity, FontWeight, PathPromptOptions, PromptLevel, Role, SharedString,
-    UniformListScrollHandle, Window, div, prelude::*, px, rgb, uniform_list,
+    Context, Entity, FontWeight, PathPromptOptions, PromptLevel, Role, ScrollStrategy,
+    SharedString, UniformListScrollHandle, Window, div, prelude::*, px, rgb, uniform_list,
 };
 use gpui_component::input::{Input, InputEvent, InputState};
+use saga_model::baseobj::Handle;
 
 use crate::app::{self, error_dialog};
 use crate::i18n::{gramps, tr};
 use crate::session::{self, OpenError, Tree};
+use crate::sheet::{self, PersonSheet, Sourcing};
+use crate::sheet_view::{self, Navigate};
 use crate::{fonts, theme};
+
+/// The metadata key of the tree where Saga keeps the active person.
+pub const ACTIVE_PERSON_KEY: &str = "saga-active-person";
+
+/// A row of the person list: a surname group's header, or a person (an index into `tree.people`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ListItem {
+    Group { surname: String, count: usize },
+    Person(usize),
+}
 
 /// The height of a person list row.
 pub const ROW_HEIGHT: f32 = 30.;
@@ -64,8 +80,17 @@ pub struct Workspace {
     /// Indexes into `tree.people` of the rows the filter keeps.
     filtered: Vec<usize>,
     filter: Entity<InputState>,
+    /// The list's rows: the filtered people under their surname groups.
+    items: Vec<ListItem>,
     list_scroll: UniformListScrollHandle,
     selected: Option<String>,
+    /// The sheet of the selected person.
+    sheet: Option<PersonSheet>,
+    /// The people shown, oldest first, and the position of the one shown now.
+    history: Vec<Handle>,
+    history_pos: usize,
+    /// The years and sourcing of the list rows drawn so far.
+    extras: HashMap<Handle, (String, Sourcing)>,
     section: Section,
     status: SharedString,
 }
@@ -83,9 +108,7 @@ impl Workspace {
         })
         .detach();
         cx.on_app_quit(|this, _| {
-            if let Some(tree) = this.tree.take() {
-                tree.close();
-            }
+            this.close_current();
             async {}
         })
         .detach();
@@ -94,8 +117,13 @@ impl Workspace {
             opening: None,
             filtered: Vec::new(),
             filter,
+            items: Vec::new(),
             list_scroll: UniformListScrollHandle::new(),
             selected: None,
+            sheet: None,
+            history: Vec::new(),
+            history_pos: 0,
+            extras: HashMap::new(),
             section: Section::Person,
             status: SharedString::default(),
         }
@@ -119,14 +147,116 @@ impl Workspace {
         self.selected.as_deref()
     }
 
-    /// Select a person of the list.
-    pub fn select(&mut self, handle: &str, cx: &mut Context<Self>) {
-        self.selected = Some(handle.to_owned());
-        cx.notify();
+    /// The selected person's sheet.
+    pub fn sheet(&self) -> Option<&PersonSheet> {
+        self.sheet.as_ref()
     }
 
-    /// Keep the rows whose name or ID contains `text` (lower case).
+    /// The list's rows, group headers included.
+    pub fn items(&self) -> &[ListItem] {
+        &self.items
+    }
+
+    /// Show a person's sheet, from the list or a link: it joins the history, after the current position.
+    pub fn select(&mut self, handle: &str, cx: &mut Context<Self>) {
+        if self.show(handle, cx) {
+            self.history.truncate(self.history_pos + 1);
+            if self.history.last().map(String::as_str) != Some(handle) {
+                self.history.push(handle.to_owned());
+            }
+            self.history_pos = self.history.len() - 1;
+        }
+    }
+
+    /// Show a person's sheet without touching the history; false when the tree has no such person.
+    fn show(&mut self, handle: &str, cx: &mut Context<Self>) -> bool {
+        let Some(tree) = &self.tree else {
+            return false;
+        };
+        let started = Instant::now();
+        let Some(sheet) = PersonSheet::build(&tree.db, handle) else {
+            return false;
+        };
+        log::debug!(
+            "sheet of {handle} built in {} ms",
+            started.elapsed().as_millis()
+        );
+        self.selected = Some(handle.to_owned());
+        self.sheet = Some(sheet);
+        if let Some(ix) = self.items.iter().position(
+            |item| matches!(item, ListItem::Person(i) if tree.people[*i].row.handle == handle),
+        ) {
+            self.list_scroll.scroll_to_item(ix, ScrollStrategy::Center);
+        }
+        cx.notify();
+        true
+    }
+
+    /// Whether Go > Back and Go > Forward have somewhere to go.
+    pub fn can_go(&self) -> (bool, bool) {
+        (
+            self.history_pos > 0,
+            self.history_pos + 1 < self.history.len(),
+        )
+    }
+
+    /// Go > Back.
+    pub fn go_back(&mut self, cx: &mut Context<Self>) {
+        if self.history_pos > 0 {
+            self.history_pos -= 1;
+            let handle = self.history[self.history_pos].clone();
+            self.show(&handle, cx);
+        }
+    }
+
+    /// Go > Forward.
+    pub fn go_forward(&mut self, cx: &mut Context<Self>) {
+        if self.history_pos + 1 < self.history.len() {
+            self.history_pos += 1;
+            let handle = self.history[self.history_pos].clone();
+            self.show(&handle, cx);
+        }
+    }
+
+    /// Go > Home: the home person's sheet.
+    pub fn go_home(&mut self, cx: &mut Context<Self>) {
+        let home = self
+            .tree
+            .as_ref()
+            .and_then(|tree| tree.db.get_default_handle());
+        if let Some(home) = home {
+            self.select(&home, cx);
+        }
+    }
+
+    /// Keep the rows whose name or ID contains `text` (lower case), under their surname groups.
     pub fn apply_filter(&mut self, text: &str) {
+        self.filter_rows(text);
+        self.items.clear();
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let mut start = 0;
+        while start < self.filtered.len() {
+            let surname = &tree.people[self.filtered[start]].row.surname;
+            let end = self.filtered[start..]
+                .iter()
+                .position(|&i| &tree.people[i].row.surname != surname)
+                .map_or(self.filtered.len(), |n| start + n);
+            self.items.push(ListItem::Group {
+                surname: surname.clone(),
+                count: end - start,
+            });
+            self.items.extend(
+                self.filtered[start..end]
+                    .iter()
+                    .map(|&i| ListItem::Person(i)),
+            );
+            start = end;
+        }
+    }
+
+    fn filter_rows(&mut self, text: &str) {
         let Some(tree) = &self.tree else {
             self.filtered.clear();
             return;
@@ -159,7 +289,7 @@ impl Workspace {
                     PromptLevel::Warning,
                     &error.title(),
                     Some(&error.message()),
-                    &[tr("Break lock").as_str(), gramps("Cancel").as_str()],
+                    &[tr("Break lock").as_str(), tr("Cancel").as_str()],
                     cx,
                 );
                 cx.spawn_in(window, async move |this, cx| {
@@ -184,27 +314,52 @@ impl Workspace {
 
     /// Replace the open tree.
     pub fn set_tree(&mut self, tree: Tree, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(old) = self.tree.take() {
-            old.close();
-        }
+        self.close_current();
         window.set_window_title(&format!("{} — Saga", tree.title));
         self.status =
             SharedString::from(tr("People: %d").replace("%d", &tree.people.len().to_string()));
-        self.selected = tree.people.first().map(|row| row.row.handle.clone());
+        let remembered = tree
+            .db
+            .get_metadata(ACTIVE_PERSON_KEY, serde_json::Value::Null)
+            .as_str()
+            .map(str::to_owned);
+        let start = remembered
+            .filter(|h| tree.db.has_handle(saga_db::dbconst::ObjKey::Person, h))
+            .or_else(|| tree.db.get_default_handle().filter(|h| !h.is_empty()))
+            .or_else(|| tree.people.first().map(|row| row.row.handle.clone()));
         self.tree = Some(tree);
         let text = self.filter.read(cx).value().to_lowercase();
         self.apply_filter(&text);
+        if let Some(start) = start {
+            self.select(&start, cx);
+        }
         app::set_menus(cx);
         cx.notify();
     }
 
-    /// File > Close.
-    pub fn close_tree(&mut self, cx: &mut Context<Self>) {
-        if let Some(tree) = self.tree.take() {
+    /// Remember the active person in the tree's metadata, then close the tree.
+    fn close_current(&mut self) {
+        if let Some(mut tree) = self.tree.take() {
+            if let Some(active) = &self.selected
+                && !tree.readonly
+            {
+                tree.db
+                    .set_metadata(ACTIVE_PERSON_KEY, serde_json::Value::from(active.as_str()));
+            }
             tree.close();
         }
+        self.items.clear();
         self.filtered.clear();
         self.selected = None;
+        self.sheet = None;
+        self.history.clear();
+        self.history_pos = 0;
+        self.extras.clear();
+    }
+
+    /// File > Close.
+    pub fn close_tree(&mut self, cx: &mut Context<Self>) {
+        self.close_current();
         self.status = SharedString::default();
         cx.notify();
     }
@@ -463,114 +618,261 @@ impl Workspace {
     }
 
     fn render_list(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let selected = self.selected.clone();
         div()
             .id("people")
             .role(Role::List)
             .aria_label(gramps("People"))
-            .w(px(340.))
+            .w(px(280.))
             .h_full()
             .flex()
             .flex_col()
-            .bg(rgb(theme::PANEL))
+            .bg(rgb(0xfbfbf9))
             .border_r_1()
             .border_color(rgb(theme::LINE))
-            .child(div().p_3().child(Input::new(&self.filter)))
             .child(
                 div()
-                    .px_3()
-                    .pb_2()
-                    .text_xs()
-                    .text_color(rgb(theme::MUTED))
-                    .child(tr("People: %d").replace("%d", &self.filtered.len().to_string())),
+                    .px_4()
+                    .pt_4()
+                    .pb_3()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(
+                        div()
+                            .flex()
+                            .justify_between()
+                            .items_baseline()
+                            .child(
+                                div()
+                                    .text_size(px(15.))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .text_color(rgb(theme::INK))
+                                    .child(gramps("People")),
+                            )
+                            .child(
+                                div()
+                                    .text_size(px(13.))
+                                    .text_color(rgb(theme::MUTED))
+                                    .child(self.filtered.len().to_string()),
+                            ),
+                    )
+                    .child(Input::new(&self.filter))
+                    .child(render_legend()),
             )
             .child(
                 uniform_list(
                     "people-list",
-                    self.filtered.len(),
+                    self.items.len(),
                     cx.processor(move |this, range: Range<usize>, _window, cx| {
-                        let Some(tree) = &this.tree else {
-                            return Vec::new();
-                        };
-                        range
-                            .map(|i| {
-                                let row = &tree.people[this.filtered[i]];
-                                let handle = row.row.handle.clone();
-                                let is_selected = selected.as_deref() == Some(handle.as_str());
-                                div()
-                                    .id(i)
-                                    .role(Role::ListItem)
-                                    .aria_label(format!("{} {}", row.label, row.row.gramps_id))
-                                    .h(px(ROW_HEIGHT))
-                                    .px_3()
-                                    .flex()
-                                    .items_center()
-                                    .gap_2()
-                                    .text_sm()
-                                    .cursor_pointer()
-                                    .when(is_selected, |d| d.bg(rgb(theme::ACCENT_TINT)))
-                                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                                    .on_click(
-                                        cx.listener(move |this, _, _, cx| this.select(&handle, cx)),
-                                    )
-                                    .child(
-                                        div()
-                                            .size(px(8.))
-                                            .rounded_full()
-                                            .bg(rgb(theme::gender_color(row.row.gender))),
-                                    )
-                                    .child(
-                                        div()
-                                            .flex_1()
-                                            .overflow_hidden()
-                                            .whitespace_nowrap()
-                                            .text_color(rgb(theme::INK))
-                                            .child(row.label.clone()),
-                                    )
-                                    .child(
-                                        div()
-                                            .text_xs()
-                                            .text_color(rgb(theme::MUTED))
-                                            .child(row.row.gramps_id.clone()),
-                                    )
-                            })
-                            .collect()
+                        this.render_rows(range, cx)
                     }),
                 )
                 .track_scroll(&self.list_scroll)
+                .px_2()
                 .flex_1(),
             )
     }
 
-    fn render_person(&self) -> impl IntoElement {
-        let person = self.tree.as_ref().and_then(|tree| {
-            let handle = self.selected.as_deref()?;
-            tree.people.iter().find(|row| row.row.handle == handle)
-        });
-        div()
-            .id("person")
-            .role(Role::Main)
-            .flex_1()
-            .h_full()
-            .p_8()
-            .when_some(person, |d, row| {
-                d.child(
+    /// The list rows in `range`; the years and sourcing of the people drawn are computed then, and kept.
+    fn render_rows(
+        &mut self,
+        range: Range<usize>,
+        cx: &mut Context<Self>,
+    ) -> Vec<gpui::AnyElement> {
+        let Some(tree) = &self.tree else {
+            return Vec::new();
+        };
+        let mut rows = Vec::with_capacity(range.len());
+        for ix in range {
+            let row = match &self.items[ix] {
+                ListItem::Group { surname, count } => {
+                    let surname = if surname.is_empty() {
+                        tr("(no surname)")
+                    } else {
+                        surname.clone()
+                    };
                     div()
-                        .font_family(fonts::TITLE)
-                        .text_2xl()
+                        .id(ix)
+                        .role(Role::Heading)
+                        .aria_label(format!("{surname}, {count}"))
+                        .h(px(ROW_HEIGHT))
+                        .px_2p5()
+                        .flex()
+                        .items_end()
+                        .pb_1()
+                        .text_size(px(11.))
                         .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(theme::INK))
-                        .child(format!("{} {}", row.row.given_name, row.row.surname)),
-                )
-                .child(
+                        .text_color(rgb(theme::MUTED))
+                        .child(format!("{} · {count}", surname.to_uppercase()))
+                        .into_any_element()
+                }
+                ListItem::Person(i) => {
+                    let row = &tree.people[*i];
+                    let handle = row.row.handle.clone();
+                    let (years, sourcing) = self
+                        .extras
+                        .entry(handle.clone())
+                        .or_insert_with(|| sheet::list_extras(&tree.db, &handle))
+                        .clone();
+                    let is_selected = self.selected.as_deref() == Some(handle.as_str());
+                    let given = if row.row.given_name.is_empty() {
+                        row.label.clone()
+                    } else {
+                        row.row.given_name.clone()
+                    };
                     div()
-                        .mt_1()
-                        .text_xs()
-                        .text_color(rgb(theme::ACCENT))
-                        .child(row.row.gramps_id.clone()),
-                )
+                        .id(ix)
+                        .role(Role::ListItem)
+                        .aria_label(format!(
+                            "{}, {years}, {}, {}",
+                            row.label,
+                            row.row.gramps_id,
+                            sheet_view::sourcing_label(sourcing)
+                        ))
+                        .h(px(ROW_HEIGHT))
+                        .px_2p5()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .rounded(px(9.))
+                        .text_size(px(14.))
+                        .cursor_pointer()
+                        .when(is_selected, |d| {
+                            d.bg(rgb(theme::ACCENT_TINT))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(rgb(0x0b4f49))
+                        })
+                        .when(!is_selected, |d| {
+                            d.text_color(rgb(theme::INK))
+                                .hover(|d| d.bg(rgb(theme::HOVER)))
+                        })
+                        .on_click(cx.listener(move |this, _, _, cx| this.select(&handle, cx)))
+                        .child(
+                            div()
+                                .size(px(8.))
+                                .flex_none()
+                                .rounded_full()
+                                .bg(rgb(sheet_view::sourcing_color(sourcing))),
+                        )
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .overflow_hidden()
+                                .whitespace_nowrap()
+                                .child(given),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .font_weight(FontWeight::NORMAL)
+                                .text_color(rgb(theme::MUTED))
+                                .child(years),
+                        )
+                        .into_any_element()
+                }
+            };
+            rows.push(row);
+        }
+        rows
+    }
+
+    fn render_person(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let (back, forward) = self.can_go();
+        let nav_button = |id: &'static str, label: String, glyph: &'static str, enabled: bool| {
+            div()
+                .id(id)
+                .role(Role::Button)
+                .aria_label(label)
+                .px_3()
+                .py_1()
+                .rounded(px(10.))
+                .border_1()
+                .border_color(rgb(0xd5dadf))
+                .bg(rgb(theme::PANEL))
+                .text_color(rgb(if enabled { theme::INK } else { theme::LINE }))
+                .when(enabled, |d| {
+                    d.cursor_pointer().hover(|d| d.bg(rgb(theme::HOVER)))
+                })
+                .child(glyph)
+        };
+        let title = self
+            .tree
+            .as_ref()
+            .map(|t| t.title.clone())
+            .unwrap_or_default();
+        let navigate = |handle: Handle| -> Navigate {
+            Box::new(cx.listener(move |this: &mut Self, _, _, cx| this.select(&handle, cx)))
+        };
+        let toolbar = div()
+            .h(px(56.))
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap_2()
+            .px_7()
+            .child(
+                nav_button("go-back", menu_label("_Back"), "‹", back)
+                    .on_click(cx.listener(|this, _, _, cx| this.go_back(cx))),
+            )
+            .child(
+                nav_button("go-forward", menu_label("_Forward"), "›", forward)
+                    .on_click(cx.listener(|this, _, _, cx| this.go_forward(cx))),
+            )
+            .child(div().flex_1())
+            .child(
+                div()
+                    .text_size(px(13.))
+                    .text_color(rgb(theme::MUTED))
+                    .child(title),
+            );
+        div()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .flex()
+            .flex_col()
+            .child(toolbar)
+            .child(match &self.sheet {
+                Some(sheet) => sheet_view::render(sheet, &navigate),
+                None => div()
+                    .flex_1()
+                    .p_8()
+                    .text_color(rgb(theme::MUTED))
+                    .child(tr("No person is selected."))
+                    .into_any_element(),
             })
     }
+}
+
+/// The legend of the list's dots: how well the civil status is sourced.
+fn render_legend() -> impl IntoElement {
+    let entry = |sourcing: Sourcing, label: String| {
+        div()
+            .flex()
+            .items_center()
+            .gap_1()
+            .child(
+                div()
+                    .size(px(8.))
+                    .rounded_full()
+                    .bg(rgb(sheet_view::sourcing_color(sourcing))),
+            )
+            .child(label)
+    };
+    div()
+        .flex()
+        .gap_3()
+        .text_size(px(12.))
+        .text_color(rgb(theme::MUTED))
+        .child(entry(Sourcing::Complete, tr("Complete")))
+        .child(entry(Sourcing::Partial, tr("Partial")))
+        .child(entry(Sourcing::None, tr("No source")))
+}
+
+/// A menu label from a Gramps msgid with a mnemonic: the translation without its underscore.
+pub fn menu_label(msgid: &str) -> String {
+    tr(msgid).replace('_', "")
 }
 
 /// The user's home directory, where New… proposes to save.
@@ -588,7 +890,7 @@ impl Render for Workspace {
                 .flex_1()
                 .overflow_hidden()
                 .child(self.render_list(cx))
-                .child(self.render_person())
+                .child(self.render_person(cx))
                 .into_any_element()
         } else {
             self.render_welcome(cx).into_any_element()

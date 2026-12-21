@@ -6,6 +6,26 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+#. Gramps: gramps/gui/views/navigationview.py
+msgid "_Back"
+msgstr "_Précédent"
+
+#. Gramps: gramps/gui/views/navigationview.py
+msgid "_Forward"
+msgstr "_Suivant"
+
+#. Gramps: gramps/gui/grampsgui.py
+msgid "_Go"
+msgstr "A_ller à"
+
+#. Gramps: gramps/gui/views/navigationview.py
+msgid "_Home"
+msgstr "S_ouche"
+
+#. Gramps: gramps/plugins/textreport/indivcomplete.py
+msgid "Associations"
+msgstr "Associations"
+
 #. Gramps: gramps/gui/dbman.py
 msgid "Break lock"
 msgstr "Enlever le verrou"
@@ -14,9 +34,20 @@ msgstr "Enlever le verrou"
 msgid "Break the lock on the '%s' database?"
 msgstr "Enlever le verrou sur la base de données « %s » ?"
 
+#. Gramps: gramps/gui/viewmanager.py
+msgid "Cancel"
+msgstr "Annuler"
+
 #. Gramps: gramps/gui/dbman.py
 msgid "Gramps believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database."
 msgstr "Gramps pense que cette base de données est déjà en cours d'édition. Vous ne pouvez pas l'éditer tant qu'elle est verrouillée. Si personne ne l'édite vous pouvez enlever le verrou en toute sécurité. Par contre, si quelqu'un d'autre que vous édite effectivement cette base de données et que vous enlevez le verrou, vous allez probablement la corrompre."
+
+#. Gramps: gramps/plugins/view/relview.py
+msgid "Parents"
+msgstr "Parents"
+
+msgid "(no surname)"
+msgstr "(sans nom)"
 
 msgid "A file with this name exists already"
 msgstr "Un fichier de ce nom existe déjà"
@@ -24,11 +55,29 @@ msgstr "Un fichier de ce nom existe déjà"
 msgid "About Saga"
 msgstr "À propos de Saga"
 
+msgid "Civil status"
+msgstr "État civil"
+
+msgid "Civil status complete and sourced"
+msgstr "État civil complet et sourcé"
+
+msgid "Civil status partly sourced"
+msgstr "État civil partiellement sourcé"
+
+msgid "Civil status without source"
+msgstr "État civil sans source"
+
 msgid "Clear Menu"
 msgstr "Effacer le menu"
 
 msgid "Close"
 msgstr "Fermer"
+
+msgid "complete"
+msgstr "complet"
+
+msgid "Complete"
+msgstr "Complet"
 
 msgid "Edit"
 msgstr "Édition"
@@ -57,6 +106,9 @@ msgstr "Logiciel libre sous licence publique générale GNU Affero, version 3. U
 msgid "Help"
 msgstr "Aide"
 
+msgid "home person"
+msgstr "personne de référence"
+
 msgid "Import and export"
 msgstr "Import et export"
 
@@ -66,11 +118,35 @@ msgstr "Importer…"
 msgid "Loading preferences…"
 msgstr "Chargement des préférences…"
 
+msgid "Names"
+msgstr "Noms"
+
 msgid "New Family Tree…"
 msgstr "Nouvel arbre familial…"
 
+msgid "No birth or death is recorded."
+msgstr "Aucune naissance ni aucun décès n'est enregistré."
+
+msgid "No family is recorded."
+msgstr "Aucune famille n'est enregistrée."
+
+msgid "No person is selected."
+msgstr "Aucune personne n'est sélectionnée."
+
 msgid "No recent family tree"
 msgstr "Aucun arbre familial récent"
+
+msgid "no source"
+msgstr "sans source"
+
+msgid "No source"
+msgstr "Sans source"
+
+msgid "No source: to be researched"
+msgstr "Aucune source : à rechercher"
+
+msgid "of"
+msgstr "de"
 
 msgid "OK"
 msgstr "OK"
@@ -87,14 +163,26 @@ msgstr "Ouverture de %s…"
 msgid "Open…"
 msgstr "Ouvrir…"
 
+msgid "Partial"
+msgstr "Partiel"
+
+msgid "partial"
+msgstr "partiel"
+
 msgid "People: %d"
 msgstr "Individus : %d"
 
 msgid "Person"
 msgstr "Individu"
 
+msgid "Photos and documents"
+msgstr "Photos et documents"
+
 msgid "Quit Saga"
 msgstr "Quitter Saga"
+
+msgid "Ready"
+msgstr "Prêt"
 
 msgid "Recent family trees"
 msgstr "Arbres familiaux récents"
@@ -108,6 +196,9 @@ msgstr "Recherche"
 msgid "Services"
 msgstr "Services"
 
+msgid "siblings:"
+msgstr "fratrie :"
+
 msgid "Starting…"
 msgstr "Démarrage…"
 
@@ -117,11 +208,11 @@ msgstr "Arbre"
 msgid "Undo"
 msgstr "Annuler"
 
+msgid "Union %d"
+msgstr "Union %d"
+
 msgid "Version %s · development"
 msgstr "Version %s · développement"
-
-msgid "Ready"
-msgstr "Prêt"
 
 msgid "View"
 msgstr "Présentation"
@@ -134,3 +225,7 @@ msgstr "Bienvenue dans Saga"
 
 msgid "Window"
 msgstr "Fenêtre"
+
+
+msgid "With:"
+msgstr "Avec :"

@@ -7,7 +7,10 @@
 pub mod app;
 pub mod fonts;
 pub mod i18n;
+pub mod libformatting;
 pub mod session;
+pub mod sheet;
+pub mod sheet_view;
 pub mod shell;
 pub mod splash;
 pub mod theme;

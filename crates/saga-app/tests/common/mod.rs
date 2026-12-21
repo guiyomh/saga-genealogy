@@ -48,3 +48,25 @@ pub fn example_saga(path: &Path) -> PathBuf {
     db.close().unwrap();
     path.to_owned()
 }
+
+/// `import_as_dict(EXAMPLE, User())`: Gramps' `data/tests/example.gramps` (2,128 people) in a database in memory, as Gramps' tests and the fixtures of `port/tools/oracle/` load it.
+pub fn example_db() -> DbGeneric {
+    let example =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/example.gramps");
+    let mut db = DbGeneric::new();
+    import_data(
+        &mut db,
+        &example.to_string_lossy(),
+        &ImportOptions::default(),
+    )
+    .expect("import example.gramps");
+    db
+}
+
+/// A fixture of `crates/saga-app/tests/data/`.
+pub fn fixture(name: &str) -> serde_json::Value {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/data")
+        .join(name);
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}

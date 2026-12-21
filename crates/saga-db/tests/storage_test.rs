@@ -229,7 +229,7 @@ fn iteration_reads_every_page() {
     assert_eq!(db.iter_people().count(), 2500);
 }
 
-/// `get_person_list_rows` (Saga's addition, `port/notes.md`, M7) gives the same rows as reading each person's JSON, in the same order, on every storage, after adds, an update and a removal.
+/// `get_person_list_rows` (Saga's addition, `port/notes.md`, M7) gives the same rows as reading each person's JSON, on every storage, after adds, an update and a removal.
 #[test]
 fn person_list_rows_match_the_json() {
     use saga_db::storage::PersonListRow;
@@ -273,18 +273,59 @@ fn person_list_rows_match_the_json() {
         db.remove_person(&handles[1], &mut trans);
         db.transaction_commit(&mut trans).unwrap();
 
-        let expected: Vec<PersonListRow> = db
+        let mut expected: Vec<PersonListRow> = db
             .iter_raw_data(ObjKey::Person)
             .map(|(handle, data)| PersonListRow::from_data(&handle, &data))
             .collect();
-        let rows = db.get_person_list_rows();
+        expected.sort_by(|a, b| a.handle.cmp(&b.handle));
+        let mut rows = db.get_person_list_rows();
+        rows.sort_by(|a, b| a.handle.cmp(&b.handle));
         assert_eq!(rows, expected);
         assert_eq!(rows.len(), 3);
-        assert_eq!(rows[0].surname, "Delorme");
-        assert_eq!(rows[0].given_name, "Augustin");
-        assert_eq!(rows[0].gender, 3);
-        assert!(rows[0].gramps_id.starts_with('I'));
-        assert_eq!(rows[1].surname, "");
-        assert_eq!(rows[2].given_name, "Marie-Anne");
+        let row = |handle: &str| rows.iter().find(|r| r.handle == handle).unwrap();
+        assert_eq!(row(&handles[0]).surname, "Delorme");
+        assert_eq!(row(&handles[0]).given_name, "Augustin");
+        assert_eq!(row(&handles[0]).gender, 3);
+        assert!(row(&handles[0]).gramps_id.starts_with('I'));
+        assert_eq!(row(&handles[2]).surname, "");
+        assert_eq!(row(&handles[3]).given_name, "Marie-Anne");
     }
+}
+
+/// The query plan of a statement, as `EXPLAIN QUERY PLAN` gives it.
+fn query_plan(path: &Path, sql: &str) -> String {
+    let conn = rusqlite::Connection::open(path).unwrap();
+    let mut stmt = conn.prepare(&format!("EXPLAIN QUERY PLAN {sql}")).unwrap();
+    let details = stmt
+        .query_map([], |row| row.get::<_, String>(3))
+        .unwrap()
+        .collect::<rusqlite::Result<Vec<_>>>()
+        .unwrap();
+    details.join("\n")
+}
+
+/// The person list reads Saga's covering index `person_list`, not the `person` table and its JSON (`port/notes.md`, M7); a tree written before the index gets it when it is opened for writing, not when it is read.
+#[test]
+fn person_list_reads_its_covering_index() {
+    const LIST: &str = "SELECT handle, gramps_id, surname, given_name, gender FROM person";
+    let dir = TempDir::new("listindex");
+    let path = dir.file("list.saga");
+    drop(SqliteStorage::create(&path).unwrap());
+    assert_eq!(
+        query_plan(&path, LIST),
+        "SCAN person USING COVERING INDEX person_list"
+    );
+
+    rusqlite::Connection::open(&path)
+        .unwrap()
+        .execute_batch("DROP INDEX person_list;")
+        .unwrap();
+    assert_eq!(query_plan(&path, LIST), "SCAN person");
+    drop(SqliteStorage::open(&path, true).unwrap());
+    assert_eq!(query_plan(&path, LIST), "SCAN person");
+    drop(SqliteStorage::open(&path, false).unwrap());
+    assert_eq!(
+        query_plan(&path, LIST),
+        "SCAN person USING COVERING INDEX person_list"
+    );
 }

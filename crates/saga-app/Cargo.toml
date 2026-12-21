@@ -25,6 +25,8 @@ saga-calc = { path = "../saga-calc" }
 saga-db = { path = "../saga-db" }
 saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
+saga-date = { path = "../saga-date" }
+serde_json = { version = "1", features = ["preserve_order"] }
 
 # GPUI draws through Wayland or X11 on Linux; `gpui_platform` enables neither by default.
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -33,3 +35,8 @@ gpui_platform = { version = "=0.3.0", features = ["font-kit", "wayland", "x11"] 
 [dev-dependencies]
 gpui = { version = "=0.3.0", features = ["test-support"] }
 saga-xml = { path = "../saga-xml" }
+
+# The macOS platform must be created on the main thread, which libtest's threads are not: this test has its own `main`.
+[[test]]
+name = "fonts_test"
+harness = false

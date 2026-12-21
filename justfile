@@ -110,6 +110,7 @@ oracle:
     python3 -I port/tools/oracle/xml_fixture.py
     python3 -I port/tools/oracle/gedcom_fixture.py
     python3 -I port/tools/oracle/cli_fixture.py
+    python3 -I port/tools/oracle/formatting_fixture.py
 
 # Make the oracle's Python environment, with PyICU built on Homebrew's ICU: Gramps sorts with ICU when it is installed, and the sorting fixtures are recorded so.
 oracle-venv:

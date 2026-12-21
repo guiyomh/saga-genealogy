@@ -127,7 +127,7 @@ pub trait Storage: fmt::Debug {
     /// `get_surname_list`: `SELECT DISTINCT surname FROM person ORDER BY surname`.
     fn get_surname_list(&self) -> Vec<String>;
 
-    /// The person list rows, in table order (rowid order, as `iter_raw_data`).
+    /// The person list rows, in no set order: the SQLite storage reads them from its covering index `person_list`.
     fn get_person_list_rows(&self) -> Vec<PersonListRow>;
 
     /// `get_gender_stats`, in row order.

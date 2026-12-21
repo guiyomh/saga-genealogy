@@ -39,6 +39,9 @@ fn tr(msgid: &str) -> String {
 /// Saga's format version, written in new trees and the newest this version reads.
 pub const FORMAT_VERSION: i64 = 1;
 
+/// Saga's covering index of the person list (`Storage::get_person_list_rows`): the list reads it instead of the `person` table, whose rows carry each person's JSON. Not in Gramps' schema (`port/notes.md`, M7). Created with the schema, and added when a tree written before it is opened for writing.
+const PERSON_LIST_INDEX: &str = "CREATE INDEX IF NOT EXISTS person_list ON person(surname, given_name, gramps_id, gender, handle);";
+
 /// The oldest format version this version reads.
 pub const MIN_FORMAT_VERSION: i64 = 1;
 
@@ -169,6 +172,12 @@ impl SqliteStorage {
                 FORMAT_VERSION,
             )));
         }
+        if !readonly {
+            storage
+                .conn()
+                .and_then(|conn| conn.execute_batch(PERSON_LIST_INDEX))
+                .map_err(storage_error)?;
+        }
         Ok(storage)
     }
 
@@ -258,6 +267,8 @@ CREATE INDEX note_gramps_id ON note(gramps_id);
 CREATE INDEX reference_obj_handle ON reference(obj_handle);
 ",
         );
+        sql.push_str(PERSON_LIST_INDEX);
+        sql.push('\n');
         sql.push_str(&format!(
             "INSERT INTO metadata (setting, json_data) VALUES ('{FORMAT_KEY}', '{FORMAT_VERSION}');\nCOMMIT;"
         ));
@@ -649,7 +660,7 @@ impl Storage for SqliteStorage {
     fn get_person_list_rows(&self) -> Vec<PersonListRow> {
         let result = self.conn().and_then(|conn| {
             let mut stmt = conn.prepare_cached(
-                "SELECT handle, gramps_id, surname, given_name, gender FROM person ORDER BY rowid",
+                "SELECT handle, gramps_id, surname, given_name, gender FROM person",
             )?;
             let rows = stmt.query_map([], |row| {
                 Ok(PersonListRow {
