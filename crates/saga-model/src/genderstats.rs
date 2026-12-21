@@ -1,17 +1,19 @@
 //! Port of gramps/gen/lib/genderstats.py
 //!
-//! `count_person` and `uncount_person` read a `Person`, which is ported in a later wave; they wait for it. The gender codes are those of `Person`.
+//! The gender codes are those of `Person`.
 
 use indexmap::IndexMap;
 
+use crate::person::Person;
+
 /// `Person.FEMALE`.
-pub const FEMALE: i64 = 0;
+pub const FEMALE: i64 = Person::FEMALE;
 /// `Person.MALE`.
-pub const MALE: i64 = 1;
+pub const MALE: i64 = Person::MALE;
 /// `Person.UNKNOWN`.
-pub const UNKNOWN: i64 = 2;
+pub const UNKNOWN: i64 = Person::UNKNOWN;
 /// `Person.OTHER`.
-pub const OTHER: i64 = 3;
+pub const OTHER: i64 = Person::OTHER;
 
 /// The (male, female, unknown) counts of one first name.
 pub type NameCounts = (i64, i64, i64);
@@ -20,6 +22,11 @@ pub type NameCounts = (i64, i64, i64);
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct GenderStats {
     pub stats: IndexMap<String, NameCounts>,
+}
+
+/// `_get_key`: the key of the person's primary given name.
+pub fn get_key(person: &Person) -> String {
+    get_key_from_name(&person.primary_name.first_name)
 }
 
 /// `_get_key_from_name`: the first word of the name (split on a single space), without question marks.
@@ -58,6 +65,23 @@ impl GenderStats {
             return;
         }
         self.set_stats(&keyname, gender, false);
+    }
+
+    /// `count_person`: count the person under its gender (or remove it, with `undo`). Nothing for `None` or a person without a given name key.
+    pub fn count_person(&mut self, person: Option<&Person>, undo: bool) {
+        let Some(person) = person else {
+            return;
+        };
+        let keyname = get_key(person);
+        if keyname.is_empty() {
+            return;
+        }
+        self.set_stats(&keyname, person.get_gender(), undo);
+    }
+
+    /// `uncount_person`.
+    pub fn uncount_person(&mut self, person: Option<&Person>) {
+        self.count_person(person, true);
     }
 
     /// `_set_stats`: add one (or remove one, with `undo`, never below zero) to the count of `gender`; a gender outside the four codes changes nothing but still records the key.

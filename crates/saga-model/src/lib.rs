@@ -38,6 +38,7 @@ pub mod nametype;
 pub mod note;
 pub mod notebase;
 pub mod notetype;
+pub mod person;
 pub mod personref;
 pub mod placebase;
 pub mod placename;

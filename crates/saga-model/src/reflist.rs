@@ -43,6 +43,16 @@ pub fn replace_references<T: SecondaryObject + RefBase + Clone>(
     old_handle: &str,
     new_handle: &str,
 ) {
+    replace_references_with(list, old_handle, new_handle, |_| {});
+}
+
+/// [`replace_references`], calling `on_remove` with the position of each reference it drops, as `Person._replace_handle_reference` shifts its birth and death indexes there.
+pub fn replace_references_with<T: SecondaryObject + RefBase + Clone>(
+    list: &mut Vec<T>,
+    old_handle: &str,
+    new_handle: &str,
+    mut on_remove: impl FnMut(usize),
+) {
     let mut refs_list: Vec<Option<Handle>> = list.iter().map(|r| r.reference().cloned()).collect();
     let mut new_ref = refs_list
         .iter()
@@ -80,6 +90,7 @@ pub fn replace_references<T: SecondaryObject + RefBase + Clone>(
         }
         let removed = list.remove(idx);
         refs_list.remove(idx);
+        on_remove(idx);
         if let NewRef::InList(i) = holder {
             if *i == idx {
                 *holder = NewRef::Detached(removed);
