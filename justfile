@@ -54,9 +54,11 @@ oracle:
     python3 port/tools/oracle/datehandler_fixture.py
     python3 port/tools/oracle/date_test_tables.py en_US
     python3 port/tools/oracle/date_lang_fixture.py ca ca_ES
+    python3 port/tools/oracle/date_lang_fixture.py el el_GR
     python3 port/tools/oracle/date_lang_fixture.py es es_ES
     python3 port/tools/oracle/date_lang_fixture.py fr fr_FR
     python3 port/tools/oracle/date_lang_fixture.py it it_IT
+    python3 port/tools/oracle/date_lang_fixture.py lt lt_LT
     python3 port/tools/oracle/date_lang_fixture.py pt_BR pt_BR pt
     python3 port/tools/oracle/date_lang_fixture.py pt_PT pt_PT pt
     python3 port/tools/oracle/grampstype_fixture.py
