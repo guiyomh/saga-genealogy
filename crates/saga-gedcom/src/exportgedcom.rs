@@ -41,6 +41,7 @@ use crate::libgedcom::tables::{
     PERSONALCONSTANTEVENTS,
 };
 use crate::mimetypes::splitext;
+use crate::options::GedcomOptions;
 use crate::place::conv_lat_lon;
 use crate::tr;
 use saga_db::file::{FileEnv, media_path_full};
@@ -221,6 +222,8 @@ pub struct GedcomWriter<'a> {
     pd: PlaceDisplay,
     /// `glocale.language[0]`: Gramps' interface language.
     pub language: String,
+    /// Saga: write the witnesses of each event (`GedcomOptions::witnesses`). `false` behaves as Gramps.
+    pub witnesses: bool,
 }
 
 impl<'a> GedcomWriter<'a> {
@@ -232,6 +235,7 @@ impl<'a> GedcomWriter<'a> {
             adop_written: false,
             pd: PlaceDisplay::default(),
             language: "en".to_owned(),
+            witnesses: false,
         }
     }
 
@@ -974,7 +978,41 @@ impl<'a> GedcomWriter<'a> {
         if let Some(place) = place {
             self.photos(&place.media_list, 2);
         }
+        if self.witnesses {
+            self.event_witnesses(event);
+        }
         Ok(())
+    }
+
+    /// Saga: the people with a role in the event other than its own (a witness, a godfather…), as `ASSO` under the event, with the role as `RELA`: what Geneanet writes and Saga reads back (`libgedcom/witnesses.rs`). Gramps writes no event of a non-primary role. A deviation recorded in `port/notes.md`, M4.
+    fn event_witnesses(&mut self, event: &Event) {
+        let Some(handle) = event.handle.as_deref() else {
+            return;
+        };
+        for (_, person_handle) in self.dbase.find_backlink_handles(handle, Some(&["Person"])) {
+            let Some(person) = self.get::<Person>(&person_handle) else {
+                continue;
+            };
+            let Some(gid) = person.gramps_id.clone() else {
+                continue;
+            };
+            for event_ref in &person.event_ref_list {
+                let role = event_ref.get_role();
+                if event_ref.r#ref.as_deref() != Some(handle)
+                    || role.value() == EventRoleType::PRIMARY
+                    || role.value() == EventRoleType::FAMILY
+                {
+                    continue;
+                }
+                self.w(2, "ASSO", &format!("@{gid}@"));
+                let rela = if role.is_custom() {
+                    role.custom_string().to_owned()
+                } else {
+                    role.xml_str()
+                };
+                self.w(3, "RELA", &rela);
+            }
+        }
     }
 
     /// `write_ord`.
@@ -1283,8 +1321,19 @@ pub struct ExportOutcome {
 }
 
 /// `export_data(database, filename, user)`.
+/// [`export_data_with`] with the default options, which write the witnesses Gramps leaves out.
 pub fn export_data(database: &DbGeneric, filename: &str) -> ExportOutcome {
+    export_data_with(database, filename, GedcomOptions::default())
+}
+
+/// `export_data(database, filename, user, option_box)`.
+pub fn export_data_with(
+    database: &DbGeneric,
+    filename: &str,
+    options: GedcomOptions,
+) -> ExportOutcome {
     let mut writer = GedcomWriter::new(database);
+    writer.witnesses = options.witnesses;
     match writer.write_gedcom_file(filename) {
         Ok(text) => match std::fs::write(filename, text) {
             Ok(()) => ExportOutcome {

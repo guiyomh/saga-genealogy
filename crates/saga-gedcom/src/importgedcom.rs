@@ -20,25 +20,7 @@ pub struct ImportOutcome {
     pub notify_error: Vec<(String, String)>,
 }
 
-/// What Saga reads beyond Gramps.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct GedcomOptions {
-    /// Read the witnesses written as associations (`ASSO` under an event, `ASSO` with `TYPE FAM`), which Gramps drops; see `libgedcom/witnesses.rs`.
-    pub witnesses: bool,
-}
-
-impl Default for GedcomOptions {
-    fn default() -> Self {
-        GedcomOptions { witnesses: true }
-    }
-}
-
-impl GedcomOptions {
-    /// Exactly what Gramps does, for the oracle tests.
-    pub fn gramps() -> Self {
-        GedcomOptions { witnesses: false }
-    }
-}
+pub use crate::options::GedcomOptions;
 
 /// [`import_data_with`] with the default options, which keep the witnesses Gramps drops.
 pub fn import_data(database: &mut DbGeneric, filename: &str) -> ImportOutcome {

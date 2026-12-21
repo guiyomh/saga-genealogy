@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 use saga_db::{DbGeneric, id};
+use saga_gedcom::exportgedcom::export_data_with;
 use saga_gedcom::importgedcom::{GedcomOptions, ImportOutcome, import_data_with};
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
@@ -12,6 +13,10 @@ use saga_model::refbase::RefBase;
 
 fn import(options: GedcomOptions) -> (DbGeneric, ImportOutcome) {
     let file = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/witnesses/witnesses.ged");
+    import_file(&file, options)
+}
+
+fn import_file(file: &std::path::Path, options: GedcomOptions) -> (DbGeneric, ImportOutcome) {
     id::set_det_id(true);
     let mut db = DbGeneric::new();
     let outcome = import_data_with(&mut db, &file.to_string_lossy(), options);
@@ -93,4 +98,42 @@ fn gramps_mode_drops_witnesses() {
         errors.contains("Tag recognized but not supported"),
         "{errors}"
     );
+}
+
+/// The database exported to a temporary file, and that file's text.
+fn export(db: &DbGeneric, options: GedcomOptions, name: &str) -> (PathBuf, String) {
+    let dir = std::env::temp_dir().join(format!("saga-witnesses-{}-{name}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("temp dir");
+    let target = dir.join("export.ged");
+    let outcome = export_data_with(db, &target.to_string_lossy(), options);
+    assert!(outcome.ok, "{:?}", outcome.errors);
+    let text = std::fs::read_to_string(&target).expect("export");
+    (target, text)
+}
+
+#[test]
+fn witnesses_survive_export_and_import() {
+    let (db, _) = import(GedcomOptions::default());
+    let (target, text) = export(&db, GedcomOptions::default(), "saga");
+    assert!(text.contains("2 ASSO @"), "{text}");
+    assert!(text.contains("3 RELA Godfather"), "{text}");
+    let (again, outcome) = import_file(&target, GedcomOptions::default());
+    let _ = std::fs::remove_dir_all(target.parent().expect("dir"));
+    for name in ["Gamma", "Delta"] {
+        assert_eq!(
+            witness_of(&again, &person(&again, name)),
+            witness_of(&db, &person(&db, name)),
+            "{name}"
+        );
+    }
+    let errors = outcome.report.expect("report").errors;
+    assert!(!errors.contains("not supported"), "{errors}");
+}
+
+#[test]
+fn gramps_mode_writes_no_witness() {
+    let (db, _) = import(GedcomOptions::default());
+    let (target, text) = export(&db, GedcomOptions::gramps(), "gramps");
+    let _ = std::fs::remove_dir_all(target.parent().expect("dir"));
+    assert!(!text.contains("ASSO"), "{text}");
 }

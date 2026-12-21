@@ -17,6 +17,7 @@ pub mod libmixin;
 pub mod location;
 pub mod mimetypes;
 mod mimetypes_data;
+pub mod options;
 pub mod place;
 pub mod pyconv;
 

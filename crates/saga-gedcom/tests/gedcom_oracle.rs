@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use saga_db::dump::dump;
 use saga_db::{DbGeneric, clock, id};
-use saga_gedcom::exportgedcom::export_data;
+use saga_gedcom::exportgedcom::export_data_with;
 use saga_gedcom::importgedcom::{GedcomOptions, import_data_with};
 use serde_json::Value;
 
@@ -92,7 +92,7 @@ fn export_text(db: &DbGeneric, name: &str) -> String {
     std::fs::create_dir_all(&dir).expect("temp dir");
     let target = dir.join("export.ged");
     let target_str = target.to_string_lossy().into_owned();
-    let outcome = export_data(db, &target_str);
+    let outcome = export_data_with(db, &target_str, GedcomOptions::gramps());
     assert!(outcome.ok, "{name}: export failed: {:?}", outcome.errors);
     let text = std::fs::read_to_string(&target).expect("export");
     let _ = std::fs::remove_dir_all(&dir);
