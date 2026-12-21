@@ -11,11 +11,13 @@ use saga_i18n::{Catalogue, Translation};
 use serde_json::{Value, json};
 
 /// (catalogue code, locale, recorded cases).
-const LANGUAGES: [(&str, &str, &str); 8] = [
+const LANGUAGES: [(&str, &str, &str); 10] = [
     ("ca", "ca_ES", include_str!("data/date_ca_oracle.jsonl")),
     ("el", "el_GR", include_str!("data/date_el_oracle.jsonl")),
     ("es", "es_ES", include_str!("data/date_es_oracle.jsonl")),
+    ("fi", "fi_FI", include_str!("data/date_fi_oracle.jsonl")),
     ("fr", "fr_FR", include_str!("data/date_fr_oracle.jsonl")),
+    ("hu", "hu_HU", include_str!("data/date_hu_oracle.jsonl")),
     ("it", "it_IT", include_str!("data/date_it_oracle.jsonl")),
     ("lt", "lt_LT", include_str!("data/date_lt_oracle.jsonl")),
     (
