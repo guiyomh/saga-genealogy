@@ -240,7 +240,7 @@ impl GedcomParser {
         }
         let enc = stage_one.get_encoding();
         let reader = Reader::new(ReaderKind::for_encoding(&enc), data);
-        let fullpath = crate::file::abs_norm(Path::new(filename));
+        let fullpath = std::path::PathBuf::from(saga_db::file::abspath(filename));
         let geddir = fullpath
             .parent()
             .map(|p| p.to_string_lossy().into_owned())
@@ -623,7 +623,12 @@ impl GedcomParser {
         if Path::new(&other).is_file() {
             return (true, other);
         }
-        let mpath = crate::file::media_path(&self.dbase);
+        // An invalid variable in the media path raises in Gramps; Saga looks no further.
+        let Ok(mpath) =
+            saga_db::file::media_path(&self.dbase, None, &saga_db::file::FileEnv::from_process())
+        else {
+            return (false, fullname);
+        };
         if Path::new(&join(&mpath, &fullname)).is_file() {
             return (true, fullname);
         }

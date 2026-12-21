@@ -92,7 +92,11 @@ fn export_text(db: &DbGeneric, name: &str) -> String {
     assert!(outcome.ok, "{name}: export failed: {:?}", outcome.errors);
     let text = std::fs::read_to_string(&target).expect("export");
     let _ = std::fs::remove_dir_all(&dir);
-    let media = format!("{}/", saga_gedcom::file::media_path(db));
+    let media = format!(
+        "{}/",
+        saga_db::file::media_path(db, None, &saga_db::file::FileEnv::from_process())
+            .expect("media path")
+    );
     text.replace(&target_str, "$OUT").replace(&media, "$MEDIA/")
 }
 

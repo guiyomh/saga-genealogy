@@ -65,8 +65,8 @@ pub fn media_type(text: &str) -> SourceMediaType {
 
 /// The mime type of a media path: `mimetypes.guess_type`, else the form.
 pub fn mime_type_of(path: &str, form: &str) -> String {
-    let full_path = crate::file::abs_norm(std::path::Path::new(path));
-    if let Some(value) = crate::mimetypes::guess_type(&full_path.to_string_lossy()) {
+    let full_path = saga_db::file::abspath(path);
+    if let Some(value) = crate::mimetypes::guess_type(&full_path) {
         value.to_owned()
     } else if form.contains('/') {
         form.to_owned()

@@ -35,7 +35,6 @@ use saga_model::src::Source;
 use saga_model::urltype::UrlType;
 
 use crate::displayplace::PlaceDisplay;
-use crate::file::media_path_full;
 use crate::libgedcom::stageone::make_gedcom_date;
 use crate::libgedcom::tables::{
     FAMILYCONSTANTATTRIBUTES, FAMILYCONSTANTEVENTS, MONTH, PERSONALCONSTANTATTRIBUTES,
@@ -44,6 +43,7 @@ use crate::libgedcom::tables::{
 use crate::mimetypes::splitext;
 use crate::place::conv_lat_lon;
 use crate::tr;
+use saga_db::file::{FileEnv, media_path_full};
 
 /// `gramps.version.VERSION`.
 pub const VERSION: &str = "6.0.8";
@@ -1191,7 +1191,9 @@ impl<'a> GedcomWriter<'a> {
         self.w(0, &format!("@{gid}@"), "OBJE");
         let ext = splitext(&media.path).1;
         let form: String = ext.chars().skip(1).collect();
-        let path = media_path_full(self.dbase, &media.path);
+        // An invalid variable in the media path raises in Gramps; Saga writes the path as stored.
+        let path = media_path_full(self.dbase, &media.path, None, &FileEnv::from_process())
+            .unwrap_or_else(|_| media.path.clone());
         self.writeln(1, "FILE", &path, 255);
         if !form.is_empty() {
             self.w(2, "FORM", &form);

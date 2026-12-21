@@ -6,7 +6,6 @@
 
 pub mod displayplace;
 pub mod exportgedcom;
-pub mod file;
 mod htmlentities;
 pub mod importgedcom;
 pub mod importgeneweb;
