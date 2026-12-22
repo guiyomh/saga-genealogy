@@ -8383,6 +8383,14 @@ msgstr "合併文庫"
 msgid "Merge Source"
 msgstr "合併來源"
 
+#: ../gramps/gen/plug/_options.py:406
+#: ../gramps/plugins/textreport/recordsreport.py:183
+#, python-format
+msgid ""
+"Option '%(opt_name)s' is present in %(file)s\n"
+"  but is not known to the module.  Ignoring..."
+msgstr ""
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -8426,10 +8434,476 @@ msgstr "合併來源"
 msgid "Could not create %s"
 msgstr "無法建立 %s"
 
+#: ../gramps/gen/plug/docgen/graphdoc.py:70
+#: ../gramps/gen/plug/docgen/treedoc.py:85
+#: ../gramps/gen/plug/docgen/treedoc.py:93
+#: ../gramps/gen/plug/report/stdoptions.py:63
+#: ../gramps/gen/plug/report/stdoptions.py:79
+#: ../gramps/gen/plug/report/stdoptions.py:94
+#: ../gramps/gen/plug/report/stdoptions.py:290
+#: ../gramps/gen/plug/report/stdoptions.py:297
+#: ../gramps/gen/plug/report/stdoptions.py:411
+#: ../gramps/plugins/importer/importprogen.glade:415
+#: ../gramps/plugins/webreport/webcal.py:530
+msgid "Default"
+msgstr "預設"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:71
+msgid "PostScript / Helvetica"
+msgstr "PostScript / Helvetica"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:72
+msgid "TrueType / FreeSans"
+msgstr "TrueType / FreeSans"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:76
+#: ../gramps/plugins/view/pedigreeview.py:2265
+#, fuzzy
+msgid "Vertical (↓)"
+msgstr "垂直的"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:77
+#: ../gramps/plugins/view/pedigreeview.py:2266
+#, fuzzy
+msgid "Vertical (↑)"
+msgstr "垂直的"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:78
+#: ../gramps/plugins/view/pedigreeview.py:2267
+#, fuzzy
+msgid "Horizontal (→)"
+msgstr "水平(從左到右)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:79
+#: ../gramps/plugins/view/pedigreeview.py:2268
+#, fuzzy
+msgid "Horizontal (←)"
+msgstr "水平(從左到右)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:85
+msgid "Bottom, left"
+msgstr "底部，左邊"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:86
+msgid "Bottom, right"
+msgstr "底部，右邊"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:87
+msgid "Top, left"
+msgstr "頂部，左邊"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:88
+msgid "Top, Right"
+msgstr "頂部，右邊"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:89
+msgid "Right, bottom"
+msgstr "右，下"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:90
+msgid "Right, top"
+msgstr "右邊，頂部"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:91
+msgid "Left, bottom"
+msgstr "左，下"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:92
+msgid "Left, top"
+msgstr "左邊，頂部"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:96
+#, fuzzy
+msgid "Compress to minimal size"
+msgstr "最小尺寸"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:97
+msgid "Fill the given area"
+msgstr "填寫指定區域"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:98
+msgid "Expand uniformly"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:101
+#: ../gramps/gen/plug/docgen/treedoc.py:117
+#: ../gramps/gui/glade/styleeditor.glade:1406
+msgid "Bottom"
+msgstr "底部"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:101
+#: ../gramps/gen/plug/docgen/treedoc.py:117
+#: ../gramps/gui/glade/styleeditor.glade:1391
+msgid "Top"
+msgstr "頂部"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:104
+#, fuzzy
+msgid "Straight"
+msgstr "向上"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:106
+msgid "Curved"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:109
+msgid "Orthogonal"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:158
+msgid "Graphviz Layout"
+msgstr "Graphviz 排版"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:160
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Font family"
+msgstr "字型字形"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:165
+msgid ""
+"Choose the font family. If international characters don't show, use FreeSans "
+"font. FreeSans is available from: http://www.nongnu.org/freefont/"
+msgstr ""
+"選擇字型家族，如果國際符號無法顯示，使用FreeSans字型. FreSans 可從 http://"
+"www.nongnu.org/freefont/ 獲取"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:173
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Font size"
+msgstr "字型大小"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:174
+msgid "The font size, in points."
+msgstr "字型尺寸,點數。"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:177
+msgid "Graph Direction"
+msgstr "圖形走向"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:181
+msgid "Whether graph goes from top to bottom or left to right."
+msgstr "圖形是否從頂部到底部或者自左向右。"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:185
+msgid "Number of Horizontal Pages"
+msgstr "水平頁面數量"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:188
+msgid ""
+"Graphviz can create very large graphs by spreading the graph across a "
+"rectangular array of pages. This controls the number pages in the array "
+"horizontally. Only valid for dot and pdf via Ghostscript."
+msgstr ""
+"Graphviz 可以通過擴展矩形頁面組建立非常大影象. 這控制水平組的數字頁面. 僅僅對"
+"Ghostscript 的dot和pdf檔案有效。"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:197
+msgid "Number of Vertical Pages"
+msgstr "垂直頁面數量"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:200
+msgid ""
+"Graphviz can create very large graphs by spreading the graph across a "
+"rectangular array of pages. This controls the number pages in the array "
+"vertically. Only valid for dot and pdf via Ghostscript."
+msgstr ""
+"Graphviz 可以通過延展頁面的矩形陣列建立非常大的影象，這控制在垂直方向上的數字"
+"頁面。僅僅對Ghostscript的dot和Pdf有效。"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:209
+msgid "Paging Direction"
+msgstr "頁面方向"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:214
+msgid ""
+"The order in which the graph pages are output. This option only applies if "
+"the horizontal pages or vertical pages are greater than 1."
+msgstr ""
+"影象頁面輸出的順序被輸出。這個選項僅僅適用於水平或者垂直頁面大於 1 的時候。"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:221
+#, fuzzy
+msgid "Connecting lines"
+msgstr "生成家庭線"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:224
+msgid "How the lines between objects will be drawn."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:227
+#, fuzzy
+msgid "Alternate line attachment"
+msgstr "曾用名"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:228
+#, fuzzy
+msgid "Whether lines attach to nodes differently"
+msgstr "是否連結資料到網頁報告"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:244
+msgid "Graphviz Options"
+msgstr "Graphviz 選項"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:247
+msgid "Aspect ratio"
+msgstr "寬高比"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:251
+msgid ""
+"Affects node spacing and scaling of the graph.\n"
+"If the graph is smaller than the print area:\n"
+"  Compress will not change the node spacing. \n"
+"  Fill will increase the node spacing to fit the print area in both width "
+"and height.\n"
+"  Expand will increase the node spacing uniformly to preserve the aspect "
+"ratio.\n"
+"If the graph is larger than the print area:\n"
+"  Compress will shrink the graph to achieve tight packing at the expense of "
+"symmetry.\n"
+"  Fill will shrink the graph to fit the print area after first increasing "
+"the node spacing.\n"
+"  Expand will shrink the graph uniformly to fit the print area."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:268
+msgid "DPI"
+msgstr "DPI"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:271
+#, fuzzy
+msgid ""
+"Dots per inch.  When creating images such as .gif or .png files for the web, "
+"try numbers such as 100 or 300 DPI.  PostScript and PDF files always use 72 "
+"DPI."
+msgstr ""
+"每英寸的點數。當為網頁建立一個 .gif 或者 .png影象檔案時，嘗試100或者300DPI。"
+"當建立postscript 或者PDF檔案時，使用72 DPI."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:280
+msgid "Node spacing"
+msgstr "節點間距"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:283
+msgid ""
+"The minimum amount of free space, in inches, between individual nodes.  For "
+"vertical graphs, this corresponds to spacing between columns.  For "
+"horizontal graphs, this corresponds to spacing between rows."
+msgstr ""
+"節點之間最小的英寸距離，對於垂直圖表，是指相應的欄之間的距離。對於水平影象，"
+"是指相應的列之間的距離。"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:292
+msgid "Rank spacing"
+msgstr "階層間距"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:295
+msgid ""
+"The minimum amount of free space, in inches, between ranks.  For vertical "
+"graphs, this corresponds to spacing between rows.  For horizontal graphs, "
+"this corresponds to spacing between columns."
+msgstr ""
+"等級之間的最小間隔，以英寸為單位。分別對應為垂直圖表的行距，以及水平圖表的列"
+"距。"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:308
+msgid "Note to add to the graph"
+msgstr "新增到影象的筆記"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:309
+msgid "This text will be added to the graph."
+msgstr "文字將被新增到圖表。"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:312
+#: ../gramps/gen/plug/docgen/treedoc.py:300
+msgid "Note location"
+msgstr "註釋位置"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:315
+#: ../gramps/gen/plug/docgen/treedoc.py:303
+msgid "Whether note will appear on top or bottom of the page."
+msgstr "是否在頁面的頂部或者底部顯示筆記."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:318
+#: ../gramps/gen/plug/docgen/treedoc.py:307
+msgid "Note size"
+msgstr "筆記大小"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:319
+msgid "The size of note text, in points."
+msgstr "筆記文字尺寸，in points."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1162
+msgid "PDF (Ghostscript)"
+msgstr "PDF (Ghostscript)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1172
+msgid "PDF (Graphviz)"
+msgstr "PDF (Graphviz)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1182
+#: ../gramps/plugins/docgen/docgen.gpr.py:160
+msgid "PostScript"
+msgstr "PostScript"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1192
+msgid "Structured Vector Graphics (SVG)"
+msgstr "Structured Vector Graphics (SVG)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1202
+msgid "Compressed Structured Vector Graphs (SVGZ)"
+msgstr "壓縮的 Structured Vector Graphs (SVGZ)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1212
+msgid "JPEG image"
+msgstr "JPEG image"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1222
+msgid "GIF image"
+msgstr "GIF"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1232
+msgid "PNG image"
+msgstr "PNG image"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1242
+msgid "Graphviz File"
+msgstr "Graphviz 檔案"
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:81
+msgctxt "paper size"
+msgid "Letter"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:83
+msgctxt "paper size"
+msgid "Legal"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:85
+msgid "Custom Size"
+msgstr "定製尺寸"
+
 #: ../gramps/gen/plug/docgen/treedoc.py:67
 #: ../gramps/plugins/tool/finddupes.py:61
 msgid "Medium"
 msgstr "中等的"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:68
+msgid "Short"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:72
+#, fuzzy
+#| msgid "Given Name Cloud Gramplet"
+msgid "Given Nickname Surname"
+msgstr "名字 雲圖 Gramplet表"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:73
+#, fuzzy
+#| msgid "Same Given Names"
+msgid "Surname Given Nickname"
+msgstr "同名"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:74
+#, fuzzy
+#| msgid "Same Given Names"
+msgid "Surname, Given Nickname"
+msgstr "同名"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:75
+#, fuzzy
+#| msgid "Given Name Cloud Gramplet"
+msgid "GivenNicknameSurname"
+msgstr "名字 雲圖 Gramplet表"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:79
+#, fuzzy
+#| msgid "Automatic"
+msgid "Auto"
+msgstr "自動的"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:80
+#, fuzzy
+#| msgid "Call Name"
+msgid "Call Name Only"
+msgstr "稱呼"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:81
+#, fuzzy
+#| msgid "Given Name"
+msgid "Whole Given Name"
+msgstr "名"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:86
+msgid "Above"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:87
+msgid "Below"
+msgstr "下方"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:88
+#, fuzzy
+msgid "Not shown"
+msgstr "未找到父母"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:94 ../gramps/gui/configure.py:105
+#: ../gramps/gui/configure.py:187 ../gramps/gui/configure.py:2637
+#: ../gramps/gui/displaystate.py:429 ../gramps/gui/views/pageview.py:649
+msgid "Preferences"
+msgstr "首選項"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:98
+msgid "Down (↓)"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:99
+msgid "Up (↑)"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:100
+#, fuzzy
+msgid "Right (→)"
+msgstr "右"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:101
+msgid "Left (←)"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:105
+msgid "Perpendicular"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:107
+#, fuzzy
+msgid "Rounded"
+msgstr "未定義"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:111
+msgid "Swing"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:114
+msgid "Mesh"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:120
+msgid "Tiny"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:121
+#, fuzzy
+msgid "Script"
+msgstr "PostScript"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:122
+#, fuzzy
+msgid "Footnote"
+msgstr "腳註"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:123
+msgid "Small"
+msgstr ""
 
 #: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
 #: ../gramps/gui/editors/editcitation.py:239
@@ -8438,6 +8912,251 @@ msgstr "中等的"
 #: ../gramps/plugins/importer/importprogen.py:515
 msgid "Normal"
 msgstr "正常"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:125
+#: ../gramps/plugins/graph/gvfamilylines.py:322
+msgid "Large"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:126
+#, fuzzy
+msgid "Very large"
+msgstr "每個地方"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:127
+#, fuzzy
+msgid "Extra large"
+msgstr "解壓地點資料"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:128
+msgid "Huge"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:129
+msgid "Extra huge"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:194
+#, fuzzy
+msgid "Node Options"
+msgstr "樹選項"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:197
+#, fuzzy
+msgid "Node detail"
+msgstr "顯示細節 %s"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:200
+msgid "Detail of information to be shown in a node."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:204
+#, fuzzy
+#| msgid "Name format"
+msgid "Name Format"
+msgstr "姓名格式"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:207
+#: ../gramps/gen/plug/report/stdoptions.py:98
+#: ../gramps/plugins/webreport/webcal.py:1904
+msgid "Select the format to display names"
+msgstr "選擇用於顯示姓名的格式"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:210
+#: ../gramps/gui/glade/editperson.glade:702
+msgid "Preferred Name"
+msgstr "首選姓名"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:215
+msgid ""
+"Select the portion of the given name to be marked as preferred. Auto sets "
+"the call name if one exists, otherwise the whole given name."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:226
+#, fuzzy
+msgid "Position of marriage information."
+msgstr "包含婚姻資訊"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:230
+#, fuzzy
+msgid "Node size"
+msgstr "筆記大小"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:233
+msgid ""
+"One dimension of a node, in mm. If the timeflow is up or down then this is "
+"the width, otherwise it is the height."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:241
+#, fuzzy
+msgid "Level size"
+msgstr "樹的尺寸"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:244
+msgid ""
+"One dimension of a node, in mm. If the timeflow is up or down then this is "
+"the height, otherwise it is the width."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:255
+#, fuzzy
+msgid "Node color."
+msgstr "性別"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:260
+#: ../gramps/plugins/drawreport/ancestortree.py:839
+#: ../gramps/plugins/drawreport/descendtree.py:1573
+msgid "Tree Options"
+msgstr "樹選項"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:263
+#, fuzzy
+msgid "Timeflow"
+msgstr "年線"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:266
+msgid "Direction that the graph will grow over time."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:270
+#, fuzzy
+msgid "Edge style"
+msgstr "樹類型"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:273
+msgid "Style of the edges between nodes."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:277
+msgid "Level distance"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:280
+#, fuzzy
+msgid ""
+"The minimum amount of free space, in mm, between levels.  For vertical "
+"graphs, this corresponds to spacing between rows.  For horizontal graphs, "
+"this corresponds to spacing between columns."
+msgstr ""
+"等級之間的最小間隔，以英寸為單位。分別對應為垂直圖表的行距，以及水平圖表的列"
+"距。"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:294
+#, fuzzy
+msgid "Note to add to the tree"
+msgstr "新增到影象的筆記"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:295
+#, fuzzy
+msgid "This text will be added to the tree."
+msgstr "文字將被新增到圖表。"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:310
+#, fuzzy
+msgid "The size of note text."
+msgstr "筆記文字尺寸，in points."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:832
+#: ../gramps/plugins/graph/gvfamilylines.py:471
+#: ../gramps/plugins/textreport/familygroup.py:689
+#: ../gramps/plugins/textreport/indivcomplete.py:856
+msgid "Empty report"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:848
+msgid "PDF"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:858
+#, fuzzy
+msgid "Graph File for genealogytree"
+msgstr "通用筆記 Gramplet"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:867
+#, fuzzy
+msgid "LaTeX File"
+msgstr "LaTeX"
+
+#: ../gramps/gen/plug/menu/_enumeratedlist.py:147
+#, python-format
+msgid "Value '%(val)s' not found for option '%(opt)s'"
+msgstr ""
+
+#: ../gramps/gen/plug/menu/_enumeratedlist.py:150
+#: ../gramps/gen/plug/report/stdoptions.py:334
+#, fuzzy
+msgid "Valid values: "
+msgstr "值"
+
+#: ../gramps/gen/plug/report/_book.py:72 ../gramps/gui/plug/_dialogs.py:60
+#: ../gramps/gui/plug/report/_bookdialog.py:87 ../gramps/gui/viewmanager.py:142
+msgid "Unsupported"
+msgstr "未支援"
+
+#: ../gramps/gen/plug/report/_constants.py:52
+msgid "Text Reports"
+msgstr "文字報告"
+
+#: ../gramps/gen/plug/report/_constants.py:53
+msgid "Graphical Reports"
+msgstr "圖表報告"
+
+#: ../gramps/gen/plug/report/_constants.py:54
+msgid "Code Generators"
+msgstr "程式碼生成器"
+
+#: ../gramps/gen/plug/report/_constants.py:55
+msgid "Web Pages"
+msgstr "網頁"
+
+#: ../gramps/gen/plug/report/_constants.py:56
+#: ../gramps/gui/plug/report/_bookdialog.py:92
+msgid "Books"
+msgstr "書冊"
+
+#: ../gramps/gen/plug/report/_constants.py:57
+msgid "Graphs"
+msgstr "圖表"
+
+#: ../gramps/gen/plug/report/_constants.py:58
+#, fuzzy
+msgid "Trees"
+msgstr "希臘語"
+
+#: ../gramps/gen/plug/report/_constants.py:62
+msgid "Graphics"
+msgstr "圖形"
+
+#: ../gramps/gen/plug/report/endnotes.py:64
+#: ../gramps/plugins/textreport/ancestorreport.py:387
+#: ../gramps/plugins/textreport/detancestralreport.py:1021
+#: ../gramps/plugins/textreport/detdescendantreport.py:1252
+#: ../gramps/plugins/textreport/endoflinereport.py:334
+msgid "The style used for the generation header."
+msgstr "後代頁首的樣式."
+
+#: ../gramps/gen/plug/report/endnotes.py:71
+msgid "The basic style used for the endnotes source display."
+msgstr "尾註來源顯示基本樣式."
+
+#: ../gramps/gen/plug/report/endnotes.py:78
+msgid "The basic style used for the endnotes notes display."
+msgstr "用於應用筆記的顯示基本樣式."
+
+#: ../gramps/gen/plug/report/endnotes.py:86
+msgid "The basic style used for the endnotes reference display."
+msgstr "尾註索引顯示基本樣式."
+
+#: ../gramps/gen/plug/report/endnotes.py:95
+#, fuzzy
+msgid "The basic style used for the endnotes reference notes display."
+msgstr "尾註索引顯示基本樣式."
+
+#: ../gramps/gen/plug/report/endnotes.py:162
+msgid "Endnotes"
+msgstr "尾註"
 
 #. Translators: needed for French, ignore otherwise
 #: ../gramps/gen/plug/report/endnotes.py:180
@@ -8479,6 +9198,224 @@ msgstr "正常"
 #, python-format
 msgid "%s:"
 msgstr "%s："
+
+#: ../gramps/gen/plug/report/stdoptions.py:62
+msgid "Translation"
+msgstr "翻譯"
+
+#: ../gramps/gen/plug/report/stdoptions.py:67
+msgid "The translation to be used for the report."
+msgstr "要用於報告的翻譯。"
+
+#: ../gramps/gen/plug/report/stdoptions.py:83
+#, fuzzy
+msgid "The additional translation to be used for the report."
+msgstr "要用於報告的翻譯。"
+
+#: ../gramps/gen/plug/report/stdoptions.py:93 ../gramps/gui/configure.py:1503
+#: ../gramps/plugins/webreport/webcal.py:1901
+msgid "Name format"
+msgstr "姓名格式"
+
+#: ../gramps/gen/plug/report/stdoptions.py:128
+#, fuzzy
+msgid "Include data marked private"
+msgstr "包含標記為私有的記錄"
+
+#: ../gramps/gen/plug/report/stdoptions.py:129
+#, fuzzy
+msgid "Whether to include private data"
+msgstr "是否包含私有物件"
+
+#: ../gramps/gen/plug/report/stdoptions.py:199
+msgid "Living People"
+msgstr "健在的人員"
+
+#: ../gramps/gen/plug/report/stdoptions.py:203
+msgctxt "'living people'"
+msgid "Included, and all data"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:210
+msgctxt "'living people'"
+msgid "Full names, but data removed"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:214
+msgctxt "'living people'"
+msgid "Given names replaced, and data removed"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:218
+msgctxt "'living people'"
+msgid "Complete names replaced, and data removed"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:221
+msgctxt "'living people'"
+msgid "Not included"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:223
+msgid "How to handle living people"
+msgstr "如何處理健在人員"
+
+#: ../gramps/gen/plug/report/stdoptions.py:227
+msgid "Years from death to consider living"
+msgstr "由死亡推測的生活年限"
+
+#: ../gramps/gen/plug/report/stdoptions.py:229
+#, fuzzy
+msgid "Whether to restrict data on recently-dead people"
+msgstr "_限制性的資料－關於健康人士(_R)"
+
+#: ../gramps/gen/plug/report/stdoptions.py:306
+msgid "Date format"
+msgstr "日期格式"
+
+#: ../gramps/gen/plug/report/stdoptions.py:309
+msgid "The format and language for dates, with examples"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:369
+#: ../gramps/gen/plug/report/stdoptions.py:394
+#, fuzzy
+msgid "Do not include"
+msgstr "不包含健在的成員"
+
+#: ../gramps/gen/plug/report/stdoptions.py:370
+#: ../gramps/gen/plug/report/stdoptions.py:400
+#: ../gramps/gui/viewmanager.py:1866
+#: ../gramps/plugins/graph/gvfamilylines.py:264
+#: ../gramps/plugins/graph/gvrelgraph.py:943
+#: ../gramps/plugins/textreport/detancestralreport.py:927
+#: ../gramps/plugins/textreport/detdescendantreport.py:1135
+#: ../gramps/plugins/textreport/familygroup.py:759
+#: ../gramps/plugins/textreport/indivcomplete.py:1147
+#: ../gramps/plugins/webreport/narrativeweb.py:2593
+msgid "Include"
+msgstr "包含"
+
+#: ../gramps/gen/plug/report/stdoptions.py:371
+#, fuzzy
+msgid "Whether to include tags"
+msgstr "是否包含影象."
+
+#: ../gramps/gen/plug/report/stdoptions.py:396
+#, fuzzy
+msgid "Share an existing line"
+msgstr "共享已存事件"
+
+#: ../gramps/gen/plug/report/stdoptions.py:397
+msgid "On a line of its own"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:398
+#, fuzzy
+msgid "Whether (and where) to include Gramps IDs"
+msgstr "是否包含物件的 Gramps ID 編號"
+
+#: ../gramps/gen/plug/report/stdoptions.py:401
+#, fuzzy
+msgid "Whether to include Gramps IDs"
+msgstr "是否包含物件的 Gramps ID 編號"
+
+#: ../gramps/gen/plug/report/stdoptions.py:410
+msgid "Place format"
+msgstr "地點格式"
+
+#: ../gramps/gen/plug/report/stdoptions.py:414
+#, fuzzy
+msgid "Select the format to display places"
+msgstr "選擇用於顯示姓名的格式"
+
+#: ../gramps/gen/plug/report/stdoptions.py:424 ../gramps/gui/configure.py:1460
+#, fuzzy
+#| msgid "Date format"
+msgid "Coordinates format"
+msgstr "日期格式"
+
+#: ../gramps/gen/plug/report/stdoptions.py:427
+#, fuzzy
+#| msgid "Select the format to display names"
+msgid "Select the format to display coordinates"
+msgstr "選擇用於顯示姓名的格式"
+
+#: ../gramps/gen/plug/report/utils.py:183
+#: ../gramps/plugins/textreport/indivcomplete.py:946
+msgid "File does not exist"
+msgstr "檔案不存在"
+
+#: ../gramps/gen/plug/report/utils.py:185
+#: ../gramps/plugins/textreport/indivcomplete.py:943
+#: ../gramps/plugins/textreport/simplebooktitle.py:113
+#: ../gramps/plugins/webreport/basepage.py:2430
+#: ../gramps/plugins/webreport/basepage.py:2667
+#: ../gramps/plugins/webreport/basepage.py:2677
+#: ../gramps/plugins/webreport/basepage.py:2708
+#: ../gramps/plugins/webreport/basepage.py:2767
+msgid "Could not add photo to page"
+msgstr "無法向頁面新增照片"
+
+#: ../gramps/gen/plug/report/utils.py:319
+msgid "PERSON"
+msgstr ""
+
+#: ../gramps/gen/plug/report/utils.py:327
+#: ../gramps/plugins/textreport/notelinkreport.py:173
+#: ../gramps/plugins/textreport/summary.py:388
+#: ../gramps/plugins/tool/eventcmp.py:161
+msgid "Entire Database"
+msgstr "整個資料庫"
+
+#: ../gramps/gen/plug/report/utils.py:331
+#: ../gramps/gui/plug/export/_exportoptions.py:488
+#: ../gramps/plugins/textreport/descendreport.py:535
+#, python-format
+msgid "Descendants of %s"
+msgstr "%s 的後代"
+
+#: ../gramps/gen/plug/report/utils.py:335
+#: ../gramps/gen/plug/report/utils.py:417
+#: ../gramps/gui/plug/export/_exportoptions.py:493
+#, python-format
+msgid "Descendant Families of %s"
+msgstr "%s 的後代家庭"
+
+#: ../gramps/gen/plug/report/utils.py:339
+#: ../gramps/gui/plug/export/_exportoptions.py:498
+#, python-format
+msgid "Ancestors of %s"
+msgstr "%s 的祖先"
+
+#: ../gramps/gen/plug/report/utils.py:342
+#: ../gramps/gui/plug/export/_exportoptions.py:502
+#, python-format
+msgid "People with common ancestor with %s"
+msgstr "和 %s 擁有共同祖先的人"
+
+#: ../gramps/gen/plug/report/utils.py:388 ../gramps/gui/plug/_guioptions.py:907
+msgid "unknown father"
+msgstr "未知父親"
+
+#: ../gramps/gen/plug/report/utils.py:394 ../gramps/gui/plug/_guioptions.py:913
+msgid "unknown mother"
+msgstr "未知母親"
+
+#: ../gramps/gen/plug/report/utils.py:396 ../gramps/gui/plug/_guioptions.py:915
+#, python-format
+msgid "%(father_name)s and %(mother_name)s (%(family_id)s)"
+msgstr "%(father_name)s 和 %(mother_name)s（%(family_id)s）"
+
+#: ../gramps/gen/plug/report/utils.py:404
+#, fuzzy
+msgid "FAMILY"
+msgstr "家族暱稱"
+
+#: ../gramps/gen/plug/report/utils.py:421
+#, fuzzy, python-format
+msgid "Ancestor Families of %s"
+msgstr "%s 的祖先"
 
 #: ../gramps/gen/relationship.py:1418
 #: ../gramps/plugins/view/pedigreeview.py:1726

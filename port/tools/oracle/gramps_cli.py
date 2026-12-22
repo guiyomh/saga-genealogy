@@ -31,6 +31,36 @@ FIXED_TIME = 1775692800.0
 TABLES = ["Person", "Family", "Source", "Event", "Media", "Place", "Repository", "Note", "Tag", "Citation"]
 
 _loaded = False
+_with_catalogues = False
+
+
+def use_saga_catalogues():
+    """Before `load`: give Gramps the translations Saga embeds (crates/saga-i18n/po), compiled with GNU `msgfmt` into a temporary locale directory, so that the languages Gramps offers are Saga's."""
+    global _with_catalogues
+    _with_catalogues = True
+
+
+def _compile_catalogues():
+    import subprocess  # noqa: PLC0415
+
+    localedir = Path(tempfile.mkdtemp(prefix="saga-gramps-locale-"))
+    for po in sorted((ROOT / "crates" / "saga-i18n" / "po").glob("*.po")):
+        target = localedir / po.stem / "LC_MESSAGES"
+        target.mkdir(parents=True)
+        subprocess.run(["msgfmt", "-o", str(target / "gramps.mo"), str(po)], check=True)
+    import locale  # noqa: PLC0415
+
+    # Gramps binds its domain for GtkBuilder with `locale.textdomain`, which macOS' Python lacks; nothing headless reads it.
+    if not hasattr(locale, "textdomain"):
+        locale.textdomain = lambda domain=None: domain
+        locale.bindtextdomain = lambda domain, directory=None: directory
+    # On macOS Gramps reads the interface language from the system's preferences; read it from the environment (C) as elsewhere, so runs do not depend on the machine.
+    from gramps.gen.utils import grampslocale  # noqa: PLC0415
+
+    grampslocale.mac_setup_localization = lambda glocale: glocale._init_from_environment()
+    from gramps.gen.utils.resourcepath import ResourcePath  # noqa: PLC0415
+
+    ResourcePath().locale_dir = str(localedir)
 
 
 def _stand_ins(home):
@@ -83,6 +113,8 @@ def load():
     os.environ.update(GRAMPSHOME=home, LANG="C", LANGUAGE="C", LC_ALL="C", TZ="UTC", GRAMPS_RESOURCES=str(UPSTREAM))
     _stand_ins(home)
     sys.path.insert(0, str(UPSTREAM))
+    if _with_catalogues:
+        _compile_catalogues()
     time.tzset()
     time.time = lambda: FIXED_TIME
     real_localtime, real_gmtime, real_strftime = time.localtime, time.gmtime, time.strftime

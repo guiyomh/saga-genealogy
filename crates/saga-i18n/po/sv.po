@@ -8321,6 +8321,16 @@ msgstr "Slå samman arkivplatser"
 msgid "Merge Source"
 msgstr "Slå samman källor"
 
+#: ../gramps/gen/plug/_options.py:406
+#: ../gramps/plugins/textreport/recordsreport.py:183
+#, python-format
+msgid ""
+"Option '%(opt_name)s' is present in %(file)s\n"
+"  but is not known to the module.  Ignoring..."
+msgstr ""
+"Valet '%(opt_name)s' finns i %(file)s\n"
+"  men är okänt för modulen. Ignorerar..."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -8364,10 +8374,469 @@ msgstr "Slå samman källor"
 msgid "Could not create %s"
 msgstr "Kunde inte skapa %s"
 
+#: ../gramps/gen/plug/docgen/graphdoc.py:70
+#: ../gramps/gen/plug/docgen/treedoc.py:85
+#: ../gramps/gen/plug/docgen/treedoc.py:93
+#: ../gramps/gen/plug/report/stdoptions.py:63
+#: ../gramps/gen/plug/report/stdoptions.py:79
+#: ../gramps/gen/plug/report/stdoptions.py:94
+#: ../gramps/gen/plug/report/stdoptions.py:290
+#: ../gramps/gen/plug/report/stdoptions.py:297
+#: ../gramps/gen/plug/report/stdoptions.py:411
+#: ../gramps/plugins/importer/importprogen.glade:415
+#: ../gramps/plugins/webreport/webcal.py:530
+msgid "Default"
+msgstr "Standard"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:71
+msgid "PostScript / Helvetica"
+msgstr "PostScript / Helvetica"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:72
+msgid "TrueType / FreeSans"
+msgstr "TrueType / FreeSans"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:76
+#: ../gramps/plugins/view/pedigreeview.py:2265
+msgid "Vertical (↓)"
+msgstr "Vertikal (↓)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:77
+#: ../gramps/plugins/view/pedigreeview.py:2266
+msgid "Vertical (↑)"
+msgstr "Vertikal (↑)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:78
+#: ../gramps/plugins/view/pedigreeview.py:2267
+msgid "Horizontal (→)"
+msgstr "Horisontell (→)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:79
+#: ../gramps/plugins/view/pedigreeview.py:2268
+msgid "Horizontal (←)"
+msgstr "Horisontell (←)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:85
+msgid "Bottom, left"
+msgstr "Nederkant, vänster"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:86
+msgid "Bottom, right"
+msgstr "Nederkant, höger"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:87
+msgid "Top, left"
+msgstr "Överkant, vänster"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:88
+msgid "Top, Right"
+msgstr "Överkant, höger"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:89
+msgid "Right, bottom"
+msgstr "Höger, nederkant"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:90
+msgid "Right, top"
+msgstr "Höger, överkant"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:91
+msgid "Left, bottom"
+msgstr "Vänster, nederkant"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:92
+msgid "Left, top"
+msgstr "Vänster, överkant"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:96
+msgid "Compress to minimal size"
+msgstr "Packa till minsta storlek"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:97
+msgid "Fill the given area"
+msgstr "Fyll givet område"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:98
+msgid "Expand uniformly"
+msgstr "Expandera likformigt"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:101
+#: ../gramps/gen/plug/docgen/treedoc.py:117
+#: ../gramps/gui/glade/styleeditor.glade:1406
+msgid "Bottom"
+msgstr "Nederkant"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:101
+#: ../gramps/gen/plug/docgen/treedoc.py:117
+#: ../gramps/gui/glade/styleeditor.glade:1391
+msgid "Top"
+msgstr "Överkant"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:104
+msgid "Straight"
+msgstr "Rakt"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:106
+msgid "Curved"
+msgstr "Krökt"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:109
+msgid "Orthogonal"
+msgstr "Vinkelrät"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:158
+msgid "Graphviz Layout"
+msgstr "Graphviz-layout"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:160
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Font family"
+msgstr "Teckensnittsfamilj"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:165
+msgid ""
+"Choose the font family. If international characters don't show, use FreeSans "
+"font. FreeSans is available from: http://www.nongnu.org/freefont/"
+msgstr ""
+"Välj teckensnittsfamilj. Om internationella tecken inte visas, så använd "
+"FreeSans-teckensnitt. FreeSans finns tillgänglig från: http://www.nongnu.org/"
+"freefont/"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:173
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Font size"
+msgstr "Typsnittsstorlek"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:174
+msgid "The font size, in points."
+msgstr "Teckenstorleken i punkter."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:177
+msgid "Graph Direction"
+msgstr "Riktning för diagram"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:181
+msgid "Whether graph goes from top to bottom or left to right."
+msgstr ""
+"Huruvida diagrammet går uppifrån och ned eller från vänster till höger."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:185
+msgid "Number of Horizontal Pages"
+msgstr "Antal sidor i horisontalled"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:188
+msgid ""
+"Graphviz can create very large graphs by spreading the graph across a "
+"rectangular array of pages. This controls the number pages in the array "
+"horizontally. Only valid for dot and pdf via Ghostscript."
+msgstr ""
+"Graphviz kan skapa mycket stora diagram genom att sprida ut grafen över ett "
+"rektangulärt fält av sidor. Detta kontrollerar antalet sidor i fältet "
+"horisontellt. Endast giltigt för dot och pdf via Ghostscript."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:197
+msgid "Number of Vertical Pages"
+msgstr "Antal sidor i vertikalled"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:200
+msgid ""
+"Graphviz can create very large graphs by spreading the graph across a "
+"rectangular array of pages. This controls the number pages in the array "
+"vertically. Only valid for dot and pdf via Ghostscript."
+msgstr ""
+"Graphviz kan skapa mycket stora diagram genom att sprida ut grafen över ett "
+"rektangulärt fält av sidor. Detta kontrollerar antalet sidor i fältet i "
+"vertikalled. Endast giltigt för dot och pdf via Ghostscript."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:209
+msgid "Paging Direction"
+msgstr "Sidriktning"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:214
+msgid ""
+"The order in which the graph pages are output. This option only applies if "
+"the horizontal pages or vertical pages are greater than 1."
+msgstr ""
+"Den ordning i vilket diagramsidor matas ut. Detta val är tillämpligt om "
+"antal horisontella eller vertikala sidor är större än 1."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:221
+msgid "Connecting lines"
+msgstr "Förbinder linjer"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:224
+msgid "How the lines between objects will be drawn."
+msgstr "Hur linjerna mellan objekt kommer att ritas."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:227
+msgid "Alternate line attachment"
+msgstr "Alternativ radkoppling"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:228
+msgid "Whether lines attach to nodes differently"
+msgstr "Huruvida rader kopplas till noder på olika sätt"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:244
+msgid "Graphviz Options"
+msgstr "Graphviz-alternativ"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:247
+msgid "Aspect ratio"
+msgstr "Aspektförhållande"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:251
+msgid ""
+"Affects node spacing and scaling of the graph.\n"
+"If the graph is smaller than the print area:\n"
+"  Compress will not change the node spacing. \n"
+"  Fill will increase the node spacing to fit the print area in both width "
+"and height.\n"
+"  Expand will increase the node spacing uniformly to preserve the aspect "
+"ratio.\n"
+"If the graph is larger than the print area:\n"
+"  Compress will shrink the graph to achieve tight packing at the expense of "
+"symmetry.\n"
+"  Fill will shrink the graph to fit the print area after first increasing "
+"the node spacing.\n"
+"  Expand will shrink the graph uniformly to fit the print area."
+msgstr ""
+"Påverkar nodavstånd och skalning av diagrammet.\n"
+"Om diagrammet är mindre utskriftsytan:\n"
+"  Packning kommer ej att ändra nodavståndet. \n"
+"  Ifyllning kommer att öka nodavståndet för att passa utskriftsytan på både "
+"bredd och höjd.\n"
+"  Expandera kommer att öka nodavståndet likformigt för att bevara "
+"aspektförhållandet.\n"
+"Om diagrammet är större än utskriftsytan:\n"
+"  Packning kommer att krympa diagrammet för att åstadkomma en tätare "
+"packning på bekostnad av symmetri.\n"
+"  Ifyllning kommer att krympa diagrammet för att passa utskriftsytan genom "
+"att först öka nodavståndet.\n"
+"  Expandera kommer att krympa diagrammet likformigt för att passa "
+"utskriftsytan."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:268
+msgid "DPI"
+msgstr "DPI"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:271
+msgid ""
+"Dots per inch.  When creating images such as .gif or .png files for the web, "
+"try numbers such as 100 or 300 DPI.  PostScript and PDF files always use 72 "
+"DPI."
+msgstr ""
+"Punkter per tum. När bilder, som .gif- eller .png-filer skapas för Internet, "
+"försök med tal som 100 eller 300 DPI. För PostScript- eller PDF-filer använd "
+"alltid 72 DPI."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:280
+msgid "Node spacing"
+msgstr "Nodavstånd"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:283
+msgid ""
+"The minimum amount of free space, in inches, between individual nodes.  For "
+"vertical graphs, this corresponds to spacing between columns.  For "
+"horizontal graphs, this corresponds to spacing between rows."
+msgstr ""
+"Det minsta fria utrymme, i tum, mellan individuella noder. För vertikala "
+"diagram motsvarar detta avståndet mellan kolumner. För horisontella diagram "
+"motsvarar detta avståndet mellan rader."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:292
+msgid "Rank spacing"
+msgstr "Rangordningsavstånd"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:295
+msgid ""
+"The minimum amount of free space, in inches, between ranks.  For vertical "
+"graphs, this corresponds to spacing between rows.  For horizontal graphs, "
+"this corresponds to spacing between columns."
+msgstr ""
+"Det minsta fria utrymmet, i tum, mellan nivåer. För vertikala diagram "
+"motsvarar detta avståndet mellan rader. För horisontella diagram motsvarar "
+"detta avståndet mellan kolumner."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:308
+msgid "Note to add to the graph"
+msgstr "Notis att lägga till grafen"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:309
+msgid "This text will be added to the graph."
+msgstr "Den här texten läggs till grafen."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:312
+#: ../gramps/gen/plug/docgen/treedoc.py:300
+msgid "Note location"
+msgstr "Placering av notis"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:315
+#: ../gramps/gen/plug/docgen/treedoc.py:303
+msgid "Whether note will appear on top or bottom of the page."
+msgstr "Huruvida notis kommer att placeras i sidans över- eller underkant."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:318
+#: ../gramps/gen/plug/docgen/treedoc.py:307
+msgid "Note size"
+msgstr "Notisstorlek"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:319
+msgid "The size of note text, in points."
+msgstr "Storlek på notis, i punkter."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1162
+msgid "PDF (Ghostscript)"
+msgstr "PDF (Ghostscript)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1172
+msgid "PDF (Graphviz)"
+msgstr "PDF (Graphviz)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1182
+#: ../gramps/plugins/docgen/docgen.gpr.py:160
+msgid "PostScript"
+msgstr "PostScript"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1192
+msgid "Structured Vector Graphics (SVG)"
+msgstr "Structured Vector Graphics (SVG)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1202
+msgid "Compressed Structured Vector Graphs (SVGZ)"
+msgstr "Compressed Structured Vector Graphs (SVGZ)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1212
+msgid "JPEG image"
+msgstr "JPEG-bild"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1222
+msgid "GIF image"
+msgstr "GIF-bild"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1232
+msgid "PNG image"
+msgstr "PNG-bild"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1242
+msgid "Graphviz File"
+msgstr "Graphviz-fil"
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:81
+msgctxt "paper size"
+msgid "Letter"
+msgstr "Letter"
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:83
+msgctxt "paper size"
+msgid "Legal"
+msgstr "Legal"
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:85
+msgid "Custom Size"
+msgstr "Anpassad storlek"
+
 #: ../gramps/gen/plug/docgen/treedoc.py:67
 #: ../gramps/plugins/tool/finddupes.py:61
 msgid "Medium"
 msgstr "Medel"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:68
+msgid "Short"
+msgstr "Kort"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:72
+msgid "Given Nickname Surname"
+msgstr "Förnamn Smeknamn Efternamn"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:73
+msgid "Surname Given Nickname"
+msgstr "Efternamn Förnamn Smeknamn"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:74
+msgid "Surname, Given Nickname"
+msgstr "Efternamn, Förnamn Smeknamn"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:75
+msgid "GivenNicknameSurname"
+msgstr "FörnamnSmeknamnEfternamn"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:79
+msgid "Auto"
+msgstr "Auto"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:80
+msgid "Call Name Only"
+msgstr "Endast tilltalsnamn"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:81
+msgid "Whole Given Name"
+msgstr "Hela förnamnet"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:86
+msgid "Above"
+msgstr "Över"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:87
+msgid "Below"
+msgstr "Under"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:88
+msgid "Not shown"
+msgstr "Visas inte"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:94 ../gramps/gui/configure.py:105
+#: ../gramps/gui/configure.py:187 ../gramps/gui/configure.py:2637
+#: ../gramps/gui/displaystate.py:429 ../gramps/gui/views/pageview.py:649
+msgid "Preferences"
+msgstr "Inställningar"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:98
+msgid "Down (↓)"
+msgstr "Ned (↓)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:99
+msgid "Up (↑)"
+msgstr "Upp (↑)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:100
+msgid "Right (→)"
+msgstr "Höger (→)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:101
+msgid "Left (←)"
+msgstr "Vänster (←)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:105
+msgid "Perpendicular"
+msgstr "Vinkelrätt"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:107
+msgid "Rounded"
+msgstr "Avrundad"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:111
+msgid "Swing"
+msgstr "Swing"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:114
+msgid "Mesh"
+msgstr "Mesh"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:120
+msgid "Tiny"
+msgstr "Mycket liten"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:121
+msgid "Script"
+msgstr "Script"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:122
+msgid "Footnote"
+msgstr "Fotnot"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:123
+msgid "Small"
+msgstr "Liten"
 
 #: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
 #: ../gramps/gui/editors/editcitation.py:239
@@ -8376,6 +8845,243 @@ msgstr "Medel"
 #: ../gramps/plugins/importer/importprogen.py:515
 msgid "Normal"
 msgstr "Normal"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:125
+#: ../gramps/plugins/graph/gvfamilylines.py:322
+msgid "Large"
+msgstr "Stor"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:126
+msgid "Very large"
+msgstr "Mycket stor"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:127
+msgid "Extra large"
+msgstr "Extra stor"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:128
+msgid "Huge"
+msgstr "Enorm"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:129
+msgid "Extra huge"
+msgstr "Extra stor"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:194
+msgid "Node Options"
+msgstr "Nodalternativ"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:197
+msgid "Node detail"
+msgstr "Noddetaljer"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:200
+msgid "Detail of information to be shown in a node."
+msgstr "Detaljerad information som ska visas i en nod."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:204
+msgid "Name Format"
+msgstr "Namnformat"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:207
+#: ../gramps/gen/plug/report/stdoptions.py:98
+#: ../gramps/plugins/webreport/webcal.py:1904
+msgid "Select the format to display names"
+msgstr "Välj format vid namnvisning"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:210
+#: ../gramps/gui/glade/editperson.glade:702
+msgid "Preferred Name"
+msgstr "Förstahandsnamn"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:215
+msgid ""
+"Select the portion of the given name to be marked as preferred. Auto sets "
+"the call name if one exists, otherwise the whole given name."
+msgstr ""
+"Välj den del av det angivna namnet som ska markeras som föredragen. Auto "
+"ställer in samtalsnamnet om ett sådant finns, annars hela förnamnet."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:226
+msgid "Position of marriage information."
+msgstr "Positionen för vigselinformationen."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:230
+msgid "Node size"
+msgstr "Nodstorlek"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:233
+msgid ""
+"One dimension of a node, in mm. If the timeflow is up or down then this is "
+"the width, otherwise it is the height."
+msgstr ""
+"En storlek av en nod, i mm. Om tidsflödet är upp eller ned är detta bredden, "
+"annars är det höjden."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:241
+msgid "Level size"
+msgstr "Nivåstorlek"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:244
+msgid ""
+"One dimension of a node, in mm. If the timeflow is up or down then this is "
+"the height, otherwise it is the width."
+msgstr ""
+"En storlek av en nod, i mm. Om tidsflödet är upp eller ned är detta höjden, "
+"annars är det bredden."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:255
+msgid "Node color."
+msgstr "Nodfärg."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:260
+#: ../gramps/plugins/drawreport/ancestortree.py:839
+#: ../gramps/plugins/drawreport/descendtree.py:1573
+msgid "Tree Options"
+msgstr "Trädalternativ"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:263
+msgid "Timeflow"
+msgstr "Tidsflöde"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:266
+msgid "Direction that the graph will grow over time."
+msgstr "Riktningen som ett diagram kommer växa med tiden."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:270
+msgid "Edge style"
+msgstr "Kantstil"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:273
+msgid "Style of the edges between nodes."
+msgstr "Stilen på kanterna mellan noder."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:277
+msgid "Level distance"
+msgstr "Nivåavstånd"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:280
+msgid ""
+"The minimum amount of free space, in mm, between levels.  For vertical "
+"graphs, this corresponds to spacing between rows.  For horizontal graphs, "
+"this corresponds to spacing between columns."
+msgstr ""
+"Det minsta fria utrymmet, i mm, mellan nivåer. För vertikala diagram "
+"motsvarar detta avståndet mellan rader. För horisontella diagram motsvarar "
+"detta avståndet mellan kolumner."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:294
+msgid "Note to add to the tree"
+msgstr "Notis att lägga till trädet"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:295
+msgid "This text will be added to the tree."
+msgstr "Den här texten läggs till trädet."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:310
+msgid "The size of note text."
+msgstr "Storleken på notistexten."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:832
+#: ../gramps/plugins/graph/gvfamilylines.py:471
+#: ../gramps/plugins/textreport/familygroup.py:689
+#: ../gramps/plugins/textreport/indivcomplete.py:856
+msgid "Empty report"
+msgstr "Tom rapport"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:848
+msgid "PDF"
+msgstr "PDF"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:858
+msgid "Graph File for genealogytree"
+msgstr "Diagramfilen för släktträd"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:867
+msgid "LaTeX File"
+msgstr "LaTeX-fil"
+
+#: ../gramps/gen/plug/menu/_enumeratedlist.py:147
+#, python-format
+msgid "Value '%(val)s' not found for option '%(opt)s'"
+msgstr "Värde '%(val)s' ej hittat för valet '%(opt)s'"
+
+#: ../gramps/gen/plug/menu/_enumeratedlist.py:150
+#: ../gramps/gen/plug/report/stdoptions.py:334
+msgid "Valid values: "
+msgstr "Giltiga värden: "
+
+#: ../gramps/gen/plug/report/_book.py:72 ../gramps/gui/plug/_dialogs.py:60
+#: ../gramps/gui/plug/report/_bookdialog.py:87 ../gramps/gui/viewmanager.py:142
+msgid "Unsupported"
+msgstr "Ej stödd"
+
+#: ../gramps/gen/plug/report/_constants.py:52
+msgid "Text Reports"
+msgstr "Textrapporter"
+
+#: ../gramps/gen/plug/report/_constants.py:53
+msgid "Graphical Reports"
+msgstr "Grafiska rapporter"
+
+#: ../gramps/gen/plug/report/_constants.py:54
+msgid "Code Generators"
+msgstr "Kodskapare"
+
+#: ../gramps/gen/plug/report/_constants.py:55
+msgid "Web Pages"
+msgstr "Webbsidor"
+
+#: ../gramps/gen/plug/report/_constants.py:56
+#: ../gramps/gui/plug/report/_bookdialog.py:92
+msgid "Books"
+msgstr "Böcker"
+
+#: ../gramps/gen/plug/report/_constants.py:57
+msgid "Graphs"
+msgstr "Diagram"
+
+#: ../gramps/gen/plug/report/_constants.py:58
+msgid "Trees"
+msgstr "Träd"
+
+#: ../gramps/gen/plug/report/_constants.py:62
+msgid "Graphics"
+msgstr "Grafik"
+
+#: ../gramps/gen/plug/report/endnotes.py:64
+#: ../gramps/plugins/textreport/ancestorreport.py:387
+#: ../gramps/plugins/textreport/detancestralreport.py:1021
+#: ../gramps/plugins/textreport/detdescendantreport.py:1252
+#: ../gramps/plugins/textreport/endoflinereport.py:334
+msgid "The style used for the generation header."
+msgstr "Mall som används för generationsrubriken."
+
+#: ../gramps/gen/plug/report/endnotes.py:71
+msgid "The basic style used for the endnotes source display."
+msgstr ""
+"Den grundläggande mall, som används vid visning av slutnoterna för källor."
+
+#: ../gramps/gen/plug/report/endnotes.py:78
+msgid "The basic style used for the endnotes notes display."
+msgstr ""
+"Den grundläggande mall, som används vid visning av slutnoternas notiser."
+
+#: ../gramps/gen/plug/report/endnotes.py:86
+msgid "The basic style used for the endnotes reference display."
+msgstr ""
+"Den grundläggande mall, som används vid visning av slutnoterna för "
+"referenser."
+
+#: ../gramps/gen/plug/report/endnotes.py:95
+msgid "The basic style used for the endnotes reference notes display."
+msgstr ""
+"Den grundläggande mall, som används vid visning av slutnoterna för "
+"referensnotiser."
+
+#: ../gramps/gen/plug/report/endnotes.py:162
+msgid "Endnotes"
+msgstr "Slutnoter"
 
 #. Translators: needed for French, ignore otherwise
 #: ../gramps/gen/plug/report/endnotes.py:180
@@ -8417,6 +9123,209 @@ msgstr "Normal"
 #, python-format
 msgid "%s:"
 msgstr "%s:"
+
+#: ../gramps/gen/plug/report/stdoptions.py:62
+msgid "Translation"
+msgstr "Översättning"
+
+#: ../gramps/gen/plug/report/stdoptions.py:67
+msgid "The translation to be used for the report."
+msgstr "Rapportens språk."
+
+#: ../gramps/gen/plug/report/stdoptions.py:83
+msgid "The additional translation to be used for the report."
+msgstr "Den extra översättning som ska användas för rapporten."
+
+#: ../gramps/gen/plug/report/stdoptions.py:93 ../gramps/gui/configure.py:1503
+#: ../gramps/plugins/webreport/webcal.py:1901
+msgid "Name format"
+msgstr "Namnformat"
+
+#: ../gramps/gen/plug/report/stdoptions.py:128
+msgid "Include data marked private"
+msgstr "Ta med data markerade som privata"
+
+#: ../gramps/gen/plug/report/stdoptions.py:129
+msgid "Whether to include private data"
+msgstr "Huruvida ta med privata objekt"
+
+#: ../gramps/gen/plug/report/stdoptions.py:199
+msgid "Living People"
+msgstr "Levande personer"
+
+#: ../gramps/gen/plug/report/stdoptions.py:203
+msgctxt "'living people'"
+msgid "Included, and all data"
+msgstr "Medtagna, och all data"
+
+#: ../gramps/gen/plug/report/stdoptions.py:210
+msgctxt "'living people'"
+msgid "Full names, but data removed"
+msgstr "Hela namn, men data borttaget"
+
+#: ../gramps/gen/plug/report/stdoptions.py:214
+msgctxt "'living people'"
+msgid "Given names replaced, and data removed"
+msgstr "Förnamn utbytta, och data borttaget"
+
+#: ../gramps/gen/plug/report/stdoptions.py:218
+msgctxt "'living people'"
+msgid "Complete names replaced, and data removed"
+msgstr "Hela namn utbytta, och data borttaget"
+
+#: ../gramps/gen/plug/report/stdoptions.py:221
+msgctxt "'living people'"
+msgid "Not included"
+msgstr "Ej medtagna"
+
+#: ../gramps/gen/plug/report/stdoptions.py:223
+msgid "How to handle living people"
+msgstr "Hur hantera nu levande personer"
+
+#: ../gramps/gen/plug/report/stdoptions.py:227
+msgid "Years from death to consider living"
+msgstr "År från död att ses som levande"
+
+#: ../gramps/gen/plug/report/stdoptions.py:229
+msgid "Whether to restrict data on recently-dead people"
+msgstr "Huruvida begränsa data för nyligen döda personer"
+
+#: ../gramps/gen/plug/report/stdoptions.py:306
+msgid "Date format"
+msgstr "Datumformat"
+
+#: ../gramps/gen/plug/report/stdoptions.py:309
+msgid "The format and language for dates, with examples"
+msgstr "Formatet och språket för datum, med exempel"
+
+#: ../gramps/gen/plug/report/stdoptions.py:369
+#: ../gramps/gen/plug/report/stdoptions.py:394
+msgid "Do not include"
+msgstr "Ta ej med"
+
+#: ../gramps/gen/plug/report/stdoptions.py:370
+#: ../gramps/gen/plug/report/stdoptions.py:400
+#: ../gramps/gui/viewmanager.py:1866
+#: ../gramps/plugins/graph/gvfamilylines.py:264
+#: ../gramps/plugins/graph/gvrelgraph.py:943
+#: ../gramps/plugins/textreport/detancestralreport.py:927
+#: ../gramps/plugins/textreport/detdescendantreport.py:1135
+#: ../gramps/plugins/textreport/familygroup.py:759
+#: ../gramps/plugins/textreport/indivcomplete.py:1147
+#: ../gramps/plugins/webreport/narrativeweb.py:2593
+msgid "Include"
+msgstr "Ta med"
+
+#: ../gramps/gen/plug/report/stdoptions.py:371
+msgid "Whether to include tags"
+msgstr "Huruvida ta med taggar"
+
+#: ../gramps/gen/plug/report/stdoptions.py:396
+msgid "Share an existing line"
+msgstr "Dela en existerande linje"
+
+#: ../gramps/gen/plug/report/stdoptions.py:397
+msgid "On a line of its own"
+msgstr "På sin egna linje"
+
+#: ../gramps/gen/plug/report/stdoptions.py:398
+msgid "Whether (and where) to include Gramps IDs"
+msgstr "Huruvida och var ta med Gramps ID"
+
+#: ../gramps/gen/plug/report/stdoptions.py:401
+msgid "Whether to include Gramps IDs"
+msgstr "Huruvida ta med Gramps ID"
+
+#: ../gramps/gen/plug/report/stdoptions.py:410
+msgid "Place format"
+msgstr "Platsformat"
+
+#: ../gramps/gen/plug/report/stdoptions.py:414
+msgid "Select the format to display places"
+msgstr "Välj format för platsvisning"
+
+#: ../gramps/gen/plug/report/stdoptions.py:424 ../gramps/gui/configure.py:1460
+msgid "Coordinates format"
+msgstr "Koordinatformat"
+
+#: ../gramps/gen/plug/report/stdoptions.py:427
+msgid "Select the format to display coordinates"
+msgstr "Välj formatet för att visa koordinater"
+
+#: ../gramps/gen/plug/report/utils.py:183
+#: ../gramps/plugins/textreport/indivcomplete.py:946
+msgid "File does not exist"
+msgstr "Filen finns inte"
+
+#: ../gramps/gen/plug/report/utils.py:185
+#: ../gramps/plugins/textreport/indivcomplete.py:943
+#: ../gramps/plugins/textreport/simplebooktitle.py:113
+#: ../gramps/plugins/webreport/basepage.py:2430
+#: ../gramps/plugins/webreport/basepage.py:2667
+#: ../gramps/plugins/webreport/basepage.py:2677
+#: ../gramps/plugins/webreport/basepage.py:2708
+#: ../gramps/plugins/webreport/basepage.py:2767
+msgid "Could not add photo to page"
+msgstr "Kunde inte lägga foto till sidan"
+
+#: ../gramps/gen/plug/report/utils.py:319
+msgid "PERSON"
+msgstr "PERSON"
+
+#: ../gramps/gen/plug/report/utils.py:327
+#: ../gramps/plugins/textreport/notelinkreport.py:173
+#: ../gramps/plugins/textreport/summary.py:388
+#: ../gramps/plugins/tool/eventcmp.py:161
+msgid "Entire Database"
+msgstr "Hela databasen"
+
+#: ../gramps/gen/plug/report/utils.py:331
+#: ../gramps/gui/plug/export/_exportoptions.py:488
+#: ../gramps/plugins/textreport/descendreport.py:535
+#, python-format
+msgid "Descendants of %s"
+msgstr "Ättlingar till %s"
+
+#: ../gramps/gen/plug/report/utils.py:335
+#: ../gramps/gen/plug/report/utils.py:417
+#: ../gramps/gui/plug/export/_exportoptions.py:493
+#, python-format
+msgid "Descendant Families of %s"
+msgstr "Ättlingafamiljer till %s"
+
+#: ../gramps/gen/plug/report/utils.py:339
+#: ../gramps/gui/plug/export/_exportoptions.py:498
+#, python-format
+msgid "Ancestors of %s"
+msgstr "Anor till %s"
+
+#: ../gramps/gen/plug/report/utils.py:342
+#: ../gramps/gui/plug/export/_exportoptions.py:502
+#, python-format
+msgid "People with common ancestor with %s"
+msgstr "Personer med ana gemensam med %s"
+
+#: ../gramps/gen/plug/report/utils.py:388 ../gramps/gui/plug/_guioptions.py:907
+msgid "unknown father"
+msgstr "okänd far"
+
+#: ../gramps/gen/plug/report/utils.py:394 ../gramps/gui/plug/_guioptions.py:913
+msgid "unknown mother"
+msgstr "okänd mor"
+
+#: ../gramps/gen/plug/report/utils.py:396 ../gramps/gui/plug/_guioptions.py:915
+#, python-format
+msgid "%(father_name)s and %(mother_name)s (%(family_id)s)"
+msgstr "%(father_name)s och %(mother_name)s (%(family_id)s)"
+
+#: ../gramps/gen/plug/report/utils.py:404
+msgid "FAMILY"
+msgstr "FAMILJ"
+
+#: ../gramps/gen/plug/report/utils.py:421
+#, python-format
+msgid "Ancestor Families of %s"
+msgstr "Anfamiljer för %s"
 
 #: ../gramps/gen/relationship.py:1418
 #: ../gramps/plugins/view/pedigreeview.py:1726

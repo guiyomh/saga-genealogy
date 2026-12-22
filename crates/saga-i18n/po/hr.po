@@ -8332,6 +8332,16 @@ msgstr "Spoji spremišta"
 msgid "Merge Source"
 msgstr "Spoji izvor"
 
+#: ../gramps/gen/plug/_options.py:406
+#: ../gramps/plugins/textreport/recordsreport.py:183
+#, python-format
+msgid ""
+"Option '%(opt_name)s' is present in %(file)s\n"
+"  but is not known to the module.  Ignoring..."
+msgstr ""
+"Opcija „%(opt_name)s” je prisutna u %(file)s\n"
+"  ali je modulu nepoznata.  Zanemaruje se ..."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -8375,10 +8385,466 @@ msgstr "Spoji izvor"
 msgid "Could not create %s"
 msgstr "Nije bilo moguće stvoriti %s"
 
+#: ../gramps/gen/plug/docgen/graphdoc.py:70
+#: ../gramps/gen/plug/docgen/treedoc.py:85
+#: ../gramps/gen/plug/docgen/treedoc.py:93
+#: ../gramps/gen/plug/report/stdoptions.py:63
+#: ../gramps/gen/plug/report/stdoptions.py:79
+#: ../gramps/gen/plug/report/stdoptions.py:94
+#: ../gramps/gen/plug/report/stdoptions.py:290
+#: ../gramps/gen/plug/report/stdoptions.py:297
+#: ../gramps/gen/plug/report/stdoptions.py:411
+#: ../gramps/plugins/importer/importprogen.glade:415
+#: ../gramps/plugins/webreport/webcal.py:530
+msgid "Default"
+msgstr "Zadano"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:71
+msgid "PostScript / Helvetica"
+msgstr "Postscript / Helvetica"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:72
+msgid "TrueType / FreeSans"
+msgstr "Truetype / FreeSans"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:76
+#: ../gramps/plugins/view/pedigreeview.py:2265
+msgid "Vertical (↓)"
+msgstr "Uspravno (↓)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:77
+#: ../gramps/plugins/view/pedigreeview.py:2266
+msgid "Vertical (↑)"
+msgstr "Uspravno (↑)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:78
+#: ../gramps/plugins/view/pedigreeview.py:2267
+msgid "Horizontal (→)"
+msgstr "Vodoravno (→)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:79
+#: ../gramps/plugins/view/pedigreeview.py:2268
+msgid "Horizontal (←)"
+msgstr "Vodoravno (←)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:85
+msgid "Bottom, left"
+msgstr "Dolje, lijevo"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:86
+msgid "Bottom, right"
+msgstr "Dolje, desno"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:87
+msgid "Top, left"
+msgstr "Gore, lijevo"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:88
+msgid "Top, Right"
+msgstr "Gore, desno"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:89
+msgid "Right, bottom"
+msgstr "Desno, dolje"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:90
+msgid "Right, top"
+msgstr "Desno, gore"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:91
+msgid "Left, bottom"
+msgstr "Lijevo, dolje"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:92
+msgid "Left, top"
+msgstr "Lijevo, gore"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:96
+msgid "Compress to minimal size"
+msgstr "Sažmi na najmanju veličinu"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:97
+msgid "Fill the given area"
+msgstr "Popuni zadani prostor"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:98
+msgid "Expand uniformly"
+msgstr "Proširi jednoliko"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:101
+#: ../gramps/gen/plug/docgen/treedoc.py:117
+#: ../gramps/gui/glade/styleeditor.glade:1406
+msgid "Bottom"
+msgstr "Dolje"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:101
+#: ../gramps/gen/plug/docgen/treedoc.py:117
+#: ../gramps/gui/glade/styleeditor.glade:1391
+msgid "Top"
+msgstr "Gore"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:104
+msgid "Straight"
+msgstr "Ravno"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:106
+msgid "Curved"
+msgstr "Krivuljasto"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:109
+msgid "Orthogonal"
+msgstr "Ortogonalno"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:158
+msgid "Graphviz Layout"
+msgstr "Graphviz raspored"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:160
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Font family"
+msgstr "Obitelj fontova"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:165
+msgid ""
+"Choose the font family. If international characters don't show, use FreeSans "
+"font. FreeSans is available from: http://www.nongnu.org/freefont/"
+msgstr ""
+"Odaberi obitelj fontova. Ako uočiš neispravnosti u prikazu međunarodnih "
+"slovnih znakova, koristi font „FreeSans”, dostupan na: http://www.nongnu.org/"
+"freefont/"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:173
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Font size"
+msgstr "Veličina fonta"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:174
+msgid "The font size, in points."
+msgstr "Veličina fonta, u tipografskim točkama."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:177
+msgid "Graph Direction"
+msgstr "Smjer dijagrama"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:181
+msgid "Whether graph goes from top to bottom or left to right."
+msgstr "Da li je smjer dijagrama odozgo prema dolje ili s lijeva na desno."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:185
+msgid "Number of Horizontal Pages"
+msgstr "Broj ležećih stranica"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:188
+msgid ""
+"Graphviz can create very large graphs by spreading the graph across a "
+"rectangular array of pages. This controls the number pages in the array "
+"horizontally. Only valid for dot and pdf via Ghostscript."
+msgstr ""
+"Graphviz omogućuje izradu velikih dijagrama, koji se prostiru preko nekoliko "
+"stranica. Ovo određuje broj ležećih stranica u nizu. Vrijedi samo za izlazne "
+"formate dot i pdf (Ghostscript)."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:197
+msgid "Number of Vertical Pages"
+msgstr "Broj uspravnih stranica"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:200
+msgid ""
+"Graphviz can create very large graphs by spreading the graph across a "
+"rectangular array of pages. This controls the number pages in the array "
+"vertically. Only valid for dot and pdf via Ghostscript."
+msgstr ""
+"Graphviz omogućuje izradu velikih dijagrama, koji se prostiru preko nekoliko "
+"stranica. Ovo određuje broj uspravnih stranica u nizu. Vrijedi samo za "
+"izlazne formate dot i pdf (Ghostscript)."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:209
+msgid "Paging Direction"
+msgstr "Smjer ispisa stranica"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:214
+msgid ""
+"The order in which the graph pages are output. This option only applies if "
+"the horizontal pages or vertical pages are greater than 1."
+msgstr ""
+"Redoslijed ispisa stranica dijagrama. Ova se opcija primjenjuje samo ako je "
+"broj ležećih ili uspravnih stranica veći od 1."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:221
+msgid "Connecting lines"
+msgstr "Spojne crte"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:224
+msgid "How the lines between objects will be drawn."
+msgstr "Kako prikazati crte, koje spajaju objekte."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:227
+msgid "Alternate line attachment"
+msgstr "Alternativno spajanje crta"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:228
+msgid "Whether lines attach to nodes differently"
+msgstr "Da li se crte spajaju s čvorom na drugačiji način"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:244
+msgid "Graphviz Options"
+msgstr "Opcije za Graphviz"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:247
+msgid "Aspect ratio"
+msgstr "Format prikaza"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:251
+msgid ""
+"Affects node spacing and scaling of the graph.\n"
+"If the graph is smaller than the print area:\n"
+"  Compress will not change the node spacing. \n"
+"  Fill will increase the node spacing to fit the print area in both width "
+"and height.\n"
+"  Expand will increase the node spacing uniformly to preserve the aspect "
+"ratio.\n"
+"If the graph is larger than the print area:\n"
+"  Compress will shrink the graph to achieve tight packing at the expense of "
+"symmetry.\n"
+"  Fill will shrink the graph to fit the print area after first increasing "
+"the node spacing.\n"
+"  Expand will shrink the graph uniformly to fit the print area."
+msgstr ""
+"Utječe na razmak čvorišta i veličinu dijagrama.\n"
+"Ako je dijagram manji od ispisne površine:\n"
+"  Sažimanje neće promijeniti razmak čvorišta.\n"
+"  Popunjavanje će povećati razmak čvorišta na način, da ispuni ispisnu "
+"površinu po širini i po visini.\n"
+"  Širenje će povećati razmak čvorišta ravnomjerno, kako bi se zadržao "
+"omjer.\n"
+"Ako je dijagram veći od ispisne površine:\n"
+"  Sažimanje će smanjiti dijagram, kako bi se postigla kompaktnost prikaza "
+"nauštrb simetrije.\n"
+"  Popunjavanje će smanjiti dijagram, tako da ispuni ispisnu površinu, nakon "
+"što najprije poveća razmak čvorišta.\n"
+"  Širenje će smanjiti dijagram ravnomjerno, tako da ispuni ispisnu površinu."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:268
+msgid "DPI"
+msgstr "DPI"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:271
+msgid ""
+"Dots per inch.  When creating images such as .gif or .png files for the web, "
+"try numbers such as 100 or 300 DPI.  PostScript and PDF files always use 72 "
+"DPI."
+msgstr ""
+"Broj točaka po inču (DPI). Pri izradi slika u .gif ili .png formatu za web "
+"prikaz, koristi vrijednost od 100 ili 300 DPI. PostScript i PDF datoteke "
+"uvijek koriste 72 DPI."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:280
+msgid "Node spacing"
+msgstr "Razmak između čvorišta"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:283
+msgid ""
+"The minimum amount of free space, in inches, between individual nodes.  For "
+"vertical graphs, this corresponds to spacing between columns.  For "
+"horizontal graphs, this corresponds to spacing between rows."
+msgstr ""
+"Najmanji razmak između pojedinih čvorišta, u inčima. Kod uspravnih dijagrama "
+"to odgovara razmaku između stupaca, a kod vodoravnih dijagrama, razmaku "
+"između redaka."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:292
+msgid "Rank spacing"
+msgstr "Razmak između nizova"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:295
+msgid ""
+"The minimum amount of free space, in inches, between ranks.  For vertical "
+"graphs, this corresponds to spacing between rows.  For horizontal graphs, "
+"this corresponds to spacing between columns."
+msgstr ""
+"Najmanji razmak između nizova, u inčima. Kod uspravnih dijagrama to odgovara "
+"razmaku između redaka, a kod vodoravnih dijagrama, razmaku između stupaca."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:308
+msgid "Note to add to the graph"
+msgstr "Dodatna zabilješka za dijagram"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:309
+msgid "This text will be added to the graph."
+msgstr "Ovaj tekst će biti dodan dijagramu."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:312
+#: ../gramps/gen/plug/docgen/treedoc.py:300
+msgid "Note location"
+msgstr "Mjesto zabilješke"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:315
+#: ../gramps/gen/plug/docgen/treedoc.py:303
+msgid "Whether note will appear on top or bottom of the page."
+msgstr "Da li zabilješku prikazati u zaglavlju ili podnožju stranice."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:318
+#: ../gramps/gen/plug/docgen/treedoc.py:307
+msgid "Note size"
+msgstr "Veličina zabilješke"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:319
+msgid "The size of note text, in points."
+msgstr "Veličina teksta zabilješke u tipografskim točkama."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1162
+msgid "PDF (Ghostscript)"
+msgstr "PDF (Ghostscript)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1172
+msgid "PDF (Graphviz)"
+msgstr "PDF (Graphviz)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1182
+#: ../gramps/plugins/docgen/docgen.gpr.py:160
+msgid "PostScript"
+msgstr "PostScript"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1192
+msgid "Structured Vector Graphics (SVG)"
+msgstr "Strukturirana vektorska grafika (SVG)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1202
+msgid "Compressed Structured Vector Graphs (SVGZ)"
+msgstr "Komprimirana strukturirana vektorska grafika (SVGZ)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1212
+msgid "JPEG image"
+msgstr "Slika JPEG"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1222
+msgid "GIF image"
+msgstr "Slika GIF"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1232
+msgid "PNG image"
+msgstr "Slika PNG"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1242
+msgid "Graphviz File"
+msgstr "Graphviz datoteka"
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:81
+msgctxt "paper size"
+msgid "Letter"
+msgstr "Letter"
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:83
+msgctxt "paper size"
+msgid "Legal"
+msgstr "Legal"
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:85
+msgid "Custom Size"
+msgstr "Prilagođena veličina"
+
 #: ../gramps/gen/plug/docgen/treedoc.py:67
 #: ../gramps/plugins/tool/finddupes.py:61
 msgid "Medium"
 msgstr "Srednje"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:68
+msgid "Short"
+msgstr "Kratko"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:72
+msgid "Given Nickname Surname"
+msgstr "Ime nadimak prezime"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:73
+msgid "Surname Given Nickname"
+msgstr "Prezime ime nadimak"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:74
+msgid "Surname, Given Nickname"
+msgstr "Prezime, ime nadimak"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:75
+msgid "GivenNicknameSurname"
+msgstr "ImeNadimakPrezime"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:79
+msgid "Auto"
+msgstr "Automatski"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:80
+msgid "Call Name Only"
+msgstr "Samo upotrebno ime"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:81
+msgid "Whole Given Name"
+msgstr "Cijelo ime"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:86
+msgid "Above"
+msgstr "Iznad"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:87
+msgid "Below"
+msgstr "Ispod"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:88
+msgid "Not shown"
+msgstr "Neprikazano"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:94 ../gramps/gui/configure.py:105
+#: ../gramps/gui/configure.py:187 ../gramps/gui/configure.py:2637
+#: ../gramps/gui/displaystate.py:429 ../gramps/gui/views/pageview.py:649
+msgid "Preferences"
+msgstr "Postavke"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:98
+msgid "Down (↓)"
+msgstr "Dolje (↓)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:99
+msgid "Up (↑)"
+msgstr "Gore (↑)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:100
+msgid "Right (→)"
+msgstr "Desno (→)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:101
+msgid "Left (←)"
+msgstr "Lijevo (←)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:105
+msgid "Perpendicular"
+msgstr "Okomito"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:107
+msgid "Rounded"
+msgstr "Kružno"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:111
+msgid "Swing"
+msgstr "Vijugasto"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:114
+msgid "Mesh"
+msgstr "Mreža"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:120
+msgid "Tiny"
+msgstr "Sitno"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:121
+msgid "Script"
+msgstr "Skript"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:122
+msgid "Footnote"
+msgstr "Fusnota"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:123
+msgid "Small"
+msgstr "Malo"
 
 #: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
 #: ../gramps/gui/editors/editcitation.py:239
@@ -8387,6 +8853,236 @@ msgstr "Srednje"
 #: ../gramps/plugins/importer/importprogen.py:515
 msgid "Normal"
 msgstr "Normalno"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:125
+#: ../gramps/plugins/graph/gvfamilylines.py:322
+msgid "Large"
+msgstr "Veliko"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:126
+msgid "Very large"
+msgstr "Jako veliko"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:127
+msgid "Extra large"
+msgstr "Izrazito veliko"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:128
+msgid "Huge"
+msgstr "Ogromno"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:129
+msgid "Extra huge"
+msgstr "Glomazno"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:194
+msgid "Node Options"
+msgstr "Opcije čvorišta"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:197
+msgid "Node detail"
+msgstr "Detalj čvorišta"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:200
+msgid "Detail of information to be shown in a node."
+msgstr "Prikazani podaci u čvorištu."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:204
+msgid "Name Format"
+msgstr "Format imena"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:207
+#: ../gramps/gen/plug/report/stdoptions.py:98
+#: ../gramps/plugins/webreport/webcal.py:1904
+msgid "Select the format to display names"
+msgstr "Odaberi format za prikaz imena"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:210
+#: ../gramps/gui/glade/editperson.glade:702
+msgid "Preferred Name"
+msgstr "Preferirano ime"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:215
+msgid ""
+"Select the portion of the given name to be marked as preferred. Auto sets "
+"the call name if one exists, otherwise the whole given name."
+msgstr ""
+"Odaberi dio zadanog imena koji će biti označen kao preferirani. Automatski "
+"postavlja upotrebno ime ako postoji, inače cijeli zadano ime."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:226
+msgid "Position of marriage information."
+msgstr "Položaj podataka o braku."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:230
+msgid "Node size"
+msgstr "Veličina čvorišta"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:233
+msgid ""
+"One dimension of a node, in mm. If the timeflow is up or down then this is "
+"the width, otherwise it is the height."
+msgstr ""
+"Jedna dimenzija čvorišta, u mm. Ako je vremenska skala uspravna, onda je to "
+"širina, inače je visina."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:241
+msgid "Level size"
+msgstr "Veličina razine"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:244
+msgid ""
+"One dimension of a node, in mm. If the timeflow is up or down then this is "
+"the height, otherwise it is the width."
+msgstr ""
+"Jedna dimenzija čvorišta, u mm. Ako je vremenska skala uspravna, onda je to "
+"visina, inače je širina."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:255
+msgid "Node color."
+msgstr "Boja čvorišta."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:260
+#: ../gramps/plugins/drawreport/ancestortree.py:839
+#: ../gramps/plugins/drawreport/descendtree.py:1573
+msgid "Tree Options"
+msgstr "Opcije za stablo"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:263
+msgid "Timeflow"
+msgstr "Vremenski tijek"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:266
+msgid "Direction that the graph will grow over time."
+msgstr "Smjer u kojem će dijagram rasti s vremenom."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:270
+msgid "Edge style"
+msgstr "Stil rubova"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:273
+msgid "Style of the edges between nodes."
+msgstr "Stil rubova između čvorišta."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:277
+msgid "Level distance"
+msgstr "Razmak razina"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:280
+msgid ""
+"The minimum amount of free space, in mm, between levels.  For vertical "
+"graphs, this corresponds to spacing between rows.  For horizontal graphs, "
+"this corresponds to spacing between columns."
+msgstr ""
+"Najmanji razmak između razina, u mm. Kod uspravnih dijagrama to odgovara "
+"razmaku između redaka, a kod vodoravnih dijagrama, razmaku između stupaca."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:294
+msgid "Note to add to the tree"
+msgstr "Zabilješka za dodavanje stablu"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:295
+msgid "This text will be added to the tree."
+msgstr "Ovaj tekst će biti dodan stablu."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:310
+msgid "The size of note text."
+msgstr "Veličina teksta zabilješke."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:832
+#: ../gramps/plugins/graph/gvfamilylines.py:471
+#: ../gramps/plugins/textreport/familygroup.py:689
+#: ../gramps/plugins/textreport/indivcomplete.py:856
+msgid "Empty report"
+msgstr "Prazan izvještaj"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:848
+msgid "PDF"
+msgstr "PDF"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:858
+msgid "Graph File for genealogytree"
+msgstr "Datoteka dijagrama za genealoško stablo"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:867
+msgid "LaTeX File"
+msgstr "LaTeX datoteka"
+
+#: ../gramps/gen/plug/menu/_enumeratedlist.py:147
+#, python-format
+msgid "Value '%(val)s' not found for option '%(opt)s'"
+msgstr "Vrijednost „%(val)s” nije pronađena za opciju „%(opt)s”"
+
+#: ../gramps/gen/plug/menu/_enumeratedlist.py:150
+#: ../gramps/gen/plug/report/stdoptions.py:334
+msgid "Valid values: "
+msgstr "Valjane vrijednosti: "
+
+#: ../gramps/gen/plug/report/_book.py:72 ../gramps/gui/plug/_dialogs.py:60
+#: ../gramps/gui/plug/report/_bookdialog.py:87 ../gramps/gui/viewmanager.py:142
+msgid "Unsupported"
+msgstr "Nepodržano"
+
+#: ../gramps/gen/plug/report/_constants.py:52
+msgid "Text Reports"
+msgstr "Tekstualni izvještaji"
+
+#: ../gramps/gen/plug/report/_constants.py:53
+msgid "Graphical Reports"
+msgstr "Grafički izvještaji"
+
+#: ../gramps/gen/plug/report/_constants.py:54
+msgid "Code Generators"
+msgstr "Generatori koda"
+
+#: ../gramps/gen/plug/report/_constants.py:55
+msgid "Web Pages"
+msgstr "Web stranice"
+
+#: ../gramps/gen/plug/report/_constants.py:56
+#: ../gramps/gui/plug/report/_bookdialog.py:92
+msgid "Books"
+msgstr "Knjige"
+
+#: ../gramps/gen/plug/report/_constants.py:57
+msgid "Graphs"
+msgstr "Dijagrami"
+
+#: ../gramps/gen/plug/report/_constants.py:58
+msgid "Trees"
+msgstr "Stabla"
+
+#: ../gramps/gen/plug/report/_constants.py:62
+msgid "Graphics"
+msgstr "Grafički prikazi"
+
+#: ../gramps/gen/plug/report/endnotes.py:64
+#: ../gramps/plugins/textreport/ancestorreport.py:387
+#: ../gramps/plugins/textreport/detancestralreport.py:1021
+#: ../gramps/plugins/textreport/detdescendantreport.py:1252
+#: ../gramps/plugins/textreport/endoflinereport.py:334
+msgid "The style used for the generation header."
+msgstr "Stil za zaglavlje generacija."
+
+#: ../gramps/gen/plug/report/endnotes.py:71
+msgid "The basic style used for the endnotes source display."
+msgstr "Osnovni stil za prikaz izvora završnih zabilješki."
+
+#: ../gramps/gen/plug/report/endnotes.py:78
+msgid "The basic style used for the endnotes notes display."
+msgstr "Osnovni stil za prikaz zabilježaka završnih zabilješki."
+
+#: ../gramps/gen/plug/report/endnotes.py:86
+msgid "The basic style used for the endnotes reference display."
+msgstr "Osnovni stil za prikaz referenca završnih zabilješki."
+
+#: ../gramps/gen/plug/report/endnotes.py:95
+msgid "The basic style used for the endnotes reference notes display."
+msgstr "Osnovni stil za prikaz zabilješki referenca završnih zabilješki."
+
+#: ../gramps/gen/plug/report/endnotes.py:162
+msgid "Endnotes"
+msgstr "Završne zabilješke"
 
 #. Translators: needed for French, ignore otherwise
 #: ../gramps/gen/plug/report/endnotes.py:180
@@ -8428,6 +9124,209 @@ msgstr "Normalno"
 #, python-format
 msgid "%s:"
 msgstr "%s:"
+
+#: ../gramps/gen/plug/report/stdoptions.py:62
+msgid "Translation"
+msgstr "Prijevod"
+
+#: ../gramps/gen/plug/report/stdoptions.py:67
+msgid "The translation to be used for the report."
+msgstr "Prijevod koji se koristi za izvještaj."
+
+#: ../gramps/gen/plug/report/stdoptions.py:83
+msgid "The additional translation to be used for the report."
+msgstr "Dodatni prijevod koji se koristi za izvještaj."
+
+#: ../gramps/gen/plug/report/stdoptions.py:93 ../gramps/gui/configure.py:1503
+#: ../gramps/plugins/webreport/webcal.py:1901
+msgid "Name format"
+msgstr "Format imena"
+
+#: ../gramps/gen/plug/report/stdoptions.py:128
+msgid "Include data marked private"
+msgstr "Uključi podatke označene kao privatne"
+
+#: ../gramps/gen/plug/report/stdoptions.py:129
+msgid "Whether to include private data"
+msgstr "Da li uključiti privatne podatke"
+
+#: ../gramps/gen/plug/report/stdoptions.py:199
+msgid "Living People"
+msgstr "Žive osobe"
+
+#: ../gramps/gen/plug/report/stdoptions.py:203
+msgctxt "'living people'"
+msgid "Included, and all data"
+msgstr "Uključene, sa svim podacima"
+
+#: ../gramps/gen/plug/report/stdoptions.py:210
+msgctxt "'living people'"
+msgid "Full names, but data removed"
+msgstr "Potpuna imena, ali podaci uklonjeni"
+
+#: ../gramps/gen/plug/report/stdoptions.py:214
+msgctxt "'living people'"
+msgid "Given names replaced, and data removed"
+msgstr "Imena prekrivena, datumi uklonjeni"
+
+#: ../gramps/gen/plug/report/stdoptions.py:218
+msgctxt "'living people'"
+msgid "Complete names replaced, and data removed"
+msgstr "Imena i prezimena prekrivena, datumi uklonjeni"
+
+#: ../gramps/gen/plug/report/stdoptions.py:221
+msgctxt "'living people'"
+msgid "Not included"
+msgstr "Nisu uključene"
+
+#: ../gramps/gen/plug/report/stdoptions.py:223
+msgid "How to handle living people"
+msgstr "Kako postupati sa živim osobama"
+
+#: ../gramps/gen/plug/report/stdoptions.py:227
+msgid "Years from death to consider living"
+msgstr "Broj godina nakon smrti, za određivanje živih osoba"
+
+#: ../gramps/gen/plug/report/stdoptions.py:229
+msgid "Whether to restrict data on recently-dead people"
+msgstr "Da li ograničiti prikaz podataka na nedavno preminule osobe"
+
+#: ../gramps/gen/plug/report/stdoptions.py:306
+msgid "Date format"
+msgstr "Format datuma"
+
+#: ../gramps/gen/plug/report/stdoptions.py:309
+msgid "The format and language for dates, with examples"
+msgstr "Format i jezično područje za datume, s primjerima"
+
+#: ../gramps/gen/plug/report/stdoptions.py:369
+#: ../gramps/gen/plug/report/stdoptions.py:394
+msgid "Do not include"
+msgstr "Ne uključuj"
+
+#: ../gramps/gen/plug/report/stdoptions.py:370
+#: ../gramps/gen/plug/report/stdoptions.py:400
+#: ../gramps/gui/viewmanager.py:1866
+#: ../gramps/plugins/graph/gvfamilylines.py:264
+#: ../gramps/plugins/graph/gvrelgraph.py:943
+#: ../gramps/plugins/textreport/detancestralreport.py:927
+#: ../gramps/plugins/textreport/detdescendantreport.py:1135
+#: ../gramps/plugins/textreport/familygroup.py:759
+#: ../gramps/plugins/textreport/indivcomplete.py:1147
+#: ../gramps/plugins/webreport/narrativeweb.py:2593
+msgid "Include"
+msgstr "Uključi"
+
+#: ../gramps/gen/plug/report/stdoptions.py:371
+msgid "Whether to include tags"
+msgstr "Da li uključiti oznake"
+
+#: ../gramps/gen/plug/report/stdoptions.py:396
+msgid "Share an existing line"
+msgstr "Dijeli jedan postojeći redak"
+
+#: ../gramps/gen/plug/report/stdoptions.py:397
+msgid "On a line of its own"
+msgstr "U zasebnom retku"
+
+#: ../gramps/gen/plug/report/stdoptions.py:398
+msgid "Whether (and where) to include Gramps IDs"
+msgstr "Da li uključiti Gramps ID oznake (i gdje ih prikazati)"
+
+#: ../gramps/gen/plug/report/stdoptions.py:401
+msgid "Whether to include Gramps IDs"
+msgstr "Da li uključiti Gramps ID oznake"
+
+#: ../gramps/gen/plug/report/stdoptions.py:410
+msgid "Place format"
+msgstr "Format mjesta"
+
+#: ../gramps/gen/plug/report/stdoptions.py:414
+msgid "Select the format to display places"
+msgstr "Odaberi format za prikaz mjesta"
+
+#: ../gramps/gen/plug/report/stdoptions.py:424 ../gramps/gui/configure.py:1460
+msgid "Coordinates format"
+msgstr "Format koordinata"
+
+#: ../gramps/gen/plug/report/stdoptions.py:427
+msgid "Select the format to display coordinates"
+msgstr "Odaberi format za prikaz koordinata"
+
+#: ../gramps/gen/plug/report/utils.py:183
+#: ../gramps/plugins/textreport/indivcomplete.py:946
+msgid "File does not exist"
+msgstr "Datoteka ne postoji"
+
+#: ../gramps/gen/plug/report/utils.py:185
+#: ../gramps/plugins/textreport/indivcomplete.py:943
+#: ../gramps/plugins/textreport/simplebooktitle.py:113
+#: ../gramps/plugins/webreport/basepage.py:2430
+#: ../gramps/plugins/webreport/basepage.py:2667
+#: ../gramps/plugins/webreport/basepage.py:2677
+#: ../gramps/plugins/webreport/basepage.py:2708
+#: ../gramps/plugins/webreport/basepage.py:2767
+msgid "Could not add photo to page"
+msgstr "Nije bilo moguće stranici dodati sliku"
+
+#: ../gramps/gen/plug/report/utils.py:319
+msgid "PERSON"
+msgstr "OSOBA"
+
+#: ../gramps/gen/plug/report/utils.py:327
+#: ../gramps/plugins/textreport/notelinkreport.py:173
+#: ../gramps/plugins/textreport/summary.py:388
+#: ../gramps/plugins/tool/eventcmp.py:161
+msgid "Entire Database"
+msgstr "Cjelokupna baza podataka"
+
+#: ../gramps/gen/plug/report/utils.py:331
+#: ../gramps/gui/plug/export/_exportoptions.py:488
+#: ../gramps/plugins/textreport/descendreport.py:535
+#, python-format
+msgid "Descendants of %s"
+msgstr "Potomci od %s"
+
+#: ../gramps/gen/plug/report/utils.py:335
+#: ../gramps/gen/plug/report/utils.py:417
+#: ../gramps/gui/plug/export/_exportoptions.py:493
+#, python-format
+msgid "Descendant Families of %s"
+msgstr "Obitelji potomaka od %s"
+
+#: ../gramps/gen/plug/report/utils.py:339
+#: ../gramps/gui/plug/export/_exportoptions.py:498
+#, python-format
+msgid "Ancestors of %s"
+msgstr "Preci od %s"
+
+#: ../gramps/gen/plug/report/utils.py:342
+#: ../gramps/gui/plug/export/_exportoptions.py:502
+#, python-format
+msgid "People with common ancestor with %s"
+msgstr "Osobe sa zajedničkim pretkom sa %s"
+
+#: ../gramps/gen/plug/report/utils.py:388 ../gramps/gui/plug/_guioptions.py:907
+msgid "unknown father"
+msgstr "nepoznat otac"
+
+#: ../gramps/gen/plug/report/utils.py:394 ../gramps/gui/plug/_guioptions.py:913
+msgid "unknown mother"
+msgstr "nepoznata majka"
+
+#: ../gramps/gen/plug/report/utils.py:396 ../gramps/gui/plug/_guioptions.py:915
+#, python-format
+msgid "%(father_name)s and %(mother_name)s (%(family_id)s)"
+msgstr "%(father_name)s i %(mother_name)s (%(family_id)s)"
+
+#: ../gramps/gen/plug/report/utils.py:404
+msgid "FAMILY"
+msgstr "OBITELJ"
+
+#: ../gramps/gen/plug/report/utils.py:421
+#, python-format
+msgid "Ancestor Families of %s"
+msgstr "Obitelji predaka od %s"
 
 #: ../gramps/gen/relationship.py:1418
 #: ../gramps/plugins/view/pedigreeview.py:1726

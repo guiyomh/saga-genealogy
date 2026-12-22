@@ -8216,6 +8216,16 @@ msgstr "מיזוג מאגרים"
 msgid "Merge Source"
 msgstr "מיזוג מקורות"
 
+#: ../gramps/gen/plug/_options.py:406
+#: ../gramps/plugins/textreport/recordsreport.py:183
+#, python-format
+msgid ""
+"Option '%(opt_name)s' is present in %(file)s\n"
+"  but is not known to the module.  Ignoring..."
+msgstr ""
+"אפשרות '%(opt_name)s' נוכחת ב־%(file)s\n"
+" אבל המערכת אינה מקירה אותה.  המערכת תתעלם ממנה..."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -8259,10 +8269,459 @@ msgstr "מיזוג מקורות"
 msgid "Could not create %s"
 msgstr "לא היתן ליצור %s"
 
+#: ../gramps/gen/plug/docgen/graphdoc.py:70
+#: ../gramps/gen/plug/docgen/treedoc.py:85
+#: ../gramps/gen/plug/docgen/treedoc.py:93
+#: ../gramps/gen/plug/report/stdoptions.py:63
+#: ../gramps/gen/plug/report/stdoptions.py:79
+#: ../gramps/gen/plug/report/stdoptions.py:94
+#: ../gramps/gen/plug/report/stdoptions.py:290
+#: ../gramps/gen/plug/report/stdoptions.py:297
+#: ../gramps/gen/plug/report/stdoptions.py:411
+#: ../gramps/plugins/importer/importprogen.glade:415
+#: ../gramps/plugins/webreport/webcal.py:530
+msgid "Default"
+msgstr "ברירת מחדל"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:71
+msgid "PostScript / Helvetica"
+msgstr "פוסט סקריפט / הלבטיקה"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:72
+msgid "TrueType / FreeSans"
+msgstr "גופן אמיתי / פריסנס"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:76
+#: ../gramps/plugins/view/pedigreeview.py:2265
+msgid "Vertical (↓)"
+msgstr "אנכי (↓)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:77
+#: ../gramps/plugins/view/pedigreeview.py:2266
+msgid "Vertical (↑)"
+msgstr "אנכי (↑)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:78
+#: ../gramps/plugins/view/pedigreeview.py:2267
+msgid "Horizontal (→)"
+msgstr "אופקי (→)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:79
+#: ../gramps/plugins/view/pedigreeview.py:2268
+msgid "Horizontal (←)"
+msgstr "אופקי (←)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:85
+msgid "Bottom, left"
+msgstr "מטה, שמאל"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:86
+msgid "Bottom, right"
+msgstr "מטה, ימין"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:87
+msgid "Top, left"
+msgstr "מעלה, שמאל"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:88
+msgid "Top, Right"
+msgstr "מעלה, ימין"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:89
+msgid "Right, bottom"
+msgstr "ימין, מטה"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:90
+msgid "Right, top"
+msgstr "ימין, מעלה"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:91
+msgid "Left, bottom"
+msgstr "שמאל, מטה"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:92
+msgid "Left, top"
+msgstr "שמאל, מעלה"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:96
+msgid "Compress to minimal size"
+msgstr "דחיסה לגודל מזערי"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:97
+msgid "Fill the given area"
+msgstr "מלוי האזור הנתון"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:98
+msgid "Expand uniformly"
+msgstr "הרחבה אחידה"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:101
+#: ../gramps/gen/plug/docgen/treedoc.py:117
+#: ../gramps/gui/glade/styleeditor.glade:1406
+msgid "Bottom"
+msgstr "מטה"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:101
+#: ../gramps/gen/plug/docgen/treedoc.py:117
+#: ../gramps/gui/glade/styleeditor.glade:1391
+msgid "Top"
+msgstr "מעלה"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:104
+msgid "Straight"
+msgstr "ישר"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:106
+msgid "Curved"
+msgstr "מעוקל"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:109
+msgid "Orthogonal"
+msgstr "מְאוּנָך"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:158
+msgid "Graphviz Layout"
+msgstr "פריסת גראפויז"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:160
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Font family"
+msgstr "משפחת גופן"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:165
+msgid ""
+"Choose the font family. If international characters don't show, use FreeSans "
+"font. FreeSans is available from: http://www.nongnu.org/freefont/"
+msgstr ""
+"בחירת משפחת גופנים. במידה ותווים בינלאומיים אינם מוצגים, נא להשתמש בגופן "
+"FreeSans. ניתן להוריד את FreeSans מ: http://www.nongnu.org/freefont/"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:173
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Font size"
+msgstr "גודל גופן"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:174
+msgid "The font size, in points."
+msgstr "גודל הגופן, בנקודות."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:177
+msgid "Graph Direction"
+msgstr "כיוון תרשים"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:181
+msgid "Whether graph goes from top to bottom or left to right."
+msgstr "האם כיוון התרשים מלמעלה למטה או משמאל לימין."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:185
+msgid "Number of Horizontal Pages"
+msgstr "מספר עמודים לרוחב"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:188
+msgid ""
+"Graphviz can create very large graphs by spreading the graph across a "
+"rectangular array of pages. This controls the number pages in the array "
+"horizontally. Only valid for dot and pdf via Ghostscript."
+msgstr ""
+"Graphviz יכול ליצור תרשימים גדולים מאוד על־ידי פיזור התרשים על פני מערך "
+"עמודים מלבני. פעולה זו שולטת במספר העמודים במערך במאוזן. תקף רק עבור מסמכי "
+"dot ו־pdf באמצעות גוסט־סקריפט."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:197
+msgid "Number of Vertical Pages"
+msgstr "מספר עמודים לאורך"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:200
+msgid ""
+"Graphviz can create very large graphs by spreading the graph across a "
+"rectangular array of pages. This controls the number pages in the array "
+"vertically. Only valid for dot and pdf via Ghostscript."
+msgstr ""
+"Graphviz יכול ליצור תרשימים גדולים מאוד על־ידי פיזור התרשים על פני מערך "
+"עמודים מלבני. פעולה זו שולטת במספר העמודים במערך במאוזן. תקף רק עבור מסמכי "
+"dot ו־pdf באמצעות Graphviz."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:209
+msgid "Paging Direction"
+msgstr "כיוון עימוד"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:214
+msgid ""
+"The order in which the graph pages are output. This option only applies if "
+"the horizontal pages or vertical pages are greater than 1."
+msgstr ""
+"הסדר שבו עמודי התרשים יוצגו בפלט. אפשרות זו תחול רק אם העמודים האופקיים או "
+"העמודים האנכיים גדולים מ־1."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:221
+msgid "Connecting lines"
+msgstr "קוי חיבור"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:224
+msgid "How the lines between objects will be drawn."
+msgstr "אופן שרטוט הקווים בין העצמים."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:227
+msgid "Alternate line attachment"
+msgstr "צרופת שורה חלופית"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:228
+msgid "Whether lines attach to nodes differently"
+msgstr "האם קווים מתחברים לצמתים באופן שונה"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:244
+msgid "Graphviz Options"
+msgstr "אפשרויות גרפויז"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:247
+msgid "Aspect ratio"
+msgstr "יחס אורך רוחב"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:251
+msgid ""
+"Affects node spacing and scaling of the graph.\n"
+"If the graph is smaller than the print area:\n"
+"  Compress will not change the node spacing. \n"
+"  Fill will increase the node spacing to fit the print area in both width "
+"and height.\n"
+"  Expand will increase the node spacing uniformly to preserve the aspect "
+"ratio.\n"
+"If the graph is larger than the print area:\n"
+"  Compress will shrink the graph to achieve tight packing at the expense of "
+"symmetry.\n"
+"  Fill will shrink the graph to fit the print area after first increasing "
+"the node spacing.\n"
+"  Expand will shrink the graph uniformly to fit the print area."
+msgstr ""
+"השפעה על ריווח צמתים ושינוי סילום התרשים.\n"
+"אם התרשים קטן מאזור ההדפסה:\n"
+"  דחיסה לא תשנה את מרווח הצמתים.\n"
+"  מילוי יגביר את מרווח הצמתים כך שיתאים לאזור ההדפסה ברוחב ובגובה.\n"
+"  הרחבה תגדיל את ריווח הצמתים בצורה אחידה כדי לשמר את יחס הגובה־רוחב.\n"
+"אם התרשים גדול מאזור ההדפסה:\n"
+"  דחיסה תכווץ את התרשים לכדי 'אריזה הדוקה' על חשבון הסימטריה.\n"
+"  מילוי יכווץ את התרשים כך שיתאים לאזור ההדפסה לאחר הגדלת מרווח הצומת קודם.\n"
+"  הרחבה תכווץ את התרשים בצורה אחידה כדי להתאים לאזור ההדפסה."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:268
+msgid "DPI"
+msgstr "DPI"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:271
+msgid ""
+"Dots per inch.  When creating images such as .gif or .png files for the web, "
+"try numbers such as 100 or 300 DPI.  PostScript and PDF files always use 72 "
+"DPI."
+msgstr ""
+"נקודות לאינץ'. בעת יצירת תמונות למרשתת כגון קבצי. gif או. png, נא לבחור "
+"מספרים כגון 100 או 300 DPI.  קבצי PostScript ו־PDF משתמשים תמיד ב־72 DPI."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:280
+msgid "Node spacing"
+msgstr "ריווח צומת"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:283
+msgid ""
+"The minimum amount of free space, in inches, between individual nodes.  For "
+"vertical graphs, this corresponds to spacing between columns.  For "
+"horizontal graphs, this corresponds to spacing between rows."
+msgstr ""
+"גודל השטח המזערי הפנוי בין צמתים נפרדים, באינצ'ים. עבור תרשימים אנכיים, תואם "
+"לריווח בין עמודות. עבור תרשימים אופקיים, תואם לריווח בין שורות."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:292
+msgid "Rank spacing"
+msgstr "ריווח דרוג"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:295
+msgid ""
+"The minimum amount of free space, in inches, between ranks.  For vertical "
+"graphs, this corresponds to spacing between rows.  For horizontal graphs, "
+"this corresponds to spacing between columns."
+msgstr ""
+"גודל השטח המזערי הפנוי בין דרגות, באינצ'ים.  עבור תרשימים אנכיים, תואם "
+"לריווח בין עמודות.  עבור תרשימים אופקיים, תואם לריווח בין שורות."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:308
+msgid "Note to add to the graph"
+msgstr "הערה שתתווסף לתרשים"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:309
+msgid "This text will be added to the graph."
+msgstr "המלל יצורף לתרשים."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:312
+#: ../gramps/gen/plug/docgen/treedoc.py:300
+msgid "Note location"
+msgstr "מיקום הערה"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:315
+#: ../gramps/gen/plug/docgen/treedoc.py:303
+msgid "Whether note will appear on top or bottom of the page."
+msgstr "האם להציג הערה בראש או בתחתית העמוד."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:318
+#: ../gramps/gen/plug/docgen/treedoc.py:307
+msgid "Note size"
+msgstr "גודל הערה"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:319
+msgid "The size of note text, in points."
+msgstr "גודל מלל ההערה בנקודות."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1162
+msgid "PDF (Ghostscript)"
+msgstr "PDF (גוסטסקריפט)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1172
+msgid "PDF (Graphviz)"
+msgstr "PDF (גראפוויז)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1182
+#: ../gramps/plugins/docgen/docgen.gpr.py:160
+msgid "PostScript"
+msgstr "פוסט סקריפט"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1192
+msgid "Structured Vector Graphics (SVG)"
+msgstr "גרפיקה וקטורית מובנית (SVG)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1202
+msgid "Compressed Structured Vector Graphs (SVGZ)"
+msgstr "גרפים וקטוריים מובנים דחוסים (SVGZ)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1212
+msgid "JPEG image"
+msgstr "תמונת JPEG"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1222
+msgid "GIF image"
+msgstr "תמונת GIF"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1232
+msgid "PNG image"
+msgstr "תמונת PNG"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1242
+msgid "Graphviz File"
+msgstr "קובץ גראפוויז"
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:81
+msgctxt "paper size"
+msgid "Letter"
+msgstr "מכתב"
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:83
+msgctxt "paper size"
+msgid "Legal"
+msgstr "משפטי"
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:85
+msgid "Custom Size"
+msgstr "גודל מותאם אישית"
+
 #: ../gramps/gen/plug/docgen/treedoc.py:67
 #: ../gramps/plugins/tool/finddupes.py:61
 msgid "Medium"
 msgstr "בינוני"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:68
+msgid "Short"
+msgstr "קצר"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:72
+msgid "Given Nickname Surname"
+msgstr "כינוי ניתן שם־משפחה"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:73
+msgid "Surname Given Nickname"
+msgstr "שם־משפחה כינוי ניתן"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:74
+msgid "Surname, Given Nickname"
+msgstr "שם־משפחה, כינוי"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:75
+msgid "GivenNicknameSurname"
+msgstr "כינוי שם־משפחה"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:79
+msgid "Auto"
+msgstr "אוטומטי"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:80
+msgid "Call Name Only"
+msgstr "שם מקובל בלבד"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:81
+msgid "Whole Given Name"
+msgstr "שם פרטי במלואו"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:86
+msgid "Above"
+msgstr "מעל"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:87
+msgid "Below"
+msgstr "מטה"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:88
+msgid "Not shown"
+msgstr "לא מוצג"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:94 ../gramps/gui/configure.py:105
+#: ../gramps/gui/configure.py:187 ../gramps/gui/configure.py:2637
+#: ../gramps/gui/displaystate.py:429 ../gramps/gui/views/pageview.py:649
+msgid "Preferences"
+msgstr "העדפות"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:98
+msgid "Down (↓)"
+msgstr "מטה (↓)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:99
+msgid "Up (↑)"
+msgstr "מעלה (↑)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:100
+msgid "Right (→)"
+msgstr "ימין (→)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:101
+msgid "Left (←)"
+msgstr "שמאלה (←)"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:105
+msgid "Perpendicular"
+msgstr "ניצב"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:107
+msgid "Rounded"
+msgstr "מעוגל"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:111
+msgid "Swing"
+msgstr "נדנדה"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:114
+msgid "Mesh"
+msgstr "רשת"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:120
+msgid "Tiny"
+msgstr "זעיר"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:121
+msgid "Script"
+msgstr "תַּסְרִיט"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:122
+msgid "Footnote"
+msgstr "הערות שוליים"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:123
+msgid "Small"
+msgstr "קטן"
 
 #: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
 #: ../gramps/gui/editors/editcitation.py:239
@@ -8271,6 +8730,236 @@ msgstr "בינוני"
 #: ../gramps/plugins/importer/importprogen.py:515
 msgid "Normal"
 msgstr "סדיר"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:125
+#: ../gramps/plugins/graph/gvfamilylines.py:322
+msgid "Large"
+msgstr "גדול"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:126
+msgid "Very large"
+msgstr "גדול מאוד"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:127
+msgid "Extra large"
+msgstr "גדול מאוד"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:128
+msgid "Huge"
+msgstr "ענק"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:129
+msgid "Extra huge"
+msgstr "עצום"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:194
+msgid "Node Options"
+msgstr "אפשרויות צומת"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:197
+msgid "Node detail"
+msgstr "פרטי צומת"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:200
+msgid "Detail of information to be shown in a node."
+msgstr "פרטי המידע שיוצג בצומת."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:204
+msgid "Name Format"
+msgstr "תסדיר שם"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:207
+#: ../gramps/gen/plug/report/stdoptions.py:98
+#: ../gramps/plugins/webreport/webcal.py:1904
+msgid "Select the format to display names"
+msgstr "נא לבחור תסדיר למצג שמות"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:210
+#: ../gramps/gui/glade/editperson.glade:702
+msgid "Preferred Name"
+msgstr "שם מועדף"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:215
+msgid ""
+"Select the portion of the given name to be marked as preferred. Auto sets "
+"the call name if one exists, otherwise the whole given name."
+msgstr ""
+"בחירת חלק מהשם הפרטי שיסומן כמועדף. 'אוטומטי', מציב 'שם מקובל' ככל שכזה "
+"קיים, אחרת יוצב 'השם הפרטי' במלואו."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:226
+msgid "Position of marriage information."
+msgstr "מידע על מיקום הנישואין."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:230
+msgid "Node size"
+msgstr "גודל צומת"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:233
+msgid ""
+"One dimension of a node, in mm. If the timeflow is up or down then this is "
+"the width, otherwise it is the height."
+msgstr ""
+"ממד אחד של צומת, במילימטרים. אם זרימת הזמן היא למעלה או למטה אז זהו הגובה, "
+"אחרת זה הרוחב."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:241
+msgid "Level size"
+msgstr "גודל רמה"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:244
+msgid ""
+"One dimension of a node, in mm. If the timeflow is up or down then this is "
+"the height, otherwise it is the width."
+msgstr ""
+"ממד אחד של צומת, במילימטרים. אם זרימת הזמן היא למעלה או למטה אז זהו הגובה, "
+"אחרת זה הרוחב."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:255
+msgid "Node color."
+msgstr "צבע צומת."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:260
+#: ../gramps/plugins/drawreport/ancestortree.py:839
+#: ../gramps/plugins/drawreport/descendtree.py:1573
+msgid "Tree Options"
+msgstr "אפשרויות אלן־יוחסין"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:263
+msgid "Timeflow"
+msgstr "תזרים זמן"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:266
+msgid "Direction that the graph will grow over time."
+msgstr "כיוון בו יתפתח התרשים עם הזמן."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:270
+msgid "Edge style"
+msgstr "סגנון גבול"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:273
+msgid "Style of the edges between nodes."
+msgstr "סגנון הקצוות בין צמתים."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:277
+msgid "Level distance"
+msgstr "מרחק רמות"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:280
+msgid ""
+"The minimum amount of free space, in mm, between levels.  For vertical "
+"graphs, this corresponds to spacing between rows.  For horizontal graphs, "
+"this corresponds to spacing between columns."
+msgstr ""
+"גודל השטח המזערי הפנוי בין רמות, באינצ'ים.  עבור תרשימים אנכיים, תואם לריווח "
+"בין עמודות.  עבור תרשימים אופקיים, תואם לריווח בין שורות."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:294
+msgid "Note to add to the tree"
+msgstr "הערה שתתווסף לאילן־היוחסין"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:295
+msgid "This text will be added to the tree."
+msgstr "מלל זה יתווסף לאילן־היוחסין."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:310
+msgid "The size of note text."
+msgstr "גודל מלל ההערה."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:832
+#: ../gramps/plugins/graph/gvfamilylines.py:471
+#: ../gramps/plugins/textreport/familygroup.py:689
+#: ../gramps/plugins/textreport/indivcomplete.py:856
+msgid "Empty report"
+msgstr "דוח ריק"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:848
+msgid "PDF"
+msgstr "PDF"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:858
+msgid "Graph File for genealogytree"
+msgstr "קובץ תרשים עבור genealogytree"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:867
+msgid "LaTeX File"
+msgstr "קובץ LaTeX"
+
+#: ../gramps/gen/plug/menu/_enumeratedlist.py:147
+#, python-format
+msgid "Value '%(val)s' not found for option '%(opt)s'"
+msgstr "ערך '%(val)s' לא נמצא עבור אפשרות '%(opt)s'"
+
+#: ../gramps/gen/plug/menu/_enumeratedlist.py:150
+#: ../gramps/gen/plug/report/stdoptions.py:334
+msgid "Valid values: "
+msgstr "ערכים תקינים: "
+
+#: ../gramps/gen/plug/report/_book.py:72 ../gramps/gui/plug/_dialogs.py:60
+#: ../gramps/gui/plug/report/_bookdialog.py:87 ../gramps/gui/viewmanager.py:142
+msgid "Unsupported"
+msgstr "לא נתמך"
+
+#: ../gramps/gen/plug/report/_constants.py:52
+msgid "Text Reports"
+msgstr "דוחות מילוליים"
+
+#: ../gramps/gen/plug/report/_constants.py:53
+msgid "Graphical Reports"
+msgstr "דוחות גרפיים"
+
+#: ../gramps/gen/plug/report/_constants.py:54
+msgid "Code Generators"
+msgstr "מחוללי קוד"
+
+#: ../gramps/gen/plug/report/_constants.py:55
+msgid "Web Pages"
+msgstr "עמודי מרשתת"
+
+#: ../gramps/gen/plug/report/_constants.py:56
+#: ../gramps/gui/plug/report/_bookdialog.py:92
+msgid "Books"
+msgstr "ספרים"
+
+#: ../gramps/gen/plug/report/_constants.py:57
+msgid "Graphs"
+msgstr "תרשימים"
+
+#: ../gramps/gen/plug/report/_constants.py:58
+msgid "Trees"
+msgstr "אילנות"
+
+#: ../gramps/gen/plug/report/_constants.py:62
+msgid "Graphics"
+msgstr "גרפיקה"
+
+#: ../gramps/gen/plug/report/endnotes.py:64
+#: ../gramps/plugins/textreport/ancestorreport.py:387
+#: ../gramps/plugins/textreport/detancestralreport.py:1021
+#: ../gramps/plugins/textreport/detdescendantreport.py:1252
+#: ../gramps/plugins/textreport/endoflinereport.py:334
+msgid "The style used for the generation header."
+msgstr "הסגנון שמשמש ליצירת כותרת."
+
+#: ../gramps/gen/plug/report/endnotes.py:71
+msgid "The basic style used for the endnotes source display."
+msgstr "הסגנון הבסיסי המשמש להצגת מקור הערות השוליים."
+
+#: ../gramps/gen/plug/report/endnotes.py:78
+msgid "The basic style used for the endnotes notes display."
+msgstr "הסגנון הבסיסי המשמש להצגת הערות הקצה."
+
+#: ../gramps/gen/plug/report/endnotes.py:86
+msgid "The basic style used for the endnotes reference display."
+msgstr "הסגנון הבסיסי המשמש להצגת אזכור הערות השוליים."
+
+#: ../gramps/gen/plug/report/endnotes.py:95
+msgid "The basic style used for the endnotes reference notes display."
+msgstr "הסגנון הבסיסי המשמש להצגת אזכור הערות השוליים."
+
+#: ../gramps/gen/plug/report/endnotes.py:162
+msgid "Endnotes"
+msgstr "הערות שוליים"
 
 #. Translators: needed for French, ignore otherwise
 #: ../gramps/gen/plug/report/endnotes.py:180
@@ -8312,6 +9001,209 @@ msgstr "סדיר"
 #, python-format
 msgid "%s:"
 msgstr "%s:"
+
+#: ../gramps/gen/plug/report/stdoptions.py:62
+msgid "Translation"
+msgstr "תרגום"
+
+#: ../gramps/gen/plug/report/stdoptions.py:67
+msgid "The translation to be used for the report."
+msgstr "התרגום שמשמש את הדוח."
+
+#: ../gramps/gen/plug/report/stdoptions.py:83
+msgid "The additional translation to be used for the report."
+msgstr "התרגום הנוסף שישמש את הדוח."
+
+#: ../gramps/gen/plug/report/stdoptions.py:93 ../gramps/gui/configure.py:1503
+#: ../gramps/plugins/webreport/webcal.py:1901
+msgid "Name format"
+msgstr "תסדיר שם"
+
+#: ../gramps/gen/plug/report/stdoptions.py:128
+msgid "Include data marked private"
+msgstr "לכלול נתונים המסומנים כפרטיים"
+
+#: ../gramps/gen/plug/report/stdoptions.py:129
+msgid "Whether to include private data"
+msgstr "האם לכלול מידע פרטי"
+
+#: ../gramps/gen/plug/report/stdoptions.py:199
+msgid "Living People"
+msgstr "אנשים חיים"
+
+#: ../gramps/gen/plug/report/stdoptions.py:203
+msgctxt "'living people'"
+msgid "Included, and all data"
+msgstr "לכלול, וגם את כל הנתונים"
+
+#: ../gramps/gen/plug/report/stdoptions.py:210
+msgctxt "'living people'"
+msgid "Full names, but data removed"
+msgstr "שמות מלאים אך הנתונים הוסרו"
+
+#: ../gramps/gen/plug/report/stdoptions.py:214
+msgctxt "'living people'"
+msgid "Given names replaced, and data removed"
+msgstr "שמות פרטיים הוחלפו ונתונים הוסרו"
+
+#: ../gramps/gen/plug/report/stdoptions.py:218
+msgctxt "'living people'"
+msgid "Complete names replaced, and data removed"
+msgstr "כל השמות הוחלפו ונתונים הוסרו"
+
+#: ../gramps/gen/plug/report/stdoptions.py:221
+msgctxt "'living people'"
+msgid "Not included"
+msgstr "לא לכלול"
+
+#: ../gramps/gen/plug/report/stdoptions.py:223
+msgid "How to handle living people"
+msgstr "איך לטפל באנשים חיים"
+
+#: ../gramps/gen/plug/report/stdoptions.py:227
+msgid "Years from death to consider living"
+msgstr "מספר שנים שחלפו מהלידה על מנת להיחשב 'בחיים'"
+
+#: ../gramps/gen/plug/report/stdoptions.py:229
+msgid "Whether to restrict data on recently-dead people"
+msgstr "האם להגביל מידע על אנשים שנפטרו לאחרונה"
+
+#: ../gramps/gen/plug/report/stdoptions.py:306
+msgid "Date format"
+msgstr "תסדיר תאריך"
+
+#: ../gramps/gen/plug/report/stdoptions.py:309
+msgid "The format and language for dates, with examples"
+msgstr "התסדיר והשפה לתאריכים, כולל דוגמאות"
+
+#: ../gramps/gen/plug/report/stdoptions.py:369
+#: ../gramps/gen/plug/report/stdoptions.py:394
+msgid "Do not include"
+msgstr "לא לכלול"
+
+#: ../gramps/gen/plug/report/stdoptions.py:370
+#: ../gramps/gen/plug/report/stdoptions.py:400
+#: ../gramps/gui/viewmanager.py:1866
+#: ../gramps/plugins/graph/gvfamilylines.py:264
+#: ../gramps/plugins/graph/gvrelgraph.py:943
+#: ../gramps/plugins/textreport/detancestralreport.py:927
+#: ../gramps/plugins/textreport/detdescendantreport.py:1135
+#: ../gramps/plugins/textreport/familygroup.py:759
+#: ../gramps/plugins/textreport/indivcomplete.py:1147
+#: ../gramps/plugins/webreport/narrativeweb.py:2593
+msgid "Include"
+msgstr "לכלול"
+
+#: ../gramps/gen/plug/report/stdoptions.py:371
+msgid "Whether to include tags"
+msgstr "האם לכלול תגים"
+
+#: ../gramps/gen/plug/report/stdoptions.py:396
+msgid "Share an existing line"
+msgstr "שיתוף קו קיים"
+
+#: ../gramps/gen/plug/report/stdoptions.py:397
+msgid "On a line of its own"
+msgstr "בשורה נפרדת"
+
+#: ../gramps/gen/plug/report/stdoptions.py:398
+msgid "Whether (and where) to include Gramps IDs"
+msgstr "האם (והיכן) לכלול מזהה יחודי של גרמפס"
+
+#: ../gramps/gen/plug/report/stdoptions.py:401
+msgid "Whether to include Gramps IDs"
+msgstr "האם לכלול מזהי גרמפס"
+
+#: ../gramps/gen/plug/report/stdoptions.py:410
+msgid "Place format"
+msgstr "תסדיר מקום"
+
+#: ../gramps/gen/plug/report/stdoptions.py:414
+msgid "Select the format to display places"
+msgstr "נא לבחור תסדיר למצג מקומות"
+
+#: ../gramps/gen/plug/report/stdoptions.py:424 ../gramps/gui/configure.py:1460
+msgid "Coordinates format"
+msgstr "תסדיר נקודות ציון"
+
+#: ../gramps/gen/plug/report/stdoptions.py:427
+msgid "Select the format to display coordinates"
+msgstr "בחירת תסדיר להצגת נקודות־ציון"
+
+#: ../gramps/gen/plug/report/utils.py:183
+#: ../gramps/plugins/textreport/indivcomplete.py:946
+msgid "File does not exist"
+msgstr "הקובץ לא קיים"
+
+#: ../gramps/gen/plug/report/utils.py:185
+#: ../gramps/plugins/textreport/indivcomplete.py:943
+#: ../gramps/plugins/textreport/simplebooktitle.py:113
+#: ../gramps/plugins/webreport/basepage.py:2430
+#: ../gramps/plugins/webreport/basepage.py:2667
+#: ../gramps/plugins/webreport/basepage.py:2677
+#: ../gramps/plugins/webreport/basepage.py:2708
+#: ../gramps/plugins/webreport/basepage.py:2767
+msgid "Could not add photo to page"
+msgstr "לא ניתן להוסיף תמונה לעמוד"
+
+#: ../gramps/gen/plug/report/utils.py:319
+msgid "PERSON"
+msgstr "אדם"
+
+#: ../gramps/gen/plug/report/utils.py:327
+#: ../gramps/plugins/textreport/notelinkreport.py:173
+#: ../gramps/plugins/textreport/summary.py:388
+#: ../gramps/plugins/tool/eventcmp.py:161
+msgid "Entire Database"
+msgstr "כל מסד־הנתונים"
+
+#: ../gramps/gen/plug/report/utils.py:331
+#: ../gramps/gui/plug/export/_exportoptions.py:488
+#: ../gramps/plugins/textreport/descendreport.py:535
+#, python-format
+msgid "Descendants of %s"
+msgstr "צאצאים של %s"
+
+#: ../gramps/gen/plug/report/utils.py:335
+#: ../gramps/gen/plug/report/utils.py:417
+#: ../gramps/gui/plug/export/_exportoptions.py:493
+#, python-format
+msgid "Descendant Families of %s"
+msgstr "משפחות צאצאיות של %s"
+
+#: ../gramps/gen/plug/report/utils.py:339
+#: ../gramps/gui/plug/export/_exportoptions.py:498
+#, python-format
+msgid "Ancestors of %s"
+msgstr "אָבוֹת קַדמוֹנִים של %s"
+
+#: ../gramps/gen/plug/report/utils.py:342
+#: ../gramps/gui/plug/export/_exportoptions.py:502
+#, python-format
+msgid "People with common ancestor with %s"
+msgstr "אנשים עם קדמון משותף עם %s"
+
+#: ../gramps/gen/plug/report/utils.py:388 ../gramps/gui/plug/_guioptions.py:907
+msgid "unknown father"
+msgstr "אב לא ידוע"
+
+#: ../gramps/gen/plug/report/utils.py:394 ../gramps/gui/plug/_guioptions.py:913
+msgid "unknown mother"
+msgstr "אם לא ידועה"
+
+#: ../gramps/gen/plug/report/utils.py:396 ../gramps/gui/plug/_guioptions.py:915
+#, python-format
+msgid "%(father_name)s and %(mother_name)s (%(family_id)s)"
+msgstr "%(father_name)s ו%(mother_name)s (%(family_id)s)"
+
+#: ../gramps/gen/plug/report/utils.py:404
+msgid "FAMILY"
+msgstr "משפחה"
+
+#: ../gramps/gen/plug/report/utils.py:421
+#, python-format
+msgid "Ancestor Families of %s"
+msgstr "משפחות אָבוֹת קַדמוֹנִים של %s"
 
 #: ../gramps/gen/relationship.py:1418
 #: ../gramps/plugins/view/pedigreeview.py:1726

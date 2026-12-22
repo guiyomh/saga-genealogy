@@ -8579,6 +8579,14 @@ msgstr "Хранилища"
 msgid "Merge Source"
 msgstr "Сливане на източници"
 
+#: ../gramps/gen/plug/_options.py:406
+#: ../gramps/plugins/textreport/recordsreport.py:183
+#, python-format
+msgid ""
+"Option '%(opt_name)s' is present in %(file)s\n"
+"  but is not known to the module.  Ignoring..."
+msgstr ""
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -8622,10 +8630,485 @@ msgstr "Сливане на източници"
 msgid "Could not create %s"
 msgstr "Не може да се създаде %s"
 
+#: ../gramps/gen/plug/docgen/graphdoc.py:70
+#: ../gramps/gen/plug/docgen/treedoc.py:85
+#: ../gramps/gen/plug/docgen/treedoc.py:93
+#: ../gramps/gen/plug/report/stdoptions.py:63
+#: ../gramps/gen/plug/report/stdoptions.py:79
+#: ../gramps/gen/plug/report/stdoptions.py:94
+#: ../gramps/gen/plug/report/stdoptions.py:290
+#: ../gramps/gen/plug/report/stdoptions.py:297
+#: ../gramps/gen/plug/report/stdoptions.py:411
+#: ../gramps/plugins/importer/importprogen.glade:415
+#: ../gramps/plugins/webreport/webcal.py:530
+msgid "Default"
+msgstr "По подразбиране"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:71
+msgid "PostScript / Helvetica"
+msgstr "PostScript / Helvetica"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:72
+msgid "TrueType / FreeSans"
+msgstr "TrueType / FreeSans"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:76
+#: ../gramps/plugins/view/pedigreeview.py:2265
+#, fuzzy
+msgid "Vertical (↓)"
+msgstr "Вертикален"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:77
+#: ../gramps/plugins/view/pedigreeview.py:2266
+#, fuzzy
+msgid "Vertical (↑)"
+msgstr "Вертикален"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:78
+#: ../gramps/plugins/view/pedigreeview.py:2267
+#, fuzzy
+msgid "Horizontal (→)"
+msgstr "Хоризонтално (от ляво на дясно)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:79
+#: ../gramps/plugins/view/pedigreeview.py:2268
+#, fuzzy
+msgid "Horizontal (←)"
+msgstr "Хоризонтално (от ляво на дясно)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:85
+msgid "Bottom, left"
+msgstr "Долу, ляво"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:86
+msgid "Bottom, right"
+msgstr "Долу, дясно"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:87
+msgid "Top, left"
+msgstr "Горе, ляво"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:88
+msgid "Top, Right"
+msgstr "Горе, дясно"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:89
+msgid "Right, bottom"
+msgstr "Дясно, долу"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:90
+msgid "Right, top"
+msgstr "Дясно, горе"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:91
+msgid "Left, bottom"
+msgstr "Ляво, долу"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:92
+msgid "Left, top"
+msgstr "Ляво, горе"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:96
+#, fuzzy
+msgid "Compress to minimal size"
+msgstr "Най-малка големина"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:97
+msgid "Fill the given area"
+msgstr "Запълва дадената област"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:98
+msgid "Expand uniformly"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:101
+#: ../gramps/gen/plug/docgen/treedoc.py:117
+#: ../gramps/gui/glade/styleeditor.glade:1406
+msgid "Bottom"
+msgstr "Долу"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:101
+#: ../gramps/gen/plug/docgen/treedoc.py:117
+#: ../gramps/gui/glade/styleeditor.glade:1391
+msgid "Top"
+msgstr "Горе"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:104
+#, fuzzy
+msgid "Straight"
+msgstr "отвесна"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:106
+msgid "Curved"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:109
+msgid "Orthogonal"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:158
+#, fuzzy
+msgid "Graphviz Layout"
+msgstr "Оформление на GraphViz"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:160
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Font family"
+msgstr "Шрифтова фамилия"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:165
+msgid ""
+"Choose the font family. If international characters don't show, use FreeSans "
+"font. FreeSans is available from: http://www.nongnu.org/freefont/"
+msgstr ""
+"Избор на шрифтова фамилия. Ако не се изобразяват правилно дадени знаци "
+"използвайте шрифта FreeSans, който може да намерите на: http://"
+"www.nongnu.org/freefont/"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:173
+#: ../gramps/gui/widgets/styledtexteditor.py:83
+msgid "Font size"
+msgstr "Размер на шрифта"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:174
+msgid "The font size, in points."
+msgstr "Размер на шрифта в пунктове."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:177
+msgid "Graph Direction"
+msgstr "Посока на диаграмата"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:181
+msgid "Whether graph goes from top to bottom or left to right."
+msgstr "Дали графиката отива от горе на долу или от ляво на дясно."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:185
+msgid "Number of Horizontal Pages"
+msgstr "Брой на страниците по хоризонтала"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:188
+#, fuzzy
+msgid ""
+"Graphviz can create very large graphs by spreading the graph across a "
+"rectangular array of pages. This controls the number pages in the array "
+"horizontally. Only valid for dot and pdf via Ghostscript."
+msgstr ""
+"GraphViz може да създаде много големи диаграми като ги разделя в правоъгълен "
+"масив от страници. Това контролира броя на страниците по хоризонтала. "
+"Валидно само за dot и pdf чрез Ghostscript."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:197
+msgid "Number of Vertical Pages"
+msgstr "Брой на страниците по вертикала"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:200
+#, fuzzy
+msgid ""
+"Graphviz can create very large graphs by spreading the graph across a "
+"rectangular array of pages. This controls the number pages in the array "
+"vertically. Only valid for dot and pdf via Ghostscript."
+msgstr ""
+"GraphViz може да създаде много големи диаграми като ги разделя в правоъгълен "
+"масив от страници. Това контролира броя на страниците по вертикала. Валидно "
+"само за dot и pdf чрез Ghostscript."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:209
+msgid "Paging Direction"
+msgstr "Посока на странирането"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:214
+msgid ""
+"The order in which the graph pages are output. This option only applies if "
+"the horizontal pages or vertical pages are greater than 1."
+msgstr ""
+"Този вариант се прилага само, ако хоризонталните или вертикалните страници "
+"са повече от 1."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:221
+#, fuzzy
+msgid "Connecting lines"
+msgstr "Генериране на семейни линии"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:224
+msgid "How the lines between objects will be drawn."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:227
+#, fuzzy
+msgid "Alternate line attachment"
+msgstr "Заместващи имена"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:228
+#, fuzzy
+msgid "Whether lines attach to nodes differently"
+msgstr "Дали да се свързва информация към уеб доклада или не"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:244
+#, fuzzy
+msgid "Graphviz Options"
+msgstr "Параметри на GraphViz"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:247
+msgid "Aspect ratio"
+msgstr "Формат на изображението"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:251
+msgid ""
+"Affects node spacing and scaling of the graph.\n"
+"If the graph is smaller than the print area:\n"
+"  Compress will not change the node spacing. \n"
+"  Fill will increase the node spacing to fit the print area in both width "
+"and height.\n"
+"  Expand will increase the node spacing uniformly to preserve the aspect "
+"ratio.\n"
+"If the graph is larger than the print area:\n"
+"  Compress will shrink the graph to achieve tight packing at the expense of "
+"symmetry.\n"
+"  Fill will shrink the graph to fit the print area after first increasing "
+"the node spacing.\n"
+"  Expand will shrink the graph uniformly to fit the print area."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:268
+msgid "DPI"
+msgstr "DPI"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:271
+#, fuzzy
+msgid ""
+"Dots per inch.  When creating images such as .gif or .png files for the web, "
+"try numbers such as 100 or 300 DPI.  PostScript and PDF files always use 72 "
+"DPI."
+msgstr ""
+"Точки на инч. При създаването на изображения като .gif или .png файлове за "
+"уеб, опитайте номера като 100 или 300 DPI. Когато създавате PostScript или "
+"PDF файл, използвайте 72 DPI."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:280
+msgid "Node spacing"
+msgstr "Разстояние между възлите"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:283
+msgid ""
+"The minimum amount of free space, in inches, between individual nodes.  For "
+"vertical graphs, this corresponds to spacing between columns.  For "
+"horizontal graphs, this corresponds to spacing between rows."
+msgstr ""
+"Минималното свободно пространство, в инчове, между отделните възли. За "
+"вертикални диаграми, това отговаря на разстоянието между колоните. За "
+"хоризонтални диаграми, това отговаря на разстоянието между редовете."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:292
+msgid "Rank spacing"
+msgstr "Разтояние между категориите"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:295
+msgid ""
+"The minimum amount of free space, in inches, between ranks.  For vertical "
+"graphs, this corresponds to spacing between rows.  For horizontal graphs, "
+"this corresponds to spacing between columns."
+msgstr ""
+"Минималното количество празно пространство, в инчове, между категориите. За "
+"вертикални графики това отговаря на разтоянието междуредовете. За "
+"хоризонтални, това отговара на разтоянието между колоните."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:308
+msgid "Note to add to the graph"
+msgstr "Бележка която да бъде прикрепена към диаграмата"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:309
+msgid "This text will be added to the graph."
+msgstr "Този текст ще бъде прикрепен към диаграмата."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:312
+#: ../gramps/gen/plug/docgen/treedoc.py:300
+msgid "Note location"
+msgstr "Местоположение на бележката"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:315
+#: ../gramps/gen/plug/docgen/treedoc.py:303
+msgid "Whether note will appear on top or bottom of the page."
+msgstr "Задава къде да бъде бележката отгоре или отдолу на страницата."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:318
+#: ../gramps/gen/plug/docgen/treedoc.py:307
+msgid "Note size"
+msgstr "Размер на бележката"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:319
+msgid "The size of note text, in points."
+msgstr "Размер на шрифта на текста на бележката в пункта."
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1162
+msgid "PDF (Ghostscript)"
+msgstr "PDF (Ghostscript)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1172
+msgid "PDF (Graphviz)"
+msgstr "PDF (Graphviz)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1182
+#: ../gramps/plugins/docgen/docgen.gpr.py:160
+msgid "PostScript"
+msgstr "PostScript"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1192
+msgid "Structured Vector Graphics (SVG)"
+msgstr "Графики SVG"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1202
+msgid "Compressed Structured Vector Graphs (SVGZ)"
+msgstr "Компресирани векторни графики (SVGZ)"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1212
+msgid "JPEG image"
+msgstr "JPEG картинка"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1222
+msgid "GIF image"
+msgstr "GIF картинка"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1232
+msgid "PNG image"
+msgstr "PNG картинка"
+
+#: ../gramps/gen/plug/docgen/graphdoc.py:1242
+msgid "Graphviz File"
+msgstr "Файл Graphviz"
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:81
+msgctxt "paper size"
+msgid "Letter"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:83
+msgctxt "paper size"
+msgid "Legal"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/paperstyle.py:85
+msgid "Custom Size"
+msgstr "Потребителски размер"
+
 #: ../gramps/gen/plug/docgen/treedoc.py:67
 #: ../gramps/plugins/tool/finddupes.py:61
 msgid "Medium"
 msgstr "Средно"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:68
+msgid "Short"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:72
+#, fuzzy
+#| msgid "Given Name Cloud Gramplet"
+msgid "Given Nickname Surname"
+msgstr "Грамплет Облак на имената"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:73
+#, fuzzy
+#| msgid "Same Given Names"
+msgid "Surname Given Nickname"
+msgstr "Еднакви собствени имена"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:74
+#, fuzzy
+#| msgid "Same Given Names"
+msgid "Surname, Given Nickname"
+msgstr "Еднакви собствени имена"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:75
+#, fuzzy
+#| msgid "Given Name Cloud Gramplet"
+msgid "GivenNicknameSurname"
+msgstr "Грамплет Облак на имената"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:79
+msgid "Auto"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:80
+#, fuzzy
+#| msgid "Call Name"
+msgid "Call Name Only"
+msgstr "Наричан/а"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:81
+#, fuzzy
+msgid "Whole Given Name"
+msgstr "Собствено име"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:86
+msgid "Above"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:87
+#, fuzzy
+msgid "Below"
+msgstr "Под:"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:88
+#, fuzzy
+msgid "Not shown"
+msgstr "Не са открити родители"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:94 ../gramps/gui/configure.py:105
+#: ../gramps/gui/configure.py:187 ../gramps/gui/configure.py:2637
+#: ../gramps/gui/displaystate.py:429 ../gramps/gui/views/pageview.py:649
+msgid "Preferences"
+msgstr "Предпочитания"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:98
+msgid "Down (↓)"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:99
+msgid "Up (↑)"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:100
+#, fuzzy
+msgid "Right (→)"
+msgstr "_Десен"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:101
+msgid "Left (←)"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:105
+msgid "Perpendicular"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:107
+#, fuzzy
+msgid "Rounded"
+msgstr "неопределен"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:111
+msgid "Swing"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:114
+msgid "Mesh"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:120
+msgid "Tiny"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:121
+#, fuzzy
+msgid "Script"
+msgstr "PostScript"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:122
+#, fuzzy
+msgid "Footnote"
+msgstr "Долен колонтитул"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:123
+msgid "Small"
+msgstr ""
 
 #: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
 #: ../gramps/gui/editors/editcitation.py:239
@@ -8634,6 +9117,259 @@ msgstr "Средно"
 #: ../gramps/plugins/importer/importprogen.py:515
 msgid "Normal"
 msgstr "Нормална"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:125
+#: ../gramps/plugins/graph/gvfamilylines.py:322
+msgid "Large"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:126
+#, fuzzy
+msgid "Very large"
+msgstr "Всяко място"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:127
+#, fuzzy
+msgid "Extra large"
+msgstr "Извличане данните за места"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:128
+msgid "Huge"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:129
+msgid "Extra huge"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:194
+#, fuzzy
+msgid "Node Options"
+msgstr "Настройки на дървото"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:197
+#, fuzzy
+msgid "Node detail"
+msgstr "Показване на подробности"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:200
+msgid "Detail of information to be shown in a node."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:204
+#, fuzzy
+#| msgid "Name format"
+msgid "Name Format"
+msgstr "Формат на името"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:207
+#: ../gramps/gen/plug/report/stdoptions.py:98
+#: ../gramps/plugins/webreport/webcal.py:1904
+msgid "Select the format to display names"
+msgstr "Изберете формат за показване на имената"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:210
+#: ../gramps/gui/glade/editperson.glade:702
+#, fuzzy
+msgid "Preferred Name"
+msgstr "Предпочитано име"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:215
+msgid ""
+"Select the portion of the given name to be marked as preferred. Auto sets "
+"the call name if one exists, otherwise the whole given name."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:226
+#, fuzzy
+msgid "Position of marriage information."
+msgstr "Включва информация за източника"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:230
+#, fuzzy
+msgid "Node size"
+msgstr "Размер на бележката"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:233
+msgid ""
+"One dimension of a node, in mm. If the timeflow is up or down then this is "
+"the width, otherwise it is the height."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:241
+#, fuzzy
+msgid "Level size"
+msgstr "Размер на дървото"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:244
+msgid ""
+"One dimension of a node, in mm. If the timeflow is up or down then this is "
+"the height, otherwise it is the width."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:255
+#, fuzzy
+msgid "Node color."
+msgstr "Пол"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:260
+#: ../gramps/plugins/drawreport/ancestortree.py:839
+#: ../gramps/plugins/drawreport/descendtree.py:1573
+msgid "Tree Options"
+msgstr "Настройки на дървото"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:263
+#, fuzzy
+msgid "Timeflow"
+msgstr "Хронологична графика"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:266
+msgid "Direction that the graph will grow over time."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:270
+#, fuzzy
+msgid "Edge style"
+msgstr "Дървовиден стил"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:273
+msgid "Style of the edges between nodes."
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:277
+msgid "Level distance"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:280
+#, fuzzy
+msgid ""
+"The minimum amount of free space, in mm, between levels.  For vertical "
+"graphs, this corresponds to spacing between rows.  For horizontal graphs, "
+"this corresponds to spacing between columns."
+msgstr ""
+"Минималното количество празно пространство, в инчове, между категориите. За "
+"вертикални графики това отговаря на разтоянието междуредовете. За "
+"хоризонтални, това отговара на разтоянието между колоните."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:294
+#, fuzzy
+msgid "Note to add to the tree"
+msgstr "Бележка която да бъде прикрепена към диаграмата"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:295
+#, fuzzy
+msgid "This text will be added to the tree."
+msgstr "Този текст ще бъде прикрепен към диаграмата."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:310
+#, fuzzy
+msgid "The size of note text."
+msgstr "Размер на шрифта на текста на бележката в пункта."
+
+#: ../gramps/gen/plug/docgen/treedoc.py:832
+#: ../gramps/plugins/graph/gvfamilylines.py:471
+#: ../gramps/plugins/textreport/familygroup.py:689
+#: ../gramps/plugins/textreport/indivcomplete.py:856
+msgid "Empty report"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:848
+msgid "PDF"
+msgstr ""
+
+#: ../gramps/gen/plug/docgen/treedoc.py:858
+#, fuzzy
+msgid "Graph File for genealogytree"
+msgstr "Грамплет за общи бележки"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:867
+#, fuzzy
+msgid "LaTeX File"
+msgstr "LaTeX"
+
+#: ../gramps/gen/plug/menu/_enumeratedlist.py:147
+#, python-format
+msgid "Value '%(val)s' not found for option '%(opt)s'"
+msgstr ""
+
+#: ../gramps/gen/plug/menu/_enumeratedlist.py:150
+#: ../gramps/gen/plug/report/stdoptions.py:334
+#, fuzzy
+msgid "Valid values: "
+msgstr "Стойности"
+
+#: ../gramps/gen/plug/report/_book.py:72 ../gramps/gui/plug/_dialogs.py:60
+#: ../gramps/gui/plug/report/_bookdialog.py:87 ../gramps/gui/viewmanager.py:142
+msgid "Unsupported"
+msgstr "Неподдържан"
+
+#: ../gramps/gen/plug/report/_constants.py:52
+msgid "Text Reports"
+msgstr "Текстови доклади"
+
+#: ../gramps/gen/plug/report/_constants.py:53
+msgid "Graphical Reports"
+msgstr "Графични доклади"
+
+#: ../gramps/gen/plug/report/_constants.py:54
+msgid "Code Generators"
+msgstr "Генератори на код"
+
+#: ../gramps/gen/plug/report/_constants.py:55
+msgid "Web Pages"
+msgstr "Интернет страници"
+
+#: ../gramps/gen/plug/report/_constants.py:56
+#: ../gramps/gui/plug/report/_bookdialog.py:92
+msgid "Books"
+msgstr "Книги"
+
+#: ../gramps/gen/plug/report/_constants.py:57
+msgid "Graphs"
+msgstr "Диаграми"
+
+#: ../gramps/gen/plug/report/_constants.py:58
+#, fuzzy
+msgid "Trees"
+msgstr "Размер на дървото"
+
+#: ../gramps/gen/plug/report/_constants.py:62
+msgid "Graphics"
+msgstr "Изображения"
+
+#: ../gramps/gen/plug/report/endnotes.py:64
+#: ../gramps/plugins/textreport/ancestorreport.py:387
+#: ../gramps/plugins/textreport/detancestralreport.py:1021
+#: ../gramps/plugins/textreport/detdescendantreport.py:1252
+#: ../gramps/plugins/textreport/endoflinereport.py:334
+msgid "The style used for the generation header."
+msgstr "Използваният стил за заглавната част на поколението."
+
+#: ../gramps/gen/plug/report/endnotes.py:71
+msgid "The basic style used for the endnotes source display."
+msgstr ""
+"Основнят стил използван за представяне на източника на пояснителните бележки."
+
+#: ../gramps/gen/plug/report/endnotes.py:78
+msgid "The basic style used for the endnotes notes display."
+msgstr ""
+"Основнят стил използван за представяне на източника на пояснителните бележки."
+
+#: ../gramps/gen/plug/report/endnotes.py:86
+msgid "The basic style used for the endnotes reference display."
+msgstr ""
+"Основнят стил използван за представяне на отпратката за пояснителните "
+"бележки."
+
+#: ../gramps/gen/plug/report/endnotes.py:95
+#, fuzzy
+msgid "The basic style used for the endnotes reference notes display."
+msgstr ""
+"Основнят стил използван за представяне на отпратката за пояснителните "
+"бележки."
+
+#: ../gramps/gen/plug/report/endnotes.py:162
+msgid "Endnotes"
+msgstr "Пояснителни бележки"
 
 #. Translators: needed for French, ignore otherwise
 #: ../gramps/gen/plug/report/endnotes.py:180
@@ -8675,6 +9411,224 @@ msgstr "Нормална"
 #, fuzzy, python-format
 msgid "%s:"
 msgstr "%s, ..."
+
+#: ../gramps/gen/plug/report/stdoptions.py:62
+msgid "Translation"
+msgstr "Превод"
+
+#: ../gramps/gen/plug/report/stdoptions.py:67
+msgid "The translation to be used for the report."
+msgstr "Превода който да се използва за доклада."
+
+#: ../gramps/gen/plug/report/stdoptions.py:83
+#, fuzzy
+msgid "The additional translation to be used for the report."
+msgstr "Превода който да се използва за доклада."
+
+#: ../gramps/gen/plug/report/stdoptions.py:93 ../gramps/gui/configure.py:1503
+#: ../gramps/plugins/webreport/webcal.py:1901
+msgid "Name format"
+msgstr "Формат на името"
+
+#: ../gramps/gen/plug/report/stdoptions.py:128
+#, fuzzy
+msgid "Include data marked private"
+msgstr "Включване на записи, маркирани като поверителни"
+
+#: ../gramps/gen/plug/report/stdoptions.py:129
+#, fuzzy
+msgid "Whether to include private data"
+msgstr "Дали да се включват поверителните обекти"
+
+#: ../gramps/gen/plug/report/stdoptions.py:199
+msgid "Living People"
+msgstr "Живи лица"
+
+#: ../gramps/gen/plug/report/stdoptions.py:203
+msgctxt "'living people'"
+msgid "Included, and all data"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:210
+msgctxt "'living people'"
+msgid "Full names, but data removed"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:214
+msgctxt "'living people'"
+msgid "Given names replaced, and data removed"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:218
+msgctxt "'living people'"
+msgid "Complete names replaced, and data removed"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:221
+msgctxt "'living people'"
+msgid "Not included"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:223
+msgid "How to handle living people"
+msgstr "Как да се обработват живите лица"
+
+#: ../gramps/gen/plug/report/stdoptions.py:227
+msgid "Years from death to consider living"
+msgstr "Брой години за да се счита за жив"
+
+#: ../gramps/gen/plug/report/stdoptions.py:229
+#, fuzzy
+msgid "Whether to restrict data on recently-dead people"
+msgstr "_Ограничаване на информацията до живите хора"
+
+#: ../gramps/gen/plug/report/stdoptions.py:306
+msgid "Date format"
+msgstr "Формат на датата"
+
+#: ../gramps/gen/plug/report/stdoptions.py:309
+msgid "The format and language for dates, with examples"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:369
+#: ../gramps/gen/plug/report/stdoptions.py:394
+#, fuzzy
+msgid "Do not include"
+msgstr "Как да се обработват живите лица"
+
+#: ../gramps/gen/plug/report/stdoptions.py:370
+#: ../gramps/gen/plug/report/stdoptions.py:400
+#: ../gramps/gui/viewmanager.py:1866
+#: ../gramps/plugins/graph/gvfamilylines.py:264
+#: ../gramps/plugins/graph/gvrelgraph.py:943
+#: ../gramps/plugins/textreport/detancestralreport.py:927
+#: ../gramps/plugins/textreport/detdescendantreport.py:1135
+#: ../gramps/plugins/textreport/familygroup.py:759
+#: ../gramps/plugins/textreport/indivcomplete.py:1147
+#: ../gramps/plugins/webreport/narrativeweb.py:2593
+msgid "Include"
+msgstr "Включване"
+
+#: ../gramps/gen/plug/report/stdoptions.py:371
+#, fuzzy
+msgid "Whether to include tags"
+msgstr "Дали да се включват изображенията."
+
+#: ../gramps/gen/plug/report/stdoptions.py:396
+#, fuzzy
+msgid "Share an existing line"
+msgstr "Споделяне на съществуващо събитие"
+
+#: ../gramps/gen/plug/report/stdoptions.py:397
+msgid "On a line of its own"
+msgstr ""
+
+#: ../gramps/gen/plug/report/stdoptions.py:398
+#, fuzzy
+msgid "Whether (and where) to include Gramps IDs"
+msgstr "Дали да се включат идентификаторите на обектите на Gramps"
+
+#: ../gramps/gen/plug/report/stdoptions.py:401
+#, fuzzy
+msgid "Whether to include Gramps IDs"
+msgstr "Дали да се включат идентификаторите на обектите на Gramps"
+
+#: ../gramps/gen/plug/report/stdoptions.py:410
+#, fuzzy
+msgid "Place format"
+msgstr "Формат на хартията"
+
+#: ../gramps/gen/plug/report/stdoptions.py:414
+#, fuzzy
+msgid "Select the format to display places"
+msgstr "Изберете формат за показване на имената"
+
+#: ../gramps/gen/plug/report/stdoptions.py:424 ../gramps/gui/configure.py:1460
+#, fuzzy
+#| msgid "Date format"
+msgid "Coordinates format"
+msgstr "Формат на датата"
+
+#: ../gramps/gen/plug/report/stdoptions.py:427
+#, fuzzy
+#| msgid "Select the format to display names"
+msgid "Select the format to display coordinates"
+msgstr "Изберете формат за показване на имената"
+
+#: ../gramps/gen/plug/report/utils.py:183
+#: ../gramps/plugins/textreport/indivcomplete.py:946
+msgid "File does not exist"
+msgstr "Файлът не съществува"
+
+#: ../gramps/gen/plug/report/utils.py:185
+#: ../gramps/plugins/textreport/indivcomplete.py:943
+#: ../gramps/plugins/textreport/simplebooktitle.py:113
+#: ../gramps/plugins/webreport/basepage.py:2430
+#: ../gramps/plugins/webreport/basepage.py:2667
+#: ../gramps/plugins/webreport/basepage.py:2677
+#: ../gramps/plugins/webreport/basepage.py:2708
+#: ../gramps/plugins/webreport/basepage.py:2767
+msgid "Could not add photo to page"
+msgstr "Не може да се добави снимка на страницата"
+
+#: ../gramps/gen/plug/report/utils.py:319
+msgid "PERSON"
+msgstr ""
+
+#: ../gramps/gen/plug/report/utils.py:327
+#: ../gramps/plugins/textreport/notelinkreport.py:173
+#: ../gramps/plugins/textreport/summary.py:388
+#: ../gramps/plugins/tool/eventcmp.py:161
+msgid "Entire Database"
+msgstr "Цялата база от данни"
+
+#: ../gramps/gen/plug/report/utils.py:331
+#: ../gramps/gui/plug/export/_exportoptions.py:488
+#: ../gramps/plugins/textreport/descendreport.py:535
+#, python-format
+msgid "Descendants of %s"
+msgstr "Потомци на %s"
+
+#: ../gramps/gen/plug/report/utils.py:335
+#: ../gramps/gen/plug/report/utils.py:417
+#: ../gramps/gui/plug/export/_exportoptions.py:493
+#, python-format
+msgid "Descendant Families of %s"
+msgstr "Семейства на потомците на %s"
+
+#: ../gramps/gen/plug/report/utils.py:339
+#: ../gramps/gui/plug/export/_exportoptions.py:498
+#, python-format
+msgid "Ancestors of %s"
+msgstr "Прародители на %s"
+
+#: ../gramps/gen/plug/report/utils.py:342
+#: ../gramps/gui/plug/export/_exportoptions.py:502
+#, python-format
+msgid "People with common ancestor with %s"
+msgstr "Лица с общ прародител заедно с %s"
+
+#: ../gramps/gen/plug/report/utils.py:388 ../gramps/gui/plug/_guioptions.py:907
+msgid "unknown father"
+msgstr "неизвестен баща"
+
+#: ../gramps/gen/plug/report/utils.py:394 ../gramps/gui/plug/_guioptions.py:913
+msgid "unknown mother"
+msgstr "неизвестна майка"
+
+#: ../gramps/gen/plug/report/utils.py:396 ../gramps/gui/plug/_guioptions.py:915
+#, fuzzy, python-format
+msgid "%(father_name)s and %(mother_name)s (%(family_id)s)"
+msgstr "%(father)s и %(mother)s (%(id)s)"
+
+#: ../gramps/gen/plug/report/utils.py:404
+msgid "FAMILY"
+msgstr ""
+
+#: ../gramps/gen/plug/report/utils.py:421
+#, fuzzy, python-format
+msgid "Ancestor Families of %s"
+msgstr "Прародители на %s"
 
 #: ../gramps/gen/relationship.py:1418
 #: ../gramps/plugins/view/pedigreeview.py:1726
