@@ -25,7 +25,6 @@ use saga_calc::tool::mergecitations::{FIELDS_LABELS, merge_citations, merged_mes
 use saga_calc::tool::rebuild::rebuild;
 use saga_calc::tool::rebuildgenderstat::rebuild_gender_stat;
 use saga_calc::tool::rebuildrefmap::rebuild_ref_map;
-use saga_calc::tool::relcalc;
 use saga_calc::tool::removeunused::{UnusedRow, collect_unused, do_remove};
 use saga_calc::tool::verify::{Verify, VerifyOptions};
 use saga_db::dbconst::ObjKey;
@@ -196,7 +195,8 @@ pub struct ToolsView {
     /// The people matching the filter, with the filter they match.
     relcalc_matches: (String, Vec<(Handle, String)>),
     pub relcalc_other: Option<Handle>,
-    pub relcalc_text: Option<String>,
+    /// The relationships of the chosen person to the active one (`crate::relcalc`).
+    pub relcalc_result: Option<crate::relcalc::RelResult>,
     /// The error that stopped the last run, by tool.
     pub errors: HashMap<ToolId, String>,
     /// The tree the results belong to: another tree forgets them.
@@ -235,7 +235,7 @@ impl ToolsView {
             relcalc_filter: text_input(window, cx, "", tr("Filter by name or ID")),
             relcalc_matches: (String::from("\u{0}"), Vec::new()),
             relcalc_other: None,
-            relcalc_text: None,
+            relcalc_result: None,
             errors: HashMap::new(),
             for_tree: None,
         }
@@ -255,7 +255,7 @@ impl ToolsView {
         self.unused = None;
         self.messages.clear();
         self.relcalc_other = None;
-        self.relcalc_text = None;
+        self.relcalc_result = None;
         self.errors.clear();
     }
 
@@ -558,15 +558,15 @@ pub fn run(
             }
         }
         ToolRequest::RelCalc(other) => {
-            let text = (|| -> Result<String, saga_calc::tool::ToolError> {
+            let result = (|| -> Result<crate::relcalc::RelResult, saga_calc::tool::ToolError> {
                 let person = tree.db.get_person_from_handle(active.unwrap_or_default())?;
                 let other = tree.db.get_person_from_handle(&other)?;
                 let mut calculator = get_relationship_calculator(false, None);
-                relcalc::relationship_text(&tree.db, &mut calculator, &person, &other)
+                crate::relcalc::compute(&tree.db, &mut calculator, &person, &other)
             })();
-            match text {
-                Ok(text) => view.update(cx, |v, cx| {
-                    v.relcalc_text = Some(text);
+            match result {
+                Ok(result) => view.update(cx, |v, cx| {
+                    v.relcalc_result = Some(result);
                     cx.notify();
                 }),
                 Err(error) => fail(view, error.to_string(), cx),
@@ -1359,6 +1359,7 @@ impl ToolsView {
                     let error = model.groups[group].error;
                     div()
                         .id(SharedString::from(format!("verify-group-{group}")))
+                        .w_full()
                         .h(px(ROW))
                         .flex()
                         .items_center()
@@ -1408,6 +1409,7 @@ impl ToolsView {
                     let handle = result.handle.clone();
                     div()
                         .id(SharedString::from(format!("verify-row-{row}")))
+                        .w_full()
                         .h(px(ROW))
                         .flex()
                         .items_center()
@@ -1769,6 +1771,7 @@ impl ToolsView {
                 let handle = row.handle.clone();
                 div()
                     .id(SharedString::from(format!("unused-row-{index}")))
+                    .w_full()
                     .h(px(ROW))
                     .flex()
                     .items_center()
@@ -1893,6 +1896,249 @@ impl ToolsView {
             .into_any_element()
     }
 
+    /// A person of the result, as a card with the gender's edge; a click opens their sheet.
+    fn relcalc_card(
+        &self,
+        id: String,
+        person: &crate::sheet::PersonCard,
+        strong: bool,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let handle = person.handle.clone();
+        let workspace = self.workspace.clone();
+        div()
+            .id(SharedString::from(id))
+            .role(Role::Link)
+            .aria_label(format!("{} {}", person.name, person.years))
+            .w(px(250.))
+            .flex_none()
+            .flex()
+            .flex_col()
+            .px_3()
+            .py_1p5()
+            .rounded(px(10.))
+            .bg(rgb(if strong {
+                theme::ACCENT_TINT
+            } else {
+                crate::sheet_view::colors::SUBTLE
+            }))
+            .border_l_3()
+            .border_color(rgb(theme::gender_color(person.gender)))
+            .cursor_pointer()
+            .hover(|d| d.bg(rgb(theme::HOVER)))
+            .on_click(cx.listener(move |_, _, _, cx| {
+                if let Some(workspace) = workspace.upgrade() {
+                    workspace.update(cx, |ws, cx| {
+                        ws.set_section(crate::shell::Section::Person, cx);
+                        ws.select(&handle, cx);
+                    });
+                }
+            }))
+            .child(
+                div()
+                    .text_size(px(14.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(rgb(theme::INK))
+                    .line_clamp(2)
+                    .child(person.name.clone()),
+            )
+            .when(!person.years.is_empty(), |d| {
+                d.child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(rgb(theme::MUTED))
+                        .child(person.years.clone()),
+                )
+            })
+    }
+
+    /// The result: for each relationship, the relationship in large, Gramps' sentence, then the two lines of ancestors meeting at the common ancestor (a Saga addition).
+    fn render_relcalc_result(&self, active_name: &str, cx: &mut Context<Self>) -> gpui::AnyElement {
+        let Some(result) = &self.relcalc_result else {
+            return div()
+                .id("relcalc-result")
+                .flex_1()
+                .flex()
+                .flex_col()
+                .items_center()
+                .justify_center()
+                .gap_2()
+                .py_10()
+                .text_color(rgb(theme::MUTED))
+                .child(div().text_size(px(34.)).child("⚯"))
+                .child(
+                    div().text_size(px(14.)).child(
+                        tr("Choose a person in the list to see how they are related to %s.")
+                            .replace("%s", active_name),
+                    ),
+                )
+                .into_any_element();
+        };
+        let mut body = div().id("relcalc-result").flex().flex_col().gap_6().pt_2();
+        if result.lines.is_empty() {
+            body = body.child(
+                div()
+                    .text_size(px(15.))
+                    .text_color(rgb(theme::INK))
+                    .child(result.text.trim().to_owned()),
+            );
+        }
+        let sentences: Vec<&str> = result.text.lines().collect();
+        for (i, line) in result.lines.iter().enumerate() {
+            let mut relationship = line.relationship.clone();
+            if let Some(first) = relationship.chars().next() {
+                relationship = first
+                    .to_uppercase()
+                    .chain(relationship.chars().skip(1))
+                    .collect();
+            }
+            let mut block = div()
+                .flex()
+                .flex_col()
+                .gap_3()
+                .when(i > 0, |d| {
+                    d.pt_5().border_t_1().border_color(rgb(theme::LINE))
+                })
+                .child(
+                    div()
+                        .id(SharedString::from(format!("relcalc-relationship-{i}")))
+                        .font_family(fonts::TITLE)
+                        .text_size(px(26.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(theme::ACCENT))
+                        .child(relationship),
+                )
+                .children(sentences.get(i).map(|sentence| {
+                    div()
+                        .text_size(px(14.))
+                        .text_color(rgb(crate::sheet_view::colors::TEXT_2))
+                        .child(sentence.trim().to_owned())
+                }));
+            if let Some(ancestor) = line.line_a.last() {
+                let generations = |n: usize| {
+                    if n == 1 {
+                        tr("1 generation")
+                    } else {
+                        tr("%d generations").replace("%d", &n.to_string())
+                    }
+                };
+                let column =
+                    |key: &str, people: &[crate::sheet::PersonCard], cx: &mut Context<Self>| {
+                        let mut column = div().flex().flex_col().items_center();
+                        // From just below the common ancestor down to the person.
+                        for (g, person) in people.iter().rev().skip(1).enumerate() {
+                            column = column
+                                .child(div().w(px(2.)).h(px(14.)).bg(rgb(theme::LINE)))
+                                .child(
+                                    div()
+                                        .flex()
+                                        .items_center()
+                                        .gap_2()
+                                        .child(
+                                            div()
+                                                .w(px(28.))
+                                                .text_right()
+                                                .text_size(px(11.))
+                                                .text_color(rgb(theme::MUTED))
+                                                .child(format!("+{}", g + 1)),
+                                        )
+                                        .child(self.relcalc_card(
+                                            format!("relcalc-{i}-{key}-{g}"),
+                                            person,
+                                            g + 2 == people.len(),
+                                            cx,
+                                        ))
+                                        .child(div().w(px(28.))),
+                                );
+                        }
+                        column
+                    };
+                let ends = div()
+                    .flex()
+                    .justify_center()
+                    .gap_2()
+                    .text_size(px(12.))
+                    .text_color(rgb(theme::MUTED))
+                    .child(
+                        [
+                            (line.line_a.len() > 1).then(|| {
+                                format!(
+                                    "{} : {}",
+                                    result.active.name,
+                                    generations(line.line_a.len() - 1)
+                                )
+                            }),
+                            (line.line_b.len() > 1).then(|| {
+                                format!(
+                                    "{} : {}",
+                                    result.other.name,
+                                    generations(line.line_b.len() - 1)
+                                )
+                            }),
+                        ]
+                        .into_iter()
+                        .flatten()
+                        .collect::<Vec<_>>()
+                        .join(" · "),
+                    );
+                let direct = line.line_a.len() == 1 || line.line_b.len() == 1;
+                block = block.child(
+                    div()
+                        .id(SharedString::from(format!("relcalc-lines-{i}")))
+                        .flex()
+                        .flex_col()
+                        .items_center()
+                        .gap_1()
+                        .p_4()
+                        .rounded(px(12.))
+                        .border_1()
+                        .border_color(rgb(theme::LINE))
+                        .child(label(if direct {
+                            tr("Direct line")
+                        } else if line.common.len() > 1 {
+                            tr("Common ancestors")
+                        } else {
+                            tr("Common ancestor")
+                        }))
+                        .child(
+                            div()
+                                .pt_1()
+                                .flex()
+                                .gap_2()
+                                .children(line.common.iter().enumerate().map(|(k, person)| {
+                                    self.relcalc_card(
+                                        format!("relcalc-{i}-common-{k}"),
+                                        person,
+                                        true,
+                                        cx,
+                                    )
+                                }))
+                                .when(line.common.is_empty(), |d| {
+                                    d.child(self.relcalc_card(
+                                        format!("relcalc-{i}-common-0"),
+                                        ancestor,
+                                        true,
+                                        cx,
+                                    ))
+                                }),
+                        )
+                        .child(
+                            div()
+                                .flex()
+                                .justify_center()
+                                .items_start()
+                                .gap_8()
+                                .child(column("a", &line.line_a, cx))
+                                .child(column("b", &line.line_b, cx)),
+                        )
+                        .child(div().pt_2().child(ends)),
+                );
+            }
+            body = body.child(block);
+        }
+        body.into_any_element()
+    }
+
     fn render_relcalc(&mut self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
         let tool = ToolId::RelCalc;
         let heading = self.render_heading(tool, None);
@@ -1987,6 +2233,7 @@ impl ToolsView {
                         card("relcalc-text")
                             .flex_1()
                             .min_w_0()
+                            .overflow_y_scroll()
                             .child(
                                 div()
                                     .font_family(fonts::TITLE)
@@ -1994,12 +2241,7 @@ impl ToolsView {
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .child(title),
                             )
-                            .child(
-                                div()
-                                    .id("relcalc-result")
-                                    .text_size(px(15.))
-                                    .child(self.relcalc_text.clone().unwrap_or_default()),
-                            ),
+                            .child(self.render_relcalc_result(&active_name, cx)),
                     ),
             )
             .into_any_element()

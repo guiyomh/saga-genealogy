@@ -343,7 +343,20 @@ impl MediaEditor {
 impl Render for MediaEditor {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let path = value(&self.path, cx);
-        let info = file_info(&self.paths, &path);
+        let remote = crate::remote_media::is_remote(&path);
+        let mut info = file_info(&self.paths, &path);
+        // A Saga addition: a URL shows its downloaded copy, if the media list fetched it (`crate::remote_media`).
+        let local = remote
+            .then(|| {
+                crate::remote_media::cached(
+                    &crate::thumbnails::Thumbnails::from_config().thumb_dir,
+                    &path,
+                )
+            })
+            .flatten();
+        if let Some(local) = &local {
+            info = file_info(&self.paths, &local.to_string_lossy());
+        }
         let mime = if path.starts_with("http://") || path.starts_with("https://") {
             saga_xml::mime::REMOTE_MIME.to_owned()
         } else if path != *self.base.get_path() {
@@ -362,13 +375,15 @@ impl Render for MediaEditor {
         if let Some(bytes) = info.bytes {
             facts.push(tr("%s MB").replace("%s", &format!("{:.1}", bytes as f64 / 1_000_000.0)));
         }
-        facts.push(if info.found {
+        facts.push(if local.is_some() {
+            tr("downloaded copy")
+        } else if info.found {
             tr("file found")
         } else {
             tr("file not found")
         });
         let full = PathBuf::from(&info.full);
-        let preview = (info.found && mime.starts_with("image/")).then(|| {
+        let preview = (info.found && (local.is_some() || mime.starts_with("image/"))).then(|| {
             div()
                 .w(px(200.))
                 .h(px(200.))
