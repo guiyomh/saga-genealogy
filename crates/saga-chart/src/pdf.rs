@@ -97,7 +97,7 @@ fn kstroke(s: &Stroke) -> KStroke {
     }
 }
 
-struct Fonts([Font; 4]);
+struct Fonts([Font; 6]);
 
 impl Fonts {
     fn new() -> Self {
@@ -116,14 +116,20 @@ fn draw_text(surface: &mut Surface, run: &TextRun, fonts: &Fonts) {
         opacity: NormalizedF32::ONE,
         rule: FillRule::NonZero,
     }));
-    surface.draw_glyphs(
-        KPoint::from_xy(run.origin.x, run.origin.y),
-        &s.glyphs,
-        fonts.get(s.font),
-        &s.text,
-        s.size_mm(),
-        false,
-    );
+    // One drawing per run of glyphs in one font (the line's, or a fallback).
+    let size = s.size_mm();
+    let mut x = run.origin.x;
+    for piece in s.glyphs.chunk_by(|a, b| a.font == b.font) {
+        surface.draw_glyphs(
+            KPoint::from_xy(x, run.origin.y),
+            piece,
+            fonts.get(piece[0].font),
+            &s.text,
+            size,
+            false,
+        );
+        x += piece.iter().map(|g| g.x_advance).sum::<f32>() * size;
+    }
 }
 
 fn draw_item(surface: &mut Surface, item: &Item, fonts: &Fonts) {

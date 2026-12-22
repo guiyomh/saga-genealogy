@@ -1,6 +1,6 @@
 //! The embedded fonts, shaping and measurement.
 //!
-//! Charts use two families, both under the SIL Open Font License 1.1 (`fonts/*-OFL.txt`): Poppins for names and titles, Inter for dates, places and other details. Text is shaped once with `rustybuzz`; the same glyphs and advances serve the layout (what is measured) and the writers (what is printed), so a box is never too narrow for its text.
+//! Charts use two families, both under the SIL Open Font License 1.1 (`fonts/*-OFL.txt`): Poppins for names and titles, Inter for dates, places and other details. Noto Sans Hebrew and Noto Sans Arabic, under the same licence, draw the characters those two lack; Chinese, Japanese and Korean have no fallback yet (`port/notes.md`, M8). Text is shaped once with `rustybuzz`; the same glyphs and advances serve the layout (what is measured) and the writers (what is printed), so a box is never too narrow for its text.
 //!
 //! Lengths are in millimetres, font sizes in points.
 
@@ -16,6 +16,8 @@ pub const MM_PER_PT: f32 = 25.4 / 72.0;
 pub(crate) static INTER: &[u8] = include_bytes!("../fonts/InterVariable.ttf");
 pub(crate) static POPPINS_MEDIUM: &[u8] = include_bytes!("../fonts/Poppins-Medium.ttf");
 pub(crate) static POPPINS_SEMIBOLD: &[u8] = include_bytes!("../fonts/Poppins-SemiBold.ttf");
+pub(crate) static NOTO_HEBREW: &[u8] = include_bytes!("../fonts/NotoSansHebrew.ttf");
+pub(crate) static NOTO_ARABIC: &[u8] = include_bytes!("../fonts/NotoSansArabic.ttf");
 
 /// A font of the charts: a family at one weight.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -28,28 +30,39 @@ pub enum FontId {
     PoppinsMedium,
     /// Poppins SemiBold (600): titles and emphasised names.
     PoppinsSemiBold,
+    /// Noto Sans Hebrew: the fallback for Hebrew.
+    NotoSansHebrew,
+    /// Noto Sans Arabic: the fallback for Arabic.
+    NotoSansArabic,
 }
 
 impl FontId {
-    pub const ALL: [FontId; 4] = [
+    pub const ALL: [FontId; 6] = [
         FontId::InterRegular,
         FontId::InterSemiBold,
         FontId::PoppinsMedium,
         FontId::PoppinsSemiBold,
+        FontId::NotoSansHebrew,
+        FontId::NotoSansArabic,
     ];
+
+    /// The fonts tried, in order, for a character the chosen font lacks.
+    pub const FALLBACKS: [FontId; 2] = [FontId::NotoSansHebrew, FontId::NotoSansArabic];
 
     /// The CSS family name, for SVG text.
     pub fn family(self) -> &'static str {
         match self {
             FontId::InterRegular | FontId::InterSemiBold => "Inter",
             FontId::PoppinsMedium | FontId::PoppinsSemiBold => "Poppins",
+            FontId::NotoSansHebrew => "Noto Sans Hebrew",
+            FontId::NotoSansArabic => "Noto Sans Arabic",
         }
     }
 
     /// The CSS weight, for SVG text.
     pub fn weight(self) -> u16 {
         match self {
-            FontId::InterRegular => 400,
+            FontId::InterRegular | FontId::NotoSansHebrew | FontId::NotoSansArabic => 400,
             FontId::PoppinsMedium => 500,
             FontId::InterSemiBold | FontId::PoppinsSemiBold => 600,
         }
@@ -61,6 +74,8 @@ impl FontId {
             FontId::InterRegular | FontId::InterSemiBold => INTER,
             FontId::PoppinsMedium => POPPINS_MEDIUM,
             FontId::PoppinsSemiBold => POPPINS_SEMIBOLD,
+            FontId::NotoSansHebrew => NOTO_HEBREW,
+            FontId::NotoSansArabic => NOTO_ARABIC,
         }
     }
 
@@ -69,7 +84,10 @@ impl FontId {
         match self {
             FontId::InterRegular => &[(b"wght", 400.0)],
             FontId::InterSemiBold => &[(b"wght", 600.0)],
-            FontId::PoppinsMedium | FontId::PoppinsSemiBold => &[],
+            FontId::PoppinsMedium
+            | FontId::PoppinsSemiBold
+            | FontId::NotoSansHebrew
+            | FontId::NotoSansArabic => &[],
         }
     }
 
@@ -78,8 +96,8 @@ impl FontId {
     }
 }
 
-fn faces() -> &'static [Face<'static>; 4] {
-    static FACES: OnceLock<[Face<'static>; 4]> = OnceLock::new();
+fn faces() -> &'static [Face<'static>; 6] {
+    static FACES: OnceLock<[Face<'static>; 6]> = OnceLock::new();
     FACES.get_or_init(|| {
         FontId::ALL.map(|id| {
             let mut face = Face::from_slice(id.data(), 0).expect("an embedded font parses");
@@ -128,6 +146,8 @@ pub fn metrics(font: FontId, size_pt: f32) -> Metrics {
 /// A shaped glyph. Advances and offsets are in ems (font units divided by units per em).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Glyph {
+    /// The font of the glyph: the line's, or a fallback.
+    pub font: FontId,
     pub id: u16,
     /// The bytes of the text the glyph's cluster covers.
     pub range: Range<usize>,
@@ -136,10 +156,11 @@ pub struct Glyph {
     pub y_offset: f32,
 }
 
-/// A line of text shaped in one font at one size.
+/// A line of text shaped at one size, in its font and the fallbacks the characters need.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ShapedText {
     pub text: String,
+    /// The font asked for, which gives the line's metrics.
     pub font: FontId,
     pub size_pt: f32,
     /// In visual order, left to right.
@@ -173,11 +194,35 @@ impl ShapedText {
     }
 }
 
-/// Shape a line of text. The direction and script are guessed from the text, so a Hebrew or Arabic name runs right to left; a line mixing directions is shaped in the direction of its first strong character.
-pub fn shape(text: &str, font: FontId, size_pt: f32) -> ShapedText {
+/// Whether `font` has a glyph for `c`.
+pub fn covers(font: FontId, c: char) -> bool {
+    face(font).glyph_index(c).is_some()
+}
+
+/// The font for a character: `font` if it has it (or if no fallback has it), else the first fallback that has it. Spaces, marks and other characters every font may lack stay with the run they are in (`None`).
+fn font_of(font: FontId, c: char) -> Option<FontId> {
+    if c.is_whitespace() || c.is_control() || covers(font, c) {
+        return if c.is_alphanumeric() {
+            Some(font)
+        } else {
+            None
+        };
+    }
+    Some(
+        FontId::FALLBACKS
+            .iter()
+            .copied()
+            .find(|f| covers(*f, c))
+            .unwrap_or(font),
+    )
+}
+
+/// Shape `text[range]` in one font; glyph ranges are bytes of `text`.
+fn shape_run(text: &str, range: Range<usize>, font: FontId) -> (Vec<Glyph>, bool) {
     let face = face(font);
+    let piece = &text[range.clone()];
     let mut buffer = UnicodeBuffer::new();
-    buffer.push_str(text);
+    buffer.push_str(piece);
     buffer.guess_segment_properties();
     let rtl = buffer.direction() == rustybuzz::Direction::RightToLeft;
     let output = rustybuzz::shape(face, &[], buffer);
@@ -190,7 +235,7 @@ pub fn shape(text: &str, font: FontId, size_pt: f32) -> ShapedText {
     starts.dedup();
     let end_of = |start: usize| {
         let i = starts.partition_point(|&s| s <= start);
-        starts.get(i).copied().unwrap_or(text.len())
+        starts.get(i).copied().unwrap_or(piece.len())
     };
     let glyphs = infos
         .iter()
@@ -198,14 +243,49 @@ pub fn shape(text: &str, font: FontId, size_pt: f32) -> ShapedText {
         .map(|(info, pos)| {
             let start = info.cluster as usize;
             Glyph {
+                font,
                 id: u16::try_from(info.glyph_id).unwrap_or(0),
-                range: start..end_of(start),
+                range: range.start + start..range.start + end_of(start),
                 x_advance: pos.x_advance as f32 / upem,
                 x_offset: pos.x_offset as f32 / upem,
                 y_offset: pos.y_offset as f32 / upem,
             }
         })
         .collect();
+    (glyphs, rtl)
+}
+
+/// Shape a line of text. The direction and script are guessed from the text, so a Hebrew or Arabic name runs right to left. Characters `font` lacks are shaped in a fallback font: the line is cut into runs of one font, each shaped alone, and the runs are laid right to left when the line's first strong character is. Full bidirectional layout is not done.
+pub fn shape(text: &str, font: FontId, size_pt: f32) -> ShapedText {
+    // Runs of one font, in text order; characters with no font of their own join the run they are in.
+    let mut runs: Vec<(Range<usize>, FontId)> = Vec::new();
+    for (i, c) in text.char_indices() {
+        let end = i + c.len_utf8();
+        let f = font_of(font, c);
+        // A neutral character stays in the current run if its font has it.
+        let f = match (runs.last(), f) {
+            (Some(last), None) if c.is_whitespace() || covers(last.1, c) => last.1,
+            (_, None) => FontId::FALLBACKS
+                .iter()
+                .copied()
+                .find(|f| !covers(font, c) && covers(*f, c))
+                .unwrap_or(font),
+            (_, Some(f)) => f,
+        };
+        match runs.last_mut() {
+            Some(last) if last.1 == f => last.0.end = end,
+            _ => runs.push((i..end, f)),
+        }
+    }
+    let mut shaped: Vec<(Vec<Glyph>, bool)> = runs
+        .iter()
+        .map(|(range, f)| shape_run(text, range.clone(), *f))
+        .collect();
+    let rtl = shaped.first().is_some_and(|(_, rtl)| *rtl);
+    if rtl {
+        shaped.reverse();
+    }
+    let glyphs = shaped.into_iter().flat_map(|(g, _)| g).collect();
     ShapedText {
         text: text.to_owned(),
         font,
@@ -331,10 +411,60 @@ mod tests {
     #[test]
     fn hebrew_runs_right_to_left() {
         let shaped = shape("שלום", FontId::InterRegular, 10.0);
-        // Inter has no Hebrew: the run is still marked right to left, and every byte is covered.
+        // Inter has no Hebrew: Noto Sans Hebrew draws it, right to left, and every byte is covered.
         assert!(shaped.rtl);
         let covered: usize = shaped.glyphs.iter().map(|g| g.range.len()).sum();
         assert_eq!(covered, "שלום".len());
+        assert!(
+            shaped
+                .glyphs
+                .iter()
+                .all(|g| g.font == FontId::NotoSansHebrew && g.id != 0)
+        );
+    }
+
+    #[test]
+    fn arabic_and_latin_mix_fonts() {
+        let shaped = shape("محمد (Mohammed)", FontId::PoppinsMedium, 10.0);
+        assert!(shaped.rtl);
+        assert!(
+            shaped.glyphs.iter().all(|g| g.id != 0),
+            "no missing glyph: {:?}",
+            shaped
+                .glyphs
+                .iter()
+                .map(|g| (g.font, g.id, &shaped.text[g.range.clone()]))
+                .collect::<Vec<_>>()
+        );
+        assert!(
+            shaped
+                .glyphs
+                .iter()
+                .any(|g| g.font == FontId::NotoSansArabic)
+        );
+        assert!(
+            shaped
+                .glyphs
+                .iter()
+                .any(|g| g.font == FontId::PoppinsMedium)
+        );
+        // Right to left: the Arabic run comes last, on the right.
+        assert_eq!(
+            shaped.glyphs.last().map(|g| g.font),
+            Some(FontId::NotoSansArabic)
+        );
+    }
+
+    #[test]
+    fn latin_text_stays_in_its_font() {
+        let shaped = shape("Garner, Lewis Anderson", FontId::PoppinsMedium, 10.0);
+        assert!(!shaped.rtl);
+        assert!(
+            shaped
+                .glyphs
+                .iter()
+                .all(|g| g.font == FontId::PoppinsMedium)
+        );
     }
 
     #[test]

@@ -12,10 +12,12 @@ use saga_db::DbGeneric;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_reports::docgen::{PAPER_LANDSCAPE, PAPER_PORTRAIT, StyleSheet, StyleSheetList};
 use saga_reports::drawreport::ancestortree::{self, AncestorTreeOptions};
+use saga_reports::drawreport::descendtree::{self, DescendTreeOptions};
 use saga_reports::drawreport::output::{self, DRAW_FORMATS, PaperChoice};
+use saga_reports::graph::hourglass::{self, HourGlassOptions};
 use saga_reports::menu::OptionKind;
 use saga_reports::registry::PluginData;
-use saga_reports::report::constants::CATEGORY_DRAW;
+use saga_reports::report::constants::{CATEGORY_DRAW, CATEGORY_GRAPHVIZ};
 use saga_reports::report::options::{
     OptionsClass, ReportOptions, report_collection, report_options_file,
 };
@@ -168,6 +170,10 @@ fn options_class(pdata: &PluginData) -> Option<Box<dyn OptionsClass>> {
         "AncestorTreeOptions" => Some(Box::new(AncestorTreeOptions {
             name: pdata.id.to_owned(),
         })),
+        "DescendTreeOptions" => Some(Box::new(DescendTreeOptions {
+            name: pdata.id.to_owned(),
+        })),
+        "HourGlassOptions" => Some(Box::new(HourGlassOptions)),
         _ => None,
     }
 }
@@ -200,6 +206,21 @@ impl CommandLineReport {
     ) -> Self {
         let db_name = database.get_dbname().unwrap_or_default();
         let mut option_class = ReportOptions::menu_report(name, &db_name, class);
+        if category == CATEGORY_GRAPHVIZ {
+            // The Graphviz options, which Saga maps onto its own layout and pages.
+            saga_reports::docgen::graphdoc::GVOptions.add_menu_options(&mut option_class.menu);
+            for name in option_class.menu.get_all_option_names() {
+                if !option_class.options_dict.contains_key(&name) {
+                    let value = option_class
+                        .menu
+                        .get_option_by_name(&name)
+                        .map(|o| o.get_value().clone());
+                    if let Some(value) = value {
+                        option_class.options_dict.insert(name, value);
+                    }
+                }
+            }
+        }
         let collection = match report_collection(&report_options_file()) {
             Ok(collection) => collection,
             Err(message) => {
@@ -274,7 +295,7 @@ impl CommandLineReport {
         let text = |s: &str| HelpValues::Text(s.to_owned());
         let user_home = saga_calc::config::user_dirs().user_home.clone();
         let mut off = Vec::new();
-        if self.category == CATEGORY_DRAW {
+        if self.category == CATEGORY_DRAW || self.category == CATEGORY_GRAPHVIZ {
             for (ext, description) in DRAW_FORMATS {
                 off.push(format!("{ext}\t{}", tr(description)));
             }
@@ -507,8 +528,12 @@ impl CommandLineReport {
                 .insert("off".to_owned(), PyValue::Str(f.clone()));
         }
         let mut chosen_format = None;
-        if self.category == CATEGORY_DRAW {
-            let off = self.options_dict["off"].py_str();
+        if self.category == CATEGORY_DRAW || self.category == CATEGORY_GRAPHVIZ {
+            let mut off = self.options_dict["off"].py_str();
+            // Gramps' PDF formats of graphs, through Graphviz or Ghostscript: Saga's PDF.
+            if self.category == CATEGORY_GRAPHVIZ && matches!(off.as_str(), "gvpdf" | "gspdf") {
+                off = "pdf".to_owned();
+            }
             match DRAW_FORMATS.iter().find(|(ext, _)| *ext == off) {
                 Some((ext, _)) => self.format = (*ext).to_owned(),
                 None => {
@@ -671,21 +696,33 @@ pub fn cl_report(
     }
     let filename = clr.option_class.get_output().unwrap_or_default().to_owned();
     let result = match pdata.reportclass {
-        "AncestorTree" => {
+        "AncestorTree" | "DescendTree" => {
             let name_formats = tree_name_formats(&database.name_formats);
-            ancestortree::run(database, &clr.option_class.menu, &name_formats)
+            let menu = &clr.option_class.menu;
+            let chart = if pdata.reportclass == "AncestorTree" {
+                ancestortree::run(database, menu, &name_formats).map(|(_, chart)| chart)
+            } else {
+                descendtree::run(pdata.id, database, menu, &name_formats).map(|(_, chart)| chart)
+            };
+            chart
                 .map_err(|e| {
                     let (m1, m2) = e.messages();
                     (m1.to_owned(), m2.to_owned())
                 })
-                .and_then(|(_, chart)| {
-                    output::draw_tree(
-                        &chart,
-                        &clr.option_class.menu,
-                        &clr.paper,
-                        &clr.format,
-                        &filename,
-                    )
+                .and_then(|chart| {
+                    output::draw_tree(&chart, menu, &clr.paper, &clr.format, &filename)
+                })
+        }
+        "HourGlassReport" => {
+            let name_formats = tree_name_formats(&database.name_formats);
+            let menu = &clr.option_class.menu;
+            hourglass::chart(database, menu, &name_formats)
+                .map_err(|e| {
+                    let (m1, m2) = e.messages();
+                    (m1.to_owned(), m2.to_owned())
+                })
+                .and_then(|chart| {
+                    output::draw_graph(&chart, menu, &clr.paper, &clr.format, &filename)
                 })
         }
         _ => Ok(()),

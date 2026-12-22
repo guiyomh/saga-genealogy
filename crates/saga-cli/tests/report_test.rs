@@ -114,3 +114,65 @@ fn a_large_tree_is_tiled_over_sheets() {
     assert_eq!(pages("scale_tree=2,"), 1);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn descendant_charts_as_svg() {
+    let dir = scratch("descend");
+    let of = dir.join("descend.svg");
+    let output = report(
+        &dir,
+        &format!(
+            "name=descend_chart,pid=I0044,maxgen=3,off=svg,report_title=1,scale_tree=2,of={}",
+            of.display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let svg = std::fs::read_to_string(&of).expect("descend.svg written");
+    assert!(svg.contains("Descendant Chart for"), "title drawn");
+    assert!(svg.contains("Martel, Luella Jacques"), "spouse drawn");
+    let of = dir.join("family.svg");
+    let output = report(
+        &dir,
+        &format!(
+            "name=family_descend_chart,pid=F0017,maxgen=3,off=svg,report_title=2,scale_tree=2,of={}",
+            of.display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let svg = std::fs::read_to_string(&of).expect("family.svg written");
+    assert!(svg.contains("Family Chart for"), "title drawn");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A graph: Gramps' Graphviz PDF format names give Saga's PDF, and the Graphviz options are accepted.
+#[test]
+fn hourglass_graph_as_pdf_and_svg() {
+    let dir = scratch("hourglass");
+    let of = dir.join("hourglass");
+    let output = report(
+        &dir,
+        &format!(
+            "name=hourglass_graph,pid=I0044,maxdescend=2,maxascend=3,off=gvpdf,rank_dir=LR,dpi=300,of={}",
+            of.display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let pdf = std::fs::read(dir.join("hourglass.pdf")).expect("hourglass.pdf written");
+    assert!(pdf.starts_with(b"%PDF-"));
+    let of = dir.join("hourglass.svg");
+    let output = report(
+        &dir,
+        &format!(
+            "name=hourglass_graph,pid=I0044,off=svg,h_pages=2,of={}",
+            of.display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    assert!(
+        dir.join("hourglass-2.svg").exists(),
+        "tiled over two sheets and a plan"
+    );
+    let svg = std::fs::read_to_string(dir.join("hourglass-2.svg")).expect("sheet written");
+    assert!(svg.contains("<svg"));
+    let _ = std::fs::remove_dir_all(&dir);
+}

@@ -5,6 +5,7 @@
 pub mod basedoc;
 pub mod drawdoc;
 pub mod fontstyle;
+pub mod graphdoc;
 pub mod graphicstyle;
 pub mod paperstyle;
 pub mod paragraphstyle;

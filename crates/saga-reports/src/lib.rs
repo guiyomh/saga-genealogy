@@ -6,6 +6,7 @@
 
 pub mod docgen;
 pub mod drawreport;
+pub mod graph;
 pub mod libs;
 pub mod menu;
 pub mod options;

@@ -11393,6 +11393,188 @@ msgstr "Estilo básico para la presentación de notas."
 msgid "The style used for the title."
 msgstr "Estilo utilizado para el título."
 
+#: ../gramps/plugins/drawreport/descendtree.py:175
+#, python-format
+msgid "Descendant Chart for %(person)s and %(father1)s, %(mother1)s"
+msgstr "Diagrama de descendientes para %(person)s y %(father1)s, %(mother1)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:184
+#, python-format
+msgid "Descendant Chart for %(person)s, %(father1)s and %(mother1)s"
+msgstr "Diagrama de descendientes para %(person)s, %(father1)s y %(mother1)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:193
+#, python-format
+msgid ""
+"Descendant Chart for %(father1)s, %(father2)s and %(mother1)s, %(mother2)s"
+msgstr ""
+"Diagrama de descendientes para %(father1)s, %(father2)s y %(mother1)s, "
+"%(mother2)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:203
+#, python-format
+msgid "Descendant Chart for %(person)s"
+msgstr "Diagrama de descendientes para %(person)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:205
+#, python-format
+msgid "Descendant Chart for %(father)s and %(mother)s"
+msgstr "Diagrama de descendientes para %(father)s y %(mother)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:237
+msgid "Descendant Graph"
+msgstr "Gráfico de descendientes"
+
+#: ../gramps/plugins/drawreport/descendtree.py:366
+#, python-format
+msgid "Family Chart for %(person)s"
+msgstr "Diagrama de familia para %(person)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:368
+#, python-format
+msgid "Family Chart for %(father1)s and %(mother1)s"
+msgstr "Diagrama de familia para %(father1)s y %(mother1)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:398
+#, python-format
+msgid "Cousin Chart for %(names)s"
+msgstr "Diagrama de primos para %(names)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:809
+#, python-format
+msgid "Family %s is not in the Database"
+msgstr "La familia %s no está en la base de datos"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1576
+#: ../gramps/plugins/drawreport/descendtree.py:1580
+msgid "Report for"
+msgstr "Informe para"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1577
+msgid "The main person for the report"
+msgstr "La persona principal del informe"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1581
+msgid "The main family for the report"
+msgstr "La familia principal del informe"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1588
+msgid "Level of Spouses"
+msgstr "Nivel de cónyuges"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1591
+msgid "0=no Spouses, 1=include Spouses, 2=include Spouses of the spouse, etc"
+msgstr ""
+"0=sin Cónyuges, 1=incluir Cónyuges, 2=incluir Cónyuges del cónyuge, etc"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1598
+msgid "Start with the parent(s) of the selected first"
+msgstr "Comenzar con los padres de la persona antes seleccionada"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1601
+msgid "Will show the parents, brother and sisters of the selected person."
+msgstr "Mostrará los padres, hermanos y hermanas de la persona seleccionada."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1608
+msgid "Whether to move people up, where possible, resulting in a smaller tree"
+msgstr ""
+"Indica si se deben desplazar las personas hacia arriba, si es posible, para "
+"producir un árbol más pequeño"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1614
+msgid "Bold direct descendants"
+msgstr "Descendientes directos en negrita"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1617
+msgid ""
+"Whether to bold those people that are direct (not step or half) descendants."
+msgstr ""
+"Indica si se deben poner en negrita las personas que sean descendientes "
+"directos (se excluyen hijastros, nietastros y similares)."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1623
+msgid "Indent Spouses"
+msgstr "Sangrar cónyuges"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1624
+msgid "Whether to indent the spouses in the tree."
+msgstr "Indica si se deben sangrar los cónyuges en el árbol."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1632
+#: ../gramps/plugins/drawreport/descendtree.py:1804
+msgid "Descendant Chart for [selected person(s)]"
+msgstr "Diagrama de descendientes para [la(s) persona(s) seleccionada(s)]"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1634
+#: ../gramps/plugins/drawreport/descendtree.py:1807
+msgid "Family Chart for [names of chosen family]"
+msgstr "Diagrama de familia para [nombres de la familia escogida]"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1636
+#: ../gramps/plugins/drawreport/descendtree.py:1809
+msgid "Cousin Chart for [names of children]"
+msgstr "Diagrama de primos para [nombres de los hijos]"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1646
+msgid "Whether to include page numbers on each page."
+msgstr "Indica si se deben numerar las páginas."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1710
+msgid ""
+"Descendant\n"
+"Display Format"
+msgstr ""
+"Formato de presentación\n"
+"Descendiente"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1712
+msgid "Display format for a descendant."
+msgstr "Formato de presentación de un descendiente."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1723
+msgid ""
+"Spousal\n"
+"Display Format"
+msgstr ""
+"Cónyuge\n"
+"Formato de presentación"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1725
+msgid "Display format for a spouse."
+msgstr "Formato de presentación para un cónyuge."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1767
+msgid "inter-box Y scale factor"
+msgstr "factor de escala Y entre cajas"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1769
+msgid "Make the inter-box Y bigger or smaller"
+msgstr "Hacer la separación vertical de cajas mayor o menor"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1840
+msgid "The bold style used for the text display."
+msgstr "Estilo resaltado usado la presentación de texto."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1864
+msgid "The style for the marriage box."
+msgstr "Estilo de la caja de matrimonio."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1871
+msgid "The style for the spouse box."
+msgstr "Estilo para la caja de cónyuge."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1878
+msgid "The style for the direct descendant box."
+msgstr "Estilo para la caja de descendiente directo."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1884
+msgid "The style for the note box."
+msgstr "Estilo para la caja de notas."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1889
+msgid "The style for the connection lines and report border."
+msgstr "Estilo para las líneas de conexión y borde del informe."
+
 #: ../gramps/plugins/drawreport/drawplugins.gpr.py:38
 msgid "Ancestor Chart"
 msgstr "Diagrama de ascendientes"
@@ -11592,6 +11774,168 @@ msgstr "Diagrama de relaciones"
 #: ../gramps/plugins/graph/graphplugins.gpr.py:85
 msgid "Produces relationship graphs using Graphviz."
 msgstr "Produce diagramas de parentesco mediante Graphviz."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:82
+#: ../gramps/plugins/graph/gvhourglass.py:67
+#: ../gramps/plugins/graph/gvrelgraph.py:82
+msgid "B&W outline"
+msgstr "Contorno en blanco y negro"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:83
+#: ../gramps/plugins/graph/gvhourglass.py:68
+#: ../gramps/plugins/graph/gvrelgraph.py:83
+msgid "Colored outline"
+msgstr "Contorno en color"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:84
+#: ../gramps/plugins/graph/gvhourglass.py:69
+#: ../gramps/plugins/graph/gvrelgraph.py:84
+msgid "Color fill"
+msgstr "Relleno en color"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:171
+#: ../gramps/plugins/graph/gvhourglass.py:458
+#: ../gramps/plugins/graph/gvrelgraph.py:890
+msgid "Arrowhead direction"
+msgstr "Dirección de las cabezas de flecha"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:174
+#: ../gramps/plugins/graph/gvhourglass.py:461
+#: ../gramps/plugins/graph/gvrelgraph.py:893
+msgid "Choose the direction that the arrows point."
+msgstr "Escoja la dirección a la que apunta la flecha."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:177
+#: ../gramps/plugins/graph/gvhourglass.py:464
+#: ../gramps/plugins/graph/gvrelgraph.py:896
+msgid "Graph coloring"
+msgstr "Coloreado del gráfico"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:339
+#: ../gramps/plugins/graph/gvhourglass.py:503
+#: ../gramps/plugins/graph/gvrelgraph.py:1045
+msgid "The color to use to display men."
+msgstr "Color a utilizar para mostrar los hombres."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:343
+#: ../gramps/plugins/graph/gvhourglass.py:507
+#: ../gramps/plugins/graph/gvrelgraph.py:1049
+msgid "The color to use to display women."
+msgstr "Color a utilizar para mostrar las mujeres."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:348
+#: ../gramps/plugins/graph/gvhourglass.py:512
+#: ../gramps/plugins/graph/gvrelgraph.py:1054
+msgid "The color to use to display people who are neither men nor women."
+msgstr ""
+"Color a utilizar para mostrar a las personas que no son ni hombres ni "
+"mujeres."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:353
+#: ../gramps/plugins/graph/gvhourglass.py:517
+#: ../gramps/plugins/graph/gvrelgraph.py:1059
+msgid "The color to use when the gender is unknown."
+msgstr "Color para utilizar cuando se desconoce el género."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:357
+#: ../gramps/plugins/graph/gvhourglass.py:521
+#: ../gramps/plugins/graph/gvrelgraph.py:1063
+msgid "The color to use to display families."
+msgstr "Color a utilizar para mostrar las familias."
+
+#: ../gramps/plugins/graph/gvhourglass.py:73
+msgid "Center -> Others"
+msgstr "Centrar -> Otros"
+
+#: ../gramps/plugins/graph/gvhourglass.py:74
+msgid "Center <- Others"
+msgstr "Centrar <- Otros"
+
+#: ../gramps/plugins/graph/gvhourglass.py:75
+msgid "Center <-> Other"
+msgstr "Centrar <-> Otro"
+
+#: ../gramps/plugins/graph/gvhourglass.py:76
+msgid "Center - Other"
+msgstr "Centrar -Otro"
+
+#: ../gramps/plugins/graph/gvhourglass.py:443
+msgid "The Center person for the graph"
+msgstr "Persona central para el diagrama"
+
+#: ../gramps/plugins/graph/gvhourglass.py:446
+#: ../gramps/plugins/textreport/kinshipreport.py:376
+msgid "Max Descendant Generations"
+msgstr "Número máximo de generaciones de descendientes"
+
+#: ../gramps/plugins/graph/gvhourglass.py:448
+msgid "The number of generations of descendants to include in the graph"
+msgstr "El número de generaciones de descendientes a incluir en el diagrama"
+
+#: ../gramps/plugins/graph/gvhourglass.py:452
+#: ../gramps/plugins/textreport/kinshipreport.py:380
+msgid "Max Ancestor Generations"
+msgstr "Número máximo de generaciones de ascendientes"
+
+#: ../gramps/plugins/graph/gvhourglass.py:454
+msgid "The number of generations of ancestors to include in the graph"
+msgstr "El número de generaciones de ascendientes a incluir en el diagrama"
+
+#: ../gramps/plugins/graph/gvhourglass.py:469
+#: ../gramps/plugins/graph/gvrelgraph.py:901
+msgid ""
+"Males will be shown with blue, females with red.  If the sex of an "
+"individual is unknown it will be shown with gray."
+msgstr ""
+"Los hombres se mostrarán en azul, las mujeres en rojo. Si no se conoce el "
+"sexo de un individuo, se mostrará en gris."
+
+#: ../gramps/plugins/graph/gvhourglass.py:476
+#: ../gramps/plugins/graph/gvrelgraph.py:909
+msgid "Use rounded corners"
+msgstr "Usar esquinas redondeadas"
+
+#: ../gramps/plugins/graph/gvhourglass.py:478
+#: ../gramps/plugins/graph/gvrelgraph.py:911
+msgid "Use rounded corners to differentiate between women and men."
+msgstr "Usar esquinas redondeadas para diferenciar las mujeres de los hombres."
+
+#: ../gramps/plugins/graph/gvhourglass.py:499
+#: ../gramps/plugins/graph/gvrelgraph.py:1041
+msgid "Graph Style"
+msgstr "Estilo del gráfico"
+
+#: ../gramps/plugins/graph/gvhourglass.py:524
+msgid "Force Ahnentafel order"
+msgstr "Forzar orden Ahnentafel"
+
+#: ../gramps/plugins/graph/gvhourglass.py:527
+msgid ""
+"Force Sosa / Sosa-Stradonitz / Ahnentafel layout order for all ancestors, so "
+"that fathers are always on the left branch and mothers are on the right "
+"branch."
+msgstr ""
+"Forzar orden Sosa/Soss-Stradonitz/Ahnentafel para todos los ancestros, de "
+"tal forma que los padres estén siempre en la rama izquierda y las madres en "
+"la rama derecha."
+
+#: ../gramps/plugins/graph/gvhourglass.py:533
+msgid "Ahnentafel number visible"
+msgstr "Número Ahnentafel visible"
+
+#: ../gramps/plugins/graph/gvhourglass.py:536
+msgid "Show Sosa / Sosa-Stradonitz / Ahnentafel number."
+msgstr "Mostrar el número Sosa / Sosa-Stradonitz / Ahnentafel."
+
+#: ../gramps/plugins/graph/gvhourglass.py:540
+msgid "Show symbols for events"
+msgstr "Mostrar símbolos para eventos"
+
+#: ../gramps/plugins/graph/gvhourglass.py:542
+msgid "Show genealogical symbols for birth, marriage and death events."
+msgstr ""
+"Mostrar símbolos genealógicos para eventos de nacimiento, matrimonio y "
+"defunción."
 
 #: ../gramps/plugins/importer/importcsv.py:158
 #: ../gramps/plugins/importer/importgedcom.py:142

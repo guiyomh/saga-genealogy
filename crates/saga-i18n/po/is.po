@@ -11043,6 +11043,183 @@ msgstr "Grunnstíllinn sem verður notaður til birtingar á minnispunktum."
 msgid "The style used for the title."
 msgstr "Stíllinn sem notaður verður fyrir titilinn."
 
+#: ../gramps/plugins/drawreport/descendtree.py:175
+#, python-format
+msgid "Descendant Chart for %(person)s and %(father1)s, %(mother1)s"
+msgstr "Afkomendagraf fyrir %(person)s og %(father1)s, %(mother1)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:184
+#, python-format
+msgid "Descendant Chart for %(person)s, %(father1)s and %(mother1)s"
+msgstr "Afkomendagraf fyrir %(person)s, %(father1)s og %(mother1)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:193
+#, python-format
+msgid ""
+"Descendant Chart for %(father1)s, %(father2)s and %(mother1)s, %(mother2)s"
+msgstr ""
+"Afkomendagraf fyrir %(father1)s, %(father2)s og %(mother1)s, %(mother2)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:203
+#, python-format
+msgid "Descendant Chart for %(person)s"
+msgstr "Afkomendagraf fyrir %(person)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:205
+#, python-format
+msgid "Descendant Chart for %(father)s and %(mother)s"
+msgstr "Afkomendagraf fyrir %(father)s og %(mother)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:237
+msgid "Descendant Graph"
+msgstr "Afkomendamynd"
+
+#: ../gramps/plugins/drawreport/descendtree.py:366
+#, python-format
+msgid "Family Chart for %(person)s"
+msgstr "Fjölskyldugraf fyrir %(person)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:368
+#, python-format
+msgid "Family Chart for %(father1)s and %(mother1)s"
+msgstr "Fjölskyldugraf fyrir %(father1)s og %(mother1)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:398
+#, python-format
+msgid "Cousin Chart for %(names)s"
+msgstr "Frændsemisgraf fyrir %(names)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:809
+#, python-format
+msgid "Family %s is not in the Database"
+msgstr "Fjölskyldan %s er ekki í gagnagrunninum"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1576
+#: ../gramps/plugins/drawreport/descendtree.py:1580
+msgid "Report for"
+msgstr "Skýrsla fyrir"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1577
+msgid "The main person for the report"
+msgstr "Aðaleinstaklingur í þessari skýrslu"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1581
+msgid "The main family for the report"
+msgstr "Aðalfjölskylda sem gengið er út frá í þessari skýrslu"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1588
+msgid "Level of Spouses"
+msgstr "Stig maka"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1591
+msgid "0=no Spouses, 1=include Spouses, 2=include Spouses of the spouse, etc"
+msgstr "0=engir makar, 1=hafa maka með, 2=hafa með maka makans, o.s.frv."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1598
+msgid "Start with the parent(s) of the selected first"
+msgstr "Byrja á foreldrum fyrsta valins einstaklings"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1601
+msgid "Will show the parents, brother and sisters of the selected person."
+msgstr "Mun birta foreldra og systkini valins einstaklings."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1608
+msgid "Whether to move people up, where possible, resulting in a smaller tree"
+msgstr ""
+"Hvort færa eigi fólk upp, sé það mögulegt, til að minna fari fyrir greinum"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1614
+msgid "Bold direct descendants"
+msgstr "Feitletra beina afkomendur"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1617
+msgid ""
+"Whether to bold those people that are direct (not step or half) descendants."
+msgstr "Hvort feitletra eigi beina afkomendur (ekki stjúp- eða hálf-)."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1623
+msgid "Indent Spouses"
+msgstr "Draga maka inn"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1624
+msgid "Whether to indent the spouses in the tree."
+msgstr "Hvort draga eigi maka inn í greinum."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1632
+#: ../gramps/plugins/drawreport/descendtree.py:1804
+msgid "Descendant Chart for [selected person(s)]"
+msgstr "Afkomendagraf fyrir [valda einstaklinga]"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1634
+#: ../gramps/plugins/drawreport/descendtree.py:1807
+msgid "Family Chart for [names of chosen family]"
+msgstr "Fjölskyldugraf fyrir [nöfn valinnar fjölskyldu]"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1636
+#: ../gramps/plugins/drawreport/descendtree.py:1809
+msgid "Cousin Chart for [names of children]"
+msgstr "Frændsemisgraf fyrir [nöfn barna]"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1646
+msgid "Whether to include page numbers on each page."
+msgstr "Hvort hafa eigi með síðunúmer á hverri síðu."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1710
+msgid ""
+"Descendant\n"
+"Display Format"
+msgstr ""
+"Snið birtingar\n"
+"afkomenda"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1712
+msgid "Display format for a descendant."
+msgstr "Birtingasnið fyrir afkomendur."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1723
+msgid ""
+"Spousal\n"
+"Display Format"
+msgstr ""
+"Snið birtingar\n"
+"maka"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1725
+msgid "Display format for a spouse."
+msgstr "Birtingasnið fyrir maka."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1767
+msgid "inter-box Y scale factor"
+msgstr "Kvörðun Y-millibils reita"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1769
+msgid "Make the inter-box Y bigger or smaller"
+msgstr "Stækka eða minnka lóðrétt bil milli reita"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1840
+msgid "The bold style used for the text display."
+msgstr "Feitletrunarstíllinn sem verður notaður til birtingar á texta."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1864
+msgid "The style for the marriage box."
+msgstr "Stíll fyrir reit hjónabands."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1871
+msgid "The style for the spouse box."
+msgstr "Stíll fyrir reit maka."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1878
+msgid "The style for the direct descendant box."
+msgstr "Stíll fyrir reit beinna afkomenda."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1884
+msgid "The style for the note box."
+msgstr "Stíllinn sem notaður verður á reit minnispunkts."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1889
+msgid "The style for the connection lines and report border."
+msgstr "Stíllinn sem notaður verður fyrir tengilínur og jaðra skýrslunnar."
+
 #: ../gramps/plugins/drawreport/drawplugins.gpr.py:38
 msgid "Ancestor Chart"
 msgstr "Forfeðramynd"
@@ -11240,6 +11417,163 @@ msgstr "Venslagraf"
 #: ../gramps/plugins/graph/graphplugins.gpr.py:85
 msgid "Produces relationship graphs using Graphviz."
 msgstr "Útbýr myndrænt venslagraf fjölskyldu."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:82
+#: ../gramps/plugins/graph/gvhourglass.py:67
+#: ../gramps/plugins/graph/gvrelgraph.py:82
+msgid "B&W outline"
+msgstr "Svarthvítar útlínur"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:83
+#: ../gramps/plugins/graph/gvhourglass.py:68
+#: ../gramps/plugins/graph/gvrelgraph.py:83
+msgid "Colored outline"
+msgstr "litaðar útlínur"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:84
+#: ../gramps/plugins/graph/gvhourglass.py:69
+#: ../gramps/plugins/graph/gvrelgraph.py:84
+msgid "Color fill"
+msgstr "Litfylling"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:171
+#: ../gramps/plugins/graph/gvhourglass.py:458
+#: ../gramps/plugins/graph/gvrelgraph.py:890
+msgid "Arrowhead direction"
+msgstr "Stefna örvarodds"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:174
+#: ../gramps/plugins/graph/gvhourglass.py:461
+#: ../gramps/plugins/graph/gvrelgraph.py:893
+msgid "Choose the direction that the arrows point."
+msgstr "Veldu áttina sem örin á að benda í."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:177
+#: ../gramps/plugins/graph/gvhourglass.py:464
+#: ../gramps/plugins/graph/gvrelgraph.py:896
+msgid "Graph coloring"
+msgstr "Litun grafs"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:339
+#: ../gramps/plugins/graph/gvhourglass.py:503
+#: ../gramps/plugins/graph/gvrelgraph.py:1045
+msgid "The color to use to display men."
+msgstr "Litur sem notaður er til að sýna karla."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:343
+#: ../gramps/plugins/graph/gvhourglass.py:507
+#: ../gramps/plugins/graph/gvrelgraph.py:1049
+msgid "The color to use to display women."
+msgstr "Litur sem notaður er til að sýna konur."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:348
+#: ../gramps/plugins/graph/gvhourglass.py:512
+#: ../gramps/plugins/graph/gvrelgraph.py:1054
+msgid "The color to use to display people who are neither men nor women."
+msgstr ""
+"Litur sem notaður er til að sýna fólk sem skilgreinir sig hvorki sem karla "
+"eða konur."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:353
+#: ../gramps/plugins/graph/gvhourglass.py:517
+#: ../gramps/plugins/graph/gvrelgraph.py:1059
+msgid "The color to use when the gender is unknown."
+msgstr "Litur sem notaður er þegar kyn er óþekkt."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:357
+#: ../gramps/plugins/graph/gvhourglass.py:521
+#: ../gramps/plugins/graph/gvrelgraph.py:1063
+msgid "The color to use to display families."
+msgstr "Litur sem notaður er til að sýna fjölskyldur."
+
+#: ../gramps/plugins/graph/gvhourglass.py:73
+msgid "Center -> Others"
+msgstr "Miðja -> Aðrir"
+
+#: ../gramps/plugins/graph/gvhourglass.py:74
+msgid "Center <- Others"
+msgstr "Miðja <- Aðrir"
+
+#: ../gramps/plugins/graph/gvhourglass.py:75
+msgid "Center <-> Other"
+msgstr "Miðja <-> Aðrir"
+
+#: ../gramps/plugins/graph/gvhourglass.py:76
+msgid "Center - Other"
+msgstr "Miðja - Aðrir"
+
+#: ../gramps/plugins/graph/gvhourglass.py:443
+msgid "The Center person for the graph"
+msgstr "Einstaklingur sem gengið er út frá í þessu grafi"
+
+#: ../gramps/plugins/graph/gvhourglass.py:446
+#: ../gramps/plugins/textreport/kinshipreport.py:376
+msgid "Max Descendant Generations"
+msgstr "Hámark kynslóða afkomenda"
+
+#: ../gramps/plugins/graph/gvhourglass.py:448
+msgid "The number of generations of descendants to include in the graph"
+msgstr "Fjöldi kynslóða afkomenda sem tekinn er með í grafinu"
+
+#: ../gramps/plugins/graph/gvhourglass.py:452
+#: ../gramps/plugins/textreport/kinshipreport.py:380
+msgid "Max Ancestor Generations"
+msgstr "Hámark kynslóða forfeðra"
+
+#: ../gramps/plugins/graph/gvhourglass.py:454
+msgid "The number of generations of ancestors to include in the graph"
+msgstr "Fjöldi kynslóða forfeðra sem tekinn er með í grafinu"
+
+#: ../gramps/plugins/graph/gvhourglass.py:469
+#: ../gramps/plugins/graph/gvrelgraph.py:901
+msgid ""
+"Males will be shown with blue, females with red.  If the sex of an "
+"individual is unknown it will be shown with gray."
+msgstr ""
+"Karlar verða sýndir bláir, konur rauðar. Ef kyn viðkomandi er óþekkt verður "
+"hann birtur sem grár."
+
+#: ../gramps/plugins/graph/gvhourglass.py:476
+#: ../gramps/plugins/graph/gvrelgraph.py:909
+msgid "Use rounded corners"
+msgstr "Nota rúnnuð horn"
+
+#: ../gramps/plugins/graph/gvhourglass.py:478
+#: ../gramps/plugins/graph/gvrelgraph.py:911
+msgid "Use rounded corners to differentiate between women and men."
+msgstr "Nota rúnnuð horn til að aðgreina karla og konur."
+
+#: ../gramps/plugins/graph/gvhourglass.py:499
+#: ../gramps/plugins/graph/gvrelgraph.py:1041
+msgid "Graph Style"
+msgstr "Stíll grafs"
+
+#: ../gramps/plugins/graph/gvhourglass.py:524
+msgid "Force Ahnentafel order"
+msgstr "Þvinga fram Ahnentafel-röðun"
+
+#: ../gramps/plugins/graph/gvhourglass.py:527
+msgid ""
+"Force Sosa / Sosa-Stradonitz / Ahnentafel layout order for all ancestors, so "
+"that fathers are always on the left branch and mothers are on the right "
+"branch."
+msgstr ""
+
+#: ../gramps/plugins/graph/gvhourglass.py:533
+msgid "Ahnentafel number visible"
+msgstr "Sýnilegt Ahnentafel-númer"
+
+#: ../gramps/plugins/graph/gvhourglass.py:536
+msgid "Show Sosa / Sosa-Stradonitz / Ahnentafel number."
+msgstr "Sýna Sosa / Sosa-Stradonitz / Ahnentafel-númer."
+
+#: ../gramps/plugins/graph/gvhourglass.py:540
+msgid "Show symbols for events"
+msgstr "Birta tákn fyrir atburði"
+
+#: ../gramps/plugins/graph/gvhourglass.py:542
+msgid "Show genealogical symbols for birth, marriage and death events."
+msgstr ""
 
 #: ../gramps/plugins/importer/importcsv.py:158
 #: ../gramps/plugins/importer/importgedcom.py:142

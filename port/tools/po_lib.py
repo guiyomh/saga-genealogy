@@ -60,6 +60,8 @@ SOURCES = (
     "gramps/plugins/lib/libsubstkeyword.py",
     "gramps/plugins/lib/libtreebase.py",
     "gramps/plugins/drawreport/ancestortree.py",
+    "gramps/plugins/drawreport/descendtree.py",
+    "gramps/plugins/graph/gvhourglass.py",
     "gramps/plugins/drawreport/drawplugins.gpr.py",
     "gramps/plugins/graph/graphplugins.gpr.py",
     "gramps/plugins/textreport/textplugins.gpr.py",

@@ -115,7 +115,36 @@ pub fn layout(menu: &Menu, paper: &PaperChoice) -> Layout {
 
 /// The pages of a chart. Gramps' border (`inc_border`) is drawn around the usable area of a page the chart is placed on; tiled sheets have their crop marks instead.
 pub fn pages(scene: &Scene, menu: &Menu, paper: &PaperChoice, theme: &Theme) -> Vec<Page> {
-    let settings = match layout(menu, paper) {
+    pages_in(scene, layout(menu, paper), menu, paper, theme)
+}
+
+/// The layout of a graph (`GVOptions`): over the grid of `h_pages` by `v_pages` sheets when there are several, else fit to the page, as Graphviz fits a graph to the paper.
+pub fn graph_layout(menu: &Menu, paper: &PaperChoice) -> Layout {
+    let columns = int(menu, "h_pages").max(1) as usize;
+    let rows = int(menu, "v_pages").max(1) as usize;
+    if columns * rows > 1 {
+        let mut settings = TileSettings::new(paper.paper());
+        settings.orientation = page::OrientationChoice::Fixed(paper.orientation());
+        settings.margins = paper.margins();
+        settings.scale = saga_chart::tile::TileScale::Grid { columns, rows };
+        Layout::Tiled(settings)
+    } else {
+        Layout::Placed(Placement::Fit {
+            paper: paper.paper(),
+            orientation: page::OrientationChoice::Fixed(paper.orientation()),
+            margins: paper.margins(),
+        })
+    }
+}
+
+fn pages_in(
+    scene: &Scene,
+    layout: Layout,
+    menu: &Menu,
+    paper: &PaperChoice,
+    theme: &Theme,
+) -> Vec<Page> {
+    let settings = match layout {
         Layout::Tiled(settings) => return tile::tile(scene, &settings, theme).pages,
         Layout::Placed(placement) => placement,
     };
@@ -202,6 +231,21 @@ pub fn draw_tree(
     let spacing = saga_chart::tree::Spacing::of(&theme, factor);
     let scene = saga_chart::tree::render(chart, &theme, spacing);
     let pages = pages(&scene, menu, paper, &theme);
+    write(&pages, format, filename)
+}
+
+/// Draw a graph as a tree chart into `filename`, laid out by [`graph_layout`].
+pub fn draw_graph(
+    chart: &saga_chart::tree::TreeChart,
+    menu: &Menu,
+    paper: &PaperChoice,
+    format: &str,
+    filename: &str,
+) -> Result<(), (String, String)> {
+    let theme = crate::drawreport::chartstyle::theme_of(menu);
+    let spacing = saga_chart::tree::Spacing::of(&theme, 1.0);
+    let scene = saga_chart::tree::render(chart, &theme, spacing);
+    let pages = pages_in(&scene, graph_layout(menu, paper), menu, paper, &theme);
     write(&pages, format, filename)
 }
 

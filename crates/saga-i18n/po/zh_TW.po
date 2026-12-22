@@ -11371,6 +11371,190 @@ msgstr "筆記顯示的基本樣式。"
 msgid "The style used for the title."
 msgstr "標題應用的風格."
 
+#: ../gramps/plugins/drawreport/descendtree.py:175
+#, python-format
+msgid "Descendant Chart for %(person)s and %(father1)s, %(mother1)s"
+msgstr "後代譜表為 %(person)s 和 %(father1)s, %(mother1)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:184
+#, python-format
+msgid "Descendant Chart for %(person)s, %(father1)s and %(mother1)s"
+msgstr "後代圖表為 %(person)s, %(father1)s 和 %(mother1)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:193
+#, python-format
+msgid ""
+"Descendant Chart for %(father1)s, %(father2)s and %(mother1)s, %(mother2)s"
+msgstr "後代圖表為 %(father1)s, %(father2)s 和 %(mother1)s, %(mother2)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:203
+#, python-format
+msgid "Descendant Chart for %(person)s"
+msgstr "%(person)s 的子孫圖表"
+
+#: ../gramps/plugins/drawreport/descendtree.py:205
+#, python-format
+msgid "Descendant Chart for %(father)s and %(mother)s"
+msgstr "%(father)s 和 %(mother)s 的後代圖表"
+
+#: ../gramps/plugins/drawreport/descendtree.py:237
+#, fuzzy
+msgid "Descendant Graph"
+msgstr "子孫Gramplet"
+
+#: ../gramps/plugins/drawreport/descendtree.py:366
+#, python-format
+msgid "Family Chart for %(person)s"
+msgstr "%(person)s 的家庭圖表"
+
+#: ../gramps/plugins/drawreport/descendtree.py:368
+#, python-format
+msgid "Family Chart for %(father1)s and %(mother1)s"
+msgstr "%(father1)s 和 %(mother1)s 的家庭圖表"
+
+#: ../gramps/plugins/drawreport/descendtree.py:398
+#, fuzzy, python-format
+msgid "Cousin Chart for %(names)s"
+msgstr "的表親圖表"
+
+#: ../gramps/plugins/drawreport/descendtree.py:809
+#, fuzzy, python-format
+msgid "Family %s is not in the Database"
+msgstr "成員%s不存在資料庫中"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1576
+#: ../gramps/plugins/drawreport/descendtree.py:1580
+msgid "Report for"
+msgstr "的報告"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1577
+msgid "The main person for the report"
+msgstr "中心人物報告 "
+
+#: ../gramps/plugins/drawreport/descendtree.py:1581
+msgid "The main family for the report"
+msgstr "中心家庭報告 "
+
+#: ../gramps/plugins/drawreport/descendtree.py:1588
+msgid "Level of Spouses"
+msgstr "配偶等級"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1591
+msgid "0=no Spouses, 1=include Spouses, 2=include Spouses of the spouse, etc"
+msgstr "0=沒有配偶，1=包含配偶，2=包含配偶的配偶，如此類推"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1598
+msgid "Start with the parent(s) of the selected first"
+msgstr "從選擇的第一對父母開始"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1601
+msgid "Will show the parents, brother and sisters of the selected person."
+msgstr "檢視將顯示所選成員的父母，兄弟和姐妹"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1608
+msgid "Whether to move people up, where possible, resulting in a smaller tree"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/descendtree.py:1614
+msgid "Bold direct descendants"
+msgstr "粗體顯示直系後代"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1617
+msgid ""
+"Whether to bold those people that are direct (not step or half) descendants."
+msgstr "是否粗體顯示這些成員的直系後代"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1623
+msgid "Indent Spouses"
+msgstr "縮排配偶"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1624
+msgid "Whether to indent the spouses in the tree."
+msgstr "是否在樹中縮排配偶。"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1632
+#: ../gramps/plugins/drawreport/descendtree.py:1804
+#, fuzzy
+msgid "Descendant Chart for [selected person(s)]"
+msgstr "%(person)s 的子孫圖表"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1634
+#: ../gramps/plugins/drawreport/descendtree.py:1807
+#, fuzzy
+msgid "Family Chart for [names of chosen family]"
+msgstr "%(person)s 的家庭圖表"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1636
+#: ../gramps/plugins/drawreport/descendtree.py:1809
+#, fuzzy
+msgid "Cousin Chart for [names of children]"
+msgstr "的表親圖表"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1646
+msgid "Whether to include page numbers on each page."
+msgstr "是否在每頁包括頁碼。"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1710
+msgid ""
+"Descendant\n"
+"Display Format"
+msgstr ""
+"後代的\n"
+"顯示格式"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1712
+msgid "Display format for a descendant."
+msgstr "後代的顯示格式。"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1723
+msgid ""
+"Spousal\n"
+"Display Format"
+msgstr ""
+"配偶的\n"
+"顯示格式"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1725
+msgid "Display format for a spouse."
+msgstr "配偶的顯示格式。"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1767
+msgid "inter-box Y scale factor"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/descendtree.py:1769
+msgid "Make the inter-box Y bigger or smaller"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/descendtree.py:1840
+msgid "The bold style used for the text display."
+msgstr "文字顯示使用粗體類型"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1864
+#, fuzzy
+msgid "The style for the marriage box."
+msgstr "標題應用的風格."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1871
+#, fuzzy
+msgid "The style for the spouse box."
+msgstr "配偶姓名風格."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1878
+#, fuzzy
+msgid "The style for the direct descendant box."
+msgstr "第一人稱詞條風格."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1884
+#, fuzzy
+msgid "The style for the note box."
+msgstr "後代頁首的樣式."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1889
+#, fuzzy
+msgid "The style for the connection lines and report border."
+msgstr "部分頁首應用風格."
+
 #: ../gramps/plugins/drawreport/drawplugins.gpr.py:38
 msgid "Ancestor Chart"
 msgstr "祖先圖"
@@ -11572,6 +11756,171 @@ msgstr "關係曲線圖"
 #: ../gramps/plugins/graph/graphplugins.gpr.py:85
 msgid "Produces relationship graphs using Graphviz."
 msgstr "使用 Graphviz 生成關係曲線圖。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:82
+#: ../gramps/plugins/graph/gvhourglass.py:67
+#: ../gramps/plugins/graph/gvrelgraph.py:82
+msgid "B&W outline"
+msgstr "黑白輪廓"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:83
+#: ../gramps/plugins/graph/gvhourglass.py:68
+#: ../gramps/plugins/graph/gvrelgraph.py:83
+msgid "Colored outline"
+msgstr "彩色輪廓"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:84
+#: ../gramps/plugins/graph/gvhourglass.py:69
+#: ../gramps/plugins/graph/gvrelgraph.py:84
+msgid "Color fill"
+msgstr "色彩填充"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:171
+#: ../gramps/plugins/graph/gvhourglass.py:458
+#: ../gramps/plugins/graph/gvrelgraph.py:890
+msgid "Arrowhead direction"
+msgstr "箭頭方向"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:174
+#: ../gramps/plugins/graph/gvhourglass.py:461
+#: ../gramps/plugins/graph/gvrelgraph.py:893
+msgid "Choose the direction that the arrows point."
+msgstr "選擇箭頭所指方向."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:177
+#: ../gramps/plugins/graph/gvhourglass.py:464
+#: ../gramps/plugins/graph/gvrelgraph.py:896
+msgid "Graph coloring"
+msgstr "圖表上色"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:339
+#: ../gramps/plugins/graph/gvhourglass.py:503
+#: ../gramps/plugins/graph/gvrelgraph.py:1045
+#, fuzzy
+msgid "The color to use to display men."
+msgstr "顯示男性使用的顏色."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:343
+#: ../gramps/plugins/graph/gvhourglass.py:507
+#: ../gramps/plugins/graph/gvrelgraph.py:1049
+#, fuzzy
+msgid "The color to use to display women."
+msgstr "顯示女性使用的顏色."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:348
+#: ../gramps/plugins/graph/gvhourglass.py:512
+#: ../gramps/plugins/graph/gvrelgraph.py:1054
+#, fuzzy
+msgid "The color to use to display people who are neither men nor women."
+msgstr "顯示女性使用的顏色."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:353
+#: ../gramps/plugins/graph/gvhourglass.py:517
+#: ../gramps/plugins/graph/gvrelgraph.py:1059
+#, fuzzy
+msgid "The color to use when the gender is unknown."
+msgstr "顯示未知性別使用的顏色."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:357
+#: ../gramps/plugins/graph/gvhourglass.py:521
+#: ../gramps/plugins/graph/gvrelgraph.py:1063
+#, fuzzy
+msgid "The color to use to display families."
+msgstr "顯示家庭使用的顏色."
+
+#: ../gramps/plugins/graph/gvhourglass.py:73
+#, fuzzy
+msgid "Center -> Others"
+msgstr "中心成員"
+
+#: ../gramps/plugins/graph/gvhourglass.py:74
+#, fuzzy
+msgid "Center <- Others"
+msgstr "中心成員"
+
+#: ../gramps/plugins/graph/gvhourglass.py:75
+#, fuzzy
+msgid "Center <-> Other"
+msgstr "中心成員"
+
+#: ../gramps/plugins/graph/gvhourglass.py:76
+#, fuzzy
+msgid "Center - Other"
+msgstr "中心成員"
+
+#: ../gramps/plugins/graph/gvhourglass.py:443
+msgid "The Center person for the graph"
+msgstr "圖形的中心人員"
+
+#: ../gramps/plugins/graph/gvhourglass.py:446
+#: ../gramps/plugins/textreport/kinshipreport.py:376
+msgid "Max Descendant Generations"
+msgstr "最大後代輩分數"
+
+#: ../gramps/plugins/graph/gvhourglass.py:448
+msgid "The number of generations of descendants to include in the graph"
+msgstr "圖形 中包含後代的輩分和數量"
+
+#: ../gramps/plugins/graph/gvhourglass.py:452
+#: ../gramps/plugins/textreport/kinshipreport.py:380
+msgid "Max Ancestor Generations"
+msgstr "最大的祖先輩分數目"
+
+#: ../gramps/plugins/graph/gvhourglass.py:454
+msgid "The number of generations of ancestors to include in the graph"
+msgstr "圖形中包含祖先的輩分和數量"
+
+#: ../gramps/plugins/graph/gvhourglass.py:469
+#: ../gramps/plugins/graph/gvrelgraph.py:901
+msgid ""
+"Males will be shown with blue, females with red.  If the sex of an "
+"individual is unknown it will be shown with gray."
+msgstr "男性由藍色顯示，女性用紅色顯示.  如果成員性別未知，將會顯示為灰色."
+
+#: ../gramps/plugins/graph/gvhourglass.py:476
+#: ../gramps/plugins/graph/gvrelgraph.py:909
+msgid "Use rounded corners"
+msgstr "使用圓角"
+
+#: ../gramps/plugins/graph/gvhourglass.py:478
+#: ../gramps/plugins/graph/gvrelgraph.py:911
+msgid "Use rounded corners to differentiate between women and men."
+msgstr "使用圓角區分男性和女性."
+
+#: ../gramps/plugins/graph/gvhourglass.py:499
+#: ../gramps/plugins/graph/gvrelgraph.py:1041
+msgid "Graph Style"
+msgstr "圖表風格"
+
+#: ../gramps/plugins/graph/gvhourglass.py:524
+#, fuzzy
+msgid "Force Ahnentafel order"
+msgstr "德國家譜編號系統 (Ahnentafel) 報告"
+
+#: ../gramps/plugins/graph/gvhourglass.py:527
+msgid ""
+"Force Sosa / Sosa-Stradonitz / Ahnentafel layout order for all ancestors, so "
+"that fathers are always on the left branch and mothers are on the right "
+"branch."
+msgstr ""
+
+#: ../gramps/plugins/graph/gvhourglass.py:533
+#, fuzzy
+msgid "Ahnentafel number visible"
+msgstr "德國家譜編號系統 (Ahnentafel) 報告"
+
+#: ../gramps/plugins/graph/gvhourglass.py:536
+msgid "Show Sosa / Sosa-Stradonitz / Ahnentafel number."
+msgstr ""
+
+#: ../gramps/plugins/graph/gvhourglass.py:540
+#, fuzzy
+msgid "Show symbols for events"
+msgstr "顯示事件"
+
+#: ../gramps/plugins/graph/gvhourglass.py:542
+msgid "Show genealogical symbols for birth, marriage and death events."
+msgstr ""
 
 #: ../gramps/plugins/importer/importcsv.py:158
 #: ../gramps/plugins/importer/importgedcom.py:142

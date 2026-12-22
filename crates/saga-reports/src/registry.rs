@@ -39,7 +39,16 @@ impl PluginData {
 
     /// Whether Saga makes this report yet.
     pub fn implemented(&self) -> bool {
-        matches!(self.id, "ancestor_chart" | "ancestor_chart,BKI")
+        matches!(
+            self.id,
+            "ancestor_chart"
+                | "ancestor_chart,BKI"
+                | "descend_chart"
+                | "descend_chart,BKI"
+                | "family_descend_chart"
+                | "family_descend_chart,BKI"
+                | "hourglass_graph"
+        )
     }
 }
 

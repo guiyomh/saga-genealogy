@@ -118,7 +118,7 @@ fn write_text(out: &mut String, run: &TextRun, options: SvgOptions, indent: &str
             let gx = pen + g.x_offset * size;
             let gy = run.origin.y - g.y_offset * size;
             let at = |x: f32, y: f32| (num(gx + x * size), num(gy - y * size));
-            for cmd in glyph_outline(s.font, g.id) {
+            for cmd in glyph_outline(g.font, g.id) {
                 if !d.is_empty() {
                     d.push(' ');
                 }
@@ -154,6 +154,14 @@ fn write_text(out: &mut String, run: &TextRun, options: SvgOptions, indent: &str
             escape(&s.text)
         );
     } else {
+        // The line's family, then the fallbacks its glyphs use.
+        let mut families = s.font.family().to_owned();
+        for f in crate::text::FontId::FALLBACKS {
+            if s.glyphs.iter().any(|g| g.font == f) {
+                families.push_str(", ");
+                families.push_str(f.family());
+            }
+        }
         let (x, dir) = if s.rtl {
             (run.origin.x + s.width(), " direction=\"rtl\"")
         } else {
@@ -164,7 +172,7 @@ fn write_text(out: &mut String, run: &TextRun, options: SvgOptions, indent: &str
             "{indent}<text x=\"{}\" y=\"{}\" font-family=\"{}\" font-weight=\"{}\" font-size=\"{}\" fill=\"{}\"{dir}>{}</text>",
             num(x),
             num(run.origin.y),
-            s.font.family(),
+            families,
             s.font.weight(),
             num(s.size_mm()),
             color_attr(run.color),

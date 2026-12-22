@@ -31,18 +31,18 @@ const LVL_INDX: usize = 1;
 const LVL_Y: usize = 2;
 
 /// `_BORN`, `_DIED`, `_MARR`: the abbreviations of the default display formats, in the language of the interface.
-fn born() -> String {
+pub(crate) fn born() -> String {
     trc("b.", "birth abbreviation")
 }
-fn died() -> String {
+pub(crate) fn died() -> String {
     trc("d.", "death abbreviation")
 }
-fn marr() -> String {
+pub(crate) fn marr() -> String {
     trc("m.", "marriage abbreviation")
 }
 
 /// `NoteType._DATAMAP`: the places of the note.
-fn note_locals() -> Vec<(i64, String)> {
+pub(crate) fn note_locals() -> Vec<(i64, String)> {
     vec![
         (0, tr("Top Left")),
         (1, tr("Top Right")),
@@ -56,7 +56,7 @@ pub struct AncestorTreeOptions {
     pub name: String,
 }
 
-fn value_of(menu: &Menu, name: &str) -> PyValue {
+pub(crate) fn value_of(menu: &Menu, name: &str) -> PyValue {
     menu.get_option_by_name(name)
         .map(|o| o.get_value().clone())
         .unwrap_or(PyValue::None)
@@ -93,7 +93,7 @@ fn fillout_vals(menu: &mut Menu) {
 }
 
 /// `__check_blank`: blank pages are a choice only when the tree may span several pages.
-fn check_blank(menu: &mut Menu) {
+pub(crate) fn check_blank(menu: &mut Menu) {
     let value = match menu.get_option_by_name("resize_page") {
         Some(onepage) => !onepage.get_value().truth(),
         None => true,
@@ -102,7 +102,7 @@ fn check_blank(menu: &mut Menu) {
     menu.set_available("inc_blank", off);
 }
 
-fn follow(menu: &mut Menu, source: &'static str, target: &'static str) {
+pub(crate) fn follow(menu: &mut Menu, source: &'static str, target: &'static str) {
     let update = move |menu: &mut Menu| {
         let value = value_of(menu, source).truth();
         menu.set_available(target, value);
@@ -420,7 +420,7 @@ pub struct Canvas {
 }
 
 /// `GUIConnect.get_val` of a list of text lines.
-fn lines_value(menu: &Menu, name: &str) -> Vec<String> {
+pub(crate) fn lines_value(menu: &Menu, name: &str) -> Vec<String> {
     match value_of(menu, name) {
         PyValue::List(items) | PyValue::Tuple(items) => items.iter().map(PyValue::py_str).collect(),
         PyValue::Str(s) => vec![s],
@@ -728,7 +728,7 @@ impl AscendHandler for MakeAncestorTree<'_> {
     }
 }
 
-fn report_error(err: impl std::fmt::Display) -> ReportError {
+pub(crate) fn report_error(err: impl std::fmt::Display) -> ReportError {
     ReportError::new(&err.to_string(), "")
 }
 
@@ -846,7 +846,7 @@ pub fn make_canvas(
     })
 }
 
-fn accent(database: &dyn ReadDb, handle: Option<&str>) -> Accent {
+pub(crate) fn accent(database: &dyn ReadDb, handle: Option<&str>) -> Accent {
     let gender = handle.and_then(|h| database.get_person_from_handle(h).ok());
     match gender.map(|p| p.gender) {
         Some(Person::MALE) => Accent::Male,
@@ -918,6 +918,8 @@ pub fn chart(
                 id: format!("B{i}"),
                 column: b.level[LVL_GEN].max(0) as usize,
                 parent: parent[i],
+                attach: None,
+                mirrored: false,
                 kind,
                 lines: b.text.clone(),
                 label,

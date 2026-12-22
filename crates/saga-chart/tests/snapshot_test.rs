@@ -128,3 +128,47 @@ fn specimen_pdf_structure() {
     }
     assert!(count(&pdf, b"/FontFile2") >= 3, "fonts embedded");
 }
+
+/// Hebrew and Arabic, which Inter and Poppins lack, come from the embedded Noto fonts, beside the Latin text of the same line.
+#[test]
+fn hebrew_and_arabic_embed_their_fallback_fonts() {
+    use saga_chart::scene::{Align, Item, Point, Scene, TextRun};
+    use saga_chart::text::{FontId, shape};
+    let mut scene = Scene::new(100.0, 40.0);
+    for (k, line) in ["Cohen, שרה (Sarah)", "Haddad, محمد"]
+        .into_iter()
+        .enumerate()
+    {
+        let shaped = shape(line, FontId::PoppinsMedium, 10.0);
+        assert!(
+            shaped.glyphs.iter().all(|g| g.id != 0),
+            "{line}: no missing glyph"
+        );
+        scene.push(Item::Text(TextRun::at(
+            Point::new(10.0, 10.0 + 10.0 * k as f32),
+            shaped,
+            saga_chart::scene::Color { r: 0, g: 0, b: 0 },
+            Align::Start,
+        )));
+    }
+    let pages = page::place(
+        &scene,
+        Placement::Fit {
+            paper: Paper::A4,
+            orientation: OrientationChoice::Fixed(Orientation::Landscape),
+            margins: Margins::uniform(10.0),
+        },
+    );
+    let pdf = saga_chart::pdf::write(&pages).unwrap();
+    for font in [
+        &b"+NotoSansHebrew"[..],
+        b"+NotoSansArabic",
+        b"+Poppins-Medium",
+    ] {
+        assert!(
+            count(&pdf, font) >= 1,
+            "{} embedded as a subset",
+            String::from_utf8_lossy(font)
+        );
+    }
+}

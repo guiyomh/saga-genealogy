@@ -25,4 +25,4 @@ Saga's desktop application embeds the Inter typeface, Copyright 2020 The Inter P
 
 It also embeds the Poppins typeface, Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins), under the SIL Open Font License, Version 1.1, taken from https://github.com/google/fonts (ofl/poppins). Its licence is in crates/saga-app/assets/fonts/Poppins-OFL.txt.
 
-The chart engine (crates/saga-chart) embeds the same two typefaces, under the same licence, in its own copy: crates/saga-chart/fonts/, with Inter-OFL.txt and Poppins-OFL.txt. Its PDF output embeds subsets of them, as the licence allows.
+The chart engine (crates/saga-chart) embeds the same two typefaces, under the same licence, in its own copy: crates/saga-chart/fonts/, with Inter-OFL.txt and Poppins-OFL.txt. It also embeds Noto Sans Hebrew and Noto Sans Arabic, Copyright 2012 Google Inc., under the SIL Open Font License, Version 1.1, as fallbacks for the characters Inter and Poppins lack; the files are those distributed with the cosmic-text crate, and their licence is in crates/saga-chart/fonts/NotoSans-OFL.txt. Its PDF output embeds subsets of these fonts, as the licence allows.

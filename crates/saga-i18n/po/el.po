@@ -11737,6 +11737,198 @@ msgstr "Το βασικό πρότυπο που χρησιμοποιείται �
 msgid "The style used for the title."
 msgstr "Το πρότυπο που χρησιμοποιείται για τον τίτλο."
 
+#: ../gramps/plugins/drawreport/descendtree.py:175
+#, python-format
+msgid "Descendant Chart for %(person)s and %(father1)s, %(mother1)s"
+msgstr "Δέντρο απογόνων των %(person)s και %(father1)s, %(mother1)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:184
+#, python-format
+msgid "Descendant Chart for %(person)s, %(father1)s and %(mother1)s"
+msgstr "Δέντρο απογόνων των %(person)s, %(father1)s και %(mother1)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:193
+#, python-format
+msgid ""
+"Descendant Chart for %(father1)s, %(father2)s and %(mother1)s, %(mother2)s"
+msgstr ""
+"Δέντρο απογόνων των %(father1)s, %(father2)s και %(mother1)s, %(mother2)s"
+
+# ή "των";
+#: ../gramps/plugins/drawreport/descendtree.py:203
+#, python-format
+msgid "Descendant Chart for %(person)s"
+msgstr "Δέντρο απογόνων του(της) %(person)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:205
+#, python-format
+msgid "Descendant Chart for %(father)s and %(mother)s"
+msgstr "Δέντρο απογόνων των %(father)s και %(mother)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:237
+msgid "Descendant Graph"
+msgstr "Γράφημα απογόνων"
+
+#: ../gramps/plugins/drawreport/descendtree.py:366
+#, python-format
+msgid "Family Chart for %(person)s"
+msgstr "Οικογενειακό δέντρο του(της) %(person)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:368
+#, python-format
+msgid "Family Chart for %(father1)s and %(mother1)s"
+msgstr "Οικογενειακό δέντρο των %(father1)s και %(mother1)s"
+
+#: ../gramps/plugins/drawreport/descendtree.py:398
+#, fuzzy, python-format
+msgid "Cousin Chart for %(names)s"
+msgstr "Γράφημα εξαδέρφων των"
+
+#: ../gramps/plugins/drawreport/descendtree.py:809
+#, python-format
+msgid "Family %s is not in the Database"
+msgstr "Η οικογένεια %s δεν βρίσκεται στη βάση δεδομένων"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1576
+#: ../gramps/plugins/drawreport/descendtree.py:1580
+msgid "Report for"
+msgstr "Αναφορά για"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1577
+msgid "The main person for the report"
+msgstr "Το κύριο άτομο αυτής της αναφοράς"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1581
+msgid "The main family for the report"
+msgstr "Η κύρια οικογένεια αυτής της αναφοράς"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1588
+msgid "Level of Spouses"
+msgstr "Επίπεδα συζύγων"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1591
+msgid "0=no Spouses, 1=include Spouses, 2=include Spouses of the spouse, etc"
+msgstr ""
+"0=Να μην συμπεριληφθούν οι σύζυγοι, \n"
+"1=Να συμπεριληφθούν οι σύζυγοι, \n"
+"2=Να συμπεριληφθούν οι σύζυγοι των συζύγων, κλπ"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1598
+msgid "Start with the parent(s) of the selected first"
+msgstr "Ξεκινήστε πρώτα με τους γονείς της επιλογής"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1601
+msgid "Will show the parents, brother and sisters of the selected person."
+msgstr "Προβολή γονέων και αδερφών του επιλεγμένου ατόμου."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1608
+msgid "Whether to move people up, where possible, resulting in a smaller tree"
+msgstr ""
+"Μετακίνηση ατόμων προς τα πάνω, όπου είναι δυνατόν, για να προκύψει "
+"μικρότερο δέντρο"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1614
+msgid "Bold direct descendants"
+msgstr "Με έντονη γραφή οι απόγονοι σε ευθεία γραμμή"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1617
+msgid ""
+"Whether to bold those people that are direct (not step or half) descendants."
+msgstr ""
+"Με έντονη γραφή ή όχι τα άτομα που είναι άμεσοι απόγονοι (όχι θετοί ή εκ "
+"δευτέρου γάμου του ενός συζύγου)."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1623
+msgid "Indent Spouses"
+msgstr "Οι σύζυγοι σε εσοχή"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1624
+msgid "Whether to indent the spouses in the tree."
+msgstr "Εάν θα εμφανίζονται ή όχι σε εσοχή οι σύζυγοι στο δέντρο."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1632
+#: ../gramps/plugins/drawreport/descendtree.py:1804
+msgid "Descendant Chart for [selected person(s)]"
+msgstr "Δέντρο απογόνων για [επιλεγμένο(α) άτομο(α)]"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1634
+#: ../gramps/plugins/drawreport/descendtree.py:1807
+msgid "Family Chart for [names of chosen family]"
+msgstr "Οικογενειακό δέντρο των [ονόματα επιλεγμένης οικογένειας]"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1636
+#: ../gramps/plugins/drawreport/descendtree.py:1809
+msgid "Cousin Chart for [names of children]"
+msgstr "Γράφημα εξαδέρφων των [ονόματα των παιδιών]"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1646
+msgid "Whether to include page numbers on each page."
+msgstr "Εάν θα συμπεριληφθεί ή όχι αρίθμηση σε κάθε σελίδα."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1710
+msgid ""
+"Descendant\n"
+"Display Format"
+msgstr ""
+"Απόγονος\n"
+"Μορφή προβολής"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1712
+msgid "Display format for a descendant."
+msgstr "Μορφή προβολής ενός απογόνου"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1723
+msgid ""
+"Spousal\n"
+"Display Format"
+msgstr ""
+"Σύζυγος\n"
+"Μορφή προβολής"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1725
+msgid "Display format for a spouse."
+msgstr "Μορφή προβολής του συζύγου"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1767
+msgid "inter-box Y scale factor"
+msgstr "εντός-πλαισίου Υ συντελεστής κλίμακας "
+
+#: ../gramps/plugins/drawreport/descendtree.py:1769
+msgid "Make the inter-box Y bigger or smaller"
+msgstr "Μεγέθυνση ή σμίκρυνση του εντός-πλαισίου Υ"
+
+#: ../gramps/plugins/drawreport/descendtree.py:1840
+msgid "The bold style used for the text display."
+msgstr ""
+"Το πρότυπο που χρησιμοποιείται για την εμφάνιση του κειμένου με έντονη γραφή."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1864
+#, fuzzy
+msgid "The style for the marriage box."
+msgstr "Το πρότυπο που χρησιμοποιείται για τον τίτλο."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1871
+#, fuzzy
+msgid "The style for the spouse box."
+msgstr "Το πρότυπο που χρησιμοποιείται για το όνομα συζύγου."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1878
+#, fuzzy
+msgid "The style for the direct descendant box."
+msgstr ""
+"Το πρότυπο που χρησιμοποιείται για την εμφάνιση της πρώτης προσωπικής "
+"καταχώρισης."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1884
+#, fuzzy
+msgid "The style for the note box."
+msgstr "Το πρότυπο που χρησιμοποιείται για την επικεφαλίδα των γενεών."
+
+#: ../gramps/plugins/drawreport/descendtree.py:1889
+#, fuzzy
+msgid "The style for the connection lines and report border."
+msgstr "Το πρότυπο που χρησιμοποιείται στις κεφαλίδες των ενοτήτων."
+
 #: ../gramps/plugins/drawreport/drawplugins.gpr.py:38
 msgid "Ancestor Chart"
 msgstr "Δέντρο προγόνων"
@@ -11940,6 +12132,171 @@ msgstr "Γράφημα σχεσιακό"
 #: ../gramps/plugins/graph/graphplugins.gpr.py:85
 msgid "Produces relationship graphs using Graphviz."
 msgstr "Παράγει σχεσιακό γράφημα με χρήση του Graphviz."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:82
+#: ../gramps/plugins/graph/gvhourglass.py:67
+#: ../gramps/plugins/graph/gvrelgraph.py:82
+msgid "B&W outline"
+msgstr "Ασπρόμαυρο περίγραμμα (κενό εσωτερικά)"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:83
+#: ../gramps/plugins/graph/gvhourglass.py:68
+#: ../gramps/plugins/graph/gvrelgraph.py:83
+msgid "Colored outline"
+msgstr "Έγχρωμο περίγραμμα (κενό εσωτερικά)"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:84
+#: ../gramps/plugins/graph/gvhourglass.py:69
+#: ../gramps/plugins/graph/gvrelgraph.py:84
+msgid "Color fill"
+msgstr "Γέμιση με χρώμα"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:171
+#: ../gramps/plugins/graph/gvhourglass.py:458
+#: ../gramps/plugins/graph/gvrelgraph.py:890
+msgid "Arrowhead direction"
+msgstr "Διεύθυνση βέλους"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:174
+#: ../gramps/plugins/graph/gvhourglass.py:461
+#: ../gramps/plugins/graph/gvrelgraph.py:893
+msgid "Choose the direction that the arrows point."
+msgstr "Επιλογή της κατεύθυνσης προς την οποία δείχνει το βέλος."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:177
+#: ../gramps/plugins/graph/gvhourglass.py:464
+#: ../gramps/plugins/graph/gvrelgraph.py:896
+msgid "Graph coloring"
+msgstr "Χρωματισμός γραφήματος"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:339
+#: ../gramps/plugins/graph/gvhourglass.py:503
+#: ../gramps/plugins/graph/gvrelgraph.py:1045
+msgid "The color to use to display men."
+msgstr "Το χρώμα που χρησιμοποιείται για την απεικόνιση των ανδρών."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:343
+#: ../gramps/plugins/graph/gvhourglass.py:507
+#: ../gramps/plugins/graph/gvrelgraph.py:1049
+msgid "The color to use to display women."
+msgstr "Το χρώμα που χρησιμοποιείται για την απεικόνιση των γυναικών."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:348
+#: ../gramps/plugins/graph/gvhourglass.py:512
+#: ../gramps/plugins/graph/gvrelgraph.py:1054
+#, fuzzy
+#| msgid "The color to use to display women."
+msgid "The color to use to display people who are neither men nor women."
+msgstr "Το χρώμα που χρησιμοποιείται για την απεικόνιση των γυναικών."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:353
+#: ../gramps/plugins/graph/gvhourglass.py:517
+#: ../gramps/plugins/graph/gvrelgraph.py:1059
+msgid "The color to use when the gender is unknown."
+msgstr "Το χρώμα που χρησιμοποιείται όταν δεν είναι γνωστό το φύλο."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:357
+#: ../gramps/plugins/graph/gvhourglass.py:521
+#: ../gramps/plugins/graph/gvrelgraph.py:1063
+msgid "The color to use to display families."
+msgstr "Το χρώμα που χρησιμοποιείται για την απεικόνιση των οικογενειών."
+
+#: ../gramps/plugins/graph/gvhourglass.py:73
+#, fuzzy
+msgid "Center -> Others"
+msgstr "Κέντρο εδώ"
+
+#: ../gramps/plugins/graph/gvhourglass.py:74
+#, fuzzy
+msgid "Center <- Others"
+msgstr "Κέντρο εδώ"
+
+#: ../gramps/plugins/graph/gvhourglass.py:75
+#, fuzzy
+msgid "Center <-> Other"
+msgstr "Κέντρο εδώ"
+
+#: ../gramps/plugins/graph/gvhourglass.py:76
+#, fuzzy
+msgid "Center - Other"
+msgstr "Κέντρο εδώ"
+
+#: ../gramps/plugins/graph/gvhourglass.py:443
+msgid "The Center person for the graph"
+msgstr "Το κεντρικό άτομο του γραφήματος"
+
+#: ../gramps/plugins/graph/gvhourglass.py:446
+#: ../gramps/plugins/textreport/kinshipreport.py:376
+msgid "Max Descendant Generations"
+msgstr "Μέγιστος αριθμός γενεών απογόνων"
+
+#: ../gramps/plugins/graph/gvhourglass.py:448
+msgid "The number of generations of descendants to include in the graph"
+msgstr "Ο αριθμός γενεών απογόνων που θα συμπεριληφθούν στο γράφημα"
+
+#: ../gramps/plugins/graph/gvhourglass.py:452
+#: ../gramps/plugins/textreport/kinshipreport.py:380
+msgid "Max Ancestor Generations"
+msgstr "Μέγιστος αριθμός γενεών προγόνων"
+
+#: ../gramps/plugins/graph/gvhourglass.py:454
+msgid "The number of generations of ancestors to include in the graph"
+msgstr "Ο αριθμός γενεών προγόνων που θα συμπεριληφθούν στο γράφημα"
+
+#: ../gramps/plugins/graph/gvhourglass.py:469
+#: ../gramps/plugins/graph/gvrelgraph.py:901
+msgid ""
+"Males will be shown with blue, females with red.  If the sex of an "
+"individual is unknown it will be shown with gray."
+msgstr ""
+"Απεικόνιση ανδρών με μπλε, γυναικών με κόκκινο. Εαν το φύλο ενός ατόμου "
+"είναι άγνωστο θα απεικονίζεται με γκρι."
+
+#: ../gramps/plugins/graph/gvhourglass.py:476
+#: ../gramps/plugins/graph/gvrelgraph.py:909
+msgid "Use rounded corners"
+msgstr "Χρήση στρογγυλεμένων γωνιών"
+
+#: ../gramps/plugins/graph/gvhourglass.py:478
+#: ../gramps/plugins/graph/gvrelgraph.py:911
+msgid "Use rounded corners to differentiate between women and men."
+msgstr "Χρήση στρογγυλεμένων γωνιών για τη διαφοροποίηση ανδρών και γυναικών."
+
+#: ../gramps/plugins/graph/gvhourglass.py:499
+#: ../gramps/plugins/graph/gvrelgraph.py:1041
+msgid "Graph Style"
+msgstr "Τύπος γραφήματος"
+
+#: ../gramps/plugins/graph/gvhourglass.py:524
+#, fuzzy
+msgid "Force Ahnentafel order"
+msgstr "Πίνακας αρίθμησης Ahnentafel"
+
+#: ../gramps/plugins/graph/gvhourglass.py:527
+msgid ""
+"Force Sosa / Sosa-Stradonitz / Ahnentafel layout order for all ancestors, so "
+"that fathers are always on the left branch and mothers are on the right "
+"branch."
+msgstr ""
+
+#: ../gramps/plugins/graph/gvhourglass.py:533
+#, fuzzy
+msgid "Ahnentafel number visible"
+msgstr "Πίνακας αρίθμησης Ahnentafel"
+
+#: ../gramps/plugins/graph/gvhourglass.py:536
+msgid "Show Sosa / Sosa-Stradonitz / Ahnentafel number."
+msgstr ""
+
+#: ../gramps/plugins/graph/gvhourglass.py:540
+#, fuzzy
+#| msgid "Show all events"
+msgid "Show symbols for events"
+msgstr "Προβολή όλων των συμβάντων"
+
+#: ../gramps/plugins/graph/gvhourglass.py:542
+msgid "Show genealogical symbols for birth, marriage and death events."
+msgstr ""
 
 #: ../gramps/plugins/importer/importcsv.py:158
 #: ../gramps/plugins/importer/importgedcom.py:142
