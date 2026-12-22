@@ -333,10 +333,10 @@ fn tool_actions_match_gramps() {
             // What `check.py` writes on Python's log (`logging.warning`), which Saga does not port.
             .filter(|line| !line.starts_with("WARNING:root:"))
             .collect();
-        // Saga's own tool, a Saga addition (`port/notes.md`), lists after `check`.
+        // Saga's own tools, Saga additions (`port/notes.md`), list after `check`.
         let stderr = stderr.replace(
             "   check                     - Check and Repair Database\n",
-            "   check                     - Check and Repair Database\n   normalizesources          - Normalise sources from web links\n",
+            "   check                     - Check and Repair Database\n   normalizeplaces           - Normalise places\n   normalizesources          - Normalise sources from web links\n",
         );
         case["stderr"] = json!(stderr);
         case

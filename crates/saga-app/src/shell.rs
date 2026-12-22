@@ -328,6 +328,11 @@ pub struct Workspace {
     selected: Option<String>,
     /// The sheet of the selected person.
     sheet: Option<PersonSheet>,
+    /// The map of the sheet: the places of the person's events.
+    pub person_map: Entity<crate::place_map::PlaceMap>,
+    /// The same map, larger, over the sheet, when it is open; its focus, for Escape.
+    pub person_map_large: Option<Entity<crate::place_map::PlaceMap>>,
+    map_overlay_focus: gpui::FocusHandle,
     /// The people shown, oldest first, and the position of the one shown now.
     history: Vec<Handle>,
     history_pos: usize,
@@ -393,6 +398,37 @@ impl Workspace {
                 cx.notify();
             }
         })
+        .detach();
+        // The map of the sheet: it only shows, its markers open nothing; its button opens it larger, over the sheet.
+        let person_map = cx.new(|_| {
+            let mut map = crate::place_map::PlaceMap::new();
+            map.compact = true;
+            map.inert = true;
+            map
+        });
+        cx.subscribe_in(
+            &person_map,
+            window,
+            |this, map, event: &crate::place_map::MapEvent, window, cx| {
+                if let crate::place_map::MapEvent::Expand = event {
+                    let (places, cache, download) = {
+                        let map = map.read(cx);
+                        (map.places().to_vec(), map.cache.clone(), map.download)
+                    };
+                    let large = cx.new(|cx| {
+                        let mut large = crate::place_map::PlaceMap::new();
+                        large.inert = true;
+                        large.cache = cache;
+                        large.download = download;
+                        large.set_places(places, None, cx);
+                        large
+                    });
+                    this.person_map_large = Some(large);
+                    window.focus(&this.map_overlay_focus, cx);
+                    cx.notify();
+                }
+            },
+        )
         .detach();
         // The tree view's settings, from its own configuration file (`crate::tree_settings`).
         let tree_settings = crate::tree_settings::TreeSettings::load();
@@ -466,6 +502,9 @@ impl Workspace {
             list_scroll: UniformListScrollHandle::new(),
             selected: None,
             sheet: None,
+            person_map,
+            person_map_large: None,
+            map_overlay_focus: cx.focus_handle(),
             history: Vec::new(),
             history_pos: 0,
             extras: HashMap::new(),
@@ -4945,7 +4984,106 @@ impl Workspace {
         rows
     }
 
+    /// Close the large map.
+    pub fn close_map_overlay(&mut self, cx: &mut Context<Self>) {
+        if self.person_map_large.take().is_some() {
+            cx.notify();
+        }
+    }
+
+    /// The sheet's map, larger, over the window: closed by its cross or Escape.
+    fn render_map_overlay(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let map = self.person_map_large.clone()?;
+        let title = self
+            .sheet
+            .as_ref()
+            .map(|s| tr("Map of %s").replace("%s", &s.card.name))
+            .unwrap_or_default();
+        Some(
+            div()
+                .id("map-overlay-scrim")
+                .absolute()
+                .inset_0()
+                .occlude()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(gpui::rgba(0x1d252166))
+                .child(
+                    div()
+                        .id("map-overlay")
+                        .debug_selector(|| "map-overlay".to_owned())
+                        .track_focus(&self.map_overlay_focus)
+                        .role(Role::Dialog)
+                        .aria_label(title.clone())
+                        .w(gpui::relative(0.9))
+                        .h(gpui::relative(0.88))
+                        .flex()
+                        .flex_col()
+                        .rounded(px(14.))
+                        .bg(rgb(theme::PANEL))
+                        .shadow_lg()
+                        .overflow_hidden()
+                        .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, _, cx| {
+                            if event.keystroke.key == "escape" {
+                                this.close_map_overlay(cx);
+                            }
+                        }))
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_3()
+                                .px_6()
+                                .py_3()
+                                .border_b_1()
+                                .border_color(rgb(theme::LINE))
+                                .child(
+                                    div()
+                                        .flex_1()
+                                        .font_family(crate::fonts::TITLE)
+                                        .text_xl()
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_color(rgb(theme::INK))
+                                        .child(title),
+                                )
+                                .child(
+                                    div()
+                                        .id("map-overlay-close")
+                                        .debug_selector(|| "map-overlay-close".to_owned())
+                                        .role(Role::Button)
+                                        .aria_label(tr("Close"))
+                                        .px_2()
+                                        .rounded_md()
+                                        .text_size(px(20.))
+                                        .text_color(rgb(theme::MUTED))
+                                        .cursor_pointer()
+                                        .hover(|d| {
+                                            d.bg(rgb(theme::HOVER)).text_color(rgb(theme::INK))
+                                        })
+                                        .child("×")
+                                        .on_click(
+                                            cx.listener(|this, _, _, cx| {
+                                                this.close_map_overlay(cx)
+                                            }),
+                                        ),
+                                ),
+                        )
+                        .child(div().flex_1().min_h_0().flex().child(map)),
+                )
+                .into_any_element(),
+        )
+    }
+
     fn render_person(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Some(sheet) = &self.sheet {
+            let places = sheet.places.clone();
+            self.person_map.update(cx, |map, cx| {
+                if map.places() != places.as_slice() {
+                    map.set_places(places, None, cx);
+                }
+            });
+        }
         let (back, forward) = self.can_go();
         let name_form = self.render_name_form(cx);
         let association_form = self.render_association_form(cx);
@@ -5189,6 +5327,7 @@ impl Workspace {
                                 name_form,
                                 association_form,
                                 width: self.content_width(),
+                                map: Some(self.person_map.clone().into_any_element()),
                             },
                         )
                     }
@@ -5300,6 +5439,7 @@ impl Render for Workspace {
             )
             .children(document)
             .children(editor)
+            .children(self.render_map_overlay(cx))
             .children(welcome::render_dialog(self, cx))
             .children(self.merges.dialog.clone())
             .children(self.merges.picker.clone())

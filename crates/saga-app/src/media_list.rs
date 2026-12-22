@@ -337,6 +337,7 @@ impl ListModel for MediaList {
                 for media_ref in &person.media_list {
                     if media_ref.r#ref.as_deref() == Some(handle) {
                         people.push(DetailLine {
+                            links: Vec::new(),
                             text: displayer.display(&person).unwrap_or_default(),
                             note: if crate::selection::valid_rectangle(media_ref.get_rectangle())
                                 .is_some()
@@ -376,6 +377,7 @@ impl ListModel for MediaList {
         sections.extend(list_view::citation_section(db, &media.citation_list));
         sections.extend(list_view::note_section(db, &media.note_list));
         Some(Detail {
+            map: None,
             kind: gramps("Media"),
             id: media.get_gramps_id().cloned().unwrap_or_default(),
             title: media.desc.clone(),

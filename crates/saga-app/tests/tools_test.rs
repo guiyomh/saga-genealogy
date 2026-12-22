@@ -60,6 +60,7 @@ fn tools_are_grouped_as_gramps_groups_them() {
                 vec![
                     "Find Possible Duplicate People".to_owned(),
                     "Merge Citations".to_owned(),
+                    "Normalise places".to_owned(),
                     "Normalise sources from web links".to_owned(),
                 ]
             ),
@@ -632,4 +633,200 @@ fn every_tool_has_an_icon() {
             "{path}"
         );
     }
+}
+
+/// A synthetic Wikidata for "Normalise places": a country, a département in it from 1790, a commune in the département.
+struct FakePlaces;
+
+impl saga_calc::tool::wikidata::PlaceLookup for FakePlaces {
+    fn by_code(
+        &mut self,
+        property: &str,
+        code: &str,
+    ) -> Result<Vec<String>, saga_calc::tool::wikidata::LookupError> {
+        Ok(if property == "P374" && code == "99001" {
+            vec!["Q10".to_owned()]
+        } else {
+            Vec::new()
+        })
+    }
+    fn by_name(
+        &mut self,
+        _name: &str,
+        _language: &str,
+    ) -> Result<Vec<String>, saga_calc::tool::wikidata::LookupError> {
+        Ok(Vec::new())
+    }
+    fn entities(
+        &mut self,
+        ids: &[String],
+    ) -> Result<Vec<saga_calc::tool::wikidata::Entity>, saga_calc::tool::wikidata::LookupError>
+    {
+        use saga_calc::tool::wikidata::{Claim, Entity, Rank, Ymd};
+        let claim = |item: &str, start: Option<i64>| Claim {
+            item: item.to_owned(),
+            rank: Rank::Normal,
+            start: start.map(|year| Ymd {
+                year,
+                month: 0,
+                day: 0,
+            }),
+            end: None,
+        };
+        let entity = |id: &str, label: &str, class: &str, located_in: Vec<Claim>| {
+            let mut e = Entity {
+                id: id.to_owned(),
+                ..Entity::default()
+            };
+            e.labels.insert("fr".to_owned(), label.to_owned());
+            e.instance_of = vec![claim(class, None)];
+            e.located_in = located_in;
+            e
+        };
+        let mut commune = entity("Q10", "Villeneuve", "Q484170", vec![claim("Q4", None)]);
+        commune
+            .codes
+            .insert("P374".to_owned(), vec!["99001".to_owned()]);
+        let all = [
+            entity("Q1", "Pays Z", "Q6256", Vec::new()),
+            entity("Q4", "Dept X", "Q6465", vec![claim("Q1", Some(1790))]),
+            commune,
+        ];
+        Ok(all.into_iter().filter(|e| ids.contains(&e.id)).collect())
+    }
+}
+
+/// "Normalise places" from the window: the lookup runs on its own thread and writes nothing, the preview shows the hierarchy with the flat places under the commune they become, Apply writes it in one change that Edit > Undo takes back.
+#[gpui::test]
+async fn normalize_places_previews_then_applies(cx: &mut TestAppContext) {
+    use saga_app::tools::PlacesRow;
+    use saga_model::place::Place;
+    let dir = TempDir::new("tools-places");
+    let path = example_saga(&dir.file("example.saga"));
+    {
+        let mut db = DbGeneric::load(&path, false).unwrap();
+        let mut trans = db.transaction_begin("add", false);
+        for title in [
+            "Villeneuve, 99001, Dept X, Pays Z",
+            "VILLENEUVE,99001,Dept X",
+        ] {
+            let mut place = Place::new();
+            place.name.value = title.to_owned();
+            place.title = title.to_owned();
+            db.add(&mut place, &mut trans, true).unwrap();
+        }
+        db.transaction_commit(&mut trans).unwrap();
+        db.close().unwrap();
+    }
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    tools.update(&mut cx, |v, _| {
+        v.places_maker = std::sync::Arc::new(|_| Box::new(FakePlaces));
+    });
+    let count = |ws: &Workspace| ws.tree().unwrap().db.get_number_of_places();
+    let before = workspace.read_with(&cx, |ws, _| count(ws));
+    workspace.update(&mut cx, |ws, cx| {
+        ws.run_tool_step(ToolRequest::PlacesPreview, cx)
+    });
+    for _ in 0..500 {
+        if tools.read_with(&cx, |v, _| v.places.is_some()) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(250));
+        cx.run_until_parked();
+    }
+    assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
+    let model = tools.read_with(&cx, |v, _| v.places.clone().unwrap());
+    // Pays Z, then Dept X, then Villeneuve with the two flat places under it.
+    let names: Vec<&str> = model
+        .rows()
+        .iter()
+        .filter_map(|row| match row {
+            PlacesRow::Node(n, _) => Some(model.plan.nodes[*n].name.as_str()),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(names, ["Pays Z", "Dept X", "Villeneuve"]);
+    let originals = model
+        .rows()
+        .iter()
+        .filter(|row| matches!(row, PlacesRow::Original(..)))
+        .count();
+    assert_eq!(originals, 2);
+    assert!(model.rows().iter().all(|row| model.ticked(*row)));
+    let summary = model.current().summary();
+    assert_eq!((summary.created, summary.merged), (2, 1));
+    let plan = model.current().clone();
+    workspace.update(&mut cx, |ws, cx| {
+        ws.run_tool_step(ToolRequest::PlacesApply(plan), cx)
+    });
+    // Two places created (Pays Z, Dept X), one merged into the other.
+    assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before + 1);
+    assert!(tools.read_with(&cx, |v, _| v.places.is_none()
+        && v.messages.contains_key(&ToolId::NormalizePlaces)));
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
+}
+
+/// The progress line of the lookup says the stage, the commune under way, the requests and the answers from the cache, and a pause with its reason and its seconds.
+#[test]
+fn the_lookup_says_where_it_stands_and_why_it_waits() {
+    use saga_calc::tool::wikidata::{LookupState, PauseReason, Stage};
+    use std::time::{Duration, Instant};
+    saga_app::i18n::init_language("en_US");
+    let now = Instant::now();
+    let mut state = LookupState {
+        stage: Stage::Communes,
+        done: 190,
+        total: 238,
+        current: "Benay".to_owned(),
+        requests: 42,
+        cached: 300,
+        ..LookupState::default()
+    };
+    let line = tools::lookup_progress(&state, now);
+    assert_eq!(
+        line.title,
+        "Looking up the communes on Wikidata: 190 of 238 · Benay"
+    );
+    assert_eq!(line.counts, "42 requests sent, 300 answers from the cache");
+    assert!(line.pause.is_none() && line.share > 0.8 && line.share < 0.9);
+    state.pause = Some((now + Duration::from_millis(11_400), PauseReason::SlowDown));
+    state.attempt = 2;
+    assert_eq!(
+        tools::lookup_progress(&state, now).pause.as_deref(),
+        Some("Wikidata asks to slow down: pause, attempt 2 of 6 in 12 s")
+    );
+    state.pause = Some((now + Duration::from_secs(5), PauseReason::Unavailable(503)));
+    assert!(
+        tools::lookup_progress(&state, now)
+            .pause
+            .unwrap()
+            .starts_with("Wikidata is unavailable for a moment (HTTP 503)")
+    );
+    let link = |start: Option<i64>, end: Option<i64>| {
+        let ymd = |year| saga_calc::tool::wikidata::Ymd {
+            year,
+            month: 0,
+            day: 0,
+        };
+        saga_calc::tool::normalizeplaces::ParentLink {
+            key: String::new(),
+            start: start.map(ymd),
+            end: end.map(ymd),
+        }
+    };
+    assert_eq!(tools::link_span(&link(Some(1790), None)), "since 1790");
+    assert_eq!(tools::link_span(&link(None, Some(2015))), "until 2015");
+    assert_eq!(
+        tools::link_span(&link(Some(1960), Some(2015))),
+        "1960 to 2015"
+    );
+    state.stage = Stage::Codes;
+    assert_eq!(
+        tools::lookup_progress(&state, now).title,
+        "Looking up the INSEE, NIS and postal codes on Wikidata"
+    );
 }

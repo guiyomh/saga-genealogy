@@ -204,7 +204,7 @@ impl ListModel for PlaceList {
     }
 
     fn tabs(&self) -> Vec<String> {
-        vec![tr("Hierarchy"), tr("List")]
+        vec![tr("Hierarchy"), tr("List"), tr("Map")]
     }
 
     fn tab(&self) -> usize {
@@ -212,7 +212,7 @@ impl ListModel for PlaceList {
     }
 
     fn set_tab(&mut self, tab: usize) {
-        self.tab = tab.min(1);
+        self.tab = tab.min(2);
     }
 
     fn key(&self) -> ObjKey {
@@ -258,7 +258,7 @@ impl ListModel for PlaceList {
             .filter_map(|p| Self::row(db, &display, &tags, &with_events, &mut types, p))
             .collect();
         drop(display);
-        if self.tab == 1 {
+        if self.tab != 0 {
             return rows;
         }
         let parents: HashMap<Handle, Handle> = places
@@ -266,6 +266,19 @@ impl ListModel for PlaceList {
             .filter_map(|p| Some((p.handle.clone()?, p.placeref_list.first()?.r#ref.clone()?)))
             .collect();
         hierarchy(rows, &parents)
+    }
+
+    /// The "Map" tab: the places that have coordinates, titled as Gramps displays a place.
+    fn map_places(&self, db: &DbGeneric) -> Option<HashMap<Handle, crate::place_map::MapPlace>> {
+        if self.tab != 2 {
+            return None;
+        }
+        let display = saga_calc::display_place::displayer();
+        Some(crate::place_map::collect(db, |place| {
+            display
+                .display(db, Some(place), None, -1)
+                .unwrap_or_default()
+        }))
     }
 
     fn detail(&self, db: &DbGeneric, handle: &str) -> Option<Detail> {
@@ -285,6 +298,7 @@ impl ListModel for PlaceList {
                 continue;
             };
             enclosed.push(DetailLine {
+                links: Vec::new(),
                 text: parent.name.get_value().to_owned(),
                 note: saga_date::datehandler::display(placeref.get_date_object()),
                 target: parent.handle.clone().map(|h| (ObjKey::Place, h)),
@@ -318,6 +332,7 @@ impl ListModel for PlaceList {
                 ),
             ));
         }
+        let map = crate::osm_map::decimal(&place.lat, &place.long);
         let mut sections = Vec::new();
         if !enclosed.is_empty() {
             sections.push(DetailSection {
@@ -348,6 +363,7 @@ impl ListModel for PlaceList {
         sections.extend(list_view::citation_section(db, &place.citation_list));
         sections.extend(list_view::note_section(db, &place.note_list));
         Some(Detail {
+            map,
             kind: gramps("Place"),
             id: place.get_gramps_id().cloned().unwrap_or_default(),
             title: place.name.get_value().to_owned(),

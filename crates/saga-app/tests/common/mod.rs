@@ -12,6 +12,8 @@ pub struct TempDir(pub PathBuf);
 
 impl TempDir {
     pub fn new(tag: &str) -> Self {
+        // No test downloads map tiles.
+        saga_app::osm_map::set_downloads(false);
         let path = std::env::temp_dir().join(format!(
             "saga-app-{tag}-{}-{:?}",
             std::process::id(),
@@ -36,6 +38,7 @@ impl Drop for TempDir {
 
 /// Gramps' `example.gramps` (2,157 people), imported into a closed `.saga` file at `path`.
 pub fn example_saga(path: &Path) -> PathBuf {
+    saga_app::osm_map::set_downloads(false);
     let example =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/example/gramps/example.gramps");
     let mut db = DbGeneric::create(path, "Example").unwrap();
@@ -51,6 +54,7 @@ pub fn example_saga(path: &Path) -> PathBuf {
 
 /// `import_as_dict(EXAMPLE, User())`: Gramps' `data/tests/example.gramps` (2,128 people) in a database in memory, as Gramps' tests and the fixtures of `port/tools/oracle/` load it.
 pub fn example_db() -> DbGeneric {
+    saga_app::osm_map::set_downloads(false);
     let example =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/example.gramps");
     let mut db = DbGeneric::new();

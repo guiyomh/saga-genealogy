@@ -146,6 +146,7 @@ impl ListModel for Notes {
     fn detail(&self, db: &DbGeneric, handle: &str) -> Option<Detail> {
         let note = db.get_note_from_handle(handle).ok()?;
         Some(Detail {
+            map: None,
             kind: "Note".into(),
             id: note.gramps_id.clone().unwrap_or_default(),
             title: note.get().chars().take(20).collect(),
@@ -280,4 +281,252 @@ async fn person_list_civil_status_filter(cx: &mut TestAppContext) {
         assert_eq!(ws.sourcing_filter(), None);
     });
     workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
+}
+
+/// The detail of a place with coordinates draws a map of OpenStreetMap's tiles around it, taken from the cache when they are there (no download here); the zoom buttons change the tiles; a place without coordinates has no map.
+#[gpui::test]
+async fn place_detail_draws_a_map(cx: &mut TestAppContext) {
+    use saga_app::osm_map::{self, HEIGHT, WIDTH};
+    use saga_app::place_list::PlaceList;
+    init(cx);
+    let dir = TempDir::new("place-map");
+    let path = example_saga(&dir.file("example.saga"));
+    let tree = session::open_tree(&path, true).unwrap();
+    let db: &'static DbGeneric = Box::leak(Box::new(tree.db));
+    let places: Vec<_> = db.iter_places().filter_map(Result::ok).collect();
+    let with = places
+        .iter()
+        .find(|p| osm_map::decimal(&p.lat, &p.long).is_some())
+        .expect("a place with coordinates");
+    let without = places.iter().find(|p| p.lat.is_empty()).unwrap();
+    let (lat, long) = osm_map::decimal(&with.lat, &with.long).unwrap();
+    // The cache holds the tiles of zoom 12 and 13, fresh.
+    let cache = dir.0.join("tiles");
+    let mut wanted = Vec::new();
+    for zoom in [osm_map::ZOOM, osm_map::ZOOM + 1] {
+        for placed in osm_map::tiles(lat, long, zoom, WIDTH, HEIGHT) {
+            let file = osm_map::tile_path(&cache, placed.id);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(&file, b"png").unwrap();
+            wanted.push(placed.id);
+        }
+    }
+    let window = cx
+        .update(|cx| {
+            let options = gpui::WindowOptions {
+                window_bounds: Some(gpui::WindowBounds::Windowed(gpui::Bounds::new(
+                    gpui::Point::default(),
+                    gpui::size(gpui::px(1400.), gpui::px(1000.)),
+                ))),
+                ..Default::default()
+            };
+            cx.open_window(options, |window, cx| {
+                cx.new(|cx| ListView::new(Box::new(PlaceList::default()), window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let view = window.root(&mut cx).unwrap();
+    view.update(&mut cx, |v, cx| {
+        v.map_cache = cache.clone();
+        v.load(db, false, cx);
+        v.select(without.handle.as_ref().unwrap(), cx);
+        v.load(db, false, cx);
+    });
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.detail().unwrap().map, None);
+        assert!(!wanted.iter().any(|id| v.has_tile(*id)));
+    });
+    view.update(&mut cx, |v, cx| {
+        v.select(with.handle.as_ref().unwrap(), cx);
+        v.load(db, false, cx);
+    });
+    for _ in 0..50 {
+        cx.run_until_parked();
+        if view.read_with(&cx, |v, _| v.has_tile(wanted[0])) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.detail().unwrap().map, Some((lat, long)));
+        assert_eq!(v.map_zoom, osm_map::ZOOM);
+        for placed in osm_map::tiles(lat, long, osm_map::ZOOM, WIDTH, HEIGHT) {
+            assert!(v.has_tile(placed.id), "{:?}", placed.id);
+        }
+    });
+    let zoom_in = cx.debug_bounds("place-map-zoom-in").expect("zoom in");
+    cx.simulate_click(zoom_in.center(), gpui::Modifiers::none());
+    for _ in 0..50 {
+        cx.run_until_parked();
+        let done = view.read_with(&cx, |v, _| {
+            osm_map::tiles(lat, long, v.map_zoom, WIDTH, HEIGHT)
+                .iter()
+                .all(|p| v.has_tile(p.id))
+        });
+        if done {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.map_zoom, osm_map::ZOOM + 1);
+        for placed in osm_map::tiles(lat, long, osm_map::ZOOM + 1, WIDTH, HEIGHT) {
+            assert!(v.has_tile(placed.id), "{:?}", placed.id);
+        }
+    });
+    assert!(cx.debug_bounds("place-map-attribution").is_some());
+    assert!(cx.debug_bounds("place-map-open").is_some());
+}
+
+/// The "Map" tab of the place list shows a marker for every place with coordinates, with the kinds of its events; a click on a marker selects the place; the legend hides a kind; the text filter keeps its places; the zoom buttons zoom. No tile is downloaded.
+#[gpui::test]
+async fn place_list_map_tab(cx: &mut TestAppContext) {
+    use saga_app::place_list::PlaceList;
+    use saga_app::place_map::{self, Kind};
+    init(cx);
+    let dir = TempDir::new("place-map-tab");
+    let path = example_saga(&dir.file("example.saga"));
+    let tree = session::open_tree(&path, true).unwrap();
+    let db: &'static DbGeneric = Box::leak(Box::new(tree.db));
+    let all = place_map::collect(db, |p| p.name.get_value().to_owned());
+    assert!(all.len() > 10);
+    let births: usize = db
+        .iter_events()
+        .filter_map(Result::ok)
+        .filter(|e| all.contains_key(&e.place) && Kind::of(e.get_type()) == Kind::Birth)
+        .count();
+    assert_eq!(all.values().map(|p| p.counts[0]).sum::<usize>(), births);
+    let window = cx
+        .update(|cx| {
+            let options = gpui::WindowOptions {
+                window_bounds: Some(gpui::WindowBounds::Windowed(gpui::Bounds::new(
+                    gpui::Point::default(),
+                    gpui::size(gpui::px(1400.), gpui::px(1000.)),
+                ))),
+                ..Default::default()
+            };
+            cx.open_window(options, |window, cx| {
+                cx.new(|cx| ListView::new(Box::new(PlaceList::default()), window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let view = window.root(&mut cx).unwrap();
+    view.update(&mut cx, |v, cx| {
+        v.map_cache = dir.0.join("tiles");
+        v.map_download = false;
+        assert_eq!(v.model().tabs().len(), 3);
+        v.set_tab(2, cx);
+        v.load(db, false, cx);
+    });
+    cx.run_until_parked();
+    let map = view.read_with(&cx, |v, _| v.map().cloned().expect("a map"));
+    cx.run_until_parked();
+    map.read_with(&cx, |m, _| {
+        assert_eq!(m.places().len(), all.len());
+        assert_eq!(m.shown().count(), all.len());
+        assert!(m.zoom >= 2);
+    });
+    // A place with births, in the view: clicked, it is selected.
+    let (handle, zoom) = map.read_with(&cx, |m, _| {
+        let place = m.places().iter().find(|p| p.counts[0] > 0).unwrap();
+        (place.handle.clone(), m.zoom)
+    });
+    let marker = cx
+        .debug_bounds(Box::leak(format!("map-place-{handle}").into_boxed_str()))
+        .expect("the marker is drawn");
+    cx.simulate_click(marker.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| assert_eq!(v.selected(), Some(handle.as_str())));
+    // The legend hides the births.
+    let shown = map.read_with(&cx, |m, _| m.shown().count());
+    let legend = cx.debug_bounds("map-legend-birth").expect("legend");
+    cx.simulate_click(legend.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+    map.read_with(&cx, |m, _| {
+        let only_births = m
+            .places()
+            .iter()
+            .filter(|p| p.kinds() == [Kind::Birth])
+            .count();
+        assert_eq!(m.shown().count(), shown - only_births);
+    });
+    // Zoom in.
+    let zoom_in = cx.debug_bounds("map-zoom-in").expect("zoom in");
+    cx.simulate_click(zoom_in.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+    map.read_with(&cx, |m, _| assert_eq!(m.zoom, zoom + 1));
+    // The text filter keeps the places it matches.
+    let name = all[&handle].title.clone();
+    view.update(&mut cx, |v, cx| {
+        v.state.set_text(&name);
+        cx.notify();
+    });
+    cx.run_until_parked();
+    map.read_with(&cx, |m, _| {
+        assert!(m.places().len() < all.len());
+        assert!(m.places().iter().any(|p| p.handle == handle));
+    });
+}
+
+/// The sheet's map is compact: framed on the person's places, its markers open nothing when clicked.
+#[gpui::test]
+async fn compact_map_markers_open_nothing(cx: &mut TestAppContext) {
+    use saga_app::place_map::{MapEvent, MapPlace, PlaceMap};
+    init(cx);
+    let _dir = TempDir::new("compact-map");
+    let window = cx
+        .update(|cx| {
+            let options = gpui::WindowOptions {
+                window_bounds: Some(gpui::WindowBounds::Windowed(gpui::Bounds::new(
+                    gpui::Point::default(),
+                    gpui::size(gpui::px(400.), gpui::px(300.)),
+                ))),
+                ..Default::default()
+            };
+            cx.open_window(options, |_, cx| {
+                cx.new(|_| {
+                    let mut map = PlaceMap::new();
+                    map.compact = true;
+                    map.download = false;
+                    map
+                })
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let map = window.root(&mut cx).unwrap();
+    let events = Rc::new(RefCell::new(Vec::new()));
+    let seen = events.clone();
+    cx.update(|_, cx| {
+        cx.subscribe(&map, move |_, event: &MapEvent, _| {
+            seen.borrow_mut().push(event.clone())
+        })
+        .detach()
+    });
+    let place = |handle: &str, lat: f64, long: f64| MapPlace {
+        handle: handle.to_owned(),
+        title: handle.to_owned(),
+        lat,
+        long,
+        counts: [1, 0, 0, 0, 0, 0],
+    };
+    map.update(&mut cx, |m, cx| {
+        m.set_places(
+            vec![place("a", 49.5, 3.25), place("b", 49.6, 3.4)],
+            None,
+            cx,
+        )
+    });
+    cx.run_until_parked();
+    map.read_with(&cx, |m, _| assert!(m.zoom <= 11, "zoom {}", m.zoom));
+    let marker = cx.debug_bounds("map-place-a").expect("the marker is drawn");
+    cx.simulate_click(marker.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+    assert!(events.borrow().is_empty());
 }

@@ -331,6 +331,7 @@ impl ListModel for EventList {
                 for event_ref in &person.event_ref_list {
                     if event_ref.r#ref.as_deref() == Some(handle) {
                         lines.push(DetailLine {
+                            links: Vec::new(),
                             text: displayer.display(&person).unwrap_or_default(),
                             note: event_ref.get_role().to_string(),
                             target: list_view::obj_key(&class).map(|k| (k, h.clone())),
@@ -346,6 +347,7 @@ impl ListModel for EventList {
             for event_ref in &family.event_ref_list {
                 if event_ref.r#ref.as_deref() == Some(handle) {
                     lines.push(DetailLine {
+                        links: Vec::new(),
                         text: saga_calc::utils_db::family_name(&family, db, None)
                             .unwrap_or_default(),
                         note: event_ref.get_role().to_string(),
@@ -362,6 +364,7 @@ impl ListModel for EventList {
         sections.extend(list_view::citation_section(db, &event.citation_list));
         sections.extend(list_view::note_section(db, &event.note_list));
         Some(Detail {
+            map: None,
             kind: gramps("Event"),
             id: event.get_gramps_id().cloned().unwrap_or_default(),
             title: event.r#type.to_string(),

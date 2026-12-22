@@ -1,6 +1,6 @@
 //! Port of the command-line part of gramps/gui/plug/tool.py: `cli_tool` and `CommandLineTool`, with `_convert_str_to_match_type` of gramps/cli/plug/__init__.py for the integer options.
 //!
-//! The rest of gramps/gui/plug/ is replaced by the new interface (`port/ledger/units/gui.md`). The tools Saga runs from the command line are those of `saga_calc::tool` that Gramps registers with `TOOL_MODE_CLI`: `check`, `rebuild`, `rebuild_genstats`, `rebuild_refmap` and `verify`, and Saga's own `normalizesources` (`port/notes.md`). Gramps also lists `chtype`, `evname` and `reorder_ids`, not ported yet (`port/notes.md`, M6). Options saved by an earlier run (Gramps' `tool_options.xml`) are not read: Saga does not save tool options.
+//! The rest of gramps/gui/plug/ is replaced by the new interface (`port/ledger/units/gui.md`). The tools Saga runs from the command line are those of `saga_calc::tool` that Gramps registers with `TOOL_MODE_CLI`: `check`, `rebuild`, `rebuild_genstats`, `rebuild_refmap` and `verify`, and Saga's own `normalizesources` and `normalizeplaces` (`port/notes.md`). Gramps also lists `chtype`, `evname` and `reorder_ids`, not ported yet (`port/notes.md`, M6). Options saved by an earlier run (Gramps' `tool_options.xml`) are not read: Saga does not save tool options.
 
 use std::io::Write;
 
@@ -20,8 +20,9 @@ use crate::tr;
 use crate::user::User;
 
 /// The tools registered for the command line that Saga runs: `(id, name)`, sorted by id (`pdata.id.lower()`).
-pub const CLI_TOOLS: [(&str, &str); 6] = [
+pub const CLI_TOOLS: [(&str, &str); 7] = [
     ("check", "Check and Repair Database"),
+    ("normalizeplaces", "Normalise places"),
     ("normalizesources", "Normalise sources from web links"),
     ("rebuild", "Rebuild Secondary Indexes"),
     ("rebuild_genstats", "Rebuild Gender Statistics"),
@@ -83,6 +84,10 @@ pub fn cli_tool(
     let show = options_str_dict.shift_remove("show");
     if id == "normalizesources" {
         normalize_sources(db, options_str_dict, show.as_deref(), out, err);
+        return true;
+    }
+    if id == "normalizeplaces" {
+        normalize_places(db, options_str_dict, show.as_deref(), out, err);
         return true;
     }
     // `init_options`: the central person, then the tool's options.
@@ -279,6 +284,123 @@ fn normalize_sources(
                 done.citations_moved,
                 done.citations_new,
                 done.sources_removed
+            );
+        }
+        Err(error) => {
+            let _ = writeln!(err, "{error}");
+        }
+    }
+}
+
+/// "Normalise places", a Saga addition (`saga_calc::tool::normalizeplaces`): the preview of the run, and with `apply=1` the run. The communes are looked up on Wikidata, through the cache of earlier runs; `offline=1` uses the cache only. `doubtful=1` includes the doubtful merges; `exclude=<key or ID>[;…]` leaves out Wikidata items (`Q…`) or places (Gramps IDs).
+fn normalize_places(
+    db: &mut DbGeneric,
+    options: IndexMap<String, String>,
+    show: Option<&str>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) {
+    use saga_calc::tool::normalizeplaces as places;
+    use saga_calc::tool::wikidata::WikidataLookup;
+    const HELP: [(&str, &str); 4] = [
+        (
+            "apply",
+            "=0/1\tWrite the changes (0: only show what would change).",
+        ),
+        (
+            "offline",
+            "=0/1\tUse only the answers Wikidata gave earlier runs.",
+        ),
+        (
+            "doubtful",
+            "=0/1\tAlso merge the places the tool is not sure of.",
+        ),
+        (
+            "exclude",
+            "=KEY;KEY…\tLeave out these Wikidata items (Q…) or places (Gramps IDs).",
+        ),
+    ];
+    match show {
+        Some("all") => {
+            let _ = writeln!(out, "   Available options:");
+            for (key, _) in HELP {
+                let _ = writeln!(out, "      {key}");
+            }
+            let _ = writeln!(
+                out,
+                "   Use 'show=option' to see description and acceptable values"
+            );
+            return;
+        }
+        Some(key) => {
+            if let Some((key, help)) = HELP.iter().find(|(k, _)| *k == key) {
+                let _ = writeln!(out, "   {key}{help}");
+            }
+            return;
+        }
+        None => {}
+    }
+    let mut write = false;
+    let mut offline = false;
+    let mut doubtful = false;
+    let mut excluded: Vec<String> = Vec::new();
+    for (opt, value) in &options {
+        match opt.as_str() {
+            "apply" => write = to_int(value, out) != 0,
+            "offline" => offline = to_int(value, out) != 0,
+            "doubtful" => doubtful = to_int(value, out) != 0,
+            "exclude" => excluded.extend(
+                to_str(value)
+                    .split(';')
+                    .map(str::trim)
+                    .filter(|key| !key.is_empty())
+                    .map(str::to_owned),
+            ),
+            _ => {
+                let _ = writeln!(out, "Ignoring unknown option: {opt}");
+            }
+        }
+    }
+    let collected = match places::collect(db) {
+        Ok(collected) => collected,
+        Err(error) => {
+            let _ = writeln!(err, "Failed to start tool.\n{error}");
+            return;
+        }
+    };
+    let mut lookup = WikidataLookup::new(Some(WikidataLookup::default_cache()), offline);
+    let resolution = match places::resolve(&collected.candidates, &mut lookup, &Default::default())
+    {
+        Ok(resolution) => resolution,
+        Err(error) => {
+            let _ = writeln!(
+                err,
+                "{error}\nRun again with offline=1 to use only the answers kept from earlier runs."
+            );
+            return;
+        }
+    };
+    let plan = places::build_plan(&collected, &resolution, &places::Options::default());
+    if !doubtful {
+        excluded.extend(plan.doubtful());
+    }
+    let plan = plan.without(&excluded);
+    for line in plan.report() {
+        let _ = writeln!(out, "{line}");
+    }
+    if !write {
+        let _ = writeln!(
+            out,
+            "\nNothing was written: run again with apply=1 to apply."
+        );
+        return;
+    }
+    match places::apply(db, &plan, places::TRANSACTION) {
+        Ok(done) => {
+            let _ = writeln!(
+                out,
+                "\nApplied: {} places created, {} changed, {} merged.",
+                done.created, done.changed, done.merged
             );
         }
         Err(error) => {

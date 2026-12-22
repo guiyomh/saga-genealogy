@@ -245,3 +245,57 @@ fn marriages_in_the_civil_status() {
     }
     assert!(with_parents > 0);
 }
+
+/// The sheet's map: the places with coordinates of the person's events, then of the person's families' events, each once, with the kinds of the events held there (`GeoPerson._createmap_for_one_person`).
+#[test]
+fn sheet_map_holds_the_places_of_the_events() {
+    use saga_app::place_map::Kind;
+    use saga_model::eventbase::EventBase;
+    saga_app::i18n::init_language("en_US");
+    let db = example_db();
+    let s = sheet(&db, "I0044");
+    let person = db.get_person_from_gramps_id("I0044").unwrap().unwrap();
+    let mut events: Vec<String> = person
+        .get_event_ref_list()
+        .iter()
+        .filter_map(|r| r.r#ref.clone())
+        .collect();
+    for family in person.get_family_handle_list() {
+        let family = db.get_family_from_handle(family).unwrap();
+        events.extend(
+            family
+                .get_event_ref_list()
+                .iter()
+                .filter_map(|r| r.r#ref.clone()),
+        );
+    }
+    let mut expected: Vec<String> = Vec::new();
+    let mut marriages = 0;
+    for event in &events {
+        let event = db.get_event_from_handle(event).unwrap();
+        let place = db.get_place_from_handle(&event.place);
+        let Ok(place) = place else { continue };
+        if saga_app::osm_map::decimal(&place.lat, &place.long).is_none() {
+            continue;
+        }
+        if Kind::of(event.get_type()) == Kind::Marriage {
+            marriages += 1;
+        }
+        if !expected.contains(&event.place) {
+            expected.push(event.place.clone());
+        }
+    }
+    assert!(!expected.is_empty());
+    let got: Vec<&String> = s.places.iter().map(|p| &p.handle).collect();
+    assert_eq!(got, expected.iter().collect::<Vec<_>>());
+    assert!(
+        s.places
+            .iter()
+            .all(|p| !p.title.is_empty() && p.events() > 0)
+    );
+    assert_eq!(
+        s.places.iter().map(|p| p.counts[2]).sum::<usize>(),
+        marriages
+    );
+    assert!(s.places.iter().all(|p| !p.kinds().is_empty()));
+}

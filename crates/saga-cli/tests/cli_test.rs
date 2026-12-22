@@ -203,3 +203,33 @@ fn normalizesources_previews_then_applies() {
     let out = run(&mut db, &mut user, &[]);
     assert!(out.starts_with("Repositories: 1 new, 0 reused\n"), "{out}");
 }
+
+/// "Normalise places" (Saga's `normalizeplaces`): with `offline=1` the run sends nothing to Wikidata; a place it does not find is left alone and listed, and nothing is written.
+#[test]
+fn normalizeplaces_offline_writes_nothing() {
+    use saga_model::place::Place;
+    let mut db = saga_db::DbGeneric::new();
+    let mut trans = db.transaction_begin("setup", false);
+    let mut place = Place::new();
+    place.title = "Nulle Part, 99999, Nowhere".to_owned();
+    place.name.value = place.title.clone();
+    db.add(&mut place, &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+    let mut user = saga_cli::user::User::new(true, true);
+    let options = [("offline", "1"), ("apply", "1")]
+        .iter()
+        .map(|(k, v)| (k.to_string(), v.to_string()))
+        .collect();
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    assert!(saga_cli::tool::cli_tool(
+        &mut db,
+        &mut user,
+        "normalizeplaces",
+        options,
+        &mut out,
+        &mut err
+    ));
+    let out = String::from_utf8(out).unwrap();
+    assert!(out.contains("Nulle Part"), "{out}");
+    assert_eq!(db.get_number_of_places(), 1);
+}

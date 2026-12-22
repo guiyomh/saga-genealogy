@@ -6,7 +6,8 @@
 //! - `ViewManager.__backup` of gramps/gui/viewmanager.py, the Gramps XML backup, which Saga writes before a repair ([`backup`]);
 //! - `VerifyResults` of gramps/plugins/tool/verify.py: the warnings grouped by message, the marks, Mark all, Unmark all, Invert, Hide marked, and `load_ignored` and `save_ignored` ([`VerifyModel`], [`load_ignored`], [`save_ignored`]);
 //! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`UnusedModel`]);
-//! - the preview of "Normalise sources from web links", a Saga addition ([`NormalizeModel`] over `saga_calc::tool::normalizesources`).
+//! - the preview of "Normalise sources from web links", a Saga addition ([`NormalizeModel`] over `saga_calc::tool::normalizesources`);
+//! - the preview of "Normalise places", a Saga addition ([`PlacesModel`] over `saga_calc::tool::normalizeplaces`).
 //!
 //! Deviations are recorded in `port/notes.md`, M7, batch 12.
 
@@ -16,9 +17,11 @@ use std::path::{Path, PathBuf};
 
 use saga_calc::tool::ToolError;
 use saga_calc::tool::check::check;
+use saga_calc::tool::normalizeplaces::{self, Options as PlacesOptions};
 use saga_calc::tool::normalizesources::{NormalizePlan, RepositoryView, Summary, Wording};
 use saga_calc::tool::removeunused::{TABLES, UnusedRow};
 use saga_calc::tool::verify::{ERROR, VerifyResult};
+use saga_calc::tool::wikidata::{LookupState, PauseReason, Stage};
 use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
 use saga_db::file::FileEnv;
@@ -82,6 +85,8 @@ pub enum ToolId {
     FindLoop,
     /// "Normalise sources from web links", a Saga addition.
     NormalizeSources,
+    /// "Normalise places", a Saga addition.
+    NormalizePlaces,
 }
 
 /// A tool's registration in gramps/plugins/tool/tools.gpr.py: its id, name, description (msgids) and category.
@@ -95,7 +100,7 @@ pub struct ToolInfo {
 }
 
 /// The registrations of the tools Saga ports, as tools.gpr.py writes them.
-pub const TOOLS: [ToolInfo; 11] = [
+pub const TOOLS: [ToolInfo; 12] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         gramps_id: "dupfind",
@@ -115,6 +120,13 @@ pub const TOOLS: [ToolInfo; 11] = [
         gramps_id: "normalizesources",
         name: "Normalise sources from web links",
         description: "Turns the web links in the titles of the sources into repositories, one source per register and citations whose note opens the record in one click.",
+        category: Category::Processing,
+    },
+    ToolInfo {
+        id: ToolId::NormalizePlaces,
+        gramps_id: "normalizeplaces",
+        name: "Normalise places",
+        description: "Turns flat places such as “Laon, 02408, Aisne, Picardie, France” into a hierarchy of places, finds the communes on Wikidata (official name, code, coordinates, dated enclosing places) and merges the duplicates.",
         category: Category::Processing,
     },
     ToolInfo {
@@ -200,6 +212,7 @@ impl ToolId {
             ToolId::FindDuplicates => "tool-duplicates",
             ToolId::MergeCitations => "tool-merge",
             ToolId::NormalizeSources => "tool-links",
+            ToolId::NormalizePlaces => "tool-places",
             ToolId::Check => "tool-check",
             ToolId::Rebuild => "tool-rebuild",
             ToolId::RebuildRefMap => "tool-refmap",
@@ -819,5 +832,235 @@ impl NormalizeModel {
             }
         }
         rows
+    }
+}
+
+// ---- Normalise places --------------------------------------------------
+
+/// What the tool writes in the tree, in the interface's language: the interface's language first among the names.
+pub fn places_options() -> PlacesOptions {
+    let mut options = PlacesOptions::default();
+    let current = crate::i18n::current_language();
+    let code = current
+        .split(['_', '.', '@'])
+        .next()
+        .unwrap_or_default()
+        .to_owned();
+    if !code.is_empty() {
+        options.languages.retain(|l| *l != code);
+        options.languages.insert(0, code);
+    }
+    options
+}
+
+/// A row of the preview: a place of the hierarchy, or an original place that becomes it, with its depth.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PlacesRow {
+    /// `(node, depth)`.
+    Node(usize, usize),
+    /// `(node, original, depth)`.
+    Original(usize, usize, usize),
+}
+
+/// What the preview's panel lists.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum PlacesTab {
+    #[default]
+    Preview,
+    LeftAlone,
+}
+
+/// The preview of "Normalise places": the plan, and what is unticked (node keys and Gramps IDs). The doubtful merges start unticked.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlacesModel {
+    pub plan: normalizeplaces::NormalizePlan,
+    pub excluded: HashSet<String>,
+    current: normalizeplaces::NormalizePlan,
+    rows: Vec<PlacesRow>,
+}
+
+impl PlacesModel {
+    pub fn new(plan: normalizeplaces::NormalizePlan) -> Self {
+        let excluded: HashSet<String> = plan.doubtful().into_iter().collect();
+        let mut rows = Vec::new();
+        for (node, depth) in plan.tree() {
+            rows.push(PlacesRow::Node(node, depth));
+            for original in 0..plan.nodes[node].originals.len() {
+                rows.push(PlacesRow::Original(node, original, depth + 1));
+            }
+        }
+        let mut model = PlacesModel {
+            current: plan.clone(),
+            plan,
+            excluded,
+            rows,
+        };
+        model.refresh();
+        model
+    }
+
+    fn refresh(&mut self) {
+        let excluded: Vec<String> = self.excluded.iter().cloned().collect();
+        self.current = self.plan.without(&excluded);
+    }
+
+    /// The plan Apply writes.
+    pub fn current(&self) -> &normalizeplaces::NormalizePlan {
+        &self.current
+    }
+
+    /// The rows of the preview, the original places under the place they become.
+    pub fn rows(&self) -> &[PlacesRow] {
+        &self.rows
+    }
+
+    fn key(&self, row: PlacesRow) -> String {
+        match row {
+            PlacesRow::Node(n, _) => self.plan.nodes[n].key.clone(),
+            PlacesRow::Original(n, o, _) => self.plan.nodes[n].originals[o]
+                .original
+                .place
+                .gramps_id
+                .clone(),
+        }
+    }
+
+    /// Tick or untick a place (with what it encloses) or an original place.
+    pub fn toggle(&mut self, row: PlacesRow) {
+        let key = self.key(row);
+        if !self.excluded.remove(&key) {
+            self.excluded.insert(key);
+        }
+        self.refresh();
+    }
+
+    /// Whether a row is ticked.
+    pub fn ticked(&self, row: PlacesRow) -> bool {
+        !self.excluded.contains(&self.key(row))
+    }
+
+    /// Whether a row is in the plan Apply writes.
+    pub fn applied(&self, row: PlacesRow) -> bool {
+        match row {
+            PlacesRow::Node(n, _) => self
+                .current
+                .nodes
+                .iter()
+                .any(|c| c.key == self.plan.nodes[n].key),
+            PlacesRow::Original(n, o, _) => {
+                let id = &self.plan.nodes[n].originals[o].original.place.gramps_id;
+                self.current.nodes.iter().any(|c| {
+                    c.originals
+                        .iter()
+                        .any(|m| m.original.place.gramps_id == *id)
+                })
+            }
+        }
+    }
+
+    /// The lines of the tab of the places left alone: the place (to open it) and its text.
+    pub fn left_alone(&self) -> Vec<(Handle, String)> {
+        self.plan
+            .left_alone
+            .iter()
+            .map(|left| {
+                let why = if left.ambiguous.is_empty() {
+                    tr("not found")
+                } else {
+                    tr("several fit: %s").replace(
+                        "%s",
+                        &left
+                            .ambiguous
+                            .iter()
+                            .map(|(name, id)| format!("{name} ({id})"))
+                            .collect::<Vec<_>>()
+                            .join(", "),
+                    )
+                };
+                (
+                    left.original.place.handle.clone(),
+                    format!(
+                        "{} · {} — {why}",
+                        left.original.place.gramps_id, left.original.text
+                    ),
+                )
+            })
+            .collect()
+    }
+}
+
+/// The progress line of the lookup of "Normalise places".
+#[derive(Debug, Clone, PartialEq)]
+pub struct LookupProgress {
+    /// The stage, and the commune under way.
+    pub title: String,
+    /// The requests sent and the answers read from the cache.
+    pub counts: String,
+    /// The pause under way: why, and in how many seconds the lookup goes on.
+    pub pause: Option<String>,
+    /// The share of the bar, from 0.05 to 1.
+    pub share: f32,
+}
+
+/// What the progress line says of `state` at `now`.
+pub fn lookup_progress(state: &LookupState, now: std::time::Instant) -> LookupProgress {
+    let title = match state.stage {
+        Stage::Codes => tr("Looking up the INSEE, NIS and postal codes on Wikidata"),
+        Stage::Enclosing => {
+            tr("Loading the communes found and their départements, regions and countries")
+        }
+        Stage::Communes => {
+            let text = tr("Looking up the communes on Wikidata: %(done)d of %(total)d")
+                .replace("%(done)d", &state.done.to_string())
+                .replace("%(total)d", &state.total.to_string());
+            if state.current.is_empty() {
+                text
+            } else {
+                format!("{text} · {}", state.current)
+            }
+        }
+    };
+    let counts = tr("%(requests)d requests sent, %(cached)d answers from the cache")
+        .replace("%(requests)d", &state.requests.to_string())
+        .replace("%(cached)d", &state.cached.to_string());
+    let pause = state.pause.as_ref().map(|(until, reason)| {
+        let seconds = until.saturating_duration_since(now).as_secs_f32().ceil() as u64;
+        let why = match reason {
+            PauseReason::SlowDown => tr("Wikidata asks to slow down"),
+            PauseReason::Unavailable(status) => {
+                tr("Wikidata is unavailable for a moment (HTTP %d)")
+                    .replace("%d", &status.to_string())
+            }
+            PauseReason::Busy => tr("Wikidata's servers are busy"),
+        };
+        tr("%(why)s: pause, attempt %(attempt)d of 6 in %(seconds)d s")
+            .replace("%(why)s", &why)
+            .replace("%(attempt)d", &state.attempt.to_string())
+            .replace("%(seconds)d", &seconds.to_string())
+    });
+    let share = match state.stage {
+        Stage::Codes => 0.05,
+        Stage::Enclosing => 0.1,
+        Stage::Communes if state.total > 0 => 0.1 + 0.9 * state.done as f32 / state.total as f32,
+        Stage::Communes => 0.1,
+    };
+    LookupProgress {
+        title,
+        counts,
+        pause,
+        share,
+    }
+}
+
+/// When a place is in the place that encloses it, in the interface's language: "since 1790", "until 2015", "1960 to 2015".
+pub fn link_span(link: &normalizeplaces::ParentLink) -> String {
+    let year = |d: &saga_calc::tool::wikidata::Ymd| d.year.to_string();
+    match (&link.start, &link.end) {
+        (Some(s), Some(e)) => tr("%(start)s to %(end)s")
+            .replace("%(start)s", &year(s))
+            .replace("%(end)s", &year(e)),
+        (Some(s), None) => tr("since %s").replace("%s", &year(s)),
+        (None, Some(e)) => tr("until %s").replace("%s", &year(e)),
+        (None, None) => String::new(),
     }
 }
