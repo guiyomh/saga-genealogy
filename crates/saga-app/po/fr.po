@@ -3201,3 +3201,12 @@ msgstr "Seul le nom est envoyé à Wikidata."
 
 msgid "former place, until %s"
 msgstr "ancien lieu, jusqu'en %s"
+
+msgid "Map of %s"
+msgstr "Carte de %s"
+
+msgid "© OpenStreetMap contributors"
+msgstr "© les contributeurs d’OpenStreetMap"
+
+msgid "Open in OpenStreetMap"
+msgstr "Ouvrir dans OpenStreetMap"

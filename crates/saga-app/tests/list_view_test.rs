@@ -146,6 +146,7 @@ impl ListModel for Notes {
     fn detail(&self, db: &DbGeneric, handle: &str) -> Option<Detail> {
         let note = db.get_note_from_handle(handle).ok()?;
         Some(Detail {
+            map: None,
             kind: "Note".into(),
             id: note.gramps_id.clone().unwrap_or_default(),
             title: note.get().chars().take(20).collect(),
@@ -280,4 +281,102 @@ async fn person_list_civil_status_filter(cx: &mut TestAppContext) {
         assert_eq!(ws.sourcing_filter(), None);
     });
     workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
+}
+
+/// The detail of a place with coordinates draws a map of OpenStreetMap's tiles around it, taken from the cache when they are there (no download here); the zoom buttons change the tiles; a place without coordinates has no map.
+#[gpui::test]
+async fn place_detail_draws_a_map(cx: &mut TestAppContext) {
+    use saga_app::osm_map::{self, HEIGHT, WIDTH};
+    use saga_app::place_list::PlaceList;
+    init(cx);
+    let dir = TempDir::new("place-map");
+    let path = example_saga(&dir.file("example.saga"));
+    let tree = session::open_tree(&path, true).unwrap();
+    let db: &'static DbGeneric = Box::leak(Box::new(tree.db));
+    let places: Vec<_> = db.iter_places().filter_map(Result::ok).collect();
+    let with = places
+        .iter()
+        .find(|p| osm_map::decimal(&p.lat, &p.long).is_some())
+        .expect("a place with coordinates");
+    let without = places.iter().find(|p| p.lat.is_empty()).unwrap();
+    let (lat, long) = osm_map::decimal(&with.lat, &with.long).unwrap();
+    // The cache holds the tiles of zoom 12 and 13, fresh.
+    let cache = dir.0.join("tiles");
+    let mut wanted = Vec::new();
+    for zoom in [osm_map::ZOOM, osm_map::ZOOM + 1] {
+        for placed in osm_map::tiles(lat, long, zoom, WIDTH, HEIGHT) {
+            let file = osm_map::tile_path(&cache, placed.id);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(&file, b"png").unwrap();
+            wanted.push(placed.id);
+        }
+    }
+    let window = cx
+        .update(|cx| {
+            let options = gpui::WindowOptions {
+                window_bounds: Some(gpui::WindowBounds::Windowed(gpui::Bounds::new(
+                    gpui::Point::default(),
+                    gpui::size(gpui::px(1400.), gpui::px(1000.)),
+                ))),
+                ..Default::default()
+            };
+            cx.open_window(options, |window, cx| {
+                cx.new(|cx| ListView::new(Box::new(PlaceList::default()), window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let view = window.root(&mut cx).unwrap();
+    view.update(&mut cx, |v, cx| {
+        v.map_cache = cache.clone();
+        v.load(db, false, cx);
+        v.select(without.handle.as_ref().unwrap(), cx);
+        v.load(db, false, cx);
+    });
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.detail().unwrap().map, None);
+        assert!(!wanted.iter().any(|id| v.has_tile(*id)));
+    });
+    view.update(&mut cx, |v, cx| {
+        v.select(with.handle.as_ref().unwrap(), cx);
+        v.load(db, false, cx);
+    });
+    for _ in 0..50 {
+        cx.run_until_parked();
+        if view.read_with(&cx, |v, _| v.has_tile(wanted[0])) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.detail().unwrap().map, Some((lat, long)));
+        assert_eq!(v.map_zoom, osm_map::ZOOM);
+        for placed in osm_map::tiles(lat, long, osm_map::ZOOM, WIDTH, HEIGHT) {
+            assert!(v.has_tile(placed.id), "{:?}", placed.id);
+        }
+    });
+    let zoom_in = cx.debug_bounds("place-map-zoom-in").expect("zoom in");
+    cx.simulate_click(zoom_in.center(), gpui::Modifiers::none());
+    for _ in 0..50 {
+        cx.run_until_parked();
+        let done = view.read_with(&cx, |v, _| {
+            osm_map::tiles(lat, long, v.map_zoom, WIDTH, HEIGHT)
+                .iter()
+                .all(|p| v.has_tile(p.id))
+        });
+        if done {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.map_zoom, osm_map::ZOOM + 1);
+        for placed in osm_map::tiles(lat, long, osm_map::ZOOM + 1, WIDTH, HEIGHT) {
+            assert!(v.has_tile(placed.id), "{:?}", placed.id);
+        }
+    });
+    assert!(cx.debug_bounds("place-map-attribution").is_some());
+    assert!(cx.debug_bounds("place-map-open").is_some());
 }

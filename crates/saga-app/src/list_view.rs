@@ -22,6 +22,7 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use crate::edit::{SaveError, Saved};
 use crate::empty_state::{self, EmptyState};
 use crate::i18n::{gramps, tr};
+use crate::osm_map::{self, TileId};
 use crate::{fonts, theme};
 
 /// The height of a list row.
@@ -123,6 +124,8 @@ pub struct Detail {
     /// Label and value pairs.
     pub fields: Vec<(String, String)>,
     pub sections: Vec<DetailSection>,
+    /// A point to show on a map, in decimal degrees: a place's coordinates.
+    pub map: Option<(f64, f64)>,
 }
 
 /// A missing-thumbnail job: run on a background thread, it gives the thumbnails it made.
@@ -720,6 +723,13 @@ pub struct ListView {
     grid_columns: usize,
     /// Counts the loads, so that a late thumbnail job does not touch newer rows.
     generation: usize,
+    /// The zoom of the place's map.
+    pub map_zoom: u8,
+    /// The map tiles at hand, and those asked for.
+    map_tiles: HashMap<TileId, PathBuf>,
+    map_asked: HashSet<TileId>,
+    /// Where the map tiles are kept: `osm_map::default_cache()`; a test puts its own.
+    pub map_cache: PathBuf,
 }
 
 impl EventEmitter<ListEvent> for ListView {}
@@ -766,6 +776,10 @@ impl ListView {
             rules_dirty: false,
             grid_columns: 4,
             generation: 0,
+            map_zoom: osm_map::ZOOM,
+            map_tiles: HashMap::new(),
+            map_asked: HashSet::new(),
+            map_cache: osm_map::default_cache(),
         }
     }
 
@@ -860,6 +874,161 @@ impl ListView {
             });
         })
         .detach();
+    }
+
+    /// The map tiles of the selected place: those not at hand are fetched on a background thread, one at a time, then drawn.
+    fn ensure_tiles(&mut self, cx: &mut Context<Self>) {
+        let Some((lat, long)) = self.detail.as_ref().and_then(|d| d.map) else {
+            return;
+        };
+        let missing: Vec<TileId> =
+            osm_map::tiles(lat, long, self.map_zoom, osm_map::WIDTH, osm_map::HEIGHT)
+                .into_iter()
+                .map(|p| p.id)
+                .filter(|id| !self.map_tiles.contains_key(id) && self.map_asked.insert(*id))
+                .collect();
+        if missing.is_empty() {
+            return;
+        }
+        let cache = self.map_cache.clone();
+        let task = cx.background_executor().spawn(async move {
+            missing
+                .into_iter()
+                .filter_map(|id| osm_map::fetch(&cache, id).map(|path| (id, path)))
+                .collect::<Vec<_>>()
+        });
+        cx.spawn(async move |this, cx| {
+            let found = task.await;
+            if found.is_empty() {
+                return;
+            }
+            let _ = this.update(cx, |this, cx| {
+                this.map_tiles.extend(found);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Whether a map tile is at hand, to draw.
+    pub fn has_tile(&self, id: TileId) -> bool {
+        self.map_tiles.contains_key(&id)
+    }
+
+    fn render_map(&self, lat: f64, long: f64, title: &str, cx: &mut Context<Self>) -> AnyElement {
+        let zoom = self.map_zoom;
+        let tiles = osm_map::tiles(lat, long, zoom, osm_map::WIDTH, osm_map::HEIGHT);
+        let button = |id: &'static str, label: &'static str, help: String, step: i8| {
+            div()
+                .id(id)
+                .debug_selector(move || id.to_owned())
+                .role(Role::Button)
+                .aria_label(help)
+                .w(px(24.))
+                .h(px(24.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded_sm()
+                .bg(rgb(theme::PANEL))
+                .border_1()
+                .border_color(rgb(theme::LINE))
+                .text_size(px(14.))
+                .text_color(rgb(theme::INK))
+                .cursor_pointer()
+                .hover(|d| d.bg(rgb(theme::LINE)))
+                .child(label)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.map_zoom = this
+                        .map_zoom
+                        .saturating_add_signed(step)
+                        .clamp(osm_map::MIN_ZOOM, osm_map::MAX_ZOOM);
+                    cx.notify();
+                }))
+        };
+        let marker = 14.;
+        let link = osm_map::osm_url(lat, long, zoom);
+        div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(
+                div()
+                    .id("place-map")
+                    .role(Role::Image)
+                    .aria_label(tr("Map of %s").replace("%s", title))
+                    .relative()
+                    .w(px(osm_map::WIDTH as f32))
+                    .h(px(osm_map::HEIGHT as f32))
+                    .flex_none()
+                    .overflow_hidden()
+                    .rounded_md()
+                    .border_1()
+                    .border_color(rgb(theme::LINE))
+                    .bg(rgb(0xece8df))
+                    .children(tiles.into_iter().filter_map(|t| {
+                        let path = self.map_tiles.get(&t.id)?;
+                        Some(
+                            img(path.clone())
+                                .absolute()
+                                .left(px(t.left as f32))
+                                .top(px(t.top as f32))
+                                .w(px(osm_map::TILE as f32))
+                                .h(px(osm_map::TILE as f32)),
+                        )
+                    }))
+                    .child(
+                        div()
+                            .absolute()
+                            .left(px(((osm_map::WIDTH - marker) / 2.) as f32))
+                            .top(px(((osm_map::HEIGHT - marker) / 2.) as f32))
+                            .w(px(marker as f32))
+                            .h(px(marker as f32))
+                            .rounded_full()
+                            .bg(rgb(0xd1432f))
+                            .border_2()
+                            .border_color(rgb(0xffffff)),
+                    )
+                    .child(
+                        div()
+                            .absolute()
+                            .top(px(6.))
+                            .right(px(6.))
+                            .flex()
+                            .flex_col()
+                            .gap_1()
+                            .child(button("place-map-zoom-in", "+", tr("Zoom in"), 1))
+                            .child(button("place-map-zoom-out", "−", tr("Zoom out"), -1)),
+                    )
+                    .child(
+                        div()
+                            .id("place-map-attribution")
+                            .debug_selector(|| "place-map-attribution".to_owned())
+                            .absolute()
+                            .bottom_0()
+                            .right_0()
+                            .px_1()
+                            .bg(gpui::rgba(0xffffffcc))
+                            .text_size(px(10.))
+                            .text_color(rgb(theme::INK))
+                            .cursor_pointer()
+                            .child(tr(osm_map::ATTRIBUTION))
+                            .on_click(|_, _, cx| cx.open_url(osm_map::COPYRIGHT_URL)),
+                    ),
+            )
+            .child(
+                div()
+                    .id("place-map-open")
+                    .debug_selector(|| "place-map-open".to_owned())
+                    .role(Role::Link)
+                    .text_size(px(12.))
+                    .text_color(rgb(theme::ACCENT))
+                    .cursor_pointer()
+                    .hover(|d| d.underline())
+                    .child(tr("Open in OpenStreetMap"))
+                    .on_click(move |_, _, cx| cx.open_url(&link)),
+            )
+            .into_any_element()
     }
 
     /// Forget the rows: the tree was closed.
@@ -1683,6 +1852,9 @@ impl ListView {
                     ),
             );
         }
+        if let Some((lat, long)) = detail.map {
+            panel = panel.child(self.render_map(lat, long, &detail.title, cx));
+        }
         for (s, section) in detail.sections.iter().enumerate() {
             let title = match section.count {
                 Some(n) => format!("{} · {n}", section.title),
@@ -1769,6 +1941,7 @@ fn cell(width: Option<f32>) -> gpui::Div {
 
 impl Render for ListView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.ensure_tiles(cx);
         let empty = self.loaded && self.state.rows.is_empty();
         let body = if empty {
             let state = self.model.empty();

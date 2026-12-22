@@ -262,6 +262,7 @@ impl SourceList {
         });
         sections.extend(list_view::note_section(db, &source.note_list));
         Some(Detail {
+            map: None,
             kind: gramps("Source"),
             id: source.get_gramps_id().cloned().unwrap_or_default(),
             title: title_text(&source),
@@ -298,6 +299,7 @@ impl SourceList {
         sections.push(list_view::backlink_section(db, tr("Used by"), handle, None));
         sections.extend(list_view::note_section(db, &citation.note_list));
         Some(Detail {
+            map: None,
             kind: gramps("Citation"),
             id: citation.get_gramps_id().cloned().unwrap_or_default(),
             title: if citation.page.is_empty() {
@@ -335,6 +337,7 @@ impl SourceList {
         )];
         sections.extend(list_view::note_section(db, &repo.note_list));
         Some(Detail {
+            map: None,
             kind: gramps("Repository"),
             id: repo.get_gramps_id().cloned().unwrap_or_default(),
             title: repo.name.clone(),

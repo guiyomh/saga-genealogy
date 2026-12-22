@@ -37,6 +37,7 @@ pub mod merge_view;
 pub mod name_form;
 pub mod note_editor;
 pub mod note_list;
+pub mod osm_map;
 pub mod pedigree;
 pub mod person_editor;
 pub mod place_list;

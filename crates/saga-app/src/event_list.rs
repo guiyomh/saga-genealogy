@@ -362,6 +362,7 @@ impl ListModel for EventList {
         sections.extend(list_view::citation_section(db, &event.citation_list));
         sections.extend(list_view::note_section(db, &event.note_list));
         Some(Detail {
+            map: None,
             kind: gramps("Event"),
             id: event.get_gramps_id().cloned().unwrap_or_default(),
             title: event.r#type.to_string(),

@@ -318,6 +318,7 @@ impl ListModel for PlaceList {
                 ),
             ));
         }
+        let map = crate::osm_map::decimal(&place.lat, &place.long);
         let mut sections = Vec::new();
         if !enclosed.is_empty() {
             sections.push(DetailSection {
@@ -348,6 +349,7 @@ impl ListModel for PlaceList {
         sections.extend(list_view::citation_section(db, &place.citation_list));
         sections.extend(list_view::note_section(db, &place.note_list));
         Some(Detail {
+            map,
             kind: gramps("Place"),
             id: place.get_gramps_id().cloned().unwrap_or_default(),
             title: place.name.get_value().to_owned(),
