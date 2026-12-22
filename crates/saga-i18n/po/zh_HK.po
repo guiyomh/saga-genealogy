@@ -8412,6 +8412,11 @@ msgstr "合併來源"
 msgid "Could not create %s"
 msgstr "無法建立 %s"
 
+#: ../gramps/gen/plug/docgen/treedoc.py:67
+#: ../gramps/plugins/tool/finddupes.py:61
+msgid "Medium"
+msgstr "中等的"
+
 #: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
 #: ../gramps/gui/editors/editcitation.py:239
 #: ../gramps/plugins/graph/gvfamilylines.py:321
@@ -9547,6 +9552,57 @@ msgstr "中文（繁體）"
 msgid "Media Object"
 msgstr "媒體物件"
 
+#: ../gramps/gui/editors/displaytabs/backreflist.py:60
+#: ../gramps/gui/editors/displaytabs/citationembedlist.py:87
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:91
+#: ../gramps/gui/editors/displaytabs/personrefembedlist.py:66
+#: ../gramps/gui/editors/displaytabs/placerefembedlist.py:59
+#: ../gramps/gui/editors/displaytabs/repoembedlist.py:66
+#: ../gramps/gui/editors/editfamily.py:137
+#: ../gramps/gui/editors/filtereditor.py:1091
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:113
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:120
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:111
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:132
+#: ../gramps/gui/filters/sidebar/_mediasidebarfilter.py:94
+#: ../gramps/gui/filters/sidebar/_notesidebarfilter.py:102
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:160
+#: ../gramps/gui/filters/sidebar/_placesidebarfilter.py:115
+#: ../gramps/gui/filters/sidebar/_reposidebarfilter.py:111
+#: ../gramps/gui/filters/sidebar/_sourcesidebarfilter.py:93
+#: ../gramps/gui/merge/mergeperson.py:193
+#: ../gramps/gui/plug/_guioptions.py:1190
+#: ../gramps/gui/plug/_guioptions.py:1373
+#: ../gramps/gui/selectors/selectcitation.py:73
+#: ../gramps/gui/selectors/selectevent.py:71
+#: ../gramps/gui/selectors/selectfamily.py:66
+#: ../gramps/gui/selectors/selectnote.py:71
+#: ../gramps/gui/selectors/selectobject.py:80
+#: ../gramps/gui/selectors/selectperson.py:106
+#: ../gramps/gui/selectors/selectplace.py:68
+#: ../gramps/gui/selectors/selectrepository.py:67
+#: ../gramps/gui/selectors/selectsource.py:69
+#: ../gramps/gui/views/bookmarks.py:298
+#: ../gramps/gui/views/navigationview.py:350
+#: ../gramps/plugins/gramplet/locations.py:91
+#: ../gramps/plugins/lib/libpersonview.py:100
+#: ../gramps/plugins/lib/libplaceview.py:86
+#: ../gramps/plugins/tool/eventcmp.py:259
+#: ../gramps/plugins/tool/notrelated.py:130
+#: ../gramps/plugins/tool/patchnames.py:456
+#: ../gramps/plugins/tool/removeunused.py:216
+#: ../gramps/plugins/tool/sortevents.py:61 ../gramps/plugins/tool/verify.py:812
+#: ../gramps/plugins/view/citationlistview.py:100
+#: ../gramps/plugins/view/citationtreeview.py:96
+#: ../gramps/plugins/view/eventview.py:81
+#: ../gramps/plugins/view/familyview.py:81
+#: ../gramps/plugins/view/mediaview.py:100
+#: ../gramps/plugins/view/noteview.py:83 ../gramps/plugins/view/relview.py:747
+#: ../gramps/plugins/view/repoview.py:86
+#: ../gramps/plugins/view/sourceview.py:84
+msgid "ID"
+msgstr "編號"
+
 #: ../gramps/gui/editors/displaytabs/surnametab.py:82
 #: ../gramps/plugins/lib/libgedcom.py:754
 msgid "Origin"
@@ -9569,6 +9625,15 @@ msgstr ""
 "您沒有在目錄%s下編輯的權力\n"
 "\n"
 "請另選目錄或者修正權限."
+
+#: ../gramps/gui/plug/report/_reportdialog.py:713
+#: ../gramps/gui/plug/tool.py:156 ../gramps/plugins/tool/relcalc.py:160
+msgid "Active person has not been set"
+msgstr "啟用人員還未被設定"
+
+#: ../gramps/gui/plug/tool.py:158 ../gramps/plugins/tool/relcalc.py:162
+msgid "You must select an active person for this tool to work properly."
+msgstr "您必須選擇一個啟用的人保證這個工具正常工作."
 
 #: ../gramps/plugins/db/bsddb/bsddb.gpr.py:26
 msgid "BSDDB"
@@ -10554,6 +10619,18 @@ msgstr "您的GEDCOM 檔案已經損壞，檔案使用UTF16編碼，但是丟失
 msgid "Your GEDCOM file is empty."
 msgstr "您的 GEDCOM 檔案為空。"
 
+#: ../gramps/plugins/quickview/all_relations.py:83
+#: ../gramps/plugins/tool/relcalc.py:208
+#, python-format
+msgid "%(person)s and %(active_person)s are the same person."
+msgstr "%(person)s 和 %(active_person)s 是同一個人。"
+
+#: ../gramps/plugins/quickview/all_relations.py:94
+#: ../gramps/plugins/tool/relcalc.py:221
+#, python-format
+msgid "%(person)s is the %(relationship)s of %(active_person)s."
+msgstr "%(person)s 是 %(active_person)s 的 %(relationship)s ."
+
 #: ../gramps/plugins/rel/relplugins.gpr.py:34
 msgid "Catalan Relationship Calculator"
 msgstr "加泰隆尼亞人親屬關係計算器"
@@ -10683,3 +10760,192 @@ msgstr "計算兩名成員之間的關係"
 #: ../gramps/plugins/rel/relplugins.gpr.py:582
 msgid "Ukrainian Relationship Calculator"
 msgstr "烏克蘭人親屬關係計算器"
+
+#: ../gramps/plugins/tool/check.py:259
+#: ../gramps/plugins/tool/rebuildrefmap.py:78
+#: ../gramps/plugins/tool/rebuildrefmap.py:81
+msgid "Rebuilding reference maps..."
+msgstr "重建參照地圖..."
+
+#: ../gramps/plugins/tool/check.py:3145
+#: ../gramps/plugins/tool/rebuildrefmap.py:90
+#: ../gramps/plugins/tool/rebuildrefmap.py:94
+msgid "All reference maps have been rebuilt."
+msgstr "所有的參照地圖已經被重建。"
+
+#: ../gramps/plugins/tool/finddupes.py:66
+#, fuzzy
+msgctxt "manual"
+msgid "Find_Possible_Duplicate_People"
+msgstr "尋找可能重複的人..."
+
+#: ../gramps/plugins/tool/finddupes.py:126
+#: ../gramps/plugins/tool/tools.gpr.py:171
+msgid "Find Possible Duplicate People"
+msgstr "尋找可能重複的人"
+
+#: ../gramps/plugins/tool/finddupes.py:146
+msgid "Find Duplicates tool"
+msgstr "尋找重複資料工具"
+
+#: ../gramps/plugins/tool/finddupes.py:146
+#: ../gramps/plugins/tool/mergecitations.py:169
+#: ../gramps/plugins/tool/verify.py:479
+msgid "Tool settings"
+msgstr "工具設定"
+
+#: ../gramps/plugins/tool/finddupes.py:180
+msgid "No matches found"
+msgstr "未找到匹配"
+
+#: ../gramps/plugins/tool/finddupes.py:181
+msgid "No potential duplicate people were found"
+msgstr "無潛在重複的人員被找到"
+
+#: ../gramps/plugins/tool/finddupes.py:199
+msgid "Find Duplicates"
+msgstr "尋找重複資訊"
+
+#: ../gramps/plugins/tool/finddupes.py:199
+msgid "Looking for duplicate people"
+msgstr "尋找複製的人員"
+
+#: ../gramps/plugins/tool/finddupes.py:209
+msgid "Pass 1: Building preliminary lists"
+msgstr "第一步: 建立基礎列表"
+
+#: ../gramps/plugins/tool/finddupes.py:226
+msgid "Pass 2: Calculating potential matches"
+msgstr "第二步:計算潛在匹配"
+
+#: ../gramps/plugins/tool/finddupes.py:557
+msgid "Potential Merges"
+msgstr "潛在合併"
+
+#: ../gramps/plugins/tool/finddupes.py:576
+msgid "Rating"
+msgstr "分級"
+
+#: ../gramps/plugins/tool/finddupes.py:577
+msgid "First Person"
+msgstr "第一人"
+
+#: ../gramps/plugins/tool/finddupes.py:578
+msgid "Second Person"
+msgstr "第二人"
+
+#: ../gramps/plugins/tool/finddupes.py:587
+msgid "Merge candidates"
+msgstr "合併候選人"
+
+#: ../gramps/plugins/tool/finddupes.py:587
+#, fuzzy
+msgid "Merge persons"
+msgstr "合併成員"
+
+#: ../gramps/plugins/tool/mergecitations.py:76
+msgid "Match on Page/Volume, Date and Confidence"
+msgstr ""
+
+#: ../gramps/plugins/tool/mergecitations.py:77
+msgid "Ignore Date"
+msgstr "忽略日期"
+
+#: ../gramps/plugins/tool/mergecitations.py:78
+msgid "Ignore Confidence"
+msgstr "忽略可信度"
+
+#: ../gramps/plugins/tool/mergecitations.py:79
+msgid "Ignore Date and Confidence"
+msgstr "忽略日期及可信度"
+
+#: ../gramps/plugins/tool/mergecitations.py:83
+#, fuzzy
+msgctxt "manual"
+msgid "Merge_citations"
+msgstr "合併引用"
+
+#: ../gramps/plugins/tool/mergecitations.py:135
+#, fuzzy
+msgid ""
+"Notes, media objects and data-items of matching citations will be combined."
+msgstr "兩個源的註釋，媒體物件，資料項目和文庫參考都將被合併"
+
+#: ../gramps/plugins/tool/mergecitations.py:169
+msgid "Merge citations tool"
+msgstr "合併引用工具"
+
+#: ../gramps/plugins/tool/mergecitations.py:190
+#, fuzzy
+msgid "Checking Sources"
+msgstr "合併來源"
+
+#: ../gramps/plugins/tool/mergecitations.py:192
+#, fuzzy
+msgid "Looking for citation fields"
+msgstr "尋找地點域"
+
+#: ../gramps/plugins/tool/mergecitations.py:245
+#, fuzzy
+msgid "Number of merges done"
+msgstr "成員數"
+
+#: ../gramps/plugins/tool/mergecitations.py:248
+#, python-brace-format
+msgid "{number_of} citation merged"
+msgid_plural "{number_of} citations merged"
+msgstr[0] ""
+
+#: ../gramps/plugins/tool/rebuildrefmap.py:89
+msgid "Reference maps rebuilt"
+msgstr "參照地圖已重建"
+
+#: ../gramps/plugins/tool/relcalc.py:67 ../gramps/plugins/tool/tools.gpr.py:370
+msgid "Relationship Calculator"
+msgstr "關係計算器"
+
+#: ../gramps/plugins/tool/relcalc.py:109
+#, python-format
+msgid "Relationship calculator: %(person_name)s"
+msgstr "「%(person_name)s」的血緣關係計算器"
+
+#: ../gramps/plugins/tool/relcalc.py:117
+#, python-format
+msgid "Relationship to %(person_name)s"
+msgstr "與 %(person_name)s 的關係"
+
+#: ../gramps/plugins/tool/relcalc.py:181
+msgid "Relationship Calculator tool"
+msgstr "關係計算工具"
+
+#: ../gramps/plugins/tool/relcalc.py:214
+#, python-format
+msgid "%(person)s and %(active_person)s are not related."
+msgstr "「%(person)s」和「%(active_person)s」無直接血緣關係。"
+
+#: ../gramps/plugins/tool/relcalc.py:233
+#, python-format
+msgid "Their common ancestor is %s."
+msgstr "共同的先輩是「%s」。"
+
+#: ../gramps/plugins/tool/relcalc.py:240
+#, python-format
+msgid "Their common ancestors are %(ancestor1)s and %(ancestor2)s."
+msgstr "他們共同的先輩是「%(ancestor1)s」和「%(ancestor2)s」。"
+
+#: ../gramps/plugins/tool/relcalc.py:244
+msgid "Their common ancestors are: "
+msgstr "共同的先輩是: "
+
+#: ../gramps/plugins/tool/removeunused.py:71
+msgid "Unused Objects"
+msgstr "未用的物件"
+
+#: ../gramps/plugins/tool/removeunused.py:204
+#: ../gramps/plugins/tool/verify.py:790
+msgid "Mark"
+msgstr "標記"
+
+#: ../gramps/plugins/tool/removeunused.py:328
+msgid "Remove unused objects"
+msgstr "移除未用物件"

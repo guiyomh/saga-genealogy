@@ -5491,6 +5491,7 @@ dependencies = [
  "icu_collator",
  "icu_locale_core",
  "icu_normalizer",
+ "indexmap",
  "regex",
  "saga-date",
  "saga-db",

@@ -8362,6 +8362,11 @@ msgstr "Flett sammen kilder"
 msgid "Could not create %s"
 msgstr "Kunne ikke lage %s"
 
+#: ../gramps/gen/plug/docgen/treedoc.py:67
+#: ../gramps/plugins/tool/finddupes.py:61
+msgid "Medium"
+msgstr "Medium"
+
 #: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
 #: ../gramps/gui/editors/editcitation.py:239
 #: ../gramps/plugins/graph/gvfamilylines.py:321
@@ -9444,6 +9449,57 @@ msgstr "Kinesisk (tradisjonelt)"
 msgid "Media Object"
 msgstr "Medieobjekt"
 
+#: ../gramps/gui/editors/displaytabs/backreflist.py:60
+#: ../gramps/gui/editors/displaytabs/citationembedlist.py:87
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:91
+#: ../gramps/gui/editors/displaytabs/personrefembedlist.py:66
+#: ../gramps/gui/editors/displaytabs/placerefembedlist.py:59
+#: ../gramps/gui/editors/displaytabs/repoembedlist.py:66
+#: ../gramps/gui/editors/editfamily.py:137
+#: ../gramps/gui/editors/filtereditor.py:1091
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:113
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:120
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:111
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:132
+#: ../gramps/gui/filters/sidebar/_mediasidebarfilter.py:94
+#: ../gramps/gui/filters/sidebar/_notesidebarfilter.py:102
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:160
+#: ../gramps/gui/filters/sidebar/_placesidebarfilter.py:115
+#: ../gramps/gui/filters/sidebar/_reposidebarfilter.py:111
+#: ../gramps/gui/filters/sidebar/_sourcesidebarfilter.py:93
+#: ../gramps/gui/merge/mergeperson.py:193
+#: ../gramps/gui/plug/_guioptions.py:1190
+#: ../gramps/gui/plug/_guioptions.py:1373
+#: ../gramps/gui/selectors/selectcitation.py:73
+#: ../gramps/gui/selectors/selectevent.py:71
+#: ../gramps/gui/selectors/selectfamily.py:66
+#: ../gramps/gui/selectors/selectnote.py:71
+#: ../gramps/gui/selectors/selectobject.py:80
+#: ../gramps/gui/selectors/selectperson.py:106
+#: ../gramps/gui/selectors/selectplace.py:68
+#: ../gramps/gui/selectors/selectrepository.py:67
+#: ../gramps/gui/selectors/selectsource.py:69
+#: ../gramps/gui/views/bookmarks.py:298
+#: ../gramps/gui/views/navigationview.py:350
+#: ../gramps/plugins/gramplet/locations.py:91
+#: ../gramps/plugins/lib/libpersonview.py:100
+#: ../gramps/plugins/lib/libplaceview.py:86
+#: ../gramps/plugins/tool/eventcmp.py:259
+#: ../gramps/plugins/tool/notrelated.py:130
+#: ../gramps/plugins/tool/patchnames.py:456
+#: ../gramps/plugins/tool/removeunused.py:216
+#: ../gramps/plugins/tool/sortevents.py:61 ../gramps/plugins/tool/verify.py:812
+#: ../gramps/plugins/view/citationlistview.py:100
+#: ../gramps/plugins/view/citationtreeview.py:96
+#: ../gramps/plugins/view/eventview.py:81
+#: ../gramps/plugins/view/familyview.py:81
+#: ../gramps/plugins/view/mediaview.py:100
+#: ../gramps/plugins/view/noteview.py:83 ../gramps/plugins/view/relview.py:747
+#: ../gramps/plugins/view/repoview.py:86
+#: ../gramps/plugins/view/sourceview.py:84
+msgid "ID"
+msgstr "ID"
+
 #: ../gramps/gui/editors/displaytabs/surnametab.py:82
 #: ../gramps/plugins/lib/libgedcom.py:754
 msgid "Origin"
@@ -9465,6 +9521,16 @@ msgstr ""
 "Det finnes ingen mappe %s.\n"
 "\n"
 "Velg en annen mappe eller opprett den."
+
+#: ../gramps/gui/plug/report/_reportdialog.py:713
+#: ../gramps/gui/plug/tool.py:156 ../gramps/plugins/tool/relcalc.py:160
+msgid "Active person has not been set"
+msgstr "Aktiv person er ikke valgt"
+
+#: ../gramps/gui/plug/tool.py:158 ../gramps/plugins/tool/relcalc.py:162
+msgid "You must select an active person for this tool to work properly."
+msgstr ""
+"Du må velge en aktiv person for at dette verktøyet skal fungere ordentlig."
 
 #: ../gramps/plugins/db/bsddb/bsddb.gpr.py:26
 msgid "BSDDB"
@@ -10440,6 +10506,18 @@ msgstr ""
 msgid "Your GEDCOM file is empty."
 msgstr "GEDCOM-filen din er tom."
 
+#: ../gramps/plugins/quickview/all_relations.py:83
+#: ../gramps/plugins/tool/relcalc.py:208
+#, python-format
+msgid "%(person)s and %(active_person)s are the same person."
+msgstr "%(person)s og %(active_person)s er samme person."
+
+#: ../gramps/plugins/quickview/all_relations.py:94
+#: ../gramps/plugins/tool/relcalc.py:221
+#, python-format
+msgid "%(person)s is the %(relationship)s of %(active_person)s."
+msgstr "%(person)s er %(relationship)s av %(active_person)s."
+
 #: ../gramps/plugins/rel/relplugins.gpr.py:34
 msgid "Catalan Relationship Calculator"
 msgstr "Katalansk relasjonsberegning"
@@ -10560,3 +10638,188 @@ msgstr "Beregner relasjonen mellom personer"
 #: ../gramps/plugins/rel/relplugins.gpr.py:582
 msgid "Ukrainian Relationship Calculator"
 msgstr "Ukrainsk relasjonsberegning"
+
+#: ../gramps/plugins/tool/check.py:259
+#: ../gramps/plugins/tool/rebuildrefmap.py:78
+#: ../gramps/plugins/tool/rebuildrefmap.py:81
+msgid "Rebuilding reference maps..."
+msgstr "Gjenoppbygger referansekart..."
+
+#: ../gramps/plugins/tool/check.py:3145
+#: ../gramps/plugins/tool/rebuildrefmap.py:90
+#: ../gramps/plugins/tool/rebuildrefmap.py:94
+msgid "All reference maps have been rebuilt."
+msgstr "Alle referansekart er gjenoppbygget."
+
+#: ../gramps/plugins/tool/finddupes.py:66
+msgctxt "manual"
+msgid "Find_Possible_Duplicate_People"
+msgstr "Find_Possible_Duplicate_People"
+
+#: ../gramps/plugins/tool/finddupes.py:126
+#: ../gramps/plugins/tool/tools.gpr.py:171
+msgid "Find Possible Duplicate People"
+msgstr "Finn mulige dupliserte personer"
+
+#: ../gramps/plugins/tool/finddupes.py:146
+msgid "Find Duplicates tool"
+msgstr "Verktøy for å finne duplikater"
+
+#: ../gramps/plugins/tool/finddupes.py:146
+#: ../gramps/plugins/tool/mergecitations.py:169
+#: ../gramps/plugins/tool/verify.py:479
+msgid "Tool settings"
+msgstr "Verktøyvalg"
+
+#: ../gramps/plugins/tool/finddupes.py:180
+msgid "No matches found"
+msgstr "Ingen treff funnet"
+
+#: ../gramps/plugins/tool/finddupes.py:181
+msgid "No potential duplicate people were found"
+msgstr "Ingen mulige dupliserte personer ble funnet"
+
+#: ../gramps/plugins/tool/finddupes.py:199
+msgid "Find Duplicates"
+msgstr "Finn duplikater"
+
+#: ../gramps/plugins/tool/finddupes.py:199
+msgid "Looking for duplicate people"
+msgstr "Ser etter dobbeloppførte personer"
+
+#: ../gramps/plugins/tool/finddupes.py:209
+msgid "Pass 1: Building preliminary lists"
+msgstr "Fase 1: Bygger forhåndsliste"
+
+#: ../gramps/plugins/tool/finddupes.py:226
+msgid "Pass 2: Calculating potential matches"
+msgstr "Fase 2: Beregner mulige treff"
+
+#: ../gramps/plugins/tool/finddupes.py:557
+msgid "Potential Merges"
+msgstr "Kan kanskje flettes sammen"
+
+#: ../gramps/plugins/tool/finddupes.py:576
+msgid "Rating"
+msgstr "Vurdering"
+
+#: ../gramps/plugins/tool/finddupes.py:577
+msgid "First Person"
+msgstr "Første person"
+
+#: ../gramps/plugins/tool/finddupes.py:578
+msgid "Second Person"
+msgstr "Andre person"
+
+#: ../gramps/plugins/tool/finddupes.py:587
+msgid "Merge candidates"
+msgstr "Kandidater for fletting"
+
+#: ../gramps/plugins/tool/finddupes.py:587
+msgid "Merge persons"
+msgstr "Flett sammen personer"
+
+#: ../gramps/plugins/tool/mergecitations.py:76
+msgid "Match on Page/Volume, Date and Confidence"
+msgstr "Treff på side/bind, dato og troverdighetsnivå"
+
+#: ../gramps/plugins/tool/mergecitations.py:77
+msgid "Ignore Date"
+msgstr "Ignorer dato"
+
+#: ../gramps/plugins/tool/mergecitations.py:78
+msgid "Ignore Confidence"
+msgstr "Ignorer troverdighet"
+
+#: ../gramps/plugins/tool/mergecitations.py:79
+msgid "Ignore Date and Confidence"
+msgstr "Ignorer dato og troverdighet"
+
+#: ../gramps/plugins/tool/mergecitations.py:83
+msgctxt "manual"
+msgid "Merge_citations"
+msgstr "Merge_citations"
+
+#: ../gramps/plugins/tool/mergecitations.py:135
+msgid ""
+"Notes, media objects and data-items of matching citations will be combined."
+msgstr ""
+"Notater, medieobjekter og dataelementer fra matchende siteringer vil bli "
+"kombinert."
+
+#: ../gramps/plugins/tool/mergecitations.py:169
+msgid "Merge citations tool"
+msgstr "Verktøy for fletting av siteringer"
+
+#: ../gramps/plugins/tool/mergecitations.py:190
+msgid "Checking Sources"
+msgstr "Kontrollerer kilder"
+
+#: ../gramps/plugins/tool/mergecitations.py:192
+msgid "Looking for citation fields"
+msgstr "Ser etter siteringsfelt"
+
+#: ../gramps/plugins/tool/mergecitations.py:245
+msgid "Number of merges done"
+msgstr "Antall utførte flettinger"
+
+#: ../gramps/plugins/tool/mergecitations.py:248
+#, python-brace-format
+msgid "{number_of} citation merged"
+msgid_plural "{number_of} citations merged"
+msgstr[0] "{number_of} sitering flettet"
+msgstr[1] "{number_of} siteringer flettet"
+
+#: ../gramps/plugins/tool/rebuildrefmap.py:89
+msgid "Reference maps rebuilt"
+msgstr "Henvisningskart gjenoppbygd"
+
+#: ../gramps/plugins/tool/relcalc.py:67 ../gramps/plugins/tool/tools.gpr.py:370
+msgid "Relationship Calculator"
+msgstr "Relasjonsberegning"
+
+#: ../gramps/plugins/tool/relcalc.py:109
+#, python-format
+msgid "Relationship calculator: %(person_name)s"
+msgstr "Relasjonsberegning: %(person_name)s"
+
+#: ../gramps/plugins/tool/relcalc.py:117
+#, python-format
+msgid "Relationship to %(person_name)s"
+msgstr "Slektskap til %(person_name)s"
+
+#: ../gramps/plugins/tool/relcalc.py:181
+msgid "Relationship Calculator tool"
+msgstr "Verktøy for relasjonsberegning"
+
+#: ../gramps/plugins/tool/relcalc.py:214
+#, python-format
+msgid "%(person)s and %(active_person)s are not related."
+msgstr "%(person)s og %(active_person)s er ikke i slekt."
+
+#: ../gramps/plugins/tool/relcalc.py:233
+#, python-format
+msgid "Their common ancestor is %s."
+msgstr "Deres felles ane er %s."
+
+#: ../gramps/plugins/tool/relcalc.py:240
+#, python-format
+msgid "Their common ancestors are %(ancestor1)s and %(ancestor2)s."
+msgstr "Deres felles aner er %(ancestor1)s og %(ancestor2)s."
+
+#: ../gramps/plugins/tool/relcalc.py:244
+msgid "Their common ancestors are: "
+msgstr "Deres felles aner er: "
+
+#: ../gramps/plugins/tool/removeunused.py:71
+msgid "Unused Objects"
+msgstr "Ubrukte objekter"
+
+#: ../gramps/plugins/tool/removeunused.py:204
+#: ../gramps/plugins/tool/verify.py:790
+msgid "Mark"
+msgstr "Markere"
+
+#: ../gramps/plugins/tool/removeunused.py:328
+msgid "Remove unused objects"
+msgstr "Fjern ubrukte objekter"

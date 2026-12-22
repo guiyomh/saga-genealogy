@@ -1,6 +1,6 @@
 # Stage 6: end, merges and tools
 
-Status: proposed, 2026-12-22, run with the default answers to the questions below (code in `saga-calc`, the two `saga-db` additions, `-a tool` last). Batches 1 to 3 done.
+Status: proposed, 2026-12-22, run with the default answers to the questions below (code in `saga-calc`, the two `saga-db` additions, `-a tool` last). Batches 1 to 6 done.
 
 Work plan of what remains of milestone M6 (`port/ledger.md`) after `port/plans/etape-6-calc.md`: the merges of `gramps/gen/merge/` and the tools of `gramps/plugins/tool/` that M6 lists. Stage 5's transactions and undo are on `main`, so the write side can now be ported. Done when every unit below is `verified`, or carries a recorded reason, and `just check` passes.
 

@@ -26,6 +26,7 @@ pub mod sort;
 pub mod soundex;
 pub mod string;
 pub mod symbols;
+pub mod tool;
 pub mod unittest;
 pub mod utils_config;
 pub mod utils_db;
