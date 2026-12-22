@@ -924,6 +924,7 @@ pub fn chart(
                 lines: b.text.clone(),
                 label,
                 slot: b.level.get(LVL_Y).copied().unwrap_or(0) as f32,
+                image: None,
             }
         })
         .collect();
@@ -960,11 +961,12 @@ pub fn chart(
     }
 }
 
-/// `AncestorTree(database, options, user)` then `begin_report`, and the chart Saga draws: the report's locale (`trans`), its date and name formats, its database behind the privacy and living proxies, the canvas and the chart. `name_formats` are the tree's own name formats. Gramps also puts the database behind a `CacheProxyDb`, which changes nothing it reads.
+/// `AncestorTree(database, options, user)` then `begin_report`, and the chart Saga draws: the report's locale (`trans`), its date and name formats, its database behind the privacy and living proxies, the canvas and the chart. `name_formats` are the tree's own name formats, `image_of` reads a media file for the portraits. Gramps also puts the database behind a `CacheProxyDb`, which changes nothing it reads.
 pub fn run(
     database: &dyn ReadDb,
     menu: &Menu,
     name_formats: &[saga_calc::display_name::NameFormat],
+    image_of: &dyn Fn(&str) -> Option<saga_chart::scene::Image>,
 ) -> Result<(Canvas, TreeChart), ReportError> {
     let trans = value_of(menu, "trans").py_str();
     let name_format = saga_calc::config::config()
@@ -985,7 +987,14 @@ pub fn run(
         let locale = base.locale.as_ref().expect("set above");
         let canvas = make_canvas(db, menu, locale)?;
         let direction = crate::drawreport::chartstyle::direction_of(menu, Direction::Right);
-        let chart = chart(&canvas, db, menu, direction);
+        let mut chart = chart(&canvas, db, menu, direction);
+        crate::drawreport::chartstyle::add_portraits(
+            &mut chart,
+            canvas.boxes.iter().map(|b| b.handle.as_deref()),
+            db,
+            menu,
+            image_of,
+        );
         Ok((canvas, chart))
     })
 }

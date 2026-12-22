@@ -203,7 +203,7 @@ fn base64(data: &[u8]) -> String {
     out
 }
 
-fn write_item(out: &mut String, item: &Item, options: SvgOptions, depth: usize) {
+fn write_item(out: &mut String, item: &Item, options: SvgOptions, depth: usize, clips: &mut usize) {
     let indent = "  ".repeat(depth);
     match item {
         Item::Path { path, fill, stroke } => {
@@ -227,6 +227,20 @@ fn write_item(out: &mut String, item: &Item, options: SvgOptions, depth: usize) 
                 base64(&image.data)
             );
         }
+        Item::Clip { clip, items } => {
+            *clips += 1;
+            let n = *clips;
+            let _ = writeln!(
+                out,
+                "{indent}<clipPath id=\"item-clip{n}\"><path d=\"{}\"/></clipPath>",
+                path_data(clip)
+            );
+            let _ = writeln!(out, "{indent}<g clip-path=\"url(#item-clip{n})\">");
+            for i in items {
+                write_item(out, i, options, depth + 1, clips);
+            }
+            let _ = writeln!(out, "{indent}</g>");
+        }
         Item::Group { id, rotate, items } => {
             let mut attrs = String::new();
             if let Some(id) = id {
@@ -243,7 +257,7 @@ fn write_item(out: &mut String, item: &Item, options: SvgOptions, depth: usize) 
             }
             let _ = writeln!(out, "{indent}<g{attrs}>");
             for i in items {
-                write_item(out, i, options, depth + 1);
+                write_item(out, i, options, depth + 1, clips);
             }
             let _ = writeln!(out, "{indent}</g>");
         }
@@ -290,6 +304,7 @@ pub fn write(page: &Page, options: SvgOptions) -> String {
         }
         out.push_str("  </defs>\n");
     }
+    let mut item_clips = 0;
     for (i, layer) in page.layers.iter().enumerate() {
         let clip = if layer.clip.is_some() {
             format!(" clip-path=\"url(#clip{i})\"")
@@ -303,7 +318,7 @@ pub fn write(page: &Page, options: SvgOptions) -> String {
             transform_attr(&layer.transform)
         );
         for item in layer.items.iter() {
-            write_item(&mut out, item, options, 3);
+            write_item(&mut out, item, options, 3, &mut item_clips);
         }
         out.push_str("    </g>\n  </g>\n");
     }
@@ -322,5 +337,34 @@ mod tests {
         assert_eq!(num(1.23456), "1.235");
         assert_eq!(num(-0.0001), "0");
         assert_eq!(num(100.0), "100");
+    }
+
+    #[test]
+    fn clipped_items_get_their_own_clip_path() {
+        use crate::scene::{Path, Rect, Scene};
+        let mut scene = Scene::new(10.0, 10.0);
+        for _ in 0..2 {
+            scene.push(Item::Clip {
+                clip: Path::ellipse(Rect::new(0.0, 0.0, 4.0, 4.0)),
+                items: vec![Item::fill(
+                    Path::rect(Rect::new(0.0, 0.0, 9.0, 9.0)),
+                    crate::scene::Fill::solid(crate::scene::Color::BLACK),
+                )],
+            });
+        }
+        let pages = crate::page::place(
+            &scene,
+            crate::page::Placement::Poster {
+                margins: crate::page::Margins::uniform(0.0),
+            },
+        );
+        let svg = write(&pages[0], SvgOptions::default());
+        for n in [1, 2] {
+            assert!(
+                svg.contains(&format!("<clipPath id=\"item-clip{n}\">")),
+                "{svg}"
+            );
+            assert!(svg.contains(&format!("<g clip-path=\"url(#item-clip{n})\">")));
+        }
     }
 }

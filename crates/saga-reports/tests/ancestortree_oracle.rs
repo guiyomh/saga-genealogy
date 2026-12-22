@@ -117,7 +117,7 @@ fn ancestortree_canvas_matches_gramps() {
         for (key, value) in run["changes"].as_object().unwrap() {
             opts.menu.set_value(key, py_value(value));
         }
-        let (canvas, _chart) = match ancestortree::run(db, &opts.menu, &name_formats) {
+        let (canvas, _chart) = match ancestortree::run(db, &opts.menu, &name_formats, &|_| None) {
             Ok(result) => result,
             Err(err) => {
                 failures.push(format!("{name}: {err}"));

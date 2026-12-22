@@ -780,7 +780,7 @@ fn route_path(theme: &Theme, points: &[Point], bars: &[f32], d: Direction) -> Pa
                     .line_to(to_world(mid, vb, d))
                     .line_to(b);
             }
-            BranchShape::Curved if (va - vb).abs() > 0.01 => {
+            BranchShape::Curved | BranchShape::Organic if (va - vb).abs() > 0.01 => {
                 p.cubic_to(to_world(mid, va, d), to_world(mid, vb, d), b);
             }
             _ => {

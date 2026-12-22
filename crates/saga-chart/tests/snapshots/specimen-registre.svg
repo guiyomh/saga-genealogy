@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="146.35mm" height="96.51mm" viewBox="0 0 146.35 96.51">
+  <g>
+    <g transform="matrix(1 0 0 1 0 0)">
+      <text x="8.175" y="13.468" font-family="Inter" font-weight="600" font-size="5.644" fill="#1d2521">Saga — registre</text>
+      <g id="B1">
+        <path d="M61.175 40.901 L61.175 56.901 L23.175 56.901 L23.175 72.901 M61.175 40.901 L61.175 56.901 L61.175 56.901 L61.175 72.901" fill="none" stroke="#1d2521" stroke-width="0.3" stroke-linejoin="round"/>
+      </g>
+      <g id="B2">
+        <path d="M61.175 40.901 L61.175 56.901 L99.175 56.901 L99.175 72.901" fill="none" stroke="#1d2521" stroke-width="0.3" stroke-linejoin="round" stroke-dasharray="1.5 1"/>
+      </g>
+      <g id="B3">
+        <path d="M76.175 33.185 L92.175 33.185 L92.175 21.468 L108.175 21.468 M76.175 33.185 L92.175 33.185 L92.175 44.901 L108.175 44.901" fill="none" stroke="#1d2521" stroke-width="0.3" stroke-linejoin="round"/>
+      </g>
+      <g id="P1">
+        <path d="M46.175 25.468 L76.175 25.468 L76.175 40.901 L46.175 40.901 Z" fill="#ffffff"/>
+        <path d="M46.175 25.468 L76.175 25.468 L76.175 40.901 L46.175 40.901 Z" fill="none" stroke="#1d2521" stroke-width="0.35" stroke-linejoin="round"/>
+        <path d="M46.875 26.168 L75.475 26.168 L75.475 40.201 L46.875 40.201 Z" fill="none" stroke="#1d2521" stroke-width="0.175" stroke-linejoin="round"/>
+        <text x="52.544" y="30.773" font-family="Inter" font-weight="600" font-size="2.999" fill="#1d2521">Jean Martin</text>
+        <text x="54.569" y="34.42" font-family="Inter" font-weight="400" font-size="2.399" fill="#6b7570">1902 – 1978</text>
+        <text x="57.176" y="37.923" font-family="Inter" font-weight="400" font-size="2.399" fill="#6b7570">Nantes</text>
+      </g>
+      <g id="P2">
+        <path d="M8.175 72.901 L38.175 72.901 L38.175 88.335 L8.175 88.335 Z" fill="#ffffff"/>
+        <path d="M8.175 72.901 L38.175 72.901 L38.175 88.335 L8.175 88.335 Z" fill="none" stroke="#1d2521" stroke-width="0.35" stroke-linejoin="round"/>
+        <path d="M8.875 73.601 L37.475 73.601 L37.475 87.635 L8.875 87.635 Z" fill="none" stroke="#1d2521" stroke-width="0.175" stroke-linejoin="round"/>
+        <text x="13.965" y="78.206" font-family="Inter" font-weight="600" font-size="2.999" fill="#1d2521">Marie Martin</text>
+        <text x="16.707" y="81.854" font-family="Inter" font-weight="400" font-size="2.399" fill="#6b7570">1931 – 2010</text>
+        <text x="18.972" y="85.356" font-family="Inter" font-weight="400" font-size="2.399" fill="#6b7570">Rennes</text>
+      </g>
+      <g id="P3">
+        <path d="M46.175 72.901 L76.175 72.901 L76.175 88.335 L46.175 88.335 Z" fill="#ffffff"/>
+        <path d="M46.175 72.901 L76.175 72.901 L76.175 88.335 L46.175 88.335 Z" fill="none" stroke="#1d2521" stroke-width="0.35" stroke-linejoin="round"/>
+        <path d="M46.875 73.601 L75.475 73.601 L75.475 87.635 L46.875 87.635 Z" fill="none" stroke="#1d2521" stroke-width="0.175" stroke-linejoin="round"/>
+        <text x="52.197" y="78.206" font-family="Inter" font-weight="600" font-size="2.999" fill="#1d2521">Louis Martin</text>
+        <text x="58.428" y="81.854" font-family="Inter" font-weight="400" font-size="2.399" fill="#6b7570">1934</text>
+        <text x="53.478" y="85.356" font-family="Inter" font-weight="400" font-size="2.399" fill="#6b7570">Saint-Nazaire</text>
+      </g>
+      <g id="P4">
+        <path d="M84.175 72.901 L114.175 72.901 L114.175 88.335 L84.175 88.335 Z" fill="#ffffff"/>
+        <path d="M84.175 72.901 L114.175 72.901 L114.175 88.335 L84.175 88.335 Z" fill="none" stroke="#1d2521" stroke-width="0.35" stroke-linejoin="round"/>
+        <path d="M84.875 73.601 L113.475 73.601 L113.475 87.635 L84.875 87.635 Z" fill="none" stroke="#1d2521" stroke-width="0.175" stroke-linejoin="round"/>
+        <text x="88.713" y="79.958" font-family="Inter" font-weight="600" font-size="2.999" fill="#1d2521">Camille Martin</text>
+        <text x="92.47" y="83.605" font-family="Inter" font-weight="400" font-size="2.399" fill="#6b7570">1938 – 1939</text>
+      </g>
+      <g id="P5">
+        <path d="M108.175 13.751 L138.175 13.751 L138.175 29.185 L108.175 29.185 Z" fill="#ffffff"/>
+        <path d="M108.175 13.751 L138.175 13.751 L138.175 29.185 L108.175 29.185 Z" fill="none" stroke="#1d2521" stroke-width="0.35" stroke-linejoin="round"/>
+        <path d="M108.875 14.451 L137.475 14.451 L137.475 28.485 L108.875 28.485 Z" fill="none" stroke="#1d2521" stroke-width="0.175" stroke-linejoin="round"/>
+        <text x="113.788" y="19.056" font-family="Inter" font-weight="600" font-size="2.999" fill="#1d2521">Pierre Martin</text>
+        <text x="116.794" y="22.704" font-family="Inter" font-weight="400" font-size="2.399" fill="#6b7570">1870 – 1931</text>
+        <text x="118.985" y="26.206" font-family="Inter" font-weight="400" font-size="2.399" fill="#6b7570">Vannes</text>
+      </g>
+      <g id="P6">
+        <path d="M108.175 37.185 L138.175 37.185 L138.175 52.618 L108.175 52.618 Z" fill="#ffffff"/>
+        <path d="M108.175 37.185 L138.175 37.185 L138.175 52.618 L108.175 52.618 Z" fill="none" stroke="#1d2521" stroke-width="0.35" stroke-linejoin="round"/>
+        <path d="M108.875 37.885 L137.475 37.885 L137.475 51.918 L108.875 51.918 Z" fill="none" stroke="#1d2521" stroke-width="0.175" stroke-linejoin="round"/>
+        <text x="113.733" y="42.49" font-family="Inter" font-weight="600" font-size="2.999" fill="#1d2521">Anne Le Goff</text>
+        <text x="116.592" y="46.137" font-family="Inter" font-weight="400" font-size="2.399" fill="#6b7570">1875 – 1950</text>
+        <text x="118.322" y="49.639" font-family="Inter" font-weight="400" font-size="2.399" fill="#6b7570">Quimper</text>
+      </g>
+    </g>
+  </g>
+</svg>

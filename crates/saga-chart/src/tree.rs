@@ -2,7 +2,7 @@
 //!
 //! The tidy layout is Reingold and Tilford's: each subtree is laid out alone, then its siblings are pushed apart until their contours (the extent of each generation) clear each other, and a box is centred on its first and last child. Boxes attached to another box of their column ([`ChartBox::attach`], the spouses of a descendant chart) form a block with it, laid out as one box. Boxes keep their own size across the growth; along it, every box of a column takes the column's size. The slot layout puts each box at a given slot across the growth, as a pedigree whose grid of `2^n` places stays visible.
 
-use crate::scene::{Align, Item, Point, Rect, Scene, TextRun};
+use crate::scene::{Align, Image, Item, Point, Rect, Scene, TextRun};
 use crate::style::{Accent, Direction, LineKind, TextRole, Theme, to_local, to_world};
 use crate::text;
 
@@ -34,6 +34,8 @@ pub struct ChartBox {
     pub label: Option<String>,
     /// The place across the growth, in slots, for the slot layout.
     pub slot: f32,
+    /// The person's portrait.
+    pub image: Option<Image>,
 }
 
 /// The lines from boxes of one column to boxes of the next.
@@ -86,8 +88,14 @@ impl Spacing {
     /// The spacing of a theme, scaled by `factor` across the growth (Gramps' `box_Yscale`).
     pub fn of(theme: &Theme, factor: f32) -> Spacing {
         let base = text::metrics(theme.typography.detail.0, theme.typography.detail.1).line_height;
+        // Thick organic branches need more room between generations.
+        let room = if theme.branch_shape == crate::style::BranchShape::Organic {
+            1.5
+        } else {
+            1.0
+        };
         Spacing {
-            column: (theme.min_box_width * 0.3).max(8.0),
+            column: (theme.min_box_width * 0.3).max(8.0) * room,
             sibling: base * 1.2 * factor,
             subtree: base * 2.0 * factor,
         }
@@ -377,11 +385,15 @@ fn layout_one(chart: &TreeChart, theme: &Theme, spacing: Spacing) -> Vec<Rect> {
     let d = chart.direction;
     let horizontal = matches!(d, Direction::Right | Direction::Left);
     let min = theme.box_size(&[(TextRole::Name, "")]);
+    let families = theme.plain();
     let sizes: Vec<(f32, f32)> = chart
         .boxes
         .iter()
         .map(|b| {
-            let (w, h) = theme.box_size(&lines_of(b));
+            let (w, h) = match b.kind {
+                BoxKind::Person(_) => theme.box_size_with(&lines_of(b), b.image.is_some()),
+                BoxKind::Family => families.box_size(&lines_of(b)),
+            };
             (w.max(min.0), h.max(min.1))
         })
         .collect();
@@ -465,12 +477,12 @@ pub fn render(chart: &TreeChart, theme: &Theme, spacing: Spacing) -> Scene {
         };
         let id = format!("L{n}");
         if from.len() == 1 {
-            scene.push(theme.branch_at(&id, from[0], &to, d, link.kind, Some(mid)));
+            let depth = chart.boxes[*first].column;
+            scene.push(theme.branch_at_depth(&id, from[0], &to, d, link.kind, Some(mid), depth));
         } else {
             let vs: Vec<f32> = from.iter().map(|p| to_local(*p, d).1).collect();
             let lo = vs.iter().copied().fold(f32::INFINITY, f32::min);
             let hi = vs.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-            let _ = first;
             let join = to_world(mid_u, (lo + hi) / 2.0, d);
             scene.push(Item::group(
                 &id,
@@ -481,13 +493,28 @@ pub fn render(chart: &TreeChart, theme: &Theme, spacing: Spacing) -> Scene {
             ));
         }
     }
+    // A trunk under the root, when the tree grows one way only (an hourglass has none).
+    let root = (!chart.boxes.iter().any(|b| b.mirrored))
+        .then(|| chart.boxes.iter().position(|b| b.column == 0))
+        .flatten();
+    if theme.trunk
+        && let Some(root) = root
+    {
+        scene.push(theme.trunk(
+            anchor(&rects[root], chart.direction, false),
+            chart.direction,
+            spacing.column * 1.6,
+        ));
+    }
     let (label_font, label_size) = theme.typography.detail;
+    let plain = theme.plain();
     for (b, r) in chart.boxes.iter().zip(&rects) {
-        let accent = match b.kind {
-            BoxKind::Person(a) => a,
-            BoxKind::Family => Accent::Neutral,
-        };
-        scene.push(theme.person_box(&b.id, *r, accent, &lines_of(b)));
+        scene.push(match b.kind {
+            BoxKind::Person(accent) => {
+                theme.portrait_box(&b.id, *r, accent, &lines_of(b), b.image.as_ref())
+            }
+            BoxKind::Family => plain.person_box(&b.id, *r, Accent::Neutral, &lines_of(b)),
+        });
         if let Some(label) = &b.label {
             let m = text::metrics(label_font, label_size);
             scene.push(Item::Text(TextRun::at(
@@ -509,7 +536,7 @@ pub fn render(chart: &TreeChart, theme: &Theme, spacing: Spacing) -> Scene {
             .iter()
             .map(|l| (TextRole::Detail, l.as_str()))
             .collect();
-        let (w, h) = theme.box_size(&roles);
+        let (w, h) = plain.box_size(&roles);
         let x = match corner {
             Corner::TopLeft | Corner::BottomLeft => tree.x,
             Corner::TopRight | Corner::BottomRight => tree.right() - w,
@@ -525,7 +552,7 @@ pub fn render(chart: &TreeChart, theme: &Theme, spacing: Spacing) -> Scene {
                 y
             }
         };
-        scene.push(theme.person_box("note", Rect::new(x, y, w, h), Accent::Neutral, &roles));
+        scene.push(plain.person_box("note", Rect::new(x, y, w, h), Accent::Neutral, &roles));
     }
     if let Some(title) = &chart.title {
         let (font, size) = theme.typography.title;
@@ -589,6 +616,7 @@ mod tests {
                     lines: vec![format!("Person {sosa}"), "1900 – 1980".to_owned()],
                     label: None,
                     slot,
+                    image: None,
                 });
             }
         }
@@ -653,6 +681,35 @@ mod tests {
         assert!(height(Layout::Tidy) < height(Layout::Slots));
     }
 
+    #[test]
+    fn a_living_tree_stands_on_its_trunk() {
+        let theme = Theme::arbre_vivant();
+        let chart = pedigree(3, &[], Layout::Tidy, Direction::Up);
+        let scene = render(&chart, &theme, Spacing::of(&theme, 1.0));
+        let bounds = |id: &str| {
+            scene
+                .items
+                .iter()
+                .find(|i| matches!(i, Item::Group { id: Some(g), .. } if g == id))
+                .and_then(Item::bounds)
+                .unwrap()
+        };
+        let (root, trunk) = (bounds("S1"), bounds("trunk"));
+        assert!(
+            trunk.y >= root.y + root.height / 2.0,
+            "{trunk:?} under {root:?}"
+        );
+        assert!(trunk.x < root.center().x && trunk.right() > root.center().x);
+        // Other themes have no trunk.
+        let plain = render(&chart, &Theme::classique_saga(), Spacing::of(&theme, 1.0));
+        assert!(
+            !plain
+                .items
+                .iter()
+                .any(|i| matches!(i, Item::Group { id: Some(g), .. } if g == "trunk"))
+        );
+    }
+
     fn layout_of(chart: &TreeChart, theme: &Theme, spacing: Spacing) -> Vec<Rect> {
         layout(chart, theme, spacing)
     }
@@ -674,6 +731,7 @@ mod tests {
                     lines: vec![format!("Person {k}")],
                     label: None,
                     slot: 0.0,
+                    image: None,
                 });
             }
             let rects = layout(&chart, &theme, Spacing::of(&theme, 1.0));
@@ -720,6 +778,7 @@ mod tests {
                 lines: vec![id.to_owned()],
                 label: None,
                 slot: 0.0,
+                image: None,
             };
         // A person, their marriage and their spouse in column 0; two children hang from the marriage, one with a spouse of their own.
         let chart = TreeChart {
@@ -766,6 +825,7 @@ mod tests {
                 lines: vec![format!("Sibling {k}")],
                 label: None,
                 slot: 0.0,
+                image: None,
             });
         }
         let spacing = Spacing::of(&theme, 1.0);

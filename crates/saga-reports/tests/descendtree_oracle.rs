@@ -111,13 +111,14 @@ fn descendtree_canvas_matches_gramps() {
         for (key, value) in run["changes"].as_object().unwrap() {
             opts.menu.set_value(key, py_value(value));
         }
-        let (canvas, chart) = match descendtree::run(report_name, db, &opts.menu, &name_formats) {
-            Ok(result) => result,
-            Err(err) => {
-                failures.push(format!("{name}: {err}"));
-                continue;
-            }
-        };
+        let (canvas, chart) =
+            match descendtree::run(report_name, db, &opts.menu, &name_formats, &|_| None) {
+                Ok(result) => result,
+                Err(err) => {
+                    failures.push(format!("{name}: {err}"));
+                    continue;
+                }
+            };
         // Saga's drawing: no two boxes overlap.
         let theme = saga_chart::style::Theme::classique_saga();
         let rects =

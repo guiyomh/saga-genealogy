@@ -157,6 +157,14 @@ fn draw_item(surface: &mut Surface, item: &Item, fonts: &Fonts) {
                 surface.pop();
             }
         }
+        Item::Clip { clip, items } => {
+            let Some(p) = kpath(clip) else { return };
+            surface.push_clip_path(&p, &FillRule::NonZero);
+            for i in items {
+                draw_item(surface, i, fonts);
+            }
+            surface.pop();
+        }
         Item::Group { rotate, items, .. } => {
             if let Some((angle, c)) = rotate {
                 surface.push_transform(&KTransform::from_rotate_at(*angle, c.x, c.y));

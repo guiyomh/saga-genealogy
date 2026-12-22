@@ -418,6 +418,8 @@ impl ImageFormat {
 pub struct Image {
     pub data: std::sync::Arc<Vec<u8>>,
     pub format: ImageFormat,
+    /// The part of the image to show, as Gramps keeps the region of a media reference: left, top, right and bottom, in percent of the width and height; the whole image when `None`.
+    pub region: Option<[i32; 4]>,
 }
 
 impl Image {
@@ -439,6 +441,7 @@ impl Image {
         Some(Image {
             data: std::sync::Arc::new(data),
             format,
+            region: None,
         })
     }
 }
@@ -461,6 +464,11 @@ pub enum Item {
     Group {
         id: Option<String>,
         rotate: Option<(f32, Point)>,
+        items: Vec<Item>,
+    },
+    /// Items drawn only inside `clip` (a portrait in a medallion).
+    Clip {
+        clip: Path,
         items: Vec<Item>,
     },
 }
@@ -500,6 +508,7 @@ impl Item {
             }
             Item::Text(run) => Some(run.bounds()),
             Item::Image { rect, .. } => Some(*rect),
+            Item::Clip { clip, .. } => clip.bounds(),
             Item::Group { rotate, items, .. } => {
                 let b = items
                     .iter()
@@ -598,6 +607,16 @@ pub fn translate(item: &mut Item, dx: f32, dy: f32) {
         Item::Group { rotate, items, .. } => {
             if let Some((_, c)) = rotate {
                 translate_point(c, dx, dy);
+            }
+            for i in items {
+                translate(i, dx, dy);
+            }
+        }
+        Item::Clip { clip, items } => {
+            let mut path = Item::stroke(std::mem::take(clip), Stroke::solid(Color::BLACK, 0.0));
+            translate(&mut path, dx, dy);
+            if let Item::Path { path, .. } = path {
+                *clip = path;
             }
             for i in items {
                 translate(i, dx, dy);
