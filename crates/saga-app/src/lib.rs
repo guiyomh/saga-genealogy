@@ -41,6 +41,7 @@ pub mod osm_map;
 pub mod pedigree;
 pub mod person_editor;
 pub mod place_list;
+pub mod place_map;
 pub mod preferences;
 pub mod record_editor;
 pub mod relcalc;

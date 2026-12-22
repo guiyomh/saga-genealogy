@@ -3210,3 +3210,24 @@ msgstr "© les contributeurs d’OpenStreetMap"
 
 msgid "Open in OpenStreetMap"
 msgstr "Ouvrir dans OpenStreetMap"
+
+msgid "Map"
+msgstr "Carte"
+
+msgid "Other events"
+msgstr "Autres évènements"
+
+msgid "No event"
+msgstr "Sans évènement"
+
+msgid "Show every place"
+msgstr "Voir tous les lieux"
+
+msgid "Map of the places"
+msgstr "Carte des lieux"
+
+msgid "No place shown has coordinates."
+msgstr "Aucun lieu affiché n’a de coordonnées."
+
+msgid "%d events"
+msgstr "%d évènements"

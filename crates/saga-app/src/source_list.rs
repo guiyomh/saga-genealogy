@@ -220,6 +220,7 @@ impl SourceList {
             .filter_map(|r| {
                 let repo = db.get_repository_from_handle(r.r#ref.as_deref()?).ok()?;
                 Some(DetailLine {
+                    links: Vec::new(),
                     text: repo.name.clone(),
                     note: r.call_number.clone(),
                     target: repo.handle.clone().map(|h| (ObjKey::Repository, h)),
@@ -246,6 +247,7 @@ impl SourceList {
             .take(list_view::DETAIL_LINES)
             .filter_map(|h| db.get_citation_from_handle(h).ok())
             .map(|c| DetailLine {
+                links: Vec::new(),
                 text: if c.page.is_empty() {
                     c.get_gramps_id().cloned().unwrap_or_default()
                 } else {
@@ -290,6 +292,7 @@ impl SourceList {
                 title: gramps("Source"),
                 count: None,
                 lines: vec![DetailLine {
+                    links: Vec::new(),
                     text: title_text(source),
                     note: source.get_gramps_id().cloned().unwrap_or_default(),
                     target: source.handle.clone().map(|h| (ObjKey::Source, h)),

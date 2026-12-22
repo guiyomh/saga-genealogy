@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 use gpui::{
     AnyElement, Context, Entity, EventEmitter, FontWeight, ObjectFit, Role, SharedString,
-    UniformListScrollHandle, Window, div, img, prelude::*, px, rgb, uniform_list,
+    UniformListScrollHandle, Window, div, img, prelude::*, px, rgb, svg, uniform_list,
 };
 use gpui_component::input::{Input, InputEvent, InputState};
 use saga_calc::filters::GenericFilter;
@@ -102,6 +102,8 @@ pub struct DetailLine {
     pub text: String,
     pub note: String,
     pub target: Option<(ObjKey, Handle)>,
+    /// Other objects the line names, each with its own link: the person or family of an event.
+    pub links: Vec<(String, (ObjKey, Handle))>,
 }
 
 /// A section of the detail panel: a title, a count when it lists objects, and its lines.
@@ -168,6 +170,10 @@ pub trait ListModel {
     /// The rows are drawn as a grid of thumbnails (media).
     fn grid(&self) -> bool {
         false
+    }
+    /// The tab shown is a map of the rows (places): the places that have coordinates, by handle; `None` for a table.
+    fn map_places(&self, _db: &DbGeneric) -> Option<HashMap<Handle, crate::place_map::MapPlace>> {
+        None
     }
     /// The fields of Gramps' sidebar filter of the tab shown, the choices of "+ Rule".
     fn rule_fields(&self) -> Vec<String> {
@@ -545,7 +551,26 @@ pub fn object_line(db: &DbGeneric, class: &str, handle: &str) -> DetailLine {
         .flatten()
         .unwrap_or_else(|| handle.to_owned());
     let key = obj_key(class);
+    // An event names the people and families it belongs to: each gets a link to its sheet.
+    let links = if class == "Event" {
+        let mut owners = db.find_backlink_handles(handle, Some(&["Person", "Family"]));
+        owners.sort();
+        owners.dedup();
+        owners
+            .into_iter()
+            .filter_map(|(class, owner)| {
+                let key = obj_key(&class)?;
+                let label = saga_calc::utils_db::navigation_label(db, &class, &owner)
+                    .ok()
+                    .flatten()?;
+                Some((label, (key, owner)))
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
     DetailLine {
+        links,
         text,
         note: key.map(class_label).unwrap_or_default(),
         target: key.map(|k| (k, handle.to_owned())),
@@ -561,6 +586,7 @@ pub fn note_section(db: &DbGeneric, notes: &[Handle]) -> Option<DetailSection> {
         .iter()
         .filter_map(|h| db.get_note_from_handle(h).ok())
         .map(|note| DetailLine {
+            links: Vec::new(),
             text: crate::note_list::preview(&note.get()),
             note: note.r#type.to_string(),
             target: note.handle.clone().map(|h| (ObjKey::Note, h)),
@@ -589,6 +615,7 @@ pub fn citation_section(db: &DbGeneric, citations: &[Handle]) -> Option<DetailSe
                 .map(|s| s.title.clone())
                 .unwrap_or_default();
             DetailLine {
+                links: Vec::new(),
                 text: source,
                 note: citation.page.clone(),
                 target: citation.handle.clone().map(|h| (ObjKey::Citation, h)),
@@ -730,6 +757,11 @@ pub struct ListView {
     map_asked: HashSet<TileId>,
     /// Where the map tiles are kept: `osm_map::default_cache()`; a test puts its own.
     pub map_cache: PathBuf,
+    /// Map tiles are downloaded; a test takes only those of its cache.
+    pub map_download: bool,
+    /// The map of the tab, when it is one, and the places it may show.
+    map: Option<Entity<crate::place_map::PlaceMap>>,
+    map_places: Option<HashMap<Handle, crate::place_map::MapPlace>>,
 }
 
 impl EventEmitter<ListEvent> for ListView {}
@@ -780,6 +812,9 @@ impl ListView {
             map_tiles: HashMap::new(),
             map_asked: HashSet::new(),
             map_cache: osm_map::default_cache(),
+            map_download: true,
+            map: None,
+            map_places: None,
         }
     }
 
@@ -810,6 +845,7 @@ impl ListView {
             }
             self.state.rows = rows;
             self.state.hierarchy = self.model.hierarchy();
+            self.map_places = self.model.map_places(db);
             self.loaded = true;
             self.generation += 1;
             self.make_thumbnails(cx);
@@ -891,10 +927,11 @@ impl ListView {
             return;
         }
         let cache = self.map_cache.clone();
+        let download = self.map_download;
         let task = cx.background_executor().spawn(async move {
             missing
                 .into_iter()
-                .filter_map(|id| osm_map::fetch(&cache, id).map(|path| (id, path)))
+                .filter_map(|id| osm_map::fetch_with(&cache, id, download).map(|path| (id, path)))
                 .collect::<Vec<_>>()
         });
         cx.spawn(async move |this, cx| {
@@ -908,6 +945,50 @@ impl ListView {
             });
         })
         .detach();
+    }
+
+    /// The map of the tab, when it is one: made the first time, given the places of the rows kept, in their order.
+    fn sync_map(&mut self, cx: &mut Context<Self>) -> Option<Entity<crate::place_map::PlaceMap>> {
+        let all = self.map_places.as_ref()?;
+        let map = match &self.map {
+            Some(map) => map.clone(),
+            None => {
+                let cache = self.map_cache.clone();
+                let download = self.map_download;
+                let map = cx.new(|_| {
+                    let mut map = crate::place_map::PlaceMap::new();
+                    map.cache = cache;
+                    map.download = download;
+                    map
+                });
+                cx.subscribe(&map, |this, _, event: &crate::place_map::MapEvent, cx| {
+                    let crate::place_map::MapEvent::Selected(handle) = event;
+                    this.select(handle, cx);
+                })
+                .detach();
+                self.map = Some(map.clone());
+                map
+            }
+        };
+        let places: Vec<crate::place_map::MapPlace> = self
+            .state
+            .visible
+            .iter()
+            .filter_map(|&i| all.get(&self.state.rows[i].handle).cloned())
+            .collect();
+        let selected = self.selected.clone();
+        let changed = map.read(cx).places() != places.as_slice();
+        if changed {
+            map.update(cx, |map, cx| map.set_places(places, selected, cx));
+        } else {
+            map.update(cx, |map, cx| map.set_places_selected(selected, cx));
+        }
+        Some(map)
+    }
+
+    /// The map of the tab, when it is one.
+    pub fn map(&self) -> Option<&Entity<crate::place_map::PlaceMap>> {
+        self.map.as_ref()
     }
 
     /// Whether a map tile is at hand, to draw.
@@ -1874,8 +1955,9 @@ impl ListView {
                     )
                     .children(section.lines.iter().enumerate().map(|(l, line)| {
                         let target = line.target.clone();
-                        div()
+                        let row = div()
                             .id(SharedString::from(format!("detail-{s}-{l}")))
+                            .debug_selector(move || format!("detail-{s}-{l}"))
                             .flex()
                             .flex_wrap()
                             .gap_1()
@@ -1887,6 +1969,7 @@ impl ListView {
                                     } else {
                                         theme::INK
                                     }))
+                                    .when(target.is_some(), |d| d.hover(|d| d.underline()))
                                     .child(line.text.clone()),
                             )
                             .when(!line.note.is_empty(), |d| {
@@ -1900,7 +1983,45 @@ impl ListView {
                                 d.cursor_pointer().on_click(cx.listener(move |_, _, _, cx| {
                                     cx.emit(ListEvent::Open(key, handle.clone()))
                                 }))
-                            })
+                            });
+                        div().flex().flex_col().child(row).children(
+                            line.links
+                                .iter()
+                                .enumerate()
+                                .map(|(k, (label, (key, handle)))| {
+                                    let (key, handle) = (*key, handle.clone());
+                                    let selector = format!("detail-{s}-{l}-link-{k}");
+                                    div()
+                                        .id(SharedString::from(selector.clone()))
+                                        .debug_selector(move || selector.clone())
+                                        .role(Role::Link)
+                                        .flex()
+                                        .items_center()
+                                        .gap_1()
+                                        .pl_3()
+                                        .text_size(px(12.))
+                                        .text_color(rgb(theme::ACCENT))
+                                        .cursor_pointer()
+                                        .hover(|d| d.underline())
+                                        .child(
+                                            svg()
+                                                .path(crate::assets::icon(
+                                                    if key == ObjKey::Family {
+                                                        "family"
+                                                    } else {
+                                                        "person"
+                                                    },
+                                                ))
+                                                .size(px(12.))
+                                                .flex_none()
+                                                .text_color(rgb(theme::MUTED)),
+                                        )
+                                        .child(label.clone())
+                                        .on_click(cx.listener(move |_, _, _, cx| {
+                                            cx.emit(ListEvent::Open(key, handle.clone()))
+                                        }))
+                                }),
+                        )
                     })),
             );
         }
@@ -1961,7 +2082,22 @@ impl Render for ListView {
             .into_any_element()
         } else {
             let grid = self.model.grid();
-            let content = if grid {
+            let map = self.sync_map(cx);
+            let content = if let Some(map) = map {
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .min_h_0()
+                    .flex()
+                    .mx_6()
+                    .mb_4()
+                    .rounded(px(14.))
+                    .border_1()
+                    .border_color(rgb(theme::LINE))
+                    .overflow_hidden()
+                    .child(map)
+                    .into_any_element()
+            } else if grid {
                 self.render_grid(window, cx).into_any_element()
             } else {
                 self.render_table(cx).into_any_element()

@@ -83,3 +83,38 @@ fn a_cached_tile_is_used_while_fresh() {
     assert_eq!(osm_map::ATTRIBUTION, "© OpenStreetMap contributors");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// The kinds of the markers: a stillbirth is a birth, a christening a baptism, the banns a marriage, a cremation a burial, a census another event.
+#[test]
+fn event_types_fall_into_the_kinds_of_the_markers() {
+    use saga_app::place_map::Kind;
+    use saga_model::eventtype::EventType;
+    use saga_model::grampstype::GrampsType;
+    let kind = |value| Kind::of(&EventType::from_value(value));
+    assert_eq!(kind(EventType::BIRTH), Kind::Birth);
+    assert_eq!(kind(EventType::STILLBIRTH), Kind::Birth);
+    assert_eq!(kind(EventType::CHRISTEN), Kind::Baptism);
+    assert_eq!(kind(EventType::BAPTISM), Kind::Baptism);
+    assert_eq!(kind(EventType::MARR_BANNS), Kind::Marriage);
+    assert_eq!(kind(EventType::DEATH), Kind::Death);
+    assert_eq!(kind(EventType::CREMATION), Kind::Burial);
+    assert_eq!(kind(EventType::CENSUS), Kind::Other);
+}
+
+/// Framed, every point is in the map, at the largest zoom that holds them; one point alone is shown at zoom 14.
+#[test]
+fn framing_holds_every_place() {
+    use saga_app::place_map::fit;
+    let points = [(48.8566, 2.3522), (43.2965, 5.3698), (50.6292, 3.0573)];
+    let (zoom, x, y) = fit(&points, 800., 600.);
+    let inside = |zoom: u8, x: f64, y: f64| {
+        points.iter().all(|&(lat, long)| {
+            let (px, py) = world(lat, long, zoom);
+            ((px * TILE) - x).abs() <= 400. && ((py * TILE) - y).abs() <= 300.
+        })
+    };
+    assert!(inside(zoom, x, y));
+    let (bx, by) = (x * 2., y * 2.);
+    assert!(!inside(zoom + 1, bx, by), "zoom {zoom} is the largest");
+    assert_eq!(fit(&points[..1], 800., 600.).0, 14);
+}

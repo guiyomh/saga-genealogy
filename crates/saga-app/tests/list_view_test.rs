@@ -380,3 +380,95 @@ async fn place_detail_draws_a_map(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("place-map-attribution").is_some());
     assert!(cx.debug_bounds("place-map-open").is_some());
 }
+
+/// The "Map" tab of the place list shows a marker for every place with coordinates, with the kinds of its events; a click on a marker selects the place; the legend hides a kind; the text filter keeps its places; the zoom buttons zoom. No tile is downloaded.
+#[gpui::test]
+async fn place_list_map_tab(cx: &mut TestAppContext) {
+    use saga_app::place_list::PlaceList;
+    use saga_app::place_map::{self, Kind};
+    init(cx);
+    let dir = TempDir::new("place-map-tab");
+    let path = example_saga(&dir.file("example.saga"));
+    let tree = session::open_tree(&path, true).unwrap();
+    let db: &'static DbGeneric = Box::leak(Box::new(tree.db));
+    let all = place_map::collect(db, |p| p.name.get_value().to_owned());
+    assert!(all.len() > 10);
+    let births: usize = db
+        .iter_events()
+        .filter_map(Result::ok)
+        .filter(|e| all.contains_key(&e.place) && Kind::of(e.get_type()) == Kind::Birth)
+        .count();
+    assert_eq!(all.values().map(|p| p.counts[0]).sum::<usize>(), births);
+    let window = cx
+        .update(|cx| {
+            let options = gpui::WindowOptions {
+                window_bounds: Some(gpui::WindowBounds::Windowed(gpui::Bounds::new(
+                    gpui::Point::default(),
+                    gpui::size(gpui::px(1400.), gpui::px(1000.)),
+                ))),
+                ..Default::default()
+            };
+            cx.open_window(options, |window, cx| {
+                cx.new(|cx| ListView::new(Box::new(PlaceList::default()), window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let view = window.root(&mut cx).unwrap();
+    view.update(&mut cx, |v, cx| {
+        v.map_cache = dir.0.join("tiles");
+        v.map_download = false;
+        assert_eq!(v.model().tabs().len(), 3);
+        v.set_tab(2, cx);
+        v.load(db, false, cx);
+    });
+    cx.run_until_parked();
+    let map = view.read_with(&cx, |v, _| v.map().cloned().expect("a map"));
+    cx.run_until_parked();
+    map.read_with(&cx, |m, _| {
+        assert_eq!(m.places().len(), all.len());
+        assert_eq!(m.shown().count(), all.len());
+        assert!(m.zoom >= 2);
+    });
+    // A place with births, in the view: clicked, it is selected.
+    let (handle, zoom) = map.read_with(&cx, |m, _| {
+        let place = m.places().iter().find(|p| p.counts[0] > 0).unwrap();
+        (place.handle.clone(), m.zoom)
+    });
+    let marker = cx
+        .debug_bounds(Box::leak(format!("map-place-{handle}").into_boxed_str()))
+        .expect("the marker is drawn");
+    cx.simulate_click(marker.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| assert_eq!(v.selected(), Some(handle.as_str())));
+    // The legend hides the births.
+    let shown = map.read_with(&cx, |m, _| m.shown().count());
+    let legend = cx.debug_bounds("map-legend-birth").expect("legend");
+    cx.simulate_click(legend.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+    map.read_with(&cx, |m, _| {
+        let only_births = m
+            .places()
+            .iter()
+            .filter(|p| p.kinds() == [Kind::Birth])
+            .count();
+        assert_eq!(m.shown().count(), shown - only_births);
+    });
+    // Zoom in.
+    let zoom_in = cx.debug_bounds("map-zoom-in").expect("zoom in");
+    cx.simulate_click(zoom_in.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+    map.read_with(&cx, |m, _| assert_eq!(m.zoom, zoom + 1));
+    // The text filter keeps the places it matches.
+    let name = all[&handle].title.clone();
+    view.update(&mut cx, |v, cx| {
+        v.state.set_text(&name);
+        cx.notify();
+    });
+    cx.run_until_parked();
+    map.read_with(&cx, |m, _| {
+        assert!(m.places().len() < all.len());
+        assert!(m.places().iter().any(|p| p.handle == handle));
+    });
+}

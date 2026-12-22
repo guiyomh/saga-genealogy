@@ -63,10 +63,21 @@ pub fn world(lat: f64, long: f64, zoom: u8) -> (f64, f64) {
 
 /// The tiles of a map of `width` by `height` pixels centred on a point, each with its place in the map.
 pub fn tiles(lat: f64, long: f64, zoom: u8, width: f64, height: f64) -> Vec<Placed> {
-    let n = 1i64 << zoom;
     let (x, y) = world(lat, long, zoom);
-    let left = x * TILE - width / 2.;
-    let top = y * TILE - height / 2.;
+    tiles_around(x * TILE, y * TILE, zoom, width, height)
+}
+
+/// The tiles of a map of `width` by `height` pixels centred on a point of the world map at `zoom`, given in pixels.
+pub fn tiles_around(
+    centre_x: f64,
+    centre_y: f64,
+    zoom: u8,
+    width: f64,
+    height: f64,
+) -> Vec<Placed> {
+    let n = 1i64 << zoom;
+    let left = centre_x - width / 2.;
+    let top = centre_y - height / 2.;
     let first_x = (left / TILE).floor() as i64;
     let last_x = ((left + width) / TILE).ceil() as i64 - 1;
     let first_y = ((top / TILE).floor() as i64).max(0);
@@ -133,16 +144,24 @@ static FAILED: Mutex<Option<HashSet<TileId>>> = Mutex::new(None);
 
 /// A tile, from the cache when it is fresh, else downloaded; a stale copy when the download fails. Blocking: run it on a background thread.
 pub fn fetch(cache: &Path, id: TileId) -> Option<PathBuf> {
+    fetch_with(cache, id, true)
+}
+
+/// `fetch`, or, with `download` false, only the cache, fresh or stale (tests, offline work).
+pub fn fetch_with(cache: &Path, id: TileId, download: bool) -> Option<PathBuf> {
     if let Some(path) = fresh(cache, id) {
         return Some(path);
     }
     let path = tile_path(cache, id);
+    if !download {
+        return path.is_file().then_some(path);
+    }
     let failed = FAILED
         .lock()
         .ok()
         .is_some_and(|set| set.as_ref().is_some_and(|s| s.contains(&id)));
     if !failed {
-        match download(&path, id) {
+        match get(&path, id) {
             Ok(()) => return Some(path),
             Err(err) => {
                 log::warn!("Could not download the map tile {}: {err}", tile_url(id));
@@ -155,7 +174,7 @@ pub fn fetch(cache: &Path, id: TileId) -> Option<PathBuf> {
     path.is_file().then_some(path)
 }
 
-fn download(path: &Path, id: TileId) -> Result<(), String> {
+fn get(path: &Path, id: TileId) -> Result<(), String> {
     use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
     let agent = ureq::Agent::config_builder()
         .tls_config(

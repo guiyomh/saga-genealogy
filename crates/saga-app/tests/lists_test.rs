@@ -222,7 +222,7 @@ fn places_hierarchy_and_list() {
     english();
     let db = example_db();
     let mut model = PlaceList::default();
-    assert_eq!(model.tabs(), ["Hierarchy", "List"]);
+    assert_eq!(model.tabs(), ["Hierarchy", "List", "Map"]);
     assert_eq!(
         titles(&model),
         [
@@ -786,4 +786,49 @@ async fn lists_in_the_workspace(cx: &mut TestAppContext) {
         assert_eq!(v.state.visible.len(), v.state.rows.len());
     });
     workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
+}
+
+/// In a place's detail, an event that uses the place opens the event, and names, each with its own link, the person or family it belongs to.
+#[test]
+fn place_detail_links_the_events_people() {
+    english();
+    let db = example_db();
+    let mut model = PlaceList::default();
+    model.set_tab(1);
+    let e0 = db
+        .iter_events()
+        .filter_map(Result::ok)
+        .find(|e| e.gramps_id.as_deref() == Some("E0000"))
+        .unwrap();
+    let detail = model.detail(&db, &e0.place).unwrap();
+    let used = detail
+        .sections
+        .iter()
+        .find(|s| s.title == "Used by")
+        .unwrap();
+    let line = used
+        .lines
+        .iter()
+        .find(|l| l.target.as_ref().map(|t| &t.1) == e0.handle.as_ref())
+        .expect("the event's line");
+    assert_eq!(line.target.as_ref().unwrap().0, ObjKey::Event);
+    let person = db
+        .find_backlink_handles(e0.handle.as_ref().unwrap(), Some(&["Person"]))
+        .into_iter()
+        .next()
+        .unwrap()
+        .1;
+    assert_eq!(line.links.len(), 1);
+    let (label, (key, handle)) = &line.links[0];
+    assert_eq!((*key, handle), (ObjKey::Person, &person));
+    assert!(label.contains("Warner, Sarah Suzanne"), "{label}");
+    // A line that is not an event names nothing else.
+    assert!(
+        detail
+            .sections
+            .iter()
+            .flat_map(|s| &s.lines)
+            .filter(|l| l.target.as_ref().is_some_and(|t| t.0 != ObjKey::Event))
+            .all(|l| l.links.is_empty())
+    );
 }
