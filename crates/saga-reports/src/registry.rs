@@ -60,8 +60,16 @@ impl PluginData {
                 | "det_ancestor_report"
                 | "det_descendant_report"
                 | "endofline_report"
+                | "family_group"
+                | "indiv_complete"
                 | "kinship_report"
+                | "notelinkreport"
                 | "number_of_ancestors"
+                | "place_report"
+                | "records"
+                | "summary"
+                | "tag_report"
+                | "birthday_report"
         )
     }
 }

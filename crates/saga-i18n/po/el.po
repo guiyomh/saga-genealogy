@@ -11087,6 +11087,11 @@ msgstr "Προβολή"
 msgid "Media Object"
 msgstr "Αντικείμενο μέσων"
 
+#: ../gramps/gui/configure.py:1645
+#: ../gramps/plugins/textreport/indivcomplete.py:394
+msgid "Relationship to home person"
+msgstr "Σχέση με το άτομο βάσης"
+
 #: ../gramps/gui/configure.py:2521 ../gramps/gui/configure.py:2551
 #: ../gramps/gui/configure.py:2578 ../gramps/gui/dbloader.py:362
 #: ../gramps/gui/dbloader.py:399 ../gramps/gui/editors/edittaglist.py:122
@@ -11275,6 +11280,12 @@ msgstr "ΑΑ"
 msgid "Cannot edit this reference"
 msgstr "Αδύνατη η επεξεργασία αυτής της αναφοράς"
 
+#: ../gramps/gui/editors/displaytabs/gallerytab.py:274
+#: ../gramps/gui/editors/editperson.py:1087
+#: ../gramps/plugins/textreport/indivcomplete.py:624
+msgid "Non existing media found in the Gallery"
+msgstr "Ανύπαρκτο αντικείμενο μέσου βρέθηκε στη συλλογή"
+
 #: ../gramps/gui/editors/displaytabs/surnametab.py:82
 #: ../gramps/plugins/lib/libgedcom.py:754
 msgid "Origin"
@@ -11305,6 +11316,26 @@ msgstr "Προέλευση"
 msgid "Filter"
 msgstr "Φίλτρο"
 
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:121
+#: ../gramps/plugins/gramplet/citations.py:103
+#: ../gramps/plugins/textreport/tagreport.py:835
+#: ../gramps/plugins/view/citationlistview.py:99
+msgid "Volume/Page"
+msgstr "Τόμος/Σελίδα"
+
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:114
+#: ../gramps/plugins/textreport/tagreport.py:355
+msgid "Participants"
+msgstr "Συμμετέχοντες"
+
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:136
+#: ../gramps/gui/widgets/reorderfam.py:104
+#: ../gramps/plugins/textreport/tagreport.py:272
+#: ../gramps/plugins/view/familyview.py:84
+#: ../gramps/plugins/webreport/person.py:1640
+msgid "Relationship"
+msgstr "Σχέση"
+
 #: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:167
 #: ../gramps/plugins/drawreport/statisticschart.py:404
 #: ../gramps/plugins/export/exportcsv.py:428
@@ -11317,6 +11348,18 @@ msgstr "Τόπος γέννησης"
 #: ../gramps/plugins/export/exportcsv.py:434
 msgid "Death place"
 msgstr "Τόπος θανάτου"
+
+#: ../gramps/gui/glade/mergeperson.glade:192
+#: ../gramps/plugins/textreport/recordsreport.py:292
+#, fuzzy
+msgid "Person 1"
+msgstr "Άτομο"
+
+#: ../gramps/gui/glade/mergeperson.glade:206
+#: ../gramps/plugins/textreport/recordsreport.py:290
+#, fuzzy
+msgid "Person 2"
+msgstr "Άτομο"
 
 #: ../gramps/gui/glade/styleeditor.glade:613
 #: ../gramps/plugins/drawreport/fanchart.py:817
@@ -11340,6 +11383,16 @@ msgstr "Συγχώνευση παραπομπών"
 #: ../gramps/plugins/view/pedigreeview.py:1889
 msgid "Spouses"
 msgstr "Σύζυγοι"
+
+#: ../gramps/gui/merge/mergeperson.py:269
+#: ../gramps/gui/selectors/selectperson.py:112
+#: ../gramps/gui/widgets/reorderfam.py:104
+#: ../gramps/plugins/gramplet/children.py:112
+#: ../gramps/plugins/lib/libpersonview.py:106
+#: ../gramps/plugins/textreport/familygroup.py:580
+#: ../gramps/plugins/view/relview.py:1649
+msgid "Spouse"
+msgstr "Σύζυγος"
 
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
@@ -13190,6 +13243,30 @@ msgstr ""
 "στο αρχείο. Παρακαλούμε βεβαιωθείτε ότι έχετε δικαίωμα εγγραφής στο αρχείο "
 "και ξαναπροσπαθείστε."
 
+#: ../gramps/plugins/gramplet/coordinates.py:103
+#: ../gramps/plugins/textreport/tagreport.py:166
+#: ../gramps/plugins/textreport/tagreport.py:254
+#: ../gramps/plugins/textreport/tagreport.py:343
+#: ../gramps/plugins/textreport/tagreport.py:425
+#: ../gramps/plugins/textreport/tagreport.py:506
+#: ../gramps/plugins/textreport/tagreport.py:578
+#: ../gramps/plugins/textreport/tagreport.py:662
+#: ../gramps/plugins/textreport/tagreport.py:747
+#: ../gramps/plugins/textreport/tagreport.py:829
+msgid "Id"
+msgstr "ΑΑ"
+
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:792
+#: ../gramps/plugins/textreport/familygroup.py:793
+msgid "Family Notes"
+msgstr "Σημειώσεις οικογένειας"
+
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1304
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1315
+#: ../gramps/plugins/textreport/recordsreport.py:139
+msgid "Records"
+msgstr "Εγγραφές"
+
 #: ../gramps/plugins/gramplet/gramplet.gpr.py:1305
 #: ../gramps/plugins/textreport/textplugins.gpr.py:436
 msgid "Shows some interesting records about people and families"
@@ -13204,6 +13281,12 @@ msgstr "Προβολή ορισμένων ενδιαφερουσών εγγρα�
 msgid "Generation %d"
 msgstr "Γενεά %d"
 
+#: ../gramps/plugins/gramplet/statsgramplet.py:96
+#: ../gramps/plugins/textreport/summary.py:334
+#: ../gramps/plugins/webreport/statistics.py:110
+msgid "less than 1"
+msgstr "λιγότερο από 1"
+
 #: ../gramps/plugins/gramplet/statsgramplet.py:144
 #: ../gramps/plugins/graph/gvfamilylines.py:335
 #: ../gramps/plugins/textreport/summary.py:127
@@ -13216,12 +13299,25 @@ msgstr "Γενεά %d"
 msgid "Individuals"
 msgstr "Άτομα"
 
+#: ../gramps/plugins/gramplet/statsgramplet.py:184
+#: ../gramps/plugins/textreport/summary.py:232
+#: ../gramps/plugins/webreport/statistics.py:144
+#: ../gramps/plugins/webreport/statistics.py:254
+msgid "Family Information"
+msgstr "Πληροφορίες οικογενείας"
+
 #: ../gramps/plugins/gramplet/statsgramplet.py:193
 #: ../gramps/plugins/importer/importxml.py:353
 #: ../gramps/plugins/textreport/summary.py:321
 #: ../gramps/plugins/webreport/statistics.py:157
 msgid "Media Objects"
 msgstr "Αντικείμενα μέσων"
+
+#: ../gramps/plugins/gramplet/statsgramplet.py:220
+#: ../gramps/plugins/textreport/summary.py:350
+#: ../gramps/plugins/webreport/statistics.py:179
+msgid "Missing Media Objects"
+msgstr " Αντικείμενα μέσων που λείπουν"
 
 #: ../gramps/plugins/graph/graphplugins.gpr.py:37
 msgid "Family Lines Graph"
@@ -18261,6 +18357,110 @@ msgstr "Είχε επίσης σχέση με τον(ην) %(spouse)s%(endnotes)
 msgid "Also relationship with %(spouse)s%(endnotes)s."
 msgstr "Επίσης σχέση με τον(ην) %(spouse)s%(endnotes)s."
 
+#: ../gramps/plugins/lib/librecords.py:65
+msgid "Youngest living person"
+msgstr "Το νεώτερο άτομο εν ζωή"
+
+#: ../gramps/plugins/lib/librecords.py:66
+msgid "Oldest living person"
+msgstr "Το αρχαιότερο άτομο εν ζωή"
+
+#: ../gramps/plugins/lib/librecords.py:67
+msgid "Person died at youngest age"
+msgstr "Νεώτερο άτομο που απεβίωσε"
+
+#: ../gramps/plugins/lib/librecords.py:68
+msgid "Person died at oldest age"
+msgstr "Αρχαιότερο άτομο που απεβίωσε"
+
+#: ../gramps/plugins/lib/librecords.py:69
+msgid "Person married at youngest age"
+msgstr "Νεώτερο άτομο που παντρεύτηκε"
+
+#: ../gramps/plugins/lib/librecords.py:70
+msgid "Person married at oldest age"
+msgstr "Αρχαιότερο άτομο που παντρεύτηκε"
+
+#: ../gramps/plugins/lib/librecords.py:71
+msgid "Person divorced at youngest age"
+msgstr "Νεώτερο άτομο που χώρισε"
+
+#: ../gramps/plugins/lib/librecords.py:72
+msgid "Person divorced at oldest age"
+msgstr "Αρχαιότερο άτομο που χώρισε"
+
+#: ../gramps/plugins/lib/librecords.py:73
+msgid "Youngest father"
+msgstr "Νεώτερος πατέρας"
+
+#: ../gramps/plugins/lib/librecords.py:74
+msgid "Youngest mother"
+msgstr "Νεώτερη μητέρα"
+
+#: ../gramps/plugins/lib/librecords.py:75
+msgid "Oldest father"
+msgstr "Αρχαιότερος πατέρας"
+
+#: ../gramps/plugins/lib/librecords.py:76
+msgid "Oldest mother"
+msgstr "Αρχαιότερη μητέρα"
+
+#: ../gramps/plugins/lib/librecords.py:77
+#, fuzzy
+msgid "Father with most children"
+msgstr "Ζευγάρι με τα περισσότερα τέκνα"
+
+#: ../gramps/plugins/lib/librecords.py:78
+#, fuzzy
+msgid "Mother with most children"
+msgstr "Ζευγάρι με τα περισσότερα τέκνα"
+
+#: ../gramps/plugins/lib/librecords.py:79
+#, fuzzy
+msgid "Father with most grandchildren"
+msgstr "Ζευγάρι με τα περισσότερα τέκνα"
+
+#: ../gramps/plugins/lib/librecords.py:80
+#, fuzzy
+msgid "Mother with most grandchildren"
+msgstr "Ζευγάρι με τα περισσότερα τέκνα"
+
+#: ../gramps/plugins/lib/librecords.py:81
+msgid "Couple with most children"
+msgstr "Ζευγάρι με τα περισσότερα τέκνα"
+
+#: ../gramps/plugins/lib/librecords.py:82
+msgid "Living couple married most recently"
+msgstr "Ζευγάρι εν ζωή που παντρεύτηκε πιο πρόσφατα"
+
+#: ../gramps/plugins/lib/librecords.py:83
+msgid "Living couple married most long ago"
+msgstr "Ζευγάρι εν ζωή που παντρεύτηκε πιο παλιά"
+
+#: ../gramps/plugins/lib/librecords.py:84
+msgid "Shortest past marriage"
+msgstr "Συντομότερος γάμος"
+
+#: ../gramps/plugins/lib/librecords.py:85
+msgid "Longest past marriage"
+msgstr "Μακροβιότερος γάμος"
+
+#: ../gramps/plugins/lib/librecords.py:86
+#, fuzzy
+msgid "Couple with smallest age difference"
+msgstr "Ζευγάρι με τα περισσότερα τέκνα"
+
+#: ../gramps/plugins/lib/librecords.py:87
+#, fuzzy
+msgid "Couple with biggest age difference"
+msgstr "Μέγιστη διαφορά ηλικίας μεταξύ αδερφών"
+
+#. Translators: used in French+Russian, ignore otherwise
+#: ../gramps/plugins/lib/librecords.py:655
+#, fuzzy, python-format
+msgid "\"%(callname)s\" (%(firstname)s)"
+msgstr "%(name1)s και %(name2)s"
+
 #: ../gramps/plugins/lib/libtreebase.py:777
 msgid "Top Left"
 msgstr "Πάνω αριστερά"
@@ -18294,6 +18494,16 @@ msgstr "Ο(η) %(person)s είναι ο(η) %(relationship)s του(ης) %(acti
 #: ../gramps/plugins/tool/verify.py:1510
 msgid "Unknown gender"
 msgstr "Άγνωστο φύλο"
+
+#: ../gramps/plugins/quickview/linkreferences.py:54
+#: ../gramps/plugins/textreport/notelinkreport.py:123
+msgid "Ok"
+msgstr "Εντάξει"
+
+#: ../gramps/plugins/quickview/linkreferences.py:59
+#: ../gramps/plugins/textreport/notelinkreport.py:128
+msgid "Internet"
+msgstr "Διαδίκτυο"
 
 #: ../gramps/plugins/rel/relplugins.gpr.py:34
 msgid "Catalan Relationship Calculator"
@@ -18463,6 +18673,155 @@ msgstr "Δηλώνει εάν κάθε όνομα θα ακολουθείται 
 #: ../gramps/plugins/textreport/textplugins.gpr.py:61
 msgid "Birthday and Anniversary Report"
 msgstr "Αναφορά γενεθλίων και επετείων"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:82
+msgid "My Birthday Report"
+msgstr "Η Αναφορά γενεθλίων μου"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:84
+msgid "✝"
+msgstr ""
+
+#: ../gramps/plugins/textreport/birthdayreport.py:248
+#, python-format
+msgid "Relationships shown are to %s"
+msgstr "Εμφανιζόμενες συγγένειες του(ης) %s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:371
+#, fuzzy, python-format
+msgid "* %(person)s, birth %(relation)s"
+msgstr "%(person)s, γέννηση%(relation)s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:378
+#, fuzzy, python-brace-format
+msgid "* {year}{person}{dead}, {age}{relation}"
+msgid_plural "* {year}{person}{dead}, {age}{relation}"
+msgstr[0] "%(person)s, %(age)d έτους %(relation)s"
+msgstr[1] "%(person)s, %(age)d ετών %(relation)s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:461
+#, fuzzy, python-format
+msgid ""
+"⚭ %(spouse)s and\n"
+" %(person)s, wedding"
+msgstr ""
+"Γάμος μεταξύ %(spouse)s\n"
+"και %(person)s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:469
+#, fuzzy, python-brace-format
+msgid ""
+"⚭ {year}{spouse}{deadtxt2} and\n"
+" {person}{deadtxt1}, {nyears}"
+msgid_plural ""
+"⚭ {year}{spouse}{deadtxt2} and\n"
+" {person}{deadtxt1}, {nyears}"
+msgstr[0] ""
+"%(spouse)s και\n"
+" %(person)s, %(nyears)d έτους"
+msgstr[1] ""
+"%(spouse)s και\n"
+" %(person)s, %(nyears)d ετών"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:521
+#, fuzzy, python-brace-format
+msgid "✝ {person}, death {relation}"
+msgstr "%(person)s, %(age)d έτους %(relation)s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:526
+#, fuzzy, python-brace-format
+msgid "✝ {year}{person}, {age}{relation}"
+msgid_plural "✝ {year}{person}, {age}{relation}"
+msgstr[0] "%(person)s, %(age)d έτους %(relation)s"
+msgstr[1] "%(person)s, %(age)d ετών %(relation)s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:561
+#: ../gramps/plugins/textreport/familygroup.py:722
+#: ../gramps/plugins/textreport/indivcomplete.py:1101
+msgid "Select the filter to be applied to the report."
+msgstr "Επιλέξτε το φίλτρο που θα εφαρμοστεί στην αναφορά."
+
+#: ../gramps/plugins/textreport/birthdayreport.py:570
+msgid "Title text"
+msgstr "Τίτλος"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:571
+msgid "Title of report"
+msgstr "Τίτλος αναφοράς"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:575
+msgid "First line of text at bottom of report"
+msgstr "Πρώτη γραμμή κειμένου στο κάτω μέρος της αναφοράς"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:579
+msgid "Second line of text at bottom of report"
+msgstr "Δεύτερη γραμμή κειμένου στο κάτω μέρος της αναφοράς"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:586
+msgid "Third line of text at bottom of report"
+msgstr "Τρίτη γραμμή κειμένου στο κάτω μέρος της αναφοράς"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:597
+msgid "Include only living people in the report"
+msgstr "Να συμπεριληφθούν μόνον τα εν ζωή άτομα στην αναφορά"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:602
+#, fuzzy
+msgid "Dead Symbol"
+msgstr "Αποβιώσασα μητέρα"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:603
+#, fuzzy
+msgid "This will show after name to indicate that person is dead"
+msgstr ""
+"Ετικέτα που δηλώνει ότι ένα άτομο είναι πλήρες (δεν έχει άλλους γάμους)"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:610
+#, fuzzy
+msgid "Show event year"
+msgstr "_Νέος τύπος συμβάντος:"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:611
+#, fuzzy
+msgid "Prints the year the event took place in the report"
+msgstr "Καθορισμός των ατόμων θα περιληφθούν στην αναφορά"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:616
+#: ../gramps/plugins/textreport/birthdayreport.py:617
+msgid "Year of report"
+msgstr "Έτος αναφοράς"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:652
+#, fuzzy
+msgid "Include death anniversaries"
+msgstr "Να συμπεριληφθούν οι επέτειοι"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:653
+#, fuzzy
+msgid "Whether to include anniversaries of death"
+msgstr "Εάν θα συμπεριληφθούν φωτογραφίες/εικόνες."
+
+#: ../gramps/plugins/textreport/birthdayreport.py:658
+#: ../gramps/plugins/textreport/indivcomplete.py:1196
+#, fuzzy
+msgid "Whether to include relationships to the center person"
+msgstr "Συγγένειες με το άτομο βάσης"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:742
+msgid "Title text style"
+msgstr "Πρότυπο κειμένου τίτλου"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:748
+msgid "Data text display"
+msgstr "Προβολή κειμένου"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:753
+msgid "Day text style"
+msgstr "Πρότυπο κειμένου της ημέρας"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:760
+msgid "Month text style"
+msgstr "Πρότυπο κειμένου του μήνα"
 
 #: ../gramps/plugins/textreport/custombooktext.py:93
 #: ../gramps/plugins/textreport/custombooktext.py:95
@@ -19046,17 +19405,279 @@ msgstr "Όλοι οι πρόγονοι του %s χωρίς γνωστούς γ�
 msgid "The style used for the subtitle."
 msgstr "Το πρότυπο που χρησιμοποιείται για τον υπότιτλο."
 
+#: ../gramps/plugins/textreport/familygroup.py:414
+#, fuzzy, python-format
+#| msgid "Relationship:"
+msgid "Relationship: %s"
+msgstr "Σχέση:"
+
+#: ../gramps/plugins/textreport/familygroup.py:515
+msgctxt "acronym for male"
+msgid "M"
+msgstr "Α"
+
+#: ../gramps/plugins/textreport/familygroup.py:517
+msgctxt "acronym for female"
+msgid "F"
+msgstr "Θ"
+
+#: ../gramps/plugins/textreport/familygroup.py:519
+msgctxt "acronym for other"
+msgid "X"
+msgstr ""
+
+#: ../gramps/plugins/textreport/familygroup.py:521
+#, python-format
+msgctxt "acronym for unknown"
+msgid "%dU"
+msgstr "%dΆγν"
+
+#: ../gramps/plugins/textreport/familygroup.py:628
+#, python-format
+msgid "Family Group Report - Generation %d"
+msgstr "Οικογενειακή καρτέλα- Γενεά %d"
+
 #: ../gramps/plugins/textreport/familygroup.py:630
 #: ../gramps/plugins/textreport/familygroup.py:682
 #: ../gramps/plugins/textreport/textplugins.gpr.py:199
 msgid "Family Group Report"
 msgstr "Οικογενειακή καρτέλα"
 
+#: ../gramps/plugins/textreport/familygroup.py:726
+msgid "Center Family"
+msgstr "Κεντρική οικογένεια"
+
+#: ../gramps/plugins/textreport/familygroup.py:727
+#, fuzzy
+msgid "The center family for the filter"
+msgstr "Η κεντρική οικογένεια αυτής της αναφοράς"
+
+#: ../gramps/plugins/textreport/familygroup.py:731
+#, fuzzy
+msgid "Recursive (down)"
+msgstr "Αναδρομική αναφορά [όλοι οι απόγονοι]"
+
+#: ../gramps/plugins/textreport/familygroup.py:733
+msgid "Create reports for all descendants of this family."
+msgstr "Δημιουργία αναφορών για όλους τους απογόνους αυτής της οικογενείας."
+
+#: ../gramps/plugins/textreport/familygroup.py:762
+msgid "Parent Marriage"
+msgstr "Γάμος γονέων"
+
+#: ../gramps/plugins/textreport/familygroup.py:763
+msgid "Whether to include marriage information for parents."
+msgstr "Εάν θα συμπεριληφθούν ή όχι πληροφορίες γάμου των γονέων."
+
+#: ../gramps/plugins/textreport/familygroup.py:766
+msgid "Parent Events"
+msgstr "Συμβάντα των γονέων"
+
+#: ../gramps/plugins/textreport/familygroup.py:767
+msgid "Whether to include events for parents."
+msgstr "Εάν θα συμπεριληφθούν ή όχι συμβάντα για τους γονείς."
+
+#: ../gramps/plugins/textreport/familygroup.py:770
+msgid "Parent Addresses"
+msgstr "Διευθύνσεις των γονέων"
+
+#: ../gramps/plugins/textreport/familygroup.py:771
+msgid "Whether to include addresses for parents."
+msgstr "Εάν θα συμπεριληφθούν ή όχι οι διευθύνσεις των γονέων."
+
+#: ../gramps/plugins/textreport/familygroup.py:774
+msgid "Parent Notes"
+msgstr "Σημειώσεις γονέων"
+
+#: ../gramps/plugins/textreport/familygroup.py:775
+msgid "Whether to include notes for parents."
+msgstr "Εάν θα συμπεριληφθούν ή όχι οι σημειώσεις των γονέων."
+
+#: ../gramps/plugins/textreport/familygroup.py:778
+msgid "Parent Attributes"
+msgstr "Χαρακτηριστικά γονέων"
+
+#: ../gramps/plugins/textreport/familygroup.py:782
+msgid "Alternate Parent Names"
+msgstr "Εάν θα συμπεριληφθούν ή όχι τα χαρακτηριστικά των γονέων."
+
+#: ../gramps/plugins/textreport/familygroup.py:783
+msgid "Whether to include alternate names for parents."
+msgstr "Εάν θα συμπεριληφθούν ή όχι εναλλακτικά ονόματα των γονέων."
+
+#: ../gramps/plugins/textreport/familygroup.py:794
+#, fuzzy
+msgid "Whether to include notes for families."
+msgstr "Εάν θα συμπεριληφθούν ή όχι οι σημειώσεις των γονέων."
+
+#: ../gramps/plugins/textreport/familygroup.py:797
+msgid "Dates of Relatives"
+msgstr "Ημερομηνίες κοντινών συγγενών"
+
+#: ../gramps/plugins/textreport/familygroup.py:799
+msgid "Whether to include dates for relatives (father, mother, spouse)."
+msgstr ""
+"Εάν θα συμπεριληφθούν οι ημερομηνίες για τους κοντινών συγγενών (πατέρας, "
+"μητέρα, σύζυγος)."
+
+#: ../gramps/plugins/textreport/familygroup.py:803
+msgid "Children Marriages"
+msgstr "Γάμοι τέκνων"
+
+#: ../gramps/plugins/textreport/familygroup.py:804
+msgid "Whether to include marriage information for children."
+msgstr "Εάν θα συμπεριληφθούν ή όχι πληροφορίες γάμου των τέκνων."
+
+#: ../gramps/plugins/textreport/familygroup.py:808
+msgid "Generation numbers (recursive only)"
+msgstr "Αριθμός γενεών (μόνον αναδρομικά)"
+
+#: ../gramps/plugins/textreport/familygroup.py:811
+msgid "Whether to include the generation on each report (recursive only)."
+msgstr "Εάν θα συμπεριληφθεί ή όχι η γενεά σε κάθε αναφορά (μόνον αναδρομικά)."
+
+#: ../gramps/plugins/textreport/familygroup.py:815
+msgid "Print fields for missing information"
+msgstr "Πεδία εκτύπωσης για πληροφορίες που λείπουν"
+
+#: ../gramps/plugins/textreport/familygroup.py:816
+msgid "Whether to include fields for missing information."
+msgstr ""
+"Εάν θα συμπεριληφθούν ή όχι πεδία εκτύπωσης για πληροφορίες που λείπουν"
+
+#: ../gramps/plugins/textreport/familygroup.py:914
+msgid "The style used for the parent's name"
+msgstr "Το πρότυπο που χρησιμοποιείται στο όνομα των γονέων"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:209
+#, fuzzy, python-format
+msgid "%(str1)s in %(str2)s. "
+msgstr "%(part1)s - %(part2)s"
+
+#. Translators: e.g. (a stepfather): John Smith, relationship: Step
+#: ../gramps/plugins/textreport/indivcomplete.py:267
+#, python-format
+msgid "%(parent-name)s, relationship: %(rel-type)s"
+msgstr ""
+
+#: ../gramps/plugins/textreport/indivcomplete.py:327
+msgid "Alternate Parents"
+msgstr "Άλλοι πιθανοί γονείς"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:468
+#: ../gramps/plugins/webreport/person.py:1621
+msgid "Associations"
+msgstr "Συσχετισμοί"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:613
+msgid "Images"
+msgstr "Εικόνες"
+
 #: ../gramps/plugins/textreport/indivcomplete.py:860
 #: ../gramps/plugins/textreport/indivcomplete.py:883
 #: ../gramps/plugins/textreport/textplugins.gpr.py:225
 msgid "Complete Individual Report"
 msgstr "Πλήρης ατομική αναφορά"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:983
+#, fuzzy
+msgid "(image)"
+msgstr "Εικόνα"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1110
+msgid "List events chronologically"
+msgstr "Ταξινόμηση των συμβάντων χρονολογικά"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1111
+msgid "Whether to sort events into chronological order."
+msgstr "Εάν θα ταξινομηθούν ή όχι τα συμβάντα με χρονολογική σειρά."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1118
+#, fuzzy
+msgid "Use name of person as title"
+msgstr "Κάνετε κλικ στο όνομα για να ενεργοποιήσετε αυτό το άτομο\n"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1121
+msgid ""
+"Whether the title should be the name of the person, or 'Complete Individual "
+"Report'"
+msgstr ""
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1150
+#, fuzzy
+msgid "Include Notes"
+msgstr "Να συμπεριληφθούν οι σημειώσεις"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1151
+#, fuzzy
+msgid "Whether to include Person and Family Notes."
+msgstr "Εάν θα συμπεριληφθούν ή όχι και τα άλλα ονόματα."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1154
+msgid "Include Source Information"
+msgstr "Να συμπεριληφθούν οι σχετικές με την πηγή πληροφορίες."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1155
+msgid "Whether to cite sources."
+msgstr "Παραπομπή ή όχι στις πηγές."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1180
+#, fuzzy
+msgid "Include Tags"
+msgstr "Να συμπεριληφθούν οι ημερομηνίες"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1181
+#, fuzzy
+msgid "Whether to include tags."
+msgstr "Εάν θα συμπεριληφθούν φωτογραφίες/εικόνες."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1184
+#, fuzzy
+msgid "Include Attributes"
+msgstr "Να συμπεριληφθούν τα χαρακτηριστικά"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1188
+#, fuzzy
+msgid "Include Census Events"
+msgstr "Να συμπεριληφθούν τα συμβάντα"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1189
+#, fuzzy
+msgid "Whether to include Census Events."
+msgstr "Εάν θα συμπεριληφθούν ή όχι τα συμβάντα."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1201
+msgid "Sections"
+msgstr "Ενότητες"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1204
+msgid "Event groups"
+msgstr "Ομάδες συμβάντων"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1205
+msgid "Check if a separate section is required."
+msgstr "Ελέγξτε εάν απαιτείται μια ξεχωριστή ενότητα."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1278
+msgid "The style used for the spouse's name."
+msgstr "Το πρότυπο που χρησιμοποιείται για το όνομα συζύγου."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1297
+#: ../gramps/plugins/textreport/notelinkreport.py:226
+#: ../gramps/plugins/textreport/placereport.py:589
+#: ../gramps/plugins/textreport/tagreport.py:996
+msgid "The basic style used for table headings."
+msgstr "Το βασικό πρότυπο που χρησιμοποιείται στις κεφαλίδες των πινάκων."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1307
+#, fuzzy
+msgid "The style used for image notes."
+msgstr "Το πρότυπο που χρησιμοποιείται για τις καταχωρήσεις ευρετηρίου."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1317
+#, fuzzy
+msgid "The style used for image descriptions."
+msgstr "Το πρότυπο που χρησιμοποιείται για κάθε ενότητα."
 
 #: ../gramps/plugins/textreport/kinshipreport.py:134
 #, python-format
@@ -19101,6 +19722,32 @@ msgstr "Να συμπεριληφθούν θείες/θείοι/ανηψιοί/�
 msgid "Whether to include aunts/uncles/nephews/nieces"
 msgstr "Εάν θα συμπεριληφθούν ή όχι θείες/θείοι/ανηψιοί/ανηψιές"
 
+#: ../gramps/plugins/textreport/notelinkreport.py:74
+#: ../gramps/plugins/textreport/notelinkreport.py:110
+#, fuzzy
+msgid "Note Link Check Report"
+msgstr "Αναφορά τέλους γραμμής "
+
+#: ../gramps/plugins/textreport/notelinkreport.py:84
+#, fuzzy
+msgid "Note ID"
+msgstr "Σημείωση"
+
+#: ../gramps/plugins/textreport/notelinkreport.py:90
+#, fuzzy
+msgid "Link Type"
+msgstr "Τύπος _συνδέσμου:"
+
+#: ../gramps/plugins/textreport/notelinkreport.py:96
+#, fuzzy
+msgid "Links To"
+msgstr "Σύνδεσμοι"
+
+#: ../gramps/plugins/textreport/notelinkreport.py:126
+#, fuzzy
+msgid "Failed"
+msgstr "Αποτυχία"
+
 #: ../gramps/plugins/textreport/numberofancestorsreport.py:111
 #, python-format
 msgid "Number of Ancestors for %s"
@@ -19129,10 +19776,243 @@ msgstr ""
 msgid "Place Report"
 msgstr "Αναφορά τοποθεσίας"
 
+#: ../gramps/plugins/textreport/placereport.py:136
+#, fuzzy
+msgid "Please select at least one place before running this."
+msgstr ""
+"Πρέπει πρώτα να δημιουργήσετε μια ετικέτα πριν εκτελέσετε αυτήν την αναφορά."
+
+#: ../gramps/plugins/textreport/placereport.py:188
+#, python-format
+msgid "Gramps ID: %s "
+msgstr "ΑΑ Gramps: %s"
+
+#: ../gramps/plugins/textreport/placereport.py:207
+#, fuzzy, python-format
+msgctxt "places"
+msgid "All Names: %s"
+msgstr "_Τοπωνύμιο:"
+
+#: ../gramps/plugins/textreport/placereport.py:235
+msgid "Events that happened at this place"
+msgstr "Συμβάντα σε αυτόν τον τόπο"
+
+#: ../gramps/plugins/textreport/placereport.py:241
+#: ../gramps/plugins/textreport/placereport.py:327
+msgid "Type of Event"
+msgstr "Τύπος συμβάντος"
+
+#: ../gramps/plugins/textreport/placereport.py:289
+#, python-format
+msgid "%(persons)s and %(name)s (%(id)s)"
+msgstr "%(persons)s και %(name)s (%(id)s)"
+
+#: ../gramps/plugins/textreport/placereport.py:321
+msgid "People associated with this place"
+msgstr "Άτομα που σχετίζονται με αυτόν τον τόπο"
+
+#: ../gramps/plugins/textreport/placereport.py:362
+#, python-format
+msgid "%(father)s (%(father_id)s) and %(mother)s (%(mother_id)s)"
+msgstr "%(father)s (%(father_id)s) και %(mother)s (%(mother_id)s)"
+
+#: ../gramps/plugins/textreport/placereport.py:477
+msgid "Select using filter"
+msgstr "Επιλογή με χρήση φίλτρου"
+
+#: ../gramps/plugins/textreport/placereport.py:478
+msgid "Select places using a filter"
+msgstr "Επιλογή τοποθεσίας με χρήση φίλτρου"
+
+#: ../gramps/plugins/textreport/placereport.py:485
+msgid "Select places individually"
+msgstr "Επιλογή μιας τοποθεσίας "
+
+#: ../gramps/plugins/textreport/placereport.py:486
+msgid "List of places to report on"
+msgstr "Κατάλογος τοποθεσιών προς χρήση"
+
+#: ../gramps/plugins/textreport/placereport.py:489
+msgid "Center on"
+msgstr "Επίκεντρο σε"
+
+#: ../gramps/plugins/textreport/placereport.py:491
+msgid "If report is event or person centered"
+msgstr "Εάν η αναφορά είναι επικεντρωμένη σε συμβάν ή σε άτομο"
+
+#: ../gramps/plugins/textreport/recordsreport.py:194
+#, python-format
+msgid "%(number)s. "
+msgstr "%(number)s. "
+
+# στοιχείων, ειδών, τάξεων;;;
+#: ../gramps/plugins/textreport/recordsreport.py:245
+msgid "Number of ranks to display"
+msgstr "Αριθμός στοιχείων για προβολή"
+
+#: ../gramps/plugins/textreport/recordsreport.py:248
+msgid "Use call name"
+msgstr "Να γίνει χρήση του υποκοριστικού"
+
+#: ../gramps/plugins/textreport/recordsreport.py:251
+msgid "Don't use call name"
+msgstr "Να μη γίνει χρήση του υποκοριστικού"
+
+#: ../gramps/plugins/textreport/recordsreport.py:252
+msgid "Replace first names with call name"
+msgstr "Αντικατάσταση του ονόματος με το υποκοριστικό"
+
+#: ../gramps/plugins/textreport/recordsreport.py:256
+msgid "Underline call name in first names / add call name to first name"
+msgstr "Υπογράμμιση υποκοριστικού στο όνομα / προσθήκη υποκοριστικού στο όνομα"
+
+#: ../gramps/plugins/textreport/recordsreport.py:264
+msgid "Footer text"
+msgstr "Κείμενο υποσέλιδου"
+
+#: ../gramps/plugins/textreport/recordsreport.py:368
+#: ../gramps/plugins/textreport/simplebooktitle.py:204
+msgid "The style used for the footer."
+msgstr "Το πρότυπο που χρησιμοποιείται στο υποσέλιδο."
+
 #: ../gramps/plugins/textreport/summary.py:97
 #: ../gramps/plugins/textreport/textplugins.gpr.py:365
 msgid "Database Summary Report"
 msgstr "Περίληψη της βάσης δεδομένων"
+
+#: ../gramps/plugins/textreport/summary.py:186
+#, python-format
+msgid "Number of individuals: %d"
+msgstr "Αριθμός ατόμων: %d"
+
+#: ../gramps/plugins/textreport/summary.py:190
+#, python-format
+msgid "Males: %d"
+msgstr "Άνδρες: %d"
+
+#: ../gramps/plugins/textreport/summary.py:194
+#, python-format
+msgid "Females: %d"
+msgstr "Γυναίκες: %d"
+
+#: ../gramps/plugins/textreport/summary.py:198
+#, fuzzy, python-format
+#| msgid "Individuals with unknown gender: %d"
+msgid "Individuals with other gender: %d"
+msgstr "Άτομα αγνώστου φύλου: %d"
+
+#: ../gramps/plugins/textreport/summary.py:202
+#, python-format
+msgid "Individuals with unknown gender: %d"
+msgstr "Άτομα αγνώστου φύλου: %d"
+
+#: ../gramps/plugins/textreport/summary.py:206
+#, python-format
+msgid "Incomplete names: %d"
+msgstr "Ανολοκλήρωτα ονόματα: %d"
+
+#: ../gramps/plugins/textreport/summary.py:211
+#, python-format
+msgid "Individuals missing birth dates: %d"
+msgstr "Άτομα χωρίς ημερομηνία γέννησης: %d"
+
+#: ../gramps/plugins/textreport/summary.py:216
+#, python-format
+msgid "Disconnected individuals: %d"
+msgstr "Άτομα αποσυνδεδεμένα: %d "
+
+#: ../gramps/plugins/textreport/summary.py:220
+#, python-format
+msgid "Unique surnames: %d"
+msgstr "Υφιστάμενα επώνυμα: %d"
+
+#: ../gramps/plugins/textreport/summary.py:224
+#, python-format
+msgid "Individuals with media objects: %d"
+msgstr "Άτομα με αντικείμενα μέσων: %d"
+
+#: ../gramps/plugins/textreport/summary.py:237
+#, python-format
+msgid "Number of families: %d"
+msgstr "Αριθμός οικογενειών: %d"
+
+#: ../gramps/plugins/textreport/summary.py:246
+#, fuzzy
+#| msgid "Context Information"
+msgid "Event Information"
+msgstr "Πληροφορίες περιεχομένου"
+
+#: ../gramps/plugins/textreport/summary.py:251
+#, fuzzy, python-format
+msgid "Number of events: %d"
+msgstr "Πλήθος γάμων"
+
+#: ../gramps/plugins/textreport/summary.py:260
+#, fuzzy
+msgid "Place Information"
+msgstr "Τύπος χαρτιού"
+
+#: ../gramps/plugins/textreport/summary.py:265
+#, fuzzy, python-format
+msgid "Number of places: %d"
+msgstr "Αριθμός ατόμων"
+
+#: ../gramps/plugins/textreport/summary.py:274
+#, fuzzy
+msgid "Source Information"
+msgstr "<b>Πληροφορίες διαμοιραζόμενες</b>"
+
+#: ../gramps/plugins/textreport/summary.py:279
+#, fuzzy, python-format
+msgid "Number of sources: %d"
+msgstr "Αριθμός επωνύμων"
+
+#: ../gramps/plugins/textreport/summary.py:288
+#, fuzzy
+#| msgid "Publication Information"
+msgid "Citation Information"
+msgstr "Πληροφορίες έκδοσης"
+
+#: ../gramps/plugins/textreport/summary.py:293
+#, fuzzy, python-format
+msgid "Number of citations: %d"
+msgstr "Αριθμός γενεών:"
+
+#: ../gramps/plugins/textreport/summary.py:302
+#, fuzzy
+msgid "Repository Information"
+msgstr "<b>Πληροφορίες σχέσης</b>"
+
+#: ../gramps/plugins/textreport/summary.py:307
+#, fuzzy, python-format
+msgid "Number of repositories: %d"
+msgstr "Έρευνα αποθετηρίων"
+
+#: ../gramps/plugins/textreport/summary.py:341
+#, python-format
+msgid "Number of unique media objects: %d"
+msgstr "Υφιστάμενος αριθμός αντικειμένων μέσων: %d"
+
+#: ../gramps/plugins/textreport/summary.py:345
+#, python-format
+msgid "Total size of media objects: %s MB"
+msgstr "Συνολικό μέγεθος αντικειμένων μέσων: %s MB"
+
+#: ../gramps/plugins/textreport/summary.py:363
+#, fuzzy
+#| msgid "No Date Information"
+msgid "Note Information"
+msgstr "Δεν υπάρχει καμμία πληροφορία για την ημερομηνία"
+
+#: ../gramps/plugins/textreport/summary.py:368
+#, fuzzy, python-format
+msgid "Number of notes: %d"
+msgstr "Πλήθος γάμων"
+
+#: ../gramps/plugins/textreport/summary.py:398
+#, fuzzy
+msgid "Whether to count private data"
+msgstr "Εάν θα συμπεριληφθούν ή όχι τα προσωπικά δεδομένα"
 
 #: ../gramps/plugins/textreport/tableofcontents.py:72
 #: ../gramps/plugins/textreport/textplugins.gpr.py:389
@@ -19143,6 +20023,30 @@ msgstr "Πίνακας περιεχομένων"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:271
 msgid "Tag Report"
 msgstr "Αναφορά ετικέτας"
+
+#: ../gramps/plugins/textreport/tagreport.py:114
+msgid "You must first create a tag before running this report."
+msgstr ""
+"Πρέπει πρώτα να δημιουργήσετε μια ετικέτα πριν εκτελέσετε αυτήν την αναφορά."
+
+#: ../gramps/plugins/textreport/tagreport.py:124
+#, python-format
+msgid "Tag Report for %s Items"
+msgstr "Αναφορά για τις ετικέτες %s"
+
+#: ../gramps/plugins/textreport/tagreport.py:680
+#, fuzzy
+msgid "Email Address"
+msgstr "Αντιγρα_φή ηλεκτρονικής διεύθυνσης"
+
+#: ../gramps/plugins/textreport/tagreport.py:765
+#: ../gramps/plugins/view/sourceview.py:87
+msgid "Publication Information"
+msgstr "Πληροφορίες έκδοσης"
+
+#: ../gramps/plugins/textreport/tagreport.py:926
+msgid "The tag to use for the report"
+msgstr "Η ετικέτα προς χρήση για αυτήν την αναφορά"
 
 #: ../gramps/plugins/textreport/textplugins.gpr.py:38
 msgid "Ahnentafel Report"

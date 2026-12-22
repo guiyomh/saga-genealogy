@@ -84,7 +84,7 @@ fn show_lists_the_options_and_their_values() {
 #[test]
 fn unknown_reports_list_the_reports_saga_makes() {
     let dir = scratch("unknown");
-    let output = report(&dir, "name=tag_report");
+    let output = report(&dir, "name=simple_book_title");
     let err = String::from_utf8_lossy(&output.stderr);
     assert!(err.contains("Unknown report name.\n Available names are:\n   ancestor_chart            - Ancestor Tree\n"), "{err}");
     let _ = std::fs::remove_dir_all(&dir);
@@ -441,6 +441,32 @@ fn the_genealogy_text_reports_in_plain_text() {
     ] {
         let of = dir.join(name);
         let output = report(&dir, &format!("name={name},pid=I0044,of={}", of.display()));
+        assert_eq!(output.status.code(), Some(0), "{name}: {output:?}");
+        let txt = std::fs::read_to_string(dir.join(format!("{name}.txt")))
+            .unwrap_or_else(|err| panic!("{name}.txt written: {err}"));
+        assert!(txt.contains(title), "{name}: {txt}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_reports_of_the_whole_tree_in_plain_text() {
+    let dir = scratch("tree-reports");
+    for (name, title) in [
+        ("summary", "Database Summary Report"),
+        ("notelinkreport", "Note Link Check Report"),
+        ("family_group,family_id=F0017", "Family Group Report"),
+        ("indiv_complete,pid=I0044", "Complete Individual Report"),
+        ("records", "Records"),
+    ] {
+        let (name, extra) = name.split_once(',').unwrap_or((name, ""));
+        let extra = if extra.is_empty() {
+            String::new()
+        } else {
+            format!(",{extra}")
+        };
+        let of = dir.join(name);
+        let output = report(&dir, &format!("name={name}{extra},of={}", of.display()));
         assert_eq!(output.status.code(), Some(0), "{name}: {output:?}");
         let txt = std::fs::read_to_string(dir.join(format!("{name}.txt")))
             .unwrap_or_else(|err| panic!("{name}.txt written: {err}"));

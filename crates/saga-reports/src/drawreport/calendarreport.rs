@@ -48,7 +48,7 @@ pub const TITLE2: &str = "Produced with Gramps";
 pub const URL_HOMEPAGE: &str = "http://gramps-project.org/";
 
 /// Python's `str.capitalize`: the first character in upper case, the others in lower case.
-fn capitalize(text: &str) -> String {
+pub(crate) fn capitalize(text: &str) -> String {
     let mut chars = text.chars();
     match chars.next() {
         Some(first) => first
@@ -60,7 +60,7 @@ fn capitalize(text: &str) -> String {
 }
 
 /// `str.format` of named fields (`{person}`), in one pass as Python does.
-fn format_named(template: &str, fields: &[(&str, &str)]) -> String {
+pub(crate) fn format_named(template: &str, fields: &[(&str, &str)]) -> String {
     let mut out = String::with_capacity(template.len());
     let mut rest = template;
     while let Some(open) = rest.find('{') {
@@ -86,7 +86,7 @@ fn format_named(template: &str, fields: &[(&str, &str)]) -> String {
 }
 
 /// The countries of the option `country`: `HolidayTable.get_countries`, sorted, with "" first.
-fn countries() -> Vec<String> {
+pub(crate) fn countries() -> Vec<String> {
     let mut countries = HolidayTable::new().get_countries();
     countries.sort();
     if countries.first().is_none_or(|c| !c.is_empty()) {
@@ -481,7 +481,7 @@ fn is_leap(year: i64) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
-fn days_in_month(year: i64, month: i64) -> i64 {
+pub(crate) fn days_in_month(year: i64, month: i64) -> i64 {
     match month {
         1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
         4 | 6 | 9 | 11 => 30,

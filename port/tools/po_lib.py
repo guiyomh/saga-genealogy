@@ -85,7 +85,17 @@ SOURCES = (
     "gramps/plugins/textreport/endoflinereport.py",
     "gramps/plugins/textreport/numberofancestorsreport.py",
     "gramps/plugins/textreport/kinshipreport.py",
+    "gramps/gen/utils/docgen/csvtab.py",
+    "gramps/plugins/textreport/summary.py",
+    "gramps/plugins/textreport/notelinkreport.py",
+    "gramps/plugins/textreport/tagreport.py",
+    "gramps/plugins/textreport/birthdayreport.py",
+    "gramps/plugins/textreport/familygroup.py",
+    "gramps/plugins/textreport/indivcomplete.py",
     "gramps/plugins/lib/libnarrate.py",
+    "gramps/plugins/lib/librecords.py",
+    "gramps/plugins/textreport/recordsreport.py",
+    "gramps/plugins/textreport/placereport.py",
     "gramps/plugins/cite/",
 )
 

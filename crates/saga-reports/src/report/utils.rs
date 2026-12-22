@@ -15,6 +15,49 @@ use crate::docgen::textdoc::TextDoc;
 use crate::docgen::{INDEX_TYPE_ALP, IndexMark};
 use crate::tr;
 
+/// What a report needs to put a media's image in the document (`utils.insert_image`, `media_path_full` and `user.warn`): `media_path_full(database, path)`, the full name of a media file from its path as stored, and `user.warn(title, warning)`, where a missing file is reported.
+pub struct MediaFiles<'a> {
+    pub path_full: &'a dyn Fn(&dyn ReadDb, &str) -> String,
+    pub warn: &'a dyn Fn(&str, &str),
+}
+
+/// `media_path_full(database, filename)` in the process's environment: a URL or an absolute path unchanged, else the file under the tree's media path. Saga's `ReadDb` does not give the database's directory, so a relative media path is taken from the user's home, as Gramps does for a database without one.
+pub fn process_media_path_full(db: &dyn ReadDb, filename: &str) -> String {
+    use saga_db::file::{FileEnv, expand_media_path};
+    if filename.starts_with("http://")
+        || filename.starts_with("https://")
+        || std::path::Path::new(filename).is_absolute()
+    {
+        return filename.to_owned();
+    }
+    match expand_media_path(
+        db.get_mediapath().as_deref(),
+        None,
+        &FileEnv::from_process(),
+    ) {
+        Ok(base) => std::path::Path::new(&base)
+            .join(filename)
+            .to_string_lossy()
+            .into_owned(),
+        Err(_) => filename.to_owned(),
+    }
+}
+
+/// The command line's `User.warn`: the title and the warning, each on its line.
+pub fn stderr_warn(title: &str, warning: &str) {
+    eprintln!("{title}\n{warning}");
+}
+
+impl MediaFiles<'static> {
+    /// The media files of the process: [`process_media_path_full`], the warnings on the standard error ([`stderr_warn`]).
+    pub fn process() -> Self {
+        MediaFiles {
+            path_full: &process_media_path_full,
+            warn: &stderr_warn,
+        }
+    }
+}
+
 /// `pt2cm`.
 pub fn pt2cm(pt: f64) -> f64 {
     pt / 28.3465

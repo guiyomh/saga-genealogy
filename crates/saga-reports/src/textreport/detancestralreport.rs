@@ -1,6 +1,6 @@
 //! Port of gramps/plugins/textreport/detancestralreport.py: the ancestors of a person, generation by generation, each told in sentences by the narrator (`libs::libnarrate`), with their children, events, notes, addresses, attributes and sources.
 //!
-//! Deviations (`port/notes.md`, M8): Gramps' `utils.insert_image` reads the media file through `media_path_full(database, path)` and warns through the report's `User`; Saga's report takes both from its caller ([`MediaFiles`]), and [`write_report`] gives the media path of the tree expanded in the process's environment, the warnings on the standard error. `CacheProxyDb` only caches reads and is not ported: the bibliography compares references by date and page, never by identity, so the cache changes nothing the report writes.
+//! Deviations (`port/notes.md`, M8): Gramps' `utils.insert_image` reads the media file through `media_path_full(database, path)` and warns through the report's `User`; Saga's report takes both from its caller ([`MediaFiles`], in `report::utils`), and [`write_report`] gives the media path of the tree expanded in the process's environment, the warnings on the standard error. `CacheProxyDb` only caches reads and is not ported: the bibliography compares references by date and page, never by identity, so the cache changes nothing the report writes.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
@@ -42,6 +42,7 @@ use crate::report::endnotes;
 use crate::report::options::OptionsClass;
 use crate::report::reportbase::{ReportBase, ReportLocale, report_locale};
 use crate::report::stdoptions;
+pub use crate::report::utils::MediaFiles;
 use crate::report::utils::{
     find_spouse, get_address_str, get_gender_symbol, get_person_mark, insert_image, roman,
 };
@@ -49,39 +50,6 @@ use crate::tr;
 
 /// `EMPTY_ENTRY`.
 const EMPTY_ENTRY: &str = "_____________";
-
-/// What the report needs to put a person's first image in the document: `media_path_full(database, path)`, the full name of a media file from its path as stored, and `user.warn(title, warning)`, where a missing file is reported.
-pub struct MediaFiles<'a> {
-    pub path_full: &'a dyn Fn(&dyn ReadDb, &str) -> String,
-    pub warn: &'a dyn Fn(&str, &str),
-}
-
-/// `media_path_full(database, filename)` in the process's environment: a URL or an absolute path unchanged, else the file under the tree's media path. Saga's `ReadDb` does not give the database's directory, so a relative media path is taken from the user's home, as Gramps does for a database without one.
-fn process_media_path_full(db: &dyn ReadDb, filename: &str) -> String {
-    use saga_db::file::{FileEnv, expand_media_path};
-    if filename.starts_with("http://")
-        || filename.starts_with("https://")
-        || std::path::Path::new(filename).is_absolute()
-    {
-        return filename.to_owned();
-    }
-    match expand_media_path(
-        db.get_mediapath().as_deref(),
-        None,
-        &FileEnv::from_process(),
-    ) {
-        Ok(base) => std::path::Path::new(&base)
-            .join(filename)
-            .to_string_lossy()
-            .into_owned(),
-        Err(_) => filename.to_owned(),
-    }
-}
-
-/// The command line's `User.warn`: the title and the warning, each on its line.
-fn stderr_warn(title: &str, warning: &str) {
-    eprintln!("{title}\n{warning}");
-}
 
 /// The options the report reads in `__init__`.
 struct Settings {
@@ -1053,11 +1021,7 @@ pub fn write_report(
     name_formats: &[NameFormat],
     doc: &mut dyn TextDoc,
 ) -> Result<(), ReportError> {
-    let media = MediaFiles {
-        path_full: &process_media_path_full,
-        warn: &stderr_warn,
-    };
-    write_report_with_media(database, menu, name_formats, doc, &media)
+    write_report_with_media(database, menu, name_formats, doc, &MediaFiles::process())
 }
 
 /// [`write_report`], with the media files and the warnings of `media`.

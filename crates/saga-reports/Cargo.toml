@@ -15,6 +15,7 @@ saga-calc = { path = "../saga-calc" }
 saga-chart = { path = "../saga-chart" }
 saga-date = { path = "../saga-date" }
 saga-db = { path = "../saga-db" }
+saga-gedcom = { path = "../saga-gedcom" }
 saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
 serde_json = { version = "1", features = ["preserve_order"] }
