@@ -2067,6 +2067,9 @@ impl Preferences {
             .flex_col()
             .child(heading(tr("Colors")))
             .child(hint(tr("Colors used for boxes in the graphical views")))
+            .child(hint(tr(
+                "Saga's tree keeps its own colours for people; the family colours colour the family view.",
+            )))
             .child(row(
                 tr("Color scheme"),
                 div()

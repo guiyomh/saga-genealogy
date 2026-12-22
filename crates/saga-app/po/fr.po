@@ -1779,6 +1779,10 @@ msgstr "Rôle"
 msgid "Saga does not read these settings yet: they will come with the screens that use them."
 msgstr "Saga ne lit pas encore ces réglages : ils viendront avec les écrans qui s'en servent."
 
+#. Saga: the Preferences, Colors
+msgid "Saga's tree keeps its own colours for people; the family colours colour the family view."
+msgstr "L'arbre de Saga garde ses propres couleurs pour les individus ; les couleurs des familles colorent la vue famille."
+
 #. Saga's own text (D9)
 msgid "Search a language"
 msgstr "Chercher une langue"

@@ -4,7 +4,7 @@ Status: approved by the user on 2026-12-22, with the proposed answer to each of 
 
 The user asked on 2026-12-22 to build the mockups D8 to D31 of the canvas "Saga — maquettes d'interface" (rows two and three, approved one by one by the user, see the mockups session's note) in `crates/saga-app`, with several subagents in parallel. The principles of `port/plans/etape-7.md` hold unchanged: the engine decides and the interface shows, view models apart from views (tested with plain `cargo test`), every change one transaction with undo, the interface stays responsive on the tree of 100,000 people, every overlay `occlude()`s, every interface string goes through `tr` or `gramps`, every deviation from Gramps and every Saga addition is recorded in `port/notes.md`, M7.
 
-D9 (Preferences) is not in this plan: it lands at M9 with Saga's other catalogues (`port/notes.md`, M7, "No Settings window in M7").
+D9 (Preferences) was not in this plan; the user asked for it on 2026-12-22 and it was built in M7 (see "Where stage 7 stands" below).
 
 ## Batch 8: shared pieces (done first, by the coordinating session)
 
@@ -85,3 +85,22 @@ Stage 6's merges and tools are in `main` (151ca28), merged into this branch. Two
 8. **D11 bis, where a family merge starts.** The mockup starts from "two families selected in the family list", but Saga's Families entry is the family view (D6), not a list. Proposal: "Merge with…" in the family view, choosing the other family by search. Or a families list (Gramps' `familyview.py`) as a tab of Families?
 9. **D23, the Stop button.** Check and repair runs in one transaction on the window's thread (`DbGeneric` cannot move to another thread). Proposal: no Stop in v1, the progress shown step by step (14 steps), the run taking a few seconds on the tree of 100,000 people; recorded as a deviation from the mockup. Or Stop between steps, rolling the transaction back?
 10. **The other merges.** `saga-calc` also merges events, places, sources, citations, repositories, media and notes (Gramps' `mergeevent.py`… dialogs), which have no mockup. Proposal: later, from the list views (select two rows, Merge…), with the same layout as D11. Agreed?
+
+## Where stage 7 stands (2026-12-22)
+
+This section lets a new session pick stage 7 up from `main` alone. Everything below is merged into `main`; the deviations are in `port/notes.md`, M7.
+
+Done:
+
+- Batches 1 to 7 of `port/plans/etape-7.md` and batches 8 to 12 of this plan: the shell, the person sheet, the family view, the tree, editing with undo, search, import and export, media, the welcome screen and its dialogs, the five list views, the editors, the duplicates, the merges of people and families, and the Tools section.
+- The user's requests after the batches, each with its bullet in `port/notes.md`, M7: the date field after Gramps' date editor, the tree's settings, the birth and death of a new person, the sheet's association form, the menus and shortcuts (deferred actions), the rail's logo and the longer splash screen, the sheet's badges on one line, "Add a child" from the tree's menu, "Delete Person…" with a Yes/No question, the red delete links, the recent trees table and the Verify the Data options laid out again.
+- D9, the Preferences window (`saga_app::preferences`, `tests/preferences_test.rs`): Gramps' eleven panels, each setting written at once; the name and place format editors under "Edit…"; the interface language (a Saga addition, in `Saga_preferences.ini`).
+
+What remains, with the open points:
+
+- **Not checked by eye in the running app**: the Preferences window's format editors and its Import, Colors, Genealogical Symbols, Text and Warnings panels (their tests pass). Launch the app on the Gramps example and go through each panel.
+- **Preference settings not drawn yet**, because Saga does not read them: the age precision, the calendars and February 29, the coordinates format, the status bar, the citation formatter, the toolbar, the backups, the database backend and path (`add_data_panel`, `add_general_panel`, `add_famtree_panel` of gramps/gui/configure.py). Each comes with the screen that reads it.
+- **Preference settings drawn but not read yet**: the warnings, the default GEDCOM source, the genealogical symbols (`saga_app::libformatting` always uses the fallback symbols), and the person colours, which the tree replaces with Saga's palette (open point: whether the person boxes should follow `colors.*` again now that they can be edited).
+- **M9**: Saga's own catalogues for the languages other than French and English.
+- **Left for later by the user**: downloading the remote images of a tree into a folder of its own; the Compact and Expanded tree styles; the other merges (events, places, sources, citations, repositories, media, notes) from the lists (question 10); the formatting toolbar of the note editor (question 4); saving the lists' columns (question 5); the places' Map tab.
+- **Ledger**: `gramps/gui/utils.py` and `gramps/gen/utils/maclocale.py` stay `partial` (their lines say what is missing); the GTK units of `gramps/gui` are `n/a`, each naming the Saga module that follows it.
