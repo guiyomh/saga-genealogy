@@ -203,6 +203,42 @@ fn family_lines_as_svg() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// The ancestor tree in the Médaillons and Arbre vivant themes, with the portrait of the root person cut from a group photograph of the example tree.
+#[test]
+fn themed_trees_with_portraits_as_svg() {
+    let dir = scratch("themes");
+    let upstream = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream");
+    for theme in ["medaillons", "arbre-vivant"] {
+        let of = dir.join(format!("{theme}.svg"));
+        let output = std::process::Command::new(env!("CARGO_BIN_EXE_saga"))
+            .env("GRAMPSHOME", dir.join("home"))
+            .env("GRAMPS_RESOURCES", &upstream)
+            .arg("-i")
+            .arg(upstream.join("example/gramps/example.gramps"))
+            .args(["-a", "report", "-p"])
+            .arg(format!(
+                "name=ancestor_chart,pid=I1123,maxgen=3,theme={theme},portraits=True,scale_tree=2,off=svg,of={}",
+                of.display()
+            ))
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
+        let svg = std::fs::read_to_string(&of).expect("tree written");
+        assert!(svg.contains("Garner, Robert F."), "{theme}: people drawn");
+        assert_eq!(
+            svg.matches("data:image/jpeg;base64,").count(),
+            1,
+            "{theme}: one portrait"
+        );
+        assert!(
+            svg.contains("<clipPath id=\"item-clip1\">"),
+            "{theme}: portrait clipped"
+        );
+        assert_eq!(svg.contains("id=\"trunk\""), theme == "arbre-vivant");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// The relationship graph of a person's ancestors, laid out by Saga.
 #[test]
 fn relationship_graph_as_svg() {

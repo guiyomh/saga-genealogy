@@ -696,6 +696,7 @@ pub fn graph_chart(
                 lines: node.lines(),
                 label: None,
                 slot: i as f32,
+                image: None,
             }
         })
         .collect();

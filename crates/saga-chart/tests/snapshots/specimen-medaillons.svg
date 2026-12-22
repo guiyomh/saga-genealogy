@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="130.905mm" height="124.062mm" viewBox="0 0 130.905 124.062">
+  <g>
+    <g transform="matrix(1 0 0 1 0 0)">
+      <text x="8" y="14.667" font-family="Poppins" font-weight="600" font-size="6.35" fill="#1d2521">Saga — medaillons</text>
+      <g id="B1">
+        <path d="M55.231 56.115 C55.231 72.115 21.077 72.115 21.077 88.115 M55.231 56.115 C55.231 72.115 55.231 72.115 55.231 88.115" fill="none" stroke="#8a6d4b" stroke-width="0.45" stroke-linejoin="round"/>
+      </g>
+      <g id="B2">
+        <path d="M55.231 56.115 C55.231 72.115 89.384 72.115 89.384 88.115" fill="none" stroke="#8a6d4b" stroke-width="0.45" stroke-linejoin="round" stroke-dasharray="1.5 1"/>
+      </g>
+      <g id="B3">
+        <path d="M68.307 41.391 C84.307 41.391 84.307 22.667 100.307 22.667 M68.307 41.391 C84.307 41.391 84.307 60.115 100.307 60.115" fill="none" stroke="#8a6d4b" stroke-width="0.45" stroke-linejoin="round"/>
+      </g>
+      <g id="P1">
+        <path d="M62.231 35.167 C62.231 39.033 59.097 42.167 55.231 42.167 C51.365 42.167 48.231 39.033 48.231 35.167 C48.231 31.302 51.365 28.167 55.231 28.167 C59.097 28.167 62.231 31.302 62.231 35.167 Z" fill="#dce5ef"/>
+        <text x="51.734" y="36.881" font-family="Poppins" font-weight="600" font-size="4.76" fill="#3b6ea8">JM</text>
+        <path d="M62.231 35.167 C62.231 39.033 59.097 42.167 55.231 42.167 C51.365 42.167 48.231 39.033 48.231 35.167 C48.231 31.302 51.365 28.167 55.231 28.167 C59.097 28.167 62.231 31.302 62.231 35.167 Z" fill="none" stroke="#3b6ea8" stroke-width="0.6" stroke-linejoin="round"/>
+        <text x="46.239" y="46.816" font-family="Poppins" font-weight="500" font-size="2.999" fill="#1d2521">Jean Martin</text>
+        <text x="48.916" y="50.687" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1902 – 1978</text>
+        <text x="51.408" y="54.061" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">Nantes</text>
+      </g>
+      <g id="P2">
+        <path d="M28.077 96.615 C28.077 100.481 24.943 103.615 21.077 103.615 C17.211 103.615 14.077 100.481 14.077 96.615 C14.077 92.749 17.211 89.615 21.077 89.615 C24.943 89.615 28.077 92.749 28.077 96.615 Z" fill="#efdee4"/>
+        <text x="16.798" y="98.328" font-family="Poppins" font-weight="600" font-size="4.76" fill="#a8456b">MM</text>
+        <path d="M28.077 96.615 C28.077 100.481 24.943 103.615 21.077 103.615 C17.211 103.615 14.077 100.481 14.077 96.615 C14.077 92.749 17.211 89.615 21.077 89.615 C24.943 89.615 28.077 92.749 28.077 96.615 Z" fill="none" stroke="#a8456b" stroke-width="0.6" stroke-linejoin="round"/>
+        <text x="11.61" y="108.263" font-family="Poppins" font-weight="500" font-size="2.999" fill="#1d2521">Marie Martin</text>
+        <text x="14.895" y="112.134" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1931 – 2010</text>
+        <text x="17.059" y="115.509" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">Rennes</text>
+      </g>
+      <g id="P3">
+        <path d="M62.231 96.615 C62.231 100.481 59.097 103.615 55.231 103.615 C51.365 103.615 48.231 100.481 48.231 96.615 C48.231 92.749 51.365 89.615 55.231 89.615 C59.097 89.615 62.231 92.749 62.231 96.615 Z" fill="#dce5ef"/>
+        <text x="51.999" y="98.328" font-family="Poppins" font-weight="600" font-size="4.76" fill="#3b6ea8">LM</text>
+        <path d="M62.231 96.615 C62.231 100.481 59.097 103.615 55.231 103.615 C51.365 103.615 48.231 100.481 48.231 96.615 C48.231 92.749 51.365 89.615 55.231 89.615 C59.097 89.615 62.231 92.749 62.231 96.615 Z" fill="none" stroke="#3b6ea8" stroke-width="0.6" stroke-linejoin="round"/>
+        <text x="46.208" y="108.263" font-family="Poppins" font-weight="500" font-size="2.999" fill="#1d2521">Louis Martin</text>
+        <text x="52.604" y="112.134" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1934</text>
+        <text x="47.873" y="115.509" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">Saint-Nazaire</text>
+      </g>
+      <g id="P4">
+        <path d="M96.384 98.302 C96.384 102.168 93.25 105.302 89.384 105.302 C85.518 105.302 82.384 102.168 82.384 98.302 C82.384 94.436 85.518 91.302 89.384 91.302 C93.25 91.302 96.384 94.436 96.384 98.302 Z" fill="#eaebea"/>
+        <text x="85.417" y="100.015" font-family="Poppins" font-weight="600" font-size="4.76" fill="#8a918d">CM</text>
+        <path d="M96.384 98.302 C96.384 102.168 93.25 105.302 89.384 105.302 C85.518 105.302 82.384 102.168 82.384 98.302 C82.384 94.436 85.518 91.302 89.384 91.302 C93.25 91.302 96.384 94.436 96.384 98.302 Z" fill="none" stroke="#8a918d" stroke-width="0.6" stroke-linejoin="round"/>
+        <text x="78.307" y="109.95" font-family="Poppins" font-weight="500" font-size="2.999" fill="#1d2521">Camille Martin</text>
+        <text x="82.975" y="113.821" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1938 – 1939</text>
+      </g>
+      <g id="P5">
+        <path d="M120.384 16.444 C120.384 20.31 117.25 23.444 113.384 23.444 C109.518 23.444 106.384 20.31 106.384 16.444 C106.384 12.578 109.518 9.444 113.384 9.444 C117.25 9.444 120.384 12.578 120.384 16.444 Z" fill="#dce5ef"/>
+        <text x="109.798" y="18.158" font-family="Poppins" font-weight="600" font-size="4.76" fill="#3b6ea8">PM</text>
+        <path d="M120.384 16.444 C120.384 20.31 117.25 23.444 113.384 23.444 C109.518 23.444 106.384 20.31 106.384 16.444 C106.384 12.578 109.518 9.444 113.384 9.444 C117.25 9.444 120.384 12.578 120.384 16.444 Z" fill="none" stroke="#3b6ea8" stroke-width="0.6" stroke-linejoin="round"/>
+        <text x="103.864" y="28.093" font-family="Poppins" font-weight="500" font-size="2.999" fill="#1d2521">Pierre Martin</text>
+        <text x="107.284" y="31.963" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1870 – 1931</text>
+        <text x="109.379" y="35.338" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">Vannes</text>
+      </g>
+      <g id="P6">
+        <path d="M120.384 53.891 C120.384 57.757 117.25 60.891 113.384 60.891 C109.518 60.891 106.384 57.757 106.384 53.891 C106.384 50.025 109.518 46.891 113.384 46.891 C117.25 46.891 120.384 50.025 120.384 53.891 Z" fill="#efdee4"/>
+        <text x="109.852" y="55.605" font-family="Poppins" font-weight="600" font-size="4.76" fill="#a8456b">AG</text>
+        <path d="M120.384 53.891 C120.384 57.757 117.25 60.891 113.384 60.891 C109.518 60.891 106.384 57.757 106.384 53.891 C106.384 50.025 109.518 46.891 113.384 46.891 C117.25 46.891 120.384 50.025 120.384 53.891 Z" fill="none" stroke="#a8456b" stroke-width="0.6" stroke-linejoin="round"/>
+        <text x="103.987" y="65.54" font-family="Poppins" font-weight="500" font-size="2.999" fill="#1d2521">Anne Le Goff</text>
+        <text x="107.092" y="69.41" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1875 – 1950</text>
+        <text x="108.746" y="72.785" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">Quimper</text>
+      </g>
+    </g>
+  </g>
+</svg>

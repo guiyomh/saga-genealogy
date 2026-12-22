@@ -723,10 +723,17 @@ pub fn cl_report(
         "AncestorTree" | "DescendTree" => {
             let name_formats = tree_name_formats(&database.name_formats);
             let menu = &clr.option_class.menu;
+            let env = saga_db::file::FileEnv::from_process();
+            let image_of = |path: &str| {
+                let full = saga_db::file::media_path_full(database, path, None, &env)
+                    .unwrap_or_else(|_| path.to_owned());
+                saga_reports::graph::image_file(&full)
+            };
             let chart = if pdata.reportclass == "AncestorTree" {
-                ancestortree::run(database, menu, &name_formats).map(|(_, chart)| chart)
+                ancestortree::run(database, menu, &name_formats, &image_of).map(|(_, chart)| chart)
             } else {
-                descendtree::run(pdata.id, database, menu, &name_formats).map(|(_, chart)| chart)
+                descendtree::run(pdata.id, database, menu, &name_formats, &image_of)
+                    .map(|(_, chart)| chart)
             };
             chart
                 .map_err(|e| {

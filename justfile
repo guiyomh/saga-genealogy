@@ -47,7 +47,7 @@ po-extract:
 po-check:
     python3 port/tools/po-check.py
 
-# Write every chart specimen in every theme to target/chart-gallery/, as SVG and PDF, and ancestor trees, descendant trees, an hourglass graph, family lines, relationship graphs, fan charts, statistics charts, timelines and calendars of Gramps' example tree, for review by eye
+# Write every chart specimen in every theme to target/chart-gallery/, as SVG and PDF, and ancestor trees (in the themes, with portraits), descendant trees, an hourglass graph, family lines, relationship graphs, fan charts, statistics charts, timelines and calendars of Gramps' example tree, for review by eye
 chart-gallery:
     cargo run -q -p saga-chart --example gallery -- target/chart-gallery
     cargo build -q -p saga-cli
@@ -55,6 +55,10 @@ chart-gallery:
     GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=ancestor_chart,pid=I0001,maxgen=6,inc_marr=True,report_title=1,scale_tree=2,theme=moderne,box_shape=rounded,branch_shape=curved,off=svg,of=target/chart-gallery/ancestor-tree-moderne.svg"
     GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=ancestor_chart,pid=I0001,maxgen=6,inc_marr=True,of=target/chart-gallery/ancestor-tree-tiled"
     GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=descend_chart,pid=I0044,maxgen=4,report_title=1,scale_tree=2,of=target/chart-gallery/descendant-tree"
+    GRAMPSHOME=target/chart-gallery/home GRAMPS_RESOURCES=$PWD/upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=ancestor_chart,pid=I1123,maxgen=4,scale_tree=2,theme=medaillons,portraits=True,of=target/chart-gallery/ancestor-tree-medaillons"
+    GRAMPSHOME=target/chart-gallery/home GRAMPS_RESOURCES=$PWD/upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=ancestor_chart,pid=I1123,maxgen=4,scale_tree=2,theme=arbre-vivant,portraits=True,of=target/chart-gallery/ancestor-tree-arbre-vivant"
+    GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=descend_chart,pid=I0104,maxgen=3,scale_tree=2,theme=arbre-vivant,of=target/chart-gallery/descendant-tree-arbre-vivant"
+    GRAMPSHOME=target/chart-gallery/home GRAMPS_RESOURCES=$PWD/upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=ancestor_chart,pid=I1123,maxgen=5,scale_tree=2,theme=registre,portraits=True,monochrome=True,of=target/chart-gallery/ancestor-tree-registre-bw"
     GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=family_descend_chart,pid=F0017,maxgen=3,show_parents=True,report_title=2,scale_tree=2,resize_page=True,of=target/chart-gallery/family-descendant-tree"
     GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=hourglass_graph,pid=I0044,maxdescend=2,maxascend=4,of=target/chart-gallery/hourglass"
     GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=fan_chart,pid=I0001,maxgen=7,of=target/chart-gallery/fan-half"
