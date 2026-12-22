@@ -25,8 +25,8 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use crate::document::MediaPaths;
 use crate::editor::{
     EditorEvent, FieldRows, RefList, SectionRequest, Sections, TagField, back_references,
-    backref_section, class_label, date_text, error_banner, frame, header, label, link, parse_date,
-    ref_section, section_card, text_input, two_columns, value,
+    backref_section, class_label, error_banner, frame, header, label, link, ref_section,
+    section_card, text_input, two_columns, value,
 };
 use crate::i18n::{gramps, tr};
 use crate::theme;
@@ -142,7 +142,7 @@ pub struct MediaEditor {
     paths: MediaPaths,
     description: Entity<InputState>,
     path: Entity<InputState>,
-    date: Entity<InputState>,
+    date: Entity<crate::date_input::DateInput>,
     /// The checksum of a file chosen in the file dialog (`update_checksum`).
     checksum: Option<String>,
     pub private: bool,
@@ -204,12 +204,18 @@ impl MediaEditor {
             paths: MediaPaths::of(db),
             description: text_input(window, cx, media.get_description(), gramps("Title")),
             path: text_input(window, cx, media.get_path(), gramps("Path")),
-            date: text_input(
-                window,
-                cx,
-                &date_text(media.get_date_object()),
-                gramps("Date"),
-            ),
+            date: {
+                let date = cx.new(|cx| {
+                    crate::date_input::DateInput::new(
+                        media.get_date_object(),
+                        "media-date",
+                        window,
+                        cx,
+                    )
+                });
+                cx.observe(&date, |_, _, cx| cx.notify()).detach();
+                date
+            },
             checksum: None,
             private: media.private,
             tags: TagField::new(db, &media.tag_list, window, cx),
@@ -266,8 +272,7 @@ impl MediaEditor {
 
     /// Write the date, as typing would.
     pub fn set_date(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
-        self.date
-            .update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
+        self.date.update(cx, |d, cx| d.set_text(text, window, cx));
         cx.notify();
     }
 
@@ -308,7 +313,7 @@ impl MediaEditor {
     pub fn media(&self, cx: &gpui::App) -> Media {
         let mut media = self.base.clone();
         media.set_description(value(&self.description, cx));
-        media.set_date_object(parse_date(&value(&self.date, cx)));
+        media.set_date_object(self.date.read(cx).date(cx));
         if let Some(sum) = &self.checksum {
             media.set_checksum(sum.clone());
         }
@@ -441,7 +446,7 @@ impl Render for MediaEditor {
                     }),
             )
             .child(label(gramps("Date")))
-            .child(Input::new(&self.date))
+            .child(self.date.clone())
             .child(label(gramps("Type")))
             .child(
                 div()

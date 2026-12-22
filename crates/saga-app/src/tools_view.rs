@@ -1107,12 +1107,10 @@ impl ToolsView {
             Ok(CheckOutcome::ReadOnly) => {}
         }
         report.child(div().flex().pt_3().child(div().flex_1()).child(
-            button("check-close", gramps("Close"), false).on_click(cx.listener(
-                |this, _, _, cx| {
-                    this.check = None;
-                    cx.notify();
-                },
-            )),
+            button("check-close", tr("Close"), false).on_click(cx.listener(|this, _, _, cx| {
+                this.check = None;
+                cx.notify();
+            })),
         ))
     }
 

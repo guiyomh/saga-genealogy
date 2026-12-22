@@ -9,11 +9,14 @@ use gpui::{
 };
 use saga_model::baseobj::Handle;
 
+use crate::document::MediaPaths;
 use crate::i18n::{gramps, tr};
 use crate::pedigree::{MAX_GENERATIONS, MIN_GENERATIONS, Pedigree};
 use crate::sheet::{PersonCard, PersonSheet};
 use crate::sheet_view::{caption, colors, sourcing_color, sourcing_label};
 use crate::shell::menu_label;
+use crate::thumbnails::Thumbnails;
+use crate::tree_settings::TreeSettings;
 use crate::{fonts, theme};
 
 /// What the tree view asks of the workspace.
@@ -29,6 +32,8 @@ pub enum TreeEvent {
     OpenSheet(Handle),
     /// Show this many generations.
     Generations(usize),
+    /// The view's settings changed: the workspace keeps them.
+    Settings(TreeSettings),
     /// An editing action of the menu on this person.
     Edit(Handle, TreeEdit),
 }
@@ -39,6 +44,7 @@ pub enum TreeEdit {
     Person,
     Father,
     Mother,
+    Sibling,
     Spouse,
     Child,
 }
@@ -59,7 +65,7 @@ impl Slot {
 }
 
 /// The width of the children's column, on the left of the person.
-const CHILDREN_W: f32 = 120.;
+const CHILDREN_W: f32 = 190.;
 const MARGIN: f32 = 24.;
 const COLUMN_GAP: f32 = 30.;
 /// The size of the chevrons that mark more ancestors or descendants.
@@ -107,8 +113,13 @@ fn box_size(generation: usize) -> (f32, f32) {
 
 /// The place of every slot of a tree of `generations` generations: each generation is a column, and each box is centred on the span its ancestors take in the last column.
 pub fn layout(generations: usize) -> Vec<Slot> {
+    layout_spaced(generations, 10.)
+}
+
+/// [`layout`] with `gap` between two boxes of the last column: wider when the marriage dates are written between the parents.
+pub fn layout_spaced(generations: usize, gap: f32) -> Vec<Slot> {
     let last = generations - 1;
-    let row = box_size(last).1 + 10.;
+    let row = box_size(last).1 + gap;
     let height = (1usize << last) as f32 * row;
     let mut slots = Vec::with_capacity((1 << generations) - 1);
     let mut x = MARGIN + CHILDREN_W + COLUMN_GAP;
@@ -142,6 +153,12 @@ pub struct TreeView {
     menu: Option<(PersonCard, Point<Pixels>)>,
     /// Whether the tree can be changed: the menu's editing actions are enabled.
     writable: bool,
+    /// The view's settings (`crate::tree_settings`).
+    settings: TreeSettings,
+    /// Whether the settings panel is open.
+    settings_open: bool,
+    /// Where the boxes' pictures are found: the tree's media paths and the thumbnail cache.
+    photos: Option<(MediaPaths, Thumbnails)>,
 }
 
 impl EventEmitter<TreeEvent> for TreeView {}
@@ -162,7 +179,76 @@ impl TreeView {
             drag: None,
             menu: None,
             writable: false,
+            settings: TreeSettings::default(),
+            settings_open: false,
+            photos: None,
         }
+    }
+
+    pub fn settings(&self) -> TreeSettings {
+        self.settings
+    }
+
+    /// Use these settings, without telling the workspace: it gave them.
+    pub fn use_settings(&mut self, settings: TreeSettings, cx: &mut Context<Self>) {
+        self.settings = settings;
+        cx.notify();
+    }
+
+    /// Change the settings from the panel: the workspace keeps them.
+    pub fn set_settings(&mut self, settings: TreeSettings, cx: &mut Context<Self>) {
+        if settings != self.settings {
+            self.settings = settings;
+            cx.emit(TreeEvent::Settings(settings));
+            cx.notify();
+        }
+    }
+
+    pub fn settings_open(&self) -> bool {
+        self.settings_open
+    }
+
+    pub fn toggle_settings(&mut self, cx: &mut Context<Self>) {
+        self.settings_open = !self.settings_open;
+        cx.notify();
+    }
+
+    /// Where the boxes' pictures are found.
+    pub fn set_photo_source(&mut self, paths: MediaPaths, thumbs: Thumbnails) {
+        self.photos = Some((paths, thumbs));
+    }
+
+    /// The thumbnail of a box's picture, when "Show images" is on and the thumbnail is made.
+    fn photo_of(&self, item: &crate::pedigree::PedigreeBox) -> Option<std::path::PathBuf> {
+        if !self.settings.show_images {
+            return None;
+        }
+        let (paths, thumbs) = self.photos.as_ref()?;
+        paths.thumb(thumbs, item.photo.as_ref()?)
+    }
+
+    /// The slots of the boxes, with room for the marriage dates when they are shown.
+    fn slots(&self) -> Vec<Slot> {
+        layout_spaced(
+            self.generations(),
+            if self.settings.show_marriage {
+                26.
+            } else {
+                10.
+            },
+        )
+    }
+
+    /// Whether `index` is an empty slot drawn as an unknown person: a missing parent of a shown person, with "Show unknown people".
+    fn is_unknown(&self, index: usize) -> bool {
+        let Some(pedigree) = &self.pedigree else {
+            return false;
+        };
+        self.settings.show_unknown
+            && index > 0
+            && index < pedigree.boxes.len()
+            && pedigree.boxes[index].is_none()
+            && pedigree.boxes[(index - 1) / 2].is_some()
     }
 
     /// Enable or disable the menu's editing actions.
@@ -328,6 +414,158 @@ impl TreeView {
                 button("zoom-reset", tr("Reset the view"), "⟲", true)
                     .on_click(cx.listener(|this, _, _, cx| this.reset_view(cx))),
             )
+            .child(div().flex_1())
+            .child(
+                button("tree-settings", tr("Layout"), "⚙", true)
+                    .debug_selector(|| "tree-settings".to_owned())
+                    .when(self.settings_open, |d| d.bg(rgb(theme::ACCENT_TINT)))
+                    .on_click(cx.listener(|this, _, _, cx| this.toggle_settings(cx))),
+            )
+    }
+
+    /// The settings panel: Gramps' `PedigreeView.config_panel` ("Layout"), with Saga's extended style. The tree size is the toolbar's generations.
+    fn render_settings(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if !self.settings_open {
+            return None;
+        }
+        let s = self.settings;
+        let check =
+            |id: &'static str, label: String, on: bool, set: fn(&mut TreeSettings, bool)| {
+                div()
+                    .id(id)
+                    .debug_selector(move || id.to_owned())
+                    .role(Role::CheckBox)
+                    .aria_label(label.clone())
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .py_1()
+                    .cursor_pointer()
+                    .child(
+                        div()
+                            .size(px(16.))
+                            .flex_none()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .rounded(px(4.))
+                            .border_1()
+                            .border_color(rgb(if on { theme::ACCENT } else { 0xb8c0c6 }))
+                            .bg(rgb(if on { theme::ACCENT } else { theme::PANEL }))
+                            .text_size(px(11.))
+                            .text_color(rgb(0xffffff))
+                            .when(on, |d| d.child("✓")),
+                    )
+                    .child(label)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        let mut settings = this.settings;
+                        set(&mut settings, !on);
+                        this.set_settings(settings, cx);
+                    }))
+            };
+        let style = |id: &'static str, label: String, extended: bool| {
+            let on = s.extended == extended;
+            div()
+                .id(id)
+                .debug_selector(move || id.to_owned())
+                .role(Role::RadioButton)
+                .aria_label(label.clone())
+                .px_3()
+                .py_1()
+                .rounded(px(8.))
+                .border_1()
+                .border_color(rgb(if on { theme::ACCENT } else { theme::LINE }))
+                .bg(rgb(if on { theme::ACCENT_TINT } else { theme::PANEL }))
+                .cursor_pointer()
+                .child(label)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    let mut settings = this.settings;
+                    settings.extended = extended;
+                    this.set_settings(settings, cx);
+                }))
+        };
+        Some(
+            div()
+                .id("tree-settings-panel")
+                .debug_selector(|| "tree-settings-panel".to_owned())
+                .role(Role::Dialog)
+                .aria_label(tr("Layout"))
+                .absolute()
+                .top(px(64.))
+                .right(px(16.))
+                .w(px(300.))
+                .flex()
+                .flex_col()
+                .gap_1()
+                .p_4()
+                .rounded(px(12.))
+                .bg(rgb(theme::PANEL))
+                .border_1()
+                .border_color(rgb(theme::LINE))
+                .shadow_lg()
+                .occlude()
+                .text_size(px(13.))
+                .text_color(rgb(theme::INK))
+                .child(
+                    div()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .mb_1()
+                        .child(tr("Layout")),
+                )
+                .child(check(
+                    "tree-opt-images",
+                    tr("Show images"),
+                    s.show_images,
+                    |s, v| s.show_images = v,
+                ))
+                .child(check(
+                    "tree-opt-marriage",
+                    tr("Show marriage data"),
+                    s.show_marriage,
+                    |s, v| s.show_marriage = v,
+                ))
+                .child(check(
+                    "tree-opt-unknown",
+                    tr("Show unknown people"),
+                    s.show_unknown,
+                    |s, v| s.show_unknown = v,
+                ))
+                .child(check(
+                    "tree-opt-tags",
+                    tr("Show tags"),
+                    s.show_tags,
+                    |s, v| s.show_tags = v,
+                ))
+                .child(
+                    div()
+                        .mt_2()
+                        .text_size(px(12.))
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(tr("Tree style")),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .gap_2()
+                        .child(style("tree-style-standard", gramps("Standard"), false))
+                        .child(style(
+                            "tree-style-extended",
+                            tr("Extended: siblings and spouses"),
+                            true,
+                        )),
+                )
+                .child(
+                    div()
+                        .mt_2()
+                        .text_size(px(12.))
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(tr(
+                            "The tree size is the number of generations, in the toolbar.",
+                        )),
+                )
+                .into_any_element(),
+        )
     }
 
     fn render_box(&self, index: usize, slot: Slot, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -342,6 +580,8 @@ impl TreeView {
         let handle = item.card.handle.clone();
         let card = item.card.clone();
         let generation = Pedigree::generation_of(index);
+        let photo = self.photo_of(item);
+        let tag = item.tag_color.filter(|_| self.settings.show_tags);
         let title_size = match generation {
             0 => 16.,
             1 => 15.,
@@ -387,6 +627,33 @@ impl TreeView {
                         cx.stop_propagation();
                     }),
                 )
+                // "Show tags": the colour of the person's first tag, as a band on the left.
+                .children(tag.map(|color| {
+                    div()
+                        .debug_selector(move || format!("box-{index}-tag"))
+                        .absolute()
+                        .left_0()
+                        .top_0()
+                        .bottom_0()
+                        .w(px(6. * z))
+                        .bg(rgb(color))
+                }))
+                // "Show images": the person's picture.
+                .children(photo.map(|path| {
+                    let side = (slot.h - 14.).max(20.) * z;
+                    div()
+                        .debug_selector(move || format!("box-{index}-photo"))
+                        .size(px(side))
+                        .flex_none()
+                        .rounded(px(6. * z))
+                        .overflow_hidden()
+                        .bg(rgb(0xefe8da))
+                        .child(
+                            gpui::img(path)
+                                .size_full()
+                                .object_fit(gpui::ObjectFit::Cover),
+                        )
+                }))
                 .child(
                     div()
                         .flex_1()
@@ -405,8 +672,18 @@ impl TreeView {
                         )
                         .child(
                             div()
+                                .flex()
+                                .items_center()
+                                .gap(px(5. * z))
                                 .text_size(px(12. * z))
                                 .text_color(rgb(colors::MUTED_2))
+                                .children(theme::gender_icon(item.card.gender).map(|icon| {
+                                    gpui::svg()
+                                        .path(crate::assets::icon(icon))
+                                        .size(px(12. * z))
+                                        .flex_none()
+                                        .text_color(rgb(theme::gender_color(item.card.gender)))
+                                }))
                                 .child(item.card.years.clone()),
                         ),
                 )
@@ -488,7 +765,11 @@ impl TreeView {
             let parents: Vec<(Slot, bool)> = [2 * index + 1, 2 * index + 2]
                 .into_iter()
                 .filter(|p| *p < pedigree.boxes.len())
-                .filter_map(|p| pedigree.boxes[p].as_ref().map(|b| (slots[p], b.birth)))
+                .filter_map(|p| match &pedigree.boxes[p] {
+                    Some(b) => Some((slots[p], b.birth)),
+                    None if self.is_unknown(p) => Some((slots[p], true)),
+                    None => None,
+                })
                 .collect();
             if parents.is_empty() {
                 continue;
@@ -510,6 +791,217 @@ impl TreeView {
             }
         }
         lines
+    }
+
+    /// "Show unknown people": an empty box for each missing parent of a shown person, as Gramps draws it; a click adds that parent when the tree can be changed.
+    fn render_unknown(&self, slots: &[Slot], cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let Some(pedigree) = &self.pedigree else {
+            return Vec::new();
+        };
+        let z = self.zoom;
+        let writable = self.writable;
+        (1..slots.len().min(pedigree.boxes.len()))
+            .filter(|&p| self.is_unknown(p))
+            .filter_map(|p| {
+                let child = pedigree.boxes[(p - 1) / 2].as_ref()?.card.handle.clone();
+                let edit = if p % 2 == 1 {
+                    TreeEdit::Father
+                } else {
+                    TreeEdit::Mother
+                };
+                let label = match edit {
+                    TreeEdit::Father => tr("Add the father"),
+                    _ => tr("Add the mother"),
+                };
+                let slot = slots[p];
+                let id = format!("unknown-{p}");
+                Some(
+                    div()
+                        .id(SharedString::from(id.clone()))
+                        .debug_selector(move || id.clone())
+                        .role(Role::Button)
+                        .aria_label(if writable { label } else { gramps("Unknown") })
+                        .absolute()
+                        .left(px(slot.x * z))
+                        .top(px(slot.y * z))
+                        .w(px(slot.w * z))
+                        .h(px(slot.h * z))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .rounded(px(12. * z))
+                        .border(px(1.))
+                        .border_dashed()
+                        .border_color(rgb(0xb8c0c6))
+                        .text_size(px(12. * z))
+                        .text_color(rgb(0x9aa5ad))
+                        .child(gramps("Unknown"))
+                        .when(writable, |d| {
+                            d.cursor_pointer()
+                                .hover(|d| d.bg(rgb(theme::HOVER)))
+                                .on_click(cx.listener(move |_, _, _, cx| {
+                                    cx.stop_propagation();
+                                    cx.emit(TreeEvent::Edit(child.clone(), edit));
+                                }))
+                        })
+                        .into_any_element(),
+                )
+            })
+            .collect()
+    }
+
+    /// "Show marriage data": the date of each shown couple's marriage, written on the line between them.
+    fn render_marriages(&self, slots: &[Slot]) -> Vec<AnyElement> {
+        let Some(pedigree) = &self.pedigree else {
+            return Vec::new();
+        };
+        if !self.settings.show_marriage {
+            return Vec::new();
+        }
+        let z = self.zoom;
+        (0..slots.len().min(pedigree.boxes.len()))
+            .filter_map(|index| {
+                let date = pedigree.boxes[index].as_ref()?.parents_marriage.clone()?;
+                let father = 2 * index + 1;
+                if father >= slots.len() {
+                    return None;
+                }
+                let slot = slots[index];
+                let mid = slot.x + slot.w + COLUMN_GAP / 2.;
+                Some(
+                    div()
+                        .debug_selector(move || format!("marriage-{index}"))
+                        .absolute()
+                        .left(px((mid + 4.) * z))
+                        .top(px((slot.mid_y() - 8.) * z))
+                        .px(px(4. * z))
+                        .rounded(px(4. * z))
+                        .bg(rgb(theme::BG))
+                        .text_size(px(11. * z))
+                        .text_color(rgb(colors::MUTED_2))
+                        .whitespace_nowrap()
+                        .child(format!("⚭ {date}"))
+                        .into_any_element(),
+                )
+            })
+            .collect()
+    }
+
+    /// Saga's extended style: the person's brothers and sisters above their box, their spouses with the marriage dates under it.
+    fn render_kin(&self, root: Slot, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let Some(pedigree) = &self.pedigree else {
+            return Vec::new();
+        };
+        if !self.settings.extended {
+            return Vec::new();
+        }
+        let z = self.zoom;
+        const ROW: f32 = 30.;
+        let row = |id: String, card: &PersonCard, note: String, cx: &mut Context<Self>| {
+            let handle = card.handle.clone();
+            let menu_card = card.clone();
+            let selector = id.clone();
+            div()
+                .id(SharedString::from(id))
+                .debug_selector(move || selector.clone())
+                .role(Role::Button)
+                .aria_label(format!("{} {}", card.name, card.years))
+                .h(px((ROW - 4.) * z))
+                .flex()
+                .items_center()
+                .justify_between()
+                .gap(px(6. * z))
+                .px(px(8. * z))
+                .rounded(px(8. * z))
+                .bg(rgb(theme::PANEL))
+                .border_l(px(3. * z))
+                .border_color(rgb(theme::gender_color(card.gender)))
+                .text_size(px(13. * z))
+                .cursor_pointer()
+                .hover(|d| d.bg(rgb(theme::HOVER)))
+                .on_click(cx.listener(move |this, event: &ClickEvent, _, cx| {
+                    this.click_box(&handle, event.click_count(), cx);
+                }))
+                .on_mouse_down(
+                    MouseButton::Right,
+                    cx.listener(move |this, event: &MouseDownEvent, _, cx| {
+                        this.open_menu(menu_card.clone(), event.position, cx);
+                        cx.stop_propagation();
+                    }),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .child(card.name.clone()),
+                )
+                .child(
+                    div()
+                        .flex_none()
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(note),
+                )
+        };
+        let header = |text: String| {
+            div()
+                .h(px(18. * z))
+                .text_size(px(11. * z))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(colors::MUTED_2))
+                .child(text)
+        };
+        let mut out = Vec::new();
+        if !pedigree.siblings.is_empty() {
+            let height = 18. + ROW * pedigree.siblings.len() as f32;
+            let mut column = div()
+                .absolute()
+                .left(px(root.x * z))
+                .top(px((root.y - 12. - height) * z))
+                .w(px(root.w * z))
+                .flex()
+                .flex_col()
+                .gap(px(4. * z))
+                .child(header(format!(
+                    "{} · {}",
+                    tr("Siblings").to_uppercase(),
+                    pedigree.siblings.len()
+                )));
+            for (i, sibling) in pedigree.siblings.iter().enumerate() {
+                column = column.child(row(
+                    format!("tree-sibling-{i}"),
+                    sibling,
+                    sibling.years.clone(),
+                    cx,
+                ));
+            }
+            out.push(column.into_any_element());
+        }
+        if !pedigree.spouses.is_empty() {
+            let mut column = div()
+                .absolute()
+                .left(px(root.x * z))
+                .top(px((root.y + root.h + 12.) * z))
+                .w(px(root.w * z))
+                .flex()
+                .flex_col()
+                .gap(px(4. * z))
+                .child(header(format!(
+                    "{} · {}",
+                    tr("Spouses").to_uppercase(),
+                    pedigree.spouses.len()
+                )));
+            for (i, spouse) in pedigree.spouses.iter().enumerate() {
+                let note = spouse
+                    .marriage
+                    .as_ref()
+                    .map_or_else(|| spouse.card.years.clone(), |d| format!("⚭ {d}"));
+                column = column.child(row(format!("tree-spouse-{i}"), &spouse.card, note, cx));
+            }
+            out.push(column.into_any_element());
+        }
+        out
     }
 
     fn render_children(&self, root: Slot, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -556,8 +1048,13 @@ impl TreeView {
                     .id(SharedString::from(format!("tree-child-{c}")))
                     .role(Role::Button)
                     .aria_label(format!("{} {}", child.name, child.years))
+                    .debug_selector({
+                        let id = format!("tree-child-{c}");
+                        move || id.clone()
+                    })
                     .relative()
                     .flex()
+                    .items_start()
                     .justify_between()
                     .gap(px(4. * z))
                     .px(px(8. * z))
@@ -579,14 +1076,14 @@ impl TreeView {
                             cx.stop_propagation();
                         }),
                     )
+                    // A long given name wraps instead of being cut.
+                    .child(div().flex_1().min_w_0().child(given))
                     .child(
                         div()
-                            .min_w_0()
-                            .whitespace_nowrap()
-                            .text_ellipsis()
-                            .child(given),
+                            .flex_none()
+                            .text_color(rgb(colors::MUTED_2))
+                            .child(year),
                     )
-                    .child(div().text_color(rgb(colors::MUTED_2)).child(year))
                     // A Saga addition: a chevron on the left of a child who has children, which centres the tree on them.
                     .when(descendants, |d| {
                         d.child(
@@ -612,8 +1109,7 @@ impl TreeView {
     }
 
     fn render_surface(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let generations = self.generations();
-        let slots = layout(generations);
+        let slots = self.slots();
         let mut layer = div()
             .absolute()
             .left(self.pan.x)
@@ -629,6 +1125,15 @@ impl TreeView {
             if let Some(element) = self.render_box(index, *slot, cx) {
                 layer = layer.child(element);
             }
+        }
+        for element in self.render_unknown(&slots, cx) {
+            layer = layer.child(element);
+        }
+        for element in self.render_marriages(&slots) {
+            layer = layer.child(element);
+        }
+        for element in self.render_kin(slots[0], cx) {
+            layer = layer.child(element);
         }
         for chevron in self.render_more_ancestors(&slots, cx) {
             layer = layer.child(chevron);
@@ -696,6 +1201,11 @@ impl TreeView {
 
     fn render_menu(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (card, at) = self.menu.clone()?;
+        let kin = self
+            .pedigree
+            .as_ref()
+            .and_then(|p| p.kin_of(&card.handle))
+            .unwrap_or_default();
         let item = |id: &'static str, label: String, enabled: bool| {
             div()
                 .id(id)
@@ -770,16 +1280,34 @@ impl TreeView {
             .child(div().my_1().h(px(1.)).bg(rgb(0xeceeec)))
             .children(
                 [
-                    ("menu-edit", tr("Edit the person"), TreeEdit::Person),
-                    ("menu-father", tr("Add the father"), TreeEdit::Father),
-                    ("menu-mother", tr("Add the mother"), TreeEdit::Mother),
-                    ("menu-spouse", tr("Add a spouse"), TreeEdit::Spouse),
-                    ("menu-child", tr("Add a child"), TreeEdit::Child),
+                    ("menu-edit", tr("Edit the person"), TreeEdit::Person, true),
+                    (
+                        "menu-father",
+                        tr("Add the father"),
+                        TreeEdit::Father,
+                        !kin.father,
+                    ),
+                    (
+                        "menu-mother",
+                        tr("Add the mother"),
+                        TreeEdit::Mother,
+                        !kin.mother,
+                    ),
+                    (
+                        "menu-sibling",
+                        tr("Add a brother or sister"),
+                        TreeEdit::Sibling,
+                        kin.parents,
+                    ),
+                    ("menu-spouse", tr("Add a spouse"), TreeEdit::Spouse, true),
+                    ("menu-child", tr("Add a child"), TreeEdit::Child, true),
                 ]
                 .into_iter()
-                .map(|(id, text, edit)| {
+                .map(|(id, text, edit, possible)| {
                     let handle = card.handle.clone();
-                    item(id, text, self.writable).when(self.writable, |d| {
+                    // A father or mother the person already has is not added again; a sibling needs a parent family.
+                    let enabled = self.writable && possible;
+                    item(id, text, enabled).when(enabled, |d| {
                         d.on_click(cx.listener(move |this, _, _, cx| {
                             this.menu = None;
                             cx.emit(TreeEvent::Edit(handle.clone(), edit));
@@ -899,11 +1427,10 @@ impl TreeView {
         for (u, union) in sheet.unions.iter().enumerate() {
             let mut block = div().flex().flex_col().gap_1();
             if let Some(spouse) = &union.spouse {
-                block = block.child(label(gramps("Spouse"))).child(person(
-                    format!("pv-sp{u}"),
-                    spouse,
-                    cx,
-                ));
+                block =
+                    block
+                        .child(label(tr("Spouse")))
+                        .child(person(format!("pv-sp{u}"), spouse, cx));
             }
             if !union.children.is_empty() {
                 let mut children = div().flex().flex_col().gap_1().pl_3().child(label(format!(
@@ -1099,8 +1626,10 @@ impl Render for TreeView {
             .h_full()
             .flex()
             .flex_col()
+            .relative()
             .child(self.render_toolbar(cx))
             .child(body)
+            .children(self.render_settings(cx))
             .children(self.render_menu(cx))
     }
 }

@@ -95,6 +95,16 @@ async fn open_sized(
     tag: &str,
     size: Option<gpui::Size<gpui::Pixels>>,
 ) -> (Entity<Workspace>, VisualTestContext, TempDir, String) {
+    open_edited(cx, tag, size, |_, _| {}).await
+}
+
+/// The same, after `edit` changed the tree (given its home person).
+async fn open_edited(
+    cx: &mut TestAppContext,
+    tag: &str,
+    size: Option<gpui::Size<gpui::Pixels>>,
+    edit: impl FnOnce(&mut saga_db::generic::DbGeneric, &str),
+) -> (Entity<Workspace>, VisualTestContext, TempDir, String) {
     init(cx);
     let dir = TempDir::new(tag);
     let path = example_saga(&dir.file("example.saga"));
@@ -114,8 +124,9 @@ async fn open_sized(
         .unwrap();
     let mut cx = VisualTestContext::from_window(window.into(), cx);
     let workspace = window.root(&mut cx).unwrap();
-    let tree = session::open_tree(&path, false).unwrap();
+    let mut tree = session::open_tree(&path, false).unwrap();
     let home = tree.db.get_default_handle().unwrap();
+    edit(&mut tree.db, &home);
     workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
     (workspace, cx, dir, home)
 }
@@ -158,7 +169,7 @@ async fn cancel_closes_the_event_editor(cx: &mut TestAppContext) {
 #[gpui::test]
 async fn cancel_over_the_search_preview(cx: &mut TestAppContext) {
     // A window in which Cancel lies over Open, as in the report.
-    let size = gpui::size(gpui::px(1250.), gpui::px(850.));
+    let size = gpui::size(gpui::px(1540.), gpui::px(760.));
     let (workspace, mut cx, _dir, home) = open_sized(cx, "overlay-search", Some(size)).await;
     let (event, gramps_id) = workspace.read_with(&cx, |ws, _| {
         use saga_model::eventbase::EventBase;
@@ -192,7 +203,10 @@ async fn cancel_over_the_search_preview(cx: &mut TestAppContext) {
     cx.simulate_click(open.center(), Modifiers::none());
     assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_some()));
     let cancel = cx.debug_bounds("editor-cancel").expect("the Cancel button");
-    assert!(open.contains(&cancel.center()), "Cancel lies over Open");
+    assert!(
+        open.contains(&cancel.center()),
+        "Cancel lies over Open: {open:?} {cancel:?}"
+    );
     cx.simulate_click(cancel.center(), Modifiers::none());
     workspace.read_with(&cx, |ws, _| assert!(ws.editor().is_none()));
 }
@@ -223,6 +237,57 @@ async fn the_tree_menu_takes_its_clicks(cx: &mut TestAppContext) {
     workspace.read_with(&cx, |ws, _| {
         assert_eq!(ws.selected(), Some(father.handle.as_str()));
         assert_ne!(ws.selected(), Some(home.as_str()));
+    });
+}
+
+/// The tree's menu does not add a father the person has, and adds a brother or sister as a new child of the parents' family.
+#[gpui::test]
+async fn the_tree_menu_follows_the_family(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, home) = open(cx, "overlay-tree-menu-kin").await;
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tree, cx));
+    cx.run_until_parked();
+    let tree_view = workspace.read_with(&cx, |ws, _| ws.tree_view().clone());
+    let root = tree_view.read_with(&cx, |view, _| {
+        let pedigree = view.pedigree().unwrap();
+        assert!(pedigree.boxes[1].is_some(), "the home person has a father");
+        pedigree.boxes[0].as_ref().unwrap().card.clone()
+    });
+    let surface = cx.debug_bounds("tree-surface").expect("the tree");
+    let open_menu = |cx: &mut VisualTestContext| {
+        tree_view.update(cx, |view, cx| {
+            view.open_menu(root.clone(), surface.center(), cx)
+        });
+        cx.run_until_parked();
+    };
+    open_menu(&mut cx);
+    let father = cx
+        .debug_bounds("menu-father")
+        .expect("Add the father")
+        .center();
+    cx.simulate_click(father, Modifiers::none());
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| assert!(ws.editor().is_none()));
+    open_menu(&mut cx);
+    let sibling = cx
+        .debug_bounds("menu-sibling")
+        .expect("Add a brother or sister")
+        .center();
+    cx.simulate_click(sibling, Modifiers::none());
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        let tree = ws.tree().unwrap();
+        let parents = tree
+            .db
+            .get_person_from_handle(&home)
+            .unwrap()
+            .get_main_parents_family_handle()
+            .cloned();
+        // The person editor of the new child is over the family editor of the parents.
+        assert!(matches!(
+            ws.editor(),
+            Some(saga_app::shell::OpenEditor::Person(_))
+        ));
+        assert!(parents.is_some());
     });
 }
 
@@ -533,7 +598,7 @@ async fn the_sheet_name_form(cx: &mut TestAppContext) {
             let (g, s, d) = (form.given.clone(), form.surname.clone(), form.date.clone());
             g.update(cx, |st, cx| st.set_value(given.to_owned(), window, cx));
             s.update(cx, |st, cx| st.set_value(surname.to_owned(), window, cx));
-            d.update(cx, |st, cx| st.set_value(date.to_owned(), window, cx));
+            d.update(cx, |st, cx| st.set_text(date, window, cx));
         });
     };
     let click = |cx: &mut VisualTestContext, id: &'static str| {
@@ -588,6 +653,157 @@ async fn the_sheet_name_form(cx: &mut TestAppContext) {
     let primary = person(&mut cx).primary_name.clone();
     assert_eq!(primary.get_first_name(), "Lewis Anderson");
     assert_eq!(primary.get_call_name(), call);
+}
+
+/// A long marriage place wraps inside the families panel of the sheet instead of running out of it.
+#[gpui::test]
+async fn the_families_panel_wraps_a_long_marriage(cx: &mut TestAppContext) {
+    use saga_model::eventbase::EventBase;
+    use saga_model::placebase::PlaceBase;
+    let size = gpui::size(gpui::px(1400.), gpui::px(900.));
+    let (_workspace, mut cx, _dir, _home) =
+        open_edited(cx, "overlay-sheet-long-marriage", Some(size), |db, home| {
+            let person = db.get_person_from_handle(home).unwrap();
+            let family = db
+                .get_family_from_handle(&person.get_parent_family_handle_list()[0])
+                .unwrap();
+            let event = db
+                .get_event_from_handle(family.get_event_ref_list()[0].r#ref.as_ref().unwrap())
+                .unwrap();
+            let mut place = db.get_place_from_handle(event.get_place_handle()).unwrap();
+            let mut name = place.get_name().clone();
+            name.set_value("A very long place name that cannot fit on one line of the panel, Somewhere, Some County, Some Region, Some Country".into());
+            place.set_name(name);
+            saga_app::edit::save_place(db, &mut place).unwrap();
+        })
+        .await;
+    cx.run_until_parked();
+    let aside = cx.debug_bounds("sheet-aside").expect("the families panel");
+    let line = cx
+        .debug_bounds("parents0-marriage")
+        .expect("the marriage line");
+    assert!(
+        line.right() <= aside.right(),
+        "{line:?} runs out of {aside:?}"
+    );
+}
+
+/// The family editor keeps its right column inside the dialog, and the dialog grows with the window.
+#[gpui::test]
+async fn the_family_editor_fits(cx: &mut TestAppContext) {
+    let size = gpui::size(gpui::px(1440.), gpui::px(900.));
+    let (workspace, mut cx, _dir, _home) =
+        open_sized(cx, "overlay-family-editor-fits", Some(size)).await;
+    workspace.update_in(&mut cx, |ws, window, cx| ws.edit_family(None, window, cx));
+    cx.run_until_parked();
+    let editor = cx.debug_bounds("editor").expect("the family editor");
+    assert!(editor.size.width > gpui::px(1000.), "{editor:?}");
+    let events = cx
+        .debug_bounds("section-events")
+        .expect("the events section");
+    assert!(
+        events.right() <= editor.right(),
+        "{events:?} out of {editor:?}"
+    );
+}
+
+/// The tree's settings panel (Gramps' "Layout"): marriage dates, unknown people and Saga's extended style with the siblings and spouses.
+#[gpui::test]
+async fn the_tree_settings(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, _home) = open(cx, "overlay-tree-settings").await;
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tree, cx));
+    cx.run_until_parked();
+    let tree_view = workspace.read_with(&cx, |ws, _| ws.tree_view().clone());
+    let (unknown, married, siblings, spouses) = tree_view.read_with(&cx, |view, _| {
+        let p = view.pedigree().unwrap();
+        let unknown =
+            (1..p.boxes.len()).find(|&i| p.boxes[i].is_none() && p.boxes[(i - 1) / 2].is_some());
+        let married = (0..p.boxes.len() / 2).find(|&i| {
+            p.boxes[i]
+                .as_ref()
+                .is_some_and(|b| b.parents_marriage.is_some())
+        });
+        (unknown, married, p.siblings.len(), p.spouses.len())
+    });
+    assert!(
+        siblings > 0 && spouses > 0,
+        "the home person has siblings and a spouse"
+    );
+    assert!(unknown.is_some() && married.is_some());
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let at = cx
+            .debug_bounds(id)
+            .unwrap_or_else(|| panic!("{id}"))
+            .center();
+        cx.simulate_click(at, Modifiers::none());
+        cx.run_until_parked();
+    };
+    // Gramps' defaults: marriage data and unknown people shown, the standard style.
+    if let Some(i) = married {
+        assert!(cx.debug_bounds(format!("marriage-{i}").leak()).is_some());
+    }
+    if let Some(i) = unknown {
+        assert!(cx.debug_bounds(format!("unknown-{i}").leak()).is_some());
+    }
+    assert!(cx.debug_bounds("tree-sibling-0").is_none());
+    assert!(cx.debug_bounds("tree-spouse-0").is_none());
+
+    click(&mut cx, "tree-settings");
+    assert!(cx.debug_bounds("tree-settings-panel").is_some());
+    click(&mut cx, "tree-style-extended");
+    assert!(tree_view.read_with(&cx, |view, _| view.settings().extended));
+    if siblings > 0 {
+        assert!(cx.debug_bounds("tree-sibling-0").is_some());
+    }
+    if spouses > 0 {
+        assert!(cx.debug_bounds("tree-spouse-0").is_some());
+    }
+    click(&mut cx, "tree-opt-marriage");
+    click(&mut cx, "tree-opt-unknown");
+    let settings = tree_view.read_with(&cx, |view, _| view.settings());
+    assert!(!settings.show_marriage && !settings.show_unknown);
+    if let Some(i) = married {
+        assert!(cx.debug_bounds(format!("marriage-{i}").leak()).is_none());
+    }
+    if let Some(i) = unknown {
+        assert!(cx.debug_bounds(format!("unknown-{i}").leak()).is_none());
+    }
+    click(&mut cx, "tree-style-standard");
+    assert!(cx.debug_bounds("tree-sibling-0").is_none());
+    click(&mut cx, "tree-settings");
+    assert!(cx.debug_bounds("tree-settings-panel").is_none());
+}
+
+/// "+ Document" of the sheet: the files become media of the person's gallery, in one undoable transaction.
+#[gpui::test]
+async fn the_sheet_adds_documents(cx: &mut TestAppContext) {
+    use saga_model::mediabase::MediaBase;
+    let (workspace, mut cx, dir, home) = open(cx, "overlay-sheet-add-media").await;
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("sheet-add-media").is_some());
+    let file = dir.file("register.txt");
+    std::fs::write(&file, "a page of the register").unwrap();
+    let (before, media_before) = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        (
+            db.get_person_from_handle(&home)
+                .unwrap()
+                .get_media_list()
+                .len(),
+            db.get_number_of_media(),
+        )
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.add_person_files(&home, std::slice::from_ref(&file), window, cx)
+    });
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let person = db.get_person_from_handle(&home).unwrap();
+        assert_eq!(person.get_media_list().len(), before + 1);
+        assert_eq!(db.get_number_of_media(), media_before + 1);
+        assert_eq!(ws.sheet().unwrap().media.len(), before + 1);
+    });
 }
 
 /// A click on the full-screen document view does not reach the window under it: here, the rail's Tree button.

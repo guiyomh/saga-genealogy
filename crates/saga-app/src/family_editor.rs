@@ -249,7 +249,7 @@ impl FamilyEditor {
             .iter()
             .filter_map(|r| r.r#ref.clone())
             .collect();
-        let gallery = RefList::new(db, ObjKey::Media, gramps("Gallery"), &media, window, cx);
+        let gallery = RefList::new(db, ObjKey::Media, tr("Gallery"), &media, window, cx);
         let lds_labels = family.lds_ord_list.iter().map(LdsOrd::type2str).collect();
         let mut editor = FamilyEditor {
             father: slot(family.get_father_handle()),
@@ -544,8 +544,8 @@ impl FamilyEditor {
 
     fn render_picker(&self, slot: Slot, cx: &mut Context<Self>) -> impl IntoElement {
         let (name, query, key) = match slot {
-            Slot::Father => ("father", &self.father_query, gramps("Father/partner1")),
-            Slot::Mother => ("mother", &self.mother_query, gramps("Mother/partner2")),
+            Slot::Father => ("father", &self.father_query, tr("Father/partner1")),
+            Slot::Mother => ("mother", &self.mother_query, tr("Mother/partner2")),
             Slot::Child => ("child", &self.child_query, tr("Existing child…")),
         };
         let current = match slot {
@@ -633,10 +633,12 @@ impl FamilyEditor {
 
     fn render_children(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let count = self.children.len();
-        let cell = |text: String, w: f32| div().w(px(w)).text_sm().child(text);
+        // Fixed columns that do not shrink: a narrow editor scrolls the table sideways.
+        let cell = |text: String, w: f32| div().w(px(w)).flex_none().text_sm().child(text);
         let head = |text: String, w: f32| {
             div()
                 .w(px(w))
+                .flex_none()
                 .text_size(px(11.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(rgb(theme::MUTED))
@@ -645,6 +647,7 @@ impl FamilyEditor {
         let mut table = div()
             .id("family-children")
             .role(Role::List)
+            .overflow_x_scroll()
             .flex()
             .flex_col()
             .gap_1()
@@ -654,13 +657,18 @@ impl FamilyEditor {
                     .gap_2()
                     .px_2()
                     .child(head("#".into(), 18.))
-                    .child(div().flex_1().child(head(gramps("Name"), 120.)))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w(px(120.))
+                            .child(head(gramps("Name"), 120.)),
+                    )
                     .child(head(gramps("Gender"), 50.))
-                    .child(head(gramps("Paternal"), 70.))
-                    .child(head(gramps("Maternal"), 70.))
-                    .child(head(gramps("Birth Date"), 80.))
-                    .child(head(gramps("Death Date"), 80.))
-                    .child(head(gramps("ID"), 50.))
+                    .child(head(tr("Paternal"), 70.))
+                    .child(head(tr("Maternal"), 70.))
+                    .child(head(tr("Birth Date"), 80.))
+                    .child(head(tr("Death Date"), 80.))
+                    .child(head(gramps("ID"), 80.))
                     .child(div().w(px(90.))),
             );
         for (i, (child_ref, text)) in self.children.iter().enumerate() {
@@ -684,7 +692,7 @@ impl FamilyEditor {
                         .rounded_md()
                         .bg(rgb(theme::BG))
                         .child(cell(format!("{}", i + 1), 18.))
-                        .child(div().flex_1().text_sm().child(text.clone()))
+                        .child(div().flex_1().min_w(px(120.)).text_sm().child(text.clone()))
                         .child(cell(row.gender, 50.))
                         .child(
                             div().w(px(70.)).child(
@@ -710,7 +718,7 @@ impl FamilyEditor {
                         )
                         .child(cell(row.birth, 80.))
                         .child(cell(row.death, 80.))
-                        .child(cell(row.gramps_id, 50.))
+                        .child(cell(row.gramps_id, 80.))
                         .child(
                             div()
                                 .w(px(90.))

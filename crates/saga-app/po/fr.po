@@ -18,6 +18,9 @@ msgstr "+ Ajouter des fichiers"
 msgid "+ Citation"
 msgstr "+ Citation"
 
+msgid "+ Document"
+msgstr "+ Document"
+
 msgid "+ Event"
 msgstr "+ Événement"
 
@@ -205,6 +208,9 @@ msgstr "Ajouter"
 msgid "Add %d media objects"
 msgstr "Ajouter %d médias"
 
+msgid "Add a brother or sister"
+msgstr "Ajouter un frère ou une sœur"
+
 #. Gramps: gramps/gui/editors/editcitation.py
 msgid "Add Citation (%s)"
 msgstr "Ajout de la citation (%s)"
@@ -276,6 +282,10 @@ msgstr "Tous"
 msgid "All types"
 msgstr "Tout type"
 
+#. Gramps' translation
+msgid "Alternative Names"
+msgstr "Noms alternatifs"
+
 msgid "An empty tree, to fill in by hand"
 msgstr "Un arbre vide, à remplir à la main"
 
@@ -332,6 +342,13 @@ msgstr "Sauvegarde faite : %s"
 #. Gramps: gramps/gui/editors/editdate.py
 msgid "Before"
 msgstr "Avant"
+
+msgid "Between"
+msgstr "Entre"
+
+#. Gramps' translation
+msgid "Birth Date"
+msgstr "Naissance"
 
 msgid "birth, occupation, census…"
 msgstr "naissance, métier, recensement…"
@@ -464,8 +481,19 @@ msgstr "Copier l'ID"
 msgid "Custom filter"
 msgstr "Filtre"
 
+#. Gramps' translation
+msgid "Data"
+msgstr "Données"
+
 msgid "daughter of"
 msgstr "fille de"
+
+msgid "Day"
+msgstr "Jour"
+
+#. Gramps' translation
+msgid "Death Date"
+msgstr "Décès"
 
 msgid "Deaths"
 msgstr "Décès"
@@ -642,6 +670,10 @@ msgstr "Éditer la source (%s)"
 msgid "Edit the name"
 msgstr "Modifier le nom"
 
+#. Gramps' translation
+msgid "Email"
+msgstr "Adresse électronique"
+
 #. Gramps: gramps/gui/filters/sidebar/_placesidebarfilter.py
 msgid "Enclosed By"
 msgstr "Partie de"
@@ -664,11 +696,17 @@ msgstr "Estimé(e)"
 msgid "Event"
 msgstr "Évènement"
 
+msgid "Exact"
+msgstr "Exact"
+
 msgid "Example"
 msgstr "Exemple"
 
 msgid "Existing child…"
 msgstr "Enfant existant…"
+
+msgid "Extended: siblings and spouses"
+msgstr "Étendu : frères, sœurs et conjoints"
 
 msgid "Families with no parents or children"
 msgstr "Familles sans parents ni enfants"
@@ -679,6 +717,10 @@ msgstr "famille"
 
 msgid "father, mother, siblings"
 msgstr "père, mère, fratrie"
+
+#. Gramps' translation
+msgid "Father/partner1"
+msgstr "Mari/conjoint"
 
 msgid "File not found"
 msgstr "Fichier introuvable"
@@ -726,8 +768,18 @@ msgstr "Mise en forme"
 msgid "From"
 msgstr "De"
 
+msgid "From an age"
+msgstr "D'après un âge"
+
 msgid "from Gramps · local copy"
 msgstr "fourni par Gramps · copie locale"
+
+msgid "From … to …"
+msgstr "De … à …"
+
+#. Gramps' translation
+msgid "Gallery"
+msgstr "Galerie"
 
 msgid "GEDCOM, Gramps XML, GeneWeb"
 msgstr "GEDCOM, Gramps XML, GeneWeb"
@@ -779,6 +831,18 @@ msgstr "Importer"
 msgid "Import a file…"
 msgstr "Importer un fichier…"
 
+#. Gramps' translation
+msgid "Key"
+msgstr "Clé"
+
+#. Gramps' translation
+msgid "Last Changed"
+msgstr "Modifié"
+
+#. Gramps' translation
+msgid "Layout"
+msgstr "Mise en page"
+
 msgid "List"
 msgstr "Liste"
 
@@ -817,6 +881,13 @@ msgstr "Longitude non valide\n(syntaxe : 18°9'48.21\"E, -18.2412 ou -18:9:48.2
 #. Gramps: gramps/gui/editors/displaytabs/ldsembedlist.py
 msgid "LDS"
 msgstr "Mormons"
+
+#. Gramps' translation
+msgid "Maternal"
+msgstr "Maternel"
+
+msgid "Maybe"
+msgstr "Peut-être"
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "Media: %s"
@@ -936,6 +1007,13 @@ msgstr "Fusionner avec…"
 msgid "Modify Event"
 msgstr "Modifier l'évènement"
 
+msgid "Month"
+msgstr "Mois"
+
+#. Gramps' translation
+msgid "Mother/partner2"
+msgstr "Femme/conjoint"
+
 msgid "Move down"
 msgstr "Descendre"
 
@@ -978,6 +1056,12 @@ msgstr "Nouvel individu"
 msgid "New Place"
 msgstr "Nouveau lieu"
 
+msgid "new place"
+msgstr "nouveau lieu"
+
+msgid "New place: %s"
+msgstr "Nouveau lieu : %s"
+
 #. Gramps: gramps/gui/editors/editreporef.py
 msgid "New Repository"
 msgstr "Nouveau dépôt"
@@ -1017,6 +1101,9 @@ msgstr "Aucune donnée n'existe pour ce dépôt. Veuillez entrer une donnée ou 
 msgid "No data exists for this source. Please enter data or cancel the edit."
 msgstr "Aucune donnée n'existe pour cette source. Veuillez entrer une donnée ou annuler l'édition."
 
+msgid "No date"
+msgstr "Pas de date"
+
 msgid "No event yet"
 msgstr "Aucun événement pour l'instant"
 
@@ -1047,6 +1134,13 @@ msgstr "Non rattachés"
 
 msgid "Notes keep transcriptions, research leads and anything else worth writing down."
 msgstr "Les notes gardent les transcriptions, les pistes de recherche et tout ce qui mérite d'être écrit."
+
+msgid "Or"
+msgstr "Ou"
+
+#. Gramps' translation
+msgid "other"
+msgstr "autre"
 
 msgid "Other documents"
 msgstr "Autres documents"
@@ -1104,6 +1198,10 @@ msgstr "Parents"
 #. Gramps: gramps/gui/filters/sidebar/_eventsidebarfilter.py
 msgid "Participants"
 msgstr "Acteurs principaux"
+
+#. Gramps' translation
+msgid "Paternal"
+msgstr "Paternel"
 
 msgid "Photographs, scanned records and other files of the tree appear here."
 msgstr "Les photographies, les actes numérisés et les autres fichiers de l'arbre apparaissent ici."
@@ -1216,6 +1314,10 @@ msgstr "Les dépôts sont les archives et les bibliothèques qui conservent les 
 msgid "research note"
 msgstr "note de recherche"
 
+#. Gramps' translation
+msgid "Role"
+msgstr "Rôle"
+
 #. Gramps: gramps/plugins/view/repoview.py
 msgid "Search URL"
 msgstr "URL de recherche"
@@ -1292,6 +1394,18 @@ msgstr "Recherche terminée · {n} personnes comparées en {s} s"
 msgid "Show all"
 msgstr "Tout afficher"
 
+#. Gramps' translation
+msgid "Show images"
+msgstr "Afficher les images"
+
+#. Gramps' translation
+msgid "Show marriage data"
+msgstr "Afficher les données du mariage"
+
+#. Gramps' translation
+msgid "Show tags"
+msgstr "Afficher les étiquettes"
+
 msgid "Show the ancestors of %s"
 msgstr "Voir les ascendants de %s"
 
@@ -1309,6 +1423,14 @@ msgstr "Déplier le menu"
 
 msgid "Show the parents of %s"
 msgstr "Voir les parents de %s"
+
+#. Gramps' translation
+msgid "Show unknown people"
+msgstr "Afficher les individus non connus"
+
+#. Gramps' translation
+msgid "Siblings"
+msgstr "Frères et sœurs"
 
 msgid "son of"
 msgstr "fils de"
@@ -1385,6 +1507,10 @@ msgstr "Sources conservées"
 msgid "Span"
 msgstr "Incrémenté(e)"
 
+#. Gramps' translation
+msgid "Spouse"
+msgstr "Conjoint"
+
 msgid "Start"
 msgstr "Commencer"
 
@@ -1397,6 +1523,10 @@ msgstr "Commencez par vous-même ou par l'ancêtre que vous connaissez le mieux 
 #. Column of the recent trees on the welcome screen (D8); Gramps' catalogue gives the place type
 msgid "State"
 msgstr "État"
+
+#. Gramps' translation
+msgid "State/County"
+msgstr "Province/Comté"
 
 msgid "System"
 msgstr "Système"
@@ -1415,6 +1545,9 @@ msgstr "Conjoints, enfants"
 msgid "Text only"
 msgstr "Texte seulement"
 
+msgid "that is %s in the Gregorian calendar"
+msgstr "soit le %s dans le calendrier grégorien"
+
 msgid "The demonstration tree is not available."
 msgstr "L'arbre de démonstration n'est pas disponible."
 
@@ -1430,6 +1563,12 @@ msgstr "les lignes en couleur diffèrent"
 #. Gramps: gramps/gui/editors/editevent.py
 msgid "The event type cannot be empty"
 msgstr "Cet évènement ne peut pas être vide"
+
+msgid "The tree size is the number of generations, in the toolbar."
+msgstr "La taille de l'arbre est le nombre de générations, dans la barre d'outils."
+
+msgid "This date does not exist in this calendar: it will be kept as text."
+msgstr "Cette date n'existe pas dans ce calendrier : elle sera gardée comme texte."
 
 #. Gramps: gramps/plugins/webreport/thumbnail.py
 msgid "Thumbnails"
@@ -1494,6 +1633,10 @@ msgstr "Outils"
 msgid "Translations: the Gramps translation teams."
 msgstr "Traductions : les équipes de traduction de Gramps."
 
+#. Gramps' translation
+msgid "Tree style"
+msgstr "Style de l'arbre"
+
 #. Gramps: gramps/gui/plug/tool.py
 msgid "Undo history warning"
 msgstr "Avertissement sur l'historique d'annulation"
@@ -1548,6 +1691,12 @@ msgstr "Sans source"
 msgid "Women"
 msgstr "Femmes"
 
+msgid "Year"
+msgstr "Année"
+
+msgid "year %s"
+msgstr "an %s"
+
 #. Gramps: gramps/gui/editors/editcitation.py
 msgid "You have attempted to use the existing Gramps ID with value %(id)s. This value is already used by '%(prim_object)s'. Please enter a different ID or leave blank to get the next available ID value."
 msgstr "Vous avez essayé d'utiliser l'identifiant Gramps existant %(id)s. Cette valeur est déjà utilisée par « %(prim_object)s ». Veuillez entrer un identifiant différent ou laissez vide pour obtenir la valeur du prochain identifiant disponible."
@@ -1563,6 +1712,10 @@ msgstr "Vous tentez d'utiliser le chemin « %(path)s ». Ce chemin n'existe pa
 #. Gramps: gramps/gui/editors/editplace.py
 msgid "You must enter a name before saving."
 msgstr "Vous devez d'abord créer un nom avant d'enregistrer."
+
+#. Gramps' translation
+msgid "ZIP/Postal Code"
+msgstr "Code lieu"
 
 #. Gramps: gramps/plugins/webreport/narrativeweb.py
 msgid "Zoom"

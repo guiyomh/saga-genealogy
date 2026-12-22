@@ -162,7 +162,12 @@ fn pedigree_layout_and_children() {
     assert_eq!(tree.children.len(), children);
     let father = tree.boxes[1].as_ref().unwrap();
     assert_eq!(father.card.gender, Person::MALE);
-    assert_eq!((father.fill, father.border), (0xb8cee6, 0x000000));
+    // Saga's palette, in place of Gramps' preferences.
+    assert_eq!(
+        (father.fill, father.border),
+        saga_app::theme::tree_box(father.alive, Person::MALE)
+    );
+    assert_eq!(father.fill, 0xe2e6ee);
 }
 
 /// The marks of more ancestors and descendants: a box has parents exactly when its parents are drawn, unless it is on the last generation; with two generations some of the last generation still have parents; each child's mark says whether they have children.
@@ -279,4 +284,33 @@ fn reorder_moves() {
     assert_eq!(order(move_child(&children, 2, 0)), ["c", "a", "b"]);
     assert_eq!(order(move_child(&children, 1, 9)), ["a", "c", "b"]);
     assert_eq!(order(move_child(&children, 5, 0)), ["a", "b", "c"]);
+}
+
+/// The kin of the tree's people: who has a father, a mother and a parent family, which the menu reads.
+#[test]
+fn pedigree_kin() {
+    setup();
+    let db = example_db();
+    let home = db.get_default_handle().unwrap();
+    let tree = Pedigree::build(&db, &home, 4).unwrap();
+    for item in tree.boxes.iter().flatten() {
+        let person = db.get_person_from_handle(&item.card.handle).unwrap();
+        assert_eq!(item.kin, saga_app::pedigree::Kin::of(&db, &person));
+        assert_eq!(tree.kin_of(&item.card.handle), Some(item.kin));
+    }
+    let root = tree.boxes[0].as_ref().unwrap();
+    assert_eq!(root.kin.father, tree.boxes[1].is_some());
+    assert_eq!(root.kin.mother, tree.boxes[2].is_some());
+    assert_eq!(tree.child_kin.len(), tree.children.len());
+    assert!(tree.child_kin.iter().all(|k| k.parents));
+}
+
+/// Tag colours as Gramps writes them, `#RRGGBB` or `#RRRRGGGGBBBB`, for "Show tags".
+#[test]
+fn pedigree_tag_colors() {
+    use saga_app::pedigree::parse_color;
+    assert_eq!(parse_color("#ff8000"), Some(0xff8000));
+    assert_eq!(parse_color("#FFFF80800000"), Some(0xff8000));
+    assert_eq!(parse_color("#000000000000"), Some(0));
+    assert_eq!(parse_color("red"), None);
 }

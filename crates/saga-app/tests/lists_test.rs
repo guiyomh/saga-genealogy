@@ -569,6 +569,30 @@ fn media_grid_list_and_thumbnails() {
     assert!(people.lines.iter().any(|l| l.note == "region"));
 }
 
+/// A URL of type "unknown", as GEDCOM imports from Geneanet make it, is an image for the "Images" quick filter, as it is for the thumbnails.
+#[test]
+fn media_remote_unknown_is_an_image() {
+    english();
+    let dir = TempDir::new("lists-media-remote");
+    let mut model = MediaList::new(Thumbnails::new(dir.file("thumbs")));
+    let mut db = example_db();
+    let mut media = saga_model::media::Media::new();
+    media.path = "http://example.org/img/medium.jpg?t=1451225315".to_owned();
+    media.mime = "unknown".to_owned();
+    media.desc = media.path.clone();
+    let mut trans = db.transaction_begin("add", false);
+    db.add_media(&mut media, &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+    let rows = model.load(&db);
+    let mut st = state(rows, false);
+    st.set_filter(1);
+    assert!(
+        st.visible
+            .iter()
+            .any(|&i| st.rows[i].handle == media.handle.clone().unwrap())
+    );
+}
+
 /// "+ Add files": one media object per file, the path relative to the media directory, the title from the file name, the MIME type and checksum; all in one transaction.
 #[test]
 fn add_media_files() {
