@@ -9393,6 +9393,10 @@ msgstr "מזהה"
 msgid "Origin"
 msgstr "מקור"
 
+#: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
+msgid "Warning"
+msgstr "אזהרה"
+
 #: ../gramps/gui/plug/report/_reportdialog.py:561
 #: ../gramps/plugins/export/exportxml.py:161
 msgid "No directory"
@@ -10397,6 +10401,12 @@ msgstr "%(person)s ו%(active_person)s הם אותו אדם."
 msgid "%(person)s is the %(relationship)s of %(active_person)s."
 msgstr "%(person)s הוא %(relationship)s של %(active_person)s."
 
+#: ../gramps/plugins/quickview/lineage.py:168
+#: ../gramps/plugins/quickview/lineage.py:190
+#: ../gramps/plugins/tool/verify.py:1510
+msgid "Unknown gender"
+msgstr "מגדר לא ידוע"
+
 #: ../gramps/plugins/rel/relplugins.gpr.py:34
 msgid "Catalan Relationship Calculator"
 msgstr "מחשבון קשרי־קרבה קטלאני"
@@ -10700,3 +10710,214 @@ msgstr "סמן"
 #: ../gramps/plugins/tool/removeunused.py:328
 msgid "Remove unused objects"
 msgstr "הסרת עצמים שאינם בשימוש"
+
+#: ../gramps/plugins/tool/verify.glade:1030
+#: ../gramps/plugins/tool/verify.py:944
+msgid "_Hide marked"
+msgstr "_הסתרת מסומנים"
+
+#: ../gramps/plugins/tool/verify.py:92
+msgctxt "manual"
+msgid "Verify_the_Data"
+msgstr "וידוא_התאריך"
+
+#: ../gramps/plugins/tool/verify.py:418
+msgid "Data Verify tool"
+msgstr "כלי לאימות נתונים"
+
+#: ../gramps/plugins/tool/verify.py:442
+#, python-format
+msgid "%(severity)s: %(msg)s, %(type)s: %(gid)s, %(name)s"
+msgstr "%(severity)s: %(msg)s, %(type)s: %(gid)s, %(name)s"
+
+#: ../gramps/plugins/tool/verify.py:728
+msgid "Data Verification Results"
+msgstr "תוצאות אימות תאריך"
+
+#: ../gramps/plugins/tool/verify.py:941
+msgid "_Show all"
+msgstr "_הצגת הכל"
+
+#: ../gramps/plugins/tool/verify.py:1374
+msgid "Baptism before birth"
+msgstr "הטבלה לפני הלידה"
+
+#: ../gramps/plugins/tool/verify.py:1393
+msgid "Death before baptism"
+msgstr "פטירה לפני ההטבלה"
+
+#: ../gramps/plugins/tool/verify.py:1412
+msgid "Burial before birth"
+msgstr "קבורה לפני הלידה"
+
+#: ../gramps/plugins/tool/verify.py:1431
+msgid "Burial before death"
+msgstr "קבורה לפני הלידה"
+
+#: ../gramps/plugins/tool/verify.py:1450
+msgid "Death before birth"
+msgstr "פטירה לפני הלידה"
+
+#: ../gramps/plugins/tool/verify.py:1469
+msgid "Burial before baptism"
+msgstr "קבורה לפני ההטבלה"
+
+#: ../gramps/plugins/tool/verify.py:1495
+msgid "Old age at death"
+msgstr "גיל מבוגר בפטירה"
+
+#: ../gramps/plugins/tool/verify.py:1526
+msgid "Multiple parents"
+msgstr "הורים מרובים"
+
+#: ../gramps/plugins/tool/verify.py:1551
+msgid "Married often"
+msgstr "נישואין תכופים"
+
+#: ../gramps/plugins/tool/verify.py:1578
+msgid "Old and unmarried"
+msgstr "מבוגר ולא נשוי"
+
+#: ../gramps/plugins/tool/verify.py:1611
+msgid "Too many children"
+msgstr "יותר מדי צאצאים"
+
+#: ../gramps/plugins/tool/verify.py:1630
+msgid "Same sex marriage"
+msgstr "נישואין מאותו מגדר"
+
+#: ../gramps/plugins/tool/verify.py:1646
+msgid "Female husband"
+msgstr "בעל נקבה"
+
+#: ../gramps/plugins/tool/verify.py:1662
+msgid "Male wife"
+msgstr "רעיה זכר"
+
+#: ../gramps/plugins/tool/verify.py:1696
+msgid "Husband and wife with the same surname"
+msgstr "בעל ואישה בעלי אותו שם משפחה"
+
+#: ../gramps/plugins/tool/verify.py:1728
+msgid "Large age difference between spouses"
+msgstr "הפרש גילאים גדול בין בני זוג"
+
+#: ../gramps/plugins/tool/verify.py:1769
+msgid "Marriage before birth"
+msgstr "נישואין לפני הלידה"
+
+#: ../gramps/plugins/tool/verify.py:1810
+msgid "Marriage after death"
+msgstr "נישואין לאחר הפטירה"
+
+#: ../gramps/plugins/tool/verify.py:1861
+msgid "Early marriage"
+msgstr "נישואין מוקדמים"
+
+#: ../gramps/plugins/tool/verify.py:1907
+msgid "Late marriage"
+msgstr "נישואין מאוחרים"
+
+#: ../gramps/plugins/tool/verify.py:1959
+msgid "Old father"
+msgstr "אב מבוגר"
+
+#: ../gramps/plugins/tool/verify.py:1963
+msgid "Old mother"
+msgstr "אם מבוגרת"
+
+#: ../gramps/plugins/tool/verify.py:2015
+msgid "Young father"
+msgstr "אב צעיר"
+
+#: ../gramps/plugins/tool/verify.py:2019
+msgid "Young mother"
+msgstr "אם צעירה"
+
+#: ../gramps/plugins/tool/verify.py:2069
+msgid "Unborn father"
+msgstr "אב שלא נולד"
+
+#: ../gramps/plugins/tool/verify.py:2073
+msgid "Unborn mother"
+msgstr "אם שלא לידה"
+
+#: ../gramps/plugins/tool/verify.py:2131
+msgid "Dead father"
+msgstr "אב מת"
+
+#: ../gramps/plugins/tool/verify.py:2135
+msgid "Dead mother"
+msgstr "אם פטירה"
+
+#: ../gramps/plugins/tool/verify.py:2165
+msgid "Large year span for all children"
+msgstr "טווח שנים גדול עבור כל הצאצאים"
+
+#: ../gramps/plugins/tool/verify.py:2196
+msgid "Large age differences between children"
+msgstr "הפרש גילאים גדול בין צאצאים"
+
+#: ../gramps/plugins/tool/verify.py:2215
+msgid "Disconnected individual"
+msgstr "אנשים מנותקים"
+
+#: ../gramps/plugins/tool/verify.py:2238
+msgid "Invalid birth date"
+msgstr "תאריך לידה לא תקין"
+
+#: ../gramps/plugins/tool/verify.py:2261
+msgid "Invalid death date"
+msgstr "תאריך פטירה לא תקין"
+
+#: ../gramps/plugins/tool/verify.py:2284
+msgid "Marriage date but not married"
+msgstr "תאריך נישואין אבל לא נשוי"
+
+#: ../gramps/plugins/tool/verify.py:2315
+msgid "Old age but no death"
+msgstr "גיל מבוגר אך ללא פטירה"
+
+#: ../gramps/plugins/tool/verify.py:2334
+msgid "Birth date equals death date"
+msgstr "תאריך הלידה שווה לתאריך הפטירה"
+
+#: ../gramps/plugins/tool/verify.py:2355
+msgid "Birth date equals marriage date"
+msgstr "תאריך הלידה שווה לתאריך הנישואין"
+
+#: ../gramps/plugins/tool/verify.py:2376
+msgid "Death date equals marriage date"
+msgstr "תאריך הפטירה שווה לתאריך הנישואין"
+
+#: ../gramps/plugins/tool/verify.py:2437
+msgid "Baptism too late according to family tradition"
+msgstr "ההטבלה מאוחרת מדי לפי המסורת המשפחתית"
+
+#: ../gramps/plugins/tool/verify.py:2462
+msgid "Burial too late"
+msgstr "תאריך הקבורה מאוחר מדי"
+
+#: ../gramps/plugins/tool/verify.py:2499
+msgid "Children are not in chronological order"
+msgstr "הילדים אינם בסדר כרונולוגי"
+
+#: ../gramps/plugins/tool/verify.py:2563
+msgid "Families are not in chronological order"
+msgstr "המשפחות אינן בסדר כרונולוגי"
+
+#: ../gramps/plugins/tool/verify.py:2576
+msgid "Family has events with role Unknown"
+msgstr "למשפחה קיימים אירועים עם תפקיד לא ידוע"
+
+#: ../gramps/plugins/tool/verify.py:2589
+msgid "Person has events with role Unknown"
+msgstr "לאדם קיימים אירועים עם תפקיד לא ידוע"
+
+#: ../gramps/plugins/tool/verify.py:2602
+msgid "Family events are not in chronological order"
+msgstr "אירועי המשפחה אינם בסדר כרונולוגי"
+
+#: ../gramps/plugins/tool/verify.py:2615
+msgid "Person events are not in chronological order"
+msgstr "אירועי האדם אינם בסדר כרונולוגי"

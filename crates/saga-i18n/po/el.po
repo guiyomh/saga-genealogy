@@ -9938,6 +9938,10 @@ msgstr "ΑΑ"
 msgid "Origin"
 msgstr "Προέλευση"
 
+#: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
+msgid "Warning"
+msgstr "Προειδοποίηση"
+
 #: ../gramps/gui/plug/report/_reportdialog.py:561
 #: ../gramps/plugins/export/exportxml.py:161
 #, fuzzy
@@ -11030,6 +11034,12 @@ msgstr "Ο(η) %(person)s και ο(η) %(active_person)s είναι το ίδι
 msgid "%(person)s is the %(relationship)s of %(active_person)s."
 msgstr "Ο(η) %(person)s είναι ο(η) %(relationship)s του(ης) %(active_person)s."
 
+#: ../gramps/plugins/quickview/lineage.py:168
+#: ../gramps/plugins/quickview/lineage.py:190
+#: ../gramps/plugins/tool/verify.py:1510
+msgid "Unknown gender"
+msgstr "Άγνωστο φύλο"
+
 #: ../gramps/plugins/rel/relplugins.gpr.py:34
 msgid "Catalan Relationship Calculator"
 msgstr "Καταλανικός υπολογιστής συγγενείας "
@@ -11349,3 +11359,230 @@ msgstr "Σήμανση"
 #: ../gramps/plugins/tool/removeunused.py:328
 msgid "Remove unused objects"
 msgstr "Αφαίρεση αχρησιμοποίητων αντικειμένων"
+
+#: ../gramps/plugins/tool/verify.glade:1030
+#: ../gramps/plugins/tool/verify.py:944
+msgid "_Hide marked"
+msgstr "_Απόκρυψη των μαρκαρισμένων"
+
+#: ../gramps/plugins/tool/verify.py:92
+#, fuzzy
+msgctxt "manual"
+msgid "Verify_the_Data"
+msgstr "Επιβεβαίωση_των_δεδομένων..."
+
+#: ../gramps/plugins/tool/verify.py:418
+msgid "Data Verify tool"
+msgstr "Εργαλείο επιβεβαίωσης δεδομένων"
+
+#: ../gramps/plugins/tool/verify.py:442
+#, python-format
+msgid "%(severity)s: %(msg)s, %(type)s: %(gid)s, %(name)s"
+msgstr ""
+
+#: ../gramps/plugins/tool/verify.py:728
+msgid "Data Verification Results"
+msgstr "Αποτελέσματα επιβεβαίωσης δεδομένων"
+
+#: ../gramps/plugins/tool/verify.py:941
+msgid "_Show all"
+msgstr "_Εμφάνιση όλων"
+
+#: ../gramps/plugins/tool/verify.py:1374
+msgid "Baptism before birth"
+msgstr "Βάπτιση προ γέννησης"
+
+#: ../gramps/plugins/tool/verify.py:1393
+msgid "Death before baptism"
+msgstr "Θάνατος προ βάπτισης"
+
+#: ../gramps/plugins/tool/verify.py:1412
+msgid "Burial before birth"
+msgstr "Ταφή προ γέννησης"
+
+#: ../gramps/plugins/tool/verify.py:1431
+msgid "Burial before death"
+msgstr "Ταφή προ θανάτου"
+
+#: ../gramps/plugins/tool/verify.py:1450
+msgid "Death before birth"
+msgstr "Θάνατος προ γέννησης "
+
+#: ../gramps/plugins/tool/verify.py:1469
+msgid "Burial before baptism"
+msgstr "Ταφή προ βάπτισης"
+
+#: ../gramps/plugins/tool/verify.py:1495
+msgid "Old age at death"
+msgstr "Έφτασε τη μέγιστη ηλικία κατά το θάνατο"
+
+#: ../gramps/plugins/tool/verify.py:1526
+msgid "Multiple parents"
+msgstr "Πολλαπλοί γονείς"
+
+#: ../gramps/plugins/tool/verify.py:1551
+msgid "Married often"
+msgstr "Παντρευόταν συχνά"
+
+#: ../gramps/plugins/tool/verify.py:1578
+msgid "Old and unmarried"
+msgstr "Ηλικιωμένος και άγαμος"
+
+#: ../gramps/plugins/tool/verify.py:1611
+msgid "Too many children"
+msgstr "Μεγάλος αριθμός τέκνων"
+
+#: ../gramps/plugins/tool/verify.py:1630
+msgid "Same sex marriage"
+msgstr "Γάμος ομοφυλοφίλων"
+
+#: ../gramps/plugins/tool/verify.py:1646
+msgid "Female husband"
+msgstr "Ο σύζυγος γένους θηλυκού"
+
+#: ../gramps/plugins/tool/verify.py:1662
+msgid "Male wife"
+msgstr "Η σύζυγος γένους αρσενικού"
+
+#: ../gramps/plugins/tool/verify.py:1696
+msgid "Husband and wife with the same surname"
+msgstr "Ο σύζυγος και η σύζυγος έχουν το ίδιο επώνυμο"
+
+#: ../gramps/plugins/tool/verify.py:1728
+msgid "Large age difference between spouses"
+msgstr "Μεγάλη διαφορά ηλικίας μεταξύ των συζύγων"
+
+#: ../gramps/plugins/tool/verify.py:1769
+msgid "Marriage before birth"
+msgstr "Γάμος προ γέννησης"
+
+#: ../gramps/plugins/tool/verify.py:1810
+msgid "Marriage after death"
+msgstr "Γάμος μετά θάνατον"
+
+#: ../gramps/plugins/tool/verify.py:1861
+msgid "Early marriage"
+msgstr "Γάμος σε μικρή ηλικία"
+
+#: ../gramps/plugins/tool/verify.py:1907
+msgid "Late marriage"
+msgstr "Γάμος σε μεγάλη ηλικία"
+
+#: ../gramps/plugins/tool/verify.py:1959
+msgid "Old father"
+msgstr "Ηλικιωμένος πατέρας"
+
+#: ../gramps/plugins/tool/verify.py:1963
+msgid "Old mother"
+msgstr "Ηλικιωμένη μητέρα"
+
+#: ../gramps/plugins/tool/verify.py:2015
+msgid "Young father"
+msgstr "Νεαρός πατέρας"
+
+#: ../gramps/plugins/tool/verify.py:2019
+msgid "Young mother"
+msgstr "Νεαρή μητέρα"
+
+#: ../gramps/plugins/tool/verify.py:2069
+msgid "Unborn father"
+msgstr "Αγέννητος πατέρας"
+
+#: ../gramps/plugins/tool/verify.py:2073
+msgid "Unborn mother"
+msgstr "Αγέννητη μητέρα"
+
+#: ../gramps/plugins/tool/verify.py:2131
+msgid "Dead father"
+msgstr "Αποβιώσας πατέρας"
+
+#: ../gramps/plugins/tool/verify.py:2135
+msgid "Dead mother"
+msgstr "Αποβιώσασα μητέρα"
+
+#: ../gramps/plugins/tool/verify.py:2165
+msgid "Large year span for all children"
+msgstr "Μεγάλο εύρος ηλικίας μεταξύ του πρώτου και του τελευταίου τέκνου"
+
+#: ../gramps/plugins/tool/verify.py:2196
+msgid "Large age differences between children"
+msgstr "Μεγάλες διαφορές ηλικίας μεταξύ των τέκνων"
+
+#: ../gramps/plugins/tool/verify.py:2215
+msgid "Disconnected individual"
+msgstr "Αποσυνδεδεμένο άτομο"
+
+#: ../gramps/plugins/tool/verify.py:2238
+msgid "Invalid birth date"
+msgstr "Άκυρη ημερομηνία γέννησης"
+
+#: ../gramps/plugins/tool/verify.py:2261
+msgid "Invalid death date"
+msgstr "Άκυρη ημερομηνία θανάτου"
+
+#: ../gramps/plugins/tool/verify.py:2284
+msgid "Marriage date but not married"
+msgstr "Ημερομηνία γάμου μη παντρεμένου ατόμου"
+
+#: ../gramps/plugins/tool/verify.py:2315
+msgid "Old age but no death"
+msgstr "Έφτασε τη μέγιστη ηλικία εν ζωή"
+
+#: ../gramps/plugins/tool/verify.py:2334
+#, fuzzy
+msgid "Birth date equals death date"
+msgstr "Ημερομηνία γέννησης"
+
+#: ../gramps/plugins/tool/verify.py:2355
+#, fuzzy
+msgid "Birth date equals marriage date"
+msgstr "Συντομότερος γάμος"
+
+#: ../gramps/plugins/tool/verify.py:2376
+#, fuzzy
+msgid "Death date equals marriage date"
+msgstr "Γάμος σε μεγάλη ηλικία"
+
+#: ../gramps/plugins/tool/verify.py:2437
+msgid "Baptism too late according to family tradition"
+msgstr ""
+
+#: ../gramps/plugins/tool/verify.py:2462
+#, fuzzy
+#| msgid "Burial date"
+msgid "Burial too late"
+msgstr "Ημερομηνία ταφής"
+
+#: ../gramps/plugins/tool/verify.py:2499
+#, fuzzy
+#| msgid "Whether to sort events into chronological order."
+msgid "Children are not in chronological order"
+msgstr "Εάν θα ταξινομηθούν ή όχι τα συμβάντα με χρονολογική σειρά."
+
+#: ../gramps/plugins/tool/verify.py:2563
+#, fuzzy
+#| msgid "Whether to sort events into chronological order."
+msgid "Families are not in chronological order"
+msgstr "Εάν θα ταξινομηθούν ή όχι τα συμβάντα με χρονολογική σειρά."
+
+#: ../gramps/plugins/tool/verify.py:2576
+msgid "Family has events with role Unknown"
+msgstr ""
+
+#: ../gramps/plugins/tool/verify.py:2589
+#, fuzzy
+#| msgid "Personal events of the children"
+msgid "Person has events with role Unknown"
+msgstr "Προσωπικά συμβάντα των τέκνων"
+
+#: ../gramps/plugins/tool/verify.py:2602
+#, fuzzy
+#| msgid "Whether to sort events into chronological order."
+msgid "Family events are not in chronological order"
+msgstr "Εάν θα ταξινομηθούν ή όχι τα συμβάντα με χρονολογική σειρά."
+
+#: ../gramps/plugins/tool/verify.py:2615
+#, fuzzy
+#| msgid "Whether to sort events into chronological order."
+msgid "Person events are not in chronological order"
+msgstr "Εάν θα ταξινομηθούν ή όχι τα συμβάντα με χρονολογική σειρά."

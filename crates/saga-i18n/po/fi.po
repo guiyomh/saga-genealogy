@@ -9587,6 +9587,10 @@ msgstr "ID"
 msgid "Origin"
 msgstr "Alkuperä"
 
+#: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
+msgid "Warning"
+msgstr "Varoitus"
+
 #: ../gramps/gui/plug/report/_reportdialog.py:561
 #: ../gramps/plugins/export/exportxml.py:161
 msgid "No directory"
@@ -10600,6 +10604,12 @@ msgstr "%(person)s ja %(active_person)s ovat sama henkilö."
 msgid "%(person)s is the %(relationship)s of %(active_person)s."
 msgstr "%(person)s on henkilölle %(active_person)s %(relationship)s."
 
+#: ../gramps/plugins/quickview/lineage.py:168
+#: ../gramps/plugins/quickview/lineage.py:190
+#: ../gramps/plugins/tool/verify.py:1510
+msgid "Unknown gender"
+msgstr "Tuntematon sukupuoli"
+
 #: ../gramps/plugins/rel/relplugins.gpr.py:34
 msgid "Catalan Relationship Calculator"
 msgstr "Katalaanien suhdelaskin"
@@ -10906,3 +10916,215 @@ msgstr "Merkki"
 #: ../gramps/plugins/tool/removeunused.py:328
 msgid "Remove unused objects"
 msgstr "Poista käyttämättömät tiedot"
+
+#: ../gramps/plugins/tool/verify.glade:1030
+#: ../gramps/plugins/tool/verify.py:944
+msgid "_Hide marked"
+msgstr "_Piilota merkityt"
+
+# WIKI_HELP_SEC tools
+#: ../gramps/plugins/tool/verify.py:92
+msgctxt "manual"
+msgid "Verify_the_Data"
+msgstr "Tarkista_tiedot"
+
+#: ../gramps/plugins/tool/verify.py:418
+msgid "Data Verify tool"
+msgstr "Tietokannan tarkistustyökalu"
+
+#: ../gramps/plugins/tool/verify.py:442
+#, python-format
+msgid "%(severity)s: %(msg)s, %(type)s: %(gid)s, %(name)s"
+msgstr "%(severity)s: %(msg)s, %(type)s: %(gid)s, %(name)s"
+
+#: ../gramps/plugins/tool/verify.py:728
+msgid "Data Verification Results"
+msgstr "Tietokannan tarkistustulokset"
+
+#: ../gramps/plugins/tool/verify.py:941
+msgid "_Show all"
+msgstr "_Näytä kaikki"
+
+#: ../gramps/plugins/tool/verify.py:1374
+msgid "Baptism before birth"
+msgstr "Kaste ennen syntymää"
+
+#: ../gramps/plugins/tool/verify.py:1393
+msgid "Death before baptism"
+msgstr "Kuolema ennen kastetta"
+
+#: ../gramps/plugins/tool/verify.py:1412
+msgid "Burial before birth"
+msgstr "Hautaus ennen syntymää"
+
+#: ../gramps/plugins/tool/verify.py:1431
+msgid "Burial before death"
+msgstr "Hautaus ennen kuolemaa"
+
+#: ../gramps/plugins/tool/verify.py:1450
+msgid "Death before birth"
+msgstr "Kuolema ennen syntymää"
+
+#: ../gramps/plugins/tool/verify.py:1469
+msgid "Burial before baptism"
+msgstr "Hautaus ennen kastetta"
+
+#: ../gramps/plugins/tool/verify.py:1495
+msgid "Old age at death"
+msgstr "Korkea kuolinikä"
+
+#: ../gramps/plugins/tool/verify.py:1526
+msgid "Multiple parents"
+msgstr "Useita vanhempia"
+
+#: ../gramps/plugins/tool/verify.py:1551
+msgid "Married often"
+msgstr "Avioitunut usein"
+
+#: ../gramps/plugins/tool/verify.py:1578
+msgid "Old and unmarried"
+msgstr "Vanha ja naimaton"
+
+#: ../gramps/plugins/tool/verify.py:1611
+msgid "Too many children"
+msgstr "Liian monta lasta"
+
+#: ../gramps/plugins/tool/verify.py:1630
+msgid "Same sex marriage"
+msgstr "Saman sukupuolen avioliitto"
+
+#: ../gramps/plugins/tool/verify.py:1646
+msgid "Female husband"
+msgstr "Naispuolinen aviomies"
+
+#: ../gramps/plugins/tool/verify.py:1662
+msgid "Male wife"
+msgstr "Miespuolinen vaimo"
+
+#: ../gramps/plugins/tool/verify.py:1696
+msgid "Husband and wife with the same surname"
+msgstr "Aviomiehellä ja vaimolla on sama sukunimi"
+
+#: ../gramps/plugins/tool/verify.py:1728
+msgid "Large age difference between spouses"
+msgstr "Suuri ikäero puolisoiden välillä"
+
+#: ../gramps/plugins/tool/verify.py:1769
+msgid "Marriage before birth"
+msgstr "Avioliitto ennen syntymää"
+
+#: ../gramps/plugins/tool/verify.py:1810
+msgid "Marriage after death"
+msgstr "Avioliitto kuoleman jälkeen"
+
+#: ../gramps/plugins/tool/verify.py:1861
+msgid "Early marriage"
+msgstr "Aikainen avioliitto"
+
+#: ../gramps/plugins/tool/verify.py:1907
+msgid "Late marriage"
+msgstr "Myöhäinen avioliitto"
+
+#: ../gramps/plugins/tool/verify.py:1959
+msgid "Old father"
+msgstr "Vanha isä"
+
+#: ../gramps/plugins/tool/verify.py:1963
+msgid "Old mother"
+msgstr "Vanha äiti"
+
+#: ../gramps/plugins/tool/verify.py:2015
+msgid "Young father"
+msgstr "Nuori isä"
+
+#: ../gramps/plugins/tool/verify.py:2019
+msgid "Young mother"
+msgstr "Nuori äiti"
+
+#: ../gramps/plugins/tool/verify.py:2069
+msgid "Unborn father"
+msgstr "Syntymätön isä"
+
+#: ../gramps/plugins/tool/verify.py:2073
+msgid "Unborn mother"
+msgstr "Syntymätön äiti"
+
+#: ../gramps/plugins/tool/verify.py:2131
+msgid "Dead father"
+msgstr "Kuollut isä"
+
+#: ../gramps/plugins/tool/verify.py:2135
+msgid "Dead mother"
+msgstr "Kuollut äiti"
+
+#: ../gramps/plugins/tool/verify.py:2165
+msgid "Large year span for all children"
+msgstr "Suuri vuosiväli kaikille lapsille"
+
+#: ../gramps/plugins/tool/verify.py:2196
+msgid "Large age differences between children"
+msgstr "Suuria ikäeroja lasten välillä"
+
+#: ../gramps/plugins/tool/verify.py:2215
+msgid "Disconnected individual"
+msgstr "Henkilö ilman sukulaisia"
+
+#: ../gramps/plugins/tool/verify.py:2238
+msgid "Invalid birth date"
+msgstr "Viallinen syntymäaika"
+
+#: ../gramps/plugins/tool/verify.py:2261
+msgid "Invalid death date"
+msgstr "Viallinen kuolinaika"
+
+#: ../gramps/plugins/tool/verify.py:2284
+msgid "Marriage date but not married"
+msgstr "On avioitumispäivä muttei avioliittoa"
+
+#: ../gramps/plugins/tool/verify.py:2315
+msgid "Old age but no death"
+msgstr "Korkea ikä mutta ei kuollut"
+
+#: ../gramps/plugins/tool/verify.py:2334
+msgid "Birth date equals death date"
+msgstr "Syntymäaika on sama kuin kuolinpäivä"
+
+#: ../gramps/plugins/tool/verify.py:2355
+msgid "Birth date equals marriage date"
+msgstr "Syntymäaika on sama kuin avioliittopäivä"
+
+#: ../gramps/plugins/tool/verify.py:2376
+msgid "Death date equals marriage date"
+msgstr "Kuolinpäivä on sama kuin avioliittopäivä"
+
+#: ../gramps/plugins/tool/verify.py:2437
+msgid "Baptism too late according to family tradition"
+msgstr "Kaste liian myöhään perheperinteen mukaan"
+
+#: ../gramps/plugins/tool/verify.py:2462
+msgid "Burial too late"
+msgstr "Hautaus liian myöhään"
+
+#: ../gramps/plugins/tool/verify.py:2499
+msgid "Children are not in chronological order"
+msgstr "Lapset eivät ole aikajärjestyksessä"
+
+#: ../gramps/plugins/tool/verify.py:2563
+msgid "Families are not in chronological order"
+msgstr "Perheet eivät ole aikajärjestyksessä"
+
+#: ../gramps/plugins/tool/verify.py:2576
+msgid "Family has events with role Unknown"
+msgstr "Perheellä on tapahtumia, joiden rooli on tuntematon"
+
+#: ../gramps/plugins/tool/verify.py:2589
+msgid "Person has events with role Unknown"
+msgstr "Henkilöllä on tapahtumia, joiden rooli on tuntematon"
+
+#: ../gramps/plugins/tool/verify.py:2602
+msgid "Family events are not in chronological order"
+msgstr "Perhetapahtumat eivät ole aikajärjestyksessä"
+
+#: ../gramps/plugins/tool/verify.py:2615
+msgid "Person events are not in chronological order"
+msgstr "Henkilötapahtumat eivät ole aikajärjestyksessä"

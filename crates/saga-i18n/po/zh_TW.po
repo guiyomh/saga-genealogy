@@ -9623,6 +9623,10 @@ msgstr "編號"
 msgid "Origin"
 msgstr "由來"
 
+#: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
+msgid "Warning"
+msgstr "警告"
+
 #: ../gramps/gui/plug/report/_reportdialog.py:561
 #: ../gramps/plugins/export/exportxml.py:161
 #, fuzzy
@@ -10643,6 +10647,12 @@ msgstr "%(person)s 和 %(active_person)s 是同一個人。"
 msgid "%(person)s is the %(relationship)s of %(active_person)s."
 msgstr "%(person)s 是 %(active_person)s 的 %(relationship)s。"
 
+#: ../gramps/plugins/quickview/lineage.py:168
+#: ../gramps/plugins/quickview/lineage.py:190
+#: ../gramps/plugins/tool/verify.py:1510
+msgid "Unknown gender"
+msgstr "未知性別"
+
 #: ../gramps/plugins/rel/relplugins.gpr.py:34
 msgid "Catalan Relationship Calculator"
 msgstr "加泰隆尼亞人親屬關係計算器"
@@ -10959,3 +10969,232 @@ msgstr "標記"
 #: ../gramps/plugins/tool/removeunused.py:328
 msgid "Remove unused objects"
 msgstr "移除未用物件"
+
+#: ../gramps/plugins/tool/verify.glade:1030
+#: ../gramps/plugins/tool/verify.py:944
+msgid "_Hide marked"
+msgstr "隱藏標記（_H）"
+
+#: ../gramps/plugins/tool/verify.py:92
+msgctxt "manual"
+msgid "Verify_the_Data"
+msgstr "Verify_the_Data"
+
+#: ../gramps/plugins/tool/verify.py:418
+#, fuzzy
+msgid "Data Verify tool"
+msgstr "資料庫驗證工具"
+
+#: ../gramps/plugins/tool/verify.py:442
+#, python-format
+msgid "%(severity)s: %(msg)s, %(type)s: %(gid)s, %(name)s"
+msgstr ""
+
+#: ../gramps/plugins/tool/verify.py:728
+#, fuzzy
+msgid "Data Verification Results"
+msgstr "資料庫驗證結果"
+
+#: ../gramps/plugins/tool/verify.py:941
+msgid "_Show all"
+msgstr "顯示所有人（_S）"
+
+#: ../gramps/plugins/tool/verify.py:1374
+msgid "Baptism before birth"
+msgstr "出生前洗禮"
+
+#: ../gramps/plugins/tool/verify.py:1393
+msgid "Death before baptism"
+msgstr "死前洗禮"
+
+#: ../gramps/plugins/tool/verify.py:1412
+msgid "Burial before birth"
+msgstr "未出生前埋葬"
+
+#: ../gramps/plugins/tool/verify.py:1431
+msgid "Burial before death"
+msgstr "活埋"
+
+#: ../gramps/plugins/tool/verify.py:1450
+msgid "Death before birth"
+msgstr "出生前死亡"
+
+#: ../gramps/plugins/tool/verify.py:1469
+msgid "Burial before baptism"
+msgstr "洗禮前埋葬"
+
+#: ../gramps/plugins/tool/verify.py:1495
+msgid "Old age at death"
+msgstr "老死"
+
+#: ../gramps/plugins/tool/verify.py:1526
+msgid "Multiple parents"
+msgstr "多個父母"
+
+#: ../gramps/plugins/tool/verify.py:1551
+msgid "Married often"
+msgstr "常結婚"
+
+#: ../gramps/plugins/tool/verify.py:1578
+msgid "Old and unmarried"
+msgstr "老而未婚"
+
+#: ../gramps/plugins/tool/verify.py:1611
+msgid "Too many children"
+msgstr "子女過多"
+
+#: ../gramps/plugins/tool/verify.py:1630
+msgid "Same sex marriage"
+msgstr "同性婚姻"
+
+#: ../gramps/plugins/tool/verify.py:1646
+msgid "Female husband"
+msgstr "女性丈夫"
+
+#: ../gramps/plugins/tool/verify.py:1662
+msgid "Male wife"
+msgstr "男性妻子"
+
+#: ../gramps/plugins/tool/verify.py:1696
+msgid "Husband and wife with the same surname"
+msgstr "夫婦同姓、"
+
+#: ../gramps/plugins/tool/verify.py:1728
+msgid "Large age difference between spouses"
+msgstr "夫妻年齡差異大"
+
+#: ../gramps/plugins/tool/verify.py:1769
+msgid "Marriage before birth"
+msgstr "指腹為婚"
+
+#: ../gramps/plugins/tool/verify.py:1810
+msgid "Marriage after death"
+msgstr "離逝後婚姻"
+
+#: ../gramps/plugins/tool/verify.py:1861
+msgid "Early marriage"
+msgstr "早婚"
+
+#: ../gramps/plugins/tool/verify.py:1907
+msgid "Late marriage"
+msgstr "晚婚"
+
+#: ../gramps/plugins/tool/verify.py:1959
+msgid "Old father"
+msgstr "老父"
+
+#: ../gramps/plugins/tool/verify.py:1963
+msgid "Old mother"
+msgstr "慈母"
+
+#: ../gramps/plugins/tool/verify.py:2015
+msgid "Young father"
+msgstr "年輕的父親"
+
+#: ../gramps/plugins/tool/verify.py:2019
+msgid "Young mother"
+msgstr "年輕的母親"
+
+#: ../gramps/plugins/tool/verify.py:2069
+msgid "Unborn father"
+msgstr "無生育的父親"
+
+#: ../gramps/plugins/tool/verify.py:2073
+msgid "Unborn mother"
+msgstr "無生育的母親"
+
+#: ../gramps/plugins/tool/verify.py:2131
+msgid "Dead father"
+msgstr "亡父"
+
+#: ../gramps/plugins/tool/verify.py:2135
+msgid "Dead mother"
+msgstr "亡母"
+
+#: ../gramps/plugins/tool/verify.py:2165
+msgid "Large year span for all children"
+msgstr "首尾兩個孩子相隔的最大年數"
+
+#: ../gramps/plugins/tool/verify.py:2196
+msgid "Large age differences between children"
+msgstr "孩子的最大年齡差"
+
+#: ../gramps/plugins/tool/verify.py:2215
+msgid "Disconnected individual"
+msgstr "獨立的個體成員"
+
+#: ../gramps/plugins/tool/verify.py:2238
+msgid "Invalid birth date"
+msgstr "無效的出生日期"
+
+#: ../gramps/plugins/tool/verify.py:2261
+msgid "Invalid death date"
+msgstr "無效死亡日期"
+
+#: ../gramps/plugins/tool/verify.py:2284
+msgid "Marriage date but not married"
+msgstr "結婚日期但是未結婚"
+
+#: ../gramps/plugins/tool/verify.py:2315
+#, fuzzy
+msgid "Old age but no death"
+msgstr "老死"
+
+#: ../gramps/plugins/tool/verify.py:2334
+#, fuzzy
+msgid "Birth date equals death date"
+msgstr "出生日期"
+
+#: ../gramps/plugins/tool/verify.py:2355
+#, fuzzy
+msgid "Birth date equals marriage date"
+msgstr "持續最短的婚姻"
+
+#: ../gramps/plugins/tool/verify.py:2376
+#, fuzzy
+msgid "Death date equals marriage date"
+msgstr "晚婚"
+
+#: ../gramps/plugins/tool/verify.py:2437
+msgid "Baptism too late according to family tradition"
+msgstr ""
+
+#: ../gramps/plugins/tool/verify.py:2462
+#, fuzzy
+#| msgid "Burial date"
+msgid "Burial too late"
+msgstr "下葬日期"
+
+#: ../gramps/plugins/tool/verify.py:2499
+#, fuzzy
+#| msgid "Whether to sort events into chronological order."
+msgid "Children are not in chronological order"
+msgstr "是否按照年代順序排序事件"
+
+#: ../gramps/plugins/tool/verify.py:2563
+#, fuzzy
+#| msgid "Whether to sort events into chronological order."
+msgid "Families are not in chronological order"
+msgstr "是否按照年代順序排序事件"
+
+#: ../gramps/plugins/tool/verify.py:2576
+msgid "Family has events with role Unknown"
+msgstr ""
+
+#: ../gramps/plugins/tool/verify.py:2589
+#, fuzzy
+#| msgid "Personal events of the children"
+msgid "Person has events with role Unknown"
+msgstr "孩子們的個人事件"
+
+#: ../gramps/plugins/tool/verify.py:2602
+#, fuzzy
+#| msgid "Whether to sort events into chronological order."
+msgid "Family events are not in chronological order"
+msgstr "是否按照年代順序排序事件"
+
+#: ../gramps/plugins/tool/verify.py:2615
+#, fuzzy
+#| msgid "Whether to sort events into chronological order."
+msgid "Person events are not in chronological order"
+msgstr "是否按照年代順序排序事件"

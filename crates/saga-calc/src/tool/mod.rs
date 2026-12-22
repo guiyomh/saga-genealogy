@@ -10,6 +10,7 @@ pub mod rebuildgenderstat;
 pub mod rebuildrefmap;
 pub mod relcalc;
 pub mod removeunused;
+pub mod verify;
 
 /// `_ = glocale.translation.gettext`.
 pub(crate) fn tr(msgid: &str) -> String {
@@ -24,6 +25,7 @@ pub enum ToolError {
     Relationship(crate::relationship::RelationshipError),
     Place(crate::display_place::PlaceDisplayError),
     Filter(crate::filters::Error),
+    Display(crate::utils_db::DisplayError),
 }
 
 impl std::fmt::Display for ToolError {
@@ -34,6 +36,7 @@ impl std::fmt::Display for ToolError {
             ToolError::Relationship(err) => write!(f, "{err}"),
             ToolError::Place(err) => write!(f, "{err}"),
             ToolError::Filter(err) => write!(f, "{err}"),
+            ToolError::Display(err) => write!(f, "{err}"),
         }
     }
 }
@@ -67,6 +70,12 @@ impl From<crate::display_place::PlaceDisplayError> for ToolError {
 impl From<crate::filters::Error> for ToolError {
     fn from(err: crate::filters::Error) -> Self {
         ToolError::Filter(err)
+    }
+}
+
+impl From<crate::utils_db::DisplayError> for ToolError {
+    fn from(err: crate::utils_db::DisplayError) -> Self {
+        ToolError::Display(err)
     }
 }
 

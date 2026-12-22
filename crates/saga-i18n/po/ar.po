@@ -9691,6 +9691,10 @@ msgstr "مُعرِّف"
 msgid "Origin"
 msgstr "أصل"
 
+#: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
+msgid "Warning"
+msgstr "تحذير"
+
 #: ../gramps/gui/plug/report/_reportdialog.py:561
 #: ../gramps/plugins/export/exportxml.py:161
 #, fuzzy
@@ -10698,6 +10702,12 @@ msgstr "%(person)s و %(active_person)s نفس الشخص."
 msgid "%(person)s is the %(relationship)s of %(active_person)s."
 msgstr "%(person)s (تـ)يكون %(relationship)s %(active_person)s."
 
+#: ../gramps/plugins/quickview/lineage.py:168
+#: ../gramps/plugins/quickview/lineage.py:190
+#: ../gramps/plugins/tool/verify.py:1510
+msgid "Unknown gender"
+msgstr "جنس مجهول"
+
 #: ../gramps/plugins/rel/relplugins.gpr.py:34
 msgid "Catalan Relationship Calculator"
 msgstr "حاسبة القرابات الكاتلونية"
@@ -11012,3 +11022,232 @@ msgstr "تحديد"
 #: ../gramps/plugins/tool/removeunused.py:328
 msgid "Remove unused objects"
 msgstr "إزالة الكائنات الغير مستعملة"
+
+#: ../gramps/plugins/tool/verify.glade:1030
+#: ../gramps/plugins/tool/verify.py:944
+msgid "_Hide marked"
+msgstr "إ_خفاء المؤشّرة"
+
+#: ../gramps/plugins/tool/verify.py:92
+msgctxt "manual"
+msgid "Verify_the_Data"
+msgstr "Verify_the_Data"
+
+#: ../gramps/plugins/tool/verify.py:418
+#, fuzzy
+msgid "Data Verify tool"
+msgstr "أداة التحقق من قاعدة البيانات"
+
+#: ../gramps/plugins/tool/verify.py:442
+#, python-format
+msgid "%(severity)s: %(msg)s, %(type)s: %(gid)s, %(name)s"
+msgstr "%(severity)s: %(msg)s، %(type)s: %(gid)s، %(name)s"
+
+#: ../gramps/plugins/tool/verify.py:728
+#, fuzzy
+msgid "Data Verification Results"
+msgstr "نتائج التحقق من قاعدة البيانات"
+
+#: ../gramps/plugins/tool/verify.py:941
+msgid "_Show all"
+msgstr "_عرض الكل"
+
+#: ../gramps/plugins/tool/verify.py:1374
+msgid "Baptism before birth"
+msgstr "تعميد قبل الميلاد"
+
+#: ../gramps/plugins/tool/verify.py:1393
+msgid "Death before baptism"
+msgstr "ممات قبل التعميد"
+
+#: ../gramps/plugins/tool/verify.py:1412
+msgid "Burial before birth"
+msgstr "دفن قبل الميلاد"
+
+#: ../gramps/plugins/tool/verify.py:1431
+msgid "Burial before death"
+msgstr "دفن قبل الممات"
+
+#: ../gramps/plugins/tool/verify.py:1450
+msgid "Death before birth"
+msgstr "ممات قبل المليلاد"
+
+#: ../gramps/plugins/tool/verify.py:1469
+msgid "Burial before baptism"
+msgstr "دفن قبل التعميد"
+
+#: ../gramps/plugins/tool/verify.py:1495
+msgid "Old age at death"
+msgstr "كبير بالسن عند الممات"
+
+#: ../gramps/plugins/tool/verify.py:1526
+msgid "Multiple parents"
+msgstr "تعدّد بالآباء"
+
+# شك
+#: ../gramps/plugins/tool/verify.py:1551
+msgid "Married often"
+msgstr "متزوج كثيرا"
+
+#: ../gramps/plugins/tool/verify.py:1578
+msgid "Old and unmarried"
+msgstr "كبير بالسن غير متزوّج(ـة)"
+
+#: ../gramps/plugins/tool/verify.py:1611
+msgid "Too many children"
+msgstr "عدد كبير من الأبناء"
+
+#: ../gramps/plugins/tool/verify.py:1630
+msgid "Same sex marriage"
+msgstr "زواج مثلي"
+
+# شك
+#: ../gramps/plugins/tool/verify.py:1646
+msgid "Female husband"
+msgstr "زوج أنثى"
+
+# شك
+#: ../gramps/plugins/tool/verify.py:1662
+msgid "Male wife"
+msgstr "زوجة ذكر"
+
+#: ../gramps/plugins/tool/verify.py:1696
+msgid "Husband and wife with the same surname"
+msgstr "زوج و زوجة بنفس اسم العائلة"
+
+#: ../gramps/plugins/tool/verify.py:1728
+msgid "Large age difference between spouses"
+msgstr "فرق كبير بالسن بين الأزواج"
+
+#: ../gramps/plugins/tool/verify.py:1769
+msgid "Marriage before birth"
+msgstr "زواج قبل الميلاد"
+
+#: ../gramps/plugins/tool/verify.py:1810
+msgid "Marriage after death"
+msgstr "زواج بعد الممات"
+
+#: ../gramps/plugins/tool/verify.py:1861
+msgid "Early marriage"
+msgstr "زواج مبكّر"
+
+#: ../gramps/plugins/tool/verify.py:1907
+msgid "Late marriage"
+msgstr "زواج متأخّر"
+
+#: ../gramps/plugins/tool/verify.py:1959
+msgid "Old father"
+msgstr "أب مسنّ"
+
+#: ../gramps/plugins/tool/verify.py:1963
+msgid "Old mother"
+msgstr "أم مسنّة"
+
+#: ../gramps/plugins/tool/verify.py:2015
+msgid "Young father"
+msgstr "أب شاب"
+
+#: ../gramps/plugins/tool/verify.py:2019
+msgid "Young mother"
+msgstr "أم شابة"
+
+#: ../gramps/plugins/tool/verify.py:2069
+msgid "Unborn father"
+msgstr "أب غير مولود"
+
+#: ../gramps/plugins/tool/verify.py:2073
+msgid "Unborn mother"
+msgstr "أم غير مولودة"
+
+#: ../gramps/plugins/tool/verify.py:2131
+msgid "Dead father"
+msgstr "أب ميت"
+
+#: ../gramps/plugins/tool/verify.py:2135
+msgid "Dead mother"
+msgstr "أم ميتة"
+
+#: ../gramps/plugins/tool/verify.py:2165
+msgid "Large year span for all children"
+msgstr "مدى سنوات كبير لكل الأبناء"
+
+#: ../gramps/plugins/tool/verify.py:2196
+msgid "Large age differences between children"
+msgstr "فرق كبير بالسن بين الأبناء"
+
+#: ../gramps/plugins/tool/verify.py:2215
+msgid "Disconnected individual"
+msgstr "أفراد منقطعين"
+
+#: ../gramps/plugins/tool/verify.py:2238
+msgid "Invalid birth date"
+msgstr "تاريخ ميلاد خاطئ"
+
+#: ../gramps/plugins/tool/verify.py:2261
+msgid "Invalid death date"
+msgstr "تاريخ ممات خاطئ"
+
+#: ../gramps/plugins/tool/verify.py:2284
+msgid "Marriage date but not married"
+msgstr "تاريخ للزواج لكن بدون زواج"
+
+#: ../gramps/plugins/tool/verify.py:2315
+msgid "Old age but no death"
+msgstr "عمر كبير لكن دون ممات"
+
+#: ../gramps/plugins/tool/verify.py:2334
+#, fuzzy
+msgid "Birth date equals death date"
+msgstr "تاريخ الميلاد"
+
+#: ../gramps/plugins/tool/verify.py:2355
+#, fuzzy
+msgid "Birth date equals marriage date"
+msgstr "أقصر فترة زواج"
+
+#: ../gramps/plugins/tool/verify.py:2376
+#, fuzzy
+msgid "Death date equals marriage date"
+msgstr "زواج متأخّر"
+
+#: ../gramps/plugins/tool/verify.py:2437
+msgid "Baptism too late according to family tradition"
+msgstr ""
+
+#: ../gramps/plugins/tool/verify.py:2462
+#, fuzzy
+#| msgid "Burial date"
+msgid "Burial too late"
+msgstr "تاريخ الدفن"
+
+#: ../gramps/plugins/tool/verify.py:2499
+msgid "Children are not in chronological order"
+msgstr ""
+
+#: ../gramps/plugins/tool/verify.py:2563
+#, fuzzy
+#| msgid "List events chronologically"
+msgid "Families are not in chronological order"
+msgstr "قائمة الأحداث مرتبة زمنياً"
+
+#: ../gramps/plugins/tool/verify.py:2576
+msgid "Family has events with role Unknown"
+msgstr ""
+
+#: ../gramps/plugins/tool/verify.py:2589
+#, fuzzy
+#| msgid "Personal events of the children"
+msgid "Person has events with role Unknown"
+msgstr "أحداث شخصية للأبناء"
+
+#: ../gramps/plugins/tool/verify.py:2602
+#, fuzzy
+#| msgid "List events chronologically"
+msgid "Family events are not in chronological order"
+msgstr "قائمة الأحداث مرتبة زمنياً"
+
+#: ../gramps/plugins/tool/verify.py:2615
+#, fuzzy
+#| msgid "List events chronologically"
+msgid "Person events are not in chronological order"
+msgstr "قائمة الأحداث مرتبة زمنياً"
