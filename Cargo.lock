@@ -5694,6 +5694,7 @@ dependencies = [
  "icu_normalizer",
  "indexmap",
  "regex",
+ "saga-calc",
  "saga-date",
  "saga-db",
  "saga-i18n",
