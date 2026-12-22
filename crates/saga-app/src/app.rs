@@ -85,17 +85,18 @@ impl Global for SagaApp {}
 /// Run the application, opening `tree` if given.
 pub fn run(tree: Option<PathBuf>) {
     gpui_platform::application().run(move |cx: &mut App| {
+        // The language comes from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
+        crate::i18n::init();
         init(cx);
         start(tree, cx);
     });
 }
 
-/// What every window needs: components, fonts, theme, translations, actions, shortcuts, menus.
+/// What every window needs: components, fonts, theme, actions, shortcuts, menus. The translations are chosen before ([`crate::i18n::init`]).
 pub fn init(cx: &mut App) {
     gpui_component::init(cx);
     fonts::load(cx);
     theme::apply(cx);
-    crate::i18n::init();
     cx.set_global(SagaApp::default());
     cx.on_action(|_: &Quit, cx| cx.quit());
     cx.on_action(|_: &About, cx| about(cx));

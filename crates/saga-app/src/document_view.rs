@@ -694,6 +694,8 @@ impl DocumentView {
                 .absolute()
                 .top(px(0.))
                 .bottom(px(0.))
+                // Over the stage: a click on the arrow must not start a drag or pick a region.
+                .occlude()
                 .when(left, |d| d.left(px(18.)))
                 .when(!left, |d| d.right(px(18.)))
                 .flex()
@@ -801,7 +803,9 @@ impl DocumentView {
             .gap_2()
             .p_2()
             .rounded(px(12.))
-            .bg(rgba(0x16201fd9));
+            .bg(rgba(0x16201fd9))
+            // Over the stage, as the arrows.
+            .occlude();
         for (i, line) in self.strip.iter().enumerate() {
             let current = i == self.index;
             row = row.child(
@@ -1125,6 +1129,8 @@ impl Render for DocumentView {
             .track_focus(&self.focus)
             .absolute()
             .inset_0()
+            // Over the window: a click on the document view must not reach the view under it.
+            .occlude()
             .flex()
             .bg(rgb(GROUND))
             .font_family(fonts::TEXT)

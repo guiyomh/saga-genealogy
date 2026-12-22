@@ -2823,6 +2823,7 @@ impl Workspace {
             rail = rail.child(
                 div()
                     .id(SharedString::from(format!("rail-{section:?}")))
+                    .debug_selector(move || format!("rail-{section:?}"))
                     .role(Role::Button)
                     .aria_label(section.label())
                     .px_2()

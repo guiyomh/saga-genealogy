@@ -104,6 +104,8 @@ The `filtereditor.py` and `gramps/gui/merge/` rules stay with M6.
 
 The mockups are in French, Saga's interface strings are new. Proposal (question 3): every interface string is written in English in the code and goes through `saga-i18n`'s `tr`; where Gramps has the same wording (event types, roles, "Undo %s", the import messages, the lock dialog…) its msgid is reused, so the Gramps `.po` files translate it; Saga's own strings get a French catalogue in `saga-app` now (the developer's language), the other languages at M9.
 
+The interface language follows the environment, and on macOS the system settings, as in Gramps (`gramps/gen/utils/maclocale.py`, added after the user's first test, 2026-12-22). A Settings window (Saga > Settings…, ⌘,) with the interface language, which the user asked for on 2026-12-22, is not in this stage: Gramps has no such setting, and it lands at M9 with Saga's other catalogues (`port/notes.md`, M7).
+
 ## Testing
 
 - `cargo test -p saga-app`: view models on `example.gramps`, the M4 GEDCOM test files and `data.gramps`; headless UI tests with `TestAppContext` for each batch's flows (open, navigate, edit and undo, search, import).
