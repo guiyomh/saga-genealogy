@@ -299,6 +299,8 @@ pub struct TreeInfo {
     /// The tree's people, to change the home person.
     pub people: Vec<(Handle, String)>,
     pub readonly: bool,
+    /// The home person's primary name: the example of the name format editor.
+    pub example: Option<saga_model::name::Name>,
 }
 
 /// What the window asks of the workspace.
@@ -314,6 +316,26 @@ pub enum PreferencesEvent {
     MediaPath(Option<String>),
     /// "Choose…" of the base media path.
     ChooseMediaPath,
+    /// The custom name formats changed: the open tree keeps them (`db.name_formats`).
+    NameFormats(Vec<saga_calc::display_name::NameFormat>),
+}
+
+/// A custom name format in the editor: its number and the field of its name, the format in the interface language.
+pub struct NameRow {
+    pub num: i64,
+    pub text: Entity<InputState>,
+    /// Why the text is not taken: a format that exists already, or one that cannot be read.
+    pub error: Option<String>,
+}
+
+/// The place format editor (`EditPlaceFormat`): the format chosen and its fields.
+pub struct PlaceEditor {
+    pub index: usize,
+    pub name: Entity<InputState>,
+    pub levels: Entity<InputState>,
+    pub language: Entity<InputState>,
+    /// The levels cannot be read (`_validate`).
+    pub error: bool,
 }
 
 /// The Preferences window.
@@ -325,6 +347,10 @@ pub struct Preferences {
     pub language_query: Entity<InputState>,
     mediapath: Entity<InputState>,
     fields: Vec<(&'static str, Entity<InputState>)>,
+    /// The name format editor, open after "Edit…" (`DisplayNameEditor`).
+    pub name_editor: Option<Vec<NameRow>>,
+    /// The place format editor, open after "Edit…".
+    pub place_editor: Option<PlaceEditor>,
 }
 
 impl EventEmitter<PreferencesEvent> for Preferences {}
@@ -383,6 +409,8 @@ impl Preferences {
             language_query,
             mediapath,
             fields,
+            name_editor: None,
+            place_editor: None,
         }
     }
 
@@ -655,6 +683,16 @@ impl Preferences {
                     .when_some(preview, |d, (_, name)| {
                         d.child(hint(format!("{} : {name}", tr("Home person"))))
                     })
+                    .when(self.tree.is_some(), |d| {
+                        d.child(
+                            crate::editor::link("pref-name-edit", format!("{}…", tr("Edit")))
+                                .debug_selector(|| "pref-name-edit".to_owned())
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.toggle_name_editor(window, cx)
+                                })),
+                        )
+                    })
+                    .children(self.render_name_editor(cx))
                     .child(
                         check(
                             "pref-pat-surname".into(),
@@ -686,16 +724,28 @@ impl Preferences {
             ))
             .child(row(
                 tr("Place format"),
-                choices(
-                    "pref-place-format",
-                    places
-                        .into_iter()
-                        .enumerate()
-                        .map(|(i, name)| (name, i == place_format))
-                        .collect(),
-                    cx,
-                    |this, i, cx| this.set_place_format(i, cx),
-                ),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(choices(
+                        "pref-place-format",
+                        places
+                            .into_iter()
+                            .enumerate()
+                            .map(|(i, name)| (name, i == place_format))
+                            .collect(),
+                        cx,
+                        |this, i, cx| this.set_place_format(i, cx),
+                    ))
+                    .child(
+                        crate::editor::link("pref-place-edit", format!("{}…", tr("Edit")))
+                            .debug_selector(|| "pref-place-edit".to_owned())
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.toggle_place_editor(window, cx)
+                            })),
+                    )
+                    .children(self.render_place_editor(cx)),
             ))
             .child(heading(tr("Input Options")).into_any_element())
             .child(row(
@@ -1132,5 +1182,586 @@ impl Render for Preferences {
                         ),
                     ),
             )
+    }
+}
+
+// ---- The format editors -------------------------------------------------
+
+/// Replace, from left to right, each occurrence of one of `words` (longest first) by `map` of it: the `re.sub` of `"|".join(re.escape(k) for k in words)` that `__change_name` runs.
+pub fn replace_words(text: &str, words: &[String], map: impl Fn(&str) -> String) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    'outer: while !rest.is_empty() {
+        for word in words.iter().filter(|w| !w.is_empty()) {
+            if let Some(after) = rest.strip_prefix(word.as_str()) {
+                out.push_str(&map(word));
+                rest = after;
+                continue 'outer;
+            }
+        }
+        let c = rest.chars().next().unwrap_or_default();
+        out.push(c);
+        rest = &rest[c.len_utf8()..];
+    }
+    out
+}
+
+/// A format written with the keywords, in the interface language (`get_translation_from_keyword`).
+pub fn translate_format(pattern: &str) -> String {
+    use saga_calc::keyword::{get_keywords, get_translation_from_keyword};
+    replace_words(pattern, &get_keywords(), get_translation_from_keyword)
+}
+
+/// A format typed in the interface language, as the keywords store it, and its name: `__change_name`, where a text between double quotes is kept as typed.
+pub fn pattern_of(text: &str) -> (String, String) {
+    use saga_calc::keyword::{get_keyword_from_translation, get_translations};
+    if text.chars().count() > 2 && text.starts_with('"') && text.ends_with('"') {
+        return (text.to_owned(), text.to_owned());
+    }
+    let pattern = replace_words(text, &get_translations(), get_keyword_from_translation);
+    (pattern.clone(), translate_format(&pattern))
+}
+
+/// `_validate` of `EditPlaceFormat`: levels separated by commas, each one or two integers (with an optional `p`) around a colon.
+pub fn levels_valid(text: &str) -> bool {
+    text.split(',').all(|level| {
+        let parts: Vec<&str> = level.split(':').collect();
+        parts.len() <= 2
+            && parts.iter().all(|part| {
+                let integer = part.replace('p', "");
+                integer.is_empty() || integer.trim().parse::<i64>().is_ok()
+            })
+    })
+}
+
+/// The first of the formats `__new_name` picks from (Gramps picks one at random): "Surname, Given Suffix (Common)".
+pub const NEW_NAME_FORMAT: &str = "Surname, Given Suffix (Common)";
+
+/// The custom formats as the tree keeps them: `[number, name, format, active]` lists.
+pub fn name_formats_value(
+    formats: &[saga_calc::display_name::NameFormat],
+) -> Vec<serde_json::Value> {
+    formats
+        .iter()
+        .map(|(num, name, fmt, act)| serde_json::json!([num, name, fmt, act]))
+        .collect()
+}
+
+/// The custom formats of a tree given to the displayer, in place of those of the tree before.
+pub fn load_name_formats(formats: &[serde_json::Value]) {
+    let formats: Vec<saga_calc::display_name::NameFormat> = formats
+        .iter()
+        .filter_map(|f| {
+            let f = f.as_array()?;
+            Some((
+                f.first()?.as_i64()?,
+                f.get(1)?.as_str()?.to_owned(),
+                f.get(2)?.as_str()?.to_owned(),
+                f.get(3)?.as_bool().unwrap_or(true),
+            ))
+        })
+        .collect();
+    let mut nd = saga_calc::display_name::displayer();
+    nd.clear_custom_formats();
+    nd.set_name_format(&formats);
+}
+
+fn custom_formats() -> Vec<saga_calc::display_name::NameFormat> {
+    saga_calc::display_name::displayer().get_name_format(false, true, false)
+}
+
+impl Preferences {
+    fn name_row(
+        &self,
+        num: i64,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> NameRow {
+        let state = text_input(window, cx, text, String::new());
+        // Taken on Enter or when the field is left, as Gramps' cell editor (`edited`): not at each key, which would store every step of the typing.
+        cx.subscribe(&state, move |this, state, event: &InputEvent, cx| {
+            if let InputEvent::PressEnter { .. } | InputEvent::Blur = event {
+                let text = value(&state, cx);
+                this.change_name_format(num, &text, cx);
+            }
+        })
+        .detach();
+        NameRow {
+            num,
+            text: state,
+            error: None,
+        }
+    }
+
+    /// "Edit…" of the name format: the custom formats of the open tree, or the editor closed.
+    pub fn toggle_name_editor(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.name_editor.take().is_none() {
+            let rows = custom_formats()
+                .into_iter()
+                .filter(|(_, _, _, act)| *act)
+                .map(|(num, name, _, _)| self.name_row(num, &name, window, cx))
+                .collect();
+            self.name_editor = Some(rows);
+        }
+        cx.notify();
+    }
+
+    /// `__new_name`: a new custom format, its text to edit.
+    pub fn add_name_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let name = translate_format(NEW_NAME_FORMAT);
+        let num = saga_calc::display_name::displayer().add_name_format(&name, NEW_NAME_FORMAT);
+        let row = self.name_row(num, &name, window, cx);
+        row.text.update(cx, |state, cx| state.focus(window, cx));
+        if let Some(rows) = &mut self.name_editor
+            && !rows.iter().any(|r| r.num == num)
+        {
+            rows.push(row);
+        }
+        cx.emit(PreferencesEvent::NameFormats(custom_formats()));
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    /// `__change_name`: the format typed, taken when it is new and can be read.
+    pub fn change_name_format(&mut self, num: i64, text: &str, cx: &mut Context<Self>) {
+        let text = text.trim();
+        let (pattern, translation) = pattern_of(text);
+        let error = {
+            let nd = saga_calc::display_name::displayer();
+            let exists = nd
+                .get_name_format(true, false, false)
+                .iter()
+                .any(|(n, name, _, act)| *n != num && *act && *name == translation);
+            let readable = match self.tree.as_ref().and_then(|t| t.example.as_ref()) {
+                Some(name) => nd.format_str(name, &pattern).is_ok(),
+                None => nd
+                    .format_str(&saga_model::name::Name::default(), &pattern)
+                    .is_ok(),
+            };
+            if text.is_empty() {
+                Some(String::new())
+            } else if exists {
+                Some(tr("This format exists already."))
+            } else if !readable {
+                Some(tr("Invalid or incomplete format definition."))
+            } else {
+                None
+            }
+        };
+        if error.is_none() {
+            saga_calc::display_name::displayer().edit_name_format(num, &translation, &pattern);
+            cx.emit(PreferencesEvent::NameFormats(custom_formats()));
+            cx.emit(PreferencesEvent::Changed);
+        }
+        if let Some(row) = self
+            .name_editor
+            .as_mut()
+            .and_then(|rows| rows.iter_mut().find(|r| r.num == num))
+        {
+            row.error = error.filter(|e| !e.is_empty());
+        }
+        cx.notify();
+    }
+
+    /// `cb_del_fmt_str`: the format made inactive; the default format goes back to the first one if it was this one.
+    pub fn remove_name_format(&mut self, num: i64, cx: &mut Context<Self>) {
+        let first = {
+            let mut nd = saga_calc::display_name::displayer();
+            let was_default = nd.get_default_format() == num;
+            nd.set_format_inactive(num);
+            was_default.then(|| nd.get_name_format(false, false, true).first().map(|f| f.0))
+        };
+        if let Some(Some(first)) = first {
+            self.set_name_format(first, cx);
+        }
+        if let Some(rows) = &mut self.name_editor {
+            rows.retain(|r| r.num != num);
+        }
+        cx.emit(PreferencesEvent::NameFormats(custom_formats()));
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    fn render_name_editor(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let rows = self.name_editor.as_ref()?;
+        let example = self.tree.as_ref().and_then(|t| t.example.clone());
+        let keywords = saga_calc::keyword::keywords_table()
+            .into_iter()
+            .map(|k| saga_calc::keyword::get_translation_from_keyword(k.keyword))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let mut list = div().flex().flex_col().gap_2();
+        for (i, row) in rows.iter().enumerate() {
+            let num = row.num;
+            let shown = {
+                let nd = saga_calc::display_name::displayer();
+                let pattern = nd
+                    .get_name_format(false, true, false)
+                    .into_iter()
+                    .find(|f| f.0 == num)
+                    .map(|f| f.2)
+                    .unwrap_or_default();
+                example
+                    .as_ref()
+                    .and_then(|name| nd.format_str(name, &pattern).ok())
+                    .unwrap_or_default()
+            };
+            list = list.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_2()
+                            .child(div().flex_1().child(Input::new(&row.text)))
+                            .child(
+                                crate::editor::link(format!("pref-name-remove-{i}"), tr("Remove"))
+                                    .debug_selector(move || format!("pref-name-remove-{i}"))
+                                    .text_color(rgb(theme::DANGER))
+                                    .on_click(cx.listener(move |this, _, _, cx| {
+                                        this.remove_name_format(num, cx)
+                                    })),
+                            ),
+                    )
+                    .child(match &row.error {
+                        Some(error) => div()
+                            .text_size(px(12.))
+                            .text_color(rgb(theme::DANGER))
+                            .child(error.clone()),
+                        None => div()
+                            .text_size(px(12.))
+                            .text_color(rgb(theme::MUTED))
+                            .child(shown),
+                    }),
+            );
+        }
+        Some(
+            div()
+                .id("pref-name-editor")
+                .debug_selector(|| "pref-name-editor".to_owned())
+                .flex()
+                .flex_col()
+                .gap_3()
+                .p_4()
+                .rounded(px(12.))
+                .border_1()
+                .border_color(rgb(theme::LINE))
+                .bg(rgb(theme::PANEL))
+                .child(
+                    div()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_size(px(14.))
+                        .child(tr("Display Name Editor")),
+                )
+                .child(hint(format!("{} {keywords}", tr("Keywords:"))))
+                .child(hint(tr(
+                    "UPPERCASE keyword forces uppercase. Extra parentheses, commas are removed. Other text appears literally.",
+                )))
+                .child(list)
+                .child(hint(tr("Custom name display options are unique to each family tree.")))
+                .child(
+                    div().flex().gap_2().child(
+                        crate::editor::button("pref-name-add", tr("Add"), false).on_click(
+                            cx.listener(|this, _, window, cx| this.add_name_format(window, cx)),
+                        ),
+                    ),
+                )
+                .into_any_element(),
+        )
+    }
+
+    /// "Edit…" of the place format (`cb_place_fmt_dialog`): the editor on the format chosen, or closed.
+    pub fn toggle_place_editor(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.place_editor.take().is_none() {
+            let index = get_int("preferences.place-format").max(0) as usize;
+            self.select_place_format(index, window, cx);
+        }
+        cx.notify();
+    }
+
+    /// `__format_changed`: the fields of the format at `index`.
+    pub fn select_place_format(
+        &mut self,
+        index: usize,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let fmt = {
+            let pd = saga_calc::display_place::displayer();
+            let formats = pd.get_formats();
+            formats.get(index).or_else(|| formats.first()).cloned()
+        };
+        let Some(fmt) = fmt else {
+            return;
+        };
+        let index = index.min(saga_calc::display_place::displayer().get_formats().len() - 1);
+        let field = |this: &mut Self, text: &str, window: &mut Window, cx: &mut Context<Self>| {
+            let state = text_input(window, cx, text, String::new());
+            cx.subscribe(&state, |this: &mut Self, _, event: &InputEvent, cx| {
+                if let InputEvent::Change = event {
+                    this.save_place_format(cx);
+                }
+            })
+            .detach();
+            let _ = this;
+            state
+        };
+        let name = field(self, &fmt.name, window, cx);
+        let levels = field(self, &fmt.levels, window, cx);
+        let language = field(self, &fmt.language, window, cx);
+        self.place_editor = Some(PlaceEditor {
+            index,
+            name,
+            levels,
+            language,
+            error: !levels_valid(&fmt.levels),
+        });
+        cx.notify();
+    }
+
+    /// `__save_format`, then `save_formats`: the fields written into the format, at once.
+    pub fn save_place_format(&mut self, cx: &mut Context<Self>) {
+        let Some(editor) = &mut self.place_editor else {
+            return;
+        };
+        if editor.index == 0 {
+            return;
+        }
+        let levels = value(&editor.levels, cx);
+        editor.error = !levels_valid(&levels);
+        let name = value(&editor.name, cx);
+        let language = value(&editor.language, cx);
+        let error = editor.error;
+        let index = editor.index;
+        self.edit_place_format(index, cx, |fmt| {
+            fmt.name = name;
+            fmt.language = language;
+            if !error {
+                fmt.levels = levels;
+            }
+        });
+    }
+
+    fn edit_place_format(
+        &mut self,
+        index: usize,
+        cx: &mut Context<Self>,
+        change: impl FnOnce(&mut saga_calc::display_place::PlaceFormat),
+    ) {
+        {
+            let mut pd = saga_calc::display_place::displayer();
+            let mut formats = pd.get_formats().to_vec();
+            if let Some(fmt) = formats.get_mut(index) {
+                change(fmt);
+            }
+            pd.set_formats(formats);
+            if FILE.load(Ordering::Relaxed) {
+                let _ = pd.save_formats();
+            }
+        }
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    pub fn set_place_street(&mut self, street: i64, cx: &mut Context<Self>) {
+        if let Some(index) = self
+            .place_editor
+            .as_ref()
+            .map(|e| e.index)
+            .filter(|i| *i > 0)
+        {
+            self.edit_place_format(index, cx, |fmt| fmt.street = street);
+        }
+    }
+
+    pub fn set_place_reverse(&mut self, reverse: bool, cx: &mut Context<Self>) {
+        if let Some(index) = self
+            .place_editor
+            .as_ref()
+            .map(|e| e.index)
+            .filter(|i| *i > 0)
+        {
+            self.edit_place_format(index, cx, |fmt| fmt.reverse = reverse);
+        }
+    }
+
+    /// `__add`: a new format, "New", chosen.
+    pub fn add_place_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let index = {
+            let mut pd = saga_calc::display_place::displayer();
+            let mut formats = pd.get_formats().to_vec();
+            formats.push(saga_calc::display_place::PlaceFormat::new(
+                &tr("New"),
+                ":",
+                "",
+                0,
+                false,
+            ));
+            let index = formats.len() - 1;
+            pd.set_formats(formats);
+            if FILE.load(Ordering::Relaxed) {
+                let _ = pd.save_formats();
+            }
+            index
+        };
+        self.select_place_format(index, window, cx);
+        cx.emit(PreferencesEvent::Changed);
+    }
+
+    /// `__remove`: the format chosen removed (never the first), the last one chosen.
+    pub fn remove_place_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(index) = self
+            .place_editor
+            .as_ref()
+            .map(|e| e.index)
+            .filter(|i| *i > 0)
+        else {
+            return;
+        };
+        let last = {
+            let mut pd = saga_calc::display_place::displayer();
+            let mut formats = pd.get_formats().to_vec();
+            formats.remove(index);
+            let last = formats.len() - 1;
+            pd.set_formats(formats);
+            if FILE.load(Ordering::Relaxed) {
+                let _ = pd.save_formats();
+            }
+            last
+        };
+        let chosen = get_int("preferences.place-format").max(0) as usize;
+        if chosen == index {
+            self.set_place_format(0, cx);
+        } else if chosen > index {
+            self.set_place_format(chosen - 1, cx);
+        }
+        self.select_place_format(last, window, cx);
+        cx.emit(PreferencesEvent::Changed);
+    }
+
+    fn render_place_editor(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let editor = self.place_editor.as_ref()?;
+        let formats = saga_calc::display_place::displayer().get_formats().to_vec();
+        let current = formats.get(editor.index).cloned()?;
+        let fixed = editor.index == 0;
+        let mut tabs = div().flex().flex_wrap().gap_2();
+        for (i, f) in formats.iter().enumerate() {
+            tabs = tabs.child(
+                chip(
+                    format!("pref-place-fmt-{i}"),
+                    f.name.clone(),
+                    i == editor.index,
+                )
+                .debug_selector(move || format!("pref-place-fmt-{i}"))
+                .on_click(
+                    cx.listener(move |this, _, window, cx| this.select_place_format(i, window, cx)),
+                ),
+            );
+        }
+        let field = |label: String, state: &Entity<InputState>| {
+            div()
+                .flex()
+                .items_center()
+                .gap_3()
+                .child(
+                    div()
+                        .w(px(130.))
+                        .flex_none()
+                        .text_size(px(13.))
+                        .child(label),
+                )
+                .child(div().flex_1().child(Input::new(state).disabled(fixed)))
+        };
+        let streets = [tr("Number Street"), tr("Street Number")];
+        let reverse = current.reverse;
+        Some(
+            div()
+                .id("pref-place-editor")
+                .debug_selector(|| "pref-place-editor".to_owned())
+                .flex()
+                .flex_col()
+                .gap_3()
+                .p_4()
+                .rounded(px(12.))
+                .border_1()
+                .border_color(rgb(theme::LINE))
+                .bg(rgb(theme::PANEL))
+                .child(
+                    div()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_size(px(14.))
+                        .child(tr("Place Format Editor")),
+                )
+                .child(tabs)
+                .child(field(tr("Name:"), &editor.name))
+                .child(field(tr("Levels:"), &editor.levels))
+                .when(editor.error, |d| {
+                    d.child(
+                        div()
+                            .text_size(px(12.))
+                            .text_color(rgb(theme::DANGER))
+                            .child(tr("Invalid format string")),
+                    )
+                })
+                .child(field(tr("Language:"), &editor.language))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_3()
+                        .child(
+                            div()
+                                .w(px(130.))
+                                .flex_none()
+                                .text_size(px(13.))
+                                .child(tr("Street format:")),
+                        )
+                        .child(choices(
+                            "pref-place-street",
+                            streets
+                                .into_iter()
+                                .enumerate()
+                                .map(|(i, s)| (s, i as i64 == current.street))
+                                .collect(),
+                            cx,
+                            |this, i, cx| this.set_place_street(i as i64, cx),
+                        )),
+                )
+                .child(
+                    check(
+                        "pref-place-reverse".into(),
+                        tr("Reverse display order"),
+                        reverse,
+                    )
+                    .on_click(
+                        cx.listener(move |this, _, _, cx| this.set_place_reverse(!reverse, cx)),
+                    ),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .gap_2()
+                        .child(
+                            crate::editor::button("pref-place-add", tr("Add"), false).on_click(
+                                cx.listener(|this, _, window, cx| {
+                                    this.add_place_format(window, cx)
+                                }),
+                            ),
+                        )
+                        .when(!fixed, |d| {
+                            d.child(
+                                crate::editor::button("pref-place-remove", tr("Remove"), false)
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        this.remove_place_format(window, cx)
+                                    })),
+                            )
+                        }),
+                )
+                .into_any_element(),
+        )
     }
 }

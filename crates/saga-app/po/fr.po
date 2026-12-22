@@ -540,6 +540,10 @@ msgstr "Pays"
 msgid "Custom filter"
 msgstr "Filtre"
 
+#. gramps/gui/configure.py
+msgid "Custom name display options are unique to each family tree."
+msgstr "Les options d'affichage des noms personnalisées sont propres à chaque arbre généalogique."
+
 #. Gramps' translation
 msgid "Data"
 msgstr "Données"
@@ -654,6 +658,10 @@ msgstr "Arbre de démonstration"
 
 msgid "Direct line"
 msgstr "Ligne directe"
+
+#. gramps/gui/configure.py
+msgid "Display Name Editor"
+msgstr "Édition de l'affichage des noms"
 
 #. Gramps' translation
 msgid "Display Options"
@@ -968,9 +976,25 @@ msgstr "Options de saisie"
 msgid "Interface language"
 msgstr "Langue de l'interface"
 
+#. gramps/gui/editors/editplaceformat.py (untranslated there)
+msgid "Invalid format string"
+msgstr "Chaîne de format invalide"
+
+#. gramps/gui/configure.py
+msgid "Invalid or incomplete format definition."
+msgstr "Définition de format invalide ou incomplète."
+
 #. Gramps' translation
 msgid "Key"
 msgstr "Clé"
+
+#. Saga: the name format editor
+msgid "Keywords:"
+msgstr "Mots-clés :"
+
+#. gramps/gui/glade/editplaceformat.glade
+msgid "Language:"
+msgstr "Langue :"
 
 #. Gramps' translation
 msgid "Last Changed"
@@ -979,6 +1003,10 @@ msgstr "Modifié"
 #. Gramps' translation
 msgid "Layout"
 msgstr "Mise en page"
+
+#. gramps/gui/glade/editplaceformat.glade
+msgid "Levels:"
+msgstr "Niveaux :"
 
 #. Gramps' translation
 msgid "Limits"
@@ -1193,6 +1221,14 @@ msgstr "Nom"
 msgid "Name format"
 msgstr "Format des noms"
 
+#. gramps/gui/glade/editplaceformat.glade
+msgid "Name:"
+msgstr "Nom :"
+
+#. gramps/gui/editors/editplaceformat.py
+msgid "New"
+msgstr "Nouveau"
+
 msgid "New child…"
 msgstr "Nouvel enfant…"
 
@@ -1324,6 +1360,10 @@ msgstr "Note"
 msgid "Notes keep transcriptions, research leads and anything else worth writing down."
 msgstr "Les notes gardent les transcriptions, les pistes de recherche et tout ce qui mérite d'être écrit."
 
+#. gramps/gui/glade/editplaceformat.glade
+msgid "Number Street"
+msgstr "Numéro Rue"
+
 msgid "Or"
 msgstr "Ou"
 
@@ -1406,6 +1446,10 @@ msgstr "Lieu"
 #. Gramps' translation
 msgid "Place format"
 msgstr "Format du lieu"
+
+#. gramps/gui/editors/editplaceformat.py
+msgid "Place Format Editor"
+msgstr "Éditeur de format du lieu"
 
 msgid "Places are where events happen, from a country down to a house."
 msgstr "Les lieux sont l'endroit où se passent les événements, du pays jusqu'à la maison."
@@ -1534,6 +1578,10 @@ msgstr "note de recherche"
 #. Gramps' translation
 msgid "Researcher"
 msgstr "Chercheur"
+
+#. gramps/gui/glade/editplaceformat.glade
+msgid "Reverse display order"
+msgstr "Inverser l'ordre d'affichage"
 
 #. Gramps' translation
 msgid "Role"
@@ -1765,6 +1813,14 @@ msgstr "Province/Comté"
 msgid "Storage"
 msgstr "Stockage"
 
+#. gramps/gui/glade/editplaceformat.glade
+msgid "Street format:"
+msgstr "Format de la rue :"
+
+#. gramps/gui/glade/editplaceformat.glade
+msgid "Street Number"
+msgstr "Rue Numéro"
+
 #. Gramps' translation
 msgid "Surname guessing"
 msgstr "Nom de famille proposé"
@@ -1830,6 +1886,10 @@ msgstr "Ces réglages sont ceux de l'arbre ouvert : ouvrez-en un pour les change
 
 msgid "This date does not exist in this calendar: it will be kept as text."
 msgstr "Cette date n'existe pas dans ce calendrier : elle sera gardée comme texte."
+
+#. gramps/gui/configure.py
+msgid "This format exists already."
+msgstr "Ce format existe déjà."
 
 #. Gramps: gramps/plugins/webreport/thumbnail.py
 msgid "Thumbnails"
@@ -1911,6 +1971,10 @@ msgstr "Union"
 #. Gramps: gramps/gui/editors/editperson.py
 msgid "Unknown gender specified"
 msgstr "Genre inconnu"
+
+#. gramps/gui/configure.py, DisplayNameEditor
+msgid "UPPERCASE keyword forces uppercase. Extra parentheses, commas are removed. Other text appears literally."
+msgstr "Un mot-clé en MAJUSCULES force les majuscules. Les parenthèses et virgules en trop sont retirées. Le reste du texte apparaît tel quel."
 
 #. Gramps: gramps/plugins/view/citationlistview.py
 msgid "Volume/Page"

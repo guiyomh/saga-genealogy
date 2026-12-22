@@ -1,4 +1,6 @@
 //! The Preferences window (D9, `saga_app::preferences`), headless: it opens from Saga > Preferences… and its shortcut, and its settings change what Saga does. The preferences are process-wide, as Gramps' `config`: each test puts back what it changed.
+// Each GPUI test runs on its own thread with a single-threaded executor: the lock that keeps the tests apart is held across its awaits on purpose.
+#![allow(clippy::await_holding_lock)]
 
 mod common;
 
@@ -46,6 +48,7 @@ fn click(cx: &mut VisualTestContext, selector: &'static str) {
 /// ⌘, opens the window on Data; Close closes it.
 #[gpui::test]
 async fn the_preferences_open_and_close(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
     let dir = TempDir::new("prefs-open");
     let mut cx = main_window(cx, &dir).await;
     let ws = workspace(&mut cx);
@@ -70,6 +73,7 @@ async fn the_preferences_open_and_close(cx: &mut TestAppContext) {
 /// Family Tree > Home person > Change…: the person chosen becomes the home person.
 #[gpui::test]
 async fn the_preferences_change_the_home_person(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
     let dir = TempDir::new("prefs-home");
     let mut cx = main_window(cx, &dir).await;
     let ws = workspace(&mut cx);
@@ -107,6 +111,7 @@ async fn the_preferences_change_the_home_person(cx: &mut TestAppContext) {
 /// Data > Date format: the dates are written in the format chosen at once.
 #[gpui::test]
 async fn the_preferences_change_the_date_format(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
     let dir = TempDir::new("prefs-date");
     let mut cx = main_window(cx, &dir).await;
     let ws = workspace(&mut cx);
@@ -125,6 +130,7 @@ async fn the_preferences_change_the_date_format(cx: &mut TestAppContext) {
 /// ID Formats: the open tree takes the new format at once (`update_gendb`).
 #[gpui::test]
 async fn the_preferences_change_the_id_formats(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
     let dir = TempDir::new("prefs-ids");
     let mut cx = main_window(cx, &dir).await;
     let ws = workspace(&mut cx);
@@ -154,6 +160,7 @@ async fn the_preferences_change_the_id_formats(cx: &mut TestAppContext) {
 /// Close the window with nothing open: no tree, the Family Tree panel says so.
 #[gpui::test]
 async fn the_family_tree_panel_without_a_tree(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
     cx.update(|cx| {
         saga_app::i18n::init_language("en_US");
         gpui_component::init(cx);
@@ -172,4 +179,120 @@ async fn the_family_tree_panel_without_a_tree(cx: &mut TestAppContext) {
     cx.run_until_parked();
     click(&mut cx, "pref-panel-tree");
     assert!(cx.debug_bounds("pref-home").is_none());
+}
+
+/// Type `text` in place of what `field` holds.
+fn retype(
+    cx: &mut VisualTestContext,
+    field: &gpui::Entity<gpui_component::input::InputState>,
+    text: &str,
+) {
+    field.update_in(cx, |state, window, cx| state.focus(window, cx));
+    cx.run_until_parked();
+    cx.simulate_keystrokes("cmd-a");
+    cx.simulate_input(text);
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+}
+
+/// The preferences are process-wide: the tests that change them run one at a time.
+static GLOBAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn one_at_a_time() -> std::sync::MutexGuard<'static, ()> {
+    GLOBAL
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// Data > Name format > Edit…: Add makes a custom format the tree keeps; its text, typed with the keywords of the interface, becomes its format; a format that exists already is refused; Remove makes it inactive (`cb_del_fmt_str`).
+#[gpui::test]
+async fn the_name_format_editor(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-names");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));
+    cx.run_until_parked();
+    click(&mut cx, "pref-name-edit");
+    // example.gramps has one custom format.
+    let stored = |cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, _| ws.tree().unwrap().db.name_formats.clone())
+    };
+    assert_eq!(stored(&mut cx).len(), 1);
+    click(&mut cx, "pref-name-add");
+    let formats = stored(&mut cx);
+    assert_eq!(formats.len(), 2, "{formats:?}");
+    let new = formats
+        .iter()
+        .position(|f| f[2] == preferences::NEW_NAME_FORMAT)
+        .expect("the new format");
+    let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
+    let (row, field) = prefs.read_with(&cx, |p, _| {
+        let rows = p.name_editor.as_ref().unwrap();
+        (rows.len() - 1, rows.last().unwrap().text.clone())
+    });
+    // The keywords are stored as Gramps' `KEYWORDS` write them, in lower case.
+    retype(&mut cx, &field, "Given SURNAME");
+    assert_eq!(stored(&mut cx)[new][2], "given SURNAME");
+    // The name of the tree's other custom format: refused.
+    retype(&mut cx, &field, "SURNAME, Given (Common)");
+    let error = prefs.read_with(&cx, |p, _| {
+        p.name_editor.as_ref().unwrap()[row].error.clone()
+    });
+    assert_eq!(error.as_deref(), Some("This format exists already."));
+    assert_eq!(stored(&mut cx)[new][2], "given SURNAME");
+    let remove = format!("pref-name-remove-{row}");
+    click(&mut cx, Box::leak(remove.into_boxed_str()));
+    let formats = stored(&mut cx);
+    assert_eq!(formats[new][3], false, "inactive: {formats:?}");
+    preferences::load_name_formats(&[]);
+}
+
+/// Data > Place format > Edit…: Add makes a format "New"; levels that cannot be read are not taken (`_validate`); Remove takes it away; the first format cannot be changed.
+#[gpui::test]
+async fn the_place_format_editor(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-places");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));
+    cx.run_until_parked();
+    click(&mut cx, "pref-place-edit");
+    assert!(
+        cx.debug_bounds("pref-place-remove").is_none(),
+        "the first format stays"
+    );
+    let count = || saga_calc::display_place::displayer().get_formats().len();
+    let before = count();
+    // The editor is under the fold of the panel: its buttons are pressed through the window's methods.
+    let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
+    prefs.update_in(&mut cx, |p, window, cx| p.add_place_format(window, cx));
+    cx.run_until_parked();
+    assert_eq!(count(), before + 1);
+    let levels = prefs.read_with(&cx, |p, _| p.place_editor.as_ref().unwrap().levels.clone());
+    retype(&mut cx, &levels, "a:b");
+    let last = || {
+        saga_calc::display_place::displayer()
+            .get_formats()
+            .last()
+            .unwrap()
+            .clone()
+    };
+    assert_eq!(last().levels, ":");
+    assert!(prefs.read_with(&cx, |p, _| p.place_editor.as_ref().unwrap().error));
+    retype(&mut cx, &levels, "0:2");
+    assert_eq!(last().levels, "0:2");
+    prefs.update(&mut cx, |p, cx| p.set_place_reverse(true, cx));
+    assert!(last().reverse);
+    prefs.update_in(&mut cx, |p, window, cx| p.remove_place_format(window, cx));
+    cx.run_until_parked();
+    assert_eq!(count(), before);
+}
+
+#[test]
+fn levels_are_validated() {
+    assert!(preferences::levels_valid(":"));
+    assert!(preferences::levels_valid("0:2,p:-1"));
+    assert!(!preferences::levels_valid("1:2:3"));
+    assert!(!preferences::levels_valid("x"));
 }
