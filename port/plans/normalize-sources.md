@@ -9,7 +9,7 @@ Trees imported from GEDCOM (Geneanet exports among them) often hold one Source p
 ## Target shape
 
 - **Repository**: one per institution or website, type `Archive` (`Website` for Geneanet), its home page as a `Url` of type `WEB_HOME`. An ARK authority is recognised by its NAAN, whatever the host: one archive may serve the same NAAN from several hosts.
-- **Source**: one per register, with a `RepoRef` to its Repository. Its title is provisional and offline, for example "AD44 — registre ark:/42067/xxxx", for the user to rename. A `SrcAttribute` of custom type `ARK` (or `Register` for non-ARK sites) holds the register's key, so that a second run finds the Source again instead of making a new one.
+- **Source**: one per register, with a `RepoRef` to its Repository. Its title is provisional and offline, for the user to rename: the repository and what its records are about, the places and years of the events its citations source ("Archives départementales de l'Aisne — Laon, 1897–1914"), or else its key ("…, registre ark:/42067/xxxx"). A `SrcAttribute` of custom type `ARK` (or `Register` for non-ARK sites) holds the register's key, so that a second run finds the Source again instead of making a new one.
 - **Citation**: one per record link. `page` gets a readable label ("vue 453", from the URL's view number or image name). The permalink goes in a note of type `Citation` whose text is the URL with a `LINK` styled-text tag over it, as Gramps' GEDCOM importer stores an FTM `_LINK` (`GedcomParser.__citation_link`, gramps/plugins/lib/libgedcom.py): it survives a GEDCOM export (`NOTE`) and is a link in Gramps and Saga. A citation attribute was ruled out because the GEDCOM exporter drops it.
 
 ## Recognised links (first version)

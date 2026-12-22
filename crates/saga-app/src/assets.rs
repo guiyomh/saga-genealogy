@@ -46,6 +46,17 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "pref-ids",
     "pref-warnings",
     "pref-researcher",
+    "tool-duplicates",
+    "tool-merge",
+    "tool-links",
+    "tool-check",
+    "tool-rebuild",
+    "tool-refmap",
+    "tool-genderstats",
+    "tool-unused",
+    "tool-relcalc",
+    "tool-verify",
+    "tool-loop",
 ];
 
 /// The asset source of the application.

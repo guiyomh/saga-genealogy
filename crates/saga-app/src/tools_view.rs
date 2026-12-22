@@ -38,8 +38,8 @@ use crate::i18n::{gramps, tr};
 use crate::session::Tree;
 use crate::shell::{Workspace, menu_label};
 use crate::tools::{
-    self, CheckOutcome, NormalizeModel, NormalizeRow, ToolId, UNUSED_DEFAULTS, UNUSED_LABELS,
-    UnusedModel, VerifyModel, normalize_wording, unused_key, verify_key,
+    self, CheckOutcome, NormalizeModel, NormalizeRow, NormalizeTab, ToolId, UNUSED_DEFAULTS,
+    UNUSED_LABELS, UnusedModel, VerifyModel, normalize_wording, unused_key, verify_key,
 };
 use crate::{fonts, theme};
 
@@ -202,6 +202,8 @@ pub struct ToolsView {
     pub merge_dont_notes: bool,
     /// The preview of "Normalise sources from web links".
     pub normalize: Option<NormalizeModel>,
+    /// What the preview's panel lists.
+    pub normalize_tab: NormalizeTab,
     normalize_scroll: UniformListScrollHandle,
     /// The text Gramps shows at the end of the simple tools: title and message, by tool.
     pub messages: HashMap<ToolId, (String, String)>,
@@ -246,6 +248,7 @@ impl ToolsView {
             merge_fields: 1,
             merge_dont_notes: false,
             normalize: None,
+            normalize_tab: NormalizeTab::Preview,
             normalize_scroll: UniformListScrollHandle::new(),
             messages: HashMap::new(),
             relcalc_filter: text_input(window, cx, "", tr("Filter by name or ID")),
@@ -585,6 +588,7 @@ pub fn run(
         ToolRequest::NormalizePreview => match build_plan(&tree.db, normalize_wording()) {
             Ok(plan) => view.update(cx, |v, cx| {
                 v.normalize = Some(NormalizeModel::new(plan));
+                v.normalize_tab = NormalizeTab::Preview;
                 v.messages.remove(&tool);
                 cx.notify();
             }),
@@ -847,7 +851,17 @@ impl ToolsView {
                         })
                         .when(!active, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
                         .on_click(cx.listener(move |this, _, _, cx| this.open(tool, cx)))
-                        .child(tool.name()),
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            gpui::svg()
+                                .path(crate::assets::icon(tool.icon()))
+                                .size(px(16.))
+                                .flex_none()
+                                .text_color(rgb(if active { theme::ACCENT } else { theme::MUTED })),
+                        )
+                        .child(div().min_w_0().child(tool.name())),
                 );
             }
         }
@@ -876,11 +890,24 @@ impl ToolsView {
                         .on_click(cx.listener(move |this, _, _, cx| this.open(tool, cx)))
                         .child(
                             div()
-                                .text_size(px(15.))
-                                .font_weight(FontWeight::MEDIUM)
-                                .child(tool.name()),
+                                .flex()
+                                .items_center()
+                                .gap_2()
+                                .child(
+                                    gpui::svg()
+                                        .path(crate::assets::icon(tool.icon()))
+                                        .size(px(18.))
+                                        .flex_none()
+                                        .text_color(rgb(theme::ACCENT)),
+                                )
+                                .child(
+                                    div()
+                                        .text_size(px(15.))
+                                        .font_weight(FontWeight::MEDIUM)
+                                        .child(tool.name()),
+                                ),
                         )
-                        .child(muted(tool.description())),
+                        .child(div().pl(px(26.)).child(muted(tool.description()))),
                 );
             }
             body = body.child(group);
@@ -1884,11 +1911,12 @@ impl ToolsView {
                     .flex()
                     .items_center()
                     .gap_3()
-                    .child(div().flex_1().child(muted(tr(
+                    .child(div().flex_1().min_w_0().child(muted(tr(
                         "Nothing is written until you apply: the preview shows every repository, source and citation the run creates, changes or removes.",
                     ))))
                     .child(
                         button("normalize-preview", tr("Preview"), self.normalize.is_none())
+                            .flex_none()
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.request(vec![ToolRequest::NormalizePreview], cx)
                             })),
@@ -1963,20 +1991,55 @@ impl ToolsView {
             );
         }
         column = column.child(summary);
-        let rows = model.rows();
-        let count = rows.len();
+        let tab = self.normalize_tab;
+        let count = match tab {
+            NormalizeTab::Preview => model.rows().len(),
+            _ => model.lines(tab).len(),
+        };
+        let mut tabs = div().flex().flex_wrap().gap_2();
+        for (index, (which, title)) in [
+            (NormalizeTab::Preview, tr("Preview")),
+            (NormalizeTab::Removed, tr("Sources removed")),
+            (
+                NormalizeTab::Kept,
+                tr("Sources kept: they hold more than their links"),
+            ),
+            (
+                NormalizeTab::Unrecognised,
+                tr("Links not recognised, left as they are"),
+            ),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let text = match which {
+                NormalizeTab::Preview => title,
+                _ => format!("{title} · {}", model.lines(which).len()),
+            };
+            tabs = tabs.child(
+                chip(format!("normalize-tab-{index}"), text, tab == which).on_click(cx.listener(
+                    move |this, _, _, cx| {
+                        this.normalize_tab = which;
+                        cx.notify();
+                    },
+                )),
+            );
+        }
+        column = column.child(tabs);
         let enabled = !model.current().moves.is_empty() && !info.readonly;
         let mut panel = card("normalize-results")
             .flex_1()
             .min_h(px(320.))
             .p_0()
             .gap_0();
-        if count == 0 {
+        if count == 0 && tab == NormalizeTab::Preview {
             panel = panel.child(
                 div()
                     .p_5()
                     .child(muted(tr("No source has a web link the tool recognises."))),
             );
+        } else if count == 0 {
+            panel = panel.child(div().p_5().child(muted(tr("None."))));
         } else {
             panel = panel.child(
                 uniform_list(
@@ -2000,18 +2063,18 @@ impl ToolsView {
                 .py_3()
                 .border_t_1()
                 .border_color(rgb(0xeef0ed))
-                .child(div().flex_1().child(muted(format!(
+                .child(div().flex_1().min_w_0().child(muted(format!(
                     "{} {}",
                     tr("Untick a repository or a register to leave it out: the sources with a link to it are left as they are."),
                     tr("Applying is one change, which Edit > Undo takes back.")
                 ))))
-                .child(small("normalize-copy", tr("Copy the preview")).on_click(
+                .child(small("normalize-copy", tr("Copy the preview")).flex_none().on_click(
                     move |_, _, cx: &mut App| {
                         cx.write_to_clipboard(ClipboardItem::new_string(report.clone()))
                     },
                 ))
                 .child(
-                    button("normalize-apply", tr("Apply"), enabled).on_click(cx.listener(
+                    button("normalize-apply", tr("Apply"), enabled).flex_none().on_click(cx.listener(
                         move |this, _, _, cx| {
                             if !enabled {
                                 return;
@@ -2025,63 +2088,6 @@ impl ToolsView {
                 ),
         );
         column = column.child(panel);
-        let plan = model.current();
-        let removed: Vec<String> = plan
-            .moves
-            .iter()
-            .filter(|m| m.kept_because.is_none())
-            .map(|m| format!("{} · {}", m.source.gramps_id, m.title))
-            .collect();
-        let kept: Vec<String> = plan
-            .moves
-            .iter()
-            .filter_map(|m| {
-                m.kept_because
-                    .as_ref()
-                    .map(|why| format!("{} · {} ({why})", m.source.gramps_id, m.title))
-            })
-            .collect();
-        let mut unknown: Vec<String> = model
-            .plan
-            .unrecognised
-            .iter()
-            .map(|u| format!("{} · {}", u.source.gramps_id, u.url))
-            .collect();
-        for m in &plan.moves {
-            unknown.extend(
-                m.unrecognised
-                    .iter()
-                    .map(|u| format!("{} · {u}", m.source.gramps_id)),
-            );
-        }
-        for (id, title, lines) in [
-            ("normalize-removed", tr("Sources removed"), removed),
-            (
-                "normalize-kept",
-                tr("Sources kept: they hold more than their links"),
-                kept,
-            ),
-            (
-                "normalize-unknown",
-                tr("Links not recognised, left as they are"),
-                unknown,
-            ),
-        ] {
-            if lines.is_empty() {
-                continue;
-            }
-            let mut list = card(id).child(
-                div()
-                    .text_size(px(12.))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(rgb(theme::MUTED))
-                    .child(format!("{} · {}", title.to_uppercase(), lines.len())),
-            );
-            for line in lines {
-                list = list.child(div().text_size(px(13.)).truncate().child(line));
-            }
-            column = column.child(list);
-        }
         column.into_any_element()
     }
 
@@ -2093,6 +2099,32 @@ impl ToolsView {
         let Some(model) = &self.normalize else {
             return Vec::new();
         };
+        if self.normalize_tab != NormalizeTab::Preview {
+            let lines = model.lines(self.normalize_tab);
+            return range
+                .filter_map(|index| lines.get(index).map(|line| (index, line.clone())))
+                .map(|(index, (handle, text))| {
+                    div()
+                        .id(SharedString::from(format!("normalize-line-{index}")))
+                        .w_full()
+                        .h(px(ROW))
+                        .flex()
+                        .items_center()
+                        .px_3()
+                        .border_b_1()
+                        .border_color(rgb(0xeef0ed))
+                        .text_size(px(13.))
+                        .hover(|d| d.bg(rgb(theme::HOVER)))
+                        .on_click(cx.listener(move |_, event: &ClickEvent, _, cx| {
+                            if event.click_count() > 1 {
+                                cx.emit(ToolsEvent::Open(ObjKey::Source, handle.clone()));
+                            }
+                        }))
+                        .child(div().min_w_0().truncate().child(text))
+                        .into_any_element()
+                })
+                .collect();
+        }
         let rows = model.rows();
         let state = |existing: bool| if existing { tr("reused") } else { tr("new") };
         range
