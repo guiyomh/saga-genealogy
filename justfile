@@ -164,6 +164,8 @@ oracle:
     python3 -I port/tools/oracle/relgraph_fixture.py
     python3 -I port/tools/oracle/statisticschart_fixture.py
     python3 -I port/tools/oracle/calendar_fixture.py
+    python3 -I port/tools/oracle/asciidoc_fixture.py
+    python3 -I port/tools/oracle/htmldoc_fixture.py
     port/tools/oracle/.venv/bin/python -I port/tools/oracle/timeline_fixture.py
     python3 -I port/tools/oracle/check_fixture.py
 

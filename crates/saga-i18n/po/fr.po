@@ -9233,6 +9233,19 @@ msgstr ""
 "L'option « %(opt_name)s » est présente dans %(file)s\n"
 "  mais elle est inconnue pour ce module.  Option ignorée..."
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "Fermez d'abord le fichier"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "Aucun nom de fichier donné"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "Le fichier %s est déjà ouvert, fermez-le d'abord."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -11691,6 +11704,15 @@ msgstr "Version de la base de données"
 msgid "Database module location"
 msgstr "Emplacement du module de la base de données"
 
+# trunk
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "Caractères par ligne"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "Le nombre de caractères par ligne"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "Texte brut"
@@ -11771,6 +11793,31 @@ msgstr "Document SVG"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "Génère des documents au format Scalable Vector Graphics (.svg)."
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "Possible erreur de destination"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"Il semble que le répertoire cible soit le répertoire de stockage des "
+"données. Cela peut générer des problèmes dans la gestion de fichier. Il est "
+"recommandé d'utiliser un répertoire différent pour stocker les pages web "
+"générées."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "Impossible de créer une version jpeg de l'image %(name)s"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

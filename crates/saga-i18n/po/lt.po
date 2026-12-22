@@ -8650,6 +8650,19 @@ msgstr ""
 "Parinktis '%(opt_name)s' esanti %(file)s,\n"
 "  tačiau nežinoma moduliui. Nepaisoma..."
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "Pirma uždarykite šitą"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "Nėra rinkmenos pavadinimo"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "Rinkmenaa %s jau yra atverta. Prieš tai uždarykite ją."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -11053,6 +11066,14 @@ msgstr "db duombazės versija"
 msgid "Database module location"
 msgstr "Duombazės informacija"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "Simbolių kiekis eilutėje"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "Kiek simbolių gali tilpti eilutėje"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "Tik tekstas"
@@ -11134,6 +11155,30 @@ msgstr "SVG dokumentas"
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr ""
 " Sukuria dokumentus keičiamo dydžio vektorinės grafikos formatu (.svg)."
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "Galima paskyrimo vietos klaida"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"Panašu, kad nustatėte paskirties aplankalą naudojama duomenų saugojimui. Tai "
+"gali sudaryti rinkmenų valdymo bėdų. Rekomenduojama, kad įvertintumėte "
+"galimybę, sukurtus web puslapius saugoti kitame aplanke."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "Nepavyko sukurti garso/vaizdo rinkmenos jpeg atvaizdo %(name)s"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

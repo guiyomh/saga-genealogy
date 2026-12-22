@@ -2,14 +2,19 @@
 //!
 //! `fontscale.py` (approximate string widths) and `treedoc.py` (LaTeX tree output) are not ported: Saga measures text with the real fonts in `saga-chart`, and no report of Gramps 6.0.8 uses `treedoc` (`port/notes.md`, M8). `graphdoc.py`'s `GVDoc` comes with the graph reports.
 
+pub mod asciidoc;
 pub mod basedoc;
+pub mod docbackend;
 pub mod drawdoc;
 pub mod fontstyle;
 pub mod graphdoc;
 pub mod graphicstyle;
+pub mod htmldoc;
 pub mod paperstyle;
 pub mod paragraphstyle;
+pub mod pdfdoc;
 pub mod recording;
+pub mod replay;
 pub mod stylesheet;
 pub mod tablestyle;
 pub mod textdoc;

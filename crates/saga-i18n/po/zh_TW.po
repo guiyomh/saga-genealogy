@@ -8603,6 +8603,19 @@ msgid ""
 "  but is not known to the module.  Ignoring..."
 msgstr ""
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "先關閉文件"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "未指出檔名"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "檔案 %s 已開啟，請先關閉。"
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -11069,6 +11082,15 @@ msgstr "PyBSDDB 版本"
 msgid "Database module location"
 msgstr "相關資訊"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "每行字元數"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+#, fuzzy
+msgid "The number of characters per line"
+msgstr "在最後一個事件日期之後的年限數"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "純文字"
@@ -11151,6 +11173,29 @@ msgstr "SVG 文件"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "生成 Scalable Vector Graphics（SVG, 可縮放向量圖形）格式 (.svg) 文件。"
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "可能目標檔案錯誤"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"您似乎設定資料儲存目錄作為您的目標目錄.這可能導致管理檔案錯誤.建議您考慮使用"
+"不同的目錄用於儲存生成的網頁."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "無法建立影象 %(name)s 的Jpeg版本"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

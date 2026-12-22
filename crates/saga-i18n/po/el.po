@@ -8922,6 +8922,19 @@ msgstr ""
 "Η επιλογή '%(opt_name)s' υπάρχει στο %(file)s\n"
 "αλλά δεν είναι γνωστή στο στοιχείο. Αγνόηση..."
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "Κλείστε πρώτα το αρχείο"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "Δεν δόθηκε όνομα αρχείου"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "Το αρχείο %s είναι ήδη ανοικτό, πρώτα κλείστε το."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -11428,6 +11441,14 @@ msgstr "Έκδοση Bsddb"
 msgid "Database module location"
 msgstr "Δεν υπάρχει καμμία πληροφορία για την ημερομηνία"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "Χαρακτήρες ανά γραμμή"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "Ο αριθμός χαρακτήρων ανά γραμμή"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "Απλό κείμενο"
@@ -11508,6 +11529,31 @@ msgstr "Έγγραφο SVG"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "Δημιουργία εγγράφων σε μορφή Scalable Vector Graphics (.svg)."
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "Πιθανό σφάλμα προορισμού"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"Ο φάκελος προορισμού είναι ο ίδιος με τον φάκελο που χρησιμοποιείτε για "
+"αποθήκευση δεδομένων. Αυτό θα μπορούσε να δημιουργήσει προβλήματα με την "
+"διαχείριση αρχείων. Συνιστάται να χρησιμοποιήσετε έναν διαφορετικό φάκελο "
+"για να αποθηκεύετε τις ιστοσελίδες που δημιουργείτε."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "Αδύνατη η δημιουργία μιας jpeg εκδοχής της εικόνας %(name)s"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

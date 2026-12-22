@@ -8722,6 +8722,19 @@ msgstr ""
 "Opsjonen '%(opt_name)s' finsti %(file)s\n"
 " men er ikkje kjend for modulen.  Ser bort frå denne..."
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "Lukk fila først"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "Manglar filnamn"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "Fila %s er allereie open, lukk ho først."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -11184,6 +11197,14 @@ msgstr "Bsddb-versjon"
 msgid "Database module location"
 msgstr "Ingen dato-informasjon"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "Karakterar pr. linje"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "Talet på karakterar pr. linje"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "Rein tekst"
@@ -11264,6 +11285,31 @@ msgstr "SVG-dokument"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "Lagar dokument i Skalerbar Vektorgrafikk-format (.svg)."
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "Mogeleg målfeil"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"Det ser ut til at du har sett målkatalog til ein katalog som vert brukt til "
+"datalagring. Dette kan skapa problem med filhandteringa. Det blir tilrådd at "
+"du vurderer å bruka ein annan katalog for lagring av dei genererte "
+"nettsidene dine."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "Kunne ikkje oppretta jpeg-versjon av biletet %(name)s"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

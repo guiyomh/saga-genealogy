@@ -8707,6 +8707,19 @@ msgstr ""
 "Se ha encontrado la opción '%(opt_name)s' en %(file)s\n"
 "  pero no es entendida por el módulo.  Ignorándola..."
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "Cierre el archivo antes"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "No se proporcionó nombre de archivo"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "El archivo %s ya está abierto, ciérrelo antes."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -11091,6 +11104,14 @@ msgstr "Versión de la base de datos"
 msgid "Database module location"
 msgstr "Ubicación del módulo de la base de datos"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "Caracteres por línea"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "El número de caracteres por línea"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "Texto plano"
@@ -11172,6 +11193,31 @@ msgstr "Documento SVG"
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr ""
 "Genera documentos en formato de Gráficos Vectoriales Escalables (.svg)."
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "Posible error de destino"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"Parece haber establecido como directorio destino un directorio usado para "
+"almacenamiento de datos. Esto puede crear problemas con la gestión de "
+"archivos. Se recomienda que considere usar un directorio diferente para "
+"almacenar sus páginas web generadas."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "No se pudo crear la versión jpeg de la imagen %(name)s"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

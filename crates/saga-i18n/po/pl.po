@@ -8601,6 +8601,19 @@ msgstr ""
 "Opcja '%(opt_name)s' jest dostępna w %(file)s\n"
 "  ale nie jest znana w module..  Ignorowanie..."
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "Najpierw zamknij plik"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "Nie podano nazwy pliku"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "Plik %s jest już otwarty, musisz go wpierw zamknąć."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -10978,6 +10991,14 @@ msgstr "Wersja bazy danych"
 msgid "Database module location"
 msgstr "Lokalizacja modułu bazy danych"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "Znaków w linii"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "Liczba punktów per linia"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "Zwykły tekst"
@@ -11058,6 +11079,30 @@ msgstr "Dokument SVG"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "Generuje dokumenty w formacie Scalable Vector Graphics (.svg)."
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "Prawdopodobny błąd miejsca przeznaczenia"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"Wygląda na to, że jako katalog docelowy wybrano katalog używany do "
+"przechowywania danych. Może to spowodować problemy z zarządzaniem plikami. "
+"Zalecane jest użycie innego katalogu to zapisania wygenerowanych stron."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "Nie można utworzyć wersji jpeg z obrazu %(name)s"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

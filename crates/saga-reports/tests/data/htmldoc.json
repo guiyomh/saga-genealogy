@@ -1,0 +1,2492 @@
+{
+ "stylesheet_xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<stylelist>\n  <sheet name=\"HTML\">\n    <style name=\"HD-Boxed\">\n      <font face=\"1\" size=\"12\" italic=\"0\" bold=\"0\" underline=\"0\" color=\"#1d2521\" />\n      <para description=\"Synthetic style HD-Boxed\" rmargin=\"0.000\" lmargin=\"0.000\" first=\"0.000\" tmargin=\"0.000\" bmargin=\"0.000\" pad=\"0.200\" bgcolor=\"#fffaf0\" level=\"0\" align=\"1\" tborder=\"1\" lborder=\"1\" rborder=\"1\" bborder=\"1\" />\n    </style>\n    <style name=\"HD-Cell\">\n      <font face=\"0\" size=\"9\" italic=\"0\" bold=\"0\" underline=\"0\" color=\"#000000\" />\n      <para description=\"Synthetic style HD-Cell\" rmargin=\"0.000\" lmargin=\"0.000\" first=\"0.000\" tmargin=\"0.000\" bmargin=\"0.000\" pad=\"0.000\" bgcolor=\"#ffffff\" level=\"0\" align=\"1\" tborder=\"0\" lborder=\"0\" rborder=\"0\" bborder=\"0\" />\n    </style>\n    <style name=\"HD-Chapter\">\n      <font face=\"0\" size=\"16\" italic=\"0\" bold=\"1\" underline=\"0\" color=\"#000000\" />\n      <para description=\"Synthetic style HD-Chapter\" rmargin=\"0.000\" lmargin=\"0.000\" first=\"0.000\" tmargin=\"0.500\" bmargin=\"0.000\" pad=\"0.000\" bgcolor=\"#ffffff\" level=\"1\" align=\"1\" tborder=\"0\" lborder=\"0\" rborder=\"0\" bborder=\"0\" />\n    </style>\n    <style name=\"HD-Heading2\">\n      <font face=\"0\" size=\"14\" italic=\"1\" bold=\"1\" underline=\"0\" color=\"#000000\" />\n      <para description=\"Synthetic style HD-Heading2\" rmargin=\"0.000\" lmargin=\"0.000\" first=\"0.000\" tmargin=\"0.000\" bmargin=\"0.000\" pad=\"0.000\" bgcolor=\"#ffffff\" level=\"2\" align=\"1\" tborder=\"0\" lborder=\"0\" rborder=\"0\" bborder=\"0\" />\n    </style>\n    <style name=\"HD-Heading3\">\n      <font face=\"1\" size=\"13\" italic=\"0\" bold=\"0\" underline=\"0\" color=\"#000000\" />\n      <para description=\"Synthetic style HD-Heading3\" rmargin=\"0.000\" lmargin=\"0.000\" first=\"0.000\" tmargin=\"0.200\" bmargin=\"0.100\" pad=\"0.000\" bgcolor=\"#ffffff\" level=\"3\" align=\"1\" tborder=\"0\" lborder=\"0\" rborder=\"0\" bborder=\"0\" />\n    </style>\n    <style name=\"HD-Heading5\">\n      <font face=\"1\" size=\"11\" italic=\"0\" bold=\"0\" underline=\"1\" color=\"#000000\" />\n      <para description=\"Synthetic style HD-Heading5\" rmargin=\"0.000\" lmargin=\"0.000\" first=\"0.000\" tmargin=\"0.000\" bmargin=\"0.000\" pad=\"0.000\" bgcolor=\"#ffffff\" level=\"5\" align=\"1\" tborder=\"0\" lborder=\"0\" rborder=\"0\" bborder=\"0\" />\n    </style>\n    <style name=\"HD-Left\">\n      <font face=\"0\" size=\"8\" italic=\"0\" bold=\"0\" underline=\"0\" color=\"#000000\" />\n      <para description=\"Synthetic style HD-Left\" rmargin=\"0.000\" lmargin=\"2.667\" first=\"0.333\" tmargin=\"0.000\" bmargin=\"0.000\" pad=\"0.000\" bgcolor=\"#ffffff\" level=\"0\" align=\"1\" tborder=\"0\" lborder=\"1\" rborder=\"0\" bborder=\"0\" />\n    </style>\n    <style name=\"HD-Low\">\n      <font face=\"1\" size=\"9\" italic=\"1\" bold=\"0\" underline=\"0\" color=\"#000000\" />\n      <para description=\"Synthetic style HD-Low\" rmargin=\"0.000\" lmargin=\"0.000\" first=\"0.000\" tmargin=\"0.000\" bmargin=\"0.000\" pad=\"0.000\" bgcolor=\"#ffffff\" level=\"6\" align=\"2\" tborder=\"0\" lborder=\"0\" rborder=\"0\" bborder=\"0\" />\n    </style>\n    <style name=\"HD-Normal\">\n      <font face=\"1\" size=\"10\" italic=\"0\" bold=\"0\" underline=\"0\" color=\"#000000\" />\n      <para description=\"Synthetic style HD-Normal\" rmargin=\"0.250\" lmargin=\"1.000\" first=\"-0.500\" tmargin=\"0.125\" bmargin=\"0.375\" pad=\"0.000\" bgcolor=\"#ffffff\" level=\"0\" align=\"3\" tborder=\"0\" lborder=\"0\" rborder=\"0\" bborder=\"0\" />\n    </style>\n    <style name=\"HD-Note\">\n      <font face=\"1\" size=\"10\" italic=\"1\" bold=\"0\" underline=\"0\" color=\"#000000\" />\n      <para description=\"Synthetic style HD-Note\" rmargin=\"1.500\" lmargin=\"0.000\" first=\"0.000\" tmargin=\"0.000\" bmargin=\"0.000\" pad=\"0.000\" bgcolor=\"#ffffff\" level=\"0\" align=\"1\" tborder=\"0\" lborder=\"0\" rborder=\"0\" bborder=\"0\" />\n    </style>\n    <style name=\"HD-Title\">\n      <font face=\"0\" size=\"18\" italic=\"0\" bold=\"1\" underline=\"0\" color=\"#0f6a62\" />\n      <para description=\"Synthetic style HD-Title\" rmargin=\"0.000\" lmargin=\"0.000\" first=\"0.000\" tmargin=\"0.000\" bmargin=\"0.250\" pad=\"0.000\" bgcolor=\"#f0f4f2\" level=\"1\" align=\"0\" tborder=\"0\" lborder=\"0\" rborder=\"0\" bborder=\"1\" />\n    </style>\n    <style name=\"HD-Table\">\n      <table description=\"\" width=\"100\" columns=\"3\">\n        <column width=\"20\" />\n        <column width=\"30\" />\n        <column width=\"50\" />\n      </table>\n    </style>\n    <style name=\"HD-Wide\">\n      <table description=\"\" width=\"80\" columns=\"5\">\n        <column width=\"10\" />\n        <column width=\"20\" />\n        <column width=\"30\" />\n        <column width=\"15\" />\n        <column width=\"25\" />\n      </table>\n    </style>\n    <style name=\"HD-BoxCell\">\n      <cell description=\"\" lborder=\"1\" rborder=\"1\" tborder=\"1\" bborder=\"1\" pad=\"0.100\" />\n    </style>\n    <style name=\"HD-PlainCell\">\n      <cell description=\"\" lborder=\"0\" rborder=\"0\" tborder=\"0\" bborder=\"0\" pad=\"0.000\" />\n    </style>\n    <style name=\"HD-RuleCell\">\n      <cell description=\"\" lborder=\"0\" rborder=\"0\" tborder=\"1\" bborder=\"1\" pad=\"0.250\" />\n    </style>\n    <style name=\"HD-SideCell\">\n      <cell description=\"\" lborder=\"1\" rborder=\"1\" tborder=\"0\" bborder=\"0\" pad=\"0.000\" />\n    </style>\n  </sheet>\n</stylelist>\n",
+ "cases": [
+  {
+   "name": "empty",
+   "settings": {},
+   "calls": [],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "paragraphs",
+   "settings": {},
+   "calls": [
+    [
+     "start_paragraph",
+     "HD-Title",
+     null
+    ],
+    [
+     "write_text",
+     "Synthetic Report & <Title>",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Plain text with & ampersand, <angle> brackets and \"quotes\" and 'apostrophes'.",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     "1."
+    ],
+    [
+     "write_text",
+     "A paragraph with a leader.",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Chapter",
+     null
+    ],
+    [
+     "write_text",
+     "A chapter",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Heading2",
+     null
+    ],
+    [
+     "write_text",
+     "Second level",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Heading3",
+     null
+    ],
+    [
+     "write_text",
+     "Third level",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Heading5",
+     null
+    ],
+    [
+     "write_text",
+     "Fifth level",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Low",
+     null
+    ],
+    [
+     "write_text",
+     "A low heading",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "page_break"
+    ],
+    [
+     "start_paragraph",
+     "HD-Title",
+     null
+    ],
+    [
+     "write_text",
+     "A second title",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Boxed",
+     null
+    ],
+    [
+     "write_text",
+     "Boxed",
+     null,
+     false
+    ],
+    [
+     "write_text",
+     " and continued",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Left",
+     null
+    ],
+    [
+     "write_text",
+     "Left border",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n  <title>Synthetic Report &amp; &lt;Title&gt;</title>\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <div id=\"header\">\n      <h1 class=\"HD-Title\" id=\"SiteTitle\">Synthetic Report &amp; &lt;Title&gt;</h1>\n    </div>\n    <p class=\"HD-Normal\">Plain text with &amp; ampersand, &lt;angle&gt; brackets and \"quotes\" and 'apostrophes'.</p>\n    <p class=\"HD-Normal\">1. A paragraph with a leader.</p>\n    <p class=\"HD-Normal\"></p>\n    <p class=\"HD-Normal\"></p>\n    <h1 class=\"HD-Chapter\">A chapter</h1>\n    <h3 class=\"HD-Heading2\">Second level</h3>\n    <h4 class=\"HD-Heading3\">Third level</h4>\n    <h6 class=\"HD-Heading5\">Fifth level</h6>\n    <div class=\"HD-Low\" id=\"grampsheading\">\n    A low heading\n    </div>\n    <h1 class=\"HD-Title\">A second title</h1>\n    <p class=\"HD-Boxed\">Boxed and continued</p>\n    <p class=\"HD-Left\">Left border</p>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "title_with_markup",
+   "settings": {},
+   "calls": [
+    [
+     "start_paragraph",
+     "HD-Title",
+     "§"
+    ],
+    [
+     "start_bold"
+    ],
+    [
+     "write_text",
+     "Bold",
+     null,
+     false
+    ],
+    [
+     "end_bold"
+    ],
+    [
+     "write_text",
+     " title ",
+     null,
+     false
+    ],
+    [
+     "write_markup",
+     "with markup",
+     [
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 1,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         0,
+         4
+        ]
+       ],
+       "_class": "StyledTextTag"
+      }
+     ],
+     null
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "After the title.",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n  <title>§ Bold title <em>with</em> markup</title>\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <div id=\"header\">\n      <h1 class=\"HD-Title\" id=\"SiteTitle\">§ <strong>Bold</strong> title <em>with</em> markup</h1>\n    </div>\n    <p class=\"HD-Normal\">After the title.</p>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "bold_superscript_marks",
+   "settings": {},
+   "calls": [
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Before ",
+     [
+      "Key",
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     "start_bold"
+    ],
+    [
+     "write_text",
+     "bold",
+     [
+      "Toc",
+      1,
+      2
+     ],
+     false
+    ],
+    [
+     "end_bold"
+    ],
+    [
+     "write_text",
+     " between ",
+     null,
+     false
+    ],
+    [
+     "start_superscript"
+    ],
+    [
+     "write_text",
+     "12",
+     null,
+     false
+    ],
+    [
+     "end_superscript"
+    ],
+    [
+     "start_bold"
+    ],
+    [
+     "start_superscript"
+    ],
+    [
+     "write_text",
+     "nested",
+     null,
+     false
+    ],
+    [
+     "end_superscript"
+    ],
+    [
+     "end_bold"
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text_citation",
+     "Cited<super>1</super> text<super>2,3</super> end",
+     [
+      "Cite",
+      0,
+      1
+     ],
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text_citation",
+     "<super>a</super>See https://example.org/a<super>b</super>",
+     null,
+     true
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "start_bold"
+    ],
+    [
+     "end_bold"
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <p class=\"HD-Normal\">Before <strong>bold</strong> between <sup>12</sup><strong><sup>nested</sup></strong></p>\n    <p class=\"HD-Normal\">Cited<sup>1</sup> text<sup>2,3</sup> end</p>\n    <p class=\"HD-Normal\"><sup>a</sup>See <a href=\"https://example.org/a\">https://example.org/a</a><sup>b</sup></p>\n    <p class=\"HD-Normal\"><strong></strong></p>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "links",
+   "settings": {
+    "link_attrs": [
+     [
+      "style",
+      "color:red"
+     ],
+     [
+      "class",
+      "lnk"
+     ]
+    ]
+   },
+   "calls": [
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "See http://example.org and https://example.org/path/to?x=1&y=2#frag, or mailto:someone@example.org.",
+     null,
+     true
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Not clickable: http://example.org/<b>",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "https://a.example/q?\"x\" ftp://no.example http:x https:/one /path http:// HTTP://upper",
+     null,
+     true
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Accented http://example.org/été?q=ü#façade then text",
+     null,
+     true
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "start_link",
+     "https://example.org/start?a=1&b=2"
+    ],
+    [
+     "write_text",
+     "a link",
+     null,
+     false
+    ],
+    [
+     "stop_link"
+    ],
+    [
+     "write_text",
+     " and ",
+     null,
+     false
+    ],
+    [
+     "start_underline"
+    ],
+    [
+     "write_text",
+     "underlined",
+     null,
+     false
+    ],
+    [
+     "stop_underline"
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <p class=\"HD-Normal\">See <a href=\"http://example.org\">http://example.org</a> and <a href=\"https://example.org/path/to?x=1&amp;y=2#frag,\">https://example.org/path/to?x=1&amp;y=2#frag,</a> or <a href=\"mailto:someone@example.org.\">mailto:someone@example.org.</a></p>\n    <p class=\"HD-Normal\">Not clickable: http://example.org/&lt;b&gt;</p>\n    <p class=\"HD-Normal\"><a href=\"https://a.example/q?\">https://a.example/q?</a>\"x\" ftp://no.example <a href=\"http:x\">http:x</a> <a href=\"https:/one\">https:/one</a> /path <a href=\"http://\">http://</a> HTTP://upper</p>\n    <p class=\"HD-Normal\">Accented <a href=\"http://example.org/été?q=ü#façade\">http://example.org/été?q=ü#façade</a> then text</p>\n    <p class=\"HD-Normal\"><a class=\"lnk\" href=\"https://example.org/start?a=1&b=2\" style=\"color:red\">a link</a> and <u>underlined</u></p>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "tables",
+   "settings": {},
+   "calls": [
+    [
+     "start_table",
+     "first",
+     "HD-Table"
+    ],
+    [
+     "start_row"
+    ],
+    [
+     "start_cell",
+     "HD-BoxCell",
+     1
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "write_text",
+     "One",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "start_cell",
+     "HD-RuleCell",
+     2
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "start_bold"
+    ],
+    [
+     "write_text",
+     "Two and three",
+     null,
+     false
+    ],
+    [
+     "end_bold"
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "end_row"
+    ],
+    [
+     "start_row"
+    ],
+    [
+     "start_cell",
+     "HD-SideCell",
+     1
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "start_cell",
+     "HD-PlainCell",
+     1
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "write_text",
+     "Second row",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "start_cell",
+     "HD-PlainCell",
+     1
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "end_row"
+    ],
+    [
+     "end_table"
+    ],
+    [
+     "start_table",
+     "second",
+     "HD-Wide"
+    ],
+    [
+     "start_row"
+    ],
+    [
+     "start_cell",
+     "HD-BoxCell",
+     3
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "write_text",
+     "Spanning three",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "start_cell",
+     "HD-BoxCell",
+     1
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "write_text",
+     "After the span",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "end_row"
+    ],
+    [
+     "start_row"
+    ],
+    [
+     "start_cell",
+     "HD-RuleCell",
+     1
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "write_text",
+     "x",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "start_cell",
+     "HD-RuleCell",
+     4
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "write_text",
+     "four",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "end_row"
+    ],
+    [
+     "end_table"
+    ]
+   ],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <table cellspacing=\"0\" width=\"100%\">\n      <tr>\n        <td class=\"HD-BoxCell\" colspan=\"1\" width=\"20%\">\n          <p class=\"HD-Cell\">One</p>\n        </td>\n        <td class=\"HD-RuleCell\" colspan=\"2\">\n          <p class=\"HD-Cell\"><strong>Two and three</strong></p>\n        </td>\n      </tr>\n      <tr>\n        <td class=\"HD-SideCell\" colspan=\"1\" width=\"20%\">\n        </td>\n        <td class=\"HD-PlainCell\" colspan=\"1\" width=\"30%\">\n          <p class=\"HD-Cell\">Second row</p>\n        </td>\n        <td class=\"HD-PlainCell\" colspan=\"1\" width=\"50%\">\n          <p class=\"HD-Cell\">&nbsp;</p>\n        </td>\n      </tr>\n    </table>\n    <table cellspacing=\"0\" width=\"80%\">\n      <tr>\n        <td class=\"HD-BoxCell\" colspan=\"3\">\n          <p class=\"HD-Cell\">Spanning three</p>\n        </td>\n        <td class=\"HD-BoxCell\" colspan=\"1\" width=\"25%\">\n          <p class=\"HD-Cell\">After the span</p>\n        </td>\n      </tr>\n      <tr>\n        <td class=\"HD-RuleCell\" colspan=\"1\" width=\"10%\">\n          <p class=\"HD-Cell\">x</p>\n        </td>\n        <td class=\"HD-RuleCell\" colspan=\"4\">\n          <p class=\"HD-Cell\">four</p>\n        </td>\n      </tr>\n    </table>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "table_headers",
+   "settings": {
+    "use_table_headers": true
+   },
+   "calls": [
+    [
+     "start_table",
+     "headed",
+     "HD-Table"
+    ],
+    [
+     "start_row"
+    ],
+    [
+     "start_cell",
+     "HD-BoxCell",
+     1
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "write_text",
+     "Name",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "start_cell",
+     "HD-BoxCell",
+     1
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "write_text",
+     "Value",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "end_row"
+    ],
+    [
+     "start_row"
+    ],
+    [
+     "start_cell",
+     "HD-PlainCell",
+     1
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "write_text",
+     "a",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "start_cell",
+     "HD-PlainCell",
+     1
+    ],
+    [
+     "start_paragraph",
+     "HD-Cell",
+     null
+    ],
+    [
+     "write_text",
+     "b",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "end_cell"
+    ],
+    [
+     "end_row"
+    ],
+    [
+     "end_table"
+    ]
+   ],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <table cellspacing=\"0\" width=\"100%\">\n      <tr>\n        <th class=\"HD-BoxCell\" colspan=\"1\" width=\"20%\">\n          <p class=\"HD-Cell\">Name</p>\n        </th>\n        <th class=\"HD-BoxCell\" colspan=\"1\" width=\"30%\">\n          <p class=\"HD-Cell\">Value</p>\n        </th>\n      </tr>\n      <tr>\n        <td class=\"HD-PlainCell\" colspan=\"1\" width=\"20%\">\n          <p class=\"HD-Cell\">a</p>\n        </td>\n        <td class=\"HD-PlainCell\" colspan=\"1\" width=\"30%\">\n          <p class=\"HD-Cell\">b</p>\n        </td>\n      </tr>\n    </table>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "markup",
+   "settings": {},
+   "calls": [
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_markup",
+     "bold italic underline strike sub sup",
+     [
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 0,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         0,
+         4
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 1,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         5,
+         11
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 2,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         12,
+         21
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 9,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         22,
+         28
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 10,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         29,
+         32
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 7,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         33,
+         36
+        ]
+       ],
+       "_class": "StyledTextTag"
+      }
+     ],
+     null
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_markup",
+     "face size colour highlight",
+     [
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 3,
+        "string": ""
+       },
+       "value": "Liberation O'Serif",
+       "ranges": [
+        [
+         0,
+         4
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 4,
+        "string": ""
+       },
+       "value": 14,
+       "ranges": [
+        [
+         5,
+         9
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 5,
+        "string": ""
+       },
+       "value": "#0f6a62",
+       "ranges": [
+        [
+         10,
+         16
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 6,
+        "string": ""
+       },
+       "value": "#ffff00",
+       "ranges": [
+        [
+         17,
+         26
+        ]
+       ],
+       "_class": "StyledTextTag"
+      }
+     ],
+     [
+      "Mark",
+      0,
+      1
+     ]
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_markup",
+     "overlapping <tags> & more",
+     [
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 0,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         0,
+         15
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 1,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         5,
+         20
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 2,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         12,
+         12
+        ],
+        [
+         21,
+         25
+        ]
+       ],
+       "_class": "StyledTextTag"
+      }
+     ],
+     null
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_markup",
+     "links: web, gramps, none",
+     [
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 8,
+        "string": ""
+       },
+       "value": "https://example.org/?a=1&b=<2>",
+       "ranges": [
+        [
+         7,
+         10
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 8,
+        "string": ""
+       },
+       "value": "gramps://Person/handle/abc123",
+       "ranges": [
+        [
+         12,
+         18
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 8,
+        "string": ""
+       },
+       "value": "",
+       "ranges": [
+        [
+         20,
+         24
+        ]
+       ],
+       "_class": "StyledTextTag"
+      }
+     ],
+     null
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_markup",
+     "too short",
+     [
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 0,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         4,
+         30
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 1,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         0,
+         2
+        ],
+        [
+         40,
+         50
+        ]
+       ],
+       "_class": "StyledTextTag"
+      }
+     ],
+     null
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_markup",
+     "Éléments ünïcode Ελληνικά 日本語",
+     [
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 0,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         0,
+         8
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 1,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         17,
+         25
+        ]
+       ],
+       "_class": "StyledTextTag"
+      },
+      {
+       "name": {
+        "_class": "StyledTextTagType",
+        "value": 2,
+        "string": ""
+       },
+       "value": true,
+       "ranges": [
+        [
+         26,
+         29
+        ]
+       ],
+       "_class": "StyledTextTag"
+      }
+     ],
+     null
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_markup",
+     "",
+     [],
+     null
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <p class=\"HD-Normal\"><strong>bold</strong> <em>italic</em> <span style=\"text-decoration:underline;\">underline</span> <s>strike</s> <sub>sub</sub> <sup>sup</sup>&nbsp;</p>\n    <p class=\"HD-Normal\"><span style=\"font-family:'Liberation O\\'Serif';\">face</span> <span style=\"font-size:14px;\">size</span> <span style=\"color:#0f6a62;\">colour</span> <span style=\"background-color:#ffff00;\">highlight</span></p>\n    <p class=\"HD-Normal\"><strong>overl</strong><em><strong>apping </strong></em><em><strong></strong></em><span style=\"text-decoration:underline;\"><em><strong>&lt;ta</strong></em></span><span style=\"text-decoration:underline;\"><em>gs&gt; &amp;</em></span><span style=\"text-decoration:underline;\"> </span><span style=\"text-decoration:underline;\"><span style=\"text-decoration:underline;\">more</span></span></p>\n    <p class=\"HD-Normal\">links: <a href=\"https://example.org/?a=1&amp;b=&lt;2&gt;\">web</a>, <span style=\"text-decoration:underline;\">gramps</span>, <a href=\"\">none</a></p>\n    <p class=\"HD-Normal\"><em>to</em>o <strong>short</strong></p>\n    <p class=\"HD-Normal\"><strong>Éléments</strong> ünïcode <em>Ελληνικά</em> <span style=\"text-decoration:underline;\">日本語</span></p>\n    <p class=\"HD-Normal\"></p>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "notes",
+   "settings": {},
+   "calls": [
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "A flowed note\nwith two lines",
+      "tags": []
+     },
+     0,
+     "HD-Note",
+     false,
+     false
+    ],
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "Para one\n\nPara two\n\n\n\nPara three\n",
+      "tags": []
+     },
+     0,
+     "HD-Note",
+     false,
+     false
+    ],
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "   Preformatted  note\n    with   spaces <here>\n\nend  ",
+      "tags": []
+     },
+     1,
+     "HD-Note",
+     false,
+     false
+    ],
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "  leading\n \n  x  y   z",
+      "tags": []
+     },
+     0,
+     "HD-Note",
+     false,
+     false
+    ],
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "Bold across\nlines and italic",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 0,
+         "string": ""
+        },
+        "value": true,
+        "ranges": [
+         [
+          0,
+          15
+         ]
+        ],
+        "_class": "StyledTextTag"
+       },
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 1,
+         "string": ""
+        },
+        "value": true,
+        "ranges": [
+         [
+          22,
+          28
+         ]
+        ],
+        "_class": "StyledTextTag"
+       },
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 2,
+         "string": ""
+        },
+        "value": true,
+        "ranges": [
+         [
+          5,
+          11
+         ]
+        ],
+        "_class": "StyledTextTag"
+       },
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 5,
+         "string": ""
+        },
+        "value": "#ff0000",
+        "ranges": [
+         [
+          0,
+          4
+         ]
+        ],
+        "_class": "StyledTextTag"
+       },
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 4,
+         "string": ""
+        },
+        "value": 12,
+        "ranges": [
+         [
+          17,
+          21
+         ]
+        ],
+        "_class": "StyledTextTag"
+       },
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 6,
+         "string": ""
+        },
+        "value": "#00ff00",
+        "ranges": [
+         [
+          22,
+          28
+         ]
+        ],
+        "_class": "StyledTextTag"
+       },
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 7,
+         "string": ""
+        },
+        "value": true,
+        "ranges": [
+         [
+          12,
+          13
+         ]
+        ],
+        "_class": "StyledTextTag"
+       },
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 8,
+         "string": ""
+        },
+        "value": "http://example.org/note",
+        "ranges": [
+         [
+          17,
+          21
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ]
+     },
+     0,
+     "HD-Note",
+     false,
+     false
+    ],
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "Tagged  pre\n  formatted",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 0,
+         "string": ""
+        },
+        "value": true,
+        "ranges": [
+         [
+          0,
+          6
+         ]
+        ],
+        "_class": "StyledTextTag"
+       },
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 1,
+         "string": ""
+        },
+        "value": true,
+        "ranges": [
+         [
+          14,
+          23
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ]
+     },
+     1,
+     "HD-Note",
+     false,
+     false
+    ],
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "<b>raw html</b> & http://example.org\nsecond line",
+      "tags": []
+     },
+     0,
+     "HD-Note",
+     true,
+     false
+    ],
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "<i>raw</i> with link http://example.org/x",
+      "tags": []
+     },
+     0,
+     "HD-Note",
+     true,
+     true
+    ],
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "Clickable https://example.org/n?a=1&b=2 in a note\nand mailto:x@example.org",
+      "tags": []
+     },
+     0,
+     "HD-Note",
+     false,
+     true
+    ],
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "",
+      "tags": []
+     },
+     0,
+     "HD-Note",
+     false,
+     false
+    ],
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "\n",
+      "tags": []
+     },
+     1,
+     "HD-Note",
+     false,
+     false
+    ],
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "Spécial: <>&\"' — Кириллица 中文 العربية",
+      "tags": []
+     },
+     0,
+     "HD-Note",
+     false,
+     false
+    ]
+   ],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\">A flowed note<br />with two lines</p>\n    </div>\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\">Para one</p>\n      <p class=\"HD-Note\">Para two</p>\n      <p class=\"HD-Note\">&nbsp;</p>\n      <p class=\"HD-Note\">&nbsp;</p>\n      <p class=\"HD-Note\">Para three</p>\n      <p class=\"HD-Note\">&nbsp;</p>\n    </div>\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\">&nbsp; &nbsp;Preformatted &nbsp;note<br />&nbsp; &nbsp; with &nbsp; spaces &lt;here&gt;</p>\n      <p class=\"HD-Note\">end &nbsp;</p>\n    </div>\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\">  leading<br /> <br />  x  y   z</p>\n    </div>\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\"><strong></strong><span style=\"color:#ff0000;\"><strong>Bold</strong></span><strong> </strong><span style=\"text-decoration:underline;\"><strong>across</strong></span><strong></strong><br /><strong></strong><sup><strong>l</strong></sup><strong>in</strong>es<span style=\"font-size:12px;\"></span><a href=\"http://example.org/note\"><span style=\"font-size:12px;\"> and</span></a><span style=\"font-size:12px;\"></span> <em></em><span style=\"background-color:#00ff00;\"><em>italic</em></span><em></em></p>\n    </div>\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\"><strong>Tagged</strong> &nbsp;pre<br />&nbsp; <em>formatted</em></p>\n    </div>\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\"><b>raw html</b> & http://example.org\nsecond line</p>\n    </div>\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\"><i>raw</i> with link <a href=\"http://example.org/x\">http://example.org/x</a></p>\n    </div>\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\">Clickable <a href=\"https://example.org/n?a=1&amp;b=2\">https://example.org/n?a=1&amp;b=2</a> in a note<br />and <a href=\"mailto:x@example.org\">mailto:x@example.org</a></p>\n    </div>\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\">&nbsp;</p>\n      <p class=\"HD-Note\">&nbsp;</p>\n    </div>\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\">&nbsp;</p>\n      <p class=\"HD-Note\">&nbsp;</p>\n      <p class=\"HD-Note\">&nbsp;</p>\n    </div>\n    <div id=\"grampsstylednote\">\n      <p class=\"HD-Note\">Spécial: &lt;&gt;&amp;\"' — Кириллица 中文 العربية</p>\n    </div>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "note_title",
+   "settings": {},
+   "calls": [
+    [
+     "write_styled_note",
+     {
+      "_class": "StyledText",
+      "string": "Title from a note\nsecond line",
+      "tags": [
+       {
+        "name": {
+         "_class": "StyledTextTagType",
+         "value": 0,
+         "string": ""
+        },
+        "value": true,
+        "ranges": [
+         [
+          0,
+          5
+         ]
+        ],
+        "_class": "StyledTextTag"
+       }
+      ]
+     },
+     0,
+     "HD-Title",
+     false,
+     false
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Body.",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n  <title><strong>Title</strong> from a notesecond line</title>\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <div id=\"grampsstylednote\">\n      <div id=\"header\">\n        <h1 class=\"HD-Title\" id=\"SiteTitle\"><strong>Title</strong> from a note<br />second line</h1>\n      </div>\n    </div>\n    <p class=\"HD-Normal\">Body.</p>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "media",
+   "settings": {},
+   "calls": [
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Images follow.",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "add_media",
+     "@DIR@/media/photo.png",
+     "center",
+     4.0,
+     3.0,
+     "",
+     null,
+     null
+    ],
+    [
+     "add_media",
+     "@DIR@/media/photo.png",
+     "single",
+     2.5,
+     5.08,
+     "Cap",
+     null,
+     null
+    ],
+    [
+     "add_media",
+     "@DIR@/media/photo.png",
+     "left",
+     3.0,
+     3.0,
+     "Alt",
+     null,
+     [
+      10,
+      20,
+      90,
+      80
+     ]
+    ],
+    [
+     "add_media",
+     "@DIR@/media/scan.jpg",
+     "right",
+     6.0,
+     2.0,
+     "",
+     "HD-Normal",
+     null
+    ],
+    [
+     "add_media",
+     "@DIR@/media/scan.jpg",
+     "right",
+     1.0,
+     1.0,
+     "R",
+     null,
+     [
+      0,
+      0,
+      50,
+      50
+     ]
+    ],
+    [
+     "add_media",
+     "@DIR@/media/missing.png",
+     "center",
+     4.0,
+     4.0,
+     "",
+     null,
+     null
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "add_media",
+     "@DIR@/media/scan.jpg",
+     "left",
+     2.0,
+     2.0,
+     "",
+     null,
+     null
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <p class=\"HD-Normal\">Images follow.</p>\n    <img alt=\"\" border=\"0\" src=\"@DIR@/report/isphoto.png\" />\n    <div>\n      <img alt=\"C<br />a<br />p\" border=\"0\" src=\"@DIR@/report/isphoto.png\" />\n      <p class=\"DDR-Caption\">\n      C<br />a<br />p\n      </p>\n    </div>\n    <div style=\"float: left; padding: 5px; margin: 0;\">\n      <img alt=\"A<br />l<br />t\" border=\"0\" src=\"@DIR@/report/is-10-20-90-80-photo.png\" />\n      <p class=\"DDR-Caption\">\n      A<br />l<br />t\n      </p>\n    </div>\n    <img align=\"right\" alt=\"\" border=\"0\" src=\"@DIR@/report/isscan.jpg\" />\n    <div style=\"float: right; padding: 5px; margin: 0;\">\n      <img alt=\"R\" border=\"0\" src=\"@DIR@/report/is-0-0-50-50-scan.jpg\" />\n      <p class=\"DDR-Caption\">\n      R\n      </p>\n    </div>\n    <p class=\"HD-Normal\"><img align=\"left\" alt=\"\" border=\"0\" src=\"@DIR@/report/isscan.jpg\" /></p>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css",
+    "is-0-0-50-50-scan.jpg",
+    "is-10-20-90-80-photo.png",
+    "isphoto.png",
+    "isscan.jpg"
+   ]
+  },
+  {
+   "name": "special_text",
+   "settings": {
+    "css": "Web_Basic-Ash.css"
+   },
+   "calls": [
+    [
+     "start_paragraph",
+     "HD-Title",
+     null
+    ],
+    [
+     "write_text",
+     "Généalogie — Ελληνικά, Русский, 日本語, العربية",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Tabs\tand\nnewlines, non-breaking space, emoji 🌳, <script>alert('x')</script> & &amp;",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "HD-Boxed",
+     "→"
+    ],
+    [
+     "write_text",
+     "Zażółć gęślą jaźń; Ærøskøbing; Œuvre; ß",
+     null,
+     true
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "file": "report.html",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n  <link href=\"report/grampshtml.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n  <title>Généalogie — Ελληνικά, Русский, 日本語, العربية</title>\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <div id=\"header\">\n      <h1 class=\"HD-Title\" id=\"SiteTitle\">Généalogie — Ελληνικά, Русский, 日本語, العربية</h1>\n    </div>\n    <p class=\"HD-Normal\">Tabs\tand\nnewlines, non-breaking space, emoji 🌳, &lt;script&gt;alert('x')&lt;/script&gt; &amp; &amp;amp;</p>\n    <p class=\"HD-Boxed\">→ Zażółć gęślą jaźń; Ærøskøbing; Œuvre; ß</p>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "no_extension",
+   "settings": {
+    "filename": "synthetic_report"
+   },
+   "calls": [
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Saved as .htm",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "file": "synthetic_report.htm",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"synthetic_report/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"synthetic_report/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <p class=\"HD-Normal\">Saved as .htm</p>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  },
+  {
+   "name": "css_path",
+   "settings": {
+    "css": "/some/where/custom.css",
+    "filename": "out.htm"
+   },
+   "calls": [
+    [
+     "start_paragraph",
+     "HD-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "With a css path",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "file": "out.htm",
+   "html": "<!DOCTYPE html>\n<html xml:lang=\"en-US\" lang=\"en-US\" xmlns=\"http://www.w3.org/1999/xhtml\">\n<head lang=\"en-US\">\n  <meta charset=\"utf-8\" />\n  <meta name=\"generator\" content=\"Gramps 6.0.8 http://gramps-project.org/\" />\n  <link href=\"out/favicon.ico\" rel=\"shortcut icon\" type=\"image/x-icon\" />\n  <link href=\"out/grampstextdoc.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n  <link href=\"out/grampshtml.css\" media=\"screen\" rel=\"stylesheet\" type=\"text/css\" />\n</head>\n<body>\n  <div id=\"grampstextdoc\">\n    <p class=\"HD-Normal\">With a css path</p>\n  </div>\n</body>\n</html>\n",
+   "textdoc_css": "#grampstextdoc .HD-BoxCell {\n\tpadding: 0.100cm 0.100cm 0.100cm 0.100cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-PlainCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-RuleCell {\n\tpadding: 0.250cm 0.250cm 0.250cm 0.250cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n}\n#grampstextdoc .HD-SideCell {\n\tpadding: 0.000cm 0.000cm 0.000cm 0.000cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n}\n#grampstextdoc .HD-Boxed {\n\tfont-size: 12pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:thin solid #000000; border-bottom:thin solid #000000;\n\tborder-left:thin solid #000000; border-right:thin solid #000000;\n\t\n}\n#grampstextdoc .HD-Cell {\n\tfont-size: 9pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Chapter {\n\tfont-size: 16pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.50cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}\n#grampstextdoc .HD-Heading2 {\n\tfont-size: 14pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; font-weight:bold; \n}\n#grampstextdoc .HD-Heading3 {\n\tfont-size: 13pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.20cm; margin-bottom: 0.10cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Heading5 {\n\tfont-size: 11pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Left {\n\tfont-size: 8pt;\n\ttext-align: left; text-indent: 0.33cm;\n\tmargin-right: 0.00cm; margin-left: 2.67cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:thin solid #000000; border-right:none;\n\t\n}\n#grampstextdoc .HD-Low {\n\tfont-size: 9pt;\n\ttext-align: right; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Normal {\n\tfont-size: 10pt;\n\ttext-align: justify; text-indent: -0.50cm;\n\tmargin-right: 0.25cm; margin-left: 1.00cm;\n\tmargin-top: 0.12cm; margin-bottom: 0.38cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\t\n}\n#grampstextdoc .HD-Note {\n\tfont-size: 10pt;\n\ttext-align: left; text-indent: 0.00cm;\n\tmargin-right: 1.50cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.00cm;\n\tborder-top:none; border-bottom:none;\n\tborder-left:none; border-right:none;\n\tfont-style:italic; \n}\n#grampstextdoc .HD-Title {\n\tfont-size: 18pt;\n\ttext-align: center; text-indent: 0.00cm;\n\tmargin-right: 0.00cm; margin-left: 0.00cm;\n\tmargin-top: 0.00cm; margin-bottom: 0.25cm;\n\tborder-top:none; border-bottom:thin solid #000000;\n\tborder-left:none; border-right:none;\n\tfont-weight:bold; \n}",
+   "files": [
+    "favicon.ico",
+    "grampstextdoc.css"
+   ]
+  }
+ ],
+ "html": {
+  "page": {
+   "str": "<!DOCTYPE html><html xml:lang=\"fr-FR\" lang=\"fr-FR\" xmlns=\"http://www.w3.org/1999/xhtml\"><head lang=\"fr-FR\"><title>A <page></title><meta charset=\"utf-8\" /></head><body><div class=\"main\" id=\"content\"><p>one</p>loose text</div></body></html>",
+   "lines": [
+    "<!DOCTYPE html>",
+    "<html xml:lang=\"fr-FR\" lang=\"fr-FR\" xmlns=\"http://www.w3.org/1999/xhtml\">",
+    "<head lang=\"fr-FR\">",
+    "  <title>A <page></title>",
+    "  <meta charset=\"utf-8\" />",
+    "</head>",
+    "<body>",
+    "  <div class=\"main\" id=\"content\">",
+    "    <p>one</p>",
+    "  loose text",
+    "  </div>",
+    "</body>",
+    "</html>"
+   ]
+  },
+  "xhtml_page": {
+   "str": "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"no\"?><!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\"\n\t\"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\"><html xml:lang=\"en-GB\" lang=\"en-GB\" xmlns=\"http://www.w3.org/1999/xhtml\"><head lang=\"en-GB\"><meta http-equiv=\"content-type\" content=\"text/html;charset=utf-8\" /><meta http-equiv=\"Content-Style-Type\" content=\"text/css\" /></head><div class=\"body\"><br /></div></html>",
+   "lines": [
+    "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"no\"?>",
+    "<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\"\n\t\"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">",
+    "<html xml:lang=\"en-GB\" lang=\"en-GB\" xmlns=\"http://www.w3.org/1999/xhtml\">",
+    "<head lang=\"en-GB\">",
+    "\t<meta http-equiv=\"content-type\" content=\"text/html;charset=utf-8\" />",
+    "\t<meta http-equiv=\"Content-Style-Type\" content=\"text/css\" />",
+    "</head>",
+    "<div class=\"body\">",
+    "\t<br />",
+    "</div>",
+    "</html>"
+   ]
+  },
+  "sorted_attributes": {
+   "str": "<td data-x=\"1\" class=\"X\" colspan=\"1\" width=\"20%\">cell</td>",
+   "lines": [
+    "\t<td data-x=\"1\" class=\"X\" colspan=\"1\" width=\"20%\">cell</td>"
+   ],
+   "tag": "td",
+   "attr": "data-x=\"1\" class=\"X\" colspan=\"1\" width=\"20%\""
+  },
+  "preformatted": {
+   "str": "<pre class=\"raw\">body",
+   "lines": [
+    "<pre class=\"raw\">",
+    "body"
+   ],
+   "tag": "pre",
+   "attr": "class=\"raw\""
+  },
+  "self_closing_attr_set": {
+   "str": "<img src=\"b.jpg\"/>",
+   "attr": "src=\"b.jpg\"",
+   "tag": "img"
+  },
+  "tag_attr_inside": {
+   "str": "<em>yz</em>",
+   "inside": [
+    "y",
+    "z"
+   ],
+   "flat": [
+    "<em>",
+    "y",
+    "z",
+    "</em>"
+   ]
+  },
+  "replace_remove": {
+   "str": "<div>replaced<hr /><a href=\"#x\">link</a></div>",
+   "lines": [
+    "<div>",
+    "replaced",
+    "\t<hr />",
+    "\t<a href=\"#x\">link</a>",
+    "</div>"
+   ],
+   "deleted_inside": "<ul></ul>"
+  },
+  "doctype": "<!DOCTYPE HTML>",
+  "doctype_args": "<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\">",
+  "xmldecl": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>",
+  "php": "<?php session_start(); ?><html lang=\"en\"></html>"
+ },
+ "process_spaces": [
+  [
+   "",
+   0,
+   [
+    "",
+    0
+   ]
+  ],
+  [
+   "",
+   1,
+   [
+    "",
+    0
+   ]
+  ],
+  [
+   "plain",
+   0,
+   [
+    "plain",
+    5
+   ]
+  ],
+  [
+   "plain",
+   1,
+   [
+    "plain",
+    5
+   ]
+  ],
+  [
+   "  two leading",
+   0,
+   [
+    "  two leading",
+    13
+   ]
+  ],
+  [
+   "  two leading",
+   1,
+   [
+    "&nbsp; two leading",
+    10
+   ]
+  ],
+  [
+   "a  b   c    d",
+   0,
+   [
+    "a  b   c    d",
+    13
+   ]
+  ],
+  [
+   "a  b   c    d",
+   1,
+   [
+    "a &nbsp;b &nbsp; c &nbsp; &nbsp;d",
+    4
+   ]
+  ],
+  [
+   "trailing  ",
+   0,
+   [
+    "trailing  ",
+    10
+   ]
+  ],
+  [
+   "trailing  ",
+   1,
+   [
+    "trailing &nbsp;",
+    8
+   ]
+  ],
+  [
+   " <b>  x</b>  y ",
+   0,
+   [
+    " <b>  x</b>  y ",
+    8
+   ]
+  ],
+  [
+   " <b>  x</b>  y ",
+   1,
+   [
+    "&nbsp;<b>&nbsp; x</b> &nbsp;y",
+    2
+   ]
+  ],
+  [
+   "<a  href='x'> z",
+   0,
+   [
+    "<a  href='x'> z",
+    2
+   ]
+  ],
+  [
+   "<a  href='x'> z",
+   1,
+   [
+    "<a  href='x'>&nbsp;z",
+    1
+   ]
+  ],
+  [
+   "   ",
+   0,
+   [
+    "   ",
+    3
+   ]
+  ],
+  [
+   "   ",
+   1,
+   [
+    "&nbsp; &nbsp;",
+    0
+   ]
+  ],
+  [
+   "a <b> c",
+   0,
+   [
+    "a <b> c",
+    4
+   ]
+  ],
+  [
+   "a <b> c",
+   1,
+   [
+    "a <b> c",
+    2
+   ]
+  ],
+  [
+   "x &nbsp; y",
+   0,
+   [
+    "x &nbsp; y",
+    10
+   ]
+  ],
+  [
+   "x &nbsp; y",
+   1,
+   [
+    "x &nbsp; y",
+    8
+   ]
+  ],
+  [
+   "é  ü",
+   0,
+   [
+    "é  ü",
+    4
+   ]
+  ],
+  [
+   "é  ü",
+   1,
+   [
+    "é &nbsp;ü",
+    2
+   ]
+  ]
+ ],
+ "markup": [
+  {
+   "text": "bold & <b>",
+   "tags": [
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 0,
+      "string": ""
+     },
+     "value": true,
+     "ranges": [
+      [
+       0,
+       4
+      ]
+     ],
+     "_class": "StyledTextTag"
+    }
+   ],
+   "split": "",
+   "escape": true,
+   "html": "<strong>bold</strong> &amp; &lt;b&gt;",
+   "plain": "bold & <b>"
+  },
+  {
+   "text": "bold & <b>",
+   "tags": [
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 0,
+      "string": ""
+     },
+     "value": true,
+     "ranges": [
+      [
+       0,
+       4
+      ]
+     ],
+     "_class": "StyledTextTag"
+    }
+   ],
+   "split": "",
+   "escape": false,
+   "html": "<strong>bold</strong> & <b>",
+   "plain": "bold & <b>"
+  },
+  {
+   "text": "line one\nline two\nthree",
+   "tags": [
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 0,
+      "string": ""
+     },
+     "value": true,
+     "ranges": [
+      [
+       5,
+       14
+      ]
+     ],
+     "_class": "StyledTextTag"
+    },
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 1,
+      "string": ""
+     },
+     "value": true,
+     "ranges": [
+      [
+       0,
+       23
+      ]
+     ],
+     "_class": "StyledTextTag"
+    }
+   ],
+   "split": "\n",
+   "escape": true,
+   "html": "<em>line </em><strong><em>one</em></strong>\n<strong><em>line </em></strong><em>two</em>\n<em>three</em>",
+   "plain": "line one\nline two\nthree"
+  },
+  {
+   "text": "a\nb",
+   "tags": [
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 2,
+      "string": ""
+     },
+     "value": true,
+     "ranges": [
+      [
+       0,
+       3
+      ]
+     ],
+     "_class": "StyledTextTag"
+    }
+   ],
+   "split": "\n",
+   "escape": true,
+   "html": "<span style=\"text-decoration:underline;\">a</span>\n<span style=\"text-decoration:underline;\">b</span>",
+   "plain": "a\nb"
+  },
+  {
+   "text": "abc",
+   "tags": [
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 0,
+      "string": ""
+     },
+     "value": true,
+     "ranges": [
+      [
+       1,
+       2
+      ]
+     ],
+     "_class": "StyledTextTag"
+    },
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 0,
+      "string": ""
+     },
+     "value": true,
+     "ranges": [
+      [
+       0,
+       3
+      ]
+     ],
+     "_class": "StyledTextTag"
+    }
+   ],
+   "split": "",
+   "escape": true,
+   "html": "<strong>a</strong><strong><strong>b</strong></strong>c",
+   "plain": "abc"
+  },
+  {
+   "text": "face",
+   "tags": [
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 3,
+      "string": ""
+     },
+     "value": null,
+     "ranges": [
+      [
+       0,
+       4
+      ]
+     ],
+     "_class": "StyledTextTag"
+    },
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 5,
+      "string": ""
+     },
+     "value": "red",
+     "ranges": [
+      [
+       0,
+       2
+      ]
+     ],
+     "_class": "StyledTextTag"
+    }
+   ],
+   "split": "",
+   "escape": true,
+   "html": "<span style=\"font-family:'';\"></span><span style=\"color:red;\"><span style=\"font-family:'';\">fa</span></span><span style=\"font-family:'';\">ce</span>",
+   "plain": "face"
+  },
+  {
+   "text": "long tag",
+   "tags": [
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 0,
+      "string": ""
+     },
+     "value": true,
+     "ranges": [
+      [
+       2,
+       99
+      ]
+     ],
+     "_class": "StyledTextTag"
+    }
+   ],
+   "split": "x",
+   "escape": true,
+   "html": "lo<strong>ng tag</strong>",
+   "plain": "long tag"
+  },
+  {
+   "text": "long tag\nsplit",
+   "tags": [
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 1,
+      "string": ""
+     },
+     "value": true,
+     "ranges": [
+      [
+       2,
+       99
+      ]
+     ],
+     "_class": "StyledTextTag"
+    }
+   ],
+   "split": "\n",
+   "escape": true,
+   "html": "lo<em>ng tag</em>\n<em>split</em>",
+   "plain": "long tag\nsplit"
+  },
+  {
+   "text": "link",
+   "tags": [
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 8,
+      "string": ""
+     },
+     "value": "gramps://Family/gramps_id/F0001",
+     "ranges": [
+      [
+       0,
+       4
+      ]
+     ],
+     "_class": "StyledTextTag"
+    }
+   ],
+   "split": "",
+   "escape": true,
+   "html": "<span style=\"text-decoration:underline;\">link</span>",
+   "plain": "link"
+  },
+  {
+   "text": "",
+   "tags": [
+    {
+     "name": {
+      "_class": "StyledTextTagType",
+      "value": 0,
+      "string": ""
+     },
+     "value": true,
+     "ranges": [
+      [
+       0,
+       0
+      ]
+     ],
+     "_class": "StyledTextTag"
+    }
+   ],
+   "split": "",
+   "escape": true,
+   "html": "<strong></strong>",
+   "plain": ""
+  }
+ ]
+}

@@ -1,0 +1,140 @@
+/*
+ * Saga's style sheet for text reports in HTML.
+ *
+ * Written beside the report as grampshtml.css, the name Gramps gives the style sheet chosen with the `css` option, so that the report's link to it resolves.
+ * The report's own styles (font sizes, alignments, margins, borders of its paragraph and cell styles) are in grampstextdoc.css, linked before this file.
+ */
+
+:root {
+	--saga-fir: #0f6a62;
+	--saga-ink: #1d2521;
+	--saga-muted: #6b7570;
+	--saga-rule: #dfe3de;
+	--saga-paper: #ffffff;
+	--saga-wash: #f5f7f4;
+}
+
+html {
+	background: var(--saga-wash);
+}
+
+body {
+	margin: 0;
+	padding: 2.5rem 1.5rem 4rem;
+	color: var(--saga-ink);
+	font-family: Inter, "Helvetica Neue", Arial, sans-serif;
+	font-size: 16px;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+}
+
+#grampstextdoc {
+	max-width: 46rem;
+	margin: 0 auto;
+	padding: 2.5rem 3rem;
+	background: var(--saga-paper);
+	border: 1px solid var(--saga-rule);
+	border-radius: 10px;
+}
+
+#grampstextdoc p {
+	margin: 0 0 0.75em;
+}
+
+#grampstextdoc h1,
+#grampstextdoc h2,
+#grampstextdoc h3,
+#grampstextdoc h4,
+#grampstextdoc h5,
+#grampstextdoc h6,
+#grampsheading {
+	color: var(--saga-fir);
+	font-family: Poppins, Inter, sans-serif;
+	font-weight: 600;
+	line-height: 1.3;
+	margin: 1.6em 0 0.6em;
+}
+
+#header {
+	margin-bottom: 2rem;
+	padding-bottom: 1rem;
+	border-bottom: 2px solid var(--saga-fir);
+}
+
+#header #SiteTitle {
+	margin: 0;
+	letter-spacing: -0.01em;
+}
+
+#grampsheading {
+	margin: 1.2em 0 0.4em;
+}
+
+#grampsstylednote {
+	margin: 0.5em 0 1em;
+}
+
+#grampstextdoc a {
+	color: var(--saga-fir);
+	text-decoration: underline;
+	text-decoration-color: var(--saga-rule);
+	text-underline-offset: 2px;
+}
+
+#grampstextdoc a:hover {
+	text-decoration-color: var(--saga-fir);
+}
+
+#grampstextdoc table {
+	border-collapse: collapse;
+	margin: 1em 0 1.5em;
+}
+
+#grampstextdoc th,
+#grampstextdoc td {
+	vertical-align: top;
+	text-align: left;
+	border-bottom: 1px solid var(--saga-rule);
+	padding: 0.4em 0.6em;
+}
+
+#grampstextdoc th {
+	color: var(--saga-muted);
+	font-weight: 600;
+}
+
+#grampstextdoc td p,
+#grampstextdoc th p {
+	margin: 0;
+}
+
+#grampstextdoc img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 6px;
+}
+
+.DDR-Caption {
+	color: var(--saga-muted);
+	font-size: 0.875em;
+	margin-top: 0.3em;
+}
+
+sup {
+	color: var(--saga-muted);
+	font-size: 0.75em;
+}
+
+@media print {
+	html {
+		background: none;
+	}
+	body {
+		padding: 0;
+	}
+	#grampstextdoc {
+		max-width: none;
+		padding: 0;
+		border: 0;
+	}
+}

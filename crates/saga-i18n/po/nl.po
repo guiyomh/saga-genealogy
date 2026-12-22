@@ -8689,6 +8689,19 @@ msgstr ""
 "Optie '%(opt_name)s' is aanwezig in %(file)s\n"
 " maar is niet bekend bij de module. Genegeerd…"
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "Sluit eerst het bestand"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "Geen bestandsnaam opgegeven"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "Bestand %s is al geopend, sluit het eerst."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -11072,6 +11085,14 @@ msgstr "Databaseversie"
 msgid "Database module location"
 msgstr "Locatie databasemodule"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "Tekens per regel"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "Het aantal tekens per regel"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "Platte tekst"
@@ -11152,6 +11173,31 @@ msgstr "SVG-document"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "Genereert documenten in de indeling Scalable Vector Graphics (.svg)."
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "Mogelijke bestemmingsfout"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"Het lijkt erop dat u uw doelmap heeft ingesteld op een map die wordt "
+"gebruikt voor gegevensopslag. Dit kan problemen opleveren met "
+"bestandsbeheer. Het wordt aanbevolen om een andere directory te gebruiken om "
+"uw gegenereerde webpagina's op te slaan."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "Kan geen jpeg-versie van afbeelding %(name)s maken"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818
