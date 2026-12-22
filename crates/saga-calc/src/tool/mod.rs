@@ -6,6 +6,7 @@ pub mod check;
 pub mod finddupes;
 pub mod findloop;
 pub mod mergecitations;
+pub mod normalizesources;
 pub mod rebuild;
 pub mod rebuildgenderstat;
 pub mod rebuildrefmap;

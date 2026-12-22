@@ -1,0 +1,354 @@
+//! The "Normalise sources" tool, a Saga addition (`saga_calc::tool::normalizesources`), on synthetic links and a synthetic tree.
+
+use saga_calc::tool::normalizesources::{
+    RegisterKind, TRANSACTION, Wording, apply, build_plan, find_urls, parse_link,
+};
+use saga_db::generic::DbGeneric;
+use saga_model::citation::Citation;
+use saga_model::citationbase::CitationBase;
+use saga_model::grampstype::GrampsType;
+use saga_model::note::Note;
+use saga_model::notetype::NoteType;
+use saga_model::person::Person;
+use saga_model::repo::Repository;
+use saga_model::repotype::RepositoryType;
+use saga_model::src::Source;
+use saga_model::styledtexttagtype::{StyleValue, StyledTextTagType};
+
+const ARK_A: &str =
+    "https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13";
+const ARK_A2: &str =
+    "https://recherche.archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/27";
+const ARK_B: &str = "https://archives-numerisees.loire-atlantique.fr/v2/ark:/42067/g0000000000000000000000000000000b/00000000000000000000000000000000/14/YWQ0NF8yODM3XzA0NTMuanBn";
+const TREE: &str = "https://gw.geneanet.org/someuser?n=martin&p=jean+louis&oc=0";
+const UNKNOWN: &str = "https://example.org/record/12";
+
+fn view(link: &str) -> (String, String, Option<u64>, RegisterKind) {
+    let link = parse_link(link).expect("recognised");
+    (
+        link.site.key.to_owned(),
+        link.register,
+        link.view,
+        link.kind,
+    )
+}
+
+#[test]
+fn parse_link_reads_ark_permalinks_by_their_authority() {
+    assert_eq!(
+        view(ARK_A),
+        (
+            "ad56".into(),
+            "ark:/15049/vta0000000000a1".into(),
+            Some(13),
+            RegisterKind::Ark
+        )
+    );
+    // Another host of the same authority is the same register.
+    assert_eq!(view(ARK_A2).1, "ark:/15049/vta0000000000a1");
+    assert_eq!(view(ARK_A2).2, Some(27));
+    // The image name at the end gives the view.
+    assert_eq!(
+        view(ARK_B),
+        (
+            "ad44".into(),
+            "ark:/42067/g0000000000000000000000000000000b".into(),
+            Some(453),
+            RegisterKind::Ark
+        )
+    );
+    assert_eq!(
+        view("https://www.archivesdepartementales76.net/ark:/50278/c0000/dao/0/11").2,
+        Some(11)
+    );
+    assert_eq!(
+        view("https://ressources.archives.oise.fr/v2/ark:/44803/c0000/88").2,
+        Some(88)
+    );
+    assert_eq!(
+        view("https://etatcivil-archives.vendee.fr/ark:/22574/s0000/5e03").2,
+        None
+    );
+    // An unknown authority is not guessed.
+    assert!(parse_link("https://archives.example.fr/ark:/99999/x/daogrp/0/1").is_none());
+}
+
+#[test]
+fn parse_link_reads_the_other_sites() {
+    assert_eq!(
+        view("https://www.archinoe.fr/v2/ad44/visualiseur/registre.html?id=440000001"),
+        (
+            "ad44".into(),
+            "ad44:registre:440000001".into(),
+            None,
+            RegisterKind::Register
+        )
+    );
+    assert_eq!(
+        view("https://www.geneanet.org/registres/view/1000001/146?current=1"),
+        (
+            "geneanet".into(),
+            "geneanet:registres/1000001".into(),
+            Some(146),
+            RegisterKind::Register
+        )
+    );
+    assert_eq!(
+        view("https://agatha.arch.be/data/images/513/513_9999_999_1000001_000/0_0099"),
+        (
+            "agatha".into(),
+            "agatha:513_9999_999_1000001_000".into(),
+            Some(99),
+            RegisterKind::Register
+        )
+    );
+    let tree = parse_link(TREE).unwrap();
+    assert_eq!(tree.register, "geneanet:someuser");
+    assert_eq!(tree.kind, RegisterKind::Tree);
+    assert_eq!(tree.person.as_deref(), Some("jean louis martin"));
+    assert!(parse_link(UNKNOWN).is_none());
+}
+
+#[test]
+fn find_urls_leaves_out_the_surrounding_punctuation() {
+    let text = format!("Jean Martin someuser ({TREE}) ; see {ARK_A}.");
+    let urls: Vec<&str> = find_urls(&text)
+        .into_iter()
+        .map(|(a, e)| &text[a..e])
+        .collect();
+    assert_eq!(urls, vec![TREE, ARK_A]);
+}
+
+/// A source with this title, cited once by a new person.
+fn cited_source(db: &mut DbGeneric, title: &str) -> (String, String) {
+    let mut trans = db.transaction_begin("setup", false);
+    let mut source = Source::new();
+    source.title = title.to_owned();
+    let source_handle = db.add_source(&mut source, &mut trans, true).unwrap();
+    let mut citation = Citation::new();
+    citation.source_handle = Some(source_handle.clone());
+    let citation_handle = db.add_citation(&mut citation, &mut trans, true).unwrap();
+    let mut person = Person::new();
+    person.add_citation(citation_handle.clone());
+    let person_handle = db.add_person(&mut person, &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+    (citation_handle, person_handle)
+}
+
+fn tree() -> DbGeneric {
+    let mut db = DbGeneric::new();
+    cited_source(&mut db, ARK_A);
+    cited_source(&mut db, ARK_A2);
+    cited_source(&mut db, &format!("Jean Martin someuser ({TREE}) ; {ARK_B}"));
+    cited_source(&mut db, UNKNOWN);
+    cited_source(&mut db, "Parish register, no link");
+    db
+}
+
+#[test]
+fn build_plan_groups_the_links_by_register() {
+    let db = tree();
+    let plan = build_plan(&db, Wording::default()).unwrap();
+    let tree = plan.tree();
+    let keys: Vec<&str> = tree.iter().map(|r| r.site.key).collect();
+    assert_eq!(keys, vec!["ad44", "ad56", "geneanet"]);
+    let ad56 = &tree[1];
+    assert_eq!(ad56.registers.len(), 1);
+    assert_eq!(ad56.registers[0].citations.len(), 2);
+    assert_eq!(ad56.registers[0].citations[0].page, "view 13");
+    assert_eq!(ad56.registers[0].citations[1].page, "view 27");
+    let geneanet = &tree[2].registers[0];
+    assert_eq!(geneanet.title, "Geneanet, tree of someuser");
+    assert_eq!(geneanet.citations[0].page, "jean louis martin");
+    assert_eq!(
+        geneanet.citations[0].note_text,
+        format!("Jean Martin someuser\n{TREE}")
+    );
+    assert!(!geneanet.citations[0].copy);
+    assert!(tree[0].registers[0].citations[0].copy);
+    let summary = plan.summary();
+    assert_eq!(summary.repositories_new, 3);
+    assert_eq!(summary.sources_new, 3);
+    assert_eq!(summary.citations_moved, 3);
+    assert_eq!(summary.citations_new, 1);
+    assert_eq!(summary.sources_removed, 3);
+    assert_eq!(summary.unrecognised, 1);
+    assert_eq!(plan.unrecognised[0].url, UNKNOWN);
+}
+
+#[test]
+fn build_plan_writes_nothing() {
+    let db = tree();
+    let before = (db.get_number_of_sources(), db.get_number_of_citations());
+    build_plan(&db, Wording::default()).unwrap();
+    assert_eq!(
+        (db.get_number_of_sources(), db.get_number_of_citations()),
+        before
+    );
+    assert_eq!(db.get_number_of_repositories(), 0);
+}
+
+#[test]
+fn apply_writes_the_plan() {
+    let mut db = DbGeneric::new();
+    let (citation, person) =
+        cited_source(&mut db, &format!("Jean Martin someuser ({TREE}) ; {ARK_B}"));
+    let plan = build_plan(&db, Wording::default()).unwrap();
+    let applied = apply(&mut db, &plan, TRANSACTION).unwrap();
+    assert_eq!(applied.repositories, 2);
+    assert_eq!(applied.sources, 2);
+    assert_eq!(applied.citations_moved, 1);
+    assert_eq!(applied.citations_new, 1);
+    assert_eq!(applied.sources_removed, 1);
+
+    let repos: Vec<Repository> = db
+        .iter_objects::<Repository>()
+        .map(Result::unwrap)
+        .collect();
+    let geneanet = repos.iter().find(|r| r.name == "Geneanet").unwrap();
+    assert_eq!(geneanet.r#type.value(), RepositoryType::WEBSITE);
+    assert_eq!(geneanet.urls[0].path, "https://www.geneanet.org/");
+
+    // The citation moved: its source is the tree's register, its page the person, its note the link.
+    let moved = db.get_citation_from_handle(&citation).unwrap();
+    let source = db
+        .get_source_from_handle(moved.source_handle.as_ref().unwrap())
+        .unwrap();
+    assert_eq!(source.title, "Geneanet, tree of someuser");
+    assert_eq!(source.attribute_list[0].r#type.xml_str(), "Register");
+    assert_eq!(source.attribute_list[0].value, "geneanet:someuser");
+    assert_eq!(
+        source.reporef_list[0].r#ref.as_ref(),
+        geneanet.handle.as_ref()
+    );
+    assert_eq!(moved.page, "jean louis martin");
+    let note: Note = db.get_note_from_handle(&moved.note_list[0]).unwrap();
+    assert_eq!(note.r#type.value(), NoteType::CITATION);
+    assert_eq!(note.text.string, format!("Jean Martin someuser\n{TREE}"));
+    let tag = &note.text.tags[0];
+    assert_eq!(tag.name.value(), StyledTextTagType::LINK);
+    assert_eq!(tag.value, Some(StyleValue::Str(TREE.to_owned())));
+    let start = "Jean Martin someuser\n".chars().count() as i64;
+    assert_eq!(
+        tag.ranges,
+        vec![(start, start + TREE.chars().count() as i64)]
+    );
+
+    // The copy for the second link is cited beside the original.
+    let person = db.get_person_from_handle(&person).unwrap();
+    assert_eq!(person.citation_list.len(), 2);
+    assert_eq!(person.citation_list[0], citation);
+    let copy = db
+        .get_citation_from_handle(&person.citation_list[1])
+        .unwrap();
+    assert_eq!(copy.page, "view 453");
+    let ark = db
+        .get_source_from_handle(copy.source_handle.as_ref().unwrap())
+        .unwrap();
+    assert_eq!(ark.attribute_list[0].r#type.xml_str(), "ARK");
+    assert_eq!(
+        ark.attribute_list[0].value,
+        "ark:/42067/g0000000000000000000000000000000b"
+    );
+
+    // The original source is gone, and a second run finds nothing to do.
+    assert_eq!(db.get_number_of_sources(), 2);
+    assert!(
+        build_plan(&db, Wording::default())
+            .unwrap()
+            .moves
+            .is_empty()
+    );
+}
+
+#[test]
+fn apply_reuses_the_registers_already_there() {
+    let mut db = DbGeneric::new();
+    cited_source(&mut db, ARK_A);
+    let plan = build_plan(&db, Wording::default()).unwrap();
+    apply(&mut db, &plan, TRANSACTION).unwrap();
+    cited_source(&mut db, ARK_A2);
+    let plan = build_plan(&db, Wording::default()).unwrap();
+    let summary = plan.summary();
+    assert_eq!(
+        (summary.repositories_reused, summary.sources_reused),
+        (1, 1)
+    );
+    assert_eq!((summary.repositories_new, summary.sources_new), (0, 0));
+    apply(&mut db, &plan, TRANSACTION).unwrap();
+    assert_eq!(db.get_number_of_repositories(), 1);
+    assert_eq!(db.get_number_of_sources(), 1);
+}
+
+#[test]
+fn apply_is_one_undoable_transaction() {
+    let mut db = tree();
+    let sorted = |db: &DbGeneric| {
+        let mut all: Vec<Source> = db.iter_objects::<Source>().map(Result::unwrap).collect();
+        all.sort_by(|a, b| a.gramps_id.cmp(&b.gramps_id));
+        all
+    };
+    let before = sorted(&db);
+    let plan = build_plan(&db, Wording::default()).unwrap();
+    apply(&mut db, &plan, TRANSACTION).unwrap();
+    assert!(db.undo().unwrap());
+    assert_eq!(sorted(&db), before);
+    assert_eq!(db.get_number_of_repositories(), 0);
+    assert_eq!(db.get_number_of_notes(), 0);
+}
+
+#[test]
+fn a_source_with_more_than_its_links_is_kept() {
+    let mut db = DbGeneric::new();
+    cited_source(&mut db, ARK_A);
+    let mut trans = db.transaction_begin("setup", false);
+    let mut source = db.iter_objects::<Source>().next().unwrap().unwrap();
+    source.author = "Someone".to_owned();
+    db.commit_source(&mut source, &mut trans, None);
+    db.transaction_commit(&mut trans).unwrap();
+    let plan = build_plan(&db, Wording::default()).unwrap();
+    assert_eq!(
+        plan.moves[0].kept_because.as_deref(),
+        Some("author or publication")
+    );
+    apply(&mut db, &plan, TRANSACTION).unwrap();
+    assert_eq!(db.get_number_of_sources(), 2);
+}
+
+#[test]
+fn without_leaves_the_excluded_sources_alone() {
+    let db = tree();
+    let plan = build_plan(&db, Wording::default()).unwrap();
+    let less = plan.without(&["ark:/42067/g0000000000000000000000000000000b".to_owned()]);
+    // The source with the Geneanet link and that register is left out entirely.
+    let keys: Vec<&str> = less.tree().iter().map(|r| r.site.key).collect();
+    assert_eq!(keys, vec!["ad56"]);
+    let less = plan.without(&["ad56".to_owned()]);
+    assert_eq!(less.summary().sources_removed, 1);
+    let mut db = db;
+    apply(&mut db, &less, TRANSACTION).unwrap();
+    let titles: Vec<String> = db
+        .iter_objects::<Source>()
+        .map(|s| s.unwrap().title)
+        .collect();
+    assert!(titles.contains(&ARK_A.to_owned()));
+    assert!(titles.contains(&ARK_A2.to_owned()));
+}
+
+#[test]
+fn the_wording_is_the_users() {
+    let mut db = DbGeneric::new();
+    cited_source(&mut db, ARK_A);
+    let wording = Wording {
+        view: "vue {n}".to_owned(),
+        register_title: "{repository}, registre {key}".to_owned(),
+        tree_title: "Geneanet, arbre de {user}".to_owned(),
+    };
+    let plan = build_plan(&db, wording).unwrap();
+    let register = &plan.tree()[0].registers[0];
+    assert_eq!(
+        register.title,
+        "Archives départementales du Morbihan, registre ark:/15049/vta0000000000a1"
+    );
+    assert_eq!(register.citations[0].page, "vue 13");
+}

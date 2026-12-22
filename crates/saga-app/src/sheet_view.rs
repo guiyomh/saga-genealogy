@@ -232,6 +232,26 @@ pub(crate) fn citations_line(id: SharedString, citations: &[CitationLine]) -> im
         )
 }
 
+/// "Open the record ↗": one link per web address of a citation's notes, opened in the browser.
+pub(crate) fn record_links(id: SharedString, links: &[String]) -> Vec<AnyElement> {
+    links
+        .iter()
+        .enumerate()
+        .map(|(i, url)| {
+            let url = url.clone();
+            div()
+                .id(SharedString::from(format!("{id}-{i}")))
+                .flex_none()
+                .text_color(rgb(theme::ACCENT))
+                .cursor_pointer()
+                .hover(|d| d.underline())
+                .on_click(move |_, _, cx: &mut App| cx.open_url(&url))
+                .child(tr("Open the record ↗"))
+                .into_any_element()
+        })
+        .collect()
+}
+
 /// The byte ranges of the web addresses (http and https) of a text, without the punctuation that ends a sentence.
 pub fn url_ranges(text: &str) -> Vec<std::ops::Range<usize>> {
     let mut ranges = Vec::new();
@@ -460,6 +480,10 @@ fn civil_card(
                     SharedString::from(format!("{key}-source{k}")),
                     format!("{} {}", tr("Source:"), citation.text),
                 )))
+                .children(record_links(
+                    SharedString::from(format!("{key}-record{k}")),
+                    &citation.links,
+                ))
                 .child(div().mt(px(2.)).child(confidence_bars(
                     SharedString::from(format!("{key}-conf{k}")),
                     Some(citation.confidence),

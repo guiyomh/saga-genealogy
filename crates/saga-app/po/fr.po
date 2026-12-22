@@ -2735,3 +2735,99 @@ msgstr "{n} médias"
 
 msgid "{n} sources"
 msgstr "{n} sources"
+
+msgid "Normalise sources from web links"
+msgstr "Normaliser les sources à partir des liens web"
+
+msgid "Turns the web links in the titles of the sources into repositories, one source per register and citations whose note opens the record in one click."
+msgstr "Transforme les liens web des titres des sources en dépôts, une source par registre et des citations dont la note ouvre l'acte en un clic."
+
+msgid "view {n}"
+msgstr "vue {n}"
+
+msgid "{repository}, register {key}"
+msgstr "{repository}, registre {key}"
+
+msgid "Geneanet, tree of {user}"
+msgstr "Geneanet, arbre de {user}"
+
+msgid "Looking for web links in the sources"
+msgstr "Recherche des liens web dans les sources"
+
+msgid "Normalise sources"
+msgstr "Normaliser les sources"
+
+msgid "%(repositories)d repositories and %(sources)d sources created, %(moved)d citations moved, %(copies)d citations created, %(removed)d sources removed. Edit > Undo takes it all back."
+msgstr "%(repositories)d dépôts et %(sources)d sources créés, %(moved)d citations déplacées, %(copies)d citations créées, %(removed)d sources supprimées. Édition > Annuler défait le tout."
+
+msgid "Sources normalised"
+msgstr "Sources normalisées"
+
+msgid "Nothing is written until you apply: the preview shows every repository, source and citation the run creates, changes or removes."
+msgstr "Rien n'est écrit avant d'appliquer : l'aperçu montre chaque dépôt, source et citation que l'outil crée, modifie ou supprime."
+
+msgid "Repositories"
+msgstr "Dépôts"
+
+msgid "Register sources"
+msgstr "Sources-registres"
+
+msgid "%(new)d new, %(reused)d reused"
+msgstr "%(new)d nouveaux, %(reused)d réutilisés"
+
+msgid "Citations"
+msgstr "Citations"
+
+msgid "%(moved)d moved, %(new)d new"
+msgstr "%(moved)d déplacées, %(new)d nouvelles"
+
+msgid "Original sources"
+msgstr "Sources d'origine"
+
+msgid "%(removed)d removed, %(kept)d kept"
+msgstr "%(removed)d supprimées, %(kept)d gardées"
+
+msgid "Links not recognised"
+msgstr "Liens non reconnus"
+
+msgid "No source has a web link the tool recognises."
+msgstr "Aucune source n'a de lien web que l'outil reconnaît."
+
+msgid "Untick a repository or a register to leave it out: the sources with a link to it are left as they are."
+msgstr "Décochez un dépôt ou un registre pour le laisser de côté : les sources qui y renvoient restent telles quelles."
+
+msgid "Applying is one change, which Edit > Undo takes back."
+msgstr "L'application est une seule modification, qu'Édition > Annuler défait."
+
+msgid "Copy the preview"
+msgstr "Copier l'aperçu"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "Sources removed"
+msgstr "Sources supprimées"
+
+msgid "Sources kept: they hold more than their links"
+msgstr "Sources gardées : elles contiennent plus que leurs liens"
+
+msgid "Links not recognised, left as they are"
+msgstr "Liens non reconnus, laissés tels quels"
+
+msgid "reused"
+msgstr "réutilisé"
+
+msgid "new"
+msgstr "nouveau"
+
+msgid "%d citations"
+msgstr "%d citations"
+
+msgid "new, copy of %s"
+msgstr "nouvelle, copie de %s"
+
+msgid "from %s"
+msgstr "de %s"
+
+msgid "Open the record ↗"
+msgstr "Ouvrir l'acte ↗"

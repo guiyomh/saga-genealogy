@@ -1,12 +1,13 @@
 //! Port of the command-line part of gramps/gui/plug/tool.py: `cli_tool` and `CommandLineTool`, with `_convert_str_to_match_type` of gramps/cli/plug/__init__.py for the integer options.
 //!
-//! The rest of gramps/gui/plug/ is replaced by the new interface (`port/ledger/units/gui.md`). The tools Saga runs from the command line are those of `saga_calc::tool` that Gramps registers with `TOOL_MODE_CLI`: `check`, `rebuild`, `rebuild_genstats`, `rebuild_refmap` and `verify`. Gramps also lists `chtype`, `evname` and `reorder_ids`, not ported yet (`port/notes.md`, M6). Options saved by an earlier run (Gramps' `tool_options.xml`) are not read: Saga does not save tool options.
+//! The rest of gramps/gui/plug/ is replaced by the new interface (`port/ledger/units/gui.md`). The tools Saga runs from the command line are those of `saga_calc::tool` that Gramps registers with `TOOL_MODE_CLI`: `check`, `rebuild`, `rebuild_genstats`, `rebuild_refmap` and `verify`, and Saga's own `normalizesources` (`port/notes.md`). Gramps also lists `chtype`, `evname` and `reorder_ids`, not ported yet (`port/notes.md`, M6). Options saved by an earlier run (Gramps' `tool_options.xml`) are not read: Saga does not save tool options.
 
 use std::io::Write;
 
 use indexmap::IndexMap;
 use saga_calc::display_name::displayer;
 use saga_calc::tool::check::check;
+use saga_calc::tool::normalizesources::{TRANSACTION, Wording, apply, build_plan};
 use saga_calc::tool::rebuild::rebuild;
 use saga_calc::tool::rebuildgenderstat::rebuild_gender_stat;
 use saga_calc::tool::rebuildrefmap::rebuild_ref_map;
@@ -19,8 +20,9 @@ use crate::tr;
 use crate::user::User;
 
 /// The tools registered for the command line that Saga runs: `(id, name)`, sorted by id (`pdata.id.lower()`).
-pub const CLI_TOOLS: [(&str, &str); 5] = [
+pub const CLI_TOOLS: [(&str, &str); 6] = [
     ("check", "Check and Repair Database"),
+    ("normalizesources", "Normalise sources from web links"),
     ("rebuild", "Rebuild Secondary Indexes"),
     ("rebuild_genstats", "Rebuild Gender Statistics"),
     ("rebuild_refmap", "Rebuild Reference Maps"),
@@ -79,6 +81,10 @@ pub fn cli_tool(
         return false;
     }
     let show = options_str_dict.shift_remove("show");
+    if id == "normalizesources" {
+        normalize_sources(db, options_str_dict, show.as_deref(), out, err);
+        return true;
+    }
     // `init_options`: the central person, then the tool's options.
     let mut options = VerifyOptions::default();
     let tool_options: Vec<&str> = if id == "verify" {
@@ -189,4 +195,94 @@ pub fn cli_tool(
         }
     }
     true
+}
+
+/// "Normalise sources from web links", a Saga addition (`saga_calc::tool::normalizesources`): the preview of the run, and with `apply=1` the run. `exclude=<key>[;<key>…]` leaves out sites (`ad44`, `geneanet`…) or registers (`ark:/…`).
+fn normalize_sources(
+    db: &mut DbGeneric,
+    options: IndexMap<String, String>,
+    show: Option<&str>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) {
+    const HELP: [(&str, &str); 2] = [
+        (
+            "apply",
+            "=0/1\tWrite the changes (0: only show what would change).",
+        ),
+        (
+            "exclude",
+            "=KEY;KEY…\tLeave out these sites (ad44, geneanet…) or registers (ark:/…).",
+        ),
+    ];
+    match show {
+        Some("all") => {
+            let _ = writeln!(out, "   Available options:");
+            for (key, _) in HELP {
+                let _ = writeln!(out, "      {key}");
+            }
+            let _ = writeln!(
+                out,
+                "   Use 'show=option' to see description and acceptable values"
+            );
+            return;
+        }
+        Some(key) => {
+            if let Some((key, help)) = HELP.iter().find(|(k, _)| *k == key) {
+                let _ = writeln!(out, "   {key}{help}");
+            }
+            return;
+        }
+        None => {}
+    }
+    let mut write = false;
+    let mut excluded: Vec<String> = Vec::new();
+    for (opt, value) in &options {
+        match opt.as_str() {
+            "apply" => write = to_int(value, out) != 0,
+            "exclude" => excluded.extend(
+                to_str(value)
+                    .split(';')
+                    .map(str::trim)
+                    .filter(|key| !key.is_empty())
+                    .map(str::to_owned),
+            ),
+            _ => {
+                let _ = writeln!(out, "Ignoring unknown option: {opt}");
+            }
+        }
+    }
+    let plan = match build_plan(db, Wording::default()) {
+        Ok(plan) => plan.without(&excluded),
+        Err(error) => {
+            let _ = writeln!(err, "Failed to start tool.\n{error}");
+            return;
+        }
+    };
+    for line in plan.report() {
+        let _ = writeln!(out, "{line}");
+    }
+    if !write {
+        let _ = writeln!(
+            out,
+            "\nNothing was written: run again with apply=1 to apply."
+        );
+        return;
+    }
+    match apply(db, &plan, TRANSACTION) {
+        Ok(done) => {
+            let _ = writeln!(
+                out,
+                "\nApplied: {} repositories and {} sources created, {} citations moved, {} created, {} sources removed.",
+                done.repositories,
+                done.sources,
+                done.citations_moved,
+                done.citations_new,
+                done.sources_removed
+            );
+        }
+        Err(error) => {
+            let _ = writeln!(err, "{error}");
+        }
+    }
 }
