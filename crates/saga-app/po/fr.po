@@ -12,6 +12,10 @@ msgstr "%(cited)d/%(total)d sourcés"
 msgid "%d generations"
 msgstr "%d générations"
 
+#. Saga: the people of a recent tree
+msgid "%d people"
+msgstr "%d individus"
+
 msgid "+ Add files"
 msgstr "+ Ajouter des fichiers"
 
