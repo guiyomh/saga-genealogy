@@ -110,6 +110,9 @@ pub struct MapPlace {
     pub counts: [usize; 6],
 }
 
+/// The coordinates come from `conv_lat_lon`'s digits: never NaN.
+impl Eq for MapPlace {}
+
 impl MapPlace {
     /// The kinds of event of the place, in `Kind::ALL`'s order.
     pub fn kinds(&self) -> Vec<Kind> {
@@ -155,10 +158,71 @@ pub fn collect(
     places
 }
 
+/// The places of a person's events, as Gramps' Geography view of one person gathers them (`GeoPerson._createmap_for_one_person`, gramps/plugins/view/geoperson.py): the events of the person, then those of each of the person's families; only the places with coordinates, in the order first met, titled as Gramps displays a place.
+pub fn person_places(
+    db: &dyn saga_calc::ReadDb,
+    person: &saga_model::person::Person,
+) -> Vec<MapPlace> {
+    use saga_model::eventbase::EventBase;
+    let mut events: Vec<Handle> = person
+        .get_event_ref_list()
+        .iter()
+        .filter_map(|r| r.r#ref.clone())
+        .collect();
+    for family in person
+        .get_family_handle_list()
+        .iter()
+        .filter_map(|h| db.get_family_from_handle(h).ok())
+    {
+        events.extend(
+            family
+                .get_event_ref_list()
+                .iter()
+                .filter_map(|r| r.r#ref.clone()),
+        );
+    }
+    let display = saga_calc::display_place::displayer();
+    let mut places: Vec<MapPlace> = Vec::new();
+    for event in events
+        .iter()
+        .filter_map(|h| db.get_event_from_handle(h).ok())
+    {
+        let kind = Kind::of(event.get_type()).index();
+        if let Some(found) = places.iter_mut().find(|p| p.handle == event.place) {
+            found.counts[kind] += 1;
+            continue;
+        }
+        let Ok(place) = db.get_place_from_handle(&event.place) else {
+            continue;
+        };
+        let Some((lat, long)) = osm_map::decimal(&place.lat, &place.long) else {
+            continue;
+        };
+        let mut counts = [0; 6];
+        counts[kind] = 1;
+        places.push(MapPlace {
+            handle: event.place.clone(),
+            title: display
+                .display(db, Some(&place), None, -1)
+                .unwrap_or_default(),
+            lat,
+            long,
+            counts,
+        });
+    }
+    places
+}
+
 /// The zoom and centre, in pixels of the world map at that zoom, that show every point in `width` by `height` pixels, with a margin; the zoom from `osm_map::MIN_ZOOM - 3` (a continent) to 14 (a town).
 pub fn fit(points: &[(f64, f64)], width: f64, height: f64) -> (u8, f64, f64) {
+    fit_within(points, width, height, 14)
+}
+
+/// `fit`, at most at `max_zoom`.
+pub fn fit_within(points: &[(f64, f64)], width: f64, height: f64, max_zoom: u8) -> (u8, f64, f64) {
     let margin = 48.;
-    let (min_zoom, max_zoom) = (osm_map::MIN_ZOOM.saturating_sub(3), 14);
+    let min_zoom = osm_map::MIN_ZOOM.saturating_sub(3);
+    let max_zoom = max_zoom.max(min_zoom);
     if points.is_empty() {
         let (x, y) = osm_map::world(46.6, 2.4, 5);
         return (5, x * TILE, y * TILE);
@@ -195,6 +259,8 @@ pub fn fit(points: &[(f64, f64)], width: f64, height: f64) -> (u8, f64, f64) {
 pub enum MapEvent {
     /// A marker was clicked: its place.
     Selected(Handle),
+    /// The compact map's "Enlarge" button: show the map larger, over the sheet.
+    Expand,
 }
 
 /// The map of the tree's places.
@@ -225,6 +291,10 @@ pub struct PlaceMap {
     pub cache: PathBuf,
     /// Tiles are downloaded; a test takes only those of its cache.
     pub download: bool,
+    /// A small map, in a sheet: a legend of icons without words, markers that open nothing, no scroll moving (the sheet scrolls), framed again on other places, at most at zoom 11.
+    pub compact: bool,
+    /// The markers open nothing (the sheet's maps, small and large): the place's name shows on hover only.
+    pub inert: bool,
 }
 
 impl EventEmitter<MapEvent> for PlaceMap {}
@@ -247,6 +317,8 @@ impl PlaceMap {
             wanted: Rc::default(),
             cache: osm_map::default_cache(),
             download: true,
+            compact: false,
+            inert: false,
         }
     }
 
@@ -262,7 +334,11 @@ impl PlaceMap {
             .map(|p| &p.handle)
             .ne(self.places.iter().map(|p| &p.handle))
         {
-            self.framed = self.framed && !places.is_empty() && !self.places.is_empty();
+            self.framed =
+                !self.compact && self.framed && !places.is_empty() && !self.places.is_empty();
+            if self.compact {
+                self.hidden.clear();
+            }
         }
         self.places = places;
         self.selected = selected;
@@ -314,7 +390,7 @@ impl PlaceMap {
             f64::from(f32::from(size.height)),
         );
         let points: Vec<(f64, f64)> = self.shown().map(|p| (p.lat, p.long)).collect();
-        let (zoom, x, y) = fit(&points, width, height);
+        let (zoom, x, y) = fit_within(&points, width, height, if self.compact { 11 } else { 14 });
         self.zoom = zoom;
         self.centre = (x, y);
         self.framed = true;
@@ -471,7 +547,7 @@ impl PlaceMap {
             .justify_center()
             .gap(px(1.))
             .rounded_full()
-            .cursor_pointer()
+            .when(!self.compact && !self.inert, |d| d.cursor_pointer())
             .border_2()
             .border_color(rgb(if selected { theme::ACCENT } else { 0xffffff }))
             .bg(rgb(if kinds.is_empty() { 0x8a8f94 } else { 0xffffff }))
@@ -485,7 +561,8 @@ impl PlaceMap {
             }))
             .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
             .on_click(cx.listener(move |this, _, _, cx| {
-                if this.dragged {
+                // A compact map only shows: its markers open nothing.
+                if this.dragged || this.compact || this.inert {
                     return;
                 }
                 this.selected = Some(handle.clone());
@@ -563,7 +640,10 @@ impl PlaceMap {
                             .bg(rgb(color))
                             .into_any_element(),
                     })
-                    .child(label)
+                    .when(!self.compact, |d| d.child(label.clone()))
+                    .when(self.compact, |d| {
+                        d.tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
+                    })
                     .child(
                         div()
                             .text_color(rgb(theme::MUTED))
@@ -623,13 +703,19 @@ impl PlaceMap {
                 )),
             )
             .child(
-                button("map-frame", "⤢", tr("Show every place")).on_click(cx.listener(
+                button("map-frame", "◎", tr("Show every place")).on_click(cx.listener(
                     |this, _, _, cx| {
                         this.frame();
                         cx.notify();
                     },
                 )),
             )
+            .when(self.compact, |d| {
+                d.child(
+                    button("map-expand", "⤢", tr("Enlarge the map"))
+                        .on_click(cx.listener(|_, _, _, cx| cx.emit(MapEvent::Expand))),
+                )
+            })
             .into_any_element()
     }
 }
@@ -757,7 +843,8 @@ impl Render for PlaceMap {
                         let anchor = this.anchor(event.position);
                         this.zoom_at(step, anchor, cx);
                     }
-                } else {
+                } else if !this.compact {
+                    cx.stop_propagation();
                     this.centre.0 -= f64::from(f32::from(delta.x));
                     this.centre.1 -= f64::from(f32::from(delta.y));
                     cx.notify();

@@ -3231,3 +3231,6 @@ msgstr "Aucun lieu affiché n’a de coordonnées."
 
 msgid "%d events"
 msgstr "%d évènements"
+
+msgid "Enlarge the map"
+msgstr "Agrandir la carte"

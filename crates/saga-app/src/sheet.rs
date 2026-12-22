@@ -179,6 +179,8 @@ pub struct PersonSheet {
     pub unions: Vec<Union>,
     /// The marriages, in the order of the person's families.
     pub marriages: Vec<MarriageLine>,
+    /// The places of the person's events and of the person's families' events that have coordinates: the sheet's map.
+    pub places: Vec<crate::place_map::MapPlace>,
 }
 
 /// The years of a person, "1842–1911", "1842–?" or "?–1911", from their birth and death or the events standing for them; empty when neither is known.
@@ -704,6 +706,7 @@ impl PersonSheet {
             parents,
             unions,
             marriages,
+            places: crate::place_map::person_places(db, &person),
         })
     }
 }

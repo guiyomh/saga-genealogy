@@ -139,6 +139,14 @@ pub fn fresh(cache: &Path, id: TileId) -> Option<PathBuf> {
     (age < MAX_AGE).then_some(path)
 }
 
+/// Whether tiles may be downloaded at all: the tests turn it off, so that no test reaches the tile server (`set_downloads`).
+static DOWNLOADS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// Allow or forbid every tile download of this run.
+pub fn set_downloads(allowed: bool) {
+    DOWNLOADS.store(allowed, std::sync::atomic::Ordering::Relaxed);
+}
+
 /// The tiles whose download failed in this run.
 static FAILED: Mutex<Option<HashSet<TileId>>> = Mutex::new(None);
 
@@ -153,7 +161,7 @@ pub fn fetch_with(cache: &Path, id: TileId, download: bool) -> Option<PathBuf> {
         return Some(path);
     }
     let path = tile_path(cache, id);
-    if !download {
+    if !download || !DOWNLOADS.load(std::sync::atomic::Ordering::Relaxed) {
         return path.is_file().then_some(path);
     }
     let failed = FAILED

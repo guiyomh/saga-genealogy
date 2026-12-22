@@ -1291,6 +1291,42 @@ fn render_families(
     panel
 }
 
+/// The map of the person's places, between the families and the notes: after Gramps' Geography view of one person (gramps/plugins/view/geoperson.py).
+fn render_map(sheet: &PersonSheet, map: Option<AnyElement>) -> Option<impl IntoElement> {
+    if sheet.places.is_empty() {
+        return None;
+    }
+    let map = map?;
+    Some(
+        div()
+            .id("sheet-map")
+            .debug_selector(|| "sheet-map".to_owned())
+            .role(Role::Complementary)
+            .aria_label(gramps("Places"))
+            .flex()
+            .flex_col()
+            .gap_3()
+            .p_4()
+            .rounded(px(14.))
+            .bg(rgb(theme::PANEL))
+            .child(caption(format!(
+                "{} · {}",
+                gramps("Places"),
+                sheet.places.len()
+            )))
+            .child(
+                div()
+                    .h(px(240.))
+                    .flex()
+                    .rounded(px(10.))
+                    .overflow_hidden()
+                    .border_1()
+                    .border_color(rgb(theme::LINE))
+                    .child(map),
+            ),
+    )
+}
+
 fn render_notes(sheet: &PersonSheet, edit: Option<&SheetEdit>) -> Option<impl IntoElement> {
     if sheet.notes.is_empty() && edit.is_none() {
         return None;
@@ -1609,6 +1645,8 @@ pub struct SheetFrame {
     /// The open association form, with the index of the association it edits.
     pub association_form: Option<(Option<usize>, AnyElement)>,
     pub width: f32,
+    /// The map of the person's places (`crate::place_map::PlaceMap`, compact), drawn when the sheet has places.
+    pub map: Option<AnyElement>,
 }
 
 /// A button of the sheet's header: outlined, or filled for the main one.
@@ -1832,6 +1870,7 @@ pub fn render(
         name_form,
         association_form,
         width,
+        map,
     } = frame;
     let wide = width >= TWO_COLUMNS;
     div()
@@ -1902,6 +1941,7 @@ pub fn render(
                         .flex_col()
                         .gap_5()
                         .child(render_families(sheet, nav, family_nav, edit))
+                        .children(render_map(sheet, map))
                         .children(render_notes(sheet, edit)),
                 ),
         )

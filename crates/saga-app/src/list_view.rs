@@ -962,8 +962,9 @@ impl ListView {
                     map
                 });
                 cx.subscribe(&map, |this, _, event: &crate::place_map::MapEvent, cx| {
-                    let crate::place_map::MapEvent::Selected(handle) = event;
-                    this.select(handle, cx);
+                    if let crate::place_map::MapEvent::Selected(handle) = event {
+                        this.select(handle, cx);
+                    }
                 })
                 .detach();
                 self.map = Some(map.clone());

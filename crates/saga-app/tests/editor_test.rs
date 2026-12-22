@@ -934,3 +934,62 @@ fn date_field_preview() {
         "about 1850"
     );
 }
+
+/// The sheet's map, between the families and the notes: its "Enlarge" button opens the same places larger, over the window; Escape or the cross closes it; neither map opens a place when a marker is clicked. No tile is downloaded.
+#[gpui::test]
+async fn sheet_map_opens_larger_over_the_sheet(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("sheet-map");
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            let options = gpui::WindowOptions {
+                window_bounds: Some(gpui::WindowBounds::Windowed(gpui::Bounds::new(
+                    gpui::Point::default(),
+                    gpui::size(gpui::px(1700.), gpui::px(2400.)),
+                ))),
+                ..Default::default()
+            };
+            cx.open_window(options, |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    cx.run_until_parked();
+    let small = workspace.read_with(&cx, |ws, _| ws.person_map.clone());
+    let places = small.read_with(&cx, |m, _| m.places().to_vec());
+    assert!(!places.is_empty(), "the home person has places");
+    assert!(cx.debug_bounds("sheet-map").is_some());
+    // A marker of the small map opens nothing.
+    let marker = format!("map-place-{}", places[0].handle);
+    if let Some(bounds) = cx.debug_bounds(Box::leak(marker.clone().into_boxed_str())) {
+        cx.simulate_click(bounds.center(), gpui::Modifiers::none());
+        cx.run_until_parked();
+        workspace.read_with(&cx, |ws, _| assert!(ws.editor().is_none()));
+    }
+    let open = |cx: &mut VisualTestContext| {
+        let expand = cx.debug_bounds("map-expand").expect("the Enlarge button");
+        cx.simulate_click(expand.center(), gpui::Modifiers::none());
+        cx.run_until_parked();
+    };
+    open(&mut cx);
+    let large = workspace.read_with(&cx, |ws, _| ws.person_map_large.clone().expect("open"));
+    large.read_with(&cx, |m, _| {
+        assert_eq!(m.places(), places.as_slice());
+        assert!(m.inert && !m.compact);
+    });
+    assert!(cx.debug_bounds("map-overlay").is_some());
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| assert!(ws.person_map_large.is_none()));
+    open(&mut cx);
+    let close = cx.debug_bounds("map-overlay-close").expect("the cross");
+    cx.simulate_click(close.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| assert!(ws.person_map_large.is_none()));
+}

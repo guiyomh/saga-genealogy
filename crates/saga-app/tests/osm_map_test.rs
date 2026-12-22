@@ -76,6 +76,9 @@ fn a_cached_tile_is_used_while_fresh() {
         .set_modified(old)
         .unwrap();
     assert_eq!(fresh(dir.as_path(), id), None);
+    // A stale tile is still served when nothing may be downloaded.
+    osm_map::set_downloads(false);
+    assert_eq!(osm_map::fetch(dir.as_path(), id), Some(path.clone()));
     assert!(
         MAX_AGE.as_secs() >= 7 * 24 * 3600,
         "the tile usage policy asks for 7 days at least"

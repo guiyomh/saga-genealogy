@@ -472,3 +472,61 @@ async fn place_list_map_tab(cx: &mut TestAppContext) {
         assert!(m.places().iter().any(|p| p.handle == handle));
     });
 }
+
+/// The sheet's map is compact: framed on the person's places, its markers open nothing when clicked.
+#[gpui::test]
+async fn compact_map_markers_open_nothing(cx: &mut TestAppContext) {
+    use saga_app::place_map::{MapEvent, MapPlace, PlaceMap};
+    init(cx);
+    let _dir = TempDir::new("compact-map");
+    let window = cx
+        .update(|cx| {
+            let options = gpui::WindowOptions {
+                window_bounds: Some(gpui::WindowBounds::Windowed(gpui::Bounds::new(
+                    gpui::Point::default(),
+                    gpui::size(gpui::px(400.), gpui::px(300.)),
+                ))),
+                ..Default::default()
+            };
+            cx.open_window(options, |_, cx| {
+                cx.new(|_| {
+                    let mut map = PlaceMap::new();
+                    map.compact = true;
+                    map.download = false;
+                    map
+                })
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let map = window.root(&mut cx).unwrap();
+    let events = Rc::new(RefCell::new(Vec::new()));
+    let seen = events.clone();
+    cx.update(|_, cx| {
+        cx.subscribe(&map, move |_, event: &MapEvent, _| {
+            seen.borrow_mut().push(event.clone())
+        })
+        .detach()
+    });
+    let place = |handle: &str, lat: f64, long: f64| MapPlace {
+        handle: handle.to_owned(),
+        title: handle.to_owned(),
+        lat,
+        long,
+        counts: [1, 0, 0, 0, 0, 0],
+    };
+    map.update(&mut cx, |m, cx| {
+        m.set_places(
+            vec![place("a", 49.5, 3.25), place("b", 49.6, 3.4)],
+            None,
+            cx,
+        )
+    });
+    cx.run_until_parked();
+    map.read_with(&cx, |m, _| assert!(m.zoom <= 11, "zoom {}", m.zoom));
+    let marker = cx.debug_bounds("map-place-a").expect("the marker is drawn");
+    cx.simulate_click(marker.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+    assert!(events.borrow().is_empty());
+}
