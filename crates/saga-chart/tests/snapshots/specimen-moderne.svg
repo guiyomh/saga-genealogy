@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="127.087mm" height="91.027mm" viewBox="0 0 127.087 91.027">
+  <g>
+    <g transform="matrix(1 0 0 1 0 0)">
+      <text x="8" y="13.927" font-family="Poppins" font-weight="600" font-size="5.644" fill="#1d2521">Saga — moderne</text>
+      <g id="B1">
+        <path d="M53.276 39.227 L20.425 71.227 M53.276 39.227 L53.276 71.227" fill="none" stroke="#6b7570" stroke-width="0.2" stroke-linejoin="round"/>
+      </g>
+      <g id="B2">
+        <path d="M53.276 39.227 L86.126 71.227" fill="none" stroke="#6b7570" stroke-width="0.2" stroke-linejoin="round" stroke-dasharray="1.5 1"/>
+      </g>
+      <g id="B3">
+        <path d="M65.701 32.577 L97.701 21.927 M65.701 32.577 L97.701 43.227" fill="none" stroke="#6b7570" stroke-width="0.2" stroke-linejoin="round"/>
+      </g>
+      <g id="P1">
+        <text x="44.813" y="30.39" font-family="Poppins" font-weight="500" font-size="2.822" fill="#3b6ea8">Jean Martin</text>
+        <text x="46.961" y="33.999" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1902 – 1978</text>
+        <text x="49.453" y="37.174" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">Nantes</text>
+      </g>
+      <g id="P2">
+        <text x="11.516" y="75.69" font-family="Poppins" font-weight="500" font-size="2.822" fill="#a8456b">Marie Martin</text>
+        <text x="14.243" y="79.299" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1931 – 2010</text>
+        <text x="16.407" y="82.474" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">Rennes</text>
+      </g>
+      <g id="P3">
+        <text x="44.784" y="75.69" font-family="Poppins" font-weight="500" font-size="2.822" fill="#3b6ea8">Louis Martin</text>
+        <text x="50.65" y="79.299" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1934</text>
+        <text x="45.918" y="82.474" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">Saint-Nazaire</text>
+      </g>
+      <g id="P4">
+        <text x="75.701" y="77.277" font-family="Poppins" font-weight="500" font-size="2.822" fill="#8a918d">Camille Martin</text>
+        <text x="79.717" y="80.887" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1938 – 1939</text>
+      </g>
+      <g id="P5">
+        <text x="101.166" y="19.74" font-family="Poppins" font-weight="500" font-size="2.822" fill="#3b6ea8">Pierre Martin</text>
+        <text x="104.027" y="23.349" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1870 – 1931</text>
+        <text x="106.121" y="26.524" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">Vannes</text>
+      </g>
+      <g id="P6">
+        <text x="101.282" y="41.04" font-family="Poppins" font-weight="500" font-size="2.822" fill="#a8456b">Anne Le Goff</text>
+        <text x="103.834" y="44.649" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">1875 – 1950</text>
+        <text x="105.488" y="47.824" font-family="Inter" font-weight="400" font-size="2.293" fill="#6b7570">Quimper</text>
+      </g>
+    </g>
+  </g>
+</svg>

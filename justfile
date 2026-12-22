@@ -47,6 +47,10 @@ po-extract:
 po-check:
     python3 port/tools/po-check.py
 
+# Write every chart specimen in every theme to target/chart-gallery/, as SVG and PDF, for review by eye
+chart-gallery:
+    cargo run -q -p saga-chart --example gallery -- target/chart-gallery
+
 # Regenerate the test tables recorded from the Gramps code in upstream/
 oracle:
     python3 port/tools/oracle/gcalendar_fixture.py
