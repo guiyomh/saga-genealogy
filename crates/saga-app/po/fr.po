@@ -222,6 +222,10 @@ msgstr "Ajouter un frère ou une sœur"
 msgid "Add Citation (%s)"
 msgstr "Ajout de la citation (%s)"
 
+#. gramps/gui/configure.py
+msgid "Add default source on GEDCOM import"
+msgstr "Ajouter une source par défaut à l'importation Gedcom"
+
 #. Gramps: gramps/gui/editors/editeventref.py
 msgid "Add Event"
 msgstr "Ajouter un évènement"
@@ -257,6 +261,10 @@ msgstr "Ajouter le dépôt (%s)"
 #. Gramps: gramps/gui/editors/editsource.py
 msgid "Add Source (%s)"
 msgstr "Ajouter la source (%s)"
+
+#. gramps/gui/configure.py
+msgid "Add tag on import"
+msgstr "Ajouter une étiquette à l'importation"
 
 msgid "Add the parents from the person's sheet, then the brothers and sisters."
 msgstr "Ajoutez ses parents depuis sa fiche, puis ses frères et sœurs."
@@ -356,11 +364,47 @@ msgstr "Rattaché à la famille"
 msgid "Average years between generations"
 msgstr "Nb. moyen d'années entre les générations"
 
+#. gramps/gui/configure.py
+msgid "Background for Alive"
+msgstr "Arrière-plan pour les vivants"
+
+#. gramps/gui/configure.py
+msgid "Background for Civil union"
+msgstr "Arrière-plan couple en union civile"
+
+#. gramps/gui/configure.py
+msgid "Background for Dead"
+msgstr "Arrière-plan pour les morts"
+
+#. gramps/gui/configure.py
+msgid "Background for Divorced"
+msgstr "Arrière-plan couple divorcé"
+
+#. gramps/gui/configure.py
+msgid "Background for Home Person"
+msgstr "Arrière-plan pour la personne souche"
+
+#. gramps/gui/configure.py
+msgid "Background for Married"
+msgstr "Arrière-plan couple marié"
+
+#. gramps/gui/configure.py
+msgid "Background for Unknown"
+msgstr "Arrière-plan relation inconnue"
+
+#. gramps/gui/configure.py
+msgid "Background for Unmarried"
+msgstr "Arrière-plan couple non marié"
+
 msgid "Backup made first: %s"
 msgstr "Sauvegarde faite avant : %s"
 
 msgid "Backup made: %s"
 msgstr "Sauvegarde faite : %s"
+
+#. gramps/gui/configure.py
+msgid "Baptism"
+msgstr "Baptême"
 
 #. Gramps' translation
 msgid "Base media path"
@@ -372,6 +416,10 @@ msgstr "Avant"
 
 msgid "Between"
 msgstr "Entre"
+
+#. gramps/gui/configure.py
+msgid "Birth"
+msgstr "Naissance"
 
 #. Gramps' translation
 msgid "Birth Date"
@@ -386,6 +434,18 @@ msgstr "Naissances"
 msgid "Births, marriages, deaths and every other event of the tree appear here."
 msgstr "Les naissances, les mariages, les décès et tous les autres événements de l'arbre apparaissent ici."
 
+#. gramps/gui/configure.py
+msgid "Border for Alive"
+msgstr "Bordure pour les vivants"
+
+#. gramps/gui/configure.py
+msgid "Border for Dead"
+msgstr "Bordure pour les morts"
+
+#. gramps/gui/configure.py
+msgid "Border for Divorced"
+msgstr "Bordure couple divorcé"
+
 #. Gramps: gramps/gui/dbman.py
 msgid "Break lock"
 msgstr "Enlever le verrou"
@@ -393,6 +453,10 @@ msgstr "Enlever le verrou"
 #. Gramps: gramps/gui/dbman.py
 msgid "Break the lock on the '%s' database?"
 msgstr "Enlever le verrou sur la base de données « %s » ?"
+
+#. gramps/gui/configure.py
+msgid "Buried"
+msgstr "Inhumation"
 
 #. Gramps: gramps/gui/editors/editdate.py
 msgid "Calculated"
@@ -508,9 +572,37 @@ msgstr "Citation"
 msgid "City"
 msgstr "Ville"
 
+#. gramps/gui/configure.py
+msgid "Color scheme"
+msgstr "Schéma des couleurs"
+
 #. Gramps' translation
 msgid "Colors"
 msgstr "Couleurs"
+
+#. gramps/gui/configure.py
+msgid "Colors for Family nodes"
+msgstr "Couleurs pour les nœuds familiaux"
+
+#. gramps/gui/configure.py
+msgid "Colors for Female persons"
+msgstr "Couleurs pour les femmes"
+
+#. gramps/gui/configure.py
+msgid "Colors for Male persons"
+msgstr "Couleurs pour les hommes"
+
+#. gramps/gui/configure.py
+msgid "Colors for people who are neither male nor female"
+msgstr "Couleur des individus qui ne sont ni masculin ni féminin"
+
+#. gramps/gui/configure.py
+msgid "Colors for Unknown persons"
+msgstr "Couleurs pour les individus de genre inconnu"
+
+#. gramps/gui/configure.py
+msgid "Colors used for boxes in the graphical views"
+msgstr "Définissez les couleurs des aires utilisées dans les vues graphiques"
 
 #. Gramps: gramps/gui/views/listview.py
 msgid "Columns"
@@ -526,6 +618,10 @@ msgstr "Ancêtre commun"
 msgid "Common ancestors"
 msgstr "Ancêtres communs"
 
+#. gramps/gui/configure.py
+msgid "Conditional Text Replacements"
+msgstr "Remplacements de texte conditionnels"
+
 #. Gramps' translation
 msgid "Consider single pa/matronymic as surname"
 msgstr "Considérer le simple pa/matronyme comme nom de famille"
@@ -540,6 +636,10 @@ msgstr "Copier l'ID"
 msgid "Country"
 msgstr "Pays"
 
+#. gramps/gui/configure.py
+msgid "Cremated/Funeral urn"
+msgstr "Incinéré/urne funéraire"
+
 #. Gramps: gramps/gui/filters/sidebar/_eventsidebarfilter.py
 msgid "Custom filter"
 msgstr "Filtre"
@@ -547,6 +647,10 @@ msgstr "Filtre"
 #. gramps/gui/configure.py
 msgid "Custom name display options are unique to each family tree."
 msgstr "Les options d'affichage des noms personnalisées sont propres à chaque arbre généalogique."
+
+#. gramps/gui/configure.py
+msgid "Dark colors"
+msgstr "Couleurs sombres"
 
 #. Gramps' translation
 msgid "Data"
@@ -573,6 +677,10 @@ msgstr "fille de"
 
 msgid "Day"
 msgstr "Jour"
+
+#. gramps/gui/configure.py
+msgid "Death"
+msgstr "Décès"
 
 #. Gramps' translation
 msgid "Death Date"
@@ -626,9 +734,21 @@ msgstr "Les enfants sont toujours réunis."
 msgid "Compare and merge…"
 msgstr "Comparer et fusionner…"
 
+#. gramps/gui/configure.py
+msgid "Default background"
+msgstr "Arrière-plan par défaut"
+
+#. gramps/gui/configure.py
+msgid "Default border"
+msgstr "Bordure par défaut"
+
 #. Gramps' translation
 msgid "Default family relationship"
 msgstr "Relation de famille par défaut"
+
+#. gramps/gui/configure.py
+msgid "Default genealogy symbols replacement"
+msgstr "Remplacement des symboles généalogiques par défaut"
 
 #. Gramps: gramps/gui/glade/grampletpane.glade
 msgid "Delete"
@@ -673,6 +793,10 @@ msgstr "Options d’affichage"
 
 msgid "Displayed title"
 msgstr "Titre affiché"
+
+#. gramps/gui/configure.py
+msgid "Divorce"
+msgstr "Divorce"
 
 #. Gramps: gramps/gui/plug/export/_exportoptions.py
 msgid "Do not include living people"
@@ -783,6 +907,10 @@ msgstr "Partie de"
 #. Gramps: gramps/plugins/gramplet/gramplet.gpr.py
 msgid "Encloses"
 msgstr "Inclus"
+
+#. gramps/gui/configure.py
+msgid "Engaged"
+msgstr "Fiançailles"
 
 #. Gramps' translation
 msgid "Environment Settings"
@@ -954,6 +1082,10 @@ msgstr "Style islandais"
 msgid "ID Formats"
 msgstr "Format des identifiants"
 
+#. gramps/gui/configure.py
+msgid "If checked, use the standard genealogic symbols (death symbol is user selectable).\nIf not checked, you can use the lower panel to customize the symbols yourself."
+msgstr "Si cette case est cochée, les symboles généalogiques standard sont utilisés (le symbole de décès est sélectionnable par l'utilisateur).\nSi cette case n'est pas cochée, vous pouvez utiliser le panneau inférieur pour personnaliser vous-même les symboles."
+
 #. Gramps: gramps/plugins/textreport/indivcomplete.py
 msgid "Images"
 msgstr "Images"
@@ -996,6 +1128,10 @@ msgstr "Clé"
 msgid "Keywords:"
 msgstr "Mots-clés :"
 
+#. gramps/gui/configure.py
+msgid "Killed"
+msgstr "Tué"
+
 #. gramps/gui/glade/editplaceformat.glade
 msgid "Language:"
 msgstr "Langue :"
@@ -1012,6 +1148,10 @@ msgstr "Mise en page"
 msgid "Levels:"
 msgstr "Niveaux :"
 
+#. gramps/gui/configure.py
+msgid "Light colors"
+msgstr "Couleurs claires"
+
 #. Gramps' translation
 msgid "Limits"
 msgstr "Limites"
@@ -1022,6 +1162,10 @@ msgstr "Liste"
 #. Gramps' translation
 msgid "Locality"
 msgstr "Lieu-dit"
+
+#. gramps/gui/configure.py
+msgid "Marriage"
+msgstr "Mariage"
 
 msgid "marriage, spouse, children"
 msgstr "mariage, conjoint, enfants"
@@ -1200,6 +1344,18 @@ msgstr "Fusionner avec…"
 msgid "Minimum years between generations"
 msgstr "Nb. minimal d'années entre les générations"
 
+#. gramps/gui/configure.py
+msgid "Missing given name"
+msgstr "Prénom manquant"
+
+#. gramps/gui/configure.py
+msgid "Missing record"
+msgstr "Enregistrement manquant"
+
+#. gramps/gui/configure.py
+msgid "Missing surname"
+msgstr "Nom de famille manquant"
+
 #. Gramps: gramps/gui/editors/editeventref.py
 msgid "Modify Event"
 msgstr "Modifier l'évènement"
@@ -1375,6 +1531,14 @@ msgstr "Ou"
 msgid "other"
 msgstr "autre"
 
+#. gramps/gui/configure.py
+msgid "Other"
+msgstr "Autre"
+
+#. gramps/gui/configure.py
+msgid "Other colors"
+msgstr "Autres couleurs"
+
 msgid "Other documents"
 msgstr "Autres documents"
 
@@ -1432,6 +1596,10 @@ msgstr "Parents"
 msgid "Participants"
 msgstr "Acteurs principaux"
 
+#. gramps/gui/configure.py
+msgid "Partner"
+msgstr "Conjoint"
+
 #. Gramps' translation
 msgid "Paternal"
 msgstr "Paternel"
@@ -1487,6 +1655,18 @@ msgstr "Texte préformaté"
 #. Gramps: gramps/gui/editors/displaytabs/notetab.py
 msgid "Preview"
 msgstr "Aperçu"
+
+#. gramps/gui/configure.py
+msgid "Private given name"
+msgstr "Prénom privé"
+
+#. gramps/gui/configure.py
+msgid "Private record"
+msgstr "Enregistrement privé"
+
+#. gramps/gui/configure.py
+msgid "Private surname"
+msgstr "Nom de famille privé"
 
 #. Gramps: gramps/gui/filters/sidebar/_sourcesidebarfilter.py
 msgid "Publication"
@@ -1583,6 +1763,10 @@ msgstr "note de recherche"
 msgid "Researcher"
 msgstr "Chercheur"
 
+#. gramps/gui/configure.py
+msgid "Restore to defaults"
+msgstr "Restaurer les valeurs par défauts"
+
 #. gramps/gui/glade/editplaceformat.glade
 msgid "Reverse display order"
 msgstr "Inverser l'ordre d'affichage"
@@ -1594,6 +1778,10 @@ msgstr "Rôle"
 #. Saga's own text (D9)
 msgid "Saga does not read these settings yet: they will come with the screens that use them."
 msgstr "Saga ne lit pas encore ces réglages : ils viendront avec les écrans qui s'en servent."
+
+#. Saga: the Preferences, Colors
+msgid "Saga's tree keeps its own colours for people; the family colours colour the family view."
+msgstr "L'arbre de Saga garde ses propres couleurs pour les individus ; les couleurs des familles colorent la vue famille."
 
 #. Saga's own text (D9)
 msgid "Search a language"
@@ -1658,6 +1846,10 @@ msgstr "Seconds indices reconstruits"
 msgid "Select a person to determine the relationship"
 msgstr "Sélectionner un individu pour déterminer la parenté"
 
+#. gramps/gui/configure.py
+msgid "Select default death symbol"
+msgstr "Sélectionner le symbole par défaut de décès"
+
 #. Gramps: gramps/plugins/view/pedigreeview.py
 msgid "Set _Home Person"
 msgstr "Définir comme s_ouche"
@@ -1682,6 +1874,10 @@ msgstr "Afficher les images"
 #. Gramps' translation
 msgid "Show marriage data"
 msgstr "Afficher les données du mariage"
+
+#. gramps/gui/configure.py
+msgid "Show plugin status dialog on plugin load error"
+msgstr "Afficher la fenêtre d'état des extensions quand il y a une erreur au chargement d'une extension"
 
 #. Gramps' translation
 msgid "Show tags"
@@ -1719,6 +1915,10 @@ msgstr "fils de"
 #. Gramps' translation
 msgid "Source"
 msgstr "Source"
+
+#. Saga: the Preferences
+msgid "Source GEDCOM import"
+msgstr "Source par défaut à l'importation GEDCOM"
 
 msgid "Source:"
 msgstr "Source :"
@@ -1792,6 +1992,10 @@ msgstr "Sources conservées"
 msgid "Span"
 msgstr "Incrémenté(e)"
 
+#. gramps/gui/configure.py
+msgid "Specified tag will be added to all records on import.\nClear to set default value."
+msgstr "L'étiquette spécifiée sera ajoutée à l'importation.\nL'effacer pour utiliser la valeur par défaut."
+
 #. Gramps' translation
 msgid "Spouse"
 msgstr "Conjoint"
@@ -1825,9 +2029,29 @@ msgstr "Format de la rue :"
 msgid "Street Number"
 msgstr "Rue Numéro"
 
+#. gramps/gui/configure.py
+msgid "Suppress tooltip warnings about data being saved immediately"
+msgstr "Supprimer les avertissements indiquant l'enregistrement immédiat des données"
+
+#. gramps/gui/configure.py
+msgid "Suppress warning about missing researcher when exporting to GEDCOM"
+msgstr "Supprimer l'avertissement sur l'absence de chercheur lors de l'exportation en GEDCOM"
+
+#. gramps/gui/configure.py
+msgid "Suppress warning when adding parents to a child"
+msgstr "Supprimer l'avertissement quand on ajoute des parents à un enfant"
+
+#. gramps/gui/configure.py
+msgid "Suppress warning when canceling with changed data"
+msgstr "Supprimer l'avertissement quand on annule une donnée modifiée"
+
 #. Gramps' translation
 msgid "Surname guessing"
 msgstr "Nom de famille proposé"
+
+#. Saga: the Preferences
+msgid "Symbols"
+msgstr "Symboles"
 
 msgid "System"
 msgstr "Système"
@@ -1841,6 +2065,10 @@ msgstr "Conjoints"
 
 msgid "Spouses and children"
 msgstr "Conjoints, enfants"
+
+#. gramps/gui/configure.py
+msgid "Tag Records"
+msgstr "Ajouter une étiquette à l'importation"
 
 #. Gramps' translation
 msgid "Text"
@@ -1972,6 +2200,10 @@ msgstr "Annulable avec ⌘Z"
 msgid "Union"
 msgstr "Union"
 
+#. gramps/gui/configure.py
+msgid "Unknown"
+msgstr "Inconnu"
+
 #. Gramps: gramps/gui/editors/editperson.py
 msgid "Unknown gender specified"
 msgstr "Genre inconnu"
@@ -1980,6 +2212,10 @@ msgstr "Genre inconnu"
 msgid "UPPERCASE keyword forces uppercase. Extra parentheses, commas are removed. Other text appears literally."
 msgstr "Un mot-clé en MAJUSCULES force les majuscules. Les parenthèses et virgules en trop sont retirées. Le reste du texte apparaît tel quel."
 
+#. gramps/gui/configure.py
+msgid "Use symbols"
+msgstr "Utiliser les symboles"
+
 #. Gramps: gramps/plugins/view/citationlistview.py
 msgid "Volume/Page"
 msgstr "Volume/Page"
@@ -1987,6 +2223,10 @@ msgstr "Volume/Page"
 #. Gramps' translation
 msgid "Warnings"
 msgstr "Messages d'avertissement"
+
+#. gramps/gui/configure.py
+msgid "Warnings and Error dialogs"
+msgstr "Messages d'erreur et d'avertissement"
 
 #. Saga's own text (D9)
 msgid "Where the tree and the Home button start; the relationships of the sheet are counted from this person."

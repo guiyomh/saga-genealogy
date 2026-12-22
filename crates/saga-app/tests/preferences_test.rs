@@ -296,3 +296,151 @@ fn levels_are_validated() {
     assert!(!preferences::levels_valid("1:2:3"));
     assert!(!preferences::levels_valid("x"));
 }
+
+fn get(key: &str) -> saga_calc::pyvalue::PyValue {
+    saga_calc::config::config().get(key).unwrap()
+}
+
+fn put(key: &str, value: saga_calc::pyvalue::PyValue) {
+    saga_calc::config::config().set(key, value).unwrap();
+}
+
+/// Open the window on `panel`.
+fn open_panel(cx: &mut VisualTestContext, ws: &gpui::Entity<Workspace>, panel: Panel) {
+    ws.update_in(cx, |ws, window, cx| ws.open_preferences(window, cx));
+    cx.run_until_parked();
+    let prefs = ws.read_with(cx, |ws, _| ws.preferences().unwrap().clone());
+    prefs.update(cx, |p, cx| p.set_panel(panel, cx));
+    cx.run_until_parked();
+}
+
+/// Warnings and Import: each checkbox turns its preference over (`add_checkbox`); the tag format is written as typed.
+#[gpui::test]
+async fn the_warnings_and_import_panels(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-warnings");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    let saved: Vec<_> = preferences::WARNINGS
+        .iter()
+        .map(|(_, k)| *k)
+        .chain([
+            "preferences.tag-on-import",
+            "preferences.default-source",
+            "preferences.tag-on-import-format",
+        ])
+        .map(|k| (k, get(k)))
+        .collect();
+    open_panel(&mut cx, &ws, Panel::Warnings);
+    for (_, key) in preferences::WARNINGS {
+        let before = get(key).truth();
+        let selector = format!("pref-{}", key.replace('.', "-"));
+        click(&mut cx, Box::leak(selector.into_boxed_str()));
+        assert_eq!(get(key).truth(), !before, "{key}");
+    }
+    let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
+    prefs.update(&mut cx, |p, cx| p.set_panel(Panel::Import, cx));
+    cx.run_until_parked();
+    let before = get("preferences.tag-on-import").truth();
+    click(&mut cx, "pref-preferences-tag-on-import");
+    assert_eq!(get("preferences.tag-on-import").truth(), !before);
+    click(&mut cx, "pref-preferences-default-source");
+    let field = prefs.read_with(&cx, |p, _| {
+        p.field("preferences.tag-on-import-format").unwrap().clone()
+    });
+    retype(&mut cx, &field, "Saga %Y");
+    assert_eq!(
+        get("preferences.tag-on-import-format").as_str(),
+        Some("Saga %Y")
+    );
+    for (key, value) in saved {
+        put(key, value);
+    }
+}
+
+/// Text: the replacement texts are written as typed (`add_text_panel`).
+#[gpui::test]
+async fn the_text_panel(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-text");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    let key = "preferences.no-surname-text";
+    let saved = get(key);
+    open_panel(&mut cx, &ws, Panel::Text);
+    let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
+    let field = prefs.read_with(&cx, |p, _| p.field(key).unwrap().clone());
+    assert_eq!(
+        field.read_with(&cx, |s, _| s.value().to_string()),
+        saved.as_str().unwrap()
+    );
+    retype(&mut cx, &field, "(no surname)");
+    assert_eq!(get(key).as_str(), Some("(no surname)"));
+    put(key, saved);
+}
+
+/// Colors: a colour typed changes the current scheme's only; the dark scheme shows its own; Restore to defaults puts back the scheme's defaults (`restore_colors`).
+#[gpui::test]
+async fn the_colors_panel(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-colors");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    let key = "colors.male-alive";
+    let saved = (get(key), get("colors.scheme"));
+    open_panel(&mut cx, &ws, Panel::Colors);
+    let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
+    let field = prefs.read_with(&cx, |p, _| p.colors[0].1.clone());
+    retype(&mut cx, &field, "#123456");
+    assert_eq!(preferences::scheme_color(key, false), "#123456");
+    let dark = get(key).as_list().unwrap()[1].as_str().unwrap().to_owned();
+    assert_eq!(dark, "#1f344a");
+    // A colour that cannot be read is not taken.
+    retype(&mut cx, &field, "blue");
+    assert_eq!(preferences::scheme_color(key, false), "#123456");
+    click(&mut cx, "pref-scheme-1");
+    assert_eq!(
+        field.read_with(&cx, |s, _| s.value().to_string()),
+        "#1f344a"
+    );
+    click(&mut cx, "pref-scheme-0");
+    click(&mut cx, "pref-colors-restore");
+    assert_eq!(preferences::scheme_color(key, false), "#b8cee6");
+    assert_eq!(
+        field.read_with(&cx, |s, _| s.value().to_string()),
+        "#b8cee6"
+    );
+    put(key, saved.0);
+    put("colors.scheme", saved.1);
+}
+
+/// Genealogical Symbols: the death symbol is chosen; Restore to defaults puts back `reset_substitution_symbol`'s values.
+#[gpui::test]
+async fn the_symbols_panel(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-symbols");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    let saved: Vec<_> = preferences::SYMBOLS
+        .iter()
+        .map(|(_, k, _)| *k)
+        .chain(["utf8.death-symbol"])
+        .map(|k| (k, get(k)))
+        .collect();
+    open_panel(&mut cx, &ws, Panel::Symbols);
+    click(&mut cx, "pref-death-symbol-0");
+    assert_eq!(get("utf8.death-symbol").as_int(), Some(0));
+    let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
+    let field = prefs.read_with(&cx, |p, _| p.field("utf8.birth-symbol").unwrap().clone());
+    retype(&mut cx, &field, "b.");
+    assert_eq!(get("utf8.birth-symbol").as_str(), Some("b."));
+    // The link is under the fold of the panel: pressed through the window's method.
+    prefs.update_in(&mut cx, |p, window, cx| p.reset_symbols(window, cx));
+    cx.run_until_parked();
+    assert_eq!(get("utf8.birth-symbol").as_str(), Some("*"));
+    assert_eq!(get("utf8.dead-symbol").as_str(), Some("+"));
+    assert_eq!(field.read_with(&cx, |s, _| s.value().to_string()), "*");
+    for (key, value) in saved {
+        put(key, value);
+    }
+}

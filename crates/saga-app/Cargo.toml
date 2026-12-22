@@ -40,6 +40,8 @@ gpui_platform = { version = "=0.3.0", features = ["font-kit", "wayland", "x11"] 
 
 [dev-dependencies]
 gpui = { version = "=0.3.0", features = ["test-support"] }
+# Tests read their own empty preferences, never the user's (`config::user_dirs`).
+saga-calc = { path = "../saga-calc", features = ["test-home"] }
 
 # The macOS platform must be created on the main thread, which libtest's threads are not: this test has its own `main`.
 [[test]]
