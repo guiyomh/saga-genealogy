@@ -3234,3 +3234,12 @@ msgstr "%d évènements"
 
 msgid "Enlarge the map"
 msgstr "Agrandir la carte"
+
+msgid "Name / Title / Volume/Page"
+msgstr "Nom / Titre / Volume/Page"
+
+msgid "No repository"
+msgstr "Sans dépôt"
+
+msgid "Sources whose repository is not recorded. Tools › Normalise sources from web links groups by archive those that hold web links."
+msgstr "Sources dont le dépôt n'est pas renseigné. Outils › Normaliser les sources à partir des liens web regroupe par archive celles qui contiennent des liens web."

@@ -79,6 +79,10 @@ pub struct Row {
     pub parent: Option<Handle>,
     /// In a hierarchy: the row has children.
     pub has_children: bool,
+    /// The kind of object of the row, when a list mixes kinds (the sources' hierarchy); `None` for the model's kind.
+    pub kind: Option<ObjKey>,
+    /// A heading that stands for no object ("No repository"): it opens and closes, it has no editor.
+    pub group: bool,
     /// Bit `i` set when quick filter `i` keeps the row; filter 0 is "All" and keeps every row.
     pub flags: u64,
     /// A thumbnail to draw, for the media grid.
@@ -128,6 +132,16 @@ pub struct Detail {
     pub sections: Vec<DetailSection>,
     /// A point to show on a map, in decimal degrees: a place's coordinates.
     pub map: Option<(f64, f64)>,
+    /// Web addresses that open in the browser: a citation's record, a repository's site.
+    pub links: Vec<String>,
+}
+
+/// A "+ New" button: its label, the kind of object it adds, and the object the new one goes in (a citation in its source).
+#[derive(Debug, Clone, PartialEq)]
+pub struct NewAction {
+    pub label: String,
+    pub key: ObjKey,
+    pub parent: Option<(ObjKey, Handle)>,
 }
 
 /// A missing-thumbnail job: run on a background thread, it gives the thumbnails it made.
@@ -163,6 +177,22 @@ pub trait ListModel {
     fn new_label(&self) -> Option<String>;
     /// What the screen says when the tree has none of these objects.
     fn empty(&self) -> EmptyState;
+    /// The "+ New" buttons for the selected row (`None` for none), the first one prominent: by default one, `new_label` for the model's kind.
+    fn new_actions(&self, _selected: Option<&Row>) -> Vec<NewAction> {
+        self.new_label()
+            .map(|label| {
+                vec![NewAction {
+                    label,
+                    key: self.key(),
+                    parent: None,
+                }]
+            })
+            .unwrap_or_default()
+    }
+    /// What the header says instead of the number of rows shown ("9 repositories · 396 sources · 660 citations"); `None` for the number.
+    fn summary(&self, _rows: &[Row]) -> Option<String> {
+        None
+    }
     /// The rows form a hierarchy (places).
     fn hierarchy(&self) -> bool {
         false
@@ -217,6 +247,8 @@ pub struct ListState {
     pub keep: Option<HashSet<Handle>>,
     /// In a hierarchy: the handles of the rows whose children are shown.
     pub expanded: HashSet<Handle>,
+    /// In a filtered hierarchy: the rows opened because a descendant is kept.
+    pub opened: HashSet<Handle>,
     /// Indexes into `rows` of the rows shown, in order.
     pub visible: Vec<usize>,
     pub hierarchy: bool,
@@ -277,9 +309,10 @@ impl ListState {
                     .any(|c| c.to_lowercase().contains(&self.text)))
     }
 
-    /// Compute the rows shown. A filtered hierarchy shows the rows kept with their ancestors, all open, as Gramps' tree models add the missing parents of the nodes a filter keeps (gramps/gui/views/treemodels/treebasemodel.py, `TreeBaseModel.add_node` with `add_parent`).
+    /// Compute the rows shown. A filtered hierarchy shows the rows kept with their ancestors, which are open, as Gramps' tree models add the missing parents of the nodes a filter keeps (gramps/gui/views/treemodels/treebasemodel.py, `TreeBaseModel.add_node` with `add_parent`).
     pub fn update(&mut self) {
         let filtered = self.filtered();
+        let mut opened = HashSet::new();
         let flat = !self.hierarchy;
         let mut visible: Vec<usize> = if flat {
             (0..self.rows.len())
@@ -292,14 +325,18 @@ impl ListState {
                 .enumerate()
                 .map(|(i, r)| (r.handle.as_str(), i))
                 .collect();
+            // The rows kept, with their ancestors, which are open.
             let mut keep = vec![false; self.rows.len()];
+            let mut found = vec![false; self.rows.len()];
             for (i, row) in self.rows.iter().enumerate() {
-                if keep[i] || !self.kept(row) {
+                if !self.kept(row) {
                     continue;
                 }
+                found[i] = true;
                 keep[i] = true;
                 let mut parent = row.parent.as_deref();
                 while let Some(&p) = parent.and_then(|h| index.get(h)) {
+                    opened.insert(self.rows[p].handle.clone());
                     if keep[p] {
                         break;
                     }
@@ -307,7 +344,19 @@ impl ListState {
                     parent = self.rows[p].parent.as_deref();
                 }
             }
-            (0..self.rows.len()).filter(|&i| keep[i]).collect()
+            // A row found can still be opened: its other descendants show under it as without a filter (a Saga addition).
+            let mut shown = vec![false; self.rows.len()];
+            let mut below = vec![false; self.rows.len()];
+            for (i, row) in self.rows.iter().enumerate() {
+                let opened_by_hand = row.parent.as_deref().is_some_and(|h| {
+                    index.get(h).is_some_and(|&p| {
+                        shown[p] && (found[p] || below[p]) && self.expanded.contains(h)
+                    })
+                });
+                shown[i] = keep[i] || opened_by_hand;
+                below[i] = !keep[i] && opened_by_hand;
+            }
+            (0..self.rows.len()).filter(|&i| shown[i]).collect()
         } else {
             let mut shown = HashSet::new();
             let mut out = Vec::new();
@@ -334,6 +383,12 @@ impl ListState {
             }
         }
         self.visible = visible;
+        self.opened = opened;
+    }
+
+    /// Whether the children of the row `handle` are shown: opened by hand, or by a filter that keeps a descendant.
+    pub fn is_open(&self, handle: &str) -> bool {
+        self.opened.contains(handle) || self.expanded.contains(handle)
     }
 
     /// Sort the rows of a hierarchy among their siblings, each followed by its shown descendants.
@@ -350,6 +405,8 @@ impl ListState {
             if descending {
                 list.reverse();
             }
+            // A group ("No repository") stays after its siblings.
+            list.sort_by_key(|&i| self.rows[i].group);
         }
         let mut out = Vec::with_capacity(shown.len());
         let mut stack: Vec<usize> = children.get(&None).cloned().unwrap_or_default();
@@ -713,6 +770,8 @@ pub enum ListEvent {
     Open(ObjKey, Handle),
     /// Add an object of this kind.
     New(ObjKey),
+    /// Add an object of this kind in another one: a citation in a source, a source in a repository.
+    NewIn(ObjKey, (ObjKey, Handle)),
     /// The empty state's import shortcut.
     Import,
     /// The rules changed: the workspace loads the list again (`ListView::load`), which applies them.
@@ -1135,7 +1194,7 @@ impl ListView {
     /// Select a row; the workspace answers with its detail.
     pub fn select(&mut self, handle: &str, cx: &mut Context<Self>) {
         self.selected = Some(handle.to_owned());
-        cx.emit(ListEvent::Selected(self.model.key(), handle.to_owned()));
+        cx.emit(ListEvent::Selected(self.row_key(handle), handle.to_owned()));
         cx.notify();
     }
 
@@ -1260,10 +1319,47 @@ impl ListView {
         }
     }
 
+    /// The row selected, if it is loaded.
+    fn selected_row(&self) -> Option<&Row> {
+        let handle = self.selected.as_deref()?;
+        self.state.rows.iter().find(|r| r.handle == handle)
+    }
+
+    /// The kind of object of the row `handle`: its own, else the model's.
+    fn row_key(&self, handle: &str) -> ObjKey {
+        self.state
+            .rows
+            .iter()
+            .find(|r| r.handle == handle)
+            .and_then(|r| r.kind)
+            .unwrap_or_else(|| self.model.key())
+    }
+
+    /// The event of a "+ New" button.
+    fn action_event(&self, action: &NewAction) -> ListEvent {
+        match &action.parent {
+            _ if self.model.adds_files() => ListEvent::AddFiles,
+            Some(parent) => ListEvent::NewIn(action.key, parent.clone()),
+            None => ListEvent::New(action.key),
+        }
+    }
+
     fn render_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let tabs = self.model.tabs();
         let current = self.model.tab();
-        let new_event = self.new_event();
+        let actions: Vec<(String, ListEvent)> = if self.writable {
+            self.model
+                .new_actions(self.selected_row())
+                .iter()
+                .map(|a| (a.label.clone(), self.action_event(a)))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let count = self
+            .model
+            .summary(&self.state.rows)
+            .unwrap_or_else(|| self.state.visible.len().to_string());
         div()
             .flex()
             .flex_col()
@@ -1289,7 +1385,7 @@ impl ListView {
                             .id("list-count")
                             .text_size(px(14.))
                             .text_color(rgb(theme::MUTED))
-                            .child(self.state.visible.len().to_string()),
+                            .child(count),
                     )
                     .child(div().flex_1())
                     .when(!self.model.grid(), |d| {
@@ -1314,30 +1410,36 @@ impl ListView {
                                 .child(tr("Columns")),
                         )
                     })
-                    .when_some(
-                        self.model.new_label().filter(|_| self.writable),
-                        |d, label| {
-                            d.child(
-                                div()
-                                    .id("list-new")
-                                    .debug_selector(|| "list-new".to_owned())
-                                    .role(Role::Button)
-                                    .aria_label(label.clone())
-                                    .px_4()
-                                    .py_1p5()
-                                    .rounded(px(10.))
-                                    .bg(rgb(theme::ACCENT))
+                    .children(actions.into_iter().enumerate().map(|(k, (label, event))| {
+                        let id = if k == 0 {
+                            "list-new".to_owned()
+                        } else {
+                            format!("list-new-{k}")
+                        };
+                        let selector = id.clone();
+                        div()
+                            .id(SharedString::from(id))
+                            .debug_selector(move || selector.clone())
+                            .role(Role::Button)
+                            .aria_label(label.clone())
+                            .px_4()
+                            .py_1p5()
+                            .rounded(px(10.))
+                            .when(k == 0, |d| {
+                                d.bg(rgb(theme::ACCENT))
                                     .text_color(rgb(theme::PANEL))
-                                    .text_size(px(13.))
                                     .font_weight(FontWeight::MEDIUM)
-                                    .cursor_pointer()
-                                    .on_click(
-                                        cx.listener(move |_, _, _, cx| cx.emit(new_event.clone())),
-                                    )
-                                    .child(label),
-                            )
-                        },
-                    ),
+                            })
+                            .when(k > 0, |d| {
+                                d.border_1()
+                                    .border_color(rgb(theme::LINE))
+                                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                            })
+                            .text_size(px(13.))
+                            .cursor_pointer()
+                            .on_click(cx.listener(move |_, _, _, cx| cx.emit(event.clone())))
+                            .child(label)
+                    })),
             )
             .when(!tabs.is_empty(), |d| {
                 d.child(
@@ -1673,15 +1775,16 @@ impl ListView {
     fn render_rows(&mut self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let columns = self.model.columns();
         let shown = self.shown_columns();
-        let key = self.model.key();
+        let model_key = self.model.key();
         let tree = self.state.hierarchy;
-        let filtered = self.state.filtered();
         range
             .map(|ix| {
                 let row = &self.state.rows[self.state.visible[ix]];
                 let handle = row.handle.clone();
+                let key = row.kind.unwrap_or(model_key);
+                let group = row.group;
                 let selected = self.selected.as_deref() == Some(handle.as_str());
-                let open = filtered || self.state.expanded.contains(&handle);
+                let open = self.state.is_open(&handle);
                 let toggle_handle = handle.clone();
                 div()
                     .id(("list-row", ix))
@@ -1701,7 +1804,10 @@ impl ListView {
                     .when(!selected, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
                     .text_color(rgb(theme::INK))
                     .on_click(cx.listener(move |this, event: &gpui::ClickEvent, _, cx| {
-                        if event.click_count() > 1 {
+                        if event.click_count() > 1 && group {
+                            this.state.toggle(&handle);
+                            cx.notify();
+                        } else if event.click_count() > 1 {
                             cx.emit(ListEvent::Open(key, handle.clone()));
                         } else {
                             this.select(&handle, cx);
@@ -1725,7 +1831,7 @@ impl ListView {
                                         .w(px(18.))
                                         .flex_none()
                                         .text_color(rgb(theme::MUTED))
-                                        .when(row.has_children && !filtered, |d| {
+                                        .when(row.has_children, |d| {
                                             d.child(if open { "▾" } else { "▸" }).on_click(
                                                 cx.listener(move |this, _, _, cx| {
                                                     cx.stop_propagation();
@@ -1869,8 +1975,9 @@ impl ListView {
         let Some(detail) = &self.detail else {
             return div().into_any_element();
         };
-        let key = self.model.key();
         let handle = self.selected.clone().unwrap_or_default();
+        let key = self.row_key(&handle);
+        let group = self.selected_row().is_some_and(|r| r.group);
         let mut panel = div()
             .id("list-detail")
             .role(Role::Complementary)
@@ -1891,7 +1998,11 @@ impl ListView {
                     .text_size(px(11.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(rgb(theme::ACCENT))
-                    .child(format!("{} · {}", detail.kind.to_uppercase(), detail.id)),
+                    .child(if detail.id.is_empty() {
+                        detail.kind.to_uppercase()
+                    } else {
+                        format!("{} · {}", detail.kind.to_uppercase(), detail.id)
+                    }),
             )
             .child(
                 div()
@@ -1932,6 +2043,26 @@ impl ListView {
                             .text_color(rgb(theme::INK))
                             .child(value.clone()),
                     ),
+            );
+        }
+        for (k, link) in detail.links.iter().enumerate() {
+            let url = link.clone();
+            let selector = format!("detail-link-{k}");
+            panel = panel.child(
+                div()
+                    .id(SharedString::from(selector.clone()))
+                    .debug_selector(move || selector.clone())
+                    .role(Role::Link)
+                    .aria_label(link.clone())
+                    .text_size(px(13.))
+                    .text_color(rgb(theme::ACCENT))
+                    .overflow_hidden()
+                    .text_ellipsis()
+                    .whitespace_nowrap()
+                    .cursor_pointer()
+                    .hover(|d| d.underline())
+                    .child(format!("↗ {link}"))
+                    .on_click(move |_, _, cx| cx.open_url(&url)),
             );
         }
         if let Some((lat, long)) = detail.map {
@@ -2026,7 +2157,7 @@ impl ListView {
                     })),
             );
         }
-        if self.writable && !handle.is_empty() {
+        if self.writable && !handle.is_empty() && !group {
             let delete = handle.clone();
             panel = panel.child(
                 div()

@@ -147,6 +147,7 @@ impl ListModel for Notes {
         let note = db.get_note_from_handle(handle).ok()?;
         Some(Detail {
             map: None,
+            links: Vec::new(),
             kind: "Note".into(),
             id: note.gramps_id.clone().unwrap_or_default(),
             title: note.get().chars().take(20).collect(),

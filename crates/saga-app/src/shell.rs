@@ -3021,6 +3021,7 @@ impl Workspace {
             }
             ListEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
             ListEvent::New(key) => self.new_object(*key, window, cx),
+            ListEvent::NewIn(key, parent) => self.new_object_in(*key, parent, window, cx),
             ListEvent::Import => self.import_dialog(window, cx),
             ListEvent::Reload => self.refresh_section(cx),
             ListEvent::Delete(..) | ListEvent::AddFiles => self.list_request(event, window, cx),
@@ -3182,6 +3183,35 @@ impl Workspace {
             }
             // An event without a person or family comes with batch 10.
             ObjKey::Event | ObjKey::Tag => return,
+        };
+        self.open_record(record, Return::None, window, cx);
+    }
+
+    /// Add an object in another one, in its editor: a citation in its source (`CitationTreeView.share`), a source with a reference to its repository (a Saga addition, the sources' hierarchy).
+    pub fn new_object_in(
+        &mut self,
+        key: ObjKey,
+        parent: &(ObjKey, Handle),
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.tree.as_ref().is_none_or(|t| t.readonly) {
+            return;
+        }
+        let record = match (key, parent.0) {
+            (ObjKey::Citation, ObjKey::Source) => {
+                let mut citation = saga_model::citation::Citation::new();
+                citation.source_handle = Some(parent.1.clone());
+                Record::Citation(citation)
+            }
+            (ObjKey::Source, ObjKey::Repository) => {
+                let mut source = saga_model::src::Source::new();
+                let mut reporef = saga_model::reporef::RepoRef::new();
+                reporef.r#ref = Some(parent.1.clone());
+                source.reporef_list.push(reporef);
+                Record::Source(source)
+            }
+            _ => return self.new_object(key, window, cx),
         };
         self.open_record(record, Return::None, window, cx);
     }

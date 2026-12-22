@@ -378,6 +378,7 @@ impl ListModel for MediaList {
         sections.extend(list_view::note_section(db, &media.note_list));
         Some(Detail {
             map: None,
+            links: Vec::new(),
             kind: gramps("Media"),
             id: media.get_gramps_id().cloned().unwrap_or_default(),
             title: media.desc.clone(),

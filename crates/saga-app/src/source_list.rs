@@ -1,6 +1,8 @@
 //! The sources list (D14), with its citations and repositories as tabs: port of the columns, texts and sort keys of gramps/gui/views/treemodels/sourcemodel.py (`SourceModel`), citationbasemodel.py and citationlistmodel.py (`CitationListModel`), and repomodel.py (`RepositoryModel`); of the columns, default columns and actions of gramps/plugins/view/sourceview.py, citationlistview.py and repoview.py; and of the fields of gramps/gui/filters/sidebar/_sourcesidebarfilter.py, _citationsidebarfilter.py and _reposidebarfilter.py.
 //!
 //! Saga additions (`port/notes.md`, M7, batch 10): citations and repositories are tabs of the sources screen rather than views of their own; the quick filter "Without citation"; the detail panels (a source's repositories, citations and notes; a citation's source and what cites it; a repository's sources).
+//!
+//! The first tab, the hierarchy, ports gramps/gui/views/treemodels/citationtreemodel.py (`CitationTreeModel`: each source at the top, `add_row`, each citation under its source, `add_row2`) and the columns of gramps/plugins/view/citationtreeview.py (`CitationTreeView`, with its "Add citation", `share`, and its rules, the citation sidebar filter). Saga additions (`port/notes.md`, M7, sources hierarchy): a level of repositories above the sources, each source under the repository of its first reference, those without one under a last group "No repository"; a count of citations; the contextual "+ New" buttons; the web links of a citation and a repository in the detail panel.
 
 use std::collections::{HashMap, HashSet};
 
@@ -19,15 +21,19 @@ use saga_model::urltype::UrlType;
 use crate::empty_state::EmptyState;
 use crate::i18n::{gramps, tr};
 use crate::list_view::{
-    self, Column, Detail, DetailLine, DetailSection, ListModel, Row, change_key, change_text,
-    date_cells, field_text, private_text, tag_map, tag_names,
+    self, Column, Detail, DetailLine, DetailSection, ListModel, NewAction, Row, change_key,
+    change_text, date_cells, field_text, private_text, tag_map, tag_names,
 };
 use crate::note_list::type_xml;
 
-/// The tabs: sources, citations, repositories.
-pub const SOURCES: usize = 0;
-pub const CITATIONS: usize = 1;
-pub const REPOSITORIES: usize = 2;
+/// The tabs: the hierarchy, then the flat lists of sources, citations and repositories.
+pub const HIERARCHY: usize = 0;
+pub const SOURCES: usize = 1;
+pub const CITATIONS: usize = 2;
+pub const REPOSITORIES: usize = 3;
+
+/// The handle of the hierarchy's group of the sources without a repository: no object has it.
+pub const NO_REPOSITORY: &str = "saga:no-repository";
 
 /// The model of the sources screen.
 #[derive(Default)]
@@ -63,7 +69,204 @@ fn url_of(repo: &Repository, kind: i32) -> String {
         .unwrap_or_default()
 }
 
+/// A count as a sort key: zero-padded, so that 9 sorts before 10.
+fn count_key(count: usize) -> String {
+    format!("{count:010}")
+}
+
+/// The row of a repository or of the group at the top of the hierarchy, from its first cells.
+fn top_row(handle: Handle, cells: [String; 7], keys: Vec<String>) -> Row {
+    let mut cells = cells.to_vec();
+    cells.resize(11, String::new());
+    Row {
+        cells,
+        keys,
+        flags: 1,
+        handle,
+        ..Row::default()
+    }
+}
+
 impl SourceList {
+    /// The rows of the hierarchy, in depth-first order: each repository, its sources, each followed by its citations, then the group "No repository" and its sources. The cells of a source and a citation are those of `CitationTreeModel` (`fmap` and `fmap2`, `smap` and `smap2`), plus the count of citations; a repository has its name, ID, private, tags, change and count.
+    pub fn hierarchy_rows(db: &DbGeneric) -> Vec<Row> {
+        let tags = tag_map(db);
+        // `add_row2`: each citation under its source; a citation whose source is missing has no place in the tree.
+        let mut citations: HashMap<Handle, Vec<Row>> = HashMap::new();
+        for citation in db.iter_citations().filter_map(Result::ok) {
+            let (Some(handle), Some(source)) =
+                (citation.handle.clone(), citation.source_handle.clone())
+            else {
+                continue;
+            };
+            let (date, date_key) = date_cells(citation.get_date_object());
+            let mut keys = vec![String::new(); 11];
+            keys[2] = date_key;
+            keys[3] = citation.confidence.to_string();
+            keys[6] = change_key(citation.change);
+            let mut cells = vec![
+                citation.page.clone(),
+                citation.get_gramps_id().cloned().unwrap_or_default(),
+                date,
+                confidence_text(citation.confidence),
+                private_text(citation.private),
+                tag_names(&tags, &citation.tag_list),
+                change_text(citation.change),
+            ];
+            cells.resize(11, String::new());
+            citations.entry(source.clone()).or_default().push(Row {
+                cells,
+                keys,
+                flags: 1,
+                handle,
+                depth: 2,
+                parent: Some(source),
+                kind: Some(ObjKey::Citation),
+                ..Row::default()
+            });
+        }
+        // `add_row`: each source; Saga puts it under the repository of its first reference.
+        let repositories: HashMap<Handle, Repository> = db
+            .iter_repositories()
+            .filter_map(Result::ok)
+            .filter_map(|r| Some((r.handle.clone()?, r)))
+            .collect();
+        let mut sources: HashMap<Option<Handle>, Vec<(Row, Vec<Row>)>> = HashMap::new();
+        for source in db.iter_sources().filter_map(Result::ok) {
+            let Some(handle) = source.handle.clone() else {
+                continue;
+            };
+            let repository = source
+                .reporef_list
+                .iter()
+                .filter_map(|r| r.r#ref.clone())
+                .find(|h| repositories.contains_key(h));
+            let kids = citations.remove(&handle).unwrap_or_default();
+            let mut keys = vec![String::new(); 11];
+            keys[6] = change_key(source.change);
+            keys[10] = count_key(kids.len());
+            let row = Row {
+                cells: vec![
+                    source.title.clone(),
+                    source.get_gramps_id().cloned().unwrap_or_default(),
+                    String::new(),
+                    String::new(),
+                    private_text(source.private),
+                    tag_names(&tags, &source.tag_list),
+                    change_text(source.change),
+                    source.author.clone(),
+                    source.abbrev.clone(),
+                    source.pubinfo.clone(),
+                    kids.len().to_string(),
+                ],
+                keys,
+                flags: list_view::flags(&[kids.is_empty()]),
+                handle: handle.clone(),
+                depth: 1,
+                parent: Some(
+                    repository
+                        .clone()
+                        .unwrap_or_else(|| NO_REPOSITORY.to_owned()),
+                ),
+                has_children: !kids.is_empty(),
+                kind: Some(ObjKey::Source),
+                ..Row::default()
+            };
+            sources.entry(repository).or_default().push((row, kids));
+        }
+        let mut rows = Vec::new();
+        let push = |rows: &mut Vec<Row>, mut top: Row, under: Vec<(Row, Vec<Row>)>| {
+            let count: usize = under.iter().map(|(_, kids)| kids.len()).sum();
+            top.cells[10] = count.to_string();
+            top.keys[10] = count_key(count);
+            top.has_children = !under.is_empty();
+            rows.push(top);
+            for (source, kids) in under {
+                rows.push(source);
+                rows.extend(kids);
+            }
+        };
+        for (handle, repo) in &repositories {
+            let mut keys = vec![String::new(); 11];
+            keys[6] = change_key(repo.change);
+            let mut top = top_row(
+                handle.clone(),
+                [
+                    repo.name.clone(),
+                    repo.get_gramps_id().cloned().unwrap_or_default(),
+                    String::new(),
+                    String::new(),
+                    private_text(repo.private),
+                    tag_names(&tags, &repo.tag_list),
+                    change_text(repo.change),
+                ],
+                keys,
+            );
+            top.kind = Some(ObjKey::Repository);
+            let under = sources.remove(&Some(handle.clone())).unwrap_or_default();
+            push(&mut rows, top, under);
+        }
+        if let Some(under) = sources.remove(&None) {
+            let mut top = top_row(
+                NO_REPOSITORY.to_owned(),
+                [
+                    tr("No repository"),
+                    String::new(),
+                    String::new(),
+                    String::new(),
+                    String::new(),
+                    String::new(),
+                    String::new(),
+                ],
+                vec![String::new(); 11],
+            );
+            top.group = true;
+            push(&mut rows, top, under);
+        }
+        rows
+    }
+
+    /// The detail of the group "No repository": its sources, and the tool that can give them one.
+    fn group_detail(db: &DbGeneric) -> Detail {
+        let mut sources: Vec<Source> = db
+            .iter_sources()
+            .filter_map(Result::ok)
+            .filter(|s| {
+                !s.reporef_list.iter().any(|r| {
+                    r.r#ref
+                        .as_deref()
+                        .is_some_and(|h| db.get_repository_from_handle(h).is_ok())
+                })
+            })
+            .collect();
+        sources.sort_by_cached_key(|s| {
+            saga_calc::grampslocale::gramps_locale().sort_key(&title_text(s))
+        });
+        let lines = sources
+            .iter()
+            .take(list_view::DETAIL_LINES)
+            .map(|s| DetailLine {
+                links: Vec::new(),
+                text: title_text(s),
+                note: s.get_gramps_id().cloned().unwrap_or_default(),
+                target: s.handle.clone().map(|h| (ObjKey::Source, h)),
+            })
+            .collect();
+        Detail {
+            kind: tr("No repository"),
+            title: tr("No repository"),
+            subtitle: tr(
+                "Sources whose repository is not recorded. Tools › Normalise sources from web links groups by archive those that hold web links.",
+            ),
+            sections: vec![DetailSection {
+                title: gramps("Sources"),
+                count: Some(sources.len()),
+                lines,
+            }],
+            ..Detail::default()
+        }
+    }
+
     fn source_rows(db: &DbGeneric) -> Vec<Row> {
         let tags = tag_map(db);
         let cited: HashSet<Handle> = db
@@ -271,6 +474,7 @@ impl SourceList {
             subtitle: source.author.clone(),
             fields,
             sections,
+            links: Vec::new(),
         })
     }
 
@@ -301,8 +505,15 @@ impl SourceList {
         }
         sections.push(list_view::backlink_section(db, tr("Used by"), handle, None));
         sections.extend(list_view::note_section(db, &citation.note_list));
+        let links = citation
+            .note_list
+            .iter()
+            .filter_map(|h| db.get_note_from_handle(h).ok())
+            .flat_map(|note| crate::sheet::note_links(&note))
+            .collect();
         Some(Detail {
             map: None,
+            links,
             kind: gramps("Citation"),
             id: citation.get_gramps_id().cloned().unwrap_or_default(),
             title: if citation.page.is_empty() {
@@ -329,8 +540,13 @@ impl SourceList {
                 fields.push((tr("Address"), parts.join(", ")));
             }
         }
+        let mut links = Vec::new();
         for url in &repo.urls {
-            fields.push((url.r#type.to_string(), url.path.clone()));
+            if url.path.starts_with("http://") || url.path.starts_with("https://") {
+                links.push(url.path.clone());
+            } else {
+                fields.push((url.r#type.to_string(), url.path.clone()));
+            }
         }
         let mut sections = vec![list_view::backlink_section(
             db,
@@ -341,6 +557,7 @@ impl SourceList {
         sections.extend(list_view::note_section(db, &repo.note_list));
         Some(Detail {
             map: None,
+            links,
             kind: gramps("Repository"),
             id: repo.get_gramps_id().cloned().unwrap_or_default(),
             title: repo.name.clone(),
@@ -358,6 +575,7 @@ impl ListModel for SourceList {
 
     fn tabs(&self) -> Vec<String> {
         vec![
+            tr("Hierarchy"),
             gramps("Sources"),
             gramps("Citations"),
             gramps("Repositories"),
@@ -376,13 +594,81 @@ impl ListModel for SourceList {
         match self.tab {
             CITATIONS => ObjKey::Citation,
             REPOSITORIES => ObjKey::Repository,
+            // The hierarchy's rows carry their kind; "+ New" of its empty state adds a source.
             _ => ObjKey::Source,
         }
+    }
+
+    fn hierarchy(&self) -> bool {
+        self.tab == HIERARCHY
+    }
+
+    /// The hierarchy: "+ Citation" in the selected source or in the source of the selected citation (`CitationTreeView.share`), "+ Source" in the selected repository, and "+ Source" and "+ Repository" at hand. The flat lists: their one button.
+    fn new_actions(&self, selected: Option<&Row>) -> Vec<NewAction> {
+        let action = |label: String, key, parent| NewAction { label, key, parent };
+        if self.tab != HIERARCHY {
+            return self
+                .new_label()
+                .map(|label| vec![action(label, self.key(), None)])
+                .unwrap_or_default();
+        }
+        let mut actions = Vec::new();
+        let source = match selected.and_then(|r| Some((r.kind?, r))) {
+            Some((ObjKey::Source, row)) => Some(row.handle.clone()),
+            Some((ObjKey::Citation, row)) => row.parent.clone(),
+            _ => None,
+        };
+        if let Some(source) = source {
+            actions.push(action(
+                tr("+ Citation"),
+                ObjKey::Citation,
+                Some((ObjKey::Source, source)),
+            ));
+        }
+        let repository = selected
+            .filter(|r| r.kind == Some(ObjKey::Repository))
+            .map(|r| (ObjKey::Repository, r.handle.clone()));
+        actions.push(action(tr("+ Source"), ObjKey::Source, repository));
+        actions.push(action(tr("+ Repository"), ObjKey::Repository, None));
+        actions
+    }
+
+    /// The hierarchy: "9 repositories · 396 sources · 660 citations".
+    fn summary(&self, rows: &[Row]) -> Option<String> {
+        if self.tab != HIERARCHY {
+            return None;
+        }
+        let count = |key| rows.iter().filter(|r| r.kind == Some(key)).count();
+        Some(
+            [
+                (ObjKey::Repository, gramps("Repositories")),
+                (ObjKey::Source, gramps("Sources")),
+                (ObjKey::Citation, gramps("Citations")),
+            ]
+            .into_iter()
+            .map(|(key, label)| format!("{} {}", count(key), label.to_lowercase()))
+            .collect::<Vec<_>>()
+            .join(" · "),
+        )
     }
 
     /// `SourceView.COLUMNS`, `CitationListView.COLUMNS` or `RepositoryView.COLUMNS` in the order of their `columns.rank`, with `columns.visible` and `columns.size`.
     fn columns(&self) -> Vec<Column> {
         match self.tab {
+            // `CitationTreeView.COLUMNS` in its `columns.rank`, the first one also holding a repository's name, then the count of citations.
+            HIERARCHY => vec![
+                Column::new(tr("Name / Title / Volume/Page"), None),
+                Column::new(gramps("ID"), Some(75.)),
+                Column::hidden(gramps("Date"), Some(100.)),
+                Column::hidden(tr("Confidence"), Some(75.)),
+                Column::hidden(gramps("Private"), Some(40.)),
+                Column::hidden(gramps("Tags"), Some(100.)),
+                Column::hidden(tr("Last Changed"), Some(100.)),
+                Column::new(tr("Source: Author"), Some(150.)),
+                Column::hidden(tr("Source: Abbreviation"), Some(100.)),
+                Column::new(tr("Source: Publication Information"), Some(150.)),
+                Column::new(gramps("Citations"), Some(80.)),
+            ],
             CITATIONS => vec![
                 Column::new(tr("Volume/Page"), None),
                 Column::new(gramps("ID"), Some(75.)),
@@ -431,13 +717,14 @@ impl ListModel for SourceList {
 
     fn filters(&self) -> Vec<String> {
         match self.tab {
-            SOURCES => vec![tr("All"), tr("Without citation")],
+            HIERARCHY | SOURCES => vec![tr("All"), tr("Without citation")],
             _ => Vec::new(),
         }
     }
 
     fn load(&mut self, db: &DbGeneric) -> Vec<Row> {
         match self.tab {
+            HIERARCHY => Self::hierarchy_rows(db),
             CITATIONS => Self::citation_rows(db),
             REPOSITORIES => Self::repository_rows(db),
             _ => Self::source_rows(db),
@@ -446,6 +733,11 @@ impl ListModel for SourceList {
 
     fn detail(&self, db: &DbGeneric, handle: &str) -> Option<Detail> {
         match self.tab {
+            // `CitationTreeView.get_source_or_citation`, with the repositories and the group.
+            HIERARCHY if handle == NO_REPOSITORY => Some(Self::group_detail(db)),
+            HIERARCHY => Self::repository_detail(db, handle)
+                .or_else(|| Self::source_detail(db, handle))
+                .or_else(|| Self::citation_detail(db, handle)),
             CITATIONS => Self::citation_detail(db, handle),
             REPOSITORIES => Self::repository_detail(db, handle),
             _ => Self::source_detail(db, handle),
@@ -486,10 +778,10 @@ impl ListModel for SourceList {
         }
     }
 
-    /// The fields of `SourceSidebarFilter`, `CitationSidebarFilter` (without "Min. Conf.") or `RepoSidebarFilter`.
+    /// The fields of `SourceSidebarFilter`, `CitationSidebarFilter` (without "Min. Conf."; also the hierarchy's, as Gramps' tree filters its citations) or `RepoSidebarFilter`.
     fn rule_fields(&self) -> Vec<String> {
         match self.tab {
-            CITATIONS => vec![
+            HIERARCHY | CITATIONS => vec![
                 tr("Source: ID"),
                 tr("Source: Title"),
                 tr("Source: Author"),
@@ -534,7 +826,7 @@ impl ListModel for SourceList {
         }
         let v = |f| field_text(rules, f);
         let filter = match self.tab {
-            CITATIONS => {
+            HIERARCHY | CITATIONS => {
                 let mut filter = GenericFilter::new(Namespace::Citation);
                 if !v(6).is_empty() {
                     filter.add_rule(citation::REG_EXP_ID_OF.new_rule(vec![v(6)], false, false));
