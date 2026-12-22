@@ -232,16 +232,8 @@ fn remove_unused_lists_only_the_selected_tables() {
 fn merge_citations_matches_gramps() {
     saga_db::clock::set_fixed(Some(FIXED_TIME));
     let record = common::fixture("tool_oracle.json");
-    let dir = std::env::temp_dir().join(format!("saga-mergecitations-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    for (index, run) in record["mergecitations"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .enumerate()
-    {
-        // A SQLite tree: the in-memory storage copies the whole tree at each of the thousands of transactions.
-        let mut db = sqlite_example(&dir.join(format!("{index}.saga")));
+    for run in record["mergecitations"].as_array().unwrap() {
+        let mut db = common::example_db();
         let removed: Vec<&str> = run["removed_notes"]
             .as_array()
             .unwrap()
@@ -280,20 +272,5 @@ fn merge_citations_matches_gramps() {
             }
             assert_eq!(ours_map.len(), theirs_map.len(), "{class}");
         }
-        db.close().unwrap();
     }
-    std::fs::remove_dir_all(&dir).unwrap();
-}
-
-fn sqlite_example(path: &Path) -> DbGeneric {
-    let mut db = DbGeneric::create(path, "example").unwrap();
-    let example =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/example.gramps");
-    import_data(
-        &mut db,
-        &example.to_string_lossy(),
-        &ImportOptions::default(),
-    )
-    .unwrap();
-    db
 }
