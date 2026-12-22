@@ -1,6 +1,6 @@
 //! The Preferences window (D9): after gramps/gui/configure.py, `GrampsPreferences`, as a dialog over the main window.
 //!
-//! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date and place formats, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`) and where the tree is stored; the calculation limits (`add_limits_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does) and the researcher (`add_researcher_panel`). The panels whose settings Saga does not read yet say so (`port/notes.md`, M7). Every change is written at once, as Gramps' `config.set` callbacks do.
+//! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date and place formats, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`) and where the tree is stored; the tagging of imports (`add_import_panel`), the calculation limits (`add_limits_panel`), the colours of the graphical views (`add_color_panel`), the genealogical symbols (`add_symbols_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does), the replacement texts (`add_text_panel`), the warnings (`add_warnings_panel`) and the researcher (`add_researcher_panel`). Deviations: `port/notes.md`, M7. Every change is written at once, as Gramps' `config.set` callbacks do.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -100,15 +100,7 @@ impl Panel {
 
     /// Whether Saga reads this panel's settings.
     pub fn ready(self) -> bool {
-        matches!(
-            self,
-            Panel::Data
-                | Panel::General
-                | Panel::FamilyTree
-                | Panel::Limits
-                | Panel::IdFormats
-                | Panel::Researcher
-        )
+        true
     }
 }
 
@@ -170,6 +162,165 @@ pub const RESEARCHER: [(&str, &str); 9] = [
     ("Phone", "researcher.researcher-phone"),
     ("Email", "researcher.researcher-email"),
 ];
+
+/// `add_text_panel`: the label and key of each replacement text.
+pub const TEXTS: [(&str, &str); 6] = [
+    ("Missing surname", "preferences.no-surname-text"),
+    ("Missing given name", "preferences.no-given-text"),
+    ("Missing record", "preferences.no-record-text"),
+    ("Private surname", "preferences.private-surname-text"),
+    ("Private given name", "preferences.private-given-text"),
+    ("Private record", "preferences.private-record-text"),
+];
+
+/// `add_warnings_panel`: the label and key of each checkbox.
+pub const WARNINGS: [(&str, &str); 5] = [
+    (
+        "Suppress warning when adding parents to a child",
+        "preferences.family-warn",
+    ),
+    (
+        "Suppress warning when canceling with changed data",
+        "interface.dont-ask",
+    ),
+    (
+        "Suppress warning about missing researcher when exporting to GEDCOM",
+        "behavior.owner-warn",
+    ),
+    (
+        "Suppress tooltip warnings about data being saved immediately",
+        "behavior.immediate-warn",
+    ),
+    (
+        "Show plugin status dialog on plugin load error",
+        "behavior.pop-plugin-status",
+    ),
+];
+
+/// `add_color_panel`: the groups of colours, by `color_type`.
+pub const COLOR_GROUPS: [(&str, &str); 6] = [
+    ("Male", "Colors for Male persons"),
+    ("Female", "Colors for Female persons"),
+    ("Other", "Colors for people who are neither male nor female"),
+    ("Unknown", "Colors for Unknown persons"),
+    ("Family", "Colors for Family nodes"),
+    ("Misc", "Other colors"),
+];
+
+/// `add_color_panel`'s `color_list`: label, key (after `colors.`) and group, in Gramps' order.
+pub const COLORS: [(&str, &str, &str); 25] = [
+    ("Background for Alive", "colors.male-alive", "Male"),
+    ("Background for Dead", "colors.male-dead", "Male"),
+    ("Border for Alive", "colors.border-male-alive", "Male"),
+    ("Border for Dead", "colors.border-male-dead", "Male"),
+    ("Background for Alive", "colors.female-alive", "Female"),
+    ("Background for Dead", "colors.female-dead", "Female"),
+    ("Border for Alive", "colors.border-female-alive", "Female"),
+    ("Border for Dead", "colors.border-female-dead", "Female"),
+    ("Background for Alive", "colors.other-alive", "Other"),
+    ("Background for Dead", "colors.other-dead", "Other"),
+    ("Border for Alive", "colors.border-other-alive", "Other"),
+    ("Border for Dead", "colors.border-other-dead", "Other"),
+    ("Background for Alive", "colors.unknown-alive", "Unknown"),
+    ("Background for Dead", "colors.unknown-dead", "Unknown"),
+    ("Border for Alive", "colors.border-unknown-alive", "Unknown"),
+    ("Border for Dead", "colors.border-unknown-dead", "Unknown"),
+    ("Default background", "colors.family", "Family"),
+    ("Background for Married", "colors.family-married", "Family"),
+    (
+        "Background for Unmarried",
+        "colors.family-unmarried",
+        "Family",
+    ),
+    (
+        "Background for Civil union",
+        "colors.family-civil-union",
+        "Family",
+    ),
+    ("Background for Unknown", "colors.family-unknown", "Family"),
+    (
+        "Background for Divorced",
+        "colors.family-divorced",
+        "Family",
+    ),
+    ("Default border", "colors.border-family", "Family"),
+    (
+        "Border for Divorced",
+        "colors.border-family-divorced",
+        "Family",
+    ),
+    ("Background for Home Person", "colors.home-person", "Misc"),
+];
+
+/// `show_default_symbols`' `symbol_list` and `reset_substitution_symbol`'s values: label, key and default.
+pub const SYMBOLS: [(&str, &str, &str); 10] = [
+    ("Birth", "utf8.birth-symbol", "*"),
+    ("Baptism", "utf8.baptism-symbol", "~"),
+    ("Engaged", "utf8.engaged-symbol", "o"),
+    ("Marriage", "utf8.marriage-symbol", "oo"),
+    ("Partner", "utf8.partner-symbol", "o-o"),
+    ("Divorce", "utf8.divorce-symbol", "o|o"),
+    ("Death", "utf8.dead-symbol", "+"),
+    ("Killed", "utf8.killed-symbol", "x"),
+    ("Buried", "utf8.buried-symbol", "[]"),
+    ("Cremated/Funeral urn", "utf8.cremated-symbol", "⚱"),
+];
+
+/// The colour of `key` in the current scheme (`config.get(key)[scheme]`), or its default when `default`.
+pub fn scheme_color(key: &str, default: bool) -> String {
+    let cm = config();
+    let scheme = cm
+        .get("colors.scheme")
+        .ok()
+        .and_then(|v| v.as_int())
+        .unwrap_or(0);
+    let value = if default {
+        cm.get_default(key)
+    } else {
+        cm.get(key)
+    };
+    value
+        .ok()
+        .and_then(|v| {
+            v.as_list()?
+                .get(usize::try_from(scheme).ok()?)?
+                .as_str()
+                .map(str::to_owned)
+        })
+        .unwrap_or_default()
+}
+
+/// The colour of `key` in the current scheme set to `hex`, the other scheme's kept.
+pub fn set_scheme_color(key: &str, hex: &str) {
+    use saga_calc::pyvalue::PyValue;
+    let (scheme, mut list) = {
+        let cm = config();
+        let scheme = cm
+            .get("colors.scheme")
+            .ok()
+            .and_then(|v| v.as_int())
+            .unwrap_or(0)
+            .max(0) as usize;
+        let list = cm
+            .get(key)
+            .ok()
+            .and_then(|v| v.as_list().map(<[PyValue]>::to_vec))
+            .unwrap_or_default();
+        (scheme, list)
+    };
+    if let Some(slot) = list.get_mut(scheme) {
+        *slot = PyValue::Str(hex.to_owned());
+        set(key, PyValue::List(list));
+    }
+}
+
+/// `#rrggbb` (as `Gdk.RGBA.parse` takes it), as a number.
+pub fn parse_hex(text: &str) -> Option<u32> {
+    let hex = text.trim().strip_prefix('#')?;
+    (hex.len() == 6)
+        .then(|| u32::from_str_radix(hex, 16).ok())
+        .flatten()
+}
 
 /// `_surname_styles`, by `behavior.surname-guessing` value.
 pub const SURNAME_STYLES: [&str; 4] = [
@@ -351,6 +502,8 @@ pub struct Preferences {
     pub name_editor: Option<Vec<NameRow>>,
     /// The place format editor, open after "Edit…".
     pub place_editor: Option<PlaceEditor>,
+    /// The colour fields, by key, in the order of `COLORS`.
+    pub colors: Vec<(&'static str, Entity<InputState>)>,
 }
 
 impl EventEmitter<PreferencesEvent> for Preferences {}
@@ -392,6 +545,63 @@ impl Preferences {
             .detach();
             fields.push((key, state));
         }
+        for (_, key) in TEXTS {
+            let state = text_input(window, cx, &get_text(key), String::new());
+            cx.subscribe(&state, move |_, state, event: &InputEvent, cx| {
+                if let InputEvent::Change = event {
+                    set(key, value(&state, cx));
+                    cx.emit(PreferencesEvent::Changed);
+                }
+            })
+            .detach();
+            fields.push((key, state));
+        }
+        for (_, key, _) in SYMBOLS {
+            let state = text_input(window, cx, &get_text(key), String::new());
+            cx.subscribe(&state, move |_, state, event: &InputEvent, cx| {
+                if let InputEvent::Change = event {
+                    set(key, value(&state, cx));
+                    cx.emit(PreferencesEvent::Changed);
+                }
+            })
+            .detach();
+            fields.push((key, state));
+        }
+        // `add_import_panel`: an empty tag format takes the default, and the tagging is turned off.
+        const TAG: &str = "preferences.tag-on-import-format";
+        if get_text(TAG).is_empty() {
+            let default = config()
+                .get_default(TAG)
+                .ok()
+                .and_then(|v| v.as_str().map(str::to_owned))
+                .unwrap_or_default();
+            set("preferences.tag-on-import", false);
+            set(TAG, default);
+        }
+        let state = text_input(window, cx, &get_text(TAG), String::new());
+        cx.subscribe(&state, |_, state, event: &InputEvent, cx| {
+            if let InputEvent::Change = event {
+                set(TAG, value(&state, cx));
+            }
+        })
+        .detach();
+        fields.push((TAG, state));
+        let mut colors = Vec::new();
+        for (_, key, _) in COLORS {
+            let state = text_input(window, cx, &scheme_color(key, false), String::new());
+            cx.subscribe(&state, move |_, state, event: &InputEvent, cx| {
+                if let InputEvent::Change = event {
+                    let text = value(&state, cx);
+                    if parse_hex(&text).is_some() && text.trim() != scheme_color(key, false) {
+                        set_scheme_color(key, text.trim());
+                        cx.emit(PreferencesEvent::Changed);
+                    }
+                    cx.notify();
+                }
+            })
+            .detach();
+            colors.push((key, state));
+        }
         let mediapath = text_input(
             window,
             cx,
@@ -411,6 +621,7 @@ impl Preferences {
             fields,
             name_editor: None,
             place_editor: None,
+            colors,
         }
     }
 
@@ -1021,6 +1232,7 @@ impl Preferences {
         let (title, list, width): (String, &[(&str, &str)], f32) = match panel {
             Panel::Limits => (tr("Calculation limits"), &LIMITS, 120.),
             Panel::IdFormats => (tr("ID Formats"), &ID_FORMATS, 200.),
+            Panel::Text => (tr("Conditional Text Replacements"), &TEXTS, 320.),
             _ => (tr("Researcher"), &RESEARCHER, 420.),
         };
         let mut body = div().flex().flex_col().child(heading(title));
@@ -1033,17 +1245,6 @@ impl Preferences {
             )));
         }
         body.into_any_element()
-    }
-
-    fn render_later(&self, panel: Panel) -> AnyElement {
-        div()
-            .flex()
-            .flex_col()
-            .child(heading(panel.title()))
-            .child(hint(tr(
-                "Saga does not read these settings yet: they will come with the screens that use them.",
-            )))
-            .into_any_element()
     }
 }
 
@@ -1108,8 +1309,13 @@ impl Render for Preferences {
             Panel::Data => self.render_data(cx),
             Panel::General => self.render_general(cx),
             Panel::FamilyTree => self.render_tree(cx),
-            Panel::Limits | Panel::IdFormats | Panel::Researcher => self.render_fields(self.panel),
-            panel => self.render_later(panel),
+            Panel::Limits | Panel::IdFormats | Panel::Researcher | Panel::Text => {
+                self.render_fields(self.panel)
+            }
+            Panel::Import => self.render_import(cx),
+            Panel::Colors => self.render_colors(cx),
+            Panel::Symbols => self.render_symbols(cx),
+            Panel::Warnings => self.render_warnings(cx),
         };
         div()
             .id("preferences-scrim")
@@ -1763,5 +1969,269 @@ impl Preferences {
                 )
                 .into_any_element(),
         )
+    }
+}
+
+// ---- Import, Colors, Symbols and Warnings --------------------------------
+
+impl Preferences {
+    /// A checkbox of the preferences: `add_checkbox`, the key turned over at each click.
+    pub fn toggle(&mut self, key: &'static str, cx: &mut Context<Self>) {
+        set(key, !get_bool(key));
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    fn checkbox(&self, key: &'static str, label: &str, cx: &mut Context<Self>) -> impl IntoElement {
+        let id = format!("pref-{}", key.replace('.', "-"));
+        check(id, tr(label), get_bool(key))
+            .on_click(cx.listener(move |this, _, _, cx| this.toggle(key, cx)))
+    }
+
+    fn render_import(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let tagging = get_bool("preferences.tag-on-import");
+        let tag = self.field("preferences.tag-on-import-format").cloned();
+        div()
+            .flex()
+            .flex_col()
+            .child(heading(tr("Import")))
+            .child(row(
+                tr("Tag Records"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(self.checkbox("preferences.tag-on-import", "Add tag on import", cx))
+                    .child(
+                        div()
+                            .w(px(320.))
+                            .children(tag.map(|state| Input::new(&state).disabled(!tagging))),
+                    )
+                    .child(hint(tr(
+                        "Specified tag will be added to all records on import.\nClear to set default value.",
+                    ))),
+            ))
+            .child(row(
+                tr("Source GEDCOM import"),
+                self.checkbox(
+                    "preferences.default-source",
+                    "Add default source on GEDCOM import",
+                    cx,
+                ),
+            ))
+            .into_any_element()
+    }
+
+    fn render_warnings(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let mut list = div().flex().flex_col().gap_3();
+        for (label, key) in WARNINGS {
+            list = list.child(self.checkbox(key, label, cx));
+        }
+        div()
+            .flex()
+            .flex_col()
+            .child(heading(tr("Warnings")))
+            .child(row(tr("Warnings and Error dialogs"), list))
+            .into_any_element()
+    }
+
+    /// The colour fields shown again, after a change of scheme or a restore.
+    fn reload_colors(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        for (key, state) in self.colors.clone() {
+            let color = scheme_color(key, false);
+            state.update(cx, |state, cx| state.set_value(color, window, cx));
+        }
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    /// `color_scheme_changed`.
+    pub fn set_color_scheme(&mut self, scheme: i64, window: &mut Window, cx: &mut Context<Self>) {
+        set("colors.scheme", scheme);
+        self.reload_colors(window, cx);
+    }
+
+    /// `restore_colors`: the colours of the current scheme put back to their defaults.
+    pub fn restore_colors(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        for (key, _) in &self.colors {
+            let default = scheme_color(key, true);
+            set_scheme_color(key, &default);
+        }
+        self.reload_colors(window, cx);
+    }
+
+    fn render_colors(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let scheme = get_int("colors.scheme");
+        let mut body = div()
+            .flex()
+            .flex_col()
+            .child(heading(tr("Colors")))
+            .child(hint(tr("Colors used for boxes in the graphical views")))
+            .child(row(
+                tr("Color scheme"),
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .child(
+                        div().flex().gap_2().children(
+                            [tr("Light colors"), tr("Dark colors")]
+                                .into_iter()
+                                .enumerate()
+                                .map(|(i, text)| {
+                                    chip(format!("pref-scheme-{i}"), text, scheme == i as i64)
+                                        .debug_selector(move || format!("pref-scheme-{i}"))
+                                        .on_click(cx.listener(move |this, _, window, cx| {
+                                            this.set_color_scheme(i as i64, window, cx)
+                                        }))
+                                }),
+                        ),
+                    )
+                    .child(
+                        crate::editor::link("pref-colors-restore", tr("Restore to defaults"))
+                            .debug_selector(|| "pref-colors-restore".to_owned())
+                            .on_click(
+                                cx.listener(|this, _, window, cx| this.restore_colors(window, cx)),
+                            ),
+                    ),
+            ));
+        for (group, title) in COLOR_GROUPS {
+            let mut list = div().flex().flex_wrap().gap_x(px(24.)).gap_y_2();
+            for ((label, _, g), (key, state)) in COLORS.iter().zip(self.colors.iter()) {
+                if *g != group {
+                    continue;
+                }
+                let color = parse_hex(&scheme_color(key, false)).unwrap_or(0xffffff);
+                list = list.child(
+                    div()
+                        .w(px(300.))
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            div()
+                                .size(px(22.))
+                                .flex_none()
+                                .rounded(px(6.))
+                                .border_1()
+                                .border_color(rgb(theme::LINE))
+                                .bg(rgb(color)),
+                        )
+                        .child(div().w(px(96.)).flex_none().child(Input::new(state)))
+                        .child(div().text_size(px(13.)).child(tr(label))),
+                );
+            }
+            body = body.child(row(tr(title), list));
+        }
+        body.into_any_element()
+    }
+
+    /// `utf8_update_death_symbol`.
+    pub fn set_death_symbol(&mut self, index: usize, cx: &mut Context<Self>) {
+        set("utf8.death-symbol", index as i64);
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    /// `reset_substitution_symbol`.
+    pub fn reset_symbols(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        for (_, key, default) in SYMBOLS {
+            set(key, default);
+            if let Some(state) = self.field(key).cloned() {
+                state.update(cx, |state, cx| state.set_value(default, window, cx));
+            }
+        }
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    fn render_symbols(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let symbols = saga_calc::symbols::Symbols::new();
+        let in_use = get_bool("utf8.in-use");
+        let death = get_int("utf8.death-symbol").max(0) as usize;
+        let deaths: Vec<(String, bool)> = symbols
+            .get_death_symbols()
+            .iter()
+            .enumerate()
+            .map(|(i, (name, character, _))| (format!("{character} {name}"), i == death))
+            .collect();
+        let sample = symbols
+            .all_symbols
+            .iter()
+            .map(|(_, character, _)| character.as_str())
+            .chain(
+                symbols
+                    .get_death_symbols()
+                    .get(death)
+                    .map(|(_, character, _)| character.as_str()),
+            )
+            .collect::<Vec<_>>()
+            .join("  ");
+        let mut replacements = div().flex().flex_wrap().gap_x(px(24.)).gap_y_2();
+        for (label, key, _) in SYMBOLS {
+            replacements = replacements.child(
+                div()
+                    .w(px(260.))
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        div()
+                            .w(px(150.))
+                            .flex_none()
+                            .text_size(px(13.))
+                            .child(tr(label)),
+                    )
+                    .child(
+                        div()
+                            .w(px(90.))
+                            .children(self.field(key).map(|s| Input::new(s).disabled(in_use))),
+                    ),
+            );
+        }
+        div()
+            .flex()
+            .flex_col()
+            .child(heading(tr("Genealogical Symbols")))
+            .child(row(
+                tr("Use symbols"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(self.checkbox("utf8.in-use", "Use symbols", cx))
+                    .child(hint(tr(
+                        "If checked, use the standard genealogic symbols (death symbol is user selectable).\nIf not checked, you can use the lower panel to customize the symbols yourself.",
+                    ))),
+            ))
+            .child(row(
+                tr("Select default death symbol"),
+                choices("pref-death-symbol", deaths, cx, |this, i, cx| {
+                    this.set_death_symbol(i, cx)
+                }),
+            ))
+            .child(row(
+                tr("Symbols"),
+                div()
+                    .text_size(px(20.))
+                    .line_height(px(30.))
+                    .child(sample),
+            ))
+            .child(row(
+                tr("Default genealogy symbols replacement"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_3()
+                    .child(replacements)
+                    .child(
+                        crate::editor::link("pref-symbols-restore", tr("Restore to defaults"))
+                            .debug_selector(|| "pref-symbols-restore".to_owned())
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.reset_symbols(window, cx)
+                            })),
+                    ),
+            ))
+            .into_any_element()
     }
 }
