@@ -84,7 +84,7 @@ fn show_lists_the_options_and_their_values() {
 #[test]
 fn unknown_reports_list_the_reports_saga_makes() {
     let dir = scratch("unknown");
-    let output = report(&dir, "name=statistics_chart");
+    let output = report(&dir, "name=ancestor_report");
     let err = String::from_utf8_lossy(&output.stderr);
     assert!(err.contains("Unknown report name.\n Available names are:\n   ancestor_chart            - Ancestor Tree\n"), "{err}");
     let _ = std::fs::remove_dir_all(&dir);
@@ -222,6 +222,65 @@ fn relationship_graph_as_svg() {
         "a parent drawn: {svg}"
     );
     assert!(svg.contains("id=\"I0044\""), "centre person drawn");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The statistics charts, each from a new page, and the timeline over its pages.
+#[test]
+fn statistics_and_timeline_as_svg() {
+    let dir = scratch("statistics");
+    let of = dir.join("stats.svg");
+    let output = report(
+        &dir,
+        &format!(
+            "name=statistics_chart,data_gender=True,data_bmonth=False,data_age=False,off=svg,of={}",
+            of.display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let svg = std::fs::read_to_string(&of).expect("stats.svg written");
+    assert!(
+        svg.contains("Gender -- Persons born"),
+        "the gender chart: {svg}"
+    );
+    let of = dir.join("timeline.svg");
+    let output = report(
+        &dir,
+        &format!(
+            "name=timeline,filter=1,pid=I0104,off=svg,of={}",
+            of.display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let first = std::fs::read_to_string(&of).expect("timeline.svg written");
+    assert!(
+        first.contains("Timeline Chart -- Sorted by Birth Date"),
+        "title on the first page"
+    );
+    let second = std::fs::read_to_string(dir.join("timeline-2.svg")).expect("a second page");
+    assert!(
+        !second.contains("Timeline Chart"),
+        "the title on the first page only"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The calendar: a page per month.
+#[test]
+fn calendar_as_pdf() {
+    let dir = scratch("calendar");
+    let of = dir.join("calendar.pdf");
+    let output = report(
+        &dir,
+        &format!("name=calendar,year=1990,papero=1,of={}", of.display()),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let pdf = std::fs::read(&of).expect("calendar.pdf written");
+    let pages = pdf
+        .windows(10)
+        .filter(|w| w == b"/Type/Page" || w == b"/Type /Pag")
+        .count();
+    assert!(pdf.starts_with(b"%PDF") && pages >= 12, "{pages} pages");
     let _ = std::fs::remove_dir_all(&dir);
 }
 

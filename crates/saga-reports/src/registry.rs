@@ -52,6 +52,9 @@ impl PluginData {
                 | "hourglass_graph"
                 | "familylines_graph"
                 | "rel_graph"
+                | "timeline"
+                | "statistics_chart"
+                | "calendar"
         )
     }
 }

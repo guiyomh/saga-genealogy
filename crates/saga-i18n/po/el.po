@@ -20,6 +20,210 @@ msgstr ""
 "X-Generator: Weblate 5.15.1\n"
 "X-Poedit-Bookmarks: -1,-1,-1,-1,-1,-1,-1,-1,-1,5751\n"
 
+#: ../data/holidays.xml:3
+msgid "Bulgaria"
+msgstr "Βουλγαρία"
+
+#: ../data/holidays.xml:52
+msgid "Canada"
+msgstr "Καναδάς"
+
+#: ../data/holidays.xml:84
+msgid "Catalonia"
+msgstr "Καταλονία"
+
+#: ../data/holidays.xml:101
+msgid "Chile"
+msgstr "Χιλή"
+
+#: ../data/holidays.xml:124
+msgid "China"
+msgstr "Κίνα"
+
+#: ../data/holidays.xml:127
+msgid "Croatia"
+msgstr "Κροατία"
+
+#: ../data/holidays.xml:143
+msgid "Czech Republic"
+msgstr "Δημοκρατία της Τσεχίας"
+
+#: ../data/holidays.xml:158
+msgid "England"
+msgstr "Αγγλία"
+
+#: ../data/holidays.xml:188
+msgid "Finland"
+msgstr "Φινλανδία"
+
+#: ../data/holidays.xml:282
+msgid "France"
+msgstr "Γαλλία"
+
+#: ../data/holidays.xml:318
+msgid "Germany"
+msgstr "Γερμανία"
+
+#: ../data/holidays.xml:335
+msgid "Japan"
+msgstr "Ιαπωνία"
+
+#: ../data/holidays.xml:358
+msgid "Jewish Holidays"
+msgstr "Ιουδαϊκές εορτές"
+
+#: ../data/holidays.xml:359
+msgid "Purim"
+msgstr "Πουρίμ"
+
+#: ../data/holidays.xml:360
+msgid "Passover"
+msgstr "Ιουδαϊκό Πάσχα"
+
+#: ../data/holidays.xml:361
+msgid "2 of Passover"
+msgstr "2η ημέρα του Ιουδαϊκού Πάσχα"
+
+#: ../data/holidays.xml:362
+msgid "3 of Passover"
+msgstr "3η ημέρα του Ιουδαϊκού Πάσχα"
+
+#: ../data/holidays.xml:363
+msgid "4 of Passover"
+msgstr "4η ημέρα του Ιουδαϊκού Πάσχα"
+
+#: ../data/holidays.xml:364
+msgid "5 of Passover"
+msgstr "5η ημέρα του Ιουδαϊκού Πάσχα"
+
+#: ../data/holidays.xml:365
+msgid "6 of Passover"
+msgstr "6η ημέρα του Ιουδαϊκού Πάσχα"
+
+#: ../data/holidays.xml:366
+msgid "7 of Passover"
+msgstr "7η ημέρα του Ιουδαϊκού Πάσχα"
+
+#: ../data/holidays.xml:367
+msgid "Shavuot"
+msgstr "Σσαβουότ"
+
+#: ../data/holidays.xml:368
+msgid "Rosh Ha'Shana"
+msgstr "Ροσς Ασσανά"
+
+#: ../data/holidays.xml:369
+msgid "Rosh Ha'Shana 2"
+msgstr "Ροσς Ασσανά 2"
+
+#: ../data/holidays.xml:370
+msgid "Yom Kippur"
+msgstr "Γιομ Κιπούρ"
+
+#: ../data/holidays.xml:371
+msgid "Sukot"
+msgstr "Σουκότ"
+
+#: ../data/holidays.xml:372
+msgid "2 of Sukot"
+msgstr "2η ημέρα του Σουκότ"
+
+#: ../data/holidays.xml:373
+msgid "3 of Sukot"
+msgstr "3η ημέρα του Σουκότ"
+
+#: ../data/holidays.xml:374
+msgid "4 of Sukot"
+msgstr "4η ημέρα του Σουκότ"
+
+#: ../data/holidays.xml:375
+msgid "5 of Sukot"
+msgstr "5η ημέρα του Σουκότ"
+
+#: ../data/holidays.xml:376
+msgid "6 of Sukot"
+msgstr "6η ημέρα του Σουκότ"
+
+#: ../data/holidays.xml:377
+msgid "7 of Sukot"
+msgstr "7η ημέρα του Σουκότ"
+
+#: ../data/holidays.xml:378
+msgid "Simhat Tora"
+msgstr "Σιμχάτ Τορά"
+
+#: ../data/holidays.xml:379
+msgid "Hanuka"
+msgstr "Χανουκά"
+
+#: ../data/holidays.xml:380
+msgid "2 of Hanuka"
+msgstr "2η ημέρα της Χανουκά"
+
+#: ../data/holidays.xml:381
+msgid "3 of Hanuka"
+msgstr "3η ημέρα της Χανουκά"
+
+#: ../data/holidays.xml:382
+msgid "4 of Hanuka"
+msgstr "4η ημέρα της Χανουκά"
+
+#: ../data/holidays.xml:383
+msgid "5 of Hanuka"
+msgstr "5η ημέρα της Χανουκά"
+
+#: ../data/holidays.xml:384
+msgid "6 of Hanuka"
+msgstr "6η ημέρα της Χανουκά"
+
+#: ../data/holidays.xml:385
+msgid "7 of Hanuka"
+msgstr "7η ημέρα της Χανουκά"
+
+#: ../data/holidays.xml:386
+msgid "8 of Hanuka"
+msgstr "8η ημέρα της Χανουκά"
+
+#: ../data/holidays.xml:388
+msgid "Italy"
+msgstr "Ιταλία"
+
+#: ../data/holidays.xml:402
+msgid "New Zealand"
+msgstr "Νέα Ζηλανδία"
+
+#: ../data/holidays.xml:418
+msgid "Russia"
+msgstr "Ρωσία"
+
+#: ../data/holidays.xml:434
+msgid "Serbia"
+msgstr "Σερβία"
+
+#: ../data/holidays.xml:449
+msgid "Serbia (Latin)"
+msgstr "Σερβία (Λατινική)"
+
+#: ../data/holidays.xml:464
+msgid "Slovakia"
+msgstr "Σλοβακία"
+
+#: ../data/holidays.xml:481 ../gramps/plugins/mapservices/eniroswedenmap.py:48
+msgid "Sweden"
+msgstr "Σουηδία"
+
+#: ../data/holidays.xml:508
+msgid "Turkey"
+msgstr "Τουρκία"
+
+#: ../data/holidays.xml:536
+msgid "Ukraine"
+msgstr "Ουκρανία"
+
+#: ../data/holidays.xml:563
+msgid "United States of America"
+msgstr "Ηνωμένες Πολιτείες της Αμερικής"
+
 #: ../data/org.gramps_project.Gramps.metainfo.xml.in:38
 #: ../gramps/plugins/importer/importxml.py:349
 #: ../gramps/plugins/quickview/filterbyname.py:95
@@ -11088,10 +11292,29 @@ msgstr "Προέλευση"
 msgid "Filter"
 msgstr "Φίλτρο"
 
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:167
+#: ../gramps/plugins/drawreport/statisticschart.py:404
+#: ../gramps/plugins/export/exportcsv.py:428
+#: ../gramps/plugins/importer/importcsv.py:241
+msgid "Birth place"
+msgstr "Τόπος γέννησης"
+
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:173
+#: ../gramps/plugins/drawreport/statisticschart.py:410
+#: ../gramps/plugins/export/exportcsv.py:434
+msgid "Death place"
+msgstr "Τόπος θανάτου"
+
 #: ../gramps/gui/glade/styleeditor.glade:613
 #: ../gramps/plugins/drawreport/fanchart.py:817
 msgid "Background color"
 msgstr "Χρώμα φόντου"
+
+#: ../gramps/gui/glade/styleeditor.glade:796
+#: ../gramps/gui/glade/styleeditor.glade:1304
+#: ../gramps/plugins/drawreport/calendarreport.py:806
+msgid "Borders"
+msgstr "Περιγράμματα"
 
 #: ../gramps/gui/merge/mergecitation.py:71
 #: ../gramps/plugins/tool/tools.gpr.py:490
@@ -11101,6 +11324,11 @@ msgstr "Συγχώνευση παραπομπών"
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "Προειδοποίηση"
+
+#: ../gramps/gui/plug/report/_bookdialog.py:399
+#: ../gramps/plugins/drawreport/statisticschart.py:330
+msgid "Item name"
+msgstr "Όνομα αντικειμένου"
 
 #: ../gramps/gui/plug/report/_reportdialog.py:374
 #: ../gramps/plugins/drawreport/ancestortree.py:896
@@ -11772,6 +12000,78 @@ msgstr "Το βασικό πρότυπο που χρησιμοποιείται �
 msgid "The style used for the title."
 msgstr "Το πρότυπο που χρησιμοποιείται για τον τίτλο."
 
+#: ../gramps/plugins/drawreport/calendarreport.py:95
+msgid "My Calendar"
+msgstr "Το ημερολόγιό μου"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:96
+#: ../gramps/plugins/textreport/birthdayreport.py:83
+msgid "Produced with Gramps"
+msgstr "Δημιουργήθηκε με το Gramps"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:232
+#: ../gramps/plugins/drawreport/calendarreport.py:257
+#: ../gramps/plugins/drawreport/calendarreport.py:356
+msgid "Calendar Report"
+msgstr "Αναφορά ημερολογίου"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:232
+#: ../gramps/plugins/textreport/birthdayreport.py:254
+msgid "Formatting months..."
+msgstr "Μορφοποίηση μηνών..."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:356
+#: ../gramps/plugins/textreport/birthdayreport.py:299
+#: ../gramps/plugins/webreport/calendar.py:963
+#: ../gramps/plugins/webreport/webcal.py:1414
+msgid "Reading database..."
+msgstr "Ανάγνωση βάσης δεδομένων..."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:417
+#, fuzzy, python-format
+msgid "%(person)s, birth"
+msgstr "%(person)s, γέννηση%(relation)s"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:424
+#, python-brace-format
+msgid "{person}, {age}"
+msgid_plural "{person}, {age}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ../gramps/plugins/drawreport/calendarreport.py:518
+#, fuzzy, python-format
+#| msgid ""
+#| "%(spouse)s and\n"
+#| " %(person)s, wedding"
+msgid ""
+"%(wife)s and\n"
+" %(person)s, wedding"
+msgstr ""
+"Γάμος μεταξύ %(spouse)s\n"
+"και %(person)s"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:531
+#, fuzzy, python-brace-format
+msgid ""
+"{wife} and\n"
+" {person}, {nyears}"
+msgid_plural ""
+"{wife} and\n"
+" {person}, {nyears}"
+msgstr[0] ""
+"%(spouse)s και\n"
+" %(person)s, %(nyears)d έτους"
+msgstr[1] ""
+"%(spouse)s και\n"
+" %(person)s, %(nyears)d ετών"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:601
+#: ../gramps/plugins/webreport/webcal.py:1849
+msgid "Select filter to restrict people that appear on calendar"
+msgstr ""
+"Επιλογή φίλτρου για τον περιορισμό των ατόμων που εμφανίζονται στο ημερολόγιο"
+
 #: ../gramps/plugins/drawreport/calendarreport.py:607
 #: ../gramps/plugins/drawreport/fanchart.py:797
 #: ../gramps/plugins/graph/gvrelgraph.py:886
@@ -11784,6 +12084,196 @@ msgstr "Το πρότυπο που χρησιμοποιείται για τον 
 #: ../gramps/plugins/textreport/numberofancestorsreport.py:218
 msgid "The center person for the report"
 msgstr "Το κεντρικό πρόσωπο για την αναφορά"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:611
+#: ../gramps/plugins/textreport/birthdayreport.py:574
+msgid "Text Area 1"
+msgstr "Περιοχή κειμένου 1"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:612
+msgid "First line of text at bottom of calendar"
+msgstr "Πρώτη γραμμή κειμένου στο κάτω μέρος του ημερολογίου"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:615
+#: ../gramps/plugins/textreport/birthdayreport.py:578
+msgid "Text Area 2"
+msgstr "Περιοχή κειμένου 2"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:616
+msgid "Second line of text at bottom of calendar"
+msgstr "Δεύτερη γραμμή κειμένου στο κάτω μέρος του ημερολογίου"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:619
+#: ../gramps/plugins/textreport/birthdayreport.py:583
+msgid "Text Area 3"
+msgstr "Περιοχή κειμένου 3"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:620
+msgid "Third line of text at bottom of calendar"
+msgstr "Τρίτη γραμμή κειμένου στο κάτω μέρος του ημερολογίου"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:635
+#: ../gramps/plugins/textreport/birthdayreport.py:596
+#: ../gramps/plugins/webreport/narrativeweb.py:3186
+#: ../gramps/plugins/webreport/webcal.py:1909
+msgid "Include only living people"
+msgstr "Να συμπεριληφθούν μόνον τα εν ζωή άτομα"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:636
+#: ../gramps/plugins/webreport/narrativeweb.py:3187
+#: ../gramps/plugins/webreport/webcal.py:1910
+msgid "Include only living people in the calendar"
+msgstr "Να συμπεριληφθούν μόνον τα εν ζωή άτομα στο ημερολόγιο"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:642
+#: ../gramps/plugins/textreport/birthdayreport.py:614
+#: ../gramps/plugins/textreport/detancestralreport.py:903
+#: ../gramps/plugins/textreport/detdescendantreport.py:1115
+#: ../gramps/plugins/view/relview.py:1970
+msgid "Content"
+msgstr "Περιεχόμενο"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:646
+#: ../gramps/plugins/drawreport/calendarreport.py:647
+msgid "Year of calendar"
+msgstr "Έτος του ημερολογίου"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:650
+#: ../gramps/plugins/textreport/birthdayreport.py:620
+#: ../gramps/plugins/webreport/webcal.py:1950
+msgid "Country for holidays"
+msgstr "Χώρα για τις ημέρες διακοπών"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:660
+#: ../gramps/plugins/textreport/birthdayreport.py:630
+msgid "Select the country to see associated holidays"
+msgstr "Επιλογή χώρας για τον καθορισμό των ημερών διακοπών"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:663
+#: ../gramps/plugins/webreport/narrativeweb.py:3147
+#: ../gramps/plugins/webreport/webcal.py:1966
+msgid "First day of week"
+msgstr "Πρώτη ημέρα της εβδομάδας"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:669
+#: ../gramps/plugins/webreport/narrativeweb.py:3151
+#: ../gramps/plugins/webreport/webcal.py:1969
+msgid "Select the first day of the week for the calendar"
+msgstr "Επιλογή της πρώτης ημέρας της εβδομάδας"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:672
+#: ../gramps/plugins/textreport/birthdayreport.py:633
+#: ../gramps/plugins/webreport/narrativeweb.py:3155
+#: ../gramps/plugins/webreport/webcal.py:1972
+msgid "Birthday surname"
+msgstr "Επώνυμο κατά τη γέννηση"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:674
+#: ../gramps/plugins/textreport/birthdayreport.py:635
+#: ../gramps/plugins/webreport/narrativeweb.py:3158
+#: ../gramps/plugins/webreport/webcal.py:1975
+msgid "Wives use husband's surname (from first family listed)"
+msgstr ""
+"Η σύζυγος χρησιμοποιεί το επώνυμο του συζύγου της (από την πρώτη οικογένεια "
+"στη λίστα)"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:677
+#: ../gramps/plugins/textreport/birthdayreport.py:638
+#: ../gramps/plugins/webreport/narrativeweb.py:3161
+#: ../gramps/plugins/webreport/webcal.py:1978
+msgid "Wives use husband's surname (from last family listed)"
+msgstr ""
+"Η σύζυγος χρησιμοποιεί το επώνυμο του συζύγου της (από την τελευταία "
+"οικογένεια στη λίστα)"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:679
+#: ../gramps/plugins/textreport/birthdayreport.py:640
+#: ../gramps/plugins/webreport/narrativeweb.py:3163
+#: ../gramps/plugins/webreport/webcal.py:1980
+msgid "Wives use their own surname"
+msgstr "Η σύζυγος κρατάει το πατρικό της επώνυμο"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:680
+#: ../gramps/plugins/textreport/birthdayreport.py:641
+#: ../gramps/plugins/webreport/narrativeweb.py:3164
+#: ../gramps/plugins/webreport/webcal.py:1981
+msgid "Select married women's displayed surname"
+msgstr "Επιλογή εμφανιζόμενου επωνύμου για παντρεμένες γυναίκες"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:683
+#: ../gramps/plugins/textreport/birthdayreport.py:644
+#: ../gramps/plugins/webreport/narrativeweb.py:3174
+#: ../gramps/plugins/webreport/webcal.py:2061
+msgid "Include birthdays"
+msgstr "Να συμπεριληφθούν οι ημερομηνίες γέννησης"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:684
+#: ../gramps/plugins/textreport/birthdayreport.py:645
+#, fuzzy
+msgid "Whether to include birthdays"
+msgstr "Εάν θα συμπεριληφθούν φωτογραφίες/εικόνες."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:687
+#: ../gramps/plugins/textreport/birthdayreport.py:648
+#: ../gramps/plugins/webreport/narrativeweb.py:3178
+#: ../gramps/plugins/webreport/webcal.py:2065
+msgid "Include anniversaries"
+msgstr "Να συμπεριληφθούν οι επέτειοι"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:688
+#: ../gramps/plugins/textreport/birthdayreport.py:649
+#, fuzzy
+msgid "Whether to include anniversaries"
+msgstr "Εάν θα συμπεριληφθούν φωτογραφίες/εικόνες."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:691
+#: ../gramps/plugins/webreport/narrativeweb.py:3182
+#: ../gramps/plugins/webreport/webcal.py:2069
+#, fuzzy
+msgid "Include death dates"
+msgstr "Να συμπεριληφθούν οι ημερομηνίες"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:692
+#: ../gramps/plugins/webreport/narrativeweb.py:3183
+#: ../gramps/plugins/webreport/webcal.py:2070
+#, fuzzy
+msgid "Include death anniversaries in the calendar"
+msgstr "Να συμπεριληφθούν οι επέτειοι στο ημερολόγιο"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:775
+msgid "Title text and background color"
+msgstr "Κείμενο τίτλου και χρώμα φόντου"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:782
+msgid "Calendar day numbers"
+msgstr "Αριθμοί ημερών του ημερολογίου"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:784
+msgid "Daily text display"
+msgstr "Προβολή κειμένου ημέρας"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:786
+msgid "Holiday text display"
+msgstr "Προβολή κειμένου εορτών"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:791
+msgid "Days of the week text"
+msgstr "Κείμενο ημέρας της εβδομάδας"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:798
+#: ../gramps/plugins/textreport/birthdayreport.py:765
+msgid "Text at bottom, line 1"
+msgstr "Κείμενο στο κάτω μέρος, γραμμή 1"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:801
+#: ../gramps/plugins/textreport/birthdayreport.py:772
+msgid "Text at bottom, line 2"
+msgstr "Κείμενο στο κάτω μέρος, γραμμή 2"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:804
+#: ../gramps/plugins/textreport/birthdayreport.py:779
+msgid "Text at bottom, line 3"
+msgstr "Κείμενο στο κάτω μέρος, γραμμή 3"
 
 #: ../gramps/plugins/drawreport/descendtree.py:175
 #, python-format
@@ -12176,10 +12666,369 @@ msgid "The style used for the text display of generation \"%d\""
 msgstr ""
 "Το πρότυπο που χρησιμοποιείται για την εμφάνιση του κειμένου της γενεάς"
 
+#: ../gramps/plugins/drawreport/statisticschart.py:329
+msgid "Item count"
+msgstr "Αριθμός αντικειμένων"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:333
+#, fuzzy
+#| msgctxt "Filtering_on"
+#| msgid "all"
+msgid "All"
+msgstr "όλοι"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:334
+#: ../gramps/plugins/drawreport/statisticschart.py:501
+#: ../gramps/plugins/drawreport/statisticschart.py:892
+#: ../gramps/plugins/tool/verify.glade:685
+msgid "Men"
+msgstr "Άνδρες"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:335
+#: ../gramps/plugins/drawreport/statisticschart.py:503
+#: ../gramps/plugins/drawreport/statisticschart.py:894
+#: ../gramps/plugins/tool/verify.glade:555
+msgid "Women"
+msgstr "Γυναίκες"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:361
+msgctxt "person"
+msgid "Title"
+msgstr "Τίτλος"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:373
+msgid "Forename"
+msgstr "Όνομα"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:380
+msgid "Birth year"
+msgstr "Έτος γέννησης"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:386
+msgid "Death year"
+msgstr "Έτος θανάτου"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:392
+msgid "Birth month"
+msgstr "Μήνας γέννησης"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:398
+msgid "Death month"
+msgstr "Μήνας θανάτου"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:416
+msgid "Marriage place"
+msgstr "Τόπος γάμου"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:422
+msgid "Number of relationships"
+msgstr "Αριθμός σχέσεων"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:428
+msgid "Age when first child born"
+msgstr "Ηλικία κατά τη γέννηση του πρώτου τέκνου"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:434
+msgid "Age when last child born"
+msgstr "Ηλικία κατά τη γέννηση του τελευταίου τέκνου"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:440
+msgid "Number of children"
+msgstr "Αριθμός τέκνων"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:446
+msgid "Age at marriage"
+msgstr "Ηλικία κατά το γάμο"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:452
+msgid "Age at death"
+msgstr "Ηλικία κατά το θάνατο"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:459
+#: ../gramps/plugins/webreport/multiselect.py:157
+#: ../gramps/plugins/webreport/multiselect.py:216
+msgid "Event type"
+msgstr "Τύπος συμβάντος"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:475
+msgid "(Preferred) title missing"
+msgstr "Λείπει ο (προτιμώμενος) τίτλος"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:484
+#: ../gramps/plugins/drawreport/statisticschart.py:1042
+msgid "(Preferred) forename missing"
+msgstr "Λείπει το (προτιμώμενο) όνομα"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:494
+msgid "(Preferred) surname missing"
+msgstr "Λείπει το (προτιμώμενο) επώνυμο"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:506
+msgid "Gender unknown"
+msgstr "Άγνωστο φύλο"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:516
+#: ../gramps/plugins/drawreport/statisticschart.py:537
+#: ../gramps/plugins/drawreport/statisticschart.py:644
+#: ../gramps/plugins/drawreport/statisticschart.py:1043
+msgid "Date(s) missing"
+msgstr "Λείπει(ουν) η/οι ημερομηνία(ες)"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:546
+#: ../gramps/plugins/drawreport/statisticschart.py:560
+msgid "Place missing"
+msgstr "Λείπει η τοποθεσία"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:568
+msgid "Already dead"
+msgstr "Ήδη αποβιώσας"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:575
+msgid "Still alive"
+msgstr "Ακόμη εν ζωή"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:583
+#: ../gramps/plugins/drawreport/statisticschart.py:595
+msgid "Events missing"
+msgstr "Λείπουν συμβάντα"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:603
+#: ../gramps/plugins/drawreport/statisticschart.py:611
+#: ../gramps/plugins/drawreport/statisticschart.py:1046
+msgid "Children missing"
+msgstr "Λείπουν τέκνα"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:633
+#: ../gramps/plugins/drawreport/statisticschart.py:1045
+msgid "Birth missing"
+msgstr "Λείπει η γέννηση"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:735
+#: ../gramps/plugins/drawreport/statisticschart.py:1044
+msgid "Personal information missing"
+msgstr "Λείπουν προσωπικές πληροφορίες"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:886
+#: ../gramps/plugins/drawreport/timeline.py:128
+#: ../gramps/plugins/textreport/placereport.py:106
+#: ../gramps/plugins/textreport/recordsreport.py:104
+#: ../gramps/plugins/textreport/tagreport.py:106
+#, python-format
+msgid "(Living people: %(option_name)s)"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/statisticschart.py:901
+#, python-format
+msgid "%s born"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/statisticschart.py:903
+#, fuzzy
+msgid "Persons born"
+msgstr "Αναφ. Ατόμου"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:916
+msgid "Collecting data..."
+msgstr "Συλλογή δεδομένων..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:933
+msgid "Sorting data..."
+msgstr "Ταξινόμηση δεδομένων..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:972
+msgid "Saving charts..."
+msgstr "Αποθήκευση γραφημάτων..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1025
+#: ../gramps/plugins/drawreport/statisticschart.py:1073
+#, python-format
+msgid "%s (persons):"
+msgstr "%s (άτομα):"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1126
+#: ../gramps/plugins/textreport/recordsreport.py:236
+msgid "Determines what people are included in the report."
+msgstr "Καθορισμός ποιών ατόμων θα συμπεριληφθούν στην αναφορά."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1131
+#: ../gramps/plugins/drawreport/timeline.py:432
+#: ../gramps/plugins/textreport/birthdayreport.py:565
+#: ../gramps/plugins/textreport/indivcomplete.py:1105
+#: ../gramps/plugins/textreport/recordsreport.py:240
+#: ../gramps/plugins/tool/sortevents.py:181
+#: ../gramps/plugins/webreport/narrativeweb.py:2138
+#: ../gramps/plugins/webreport/webcal.py:1854
+msgid "Filter Person"
+msgstr "Φίλτρο επί ατόμου"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1132
+#: ../gramps/plugins/textreport/birthdayreport.py:566
+#: ../gramps/plugins/textreport/indivcomplete.py:1106
+msgid "The center person for the filter."
+msgstr "Το κεντρικό πρόσωπο για αυτό το φίλτρο."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1136
+msgid "Sort chart items by"
+msgstr "Ταξινόμηση γραφημάτων κατά"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1139
+msgid "Select how the statistical data is sorted."
+msgstr "Επιλογή του τρόπου ταξινόμησης των στατιστικών δεδομένων."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1142
+msgid "Sort in reverse order"
+msgstr "Ταξινόμηση κατ' αντίστροφη σειρά"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1143
+msgid "Check to reverse the sorting order."
+msgstr "Επιλογή για αντίστροφη ταξινόμηση."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1147
+msgid "People Born After"
+msgstr "Άτομα γεννημένα μετά το"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1148
+msgid "Birth year from which to include people."
+msgstr "Να συμπεριλαμβάνονται άτομα πέραν αυτού του έτους γέννησης."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1151
+msgid "People Born Before"
+msgstr "Άτομα γεννημένα πριν το"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1152
+msgid "Birth year until which to include people"
+msgstr "Να συμπεριλαμβάνονται άτομα έως αυτό το έτος γέννησης."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1155
+msgid "Include people without known birth years"
+msgstr "Να συμπεριλαμβάνονται άτομα χωρίς γνωστή χρονολογία γέννησης."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1156
+msgid "Whether to include people without known birth years."
+msgstr ""
+"Εάν θα συμπεριλαμβάνονται ή όχι άτομα χωρίς γνωστή χρονολογία γέννησης."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1159
+msgid "Genders included"
+msgstr "Επιλεγμένα φύλα"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1162
+msgid "Select which genders are included into statistics."
+msgstr "Επιλογή των φύλων που θα συμπεριληφθούν στην στατιστική."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1165
+msgid "Max. items for a pie"
+msgstr "Μέγ. αριθμός καταχωρήσεων για χρήση πίτας"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1168
+msgid ""
+"With fewer items pie chart and legend will be used instead of a bar chart."
+msgstr "Με λιγότερες καταχωρήσεις θα γίνεται χρήση πίτας αντί ραβδογράμματος."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1175
+#, fuzzy
+msgid "Include counts of missing information"
+msgstr "Πεδία εκτύπωσης για πληροφορίες που λείπουν"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1179
+#, fuzzy
+msgid ""
+"Whether to include counts of the number of people who lack the given "
+"information."
+msgstr "Εάν θα συμπεριληφθούν ή όχι συμβάντα για τους γονείς."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1214
+#, fuzzy
+msgid "Charts 3"
+msgstr "Γραφήματα 1"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1216
+msgid "Charts 2"
+msgstr "Γραφήματα 2"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1218
+msgid "Charts 1"
+msgstr "Γραφήματα 1"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1220
+msgid "Include charts with indicated data."
+msgstr "Να γίνει γράφημα με αυτό το δεδομένο."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1262
+#: ../gramps/plugins/textreport/placereport.py:634
+msgid "The style used for the items and values."
+msgstr "Το πρότυπο που χρησιμοποιείται για την επικεφαλίδα και τις τιμές."
+
+#: ../gramps/plugins/drawreport/timeline.py:75
+#, fuzzy
+msgctxt "sorted by"
+msgid "Birth Date"
+msgstr "Ημερομηνία γέννησης"
+
+#: ../gramps/plugins/drawreport/timeline.py:76
+#, fuzzy
+msgctxt "sorted by"
+msgid "Name"
+msgstr "Ταξινομημένα κατά %s"
+
+#: ../gramps/plugins/drawreport/timeline.py:168
+msgid "Sorting dates..."
+msgstr "Ταξινόμηση ημερομηνιών..."
+
+#: ../gramps/plugins/drawreport/timeline.py:168
+#: ../gramps/plugins/drawreport/timeline.py:180
+#: ../gramps/plugins/drawreport/timeline.py:350
+msgid "Timeline"
+msgstr "Χρονολόγιο"
+
+#: ../gramps/plugins/drawreport/timeline.py:180
+msgid "Calculating timeline..."
+msgstr "Υπολογισμός χρονολογίου"
+
+#: ../gramps/plugins/drawreport/timeline.py:286
+#, python-format
+msgid "Sorted by %s"
+msgstr "Ταξινομημένα κατά %s"
+
 #: ../gramps/plugins/drawreport/timeline.py:323
 #: ../gramps/plugins/lib/libgedcom.py:8391
 msgid "No Date Information"
 msgstr "Δεν υπάρχει καμμία πληροφορία για την ημερομηνία"
+
+#: ../gramps/plugins/drawreport/timeline.py:350
+msgid "Finding date range..."
+msgstr "Έρευνα περιόδου..."
+
+#: ../gramps/plugins/drawreport/timeline.py:428
+msgid "Determines what people are included in the report"
+msgstr "Καθορισμός των ατόμων θα περιληφθούν στην αναφορά"
+
+#: ../gramps/plugins/drawreport/timeline.py:433
+#: ../gramps/plugins/textreport/recordsreport.py:241
+#: ../gramps/plugins/tool/sortevents.py:182
+#: ../gramps/plugins/webreport/narrativeweb.py:2139
+#: ../gramps/plugins/webreport/webcal.py:1855
+msgid "The center person for the filter"
+msgstr "Το κεντρικό πρόσωπο για αυτό το φίλτρο"
+
+#: ../gramps/plugins/drawreport/timeline.py:437
+#: ../gramps/plugins/tool/sortevents.py:188
+msgid "Sort by"
+msgstr "Ταξινόμηση κατά"
+
+#: ../gramps/plugins/drawreport/timeline.py:442
+#: ../gramps/plugins/tool/sortevents.py:193
+msgid "Sorting method to use"
+msgstr "Επιλογή μεθόδου ταξινόμησης"
+
+#: ../gramps/plugins/drawreport/timeline.py:499
+#: ../gramps/plugins/textreport/indivcomplete.py:1267
+#: ../gramps/plugins/textreport/notelinkreport.py:205
+#: ../gramps/plugins/textreport/placereport.py:565
+#: ../gramps/plugins/textreport/recordsreport.py:350
+#: ../gramps/plugins/textreport/tagreport.py:975
+msgid "The style used for the section headers."
+msgstr "Το πρότυπο που χρησιμοποιείται στις κεφαλίδες των ενοτήτων."
 
 #: ../gramps/plugins/export/exportcsv.py:149
 #: ../gramps/plugins/graph/gvfamilylines.py:285

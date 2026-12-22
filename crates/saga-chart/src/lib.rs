@@ -4,14 +4,17 @@
 
 #![forbid(unsafe_code)]
 
+pub mod calendar;
 pub mod fan;
 pub mod graph;
 pub mod page;
 pub mod pdf;
+pub mod plot;
 pub mod scene;
 pub mod specimen;
 pub mod style;
 pub mod svg;
 pub mod text;
 pub mod tile;
+pub mod timeline;
 pub mod tree;

@@ -23,6 +23,210 @@ msgstr ""
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Weblate 5.17-dev\n"
 
+#: ../data/holidays.xml:3
+msgid "Bulgaria"
+msgstr "Бугарска"
+
+#: ../data/holidays.xml:52
+msgid "Canada"
+msgstr "Канада"
+
+#: ../data/holidays.xml:84
+msgid "Catalonia"
+msgstr "Каталонија"
+
+#: ../data/holidays.xml:101
+msgid "Chile"
+msgstr "Чиле"
+
+#: ../data/holidays.xml:124
+msgid "China"
+msgstr "Кина"
+
+#: ../data/holidays.xml:127
+msgid "Croatia"
+msgstr "Хрватска"
+
+#: ../data/holidays.xml:143
+msgid "Czech Republic"
+msgstr "Чешка Република"
+
+#: ../data/holidays.xml:158
+msgid "England"
+msgstr "Енглеска"
+
+#: ../data/holidays.xml:188
+msgid "Finland"
+msgstr "Финска"
+
+#: ../data/holidays.xml:282
+msgid "France"
+msgstr "Француска"
+
+#: ../data/holidays.xml:318
+msgid "Germany"
+msgstr "Немачка"
+
+#: ../data/holidays.xml:335
+msgid "Japan"
+msgstr "Јапан"
+
+#: ../data/holidays.xml:358
+msgid "Jewish Holidays"
+msgstr "Јеврејски празници"
+
+#: ../data/holidays.xml:359
+msgid "Purim"
+msgstr "Пурим"
+
+#: ../data/holidays.xml:360
+msgid "Passover"
+msgstr "Пасха"
+
+#: ../data/holidays.xml:361
+msgid "2 of Passover"
+msgstr "Други дан Пасхе"
+
+#: ../data/holidays.xml:362
+msgid "3 of Passover"
+msgstr "Трећи дан Пасхе"
+
+#: ../data/holidays.xml:363
+msgid "4 of Passover"
+msgstr "Четврти дан Пасхе"
+
+#: ../data/holidays.xml:364
+msgid "5 of Passover"
+msgstr "Пети дан Пасхе"
+
+#: ../data/holidays.xml:365
+msgid "6 of Passover"
+msgstr "Шести дан Пасхе"
+
+#: ../data/holidays.xml:366
+msgid "7 of Passover"
+msgstr "Седми дан Пасхе"
+
+#: ../data/holidays.xml:367
+msgid "Shavuot"
+msgstr "Шавоут"
+
+#: ../data/holidays.xml:368
+msgid "Rosh Ha'Shana"
+msgstr "Рош Хашана"
+
+#: ../data/holidays.xml:369
+msgid "Rosh Ha'Shana 2"
+msgstr "Други дан Рош Хашане"
+
+#: ../data/holidays.xml:370
+msgid "Yom Kippur"
+msgstr "Јом кипур"
+
+#: ../data/holidays.xml:371
+msgid "Sukot"
+msgstr "Сукот"
+
+#: ../data/holidays.xml:372
+msgid "2 of Sukot"
+msgstr "Други дан Сукота"
+
+#: ../data/holidays.xml:373
+msgid "3 of Sukot"
+msgstr "Трећи дан Сукота"
+
+#: ../data/holidays.xml:374
+msgid "4 of Sukot"
+msgstr "Четврти дан Сукота"
+
+#: ../data/holidays.xml:375
+msgid "5 of Sukot"
+msgstr "Пети дан Сукота"
+
+#: ../data/holidays.xml:376
+msgid "6 of Sukot"
+msgstr "Шести дан Сукота"
+
+#: ../data/holidays.xml:377
+msgid "7 of Sukot"
+msgstr "Седми дан Сукота"
+
+#: ../data/holidays.xml:378
+msgid "Simhat Tora"
+msgstr "Симхат Тора"
+
+#: ../data/holidays.xml:379
+msgid "Hanuka"
+msgstr "Ханука"
+
+#: ../data/holidays.xml:380
+msgid "2 of Hanuka"
+msgstr "Други дан Хануке"
+
+#: ../data/holidays.xml:381
+msgid "3 of Hanuka"
+msgstr "Трећи дан Хануке"
+
+#: ../data/holidays.xml:382
+msgid "4 of Hanuka"
+msgstr "Четврти дан Хануке"
+
+#: ../data/holidays.xml:383
+msgid "5 of Hanuka"
+msgstr "Пети дан Хануке"
+
+#: ../data/holidays.xml:384
+msgid "6 of Hanuka"
+msgstr "Шести дан Хануке"
+
+#: ../data/holidays.xml:385
+msgid "7 of Hanuka"
+msgstr "Седми дан Хануке"
+
+#: ../data/holidays.xml:386
+msgid "8 of Hanuka"
+msgstr "Осми дан Хануке"
+
+#: ../data/holidays.xml:388
+msgid "Italy"
+msgstr "Италија"
+
+#: ../data/holidays.xml:402
+msgid "New Zealand"
+msgstr "Нови Зеланд"
+
+#: ../data/holidays.xml:418
+msgid "Russia"
+msgstr "Русија"
+
+#: ../data/holidays.xml:434
+msgid "Serbia"
+msgstr "Србија"
+
+#: ../data/holidays.xml:449
+msgid "Serbia (Latin)"
+msgstr "Србија (латиница)"
+
+#: ../data/holidays.xml:464
+msgid "Slovakia"
+msgstr "Словачка"
+
+#: ../data/holidays.xml:481 ../gramps/plugins/mapservices/eniroswedenmap.py:48
+msgid "Sweden"
+msgstr "Шведска"
+
+#: ../data/holidays.xml:508
+msgid "Turkey"
+msgstr "Турска"
+
+#: ../data/holidays.xml:536
+msgid "Ukraine"
+msgstr "Украјина"
+
+#: ../data/holidays.xml:563
+msgid "United States of America"
+msgstr "Сједињене Америчке Државе"
+
 #: ../data/org.gramps_project.Gramps.metainfo.xml.in:38
 #: ../gramps/plugins/importer/importxml.py:349
 #: ../gramps/plugins/quickview/filterbyname.py:95
@@ -10794,10 +10998,29 @@ msgstr "Порекло"
 msgid "Filter"
 msgstr "Пропусник"
 
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:167
+#: ../gramps/plugins/drawreport/statisticschart.py:404
+#: ../gramps/plugins/export/exportcsv.py:428
+#: ../gramps/plugins/importer/importcsv.py:241
+msgid "Birth place"
+msgstr "Место рођења"
+
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:173
+#: ../gramps/plugins/drawreport/statisticschart.py:410
+#: ../gramps/plugins/export/exportcsv.py:434
+msgid "Death place"
+msgstr "Место смрти"
+
 #: ../gramps/gui/glade/styleeditor.glade:613
 #: ../gramps/plugins/drawreport/fanchart.py:817
 msgid "Background color"
 msgstr "Позадина"
+
+#: ../gramps/gui/glade/styleeditor.glade:796
+#: ../gramps/gui/glade/styleeditor.glade:1304
+#: ../gramps/plugins/drawreport/calendarreport.py:806
+msgid "Borders"
+msgstr "Границе"
 
 #: ../gramps/gui/merge/mergecitation.py:71
 #: ../gramps/plugins/tool/tools.gpr.py:490
@@ -10807,6 +11030,11 @@ msgstr "Споји цитате"
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "Упозорење"
+
+#: ../gramps/gui/plug/report/_bookdialog.py:399
+#: ../gramps/plugins/drawreport/statisticschart.py:330
+msgid "Item name"
+msgstr "Назив ставке"
 
 #: ../gramps/gui/plug/report/_reportdialog.py:374
 #: ../gramps/plugins/drawreport/ancestortree.py:896
@@ -11471,6 +11699,78 @@ msgstr "Основни изглед за приказ напомене."
 msgid "The style used for the title."
 msgstr "Изглед коришћен за наслов."
 
+#: ../gramps/plugins/drawreport/calendarreport.py:95
+msgid "My Calendar"
+msgstr "Мој календар"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:96
+#: ../gramps/plugins/textreport/birthdayreport.py:83
+msgid "Produced with Gramps"
+msgstr "Произведено Дедовником"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:232
+#: ../gramps/plugins/drawreport/calendarreport.py:257
+#: ../gramps/plugins/drawreport/calendarreport.py:356
+msgid "Calendar Report"
+msgstr "Извештај календара"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:232
+#: ../gramps/plugins/textreport/birthdayreport.py:254
+msgid "Formatting months..."
+msgstr "Обликујем месеце..."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:356
+#: ../gramps/plugins/textreport/birthdayreport.py:299
+#: ../gramps/plugins/webreport/calendar.py:963
+#: ../gramps/plugins/webreport/webcal.py:1414
+msgid "Reading database..."
+msgstr "Читам базу података..."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:417
+#, python-format
+msgid "%(person)s, birth"
+msgstr "%(person)s, рођена"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:424
+#, python-brace-format
+msgid "{person}, {age}"
+msgid_plural "{person}, {age}"
+msgstr[0] "{person}, {age}"
+msgstr[1] "{person}, {age}"
+msgstr[2] "{person}, {age}"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:518
+#, python-format
+msgid ""
+"%(wife)s and\n"
+" %(person)s, wedding"
+msgstr ""
+"%(wife)s и\n"
+" %(person)s, венчање"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:531
+#, python-brace-format
+msgid ""
+"{wife} and\n"
+" {person}, {nyears}"
+msgid_plural ""
+"{wife} and\n"
+" {person}, {nyears}"
+msgstr[0] ""
+"{wife} и\n"
+" {person}, {nyears}"
+msgstr[1] ""
+"{wife} и\n"
+" {person}, {nyears}"
+msgstr[2] ""
+"{wife} и\n"
+" {person}, {nyears}"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:601
+#: ../gramps/plugins/webreport/webcal.py:1849
+msgid "Select filter to restrict people that appear on calendar"
+msgstr "Изаберите пропусник да ограничите особе које се појављују у календару"
+
 #: ../gramps/plugins/drawreport/calendarreport.py:607
 #: ../gramps/plugins/drawreport/fanchart.py:797
 #: ../gramps/plugins/graph/gvrelgraph.py:886
@@ -11483,6 +11783,190 @@ msgstr "Изглед коришћен за наслов."
 #: ../gramps/plugins/textreport/numberofancestorsreport.py:218
 msgid "The center person for the report"
 msgstr "Средишња особа за извештај"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:611
+#: ../gramps/plugins/textreport/birthdayreport.py:574
+msgid "Text Area 1"
+msgstr "1. област текста"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:612
+msgid "First line of text at bottom of calendar"
+msgstr "Први ред текста на дну календара"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:615
+#: ../gramps/plugins/textreport/birthdayreport.py:578
+msgid "Text Area 2"
+msgstr "2. област текста"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:616
+msgid "Second line of text at bottom of calendar"
+msgstr "Други ред текста на дну календара"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:619
+#: ../gramps/plugins/textreport/birthdayreport.py:583
+msgid "Text Area 3"
+msgstr "3. област текста"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:620
+msgid "Third line of text at bottom of calendar"
+msgstr "Трећи ред текста на дну календара"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:635
+#: ../gramps/plugins/textreport/birthdayreport.py:596
+#: ../gramps/plugins/webreport/narrativeweb.py:3186
+#: ../gramps/plugins/webreport/webcal.py:1909
+msgid "Include only living people"
+msgstr "Укључи само живе особе"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:636
+#: ../gramps/plugins/webreport/narrativeweb.py:3187
+#: ../gramps/plugins/webreport/webcal.py:1910
+msgid "Include only living people in the calendar"
+msgstr "Укључи само живе особе у календару"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:642
+#: ../gramps/plugins/textreport/birthdayreport.py:614
+#: ../gramps/plugins/textreport/detancestralreport.py:903
+#: ../gramps/plugins/textreport/detdescendantreport.py:1115
+#: ../gramps/plugins/view/relview.py:1970
+msgid "Content"
+msgstr "Садржај"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:646
+#: ../gramps/plugins/drawreport/calendarreport.py:647
+msgid "Year of calendar"
+msgstr "Година календара"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:650
+#: ../gramps/plugins/textreport/birthdayreport.py:620
+#: ../gramps/plugins/webreport/webcal.py:1950
+msgid "Country for holidays"
+msgstr "Земља за празнике"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:660
+#: ../gramps/plugins/textreport/birthdayreport.py:630
+msgid "Select the country to see associated holidays"
+msgstr "Изаберите земљау да видите придружене празнике"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:663
+#: ../gramps/plugins/webreport/narrativeweb.py:3147
+#: ../gramps/plugins/webreport/webcal.py:1966
+msgid "First day of week"
+msgstr "Први дан у недељи"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:669
+#: ../gramps/plugins/webreport/narrativeweb.py:3151
+#: ../gramps/plugins/webreport/webcal.py:1969
+msgid "Select the first day of the week for the calendar"
+msgstr "Изаберите први дан у недељи за календар"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:672
+#: ../gramps/plugins/textreport/birthdayreport.py:633
+#: ../gramps/plugins/webreport/narrativeweb.py:3155
+#: ../gramps/plugins/webreport/webcal.py:1972
+msgid "Birthday surname"
+msgstr "Презиме по рођењу"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:674
+#: ../gramps/plugins/textreport/birthdayreport.py:635
+#: ../gramps/plugins/webreport/narrativeweb.py:3158
+#: ../gramps/plugins/webreport/webcal.py:1975
+msgid "Wives use husband's surname (from first family listed)"
+msgstr "Супруге користе мужевљево презиме (од прве наведене породице)"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:677
+#: ../gramps/plugins/textreport/birthdayreport.py:638
+#: ../gramps/plugins/webreport/narrativeweb.py:3161
+#: ../gramps/plugins/webreport/webcal.py:1978
+msgid "Wives use husband's surname (from last family listed)"
+msgstr "Супруге користе мужевљево презиме (од последње наведене породице)"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:679
+#: ../gramps/plugins/textreport/birthdayreport.py:640
+#: ../gramps/plugins/webreport/narrativeweb.py:3163
+#: ../gramps/plugins/webreport/webcal.py:1980
+msgid "Wives use their own surname"
+msgstr "Супруге користе своје презиме"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:680
+#: ../gramps/plugins/textreport/birthdayreport.py:641
+#: ../gramps/plugins/webreport/narrativeweb.py:3164
+#: ../gramps/plugins/webreport/webcal.py:1981
+msgid "Select married women's displayed surname"
+msgstr "Изаберите приказано презиме удате жене"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:683
+#: ../gramps/plugins/textreport/birthdayreport.py:644
+#: ../gramps/plugins/webreport/narrativeweb.py:3174
+#: ../gramps/plugins/webreport/webcal.py:2061
+msgid "Include birthdays"
+msgstr "Укључи рођендане"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:684
+#: ../gramps/plugins/textreport/birthdayreport.py:645
+msgid "Whether to include birthdays"
+msgstr "Да ли да укључи рођендане"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:687
+#: ../gramps/plugins/textreport/birthdayreport.py:648
+#: ../gramps/plugins/webreport/narrativeweb.py:3178
+#: ../gramps/plugins/webreport/webcal.py:2065
+msgid "Include anniversaries"
+msgstr "Укључи годишњице"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:688
+#: ../gramps/plugins/textreport/birthdayreport.py:649
+msgid "Whether to include anniversaries"
+msgstr "Да ли да укључи годишњице"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:691
+#: ../gramps/plugins/webreport/narrativeweb.py:3182
+#: ../gramps/plugins/webreport/webcal.py:2069
+#, fuzzy
+msgid "Include death dates"
+msgstr "Укључи датуме"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:692
+#: ../gramps/plugins/webreport/narrativeweb.py:3183
+#: ../gramps/plugins/webreport/webcal.py:2070
+#, fuzzy
+msgid "Include death anniversaries in the calendar"
+msgstr "Укључи годишњице у календару"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:775
+msgid "Title text and background color"
+msgstr "Текст наслова и боја позадине"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:782
+msgid "Calendar day numbers"
+msgstr "Бројеви дана календара"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:784
+msgid "Daily text display"
+msgstr "Приказ дневног текста"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:786
+msgid "Holiday text display"
+msgstr "Приказ празничног текста"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:791
+msgid "Days of the week text"
+msgstr "Текст дана у недељи"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:798
+#: ../gramps/plugins/textreport/birthdayreport.py:765
+msgid "Text at bottom, line 1"
+msgstr "Текст на дну, 1. ред"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:801
+#: ../gramps/plugins/textreport/birthdayreport.py:772
+msgid "Text at bottom, line 2"
+msgstr "Текст на дну, 2. ред"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:804
+#: ../gramps/plugins/textreport/birthdayreport.py:779
+msgid "Text at bottom, line 3"
+msgstr "Текст на дну, 3. ред"
 
 #: ../gramps/plugins/drawreport/descendtree.py:175
 #, python-format
@@ -11862,10 +12346,364 @@ msgstr ""
 msgid "The style used for the text display of generation \"%d\""
 msgstr "Стил коришћен за приказ текста генерације \"%d\""
 
+#: ../gramps/plugins/drawreport/statisticschart.py:329
+msgid "Item count"
+msgstr "Број ставки"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:333
+msgid "All"
+msgstr "Сви"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:334
+#: ../gramps/plugins/drawreport/statisticschart.py:501
+#: ../gramps/plugins/drawreport/statisticschart.py:892
+#: ../gramps/plugins/tool/verify.glade:685
+msgid "Men"
+msgstr "Човек"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:335
+#: ../gramps/plugins/drawreport/statisticschart.py:503
+#: ../gramps/plugins/drawreport/statisticschart.py:894
+#: ../gramps/plugins/tool/verify.glade:555
+msgid "Women"
+msgstr "Жена"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:361
+msgctxt "person"
+msgid "Title"
+msgstr "Звање"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:373
+msgid "Forename"
+msgstr "Име"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:380
+msgid "Birth year"
+msgstr "Година рођења"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:386
+msgid "Death year"
+msgstr "Година смрти"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:392
+msgid "Birth month"
+msgstr "Месец рођења"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:398
+msgid "Death month"
+msgstr "Месец смрти"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:416
+msgid "Marriage place"
+msgstr "Место венчања"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:422
+msgid "Number of relationships"
+msgstr "Број сродстава"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:428
+msgid "Age when first child born"
+msgstr "Година рођења првог детета"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:434
+msgid "Age when last child born"
+msgstr "Година рођења последњег детета"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:440
+msgid "Number of children"
+msgstr "Број деце"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:446
+msgid "Age at marriage"
+msgstr "Године на венчању"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:452
+msgid "Age at death"
+msgstr "Година на смрти"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:459
+#: ../gramps/plugins/webreport/multiselect.py:157
+#: ../gramps/plugins/webreport/multiselect.py:216
+msgid "Event type"
+msgstr "Врста догађаја"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:475
+msgid "(Preferred) title missing"
+msgstr "(Омиљени) наслов недостаје"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:484
+#: ../gramps/plugins/drawreport/statisticschart.py:1042
+msgid "(Preferred) forename missing"
+msgstr "(Омиљено) име недостаје"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:494
+msgid "(Preferred) surname missing"
+msgstr "(Омиљено) презиме недостаје"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:506
+msgid "Gender unknown"
+msgstr "Непознат пол"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:516
+#: ../gramps/plugins/drawreport/statisticschart.py:537
+#: ../gramps/plugins/drawreport/statisticschart.py:644
+#: ../gramps/plugins/drawreport/statisticschart.py:1043
+msgid "Date(s) missing"
+msgstr "Недостаје датум"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:546
+#: ../gramps/plugins/drawreport/statisticschart.py:560
+msgid "Place missing"
+msgstr "Недостаје место"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:568
+msgid "Already dead"
+msgstr "Већ је умро"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:575
+msgid "Still alive"
+msgstr "Још је жив"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:583
+#: ../gramps/plugins/drawreport/statisticschart.py:595
+msgid "Events missing"
+msgstr "Недостају догађаји"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:603
+#: ../gramps/plugins/drawreport/statisticschart.py:611
+#: ../gramps/plugins/drawreport/statisticschart.py:1046
+msgid "Children missing"
+msgstr "Недостају деца"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:633
+#: ../gramps/plugins/drawreport/statisticschart.py:1045
+msgid "Birth missing"
+msgstr "Недостаје рођење"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:735
+#: ../gramps/plugins/drawreport/statisticschart.py:1044
+msgid "Personal information missing"
+msgstr "Недостају лични подаци"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:886
+#: ../gramps/plugins/drawreport/timeline.py:128
+#: ../gramps/plugins/textreport/placereport.py:106
+#: ../gramps/plugins/textreport/recordsreport.py:104
+#: ../gramps/plugins/textreport/tagreport.py:106
+#, python-format
+msgid "(Living people: %(option_name)s)"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/statisticschart.py:901
+#, python-format
+msgid "%s born"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/statisticschart.py:903
+#, fuzzy
+msgid "Persons born"
+msgstr "Упута особе"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:916
+msgid "Collecting data..."
+msgstr "Прикупљам податке..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:933
+msgid "Sorting data..."
+msgstr "Ређам податке..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:972
+msgid "Saving charts..."
+msgstr "Чувам графиконе..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1025
+#: ../gramps/plugins/drawreport/statisticschart.py:1073
+#, python-format
+msgid "%s (persons):"
+msgstr "%s (особе):"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1126
+#: ../gramps/plugins/textreport/recordsreport.py:236
+msgid "Determines what people are included in the report."
+msgstr "Одређује које особе су укључене у извештај."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1131
+#: ../gramps/plugins/drawreport/timeline.py:432
+#: ../gramps/plugins/textreport/birthdayreport.py:565
+#: ../gramps/plugins/textreport/indivcomplete.py:1105
+#: ../gramps/plugins/textreport/recordsreport.py:240
+#: ../gramps/plugins/tool/sortevents.py:181
+#: ../gramps/plugins/webreport/narrativeweb.py:2138
+#: ../gramps/plugins/webreport/webcal.py:1854
+msgid "Filter Person"
+msgstr "Издвој особу"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1132
+#: ../gramps/plugins/textreport/birthdayreport.py:566
+#: ../gramps/plugins/textreport/indivcomplete.py:1106
+msgid "The center person for the filter."
+msgstr "Средишња особа за пропусник."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1136
+msgid "Sort chart items by"
+msgstr "Поређај ставке графикона према"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1139
+msgid "Select how the statistical data is sorted."
+msgstr "Изаберите начин ређања статистичких података."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1142
+msgid "Sort in reverse order"
+msgstr "Поређај преокренутим редоследом"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1143
+msgid "Check to reverse the sorting order."
+msgstr "Означите да преокренете редослед ређања."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1147
+msgid "People Born After"
+msgstr "Особе рођене након"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1148
+msgid "Birth year from which to include people."
+msgstr "Од које године рођења укључити особе."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1151
+msgid "People Born Before"
+msgstr "Особе рођене пре"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1152
+msgid "Birth year until which to include people"
+msgstr "До које године рођења укључити особе"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1155
+msgid "Include people without known birth years"
+msgstr "Укључи особе са непознатом годином рођења"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1156
+msgid "Whether to include people without known birth years."
+msgstr "Да ли да укључи особе са непознатом годином рођења."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1159
+msgid "Genders included"
+msgstr "Укључени полови"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1162
+msgid "Select which genders are included into statistics."
+msgstr "Изаберите који полови ће бити укључени у статистику."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1165
+msgid "Max. items for a pie"
+msgstr "Најв. ставки за питу"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1168
+msgid ""
+"With fewer items pie chart and legend will be used instead of a bar chart."
+msgstr ""
+"Са мање ставки графичка пита и легенда биће коришћени уместо тракастог "
+"графикона."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1175
+#, fuzzy
+msgid "Include counts of missing information"
+msgstr "Испиши поља за податке који недостају"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1179
+msgid ""
+"Whether to include counts of the number of people who lack the given "
+"information."
+msgstr "Да ли да укључи број људи којима недостаје задата информација."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1214
+#, fuzzy
+msgid "Charts 3"
+msgstr "1. графикон"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1216
+msgid "Charts 2"
+msgstr "2. графикон"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1218
+msgid "Charts 1"
+msgstr "1. графикон"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1220
+msgid "Include charts with indicated data."
+msgstr "Укључи графиконе са назначеним подацима."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1262
+#: ../gramps/plugins/textreport/placereport.py:634
+msgid "The style used for the items and values."
+msgstr "Изглед коришћен за ставке и вредности."
+
+#: ../gramps/plugins/drawreport/timeline.py:75
+msgctxt "sorted by"
+msgid "Birth Date"
+msgstr "датуму рођења"
+
+#: ../gramps/plugins/drawreport/timeline.py:76
+msgctxt "sorted by"
+msgid "Name"
+msgstr "имену"
+
+#: ../gramps/plugins/drawreport/timeline.py:168
+msgid "Sorting dates..."
+msgstr "Ређам датуме..."
+
+#: ../gramps/plugins/drawreport/timeline.py:168
+#: ../gramps/plugins/drawreport/timeline.py:180
+#: ../gramps/plugins/drawreport/timeline.py:350
+msgid "Timeline"
+msgstr "Временска линија"
+
+#: ../gramps/plugins/drawreport/timeline.py:180
+msgid "Calculating timeline..."
+msgstr "Израчунавам временску линију..."
+
+#: ../gramps/plugins/drawreport/timeline.py:286
+#, python-format
+msgid "Sorted by %s"
+msgstr "Поређано према %s"
+
 #: ../gramps/plugins/drawreport/timeline.py:323
 #: ../gramps/plugins/lib/libgedcom.py:8391
 msgid "No Date Information"
 msgstr "Нема податка о датуму"
+
+#: ../gramps/plugins/drawreport/timeline.py:350
+msgid "Finding date range..."
+msgstr "Налазим опсег датума..."
+
+#: ../gramps/plugins/drawreport/timeline.py:428
+msgid "Determines what people are included in the report"
+msgstr "Одређује које особе су укључене у извештај"
+
+#: ../gramps/plugins/drawreport/timeline.py:433
+#: ../gramps/plugins/textreport/recordsreport.py:241
+#: ../gramps/plugins/tool/sortevents.py:182
+#: ../gramps/plugins/webreport/narrativeweb.py:2139
+#: ../gramps/plugins/webreport/webcal.py:1855
+msgid "The center person for the filter"
+msgstr "Средишња особа за пропусник"
+
+#: ../gramps/plugins/drawreport/timeline.py:437
+#: ../gramps/plugins/tool/sortevents.py:188
+msgid "Sort by"
+msgstr "Поређај према"
+
+#: ../gramps/plugins/drawreport/timeline.py:442
+#: ../gramps/plugins/tool/sortevents.py:193
+msgid "Sorting method to use"
+msgstr "Начин ређања за коришћење"
+
+#: ../gramps/plugins/drawreport/timeline.py:499
+#: ../gramps/plugins/textreport/indivcomplete.py:1267
+#: ../gramps/plugins/textreport/notelinkreport.py:205
+#: ../gramps/plugins/textreport/placereport.py:565
+#: ../gramps/plugins/textreport/recordsreport.py:350
+#: ../gramps/plugins/textreport/tagreport.py:975
+msgid "The style used for the section headers."
+msgstr "Изглед коришћен за заглавља одељка."
 
 #: ../gramps/plugins/export/exportcsv.py:149
 #: ../gramps/plugins/graph/gvfamilylines.py:285

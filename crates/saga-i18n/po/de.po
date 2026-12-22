@@ -35,6 +35,210 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.17-dev\n"
 
+#: ../data/holidays.xml:3
+msgid "Bulgaria"
+msgstr "Bulgarien"
+
+#: ../data/holidays.xml:52
+msgid "Canada"
+msgstr "Kanada"
+
+#: ../data/holidays.xml:84
+msgid "Catalonia"
+msgstr "Katalonien"
+
+#: ../data/holidays.xml:101
+msgid "Chile"
+msgstr "Chile"
+
+#: ../data/holidays.xml:124
+msgid "China"
+msgstr "China"
+
+#: ../data/holidays.xml:127
+msgid "Croatia"
+msgstr "Kroatien"
+
+#: ../data/holidays.xml:143
+msgid "Czech Republic"
+msgstr "Tschechische Republik"
+
+#: ../data/holidays.xml:158
+msgid "England"
+msgstr "England"
+
+#: ../data/holidays.xml:188
+msgid "Finland"
+msgstr "Finnland"
+
+#: ../data/holidays.xml:282
+msgid "France"
+msgstr "Frankreich"
+
+#: ../data/holidays.xml:318
+msgid "Germany"
+msgstr "Deutschland"
+
+#: ../data/holidays.xml:335
+msgid "Japan"
+msgstr "Japan"
+
+#: ../data/holidays.xml:358
+msgid "Jewish Holidays"
+msgstr "Jüdische Feiertage"
+
+#: ../data/holidays.xml:359
+msgid "Purim"
+msgstr "Purimfest"
+
+#: ../data/holidays.xml:360
+msgid "Passover"
+msgstr "Passah"
+
+#: ../data/holidays.xml:361
+msgid "2 of Passover"
+msgstr "2 vor Passah"
+
+#: ../data/holidays.xml:362
+msgid "3 of Passover"
+msgstr "3 vor Passah"
+
+#: ../data/holidays.xml:363
+msgid "4 of Passover"
+msgstr "4 vor Passah"
+
+#: ../data/holidays.xml:364
+msgid "5 of Passover"
+msgstr "5 vor Passah"
+
+#: ../data/holidays.xml:365
+msgid "6 of Passover"
+msgstr "6 vor Passah"
+
+#: ../data/holidays.xml:366
+msgid "7 of Passover"
+msgstr "7 vor Passah"
+
+#: ../data/holidays.xml:367
+msgid "Shavuot"
+msgstr "Schawuot"
+
+#: ../data/holidays.xml:368
+msgid "Rosh Ha'Shana"
+msgstr "Rosch ha-Schana"
+
+#: ../data/holidays.xml:369
+msgid "Rosh Ha'Shana 2"
+msgstr "Rosch ha-Schana 2"
+
+#: ../data/holidays.xml:370
+msgid "Yom Kippur"
+msgstr "Jom Kippur"
+
+#: ../data/holidays.xml:371
+msgid "Sukot"
+msgstr "Sukkot"
+
+#: ../data/holidays.xml:372
+msgid "2 of Sukot"
+msgstr "2 vor Sukkot"
+
+#: ../data/holidays.xml:373
+msgid "3 of Sukot"
+msgstr "3 vor Sukkot"
+
+#: ../data/holidays.xml:374
+msgid "4 of Sukot"
+msgstr "4 vor Sukkot"
+
+#: ../data/holidays.xml:375
+msgid "5 of Sukot"
+msgstr "5 vor Sukkot"
+
+#: ../data/holidays.xml:376
+msgid "6 of Sukot"
+msgstr "6 vor Sukkot"
+
+#: ../data/holidays.xml:377
+msgid "7 of Sukot"
+msgstr "7 vor Sukkot"
+
+#: ../data/holidays.xml:378
+msgid "Simhat Tora"
+msgstr "Simchat Tora"
+
+#: ../data/holidays.xml:379
+msgid "Hanuka"
+msgstr "Chanukka"
+
+#: ../data/holidays.xml:380
+msgid "2 of Hanuka"
+msgstr "2 vor Chanukka"
+
+#: ../data/holidays.xml:381
+msgid "3 of Hanuka"
+msgstr "3 vor Chanukka"
+
+#: ../data/holidays.xml:382
+msgid "4 of Hanuka"
+msgstr "4 vor Chanukka"
+
+#: ../data/holidays.xml:383
+msgid "5 of Hanuka"
+msgstr "5 vor Chanukka"
+
+#: ../data/holidays.xml:384
+msgid "6 of Hanuka"
+msgstr "6 vor Chanukka"
+
+#: ../data/holidays.xml:385
+msgid "7 of Hanuka"
+msgstr "7 vor Chanukka"
+
+#: ../data/holidays.xml:386
+msgid "8 of Hanuka"
+msgstr "8 vor Chanukka"
+
+#: ../data/holidays.xml:388
+msgid "Italy"
+msgstr "Italien"
+
+#: ../data/holidays.xml:402
+msgid "New Zealand"
+msgstr "Neuseeland"
+
+#: ../data/holidays.xml:418
+msgid "Russia"
+msgstr "Russland"
+
+#: ../data/holidays.xml:434
+msgid "Serbia"
+msgstr "Serbien"
+
+#: ../data/holidays.xml:449
+msgid "Serbia (Latin)"
+msgstr "Serbien (Latein)"
+
+#: ../data/holidays.xml:464
+msgid "Slovakia"
+msgstr "Slowakische Republik"
+
+#: ../data/holidays.xml:481 ../gramps/plugins/mapservices/eniroswedenmap.py:48
+msgid "Sweden"
+msgstr "Schweden"
+
+#: ../data/holidays.xml:508
+msgid "Turkey"
+msgstr "Türkei"
+
+#: ../data/holidays.xml:536
+msgid "Ukraine"
+msgstr "Ukraine"
+
+#: ../data/holidays.xml:563
+msgid "United States of America"
+msgstr "Vereinigte Staaten von Amerika"
+
 #: ../data/org.gramps_project.Gramps.metainfo.xml.in:38
 #: ../gramps/plugins/importer/importxml.py:349
 #: ../gramps/plugins/quickview/filterbyname.py:95
@@ -10724,10 +10928,29 @@ msgstr "Herkunft"
 msgid "Filter"
 msgstr "Filter"
 
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:167
+#: ../gramps/plugins/drawreport/statisticschart.py:404
+#: ../gramps/plugins/export/exportcsv.py:428
+#: ../gramps/plugins/importer/importcsv.py:241
+msgid "Birth place"
+msgstr "Geburtsort"
+
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:173
+#: ../gramps/plugins/drawreport/statisticschart.py:410
+#: ../gramps/plugins/export/exportcsv.py:434
+msgid "Death place"
+msgstr "Sterbeort"
+
 #: ../gramps/gui/glade/styleeditor.glade:613
 #: ../gramps/plugins/drawreport/fanchart.py:817
 msgid "Background color"
 msgstr "Hintergrundfarbe"
+
+#: ../gramps/gui/glade/styleeditor.glade:796
+#: ../gramps/gui/glade/styleeditor.glade:1304
+#: ../gramps/plugins/drawreport/calendarreport.py:806
+msgid "Borders"
+msgstr "Ränder"
 
 #: ../gramps/gui/merge/mergecitation.py:71
 #: ../gramps/plugins/tool/tools.gpr.py:490
@@ -10737,6 +10960,11 @@ msgstr "Fundstellen zusammenführen"
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "Warnung"
+
+#: ../gramps/gui/plug/report/_bookdialog.py:399
+#: ../gramps/plugins/drawreport/statisticschart.py:330
+msgid "Item name"
+msgstr "Artikelname"
 
 #: ../gramps/gui/plug/report/_reportdialog.py:374
 #: ../gramps/plugins/drawreport/ancestortree.py:896
@@ -11391,6 +11619,75 @@ msgstr "Das grundlegende Format, das für die Notizenanzeige verwendet wird."
 msgid "The style used for the title."
 msgstr "Das für den Titel verwendete Format."
 
+#: ../gramps/plugins/drawreport/calendarreport.py:95
+msgid "My Calendar"
+msgstr "Mein Kalender"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:96
+#: ../gramps/plugins/textreport/birthdayreport.py:83
+msgid "Produced with Gramps"
+msgstr "Erstellt mit Gramps"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:232
+#: ../gramps/plugins/drawreport/calendarreport.py:257
+#: ../gramps/plugins/drawreport/calendarreport.py:356
+msgid "Calendar Report"
+msgstr "Kalenderbericht"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:232
+#: ../gramps/plugins/textreport/birthdayreport.py:254
+msgid "Formatting months..."
+msgstr "Formatiere Monate..."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:356
+#: ../gramps/plugins/textreport/birthdayreport.py:299
+#: ../gramps/plugins/webreport/calendar.py:963
+#: ../gramps/plugins/webreport/webcal.py:1414
+msgid "Reading database..."
+msgstr "Datenbank wird gelesen..."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:417
+#, python-format
+msgid "%(person)s, birth"
+msgstr "%(person)s, Geburt"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:424
+#, python-brace-format
+msgid "{person}, {age}"
+msgid_plural "{person}, {age}"
+msgstr[0] "{person}, {age}"
+msgstr[1] "{person}, {age}"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:518
+#, python-format
+msgid ""
+"%(wife)s and\n"
+" %(person)s, wedding"
+msgstr ""
+"%(wife)s und\n"
+" %(person)s, Heirat"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:531
+#, python-brace-format
+msgid ""
+"{wife} and\n"
+" {person}, {nyears}"
+msgid_plural ""
+"{wife} and\n"
+" {person}, {nyears}"
+msgstr[0] ""
+"{wife} und\n"
+" {person}, {nyears}"
+msgstr[1] ""
+"{wife} und\n"
+" {person}, {nyears}"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:601
+#: ../gramps/plugins/webreport/webcal.py:1849
+msgid "Select filter to restrict people that appear on calendar"
+msgstr ""
+"Filter auswählen, um Personen einzuschränken, die im Kalender erscheinen"
+
 #: ../gramps/plugins/drawreport/calendarreport.py:607
 #: ../gramps/plugins/drawreport/fanchart.py:797
 #: ../gramps/plugins/graph/gvrelgraph.py:886
@@ -11403,6 +11700,192 @@ msgstr "Das für den Titel verwendete Format."
 #: ../gramps/plugins/textreport/numberofancestorsreport.py:218
 msgid "The center person for the report"
 msgstr "Die zentrale Person für den Bericht"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:611
+#: ../gramps/plugins/textreport/birthdayreport.py:574
+msgid "Text Area 1"
+msgstr "Textbereich 1"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:612
+msgid "First line of text at bottom of calendar"
+msgstr "Erste Textzeile am unteren Rand des Kalenders"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:615
+#: ../gramps/plugins/textreport/birthdayreport.py:578
+msgid "Text Area 2"
+msgstr "Textbereich 2"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:616
+msgid "Second line of text at bottom of calendar"
+msgstr "Zweite Textzeile am unteren Rand des Kalenders"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:619
+#: ../gramps/plugins/textreport/birthdayreport.py:583
+msgid "Text Area 3"
+msgstr "Textbereich 3"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:620
+msgid "Third line of text at bottom of calendar"
+msgstr "Dritte Textzeile am unteren Rand des Kalenders"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:635
+#: ../gramps/plugins/textreport/birthdayreport.py:596
+#: ../gramps/plugins/webreport/narrativeweb.py:3186
+#: ../gramps/plugins/webreport/webcal.py:1909
+msgid "Include only living people"
+msgstr "Nur lebende Personen einbeziehen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:636
+#: ../gramps/plugins/webreport/narrativeweb.py:3187
+#: ../gramps/plugins/webreport/webcal.py:1910
+msgid "Include only living people in the calendar"
+msgstr "Nur lebende Personen in den Kalender aufnehmen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:642
+#: ../gramps/plugins/textreport/birthdayreport.py:614
+#: ../gramps/plugins/textreport/detancestralreport.py:903
+#: ../gramps/plugins/textreport/detdescendantreport.py:1115
+#: ../gramps/plugins/view/relview.py:1970
+msgid "Content"
+msgstr "Inhalt"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:646
+#: ../gramps/plugins/drawreport/calendarreport.py:647
+msgid "Year of calendar"
+msgstr "Kalenderjahr"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:650
+#: ../gramps/plugins/textreport/birthdayreport.py:620
+#: ../gramps/plugins/webreport/webcal.py:1950
+msgid "Country for holidays"
+msgstr "Land für Feiertage"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:660
+#: ../gramps/plugins/textreport/birthdayreport.py:630
+msgid "Select the country to see associated holidays"
+msgstr "Wähle das Land, um die zugehörigen Feiertage zu sehen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:663
+#: ../gramps/plugins/webreport/narrativeweb.py:3147
+#: ../gramps/plugins/webreport/webcal.py:1966
+msgid "First day of week"
+msgstr "Erster Tag der Woche"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:669
+#: ../gramps/plugins/webreport/narrativeweb.py:3151
+#: ../gramps/plugins/webreport/webcal.py:1969
+msgid "Select the first day of the week for the calendar"
+msgstr "Wähle den ersten Tag der Woche für den Kalender"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:672
+#: ../gramps/plugins/textreport/birthdayreport.py:633
+#: ../gramps/plugins/webreport/narrativeweb.py:3155
+#: ../gramps/plugins/webreport/webcal.py:1972
+msgid "Birthday surname"
+msgstr "Nachname bei Geburtstagen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:674
+#: ../gramps/plugins/textreport/birthdayreport.py:635
+#: ../gramps/plugins/webreport/narrativeweb.py:3158
+#: ../gramps/plugins/webreport/webcal.py:1975
+msgid "Wives use husband's surname (from first family listed)"
+msgstr ""
+"Ehefrauen verwenden den Nachnamen des Ehemanns (aus der ersten aufgeführten "
+"Familie)"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:677
+#: ../gramps/plugins/textreport/birthdayreport.py:638
+#: ../gramps/plugins/webreport/narrativeweb.py:3161
+#: ../gramps/plugins/webreport/webcal.py:1978
+msgid "Wives use husband's surname (from last family listed)"
+msgstr ""
+"Ehefrauen verwenden den Nachnamen des Ehemanns (aus der zuletzt aufgeführten "
+"Familie)"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:679
+#: ../gramps/plugins/textreport/birthdayreport.py:640
+#: ../gramps/plugins/webreport/narrativeweb.py:3163
+#: ../gramps/plugins/webreport/webcal.py:1980
+msgid "Wives use their own surname"
+msgstr "Ehefrauen verwenden ihren eigenen Nachnamen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:680
+#: ../gramps/plugins/textreport/birthdayreport.py:641
+#: ../gramps/plugins/webreport/narrativeweb.py:3164
+#: ../gramps/plugins/webreport/webcal.py:1981
+msgid "Select married women's displayed surname"
+msgstr "Wähle den anzuzeigenden Nachnamen für verheiratete Frauen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:683
+#: ../gramps/plugins/textreport/birthdayreport.py:644
+#: ../gramps/plugins/webreport/narrativeweb.py:3174
+#: ../gramps/plugins/webreport/webcal.py:2061
+msgid "Include birthdays"
+msgstr "Geburtstage einbeziehen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:684
+#: ../gramps/plugins/textreport/birthdayreport.py:645
+msgid "Whether to include birthdays"
+msgstr "Ob Geburtstage einbezogen werden sollen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:687
+#: ../gramps/plugins/textreport/birthdayreport.py:648
+#: ../gramps/plugins/webreport/narrativeweb.py:3178
+#: ../gramps/plugins/webreport/webcal.py:2065
+msgid "Include anniversaries"
+msgstr "Jahrestage einbeziehen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:688
+#: ../gramps/plugins/textreport/birthdayreport.py:649
+msgid "Whether to include anniversaries"
+msgstr "Ob Jahrestage einbezogen werden sollen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:691
+#: ../gramps/plugins/webreport/narrativeweb.py:3182
+#: ../gramps/plugins/webreport/webcal.py:2069
+msgid "Include death dates"
+msgstr "Todesdaten einbeziehen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:692
+#: ../gramps/plugins/webreport/narrativeweb.py:3183
+#: ../gramps/plugins/webreport/webcal.py:2070
+msgid "Include death anniversaries in the calendar"
+msgstr "Todestage in den Kalender aufnehmen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:775
+msgid "Title text and background color"
+msgstr "Titeltext und Hintergrundfarbe"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:782
+msgid "Calendar day numbers"
+msgstr "Kalendertagszahlen"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:784
+msgid "Daily text display"
+msgstr "Tagestextanzeige"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:786
+msgid "Holiday text display"
+msgstr "Feiertagstextanzeige"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:791
+msgid "Days of the week text"
+msgstr "Wochentagstext"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:798
+#: ../gramps/plugins/textreport/birthdayreport.py:765
+msgid "Text at bottom, line 1"
+msgstr "Text unten, Zeile 1"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:801
+#: ../gramps/plugins/textreport/birthdayreport.py:772
+msgid "Text at bottom, line 2"
+msgstr "Text unten, Zeile 2"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:804
+#: ../gramps/plugins/textreport/birthdayreport.py:779
+msgid "Text at bottom, line 3"
+msgstr "Text unten, Zeile 3"
 
 #: ../gramps/plugins/drawreport/descendtree.py:175
 #, python-format
@@ -11786,10 +12269,364 @@ msgstr "Den Titel ausschließen, um mehr Platz für das Diagramm zu schaffen"
 msgid "The style used for the text display of generation \"%d\""
 msgstr "Das für die Textanzeige der Generation \"%d\" verwendete Format"
 
+#: ../gramps/plugins/drawreport/statisticschart.py:329
+msgid "Item count"
+msgstr "Stückzahl"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:333
+msgid "All"
+msgstr "Alles"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:334
+#: ../gramps/plugins/drawreport/statisticschart.py:501
+#: ../gramps/plugins/drawreport/statisticschart.py:892
+#: ../gramps/plugins/tool/verify.glade:685
+msgid "Men"
+msgstr "Männer"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:335
+#: ../gramps/plugins/drawreport/statisticschart.py:503
+#: ../gramps/plugins/drawreport/statisticschart.py:894
+#: ../gramps/plugins/tool/verify.glade:555
+msgid "Women"
+msgstr "Frauen"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:361
+msgctxt "person"
+msgid "Title"
+msgstr "Titel"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:373
+msgid "Forename"
+msgstr "Vorname"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:380
+msgid "Birth year"
+msgstr "Geburtsjahr"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:386
+msgid "Death year"
+msgstr "Todesjahr"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:392
+msgid "Birth month"
+msgstr "Geburtsmonat"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:398
+msgid "Death month"
+msgstr "Todesmonat"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:416
+msgid "Marriage place"
+msgstr "Ort der Eheschließung"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:422
+msgid "Number of relationships"
+msgstr "Anzahl der Beziehungen"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:428
+msgid "Age when first child born"
+msgstr "Alter bei der Geburt des ersten Kindes"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:434
+msgid "Age when last child born"
+msgstr "Alter bei der Geburt des letzten Kindes"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:440
+msgid "Number of children"
+msgstr "Anzahl der Kinder"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:446
+msgid "Age at marriage"
+msgstr "Alter bei der Eheschließung"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:452
+msgid "Age at death"
+msgstr "Alter beim Tod"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:459
+#: ../gramps/plugins/webreport/multiselect.py:157
+#: ../gramps/plugins/webreport/multiselect.py:216
+msgid "Event type"
+msgstr "Ereignisart"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:475
+msgid "(Preferred) title missing"
+msgstr "(Bevorzugter) Titel fehlt"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:484
+#: ../gramps/plugins/drawreport/statisticschart.py:1042
+msgid "(Preferred) forename missing"
+msgstr "(Bevorzugter) Vorname fehlt"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:494
+msgid "(Preferred) surname missing"
+msgstr "(Bevorzugter) Nachname fehlt"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:506
+msgid "Gender unknown"
+msgstr "Geschlecht unbekannt"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:516
+#: ../gramps/plugins/drawreport/statisticschart.py:537
+#: ../gramps/plugins/drawreport/statisticschart.py:644
+#: ../gramps/plugins/drawreport/statisticschart.py:1043
+msgid "Date(s) missing"
+msgstr "Fehlende(s) Datum(e)"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:546
+#: ../gramps/plugins/drawreport/statisticschart.py:560
+msgid "Place missing"
+msgstr "Ort fehlt"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:568
+msgid "Already dead"
+msgstr "Bereits tot"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:575
+msgid "Still alive"
+msgstr "Noch am Leben"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:583
+#: ../gramps/plugins/drawreport/statisticschart.py:595
+msgid "Events missing"
+msgstr "Ereignisse fehlen"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:603
+#: ../gramps/plugins/drawreport/statisticschart.py:611
+#: ../gramps/plugins/drawreport/statisticschart.py:1046
+msgid "Children missing"
+msgstr "Kinder fehlen"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:633
+#: ../gramps/plugins/drawreport/statisticschart.py:1045
+msgid "Birth missing"
+msgstr "Geburt fehlt"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:735
+#: ../gramps/plugins/drawreport/statisticschart.py:1044
+msgid "Personal information missing"
+msgstr "Persönliche Informationen fehlen"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:886
+#: ../gramps/plugins/drawreport/timeline.py:128
+#: ../gramps/plugins/textreport/placereport.py:106
+#: ../gramps/plugins/textreport/recordsreport.py:104
+#: ../gramps/plugins/textreport/tagreport.py:106
+#, python-format
+msgid "(Living people: %(option_name)s)"
+msgstr "(Lebende Personen: %(option_name)s)"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:901
+#, python-format
+msgid "%s born"
+msgstr "%s geboren"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:903
+msgid "Persons born"
+msgstr "Personen geboren"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:916
+msgid "Collecting data..."
+msgstr "Sammeln von Daten..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:933
+msgid "Sorting data..."
+msgstr "Daten sortieren..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:972
+msgid "Saving charts..."
+msgstr "Diagramme speichern..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1025
+#: ../gramps/plugins/drawreport/statisticschart.py:1073
+#, python-format
+msgid "%s (persons):"
+msgstr "%s (Personen):"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1126
+#: ../gramps/plugins/textreport/recordsreport.py:236
+msgid "Determines what people are included in the report."
+msgstr "Legt fest, welche Personen in den Bericht aufgenommen werden."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1131
+#: ../gramps/plugins/drawreport/timeline.py:432
+#: ../gramps/plugins/textreport/birthdayreport.py:565
+#: ../gramps/plugins/textreport/indivcomplete.py:1105
+#: ../gramps/plugins/textreport/recordsreport.py:240
+#: ../gramps/plugins/tool/sortevents.py:181
+#: ../gramps/plugins/webreport/narrativeweb.py:2138
+#: ../gramps/plugins/webreport/webcal.py:1854
+msgid "Filter Person"
+msgstr "Person filtern"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1132
+#: ../gramps/plugins/textreport/birthdayreport.py:566
+#: ../gramps/plugins/textreport/indivcomplete.py:1106
+msgid "The center person for the filter."
+msgstr "Die zentrale Person für den Filter."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1136
+msgid "Sort chart items by"
+msgstr "Diagrammelemente sortieren nach"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1139
+msgid "Select how the statistical data is sorted."
+msgstr "Wähle aus, wie die statistischen Daten sortiert werden sollen."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1142
+msgid "Sort in reverse order"
+msgstr "In umgekehrter Reihenfolge sortieren"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1143
+msgid "Check to reverse the sorting order."
+msgstr "Aktiviere diese Option, um die Sortierreihenfolge umzukehren."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1147
+msgid "People Born After"
+msgstr "Personen geboren nach"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1148
+msgid "Birth year from which to include people."
+msgstr "Geburtsjahr, ab dem Personen aufgenommen werden sollen."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1151
+msgid "People Born Before"
+msgstr "Personen geboren vor"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1152
+msgid "Birth year until which to include people"
+msgstr "Geburtsjahr, bis zu dem die Personen einbezogen werden sollen"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1155
+msgid "Include people without known birth years"
+msgstr "Personen ohne bekannte Geburtsjahre einbeziehen"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1156
+msgid "Whether to include people without known birth years."
+msgstr "Ob Personen ohne bekanntes Geburtsjahr einbezogen werden sollen."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1159
+msgid "Genders included"
+msgstr "Geschlechter eingeschlossen"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1162
+msgid "Select which genders are included into statistics."
+msgstr ""
+"Wähle aus, welche Geschlechter in die Statistik aufgenommen werden sollen."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1165
+msgid "Max. items for a pie"
+msgstr "Maximale Stückzahl für eine Torte"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1168
+msgid ""
+"With fewer items pie chart and legend will be used instead of a bar chart."
+msgstr ""
+"Bei einer geringeren Anzahl von Einträgen wird anstelle eines "
+"Balkendiagramms ein Kreisdiagramm mit Legende verwendet."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1175
+msgid "Include counts of missing information"
+msgstr "Anzahl fehlender Informationen einbeziehen"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1179
+msgid ""
+"Whether to include counts of the number of people who lack the given "
+"information."
+msgstr ""
+"Ob die Anzahl der Personen, denen die angegebenen Informationen fehlen, "
+"eingeschlossen werden soll."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1214
+msgid "Charts 3"
+msgstr "Diagramme 3"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1216
+msgid "Charts 2"
+msgstr "Diagramme 2"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1218
+msgid "Charts 1"
+msgstr "Diagramme 1"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1220
+msgid "Include charts with indicated data."
+msgstr "Diagramme mit angegebenen Daten einbeziehen."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1262
+#: ../gramps/plugins/textreport/placereport.py:634
+msgid "The style used for the items and values."
+msgstr "Das Format, das für die Elemente und Werte verwendet wird."
+
+#: ../gramps/plugins/drawreport/timeline.py:75
+msgctxt "sorted by"
+msgid "Birth Date"
+msgstr "Geburtsdatum"
+
+#: ../gramps/plugins/drawreport/timeline.py:76
+msgctxt "sorted by"
+msgid "Name"
+msgstr "Name"
+
+#: ../gramps/plugins/drawreport/timeline.py:168
+msgid "Sorting dates..."
+msgstr "Daten sortieren..."
+
+#: ../gramps/plugins/drawreport/timeline.py:168
+#: ../gramps/plugins/drawreport/timeline.py:180
+#: ../gramps/plugins/drawreport/timeline.py:350
+msgid "Timeline"
+msgstr "Zeitleiste"
+
+#: ../gramps/plugins/drawreport/timeline.py:180
+msgid "Calculating timeline..."
+msgstr "Berechnung der Zeitleiste..."
+
+#: ../gramps/plugins/drawreport/timeline.py:286
+#, python-format
+msgid "Sorted by %s"
+msgstr "Sortiert nach %s"
+
 #: ../gramps/plugins/drawreport/timeline.py:323
 #: ../gramps/plugins/lib/libgedcom.py:8391
 msgid "No Date Information"
 msgstr "Keine Datumsangaben"
+
+#: ../gramps/plugins/drawreport/timeline.py:350
+msgid "Finding date range..."
+msgstr "Datumsbereich finden..."
+
+#: ../gramps/plugins/drawreport/timeline.py:428
+msgid "Determines what people are included in the report"
+msgstr "Legt fest, welche Personen in den Bericht aufgenommen werden"
+
+#: ../gramps/plugins/drawreport/timeline.py:433
+#: ../gramps/plugins/textreport/recordsreport.py:241
+#: ../gramps/plugins/tool/sortevents.py:182
+#: ../gramps/plugins/webreport/narrativeweb.py:2139
+#: ../gramps/plugins/webreport/webcal.py:1855
+msgid "The center person for the filter"
+msgstr "Die zentrale Person für den Filter"
+
+#: ../gramps/plugins/drawreport/timeline.py:437
+#: ../gramps/plugins/tool/sortevents.py:188
+msgid "Sort by"
+msgstr "Sortieren nach"
+
+#: ../gramps/plugins/drawreport/timeline.py:442
+#: ../gramps/plugins/tool/sortevents.py:193
+msgid "Sorting method to use"
+msgstr "Zu verwendende Sortiermethode"
+
+#: ../gramps/plugins/drawreport/timeline.py:499
+#: ../gramps/plugins/textreport/indivcomplete.py:1267
+#: ../gramps/plugins/textreport/notelinkreport.py:205
+#: ../gramps/plugins/textreport/placereport.py:565
+#: ../gramps/plugins/textreport/recordsreport.py:350
+#: ../gramps/plugins/textreport/tagreport.py:975
+msgid "The style used for the section headers."
+msgstr "Das Format, das für die Abschnittsüberschriften verwendet wird."
 
 #: ../gramps/plugins/export/exportcsv.py:149
 #: ../gramps/plugins/graph/gvfamilylines.py:285

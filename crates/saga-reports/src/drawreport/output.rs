@@ -282,6 +282,27 @@ pub fn draw_layered(
     write(&pages, format, filename)
 }
 
+/// Draw `scenes` one per page, each fitted to the report's paper (never enlarged) and centred, and write them: the pages of a statistics chart, a timeline or a calendar.
+pub fn draw_scenes(
+    scenes: &[Scene],
+    theme: &Theme,
+    menu: &Menu,
+    paper: &PaperChoice,
+    format: &str,
+    filename: &str,
+) -> Result<(), (String, String)> {
+    let placement = Placement::Fit {
+        paper: paper.paper(),
+        orientation: page::OrientationChoice::Fixed(paper.orientation()),
+        margins: paper.margins(),
+    };
+    let pages: Vec<Page> = scenes
+        .iter()
+        .flat_map(|scene| pages_in(scene, Layout::Placed(placement), menu, paper, theme))
+        .collect();
+    write(&pages, format, filename)
+}
+
 /// Draw a fan chart into `filename`, on one page: drawn once to find its size, then again at the scale that fits it in the page's usable area, so that its text is sized at the scale it is printed.
 pub fn draw_fan(
     chart: &saga_chart::fan::FanChart,
