@@ -14,3 +14,11 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+
+# Tests run thousands of oracle cases from Gramps (port/tools/oracle); unoptimised they made `just check` take about 8 minutes.
+# Dependencies are built optimised once; the workspace's own crates get light optimisation in tests and keep fast rebuilds.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.test]
+opt-level = 1
