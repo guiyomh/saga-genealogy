@@ -546,6 +546,7 @@ impl TreeView {
         }
         div()
             .id("tree-surface")
+            .debug_selector(|| "tree-surface".to_owned())
             .role(Role::Group)
             .aria_label(tr("Ancestor tree"))
             .flex_1()
@@ -609,6 +610,7 @@ impl TreeView {
         let item = |id: &'static str, label: String, enabled: bool| {
             div()
                 .id(id)
+                .debug_selector(|| id.to_owned())
                 .role(Role::MenuItem)
                 .aria_label(label.clone())
                 .px_3()
@@ -636,6 +638,8 @@ impl TreeView {
             .border_1()
             .border_color(rgb(theme::LINE))
             .shadow_lg()
+            // Drawn over the tree: a click on the menu must not reach the surface, which closes the menu on mouse down, nor the cards under it.
+            .occlude()
             .on_mouse_down_out(cx.listener(|this, _, _, cx| this.close_menu(cx)))
             .child(
                 div()

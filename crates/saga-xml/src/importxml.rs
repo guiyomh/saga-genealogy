@@ -6,7 +6,9 @@
 //!
 //! Gramps' `startElement` catches a `KeyError` raised by a start handler (a required attribute missing, an unknown bookmark target…) and disables that element for the rest of the file; the parser does the same. Any other exception of Gramps (`ValueError`, `AttributeError`…) aborts the import, and the transaction rolls back: here, [`ImportError::Uncaught`], with the database restored.
 //!
-//! Deviations (`port/notes.md`, M3): no progress callback; Gramps' log warnings are not written; user warnings and errors are returned in [`ImportInfo::messages`]; the default import tag (`preferences.tag-on-import`, off by default) and the database feature `skip-import-additions` are not ported; a note without a `type` attribute is "Unknown" (Gramps stores the integer -1 as a custom string); an old-style reference (`ref`, XML before 1.0) to an object already imported by ID returns its handle (Gramps raises a `TypeError`).
+//! Progress goes to the user's `callback` through an `UpdateCallback` (`saga_db::updatecallback`), at the start of each person, family, event, place, note, citation and source, and at the end of the database, as Gramps calls `update`; the count is the position in the file in bytes, of its size, where Gramps counts lines (`port/notes.md`, M7). A user who cancels stops the import there, and the transaction rolls back as for a failed import ([`ImportError::Cancelled`]).
+//!
+//! Deviations (`port/notes.md`, M3): Gramps' log warnings are not written; user warnings and errors are returned in [`ImportInfo::messages`]; the default import tag (`preferences.tag-on-import`, off by default) and the database feature `skip-import-additions` are not ported; a note without a `type` attribute is "Unknown" (Gramps stores the integer -1 as a custom string); an old-style reference (`ref`, XML before 1.0) to an object already imported by ID returns its handle (Gramps raises a `TypeError`).
 
 // The handlers set fields one by one, in the order of Gramps' setter calls, some of which can fail between two assignments.
 #![allow(clippy::field_reassign_with_default)]
@@ -24,6 +26,8 @@ use saga_db::file::{FileEnv, create_checksum, expand_media_path, isabs, join, me
 use saga_db::id::create_id;
 use saga_db::libplaceimport::PlaceImport;
 use saga_db::unknown::{UnknownArgs, UnknownObject, create_explanation_note, make_unknown};
+use saga_db::updatecallback::UpdateCallback;
+use saga_db::user::{NoUser, User};
 use saga_db::{DbError, DbGeneric, DbObject, DbTxn};
 use saga_i18n::glocale;
 use saga_model::address::Address;
@@ -111,6 +115,8 @@ pub enum ImportError {
     Read(String, String),
     /// An exception Gramps does not catch: the import stops and the transaction rolls back.
     Uncaught(String),
+    /// The user cancelled the import (Saga): the transaction rolls back.
+    Cancelled,
 }
 
 impl std::fmt::Display for ImportError {
@@ -120,6 +126,7 @@ impl std::fmt::Display for ImportError {
                 write!(f, "{a}: {b}")
             }
             ImportError::Uncaught(msg) => f.write_str(msg),
+            ImportError::Cancelled => f.write_str("import cancelled"),
         }
     }
 }
@@ -406,6 +413,23 @@ pub fn import_data(
     import_bytes(database, &filename, &data, change, options)
 }
 
+/// [`import_data`], reporting progress to `user`, who may cancel.
+pub fn import_data_with_user(
+    database: &mut DbGeneric,
+    filename: &str,
+    options: &ImportOptions,
+    user: &mut dyn User,
+) -> Result<ImportInfo, ImportError> {
+    let filename = saga_db::file::normpath(filename);
+    let data = read_file(&filename)?;
+    let change = std::fs::metadata(&filename)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0.0, |d| d.as_secs_f64());
+    import_bytes_with_user(database, &filename, &data, change, options, user)
+}
+
 /// `GrampsParser(...).parse`, on the content of a file, compressed or not: the import of `importData` once the file is read. On failure the transaction is rolled back and the database is left as it was.
 pub fn import_bytes(
     database: &mut DbGeneric,
@@ -414,10 +438,24 @@ pub fn import_bytes(
     change: f64,
     options: &ImportOptions,
 ) -> Result<ImportInfo, ImportError> {
+    import_bytes_with_user(database, filename, data, change, options, &mut NoUser)
+}
+
+/// [`import_bytes`], reporting progress to `user`, who may cancel.
+pub fn import_bytes_with_user(
+    database: &mut DbGeneric,
+    filename: &str,
+    data: &[u8],
+    change: f64,
+    options: &ImportOptions,
+    user: &mut dyn User,
+) -> Result<ImportInfo, ImportError> {
     let data = &decompress(filename, data)?;
     let read_only = database.readonly;
     database.readonly = false;
-    let result = GrampsParser::new(database, change, options).parse(data);
+    let mut parser = GrampsParser::new(database, change, options);
+    parser.progress = UpdateCallback::new(Box::new(user));
+    let result = parser.parse(data);
     database.readonly = read_only;
     match result {
         Ok(info) => Ok(info),
@@ -459,6 +497,8 @@ enum AttrTarget {
 
 struct GrampsParser<'a> {
     db: &'a mut DbGeneric,
+    /// `UpdateCallback.__init__(self, user.callback)`.
+    progress: UpdateCallback<'a>,
     options: &'a ImportOptions,
     trans: DbTxn,
     gramps_version: String,
@@ -536,6 +576,11 @@ struct GrampsParser<'a> {
     disabled: HashSet<String>,
     grampsuri: Regex,
 }
+
+/// The elements whose start handler calls `update`.
+const PROGRESS_TAGS: &[&str] = &[
+    "placeobj", "event", "person", "family", "note", "citation", "source",
+];
 
 /// The elements Gramps' `func_map` gives a stop handler (characters are collected only for these).
 const STOP_TAGS: &[&str] = &[
@@ -665,6 +710,7 @@ impl<'a> GrampsParser<'a> {
         let trans = database.transaction_begin(&tr("Gramps XML import"), true);
         Self {
             db: database,
+            progress: UpdateCallback::default(),
             options,
             trans,
             gramps_version: "unknown".to_owned(),
@@ -976,7 +1022,10 @@ impl<'a> GrampsParser<'a> {
 
     /// `parse`: read the whole file in one batch transaction, then the database-wide settings and the repairs.
     fn parse(mut self, data: &[u8]) -> Result<ImportInfo, ImportError> {
+        self.progress.set_total(data.len() as f64);
         self.run_parser(data)?;
+        // `stop_database`.
+        self.update(data.len())?;
 
         if !self.name_formats.is_empty() {
             for (number, name, fmt_str, active) in &self.name_formats {
@@ -1053,6 +1102,9 @@ impl<'a> GrampsParser<'a> {
                     }
                     stack.push((func.take(), std::mem::take(&mut tlist)));
                     depth += 1;
+                    if PROGRESS_TAGS.contains(&name.as_str()) && !self.disabled.contains(&name) {
+                        self.update(reader.buffer_position() as usize)?;
+                    }
                     func = self
                         .start_element(&name, &Attrs(attrs))
                         .map_err(fail_to_error)?;
@@ -1099,6 +1151,15 @@ impl<'a> GrampsParser<'a> {
                 String::new(),
                 "no element found".to_owned(),
             ));
+        }
+        Ok(())
+    }
+
+    /// `self.update(self.p.CurrentLineNumber)`, then stop if the user cancelled.
+    fn update(&mut self, position: usize) -> Result<(), ImportError> {
+        self.progress.update(Some(position));
+        if self.progress.cancelled() {
+            return Err(ImportError::Cancelled);
         }
         Ok(())
     }

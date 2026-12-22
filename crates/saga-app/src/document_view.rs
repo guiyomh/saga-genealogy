@@ -1,0 +1,1149 @@
+//! The full-screen document view of the D5 mockup, drawn: the image on a dark ground with zoom, fit and black and white, the previous and next documents of the person or family and their strip of thumbnails; on the right, the sources and citations, the people on the document with their regions, the transcription and what else uses the document.
+//!
+//! The regions of the people (`MediaRef` rectangles) are drawn on the image; a person's region can be drawn or redrawn with the mouse, with the rules of gramps/gui/widgets/selectionwidget.py (`crate::selection`), and the workspace saves it (`crate::document::save_region`). A click on a region selects its person, as the selection widget's click does. Rotation, contrast, download and replacing the file of the mockup are not in this batch (`port/notes.md`, M7).
+
+use std::cell::Cell;
+use std::path::PathBuf;
+use std::sync::Arc;
+
+use gpui::{
+    AnyElement, Bounds, Context, EventEmitter, FocusHandle, Focusable, FontWeight, ImageSource,
+    KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit, Pixels,
+    Point, RenderImage, Role, ScrollEvent, SharedString, Size, Window, div, img, point, prelude::*,
+    px, rgb, rgba, size,
+};
+use image::{DynamicImage, Frame};
+use saga_model::baseobj::Handle;
+use saga_model::mediaref::Rect;
+
+use crate::document::Document;
+use crate::i18n::{gramps, tr};
+use crate::selection::{self, RESIZE_RATIO};
+use crate::sheet::MediaLine;
+use crate::sheet_view::thumbnail;
+use crate::{fonts, imageutil, theme};
+
+/// The height of the header.
+pub const HEADER: f32 = 60.;
+/// The width of the information panel.
+pub const ASIDE: f32 = 360.;
+/// The free margin around the fitted image, for the arrows and the strip.
+const MARGIN: Size<f32> = Size {
+    width: 90.,
+    height: 80.,
+};
+/// The longest side of the picture kept in memory; larger scans are scaled down for the screen, their regions still in percent of the file.
+const MAX_TEXTURE: u32 = 6000;
+
+/// The dark ground of the mockup.
+const GROUND: u32 = 0x16201f;
+const GROUND_LINE: u32 = 0x26312f;
+const GROUND_TEXT: u32 = 0xe7ecea;
+const GROUND_MUTED: u32 = 0x9fb0ab;
+
+/// What the document view asks of the workspace.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DocumentEvent {
+    Close,
+    /// Show the document at this index of the strip.
+    Show(usize),
+    OpenPerson(Handle),
+    /// Save a person's region: on their reference at `ref_index`, or on a new reference.
+    SaveRegion {
+        person: Handle,
+        ref_index: Option<usize>,
+        rect: Rect,
+    },
+    /// Edit the transcription note.
+    EditNote(Handle),
+}
+
+/// Whose region is being drawn.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DrawTarget {
+    /// The person at this index of `Document::people`.
+    Person(usize),
+    /// A new reference for this person: "Frame a person".
+    New(Handle),
+}
+
+#[derive(Debug, Clone, Copy)]
+enum Drag {
+    Pan {
+        start: Point<Pixels>,
+        pan: Point<Pixels>,
+    },
+    Region {
+        start: Point<Pixels>,
+        current: Point<Pixels>,
+    },
+}
+
+/// The document view.
+pub struct DocumentView {
+    pub document: Document,
+    /// The documents of the person or family it was opened from, and the position of this one.
+    pub strip: Vec<MediaLine>,
+    pub index: usize,
+    /// The thumbnails of the strip.
+    strip_thumbs: Vec<Option<PathBuf>>,
+    /// The person whose sheet opened the view: "Frame a person" draws a region for them.
+    pub context_person: Option<(Handle, String)>,
+    pub writable: bool,
+    focus: FocusHandle,
+    image: Option<Arc<RenderImage>>,
+    /// The picture being decoded.
+    pub loading: bool,
+    pub load_error: Option<String>,
+    /// The zoom: `None` fits the image to the window, else the scale of the file's pixels.
+    pub scale: Option<f64>,
+    pan: Point<Pixels>,
+    pub black_and_white: bool,
+    pub drawing: Option<DrawTarget>,
+    drag: Option<Drag>,
+    /// The person whose region is highlighted.
+    pub selected: Option<usize>,
+    /// The window size at the last frame, for the mouse.
+    viewport: Cell<Size<Pixels>>,
+}
+
+impl EventEmitter<DocumentEvent> for DocumentView {}
+
+impl Focusable for DocumentView {
+    fn focus_handle(&self, _: &gpui::App) -> FocusHandle {
+        self.focus.clone()
+    }
+}
+
+/// Decode an image for the screen, in BGRA as GPUI draws it, in grey when asked.
+pub fn render_image(path: &str, black_and_white: bool) -> Result<Arc<RenderImage>, String> {
+    let mut picture = imageutil::open(std::path::Path::new(path)).map_err(|e| e.to_string())?;
+    if picture.width().max(picture.height()) > MAX_TEXTURE {
+        picture = picture.resize(
+            MAX_TEXTURE,
+            MAX_TEXTURE,
+            image::imageops::FilterType::Triangle,
+        );
+    }
+    if black_and_white {
+        picture = DynamicImage::ImageLuma8(picture.to_luma8());
+    }
+    let mut pixels = picture.to_rgba8();
+    for pixel in pixels.chunks_exact_mut(4) {
+        pixel.swap(0, 2);
+    }
+    Ok(Arc::new(RenderImage::new(vec![Frame::new(pixels)])))
+}
+
+impl DocumentView {
+    pub fn new(
+        document: Document,
+        strip: Vec<MediaLine>,
+        index: usize,
+        strip_thumbs: Vec<Option<PathBuf>>,
+        context_person: Option<(Handle, String)>,
+        writable: bool,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let mut view = DocumentView {
+            document,
+            strip,
+            index,
+            strip_thumbs,
+            context_person,
+            writable,
+            focus: cx.focus_handle(),
+            image: None,
+            loading: false,
+            load_error: None,
+            scale: None,
+            pan: Point::default(),
+            black_and_white: false,
+            drawing: None,
+            drag: None,
+            selected: None,
+            viewport: Cell::new(size(px(1280.), px(800.))),
+        };
+        view.load(cx);
+        view
+    }
+
+    /// Show another document of the strip (or the same one, read again after a change).
+    pub fn set_document(&mut self, document: Document, index: usize, cx: &mut Context<Self>) {
+        let same = document.handle == self.document.handle
+            && document.image_path() == self.document.image_path();
+        self.index = index;
+        self.document = document;
+        self.drawing = None;
+        self.drag = None;
+        if self
+            .selected
+            .is_some_and(|i| i >= self.document.people.len())
+        {
+            self.selected = None;
+        }
+        if !same {
+            self.scale = None;
+            self.pan = Point::default();
+            self.selected = None;
+            self.image = None;
+            self.load(cx);
+        }
+        cx.notify();
+    }
+
+    /// Whether the picture is shown.
+    pub fn has_image(&self) -> bool {
+        self.image.is_some()
+    }
+
+    /// Decode the picture on a background thread.
+    fn load(&mut self, cx: &mut Context<Self>) {
+        self.load_error = None;
+        let Some(path) = self.document.image_path().map(str::to_owned) else {
+            self.loading = false;
+            return;
+        };
+        self.loading = true;
+        let gray = self.black_and_white;
+        let handle = self.document.handle.clone();
+        let task = cx
+            .background_executor()
+            .spawn(async move { render_image(&path, gray) });
+        cx.spawn(async move |this, cx| {
+            let result = task.await;
+            let _ = this.update(cx, |this, cx| {
+                if this.document.handle != handle || this.black_and_white != gray {
+                    return;
+                }
+                this.loading = false;
+                match result {
+                    Ok(image) => this.image = Some(image),
+                    Err(error) => this.load_error = Some(error),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Black and white on or off: the picture is decoded again.
+    pub fn toggle_black_and_white(&mut self, cx: &mut Context<Self>) {
+        self.black_and_white = !self.black_and_white;
+        self.load(cx);
+        cx.notify();
+    }
+
+    /// The area of the picture: the window under the header, left of the panel.
+    fn area(&self) -> Bounds<Pixels> {
+        let viewport = self.viewport.get();
+        Bounds::new(
+            point(px(0.), px(HEADER)),
+            size(
+                (viewport.width - px(ASIDE)).max(px(100.)),
+                (viewport.height - px(HEADER)).max(px(100.)),
+            ),
+        )
+    }
+
+    /// The scale that fits the picture in its area.
+    pub fn fit_scale(&self) -> f64 {
+        let (w, h) = self.document.size();
+        if w == 0 || h == 0 {
+            return 1.0;
+        }
+        let area = self.area();
+        let target_w =
+            (f64::from(f32::from(area.size.width)) - 2. * f64::from(MARGIN.width)).max(50.);
+        let target_h =
+            (f64::from(f32::from(area.size.height)) - 2. * f64::from(MARGIN.height)).max(50.);
+        selection::scale_to_fit(f64::from(w), f64::from(h), target_w, target_h)
+    }
+
+    /// The scale in use.
+    pub fn current_scale(&self) -> f64 {
+        self.scale.unwrap_or_else(|| self.fit_scale())
+    }
+
+    /// `zoom_in` of the selection widget: one step, while the picture stays under `MAX_SIZE`.
+    pub fn zoom_in(&mut self, cx: &mut Context<Self>) {
+        let scale = self.current_scale();
+        if selection::can_zoom_in(self.document.size(), scale) {
+            self.scale = Some(scale * RESIZE_RATIO);
+            cx.notify();
+        }
+    }
+
+    /// `zoom_out`.
+    pub fn zoom_out(&mut self, cx: &mut Context<Self>) {
+        let scale = self.current_scale();
+        if selection::can_zoom_out(self.document.size(), scale) {
+            self.scale = Some(scale / RESIZE_RATIO);
+            cx.notify();
+        }
+    }
+
+    /// Fit the picture to the window again.
+    pub fn fit(&mut self, cx: &mut Context<Self>) {
+        self.scale = None;
+        self.pan = Point::default();
+        cx.notify();
+    }
+
+    /// Where the picture is drawn, in window coordinates.
+    pub fn image_frame(&self) -> Bounds<Pixels> {
+        let (w, h) = self.document.size();
+        let scale = self.current_scale() as f32;
+        let image_size = size(px(w as f32 * scale), px(h as f32 * scale));
+        let area = self.area();
+        let origin =
+            area.center() - point(image_size.width / 2., image_size.height / 2.) + self.pan;
+        Bounds::new(origin, image_size)
+    }
+
+    /// A window position in pixels of the file.
+    fn to_image(&self, position: Point<Pixels>) -> (f64, f64) {
+        let frame = self.image_frame();
+        let scale = self.current_scale();
+        (
+            f64::from(f32::from(position.x - frame.origin.x)) / scale,
+            f64::from(f32::from(position.y - frame.origin.y)) / scale,
+        )
+    }
+
+    /// A position in percent of the picture as a window position.
+    fn percent_to_window(&self, x: i32, y: i32) -> Point<Pixels> {
+        let frame = self.image_frame();
+        point(
+            frame.origin.x + frame.size.width * (x as f32 / 100.),
+            frame.origin.y + frame.size.height * (y as f32 / 100.),
+        )
+    }
+
+    /// Previous or next document of the strip.
+    pub fn step(&mut self, forward: bool, cx: &mut Context<Self>) {
+        let len = self.strip.len();
+        if len < 2 {
+            return;
+        }
+        let index = if forward {
+            (self.index + 1) % len
+        } else {
+            (self.index + len - 1) % len
+        };
+        cx.emit(DocumentEvent::Show(index));
+    }
+
+    /// Start drawing a region.
+    pub fn start_drawing(&mut self, target: DrawTarget, cx: &mut Context<Self>) {
+        if !self.writable || self.document.image_path().is_none() {
+            return;
+        }
+        if let DrawTarget::Person(i) = &target {
+            self.selected = Some(*i);
+        }
+        self.drawing = Some(target);
+        cx.notify();
+    }
+
+    /// The end of a drag drawn from `start` to `end` (window positions): the region of the person drawn for, if the drag is a region (`selection::drag_region`); else a click, which selects the smallest region under it (`_find_region`).
+    pub fn finish_drag(
+        &mut self,
+        start: Point<Pixels>,
+        end: Point<Pixels>,
+        cx: &mut Context<Self>,
+    ) {
+        let screen = |p: Point<Pixels>| (f64::from(f32::from(p.x)), f64::from(f32::from(p.y)));
+        let region = selection::drag_region(
+            self.document.size(),
+            self.to_image(start),
+            self.to_image(end),
+            screen(start),
+            screen(end),
+        );
+        match (region, self.drawing.take()) {
+            (Some(rect), Some(target)) => {
+                let (person, ref_index) = match target {
+                    DrawTarget::Person(i) => {
+                        let Some(p) = self.document.people.get(i) else {
+                            return;
+                        };
+                        (p.person.handle.clone(), Some(p.ref_index))
+                    }
+                    DrawTarget::New(handle) => (handle, None),
+                };
+                cx.emit(DocumentEvent::SaveRegion {
+                    person,
+                    ref_index,
+                    rect,
+                });
+            }
+            (None, drawing) => {
+                self.drawing = drawing;
+                if self.drawing.is_none() {
+                    self.select_at(end);
+                }
+            }
+            (Some(_), None) => {}
+        }
+        cx.notify();
+    }
+
+    /// Select the person of the smallest region under a window position.
+    fn select_at(&mut self, position: Point<Pixels>) {
+        let (w, h) = self.document.size();
+        if w == 0 || h == 0 {
+            return;
+        }
+        let (x, y) = self.to_image(position);
+        let (px_, py_) = selection::real_to_proportional((w, h), (x, y));
+        let regions: Vec<(usize, [i32; 4])> = self
+            .document
+            .people
+            .iter()
+            .enumerate()
+            .filter_map(|(i, p)| {
+                p.rect
+                    .map(|r| (i, selection::order_coordinates((r[0], r[1]), (r[2], r[3]))))
+            })
+            .collect();
+        let rects: Vec<[i32; 4]> = regions.iter().map(|(_, r)| *r).collect();
+        self.selected = selection::find_region(&rects, px_, py_).map(|i| regions[i].0);
+    }
+
+    /// Draw a region from one point of the picture to another, given in percent: what a drag with the mouse does; for the tests.
+    pub fn drag_percent(&mut self, from: (i32, i32), to: (i32, i32), cx: &mut Context<Self>) {
+        let start = self.percent_to_window(from.0, from.1);
+        let end = self.percent_to_window(to.0, to.1);
+        self.finish_drag(start, end, cx);
+    }
+
+    fn on_key(&mut self, event: &KeyDownEvent, cx: &mut Context<Self>) {
+        match event.keystroke.key.as_str() {
+            "escape" if self.drawing.is_some() => {
+                self.drawing = None;
+                cx.notify();
+            }
+            "escape" => cx.emit(DocumentEvent::Close),
+            "left" => self.step(false, cx),
+            "right" => self.step(true, cx),
+            "+" | "=" => self.zoom_in(cx),
+            "-" => self.zoom_out(cx),
+            "0" => self.fit(cx),
+            _ => {}
+        }
+    }
+
+    fn tool(
+        id: &'static str,
+        label: String,
+        glyph: impl Into<SharedString>,
+        on: bool,
+    ) -> gpui::Stateful<gpui::Div> {
+        div()
+            .id(id)
+            .role(Role::Button)
+            .aria_label(label)
+            .h(px(36.))
+            .min_w(px(36.))
+            .px_2()
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded(px(9.))
+            .text_color(rgb(GROUND_TEXT))
+            .text_size(px(15.))
+            .cursor_pointer()
+            .when(on, |d| d.bg(rgb(0x2b3835)))
+            .hover(|d| d.bg(rgb(0x2b3835)))
+            .child(glyph.into())
+    }
+
+    fn render_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let separator = || div().w(px(1.)).h(px(24.)).bg(rgb(0x33403d));
+        let percent = format!("{} %", (self.current_scale() * 100.).round());
+        div()
+            .h(px(HEADER))
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap_3()
+            .px_5()
+            .border_b_1()
+            .border_color(rgb(GROUND_LINE))
+            .text_color(rgb(GROUND_TEXT))
+            .child(
+                Self::tool("document-close", gramps("Close"), "×", false)
+                    .text_size(px(20.))
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(DocumentEvent::Close))),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .min_w_0()
+                    .child(
+                        div()
+                            .font_family(fonts::TITLE)
+                            .text_size(px(16.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(self.document.title.clone()),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(12.))
+                            .text_color(rgb(GROUND_MUTED))
+                            .child(self.document.path.clone()),
+                    ),
+            )
+            .child(div().flex_1())
+            .when(self.strip.len() > 1, |d| {
+                d.child(
+                    div()
+                        .text_size(px(13.))
+                        .text_color(rgb(GROUND_MUTED))
+                        .child(format!("{} / {}", self.index + 1, self.strip.len())),
+                )
+                .child(separator())
+            })
+            .child(
+                div()
+                    .id("document-tools")
+                    .role(Role::Toolbar)
+                    .aria_label(tr("Image tools"))
+                    .flex()
+                    .items_center()
+                    .gap_0p5()
+                    .child(
+                        Self::tool("document-zoom-out", tr("Zoom out"), "−", false)
+                            .on_click(cx.listener(|this, _, _, cx| this.zoom_out(cx))),
+                    )
+                    .child(
+                        div()
+                            .w(px(56.))
+                            .text_center()
+                            .text_size(px(13.))
+                            .child(percent),
+                    )
+                    .child(
+                        Self::tool("document-zoom-in", tr("Zoom in"), "+", false)
+                            .on_click(cx.listener(|this, _, _, cx| this.zoom_in(cx))),
+                    )
+                    .child(
+                        Self::tool(
+                            "document-fit",
+                            tr("Fit to window"),
+                            "⤢",
+                            self.scale.is_none(),
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| this.fit(cx))),
+                    )
+                    .child(
+                        Self::tool(
+                            "document-bw",
+                            tr("Black and white"),
+                            tr("B/W"),
+                            self.black_and_white,
+                        )
+                        .text_size(px(12.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .on_click(cx.listener(|this, _, _, cx| this.toggle_black_and_white(cx))),
+                    ),
+            )
+    }
+
+    fn render_stage(&self, cx: &mut Context<Self>) -> AnyElement {
+        let mut stage = div()
+            .id("document-stage")
+            .role(Role::Group)
+            .aria_label(self.document.title.clone())
+            .flex_1()
+            .min_h_0()
+            .relative()
+            .overflow_hidden()
+            .when(self.drawing.is_some(), |d| d.cursor_crosshair());
+        if let Some(reason) = self
+            .document
+            .no_image_reason()
+            .or_else(|| self.load_error.clone())
+        {
+            stage = stage.child(
+                div()
+                    .id("document-missing")
+                    .role(Role::Status)
+                    .size_full()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .p_8()
+                    .text_color(rgb(GROUND_MUTED))
+                    .text_size(px(14.))
+                    .child(reason),
+            );
+        } else if let Some(image) = &self.image {
+            let frame = self.image_frame();
+            let area = self.area();
+            let local = |p: Point<Pixels>| p - area.origin;
+            let origin = local(frame.origin);
+            let mut picture = div()
+                .absolute()
+                .left(origin.x)
+                .top(origin.y)
+                .w(frame.size.width)
+                .h(frame.size.height)
+                .shadow_lg()
+                .child(
+                    img(ImageSource::Render(image.clone()))
+                        .size_full()
+                        .object_fit(ObjectFit::Fill),
+                );
+            for (i, person) in self.document.people.iter().enumerate() {
+                let Some(r) = person.rect else {
+                    continue;
+                };
+                let r = selection::order_coordinates((r[0], r[1]), (r[2], r[3]));
+                let selected = self.selected == Some(i);
+                let left = frame.size.width * (r[0] as f32 / 100.);
+                let top = frame.size.height * (r[1] as f32 / 100.);
+                let width = frame.size.width * ((r[2] - r[0]) as f32 / 100.);
+                let height = frame.size.height * ((r[3] - r[1]) as f32 / 100.);
+                picture = picture
+                    .child(
+                        div()
+                            .absolute()
+                            .left(left)
+                            .top(top)
+                            .w(width)
+                            .h(height)
+                            .border_2()
+                            .rounded(px(4.))
+                            .border_color(rgb(if selected { theme::ACCENT } else { 0xffffff }))
+                            .when(selected, |d| d.bg(rgba(0x0f6a6224))),
+                    )
+                    .child(
+                        div()
+                            .absolute()
+                            .left(left)
+                            .top(top - px(22.))
+                            .px_2()
+                            .rounded(px(5.))
+                            .text_size(px(11.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .bg(rgb(if selected { theme::ACCENT } else { 0xfffdf8 }))
+                            .text_color(rgb(if selected { 0xffffff } else { 0x3d474f }))
+                            .child(person.person.name.clone()),
+                    );
+            }
+            if let Some(Drag::Region { start, current }) = self.drag {
+                let rect = selection::order_coordinates(
+                    (start.x - frame.origin.x, start.y - frame.origin.y),
+                    (current.x - frame.origin.x, current.y - frame.origin.y),
+                );
+                picture = picture.child(
+                    div()
+                        .absolute()
+                        .left(rect[0])
+                        .top(rect[1])
+                        .w(rect[2] - rect[0])
+                        .h(rect[3] - rect[1])
+                        .border_2()
+                        .border_color(rgb(theme::ACCENT))
+                        .bg(rgba(0x0f6a6224)),
+                );
+            }
+            stage = stage.child(picture);
+        } else if self.loading {
+            stage = stage.child(
+                div()
+                    .size_full()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .text_color(rgb(GROUND_MUTED))
+                    .child(tr("Loading…")),
+            );
+        }
+        if self.drawing.is_some() {
+            stage = stage.child(
+                div()
+                    .absolute()
+                    .top(px(14.))
+                    .left_0()
+                    .right_0()
+                    .flex()
+                    .justify_center()
+                    .child(
+                        div()
+                            .px_3()
+                            .py_1()
+                            .rounded(px(8.))
+                            .bg(rgb(theme::ACCENT))
+                            .text_color(rgb(0xffffff))
+                            .text_size(px(13.))
+                            .child(tr(
+                                "Drag over the picture to frame the person · Esc cancels",
+                            )),
+                    ),
+            );
+        }
+        let arrow = |id: &'static str, label: String, glyph: &'static str, left: bool| {
+            div()
+                .id(id)
+                .role(Role::Button)
+                .aria_label(label)
+                .absolute()
+                .top(px(0.))
+                .bottom(px(0.))
+                // Over the stage: a click on the arrow must not start a drag or pick a region.
+                .occlude()
+                .when(left, |d| d.left(px(18.)))
+                .when(!left, |d| d.right(px(18.)))
+                .flex()
+                .items_center()
+                .child(
+                    div()
+                        .size(px(44.))
+                        .rounded_full()
+                        .bg(rgb(GROUND_LINE))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .text_size(px(22.))
+                        .text_color(rgb(GROUND_TEXT))
+                        .cursor_pointer()
+                        .child(glyph),
+                )
+        };
+        if self.strip.len() > 1 {
+            stage = stage
+                .child(
+                    arrow("document-previous", tr("Previous document"), "‹", true)
+                        .on_click(cx.listener(|this, _, _, cx| this.step(false, cx))),
+                )
+                .child(
+                    arrow("document-next", tr("Next document"), "›", false)
+                        .on_click(cx.listener(|this, _, _, cx| this.step(true, cx))),
+                )
+                .child(self.render_strip(cx));
+        }
+        stage
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, event: &MouseDownEvent, window, cx| {
+                    window.focus(&this.focus, cx);
+                    this.drag = Some(if this.drawing.is_some() {
+                        Drag::Region {
+                            start: event.position,
+                            current: event.position,
+                        }
+                    } else {
+                        Drag::Pan {
+                            start: event.position,
+                            pan: this.pan,
+                        }
+                    });
+                }),
+            )
+            .on_mouse_move(cx.listener(|this, event: &MouseMoveEvent, _, cx| {
+                if event.pressed_button != Some(MouseButton::Left) {
+                    return;
+                }
+                match &mut this.drag {
+                    Some(Drag::Pan { start, pan }) => {
+                        this.pan = *pan + (event.position - *start);
+                        cx.notify();
+                    }
+                    Some(Drag::Region { current, .. }) => {
+                        *current = event.position;
+                        cx.notify();
+                    }
+                    None => {}
+                }
+            }))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(|this, event: &MouseUpEvent, _, cx| match this.drag.take() {
+                    Some(Drag::Region { start, .. }) => this.finish_drag(start, event.position, cx),
+                    Some(Drag::Pan { start, .. }) => {
+                        let moved = event.position - start;
+                        if f32::from(moved.x).abs() < 3. && f32::from(moved.y).abs() < 3. {
+                            this.select_at(event.position);
+                            cx.notify();
+                        }
+                    }
+                    None => {}
+                }),
+            )
+            .on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| {
+                let delta = event.delta.pixel_delta(px(20.));
+                if event.modifiers.platform || event.modifiers.control {
+                    if delta.y > px(0.) {
+                        this.zoom_in(cx);
+                    } else if delta.y < px(0.) {
+                        this.zoom_out(cx);
+                    }
+                } else {
+                    this.pan += delta;
+                    cx.notify();
+                }
+            }))
+            .into_any_element()
+    }
+
+    fn render_strip(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let mut strip = div()
+            .absolute()
+            .bottom(px(14.))
+            .left_0()
+            .right_0()
+            .flex()
+            .justify_center();
+        let mut row = div()
+            .flex()
+            .gap_2()
+            .p_2()
+            .rounded(px(12.))
+            .bg(rgba(0x16201fd9))
+            // Over the stage, as the arrows.
+            .occlude();
+        for (i, line) in self.strip.iter().enumerate() {
+            let current = i == self.index;
+            row = row.child(
+                div()
+                    .id(SharedString::from(format!("document-strip-{i}")))
+                    .role(Role::Button)
+                    .aria_label(line.title.clone())
+                    .rounded(px(7.))
+                    .border_2()
+                    .border_color(rgb(if current { 0x7fd1c4 } else { GROUND }))
+                    .when(!current, |d| d.opacity(0.6))
+                    .cursor_pointer()
+                    .on_click(cx.listener(move |_, _, _, cx| cx.emit(DocumentEvent::Show(i))))
+                    .child(thumbnail(
+                        self.strip_thumbs.get(i).cloned().flatten(),
+                        64.,
+                        46.,
+                    )),
+            );
+        }
+        strip = strip.child(row);
+        strip
+    }
+
+    fn render_aside(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let cap = |text: String| {
+            div()
+                .text_size(px(11.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(theme::MUTED))
+                .child(text.to_uppercase())
+        };
+        let small_link = |id: SharedString, text: String| {
+            div()
+                .id(id)
+                .role(Role::Button)
+                .aria_label(text.clone())
+                .text_size(px(12.))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(rgb(theme::ACCENT))
+                .cursor_pointer()
+                .hover(|d| d.underline())
+                .child(text)
+        };
+        let doc = &self.document;
+        let mut body = div()
+            .id("document-info")
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scroll()
+            .px_5()
+            .py_4()
+            .flex()
+            .flex_col()
+            .gap_5();
+
+        // Sources and citations.
+        let mut sources = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(cap(tr("Source and citation")));
+        if doc.citations.is_empty() {
+            sources = sources.child(
+                div()
+                    .text_size(px(13.))
+                    .text_color(rgb(theme::MUTED))
+                    .child(tr("No source.")),
+            );
+        }
+        let levels = crate::editor::confidence_labels();
+        for citation in &doc.citations {
+            let level = usize::try_from(citation.confidence)
+                .ok()
+                .and_then(|l| levels.get(l).cloned())
+                .unwrap_or_default();
+            sources = sources.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .text_size(px(14.))
+                    .child(citation.text.clone())
+                    .child(
+                        div()
+                            .text_size(px(12.))
+                            .text_color(rgb(theme::MUTED))
+                            .child(format!("{}: {level}", gramps("Confidence"))),
+                    ),
+            );
+        }
+        body = body.child(sources);
+
+        // The people on the document.
+        let frame_person = self
+            .context_person
+            .clone()
+            .filter(|(h, _)| self.writable && !doc.people.iter().any(|p| &p.person.handle == h));
+        let mut people = div().flex().flex_col().gap_1().child(
+            div()
+                .flex()
+                .justify_between()
+                .items_baseline()
+                .child(cap(tr("People on the document")))
+                .when_some(
+                    frame_person.filter(|_| doc.image_path().is_some()),
+                    |d, (handle, name)| {
+                        d.child(
+                            small_link(
+                                "document-frame".into(),
+                                tr("+ Frame %s").replace("%s", &name),
+                            )
+                            .on_click(cx.listener(
+                                move |this, _, _, cx| {
+                                    this.start_drawing(DrawTarget::New(handle.clone()), cx)
+                                },
+                            )),
+                        )
+                    },
+                ),
+        );
+        if doc.people.is_empty() {
+            people = people.child(
+                div()
+                    .text_size(px(13.))
+                    .text_color(rgb(theme::MUTED))
+                    .child(tr("Nobody refers to this document.")),
+            );
+        }
+        for (i, person) in doc.people.iter().enumerate() {
+            let selected = self.selected == Some(i);
+            let handle = person.person.handle.clone();
+            let can_draw = self.writable && doc.image_path().is_some();
+            people = people.child(
+                div()
+                    .id(SharedString::from(format!("document-person-{i}")))
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .px_2()
+                    .py_1p5()
+                    .rounded(px(9.))
+                    .when(selected, |d| d.bg(rgb(theme::ACCENT_TINT)))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.selected = Some(i);
+                        cx.notify();
+                    }))
+                    .child(
+                        div()
+                            .size(px(10.))
+                            .rounded(px(3.))
+                            .border_2()
+                            .border_color(rgb(if person.rect.is_some() {
+                                theme::ACCENT
+                            } else {
+                                theme::LINE
+                            })),
+                    )
+                    .child(
+                        div()
+                            .id(SharedString::from(format!("document-person-name-{i}")))
+                            .role(Role::Link)
+                            .flex_1()
+                            .min_w_0()
+                            .text_size(px(14.))
+                            .font_weight(FontWeight::MEDIUM)
+                            .cursor_pointer()
+                            .hover(|d| d.underline())
+                            .on_click(cx.listener(move |_, _, _, cx| {
+                                cx.emit(DocumentEvent::OpenPerson(handle.clone()))
+                            }))
+                            .child(person.person.name.clone()),
+                    )
+                    .when(can_draw, |d| {
+                        let label = if person.rect.is_some() {
+                            tr("Redraw region")
+                        } else {
+                            tr("Draw region")
+                        };
+                        d.child(
+                            small_link(SharedString::from(format!("document-draw-{i}")), label)
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    this.start_drawing(DrawTarget::Person(i), cx)
+                                })),
+                        )
+                    })
+                    .when(!can_draw, |d| {
+                        d.child(
+                            div()
+                                .text_size(px(12.))
+                                .text_color(rgb(theme::MUTED))
+                                .child(if person.rect.is_some() {
+                                    tr("Region drawn")
+                                } else {
+                                    tr("No region")
+                                }),
+                        )
+                    }),
+            );
+        }
+        body = body.child(people);
+
+        // The transcription.
+        let note = doc.transcription.clone();
+        body = body.child(
+            div()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(
+                    div()
+                        .flex()
+                        .justify_between()
+                        .items_baseline()
+                        .child(cap(tr("Transcription")))
+                        .when_some(note.clone().filter(|_| self.writable), |d, (handle, _)| {
+                            d.child(
+                                small_link("document-edit-note".into(), tr("Edit")).on_click(
+                                    cx.listener(move |_, _, _, cx| {
+                                        cx.emit(DocumentEvent::EditNote(handle.clone()))
+                                    }),
+                                ),
+                            )
+                        }),
+                )
+                .child(match note {
+                    Some((_, text)) => div()
+                        .text_size(px(13.))
+                        .line_height(px(21.))
+                        .text_color(rgb(0x3d474f))
+                        .bg(rgb(theme::PANEL))
+                        .rounded(px(10.))
+                        .px_3()
+                        .py_3()
+                        .border_1()
+                        .border_color(rgb(theme::LINE))
+                        .child(text),
+                    None => div()
+                        .text_size(px(13.))
+                        .text_color(rgb(theme::MUTED))
+                        .child(tr("No transcription.")),
+                }),
+        );
+
+        if !doc.used_by.is_empty() {
+            body = body.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(cap(tr("Used by")))
+                    .child(
+                        div()
+                            .text_size(px(13.))
+                            .text_color(rgb(0x3d474f))
+                            .child(doc.used_by.join(" · ")),
+                    ),
+            );
+        }
+
+        div()
+            .id("document-aside")
+            .role(Role::Complementary)
+            .aria_label(tr("About the document"))
+            .w(px(ASIDE))
+            .flex_none()
+            .h_full()
+            .flex()
+            .flex_col()
+            .bg(rgb(0xfbfbf9))
+            .text_color(rgb(theme::INK))
+            .child(
+                div()
+                    .px_5()
+                    .pt_5()
+                    .pb_4()
+                    .flex()
+                    .flex_col()
+                    .gap_1p5()
+                    .border_b_1()
+                    .border_color(rgb(theme::LINE))
+                    .child(cap(tr("Document")))
+                    .child(
+                        div()
+                            .font_family(fonts::TITLE)
+                            .text_size(px(18.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(doc.title.clone()),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(13.))
+                            .text_color(rgb(theme::MUTED))
+                            .child(doc.details()),
+                    ),
+            )
+            .child(body)
+            .child(
+                div()
+                    .px_5()
+                    .py_3()
+                    .border_t_1()
+                    .border_color(rgb(theme::LINE))
+                    .flex()
+                    .child(
+                        crate::editor::button("document-back", tr("Back to the sheet"), true)
+                            .flex_1()
+                            .text_center()
+                            .on_click(cx.listener(|_, _, _, cx| cx.emit(DocumentEvent::Close))),
+                    ),
+            )
+    }
+}
+
+impl Render for DocumentView {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.viewport.set(window.viewport_size());
+        div()
+            .id("document-view")
+            .role(Role::Dialog)
+            .aria_label(self.document.title.clone())
+            .track_focus(&self.focus)
+            .absolute()
+            .inset_0()
+            // Over the window: a click on the document view must not reach the view under it.
+            .occlude()
+            .flex()
+            .bg(rgb(GROUND))
+            .font_family(fonts::TEXT)
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| this.on_key(event, cx)))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .flex_col()
+                    .child(self.render_header(cx))
+                    .child(self.render_stage(cx)),
+            )
+            .child(self.render_aside(cx))
+    }
+}

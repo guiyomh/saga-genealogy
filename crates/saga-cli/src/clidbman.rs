@@ -7,7 +7,7 @@
 //! - the last access time is the `.saga` file's modification time, where Gramps reads that of `meta_data.db`, which its `close` touches;
 //! - the summary opens the tree read-only, where Gramps opens it with `update=False`, which neither writes the metadata nor, here, the lock.
 //!
-//! `import_new_db`, `rename_database` and `icon_values` serve the GUI's family tree manager and wait for it (M7).
+//! `import_new_db` and `rename_database` serve the GUI and are in `saga_app::exchange` (M7); `icon_values` chooses the icons of Gramps' tree manager, which Saga does not have.
 
 use std::io::Write;
 use std::path::Path;

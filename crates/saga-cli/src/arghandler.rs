@@ -505,6 +505,11 @@ impl ArgHandler {
                     ) => {
                         self.user.notify_error(&a, &b);
                     }
+                    Err(error @ saga_xml::importxml::ImportError::Cancelled) => {
+                        // The command line's user never cancels.
+                        let _ = writeln!(err, "{error}");
+                        return Err(1);
+                    }
                     Err(saga_xml::importxml::ImportError::Uncaught(msg)) => {
                         let _ = writeln!(err, "{msg}");
                         return Err(1);

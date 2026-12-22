@@ -1,0 +1,563 @@
+//! Media (batch 7): `saga_app::imageutil` (gramps/gen/utils/image.py), `saga_app::thumbnails` (gramps/gen/utils/thumbnails.py) and `saga_app::selection` (the rules of gramps/gui/widgets/selectionwidget.py) on small images made here and on the images of Gramps' example; then the document view (D5) on example.gramps: a missing file, the picture, zoom, black and white, previous and next, and drawing a region that is saved in a transaction.
+//!
+//! Gramps has no test of image.py nor thumbnails.py; these tests are Saga's.
+
+mod common;
+
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
+
+use common::{TempDir, example_saga};
+use gpui::{AppContext, TestAppContext, VisualTestContext};
+use image::codecs::jpeg::{JpegEncoder, PixelDensity};
+use image::{DynamicImage, ImageFormat, Rgb, RgbImage};
+use saga_app::document::{Document, FileState, MediaPaths};
+use saga_app::imageutil::{
+    DEFAULT_DPI, crop_percentage_to_pixel, crop_percentage_to_subpixel, image_actual_size,
+    image_dpi, image_size, resize_to_buffer, resize_to_jpeg, resize_to_jpeg_buffer,
+};
+use saga_app::selection::{
+    can_zoom_in, can_zoom_out, drag_region, find_region, minimum_region, order_coordinates,
+    real_to_proportional, scale_to_fit, valid_rectangle,
+};
+use saga_app::session;
+use saga_app::shell::Workspace;
+use saga_app::thumbnails::{SIZE_LARGE, SIZE_NORMAL, Thumb, Thumbnails};
+use saga_model::mediabase::MediaBase;
+
+/// The example's media directory.
+fn example_media() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../upstream/example/gramps")
+        .canonicalize()
+        .unwrap()
+}
+
+/// A picture of `w` × `h` with a gradient, so that scaling and cropping change it.
+fn picture(w: u32, h: u32) -> DynamicImage {
+    DynamicImage::ImageRgb8(RgbImage::from_fn(w, h, |x, y| {
+        Rgb([(x * 255 / w) as u8, (y * 255 / h) as u8, 128])
+    }))
+}
+
+fn save(dir: &TempDir, name: &str, img: &DynamicImage, format: ImageFormat) -> PathBuf {
+    let path = dir.file(name);
+    img.save_with_format(&path, format).unwrap();
+    path
+}
+
+/// CRC-32 of PNG chunks.
+fn crc32(data: &[u8]) -> u32 {
+    let mut crc = 0xffff_ffffu32;
+    for byte in data {
+        crc ^= u32::from(*byte);
+        for _ in 0..8 {
+            crc = if crc & 1 != 0 {
+                (crc >> 1) ^ 0xedb8_8320
+            } else {
+                crc >> 1
+            };
+        }
+    }
+    !crc
+}
+
+#[test]
+fn crop_percentages_to_pixels() {
+    assert_eq!(
+        crop_percentage_to_subpixel(200, 100, [10, 20, 55, 90]),
+        // Python gives the same rounding error: 55 / 100.0 * 200.
+        [20.0, 20.0, 110.00000000000001, 90.0]
+    );
+    // Truncated, as Python's int.
+    assert_eq!(
+        crop_percentage_to_pixel(333, 77, [10, 33, 51, 99]),
+        [33, 25, 169, 76]
+    );
+}
+
+#[test]
+fn actual_size_keeps_the_ratio() {
+    // A wide image in a square box: full width.
+    assert_eq!(image_actual_size(100., 100., 200., 100.), (100., 50.));
+    // A tall image: full height.
+    assert_eq!(image_actual_size(100., 100., 100., 400.), (25., 100.));
+}
+
+#[test]
+fn size_and_dpi() {
+    let dir = TempDir::new("media-size");
+    let png = save(&dir, "a.png", &picture(200, 100), ImageFormat::Png);
+    assert_eq!(image_size(&png), (200, 100));
+    assert_eq!(image_size(&dir.file("none.png")), (0, 0));
+    assert_eq!(image_size(&dir.file("recent-files.json")), (0, 0));
+    // No resolution in the header: 96 dpi.
+    assert_eq!(image_dpi(&png), DEFAULT_DPI);
+    assert_eq!(image_dpi(&dir.file("none.png")), DEFAULT_DPI);
+
+    // A PNG with a pHYs chunk: 5906 dots per metre is 150 dpi.
+    let mut bytes = std::fs::read(&png).unwrap();
+    let mut chunk = b"pHYs".to_vec();
+    chunk.extend(5906u32.to_be_bytes());
+    chunk.extend(3937u32.to_be_bytes());
+    chunk.push(1);
+    let mut full = 9u32.to_be_bytes().to_vec();
+    full.extend(&chunk);
+    full.extend(crc32(&chunk).to_be_bytes());
+    bytes.splice(33..33, full);
+    let phys = dir.file("phys.png");
+    std::fs::write(&phys, bytes).unwrap();
+    let (x, y) = image_dpi(&phys);
+    assert!(
+        (x - 150.01).abs() < 0.01 && (y - 100.0).abs() < 0.01,
+        "{x} {y}"
+    );
+    assert_eq!(image_size(&phys), (200, 100));
+
+    // A JPEG with a JFIF density in dots per inch.
+    let jpeg = dir.file("a.jpg");
+    let mut out = std::fs::File::create(&jpeg).unwrap();
+    let mut encoder = JpegEncoder::new_with_quality(&mut out, 90);
+    encoder.set_pixel_density(PixelDensity::dpi(200));
+    encoder.encode_image(&picture(64, 32)).unwrap();
+    drop(out);
+    assert_eq!(image_dpi(&jpeg), (200.0, 200.0));
+    assert_eq!(image_size(&jpeg), (64, 32));
+
+    // Gramps' own example image: 500 × 347 at 300 dpi.
+    let example = example_media().join("1897_expeditionsmannschaft_rio_a.jpg");
+    assert_eq!(image_size(&example), (500, 347));
+    assert_eq!(image_dpi(&example), (300.0, 300.0));
+}
+
+#[test]
+fn resize_and_crop() {
+    let dir = TempDir::new("media-resize");
+    let png = save(&dir, "a.png", &picture(200, 100), ImageFormat::Png);
+    let out = dir.file("out.jpg");
+    resize_to_jpeg(&png, &out, 50, 50, None).unwrap();
+    assert_eq!(
+        image::guess_format(&std::fs::read(&out).unwrap()).unwrap(),
+        ImageFormat::Jpeg
+    );
+    assert_eq!(image_size(&out), (50, 25));
+    // The left half is a square: 50 × 50.
+    resize_to_jpeg(&png, &out, 50, 50, Some([0, 0, 50, 100])).unwrap();
+    assert_eq!(image_size(&out), (50, 50));
+    // An empty crop is ignored.
+    resize_to_jpeg(&png, &out, 50, 50, Some([30, 30, 30, 60])).unwrap();
+    assert_eq!(image_size(&out), (50, 25));
+    let scaled = resize_to_buffer(&png, [40, 40], Some([50, 0, 100, 100])).unwrap();
+    assert_eq!((scaled.width(), scaled.height()), (40, 40));
+    // The right half of the gradient is red.
+    assert!(scaled.to_rgb8().get_pixel(20, 20)[0] > 150);
+    let data = resize_to_jpeg_buffer(&png, [100, 100], None).unwrap();
+    assert!(data.starts_with(&[0xff, 0xd8]));
+    assert!(resize_to_jpeg(&dir.file("none.png"), &out, 10, 10, None).is_err());
+}
+
+#[test]
+fn thumbnail_paths() {
+    let thumbs = Thumbnails::new("/cache/thumb");
+    // The MD5 of the path, and of the path with Python's str of the rectangle.
+    assert_eq!(
+        thumbs.build_thumb_path("/a/b.jpg", None, SIZE_NORMAL),
+        PathBuf::from("/cache/thumb/normal/13b7cf79c88a1e69c00837221ab2ea93.png")
+    );
+    assert_eq!(
+        thumbs.build_thumb_path("/a/b.jpg", Some(&[15, 27, 25, 43]), SIZE_LARGE),
+        PathBuf::from("/cache/thumb/large/073625a80c806706e6fc1a9b6a63b9d2.png")
+    );
+}
+
+#[test]
+fn thumbnail_cache() {
+    let dir = TempDir::new("media-thumbs");
+    let thumbs = Thumbnails::new(dir.file("thumb"));
+    let png = save(&dir, "a.png", &picture(200, 100), ImageFormat::Png);
+    let src = png.to_string_lossy().into_owned();
+
+    assert_eq!(
+        thumbs.get_thumbnail_path(
+            &dir.file("none.png").to_string_lossy(),
+            None,
+            None,
+            SIZE_NORMAL
+        ),
+        Thumb::Missing
+    );
+    assert_eq!(
+        thumbs.get_thumbnail_path("https://example.org/a.png", None, None, SIZE_NORMAL),
+        Thumb::Url
+    );
+    let text = dir.file("a.txt");
+    std::fs::write(&text, "not an image").unwrap();
+    assert_eq!(
+        thumbs.get_thumbnail_path(&text.to_string_lossy(), None, None, SIZE_NORMAL),
+        Thumb::Document
+    );
+
+    assert!(thumbs.cached(&src, None, SIZE_NORMAL).is_none());
+    // The longest side is 96 pixels (normal) or 180 (large); the mime type is guessed from the name.
+    let normal = thumbs.get_thumbnail_path(&src, None, None, SIZE_NORMAL);
+    let normal = normal.file().unwrap();
+    assert_eq!(normal, thumbs.build_thumb_path(&src, None, SIZE_NORMAL));
+    assert_eq!(image::open(normal).unwrap().width(), 96);
+    assert_eq!(image_size(normal), (96, 48));
+    assert_eq!(
+        thumbs.cached(&src, None, SIZE_NORMAL).as_deref(),
+        Some(normal)
+    );
+    let large = thumbs.get_thumbnail_path(&src, Some("image/png"), None, SIZE_LARGE);
+    assert_eq!(image_size(large.file().unwrap()), (180, 90));
+    // A region: the left half, corners in any order.
+    let region = thumbs.get_thumbnail_path(&src, None, Some(&[50, 100, 0, 0]), SIZE_NORMAL);
+    assert_eq!(image_size(region.file().unwrap()), (96, 96));
+
+    // A source newer than its thumbnail: the cache does not give it, and it is made again.
+    let file = std::fs::File::options().write(true).open(&png).unwrap();
+    file.set_modified(SystemTime::now() + Duration::from_secs(60))
+        .unwrap();
+    drop(file);
+    assert!(thumbs.cached(&src, None, SIZE_NORMAL).is_none());
+    std::fs::remove_file(normal).unwrap();
+    save(&dir, "a.png", &picture(100, 200), ImageFormat::Png);
+    let again = thumbs.get_thumbnail_path(&src, None, None, SIZE_NORMAL);
+    assert_eq!(image_size(again.file().unwrap()), (48, 96));
+}
+
+#[test]
+fn selection_rules() {
+    assert_eq!(scale_to_fit(200., 100., 100., 100.), 0.5);
+    assert_eq!(scale_to_fit(100., 200., 100., 100.), 0.5);
+    assert_eq!(order_coordinates((30, 5), (10, 40)), [10, 5, 30, 40]);
+    assert!(minimum_region((0., 0.), (10., 10.)));
+    assert!(!minimum_region((0., 0.), (9., 50.)));
+    // Python rounds halves to even.
+    assert_eq!(real_to_proportional((200, 200), (5., 7.)), (2, 4));
+    assert_eq!(valid_rectangle(Some([0, 0, 100, 100])), None);
+    assert_eq!(valid_rectangle(Some([20, 30, 20, 30])), None);
+    assert_eq!(valid_rectangle(None), None);
+    assert_eq!(valid_rectangle(Some([1, 2, 3, 4])), Some([1, 2, 3, 4]));
+    // The smallest region under the point.
+    let regions = [[0, 0, 100, 100], [10, 10, 40, 40], [20, 20, 30, 30]];
+    assert_eq!(find_region(&regions, 25, 25), Some(2));
+    assert_eq!(find_region(&regions, 15, 15), Some(1));
+    assert_eq!(find_region(&regions[1..], 80, 80), None);
+    // Zoom limits: under 2000 pixels one step larger, over 50.
+    assert!(can_zoom_in((1000, 500), 1.0));
+    assert!(!can_zoom_in((1400, 500), 1.0));
+    assert!(can_zoom_out((100, 100), 1.0));
+    assert!(!can_zoom_out((100, 30), 0.5));
+    // A drag: ordered, kept in the image, in percent; too short on screen is no region.
+    assert_eq!(
+        drag_region((200, 100), (150., 80.), (-20., 10.), (0., 0.), (50., 50.)),
+        Some([0, 10, 75, 80])
+    );
+    assert_eq!(
+        drag_region((200, 100), (0., 0.), (100., 50.), (0., 0.), (5., 50.)),
+        None
+    );
+}
+
+/// example.gramps as a `.saga` file; with its media directory set to the example's directory when `media` is true.
+fn example_tree(dir: &TempDir, media: bool) -> PathBuf {
+    let path = example_saga(&dir.file("example.saga"));
+    if media {
+        let mut db = saga_db::DbGeneric::load(&path, false).unwrap();
+        db.set_mediapath(Some(&example_media().to_string_lossy()));
+        db.close().unwrap();
+    }
+    path
+}
+
+/// Lewis Anderson Garner, who has two media, the second with a region.
+const GARNER: &str = "GNUJQCL9MD64AM56OH";
+/// O0010, the expedition photograph, with two people's regions.
+const EXPEDITION: &str = "238CGQ939HG18SS5MG";
+
+#[test]
+fn document_of_example() {
+    let dir = TempDir::new("media-document");
+    let path = example_tree(&dir, false);
+    let tree = session::open_tree(&path, false).unwrap();
+    let paths = MediaPaths::of(&tree.db);
+    let doc = Document::build(&tree.db, &paths, EXPEDITION).unwrap();
+    assert_eq!(doc.gramps_id, "O0010");
+    assert_eq!(doc.mime, "image/jpeg");
+    // The example's media path is `{GRAMPS_RESOURCES}/example/gramps`, which Saga does not set.
+    assert_eq!(
+        doc.file,
+        FileState::Unresolved {
+            variable: "GRAMPS_RESOURCES".to_owned()
+        }
+    );
+    assert!(doc.no_image_reason().unwrap().contains("GRAMPS_RESOURCES"));
+    assert!(doc.image_path().is_none());
+    let mut regions: Vec<_> = doc.people.iter().map(|p| p.rect).collect();
+    regions.sort();
+    assert_eq!(regions, [Some([15, 27, 25, 43]), Some([51, 19, 59, 33])]);
+    assert!(
+        doc.people
+            .iter()
+            .any(|p| p.person.handle == GARNER && p.ref_index == 1)
+    );
+    assert!(
+        doc.used_by.iter().any(|u| u.starts_with("Place")),
+        "{:?}",
+        doc.used_by
+    );
+    // O0000, the scanned birth record: its source's citation, nobody's picture.
+    let microfilm = Document::build(&tree.db, &paths, "b39fe1cfc1305ac4a21").unwrap();
+    assert!(microfilm.people.is_empty());
+    assert!(microfilm.used_by.iter().any(|u| u.starts_with("Source")));
+    tree.close();
+
+    let dir = TempDir::new("media-document-found");
+    let path = example_tree(&dir, true);
+    let tree = session::open_tree(&path, false).unwrap();
+    let paths = MediaPaths::of(&tree.db);
+    let doc = Document::build(&tree.db, &paths, EXPEDITION).unwrap();
+    assert_eq!(doc.size(), (500, 347));
+    assert!(
+        doc.image_path()
+            .unwrap()
+            .ends_with("1897_expeditionsmannschaft_rio_a.jpg")
+    );
+    assert_eq!(doc.no_image_reason(), None);
+    assert_eq!(doc.details(), "image/jpeg · 500 × 347 · 1897 · O0010");
+    tree.close();
+}
+
+fn init(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_component::init(cx);
+        saga_app::i18n::init_language("en_US");
+    });
+}
+
+async fn workspace(
+    cx: &mut TestAppContext,
+    path: &Path,
+    thumbs: PathBuf,
+) -> (gpui::Entity<Workspace>, VisualTestContext) {
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut vcx).unwrap();
+    let tree = session::open_tree(path, false).unwrap();
+    workspace.update_in(&mut vcx, |ws, window, cx| {
+        ws.set_thumbnail_dir(thumbs);
+        ws.set_tree(tree, window, cx);
+        ws.select(GARNER, cx);
+    });
+    vcx.run_until_parked();
+    (workspace, vcx)
+}
+
+#[gpui::test]
+async fn document_view_missing_file(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("media-view-missing");
+    let path = example_tree(&dir, false);
+    let (workspace, mut cx) = workspace(cx, &path, dir.file("thumb")).await;
+    let lines = workspace.read_with(&cx, |ws, _| ws.sheet().unwrap().media.clone());
+    assert_eq!(lines.len(), 2);
+    // No thumbnail can be made: the files are not found.
+    assert!(!dir.file("thumb").exists());
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_document(lines, 1, Some(GARNER.to_owned()), window, cx)
+    });
+    cx.run_until_parked();
+    let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
+    view.read_with(&cx, |v, _| {
+        assert!(!v.has_image());
+        assert!(!v.loading);
+        assert!(v.document.no_image_reason().is_some());
+    });
+    // Drawing needs the picture.
+    view.update(&mut cx, |v, cx| {
+        v.start_drawing(saga_app::document_view::DrawTarget::Person(0), cx)
+    });
+    assert!(view.read_with(&cx, |v, _| v.drawing.is_none()));
+    // Escape closes it.
+    view.update(&mut cx, |_, cx| {
+        cx.emit(saga_app::document_view::DocumentEvent::Close)
+    });
+    cx.run_until_parked();
+    assert!(workspace.read_with(&cx, |ws, _| ws.document().is_none()));
+}
+
+#[gpui::test]
+async fn document_view_and_regions(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("media-view");
+    let path = example_tree(&dir, true);
+    let (workspace, mut cx) = workspace(cx, &path, dir.file("thumb")).await;
+
+    // The sheet's thumbnails were made in the cache, the second cropped to Garner's region.
+    let lines = workspace.read_with(&cx, |ws, _| ws.sheet().unwrap().media.clone());
+    assert_eq!(lines[1].rect, Some([51, 19, 59, 33]));
+    let (thumbs, full) = workspace.read_with(&cx, |ws, _| {
+        let paths = MediaPaths::of(&ws.tree().unwrap().db);
+        (
+            ws.thumbnails().clone(),
+            paths.full_path(&lines[1].path).unwrap(),
+        )
+    });
+    let thumb = thumbs
+        .cached(&full, lines[1].rect.as_ref(), SIZE_NORMAL)
+        .unwrap();
+    // 8 % × 14 % of 500 × 347: a tall crop, 96 pixels high.
+    assert_eq!(image_size(&thumb).1, 96);
+
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_document(lines.clone(), 1, Some(GARNER.to_owned()), window, cx)
+    });
+    cx.run_until_parked();
+    let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
+    view.read_with(&cx, |v, _| {
+        assert!(v.has_image(), "{:?}", v.load_error);
+        assert_eq!(v.document.gramps_id, "O0010");
+        assert_eq!(v.document.people.len(), 2);
+    });
+
+    // Zoom by Gramps' steps, then fit again.
+    let fit = view.read_with(&cx, |v, _| v.current_scale());
+    view.update(&mut cx, |v, cx| v.zoom_in(cx));
+    let zoomed = view.read_with(&cx, |v, _| v.current_scale());
+    assert!((zoomed / fit - 1.5).abs() < 1e-9);
+    view.update(&mut cx, |v, cx| {
+        v.zoom_out(cx);
+        v.fit(cx);
+    });
+    assert_eq!(view.read_with(&cx, |v, _| v.scale), None);
+
+    // Black and white decodes the picture again.
+    view.update(&mut cx, |v, cx| v.toggle_black_and_white(cx));
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| assert!(v.black_and_white && v.has_image()));
+
+    // Next goes round the person's media: the first one.
+    view.update(&mut cx, |v, cx| v.step(true, cx));
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.index, 0);
+        assert_eq!(v.document.gramps_id, "O0008");
+        assert!(v.has_image());
+    });
+    view.update(&mut cx, |v, cx| v.step(false, cx));
+    cx.run_until_parked();
+    assert_eq!(view.read_with(&cx, |v, _| v.index), 1);
+
+    // Redraw Garner's region: one transaction, undone as one.
+    let garner = view.read_with(&cx, |v, _| {
+        v.document
+            .people
+            .iter()
+            .position(|p| p.person.handle == GARNER)
+            .unwrap()
+    });
+    view.update(&mut cx, |v, cx| {
+        v.start_drawing(saga_app::document_view::DrawTarget::Person(garner), cx);
+        v.drag_percent((40, 30), (20, 10), cx);
+    });
+    cx.run_until_parked();
+    let rect = |ws: &Workspace| {
+        ws.tree()
+            .unwrap()
+            .db
+            .get_person_from_handle(GARNER)
+            .unwrap()
+            .get_media_list()[1]
+            .get_rectangle()
+    };
+    assert_eq!(
+        workspace.read_with(&cx, |ws, _| rect(ws)),
+        Some([20, 10, 40, 30])
+    );
+    let (undo, _) = workspace.read_with(&cx, |ws, _| ws.undo_labels());
+    assert!(undo.unwrap().contains("Edit Person"));
+    // The view follows the change.
+    view.read_with(&cx, |v, _| {
+        assert!(v.drawing.is_none());
+        assert_eq!(v.document.people[garner].rect, Some([20, 10, 40, 30]));
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    cx.run_until_parked();
+    assert_eq!(
+        workspace.read_with(&cx, |ws, _| rect(ws)),
+        Some([51, 19, 59, 33])
+    );
+
+    // A click is no region: drawing goes on.
+    view.update(&mut cx, |v, cx| {
+        v.start_drawing(saga_app::document_view::DrawTarget::Person(garner), cx);
+        v.drag_percent((40, 30), (40, 30), cx);
+    });
+    assert!(view.read_with(&cx, |v, _| v.drawing.is_some()));
+
+    // Draw Garner's region on the first media, which has none yet.
+    view.update(&mut cx, |v, cx| v.step(true, cx));
+    cx.run_until_parked();
+    let first = view.read_with(&cx, |v, _| {
+        assert_eq!(v.document.gramps_id, "O0008");
+        v.document
+            .people
+            .iter()
+            .position(|p| p.person.handle == GARNER)
+            .unwrap()
+    });
+    view.update(&mut cx, |v, cx| {
+        v.start_drawing(saga_app::document_view::DrawTarget::Person(first), cx);
+        v.drag_percent((10, 10), (60, 70), cx);
+    });
+    cx.run_until_parked();
+    let rect0 = workspace.read_with(&cx, |ws, _| {
+        ws.tree()
+            .unwrap()
+            .db
+            .get_person_from_handle(GARNER)
+            .unwrap()
+            .get_media_list()[0]
+            .get_rectangle()
+    });
+    assert_eq!(rect0, Some([10, 10, 60, 70]));
+
+    // "Frame a person": someone not on the photograph gets a new reference with the region.
+    let other = workspace.read_with(&cx, |ws, _| {
+        ws.tree()
+            .unwrap()
+            .people
+            .iter()
+            .map(|p| p.row.handle.clone())
+            .find(|h| h != GARNER)
+            .unwrap()
+    });
+    view.update(&mut cx, |v, cx| {
+        v.start_drawing(saga_app::document_view::DrawTarget::New(other.clone()), cx);
+        v.drag_percent((5, 5), (25, 45), cx);
+    });
+    cx.run_until_parked();
+    let refs = workspace.read_with(&cx, |ws, _| {
+        ws.tree()
+            .unwrap()
+            .db
+            .get_person_from_handle(&other)
+            .unwrap()
+            .get_media_list()
+            .clone()
+    });
+    let last = refs.last().unwrap();
+    assert_eq!(last.r#ref.as_deref(), Some("B1AUFQV7H8R9NR4SZM"));
+    assert_eq!(last.get_rectangle(), Some([5, 5, 25, 45]));
+    view.read_with(&cx, |v, _| {
+        assert!(v.document.people.iter().any(|p| p.person.handle == other));
+    });
+}

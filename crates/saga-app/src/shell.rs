@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::ops::Range;
 use std::path::PathBuf;
-use std::sync::mpsc;
+use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
 use gpui::{
@@ -15,12 +15,17 @@ use gpui::{
     SharedString, UniformListScrollHandle, Window, div, prelude::*, px, rgb, uniform_list,
 };
 use gpui_component::input::{Input, InputEvent, InputState};
+use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
 use saga_model::grampstype::GrampsType;
 
 use crate::app::{self, error_dialog};
+use crate::document::{self, Document, MediaPaths};
+use crate::document_view::{DocumentEvent, DocumentView};
 use crate::edit::{self, EventTarget};
 use crate::editor::{EditorEvent, EventEditor, EventRequest};
+use crate::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
+use crate::exchange_view::{ExchangeEvent, ExchangePanel, Job};
 use crate::family::{self, FamilySheet, family_of};
 use crate::family_editor::{FamilyEditor, FamilyRequest, Slot};
 use crate::family_view;
@@ -33,7 +38,8 @@ use crate::search::{self, Kind, SearchIndex, SearchRule};
 use crate::search_view::{Preview, SearchEvent, SearchPanel};
 use crate::session::{self, OpenError, Tree};
 use crate::sheet::{self, PersonSheet, Sourcing};
-use crate::sheet_view::{self, Navigate};
+use crate::sheet_view::{self, MediaNav, Navigate};
+use crate::thumbnails::Thumbnails;
 use crate::tree_view::{TreeEdit, TreeEvent, TreeView};
 use crate::{fonts, theme};
 
@@ -79,12 +85,14 @@ impl Section {
         }
     }
 
-    /// Available in this batch.
+    /// Available in this batch: all of them since batch 6.
     fn enabled(self) -> bool {
-        matches!(
-            self,
-            Section::Person | Section::Family | Section::Tree | Section::Search
-        )
+        true
+    }
+
+    /// Shown without an open tree: the import, which can create one.
+    fn without_tree(self) -> bool {
+        self == Section::Exchange
     }
 }
 
@@ -177,6 +185,27 @@ pub struct Workspace {
     search: Entity<SearchPanel>,
     /// The number of the last index build started: a build that finishes after a newer one started is dropped.
     index_generation: u64,
+    /// The full-screen document view (D5), over the window.
+    document: Option<Entity<DocumentView>>,
+    /// The thumbnail cache.
+    thumbs: Thumbnails,
+    /// The number of the last thumbnail run started.
+    thumb_generation: u64,
+    /// The import and export screen of D3.
+    exchange: Entity<ExchangePanel>,
+    /// The progress of the import or export running on a background thread.
+    job: Option<Arc<Progress>>,
+    /// The tree an import is writing into: the window closed it for the time of the import, and opens it again after.
+    importing: Option<PathBuf>,
+}
+
+/// Where an import goes.
+#[derive(Debug, Clone)]
+enum Target {
+    /// Into the open tree, at this path, which the window closed for the time of the import.
+    Open(PathBuf),
+    /// Into a new tree at this path (`import_new_db`).
+    New(PathBuf),
 }
 
 impl Workspace {
@@ -209,6 +238,15 @@ impl Workspace {
             },
         )
         .detach();
+        let exchange = cx.new(|cx| ExchangePanel::new(window, cx));
+        cx.subscribe_in(
+            &exchange,
+            window,
+            |this, _, event: &ExchangeEvent, window, cx| {
+                this.exchange_event(event, window, cx);
+            },
+        )
+        .detach();
         cx.on_app_quit(|this, _| {
             this.close_current();
             async {}
@@ -236,6 +274,428 @@ impl Workspace {
             drafts: HashMap::new(),
             search,
             index_generation: 0,
+            document: None,
+            thumbs: Thumbnails::from_config(),
+            thumb_generation: 0,
+            exchange,
+            job: None,
+            importing: None,
+        }
+    }
+
+    /// The import and export screen.
+    pub fn exchange_panel(&self) -> &Entity<ExchangePanel> {
+        &self.exchange
+    }
+
+    /// An import or export is running.
+    pub fn busy(&self) -> bool {
+        self.job.is_some()
+    }
+
+    fn exchange_event(
+        &mut self,
+        event: &ExchangeEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match event {
+            ExchangeEvent::ChooseImport => self.import_dialog(window, cx),
+            ExchangeEvent::Import(file) => self.import_path(file.clone(), window, cx),
+            ExchangeEvent::Cancel => {
+                if let Some(progress) = &self.job {
+                    progress.cancel();
+                }
+            }
+            ExchangeEvent::Export(choice) => self.export_dialog(choice.clone(), window, cx),
+            ExchangeEvent::OpenTree(path) => self.open_path(path.clone(), false, window, cx),
+            ExchangeEvent::Rename(title) => self.rename_tree(title, window, cx),
+        }
+    }
+
+    /// Tell the D3 screen about the open tree: its people and the active person.
+    fn refresh_exchange(&mut self, cx: &mut Context<Self>) {
+        let people = self.tree.as_ref().map(|tree| tree.people.len());
+        let active = self.tree.as_ref().and_then(|tree| {
+            let handle = self.selected.clone()?;
+            let person = tree.db.get_person_from_handle(&handle).ok()?;
+            let name = saga_calc::display_name::displayer()
+                .display(&person)
+                .unwrap_or_default();
+            Some((handle, name))
+        });
+        self.exchange
+            .update(cx, |panel, cx| panel.set_tree(people, active, cx));
+    }
+
+    /// File > Import…: show D3, then the platform's file dialog, then [`Self::import_path`].
+    pub fn import_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.busy() {
+            return;
+        }
+        self.set_section(Section::Exchange, cx);
+        let paths = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some(SharedString::from(tr("Import"))),
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(Ok(Some(paths))) = paths.await
+                && let Some(path) = paths.into_iter().next()
+            {
+                let _ = this.update_in(cx, |this, window, cx| this.import_path(path, window, cx));
+            }
+        })
+        .detach();
+    }
+
+    /// Import `file` where D3 says: into the open tree, or into a new tree, for which the platform's save dialog asks where (named after the file, as `import_new_db` names it).
+    pub fn import_path(&mut self, file: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        if self.busy() {
+            return;
+        }
+        self.section = Section::Exchange;
+        if exchange::Format::of(&file).is_none() {
+            let failure = exchange::ImportFailure::UnknownFormat(file);
+            self.exchange
+                .update(cx, |panel, cx| panel.imported(Err(failure.messages()), cx));
+            cx.notify();
+            return;
+        }
+        let into_new = self.tree.is_none() || self.exchange.read(cx).into_new_tree;
+        if !into_new {
+            self.run_import(file, None, window, cx);
+            return;
+        }
+        let stem = file
+            .file_stem()
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let directory = dirs_home();
+        let path = cx.prompt_for_new_path(&directory, Some(&format!("{stem}.saga")));
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(Ok(Some(path))) = path.await {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    this.run_import(file, Some(path), window, cx)
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// Start a job's progress on D3.
+    fn start_job(
+        &mut self,
+        title: String,
+        file: &std::path::Path,
+        cancellable: bool,
+        cx: &mut Context<Self>,
+    ) -> Arc<Progress> {
+        let progress = Arc::new(Progress::default());
+        self.job = Some(progress.clone());
+        let job = Job {
+            title,
+            file: file.display().to_string(),
+            progress: progress.clone(),
+            cancellable,
+        };
+        self.exchange.update(cx, |panel, cx| panel.start(job, cx));
+        self.section = Section::Exchange;
+        cx.defer(app::set_menus);
+        cx.notify();
+        progress
+    }
+
+    /// The target of an import: a new tree, or the open one, which is closed for the time of the import (its own connection writes it; the window's would keep stale caches, and its reads would meet the import's locks).
+    fn import_target(
+        &mut self,
+        new_path: Option<PathBuf>,
+        cx: &mut Context<Self>,
+    ) -> Option<Target> {
+        match new_path {
+            Some(path) => Some(Target::New(exchange::saga_path(&path))),
+            None => {
+                let tree = self.tree.as_ref()?;
+                if tree.readonly {
+                    return None;
+                }
+                let path = tree.path.clone();
+                self.close_current();
+                self.importing = Some(path.clone());
+                self.status = SharedString::default();
+                self.refresh_exchange(cx);
+                Some(Target::Open(path))
+            }
+        }
+    }
+
+    /// Run an import on a background thread, with D3's progress bar and Cancel; the window stays usable.
+    fn run_import(
+        &mut self,
+        file: PathBuf,
+        new_path: Option<PathBuf>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.busy() {
+            return;
+        }
+        let cancellable = exchange::Format::of(&file) != Some(exchange::Format::GeneWeb);
+        let Some(target) = self.import_target(new_path, cx) else {
+            return;
+        };
+        let progress = self.start_job(
+            tr("Importing %s…").replace("%s", &file_name(&file)),
+            &file,
+            cancellable,
+            cx,
+        );
+        let (tx, rx) = mpsc::channel();
+        let thread_target = target.clone();
+        let thread_file = file.clone();
+        std::thread::spawn(move || {
+            let user = Box::new(ProgressUser::new(progress));
+            let result = match thread_target {
+                Target::New(path) => exchange::import_new_db(&thread_file, &path, user)
+                    .map(|(path, _, report)| (report, Some(path))),
+                Target::Open(path) => {
+                    exchange::import_into_tree(&path, &thread_file, user).map(|r| (r, None))
+                }
+            };
+            let _ = tx.send(result);
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let result = loop {
+                match rx.try_recv() {
+                    Ok(result) => break result,
+                    Err(mpsc::TryRecvError::Empty) => {
+                        let _ = this.update(cx, |this, cx| {
+                            this.exchange.update(cx, |panel, cx| panel.tick(cx));
+                        });
+                        cx.background_executor()
+                            .timer(Duration::from_millis(50))
+                            .await;
+                    }
+                    Err(mpsc::TryRecvError::Disconnected) => {
+                        break Err(exchange::ImportFailure::Failed(Vec::new()));
+                    }
+                }
+            };
+            let _ = this.update_in(cx, |this, window, cx| {
+                this.import_done(target, result, window, cx)
+            });
+        })
+        .detach();
+    }
+
+    /// An import ended: the report on D3, and the open tree opened again, with what was imported.
+    fn import_done(
+        &mut self,
+        target: Target,
+        result: Result<(exchange::ImportReport, Option<PathBuf>), exchange::ImportFailure>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.job = None;
+        if let Ok((report, _)) = &result {
+            log::info!(
+                "imported {} in {} ms",
+                report.file.display(),
+                report.took.as_millis()
+            );
+        }
+        let status = match &result {
+            Ok((report, _)) => {
+                tr("Imported %d people").replace("%d", &report.count(ObjKey::Person).to_string())
+            }
+            Err(exchange::ImportFailure::Cancelled) => tr("Import cancelled"),
+            Err(_) => tr("Import failed"),
+        };
+        self.exchange.update(cx, |panel, cx| {
+            panel.imported(result.map_err(|failure| failure.messages()), cx)
+        });
+        if let Target::Open(path) = target {
+            self.importing = None;
+            self.open_path(path, false, window, cx);
+        }
+        self.status = SharedString::from(status);
+        cx.defer(app::set_menus);
+        cx.notify();
+    }
+
+    /// Import now, on this thread; for the tests, where no background thread is awaited. Into the open tree when `new_path` is `None`.
+    pub fn import_now(
+        &mut self,
+        file: PathBuf,
+        new_path: Option<PathBuf>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(target) = self.import_target(new_path, cx) else {
+            return;
+        };
+        let progress = self.start_job(
+            tr("Importing %s…").replace("%s", &file_name(&file)),
+            &file,
+            true,
+            cx,
+        );
+        let user = Box::new(ProgressUser::new(progress));
+        let result = match &target {
+            Target::New(path) => exchange::import_new_db(&file, path, user)
+                .map(|(path, _, report)| (report, Some(path))),
+            Target::Open(path) => exchange::import_into_tree(path, &file, user).map(|r| (r, None)),
+        };
+        if let Target::Open(path) = &target {
+            self.importing = None;
+            match session::open_tree(path, false) {
+                Ok(tree) => self.set_tree(tree, window, cx),
+                Err(error) => log::error!("reopening {}: {error:?}", path.display()),
+            }
+        }
+        self.import_done(Target::New(PathBuf::new()), result, window, cx);
+    }
+
+    /// Export… of D3: the platform's save dialog, named after the tree, then [`Self::run_export`].
+    pub fn export_dialog(
+        &mut self,
+        choice: ExportChoice,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if self.busy() {
+            return;
+        }
+        let ext = match choice.format {
+            ExportFormat::GrampsXml => "gramps",
+            ExportFormat::Gedcom => "ged",
+        };
+        let directory = dirs_home();
+        let path = cx.prompt_for_new_path(&directory, Some(&format!("{}.{ext}", tree.title)));
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(Ok(Some(path))) = path.await {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    this.run_export(path, choice, window, cx)
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// Export on a background thread, through a read-only connection, with D3's progress bar; the window stays usable.
+    pub fn run_export(
+        &mut self,
+        path: PathBuf,
+        choice: ExportChoice,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if self.busy() {
+            return;
+        }
+        let tree_path = tree.path.clone();
+        let out = exchange::export_path(&path, choice.format);
+        let progress = self.start_job(
+            tr("Exporting to %s…").replace("%s", &file_name(&out)),
+            &out,
+            false,
+            cx,
+        );
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let mut user = ProgressUser::new(progress);
+            let result = match saga_db::DbGeneric::load(&tree_path, true) {
+                Ok(db) => exchange::export_tree(&db, &out, &choice, &mut user),
+                Err(error) => Err(vec![error.to_string()]),
+            };
+            let _ = tx.send(result);
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let result = loop {
+                match rx.try_recv() {
+                    Ok(result) => break result,
+                    Err(mpsc::TryRecvError::Empty) => {
+                        let _ = this.update(cx, |this, cx| {
+                            this.exchange.update(cx, |panel, cx| panel.tick(cx));
+                        });
+                        cx.background_executor()
+                            .timer(Duration::from_millis(50))
+                            .await;
+                    }
+                    Err(mpsc::TryRecvError::Disconnected) => break Err(Vec::new()),
+                }
+            };
+            let _ = this.update(cx, |this, cx| this.export_done(result, cx));
+        })
+        .detach();
+    }
+
+    fn export_done(
+        &mut self,
+        result: Result<exchange::ExportReport, Vec<String>>,
+        cx: &mut Context<Self>,
+    ) {
+        self.job = None;
+        if let Ok(report) = &result {
+            log::info!(
+                "exported {} people to {} in {} ms",
+                report.people,
+                report.path.display(),
+                report.took.as_millis()
+            );
+            self.status = SharedString::from(
+                tr("Exported %d people").replace("%d", &report.people.to_string()),
+            );
+        }
+        self.exchange
+            .update(cx, |panel, cx| panel.exported(result, cx));
+        cx.defer(app::set_menus);
+        cx.notify();
+    }
+
+    /// Export now, on this thread, from the open tree; for the tests.
+    pub fn export_now(&mut self, path: PathBuf, choice: ExportChoice, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let mut user = ProgressUser::new(Arc::new(Progress::default()));
+        let result = exchange::export_tree(&tree.db, &path, &choice, &mut user);
+        self.export_done(result, cx);
+    }
+
+    /// File > Rename Family Tree…: show D3 with the cursor in the title field.
+    pub fn rename_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.tree.is_none() {
+            return;
+        }
+        self.set_section(Section::Exchange, cx);
+        self.exchange
+            .update(cx, |panel, cx| panel.focus_title(window, cx));
+    }
+
+    /// Give the open tree a new title (`rename_database`): its metadata, the recent list, the window's title.
+    pub fn rename_tree(&mut self, title: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        if let Some((_, new)) = exchange::rename_database(&mut tree.db, &tree.path, title) {
+            tree.title = new.clone();
+            window.set_window_title(&format!("{new} — Saga"));
+            self.status = SharedString::from(tr("Family tree renamed to “%s”").replace("%s", &new));
+            self.exchange
+                .update(cx, |panel, cx| panel.set_title(&new, window, cx));
+            cx.defer(app::set_menus);
+            cx.notify();
         }
     }
 
@@ -1521,7 +1981,7 @@ impl Workspace {
 
     /// Show a section of the rail: its view is built for the active person.
     pub fn set_section(&mut self, section: Section, cx: &mut Context<Self>) {
-        if section.enabled() {
+        if section.enabled() && (self.tree.is_some() || section.without_tree()) {
             self.section = section;
             self.refresh_section(cx);
         }
@@ -1546,6 +2006,9 @@ impl Workspace {
 
     /// Build the view of the section shown, for the active person.
     fn refresh_section(&mut self, cx: &mut Context<Self>) {
+        if self.section == Section::Exchange {
+            self.refresh_exchange(cx);
+        }
         let Some(tree) = &self.tree else {
             self.family = None;
             self.tree_view.update(cx, |view, cx| {
@@ -1586,7 +2049,182 @@ impl Workspace {
             }
             _ => {}
         }
+        self.make_thumbnails(cx);
         cx.notify();
+    }
+
+    /// The thumbnail cache in use.
+    pub fn thumbnails(&self) -> &Thumbnails {
+        &self.thumbs
+    }
+
+    /// Use another thumbnail cache; for the tests.
+    pub fn set_thumbnail_dir(&mut self, dir: PathBuf) {
+        self.thumbs = Thumbnails::new(dir);
+    }
+
+    /// Make the missing thumbnails of the sheet's and the family's media on a background thread, then draw them.
+    fn make_thumbnails(&mut self, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let mut lines: Vec<sheet::MediaLine> = Vec::new();
+        lines.extend(self.sheet.iter().flat_map(|s| s.media.iter().cloned()));
+        lines.extend(self.family.iter().flat_map(|f| f.media.iter().cloned()));
+        let paths = MediaPaths::of(&tree.db);
+        let thumbs = self.thumbs.clone();
+        lines.retain(|line| paths.thumb(&thumbs, line).is_none() && line.mime.starts_with("image"));
+        if lines.is_empty() {
+            return;
+        }
+        self.thumb_generation += 1;
+        let generation = self.thumb_generation;
+        let task = cx
+            .background_executor()
+            .spawn(async move { paths.make_thumbs(&thumbs, &lines) });
+        cx.spawn(async move |this, cx| {
+            let made = task.await;
+            if made > 0 {
+                let _ = this.update(cx, |this, cx| {
+                    if this.thumb_generation == generation {
+                        cx.notify();
+                    }
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// The document view, when it is open.
+    pub fn document(&self) -> Option<&Entity<DocumentView>> {
+        self.document.as_ref()
+    }
+
+    /// Open the document view (D5) on the media at `index` of `lines`, the media of a person (`person`) or a family.
+    pub fn open_document(
+        &mut self,
+        lines: Vec<sheet::MediaLine>,
+        index: usize,
+        person: Option<Handle>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let paths = MediaPaths::of(&tree.db);
+        let Some(document) = lines
+            .get(index)
+            .and_then(|line| Document::build(&tree.db, &paths, &line.handle))
+        else {
+            return;
+        };
+        let thumbs: Vec<_> = lines
+            .iter()
+            .map(|line| paths.thumb(&self.thumbs, line))
+            .collect();
+        let context = person.and_then(|h| {
+            let p = tree.db.get_person_from_handle(&h).ok()?;
+            Some((h, sheet::card(&tree.db, &p).name))
+        });
+        let writable = !tree.readonly;
+        let view =
+            cx.new(|cx| DocumentView::new(document, lines, index, thumbs, context, writable, cx));
+        cx.subscribe_in(
+            &view,
+            window,
+            |this, _, event: &DocumentEvent, window, cx| this.document_event(event, window, cx),
+        )
+        .detach();
+        let focus = gpui::Focusable::focus_handle(view.read(cx), cx);
+        window.focus(&focus, cx);
+        self.document = Some(view);
+        cx.notify();
+    }
+
+    /// Close the document view.
+    pub fn close_document(&mut self, cx: &mut Context<Self>) {
+        self.document = None;
+        cx.notify();
+    }
+
+    fn document_event(
+        &mut self,
+        event: &DocumentEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match event {
+            DocumentEvent::Close => self.close_document(cx),
+            DocumentEvent::Show(index) => self.show_document(*index, cx),
+            DocumentEvent::OpenPerson(handle) => {
+                self.close_document(cx);
+                self.section = Section::Person;
+                self.select(handle, cx);
+            }
+            DocumentEvent::SaveRegion {
+                person,
+                ref_index,
+                rect,
+            } => {
+                let Some(tree) = &mut self.tree else {
+                    return;
+                };
+                if tree.readonly {
+                    return;
+                }
+                let media = match &self.document {
+                    Some(view) => view.read(cx).document.handle.clone(),
+                    None => return,
+                };
+                let result =
+                    document::save_region(&mut tree.db, person, &media, *ref_index, Some(*rect));
+                self.saved(result, window, cx);
+            }
+            DocumentEvent::EditNote(handle) => {
+                let Some(tree) = &self.tree else {
+                    return;
+                };
+                if let Ok(note) = tree.db.get_note_from_handle(handle) {
+                    self.open_record(Record::Note(note), Return::None, window, cx);
+                }
+            }
+        }
+    }
+
+    /// Show the document at `index` of the view's strip, read again from the tree.
+    fn show_document(&mut self, index: usize, cx: &mut Context<Self>) {
+        let (Some(tree), Some(view)) = (&self.tree, &self.document) else {
+            return;
+        };
+        let paths = MediaPaths::of(&tree.db);
+        let Some(handle) = view.read(cx).strip.get(index).map(|l| l.handle.clone()) else {
+            return;
+        };
+        match Document::build(&tree.db, &paths, &handle) {
+            Some(document) => view.update(cx, |v, cx| v.set_document(document, index, cx)),
+            None => self.document = None,
+        }
+        cx.notify();
+    }
+
+    /// What a click on the media of the sheet or the family does, and their thumbnails.
+    fn media_open(
+        lines: Vec<sheet::MediaLine>,
+        person: Option<Handle>,
+        cx: &Context<Self>,
+    ) -> Box<dyn Fn(usize) -> Navigate> {
+        let entity = cx.entity().downgrade();
+        Box::new(move |index: usize| -> Navigate {
+            let lines = lines.clone();
+            let person = person.clone();
+            let entity = entity.clone();
+            Box::new(move |_, window, cx| {
+                let _ = entity.update(cx, |this, cx| {
+                    this.open_document(lines.clone(), index, person.clone(), window, cx)
+                });
+            })
+        })
     }
 
     /// What the tree view asks.
@@ -1778,6 +2416,10 @@ impl Workspace {
             self.family_handle = family;
         }
         self.refresh_section(cx);
+        if let Some(view) = &self.document {
+            let index = view.read(cx).index;
+            self.show_document(index, cx);
+        }
         self.index_tree(cx);
         if !self.search.read(cx).rules.is_empty() {
             self.search.update(cx, |panel, cx| panel.rules_changed(cx));
@@ -2022,6 +2664,14 @@ impl Workspace {
             }
         });
         self.index_tree(cx);
+        let title = self
+            .tree
+            .as_ref()
+            .map(|t| t.title.clone())
+            .unwrap_or_default();
+        self.exchange
+            .update(cx, |panel, cx| panel.set_title(&title, window, cx));
+        self.refresh_exchange(cx);
         cx.defer(app::set_menus);
         cx.notify();
     }
@@ -2048,6 +2698,7 @@ impl Workspace {
         self.extras.clear();
         self.family_handle = None;
         self.family = None;
+        self.document = None;
         self.index_generation += 1;
     }
 
@@ -2070,7 +2721,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.tree.as_ref().is_some_and(|tree| tree.path == path) {
+        if self.tree.as_ref().is_some_and(|tree| tree.path == path) || self.importing.is_some() {
             return;
         }
         self.opening = Some(path.clone());
@@ -2165,11 +2816,14 @@ impl Workspace {
                     .child("Saga"),
             );
         for section in Section::ALL {
-            let active = self.section == section && self.tree.is_some();
-            let enabled = section.enabled() && self.tree.is_some();
+            let shown = self.tree.is_some() || section.without_tree();
+            let active = self.section == section && shown;
+            let enabled =
+                section.enabled() && shown && (!self.busy() || section == Section::Exchange);
             rail = rail.child(
                 div()
                     .id(SharedString::from(format!("rail-{section:?}")))
+                    .debug_selector(move || format!("rail-{section:?}"))
                     .role(Role::Button)
                     .aria_label(section.label())
                     .px_2()
@@ -2507,6 +3161,10 @@ impl Workspace {
         let family_navigate = |handle: Handle| -> Navigate {
             Box::new(cx.listener(move |this: &mut Self, _, _, cx| this.show_family(&handle, cx)))
         };
+        let paths = self.tree.as_ref().map(|t| MediaPaths::of(&t.db));
+        let thumbs = self.thumbs.clone();
+        let thumb =
+            move |line: &sheet::MediaLine| paths.as_ref().and_then(|p| p.thumb(&thumbs, line));
         let toolbar = div()
             .h(px(56.))
             .flex_none()
@@ -2553,7 +3211,12 @@ impl Workspace {
                                 }));
                             (edit, delete)
                         });
-                        family_view::render(family, &navigate, &family_navigate, edit)
+                        let open = Self::media_open(family.media.clone(), None, cx);
+                        let media = MediaNav {
+                            thumb: &thumb,
+                            open: &open,
+                        };
+                        family_view::render(family, &navigate, &family_navigate, edit, Some(&media))
                     }
                     None => div()
                         .flex_1()
@@ -2608,11 +3271,17 @@ impl Workspace {
                             family: &edit_family,
                         };
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
+                        let open = Self::media_open(sheet.media.clone(), Some(person.clone()), cx);
+                        let media = MediaNav {
+                            thumb: &thumb,
+                            open: &open,
+                        };
                         sheet_view::render(
                             sheet,
                             &navigate,
                             &family_navigate,
                             writable.then_some(&edit),
+                            Some(&media),
                         )
                     }
                     None => div()
@@ -2656,6 +3325,13 @@ pub fn menu_label(msgid: &str) -> String {
     tr(msgid).replace('_', "")
 }
 
+/// The file name of a path, for the progress title.
+fn file_name(path: &std::path::Path) -> String {
+    path.file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
 /// The user's home directory, where New… proposes to save.
 fn dirs_home() -> PathBuf {
     std::env::var_os("HOME")
@@ -2665,7 +3341,9 @@ fn dirs_home() -> PathBuf {
 
 impl Render for Workspace {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let body = if self.tree.is_some() {
+        let body = if self.section == Section::Exchange {
+            self.exchange.clone().into_any_element()
+        } else if self.tree.is_some() {
             div()
                 .flex()
                 .flex_1()
@@ -2684,6 +3362,7 @@ impl Render for Workspace {
             self.render_welcome(cx).into_any_element()
         };
         let editor = self.editor().map(OpenEditor::view);
+        let document = self.document.clone();
         div()
             .id("workspace")
             .relative()
@@ -2717,6 +3396,7 @@ impl Render for Workspace {
                     .text_color(rgb(theme::MUTED))
                     .child(self.status.clone()),
             )
+            .children(document)
             .children(editor)
     }
 }

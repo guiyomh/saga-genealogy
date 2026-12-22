@@ -173,15 +173,7 @@ impl FamilySheet {
         let media = family
             .media_list
             .iter()
-            .filter_map(|media_ref| {
-                let handle = media_ref.r#ref.clone()?;
-                let media = db.get_media_from_handle(&handle).ok()?;
-                Some(MediaLine {
-                    handle,
-                    title: media.get_description().clone(),
-                    path: media.get_path().clone(),
-                })
-            })
+            .filter_map(|media_ref| crate::document::media_line(db, media_ref))
             .collect();
         Some(FamilySheet {
             handle: handle.to_owned(),
