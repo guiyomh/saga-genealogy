@@ -1,6 +1,6 @@
 //! Port of gramps/gen/db/dbconst.py
 //!
-//! The keys of the object tables and the transaction types. The constants of the BSDDB backend (`DBPAGE`, `DBMODE`…) and the file names are not ported: they belong to storage (M5).
+//! The keys of the object tables, the transaction types, their maps (`CLASS_TO_KEY_MAP`, `KEY_TO_CLASS_MAP`, `KEY_TO_NAME_MAP` are `ObjKey::from_class_name`, `ObjKey::class_name` and `ObjKey::table_name`) and `ARRAYSIZE`. Not ported (`port/notes.md`, M5): the constants of the Berkeley DB backend (`DBPAGE`, `DBMODE`, `DBCACHE`, `DBLOCKS`, `DBOBJECTS`, `DBUNDO`, `DBMODE_R`, `DBMODE_W`, `DBLOGNAME`) and the files of Gramps' tree directory (`DBEXT`, `DBUNDOFN`, `DBLOCKFN`, `DBRECOVFN`, `BDBVERSFN`, `DBBACKEND`, `SCHVERSFN`, `PCKVERSFN`): a Saga tree is one SQLite file, and its lock is named after it (`crate::utils::lock_path`).
 
 /// The object tables, with their Gramps key numbers (`PERSON_KEY`…). `REFERENCE_KEY` (7) is the reference map, not an object table.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -28,6 +28,9 @@ pub const REFERENCE_KEY: i32 = 7;
 pub const NOTE_KEY: ObjKey = ObjKey::Note;
 pub const TAG_KEY: ObjKey = ObjKey::Tag;
 pub const CITATION_KEY: ObjKey = ObjKey::Citation;
+
+/// `ARRAYSIZE`: the rows a SQL iteration reads at a time.
+pub const ARRAYSIZE: i64 = 1000;
 
 /// `TXNADD`, `TXNUPD`, `TXNDEL`.
 pub const TXNADD: i32 = 0;

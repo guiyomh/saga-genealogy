@@ -2,8 +2,9 @@
 //!
 //! `DbGeneric`, the database every Gramps backend shares, over a [`Storage`]: in memory ([`MemoryStorage`]) or in a `.saga` file (`crate::sqlite::SqliteStorage`), the part `gramps/plugins/db/dbapi/dbapi.py` plays in Gramps. Objects are stored as their JSON state, as Gramps 6 stores them, and every read builds a new object from it: changing an object changes the database only through `commit_*`, as in Gramps. The orders of reads are those SQLite gives for Gramps' queries; `crate::storage` lists them.
 //!
-//! Ported so far (`port/notes.md`, M3 and M5): add, commit, get, has, remove, iterate, ID templates, metadata and what `load` and `close` read and write there, bookmarks, researcher, name groups, tags by name, transactions with rollback, the reference map and its records in transactions, undo and redo (`crate::undoredo`), the object signals, the surname list, gender statistics, the sets of custom types. `rebuild_secondary`, `reindex_reference_map` and `request_rebuild` (M6, for the rebuild tools). Not yet: sorted handle lists (M6) and the place tree iteration.
+//! Ported so far (`port/notes.md`, M3 and M5): add, commit, get, has, remove, iterate, ID templates, metadata and what `load` and `close` read and write there, bookmarks, researcher, name groups, tags by name, transactions with rollback, the reference map and its records in transactions, undo and redo (`crate::undoredo`), the object signals, the surname list, gender statistics, the sets of custom types. `rebuild_secondary`, `reindex_reference_map` and `request_rebuild` (M6, for the rebuild tools). Sorted handle lists (`get_handles_sorted`) and the place tree iteration (`iter_raw_place_tree_data`), M5's end.
 
+use std::collections::HashMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
@@ -28,6 +29,7 @@ use saga_model::tag::Tag;
 use serde_json::Value;
 
 use crate::bookmarks::DbBookmarks;
+use crate::callback::{Arg, ArgType, Callback, Signature};
 use crate::clock;
 use crate::commit::{CUSTOM_KEYS, CommitExtras};
 use crate::dbconst::{ALL_KEYS, ObjKey, REFERENCE_KEY, TXNADD, TXNDEL, TXNUPD};
@@ -137,22 +139,49 @@ struct IdTemplate {
     map_index: i64,
 }
 
-/// A function connected to a signal: it gets the handles the signal carries.
+/// A function connected to a signal: it gets the strings the signal carries (the handles of an object signal, the name and group of `person-groupname-rebuild`, none for the others).
 pub type SignalCallback = Box<dyn FnMut(&[Handle])>;
 
-/// The functions connected to the database's signals (`connect` and `emit` of gramps/gen/utils/callback.py, enough for the object signals).
-#[derive(Default)]
-struct Signals {
-    callbacks: Vec<(usize, String, SignalCallback)>,
-    current_key: usize,
-}
+/// The object classes whose signals `DbGeneric` declares, in Gramps' order.
+const SIGNAL_CLASSES: [&str; 10] = [
+    "person",
+    "family",
+    "event",
+    "place",
+    "repository",
+    "source",
+    "citation",
+    "media",
+    "note",
+    "tag",
+];
 
-impl fmt::Debug for Signals {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_list()
-            .entries(self.callbacks.iter().map(|(_, name, _)| name))
-            .finish()
+/// `DbGeneric.__signals__`: the object signals (`person-add`…, a list of handles; `person-rebuild`…, none), the long operations, `home-person-changed` and `person-groupname-rebuild`.
+fn db_signals() -> Callback {
+    let mut signals: Vec<(String, Signature)> = Vec::new();
+    for obj in SIGNAL_CLASSES {
+        for (op, signature) in [
+            ("add", Some(vec![ArgType::List])),
+            ("update", Some(vec![ArgType::List])),
+            ("delete", Some(vec![ArgType::List])),
+            ("rebuild", None),
+        ] {
+            signals.push((format!("{obj}-{op}"), signature));
+        }
     }
+    signals.push(("long-op-start".into(), Some(vec![ArgType::Object])));
+    signals.push(("long-op-heartbeat".into(), None));
+    signals.push(("long-op-end".into(), None));
+    signals.push(("home-person-changed".into(), None));
+    signals.push((
+        "person-groupname-rebuild".into(),
+        Some(vec![ArgType::Str, ArgType::Str]),
+    ));
+    let declared: Vec<(&str, Signature)> = signals
+        .iter()
+        .map(|(name, signature)| (name.as_str(), signature.clone()))
+        .collect();
+    Callback::new("DbGeneric", &declared)
 }
 
 /// `DbGeneric`, over a [`Storage`].
@@ -170,7 +199,12 @@ pub struct DbGeneric {
     custom_types: IndexMap<&'static str, IndexSet<String>>,
     /// `has_changed`: the number of committed transactions.
     pub has_changed: u64,
-    signals: Signals,
+    /// The `Callback` part of `DbGeneric`.
+    signals: Callback,
+    /// `__feature` of `DbReadBase`: the features set on this database.
+    features: IndexMap<String, Value>,
+    /// `_bm_changes`: the bookmark changes of this session.
+    bm_changes: u64,
     /// `_directory`: the `.saga` file, for a tree on disk.
     save_path: Option<PathBuf>,
     pub readonly: bool,
@@ -296,7 +330,9 @@ impl DbGeneric {
             gender_stats: GenderStats::new(None),
             custom_types: IndexMap::new(),
             has_changed: 0,
-            signals: Signals::default(),
+            signals: db_signals(),
+            features: IndexMap::new(),
+            bm_changes: 0,
             save_path: None,
             readonly: false,
             name_formats: Vec::new(),
@@ -357,6 +393,44 @@ impl DbGeneric {
         self.storage
             .get_metadata(NAME_KEY)
             .and_then(|v| v.as_str().map(str::to_owned))
+    }
+
+    /// `get_dbid`: the name of the tree's file (Gramps takes the name of the tree's directory, `brief_name`); `None` for a tree in memory.
+    pub fn get_dbid(&self) -> Option<String> {
+        self.save_path
+            .as_deref()
+            .and_then(Path::file_name)
+            .map(|name| name.to_string_lossy().into_owned())
+    }
+
+    /// `get_feature`: the value set for `feature`, `None` unless set.
+    pub fn get_feature(&self, feature: &str) -> Option<&Value> {
+        self.features.get(feature)
+    }
+
+    /// `set_feature`.
+    pub fn set_feature(&mut self, feature: &str, value: Value) {
+        self.features.insert(feature.to_owned(), value);
+    }
+
+    /// `requires_login`: no login dialog for this backend.
+    pub fn requires_login(&self) -> bool {
+        false
+    }
+
+    /// `version_supported`.
+    pub fn version_supported(&self) -> bool {
+        true
+    }
+
+    /// `report_bm_change`: one more bookmark change in this session.
+    pub fn report_bm_change(&mut self) {
+        self.bm_changes += 1;
+    }
+
+    /// `db_has_bm_changes`: whether there were bookmark changes in this session.
+    pub fn db_has_bm_changes(&self) -> bool {
+        self.bm_changes > 0
     }
 
     /// `get_summary`: the number of objects of each class, the version of Saga's format (Gramps gives its schema version) and what the backend adds, by translated key.
@@ -630,6 +704,65 @@ impl DbGeneric {
         self.storage.get_handles(key)
     }
 
+    /// `get_<class>_handles(sort_handles=True, locale)` of gramps/plugins/db/dbapi/dbapi.py: the handles sorted as Gramps' SQL sorts them, with `sort_key` giving the locale's collation key of a string (Gramps' `locale.strcoll` compares those keys). People by surname, citations by page, sources and places by title, media by description, tags by name, all with the collation; families by the father's surname, else the mother's, compared byte by byte (Gramps' `COLLATE` applies to the last term only), then by the father's given name with the collation. A missing value sorts first, as SQLite's `NULL`; ties keep table order. Events, repositories and notes have no sorted list: their handles come unsorted.
+    pub fn get_handles_sorted(
+        &self,
+        key: ObjKey,
+        sort_key: &dyn Fn(&str) -> String,
+    ) -> Vec<Handle> {
+        let column = match key {
+            ObjKey::Person => None,
+            ObjKey::Family => return self.get_family_handles_sorted(sort_key),
+            ObjKey::Citation => Some("page"),
+            ObjKey::Source | ObjKey::Place => Some("title"),
+            ObjKey::Media => Some("desc"),
+            ObjKey::Tag => Some("name"),
+            _ => return self.get_handles(key),
+        };
+        let mut rows: Vec<(Option<String>, Handle)> = self
+            .iter_raw_data(key)
+            .map(|(handle, data)| {
+                let value = match column {
+                    None => Some(crate::storage::person_names(&data).1),
+                    Some(column) => data.get(column).and_then(Value::as_str).map(str::to_owned),
+                };
+                (value.map(|v| sort_key(&v)), handle)
+            })
+            .collect();
+        rows.sort_by(|a, b| a.0.cmp(&b.0));
+        rows.into_iter().map(|(_, handle)| handle).collect()
+    }
+
+    /// The family list of [`DbGeneric::get_handles_sorted`].
+    fn get_family_handles_sorted(&self, sort_key: &dyn Fn(&str) -> String) -> Vec<Handle> {
+        let names: HashMap<Handle, (String, String)> = self
+            .iter_raw_data(ObjKey::Person)
+            .map(|(handle, data)| (handle, crate::storage::person_names(&data)))
+            .collect();
+        let parent = |data: &Value, role: &str| {
+            data.get(role)
+                .and_then(Value::as_str)
+                .and_then(|handle| names.get(handle))
+        };
+        // ((surname, given name key), handle)
+        type Row = ((Option<String>, Option<String>), Handle);
+        let mut rows: Vec<Row> = self
+            .iter_raw_data(ObjKey::Family)
+            .map(|(handle, data)| {
+                let father = parent(&data, "father_handle");
+                let mother = parent(&data, "mother_handle");
+                let surname = match father {
+                    Some((_, surname)) => Some(surname.clone()),
+                    None => mother.map(|(_, surname)| surname.clone()),
+                };
+                let given = father.map(|(given, _)| sort_key(given));
+                ((surname, given), handle)
+            })
+            .collect();
+        rows.sort_by(|a, b| a.0.cmp(&b.0));
+        rows.into_iter().map(|(_, handle)| handle).collect()
+    }
+
     /// `_get_gramps_ids`: in ID order, as SQLite reads the `gramps_id` index.
     pub fn get_gramps_ids(&self, key: ObjKey) -> Vec<String> {
         self.storage.get_gramps_ids(key)
@@ -652,9 +785,43 @@ impl DbGeneric {
         self.storage.iter_raw_data(key)
     }
 
+    /// `_iter_raw_place_tree_data` of gramps/plugins/db/dbapi/dbapi.py (`get_place_tree_cursor`): the places enclosed by no place, then depth first the places each one encloses, the places of one parent in table order, as `SELECT ... WHERE enclosed_by = ?` reads them. A place is enclosed by the place of its first place reference, as the `enclosed_by` column holds.
+    pub fn iter_raw_place_tree_data(&self) -> impl Iterator<Item = (Handle, Value)> + use<> {
+        let mut enclosed: HashMap<String, Vec<(Handle, Value)>> = HashMap::new();
+        for (handle, data) in self.iter_raw_data(ObjKey::Place) {
+            let by = data["placeref_list"]
+                .get(0)
+                .and_then(|r| r["ref"].as_str())
+                .unwrap_or("")
+                .to_owned();
+            enclosed.entry(by).or_default().push((handle, data));
+        }
+        let mut out = Vec::new();
+        let mut to_do = vec![String::new()];
+        while let Some(handle) = to_do.pop() {
+            for (child, data) in enclosed.remove(&handle).into_iter().flatten() {
+                to_do.push(child.clone());
+                out.push((child, data));
+            }
+        }
+        out.into_iter()
+    }
+
     /// `_iter_handles`: the handles of a table, as `SELECT handle` reads them (sorted).
     pub fn iter_handles(&self, key: ObjKey) -> impl Iterator<Item = Handle> + use<> {
         self.storage.get_handles(key).into_iter()
+    }
+
+    /// `marriage_from_eventref_list` of gramps/gen/db/base.py: the first event of the list that is a marriage; an unknown event is skipped, where Gramps raises `HandleError`.
+    pub fn marriage_from_eventref_list(
+        &self,
+        eventref_list: &[saga_model::eventref::EventRef],
+    ) -> Option<Event> {
+        eventref_list
+            .iter()
+            .filter_map(|eventref| eventref.r#ref.as_deref())
+            .filter_map(|handle| self.get_from_handle::<Event>(handle).ok())
+            .find(|event| event.r#type.is_marriage())
     }
 
     /// `get_total` of gramps/gen/db/base.py: the number of primary objects and tags.
@@ -707,7 +874,7 @@ impl DbGeneric {
         }
         if !transaction.batch {
             for (signal, handles) in commit_signals(transaction) {
-                self.emit(&signal, &handles);
+                self.emit_handles(&signal, &handles);
             }
         }
         let msg = transaction.get_description().to_owned();
@@ -726,28 +893,33 @@ impl DbGeneric {
 
     // ---- signals ------------------------------------------------------
 
-    /// `connect`: call `callback` with the handles each time `signal` (`person-add`, `family-update`…) is emitted; the key that `disconnect` takes.
-    pub fn connect(&mut self, signal: &str, callback: SignalCallback) -> usize {
-        self.signals.current_key += 1;
-        let key = self.signals.current_key;
-        self.signals
-            .callbacks
-            .push((key, signal.to_owned(), callback));
-        key
+    /// `connect`: call `callback` each time `signal` (`person-add`, `family-update`, `home-person-changed`…) is emitted, with the strings it carries; the key that `disconnect` takes, `None` for a signal the database does not declare, as in Gramps.
+    pub fn connect(&mut self, signal: &str, mut callback: SignalCallback) -> Option<usize> {
+        self.signals.connect(signal, move |args: &[Arg]| {
+            let strings: Vec<Handle> = args.iter().flat_map(Arg::strings).collect();
+            callback(&strings)
+        })
     }
 
     /// `disconnect`: forget the function connected under `key`.
     pub fn disconnect(&mut self, key: usize) {
-        self.signals.callbacks.retain(|(k, _, _)| *k != key);
+        self.signals.disconnect(key);
     }
 
-    /// `emit`: call the functions connected to `signal`, in connection order.
-    pub fn emit(&mut self, signal: &str, handles: &[Handle]) {
-        for (_, name, callback) in &mut self.signals.callbacks {
-            if name == signal {
-                callback(handles);
-            }
-        }
+    /// `emit`: call the functions connected to `signal` with `args`, after `Callback`'s checks.
+    #[track_caller]
+    pub fn emit(&self, signal: &str, args: &[Arg]) {
+        self.signals.emit(signal, args);
+    }
+
+    /// `emit(signal, (handles,))`, as the object signals are emitted.
+    fn emit_handles(&self, signal: &str, handles: &[Handle]) {
+        self.signals.emit(signal, &[Arg::handles(handles)]);
+    }
+
+    /// The database's `Callback`: blocking its signals (`disable_signals`, `enable_signals`), logging.
+    pub fn signals(&self) -> &Callback {
+        &self.signals
     }
 
     // ---- undo and redo ------------------------------------------------
@@ -831,7 +1003,7 @@ impl DbGeneric {
             }
         }
         for (signal, handles) in undo_sigs(&sigs, undo) {
-            self.emit(&signal, &handles);
+            self.emit_handles(&signal, &handles);
         }
         self.txn_commit()
     }
@@ -1268,6 +1440,7 @@ impl DbGeneric {
             "default-person-handle",
             handle.map_or(Value::Null, Value::from),
         );
+        self.emit("home-person-changed", &[]);
     }
 
     /// `get_default_person`.
@@ -1322,6 +1495,13 @@ impl DbGeneric {
     /// `set_name_group_mapping`: `None` removes the mapping.
     pub fn set_name_group_mapping(&mut self, name: &str, group: Option<&str>) {
         self.storage.set_name_group(name, group);
+        self.emit(
+            "person-groupname-rebuild",
+            &[
+                Arg::Str(name.to_owned()),
+                Arg::Str(group.unwrap_or("").to_owned()),
+            ],
+        );
     }
 }
 

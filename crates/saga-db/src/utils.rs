@@ -1,6 +1,6 @@
 //! Port of gramps/gen/db/utils.py, for `.saga` files
 //!
-//! A Gramps family tree is a directory, holding the database, a `name.txt` with its title, a `database.txt` with its backend and, while it is open for writing, a `lock` file. A Saga family tree is one `.saga` file (`port/notes.md`, M5): its title is in its metadata, its backend is always SQLite, and its lock is a file beside it, `family.saga.lock`, holding `user@host` as Gramps' lock does. `make_database` and `open_database` become [`create_database`] and [`open_database`], on a path rather than a backend name or a tree title; `lookup_family_tree` and `get_dbid_from_path` have no counterpart (the recent files of `crate::recentfiles` give the titles, and there is one backend). `import_as_dict`, `import_from_filename` and `find_surname_name` wait for their callers.
+//! A Gramps family tree is a directory, holding the database, a `name.txt` with its title, a `database.txt` with its backend and, while it is open for writing, a `lock` file. A Saga family tree is one `.saga` file (`port/notes.md`, M5): its title is in its metadata, its backend is always SQLite, and its lock is a file beside it, `family.saga.lock`, holding `user@host` as Gramps' lock does. `make_database` and `open_database` become [`create_database`] and [`open_database`], on a path rather than a backend name or a tree title; `lookup_family_tree` and `get_dbid_from_path` have no counterpart (the recent files of `crate::recentfiles` give the titles, and there is one backend). `import_as_dict` and `import_from_filename` take the importers by extension, which `saga-db` cannot see (they are in `saga-xml` and `saga-gedcom`), and `import_as_dict` the ID prefixes, which Gramps reads from the preferences (`saga-calc`).
 
 use std::path::{Path, PathBuf};
 
@@ -71,4 +71,83 @@ pub fn open_database(path: &Path, force_unlock: bool) -> Result<Option<DbGeneric
         return Ok(None);
     }
     DbGeneric::load(path, false).map(Some)
+}
+
+/// An importer, as `import_from_filename` finds it among the registered import plugins: the extension it reads, and its import function, which returns `false` when Gramps' returns `None` (no result).
+pub struct Importer<'a> {
+    pub extension: &'a str,
+    pub import: &'a dyn Fn(&mut DbGeneric, &str, &mut dyn crate::user::User) -> bool,
+}
+
+/// `import_from_filename`: import `filename` with the importer of its extension (the text after the last dot of its name, in lower case); `false` when no importer reads it or the import gives no result.
+pub fn import_from_filename(
+    db: &mut DbGeneric,
+    filename: &str,
+    user: &mut dyn crate::user::User,
+    importers: &[Importer<'_>],
+) -> bool {
+    let name = Path::new(filename)
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    // `os.path.splitext`: a leading dot does not start an extension.
+    let stem = name.trim_start_matches('.');
+    let extension = match stem.rfind('.') {
+        Some(i) => stem[i + 1..].to_lowercase(),
+        None => String::new(),
+    };
+    match importers
+        .iter()
+        .find(|importer| importer.extension == extension)
+    {
+        Some(importer) => (importer.import)(db, filename, user),
+        None => false,
+    }
+}
+
+/// `import_as_dict`: import `filename` into a new SQLite database in memory, with the feature `skip-import-additions` set to `skp_imp_adds` and the ID prefixes `prefixes` (person, media, family, source, citation, place, event, repository, note, as `set_prefixes` takes them; Gramps reads them from the preferences); `None` when the import fails.
+pub fn import_as_dict(
+    filename: &str,
+    user: &mut dyn crate::user::User,
+    skp_imp_adds: bool,
+    prefixes: [Option<&str>; 9],
+    importers: &[Importer<'_>],
+) -> Result<Option<DbGeneric>, DbError> {
+    let storage = crate::sqlite::SqliteStorage::in_memory()?;
+    let mut db = DbGeneric::with_storage(Box::new(storage));
+    db.set_feature(
+        "skip-import-additions",
+        serde_json::Value::Bool(skp_imp_adds),
+    );
+    let [
+        person,
+        media,
+        family,
+        source,
+        citation,
+        place,
+        event,
+        repository,
+        note,
+    ] = prefixes;
+    db.set_prefixes(
+        person, media, family, source, citation, place, event, repository, note,
+    );
+    let status = import_from_filename(&mut db, filename, user, importers);
+    Ok(status.then_some(db))
+}
+
+/// `find_surname_name`: the surnames of the list joined by spaces, but the patronymic and matronymic ones, which change at each generation; for sorting and indexing.
+pub fn find_surname_name(surname_list: &[saga_model::surname::Surname]) -> String {
+    use saga_model::grampstype::GrampsType;
+    use saga_model::nameorigintype::NameOriginType;
+    surname_list
+        .iter()
+        .filter(|surname| {
+            ![NameOriginType::PATRONYMIC, NameOriginType::MATRONYMIC]
+                .contains(&surname.origintype.value())
+        })
+        .map(|surname| surname.surname.as_str())
+        .collect::<Vec<_>>()
+        .join(" ")
 }

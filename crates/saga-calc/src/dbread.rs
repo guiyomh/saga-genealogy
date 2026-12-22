@@ -2,9 +2,10 @@
 //!
 //! Gramps' calculations (filters, relationships, sorting, displayers) take a database and only read it, and its proxies (`gramps/gen/proxy/`) stand in for one. [`ReadDb`] is that common read interface: the methods of `DbReadBase` that Saga's calculations call, with Gramps' names, returning owned objects. [`DbGeneric`] implements it through its public methods, as `gramps/gen/db/generic.py` and `gramps/plugins/db/dbapi/dbapi.py` implement `DbReadBase`.
 //!
-//! Deviations (`port/notes.md`, M6): the trait lives in `saga-calc` until the storage of stage 5 is merged, then moves next to it; the methods with a `sort_handles` argument (`get_person_handles`…) take none and return the unsorted list, the sorted lists coming with `gramps/gen/sort.py`; cursors, raw data and custom type lists are added when a ported unit needs them.
+//! Deviations (`port/notes.md`, M6): the trait lives in `saga-calc`, beside the proxies that implement it, and `DbGeneric` stays the one class with the write methods of `DbWriteBase` (user's decision at the end of stage 5, `port/notes.md`, M5); the methods with a `sort_handles` argument (`get_person_handles`…) take none and return the unsorted list, the sorted lists being `get_handles_sorted`; cursors, raw data and custom type lists are added when a ported unit needs them.
 
 use saga_db::DbError;
+use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
@@ -18,6 +19,8 @@ use saga_model::repo::Repository;
 use saga_model::researcher::Researcher;
 use saga_model::src::Source;
 use saga_model::tag::Tag;
+
+use crate::grampslocale::GrampsLocale;
 
 /// An iterator the database lends, as `iter_people` and `iter_person_handles` return.
 pub type DbIter<'a, T> = Box<dyn Iterator<Item = T> + 'a>;
@@ -163,6 +166,9 @@ pub trait ReadDb {
 
     /// `get_tag_handles` with `sort_handles=False`.
     fn get_tag_handles(&self) -> Vec<Handle>;
+
+    /// `get_<class>_handles(sort_handles=True, locale=locale)`: the handles of the class `key`, sorted as Gramps' database sorts them (`DbGeneric::get_handles_sorted`); a proxy sorts only people and families, as gramps/gen/proxy/proxybase.py does. Events, repositories and notes have no sorted list.
+    fn get_handles_sorted(&self, key: ObjKey, locale: &GrampsLocale) -> Vec<Handle>;
 
     /// `iter_tag_handles`: in handle order.
     fn iter_tag_handles(&self) -> DbIter<'_, Handle>;
@@ -373,6 +379,10 @@ impl ReadDb for DbGeneric {
 
     fn get_tag_handles(&self) -> Vec<Handle> {
         DbGeneric::get_tag_handles(self)
+    }
+
+    fn get_handles_sorted(&self, key: ObjKey, locale: &GrampsLocale) -> Vec<Handle> {
+        DbGeneric::get_handles_sorted(self, key, &|string| locale.sort_key(string))
     }
 
     fn iter_tag_handles(&self) -> DbIter<'_, Handle> {

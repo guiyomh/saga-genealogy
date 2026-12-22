@@ -45,7 +45,7 @@ A unit is one Gramps Python module or one coherent Gramps folder, identified by 
 | All 29 date languages ported at M2 | M2 | decided | `port/notes.md`, M2 |
 | Date entries of the Gramps `.po` files copied unchanged into `saga-i18n` | M2 | decided | `port/notes.md`, M2 |
 | `DatabaseCheck` of `gramps/gen/lib/test/serialize_test.py` and the per-object cases of `schema_test.py`, which read `example.gramps` | M3 | verified | `crates/saga-xml/tests/serialize_test.rs`, `database_check`; `crates/saga-xml/tests/schema_test.rs`; the rest of both files is ported at M2 |
-| `gramps/gen/lib/test/datadict_test.py`, the tests of `DataDict` and `DataList` | M5 | todo | Waits for `json_utils.DataDict`, which comes with storage |
+| `gramps/gen/lib/test/datadict_test.py`, the tests of `DataDict` and `DataList` | M5 | verified | The cases on what the data holds; `DataDict` and `DataList` are not ported (`port/notes.md`, M5): `crates/saga-model/tests/datadict_test.rs` |
 | Translations: Gramps `po/` files, for genealogy terms and relationship wording | M9 | todo | Not a unit under `gramps/`; tracked here |
 | Gramps example files (`example/`) and test data as Saga fixtures | M3 | verified | Not a unit under `gramps/`; `port/tools/oracle/xml_fixture.py` records Gramps' import and export of `example/gramps/*.gramps` and `data/tests/*.gramps` in `crates/saga-xml/tests/data/`, replayed by `crates/saga-xml/tests/xml_oracle.rs` |
 

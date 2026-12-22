@@ -1,10 +1,11 @@
 //! The family tree database.
 //!
-//! Ports `gramps/gen/db` (`DbGeneric` of `generic.py`, `DbTxn` of `txn.py`, `dbconst.py`, `bookmarks.py`, `exceptions.py`) over a storage (`storage`): in memory, or SQLite in a `.saga` file (`sqlite`, the part of `gramps/plugins/db/dbapi/`). Also family trees on disk and their lock (`utils`, `gramps/gen/db/utils.py`), the list of recent trees (`recentfiles`, `gramps/gen/recentfiles.py`), and the utilities the importers share (`gramps/gen/utils/id.py`, `file.py`, `unknown.py`, `libplaceimport.py`), and how long operations report their progress (`user`, `updatecallback`: `gramps/gen/user.py`, `gramps/gen/updatecallback.py`).
+//! Ports `gramps/gen/db` (`DbGeneric` of `generic.py`, `DbTxn` of `txn.py`, `dbconst.py`, `bookmarks.py`, `exceptions.py`) over a storage (`storage`): in memory, or SQLite in a `.saga` file (`sqlite`, the part of `gramps/plugins/db/dbapi/`). Also family trees on disk and their lock (`utils`, `gramps/gen/db/utils.py`), the list of recent trees (`recentfiles`, `gramps/gen/recentfiles.py`), and the utilities the importers share (`gramps/gen/utils/id.py`, `file.py`, `unknown.py`, `libplaceimport.py`), the signals of the database (`callback`, `gramps/gen/utils/callback.py`), and how long operations report their progress (`user`, `updatecallback`: `gramps/gen/user.py`, `gramps/gen/updatecallback.py`).
 
 #![forbid(unsafe_code)]
 
 pub mod bookmarks;
+pub mod callback;
 pub mod clock;
 pub mod commit;
 pub mod dbconst;

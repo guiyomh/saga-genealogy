@@ -4,7 +4,10 @@
 //!
 //! Deviations (`port/notes.md`, M6): where Gramps returns `None` for an object the proxy hides (`get_person_from_handle`), Saga returns the `HandleError` an unknown handle gives, `ReadDb` returning an object or an error; `has_person_handle` and the others are `false` for an unknown handle, where Gramps raises the `HandleError` of the wrapped database; a predicate is `true` where Gramps has none (`None`); `has_person_gramps_id` and the others, and `find_backlink_handles`, which Gramps' `DbReadBase` defines to raise `NotImplementedError` (so `__getattr__` never sends them on), are sent to the wrapped database; the cursors, the maps (`person_map`…), the raw data and the lists of custom types are not ported, `ReadDb` having none.
 
+use std::collections::HashSet;
+
 use saga_db::DbError;
+use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::event::Event;
@@ -19,6 +22,7 @@ use saga_model::src::Source;
 use saga_model::tag::Tag;
 
 use crate::dbread::{DbIter, ReadDb};
+use crate::grampslocale::GrampsLocale;
 
 /// The `HandleError` of an object the proxy hides.
 pub fn hidden(handle: &str) -> DbError {
@@ -292,6 +296,31 @@ pub trait ProxyDbBase {
         self.iter_tag_handles().collect()
     }
 
+    /// `get_<class>_handles(sort_handles=True, locale=locale)`: people and families in the order of the base database (`basedb`), kept when the proxy shows them; the other classes unsorted, as Gramps' proxies ignore `sort_handles` for them.
+    fn get_handles_sorted(&self, key: ObjKey, locale: &GrampsLocale) -> Vec<Handle> {
+        let own = match key {
+            ObjKey::Person => self.get_person_handles(),
+            ObjKey::Family => self.get_family_handles(),
+            ObjKey::Event => self.get_event_handles(),
+            ObjKey::Place => self.get_place_handles(),
+            ObjKey::Source => self.get_source_handles(),
+            ObjKey::Citation => self.get_citation_handles(),
+            ObjKey::Media => self.get_media_handles(),
+            ObjKey::Repository => self.get_repository_handles(),
+            ObjKey::Note => self.get_note_handles(),
+            ObjKey::Tag => self.get_tag_handles(),
+        };
+        if !matches!(key, ObjKey::Person | ObjKey::Family) {
+            return own;
+        }
+        let proxied: HashSet<Handle> = own.into_iter().collect();
+        basedb(self.db())
+            .get_handles_sorted(key, locale)
+            .into_iter()
+            .filter(|handle| proxied.contains(handle))
+            .collect()
+    }
+
     /// `iter_tag_handles`.
     fn iter_tag_handles(&self) -> DbIter<'_, Handle> {
         Box::new(
@@ -527,6 +556,10 @@ impl<T: ProxyDbBase> ReadDb for T {
 
     fn get_tag_handles(&self) -> Vec<Handle> {
         ProxyDbBase::get_tag_handles(self)
+    }
+
+    fn get_handles_sorted(&self, key: ObjKey, locale: &GrampsLocale) -> Vec<Handle> {
+        ProxyDbBase::get_handles_sorted(self, key, locale)
     }
 
     fn iter_tag_handles(&self) -> DbIter<'_, Handle> {

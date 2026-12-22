@@ -683,6 +683,24 @@ struct FormatEntry {
 /// A name format as `get_name_format` lists it: `(index, name, fmt_str, act)`.
 pub type NameFormat = (i64, String, String, bool);
 
+/// The name formats a tree keeps in its metadata (`DbGeneric.name_formats`, lists of number, name, format string and activity), as `set_name_format` takes them; an entry of another shape is skipped, and a missing activity is `True`.
+pub fn name_formats_of_db(formats: &[serde_json::Value]) -> Vec<NameFormat> {
+    formats
+        .iter()
+        .filter_map(|f| {
+            let f = f.as_array()?;
+            Some((
+                f.first()?.as_i64()?,
+                f.get(1)?.as_str()?.to_owned(),
+                f.get(2)?.as_str()?.to_owned(),
+                f.get(3)
+                    .and_then(serde_json::Value::as_bool)
+                    .unwrap_or(true),
+            ))
+        })
+        .collect()
+}
+
 /// `NameDisplay`.
 #[derive(Debug)]
 pub struct NameDisplay {
