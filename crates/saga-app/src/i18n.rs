@@ -87,8 +87,21 @@ fn mac_check_languages(languages: &str) -> Option<Vec<String>> {
     (!usable.is_empty()).then_some(usable)
 }
 
+static LANGUAGE: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+
+/// The locale code the interface speaks, as [`init_language`] was given it.
+pub fn current_language() -> String {
+    LANGUAGE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone()
+}
+
 /// [`init`] for a given locale code (`fr_FR`, `pt_BR.UTF-8`, `en_GB`…).
 pub fn init_language(code: &str) {
+    *LANGUAGE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = code.to_owned();
     if let Some(catalogue) = gramps_catalogue(code) {
         saga_i18n::set_glocale(catalogue);
     }

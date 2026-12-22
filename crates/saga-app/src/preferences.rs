@@ -1,0 +1,1136 @@
+//! The Preferences window (D9): after gramps/gui/configure.py, `GrampsPreferences`, as a dialog over the main window.
+//!
+//! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date and place formats, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`) and where the tree is stored; the calculation limits (`add_limits_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does) and the researcher (`add_researcher_panel`). The panels whose settings Saga does not read yet say so (`port/notes.md`, M7). Every change is written at once, as Gramps' `config.set` callbacks do.
+
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use gpui::{
+    AnyElement, Context, Entity, EventEmitter, FontWeight, Role, Window, div, prelude::*, px, rgb,
+    svg,
+};
+use gpui_component::input::{Input, InputEvent, InputState};
+use saga_calc::config::config;
+use saga_model::baseobj::Handle;
+use saga_model::grampstype::GrampsType;
+
+use crate::editor::{chip, matches, text_input, value};
+use crate::i18n::tr;
+use crate::{fonts, theme};
+
+/// The panels, in Gramps' order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Panel {
+    Data,
+    General,
+    FamilyTree,
+    Import,
+    Limits,
+    Colors,
+    Symbols,
+    IdFormats,
+    Text,
+    Warnings,
+    Researcher,
+}
+
+impl Panel {
+    pub const ALL: [Panel; 11] = [
+        Panel::Data,
+        Panel::General,
+        Panel::FamilyTree,
+        Panel::Import,
+        Panel::Limits,
+        Panel::Colors,
+        Panel::Symbols,
+        Panel::IdFormats,
+        Panel::Text,
+        Panel::Warnings,
+        Panel::Researcher,
+    ];
+
+    /// The panel's title, as each `add_*_panel` returns it.
+    pub fn title(self) -> String {
+        tr(match self {
+            Panel::Data => "Data",
+            Panel::General => "General",
+            Panel::FamilyTree => "Family Tree",
+            Panel::Import => "Import",
+            Panel::Limits => "Limits",
+            Panel::Colors => "Colors",
+            Panel::Symbols => "Genealogical Symbols",
+            Panel::IdFormats => "ID Formats",
+            Panel::Text => "Text",
+            Panel::Warnings => "Warnings",
+            Panel::Researcher => "Researcher",
+        })
+    }
+
+    /// A short name, for the selectors.
+    pub fn key(self) -> &'static str {
+        match self {
+            Panel::Data => "data",
+            Panel::General => "general",
+            Panel::FamilyTree => "tree",
+            Panel::Import => "import",
+            Panel::Limits => "limits",
+            Panel::Colors => "colors",
+            Panel::Symbols => "symbols",
+            Panel::IdFormats => "ids",
+            Panel::Text => "text",
+            Panel::Warnings => "warnings",
+            Panel::Researcher => "researcher",
+        }
+    }
+
+    fn icon(self) -> &'static str {
+        match self {
+            Panel::Data => "pref-data",
+            Panel::General => "pref-general",
+            Panel::FamilyTree => "tree",
+            Panel::Import => "pref-import",
+            Panel::Limits => "pref-limits",
+            Panel::Colors => "pref-colors",
+            Panel::Symbols => "pref-symbols",
+            Panel::IdFormats => "pref-ids",
+            Panel::Text => "pref-text",
+            Panel::Warnings => "pref-warnings",
+            Panel::Researcher => "pref-researcher",
+        }
+    }
+
+    /// Whether Saga reads this panel's settings.
+    pub fn ready(self) -> bool {
+        matches!(
+            self,
+            Panel::Data
+                | Panel::General
+                | Panel::FamilyTree
+                | Panel::Limits
+                | Panel::IdFormats
+                | Panel::Researcher
+        )
+    }
+}
+
+/// `add_limits_panel`: the label and key of each limit.
+pub const LIMITS: [(&str, &str); 8] = [
+    (
+        "Date 'about' year range: (date ± #)",
+        "behavior.date-about-range",
+    ),
+    (
+        "Date 'after' year range:  (date + #)",
+        "behavior.date-after-range",
+    ),
+    (
+        "Date 'before' year range: (date - #)",
+        "behavior.date-before-range",
+    ),
+    ("Maximum age probably alive", "behavior.max-age-prob-alive"),
+    (
+        "Maximum sibling age difference",
+        "behavior.max-sib-age-diff",
+    ),
+    (
+        "Minimum years between generations",
+        "behavior.min-generation-years",
+    ),
+    (
+        "Average years between generations",
+        "behavior.avg-generation-gap",
+    ),
+    (
+        "Max generations for relationships",
+        "behavior.generation-depth",
+    ),
+];
+
+/// `add_idformats_panel`: the label and key of each ID format.
+pub const ID_FORMATS: [(&str, &str); 9] = [
+    ("Person", "preferences.iprefix"),
+    ("Family", "preferences.fprefix"),
+    ("Place", "preferences.pprefix"),
+    ("Source", "preferences.sprefix"),
+    ("Citation", "preferences.cprefix"),
+    ("Media Object", "preferences.oprefix"),
+    ("Event", "preferences.eprefix"),
+    ("Repository", "preferences.rprefix"),
+    ("Note", "preferences.nprefix"),
+];
+
+/// `add_researcher_panel`: the label and key of each field.
+pub const RESEARCHER: [(&str, &str); 9] = [
+    ("Name", "researcher.researcher-name"),
+    ("Address", "researcher.researcher-addr"),
+    ("Locality", "researcher.researcher-locality"),
+    ("City", "researcher.researcher-city"),
+    ("State/County", "researcher.researcher-state"),
+    ("Country", "researcher.researcher-country"),
+    ("ZIP/Postal Code", "researcher.researcher-postal"),
+    ("Phone", "researcher.researcher-phone"),
+    ("Email", "researcher.researcher-email"),
+];
+
+/// `_surname_styles`, by `behavior.surname-guessing` value.
+pub const SURNAME_STYLES: [&str; 4] = [
+    "Father's surname",
+    "None",
+    "Combination of mother's and father's surname",
+    "Icelandic style",
+];
+
+static FILE: AtomicBool = AtomicBool::new(false);
+
+/// Read and write the preference files: the application turns it on; tests leave it off, and then nothing is written.
+pub fn use_file() {
+    FILE.store(true, Ordering::Relaxed);
+}
+
+/// Saga's own preferences (the interface language), kept apart from Gramps' in `Saga_preferences.ini`.
+fn saga_manager() -> saga_calc::configmanager::SharedManager {
+    use saga_calc::configmanager::ManagerOverride;
+    const IDENT: &str = "Saga_preferences";
+    let cm = config();
+    if let Ok(manager) = cm.get_manager(IDENT) {
+        return manager;
+    }
+    let manager = cm.register_manager(IDENT, ManagerOverride::Path(String::new()), true, true);
+    drop(cm);
+    {
+        let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
+        let _ = m.register("preferences.language", "");
+        if FILE.load(Ordering::Relaxed) {
+            let _ = m.init();
+        }
+    }
+    manager
+}
+
+/// The interface language chosen in the preferences, or `None` to follow the system.
+pub fn chosen_language() -> Option<String> {
+    if !FILE.load(Ordering::Relaxed) {
+        return None;
+    }
+    let manager = saga_manager();
+    let m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    m.get("preferences.language")
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_owned))
+        .filter(|code| !code.is_empty())
+}
+
+fn set_language(code: Option<&str>) {
+    let manager = saga_manager();
+    let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = m.set("preferences.language", code.unwrap_or_default());
+    if FILE.load(Ordering::Relaxed) {
+        let _ = m.save(None, None);
+    }
+}
+
+/// `set_prefixes` from the ID formats of the preferences.
+pub fn apply_prefixes(db: &mut saga_db::DbGeneric) {
+    let p = |key: &str| get_text(key);
+    let (i, o, f, s, c, pl, e, r, n) = (
+        p("preferences.iprefix"),
+        p("preferences.oprefix"),
+        p("preferences.fprefix"),
+        p("preferences.sprefix"),
+        p("preferences.cprefix"),
+        p("preferences.pprefix"),
+        p("preferences.eprefix"),
+        p("preferences.rprefix"),
+        p("preferences.nprefix"),
+    );
+    fn some(v: &str) -> Option<&str> {
+        (!v.is_empty()).then_some(v)
+    }
+    db.set_prefixes(
+        some(&i),
+        some(&o),
+        some(&f),
+        some(&s),
+        some(&c),
+        some(&pl),
+        some(&e),
+        some(&r),
+        some(&n),
+    );
+}
+
+/// `config.set(key, value)`, then the file written.
+pub fn set(key: &str, value: impl Into<saga_calc::pyvalue::PyValue>) {
+    let mut cm = config();
+    let _ = cm.set(key, value);
+    if FILE.load(Ordering::Relaxed) {
+        let _ = cm.save(None, None);
+    }
+}
+
+fn get_int(key: &str) -> i64 {
+    config()
+        .get(key)
+        .ok()
+        .and_then(|v| v.as_int())
+        .unwrap_or_default()
+}
+
+fn get_bool(key: &str) -> bool {
+    config().get(key).map(|v| v.truth()).unwrap_or(false)
+}
+
+fn get_text(key: &str) -> String {
+    config()
+        .get(key)
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_owned))
+        .unwrap_or_default()
+}
+
+/// The open tree, as the Family Tree panel shows it.
+#[derive(Debug, Clone, Default)]
+pub struct TreeInfo {
+    pub title: String,
+    pub path: String,
+    /// The file's size, in bytes.
+    pub size: u64,
+    pub home: Option<(Handle, String)>,
+    pub mediapath: Option<String>,
+    /// The tree's people, to change the home person.
+    pub people: Vec<(Handle, String)>,
+    pub readonly: bool,
+}
+
+/// What the window asks of the workspace.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PreferencesEvent {
+    Close,
+    /// A setting that changes what the views show: they are drawn again.
+    Changed,
+    /// The ID formats changed: the open tree takes them (`update_gendb`).
+    Prefixes,
+    SetHome(Handle),
+    /// The base media path, or `None` to clear it.
+    MediaPath(Option<String>),
+    /// "Choose…" of the base media path.
+    ChooseMediaPath,
+}
+
+/// The Preferences window.
+pub struct Preferences {
+    pub panel: Panel,
+    pub tree: Option<TreeInfo>,
+    /// The search of the home person, open after "Change…".
+    pub home_query: Option<Entity<InputState>>,
+    pub language_query: Entity<InputState>,
+    mediapath: Entity<InputState>,
+    fields: Vec<(&'static str, Entity<InputState>)>,
+}
+
+impl EventEmitter<PreferencesEvent> for Preferences {}
+
+impl Preferences {
+    pub fn new(tree: Option<TreeInfo>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let mut fields = Vec::new();
+        for (_, key) in LIMITS {
+            let state = text_input(window, cx, &get_int(key).to_string(), String::new());
+            cx.subscribe(&state, move |_, state, event: &InputEvent, cx| {
+                if let InputEvent::Change = event
+                    && let Ok(number) = value(&state, cx).trim().parse::<i64>()
+                {
+                    set(key, number);
+                    cx.emit(PreferencesEvent::Changed);
+                }
+            })
+            .detach();
+            fields.push((key, state));
+        }
+        for (_, key) in ID_FORMATS {
+            let state = text_input(window, cx, &get_text(key), String::new());
+            cx.subscribe(&state, move |_, state, event: &InputEvent, cx| {
+                if let InputEvent::Change = event {
+                    set(key, value(&state, cx).trim().to_owned());
+                    cx.emit(PreferencesEvent::Prefixes);
+                }
+            })
+            .detach();
+            fields.push((key, state));
+        }
+        for (_, key) in RESEARCHER {
+            let state = text_input(window, cx, &get_text(key), String::new());
+            cx.subscribe(&state, move |_, state, event: &InputEvent, cx| {
+                if let InputEvent::Change = event {
+                    set(key, value(&state, cx));
+                }
+            })
+            .detach();
+            fields.push((key, state));
+        }
+        let mediapath = text_input(
+            window,
+            cx,
+            tree.as_ref()
+                .and_then(|t| t.mediapath.as_deref())
+                .unwrap_or_default(),
+            String::new(),
+        );
+        let language_query = text_input(window, cx, "", tr("Search a language"));
+        cx.observe(&language_query, |_, _, cx| cx.notify()).detach();
+        Preferences {
+            panel: Panel::Data,
+            tree,
+            home_query: None,
+            language_query,
+            mediapath,
+            fields,
+        }
+    }
+
+    pub fn set_panel(&mut self, panel: Panel, cx: &mut Context<Self>) {
+        self.panel = panel;
+        cx.notify();
+    }
+
+    /// The open tree changed (home person, media path, closed…).
+    pub fn set_tree(
+        &mut self,
+        tree: Option<TreeInfo>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let path = tree
+            .as_ref()
+            .and_then(|t| t.mediapath.clone())
+            .unwrap_or_default();
+        if value(&self.mediapath, cx) != path {
+            self.mediapath
+                .update(cx, |state, cx| state.set_value(path, window, cx));
+        }
+        self.tree = tree;
+        cx.notify();
+    }
+
+    /// The field of a setting, by key.
+    pub fn field(&self, key: &str) -> Option<&Entity<InputState>> {
+        self.fields.iter().find(|(k, _)| *k == key).map(|(_, s)| s)
+    }
+
+    /// The name format chosen, by number (`set_default_format`).
+    pub fn set_name_format(&mut self, num: i64, cx: &mut Context<Self>) {
+        set("preferences.name-format", num);
+        saga_calc::display_name::displayer().set_default_format(num);
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    /// The date format chosen (`preferences.date-format`, then `_dateutils.set_format`).
+    pub fn set_date_format(&mut self, index: usize, cx: &mut Context<Self>) {
+        set("preferences.date-format", index as i64);
+        saga_date::datehandler::set_format(index);
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    /// The place format chosen (`cb_place_fmt_changed`).
+    pub fn set_place_format(&mut self, index: usize, cx: &mut Context<Self>) {
+        set("preferences.place-format", index as i64);
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    /// "Consider single pa/matronymic as surname" (`cb_pa_sur_changed`).
+    pub fn set_pat_as_surname(&mut self, on: bool, cx: &mut Context<Self>) {
+        set("preferences.patronimic-surname", on);
+        saga_calc::display_name::displayer().set_pat_as_surn(on);
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    pub fn set_surname_guessing(&mut self, index: usize, cx: &mut Context<Self>) {
+        set("behavior.surname-guessing", index as i64);
+        cx.notify();
+    }
+
+    pub fn set_family_relation(&mut self, code: i32, cx: &mut Context<Self>) {
+        set("preferences.family-relation-type", i64::from(code));
+        saga_model::config::update(|c| c.family_relation_type = code);
+        cx.notify();
+    }
+
+    pub fn set_autoload(&mut self, on: bool, cx: &mut Context<Self>) {
+        set("behavior.autoload", on);
+        cx.notify();
+    }
+
+    /// The interface language, or `None` to follow the system: used at the next start.
+    pub fn set_language(&mut self, code: Option<&str>, cx: &mut Context<Self>) {
+        set_language(code);
+        cx.notify();
+    }
+
+    /// "Change…" of the home person: the search opens, or closes.
+    pub fn toggle_home_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.home_query = match self.home_query {
+            Some(_) => None,
+            None => {
+                let query = text_input(window, cx, "", tr("Search a person"));
+                cx.observe(&query, |_, _, cx| cx.notify()).detach();
+                query.update(cx, |state, cx| state.focus(window, cx));
+                Some(query)
+            }
+        };
+        cx.notify();
+    }
+
+    pub fn choose_home(&mut self, handle: Handle, cx: &mut Context<Self>) {
+        self.home_query = None;
+        cx.emit(PreferencesEvent::SetHome(handle));
+        cx.notify();
+    }
+
+    /// The base media path typed, written when the field is left or Enter pressed.
+    pub fn apply_mediapath(&mut self, cx: &mut Context<Self>) {
+        let path = value(&self.mediapath, cx).trim().to_owned();
+        cx.emit(PreferencesEvent::MediaPath(
+            (!path.is_empty()).then_some(path),
+        ));
+    }
+}
+
+// ---- Drawing ------------------------------------------------------------
+
+/// A row: the label on the left, the setting on the right, as D9 draws it.
+fn row(label: String, body: impl IntoElement) -> impl IntoElement {
+    div()
+        .flex()
+        .items_start()
+        .gap(px(18.))
+        .py(px(14.))
+        .border_b_1()
+        .border_color(rgb(0xeef0ed))
+        .child(
+            div()
+                .w(px(210.))
+                .flex_none()
+                .pt(px(5.))
+                .text_size(px(14.))
+                .font_weight(FontWeight::MEDIUM)
+                .child(label),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(body),
+        )
+}
+
+fn hint(text: String) -> impl IntoElement {
+    div()
+        .text_size(px(12.))
+        .line_height(px(18.))
+        .text_color(rgb(theme::MUTED))
+        .child(text)
+}
+
+fn heading(text: String) -> impl IntoElement {
+    div()
+        .font_family(fonts::TITLE)
+        .text_size(px(22.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .mb_1p5()
+        .child(text)
+}
+
+/// A checkbox line.
+fn check(id: String, label: String, on: bool) -> gpui::Stateful<gpui::Div> {
+    let selector = id.clone();
+    div()
+        .id(gpui::ElementId::Name(id.into()))
+        .debug_selector(move || selector.clone())
+        .role(Role::CheckBox)
+        .aria_label(label.clone())
+        .flex()
+        .items_center()
+        .gap_2p5()
+        .text_size(px(14.))
+        .cursor_pointer()
+        .child(
+            div()
+                .size(px(16.))
+                .flex_none()
+                .rounded(px(4.))
+                .border_1()
+                .border_color(rgb(if on { theme::ACCENT } else { 0xb8bfbb }))
+                .bg(rgb(if on { theme::ACCENT } else { theme::PANEL }))
+                .flex()
+                .items_center()
+                .justify_center()
+                .text_size(px(11.))
+                .text_color(rgb(theme::PANEL))
+                .when(on, |d| d.child("✓")),
+        )
+        .child(label)
+}
+
+/// A row of choices, the current one marked.
+fn choices(
+    id: &'static str,
+    items: Vec<(String, bool)>,
+    cx: &mut Context<Preferences>,
+    on_pick: impl Fn(&mut Preferences, usize, &mut Context<Preferences>) + Clone + 'static,
+) -> impl IntoElement {
+    let mut line = div().flex().flex_wrap().gap_2();
+    for (i, (text, on)) in items.into_iter().enumerate() {
+        let on_pick = on_pick.clone();
+        line = line.child(
+            chip(format!("{id}-{i}"), text, on)
+                .debug_selector(move || format!("{id}-{i}"))
+                .on_click(cx.listener(move |this, _, _, cx| on_pick(this, i, cx))),
+        );
+    }
+    line
+}
+
+fn input_row(label: &str, state: Option<&Entity<InputState>>, width: f32) -> impl IntoElement {
+    row(
+        tr(label),
+        div().w(px(width)).children(state.map(Input::new)),
+    )
+}
+
+impl Preferences {
+    fn render_data(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let names: Vec<(i64, String)> = {
+            let nd = saga_calc::display_name::displayer();
+            nd.get_name_format(false, false, true)
+                .into_iter()
+                .map(|(num, name, _, _)| (num, name))
+                .collect()
+        };
+        let name_format = get_int("preferences.name-format");
+        let name_items = names
+            .iter()
+            .map(|(num, name)| (name.clone(), *num == name_format))
+            .collect();
+        let nums: Vec<i64> = names.iter().map(|(n, _)| *n).collect();
+        let preview = self.tree.as_ref().and_then(|t| t.home.clone());
+        let dates = saga_date::datehandler::get_date_formats(saga_i18n::glocale().as_ref());
+        let date_format = get_int("preferences.date-format") as usize;
+        let today = saga_date::datehandler::display(&saga_date::date::Date::from_ymd(1867, 4, 22));
+        let places: Vec<String> = saga_calc::display_place::displayer()
+            .get_formats()
+            .iter()
+            .map(|f| f.name.clone())
+            .collect();
+        let place_format = get_int("preferences.place-format") as usize;
+        let pat = get_bool("preferences.patronimic-surname");
+        let guessing = get_int("behavior.surname-guessing") as usize;
+        let relation = saga_model::config::family_relation_type();
+        let relations = [0, 1, 2, 3].map(|code| {
+            (
+                saga_model::familyreltype::FamilyRelType::from_value(code).to_string(),
+                code == relation,
+            )
+        });
+        div()
+            .flex()
+            .flex_col()
+            .child(heading(tr("Display Options")))
+            .child(row(
+                tr("Name format"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(choices(
+                        "pref-name-format",
+                        name_items,
+                        cx,
+                        move |this, i, cx| this.set_name_format(nums[i], cx),
+                    ))
+                    .when_some(preview, |d, (_, name)| {
+                        d.child(hint(format!("{} : {name}", tr("Home person"))))
+                    })
+                    .child(
+                        check(
+                            "pref-pat-surname".into(),
+                            tr("Consider single pa/matronymic as surname"),
+                            pat,
+                        )
+                        .on_click(
+                            cx.listener(move |this, _, _, cx| this.set_pat_as_surname(!pat, cx)),
+                        ),
+                    ),
+            ))
+            .child(row(
+                tr("Date format"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(choices(
+                        "pref-date-format",
+                        dates
+                            .into_iter()
+                            .enumerate()
+                            .map(|(i, name)| (name, i == date_format))
+                            .collect(),
+                        cx,
+                        |this, i, cx| this.set_date_format(i, cx),
+                    ))
+                    .child(hint(today)),
+            ))
+            .child(row(
+                tr("Place format"),
+                choices(
+                    "pref-place-format",
+                    places
+                        .into_iter()
+                        .enumerate()
+                        .map(|(i, name)| (name, i == place_format))
+                        .collect(),
+                    cx,
+                    |this, i, cx| this.set_place_format(i, cx),
+                ),
+            ))
+            .child(heading(tr("Input Options")).into_any_element())
+            .child(row(
+                tr("Surname guessing"),
+                choices(
+                    "pref-surname-guessing",
+                    SURNAME_STYLES
+                        .iter()
+                        .enumerate()
+                        .map(|(i, s)| (tr(s), i == guessing))
+                        .collect(),
+                    cx,
+                    |this, i, cx| this.set_surname_guessing(i, cx),
+                ),
+            ))
+            .child(row(
+                tr("Default family relationship"),
+                choices(
+                    "pref-family-relation",
+                    relations.to_vec(),
+                    cx,
+                    |this, i, cx| this.set_family_relation(i as i32, cx),
+                ),
+            ))
+            .into_any_element()
+    }
+
+    fn render_general(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let autoload = get_bool("behavior.autoload");
+        let chosen = chosen_language_any();
+        let locale = saga_calc::grampslocale::GrampsLocale::from_vars(&Default::default());
+        let query = value(&self.language_query, cx).trim().to_lowercase();
+        let mut list = div().flex().flex_col().p_1();
+        let mut shown = 0;
+        for code in saga_calc::grampslocale::get_available_translations() {
+            let name = locale
+                .get_language_string(&code)
+                .unwrap_or_else(|| code.clone());
+            if !query.is_empty()
+                && !name.to_lowercase().contains(&query)
+                && !code.to_lowercase().contains(&query)
+            {
+                continue;
+            }
+            shown += 1;
+            if shown > 8 {
+                break;
+            }
+            let on = chosen.as_deref() == Some(code.as_str());
+            let pick = code.clone();
+            list = list.child(
+                div()
+                    .id(gpui::ElementId::Name(format!("pref-lang-{code}").into()))
+                    .debug_selector({
+                        let code = code.clone();
+                        move || format!("pref-lang-{code}")
+                    })
+                    .role(Role::ListBoxOption)
+                    .aria_label(name.clone())
+                    .flex()
+                    .items_center()
+                    .gap_2p5()
+                    .px_2p5()
+                    .py_1p5()
+                    .rounded(px(7.))
+                    .text_size(px(14.))
+                    .cursor_pointer()
+                    .when(on, |d| d.bg(rgb(theme::ACCENT_TINT)))
+                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                    .on_click(cx.listener(move |this, _, _, cx| this.set_language(Some(&pick), cx)))
+                    .child(div().flex_1().child(name))
+                    .child(
+                        div()
+                            .text_size(px(11.))
+                            .text_color(rgb(theme::MUTED))
+                            .child(code.clone()),
+                    ),
+            );
+        }
+        let follow = chosen.is_none();
+        div()
+            .flex()
+            .flex_col()
+            .child(heading(tr("General")))
+            .child(row(
+                tr("Interface language"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(
+                        check(
+                            "pref-lang-system".into(),
+                            tr("Follow the system's language"),
+                            follow,
+                        )
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            if follow {
+                                let current = crate::i18n::current_language();
+                                let current = saga_calc::grampslocale::check_available_translations(&current)
+                                    .unwrap_or(current);
+                                this.set_language(Some(&current), cx)
+                            } else {
+                                this.set_language(None, cx)
+                            }
+                        })),
+                    )
+                    .child(
+                        div()
+                            .w(px(340.))
+                            .rounded(px(10.))
+                            .border_1()
+                            .border_color(rgb(theme::LINE))
+                            .bg(rgb(theme::PANEL))
+                            .overflow_hidden()
+                            .child(div().p_1().child(Input::new(&self.language_query)))
+                            .child(list),
+                    )
+                    .child(hint(tr(
+                        "The 34 Gramps 6.0.8 catalogues with a date format. Saga's own texts are translated in French only for now; the others show in English. Applies at the next start.",
+                    ))),
+            ))
+            .child(row(
+                tr("Environment Settings"),
+                check(
+                    "pref-autoload".into(),
+                    tr("Remember last Family Tree"),
+                    autoload,
+                )
+                .on_click(cx.listener(move |this, _, _, cx| this.set_autoload(!autoload, cx))),
+            ))
+            .into_any_element()
+    }
+
+    fn render_tree(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let Some(tree) = self.tree.clone() else {
+            return div()
+                .flex()
+                .flex_col()
+                .child(heading(tr("Family Tree")))
+                .child(hint(tr(
+                    "These settings are those of the open tree: open one to change them.",
+                )))
+                .into_any_element();
+        };
+        let mut search = div().flex().flex_col().gap_1();
+        if let Some(query) = &self.home_query {
+            let text = value(query, cx);
+            let mut found = div().flex().flex_col();
+            for (i, (handle, name)) in matches(&tree.people, &text, 6).into_iter().enumerate() {
+                let handle = handle.clone();
+                found = found.child(
+                    div()
+                        .id(("pref-home-choice", i))
+                        .debug_selector(move || format!("pref-home-choice-{i}"))
+                        .role(Role::ListBoxOption)
+                        .aria_label(name.clone())
+                        .px_2()
+                        .py_1()
+                        .rounded_md()
+                        .text_sm()
+                        .cursor_pointer()
+                        .hover(|d| d.bg(rgb(theme::HOVER)))
+                        .on_click(
+                            cx.listener(move |this, _, _, cx| this.choose_home(handle.clone(), cx)),
+                        )
+                        .child(name.clone()),
+                );
+            }
+            search = search.w(px(420.)).child(Input::new(query)).child(found);
+        }
+        let size = format!("{:.1} Mo", tree.size as f64 / 1_000_000.0).replace('.', ",");
+        div()
+            .flex()
+            .flex_col()
+            .child(heading(tr("Family Tree")))
+            .child(hint(
+                tr("These settings are saved in the open tree, %s.").replace("%s", &tree.title),
+            ))
+            .child(row(
+                tr("Home person"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_3()
+                            .w(px(420.))
+                            .px_3p5()
+                            .py_2p5()
+                            .rounded(px(12.))
+                            .border_1()
+                            .border_color(rgb(theme::LINE))
+                            .bg(rgb(theme::PANEL))
+                            .child(
+                                div()
+                                    .id("pref-home")
+                                    .debug_selector(|| "pref-home".to_owned())
+                                    .flex_1()
+                                    .font_family(fonts::TITLE)
+                                    .text_size(px(15.))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .child(
+                                        tree.home
+                                            .as_ref()
+                                            .map_or_else(|| tr("No home person"), |(_, n)| n.clone()),
+                                    ),
+                            )
+                            .when(!tree.readonly, |d| {
+                                d.child(
+                                    crate::editor::button("pref-home-change", tr("Change…"), false)
+                                        .on_click(cx.listener(|this, _, window, cx| {
+                                            this.toggle_home_search(window, cx)
+                                        })),
+                                )
+                            }),
+                    )
+                    .child(search)
+                    .child(hint(tr(
+                        "Where the tree and the Home button start; the relationships of the sheet are counted from this person.",
+                    ))),
+            ))
+            .child(row(
+                tr("Base media path"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_2p5()
+                            .child(
+                                div()
+                                    .w(px(420.))
+                                    .on_action(cx.listener(|this, _: &gpui_component::input::Enter, _, cx| {
+                                        this.apply_mediapath(cx)
+                                    }))
+                                    .child(Input::new(&self.mediapath)),
+                            )
+                            .when(!tree.readonly, |d| {
+                                d.child(
+                                    crate::editor::button("pref-media-apply", tr("Apply"), false)
+                                        .on_click(cx.listener(|this, _, _, cx| this.apply_mediapath(cx))),
+                                )
+                                .child(
+                                    crate::editor::button("pref-media-choose", tr("Choose…"), false)
+                                        .on_click(cx.listener(|_, _, _, cx| {
+                                            cx.emit(PreferencesEvent::ChooseMediaPath)
+                                        })),
+                                )
+                            }),
+                    )
+                    .child(hint(tr(
+                        "Documents saved with a relative path start from this folder.",
+                    ))),
+            ))
+            .child(row(
+                tr("Storage"),
+                div()
+                    .text_size(px(14.))
+                    .text_color(rgb(0x3d474f))
+                    .child(format!("SQLite · {} · {size}", tree.path)),
+            ))
+            .into_any_element()
+    }
+
+    fn render_fields(&mut self, panel: Panel) -> AnyElement {
+        let (title, list, width): (String, &[(&str, &str)], f32) = match panel {
+            Panel::Limits => (tr("Calculation limits"), &LIMITS, 120.),
+            Panel::IdFormats => (tr("ID Formats"), &ID_FORMATS, 200.),
+            _ => (tr("Researcher"), &RESEARCHER, 420.),
+        };
+        let mut body = div().flex().flex_col().child(heading(title));
+        for (label, key) in list {
+            body = body.child(input_row(label, self.field(key), width));
+        }
+        if panel == Panel::IdFormats {
+            body = body.child(hint(tr(
+                "The formats apply to the open tree at once, to the IDs given from now on.",
+            )));
+        }
+        body.into_any_element()
+    }
+
+    fn render_later(&self, panel: Panel) -> AnyElement {
+        div()
+            .flex()
+            .flex_col()
+            .child(heading(panel.title()))
+            .child(hint(tr(
+                "Saga does not read these settings yet: they will come with the screens that use them.",
+            )))
+            .into_any_element()
+    }
+}
+
+/// The language chosen, read even when the file is not used (the window shows what was chosen in this session).
+fn chosen_language_any() -> Option<String> {
+    let manager = saga_manager();
+    let m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    m.get("preferences.language")
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_owned))
+        .filter(|code| !code.is_empty())
+}
+
+impl Render for Preferences {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let mut nav = div()
+            .w(px(230.))
+            .flex_none()
+            .flex()
+            .flex_col()
+            .gap_0p5()
+            .px_3()
+            .py_3p5()
+            .border_r_1()
+            .border_color(rgb(theme::LINE));
+        for panel in Panel::ALL {
+            let on = panel == self.panel;
+            let key = panel.key();
+            nav = nav.child(
+                div()
+                    .id(gpui::ElementId::Name(format!("pref-panel-{key}").into()))
+                    .debug_selector(move || format!("pref-panel-{key}"))
+                    .role(Role::Tab)
+                    .aria_label(panel.title())
+                    .flex()
+                    .items_center()
+                    .gap_2p5()
+                    .px_2p5()
+                    .py(px(7.))
+                    .rounded(px(8.))
+                    .text_size(px(14.))
+                    .cursor_pointer()
+                    .when(on, |d| {
+                        d.bg(rgb(0xe3efec))
+                            .text_color(rgb(0x0b4f49))
+                            .font_weight(FontWeight::SEMIBOLD)
+                    })
+                    .when(!on, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
+                    .when(!panel.ready(), |d| d.text_color(rgb(theme::MUTED)))
+                    .on_click(cx.listener(move |this, _, _, cx| this.set_panel(panel, cx)))
+                    .child(
+                        svg()
+                            .path(crate::assets::icon(panel.icon()))
+                            .size(px(16.))
+                            .flex_none()
+                            .text_color(rgb(if on { 0x0b4f49 } else { theme::INK })),
+                    )
+                    .child(panel.title()),
+            );
+        }
+        let content = match self.panel {
+            Panel::Data => self.render_data(cx),
+            Panel::General => self.render_general(cx),
+            Panel::FamilyTree => self.render_tree(cx),
+            Panel::Limits | Panel::IdFormats | Panel::Researcher => self.render_fields(self.panel),
+            panel => self.render_later(panel),
+        };
+        div()
+            .id("preferences-scrim")
+            .absolute()
+            .inset_0()
+            .occlude()
+            .flex()
+            .items_center()
+            .justify_center()
+            .bg(gpui::rgba(0x16201f52))
+            .child(
+                div()
+                    .id("preferences")
+                    .debug_selector(|| "preferences".to_owned())
+                    .role(Role::Dialog)
+                    .aria_label(tr("Preferences"))
+                    .occlude()
+                    .w(gpui::relative(0.9))
+                    .max_w(px(1000.))
+                    .h(gpui::relative(0.88))
+                    .max_h(px(780.))
+                    .flex()
+                    .flex_col()
+                    .rounded(px(16.))
+                    .bg(rgb(0xfbfbf9))
+                    .shadow_lg()
+                    .overflow_hidden()
+                    .font_family(fonts::TEXT)
+                    .text_color(rgb(theme::INK))
+                    .child(
+                        div()
+                            .h(px(44.))
+                            .flex_none()
+                            .flex()
+                            .items_center()
+                            .px_4()
+                            .border_b_1()
+                            .border_color(rgb(theme::LINE))
+                            .bg(rgb(theme::PANEL))
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .text_size(px(13.))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .flex()
+                                    .justify_center()
+                                    .child(format!(
+                                        "{} · {}",
+                                        tr("Preferences"),
+                                        self.panel.title()
+                                    )),
+                            )
+                            .child(
+                                crate::editor::button("preferences-close", tr("Close"), false)
+                                    .on_click(
+                                        cx.listener(|_, _, _, cx| cx.emit(PreferencesEvent::Close)),
+                                    ),
+                            ),
+                    )
+                    .child(
+                        div().flex_1().min_h_0().flex().child(nav).child(
+                            div()
+                                .id("preferences-panel")
+                                .flex_1()
+                                .min_w_0()
+                                .overflow_y_scroll()
+                                .px(px(34.))
+                                .py(px(22.))
+                                .child(content),
+                        ),
+                    ),
+            )
+    }
+}

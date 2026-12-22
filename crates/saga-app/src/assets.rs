@@ -36,6 +36,16 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "marriage",
     "male",
     "female",
+    "pref-general",
+    "pref-data",
+    "pref-text",
+    "pref-import",
+    "pref-limits",
+    "pref-colors",
+    "pref-symbols",
+    "pref-ids",
+    "pref-warnings",
+    "pref-researcher",
 ];
 
 /// The asset source of the application.

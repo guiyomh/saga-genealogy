@@ -707,8 +707,12 @@ pub struct SheetEdit<'a> {
     pub merge: &'a dyn Fn() -> Navigate,
     /// Open the name form on a name of the sheet (by index, the primary name first), or on a new one.
     pub name: &'a dyn Fn(Option<usize>) -> Navigate,
+    /// Open the association form on an association (by index in the person's list), or on a new one.
+    pub association: &'a dyn Fn(Option<usize>) -> Navigate,
     /// "Set Home Person", offered when the person is not the home person already.
     pub set_home: &'a dyn Fn() -> Navigate,
+    /// "Delete Person…": Gramps' question, then the deletion.
+    pub delete: &'a dyn Fn() -> Navigate,
     /// "+ Document": files added to the person's gallery.
     pub add_media: &'a dyn Fn() -> Navigate,
     /// Whether the menu of "Add…" is open, what opens or closes it, and what closes it on a click outside.
@@ -874,18 +878,52 @@ fn render_events(
     events
 }
 
+/// The associations; with `edit`, each has its edit button and "+ Association" adds one. `form` is the open association form (`crate::association_form`), with the index of the association it edits (`None` for a new one): it takes the place of that association, or comes last.
 fn render_associations(
     sheet: &PersonSheet,
     nav: &dyn Fn(Handle) -> Navigate,
+    edit: Option<&SheetEdit>,
+    form: Option<(Option<usize>, AnyElement)>,
 ) -> Option<impl IntoElement> {
-    if sheet.associations.is_empty() {
+    if sheet.associations.is_empty() && edit.is_none() {
         return None;
     }
+    let (form_at, mut form) = match form {
+        Some((at, element)) => (Some(at), Some(element)),
+        None => (None, None),
+    };
     let mut associations = section("sheet-associations", tr("Associations"));
+    if let Some(edit) = edit.filter(|_| form_at.is_none()) {
+        associations = associations.child(
+            div().flex().child(
+                div()
+                    .id("sheet-add-association")
+                    .debug_selector(|| "sheet-add-association".to_owned())
+                    .role(Role::Button)
+                    .aria_label(tr("+ Association"))
+                    .px_1()
+                    .rounded_md()
+                    .text_size(px(13.))
+                    .text_color(rgb(theme::ACCENT))
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                    .on_click((edit.association)(None))
+                    .child(tr("+ Association")),
+            ),
+        );
+    }
     for (i, association) in sheet.associations.iter().enumerate() {
+        if form_at == Some(Some(association.index))
+            && let Some(form) = form.take()
+        {
+            associations = associations.child(form);
+            continue;
+        }
+        let index = association.index;
         associations = associations.child(
             div()
                 .flex()
+                .items_center()
                 .gap_2()
                 .px_3()
                 .py_2()
@@ -901,8 +939,19 @@ fn render_associations(
                     SharedString::from(format!("assoc{i}")),
                     &association.person,
                     nav,
-                )),
+                ))
+                .child(div().flex_1())
+                .children(edit.filter(|_| form_at.is_none()).map(|edit| {
+                    edit_button(
+                        SharedString::from(format!("sheet-edit-association-{i}")),
+                        tr("Edit the association"),
+                        (edit.association)(Some(index)),
+                    )
+                })),
         );
+    }
+    if let Some(form) = form {
+        associations = associations.child(form);
     }
     Some(associations)
 }
@@ -1282,11 +1331,8 @@ pub fn photo_line(sheet: &PersonSheet) -> Option<&MediaLine> {
         .filter(|line| crate::document::is_image(line))
 }
 
-fn render_header(
-    sheet: &PersonSheet,
-    nav: &dyn Fn(Handle) -> Navigate,
-    photo: Option<PathBuf>,
-) -> impl IntoElement {
+/// The header's badges: the ID, the Sosa number, the relationship to the home person and the civil status, on one line under the header, across the sheet, wrapping when it is narrow.
+fn render_badges(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl IntoElement {
     let chip = || {
         div()
             .flex()
@@ -1303,7 +1349,8 @@ fn render_header(
         .flex_wrap()
         .items_center()
         .gap_3()
-        .mt_1()
+        .id("sheet-badges")
+        .debug_selector(|| "sheet-badges".to_owned())
         .child(
             chip()
                 .bg(rgb(theme::ACCENT_TINT))
@@ -1394,6 +1441,7 @@ fn render_header(
     badges = badges.child(
         chip()
             .id("civil-status")
+            .debug_selector(|| "civil-status".to_owned())
             .role(Role::Status)
             .aria_label(sourcing_label(sourcing))
             .bg(rgb(theme::PANEL))
@@ -1431,6 +1479,11 @@ fn render_header(
                         )))
             }),
     );
+    badges
+}
+
+/// The header: the photo or the initials, the name, the gender and the years.
+fn render_header(sheet: &PersonSheet, photo: Option<PathBuf>) -> impl IntoElement {
     let initials: String = sheet
         .card
         .name
@@ -1502,8 +1555,7 @@ fn render_header(
                                 .collect::<Vec<_>>()
                                 .join(" · "),
                         ),
-                )
-                .child(badges),
+                ),
         )
 }
 
@@ -1530,6 +1582,8 @@ pub(crate) fn family_link(
 pub struct SheetFrame {
     pub in_tree: Option<Navigate>,
     pub name_form: Option<(Option<usize>, AnyElement)>,
+    /// The open association form, with the index of the association it edits.
+    pub association_form: Option<(Option<usize>, AnyElement)>,
     pub width: f32,
 }
 
@@ -1563,7 +1617,7 @@ fn header_button(id: &'static str, primary: bool) -> Stateful<gpui::Div> {
         })
 }
 
-/// The actions of the header, as D1 draws them: "Show in the tree", "Edit", and "Add…" with its menu; under them, "Merge with…" and "Set Home Person".
+/// The actions of the header, as D1 draws them: "Show in the tree", "Edit", and "Add…" with its menu; under them, "Merge with…", "Set Home Person" and "Delete Person…".
 fn render_actions(
     sheet: &PersonSheet,
     in_tree: Option<Navigate>,
@@ -1637,6 +1691,11 @@ fn render_actions(
                 (edit.set_home)(),
             ));
         }
+        // Delete, also in Edit > Delete Person… (a Saga addition on the sheet): Gramps asks first (`delete_person_question`).
+        links = links.child(
+            link("sheet-delete-person", tr("Delete Person…"), (edit.delete)())
+                .text_color(rgb(theme::DANGER)),
+        );
     }
     div()
         .flex()
@@ -1710,6 +1769,12 @@ fn render_add_menu(edit: &SheetEdit) -> impl IntoElement {
             (edit.family)(FamilyEdit::Parents),
         ))
         .child(item(
+            "sheet-menu-association",
+            tr("Association"),
+            tr("godparent, witness, friend…"),
+            (edit.association)(None),
+        ))
+        .child(item(
             "sheet-add-note",
             gramps("Note"),
             tr("research note"),
@@ -1741,6 +1806,7 @@ pub fn render(
     let SheetFrame {
         in_tree,
         name_form,
+        association_form,
         width,
     } = frame;
     let wide = width >= TWO_COLUMNS;
@@ -1763,13 +1829,16 @@ pub fn render(
                 .flex_wrap()
                 .items_start()
                 .gap_y_2()
-                .child(div().flex_1().min_w(px(300.)).child(render_header(
-                    sheet,
-                    nav,
-                    photo(sheet, media),
-                )))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w(px(300.))
+                        .child(render_header(sheet, photo(sheet, media))),
+                )
                 .child(render_actions(sheet, in_tree, edit)),
         )
+        // Under the photo's width and its gap: aligned with the name.
+        .child(div().pl(px(108.)).child(render_badges(sheet, nav)))
         .child(
             div()
                 .id("sheet-columns")
@@ -1791,7 +1860,7 @@ pub fn render(
                         .child(render_names(sheet, edit, name_form))
                         .child(render_vitals(sheet, nav, edit))
                         .child(render_events(sheet, nav, edit))
-                        .children(render_associations(sheet, nav))
+                        .children(render_associations(sheet, nav, edit, association_form))
                         .children(render_media(sheet, media, edit)),
                 )
                 .child(

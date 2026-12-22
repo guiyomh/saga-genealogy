@@ -92,6 +92,8 @@ pub struct NameLine {
 /// An association (`PersonRef`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Association {
+    /// Its index in the person's list, for the association form.
+    pub index: usize,
     pub relation: String,
     pub person: PersonCard,
 }
@@ -579,8 +581,10 @@ impl PersonSheet {
         let associations = person
             .get_person_ref_list()
             .iter()
-            .filter_map(|person_ref| {
+            .enumerate()
+            .filter_map(|(index, person_ref)| {
                 Some(Association {
+                    index,
                     relation: person_ref.get_relation().to_owned(),
                     person: card_of(db, person_ref.r#ref.as_ref())?,
                 })

@@ -15,6 +15,9 @@ msgstr "%d générations"
 msgid "+ Add files"
 msgstr "+ Ajouter des fichiers"
 
+msgid "+ Association"
+msgstr "+ Association"
+
 msgid "+ Citation"
 msgstr "+ Citation"
 
@@ -261,6 +264,10 @@ msgstr "Ajouter l'étiquette(%s)"
 msgid "Add?"
 msgstr "Ajouter ?"
 
+#. Gramps' translation
+msgid "Address"
+msgstr "Adresse"
+
 msgid "Add…"
 msgstr "Ajouter…"
 
@@ -320,6 +327,14 @@ msgstr "et"
 msgid "and %d more"
 msgstr "et %d de plus"
 
+#. Gramps' translation
+msgid "Apply"
+msgstr "Appliquer"
+
+#. Gramps' translation
+msgid "Association"
+msgstr "Association"
+
 #. Gramps: gramps/plugins/textreport/indivcomplete.py
 msgid "Associations"
 msgstr "Associations"
@@ -333,11 +348,19 @@ msgstr "Rattachez les photos d'actes aux événements : elles apparaissent en vi
 msgid "Attached to the family"
 msgstr "Rattaché à la famille"
 
+#. Gramps' translation
+msgid "Average years between generations"
+msgstr "Nb. moyen d'années entre les générations"
+
 msgid "Backup made first: %s"
 msgstr "Sauvegarde faite avant : %s"
 
 msgid "Backup made: %s"
 msgstr "Sauvegarde faite : %s"
+
+#. Gramps' translation
+msgid "Base media path"
+msgstr "Chemin relatif vers les médias"
 
 #. Gramps: gramps/gui/editors/editdate.py
 msgid "Before"
@@ -370,6 +393,10 @@ msgstr "Enlever le verrou sur la base de données « %s » ?"
 #. Gramps: gramps/gui/editors/editdate.py
 msgid "Calculated"
 msgstr "Calculé(e)"
+
+#. Gramps' translation
+msgid "Calculation limits"
+msgstr "Limites des calculs"
 
 #. Gramps: gramps/gui/viewmanager.py
 msgid "Cancel"
@@ -455,15 +482,39 @@ msgstr "Impossible d'enregistrer la source"
 msgid "Cannot save source. ID already exists."
 msgstr "Impossible d'enregistrer la source. L'identifiant existe déjà."
 
+#. Saga's own text (D9)
+msgid "Change…"
+msgstr "Changer…"
+
 msgid "child of"
 msgstr "enfant de"
 
 msgid "Choose a person in the list to see how they are related to %s."
 msgstr "Choisissez une personne dans la liste pour voir sa parenté avec %s."
 
+#. Saga's own text (D9)
+msgid "Choose…"
+msgstr "Choisir…"
+
+#. Gramps' translation
+msgid "Citation"
+msgstr "Citation"
+
+#. Gramps' translation
+msgid "City"
+msgstr "Ville"
+
+#. Gramps' translation
+msgid "Colors"
+msgstr "Couleurs"
+
 #. Gramps: gramps/gui/views/listview.py
 msgid "Columns"
 msgstr "Colonnes"
+
+#. Gramps' translation
+msgid "Combination of mother's and father's surname"
+msgstr "Combinaison des noms de la mère et du père"
 
 msgid "Common ancestor"
 msgstr "Ancêtre commun"
@@ -471,11 +522,19 @@ msgstr "Ancêtre commun"
 msgid "Common ancestors"
 msgstr "Ancêtres communs"
 
+#. Gramps' translation
+msgid "Consider single pa/matronymic as surname"
+msgstr "Considérer le simple pa/matronyme comme nom de famille"
+
 msgid "Coordinates"
 msgstr "Coordonnées"
 
 msgid "Copy the ID"
 msgstr "Copier l'ID"
+
+#. Gramps' translation
+msgid "Country"
+msgstr "Pays"
 
 #. Gramps: gramps/gui/filters/sidebar/_eventsidebarfilter.py
 msgid "Custom filter"
@@ -484,6 +543,22 @@ msgstr "Filtre"
 #. Gramps' translation
 msgid "Data"
 msgstr "Données"
+
+#. Gramps' translation
+msgid "Date 'about' year range: (date ± #)"
+msgstr "Nb. d'années avant et après les dates « vers »"
+
+#. Gramps' translation
+msgid "Date 'after' year range:  (date + #)"
+msgstr "Nb. d'années après les dates « après »"
+
+#. Gramps' translation
+msgid "Date 'before' year range: (date - #)"
+msgstr "Nb. d'années avant les dates « avant » : (date - n)"
+
+#. Gramps' translation
+msgid "Date format"
+msgstr "Format des dates"
 
 msgid "daughter of"
 msgstr "fille de"
@@ -543,6 +618,10 @@ msgstr "Les enfants sont toujours réunis."
 msgid "Compare and merge…"
 msgstr "Comparer et fusionner…"
 
+#. Gramps' translation
+msgid "Default family relationship"
+msgstr "Relation de famille par défaut"
+
 #. Gramps: gramps/gui/glade/grampletpane.glade
 msgid "Delete"
 msgstr "Supprimer"
@@ -576,6 +655,10 @@ msgstr "Arbre de démonstration"
 msgid "Direct line"
 msgstr "Ligne directe"
 
+#. Gramps' translation
+msgid "Display Options"
+msgstr "Options d’affichage"
+
 msgid "Displayed title"
 msgstr "Titre affiché"
 
@@ -586,6 +669,10 @@ msgstr "Ne pas inclure les individus vivants"
 #. Gramps: gramps/gui/plug/export/_exportoptions.py (_Do not include records marked private)
 msgid "Do not include records marked private"
 msgstr "Ne pas inclure les données privées"
+
+#. Saga's own text (D9)
+msgid "Documents saved with a relative path start from this folder."
+msgstr "Les documents enregistrés avec un chemin relatif partent de ce dossier."
 
 msgid "downloaded copy"
 msgstr "copie téléchargée"
@@ -667,6 +754,9 @@ msgstr "Éditer la source"
 msgid "Edit Source (%s)"
 msgstr "Éditer la source (%s)"
 
+msgid "Edit the association"
+msgstr "Modifier l'association"
+
 msgid "Edit the name"
 msgstr "Modifier le nom"
 
@@ -681,6 +771,10 @@ msgstr "Partie de"
 #. Gramps: gramps/plugins/gramplet/gramplet.gpr.py
 msgid "Encloses"
 msgstr "Inclus"
+
+#. Gramps' translation
+msgid "Environment Settings"
+msgstr "Paramètres de l'environnement"
 
 #. Gramps: gramps/gui/views/treemodels/placemodel.py
 msgid "Error in format"
@@ -714,6 +808,10 @@ msgstr "Familles sans parents ni enfants"
 #. Gramps: gramps/gui/editors/editfamily.py
 msgid "family"
 msgstr "famille"
+
+#. Gramps' translation
+msgid "Father's surname"
+msgstr "Nom du père"
 
 msgid "father, mother, siblings"
 msgstr "père, mère, fratrie"
@@ -751,6 +849,10 @@ msgstr "Replier la liste"
 
 msgid "Fold the menu"
 msgstr "Replier le menu"
+
+#. Saga's own text (D9)
+msgid "Follow the system's language"
+msgstr "Suivre la langue du système"
 
 msgid "For each date, note where it comes from: a source and its confidence."
 msgstr "Pour chaque date, notez d'où elle vient : une source et sa confiance."
@@ -792,9 +894,24 @@ msgstr "Les statistiques du prénom d'après le genre ont été reconstruites."
 msgid "Gender statistics rebuilt"
 msgstr "Statistiques du prénom d'après le genre reconstruites"
 
+#. Gramps' translation
+msgid "Genealogical Symbols"
+msgstr "Symboles généalogiques"
+
+#. Gramps' translation
+msgid "General"
+msgstr "Général"
+
 #. Gramps: gramps/plugins/textreport/ancestorreport.py
 msgid "Generations"
 msgstr "Générations"
+
+#. Gramps' translation
+msgid "Godfather"
+msgstr "Parrain"
+
+msgid "godparent, witness, friend…"
+msgstr "parrain, témoin, ami…"
 
 msgid "Goes through the whole tree looking for broken links, references to missing objects, empty families, invalid event names and media whose file is missing, then fixes what it can. The report lists each fix."
 msgstr "Parcourt tout l'arbre à la recherche de liens cassés, de références vers des objets absents, de familles vides, de noms d'événements invalides et de médias dont le fichier manque, puis corrige ce qui peut l'être. Le rapport liste chaque correction."
@@ -806,12 +923,24 @@ msgstr "Gramps pense que cette base de données est déjà en cours d'édition. 
 msgid "Hierarchy"
 msgstr "Hiérarchie"
 
+#. Saga's own text (D9)
+msgid "Home person"
+msgstr "Personne de référence"
+
 msgid "Home person of the tree"
 msgstr "Souche de l'arbre"
 
 #. Gramps: gramps/plugins/view/repoview.py
 msgid "Home URL"
 msgstr "URL de base"
+
+#. Gramps' translation
+msgid "Icelandic style"
+msgstr "Style islandais"
+
+#. Gramps' translation
+msgid "ID Formats"
+msgstr "Format des identifiants"
 
 #. Gramps: gramps/plugins/textreport/indivcomplete.py
 msgid "Images"
@@ -831,6 +960,14 @@ msgstr "Importer"
 msgid "Import a file…"
 msgstr "Importer un fichier…"
 
+#. Saga's own text (D9)
+msgid "Input Options"
+msgstr "Options de saisie"
+
+#. Saga's own text (D9)
+msgid "Interface language"
+msgstr "Langue de l'interface"
+
 #. Gramps' translation
 msgid "Key"
 msgstr "Clé"
@@ -843,8 +980,16 @@ msgstr "Modifié"
 msgid "Layout"
 msgstr "Mise en page"
 
+#. Gramps' translation
+msgid "Limits"
+msgstr "Limites"
+
 msgid "List"
 msgstr "Liste"
+
+#. Gramps' translation
+msgid "Locality"
+msgstr "Lieu-dit"
 
 msgid "marriage, spouse, children"
 msgstr "mariage, conjoint, enfants"
@@ -886,8 +1031,24 @@ msgstr "Mormons"
 msgid "Maternal"
 msgstr "Maternel"
 
+#. Gramps' translation
+msgid "Max generations for relationships"
+msgstr "Nb. max. de générations à parcourir entre 2 individus"
+
+#. Gramps' translation
+msgid "Maximum age probably alive"
+msgstr "Espérance de vie maximale"
+
+#. Gramps' translation
+msgid "Maximum sibling age difference"
+msgstr "Différence d'âge max. entre frères et sœurs"
+
 msgid "Maybe"
 msgstr "Peut-être"
+
+#. Gramps' translation
+msgid "Media Object"
+msgstr "Objet medium"
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "Media: %s"
@@ -1003,6 +1164,10 @@ msgstr "Fusionner avec une autre personne"
 msgid "Merge with…"
 msgstr "Fusionner avec…"
 
+#. Gramps' translation
+msgid "Minimum years between generations"
+msgstr "Nb. minimal d'années entre les générations"
+
 #. Gramps: gramps/gui/editors/editeventref.py
 msgid "Modify Event"
 msgstr "Modifier l'évènement"
@@ -1019,6 +1184,14 @@ msgstr "Descendre"
 
 msgid "Move up"
 msgstr "Monter"
+
+#. Gramps' translation
+msgid "Name"
+msgstr "Nom"
+
+#. Gramps' translation
+msgid "Name format"
+msgstr "Format des noms"
 
 msgid "New child…"
 msgstr "Nouvel enfant…"
@@ -1107,11 +1280,19 @@ msgstr "Pas de date"
 msgid "No event yet"
 msgstr "Aucun événement pour l'instant"
 
+#. Saga's own text (D9)
+msgid "No home person"
+msgstr "Aucune personne de référence"
+
 msgid "No media yet"
 msgstr "Aucun média pour l'instant"
 
 msgid "No note yet"
 msgstr "Aucune note pour l'instant"
+
+#. Gramps' translation
+msgid "No person selected"
+msgstr "Aucun individu sélectionné"
 
 msgid "No place yet"
 msgstr "Aucun lieu pour l'instant"
@@ -1129,8 +1310,16 @@ msgstr "Aucune source sélectionnée"
 msgid "No source yet"
 msgstr "Aucune source pour l'instant"
 
+#. Gramps' translation
+msgid "None"
+msgstr "Aucun"
+
 msgid "Not attached"
 msgstr "Non rattachés"
+
+#. Gramps' translation
+msgid "Note"
+msgstr "Note"
 
 msgid "Notes keep transcriptions, research leads and anything else worth writing down."
 msgstr "Les notes gardent les transcriptions, les pistes de recherche et tout ce qui mérite d'être écrit."
@@ -1203,11 +1392,31 @@ msgstr "Acteurs principaux"
 msgid "Paternal"
 msgstr "Paternel"
 
+#. Gramps' translation
+msgid "Phone"
+msgstr "Téléphone"
+
 msgid "Photographs, scanned records and other files of the tree appear here."
 msgstr "Les photographies, les actes numérisés et les autres fichiers de l'arbre apparaissent ici."
 
+#. Gramps' translation
+msgid "Place"
+msgstr "Lieu"
+
+#. Gramps' translation
+msgid "Place format"
+msgstr "Format du lieu"
+
 msgid "Places are where events happen, from a country down to a house."
 msgstr "Les lieux sont l'endroit où se passent les événements, du pays jusqu'à la maison."
+
+#. Gramps' translation
+msgid "Preferences"
+msgstr "Préférences"
+
+#. Saga's own text (D9)
+msgid "Preferences…"
+msgstr "Préférences…"
 
 msgid "Preparing the demonstration tree…"
 msgstr "Préparation de l'arbre de démonstration…"
@@ -1275,6 +1484,10 @@ msgstr "Normal"
 msgid "Relative to the base media folder"
 msgstr "Relatif au dossier de base des media"
 
+#. Gramps' translation
+msgid "Remember last Family Tree"
+msgstr "Se souvenir du dernier arbre familial"
+
 #. Gramps: gramps/gui/editors/displaytabs/buttontab.py
 msgid "Remove"
 msgstr "Enlever"
@@ -1311,12 +1524,28 @@ msgstr "Réorganiser les relations : %s"
 msgid "Repositories are the archives and libraries that keep the sources."
 msgstr "Les dépôts sont les archives et les bibliothèques qui conservent les sources."
 
+#. Gramps' translation
+msgid "Repository"
+msgstr "Dépôt"
+
 msgid "research note"
 msgstr "note de recherche"
 
 #. Gramps' translation
+msgid "Researcher"
+msgstr "Chercheur"
+
+#. Gramps' translation
 msgid "Role"
 msgstr "Rôle"
+
+#. Saga's own text (D9)
+msgid "Saga does not read these settings yet: they will come with the screens that use them."
+msgstr "Saga ne lit pas encore ces réglages : ils viendront avec les écrans qui s'en servent."
+
+#. Saga's own text (D9)
+msgid "Search a language"
+msgstr "Chercher une langue"
 
 #. Gramps: gramps/plugins/view/repoview.py
 msgid "Search URL"
@@ -1435,6 +1664,10 @@ msgstr "Frères et sœurs"
 msgid "son of"
 msgstr "fils de"
 
+#. Gramps' translation
+msgid "Source"
+msgstr "Source"
+
 msgid "Source:"
 msgstr "Source :"
 
@@ -1528,6 +1761,14 @@ msgstr "État"
 msgid "State/County"
 msgstr "Province/Comté"
 
+#. Saga's own text (D9)
+msgid "Storage"
+msgstr "Stockage"
+
+#. Gramps' translation
+msgid "Surname guessing"
+msgstr "Nom de famille proposé"
+
 msgid "System"
 msgstr "Système"
 
@@ -1541,12 +1782,20 @@ msgstr "Conjoints"
 msgid "Spouses and children"
 msgstr "Conjoints, enfants"
 
+#. Gramps' translation
+msgid "Text"
+msgstr "Texte"
+
 #. Gramps: gramps/gui/configure.py
 msgid "Text only"
 msgstr "Texte seulement"
 
 msgid "that is %s in the Gregorian calendar"
 msgstr "soit le %s dans le calendrier grégorien"
+
+#. Saga's own text (D9)
+msgid "The 34 Gramps 6.0.8 catalogues with a date format. Saga's own texts are translated in French only for now; the others show in English. Applies at the next start."
+msgstr "Les 34 catalogues de Gramps 6.0.8 qui ont un format de date. Les textes propres à Saga ne sont traduits qu'en français pour l'instant ; les autres s'affichent en anglais. S'applique au prochain lancement."
 
 msgid "The demonstration tree is not available."
 msgstr "L'arbre de démonstration n'est pas disponible."
@@ -1564,8 +1813,20 @@ msgstr "les lignes en couleur diffèrent"
 msgid "The event type cannot be empty"
 msgstr "Cet évènement ne peut pas être vide"
 
+#. Saga's own text (D9)
+msgid "The formats apply to the open tree at once, to the IDs given from now on."
+msgstr "Les formats s'appliquent tout de suite à l'arbre ouvert, aux identifiants attribués désormais."
+
 msgid "The tree size is the number of generations, in the toolbar."
 msgstr "La taille de l'arbre est le nombre de générations, dans la barre d'outils."
+
+#. Saga's own text (D9)
+msgid "These settings are saved in the open tree, %s."
+msgstr "Ces réglages sont enregistrés dans l'arbre ouvert, %s."
+
+#. Saga's own text (D9)
+msgid "These settings are those of the open tree: open one to change them."
+msgstr "Ces réglages sont ceux de l'arbre ouvert : ouvrez-en un pour les changer."
 
 msgid "This date does not exist in this calendar: it will be kept as text."
 msgstr "Cette date n'existe pas dans ce calendrier : elle sera gardée comme texte."
@@ -1655,6 +1916,14 @@ msgstr "Genre inconnu"
 msgid "Volume/Page"
 msgstr "Volume/Page"
 
+#. Gramps' translation
+msgid "Warnings"
+msgstr "Messages d'avertissement"
+
+#. Saga's own text (D9)
+msgid "Where the tree and the Home button start; the relationships of the sheet are counted from this person."
+msgstr "Point de départ de l'arbre et du bouton Accueil ; les liens de parenté de la fiche sont calculés depuis cette personne."
+
 msgid "Without citation"
 msgstr "Sans citation"
 
@@ -1708,6 +1977,10 @@ msgstr "Vous tentez d'utiliser la valeur de l'identifiant Gramps %(id)s. Cette v
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "You have attempted to use the path with value '%(path)s'. This path does not exist! Please enter a different path"
 msgstr "Vous tentez d'utiliser le chemin « %(path)s ». Ce chemin n'existe pas ! Essayez de saisir un chemin existant."
+
+#. Gramps' translation
+msgid "You must either select a person or Cancel the edit"
+msgstr "Vous devriez plutôt sélectionner un individu ou annuler l'édition"
 
 #. Gramps: gramps/gui/editors/editplace.py
 msgid "You must enter a name before saving."
