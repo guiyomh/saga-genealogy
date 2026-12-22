@@ -1,6 +1,6 @@
 # Stage 6: end, merges and tools
 
-Status: proposed, 2026-12-22, run with the default answers to the questions below (code in `saga-calc`, the two `saga-db` additions, `-a tool` last). Batches 1 to 7 done.
+Status: proposed, 2026-12-22, run with the default answers to the questions below (code in `saga-calc`, the two `saga-db` additions, `-a tool` last). Batches 1 to 8 done.
 
 Work plan of what remains of milestone M6 (`port/ledger.md`) after `port/plans/etape-6-calc.md`: the merges of `gramps/gen/merge/` and the tools of `gramps/plugins/tool/` that M6 lists. Stage 5's transactions and undo are on `main`, so the write side can now be ported. Done when every unit below is `verified`, or carries a recorded reason, and `just check` passes.
 
@@ -45,7 +45,7 @@ Each batch ends with its tests and fixtures passing, its ledger lines updated, i
 5. **Search tools.** `findloop.py` (the loops), `relcalc.py` (the relationship text of a pair, through the relationship calculator of batch 6 of stage 6), `finddupes.py` (`find_potentials`, `compare_people` and its helpers, then the merge of a chosen pair through `MergePersonQuery`). Test: `tool_fixture.py`.
 6. **Cleanup tools.** `removeunused.py` (`collect_unused`, `do_remove`) and `mergecitations.py` (the citation groups and their merge through `MergeCitationQuery`). Test: `tool_fixture.py`.
 7. **`verify.py`.** `VerifyPerson`, `VerifyFamily`, the rules, `run_the_tool` with its options, and the ignored-results file. Test: `tool_fixture.py`.
-8. **`check.py`.** `CheckIntegrity`, pass by pass, and `build_report`. `cleanup_missing_photos` keeps its CLI branch (report only); the GUI choices (remove, keep, select a file) are not ported. Test: `tool_fixture.py` on the synthetic broken trees.
+8. **`check.py`.** `CheckIntegrity`, pass by pass, and `build_report`. `cleanup_missing_photos` keeps its CLI branch (report only); the GUI choices (remove, keep, select a file) are not ported. Test: `check_fixture.py` on a synthetic broken tree and on `example.gramps`.
 9. **Command line.** `-a tool -p name=check|verify|rebuild|rebuild_refmap|rebuild_genstats` in `saga-cli`, against `cli_fixture.py`.
 
 New Gramps sources go into `SOURCES` of `port/tools/po_lib.py` (`gramps/gen/merge/`, the ten tools), then `just po-extract`.

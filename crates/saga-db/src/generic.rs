@@ -1151,6 +1151,13 @@ impl DbGeneric {
             .unwrap_or_default()
     }
 
+    /// Drop a value from a set of custom types, as `fix_duplicated_event_role_names` of gramps/plugins/tool/check.py does with `event_role_names.discard`.
+    pub fn discard_custom_type(&mut self, key: &str, value: &str) {
+        if let Some(set) = self.custom_types.get_mut(key) {
+            set.shift_remove(value);
+        }
+    }
+
     /// `get_event_types`.
     pub fn get_event_types(&self) -> Vec<String> {
         self.get_custom_types("event_names")

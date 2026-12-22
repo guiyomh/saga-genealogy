@@ -9771,6 +9771,132 @@ msgstr ""
 msgid "Media Object"
 msgstr "Медиен обект"
 
+#: ../gramps/gui/configure.py:2521 ../gramps/gui/configure.py:2551
+#: ../gramps/gui/configure.py:2578 ../gramps/gui/dbloader.py:362
+#: ../gramps/gui/dbloader.py:399 ../gramps/gui/editors/edittaglist.py:122
+#: ../gramps/gui/glade/addmedia.glade:22
+#: ../gramps/gui/glade/baseselector.glade:25
+#: ../gramps/gui/glade/configure.glade:23 ../gramps/gui/glade/dialog.glade:453
+#: ../gramps/gui/glade/dialog.glade:776 ../gramps/gui/glade/dialog.glade:918
+#: ../gramps/gui/glade/editaddress.glade:21
+#: ../gramps/gui/glade/editattribute.glade:21
+#: ../gramps/gui/glade/editchildref.glade:22
+#: ../gramps/gui/glade/editcitation.glade:42
+#: ../gramps/gui/glade/editdate.glade:68 ../gramps/gui/glade/editevent.glade:21
+#: ../gramps/gui/glade/editeventref.glade:37
+#: ../gramps/gui/glade/editfamily.glade:21
+#: ../gramps/gui/glade/editldsord.glade:39
+#: ../gramps/gui/glade/editlink.glade:22
+#: ../gramps/gui/glade/editlocation.glade:21
+#: ../gramps/gui/glade/editmedia.glade:22
+#: ../gramps/gui/glade/editmediaref.glade:44
+#: ../gramps/gui/glade/editname.glade:21 ../gramps/gui/glade/editnote.glade:21
+#: ../gramps/gui/glade/editperson.glade:45
+#: ../gramps/gui/glade/editpersonref.glade:21
+#: ../gramps/gui/glade/editplace.glade:21
+#: ../gramps/gui/glade/editplacename.glade:21
+#: ../gramps/gui/glade/editplaceref.glade:38
+#: ../gramps/gui/glade/editreporef.glade:22
+#: ../gramps/gui/glade/editrepository.glade:22
+#: ../gramps/gui/glade/editsource.glade:23 ../gramps/gui/glade/editurl.glade:21
+#: ../gramps/gui/glade/mergecitation.glade:21
+#: ../gramps/gui/glade/mergedata.glade:25
+#: ../gramps/gui/glade/mergedata.glade:256
+#: ../gramps/gui/glade/mergedata.glade:455
+#: ../gramps/gui/glade/mergedata.glade:694
+#: ../gramps/gui/glade/mergeevent.glade:21
+#: ../gramps/gui/glade/mergefamily.glade:21
+#: ../gramps/gui/glade/mergemedia.glade:21
+#: ../gramps/gui/glade/mergenote.glade:21
+#: ../gramps/gui/glade/mergeperson.glade:21
+#: ../gramps/gui/glade/mergeplace.glade:21
+#: ../gramps/gui/glade/mergerepository.glade:21
+#: ../gramps/gui/glade/mergesource.glade:21
+#: ../gramps/gui/glade/reorder.glade:21 ../gramps/gui/glade/rule.glade:309
+#: ../gramps/gui/glade/rule.glade:734 ../gramps/gui/glade/styleeditor.glade:86
+#: ../gramps/gui/glade/styleeditor.glade:1770
+#: ../gramps/gui/logger/_errorview.py:187 ../gramps/gui/plug/_guioptions.py:83
+#: ../gramps/gui/plug/_guioptions.py:1761 ../gramps/gui/plug/_windows.py:863
+#: ../gramps/gui/plug/_windows.py:1426
+#: ../gramps/gui/plug/report/_fileentry.py:67
+#: ../gramps/gui/plug/report/_reportdialog.py:169 ../gramps/gui/utils.py:266
+#: ../gramps/gui/viewmanager.py:1946 ../gramps/gui/views/listview.py:1260
+#: ../gramps/gui/views/navigationview.py:356 ../gramps/gui/views/tags.py:726
+#: ../gramps/gui/widgets/progressdialog.py:440
+#: ../gramps/plugins/importer/importprogen.glade:28
+#: ../gramps/plugins/lib/maps/geography.py:1115
+#: ../gramps/plugins/lib/maps/geography.py:1537
+#: ../gramps/plugins/tool/changenames.glade:88
+#: ../gramps/plugins/tool/changetypes.glade:22
+#: ../gramps/plugins/tool/check.py:835 ../gramps/plugins/tool/eventcmp.py:409
+#: ../gramps/plugins/tool/finddupes.glade:28
+#: ../gramps/plugins/tool/mergecitations.glade:28
+#: ../gramps/plugins/tool/ownereditor.glade:21
+#: ../gramps/plugins/tool/patchnames.glade:37
+#: ../gramps/plugins/tool/populatesources.py:98
+#: ../gramps/plugins/tool/reorderids.glade:181
+#: ../gramps/plugins/tool/testcasegenerator.py:393
+#, fuzzy
+msgid "_Cancel"
+msgstr "Отказ"
+
+#: ../gramps/gui/dbman.py:122 ../gramps/gui/editors/edittaglist.py:123
+#: ../gramps/gui/glade/addmedia.glade:37
+#: ../gramps/gui/glade/baseselector.glade:40 ../gramps/gui/glade/book.glade:54
+#: ../gramps/gui/glade/book.glade:642 ../gramps/gui/glade/configure.glade:38
+#: ../gramps/gui/glade/dbman.glade:24 ../gramps/gui/glade/editaddress.glade:36
+#: ../gramps/gui/glade/editattribute.glade:36
+#: ../gramps/gui/glade/editchildref.glade:37
+#: ../gramps/gui/glade/editcitation.glade:57
+#: ../gramps/gui/glade/editdate.glade:83 ../gramps/gui/glade/editevent.glade:40
+#: ../gramps/gui/glade/editeventref.glade:52
+#: ../gramps/gui/glade/editfamily.glade:39
+#: ../gramps/gui/glade/editldsord.glade:54
+#: ../gramps/gui/glade/editlink.glade:37
+#: ../gramps/gui/glade/editlocation.glade:36
+#: ../gramps/gui/glade/editmedia.glade:37
+#: ../gramps/gui/glade/editmediaref.glade:59
+#: ../gramps/gui/glade/editname.glade:39 ../gramps/gui/glade/editnote.glade:36
+#: ../gramps/gui/glade/editperson.glade:63
+#: ../gramps/gui/glade/editpersonref.glade:36
+#: ../gramps/gui/glade/editplace.glade:36
+#: ../gramps/gui/glade/editplacename.glade:36
+#: ../gramps/gui/glade/editplaceref.glade:53
+#: ../gramps/gui/glade/editreporef.glade:40
+#: ../gramps/gui/glade/editrepository.glade:40
+#: ../gramps/gui/glade/editsource.glade:40 ../gramps/gui/glade/editurl.glade:36
+#: ../gramps/gui/glade/mergecitation.glade:36
+#: ../gramps/gui/glade/mergedata.glade:271
+#: ../gramps/gui/glade/mergedata.glade:471
+#: ../gramps/gui/glade/mergedata.glade:709
+#: ../gramps/gui/glade/mergeevent.glade:36
+#: ../gramps/gui/glade/mergefamily.glade:36
+#: ../gramps/gui/glade/mergemedia.glade:36
+#: ../gramps/gui/glade/mergenote.glade:36
+#: ../gramps/gui/glade/mergeperson.glade:36
+#: ../gramps/gui/glade/mergeplace.glade:36
+#: ../gramps/gui/glade/mergerepository.glade:36
+#: ../gramps/gui/glade/mergesource.glade:36
+#: ../gramps/gui/glade/reorder.glade:36 ../gramps/gui/glade/rule.glade:325
+#: ../gramps/gui/glade/rule.glade:750 ../gramps/gui/glade/styleeditor.glade:102
+#: ../gramps/gui/glade/styleeditor.glade:1786
+#: ../gramps/gui/plug/_guioptions.py:83 ../gramps/gui/plug/_windows.py:863
+#: ../gramps/gui/plug/report/_reportdialog.py:172 ../gramps/gui/utils.py:280
+#: ../gramps/gui/viewmanager.py:1801 ../gramps/gui/views/tags.py:727
+#: ../gramps/plugins/importer/importgedcom.glade:46
+#: ../gramps/plugins/tool/changetypes.glade:38
+#: ../gramps/plugins/tool/check.py:835
+#: ../gramps/plugins/tool/finddupes.glade:44
+#: ../gramps/plugins/tool/mergecitations.glade:44
+#: ../gramps/plugins/tool/ownereditor.glade:37
+#: ../gramps/plugins/tool/patchnames.py:151
+#: ../gramps/plugins/tool/populatesources.py:98
+#: ../gramps/plugins/tool/reorderids.glade:197
+#: ../gramps/plugins/tool/testcasegenerator.py:394
+#, fuzzy
+msgid "_OK"
+msgstr "Добре"
+
 #: ../gramps/gui/editors/displaytabs/backreflist.py:60
 #: ../gramps/gui/editors/displaytabs/citationembedlist.py:87
 #: ../gramps/gui/editors/displaytabs/eventembedlist.py:91
@@ -11021,17 +11147,481 @@ msgstr "Изчислява връзките между двама души"
 msgid "Ukrainian Relationship Calculator"
 msgstr "Калкулатор на семейни връзки"
 
+#: ../gramps/plugins/tool/check.py:138 ../gramps/plugins/tool/check.py:320
+msgid "Checking Database"
+msgstr "Проверяване на базата данни"
+
+#: ../gramps/plugins/tool/check.py:139
+#, fuzzy
+msgid "Looking for cross table duplicates"
+msgstr "Преглеждане за дублиращи си брачни партньори"
+
+#: ../gramps/plugins/tool/check.py:200
+msgid ""
+"Your Family Tree contains cross table duplicate handles.\n"
+" This is bad and can be fixed by making a backup of your\n"
+"Family Tree and importing that backup in an empty family\n"
+"tree. The rest of the checking is skipped, the Check and\n"
+"Repair tool should be run anew on this new Family Tree."
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:212
+msgid "Check Integrity"
+msgstr "Проверка на целостта"
+
 #: ../gramps/plugins/tool/check.py:259
 #: ../gramps/plugins/tool/rebuildrefmap.py:78
 #: ../gramps/plugins/tool/rebuildrefmap.py:81
 msgid "Rebuilding reference maps..."
 msgstr "Създаване на картата на отпратките..."
 
+#: ../gramps/plugins/tool/check.py:324
+#, python-format
+msgid ""
+"Objects referenced by this note were referenced but missing so that is why "
+"they have been created when you ran Check and Repair on %s."
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:351
+msgid "Looking for invalid name format references"
+msgstr "Преглеждане за отпратки с невалиден формат на името"
+
+#: ../gramps/plugins/tool/check.py:404
+msgid "Looking for duplicate spouses"
+msgstr "Преглеждане за дублиращи си брачни партньори"
+
+#: ../gramps/plugins/tool/check.py:427
+msgid "Looking for character encoding errors"
+msgstr "Преглеждане за грешки в кодирането на символите"
+
+#: ../gramps/plugins/tool/check.py:474
+#, fuzzy
+msgid "Looking for ctrl characters in notes"
+msgstr "Преглеждане за грешки в кодирането на символите"
+
+#: ../gramps/plugins/tool/check.py:503
+#, fuzzy
+msgid "Looking for bad alternate place names"
+msgstr "Преглеждане за празни записи на места"
+
+#: ../gramps/plugins/tool/check.py:532
+msgid "Looking for broken family links"
+msgstr "Преглеждане за счупени семейни връзки"
+
+#: ../gramps/plugins/tool/check.py:754
+msgid "Looking for unused objects"
+msgstr "Преглеждане за неизползвани обекти"
+
+#: ../gramps/plugins/tool/check.py:832
+msgid "Select file"
+msgstr "Избор на файл"
+
+#: ../gramps/plugins/tool/check.py:871
+msgid "Media object could not be found"
+msgstr "Не може да бъде намерен медия обект"
+
+#: ../gramps/plugins/tool/check.py:873
+#, fuzzy, python-format
+msgid ""
+"The file:\n"
+"%(file_name)s\n"
+"is referenced in the database, but no longer exists.\n"
+"The file may have been deleted or moved to a different location.\n"
+"You may choose to either remove the reference from the database,\n"
+"keep the reference to the missing file, or select a new file."
+msgstr ""
+"Файлът:\n"
+" %(file_name)s \n"
+"има отпратки в базата данни, но вече не съществува. Той може да е изтрит или "
+"преместен на друго място. Можете да изберете или да махнете отпратката от "
+"базата данни, или да изберете нов файл и да задържите отпратката."
+
+#: ../gramps/plugins/tool/check.py:953
+msgid "Looking for empty people records"
+msgstr "Преглеждане за празни записи на хора"
+
+#: ../gramps/plugins/tool/check.py:962
+msgid "Looking for empty family records"
+msgstr "Преглеждане за празни записи на семейства"
+
+#: ../gramps/plugins/tool/check.py:971
+msgid "Looking for empty event records"
+msgstr "Преглеждане за празни записи на събития"
+
+#: ../gramps/plugins/tool/check.py:980
+msgid "Looking for empty source records"
+msgstr "Преглеждане за празни записи за източници"
+
+#: ../gramps/plugins/tool/check.py:989
+#, fuzzy
+msgid "Looking for empty citation records"
+msgstr "Преглеждане за празни медийни записи"
+
+#: ../gramps/plugins/tool/check.py:998
+msgid "Looking for empty place records"
+msgstr "Преглеждане за празни записи на места"
+
+#: ../gramps/plugins/tool/check.py:1007
+msgid "Looking for empty media records"
+msgstr "Преглеждане за празни медийни записи"
+
+#: ../gramps/plugins/tool/check.py:1016
+msgid "Looking for empty repository records"
+msgstr "Преглеждане за празни записи за хранилища"
+
+#: ../gramps/plugins/tool/check.py:1025
+msgid "Looking for empty note records"
+msgstr "Преглеждане за празни записи за бележки"
+
+#: ../gramps/plugins/tool/check.py:1078
+msgid "Looking for empty families"
+msgstr "Преглеждане за празни семейства"
+
+#: ../gramps/plugins/tool/check.py:1115
+msgid "Looking for broken parent relationships"
+msgstr "Преглеждане за счупени родителски връзки"
+
+#: ../gramps/plugins/tool/check.py:1156
+msgid "Looking for event problems"
+msgstr "Преглеждане за проблеми със събития"
+
+#: ../gramps/plugins/tool/check.py:1361 ../gramps/plugins/tool/check.py:1390
+#: ../gramps/plugins/tool/check.py:1418
+#, fuzzy
+msgid "Looking for backlink reference problems"
+msgstr "Преглеждане за проблеми с отпратки за места"
+
+#: ../gramps/plugins/tool/check.py:1453
+msgid "Looking for person reference problems"
+msgstr "Преглеждане за проблеми с отпратки за лица"
+
+#: ../gramps/plugins/tool/check.py:1489
+#, fuzzy
+msgid "Looking for family reference problems"
+msgstr "Преглеждане за проблеми с отпратки за места"
+
+#: ../gramps/plugins/tool/check.py:1520
+msgid "Looking for repository reference problems"
+msgstr "Преглеждане за проблеми с отпратки за хранилища"
+
+#: ../gramps/plugins/tool/check.py:1560
+msgid "Looking for place reference problems"
+msgstr "Преглеждане за проблеми с отпратки за места"
+
+#: ../gramps/plugins/tool/check.py:1692
+#, fuzzy
+msgid "Looking for citation reference problems"
+msgstr "Преглеждане за проблеми с отпратки за източници"
+
+#: ../gramps/plugins/tool/check.py:1812
+#, fuzzy
+msgid "Looking for source reference problems"
+msgstr "Преглеждане за проблеми с отпратки за бележки"
+
+#: ../gramps/plugins/tool/check.py:1859
+msgid "Looking for media object reference problems"
+msgstr "Преглеждане за проблеми с отпратки за медийни обекти"
+
+#: ../gramps/plugins/tool/check.py:1990
+msgid "Looking for note reference problems"
+msgstr "Преглеждане за проблеми с отпратки за бележки"
+
+#: ../gramps/plugins/tool/check.py:2123
+msgid "Updating checksums on media"
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:2151
+#, fuzzy
+msgid "Looking for tag reference problems"
+msgstr "Преглеждане за проблеми с отпратки за бележки"
+
+#: ../gramps/plugins/tool/check.py:2295
+#, fuzzy
+msgid "Looking for media source reference problems"
+msgstr "Преглеждане за проблеми с отпратки за медийни обекти"
+
+#: ../gramps/plugins/tool/check.py:2365
+#, fuzzy
+msgid "Looking for Duplicated Gramps ID problems"
+msgstr "Преглеждане за дублиращи си брачни партньори"
+
+#: ../gramps/plugins/tool/check.py:2517
+#, fuzzy
+msgid "Checking for bad links in Notes"
+msgstr "Търсене за места"
+
+#: ../gramps/plugins/tool/check.py:2581
+msgid "Coalescing duplicate roles in events referenced by people"
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:2602
+msgid "Coalescing duplicate roles in events referenced by families"
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:2775
+msgid "No errors were found"
+msgstr "Не бяха намерени грешки"
+
+#: ../gramps/plugins/tool/check.py:2776
+msgid "The database has passed internal checks"
+msgstr "Базата данни премина вътрешните проверки"
+
+#: ../gramps/plugins/tool/check.py:2782
+#, fuzzy
+msgid "No errors were found: the database has passed internal checks."
+msgstr "Базата данни премина вътрешните проверки"
+
+#: ../gramps/plugins/tool/check.py:2792
+#, fuzzy, python-brace-format
+msgid "{quantity} broken child/family link was fixed\n"
+msgid_plural "{quantity} broken child/family links were fixed\n"
+msgstr[0] "Бяха оправени %(quantity)d счупени връзки дете/семейство\n"
+msgstr[1] "Бяха намерени %(quantity)d счупени връзки дете/семейство\n"
+
+#: ../gramps/plugins/tool/check.py:2801
+msgid "Non existing child"
+msgstr "Несъществуващо дете"
+
+#: ../gramps/plugins/tool/check.py:2812
+#, python-format
+msgid "%(person)s was removed from the family of %(family)s\n"
+msgstr "%(person)s беше премахнат от семейството на %(family)s\n"
+
+#: ../gramps/plugins/tool/check.py:2820
+#, fuzzy, python-brace-format
+msgid "{quantity} broken spouse/family link was fixed\n"
+msgid_plural "{quantity} broken spouse/family links were fixed\n"
+msgstr[0] ""
+"Бяха оправени %(quantity)d счупени връзки брачен партньор/семейство\n"
+msgstr[1] ""
+"Бяха намерени %(quantity)d счупени връзки брачен партньор/семейство\n"
+
+#: ../gramps/plugins/tool/check.py:2829 ../gramps/plugins/tool/check.py:2857
+msgid "Non existing person"
+msgstr "Несъществуващо лице"
+
+#: ../gramps/plugins/tool/check.py:2840 ../gramps/plugins/tool/check.py:2868
+#, python-format
+msgid "%(person)s was restored to the family of %(family)s\n"
+msgstr "%(person)s беше възстановен в семейството на %(family)s\n"
+
+#: ../gramps/plugins/tool/check.py:2848
+#, fuzzy, python-brace-format
+msgid "{quantity} duplicate spouse/family link was found\n"
+msgid_plural "{quantity} duplicate spouse/family links were found\n"
+msgstr[0] ""
+"Беше открита %(quantity)d дублираща се връзка брачен партньор/семейство\n"
+msgstr[1] ""
+"Бяха открити %(quantity)d дублиращи се връзки брачен партньор/семейство\n"
+
+#: ../gramps/plugins/tool/check.py:2876
+#, fuzzy, python-brace-format
+msgid "{quantity} family with no parents or children found, removed.\n"
+msgid_plural ""
+"{quantity} families with no parents or children found, removed.\n"
+msgstr[0] "Беше открито и изтрито %d семейство без родители или деца.\n"
+msgstr[1] "Беше открито и изтрито %d семейство без родители или деца.\n"
+
+#: ../gramps/plugins/tool/check.py:2890
+#, fuzzy, python-brace-format
+msgid "{quantity} corrupted family relationship fixed\n"
+msgid_plural "{quantity} corrupted family relationships fixed\n"
+msgstr[0] "Беше поправена %d семейна връзка\n"
+msgstr[1] "Бяха поправени %d семейни връзки\n"
+
+#: ../gramps/plugins/tool/check.py:2900
+#, fuzzy, python-brace-format
+msgid "{quantity} place alternate name fixed\n"
+msgid_plural "{quantity} place alternate names fixed\n"
+msgstr[0] "Беше оправено %(quantity)d невалидно име за смърт\n"
+msgstr[1] "Бяха оправени %(quantity)d невалидни имена за смърт\n"
+
+#: ../gramps/plugins/tool/check.py:2910
+#, fuzzy, python-brace-format
+msgid "{quantity} person was referenced but not found\n"
+msgid_plural "{quantity} persons were referenced, but not found\n"
+msgstr[0] "Имаше отпратки към %(quantity)d място, но то не бе намерено\n"
+msgstr[1] "Имаше отпратки към %(quantity)d места, но те не бяха намерени\n"
+
+#: ../gramps/plugins/tool/check.py:2920
+#, fuzzy, python-brace-format
+msgid "{quantity} family was referenced but not found\n"
+msgid_plural "{quantity} families were referenced, but not found\n"
+msgstr[0] "Имаше отпратка за %d лице, но то не беше открито\n"
+msgstr[1] "Имаше отпратки за %d души, но те не бяха открити\n"
+
+#: ../gramps/plugins/tool/check.py:2930
+#, fuzzy, python-brace-format
+msgid "{quantity} date was corrected\n"
+msgid_plural "{quantity} dates were corrected\n"
+msgstr[0] "%d дата беше коригирана\n"
+msgstr[1] "%d бяха коригирани\n"
+
+#: ../gramps/plugins/tool/check.py:2940
+#, fuzzy, python-brace-format
+msgid "{quantity} repository was referenced but not found\n"
+msgid_plural "{quantity} repositories were referenced, but not found\n"
+msgstr[0] "Има отпратка за %(quantity)d хранилище, но то не беше открито\n"
+msgstr[1] "Има отпратки за %(quantity)d хранилища, но те не бяха открити\n"
+
+#: ../gramps/plugins/tool/check.py:2950 ../gramps/plugins/tool/check.py:3050
+#, fuzzy, python-brace-format
+msgid "{quantity} media object was referenced but not found\n"
+msgid_plural "{quantity} media objects were referenced, but not found\n"
+msgstr[0] "Има отпратка за %(quantity)d медиен обект, но той не беше открит\n"
+msgstr[1] ""
+"Има отпратки за %(quantity)d медиини обекти, но те не бяха открити\n"
+
+#: ../gramps/plugins/tool/check.py:2960
+#, fuzzy, python-brace-format
+msgid "Reference to {quantity} missing media object was kept\n"
+msgid_plural "References to {quantity} missing media objects were kept\n"
+msgstr[0] "Беше запазена отпратка към %(quantity)d липсващ медиен обект\n"
+msgstr[1] "Бяха запазени отпратки към %(quantity)d липсващи медиини обекти\n"
+
+#: ../gramps/plugins/tool/check.py:2970
+#, fuzzy, python-brace-format
+msgid "{quantity} missing media object was replaced\n"
+msgid_plural "{quantity} missing media objects were replaced\n"
+msgstr[0] "Беше заместен %(quantity)d липсващ медиен обект\n"
+msgstr[1] "Бяха заместени %(quantity)d липсващи медиини обекти\n"
+
+#: ../gramps/plugins/tool/check.py:2980
+#, fuzzy, python-brace-format
+msgid "{quantity} missing media object was removed\n"
+msgid_plural "{quantity} missing media objects were removed\n"
+msgstr[0] "Беше изтрит %(quantity)d липсващ медиен обект\n"
+msgstr[1] "Бяха изтрити %(quantity)d липсващи медиини обекти\n"
+
+#: ../gramps/plugins/tool/check.py:2990
+#, fuzzy, python-brace-format
+msgid "{quantity} event was referenced but not found\n"
+msgid_plural "{quantity} events were referenced, but not found\n"
+msgstr[0] "Имаше отпратки към %(quantity)d място, но то не бе намерено\n"
+msgstr[1] "Имаше отпратки към %(quantity)d места, но те не бяха намерени\n"
+
+#: ../gramps/plugins/tool/check.py:3000
+#, fuzzy, python-brace-format
+msgid "{quantity} invalid birth event name was fixed\n"
+msgid_plural "{quantity} invalid birth event names were fixed\n"
+msgstr[0] "Беше оправено %(quantity)d невалидно име за раждане\n"
+msgstr[1] "Бяха оправени %(quantity)d невалидни имена за раждания\n"
+
+#: ../gramps/plugins/tool/check.py:3010
+#, fuzzy, python-brace-format
+msgid "{quantity} invalid death event name was fixed\n"
+msgid_plural "{quantity} invalid death event names were fixed\n"
+msgstr[0] "Беше оправено %(quantity)d невалидно име за смърт\n"
+msgstr[1] "Бяха оправени %(quantity)d невалидни имена за смърт\n"
+
+#: ../gramps/plugins/tool/check.py:3020
+#, fuzzy, python-brace-format
+msgid "{quantity} place was referenced but not found\n"
+msgid_plural "{quantity} places were referenced, but not found\n"
+msgstr[0] "Имаше отпратки към %(quantity)d място, но то не бе намерено\n"
+msgstr[1] "Имаше отпратки към %(quantity)d места, но те не бяха намерени\n"
+
+#: ../gramps/plugins/tool/check.py:3030
+#, fuzzy, python-brace-format
+msgid "{quantity} citation was referenced but not found\n"
+msgid_plural "{quantity} citations were referenced, but not found\n"
+msgstr[0] "Имаше отпратки към %(quantity)d място, но то не бе намерено\n"
+msgstr[1] "Имаше отпратки към %(quantity)d места, но те не бяха намерени\n"
+
+#: ../gramps/plugins/tool/check.py:3040
+#, fuzzy, python-brace-format
+msgid "{quantity} source was referenced but not found\n"
+msgid_plural "{quantity} sources were referenced, but not found\n"
+msgstr[0] "Имаше отпратка към %(quantity)d източник, но той не беше намерен\n"
+msgstr[1] "Имаше отпратки към %(quantity)d източници, но те не бяха намерени\n"
+
+#: ../gramps/plugins/tool/check.py:3060
+#, fuzzy, python-brace-format
+msgid "{quantity} note object was referenced but not found\n"
+msgid_plural "{quantity} note objects were referenced, but not found\n"
+msgstr[0] "Имаше отпратка към %(quantity)d бележка, но тя не беше намерена\n"
+msgstr[1] "Имаше отпратка към %(quantity)d бележки, но те не бяха намерени\n"
+
+#: ../gramps/plugins/tool/check.py:3070 ../gramps/plugins/tool/check.py:3080
+#, fuzzy, python-brace-format
+msgid "{quantity} tag object was referenced but not found\n"
+msgid_plural "{quantity} tag objects were referenced, but not found\n"
+msgstr[0] "Имаше отпратка към %(quantity)d бележка, но тя не беше намерена\n"
+msgstr[1] "Имаше отпратка към %(quantity)d бележки, но те не бяха намерени\n"
+
+#: ../gramps/plugins/tool/check.py:3090
+#, fuzzy, python-brace-format
+msgid "{quantity} invalid name format reference was removed\n"
+msgid_plural "{quantity} invalid name format references were removed\n"
+msgstr[0] "Беше премахната %(quantity)d отпратка за невалидно име\n"
+msgstr[1] "Бяха премахнати %(quantity)d отпратки за невалидно име\n"
+
+#: ../gramps/plugins/tool/check.py:3100
+#, fuzzy, python-brace-format
+msgid "{quantity} invalid source citation was fixed\n"
+msgid_plural "{quantity} invalid source citations were fixed\n"
+msgstr[0] "Беше оправено %(quantity)d невалидно име за раждане\n"
+msgstr[1] "Бяха оправени %(quantity)d невалидни имена за раждания\n"
+
+#: ../gramps/plugins/tool/check.py:3110
+#, fuzzy, python-brace-format
+msgid "{quantity} Duplicated Gramps ID fixed\n"
+msgid_plural "{quantity} Duplicated Gramps IDs fixed\n"
+msgstr[0] "Беше оправено %(quantity)d невалидно име за смърт\n"
+msgstr[1] "Бяха оправени %(quantity)d невалидни имена за смърт\n"
+
+#: ../gramps/plugins/tool/check.py:3119
+#, python-format
+msgid ""
+"%(empty_obj)d empty objects removed:\n"
+"   %(person)d person objects\n"
+"   %(family)d family objects\n"
+"   %(event)d event objects\n"
+"   %(source)d source objects\n"
+"   %(media)d media objects\n"
+"   %(place)d place objects\n"
+"   %(repo)d repository objects\n"
+"   %(note)d note objects\n"
+msgstr ""
+"%(empty_obj)d премахнати празни обекта:\n"
+"   %(person)d лица\n"
+"   %(family)d семейства\n"
+"   %(event)d събития\n"
+"   %(source)d източници\n"
+"   %(media)d медия\n"
+"   %(place)d места\n"
+"   %(repo)d хранилища\n"
+"   %(note)d бележки\n"
+
+#: ../gramps/plugins/tool/check.py:3144
+#, python-format
+msgid "%d bad backlinks were fixed;\n"
+msgstr ""
+
 #: ../gramps/plugins/tool/check.py:3145
 #: ../gramps/plugins/tool/rebuildrefmap.py:90
 #: ../gramps/plugins/tool/rebuildrefmap.py:94
 msgid "All reference maps have been rebuilt."
 msgstr "Всички карти на отпратките бяха възстановени."
+
+#: ../gramps/plugins/tool/check.py:3150
+#, python-format
+msgid "%d bad Note Links were fixed;\n"
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:3155
+#, python-format
+msgid ""
+"%(names)d duplicate event role names coalesced. %(refs)d references updated\n"
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:3191
+msgid "Integrity Check Results"
+msgstr "Резултати от проверката на целостта"
+
+#: ../gramps/plugins/tool/check.py:3198
+msgid "Check and Repair"
+msgstr "Проверка и Поправка"
 
 #: ../gramps/plugins/tool/finddupes.py:66
 #, fuzzy

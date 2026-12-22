@@ -34,6 +34,7 @@ SOURCES = (
     "gramps/gen/filters/",
     "gramps/gen/proxy/",
     "gramps/gen/merge/",
+    "gramps/plugins/tool/check.py",
     "gramps/plugins/tool/finddupes.py",
     "gramps/plugins/tool/mergecitations.py",
     "gramps/plugins/tool/rebuildrefmap.py",

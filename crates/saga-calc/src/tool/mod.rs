@@ -2,6 +2,7 @@
 //!
 //! Gramps runs a tool through its plugin framework (`gramps/gui/plug/tool.py`), with a window in the GUI or printing to the terminal from the command line. Here a tool is a function or a struct that takes the database and the tool's options and returns what Gramps shows: for the command line tools, the lines Gramps prints.
 
+pub mod check;
 pub mod finddupes;
 pub mod findloop;
 pub mod mergecitations;
@@ -26,6 +27,8 @@ pub enum ToolError {
     Place(crate::display_place::PlaceDisplayError),
     Filter(crate::filters::Error),
     Display(crate::utils_db::DisplayError),
+    /// A media path that cannot be expanded (`expand_path`).
+    File(String),
 }
 
 impl std::fmt::Display for ToolError {
@@ -37,6 +40,7 @@ impl std::fmt::Display for ToolError {
             ToolError::Place(err) => write!(f, "{err}"),
             ToolError::Filter(err) => write!(f, "{err}"),
             ToolError::Display(err) => write!(f, "{err}"),
+            ToolError::File(err) => write!(f, "{err}"),
         }
     }
 }
