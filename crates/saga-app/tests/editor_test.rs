@@ -225,6 +225,79 @@ fn person_editor(workspace: &Entity<Workspace>, cx: &VisualTestContext) -> Entit
     })
 }
 
+/// A new person's birth and death blocks: the date, a place of the tree chosen from the search, or a new place by its name; the save makes the events and the birth and death references.
+#[gpui::test]
+async fn new_person_birth_and_death(cx: &mut TestAppContext) {
+    use saga_app::person_editor::{BIRTH, DEATH, VitalPlace};
+    use saga_model::datebase::DateBase;
+    use saga_model::placebase::PlaceBase;
+    let (workspace, mut cx, _dir, _home) = open(cx, "editor-person-vitals").await;
+    let places = workspace.read_with(&cx, |ws, _| ws.tree().unwrap().db.get_number_of_places());
+    workspace.update_in(&mut cx, |ws, window, cx| ws.edit_person(None, window, cx));
+    let editor = person_editor(&workspace, &cx);
+    assert_eq!(editor.read_with(&cx, |e, _| e.vitals().len()), 2);
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("person-birth").is_some());
+    assert!(cx.debug_bounds("person-death").is_some());
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_field("given", "Lewis", window, cx);
+        e.set_field("surname", "Testman", window, cx);
+        e.set_gender(Person::MALE, cx);
+        e.set_vital_date(BIRTH, "about 1850", window, cx);
+        e.set_vital_query(BIRTH, "Gainesville", window, cx);
+        e.set_vital_date(DEATH, "12 March 1921", window, cx);
+        e.set_vital_query(DEATH, "Nowhere Synthetic", window, cx);
+    });
+    cx.run_until_parked();
+    // The search offers the tree's places, and a new place by the typed name.
+    let first = cx
+        .debug_bounds("birth-place-0")
+        .expect("a place of the tree");
+    cx.simulate_click(first.center(), gpui::Modifiers::none());
+    let new = cx.debug_bounds("death-place-new").expect("a new place");
+    cx.simulate_click(new.center(), gpui::Modifiers::none());
+    let chosen = editor.read_with(&cx, |e, _| {
+        (
+            e.vitals()[BIRTH].place.clone(),
+            e.vitals()[DEATH].place.clone(),
+        )
+    });
+    assert!(matches!(&chosen.0, Some(VitalPlace::Tree(_, title)) if title.contains("Gainesville")));
+    assert_eq!(
+        chosen.1,
+        Some(VitalPlace::New("Nowhere Synthetic".to_owned()))
+    );
+    editor.update(&mut cx, |_, cx| {
+        cx.emit(EditorEvent::Save { another: false })
+    });
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert!(ws.editor().is_none());
+        let db = &ws.tree().unwrap().db;
+        let person = db.get_person_from_handle(ws.selected().unwrap()).unwrap();
+        let birth = db
+            .get_event_from_handle(person.get_birth_ref().unwrap().r#ref.as_ref().unwrap())
+            .unwrap();
+        assert_eq!(birth.get_date_object().get_year(), 1850);
+        assert!(!birth.get_place_handle().is_empty());
+        let death = db
+            .get_event_from_handle(person.get_death_ref().unwrap().r#ref.as_ref().unwrap())
+            .unwrap();
+        assert_eq!(death.get_date_object().get_year(), 1921);
+        let place = db.get_place_from_handle(death.get_place_handle()).unwrap();
+        assert_eq!(place.get_name().get_value(), "Nowhere Synthetic");
+        assert_eq!(db.get_number_of_places(), places + 1);
+    });
+
+    // A person of the tree has no blocks: its events are edited in the event editor.
+    let lewis = workspace.read_with(&cx, |ws, _| ws.selected().unwrap().to_owned());
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_person(Some(lewis.clone()), window, cx)
+    });
+    let editor = person_editor(&workspace, &cx);
+    assert!(editor.read_with(&cx, |e, _| e.vitals().is_empty()));
+}
+
 /// A new person: the given name guesses the gender; an unknown gender asks Gramps' `GenderDialog`; an empty person is refused; the new note is saved and linked.
 #[gpui::test]
 async fn new_person(cx: &mut TestAppContext) {
@@ -756,4 +829,108 @@ async fn delete_and_reorder(cx: &mut TestAppContext) {
                 .starts_with("Undo Reorder Relationships: ")
         );
     });
+}
+
+/// The kinds of the date field: each gives its modifier and quality, and a date gives its kind back; "Or" and "Between" are both a range.
+#[test]
+fn date_field_kinds() {
+    use saga_app::date_input::{Fields, Kind};
+    use saga_date::date::{Calendar, Date, Dmy};
+    let mut fields = Fields::of(&Date::new());
+    assert!(fields.is_empty());
+    assert!(fields.build().unwrap().is_empty());
+    fields.start = Dmy::new(28, 1, 1755, false);
+    for kind in Kind::OFFERED {
+        let mut f = fields.with_kind(kind);
+        f.stop = Dmy::new(0, 0, 1760, false);
+        let date = f.build().unwrap();
+        assert_eq!(date.get_modifier(), kind.modifier(), "{kind:?}");
+        assert_eq!(date.get_quality(), kind.quality(), "{kind:?}");
+        let back = if kind == Kind::Or {
+            Kind::Between
+        } else {
+            kind
+        };
+        assert_eq!(Kind::of(&date), back);
+        assert_eq!(date.is_compound(), kind.compound());
+    }
+    // A date that does not exist is refused.
+    fields.start = Dmy::new(31, 2, 1755, false);
+    assert!(fields.build().is_err());
+    // The calendar converts the date: 22 September 1792 is 1 vendémiaire of year 1.
+    fields.start = Dmy::new(22, 9, 1792, false);
+    let french = fields.with_calendar(Calendar::French);
+    assert_eq!(french.calendar, Calendar::French);
+    assert_eq!(french.start, Dmy::new(1, 1, 1, false));
+    assert_eq!(
+        french.with_calendar(Calendar::Gregorian).start,
+        fields.start
+    );
+    assert_eq!(
+        saga_app::date_input::month_names(Calendar::French).len(),
+        14
+    );
+}
+
+/// The date field of the event editor: the kind menu gives a range with its second date, the month menu chooses the month, the preview shows the date.
+#[gpui::test]
+async fn date_field_menus(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, home) = open(cx, "editor-date-field").await;
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_event(EventTarget::Person(home.clone()), None, window, cx)
+    });
+    cx.run_until_parked();
+    let editor = event_editor(&workspace, &cx);
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let point = cx
+            .debug_bounds(id)
+            .unwrap_or_else(|| panic!("{id}"))
+            .center();
+        cx.simulate_click(point, gpui::Modifiers::none());
+        cx.run_until_parked();
+    };
+    editor.update_in(&mut cx, |e, window, cx| e.set_date_text("1755", window, cx));
+    cx.run_until_parked();
+    click(&mut cx, "date-kind");
+    click(&mut cx, "date-kind-6");
+    assert!(cx.debug_bounds("date-stop-month").is_some());
+    click(&mut cx, "date-start-month");
+    click(&mut cx, "date-start-month-3");
+    let date = editor.read_with(&cx, |e, cx| e.date.read(cx).date(cx));
+    assert_eq!(date.get_modifier(), Modifier::Range);
+    assert_eq!(date.get_month(), 3);
+    assert_eq!(date.get_year(), 1755);
+    assert!(cx.debug_bounds("date-preview").is_some());
+}
+
+/// The preview of the date field and the sheet's civil status: the date in words, and for another calendar its Gregorian date.
+#[test]
+fn date_field_preview() {
+    use saga_app::date_input::{Fields, preview};
+    use saga_date::date::{Calendar, Date, Dmy};
+    saga_app::i18n::init_language("en_US");
+    let mut fields = Fields::of(&Date::new());
+    fields.calendar = Calendar::French;
+    fields.start = Dmy::new(19, 3, 13, false);
+    let text = preview(&fields.build().unwrap());
+    assert!(text.starts_with("19 Frimaire year 13"), "{text}");
+    assert!(
+        text.ends_with("10 December 1804 in the Gregorian calendar"),
+        "{text}"
+    );
+    fields.calendar = Calendar::Gregorian;
+    fields.start = Dmy::new(0, 0, 1850, false);
+    assert_eq!(
+        saga_app::date_input::gregorian(&fields.build().unwrap()),
+        None
+    );
+    assert_eq!(
+        preview(
+            &fields
+                .with_kind(saga_app::date_input::Kind::About)
+                .build()
+                .unwrap()
+        ),
+        "about 1850"
+    );
 }

@@ -8,6 +8,7 @@ pub mod about;
 pub mod app;
 pub mod assets;
 pub mod callman;
+pub mod date_input;
 pub mod datefield;
 pub mod document;
 pub mod document_view;
@@ -56,6 +57,7 @@ pub mod theme;
 pub mod thumbnails;
 pub mod tools;
 pub mod tools_view;
+pub mod tree_settings;
 pub mod tree_view;
 pub mod welcome;
 

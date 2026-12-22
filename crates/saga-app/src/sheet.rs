@@ -41,6 +41,10 @@ pub struct EventLine {
     pub handle: Handle,
     pub type_name: String,
     pub date: String,
+    /// The date in words, for the civil status (`crate::date_input::written`); empty without a date.
+    pub date_words: String,
+    /// For a date in another calendar than the Gregorian one: that calendar, and the Gregorian date it is, in words.
+    pub gregorian: Option<(String, String)>,
     pub sort_value: i64,
     pub place: String,
     pub description: String,
@@ -316,6 +320,12 @@ pub(crate) fn event_line(
         handle,
         type_name: event.get_type().to_string(),
         date: get_date(event),
+        date_words: if event.get_date_object().is_empty() {
+            String::new()
+        } else {
+            crate::date_input::written(event.get_date_object())
+        },
+        gregorian: crate::date_input::gregorian(event.get_date_object()),
         sort_value: event.get_date_object().get_sort_value(),
         place: place_of(db, event),
         description: event.get_description().to_owned(),

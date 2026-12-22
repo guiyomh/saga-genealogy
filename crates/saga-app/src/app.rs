@@ -13,7 +13,7 @@ use gpui::{
 };
 use gpui_component::Root;
 
-use crate::i18n::{gramps, tr};
+use crate::i18n::tr;
 use crate::session::{self, OpenError, PreparedTree};
 use crate::shell::{Workspace, menu_label};
 use crate::splash::{self, Splash};
@@ -294,6 +294,7 @@ enum Startup {
 
 /// Show the splash screen, then the main window.
 fn start(argument: Option<PathBuf>, cx: &mut App) {
+    crate::tree_settings::use_file();
     let shown = Instant::now();
     let splash = splash::open(cx);
     cx.activate(true);
@@ -413,7 +414,7 @@ pub fn error_dialog(window: &mut gpui::Window, error: &OpenError, cx: &mut App) 
         PromptLevel::Critical,
         &error.title(),
         Some(&error.message()),
-        &[gramps("Close").as_str()],
+        &[tr("Close").as_str()],
         cx,
     ));
 }

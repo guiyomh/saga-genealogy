@@ -21,17 +21,45 @@ pub const INK: u32 = 0x1d2521;
 pub const MUTED: u32 = 0x6b7570;
 /// Lines and borders.
 pub const LINE: u32 = 0xdfe3de;
-/// Men, in lists and trees.
-pub const MALE: u32 = 0x3b6ea8;
-/// Women.
-pub const FEMALE: u32 = 0xa8456b;
+/// Men, in lists and trees: slate, rather than Gramps' blue.
+pub const MALE: u32 = 0x56627a;
+/// Women: terracotta, rather than Gramps' pink.
+pub const FEMALE: u32 = 0xb26b45;
+/// Another gender: plum.
+pub const OTHER: u32 = 0x7b6896;
 
 /// The colour of a person's gender mark.
 pub fn gender_color(gender: i64) -> u32 {
     match gender {
         1 => MALE,
         0 => FEMALE,
+        3 => OTHER,
         _ => MUTED,
+    }
+}
+
+/// The fill and border of a person's box in the tree, Saga's palette in place of Gramps' `colors.*` preferences (see `port/notes.md`, M7): a light tint of the gender's colour, with that colour as border while the person is alive and a dark one after.
+pub fn tree_box(alive: bool, gender: i64) -> (u32, u32) {
+    let fill = match gender {
+        1 => 0xe2e6ee,
+        0 => 0xf5e6da,
+        3 => 0xebe5f1,
+        _ => 0xe9ebe6,
+    };
+    let border = if alive {
+        gender_color(gender)
+    } else {
+        0x3a423e
+    };
+    (fill, border)
+}
+
+/// The icon of a gender, for men and women.
+pub fn gender_icon(gender: i64) -> Option<&'static str> {
+    match gender {
+        1 => Some("male"),
+        0 => Some("female"),
+        _ => None,
     }
 }
 

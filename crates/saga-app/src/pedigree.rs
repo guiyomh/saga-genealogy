@@ -4,17 +4,44 @@
 
 use saga_calc::ReadDb;
 use saga_calc::alive::probably_alive;
-use saga_calc::utils_db::find_children;
+use saga_calc::utils_db::{find_children, get_marriage_or_fallback};
 use saga_model::childreftype::ChildRefType;
+use saga_model::datebase::get_date;
 use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
 
-use crate::graph_colors::{color_graph_box, hex};
 use crate::sheet::{self, PersonCard, Sourcing};
 
 /// The fewest and most generations the tree shows.
 pub const MIN_GENERATIONS: usize = 2;
 pub const MAX_GENERATIONS: usize = 8;
+
+/// Who a person already has, for the tree's menu: it offers to add a father or a mother only when the person has none, and a sibling only when they have a parent family (a Saga addition).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Kin {
+    pub father: bool,
+    pub mother: bool,
+    /// Whether the person is a child of a family.
+    pub parents: bool,
+}
+
+impl Kin {
+    /// What `person`'s main parent family holds (`get_main_parents_family_handle`, the family the menu's "Add the father" opens).
+    pub fn of(db: &dyn ReadDb, person: &Person) -> Kin {
+        let family = person
+            .get_main_parents_family_handle()
+            .and_then(|h| db.get_family_from_handle(h).ok());
+        Kin {
+            father: family
+                .as_ref()
+                .is_some_and(|f| f.get_father_handle().is_some()),
+            mother: family
+                .as_ref()
+                .is_some_and(|f| f.get_mother_handle().is_some()),
+            parents: family.is_some(),
+        }
+    }
+}
 
 /// A person's box in the tree.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,12 +50,58 @@ pub struct PedigreeBox {
     pub alive: bool,
     /// Whether the line to the child is a birth relationship (`ChildRefType.BIRTH`); Gramps' `val`, false for the person.
     pub birth: bool,
-    /// The box's fill and border colours (`color_graph_box`).
+    /// The box's fill and border colours: Saga's palette (`crate::theme::tree_box`) in place of `color_graph_box`.
     pub fill: u32,
     pub border: u32,
     pub sourcing: Sourcing,
     /// Whether the person has a father or a mother in their first parent family: the view marks it on the last generation, whose parents are not drawn (a Saga addition).
     pub has_parents: bool,
+    pub kin: Kin,
+    /// The first media of the person when it is an image: the box's picture, with "Show images".
+    pub photo: Option<sheet::MediaLine>,
+    /// The colour of the person's first coloured tag, with "Show tags".
+    pub tag_color: Option<u32>,
+    /// The date of the marriage of the person's parents (or of the event standing for it), which the tree writes between them with "Show marriage data".
+    pub parents_marriage: Option<String>,
+}
+
+/// A spouse of the person, with the date of their marriage, for the extended style.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpouseLine {
+    pub card: PersonCard,
+    pub marriage: Option<String>,
+}
+
+/// The colour of a person's first tag that has one: Gramps writes tag colours as `#RRRRGGGGBBBB` or `#RRGGBB`.
+pub fn tag_color(db: &dyn ReadDb, person: &Person) -> Option<u32> {
+    person
+        .tag_list
+        .iter()
+        .filter_map(|h| db.get_tag_from_handle(h).ok())
+        .find_map(|tag| parse_color(tag.get_color()))
+}
+
+/// A colour of `#RRGGBB` or `#RRRRGGGGBBBB`.
+pub fn parse_color(text: &str) -> Option<u32> {
+    let digits = text.trim().trim_start_matches('#');
+    let channel = |i: usize, width: usize| {
+        u32::from_str_radix(digits.get(i * width..i * width + 2)?, 16).ok()
+    };
+    let width = match digits.len() {
+        6 => 2,
+        12 => 4,
+        _ => return None,
+    };
+    Some((channel(0, width)? << 16) | (channel(1, width)? << 8) | channel(2, width)?)
+}
+
+/// The date of a family's marriage, or of the event standing for it.
+fn marriage_date(db: &dyn ReadDb, family: &saga_model::family::Family) -> Option<String> {
+    get_marriage_or_fallback(db, family, None)
+        .ok()
+        .flatten()
+        .map(|found| get_date(&found.event))
+        .filter(|d| !d.is_empty())
 }
 
 /// The ancestor tree of a person.
@@ -42,6 +115,11 @@ pub struct Pedigree {
     pub children: Vec<PersonCard>,
     /// For each child, whether they have children of their own (a Saga addition, marked by the view).
     pub child_has_children: Vec<bool>,
+    pub child_kin: Vec<Kin>,
+    /// The person's brothers and sisters, in the order of their main parent family (the extended style).
+    pub siblings: Vec<PersonCard>,
+    /// The person's spouses, in the order of their families (the extended style).
+    pub spouses: Vec<SpouseLine>,
 }
 
 impl Pedigree {
@@ -55,6 +133,9 @@ impl Pedigree {
             depth: 0,
             children: Vec::new(),
             child_has_children: Vec::new(),
+            child_kin: Vec::new(),
+            siblings: Vec::new(),
+            spouses: Vec::new(),
         };
         tree.find_tree(db, &person, 0, 1, false);
         let children: Vec<Person> = find_children(db, &person)
@@ -66,6 +147,38 @@ impl Pedigree {
         tree.child_has_children = children
             .iter()
             .map(|c| find_children(db, c).is_ok_and(|list| !list.is_empty()))
+            .collect();
+        tree.child_kin = children.iter().map(|c| Kin::of(db, c)).collect();
+        tree.siblings = person
+            .get_main_parents_family_handle()
+            .and_then(|h| db.get_family_from_handle(h).ok())
+            .map(|family| {
+                family
+                    .get_child_ref_list()
+                    .iter()
+                    .filter_map(|c| c.r#ref.as_deref())
+                    .filter(|h| Some(*h) != person.handle.as_deref())
+                    .filter_map(|h| db.get_person_from_handle(h).ok())
+                    .map(|p| sheet::card(db, &p))
+                    .collect()
+            })
+            .unwrap_or_default();
+        tree.spouses = person
+            .get_family_handle_list()
+            .iter()
+            .filter_map(|h| db.get_family_from_handle(h).ok())
+            .filter_map(|family| {
+                let other = if family.get_father_handle() == person.handle.as_ref() {
+                    family.get_mother_handle()
+                } else {
+                    family.get_father_handle()
+                }?;
+                let spouse = db.get_person_from_handle(other).ok()?;
+                Some(SpouseLine {
+                    card: sheet::card(db, &spouse),
+                    marriage: marriage_date(db, &family),
+                })
+            })
             .collect();
         Some(tree)
     }
@@ -87,7 +200,7 @@ impl Pedigree {
         let alive = probably_alive(person, db, None, 0, None, None, None)
             .map(|a| a.alive)
             .unwrap_or(false);
-        let (fill, border) = color_graph_box(alive, Some(person.get_gender()));
+        let (fill, border) = crate::theme::tree_box(alive, person.get_gender());
         let (_, sourcing) = sheet::list_extras(db, person.handle.as_deref().unwrap_or_default());
         let parent_family = person
             .get_parent_family_handle_list()
@@ -100,10 +213,18 @@ impl Pedigree {
             card: sheet::card(db, person),
             alive,
             birth: val,
-            fill: hex(&fill),
-            border: hex(&border),
+            fill,
+            border,
             sourcing,
             has_parents,
+            kin: Kin::of(db, person),
+            photo: person
+                .media_list
+                .first()
+                .and_then(|r| crate::document::media_line(db, r))
+                .filter(crate::document::is_image),
+            tag_color: tag_color(db, person),
+            parents_marriage: parent_family.as_ref().and_then(|f| marriage_date(db, f)),
         });
         let Some(family) = parent_family else {
             return;
@@ -129,6 +250,21 @@ impl Pedigree {
         {
             self.find_tree(db, &mother, 2 * index + 2, depth + 1, mrel);
         }
+    }
+
+    /// Who the person of `handle` already has, when the tree shows them.
+    pub fn kin_of(&self, handle: &str) -> Option<Kin> {
+        self.boxes
+            .iter()
+            .flatten()
+            .find(|b| b.card.handle == handle)
+            .map(|b| b.kin)
+            .or_else(|| {
+                self.children
+                    .iter()
+                    .position(|c| c.handle == handle)
+                    .and_then(|i| self.child_kin.get(i).copied())
+            })
     }
 
     /// The generation of slot `index`, from 0 for the person.

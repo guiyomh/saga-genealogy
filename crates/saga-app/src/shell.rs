@@ -390,7 +390,13 @@ impl Workspace {
             }
         })
         .detach();
-        let tree_view = cx.new(|_| TreeView::new());
+        // The tree view's settings, from its own configuration file (`crate::tree_settings`).
+        let tree_settings = crate::tree_settings::TreeSettings::load();
+        let tree_view = cx.new(|cx| {
+            let mut view = TreeView::new();
+            view.use_settings(tree_settings, cx);
+            view
+        });
         cx.subscribe_in(
             &tree_view,
             window,
@@ -461,7 +467,10 @@ impl Workspace {
             family_handle: None,
             family: None,
             tree_view,
-            generations: 4,
+            generations: tree_settings.size.clamp(
+                crate::pedigree::MIN_GENERATIONS,
+                crate::pedigree::MAX_GENERATIONS,
+            ),
             status: SharedString::default(),
             editors: Vec::new(),
             drafts: HashMap::new(),
@@ -2128,6 +2137,12 @@ impl Workspace {
                 Err(error) => return self.refused(&open, error, window, cx),
             }
         }
+        // The birth and death of a new person.
+        for vital in editor.read(cx).vital_events(cx) {
+            if let Err(error) = edit::save_vital_event(&mut tree.db, &mut person, vital) {
+                return self.refused(&open, error, window, cx);
+            }
+        }
         let result = edit::save_person(&mut tree.db, &mut person);
         if let Err(error @ edit::SaveError::Dialog { .. }) = result {
             return self.refused(&open, error, window, cx);
@@ -2217,8 +2232,15 @@ impl Workspace {
                     .flex_wrap()
                     .gap_3()
                     .child(field(tr("Given name"), &form.given))
-                    .child(field(tr("Surname"), &form.surname))
-                    .child(field(crate::i18n::gramps("Date"), &form.date)),
+                    .child(field(tr("Surname"), &form.surname)),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(label(crate::i18n::gramps("Date")))
+                    .child(form.date.clone()),
             )
             .child(
                 div()
@@ -2245,6 +2267,45 @@ impl Workspace {
             )
             .into_any_element();
         Some((form.index, element))
+    }
+
+    /// "+ Document" of the sheet: the platform's file dialog, then the files in the person's gallery.
+    pub fn add_person_media(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let paths = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: true,
+            prompt: Some(SharedString::from(tr("Add"))),
+        });
+        let person = person.to_owned();
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(Ok(Some(paths))) = paths.await {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    this.add_person_files(&person, &paths, window, cx)
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// Add files to a person's gallery, in one undoable transaction, then show the person again.
+    pub fn add_person_files(
+        &mut self,
+        person: &str,
+        files: &[PathBuf],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let result = crate::media_list::add_person_files(&mut tree.db, person, files);
+        if self.saved(result, window, cx) {
+            self.show(person, cx);
+        }
     }
 
     /// Open the sheet's name form on a name of the selected person (by index, the primary name first), or on a new one.
@@ -2452,6 +2513,22 @@ impl Workspace {
         }
     }
 
+    /// Add a brother or sister to a person (the tree's menu): a new child of the person's main parent family, as the relationship view's "Add a new child to the family" of the parents does (`RelationshipView.add_child_to_fam`).
+    pub fn add_sibling(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(family) = self
+            .tree
+            .as_ref()
+            .and_then(|t| t.db.get_person_from_handle(person).ok())
+            .and_then(|p| p.get_main_parents_family_handle().cloned())
+        else {
+            return;
+        };
+        self.edit_family(Some(family), window, cx);
+        if let Some(OpenEditor::Family(editor)) = self.editor().cloned() {
+            self.new_family_member(&editor, Slot::Child, window, cx);
+        }
+    }
+
     /// Add a child to a person (the tree's menu): the family editor on the person's first family, or on a new one with the person as parent, with the person editor over it for the new child.
     pub fn add_child(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
         let first = self
@@ -2588,7 +2665,7 @@ impl Workspace {
                         PromptLevel::Warning,
                         &warning.title,
                         Some(&warning.text),
-                        &[gramps("Close").as_str()],
+                        &[tr("Close").as_str()],
                         cx,
                     ));
                 }
@@ -2711,7 +2788,7 @@ impl Workspace {
                             PromptLevel::Critical,
                             &title,
                             Some(&text),
-                            &[gramps("Close").as_str()],
+                            &[tr("Close").as_str()],
                             cx,
                         ));
                     }
@@ -3044,7 +3121,7 @@ impl Workspace {
                         PromptLevel::Warning,
                         &warning.title,
                         Some(&warning.text),
-                        &[gramps("Close").as_str()],
+                        &[tr("Close").as_str()],
                         cx,
                     ));
                 }
@@ -3270,6 +3347,21 @@ impl Workspace {
         let mut lines: Vec<sheet::MediaLine> = Vec::new();
         lines.extend(self.sheet.iter().flat_map(|s| s.media.iter().cloned()));
         lines.extend(self.family.iter().flat_map(|f| f.media.iter().cloned()));
+        // The pictures of the tree's boxes, with "Show images".
+        if self.section == Section::Tree {
+            let view = self.tree_view.read(cx);
+            if view.settings().show_images
+                && let Some(pedigree) = view.pedigree()
+            {
+                lines.extend(
+                    pedigree
+                        .boxes
+                        .iter()
+                        .flatten()
+                        .filter_map(|b| b.photo.clone()),
+                );
+            }
+        }
         let paths = MediaPaths::of(&tree.db);
         let thumbs = self.thumbs.clone();
         lines
@@ -3447,12 +3539,25 @@ impl Workspace {
             }
             TreeEvent::Generations(generations) => {
                 self.generations = *generations;
+                // Gramps' "Tree size", kept in the view's file.
+                let settings = crate::tree_settings::TreeSettings {
+                    size: *generations,
+                    ..self.tree_view.read(cx).settings()
+                };
+                settings.save();
+                self.tree_view
+                    .update(cx, |view, cx| view.use_settings(settings, cx));
                 self.refresh_section(cx);
+            }
+            TreeEvent::Settings(settings) => {
+                settings.save();
+                self.make_thumbnails(cx);
             }
             TreeEvent::Edit(handle, edit) => match edit {
                 TreeEdit::Person => self.edit_person(Some(handle.clone()), window, cx),
                 TreeEdit::Father => self.add_parent(handle, Slot::Father, window, cx),
                 TreeEdit::Mother => self.add_parent(handle, Slot::Mother, window, cx),
+                TreeEdit::Sibling => self.add_sibling(handle, window, cx),
                 TreeEdit::Spouse => {
                     self.add_spouse(handle, window, cx);
                 }
@@ -3706,7 +3811,7 @@ impl Workspace {
                     PromptLevel::Critical,
                     &title,
                     Some(&text),
-                    &[gramps("Close").as_str()],
+                    &[tr("Close").as_str()],
                     cx,
                 ));
                 false
@@ -3724,7 +3829,7 @@ impl Workspace {
             PromptLevel::Critical,
             &tr("The change could not be saved"),
             Some(&error.to_string()),
-            &[gramps("Close").as_str()],
+            &[tr("Close").as_str()],
             cx,
         ));
     }
@@ -3882,8 +3987,12 @@ impl Workspace {
             .or_else(|| tree.db.get_default_handle().filter(|h| !h.is_empty()))
             .or_else(|| tree.people.first().map(|row| row.row.handle.clone()));
         let writable = !tree.readonly;
-        self.tree_view
-            .update(cx, |view, _| view.set_writable(writable));
+        let photos = MediaPaths::of(&tree.db);
+        let thumbs = self.thumbs.clone();
+        self.tree_view.update(cx, |view, _| {
+            view.set_writable(writable);
+            view.set_photo_source(photos, thumbs);
+        });
         self.editors.clear();
         self.drafts.clear();
         self.tree = Some(tree);
@@ -4614,6 +4723,13 @@ impl Workspace {
                                 this.merge_with(PickerKind::Person, &person, window, cx)
                             }))
                         };
+                        let add_media = || -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.sheet_add_open = false;
+                                this.add_person_media(&person, window, cx)
+                            }))
+                        };
                         let set_home = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
@@ -4645,6 +4761,7 @@ impl Workspace {
                             family: &edit_family,
                             merge: &merge_person,
                             set_home: &set_home,
+                            add_media: &add_media,
                             name: &name,
                             add_open: self.sheet_add_open,
                             toggle_add: &toggle_add,

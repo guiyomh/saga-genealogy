@@ -124,6 +124,37 @@ pub fn add_files(db: &mut DbGeneric, files: &[PathBuf]) -> Saved {
     Ok(Some(msg))
 }
 
+/// Add files to a person's gallery: one media object per file, as `AddMedia` makes it, and a reference to each on the person (the person editor's gallery tab, `GalleryTab.add_button_clicked` of gramps/gui/editors/displaytabs/gallerytab.py), all in one transaction, "Add Media Object (title)" for one file.
+pub fn add_person_files(db: &mut DbGeneric, person: &str, files: &[PathBuf]) -> Saved {
+    use saga_model::mediabase::MediaBase;
+    let paths = MediaPaths::of(db);
+    let mut media: Vec<Media> = files
+        .iter()
+        .filter_map(|f| media_for_file(&paths, f))
+        .collect();
+    if media.is_empty() {
+        return Ok(None);
+    }
+    let Ok(mut owner) = db.get_person_from_handle(person) else {
+        return Ok(None);
+    };
+    let msg = if media.len() == 1 {
+        tr("Add Media Object (%s)").replace("%s", &media[0].desc)
+    } else {
+        tr("Add %d media objects").replace("%d", &media.len().to_string())
+    };
+    let mut trans = db.transaction_begin(&msg, false);
+    for m in &mut media {
+        db.add_media(m, &mut trans, true)?;
+        let mut media_ref = saga_model::mediaref::MediaRef::new();
+        media_ref.r#ref = m.handle.clone();
+        owner.add_media_reference(media_ref);
+    }
+    db.commit_person(&mut owner, &mut trans, None);
+    db.transaction_commit(&mut trans)?;
+    Ok(Some(msg))
+}
+
 impl ListModel for MediaList {
     fn title(&self) -> String {
         gramps("Media")
@@ -159,7 +190,7 @@ impl ListModel for MediaList {
             Column::new(gramps("Date"), Some(150.)),
             Column::hidden(gramps("Private"), Some(40.)),
             Column::hidden(gramps("Tags"), Some(100.)),
-            Column::hidden(gramps("Last Changed"), Some(150.)),
+            Column::hidden(tr("Last Changed"), Some(150.)),
         ]
     }
 
@@ -188,7 +219,9 @@ impl ListModel for MediaList {
                 let url = media.path.starts_with("http://") || media.path.starts_with("https://");
                 let found = url || full.as_deref().is_some_and(|f| Path::new(f).is_file());
                 let attached = !db.find_backlink_handles(&handle, None).is_empty();
-                let image = media.mime.starts_with("image");
+                // A URL of type "unknown" or `REMOTE_MIME` is shown as an image (`remote_media::wants_image`): the "Images" filter takes it too.
+                let image = media.mime.starts_with("image")
+                    || remote_media::wants_image(&media.path, &media.mime);
                 self.unattached += usize::from(!attached);
                 self.not_found += usize::from(!found);
                 let mut thumb = None;

@@ -33,6 +33,9 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "source",
     "edit",
     "chevron-down",
+    "marriage",
+    "male",
+    "female",
 ];
 
 /// The asset source of the application.
@@ -70,5 +73,23 @@ mod tests {
             assert!(Assets.load(&icon(name)).unwrap().is_some());
         }
         assert_eq!(Assets.list("icons/sections/").unwrap().len(), ASSETS.len());
+    }
+
+    /// Every icon the code names with a literal (`crate::assets::icon` of a name) is built in: an icon missing from the list draws nothing.
+    #[test]
+    fn every_named_icon_is_built_in() {
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut missing = Vec::new();
+        for entry in std::fs::read_dir(src).unwrap() {
+            let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+            for (start, _) in text.match_indices("assets::icon(\"") {
+                let rest = &text[start + 14..];
+                let name = &rest[..rest.find('"').unwrap()];
+                if Assets.load(&icon(name)).unwrap().is_none() {
+                    missing.push(name.to_owned());
+                }
+            }
+        }
+        assert!(missing.is_empty(), "icons not built in: {missing:?}");
     }
 }

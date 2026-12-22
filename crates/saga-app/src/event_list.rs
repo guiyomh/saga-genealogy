@@ -237,7 +237,7 @@ impl ListModel for EventList {
             Column::new(gramps("ID"), Some(75.)),
             Column::hidden(gramps("Private"), Some(40.)),
             Column::hidden(gramps("Tags"), Some(100.)),
-            Column::hidden(gramps("Last Changed"), Some(150.)),
+            Column::hidden(tr("Last Changed"), Some(150.)),
         ]
     }
 

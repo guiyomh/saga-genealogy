@@ -171,7 +171,7 @@ async fn family_and_tree_views(cx: &mut TestAppContext) {
     let tree_view = workspace.read_with(&cx, |ws, _| ws.tree_view().clone());
     let father = tree_view.read_with(&cx, |view, _| {
         let pedigree = view.pedigree().unwrap();
-        assert_eq!(pedigree.generations, 4);
+        assert_eq!(pedigree.generations, 5, "Gramps' default tree size");
         assert_eq!(pedigree.boxes[0].as_ref().unwrap().card.handle, home);
         pedigree.boxes[1].as_ref().unwrap().card.clone()
     });

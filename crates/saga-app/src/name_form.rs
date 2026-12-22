@@ -1,6 +1,6 @@
 //! The name form of the sheet (D1): a name of the person edited in place — its type, given name, surname and date — as Gramps' `EditName` (gramps/gui/editors/editname.py) edits them on its main page; a new name is added to the alternate names, as `NameEmbedList.add_button_clicked` (gramps/gui/editors/displaytabs/nameembedlist.py) does. The other fields of the name (prefix, call name, nickname, title, suffix, the other surnames, citations and notes) are kept as they are.
 
-use gpui::{App, Context, Entity, Window};
+use gpui::{App, AppContext, Context, Entity, Window};
 use gpui_component::input::InputState;
 use saga_model::grampstype::GrampsType;
 use saga_model::name::Name;
@@ -23,7 +23,7 @@ pub struct NameForm {
     pub custom: Entity<InputState>,
     pub given: Entity<InputState>,
     pub surname: Entity<InputState>,
-    pub date: Entity<InputState>,
+    pub date: Entity<crate::date_input::DateInput>,
 }
 
 /// The name at `index` of a person: the primary name, then the alternate names.
@@ -64,18 +64,17 @@ impl NameForm {
         } else {
             String::new()
         };
-        let date = if name.date.is_empty() {
-            String::new()
-        } else {
-            saga_date::datehandler::display(&name.date)
-        };
+        let date = AppContext::new(cx, |cx| {
+            crate::date_input::DateInput::new(&name.date, "name-date", window, cx)
+        });
+        cx.observe(&date, |_, _, cx| cx.notify()).detach();
         NameForm {
             index,
             kind,
             custom: text_input(window, cx, &custom, crate::i18n::gramps("Type")),
             given: text_input(window, cx, name.get_first_name(), tr("Given name")),
             surname: text_input(window, cx, &primary_surname(&name), tr("Surname")),
-            date: text_input(window, cx, &date, crate::i18n::gramps("Date")),
+            date,
         }
     }
 
@@ -94,11 +93,7 @@ impl NameForm {
         let at = surnames.iter().position(|s| s.get_primary()).unwrap_or(0);
         surnames[at].set_surname(value(&self.surname, cx).trim().to_owned());
         name.set_surname_list(surnames);
-        let date = value(&self.date, cx);
-        name.date = saga_date::Date::new();
-        if !date.trim().is_empty() {
-            saga_date::datehandler::set_date(&mut name.date, date.trim());
-        }
+        name.date = self.date.read(cx).date(cx);
         name
     }
 

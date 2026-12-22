@@ -1,5 +1,7 @@
 //! The person editor: what Gramps' `EditPerson` (gramps/gui/editors/editperson.py) edits on its main page — the primary name's given name, surname, prefix, call name, nickname, title and suffix, the gender and the Gramps ID — with the events (opened in the D7 editor), the attributes and a new note.
 //!
+//! A new person also has two blocks, a Saga addition: the birth and the death, each a date and a place of the tree or a new one by its name; the save makes the events, with the person as primary participant (`port/notes.md`, M7).
+//!
 //! The given name guesses the gender when the field is left (`_given_focus_out_event`), for a new person of unknown gender only (`should_guess_gender`). A new note is saved first in its own transaction, as Gramps' `EditNote` does inside the person editor.
 
 use gpui::{Context, Entity, EventEmitter, FontWeight, Role, Window, div, prelude::*, px, rgb};
@@ -18,8 +20,11 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 
+use crate::date_input::DateInput;
 use crate::edit;
-use crate::editor::{EditorEvent, chip, error_banner, frame, label, link, text_input, value};
+use crate::editor::{
+    EditorEvent, chip, error_banner, frame, label, link, matches, text_input, value,
+};
 use crate::i18n::{gramps, tr};
 use crate::theme;
 
@@ -38,6 +43,39 @@ struct AttributeRow {
     kind: Entity<InputState>,
     value: Entity<InputState>,
 }
+
+/// The place of a birth or death block: one of the tree, or a new one by its name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VitalPlace {
+    Tree(Handle, String),
+    New(String),
+}
+
+impl VitalPlace {
+    fn title(&self) -> &str {
+        match self {
+            VitalPlace::Tree(_, title) | VitalPlace::New(title) => title,
+        }
+    }
+}
+
+/// The birth or the death of a new person: a date and a place.
+pub struct VitalBlock {
+    pub event_type: i32,
+    pub date: Entity<DateInput>,
+    query: Entity<InputState>,
+    pub place: Option<VitalPlace>,
+}
+
+/// The event a block makes, with the name of the new place it needs, if any.
+pub struct VitalEvent {
+    pub event: saga_model::event::Event,
+    pub new_place: Option<String>,
+}
+
+/// Which block: the birth (0) or the death (1).
+pub const BIRTH: usize = 0;
+pub const DEATH: usize = 1;
 
 /// The person editor.
 pub struct PersonEditor {
@@ -63,6 +101,10 @@ pub struct PersonEditor {
     new_note: Entity<TextareaState>,
     title: String,
     error: Option<(String, String)>,
+    /// The birth and death blocks of a new person; empty for a person of the tree.
+    vitals: Vec<VitalBlock>,
+    /// The tree's places with their titles, for the blocks.
+    places: Vec<(Handle, String)>,
 }
 
 impl EventEmitter<EditorEvent> for PersonEditor {}
@@ -114,7 +156,41 @@ impl PersonEditor {
                 .placeholder(tr("Add a note"))
                 .rows(3)
         });
+        let (vitals, places) = if added {
+            let places = db
+                .iter_places()
+                .filter_map(Result::ok)
+                .filter_map(|p| {
+                    let title = saga_calc::display_place::displayer()
+                        .display(db, Some(&p), None, 0)
+                        .unwrap_or_default();
+                    Some((p.handle.clone()?, title))
+                })
+                .collect();
+            let vitals = [
+                (saga_model::eventtype::EventType::BIRTH, "birth"),
+                (saga_model::eventtype::EventType::DEATH, "death"),
+            ]
+            .into_iter()
+            .map(|(event_type, id)| {
+                let date =
+                    cx.new(|cx| DateInput::new(&saga_date::date::Date::default(), id, window, cx));
+                cx.observe(&date, |_, _, cx| cx.notify()).detach();
+                VitalBlock {
+                    event_type,
+                    date,
+                    query: text_input(window, cx, "", tr("Search a place")),
+                    place: None,
+                }
+            })
+            .collect();
+            (vitals, places)
+        } else {
+            (Vec::new(), Vec::new())
+        };
         PersonEditor {
+            vitals,
+            places,
             given,
             surname: text_input(window, cx, primary.get_surname(), gramps("Surname")),
             prefix: text_input(window, cx, primary.get_prefix(), gramps("Prefix")),
@@ -154,6 +230,180 @@ impl PersonEditor {
             self.gender = stats.guess_gender(given);
             cx.notify();
         }
+    }
+
+    /// The birth and death blocks of a new person.
+    pub fn vitals(&self) -> &[VitalBlock] {
+        &self.vitals
+    }
+
+    /// Write a block's date, as typed text.
+    pub fn set_vital_date(
+        &mut self,
+        block: usize,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(vital) = self.vitals.get(block) {
+            vital
+                .date
+                .update(cx, |date, cx| date.set_text(text, window, cx));
+        }
+    }
+
+    /// Write a block's place search, as typed text.
+    pub fn set_vital_query(
+        &mut self,
+        block: usize,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(vital) = self.vitals.get(block) {
+            vital
+                .query
+                .update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
+        }
+        cx.notify();
+    }
+
+    /// Choose a block's place, or none.
+    pub fn set_vital_place(
+        &mut self,
+        block: usize,
+        place: Option<VitalPlace>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(vital) = self.vitals.get_mut(block) {
+            vital.place = place;
+            vital
+                .query
+                .update(cx, |s, cx| s.set_value(String::new(), window, cx));
+        }
+        cx.notify();
+    }
+
+    /// The events the blocks make: those with a date or a place.
+    pub fn vital_events(&self, cx: &gpui::App) -> Vec<VitalEvent> {
+        use saga_model::datebase::DateBase;
+        use saga_model::placebase::PlaceBase;
+        self.vitals
+            .iter()
+            .filter_map(|vital| {
+                let date = vital.date.read(cx).date(cx);
+                if date.is_empty() && vital.place.is_none() {
+                    return None;
+                }
+                let mut event = saga_model::event::Event::new();
+                event.set_type(saga_model::eventtype::EventType::from_value(
+                    vital.event_type,
+                ));
+                event.set_date_object(date);
+                let new_place = match &vital.place {
+                    Some(VitalPlace::Tree(handle, _)) => {
+                        event.set_place_handle(handle.clone());
+                        None
+                    }
+                    Some(VitalPlace::New(name)) => Some(name.clone()),
+                    None => None,
+                };
+                Some(VitalEvent { event, new_place })
+            })
+            .collect()
+    }
+
+    fn render_vital(&self, block: usize, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let vital = &self.vitals[block];
+        let prefix = if block == BIRTH { "birth" } else { "death" };
+        let query = value(&vital.query, cx);
+        let mut choices = div().flex().flex_col();
+        for (i, (handle, title)) in matches(&self.places, &query, 6).into_iter().enumerate() {
+            let choice = VitalPlace::Tree(handle.clone(), title.clone());
+            choices = choices.child(
+                div()
+                    .id(gpui::ElementId::Name(format!("{prefix}-place-{i}").into()))
+                    .debug_selector(move || format!("{prefix}-place-{i}"))
+                    .role(Role::ListBoxOption)
+                    .aria_label(title.clone())
+                    .px_2()
+                    .py_1()
+                    .rounded_md()
+                    .text_sm()
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.set_vital_place(block, Some(choice.clone()), window, cx)
+                    }))
+                    .child(title.clone()),
+            );
+        }
+        let typed = query.trim().to_owned();
+        let known = self
+            .places
+            .iter()
+            .any(|(_, title)| title.eq_ignore_ascii_case(&typed));
+        if !typed.is_empty() && !known {
+            let choice = VitalPlace::New(typed.clone());
+            choices = choices.child(
+                link(
+                    format!("{prefix}-place-new"),
+                    tr("New place: %s").replace("%s", &typed),
+                )
+                .debug_selector(move || format!("{prefix}-place-new"))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.set_vital_place(block, Some(choice.clone()), window, cx)
+                })),
+            );
+        }
+        let chosen = vital.place.as_ref().map(|p| {
+            let new = matches!(p, VitalPlace::New(_));
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .text_sm()
+                .child(
+                    div()
+                        .text_color(rgb(theme::INK))
+                        .child(p.title().to_owned()),
+                )
+                .when(new, |d| {
+                    d.child(
+                        div()
+                            .text_color(rgb(theme::MUTED))
+                            .child(format!("({})", tr("new place"))),
+                    )
+                })
+                .child(
+                    link(format!("{prefix}-place-clear"), tr("Remove")).on_click(cx.listener(
+                        move |this, _, window, cx| this.set_vital_place(block, None, window, cx),
+                    )),
+                )
+        });
+        let title = saga_model::eventtype::EventType::from_value(vital.event_type).to_string();
+        div()
+            .id(gpui::ElementId::Name(format!("person-{prefix}").into()))
+            .debug_selector(move || format!("person-{prefix}"))
+            .flex()
+            .flex_col()
+            .gap_2()
+            .p_3()
+            .rounded(px(10.))
+            .bg(rgb(theme::BG))
+            .child(
+                div()
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(rgb(theme::INK))
+                    .child(title),
+            )
+            .child(label(gramps("Date")))
+            .child(vital.date.clone())
+            .child(label(gramps("Place")))
+            .children(chosen)
+            .child(Input::new(&vital.query))
+            .child(choices)
     }
 
     /// The refusal of the last save.
@@ -323,7 +573,7 @@ impl Render for PersonEditor {
         let genders = [
             (Person::FEMALE, gramps("female")),
             (Person::MALE, gramps("male")),
-            (Person::OTHER, gramps("other")),
+            (Person::OTHER, tr("other")),
             (Person::UNKNOWN, gramps("unknown")),
         ];
         let mut gender_row = div().flex().gap_2();
@@ -426,6 +676,26 @@ impl Render for PersonEditor {
             )
             .child(label(gramps("Gender")))
             .child(gender_row)
+            .when(self.vitals.len() == 2, |d| {
+                d.child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .gap_3()
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w(px(320.))
+                                .child(self.render_vital(BIRTH, cx)),
+                        )
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w(px(320.))
+                                .child(self.render_vital(DEATH, cx)),
+                        ),
+                )
+            })
             .child(
                 div()
                     .id("person-events")
