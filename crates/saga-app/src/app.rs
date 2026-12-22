@@ -99,7 +99,7 @@ pub fn init(cx: &mut App) {
     theme::apply(cx);
     cx.set_global(SagaApp::default());
     cx.on_action(|_: &Quit, cx| cx.quit());
-    cx.on_action(|_: &About, cx| about(cx));
+    cx.on_action(|_: &About, cx| with_workspace(cx, |ws, _, cx| ws.show_about(cx)));
     cx.on_action(|_: &NewTree, cx| with_workspace(cx, |ws, window, cx| ws.new_tree(window, cx)));
     cx.on_action(|_: &OpenTree, cx| {
         with_workspace(cx, |ws, window, cx| ws.open_dialog(window, cx))
@@ -156,6 +156,7 @@ pub fn init(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new(shortcut!("n"), NewTree, None),
         KeyBinding::new(shortcut!("o"), OpenTree, None),
+        KeyBinding::new(shortcut!("shift-i"), ImportFile, None),
         KeyBinding::new(shortcut!("w"), CloseTree, None),
         KeyBinding::new(shortcut!("q"), Quit, None),
         KeyBinding::new(shortcut!("z"), Undo, None),
@@ -271,22 +272,6 @@ pub fn set_menus(cx: &mut App) {
         Menu::new(tr("Window")),
         Menu::new(tr("Help")).items([MenuItem::action(tr("About Saga"), About)]),
     ]);
-}
-
-/// Help > About: the name, version and licence, in a dialog.
-fn about(cx: &mut App) {
-    let Some(window) = cx.global::<SagaApp>().window else {
-        return;
-    };
-    let _ = window.update(cx, |_, window, cx| {
-        let detail = format!(
-            "{}\n\n{}",
-            splash::version_line(),
-            tr("Free software under the GNU Affero General Public License, version 3. A port of Gramps, the free genealogy program.")
-        );
-        // The answer is not needed: the dialog only informs.
-        drop(window.prompt(PromptLevel::Info, "Saga", Some(&detail), &[tr("OK").as_str()], cx));
-    });
 }
 
 /// What the start-up thread tells the interface.

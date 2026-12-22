@@ -1,0 +1,491 @@
+//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): the tools grouped as Gramps' Tools dialog groups them, the report of "Check and Repair Database" as cards and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, "Find database loop", each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
+
+mod common;
+
+use std::path::Path;
+
+use common::{TempDir, example_db, example_saga};
+use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
+use saga_app::exchange;
+use saga_app::session;
+use saga_app::shell::{Section, Workspace};
+use saga_app::tools::{
+    self, Category, CheckOutcome, ToolId, UnusedModel, VerifyModel, backup_name, report_cards,
+};
+use saga_app::tools_view::{Screen, ToolRequest};
+use saga_calc::tool::check::check;
+use saga_calc::tool::findloop::FindLoop;
+use saga_calc::tool::removeunused::collect_unused;
+use saga_calc::tool::verify::{Verify, VerifyOptions};
+use saga_db::DbGeneric;
+use saga_db::dbconst::ObjKey;
+use saga_db::file::FileEnv;
+use saga_db::user::NoUser;
+use saga_model::event::Event;
+use saga_model::family::Family;
+use saga_model::note::Note;
+
+/// The file environment of Gramps' launcher: `GRAMPS_RESOURCES` is the Gramps checkout, where the examples' media are.
+fn file_env() -> FileEnv {
+    let mut vars: std::collections::BTreeMap<String, String> = std::env::vars().collect();
+    let upstream = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream");
+    vars.insert(
+        "GRAMPS_RESOURCES".to_owned(),
+        upstream.to_string_lossy().into_owned(),
+    );
+    FileEnv::from_vars(vars)
+}
+
+fn init(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_component::init(cx);
+        saga_app::i18n::init_language("en_US");
+    });
+}
+
+/// `build_plugin_tree`: the categories by key (Family Tree Processing, Family Tree Repair, Utilities), the tools of each by name.
+#[test]
+fn tools_are_grouped_as_gramps_groups_them() {
+    saga_app::i18n::init_language("en_US");
+    let grouped: Vec<(Category, Vec<String>)> = tools::grouped()
+        .into_iter()
+        .map(|(c, tools)| (c, tools.into_iter().map(ToolId::name).collect()))
+        .collect();
+    assert_eq!(
+        grouped,
+        vec![
+            (
+                Category::Processing,
+                vec![
+                    "Find Possible Duplicate People".to_owned(),
+                    "Merge Citations".to_owned()
+                ]
+            ),
+            (
+                Category::Repair,
+                vec![
+                    "Check and Repair Database".to_owned(),
+                    "Rebuild Gender Statistics".to_owned(),
+                    "Rebuild Reference Maps".to_owned(),
+                    "Rebuild Secondary Indexes".to_owned(),
+                    "Remove Unused Objects".to_owned(),
+                ]
+            ),
+            (
+                Category::Utilities,
+                vec![
+                    "Find database loop".to_owned(),
+                    "Relationship Calculator".to_owned(),
+                    "Verify the Data".to_owned(),
+                ]
+            ),
+        ]
+    );
+    assert_eq!(Category::Repair.label(), "Family Tree Repair");
+    assert!(ToolId::Check.is_batch() && ToolId::MergeCitations.is_batch());
+    assert!(!ToolId::RemoveUnused.is_batch());
+}
+
+#[test]
+fn report_cards_split_the_report() {
+    let text = "2 broken child/family links were fixed\n\tA was removed from the family of B\n\tC was removed from the family of D\n1 family with no parents or children found, removed.\n\tF0001\n3 empty objects removed:\n   1 person objects\n   2 family objects\n";
+    let cards = report_cards(text);
+    assert_eq!(cards.len(), 3);
+    assert_eq!(cards[0].title, "2 broken child/family links were fixed");
+    assert_eq!(
+        cards[0].details,
+        vec![
+            "A was removed from the family of B",
+            "C was removed from the family of D"
+        ]
+    );
+    assert_eq!(cards[1].details, vec!["F0001"]);
+    assert_eq!(
+        cards[2].details,
+        vec!["1 person objects", "2 family objects"]
+    );
+}
+
+/// Gramps' example with a child removed behind its family's back: a broken child/family link.
+fn broken_example() -> DbGeneric {
+    let mut db = example_db();
+    let family: Family = db
+        .iter_objects::<Family>()
+        .flatten()
+        .find(|f| !f.get_child_ref_list().is_empty())
+        .unwrap();
+    let child = family.get_child_ref_list()[0].r#ref.clone().unwrap();
+    let mut trans = db.transaction_begin("break", false);
+    db.remove(ObjKey::Person, &child, &mut trans);
+    db.transaction_commit(&mut trans).unwrap();
+    db
+}
+
+/// The window's check gives the report `saga_calc::tool::check::check` prints, as cards.
+#[test]
+fn check_gives_the_report_of_saga_calc() {
+    saga_db::clock::set_fixed(Some(1_775_692_800.0));
+    let mut reference = broken_example();
+    let text = check(&mut reference, file_env()).unwrap().unwrap();
+    let mut db = broken_example();
+    match tools::run_check(&mut db, file_env()).unwrap() {
+        CheckOutcome::Report { text: got, cards } => {
+            assert_eq!(got, text);
+            assert_eq!(cards, report_cards(&text));
+            assert!(cards[0].title.contains("broken child/family link"));
+        }
+        other => panic!("{other:?}"),
+    }
+    // A second run finds nothing left to fix.
+    assert_eq!(
+        tools::run_check(&mut db, file_env()).unwrap(),
+        CheckOutcome::NoErrors
+    );
+    saga_db::clock::set_fixed(None);
+}
+
+/// `ViewManager.__backup`: `<name>-<time>.gramps` next to the tree, the whole tree in Gramps XML.
+#[test]
+fn backup_writes_the_whole_tree_next_to_it() {
+    assert_eq!(
+        backup_name("Example/Tree", 1_775_692_800),
+        "Example-Tree-2026-04-09-00-00-00.gramps"
+    );
+    let dir = TempDir::new("tools-backup");
+    let path = example_saga(&dir.file("example.saga"));
+    let db = DbGeneric::load(&path, true).unwrap();
+    let backup = tools::backup(&db, &path, "Example").unwrap();
+    assert_eq!(backup.parent(), path.parent());
+    assert!(
+        backup
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .starts_with("Example-")
+    );
+    let mut copy = DbGeneric::new();
+    exchange::import_file(&mut copy, &backup, None, Box::new(NoUser)).unwrap();
+    assert_eq!(
+        copy.get_number_of(ObjKey::Person),
+        db.get_number_of(ObjKey::Person)
+    );
+    assert_eq!(
+        copy.get_number_of(ObjKey::Family),
+        db.get_number_of(ObjKey::Family)
+    );
+}
+
+/// `VerifyResults`: the results of `Verify.run_the_tool` grouped by message, the marks, and the marks file.
+#[test]
+fn verify_model_marks_and_keeps_them() {
+    let db = example_db();
+    let results = Verify::run_the_tool(&db, VerifyOptions::default()).unwrap();
+    assert!(!results.is_empty());
+    let mut model = VerifyModel::new(results.clone(), &tools::Ignores::new());
+    assert_eq!(
+        model
+            .rows
+            .iter()
+            .map(|(r, _)| r)
+            .cloned()
+            .collect::<Vec<_>>(),
+        results
+    );
+    assert_eq!(model.marked(), 0);
+    let messages: std::collections::HashSet<&str> =
+        results.iter().map(|r| r.msg.as_str()).collect();
+    assert_eq!(model.groups.len(), messages.len());
+    assert_eq!(
+        model.groups.iter().map(|g| g.rows.len()).sum::<usize>(),
+        results.len()
+    );
+
+    model.toggle(0);
+    assert_eq!(model.marked(), 1);
+    model.toggle_group(0);
+    assert!(model.group_marked(0));
+    model.invert();
+    assert!(!model.group_marked(0));
+    assert_eq!(model.marked(), results.len() - model.groups[0].rows.len());
+    model.mark_all(false);
+    model.toggle(0);
+    model.hide_marked = true;
+    let shown: usize = model.visible().iter().map(|(_, rows)| rows.len()).sum();
+    assert_eq!(shown, results.len() - 1);
+    assert_eq!(
+        model.group_text(0, 2),
+        format!("{} (2)", model.groups[0].msg)
+    );
+
+    let dir = TempDir::new("tools-verify-marks");
+    tools::set_marks_dir(Some(dir.0.clone()));
+    let file = tools::ignores_path(Path::new("/trees/example.saga"));
+    assert_eq!(file.parent(), Some(dir.0.as_path()));
+    assert!(file.to_string_lossy().ends_with(".vfm"));
+    assert!(tools::save_ignored(&file, &model.ignores()));
+    let again = VerifyModel::new(results.clone(), &tools::load_ignored(&file));
+    assert_eq!(again.marked(), 1);
+    assert!(again.rows[0].1);
+    assert!(tools::load_ignored(&dir.file("missing.vfm")).is_empty());
+    tools::set_marks_dir(None);
+}
+
+/// `RemoveUnused`: the rows of `collect_unused`, none marked, then the marks.
+#[test]
+fn unused_model_starts_unmarked() {
+    let mut db = example_db();
+    let mut trans = db.transaction_begin("add", false);
+    db.add(&mut Note::new("A note of nothing"), &mut trans, true)
+        .unwrap();
+    db.add(&mut Event::new(), &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+    let rows = collect_unused(&db, [true; 7]).unwrap();
+    assert!(rows.len() >= 2);
+    let mut model = UnusedModel::new(rows.clone());
+    assert!(model.marked().is_empty());
+    model.toggle(0);
+    assert_eq!(model.marked(), vec![rows[0].clone()]);
+    model.invert();
+    assert_eq!(model.marked().len(), rows.len() - 1);
+    model.mark_all(true);
+    assert_eq!(model.marked(), rows);
+    model.mark_all(false);
+    model.toggle(1);
+    model.drop_marked();
+    assert_eq!(model.rows.len(), rows.len() - 1);
+    assert_eq!(tools::unused_key(&rows[0]), ObjKey::Event);
+}
+
+/// The example `.saga` with an unused note and event added.
+fn example_with_unused(dir: &TempDir) -> std::path::PathBuf {
+    let path = example_saga(&dir.file("example.saga"));
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    let mut trans = db.transaction_begin("add", false);
+    db.add(&mut Note::new("A note of nothing"), &mut trans, true)
+        .unwrap();
+    db.add(&mut Event::new(), &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+    db.close().unwrap();
+    path
+}
+
+async fn open(
+    cx: &mut TestAppContext,
+    dir: &TempDir,
+    path: &Path,
+) -> (gpui::Entity<Workspace>, VisualTestContext) {
+    init(cx);
+    let _ = dir;
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    let tree = session::open_tree(path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    (workspace, cx)
+}
+
+/// The rail's Tools entry is enabled and shows the tools; a click on a tool opens its screen, each screen draws.
+#[gpui::test]
+async fn tools_entry_opens_each_screen(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tools-screens");
+    let path = example_saga(&dir.file("example.saga"));
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    assert!(workspace.read_with(&cx, |ws, _| ws.section_enabled(Section::Tools)));
+    cx.run_until_parked();
+    let rail = cx
+        .debug_bounds("rail-Tools")
+        .expect("the rail's Tools entry");
+    cx.simulate_click(rail.center(), Modifiers::none());
+    cx.run_until_parked();
+    assert_eq!(
+        workspace.read_with(&cx, |ws, _| ws.section()),
+        Section::Tools
+    );
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    for tool in [
+        ToolId::Check,
+        ToolId::Verify,
+        ToolId::RemoveUnused,
+        ToolId::Rebuild,
+        ToolId::RebuildRefMap,
+        ToolId::RebuildGenderStat,
+        ToolId::MergeCitations,
+        ToolId::RelCalc,
+    ] {
+        let button = cx
+            .debug_bounds(Box::leak(format!("tool-{tool:?}").into_boxed_str()))
+            .unwrap_or_else(|| panic!("the entry of {tool:?}"));
+        cx.simulate_click(button.center(), Modifiers::none());
+        cx.run_until_parked();
+        assert_eq!(tools.read_with(&cx, |v, _| v.screen), Screen::Tool(tool));
+    }
+    // "Find database loop" runs as it opens, as Gramps' window does.
+    let button = cx.debug_bounds("tool-FindLoop").unwrap();
+    cx.simulate_click(button.center(), Modifiers::none());
+    cx.executor()
+        .advance_clock(std::time::Duration::from_millis(100));
+    cx.run_until_parked();
+    let expected = workspace.read_with(&cx, |ws, _| FindLoop::run(&ws.tree().unwrap().db).unwrap());
+    tools.read_with(&cx, |v, _| {
+        assert_eq!(v.screen, Screen::Tool(ToolId::FindLoop));
+        assert!(v.running.is_none());
+        assert_eq!(v.loops.as_ref(), Some(&expected));
+    });
+}
+
+/// Check and repair from the window: the backup first, then the report; the backup is a Gramps XML file next to the tree.
+#[gpui::test]
+async fn check_and_repair_backs_up_then_reports(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tools-check");
+    let path = example_saga(&dir.file("example.saga"));
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    tools::set_file_env(Some(file_env()));
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let steps = tools.read_with(&cx, |v, _| v.check_steps());
+    assert_eq!(steps, vec![ToolRequest::Backup, ToolRequest::Check]);
+    for step in steps {
+        assert!(workspace.update(&mut cx, |ws, cx| ws.run_tool_step(step, cx)));
+    }
+    let backup = tools
+        .read_with(&cx, |v, _| v.backup_result.clone())
+        .unwrap()
+        .unwrap();
+    assert!(backup.exists());
+    assert_eq!(backup.parent(), path.parent());
+    let done = tools.read_with(&cx, |v, _| v.check.clone()).unwrap();
+    assert!(matches!(
+        done.outcome,
+        Ok(CheckOutcome::NoErrors | CheckOutcome::Report { .. })
+    ));
+    // The check is one transaction of the tree, as Gramps' batch transaction.
+    assert_eq!(
+        workspace.read_with(&cx, |ws, _| ws.undo_labels().0),
+        Some("Undo Check Integrity".to_owned())
+    );
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::Check, cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("check-close").is_some());
+    tools::set_file_env(None);
+}
+
+/// Without `GRAMPS_RESOURCES`, the check of the example stops on its media path, and says why.
+#[test]
+fn check_without_the_media_variable_says_why() {
+    let mut vars: std::collections::BTreeMap<String, String> = std::env::vars().collect();
+    vars.remove("GRAMPS_RESOURCES");
+    let mut db = example_db();
+    let error = tools::run_check(&mut db, FileEnv::from_vars(vars)).unwrap_err();
+    assert!(tools::error_text(&error).contains("GRAMPS_RESOURCES"));
+    // The transaction was rolled back: the tree can be checked again.
+    assert!(tools::run_check(&mut db, file_env()).is_ok());
+}
+
+/// Remove unused objects from the window: the marked rows go in one transaction, which Edit > Undo takes back.
+#[gpui::test]
+async fn remove_unused_then_undo(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tools-unused");
+    let path = example_with_unused(&dir);
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    assert!(workspace.update(&mut cx, |ws, cx| {
+        ws.run_tool_step(ToolRequest::FindUnused([true; 7]), cx)
+    }));
+    let expected = workspace.read_with(&cx, |ws, _| {
+        collect_unused(&ws.tree().unwrap().db, [true; 7]).unwrap()
+    });
+    let rows = tools.read_with(&cx, |v, _| v.unused.clone().unwrap());
+    assert_eq!(
+        rows.rows.iter().map(|(r, _)| r.clone()).collect::<Vec<_>>(),
+        expected
+    );
+    assert!(rows.marked().is_empty());
+    tools.update(&mut cx, |v, cx| {
+        v.unused_marks(Some(0), None, cx);
+        v.unused_marks(Some(1), None, cx);
+    });
+    let marked = tools.read_with(&cx, |v, _| v.unused.as_ref().unwrap().marked());
+    assert_eq!(marked.len(), 2);
+    workspace.update(&mut cx, |ws, cx| {
+        ws.run_tool_step(ToolRequest::RemoveUnused(marked.clone()), cx)
+    });
+    let gone = |ws: &Workspace| {
+        marked.iter().all(|row| {
+            !ws.tree()
+                .unwrap()
+                .db
+                .has_handle(tools::unused_key(row), &row.handle)
+        })
+    };
+    assert!(workspace.read_with(&cx, |ws, _| gone(ws)));
+    assert_eq!(
+        tools.read_with(&cx, |v, _| v.unused.as_ref().unwrap().rows.len()),
+        expected.len() - 2
+    );
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    workspace.read_with(&cx, |ws, _| {
+        for row in &marked {
+            assert!(
+                ws.tree()
+                    .unwrap()
+                    .db
+                    .has_handle(tools::unused_key(row), &row.handle)
+            );
+        }
+    });
+}
+
+/// "Verify the Data" from the window: the marks are kept in the tree's marks file and come back at the next run.
+#[gpui::test]
+async fn verify_marks_are_kept_between_runs(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tools-verify");
+    tools::set_marks_dir(Some(dir.file("marks")));
+    let path = example_saga(&dir.file("example.saga"));
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let run = |cx: &mut VisualTestContext| {
+        workspace.update(cx, |ws, cx| {
+            ws.run_tool_step(ToolRequest::Verify(VerifyOptions::default()), cx)
+        })
+    };
+    assert!(run(&mut cx));
+    let expected = workspace.read_with(&cx, |ws, _| {
+        Verify::run_the_tool(&ws.tree().unwrap().db, VerifyOptions::default()).unwrap()
+    });
+    let model = tools.read_with(&cx, |v, _| v.verify.clone().unwrap());
+    assert_eq!(
+        model
+            .rows
+            .iter()
+            .map(|(r, _)| r.clone())
+            .collect::<Vec<_>>(),
+        expected
+    );
+    assert_eq!(model.marked(), 0);
+    tools.update(&mut cx, |v, cx| {
+        v.toggle_verify(0, cx);
+        v.toggle_verify(2, cx);
+    });
+    let marks = tools.read_with(&cx, |v, _| v.verify_marks.clone().unwrap());
+    assert!(marks.exists());
+    assert!(marks.starts_with(dir.file("marks")));
+    assert!(run(&mut cx));
+    tools.read_with(&cx, |v, _| {
+        let model = v.verify.as_ref().unwrap();
+        assert_eq!(model.marked(), 2);
+        assert!(model.rows[0].1 && model.rows[2].1);
+    });
+    // Drawn with the groups open.
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::Verify, cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("verify-mark-all").is_some());
+    tools::set_marks_dir(None);
+}

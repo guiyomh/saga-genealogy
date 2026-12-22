@@ -4,13 +4,17 @@
 
 #![forbid(unsafe_code)]
 
+pub mod about;
 pub mod app;
 pub mod callman;
 pub mod datefield;
 pub mod document;
 pub mod document_view;
+pub mod dupes_view;
 pub mod edit;
 pub mod editor;
+pub mod empty_state;
+pub mod event_list;
 pub mod exchange;
 pub mod exchange_view;
 pub mod family;
@@ -21,8 +25,17 @@ pub mod graph_colors;
 pub mod i18n;
 pub mod imageutil;
 pub mod libformatting;
+pub mod list_view;
+pub mod lock_dialog;
+pub mod media_editor;
+pub mod media_list;
+pub mod merge;
+pub mod merge_view;
+pub mod note_editor;
+pub mod note_list;
 pub mod pedigree;
 pub mod person_editor;
+pub mod place_list;
 pub mod record_editor;
 pub mod reorder;
 pub mod reorder_editor;
@@ -33,10 +46,14 @@ pub mod session;
 pub mod sheet;
 pub mod sheet_view;
 pub mod shell;
+pub mod source_list;
 pub mod splash;
 pub mod theme;
 pub mod thumbnails;
+pub mod tools;
+pub mod tools_view;
 pub mod tree_view;
+pub mod welcome;
 
 /// Install the logger. GPUI logs through the `log` crate and prints nothing without one (`port/plans/etape-6-framework.md`). `RUST_LOG` chooses the levels; by default, warnings, and information from Saga.
 pub fn install_logger() {

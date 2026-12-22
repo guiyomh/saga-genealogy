@@ -1,10 +1,19 @@
-//! The editors of the records that people and events refer to: source (`EditSource`, gramps/gui/editors/editsource.py), citation (`EditCitation`, editcitation.py), place (`EditPlace`, editplace.py), repository (`EditRepository`, editrepository.py) and note (`EditNote`, editnote.py). Each shows the main fields of its Gramps editor; the save rules are those of `crate::edit`.
+//! The editors of the place (D18), source (D19) and repository (D20), and of the citation.
 //!
-//! They open over another editor: a new place or source from the event editor, a citation of the event, a new repository from the source editor, a note from the person editor; what they save goes back there.
+//! - Place: `EditPlace` (gramps/gui/editors/editplace.py): name, language, type, code, latitude and longitude checked as `_validate_coordinate` checks them, "Paste coordinates" (`set_latlongitude`), the title `display_place` gives (`update_title`), enclosed by with dates (`PlaceRefEmbedList`, editplaceref.py), the other names with language and date (`PlaceNameEmbedList`, editplacename.py), and the tabs citations, notes, media, internet links (`WebEmbedList`, editurl.py) and references (`PlaceBackRefList`), the places it encloses shown apart. "Choose on the map" is not built.
+//! - Source: `EditSource` (editsource.py): title, author, abbreviation, publication; the repositories with call number and media type (`RepoEmbedList`, editreporef.py); the tabs data (`SrcAttrEmbedList`), notes, media and the citations that use it (`CitedInTab`).
+//! - Repository: `EditRepository` (editrepository.py): name, type, addresses (`AddrEmbedList`, editaddress.py), internet links, notes, and the sources it holds (`SourceBackRefList`).
+//! - Citation: `EditCitation` (editcitation.py), its main fields and its source.
+//!
+//! Every one has the tags (`MonitoredTagList`), Private and the Gramps ID. The save rules are those of `crate::edit`. The note of a source or citation is edited in `crate::note_editor`; `Record::Note` stays for the callers that open a note by record, and the workspace opens the note editor for it.
+
+use std::collections::HashSet;
 
 use gpui::{Context, Entity, EventEmitter, Role, Window, div, prelude::*, px, rgb};
-use gpui_component::input::{Input, InputState, Textarea, TextareaState};
+use gpui_component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
+use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
+use saga_model::address::Address;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::datebase::DateBase;
@@ -20,16 +29,22 @@ use saga_model::repo::Repository;
 use saga_model::reporef::RepoRef;
 use saga_model::repotype::RepositoryType;
 use saga_model::src::Source;
+use saga_model::srcattribute::SrcAttribute;
+use saga_model::srcattrtype::SrcAttributeType;
+use saga_model::srcmediatype::SourceMediaType;
+use saga_model::url::Url;
+use saga_model::urltype::UrlType;
 
 use crate::datefield;
 use crate::editor::{
-    EditorEvent, chip, confidence_labels, error_banner, frame, label, link, matches, text_input,
-    value,
+    EditorEvent, FieldRows, Picker, RefList, SectionRequest, Sections, TagField, back_references,
+    backref_section, chip, confidence_labels, date_text, error_banner, frame, header, label, link,
+    matches, parse_date, ref_section, section_card, text_input, two_columns, value,
 };
 use crate::i18n::{gramps, tr};
 use crate::theme;
 
-/// A record of one of the five kinds.
+/// A record of one of the kinds.
 // One record per editor, moved rarely: boxing the large variants would buy nothing.
 #[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, PartialEq)]
@@ -44,6 +59,10 @@ pub enum Record {
 /// What a record editor asks besides saving: a new repository for the source, in the repository editor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NewRepository;
+
+/// The place editor's name or enclosing places changed: the workspace computes the title again (`EditPlace.update_title`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PlaceChanged;
 
 /// The place types offered as chips.
 pub const PLACE_TYPES: [i32; 12] = [
@@ -86,17 +105,43 @@ pub const NOTE_TYPES: [i32; 4] = [
 /// A record editor.
 pub struct RecordEditor {
     base: Record,
-    /// The text fields, by name: the source's title, author, pubinfo and abbreviation; the citation's page and date; the place's name, latitude and longitude; the repository's name.
+    /// The text fields, by name: the source's title, author, pubinfo and abbreviation; the citation's page and date; the place's name, language, code, latitude and longitude; the repository's name.
     fields: Vec<(&'static str, String, Entity<InputState>)>,
     /// The type chosen among the chips (place, repository, note).
     pub kind: i32,
     /// The text of a note, or a new note of a source or citation.
     text: Entity<TextareaState>,
-    /// A place's enclosing place, or a source's repository.
+    /// The citation's source.
     pub link: Option<(Handle, String)>,
     link_query: Entity<InputState>,
     choices: Vec<(Handle, String)>,
     pub confidence: i64,
+    pub private: bool,
+    tags: TagField,
+    refs: Vec<RefList>,
+    /// A place's enclosing places, with the date each held (`PlaceRef`).
+    pub enclosed_by: FieldRows<PlaceRef>,
+    places: Picker,
+    /// A place's other names.
+    pub alt_names: FieldRows<PlaceName>,
+    /// A place's or repository's internet links.
+    pub urls: FieldRows<Url>,
+    /// A source's repositories, with call number and media type.
+    pub reporefs: FieldRows<RepoRef>,
+    repositories: Picker,
+    /// A source's data (`SrcAttribute`).
+    pub data: FieldRows<SrcAttribute>,
+    /// A repository's addresses.
+    pub addresses: FieldRows<Address>,
+    /// "Paste coordinates" (`latlon_entry`).
+    paste: Entity<InputState>,
+    /// The title `display_place` gives the place as edited.
+    title_preview: String,
+    preview_key: Option<String>,
+    /// References given back by a nested editor, made rows at the next render, which has the window.
+    pending: Vec<(Handle, String)>,
+    backrefs: Vec<(String, Handle, String)>,
+    open: HashSet<&'static str>,
     gramps_id: Entity<InputState>,
     title: String,
     error: Option<(String, String)>,
@@ -104,6 +149,17 @@ pub struct RecordEditor {
 
 impl EventEmitter<EditorEvent> for RecordEditor {}
 impl EventEmitter<NewRepository> for RecordEditor {}
+impl EventEmitter<SectionRequest> for RecordEditor {}
+impl EventEmitter<PlaceChanged> for RecordEditor {}
+
+impl Sections for RecordEditor {
+    fn ref_lists(&mut self) -> &mut Vec<RefList> {
+        &mut self.refs
+    }
+    fn tag_field(&mut self) -> &mut TagField {
+        &mut self.tags
+    }
+}
 
 fn gid_of(record: &Record) -> String {
     match record {
@@ -130,6 +186,105 @@ pub fn place_choices(db: &DbGeneric) -> Vec<(Handle, String)> {
         .collect()
 }
 
+/// The tree's repositories with their names.
+fn repository_choices(db: &DbGeneric) -> Vec<(Handle, String)> {
+    db.iter_repositories()
+        .filter_map(Result::ok)
+        .filter_map(|r| Some((r.handle.clone()?, r.get_name().to_owned())))
+        .collect()
+}
+
+fn label_of(choices: &[(Handle, String)], handle: Option<&Handle>) -> String {
+    handle
+        .and_then(|h| choices.iter().find(|(c, _)| c == h))
+        .map(|(_, l)| l.clone())
+        .unwrap_or_default()
+}
+
+// The columns of the secondary objects, as their editors show them.
+
+fn placeref_get(r: &PlaceRef) -> Vec<String> {
+    vec![date_text(r.get_date_object())]
+}
+fn placeref_set(r: &mut PlaceRef, v: &[String]) {
+    r.set_date_object(parse_date(&v[0]));
+}
+fn placename_get(n: &PlaceName) -> Vec<String> {
+    vec![
+        n.get_value().to_owned(),
+        n.get_language().to_owned(),
+        date_text(n.get_date_object()),
+    ]
+}
+fn placename_set(n: &mut PlaceName, v: &[String]) {
+    n.set_value(v[0].trim().to_owned());
+    n.set_language(v[1].trim().to_owned());
+    n.set_date_object(parse_date(&v[2]));
+}
+fn url_get(u: &Url) -> Vec<String> {
+    vec![
+        u.get_type().to_string(),
+        u.get_path().to_owned(),
+        u.get_description().to_owned(),
+    ]
+}
+fn url_set(u: &mut Url, v: &[String]) {
+    u.set_type(UrlType::from_string(v[0].trim()));
+    u.set_path(v[1].trim().to_owned());
+    u.set_description(v[2].clone());
+}
+fn reporef_get(r: &RepoRef) -> Vec<String> {
+    vec![r.get_call_number().clone(), r.get_media_type().to_string()]
+}
+fn reporef_set(r: &mut RepoRef, v: &[String]) {
+    r.set_call_number(v[0].clone());
+    r.set_media_type(SourceMediaType::from_string(v[1].trim()));
+}
+fn srcattr_get(a: &SrcAttribute) -> Vec<String> {
+    vec![a.r#type.to_string(), a.value.clone()]
+}
+fn srcattr_set(a: &mut SrcAttribute, v: &[String]) {
+    a.r#type = SrcAttributeType::from_string(v[0].trim());
+    a.value = v[1].clone();
+}
+fn address_get(a: &Address) -> Vec<String> {
+    vec![
+        a.street.clone(),
+        a.locality.clone(),
+        a.city.clone(),
+        a.county.clone(),
+        a.state.clone(),
+        a.postal.clone(),
+        a.country.clone(),
+        a.phone.clone(),
+        date_text(&a.date),
+    ]
+}
+fn address_set(a: &mut Address, v: &[String]) {
+    a.street = v[0].clone();
+    a.locality = v[1].clone();
+    a.city = v[2].clone();
+    a.county = v[3].clone();
+    a.state = v[4].clone();
+    a.postal = v[5].clone();
+    a.country = v[6].clone();
+    a.phone = v[7].clone();
+    a.date = parse_date(&v[8]);
+}
+
+fn add_alt_name(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<RecordEditor>) {
+    this.alt_names.push(PlaceName::new(), None, window, cx);
+}
+fn add_url(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<RecordEditor>) {
+    this.urls.push(Url::new(), None, window, cx);
+}
+fn add_data(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<RecordEditor>) {
+    this.data.push(SrcAttribute::new(), None, window, cx);
+}
+fn add_address(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<RecordEditor>) {
+    this.addresses.push(Address::new(), None, window, cx);
+}
+
 impl RecordEditor {
     /// An editor of `record`, of the tree or new.
     pub fn new(
@@ -152,17 +307,38 @@ impl RecordEditor {
         let mut choices = Vec::new();
         let mut confidence = Citation::CONF_NORMAL;
         let mut note_text = String::new();
+        let mut refs = Vec::new();
+        let tag_list: &[Handle];
+        let private;
+        let empty_place = Place::new();
+        let empty_source = Source::new();
+        let empty_repo = Repository::new();
+        let (mut place, mut source, mut repo) = (&empty_place, &empty_source, &empty_repo);
+        let place_list = if matches!(record, Record::Place(_)) {
+            place_choices(db)
+        } else {
+            Vec::new()
+        };
+        let repo_list = if matches!(record, Record::Source(_)) {
+            repository_choices(db)
+        } else {
+            Vec::new()
+        };
+        let mut reflist = |key: ObjKey,
+                           title: String,
+                           handles: &[Handle],
+                           note_type: i32,
+                           window: &mut Window,
+                           cx: &mut Context<Self>| {
+            let mut list = RefList::new(db, key, title, handles, window, cx);
+            list.note_type = note_type;
+            refs.push(list);
+        };
         match &record {
             Record::Source(o) => {
+                source = o;
                 field("title", gramps("Title"), o.get_title(), window, cx);
                 field("author", gramps("Author"), o.get_author(), window, cx);
-                field(
-                    "pubinfo",
-                    tr("Pub. info."),
-                    o.get_publication_info(),
-                    window,
-                    cx,
-                );
                 field(
                     "abbrev",
                     gramps("Abbreviation"),
@@ -170,29 +346,62 @@ impl RecordEditor {
                     window,
                     cx,
                 );
-                choices = db
-                    .iter_repositories()
-                    .filter_map(Result::ok)
-                    .filter_map(|r| Some((r.handle.clone()?, r.get_name().to_owned())))
+                field(
+                    "pubinfo",
+                    tr("Pub. info."),
+                    o.get_publication_info(),
+                    window,
+                    cx,
+                );
+                reflist(
+                    ObjKey::Note,
+                    gramps("Notes"),
+                    &o.note_list,
+                    NoteType::SOURCE,
+                    window,
+                    cx,
+                );
+                let media: Vec<Handle> = o
+                    .media_list
+                    .iter()
+                    .filter_map(|r| r.r#ref.clone())
                     .collect();
-                link = o
-                    .get_reporef_list()
-                    .first()
-                    .and_then(|r| r.r#ref.clone())
-                    .and_then(|h| choices.iter().find(|(c, _)| *c == h).cloned());
+                reflist(ObjKey::Media, gramps("Gallery"), &media, 0, window, cx);
+                tag_list = &o.tag_list;
+                private = o.private;
             }
             Record::Citation(o) => {
                 field("page", gramps("Volume/Page"), o.get_page(), window, cx);
-                let date = if o.get_date_object().is_empty() {
-                    String::new()
-                } else {
-                    saga_date::datehandler::display(o.get_date_object())
-                };
-                field("date", gramps("Date"), &date, window, cx);
+                field(
+                    "date",
+                    gramps("Date"),
+                    &date_text(o.get_date_object()),
+                    window,
+                    cx,
+                );
                 confidence = o.get_confidence_level();
+                choices = db
+                    .iter_sources()
+                    .filter_map(Result::ok)
+                    .filter_map(|s| Some((s.handle.clone()?, s.get_title().clone())))
+                    .collect();
+                link = o
+                    .get_reference_handle()
+                    .and_then(|h| choices.iter().find(|(c, _)| c == h).cloned());
+                tag_list = &o.tag_list;
+                private = o.private;
             }
             Record::Place(o) => {
+                place = o;
                 field("name", gramps("Name"), o.get_name().get_value(), window, cx);
+                field(
+                    "lang",
+                    gramps("Language"),
+                    o.get_name().get_language(),
+                    window,
+                    cx,
+                );
+                field("code", gramps("Code"), &o.code, window, cx);
                 field("latitude", gramps("Latitude"), o.get_latitude(), window, cx);
                 field(
                     "longitude",
@@ -202,31 +411,101 @@ impl RecordEditor {
                     cx,
                 );
                 kind = o.get_type().value();
-                choices = place_choices(db)
-                    .into_iter()
-                    .filter(|(h, _)| Some(h) != o.handle.as_ref())
+                reflist(
+                    ObjKey::Citation,
+                    tr("Source Citations"),
+                    &o.citation_list,
+                    0,
+                    window,
+                    cx,
+                );
+                reflist(
+                    ObjKey::Note,
+                    gramps("Notes"),
+                    &o.note_list,
+                    NoteType::PLACE,
+                    window,
+                    cx,
+                );
+                let media: Vec<Handle> = o
+                    .media_list
+                    .iter()
+                    .filter_map(|r| r.r#ref.clone())
                     .collect();
-                link = o
-                    .get_placeref_list()
-                    .first()
-                    .and_then(|r| r.r#ref.clone())
-                    .and_then(|h| choices.iter().find(|(c, _)| *c == h).cloned());
+                reflist(ObjKey::Media, gramps("Gallery"), &media, 0, window, cx);
+                tag_list = &o.tag_list;
+                private = o.private;
             }
             Record::Repository(o) => {
+                repo = o;
                 field("name", gramps("Name"), o.get_name(), window, cx);
                 kind = o.get_type().value();
+                reflist(
+                    ObjKey::Note,
+                    gramps("Notes"),
+                    &o.note_list,
+                    NoteType::REPO,
+                    window,
+                    cx,
+                );
+                tag_list = &o.tag_list;
+                private = o.private;
             }
             Record::Note(o) => {
                 kind = o.get_type().value();
                 note_text = o.get();
+                tag_list = &o.tag_list;
+                private = o.private;
             }
         }
+        let own = match &record {
+            Record::Place(o) => o.handle.clone(),
+            _ => None,
+        };
+        let enclosed_labels = place
+            .placeref_list
+            .iter()
+            .map(|r| label_of(&place_list, r.r#ref.as_ref()))
+            .collect();
+        let repo_labels = source
+            .reporef_list
+            .iter()
+            .map(|r| label_of(&repo_list, r.r#ref.as_ref()))
+            .collect();
         let text = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .placeholder(tr("Add a note"))
                 .rows(4)
                 .default_value(note_text)
         });
+        let paste = text_input(window, cx, "", tr("Paste coordinates"));
+        cx.subscribe_in(
+            &paste,
+            window,
+            |this: &mut Self, state, event: &InputEvent, window, cx| {
+                if let InputEvent::Change = event {
+                    let text = state.read(cx).value().to_string();
+                    if let Some((lat, lon)) = crate::edit::split_latlon(&text) {
+                        this.set_field("latitude", &lat, window, cx);
+                        this.set_field("longitude", &lon, window, cx);
+                    }
+                }
+            },
+        )
+        .detach();
+        let backrefs = match &record {
+            Record::Place(Place {
+                handle: Some(h), ..
+            })
+            | Record::Source(Source {
+                handle: Some(h), ..
+            }) => back_references(db, h),
+            Record::Repository(o) => match &o.handle {
+                Some(h) => repository_holdings(db, h),
+                None => Vec::new(),
+            },
+            _ => Vec::new(),
+        };
         RecordEditor {
             fields,
             kind,
@@ -235,6 +514,97 @@ impl RecordEditor {
             link_query: text_input(window, cx, "", tr("Search")),
             choices,
             confidence,
+            private,
+            tags: TagField::new(db, tag_list, window, cx),
+            refs,
+            enclosed_by: FieldRows::new(
+                vec![gramps("Date")],
+                &place.placeref_list,
+                Some(enclosed_labels),
+                placeref_get,
+                placeref_set,
+                window,
+                cx,
+            ),
+            places: Picker::new(
+                place_list
+                    .into_iter()
+                    .filter(|(h, _)| Some(h) != own.as_ref())
+                    .collect(),
+                tr("Search a place"),
+                window,
+                cx,
+            ),
+            alt_names: FieldRows::new(
+                vec![gramps("Name"), gramps("Language"), gramps("Date")],
+                &place.alt_names,
+                None,
+                placename_get,
+                placename_set,
+                window,
+                cx,
+            ),
+            urls: FieldRows::new(
+                vec![gramps("Type"), gramps("Address"), gramps("Description")],
+                match &record {
+                    Record::Repository(o) => &o.urls,
+                    _ => &place.urls,
+                },
+                None,
+                url_get,
+                url_set,
+                window,
+                cx,
+            ),
+            reporefs: FieldRows::new(
+                vec![gramps("Call Number"), gramps("Type")],
+                &source.reporef_list,
+                Some(repo_labels),
+                reporef_get,
+                reporef_set,
+                window,
+                cx,
+            ),
+            repositories: Picker::new(repo_list, tr("Search a repository"), window, cx),
+            data: FieldRows::new(
+                vec![gramps("Key"), gramps("Value")],
+                &source.attribute_list,
+                None,
+                srcattr_get,
+                srcattr_set,
+                window,
+                cx,
+            ),
+            addresses: FieldRows::new(
+                vec![
+                    gramps("Street"),
+                    gramps("Locality"),
+                    gramps("City"),
+                    gramps("County"),
+                    gramps("State"),
+                    gramps("Postal Code"),
+                    gramps("Country"),
+                    gramps("Phone"),
+                    gramps("Date"),
+                ],
+                &repo.address_list,
+                None,
+                address_get,
+                address_set,
+                window,
+                cx,
+            ),
+            paste,
+            title_preview: match &record {
+                Record::Place(o) if o.handle.is_some() => saga_calc::display_place::displayer()
+                    .display(db, Some(o), None, 0)
+                    .unwrap_or_default(),
+                _ => String::new(),
+            },
+            preview_key: None,
+            pending: Vec::new(),
+            backrefs,
+            open: HashSet::new(),
             gramps_id: text_input(window, cx, &gid_of(&record), gramps("ID")),
             title,
             error: None,
@@ -272,21 +642,84 @@ impl RecordEditor {
         cx.notify();
     }
 
+    /// Write the paste field, as pasting into it would.
+    pub fn paste_coordinates(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.paste
+            .update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
+        if let Some((lat, lon)) = crate::edit::split_latlon(text) {
+            self.set_field("latitude", &lat, window, cx);
+            self.set_field("longitude", &lon, window, cx);
+        }
+    }
+
     /// Write the note's text.
     pub fn set_text(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.text
             .update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
     }
 
-    /// Choose the enclosing place or the repository.
-    pub fn set_link(&mut self, link: Option<(Handle, String)>, cx: &mut Context<Self>) {
-        if let Some(choice) = &link
-            && !self.choices.contains(choice)
-        {
-            self.choices.push(choice.clone());
+    /// Add a reference: a place's enclosing place, a source's repository; for a citation, choose its source.
+    pub fn set_link(
+        &mut self,
+        link: Option<(Handle, String)>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match (&self.base, link) {
+            (Record::Place(_), Some((handle, title))) => {
+                let mut r = PlaceRef::new();
+                r.r#ref = Some(handle);
+                self.enclosed_by.push(r, Some(title), window, cx);
+            }
+            (Record::Source(_), Some((handle, name))) => {
+                if !self.repositories.choices.iter().any(|(h, _)| *h == handle) {
+                    self.repositories
+                        .choices
+                        .push((handle.clone(), name.clone()));
+                }
+                let mut r = RepoRef::new();
+                r.r#ref = Some(handle);
+                self.reporefs.push(r, Some(name), window, cx);
+            }
+            (Record::Citation(_), link) => {
+                if let Some(choice) = &link
+                    && !self.choices.contains(choice)
+                {
+                    self.choices.push(choice.clone());
+                }
+                self.link = link;
+            }
+            _ => {}
         }
-        self.link = link;
         cx.notify();
+    }
+
+    /// A reference given back by a nested editor (a new repository of the source): added as `set_link` adds it, at the next render.
+    pub fn queue_link(&mut self, link: (Handle, String), cx: &mut Context<Self>) {
+        if matches!(self.base, Record::Citation(_)) {
+            self.link = Some(link);
+        } else {
+            self.pending.push(link);
+        }
+        cx.notify();
+    }
+
+    /// The title `display_place` gives the place as edited, set by the workspace.
+    pub fn set_title_preview(&mut self, title: String, cx: &mut Context<Self>) {
+        if self.title_preview != title {
+            self.title_preview = title;
+            cx.notify();
+        }
+    }
+
+    /// The title of the place as edited.
+    pub fn title_preview(&self) -> &str {
+        &self.title_preview
+    }
+
+    /// The objects that use the record: for a repository, the sources it holds.
+    pub fn back_references(&self) -> &[(String, Handle, String)] {
+        &self.backrefs
     }
 
     fn field(&self, name: &str, cx: &gpui::App) -> String {
@@ -302,11 +735,34 @@ impl RecordEditor {
         self.text.read(cx).value().to_string()
     }
 
+    fn handles_of(&self, key: ObjKey) -> Option<Vec<Handle>> {
+        self.refs
+            .iter()
+            .find(|r| r.key == key)
+            .map(RefList::handles)
+    }
+
     /// The record as the editor shows it.
     pub fn result(&self, cx: &gpui::App) -> Record {
         let gid = value(&self.gramps_id, cx);
         let gid = (!gid.trim().is_empty()).then(|| gid.trim().to_owned());
-        let link = self.link.as_ref().map(|(h, _)| h.clone());
+        let tags = self.tags.chosen.clone();
+        let media_refs = |old: &[saga_model::mediaref::MediaRef]| {
+            self.handles_of(ObjKey::Media).map(|handles| {
+                handles
+                    .into_iter()
+                    .map(|h| {
+                        old.iter()
+                            .find(|r| r.r#ref.as_ref() == Some(&h))
+                            .cloned()
+                            .unwrap_or_else(|| saga_model::mediaref::MediaRef {
+                                r#ref: Some(h),
+                                ..Default::default()
+                            })
+                    })
+                    .collect::<Vec<_>>()
+            })
+        };
         match &self.base {
             Record::Source(o) => {
                 let mut o = o.clone();
@@ -314,33 +770,32 @@ impl RecordEditor {
                 o.set_author(self.field("author", cx));
                 o.set_publication_info(self.field("pubinfo", cx));
                 o.set_abbreviation(self.field("abbrev", cx));
-                let mut refs = o.get_reporef_list().clone();
-                match (link, refs.is_empty()) {
-                    (Some(h), true) => {
-                        let mut r = RepoRef::new();
-                        r.r#ref = Some(h);
-                        refs.push(r);
-                    }
-                    (Some(h), false) => refs[0].r#ref = Some(h),
-                    (None, false) => {
-                        refs.remove(0);
-                    }
-                    (None, true) => {}
+                o.reporef_list = self.reporefs.items(cx);
+                for (handle, _) in &self.pending {
+                    let mut r = RepoRef::new();
+                    r.r#ref = Some(handle.clone());
+                    o.reporef_list.push(r);
                 }
-                o.set_reporef_list(refs);
+                o.attribute_list = self.data.items(cx);
+                if let Some(notes) = self.handles_of(ObjKey::Note) {
+                    o.note_list = notes;
+                }
+                if let Some(media) = media_refs(&o.media_list) {
+                    o.media_list = media;
+                }
+                o.tag_list = tags;
+                o.private = self.private;
                 o.set_gramps_id(gid);
                 Record::Source(o)
             }
             Record::Citation(o) => {
                 let mut o = o.clone();
                 o.set_page(self.field("page", cx));
-                let text = self.field("date", cx);
-                let mut date = saga_date::date::Date::default();
-                if !text.trim().is_empty() {
-                    saga_date::datehandler::set_date(&mut date, &text);
-                }
-                o.set_date_object(date);
+                o.set_date_object(parse_date(&self.field("date", cx)));
                 o.set_confidence_level(self.confidence);
+                o.set_reference_handle(self.link.as_ref().map(|(h, _)| h.clone()));
+                o.tag_list = tags;
+                o.private = self.private;
                 o.set_gramps_id(gid);
                 Record::Citation(o)
             }
@@ -348,24 +803,31 @@ impl RecordEditor {
                 let mut o = o.clone();
                 let mut name: PlaceName = o.get_name().clone();
                 name.set_value(self.field("name", cx).trim().to_owned());
+                name.set_language(self.field("lang", cx).trim().to_owned());
                 o.set_name(name);
+                o.code = self.field("code", cx).trim().to_owned();
                 o.set_latitude(self.field("latitude", cx).trim().to_owned());
                 o.set_longitude(self.field("longitude", cx).trim().to_owned());
                 o.set_type(PlaceType::from_value(self.kind));
-                let mut refs = o.get_placeref_list().clone();
-                match (link, refs.is_empty()) {
-                    (Some(h), true) => {
-                        let mut r = PlaceRef::new();
-                        r.r#ref = Some(h);
-                        refs.push(r);
-                    }
-                    (Some(h), false) => refs[0].r#ref = Some(h),
-                    (None, false) => {
-                        refs.remove(0);
-                    }
-                    (None, true) => {}
+                o.placeref_list = self.enclosed_by.items(cx);
+                for (handle, _) in &self.pending {
+                    let mut r = PlaceRef::new();
+                    r.r#ref = Some(handle.clone());
+                    o.placeref_list.push(r);
                 }
-                o.set_placeref_list(refs);
+                o.alt_names = self.alt_names.items(cx);
+                o.urls = self.urls.items(cx);
+                if let Some(citations) = self.handles_of(ObjKey::Citation) {
+                    o.citation_list = citations;
+                }
+                if let Some(notes) = self.handles_of(ObjKey::Note) {
+                    o.note_list = notes;
+                }
+                if let Some(media) = media_refs(&o.media_list) {
+                    o.media_list = media;
+                }
+                o.tag_list = tags;
+                o.private = self.private;
                 o.set_gramps_id(gid);
                 Record::Place(o)
             }
@@ -373,6 +835,13 @@ impl RecordEditor {
                 let mut o = o.clone();
                 o.set_name(self.field("name", cx));
                 o.set_type(RepositoryType::from_value(self.kind));
+                o.address_list = self.addresses.items(cx);
+                o.urls = self.urls.items(cx);
+                if let Some(notes) = self.handles_of(ObjKey::Note) {
+                    o.note_list = notes;
+                }
+                o.tag_list = tags;
+                o.private = self.private;
                 o.set_gramps_id(gid);
                 Record::Repository(o)
             }
@@ -380,6 +849,8 @@ impl RecordEditor {
                 let mut o = o.clone();
                 o.set(&self.note_text(cx));
                 o.set_type(NoteType::from_value(self.kind));
+                o.tag_list = tags;
+                o.private = self.private;
                 o.set_gramps_id(gid);
                 Record::Note(o)
             }
@@ -402,31 +873,39 @@ impl RecordEditor {
             _ => NoteType::from_value(value).to_string(),
         }
     }
-}
 
-impl Render for RecordEditor {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut body = div()
-            .flex()
-            .flex_col()
-            .gap_3()
-            .children(error_banner(&self.error));
+    fn toggle(&mut self, key: &'static str) {
+        if !self.open.remove(key) {
+            self.open.insert(key);
+        }
+    }
+
+    fn render_fields(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let mut body = div().flex().flex_col().gap_3();
         for (name, caption, state) in &self.fields {
             body = body.child(label(caption.clone())).child(Input::new(state));
-            if *name == "date" {
-                let line = datefield::understood(&value(state, cx));
-                body = body.when_some(line, |d, line| {
-                    d.child(
-                        div()
-                            .id("record-date-understood")
-                            .role(Role::Status)
-                            .aria_label(line.clone())
-                            .text_size(px(13.))
-                            .text_color(rgb(theme::ACCENT))
-                            .child(line),
-                    )
-                });
-            }
+            let shown = value(state, cx);
+            let note = match *name {
+                "date" => datefield::understood(&shown),
+                "latitude" => crate::edit::latitude_error(shown.trim()),
+                "longitude" => crate::edit::longitude_error(shown.trim()),
+                _ => None,
+            };
+            body = body.when_some(note, |d, line| {
+                d.child(
+                    div()
+                        .id(gpui::ElementId::Name(format!("record-{name}-note").into()))
+                        .role(Role::Status)
+                        .aria_label(line.clone())
+                        .text_size(px(13.))
+                        .text_color(rgb(if *name == "date" {
+                            theme::ACCENT
+                        } else {
+                            0x8a1f1f
+                        }))
+                        .child(line),
+                )
+            });
         }
         let types = self.types();
         if !types.is_empty() {
@@ -446,100 +925,336 @@ impl Render for RecordEditor {
             }
             body = body.child(label(gramps("Type"))).child(row);
         }
-        if let Record::Citation(_) = self.base {
-            let mut row = div().flex().flex_wrap().gap_1();
-            for (level, text) in confidence_labels().into_iter().enumerate() {
-                let level = level as i64;
-                row = row.child(
-                    chip(
-                        format!("record-confidence-{level}"),
-                        text,
-                        self.confidence == level,
-                    )
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.confidence = level;
-                        cx.notify();
-                    })),
-                );
-            }
-            body = body.child(label(gramps("Confidence"))).child(row);
+        body
+    }
+
+    fn render_place(&mut self, cx: &mut Context<Self>) -> (gpui::AnyElement, gpui::AnyElement) {
+        // `update_title`: the workspace computes the title when the name or the enclosing places change.
+        let key = format!(
+            "{}|{}",
+            self.field("name", cx),
+            self.enclosed_by
+                .items(cx)
+                .iter()
+                .map(|r| format!("{:?}{}", r.r#ref, date_text(&r.date)))
+                .collect::<Vec<_>>()
+                .join(";")
+        );
+        if self.preview_key.as_ref() != Some(&key) {
+            self.preview_key = Some(key);
+            cx.emit(PlaceChanged);
         }
-        if matches!(self.base, Record::Place(_) | Record::Source(_)) {
-            let caption = match self.base {
-                Record::Place(_) => gramps("Enclosed By"),
-                _ => gramps("Repository"),
-            };
-            let mut list = div().flex().flex_col();
-            for (i, (handle, text)) in matches(&self.choices, &value(&self.link_query, cx), 6)
-                .into_iter()
-                .enumerate()
-            {
-                let choice = (handle.clone(), text.clone());
-                let query = self.link_query.clone();
-                list = list.child(
-                    div()
-                        .id(("record-match", i))
-                        .role(Role::ListBoxOption)
-                        .aria_label(text.clone())
-                        .px_2()
-                        .py_1()
-                        .rounded_md()
-                        .text_sm()
-                        .cursor_pointer()
-                        .hover(|d| d.bg(rgb(theme::HOVER)))
-                        .on_click(cx.listener(move |this, _, window, cx| {
-                            this.set_link(Some(choice.clone()), cx);
-                            query.update(cx, |s, cx| s.set_value(String::new(), window, cx));
-                        }))
-                        .child(text.clone()),
-                );
-            }
-            body =
-                body.child(label(caption))
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap_2()
-                            .child(
-                                div().flex_1().text_sm().child(
-                                    self.link
-                                        .as_ref()
-                                        .map_or_else(|| tr("Nothing"), |(_, t)| t.clone()),
-                                ),
-                            )
-                            .when(self.link.is_some(), |d| {
-                                d.child(link("record-link-clear", tr("Remove")).on_click(
-                                    cx.listener(|this, _, _, cx| this.set_link(None, cx)),
-                                ))
-                            }),
-                    )
-                    .child(Input::new(&self.link_query))
-                    .child(list)
-                    .when(matches!(self.base, Record::Source(_)), |d| {
-                        d.child(
-                            link("record-new-repository", tr("New repository…"))
-                                .on_click(cx.listener(|_, _, _, cx| cx.emit(NewRepository))),
-                        )
-                    });
-        }
-        if !matches!(self.base, Record::Place(_) | Record::Repository(_)) {
-            let caption = match self.base {
-                Record::Note(_) => gramps("Note"),
-                _ => tr("Add a note"),
-            };
-            body = body.child(label(caption)).child(Textarea::new(&self.text));
-        }
-        let header = div()
-            .w(px(110.))
-            .child(Input::new(&self.gramps_id))
+        let skip: Vec<Handle> = self
+            .enclosed_by
+            .items(cx)
+            .into_iter()
+            .filter_map(|r| r.r#ref)
+            .collect();
+        let left = self
+            .render_fields(cx)
+            .child(label(tr("Paste coordinates")))
+            .child(Input::new(&self.paste))
+            .child(
+                div()
+                    .text_size(px(12.))
+                    .text_color(rgb(theme::MUTED))
+                    .child(tr("Paste “latitude, longitude” copied from a map site.")),
+            )
+            .child(label(gramps("Enclosed By")))
+            .child(self.enclosed_by.render(
+                "enclosed-by",
+                |this: &mut Self| &mut this.enclosed_by,
+                None,
+                cx,
+            ))
+            .child(self.places.render(
+                "enclosing",
+                &skip,
+                |this: &mut Self, choice, window, cx| this.set_link(Some(choice), window, cx),
+                cx,
+            ))
+            .child(label(tr("Displayed title")))
+            .child(
+                div()
+                    .id("place-title")
+                    .role(Role::Status)
+                    .aria_label(self.title_preview.clone())
+                    .text_sm()
+                    .child(self.title_preview.clone()),
+            )
+            .child(
+                div()
+                    .text_size(px(12.))
+                    .text_color(rgb(theme::MUTED))
+                    .child(tr("computed, by the place format")),
+            )
+            .child(label(gramps("Alternative Names")))
+            .child(self.alt_names.render(
+                "alt-names",
+                |this: &mut Self| &mut this.alt_names,
+                Some(add_alt_name),
+                cx,
+            ))
+            .child(self.tags.render(cx))
             .into_any_element();
-        frame(
-            self.title.clone(),
-            header,
-            body.into_any_element(),
-            false,
+        let enclosed: Vec<(String, Handle, String)> = self
+            .backrefs
+            .iter()
+            .filter(|(c, _, _)| c == "Place")
+            .cloned()
+            .collect();
+        let used: Vec<(String, Handle, String)> = self
+            .backrefs
+            .iter()
+            .filter(|(c, _, _)| c != "Place")
+            .cloned()
+            .collect();
+        let mut right = div().flex().flex_col().gap_3().child(backref_section(
+            "enclosed",
+            tr("Places enclosed"),
+            &enclosed,
+            self.open.contains("enclosed"),
+            |this: &mut Self| this.toggle("enclosed"),
             cx,
-        )
+        ));
+        for (i, list) in self.refs.iter().enumerate() {
+            right = right.child(ref_section(list, i, cx));
+        }
+        let urls = self
+            .urls
+            .render("urls", |this: &mut Self| &mut this.urls, Some(add_url), cx);
+        right = right
+            .child(section_card(
+                "urls",
+                gramps("Internet"),
+                self.urls.summary(cx),
+                self.urls.len(),
+                self.open.contains("urls"),
+                |this: &mut Self| this.toggle("urls"),
+                Some(urls),
+                cx,
+            ))
+            .child(backref_section(
+                "used-by",
+                tr("Used by"),
+                &used,
+                self.open.contains("used-by"),
+                |this: &mut Self| this.toggle("used-by"),
+                cx,
+            ));
+        (left, right.into_any_element())
+    }
+
+    fn render_source(&mut self, cx: &mut Context<Self>) -> (gpui::AnyElement, gpui::AnyElement) {
+        let skip: Vec<Handle> = self
+            .reporefs
+            .items(cx)
+            .into_iter()
+            .filter_map(|r| r.r#ref)
+            .collect();
+        let left = self
+            .render_fields(cx)
+            .child(label(tr("Repositories where to find it")))
+            .child(
+                self.reporefs
+                    .render("reporefs", |this: &mut Self| &mut this.reporefs, None, cx),
+            )
+            .child(self.repositories.render(
+                "repository",
+                &skip,
+                |this: &mut Self, choice, window, cx| this.set_link(Some(choice), window, cx),
+                cx,
+            ))
+            .child(
+                link("record-new-repository", tr("New repository…"))
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(NewRepository))),
+            )
+            .child(self.tags.render(cx))
+            .into_any_element();
+        let data = self
+            .data
+            .render("data", |this: &mut Self| &mut this.data, Some(add_data), cx);
+        let mut right = div().flex().flex_col().gap_3().child(section_card(
+            "data",
+            gramps("Data"),
+            self.data.summary(cx),
+            self.data.len(),
+            self.open.contains("data"),
+            |this: &mut Self| this.toggle("data"),
+            Some(data),
+            cx,
+        ));
+        for (i, list) in self.refs.iter().enumerate() {
+            right = right.child(ref_section(list, i, cx));
+        }
+        right = right.child(backref_section(
+            "used-by",
+            tr("Used by"),
+            &self.backrefs,
+            self.open.contains("used-by"),
+            |this: &mut Self| this.toggle("used-by"),
+            cx,
+        ));
+        (left, right.into_any_element())
+    }
+
+    fn render_repository(
+        &mut self,
+        cx: &mut Context<Self>,
+    ) -> (gpui::AnyElement, gpui::AnyElement) {
+        let left = self
+            .render_fields(cx)
+            .child(label(gramps("Addresses")))
+            .child(self.addresses.render(
+                "addresses",
+                |this: &mut Self| &mut this.addresses,
+                Some(add_address),
+                cx,
+            ))
+            .child(label(gramps("Internet")))
+            .child(
+                self.urls
+                    .render("urls", |this: &mut Self| &mut this.urls, Some(add_url), cx),
+            )
+            .child(self.tags.render(cx))
+            .into_any_element();
+        let mut right = div().flex().flex_col().gap_3();
+        for (i, list) in self.refs.iter().enumerate() {
+            right = right.child(ref_section(list, i, cx));
+        }
+        right = right.child(backref_section(
+            "held",
+            tr("Sources held"),
+            &self.backrefs,
+            self.open.contains("held"),
+            |this: &mut Self| this.toggle("held"),
+            cx,
+        ));
+        (left, right.into_any_element())
+    }
+
+    fn render_citation(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {
+        let mut row = div().flex().flex_wrap().gap_1();
+        for (level, text) in confidence_labels().into_iter().enumerate() {
+            let level = level as i64;
+            row = row.child(
+                chip(
+                    format!("record-confidence-{level}"),
+                    text,
+                    self.confidence == level,
+                )
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.confidence = level;
+                    cx.notify();
+                })),
+            );
+        }
+        let mut list = div().flex().flex_col();
+        for (i, (handle, text)) in matches(&self.choices, &value(&self.link_query, cx), 6)
+            .into_iter()
+            .enumerate()
+        {
+            let choice = (handle.clone(), text.clone());
+            let query = self.link_query.clone();
+            list = list.child(
+                div()
+                    .id(("record-match", i))
+                    .role(Role::ListBoxOption)
+                    .aria_label(text.clone())
+                    .px_2()
+                    .py_1()
+                    .rounded_md()
+                    .text_sm()
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.set_link(Some(choice.clone()), window, cx);
+                        query.update(cx, |s, cx| s.set_value(String::new(), window, cx));
+                    }))
+                    .child(text.clone()),
+            );
+        }
+        self.render_fields(cx)
+            .child(label(gramps("Confidence")))
+            .child(row)
+            .child(label(gramps("Source")))
+            .child(
+                div().text_sm().child(
+                    self.link
+                        .as_ref()
+                        .map_or_else(|| tr("No source"), |(_, t)| t.clone()),
+                ),
+            )
+            .child(Input::new(&self.link_query))
+            .child(list)
+            .child(label(tr("Add a note")))
+            .child(Textarea::new(&self.text))
+            .into_any_element()
+    }
+}
+
+/// `SourceBackRefList` of a repository: the sources that hold a reference to it, "Title · call number".
+fn repository_holdings(db: &DbGeneric, handle: &str) -> Vec<(String, Handle, String)> {
+    back_references(db, handle)
+        .into_iter()
+        .map(|(class, h, label)| {
+            let number = db
+                .get_source_from_handle(&h)
+                .ok()
+                .and_then(|s| {
+                    s.reporef_list
+                        .iter()
+                        .find(|r| r.r#ref.as_deref() == Some(handle))
+                        .map(|r| r.get_call_number().clone())
+                })
+                .filter(|n| !n.is_empty());
+            let label = match number {
+                Some(n) => format!("{label} · {n}"),
+                None => label,
+            };
+            (class, h, label)
+        })
+        .collect()
+}
+
+impl Render for RecordEditor {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        for link in std::mem::take(&mut self.pending) {
+            self.set_link(Some(link), window, cx);
+        }
+        let body = match self.base {
+            Record::Place(_) => {
+                let (l, r) = self.render_place(cx);
+                two_columns(l, r)
+            }
+            Record::Source(_) => {
+                let (l, r) = self.render_source(cx);
+                two_columns(l, r)
+            }
+            Record::Repository(_) => {
+                let (l, r) = self.render_repository(cx);
+                two_columns(l, r)
+            }
+            Record::Citation(_) => self.render_citation(cx),
+            Record::Note(_) => self
+                .render_fields(cx)
+                .child(label(gramps("Note")))
+                .child(Textarea::new(&self.text))
+                .into_any_element(),
+        };
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .children(error_banner(&self.error))
+            .child(body)
+            .into_any_element();
+        let head = header(
+            self.private,
+            &self.gramps_id,
+            |this: &mut Self| this.private = !this.private,
+            cx,
+        );
+        frame(self.title.clone(), head, body, false, cx)
     }
 }

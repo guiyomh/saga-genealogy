@@ -9,7 +9,7 @@ use saga_app::edit::EventTarget;
 use saga_app::editor::{EditorEvent, EventEditor, EventRequest};
 use saga_app::family_editor::{FamilyEditor, FamilyRequest, Slot};
 use saga_app::person_editor::{OpenNote, PersonEditor};
-use saga_app::record_editor::{NewRepository, RecordEditor};
+use saga_app::record_editor::{NewRepository, Record, RecordEditor};
 use saga_app::reorder_editor::List;
 use saga_app::session;
 use saga_app::shell::{OpenEditor, Workspace};
@@ -486,7 +486,7 @@ async fn records(cx: &mut TestAppContext) {
     place.update_in(&mut cx, |e, window, cx| {
         e.set_field("name", "Synthville", window, cx);
         e.kind = saga_model::placetype::PlaceType::VILLAGE;
-        e.set_link(Some((enclosing.clone(), "x".into())), cx);
+        e.set_link(Some((enclosing.clone(), "x".into())), window, cx);
     });
     save(&place, &mut cx);
     assert_eq!(depth(&workspace, &cx), 1);
@@ -511,10 +511,11 @@ async fn records(cx: &mut TestAppContext) {
     });
     save(&repository, &mut cx);
     assert_eq!(depth(&workspace, &cx), 2);
-    assert_eq!(
-        source.read_with(&cx, |e, _| e.link.clone().map(|l| l.1)),
-        Some("Synthetic archive".to_owned())
-    );
+    let repositories = source.read_with(&cx, |e, cx| match e.result(cx) {
+        Record::Source(s) => s.reporef_list.len(),
+        _ => 0,
+    });
+    assert_eq!(repositories, 1);
     save(&source, &mut cx);
     assert_eq!(depth(&workspace, &cx), 1);
     assert_eq!(
@@ -621,7 +622,10 @@ async fn records(cx: &mut TestAppContext) {
     let editor = person_editor(&workspace, &cx);
     editor.update(&mut cx, |_, cx| cx.emit(OpenNote(note.clone())));
     cx.run_until_parked();
-    let note_editor = record_editor(&workspace, &cx);
+    let note_editor = workspace.read_with(&cx, |ws, _| match ws.editor() {
+        Some(OpenEditor::Note(e)) => e.clone(),
+        _ => panic!("no note editor"),
+    });
     note_editor.update_in(&mut cx, |e, window, cx| {
         e.set_text("A rewritten synthetic note.", window, cx)
     });

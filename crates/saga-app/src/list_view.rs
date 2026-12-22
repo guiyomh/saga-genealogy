@@ -1,0 +1,1818 @@
+//! The list screens of the rail (D12 to D16: events, places, sources with their citations and repositories, media, notes), as Gramps' list views show them (gramps/gui/views/listview.py, `ListView`, and the tree models of gramps/gui/views/treemodels/).
+//!
+//! What a list shows comes from a [`ListModel`], plain Rust built from the database without GPUI: its columns, its rows with their sort keys, its quick filters, the fields of Gramps' sidebar filter and the detail panel of the selected row. [`ListState`] keeps the sort, the filters, the expanded rows of a hierarchy and the rows shown, also without GPUI, so both are tested with plain `cargo test`. [`ListView`] draws them: a header with the title, the count, the tabs, "Columns" and "+ New", the quick filter chips, the rules and a text filter, the table with its sortable headers (or a grid of thumbnails), virtualised, and the detail panel on the right. It emits [`ListEvent`]s; the workspace, which owns the tree, opens the editors and deletes.
+//!
+//! Ported from gramps/gui/views/listview.py: the default sort on the first column shown (`ListView.sort_col`), a second click on a header reverses the order (`column_clicked`), the delete questions and the removal of the references (`remove_selected_objects`, `_message1_format`, `_message2_format`, `_message3_format`, `delete_object_response`, `remove_object_from_handle`, `_in_use_prompt`), with the special cases of gramps/plugins/lib/libplaceview.py (`PlaceBaseView.remove`: a place that encloses others is not deleted) and gramps/plugins/lib/libsourceview.py (`LibSourceView.remove_object_from_handle`: a source goes with its citations). The column chooser follows gramps/gui/columnorder.py (show, hide and order the columns); the choice is kept for the session.
+
+use std::collections::{HashMap, HashSet};
+use std::ops::Range;
+use std::path::PathBuf;
+
+use gpui::{
+    AnyElement, Context, Entity, EventEmitter, FontWeight, ObjectFit, Role, SharedString,
+    UniformListScrollHandle, Window, div, img, prelude::*, px, rgb, uniform_list,
+};
+use gpui_component::input::{Input, InputEvent, InputState};
+use saga_calc::filters::GenericFilter;
+use saga_db::dbconst::ObjKey;
+use saga_db::generic::DbGeneric;
+use saga_model::baseobj::Handle;
+use saga_model::primaryobj::BasicPrimaryObject;
+
+use crate::edit::{SaveError, Saved};
+use crate::empty_state::{self, EmptyState};
+use crate::i18n::{gramps, tr};
+use crate::{fonts, theme};
+
+/// The height of a list row.
+pub const ROW_HEIGHT: f32 = 34.;
+
+/// The height of a row of the thumbnail grid, and the width of a card.
+pub const GRID_ROW_HEIGHT: f32 = 196.;
+pub const GRID_CARD_WIDTH: f32 = 168.;
+
+/// The most lines a section of the detail panel lists; its count says how many there are.
+pub const DETAIL_LINES: usize = 50;
+
+/// A column of a list.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Column {
+    /// The header.
+    pub title: String,
+    /// The width in pixels; `None` shares the room left between such columns.
+    pub width: Option<f32>,
+    /// Shown by default (Gramps' `columns.visible`); the others are offered by "Columns".
+    pub visible: bool,
+}
+
+impl Column {
+    pub fn new(title: String, width: Option<f32>) -> Self {
+        Column {
+            title,
+            width,
+            visible: true,
+        }
+    }
+
+    /// A column hidden by default.
+    pub fn hidden(title: String, width: Option<f32>) -> Self {
+        Column {
+            title,
+            width,
+            visible: false,
+        }
+    }
+}
+
+/// A row of a list.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Row {
+    /// The object's handle.
+    pub handle: Handle,
+    /// One text per column.
+    pub cells: Vec<String>,
+    /// One sort key per column, as Gramps' models sort (a date's sort value, a change time…); a missing or empty key sorts by the cell's text, by the collation of the locale (`glocale.sort_key`, as `FlatBaseModel` sorts).
+    pub keys: Vec<String>,
+    /// In a hierarchy: the depth (0 for the top) and the parent row's handle.
+    pub depth: usize,
+    pub parent: Option<Handle>,
+    /// In a hierarchy: the row has children.
+    pub has_children: bool,
+    /// Bit `i` set when quick filter `i` keeps the row; filter 0 is "All" and keeps every row.
+    pub flags: u64,
+    /// A thumbnail to draw, for the media grid.
+    pub thumb: Option<PathBuf>,
+}
+
+impl Row {
+    /// The sort key of column `col`: the model's key, else the collation key of the text.
+    pub fn key(&self, col: usize) -> String {
+        match self.keys.get(col).filter(|k| !k.is_empty()) {
+            Some(key) => key.clone(),
+            None => saga_calc::grampslocale::gramps_locale()
+                .sort_key(self.cells.get(col).map(String::as_str).unwrap_or_default()),
+        }
+    }
+}
+
+/// A line of the detail panel: a text, a secondary text, and the object a click opens.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct DetailLine {
+    pub text: String,
+    pub note: String,
+    pub target: Option<(ObjKey, Handle)>,
+}
+
+/// A section of the detail panel: a title, a count when it lists objects, and its lines.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct DetailSection {
+    pub title: String,
+    pub count: Option<usize>,
+    pub lines: Vec<DetailLine>,
+}
+
+/// The detail panel of the selected row.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Detail {
+    /// The kind of object ("Event") and its Gramps ID.
+    pub kind: String,
+    pub id: String,
+    /// The title and the line under it.
+    pub title: String,
+    pub subtitle: String,
+    /// Label and value pairs.
+    pub fields: Vec<(String, String)>,
+    pub sections: Vec<DetailSection>,
+}
+
+/// A missing-thumbnail job: run on a background thread, it gives the thumbnails it made.
+pub type ThumbJob = Box<dyn FnOnce() -> Vec<(Handle, PathBuf)> + Send>;
+
+/// What a list shows: the model of one rail section, built from the database without GPUI.
+pub trait ListModel {
+    /// The title of the screen ("Events").
+    fn title(&self) -> String;
+    /// The tabs of the screen (Sources, Citations, Repositories), empty for none.
+    fn tabs(&self) -> Vec<String> {
+        Vec::new()
+    }
+    /// The tab shown.
+    fn tab(&self) -> usize {
+        0
+    }
+    /// Show another tab: the rows are loaded again.
+    fn set_tab(&mut self, _tab: usize) {}
+    /// The kind of object the rows of the tab shown are.
+    fn key(&self) -> ObjKey;
+    /// The columns of the tab shown, every column of Gramps' model in the order of its view's `columns.rank`.
+    fn columns(&self) -> Vec<Column>;
+    /// The labels of the quick filters; the first is "All".
+    fn filters(&self) -> Vec<String> {
+        Vec::new()
+    }
+    /// The rows of the tab shown, in the model's order (a hierarchy in depth-first order).
+    fn load(&mut self, db: &DbGeneric) -> Vec<Row>;
+    /// The detail panel of the object `handle`.
+    fn detail(&self, db: &DbGeneric, handle: &str) -> Option<Detail>;
+    /// The label of the button that adds an object ("+ Event"), `None` for no button.
+    fn new_label(&self) -> Option<String>;
+    /// What the screen says when the tree has none of these objects.
+    fn empty(&self) -> EmptyState;
+    /// The rows form a hierarchy (places).
+    fn hierarchy(&self) -> bool {
+        false
+    }
+    /// The rows are drawn as a grid of thumbnails (media).
+    fn grid(&self) -> bool {
+        false
+    }
+    /// The fields of Gramps' sidebar filter of the tab shown, the choices of "+ Rule".
+    fn rule_fields(&self) -> Vec<String> {
+        Vec::new()
+    }
+    /// Gramps' sidebar filter (`get_filter`) with these fields filled: `(field, text)`.
+    fn rule_filter(&self, _rules: &[(usize, String)]) -> Option<GenericFilter> {
+        None
+    }
+    /// "+ New" adds files (the media list) rather than opening an editor.
+    fn adds_files(&self) -> bool {
+        false
+    }
+    /// The thumbnails the last `load` found missing, to make on a background thread.
+    fn missing_thumbs(&mut self) -> Option<ThumbJob> {
+        None
+    }
+}
+
+/// The text of the field `field` among the rules, the last one given; empty when none.
+pub fn field_text(rules: &[(usize, String)], field: usize) -> String {
+    rules
+        .iter()
+        .rev()
+        .find(|(f, _)| *f == field)
+        .map(|(_, text)| text.trim().to_owned())
+        .unwrap_or_default()
+}
+
+/// The sort, the filters and the rows shown of a list, without GPUI.
+#[derive(Debug, Clone, Default)]
+pub struct ListState {
+    pub rows: Vec<Row>,
+    /// The column sorted on and whether descending; `None` keeps the model's order.
+    pub sort: Option<(usize, bool)>,
+    /// The quick filter chosen (0: all).
+    pub filter: usize,
+    /// The text filter, lowercased.
+    pub text: String,
+    /// The rows the rules keep (Gramps' sidebar filter); `None` without rules.
+    pub keep: Option<HashSet<Handle>>,
+    /// In a hierarchy: the handles of the rows whose children are shown.
+    pub expanded: HashSet<Handle>,
+    /// Indexes into `rows` of the rows shown, in order.
+    pub visible: Vec<usize>,
+    pub hierarchy: bool,
+}
+
+impl ListState {
+    /// Replace the rows, keep the sort, the filters and the expanded rows.
+    pub fn set_rows(&mut self, rows: Vec<Row>, hierarchy: bool) {
+        self.rows = rows;
+        self.hierarchy = hierarchy;
+        self.update();
+    }
+
+    /// Sort on `col`: ascending first, descending on a second click.
+    pub fn sort_by(&mut self, col: usize) {
+        self.sort = match self.sort {
+            Some((c, false)) if c == col => Some((col, true)),
+            _ => Some((col, false)),
+        };
+        self.update();
+    }
+
+    pub fn set_filter(&mut self, filter: usize) {
+        self.filter = filter;
+        self.update();
+    }
+
+    pub fn set_text(&mut self, text: &str) {
+        self.text = text.trim().to_lowercase();
+        self.update();
+    }
+
+    /// Keep only these rows (the rules' result), or every row.
+    pub fn set_keep(&mut self, keep: Option<HashSet<Handle>>) {
+        self.keep = keep;
+        self.update();
+    }
+
+    /// Show or hide the children of `handle`.
+    pub fn toggle(&mut self, handle: &str) {
+        if !self.expanded.remove(handle) {
+            self.expanded.insert(handle.to_owned());
+        }
+        self.update();
+    }
+
+    fn filtered(&self) -> bool {
+        self.filter != 0 || !self.text.is_empty() || self.keep.is_some()
+    }
+
+    fn kept(&self, row: &Row) -> bool {
+        (self.filter == 0 || row.flags & (1 << self.filter) != 0)
+            && self.keep.as_ref().is_none_or(|k| k.contains(&row.handle))
+            && (self.text.is_empty()
+                || row
+                    .cells
+                    .iter()
+                    .any(|c| c.to_lowercase().contains(&self.text)))
+    }
+
+    /// Compute the rows shown. A filtered hierarchy shows the rows kept with their ancestors, all open, as Gramps' tree models add the missing parents of the nodes a filter keeps (gramps/gui/views/treemodels/treebasemodel.py, `TreeBaseModel.add_node` with `add_parent`).
+    pub fn update(&mut self) {
+        let filtered = self.filtered();
+        let flat = !self.hierarchy;
+        let mut visible: Vec<usize> = if flat {
+            (0..self.rows.len())
+                .filter(|&i| self.kept(&self.rows[i]))
+                .collect()
+        } else if filtered {
+            let index: HashMap<&str, usize> = self
+                .rows
+                .iter()
+                .enumerate()
+                .map(|(i, r)| (r.handle.as_str(), i))
+                .collect();
+            let mut keep = vec![false; self.rows.len()];
+            for (i, row) in self.rows.iter().enumerate() {
+                if keep[i] || !self.kept(row) {
+                    continue;
+                }
+                keep[i] = true;
+                let mut parent = row.parent.as_deref();
+                while let Some(&p) = parent.and_then(|h| index.get(h)) {
+                    if keep[p] {
+                        break;
+                    }
+                    keep[p] = true;
+                    parent = self.rows[p].parent.as_deref();
+                }
+            }
+            (0..self.rows.len()).filter(|&i| keep[i]).collect()
+        } else {
+            let mut shown = HashSet::new();
+            let mut out = Vec::new();
+            for (i, row) in self.rows.iter().enumerate() {
+                let open = match &row.parent {
+                    None => true,
+                    Some(p) => shown.contains(p.as_str()) && self.expanded.contains(p),
+                };
+                if open {
+                    shown.insert(row.handle.as_str());
+                    out.push(i);
+                }
+            }
+            out
+        };
+        if let Some((col, descending)) = self.sort {
+            if flat {
+                visible.sort_by_cached_key(|&i| self.rows[i].key(col));
+                if descending {
+                    visible.reverse();
+                }
+            } else {
+                visible = self.sort_tree(&visible, col, descending);
+            }
+        }
+        self.visible = visible;
+    }
+
+    /// Sort the rows of a hierarchy among their siblings, each followed by its shown descendants.
+    fn sort_tree(&self, shown: &[usize], col: usize, descending: bool) -> Vec<usize> {
+        let mut children: HashMap<Option<&str>, Vec<usize>> = HashMap::new();
+        for &i in shown {
+            children
+                .entry(self.rows[i].parent.as_deref())
+                .or_default()
+                .push(i);
+        }
+        for list in children.values_mut() {
+            list.sort_by_cached_key(|&i| self.rows[i].key(col));
+            if descending {
+                list.reverse();
+            }
+        }
+        let mut out = Vec::with_capacity(shown.len());
+        let mut stack: Vec<usize> = children.get(&None).cloned().unwrap_or_default();
+        stack.reverse();
+        while let Some(i) = stack.pop() {
+            out.push(i);
+            if let Some(kids) = children.get(&Some(self.rows[i].handle.as_str())) {
+                stack.extend(kids.iter().rev());
+            }
+        }
+        out
+    }
+}
+
+// ---- Deleting from a list ------------------------------------------------
+
+/// What deleting an object from a list asks first.
+#[derive(Debug, Clone, PartialEq)]
+pub enum DeleteQuestion {
+    /// The object cannot be deleted: Gramps' `ErrorDialog(title, text)`.
+    Refused { title: String, text: String },
+    /// `remove_selected_objects`' question (title, text, the Delete button), then `_in_use_prompt` (title, text, Yes, No).
+    Ask {
+        title: String,
+        text: String,
+        button: String,
+        in_use: (String, String, String, String),
+    },
+}
+
+/// The Gramps class name of a kind of object, as `obj.__class__.__name__`.
+pub fn class_name(key: ObjKey) -> &'static str {
+    match key {
+        ObjKey::Person => "Person",
+        ObjKey::Family => "Family",
+        ObjKey::Event => "Event",
+        ObjKey::Place => "Place",
+        ObjKey::Source => "Source",
+        ObjKey::Citation => "Citation",
+        ObjKey::Repository => "Repository",
+        ObjKey::Media => "Media",
+        ObjKey::Note => "Note",
+        ObjKey::Tag => "Tag",
+    }
+}
+
+/// The kind of object of a Gramps class name.
+pub fn obj_key(class: &str) -> Option<ObjKey> {
+    ObjKey::from_class_name(class)
+}
+
+/// The translated class name, `_(obj.__class__.__name__)`.
+pub fn class_label(key: ObjKey) -> String {
+    match key {
+        ObjKey::Person => gramps("Person"),
+        ObjKey::Family => gramps("Family"),
+        ObjKey::Event => gramps("Event"),
+        ObjKey::Place => gramps("Place"),
+        ObjKey::Source => gramps("Source"),
+        ObjKey::Citation => gramps("Citation"),
+        ObjKey::Repository => gramps("Repository"),
+        ObjKey::Media => gramps("Media"),
+        ObjKey::Note => gramps("Note"),
+        ObjKey::Tag => gramps("Tag"),
+    }
+}
+
+/// The Gramps ID of any object.
+fn gramps_id(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<String> {
+    use saga_model::{citation::Citation, event::Event, media::Media, note::Note};
+    use saga_model::{place::Place, repo::Repository, src::Source};
+    fn id<T: BasicPrimaryObject>(obj: T) -> String {
+        obj.get_gramps_id().cloned().unwrap_or_default()
+    }
+    Some(match key {
+        ObjKey::Event => id(db.get_from_handle::<Event>(handle).ok()?),
+        ObjKey::Place => id(db.get_from_handle::<Place>(handle).ok()?),
+        ObjKey::Source => id(db.get_from_handle::<Source>(handle).ok()?),
+        ObjKey::Citation => id(db.get_from_handle::<Citation>(handle).ok()?),
+        ObjKey::Repository => id(db.get_from_handle::<Repository>(handle).ok()?),
+        ObjKey::Media => id(db.get_from_handle::<Media>(handle).ok()?),
+        ObjKey::Note => id(db.get_from_handle::<Note>(handle).ok()?),
+        _ => return None,
+    })
+}
+
+/// The questions of deleting the object `handle` from its list: `PlaceBaseView.remove` refuses a place that encloses others; every view then asks `remove_selected_objects`' question with its `_message1_format` (the event view names the event's type, the others the class), then `_in_use_prompt`. `None` when the object is gone.
+pub fn delete_question(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<DeleteQuestion> {
+    let gid = gramps_id(db, key, handle)?;
+    if key == ObjKey::Place
+        && !db
+            .find_backlink_handles(handle, Some(&["Place"]))
+            .is_empty()
+    {
+        return Some(DeleteQuestion::Refused {
+            title: tr("Cannot delete place."),
+            text: tr(
+                "This place is currently referenced by another place. First remove the places it contains.",
+            ),
+        });
+    }
+    let kind = match key {
+        ObjKey::Event => db.get_event_from_handle(handle).ok()?.r#type.to_string(),
+        _ => class_label(key),
+    };
+    let used = !db.find_backlink_handles(handle, None).is_empty();
+    let msg = if used {
+        tr(
+            "This item is currently being used. Deleting it will remove it from the database and from all other items that reference it.",
+        )
+    } else {
+        tr("Deleting item will remove it from the database.")
+    };
+    let recover = saga_calc::string::data_recover_msg();
+    Some(DeleteQuestion::Ask {
+        title: tr("Delete {type} [{gid}]?")
+            .replace("{type}", &kind)
+            .replace("{gid}", &gid),
+        text: format!(
+            "{} {recover}",
+            tr("Deleting item will remove it from the database.")
+        ),
+        button: tr("_Delete").replace('_', ""),
+        in_use: (
+            tr("Delete %s?").replace("%s", &gid),
+            format!("{msg} {recover}"),
+            tr("_Yes").replace('_', ""),
+            tr("_No").replace('_', ""),
+        ),
+    })
+}
+
+/// `delete_object_response`: the object and every reference to it removed in one transaction labelled `_message3_format` ("Delete Place [P0001]"). A source goes with its citations and their references (`LibSourceView.remove_object_from_handle`).
+pub fn delete_object(db: &mut DbGeneric, key: ObjKey, handle: &str) -> Saved {
+    let Some(gid) = gramps_id(db, key, handle) else {
+        return Ok(None);
+    };
+    if key == ObjKey::Place
+        && !db
+            .find_backlink_handles(handle, Some(&["Place"]))
+            .is_empty()
+    {
+        return Err(SaveError::Dialog {
+            title: tr("Cannot delete place."),
+            text: tr(
+                "This place is currently referenced by another place. First remove the places it contains.",
+            ),
+        });
+    }
+    let class = class_name(key);
+    let msg = format!("{} {} [{gid}]", tr("Delete"), class_label(key));
+    let mut trans = db.transaction_begin(&msg, false);
+    if key == ObjKey::Source {
+        let citations: Vec<Handle> = db
+            .find_backlink_handles(handle, Some(&["Citation"]))
+            .into_iter()
+            .map(|(_, h)| h)
+            .collect();
+        for citation in citations {
+            db.remove_backlinks("Citation", &citation, &mut trans)?;
+            db.remove_citation(&citation, &mut trans);
+        }
+    }
+    db.remove_backlinks(class, handle, &mut trans)?;
+    db.remove(key, handle, &mut trans);
+    db.transaction_commit(&mut trans)?;
+    Ok(Some(msg))
+}
+
+// ---- Detail helpers ------------------------------------------------------
+
+/// The lines of the objects that refer to `handle` (Gramps' backlinks gramplets, gramps/plugins/gramplet/backlinks.py): the object's navigation label and its kind, at most [`DETAIL_LINES`], with the count of all. `classes` limits them to these classes.
+pub fn backlink_section(
+    db: &DbGeneric,
+    title: String,
+    handle: &str,
+    classes: Option<&[&str]>,
+) -> DetailSection {
+    let mut links = db.find_backlink_handles(handle, classes);
+    links.sort();
+    links.dedup();
+    let count = links.len();
+    let lines = links
+        .into_iter()
+        .take(DETAIL_LINES)
+        .map(|(class, h)| object_line(db, &class, &h))
+        .collect();
+    DetailSection {
+        title,
+        count: Some(count),
+        lines,
+    }
+}
+
+/// A line naming an object: its navigation label (gramps/gen/utils/db.py, `navigation_label`), its translated kind, and a link to it.
+pub fn object_line(db: &DbGeneric, class: &str, handle: &str) -> DetailLine {
+    let text = saga_calc::utils_db::navigation_label(db, class, handle)
+        .ok()
+        .flatten()
+        .unwrap_or_else(|| handle.to_owned());
+    let key = obj_key(class);
+    DetailLine {
+        text,
+        note: key.map(class_label).unwrap_or_default(),
+        target: key.map(|k| (k, handle.to_owned())),
+    }
+}
+
+/// The lines of a list of notes: the first words of each.
+pub fn note_section(db: &DbGeneric, notes: &[Handle]) -> Option<DetailSection> {
+    if notes.is_empty() {
+        return None;
+    }
+    let lines = notes
+        .iter()
+        .filter_map(|h| db.get_note_from_handle(h).ok())
+        .map(|note| DetailLine {
+            text: crate::note_list::preview(&note.get()),
+            note: note.r#type.to_string(),
+            target: note.handle.clone().map(|h| (ObjKey::Note, h)),
+        })
+        .collect();
+    Some(DetailSection {
+        title: gramps("Notes"),
+        count: Some(notes.len()),
+        lines,
+    })
+}
+
+/// The lines of a list of citations: the source's title and the volume or page.
+pub fn citation_section(db: &DbGeneric, citations: &[Handle]) -> Option<DetailSection> {
+    if citations.is_empty() {
+        return None;
+    }
+    let lines = citations
+        .iter()
+        .filter_map(|h| db.get_citation_from_handle(h).ok())
+        .map(|citation| {
+            let source = citation
+                .source_handle
+                .as_deref()
+                .and_then(|h| db.get_source_from_handle(h).ok())
+                .map(|s| s.title.clone())
+                .unwrap_or_default();
+            DetailLine {
+                text: source,
+                note: citation.page.clone(),
+                target: citation.handle.clone().map(|h| (ObjKey::Citation, h)),
+            }
+        })
+        .collect();
+    Some(DetailSection {
+        title: gramps("Citations"),
+        count: Some(citations.len()),
+        lines,
+    })
+}
+
+/// The names of the tags of an object, sorted (the models' `column_tags`).
+pub fn tag_names(tags: &HashMap<Handle, String>, list: &[Handle]) -> String {
+    let mut names: Vec<&String> = list.iter().filter_map(|h| tags.get(h)).collect();
+    let locale = saga_calc::grampslocale::gramps_locale();
+    names.sort_by_cached_key(|n| locale.sort_key(n));
+    names
+        .into_iter()
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// The tag names of the tree, by handle.
+pub fn tag_map(db: &DbGeneric) -> HashMap<Handle, String> {
+    db.iter_tags()
+        .filter_map(Result::ok)
+        .filter_map(|t| Some((t.handle.clone()?, t.name.clone())))
+        .collect()
+}
+
+/// The texts of Gramps types (event, place, note types…), translated once per value: translating each row's type costs more than the rest of the row.
+#[derive(Default)]
+pub struct TypeTexts(HashMap<(i32, String), String>);
+
+impl TypeTexts {
+    /// `str(type)`.
+    pub fn get<T: saga_model::grampstype::GrampsType + std::fmt::Display>(
+        &mut self,
+        t: &T,
+    ) -> String {
+        self.0
+            .entry((t.value(), t.custom_string().to_owned()))
+            .or_insert_with(|| t.to_string())
+            .clone()
+    }
+}
+
+/// The models' `sort_change`: `"%012x" % change`.
+pub fn change_key(change: i64) -> String {
+    format!("{change:012x}")
+}
+
+/// The models' `column_change`: `format_time(change)`.
+pub fn change_text(change: i64) -> String {
+    saga_date::datehandler::format_time(change)
+}
+
+/// The models' `column_private`: Gramps draws a lock; Saga writes a padlock.
+pub fn private_text(private: bool) -> String {
+    if private {
+        "🔒".to_owned()
+    } else {
+        String::new()
+    }
+}
+
+/// The text and the sort key of a date column (`EventModel.column_date` and `sort_date`, `CitationBaseModel.citation_date` and `citation_sort_date`): the date as displayed and `"%09d"` of its sort value (an empty date too, as Gramps' raw date is always there); an invalid date's key in `INVALID_DATE_FORMAT` (`<b>%s</b>`). Saga draws no markup: an invalid date's text is plain.
+pub fn date_cells(date: &saga_date::date::Date) -> (String, String) {
+    let text = saga_date::datehandler::display(date);
+    let key = format!("{:09}", date.get_sort_value());
+    if date.get_valid() {
+        (text, key)
+    } else {
+        (text, format!("<b>{key}</b>"))
+    }
+}
+
+/// The quick filter flag bits of the filters whose test is true; bit 0 ("All") is always set.
+pub fn flags(tests: &[bool]) -> u64 {
+    tests.iter().enumerate().fold(
+        1,
+        |acc, (i, &on)| if on { acc | (1 << (i + 1)) } else { acc },
+    )
+}
+
+/// What a list asks of the workspace.
+#[derive(Debug, Clone, PartialEq)]
+pub enum ListEvent {
+    /// A row was selected: the workspace builds its detail (`ListView::set_detail`).
+    Selected(ObjKey, Handle),
+    /// Open the object's editor (double click, or Edit in the detail panel).
+    Open(ObjKey, Handle),
+    /// Add an object of this kind.
+    New(ObjKey),
+    /// The empty state's import shortcut.
+    Import,
+    /// The rules changed: the workspace loads the list again (`ListView::load`), which applies them.
+    Reload,
+    /// Delete the object, after Gramps' questions (`delete_question`, `delete_object`).
+    Delete(ObjKey, Handle),
+    /// "+ Add files" of the media list: choose files, one media object each (`media_list::add_files`).
+    AddFiles,
+}
+
+/// A list screen.
+pub struct ListView {
+    model: Box<dyn ListModel>,
+    pub state: ListState,
+    filter: Entity<InputState>,
+    rule_input: Entity<InputState>,
+    scroll: UniformListScrollHandle,
+    selected: Option<Handle>,
+    detail: Option<Detail>,
+    /// The tree can be written: "+ New", Edit and Delete are shown.
+    writable: bool,
+    /// The rows were loaded since the tree last changed.
+    loaded: bool,
+    /// The columns of each tab, in order, each shown or not; a tab not here has the model's.
+    layouts: HashMap<usize, Vec<(usize, bool)>>,
+    /// The column chooser is open.
+    chooser: bool,
+    /// The "+ Rule" form is open, on this field.
+    rule_form: Option<usize>,
+    /// The rules of the tab shown: `(field, text)`, one per field.
+    rules: Vec<(usize, String)>,
+    /// The rules changed since they were applied.
+    rules_dirty: bool,
+    /// The cards per row of the grid, from the last drawing.
+    grid_columns: usize,
+    /// Counts the loads, so that a late thumbnail job does not touch newer rows.
+    generation: usize,
+}
+
+impl EventEmitter<ListEvent> for ListView {}
+
+impl ListView {
+    pub fn new(model: Box<dyn ListModel>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let filter = cx.new(|cx| InputState::new(window, cx).placeholder(tr("Filter")));
+        cx.subscribe_in(&filter, window, |this, state, event: &InputEvent, _, cx| {
+            if let InputEvent::Change = event {
+                let text = state.read(cx).value().to_string();
+                this.state.set_text(&text);
+                cx.notify();
+            }
+        })
+        .detach();
+        let rule_input = cx.new(|cx| InputState::new(window, cx));
+        cx.subscribe_in(
+            &rule_input,
+            window,
+            |this, state, event: &InputEvent, _, cx| {
+                if let InputEvent::PressEnter { .. } = event {
+                    let text = state.read(cx).value().to_string();
+                    if let Some(field) = this.rule_form {
+                        this.add_rule(field, &text, cx);
+                    }
+                }
+            },
+        )
+        .detach();
+        ListView {
+            model,
+            state: ListState::default(),
+            filter,
+            rule_input,
+            scroll: UniformListScrollHandle::new(),
+            selected: None,
+            detail: None,
+            writable: false,
+            loaded: false,
+            layouts: HashMap::new(),
+            chooser: false,
+            rule_form: None,
+            rules: Vec::new(),
+            rules_dirty: false,
+            grid_columns: 4,
+            generation: 0,
+        }
+    }
+
+    pub fn model(&self) -> &dyn ListModel {
+        self.model.as_ref()
+    }
+
+    /// The tree changed, or another was opened: the rows are loaded again when the list is shown.
+    pub fn invalidate(&mut self) {
+        self.loaded = false;
+    }
+
+    /// Load the rows from `db` if the tree changed since the last load, apply the rules if they changed, and build the detail of the selected row. The first load sorts on the first column shown, as Gramps' views open (`ListView.sort_col`).
+    pub fn load(&mut self, db: &DbGeneric, writable: bool, cx: &mut Context<Self>) {
+        self.writable = writable;
+        let reloaded = !self.loaded;
+        if reloaded {
+            let started = std::time::Instant::now();
+            let rows = self.model.load(db);
+            log::info!(
+                "{} rows of {} loaded in {} ms",
+                rows.len(),
+                self.model.title(),
+                started.elapsed().as_millis()
+            );
+            if self.state.sort.is_none() {
+                self.state.sort = self.shown_columns().first().map(|&c| (c, false));
+            }
+            self.state.rows = rows;
+            self.state.hierarchy = self.model.hierarchy();
+            self.loaded = true;
+            self.generation += 1;
+            self.make_thumbnails(cx);
+        }
+        if reloaded || self.rules_dirty {
+            self.rules_dirty = false;
+            self.state.keep = self.apply_rules(db);
+            self.state.update();
+        }
+        if self
+            .selected
+            .as_ref()
+            .is_some_and(|h| !self.state.rows.iter().any(|r| &r.handle == h))
+        {
+            self.selected = None;
+        }
+        self.detail = self
+            .selected
+            .as_ref()
+            .and_then(|h| self.model.detail(db, h));
+        cx.notify();
+    }
+
+    /// The rows the rules keep: Gramps' sidebar filter of the fields given, applied to the tree.
+    fn apply_rules(&self, db: &DbGeneric) -> Option<HashSet<Handle>> {
+        if self.rules.is_empty() {
+            return None;
+        }
+        let filter = self.model.rule_filter(&self.rules)?;
+        match filter.apply(db, None, false) {
+            Ok(handles) => Some(handles.into_iter().collect()),
+            Err(error) => {
+                log::warn!("list rules: {error:?}");
+                Some(HashSet::new())
+            }
+        }
+    }
+
+    /// Make the missing thumbnails on a background thread, then draw them.
+    fn make_thumbnails(&mut self, cx: &mut Context<Self>) {
+        let Some(job) = self.model.missing_thumbs() else {
+            return;
+        };
+        let generation = self.generation;
+        let task = cx.background_executor().spawn(async move { job() });
+        cx.spawn(async move |this, cx| {
+            let made = task.await;
+            if made.is_empty() {
+                return;
+            }
+            let _ = this.update(cx, |this, cx| {
+                if this.generation != generation {
+                    return;
+                }
+                let made: HashMap<Handle, PathBuf> = made.into_iter().collect();
+                for row in &mut this.state.rows {
+                    if let Some(path) = made.get(&row.handle) {
+                        row.thumb = Some(path.clone());
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Forget the rows: the tree was closed.
+    pub fn clear(&mut self, cx: &mut Context<Self>) {
+        self.state.set_rows(Vec::new(), self.model.hierarchy());
+        self.selected = None;
+        self.detail = None;
+        self.loaded = false;
+        self.rules.clear();
+        self.state.keep = None;
+        cx.notify();
+    }
+
+    pub fn selected(&self) -> Option<&str> {
+        self.selected.as_deref()
+    }
+
+    pub fn detail(&self) -> Option<&Detail> {
+        self.detail.as_ref()
+    }
+
+    /// Select a row; the workspace answers with its detail.
+    pub fn select(&mut self, handle: &str, cx: &mut Context<Self>) {
+        self.selected = Some(handle.to_owned());
+        cx.emit(ListEvent::Selected(self.model.key(), handle.to_owned()));
+        cx.notify();
+    }
+
+    pub fn set_detail(&mut self, detail: Option<Detail>, cx: &mut Context<Self>) {
+        self.detail = detail;
+        cx.notify();
+    }
+
+    /// Show another tab: its rows are loaded by the next `load`; the rules, which are the fields of another sidebar filter, are dropped.
+    pub fn set_tab(&mut self, tab: usize, cx: &mut Context<Self>) {
+        self.model.set_tab(tab);
+        self.state = ListState::default();
+        self.selected = None;
+        self.detail = None;
+        self.loaded = false;
+        self.rules.clear();
+        self.rule_form = None;
+        self.chooser = false;
+        cx.emit(ListEvent::Selected(self.model.key(), String::new()));
+        cx.notify();
+    }
+
+    // ---- Columns (gramps/gui/columnorder.py) ----
+
+    /// The columns of the tab shown, in order, each shown or not.
+    pub fn layout(&self) -> Vec<(usize, bool)> {
+        if let Some(layout) = self.layouts.get(&self.model.tab()) {
+            return layout.clone();
+        }
+        self.model
+            .columns()
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (i, c.visible))
+            .collect()
+    }
+
+    /// The model indexes of the columns shown, in order.
+    pub fn shown_columns(&self) -> Vec<usize> {
+        self.layout()
+            .into_iter()
+            .filter(|&(_, on)| on)
+            .map(|(i, _)| i)
+            .collect()
+    }
+
+    /// Show or hide a column; the last one shown stays.
+    pub fn toggle_column(&mut self, col: usize, cx: &mut Context<Self>) {
+        let mut layout = self.layout();
+        let shown = layout.iter().filter(|&&(_, on)| on).count();
+        if let Some(entry) = layout.iter_mut().find(|(i, _)| *i == col)
+            && !(entry.1 && shown == 1)
+        {
+            entry.1 = !entry.1;
+        }
+        self.layouts.insert(self.model.tab(), layout);
+        cx.notify();
+    }
+
+    /// Move a column one place up (towards the left) or down.
+    pub fn move_column(&mut self, col: usize, up: bool, cx: &mut Context<Self>) {
+        let mut layout = self.layout();
+        if let Some(pos) = layout.iter().position(|(i, _)| *i == col) {
+            let other = if up {
+                pos.checked_sub(1)
+            } else {
+                Some(pos + 1)
+            };
+            if let Some(other) = other.filter(|&o| o < layout.len()) {
+                layout.swap(pos, other);
+            }
+        }
+        self.layouts.insert(self.model.tab(), layout);
+        cx.notify();
+    }
+
+    // ---- Rules (Gramps' sidebar filters) ----
+
+    /// The rules of the tab shown.
+    pub fn rules(&self) -> &[(usize, String)] {
+        &self.rules
+    }
+
+    /// Fill a field of the sidebar filter: it replaces the field's earlier text; an empty text removes it.
+    pub fn add_rule(&mut self, field: usize, text: &str, cx: &mut Context<Self>) {
+        self.rules.retain(|(f, _)| *f != field);
+        let text = text.trim();
+        if !text.is_empty() {
+            self.rules.push((field, text.to_owned()));
+        }
+        self.rule_form = None;
+        self.rules_dirty = true;
+        cx.emit(ListEvent::Reload);
+        cx.notify();
+    }
+
+    /// Remove the rule at `index`.
+    pub fn remove_rule(&mut self, index: usize, cx: &mut Context<Self>) {
+        if index < self.rules.len() {
+            self.rules.remove(index);
+            self.rules_dirty = true;
+            cx.emit(ListEvent::Reload);
+            cx.notify();
+        }
+    }
+
+    fn open_rule_form(&mut self, field: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.rule_form = Some(field);
+        let text = field_text(&self.rules, field);
+        self.rule_input.update(cx, |input, cx| {
+            input.set_value(text, window, cx);
+            input.focus(window, cx);
+        });
+        cx.notify();
+    }
+
+    fn new_event(&self) -> ListEvent {
+        if self.model.adds_files() {
+            ListEvent::AddFiles
+        } else {
+            ListEvent::New(self.model.key())
+        }
+    }
+
+    fn render_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let tabs = self.model.tabs();
+        let current = self.model.tab();
+        let new_event = self.new_event();
+        div()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .px_6()
+            .pt_5()
+            .pb_3()
+            .child(
+                div()
+                    .flex()
+                    .items_baseline()
+                    .gap_3()
+                    .child(
+                        div()
+                            .font_family(fonts::TITLE)
+                            .text_size(px(22.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(rgb(theme::INK))
+                            .child(self.model.title()),
+                    )
+                    .child(
+                        div()
+                            .id("list-count")
+                            .text_size(px(14.))
+                            .text_color(rgb(theme::MUTED))
+                            .child(self.state.visible.len().to_string()),
+                    )
+                    .child(div().flex_1())
+                    .when(!self.model.grid(), |d| {
+                        d.child(
+                            div()
+                                .id("list-columns")
+                                .debug_selector(|| "list-columns".to_owned())
+                                .role(Role::Button)
+                                .aria_label(tr("Columns"))
+                                .px_3()
+                                .py_1p5()
+                                .rounded(px(10.))
+                                .border_1()
+                                .border_color(rgb(theme::LINE))
+                                .text_size(px(13.))
+                                .cursor_pointer()
+                                .hover(|d| d.bg(rgb(theme::HOVER)))
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.chooser = !this.chooser;
+                                    cx.notify();
+                                }))
+                                .child(tr("Columns")),
+                        )
+                    })
+                    .when_some(
+                        self.model.new_label().filter(|_| self.writable),
+                        |d, label| {
+                            d.child(
+                                div()
+                                    .id("list-new")
+                                    .debug_selector(|| "list-new".to_owned())
+                                    .role(Role::Button)
+                                    .aria_label(label.clone())
+                                    .px_4()
+                                    .py_1p5()
+                                    .rounded(px(10.))
+                                    .bg(rgb(theme::ACCENT))
+                                    .text_color(rgb(theme::PANEL))
+                                    .text_size(px(13.))
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .cursor_pointer()
+                                    .on_click(
+                                        cx.listener(move |_, _, _, cx| cx.emit(new_event.clone())),
+                                    )
+                                    .child(label),
+                            )
+                        },
+                    ),
+            )
+            .when(!tabs.is_empty(), |d| {
+                d.child(
+                    div()
+                        .flex()
+                        .gap_1()
+                        .children(tabs.into_iter().enumerate().map(|(i, label)| {
+                            let on = i == current;
+                            div()
+                                .id(("list-tab", i))
+                                .role(Role::Tab)
+                                .aria_label(label.clone())
+                                .px_3()
+                                .py_1()
+                                .text_size(px(13.))
+                                .border_b_2()
+                                .cursor_pointer()
+                                .when(on, |d| {
+                                    d.border_color(rgb(theme::ACCENT))
+                                        .text_color(rgb(theme::ACCENT))
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                })
+                                .when(!on, |d| {
+                                    d.border_color(gpui::transparent_black())
+                                        .text_color(rgb(theme::MUTED))
+                                })
+                                .on_click(cx.listener(move |this, _, _, cx| this.set_tab(i, cx)))
+                                .child(label)
+                        })),
+                )
+            })
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .flex_wrap()
+                    .children(
+                        self.model
+                            .filters()
+                            .into_iter()
+                            .enumerate()
+                            .map(|(i, label)| {
+                                crate::editor::chip(
+                                    SharedString::from(format!("list-filter-{i}")),
+                                    label,
+                                    self.state.filter == i,
+                                )
+                                .on_click(cx.listener(
+                                    move |this, _, _, cx| {
+                                        this.state.set_filter(i);
+                                        cx.notify();
+                                    },
+                                ))
+                            }),
+                    )
+                    .children(self.render_rules(cx))
+                    .child(div().flex_1())
+                    .child(
+                        div().w(px(240.)).child(
+                            Input::new(&self.filter)
+                                .prefix(div().text_color(rgb(theme::MUTED)).child("⌕")),
+                        ),
+                    ),
+            )
+    }
+
+    /// The rules as chips ("Place: Lanvézec ×") and "+ Rule".
+    fn render_rules(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let fields = self.model.rule_fields();
+        if fields.is_empty() {
+            return Vec::new();
+        }
+        let mut out: Vec<AnyElement> = self
+            .rules
+            .iter()
+            .enumerate()
+            .map(|(i, (field, text))| {
+                let label = format!(
+                    "{} : {text}",
+                    fields.get(*field).cloned().unwrap_or_default()
+                );
+                div()
+                    .id(("list-rule", i))
+                    .flex()
+                    .items_center()
+                    .gap_1()
+                    .px_3()
+                    .py_1()
+                    .rounded_full()
+                    .bg(rgb(theme::ACCENT_TINT))
+                    .text_color(rgb(theme::ACCENT))
+                    .text_size(px(13.))
+                    .child(label.clone())
+                    .child(
+                        div()
+                            .id(("list-rule-remove", i))
+                            .role(Role::Button)
+                            .aria_label(format!("{} {label}", tr("Remove")))
+                            .cursor_pointer()
+                            .child("×")
+                            .on_click(cx.listener(move |this, _, _, cx| this.remove_rule(i, cx))),
+                    )
+                    .into_any_element()
+            })
+            .collect();
+        out.push(
+            div()
+                .id("list-add-rule")
+                .debug_selector(|| "list-add-rule".to_owned())
+                .role(Role::Button)
+                .aria_label(tr("+ Rule"))
+                .px_3()
+                .py_1()
+                .rounded_full()
+                .border_1()
+                .border_dashed()
+                .border_color(rgb(theme::LINE))
+                .text_size(px(13.))
+                .text_color(rgb(theme::MUTED))
+                .cursor_pointer()
+                .on_click(cx.listener(|this, _, window, cx| {
+                    if this.rule_form.is_some() {
+                        this.rule_form = None;
+                        cx.notify();
+                    } else {
+                        this.open_rule_form(0, window, cx);
+                    }
+                }))
+                .child(tr("+ Rule"))
+                .into_any_element(),
+        );
+        out
+    }
+
+    /// The "+ Rule" form: the fields of the sidebar filter, the text, and Add.
+    fn render_rule_form(&self, field: usize, cx: &mut Context<Self>) -> impl IntoElement {
+        let fields = self.model.rule_fields();
+        div()
+            .id("list-rule-form")
+            .occlude()
+            .absolute()
+            .top(px(130.))
+            .left(px(24.))
+            .w(px(420.))
+            .p_4()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .rounded(px(14.))
+            .border_1()
+            .border_color(rgb(theme::LINE))
+            .bg(rgb(theme::PANEL))
+            .shadow_lg()
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .gap_1()
+                    .children(fields.into_iter().enumerate().map(|(i, label)| {
+                        crate::editor::chip(
+                            SharedString::from(format!("list-rule-field-{i}")),
+                            label,
+                            i == field,
+                        )
+                        .on_click(cx.listener(
+                            move |this, _, window, cx| this.open_rule_form(i, window, cx),
+                        ))
+                    })),
+            )
+            .child(Input::new(&self.rule_input))
+            .child(
+                div()
+                    .flex()
+                    .justify_end()
+                    .gap_2()
+                    .child(
+                        crate::editor::button("list-rule-cancel", tr("Cancel"), false).on_click(
+                            cx.listener(|this, _, _, cx| {
+                                this.rule_form = None;
+                                cx.notify();
+                            }),
+                        ),
+                    )
+                    .child(
+                        crate::editor::button("list-rule-add", tr("Add"), true).on_click(
+                            cx.listener(move |this, _, _, cx| {
+                                let text = this.rule_input.read(cx).value().to_string();
+                                this.add_rule(field, &text, cx);
+                            }),
+                        ),
+                    ),
+            )
+    }
+
+    /// The column chooser (gramps/gui/columnorder.py): each column with its box, and arrows to move it.
+    fn render_chooser(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let columns = self.model.columns();
+        div()
+            .id("list-chooser")
+            .occlude()
+            .absolute()
+            .top(px(56.))
+            .right(px(24.))
+            .w(px(280.))
+            .max_h(px(420.))
+            .overflow_y_scroll()
+            .p_3()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .rounded(px(14.))
+            .border_1()
+            .border_color(rgb(theme::LINE))
+            .bg(rgb(theme::PANEL))
+            .shadow_lg()
+            .child(crate::editor::label(tr("Columns")))
+            .children(self.layout().into_iter().map(|(col, on)| {
+                let title = columns
+                    .get(col)
+                    .map(|c| c.title.clone())
+                    .unwrap_or_default();
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .text_size(px(13.))
+                    .child(
+                        div()
+                            .id(("list-chooser-col", col))
+                            .role(Role::CheckBox)
+                            .aria_label(title.clone())
+                            .flex_1()
+                            .flex()
+                            .gap_2()
+                            .cursor_pointer()
+                            .on_click(
+                                cx.listener(move |this, _, _, cx| this.toggle_column(col, cx)),
+                            )
+                            .child(if on { "☑" } else { "☐" })
+                            .child(title),
+                    )
+                    .child(
+                        div()
+                            .id(("list-chooser-up", col))
+                            .role(Role::Button)
+                            .aria_label(tr("Move up"))
+                            .px_1()
+                            .cursor_pointer()
+                            .text_color(rgb(theme::MUTED))
+                            .on_click(
+                                cx.listener(move |this, _, _, cx| this.move_column(col, true, cx)),
+                            )
+                            .child("↑"),
+                    )
+                    .child(
+                        div()
+                            .id(("list-chooser-down", col))
+                            .role(Role::Button)
+                            .aria_label(tr("Move down"))
+                            .px_1()
+                            .cursor_pointer()
+                            .text_color(rgb(theme::MUTED))
+                            .on_click(
+                                cx.listener(move |this, _, _, cx| this.move_column(col, false, cx)),
+                            )
+                            .child("↓"),
+                    )
+            }))
+    }
+
+    fn render_table(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let columns = self.model.columns();
+        let shown = self.shown_columns();
+        let sort = self.state.sort;
+        let header = div()
+            .flex()
+            .h(px(30.))
+            .items_center()
+            .px_3()
+            .border_b_1()
+            .border_color(rgb(theme::LINE))
+            .text_size(px(12.))
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_color(rgb(theme::MUTED))
+            .children(shown.iter().map(|&i| {
+                let col = &columns[i];
+                let arrow = match sort {
+                    Some((c, false)) if c == i => " ↑",
+                    Some((c, true)) if c == i => " ↓",
+                    _ => "",
+                };
+                cell(col.width)
+                    .id(("list-head", i))
+                    .role(Role::ColumnHeader)
+                    .aria_label(col.title.clone())
+                    .cursor_pointer()
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.state.sort_by(i);
+                        cx.notify();
+                    }))
+                    .child(format!("{}{arrow}", col.title))
+            }));
+        div()
+            .id("list-table")
+            .role(Role::Table)
+            .aria_label(self.model.title())
+            .flex_1()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .mx_6()
+            .mb_4()
+            .rounded(px(14.))
+            .border_1()
+            .border_color(rgb(theme::LINE))
+            .bg(rgb(theme::PANEL))
+            .overflow_hidden()
+            .child(header)
+            .child(
+                uniform_list(
+                    "list-rows",
+                    self.state.visible.len(),
+                    cx.processor(move |this, range: Range<usize>, _window, cx| {
+                        this.render_rows(range, cx)
+                    }),
+                )
+                .track_scroll(&self.scroll)
+                .flex_1(),
+            )
+    }
+
+    fn render_rows(&mut self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let columns = self.model.columns();
+        let shown = self.shown_columns();
+        let key = self.model.key();
+        let tree = self.state.hierarchy;
+        let filtered = self.state.filtered();
+        range
+            .map(|ix| {
+                let row = &self.state.rows[self.state.visible[ix]];
+                let handle = row.handle.clone();
+                let selected = self.selected.as_deref() == Some(handle.as_str());
+                let open = filtered || self.state.expanded.contains(&handle);
+                let toggle_handle = handle.clone();
+                div()
+                    .id(("list-row", ix))
+                    .role(Role::Row)
+                    .aria_label(row.cells.join(", "))
+                    .h(px(ROW_HEIGHT))
+                    .px_3()
+                    .flex()
+                    .items_center()
+                    .text_size(px(13.))
+                    .border_b_1()
+                    .border_color(rgb(0xeef0ec))
+                    .cursor_pointer()
+                    .when(selected, |d| d.bg(rgb(theme::ACCENT_TINT)))
+                    .when(!selected, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
+                    .text_color(rgb(theme::INK))
+                    .on_click(cx.listener(move |this, event: &gpui::ClickEvent, _, cx| {
+                        if event.click_count() > 1 {
+                            cx.emit(ListEvent::Open(key, handle.clone()));
+                        } else {
+                            this.select(&handle, cx);
+                        }
+                    }))
+                    .children(shown.iter().enumerate().map(|(pos, &i)| {
+                        let text = row.cells.get(i).cloned().unwrap_or_default();
+                        let mut c = cell(columns[i].width)
+                            .whitespace_nowrap()
+                            .overflow_hidden()
+                            .text_ellipsis();
+                        if pos == 0 && tree {
+                            let toggle_handle = toggle_handle.clone();
+                            c = c
+                                .flex()
+                                .items_center()
+                                .pl(px(row.depth as f32 * 18.))
+                                .child(
+                                    div()
+                                        .id(("list-toggle", ix))
+                                        .w(px(18.))
+                                        .flex_none()
+                                        .text_color(rgb(theme::MUTED))
+                                        .when(row.has_children && !filtered, |d| {
+                                            d.child(if open { "▾" } else { "▸" }).on_click(
+                                                cx.listener(move |this, _, _, cx| {
+                                                    cx.stop_propagation();
+                                                    this.state.toggle(&toggle_handle);
+                                                    cx.notify();
+                                                }),
+                                            )
+                                        }),
+                                );
+                        }
+                        c.child(text)
+                    }))
+                    .into_any_element()
+            })
+            .collect()
+    }
+
+    /// The grid of thumbnails (D15): cards of the media's title, type and ID, as many per line as fit.
+    fn render_grid(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let width = f32::from(window.viewport_size().width) - 340. - 260.;
+        self.grid_columns = ((width / (GRID_CARD_WIDTH + 12.)).floor() as usize).max(1);
+        let lines = self.state.visible.len().div_ceil(self.grid_columns);
+        div()
+            .id("list-grid")
+            .role(Role::Grid)
+            .aria_label(self.model.title())
+            .flex_1()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .mx_6()
+            .mb_4()
+            .child(
+                uniform_list(
+                    "list-grid-rows",
+                    lines,
+                    cx.processor(move |this, range: Range<usize>, _window, cx| {
+                        this.render_grid_lines(range, cx)
+                    }),
+                )
+                .track_scroll(&self.scroll)
+                .flex_1(),
+            )
+    }
+
+    fn render_grid_lines(
+        &mut self,
+        range: Range<usize>,
+        cx: &mut Context<Self>,
+    ) -> Vec<AnyElement> {
+        let per = self.grid_columns.max(1);
+        let key = self.model.key();
+        range
+            .map(|line| {
+                let start = line * per;
+                let end = (start + per).min(self.state.visible.len());
+                div()
+                    .id(("list-grid-line", line))
+                    .h(px(GRID_ROW_HEIGHT))
+                    .flex()
+                    .gap_3()
+                    .children((start..end).map(|ix| {
+                        let row = &self.state.rows[self.state.visible[ix]];
+                        let handle = row.handle.clone();
+                        let selected = self.selected.as_deref() == Some(handle.as_str());
+                        let picture = div()
+                            .h(px(120.))
+                            .w_full()
+                            .rounded(px(10.))
+                            .overflow_hidden()
+                            .bg(rgb(0xe8ebe6))
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .text_color(rgb(theme::MUTED))
+                            .map(|d| match &row.thumb {
+                                Some(path) => d.child(
+                                    img(path.clone()).size_full().object_fit(ObjectFit::Cover),
+                                ),
+                                None => d.child("▢"),
+                            });
+                        div()
+                            .id(("list-card", ix))
+                            .role(Role::GridCell)
+                            .aria_label(row.cells.first().cloned().unwrap_or_default())
+                            .w(px(GRID_CARD_WIDTH))
+                            .h(px(GRID_ROW_HEIGHT - 12.))
+                            .p_2()
+                            .flex()
+                            .flex_col()
+                            .gap_1()
+                            .rounded(px(12.))
+                            .border_1()
+                            .cursor_pointer()
+                            .when(selected, |d| {
+                                d.border_color(rgb(theme::ACCENT))
+                                    .bg(rgb(theme::ACCENT_TINT))
+                            })
+                            .when(!selected, |d| {
+                                d.border_color(rgb(theme::LINE))
+                                    .bg(rgb(theme::PANEL))
+                                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                            })
+                            .on_click(cx.listener(move |this, event: &gpui::ClickEvent, _, cx| {
+                                if event.click_count() > 1 {
+                                    cx.emit(ListEvent::Open(key, handle.clone()));
+                                } else {
+                                    this.select(&handle, cx);
+                                }
+                            }))
+                            .child(picture)
+                            .child(
+                                div()
+                                    .text_size(px(13.))
+                                    .text_color(rgb(theme::INK))
+                                    .whitespace_nowrap()
+                                    .overflow_hidden()
+                                    .text_ellipsis()
+                                    .child(row.cells.first().cloned().unwrap_or_default()),
+                            )
+                            .child(
+                                div()
+                                    .text_size(px(11.))
+                                    .text_color(rgb(theme::MUTED))
+                                    .whitespace_nowrap()
+                                    .overflow_hidden()
+                                    .text_ellipsis()
+                                    .child(format!(
+                                        "{} · {}",
+                                        row.cells.get(2).cloned().unwrap_or_default(),
+                                        row.cells.get(1).cloned().unwrap_or_default()
+                                    )),
+                            )
+                    }))
+                    .into_any_element()
+            })
+            .collect()
+    }
+
+    fn render_detail(&self, cx: &mut Context<Self>) -> AnyElement {
+        let Some(detail) = &self.detail else {
+            return div().into_any_element();
+        };
+        let key = self.model.key();
+        let handle = self.selected.clone().unwrap_or_default();
+        let mut panel = div()
+            .id("list-detail")
+            .role(Role::Complementary)
+            .aria_label(detail.title.clone())
+            .w(px(340.))
+            .h_full()
+            .flex_none()
+            .flex()
+            .flex_col()
+            .gap_4()
+            .p_5()
+            .overflow_y_scroll()
+            .bg(rgb(theme::PANEL))
+            .border_l_1()
+            .border_color(rgb(theme::LINE))
+            .child(
+                div()
+                    .text_size(px(11.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(rgb(theme::ACCENT))
+                    .child(format!("{} · {}", detail.kind.to_uppercase(), detail.id)),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(
+                        div()
+                            .font_family(fonts::TITLE)
+                            .text_size(px(18.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(rgb(theme::INK))
+                            .child(detail.title.clone()),
+                    )
+                    .when(!detail.subtitle.is_empty(), |d| {
+                        d.child(
+                            div()
+                                .text_size(px(13.))
+                                .text_color(rgb(theme::MUTED))
+                                .child(detail.subtitle.clone()),
+                        )
+                    }),
+            );
+        for (label, value) in &detail.fields {
+            panel = panel.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .child(
+                        div()
+                            .text_size(px(11.))
+                            .text_color(rgb(theme::MUTED))
+                            .child(label.clone()),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(13.))
+                            .text_color(rgb(theme::INK))
+                            .child(value.clone()),
+                    ),
+            );
+        }
+        for (s, section) in detail.sections.iter().enumerate() {
+            let title = match section.count {
+                Some(n) => format!("{} · {n}", section.title),
+                None => section.title.clone(),
+            };
+            panel = panel.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(
+                        div()
+                            .text_size(px(11.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(rgb(theme::MUTED))
+                            .child(title.to_uppercase()),
+                    )
+                    .children(section.lines.iter().enumerate().map(|(l, line)| {
+                        let target = line.target.clone();
+                        div()
+                            .id(SharedString::from(format!("detail-{s}-{l}")))
+                            .flex()
+                            .flex_wrap()
+                            .gap_1()
+                            .text_size(px(13.))
+                            .child(
+                                div()
+                                    .text_color(rgb(if target.is_some() {
+                                        theme::ACCENT
+                                    } else {
+                                        theme::INK
+                                    }))
+                                    .child(line.text.clone()),
+                            )
+                            .when(!line.note.is_empty(), |d| {
+                                d.child(
+                                    div()
+                                        .text_color(rgb(theme::MUTED))
+                                        .child(format!("· {}", line.note)),
+                                )
+                            })
+                            .when_some(target, |d, (key, handle)| {
+                                d.cursor_pointer().on_click(cx.listener(move |_, _, _, cx| {
+                                    cx.emit(ListEvent::Open(key, handle.clone()))
+                                }))
+                            })
+                    })),
+            );
+        }
+        if self.writable && !handle.is_empty() {
+            let delete = handle.clone();
+            panel = panel.child(
+                div()
+                    .flex()
+                    .gap_2()
+                    .child(
+                        crate::editor::button("detail-edit", tr("Edit"), false).on_click(
+                            cx.listener(move |_, _, _, cx| {
+                                cx.emit(ListEvent::Open(key, handle.clone()))
+                            }),
+                        ),
+                    )
+                    .child(
+                        crate::editor::button("detail-delete", tr("Delete"), false).on_click(
+                            cx.listener(move |_, _, _, cx| {
+                                cx.emit(ListEvent::Delete(key, delete.clone()))
+                            }),
+                        ),
+                    ),
+            );
+        }
+        panel.into_any_element()
+    }
+}
+
+/// A table cell of the given width, or sharing the room left.
+fn cell(width: Option<f32>) -> gpui::Div {
+    let c = div().pr_3().min_w_0();
+    match width {
+        Some(w) => c.w(px(w)).flex_none(),
+        None => c.flex_1(),
+    }
+}
+
+impl Render for ListView {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let empty = self.loaded && self.state.rows.is_empty();
+        let body = if empty {
+            let state = self.model.empty();
+            let writable = self.writable;
+            let new_event = self.new_event();
+            empty_state::render(
+                &state,
+                writable.then(|| {
+                    Box::new(cx.listener(move |_, _, _, cx| cx.emit(new_event.clone())))
+                        as empty_state::Action
+                }),
+                writable.then(|| {
+                    Box::new(cx.listener(|_, _, _, cx| cx.emit(ListEvent::Import)))
+                        as empty_state::Action
+                }),
+            )
+            .into_any_element()
+        } else {
+            let grid = self.model.grid();
+            let content = if grid {
+                self.render_grid(window, cx).into_any_element()
+            } else {
+                self.render_table(cx).into_any_element()
+            };
+            div()
+                .relative()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .child(self.render_header(cx))
+                .child(content)
+                .when(self.chooser && !grid, |d| d.child(self.render_chooser(cx)))
+                .when_some(self.rule_form, |d, field| {
+                    d.child(self.render_rule_form(field, cx))
+                })
+                .into_any_element()
+        };
+        div()
+            .id("list-view")
+            .role(Role::Main)
+            .flex()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .child(body)
+            .when(!empty, |d| d.child(self.render_detail(cx)))
+    }
+}
