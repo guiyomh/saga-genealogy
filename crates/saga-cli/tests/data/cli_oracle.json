@@ -2455,5 +2455,264 @@
     "gramps/upgrade.zip"
    ]
   }
+ ],
+ "tool": [
+  {
+   "argv": [
+    "-q",
+    "-y",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "name=check"
+   ],
+   "exit": 0,
+   "stdout": "1 empty objects removed:\n   1 person objects\n   0 family objects\n   0 event objects\n   0 source objects\n   0 media objects\n   0 place objects\n   0 repository objects\n   0 note objects\n\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: name=check\nWARNING:root:    FAIL: empty persons record with handle \"0000000100000001\" was found\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "name=check"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: name=check\nUndo history warning\nProceeding with this tool will erase the undo history for this session. In particular, you will not be able to revert the changes made by this tool or any changes made prior to it.\n\nIf you think you may want to revert running this tool, please stop here and backup your database. ([Proceed with the tool]/Stop): \nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$EXAMPLE",
+    "-a",
+    "tool",
+    "-p",
+    "name=verify"
+   ],
+   "exit": 0,
+   "stdout": "E: Family events are not in chronological order, Family: F0013, Smith, Edwin Michael and Adams, Janice Ann\nW: Old age but no death, Person: I0004, Smith, Ingeman\nW: Old age but no death, Person: I0018, Smith, John Hjalmar\nW: Early marriage, Family: F0000, Smith, Martin and Jefferson, Elna\nW: Old age but no death, Person: I0011, Smith, Hanna\nW: Old age but no death, Person: I0041, Green, Janis Elaine\nE: Person events are not in chronological order, Person: I0008, Smith, Hjalmar\nE: Person events are not in chronological order, Person: I0024, Smith, Gustaf Sr.\nW: Old age but no death, Person: I0033, Smith, Lloyd\nW: Old age but no death, Person: I0009, Smith, Emil\nW: Old age but no death, Person: I0034, Perkins, Alice Paula\nW: Old age but no death, Person: I0014, Smith, Marjorie Lee\nW: Old age but no death, Person: I0058, Smith, Elaine Marie\nW: Families are not in chronological order, Person: I0060, Morgan, Leroy Verl\nW: Multiple parents, Person: I0061, Jones, Roberta Michele\nW: Multiple parents, Person: I0063, Jones, Frank Albert\nW: Old age but no death, Person: I0072, Iverson, Alice Hannah\nW: Old age but no death, Person: I0073, Watson, Evelyn Lucille\nW: Multiple parents, Person: I0076, Smith, Marie Astri\nW: Multiple parents, Person: I0077, Smith, Susan Elizabeth\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $EXAMPLES/data.gramps, format gramps.\nPerforming action: tool.\nUsing options string: name=verify\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$EXAMPLE",
+    "-a",
+    "tool",
+    "-p",
+    "name=verify,oldage=40,estimate_age=1,bogus=2,hwdif=x, yngmar = 30 "
+   ],
+   "exit": 0,
+   "stdout": "Ignoring unknown option: bogus\n'x' is not an integer number\nIgnoring unknown option:  yngmar \nW: Large age difference between spouses, Family: F0013, Smith, Edwin Michael and Adams, Janice Ann\nE: Family events are not in chronological order, Family: F0013, Smith, Edwin Michael and Adams, Janice Ann\nW: Old age but no death, Person: I0037, Smith, Edwin Michael\nW: Old age but no death, Person: I0004, Smith, Ingeman\nW: Large age difference between spouses, Family: F0012, Smith, John Hjalmar and Perkins, Alice Paula\nW: Old age but no death, Person: I0018, Smith, John Hjalmar\nW: Large age difference between spouses, Family: F0002, Smith, Martin and Hansdotter, Kerstina\nW: Old age at death, Person: I0038, Hansdotter, Kerstina\nW: Large age difference between spouses, Family: F0000, Smith, Martin and Jefferson, Elna\nW: Early marriage, Family: F0000, Smith, Martin and Jefferson, Elna\nW: Large age difference between spouses, Family: F0011, Smith, Magnes and Streiffert, Anna\nW: Old age at death, Person: I0028, Streiffert, Anna\nW: Old age but no death, Person: I0040, Smith, Marjorie Alice\nW: Old age at death, Person: I0022, Smith, Martin\nW: Old age but no death, Person: I0011, Smith, Hanna\nW: Large age difference between spouses, Family: F0008, Smith, Lloyd and Green, Janis Elaine\nE: Children are not in chronological order, Family: F0008, Smith, Lloyd and Green, Janis Elaine\nW: Old age but no death, Person: I0041, Green, Janis Elaine\nW: Large age difference between spouses, Family: F0007, Smith, Gus and Michaels, Evelyn\nW: Old age at death, Person: I0015, Smith, Gus\nW: Large age difference between spouses, Family: F0006, Smith, Hjalmar and Ohman, Marjorie\nW: Old age at death, Person: I0008, Smith, Hjalmar\nE: Person events are not in chronological order, Person: I0008, Smith, Hjalmar\nW: Old age at death, Person: I0003, Smith, Magnes\nW: Large age difference between spouses, Family: F0014, Smith, Hans Peter and Anderson, Jennifer\nW: Large age difference between spouses, Family: F0009, Smith, Hans Peter and Jones, Lillie Harriet\nW: Old age at death, Person: I0010, Smith, Hans Peter\nW: Large age difference between spouses, Family: F0003, Smith, Gustaf Sr. and Hansdotter, Anna\nW: Old age at death, Person: I0024, Smith, Gustaf Sr.\nE: Person events are not in chronological order, Person: I0024, Smith, Gustaf Sr.\nW: Large age difference between spouses, Family: F0015, Smith, Carl Emil and Erickson, Alvera C.\nW: Old age at death, Person: I0020, Smith, Carl Emil\nW: Old age at death, Person: I0017, Jones, Lillie Harriet\nW: Large age difference between spouses, Family: F0005, Nielsen, Herman Julius and Smith, Astrid Shermanna Augusta\nW: Old age at death, Person: I0023, Smith, Astrid Shermanna Augusta\nW: Old age but no death, Person: I0001, Smith, Keith Lloyd\nW: Large age difference between spouses, Family: F0010, Smith, Eric Lloyd and Horne, Darcy\nW: Old age but no death, Person: I0019, Smith, Eric Lloyd\nW: Large age difference between spouses, Family: F0001, Smith, Ingeman and Ericsdotter, Marta\nW: Early marriage, Family: F0001, Smith, Ingeman and Ericsdotter, Marta\nW: Old age but no death, Person: I0025, Ericsdotter, Marta\nW: Old age but no death, Person: I0029, Smith, Craig Peter\nW: Old age but no death, Person: I0033, Smith, Lloyd\nW: Old age but no death, Person: I0032, Horne, Darcy\nW: Large age difference between spouses, Family: F0004, Willard, Edwin and Smith, Kirsti Marie\nW: Old age at death, Person: I0026, Smith, Kirsti Marie\nW: Old age but no death, Person: I0030, Adams, Janice Ann\nW: Old age at death, Person: I0000, Hansdotter, Anna\nW: Old age at death, Person: I0031, Ohman, Marjorie\nW: Old age at death, Person: I0012, Nielsen, Herman Julius\nW: Old age but no death, Person: I0009, Smith, Emil\nW: Old age but no death, Person: I0027, Smith, Ingeman\nW: Old age but no death, Person: I0034, Perkins, Alice Paula\nW: Old age but no death, Person: I0014, Smith, Marjorie Lee\nW: Old age but no death, Person: I0007, Smith, Ingar\nW: Old age but no death, Person: I0006, Willard, Edwin\nW: Old age at death, Person: I0016, Anderson, Jennifer\nW: Old age but no death, Person: I0013, Michaels, Evelyn\nW: Old age at death, Person: I0056, Erickson, Alvera C.\nW: Large age difference between spouses, Family: F0016, Jones, Eli Harry and Smith, Anna Louise\nW: Large age difference between spouses, Family: F0017, Morgan, Leroy Verl and Smith, Anna Louise\nW: Old age at death, Person: I0057, Smith, Anna Louise\nW: Large age difference between spouses, Family: F0019, Shannon, Robert Alfred and Smith, Elaine Marie\nW: Old age but no death, Person: I0058, Smith, Elaine Marie\nW: Old age at death, Person: I0059, Jones, Eli Harry\nW: Old age at death, Person: I0060, Morgan, Leroy Verl\nW: Families are not in chronological order, Person: I0060, Morgan, Leroy Verl\nW: Old age but no death, Person: I0061, Jones, Roberta Michele\nW: Multiple parents, Person: I0061, Jones, Roberta Michele\nW: Old age but no death, Person: I0063, Jones, Frank Albert\nW: Multiple parents, Person: I0063, Jones, Frank Albert\nW: Old age but no death, Person: I0064, Morgan, Margaret Ann\nW: Old age at death, Person: I0065, Shannon, Robert Alfred\nW: Old age but no death, Person: I0066, Shannon, Kelly Christine\nW: Old age but no death, Person: I0067, Shannon, Lisa Marie\nW: Old age but no death, Person: I0068, Shannon, Matthew John\nW: Large age difference between spouses, Family: F0021, Smith, Warren Edward and Iverson, Alice Hannah\nW: Large age difference between spouses, Family: F0022, Smith, Warren Edward and Watson, Evelyn Lucille\nW: Old age at death, Person: I0071, Smith, Warren Edward\nW: Old age but no death, Person: I0072, Iverson, Alice Hannah\nW: Old age but no death, Person: I0073, Watson, Evelyn Lucille\nW: Old age but no death, Person: I0076, Smith, Marie Astri\nW: Multiple parents, Person: I0076, Smith, Marie Astri\nW: Old age but no death, Person: I0077, Smith, Susan Elizabeth\nW: Multiple parents, Person: I0077, Smith, Susan Elizabeth\nW: Old age but no death, Person: I0078, Smith, Karen Christine\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $EXAMPLES/data.gramps, format gramps.\nPerforming action: tool.\nUsing options string: name=verify,oldage=40,estimate_age=1,bogus=2,hwdif=x, yngmar = 30 \nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$EXAMPLE",
+    "-a",
+    "tool",
+    "-p",
+    "name=rebuild"
+   ],
+   "exit": 0,
+   "stdout": "Rebuilding Secondary Indexes...\nAll secondary indexes have been rebuilt.\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $EXAMPLES/data.gramps, format gramps.\nPerforming action: tool.\nUsing options string: name=rebuild\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$EXAMPLE",
+    "-a",
+    "tool",
+    "-p",
+    "name=rebuild_refmap"
+   ],
+   "exit": 0,
+   "stdout": "Rebuilding reference maps...\nAll reference maps have been rebuilt.\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $EXAMPLES/data.gramps, format gramps.\nPerforming action: tool.\nUsing options string: name=rebuild_refmap\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$EXAMPLE",
+    "-a",
+    "tool",
+    "-p",
+    "name=rebuild_genstats"
+   ],
+   "exit": 0,
+   "stdout": "Rebuilding gender statistics for name gender guessing...\nGender statistics for name gender guessing have been rebuilt.\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $EXAMPLES/data.gramps, format gramps.\nPerforming action: tool.\nUsing options string: name=rebuild_genstats\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "name=verify,show=all"
+   ],
+   "exit": 0,
+   "stdout": "   Available options:\n      id\n      oldage\n      hwdif\n      cspace\n      cbspan\n      yngmar\n      oldmar\n      oldmom\n      yngmom\n      yngdad\n      olddad\n      wedder\n      mxchildmom\n      mxchilddad\n      lngwdw\n      oldunm\n      estimate_age\n      invdate\n   Use 'show=option' to see description and acceptable values\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: name=verify,show=all\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "name=verify,show=oldage"
+   ],
+   "exit": 0,
+   "stdout": "   oldage=num\tMaximum age\n   Available values are:\n      Age in years\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: name=verify,show=oldage\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "name=verify,show=estimate_age"
+   ],
+   "exit": 0,
+   "stdout": "   estimate_age=0/1\tWhether to estimate missing or inexact dates\n   Available values are:\n      0\tDo not estimate\n      1\tEstimate dates\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: name=verify,show=estimate_age\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "name=verify,show=invdate"
+   ],
+   "exit": 0,
+   "stdout": "   invdate=0/1\tWhether to check for invalid datesDo not identify invalid dates\n   Available values are:\n      Identify invalid dates\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: name=verify,show=invdate\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "name=verify,show=id"
+   ],
+   "exit": 0,
+   "stdout": "   id=ID\tGramps ID of a central person.\n   Available values are:\n      I0001\t\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: name=verify,show=id\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "name=check,show=all"
+   ],
+   "exit": 0,
+   "stdout": "   Available options:\n      id\n   Use 'show=option' to see description and acceptable values\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: name=check,show=all\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-y",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "name=check,show=nothing"
+   ],
+   "exit": 0,
+   "stdout": "1 empty objects removed:\n   1 person objects\n   0 family objects\n   0 event objects\n   0 source objects\n   0 media objects\n   0 place objects\n   0 repository objects\n   0 note objects\n\n",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: name=check,show=nothing\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "name=nosuch"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: name=nosuch\nUnknown tool name.\n Available names are:\n   check                     - Check and Repair Database\n   chtype                    - Rename Event Types\n   dgenstats                 - Dump Gender Statistics\n   evname                    - Extract Event Description\n   rebuild                   - Rebuild Secondary Indexes\n   rebuild_genstats          - Rebuild Gender Statistics\n   rebuild_refmap            - Rebuild Reference Maps\n   reorder_ids               - Reorder Gramps IDs\n   test_for_date_parser_and_displayer\t- Check Localized Date Displayer and Parser\n   testcasegenerator         - Generate Testcases for Persons and Families\n   verify                    - Verify the Data\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "check"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: check\nIgnoring invalid options string.\nTool name not given. Please use one of [-p|--options] name=toolname.\n Available names are:\n   check                     - Check and Repair Database\n   chtype                    - Rename Event Types\n   dgenstats                 - Dump Gender Statistics\n   evname                    - Extract Event Description\n   rebuild                   - Rebuild Secondary Indexes\n   rebuild_genstats          - Rebuild Gender Statistics\n   rebuild_refmap            - Rebuild Reference Maps\n   reorder_ids               - Reorder Gramps IDs\n   test_for_date_parser_and_displayer\t- Check Localized Date Displayer and Parser\n   testcasegenerator         - Generate Testcases for Persons and Families\n   verify                    - Verify the Data\nCleaning up.\n",
+   "files": {}
+  },
+  {
+   "argv": [
+    "-q",
+    "-i",
+    "$DATA/min1r.ged",
+    "-a",
+    "tool",
+    "-p",
+    "id=I1"
+   ],
+   "exit": 0,
+   "stdout": "",
+   "stderr": "Created empty Family Tree successfully\nImporting: file $DATA/min1r.ged, format ged.\nGEDCOM import report: No errors detected \nPerforming action: tool.\nUsing options string: id=I1\nTool name not given. Please use one of [-p|--options] name=toolname.\n Available names are:\n   check                     - Check and Repair Database\n   chtype                    - Rename Event Types\n   dgenstats                 - Dump Gender Statistics\n   evname                    - Extract Event Description\n   rebuild                   - Rebuild Secondary Indexes\n   rebuild_genstats          - Rebuild Gender Statistics\n   rebuild_refmap            - Rebuild Reference Maps\n   reorder_ids               - Reorder Gramps IDs\n   test_for_date_parser_and_displayer\t- Check Localized Date Displayer and Parser\n   testcasegenerator         - Generate Testcases for Persons and Families\n   verify                    - Verify the Data\nCleaning up.\n",
+   "files": {}
+  }
  ]
 }

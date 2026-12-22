@@ -165,6 +165,27 @@ def parse_case(argv):
         record["stderr"] = normalize(clean_stderr(err.getvalue()), d)
         return record
 
+# `-a tool`, run with `gui_stub.py` standing in for GTK (the tool modules import it) but with Gramps' own gramps/gui/plug/tool.py, which holds `cli_tool`. Gramps also lists `chtype`, `evname` and `reorder_ids`, which Saga has not ported (the test leaves their lines out).
+TOOL = [
+    ["-q", "-y", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "name=check"],
+    ["-q", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "name=check"],
+    ["-q", "-i", "$EXAMPLE", "-a", "tool", "-p", "name=verify"],
+    ["-q", "-i", "$EXAMPLE", "-a", "tool", "-p", "name=verify,oldage=40,estimate_age=1,bogus=2,hwdif=x, yngmar = 30 "],
+    ["-q", "-i", "$EXAMPLE", "-a", "tool", "-p", "name=rebuild"],
+    ["-q", "-i", "$EXAMPLE", "-a", "tool", "-p", "name=rebuild_refmap"],
+    ["-q", "-i", "$EXAMPLE", "-a", "tool", "-p", "name=rebuild_genstats"],
+    ["-q", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "name=verify,show=all"],
+    ["-q", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "name=verify,show=oldage"],
+    ["-q", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "name=verify,show=estimate_age"],
+    ["-q", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "name=verify,show=invdate"],
+    ["-q", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "name=verify,show=id"],
+    ["-q", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "name=check,show=all"],
+    ["-q", "-y", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "name=check,show=nothing"],
+    ["-q", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "name=nosuch"],
+    ["-q", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "check"],
+    ["-q", "-i", "$DATA/min1r.ged", "-a", "tool", "-p", "id=I1"],
+]
+
 
 def cli_case(argv):
     with tempfile.TemporaryDirectory() as tmp:
@@ -286,6 +307,14 @@ def main():
         "config_files": CONFIG_FILES,
         "config": [config_case(a) for a in CONFIG],
     }
+    import gui_stub  # noqa: PLC0415
+
+    gui_stub.install(real=("gramps.gui.plug.tool",))
+    # `check` asks a question first: the case without `-y` reads an empty answer, as a test does.
+    real_stdin = sys.stdin
+    sys.stdin = io.StringIO("")
+    record["tool"] = [cli_case(a) for a in TOOL]
+    sys.stdin = real_stdin
     text = json.dumps(record, ensure_ascii=False, indent=1) + "\n"
     OUT.write_text(text.replace(str(gramps_cli.ROOT), "$ROOT"), encoding="utf-8")
     print("wrote", OUT.relative_to(gramps_cli.ROOT))
