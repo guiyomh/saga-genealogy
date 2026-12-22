@@ -8532,6 +8532,19 @@ msgstr ""
 "Опція '%(opt_name)s' знаходиться в %(file)s\n"
 "  але є невідомою для модуля. Ігнорую..."
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "Спершу закрийте файл"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "Не вказано назву файлу"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "Файл %s вже відкрито. Спершу закрийте його."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -10906,6 +10919,14 @@ msgstr "Версія бази даних"
 msgid "Database module location"
 msgstr "Розташування моделі бази даних"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "Кількість символів в рядку"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "Кількість символів в рядку"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "Звичайний текст"
@@ -10986,6 +11007,30 @@ msgstr "Документ SVG"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "Створення документів у форматі Структурована Векторна Графіка (.svg)."
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "Можливо, невірно вказано призначення"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"Здається, Ви вказали той самий каталог, що й для зберігання даних. Це може "
+"спричинити проблему з організацією файлів. Рекомендуємо вказати інший "
+"каталог для збереження зґенерованої сторінки."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "Не можу створити jpeg версію зображення %(name)s"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

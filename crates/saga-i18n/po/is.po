@@ -8424,6 +8424,19 @@ msgstr ""
 "Valkosturinn '%(opt_name)s' er til staðar í skránni %(file)s\n"
 "  en er ekki kunnugt kerfiseiningunni.  Hunsa þetta..."
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "Loka fyrst skrá"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "Ekkert skráarheiti uppgefið"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "Skráin %s er þegar opin, lokaðu henni fyrst."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -10764,6 +10777,14 @@ msgstr "Útgáfa gagnagrunns"
 msgid "Database module location"
 msgstr "Staðsetning forritseiningar gagnagrunns"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "Stafir í hverri línu"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "Tilgreinir hve marga stafi á að hafa á hverri línu"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "Hreinn texti"
@@ -10844,6 +10865,27 @@ msgstr "SVG skjal"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "Útbýr skjöl á Scalable Vector Graphics sniði (.svg)."
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "Hugsanleg villa í úttaksstað"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "Gat ekki búið til jpeg-útgáfu af myndinni %(name)s"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

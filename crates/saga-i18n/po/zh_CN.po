@@ -8455,6 +8455,19 @@ msgstr ""
 "'%(opt_name)s' 选项在 %(file)s 中出现\n"
 "  但模块无法识别。  忽略..."
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "先关闭文档"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "未指出文件名"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "文件 %s 已打开，请先关闭。"
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -10815,6 +10828,14 @@ msgstr "数据库版本"
 msgid "Database module location"
 msgstr "数据库模块位置"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "每行字符数"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "每一行字符的数量"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "纯文本"
@@ -10897,6 +10918,29 @@ msgstr "SVG 文档"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "生成 Scalable Vector Graphics（SVG, 可缩放矢量图形）格式 (.svg) 文档。"
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "可能目标文件错误"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"您似乎设定数据存储目录作为您的目标目录.这可能导致管理文件错误.建议您考虑使用"
+"不同的目录用于保存生成的网页."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "无法创建图像 %(name)s 的Jpeg版本"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

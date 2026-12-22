@@ -18,3 +18,4 @@ pub mod text;
 pub mod tile;
 pub mod timeline;
 pub mod tree;
+pub mod typeset;

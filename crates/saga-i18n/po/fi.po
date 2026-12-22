@@ -8620,6 +8620,19 @@ msgstr ""
 "Valinta '%(opt_name)s' on tiedostossa %(file)s\n"
 "  mutta moduulia ei tunneta.  Ohitetaan..."
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "Sulje ensin tiedosto"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "Tiedostonimeä ei ole annettu"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "Tiedosto %s on jo käytössä, sulje se ensin."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -10991,6 +11004,14 @@ msgstr "Tietokannan versio"
 msgid "Database module location"
 msgstr "Tietokantamoduulin sijainti"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "Merkkiä rivillä"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "Rivin merkkien lukumäärä"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "Muotoilematon teksti"
@@ -11071,6 +11092,30 @@ msgstr "SVG-dokumentti"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "Tuottaa Scalable Vector Graphics -muotoisia (.svg) dokumentteja."
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "Mahdollinen kohdevirhe"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"Olet asettanut kohdehakemistoksi hakemiston, jota käytetään tietojen "
+"säilytykseen. Tästä saattaa tulla ongelmia tiedostojenhallinnassa. On "
+"suositeltavaa, että luot nettisivusi johonkin toiseen hakemistoon."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "Kuvan %(name)s jpeg-version luonti epäonnistui"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

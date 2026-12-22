@@ -1,0 +1,713 @@
+//! The PDF text document: Saga's own typesetting of a [`TextDoc`], in place of Gramps' `PdfDoc` (`gramps/plugins/docgen/cairodoc.py`, on `gramps/plugins/lib/libcairodoc.py`).
+//!
+//! The calls of a report build the blocks of [`saga_chart::typeset`] from the report's style sheet, as `libcairodoc` builds its `GtkDocParagraph`s and `GtkDocTable`s: paragraph styles give the alignment, the margins, the first indent, the space above and below, the padding, the borders and the background; table styles the width and the columns; cell styles the padding and the borders. `close` lays the blocks out on the paper and writes the PDF. The look is Saga's: Gramps' sans-serif, serif and monospace faces are all set in Inter, headings (paragraphs with a header level) in Poppins in fir green, and pages are numbered at the foot (`port/notes.md`, M8).
+
+use saga_chart::page::Margins;
+use saga_chart::scene::{Color, Image};
+use saga_chart::text::FontId;
+use saga_chart::typeset::{
+    self, Block, Borders, Cell, PageSetup, Paragraph, Picture, Run, RunStyle, Script, Table,
+    TextAlign,
+};
+use saga_model::grampstype::GrampsType;
+use saga_model::styledtext::StyledText;
+use saga_model::styledtexttag::StyledTextTag;
+use saga_model::styledtexttagtype::StyleValue;
+
+use super::basedoc::{BaseDoc, Doc};
+use super::fontstyle::FontStyle;
+use super::paperstyle::PaperStyle;
+use super::paragraphstyle::{
+    PARA_ALIGN_CENTER, PARA_ALIGN_JUSTIFY, PARA_ALIGN_RIGHT, ParagraphStyle,
+};
+use super::stylesheet::StyleSheet;
+use super::textdoc::{Crop, IndexMark, TextDoc};
+
+/// Fir green, the colour of headings.
+const FIR: Color = Color::hex(0x0f6a62);
+/// The ink of body text, for Gramps' black.
+const INK: Color = Color::hex(0x1d2521);
+/// The colour of rules and page numbers.
+const MUTED: Color = Color::hex(0x6b7570);
+
+fn mm(cm: f64) -> f32 {
+    (cm * 10.0) as f32
+}
+
+/// The run style of a paragraph's font.
+fn run_style(font: &FontStyle, heading: bool) -> RunStyle {
+    let (r, g, b) = font.get_color();
+    let black = (r, g, b) == (0, 0, 0);
+    let color = match (black, heading) {
+        (true, true) => FIR,
+        (true, false) => INK,
+        (false, _) => Color { r, g, b },
+    };
+    let bold = font.get_bold() != 0;
+    let face = match (heading, bold) {
+        (true, _) => FontId::PoppinsSemiBold,
+        (false, true) => FontId::InterSemiBold,
+        (false, false) => FontId::InterRegular,
+    };
+    let mut style = RunStyle::new(face, font.get_size() as f32, color);
+    style.underline = font.get_underline() != 0;
+    style
+}
+
+fn bolder(font: FontId) -> FontId {
+    match font {
+        FontId::InterRegular => FontId::InterSemiBold,
+        FontId::PoppinsMedium => FontId::PoppinsSemiBold,
+        other => other,
+    }
+}
+
+fn parse_color(value: &str) -> Option<Color> {
+    let hex = value.strip_prefix('#')?;
+    let v = u32::from_str_radix(hex.get(..6)?, 16).ok()?;
+    Some(Color::hex(v))
+}
+
+/// A paragraph set from its style.
+fn paragraph(style: &ParagraphStyle) -> Paragraph {
+    let heading = style.get_header_level() > 0;
+    let base = run_style(style.get_font(), heading);
+    let mut p = Paragraph::new(base);
+    p.align = match style.get_alignment() {
+        PARA_ALIGN_CENTER => TextAlign::Center,
+        PARA_ALIGN_RIGHT => TextAlign::Right,
+        PARA_ALIGN_JUSTIFY => TextAlign::Justify,
+        _ => TextAlign::Left,
+    };
+    p.left = mm(style.get_left_margin());
+    p.right = mm(style.get_right_margin());
+    p.first = mm(style.get_first_indent());
+    p.space_before = mm(style.get_top_margin());
+    p.space_after = mm(style.get_bottom_margin());
+    p.padding = mm(style.get_padding());
+    p.borders = Borders {
+        top: style.get_top_border() != 0,
+        right: style.get_right_border() != 0,
+        bottom: style.get_bottom_border() != 0,
+        left: style.get_left_border() != 0,
+    };
+    let bg = style.get_background_color();
+    if bg != (255, 255, 255) {
+        p.background = Some(Color {
+            r: bg.0,
+            g: bg.1,
+            b: bg.2,
+        });
+    }
+    p.keep_with_next = heading;
+    p
+}
+
+/// A table being filled.
+struct OpenTable {
+    table: Table,
+    row: Vec<Cell>,
+    cell: Option<Cell>,
+}
+
+/// `PdfDoc`: a text document written as PDF.
+pub struct PdfDoc {
+    base: BaseDoc,
+    filename: String,
+    blocks: Vec<Block>,
+    tables: Vec<OpenTable>,
+    paragraph: Option<Paragraph>,
+    bold: usize,
+    superscript: usize,
+    underline: usize,
+}
+
+impl PdfDoc {
+    pub fn new(styles: &StyleSheet, paper_style: Option<PaperStyle>) -> Self {
+        PdfDoc {
+            base: BaseDoc::new(styles, paper_style),
+            filename: String::new(),
+            blocks: Vec::new(),
+            tables: Vec::new(),
+            paragraph: None,
+            bold: 0,
+            superscript: 0,
+            underline: 0,
+        }
+    }
+
+    /// The page setup of the paper: A4 with 2 cm margins when the document has no paper.
+    fn setup(&self) -> PageSetup {
+        let (width, height, margins) = match &self.base.paper {
+            Some(paper) => (
+                mm(paper.get_size().get_width()),
+                mm(paper.get_size().get_height()),
+                Margins {
+                    left: mm(paper.get_left_margin()),
+                    right: mm(paper.get_right_margin()),
+                    top: mm(paper.get_top_margin()),
+                    bottom: mm(paper.get_bottom_margin()),
+                },
+            ),
+            None => (
+                210.0,
+                297.0,
+                Margins {
+                    left: 20.0,
+                    right: 20.0,
+                    top: 20.0,
+                    bottom: 20.0,
+                },
+            ),
+        };
+        PageSetup {
+            width,
+            height,
+            margins,
+            rule: MUTED,
+            page_numbers: Some(RunStyle::new(FontId::InterRegular, 8.0, MUTED)),
+        }
+    }
+
+    /// The pages of the document as it stands.
+    pub fn pages(&self) -> Vec<saga_chart::page::Page> {
+        typeset::typeset(&self.blocks, &self.setup())
+    }
+
+    /// The blocks written so far.
+    pub fn blocks(&self) -> &[Block] {
+        &self.blocks
+    }
+
+    /// Where a finished block goes: the open cell, else the document.
+    fn push_block(&mut self, block: Block) {
+        if let Some(cell) = self.tables.last_mut().and_then(|t| t.cell.as_mut()) {
+            cell.content.push(block);
+        } else {
+            self.blocks.push(block);
+        }
+    }
+
+    /// The style of text written now in the open paragraph.
+    fn current_style(&self) -> Option<RunStyle> {
+        let p = self.paragraph.as_ref()?;
+        let mut style = p.base;
+        if self.bold > 0 {
+            style.font = bolder(style.font);
+        }
+        if self.superscript > 0 {
+            style.script = Script::Super;
+        }
+        if self.underline > 0 {
+            style.underline = true;
+        }
+        Some(style)
+    }
+
+    fn push_run(&mut self, text: &str, style: RunStyle) {
+        if text.is_empty() {
+            return;
+        }
+        if let Some(p) = self.paragraph.as_mut() {
+            match p.runs.last_mut() {
+                Some(last) if last.style == style => last.text.push_str(text),
+                _ => p.runs.push(Run {
+                    text: text.to_owned(),
+                    style,
+                }),
+            }
+        }
+    }
+
+    /// Text with the tags of a styled text: each piece in the style its tags give.
+    fn write_tagged(&mut self, text: &str, tags: &[StyledTextTag]) {
+        let Some(base) = self.current_style() else {
+            return;
+        };
+        let chars: Vec<char> = text.chars().collect();
+        let mut cuts = vec![0, chars.len()];
+        for tag in tags {
+            for &(s, e) in &tag.ranges {
+                cuts.push((s.max(0) as usize).min(chars.len()));
+                cuts.push((e.max(0) as usize).min(chars.len()));
+            }
+        }
+        cuts.sort_unstable();
+        cuts.dedup();
+        for w in cuts.windows(2) {
+            let (s, e) = (w[0], w[1]);
+            if s == e {
+                continue;
+            }
+            let mut style = base;
+            for tag in tags {
+                if !tag
+                    .ranges
+                    .iter()
+                    .any(|&(a, b)| (a.max(0) as usize) <= s && e <= (b.max(0) as usize))
+                {
+                    continue;
+                }
+                let value = tag.value.as_ref();
+                match tag.name.value() {
+                    0 => style.font = bolder(style.font),
+                    2 => style.underline = true,
+                    4 => {
+                        if let Some(StyleValue::Int(size)) = value {
+                            style.size = *size as f32;
+                        }
+                    }
+                    5 => {
+                        if let Some(StyleValue::Str(c)) = value
+                            && let Some(c) = parse_color(c)
+                        {
+                            style.color = c;
+                        }
+                    }
+                    6 => {
+                        if let Some(StyleValue::Str(c)) = value {
+                            style.highlight = parse_color(c);
+                        }
+                    }
+                    7 => style.script = Script::Super,
+                    8 => {
+                        style.underline = true;
+                        style.color = FIR;
+                    }
+                    9 => style.strike = true,
+                    10 => style.script = Script::Sub,
+                    _ => {}
+                }
+            }
+            let piece: String = chars[s..e].iter().collect();
+            self.push_run(&piece, style);
+        }
+    }
+}
+
+impl Doc for PdfDoc {
+    fn base(&self) -> &BaseDoc {
+        &self.base
+    }
+    fn base_mut(&mut self) -> &mut BaseDoc {
+        &mut self.base
+    }
+    fn open(&mut self, filename: &str) -> std::io::Result<()> {
+        self.filename = if filename.ends_with(".pdf") {
+            filename.to_owned()
+        } else {
+            format!("{filename}.pdf")
+        };
+        Ok(())
+    }
+    fn close(&mut self) -> std::io::Result<()> {
+        let bytes = saga_chart::pdf::write(&self.pages()).map_err(std::io::Error::other)?;
+        std::fs::write(&self.filename, bytes)
+    }
+}
+
+impl TextDoc for PdfDoc {
+    fn page_break(&mut self) {
+        self.push_block(Block::PageBreak);
+    }
+    fn start_bold(&mut self) {
+        self.bold += 1;
+    }
+    fn end_bold(&mut self) {
+        self.bold = self.bold.saturating_sub(1);
+    }
+    fn start_superscript(&mut self) {
+        self.superscript += 1;
+    }
+    fn end_superscript(&mut self) {
+        self.superscript = self.superscript.saturating_sub(1);
+    }
+    fn start_paragraph(&mut self, style_name: &str, leader: Option<&str>) {
+        let style = self
+            .base
+            .get_style_sheet()
+            .get_paragraph_style(style_name)
+            .unwrap_or_default();
+        let mut p = paragraph(&style);
+        if let Some(leader) = leader {
+            p.leader = Some(Run {
+                text: leader.to_owned(),
+                style: p.base,
+            });
+        }
+        self.paragraph = Some(p);
+    }
+    fn end_paragraph(&mut self) {
+        if let Some(p) = self.paragraph.take() {
+            self.push_block(Block::Paragraph(p));
+        }
+    }
+    fn start_table(&mut self, _name: &str, style_name: &str) {
+        let style = self
+            .base
+            .get_style_sheet()
+            .get_table_style(style_name)
+            .unwrap_or_default();
+        let columns = (0..style.get_columns())
+            .map(|i| style.get_column_width(i) as f32)
+            .collect();
+        self.tables.push(OpenTable {
+            table: Table {
+                width: style.get_width() as f32 / 100.0,
+                columns,
+                rows: Vec::new(),
+            },
+            row: Vec::new(),
+            cell: None,
+        });
+    }
+    fn end_table(&mut self) {
+        if let Some(open) = self.tables.pop() {
+            self.push_block(Block::Table(open.table));
+        }
+    }
+    fn start_row(&mut self) {
+        if let Some(t) = self.tables.last_mut() {
+            t.row.clear();
+        }
+    }
+    fn end_row(&mut self) {
+        if let Some(t) = self.tables.last_mut() {
+            let row = std::mem::take(&mut t.row);
+            t.table.rows.push(row);
+        }
+    }
+    fn start_cell(&mut self, style_name: &str, span: usize) {
+        let style = self
+            .base
+            .get_style_sheet()
+            .get_cell_style(style_name)
+            .unwrap_or_default();
+        if let Some(t) = self.tables.last_mut() {
+            t.cell = Some(Cell {
+                content: Vec::new(),
+                span: span.max(1),
+                padding: mm(style.get_padding()),
+                borders: Borders {
+                    top: style.get_top_border() != 0,
+                    right: style.get_right_border() != 0,
+                    bottom: style.get_bottom_border() != 0,
+                    left: style.get_left_border() != 0,
+                },
+            });
+        }
+    }
+    fn end_cell(&mut self) {
+        if let Some(t) = self.tables.last_mut()
+            && let Some(cell) = t.cell.take()
+        {
+            t.row.push(cell);
+        }
+    }
+    fn write_text(&mut self, text: &str, _mark: Option<&IndexMark>, _links: bool) {
+        if let Some(style) = self.current_style() {
+            self.push_run(text, style);
+        }
+    }
+    fn write_markup(&mut self, text: &str, s_tags: &[StyledTextTag], _mark: Option<&IndexMark>) {
+        self.write_tagged(text, s_tags);
+    }
+    /// As `libcairodoc`: a paragraph for each part between blank lines; flowed text has its runs of spaces made one, its line breaks kept.
+    fn write_styled_note(
+        &mut self,
+        styledtext: &StyledText,
+        format: i64,
+        style_name: &str,
+        _contains_html: bool,
+        _links: bool,
+    ) {
+        let text = &styledtext.string;
+        let mut start = 0usize;
+        let mut parts = Vec::new();
+        for piece in text.split("\n\n") {
+            let len = piece.chars().count();
+            parts.push((start, piece.to_owned()));
+            start += len + 2;
+        }
+        for (offset, piece) in parts {
+            let len = piece.chars().count() as i64;
+            let tags: Vec<StyledTextTag> = styledtext
+                .tags
+                .iter()
+                .map(|t| {
+                    let ranges = t
+                        .ranges
+                        .iter()
+                        .map(|&(s, e)| (s - offset as i64, e - offset as i64))
+                        .filter(|&(s, e)| e > 0 && s < len)
+                        .map(|(s, e)| (s.max(0), e.min(len)))
+                        .collect();
+                    StyledTextTag::new(t.name.clone(), t.value.clone(), ranges)
+                })
+                .collect();
+            self.start_paragraph(style_name, None);
+            if format == 0 {
+                // Flowed: within each line, runs of white space become one space, as `" ".join(line.split())`; tags follow the characters kept.
+                let (flowed, map) = flow(&piece);
+                let tags: Vec<StyledTextTag> = tags
+                    .into_iter()
+                    .map(|t| {
+                        let ranges = t
+                            .ranges
+                            .iter()
+                            .map(|&(s, e)| (map[s as usize], map[e as usize]))
+                            .collect();
+                        StyledTextTag::new(t.name, t.value, ranges)
+                    })
+                    .collect();
+                self.write_tagged(&flowed, &tags);
+            } else {
+                self.write_tagged(&piece, &tags);
+            }
+            self.end_paragraph();
+        }
+    }
+    fn add_media(
+        &mut self,
+        name: &str,
+        align: &str,
+        w_cm: f64,
+        h_cm: f64,
+        _alt: &str,
+        _style_name: Option<&str>,
+        crop: Option<Crop>,
+    ) {
+        let Some(mut image) = std::fs::read(name).ok().and_then(Image::new) else {
+            return;
+        };
+        image.region = crop.map(|c| [c[0] as i32, c[1] as i32, c[2] as i32, c[3] as i32]);
+        // As `libcairodoc`: the picture keeps the proportions of the image (or of its crop), within `w_cm` by `h_cm`.
+        let (pw, ph) = image.pixel_size().unwrap_or((1, 1));
+        let (mut iw, mut ih) = (pw.max(1) as f32, ph.max(1) as f32);
+        if let Some([l, t, r, b]) = image.region
+            && r > l
+            && b > t
+        {
+            iw *= (r - l) as f32 / 100.0;
+            ih *= (b - t) as f32 / 100.0;
+        }
+        let (bw, bh) = (mm(w_cm), mm(h_cm));
+        let scale = (bw / iw).min(bh / ih);
+        let picture = Picture {
+            image,
+            width: iw * scale,
+            height: ih * scale,
+            align: match align {
+                "right" => TextAlign::Right,
+                "center" => TextAlign::Center,
+                _ => TextAlign::Left,
+            },
+        };
+        // A picture written inside a paragraph comes before it, as Gramps' cairo document places it as a block of its own.
+        self.push_block(Block::Picture(picture));
+    }
+    fn start_link(&mut self, _link: &str) {
+        self.underline += 1;
+    }
+    fn stop_link(&mut self) {
+        self.underline = self.underline.saturating_sub(1);
+    }
+    fn start_underline(&mut self) {
+        self.underline += 1;
+    }
+    fn stop_underline(&mut self) {
+        self.underline = self.underline.saturating_sub(1);
+    }
+}
+
+/// The text of a flowed note part, and for each character offset of the part (and its end) the offset in the result.
+fn flow(part: &str) -> (String, Vec<i64>) {
+    let mut out = String::new();
+    let mut map = Vec::new();
+    let mut count: i64 = 0;
+    let lines: Vec<&str> = part.split('\n').collect();
+    for (li, line) in lines.iter().enumerate() {
+        let mut pending_space = false;
+        let mut started = false;
+        for c in line.chars() {
+            if c.is_whitespace() {
+                map.push(count);
+                pending_space = started;
+            } else {
+                if pending_space {
+                    out.push(' ');
+                    count += 1;
+                    pending_space = false;
+                }
+                map.push(count);
+                out.push(c);
+                count += 1;
+                started = true;
+            }
+        }
+        if li + 1 < lines.len() {
+            map.push(count);
+            out.push('\n');
+            count += 1;
+        }
+    }
+    map.push(count);
+    (out, map)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::docgen::fontstyle::FONT_SANS_SERIF;
+    use crate::docgen::replay::replay;
+    use crate::docgen::tablestyle::{TableCellStyle, TableStyle};
+    use serde_json::json;
+
+    fn sheet() -> StyleSheet {
+        let mut sheet = StyleSheet::new();
+        let mut font = FontStyle::new();
+        font.set_size(10.0);
+        font.set_type_face(FONT_SANS_SERIF);
+        let mut normal = ParagraphStyle::new();
+        normal.set_font(&font);
+        normal.set_bottom_margin(0.2);
+        sheet.add_paragraph_style("Normal", &normal);
+        let mut title = ParagraphStyle::new();
+        let mut tfont = font.clone();
+        tfont.set_size(16.0);
+        tfont.set_bold(1);
+        title.set_font(&tfont);
+        title.set_header_level(1);
+        title.set_alignment(PARA_ALIGN_CENTER);
+        sheet.add_paragraph_style("Title", &title);
+        let mut table = TableStyle::new();
+        table.set_width(100);
+        table.set_columns(2);
+        table.set_column_width(0, 30);
+        table.set_column_width(1, 70);
+        sheet.add_table_style("Table", &table);
+        let mut cell = TableCellStyle::new();
+        cell.set_padding(0.1);
+        sheet.add_cell_style("Cell", &cell);
+        sheet
+    }
+
+    fn texts(doc: &PdfDoc) -> Vec<(String, FontId, Color)> {
+        let mut out = Vec::new();
+        for page in doc.pages() {
+            for item in page.layers[0].items.iter() {
+                if let saga_chart::scene::Item::Text(run) = item {
+                    out.push((run.shaped.text.clone(), run.shaped.font, run.color));
+                }
+            }
+        }
+        out
+    }
+
+    #[test]
+    fn headings_body_bold_and_tables_take_their_styles() {
+        let mut doc = PdfDoc::new(&sheet(), None);
+        let calls = vec![
+            json!(["start_paragraph", "Title", null]),
+            json!(["write_text", "Ancestors", null, false]),
+            json!(["end_paragraph"]),
+            json!(["start_paragraph", "Normal", "1."]),
+            json!(["write_text", "Garner ", null, false]),
+            json!(["start_bold"]),
+            json!(["write_text", "Lewis", null, false]),
+            json!(["end_bold"]),
+            json!(["end_paragraph"]),
+            json!(["start_table", "t", "Table"]),
+            json!(["start_row"]),
+            json!(["start_cell", "Cell", 1]),
+            json!(["start_paragraph", "Normal", null]),
+            json!(["write_text", "Born", null, false]),
+            json!(["end_paragraph"]),
+            json!(["end_cell"]),
+            json!(["start_cell", "Cell", 1]),
+            json!(["start_paragraph", "Normal", null]),
+            json!(["write_text", "1855", null, false]),
+            json!(["end_paragraph"]),
+            json!(["end_cell"]),
+            json!(["end_row"]),
+            json!(["end_table"]),
+        ];
+        replay(&mut doc, &calls).unwrap();
+        assert_eq!(doc.blocks().len(), 3);
+        let t = texts(&doc);
+        assert_eq!(t[0], ("Ancestors".to_owned(), FontId::PoppinsSemiBold, FIR));
+        assert_eq!(t[1].0, "1.");
+        assert_eq!(t[2], ("Garner".to_owned(), FontId::InterRegular, INK));
+        assert_eq!(t[3], ("Lewis".to_owned(), FontId::InterSemiBold, INK));
+        let Block::Table(table) = &doc.blocks()[2] else {
+            panic!("a table");
+        };
+        assert_eq!(table.columns, vec![30.0, 70.0]);
+        assert_eq!(table.rows[0].len(), 2);
+        assert!((table.rows[0][0].padding - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn a_styled_note_makes_a_paragraph_per_blank_line_with_its_tags() {
+        let mut doc = PdfDoc::new(&sheet(), None);
+        let note = json!({
+            "_class": "StyledText",
+            "string": "first   part  bold\n\nsecond",
+            "tags": [{"_class": "StyledTextTag", "name": {"_class": "StyledTextTagType", "value": 0, "string": ""}, "value": null, "ranges": [[14, 18]]}]
+        });
+        replay(
+            &mut doc,
+            &[json!([
+                "write_styled_note",
+                note,
+                0,
+                "Normal",
+                false,
+                false
+            ])],
+        )
+        .unwrap();
+        assert_eq!(doc.blocks().len(), 2);
+        let Block::Paragraph(p) = &doc.blocks()[0] else {
+            panic!("a paragraph");
+        };
+        let runs: Vec<(&str, FontId)> = p
+            .runs
+            .iter()
+            .map(|r| (r.text.as_str(), r.style.font))
+            .collect();
+        assert_eq!(
+            runs,
+            vec![
+                ("first part ", FontId::InterRegular),
+                ("bold", FontId::InterSemiBold)
+            ]
+        );
+    }
+
+    #[test]
+    fn flowing_collapses_spaces_and_keeps_line_breaks() {
+        let (text, map) = flow("  a  b \nc");
+        assert_eq!(text, "a b\nc");
+        assert_eq!(map.len(), "  a  b \nc".chars().count() + 1);
+        assert_eq!(map[2], 0);
+        assert_eq!(map[5], 2);
+        assert_eq!(*map.last().unwrap(), 5);
+    }
+
+    #[test]
+    fn the_document_writes_a_pdf() {
+        let dir = std::env::temp_dir().join(format!("saga-pdfdoc-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("report");
+        let mut doc = PdfDoc::new(&sheet(), None);
+        doc.open(path.to_str().unwrap()).unwrap();
+        doc.start_paragraph("Normal", None);
+        doc.write_text("Garner", None, false);
+        doc.end_paragraph();
+        doc.close().unwrap();
+        let bytes = std::fs::read(dir.join("report.pdf")).unwrap();
+        assert!(bytes.starts_with(b"%PDF"));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}

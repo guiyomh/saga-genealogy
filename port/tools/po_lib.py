@@ -74,6 +74,10 @@ SOURCES = (
     "gramps/plugins/graph/graphplugins.gpr.py",
     "gramps/plugins/textreport/textplugins.gpr.py",
     "gramps/plugins/docgen/docgen.gpr.py",
+    "gramps/plugins/docgen/asciidoc.py",
+    "gramps/plugins/docgen/htmldoc.py",
+    "gramps/gen/plug/docbackend/docbackend.py",
+    "gramps/plugins/lib/libhtmlbackend.py",
 )
 
 Key = tuple[str | None, str]

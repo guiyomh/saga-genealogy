@@ -8576,6 +8576,19 @@ msgstr ""
 "A(z) '%(opt_name)s' opció jelen van a %(file)s-ban,\n"
 "  de ez a modulnak ismeretlen. Kihagyom..."
 
+#: ../gramps/gen/plug/docbackend/docbackend.py:140
+msgid "Close file first"
+msgstr "Először zárja be a fájlt"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:150
+msgid "No filename given"
+msgstr "Hiányzó fájlnév"
+
+#: ../gramps/gen/plug/docbackend/docbackend.py:153
+#, python-format
+msgid "File %s already open, close it first."
+msgstr "A %s fájl már nyitva van, először zárja be."
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -10952,6 +10965,14 @@ msgstr "Adatbázis verzió"
 msgid "Database module location"
 msgstr "Adatbázis modul helye"
 
+#: ../gramps/plugins/docgen/asciidoc.py:476
+msgid "Characters per line"
+msgstr "Soronkénti karakterszám"
+
+#: ../gramps/plugins/docgen/asciidoc.py:477
+msgid "The number of characters per line"
+msgstr "A karakterek száma egy sorban"
+
 #: ../gramps/plugins/docgen/docgen.gpr.py:34
 msgid "Plain Text"
 msgstr "Egyszerű szöveg"
@@ -11032,6 +11053,30 @@ msgstr "SVG dokumentum"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "Dokumentumok létrehozása Scalable Vector Graphics formátumban (.svg)."
+
+#: ../gramps/plugins/docgen/htmldoc.py:305
+#: ../gramps/plugins/webreport/narrativeweb.py:1959
+#: ../gramps/plugins/webreport/webcal.py:295
+msgid "Possible destination error"
+msgstr "Lehetséges irány hiba"
+
+#: ../gramps/plugins/docgen/htmldoc.py:307
+#: ../gramps/plugins/webreport/narrativeweb.py:1962
+#: ../gramps/plugins/webreport/webcal.py:298
+msgid ""
+"You appear to have set your target directory to a directory used for data "
+"storage. This could create problems with file management. It is recommended "
+"that you consider using a different directory to store your generated web "
+"pages."
+msgstr ""
+"Úgy tűnik a cél könyvtár az adattárolás könyvtárával egyezik. Ez a "
+"fájlkezelés során problémákat okozhat. Ajánlott a létrehozott web-oldal más "
+"könyvtárban tárolása."
+
+#: ../gramps/plugins/docgen/htmldoc.py:615
+#, python-format
+msgid "Could not create jpeg version of image %(name)s"
+msgstr "Nem hozható létre a %(name)s kép jpeg változata"
 
 #: ../gramps/plugins/docgen/svgdrawdoc.py:352
 #: ../gramps/plugins/drawreport/fanchart.py:818

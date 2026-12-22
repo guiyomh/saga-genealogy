@@ -803,7 +803,7 @@ impl Theme {
 }
 
 /// An image drawn to cover `target` with its region (all of it, when it has none), keeping its proportions, the overflow cut by the caller's clip, the top of the region kept in view, where faces are.
-fn cover(image: &Image, target: Rect) -> Item {
+pub(crate) fn cover(image: &Image, target: Rect) -> Item {
     let (iw, ih) = image.pixel_size().unwrap_or((1, 1));
     let (iw, ih) = (iw.max(1) as f32, ih.max(1) as f32);
     let [x1, y1, x2, y2] = image
