@@ -1,6 +1,6 @@
 //! Port of gramps/plugins/db/dbapi/test/db_test.py
 //!
-//! `DbRandomTest`, `DbEmptyTest` and `DbPersonTest`, run on every storage: memory, SQLite in memory, and a `.saga` file. Each Gramps test case is a function of the same name; the cases of one class share the setUp and tearDown of their class. The `*_handles_sort` cases wait for the collation of M6 (`port/notes.md`, M5).
+//! `DbRandomTest`, `DbEmptyTest` and `DbPersonTest`, run on every storage: memory, SQLite in memory, and a `.saga` file. Each Gramps test case is a function of the same name; the cases of one class share the setUp and tearDown of their class.
 
 use saga_db::dbconst::ObjKey;
 use saga_db::sqlite::SqliteStorage;
@@ -173,6 +173,28 @@ fn test_get_handles() {
     random_case(|db, added| {
         for key in CLASSES {
             let handles = db.get_handles(key);
+            assert_eq!(handles.len(), db.get_number_of(key));
+            for handle in handles {
+                assert!(added.handles[&key].contains(&handle));
+            }
+        }
+    });
+}
+
+/// `__get_handles_test` with `sort_handles=True`, for `test_get_person_handles_sort`, `test_get_family_handles_sort`, `test_get_place_handles_sort`, `test_get_source_handles_sort`, `test_get_citation_handles_sort`, `test_get_media_handles_sort` and `test_get_tag_handles_sort`. The collation key here is the string itself; `crates/saga-calc/tests/dbsort_oracle.rs` checks the order with the locale's.
+#[test]
+fn test_get_handles_sort() {
+    random_case(|db, added| {
+        for key in [
+            ObjKey::Person,
+            ObjKey::Family,
+            ObjKey::Place,
+            ObjKey::Source,
+            ObjKey::Citation,
+            ObjKey::Media,
+            ObjKey::Tag,
+        ] {
+            let handles = db.get_handles_sorted(key, &str::to_owned);
             assert_eq!(handles.len(), db.get_number_of(key));
             for handle in handles {
                 assert!(added.handles[&key].contains(&handle));

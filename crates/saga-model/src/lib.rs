@@ -57,6 +57,7 @@ pub mod reporef;
 pub mod repotype;
 pub mod researcher;
 pub mod secondaryobj;
+pub mod serialize;
 pub mod src;
 pub mod srcattribute;
 pub mod srcattrtype;

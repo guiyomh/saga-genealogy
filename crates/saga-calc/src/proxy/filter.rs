@@ -229,6 +229,27 @@ fn or_hidden<T>(obj: Result<Option<T>, DbError>, handle: &str) -> Result<T, DbEr
 }
 
 impl ProxyDbBase for FilterProxyDb<'_> {
+    /// `get_person_handles` and `get_family_handles` of gramps/gen/proxy/filter.py ignore `sort_handles` ("FIXME: plist is not a sorted list of handles"), as the base proxy does for the other classes: every list is the proxy's own, unsorted.
+    fn get_handles_sorted(
+        &self,
+        key: saga_db::dbconst::ObjKey,
+        _locale: &crate::grampslocale::GrampsLocale,
+    ) -> Vec<Handle> {
+        use saga_db::dbconst::ObjKey;
+        match key {
+            ObjKey::Person => ProxyDbBase::get_person_handles(self),
+            ObjKey::Family => ProxyDbBase::get_family_handles(self),
+            ObjKey::Event => ProxyDbBase::get_event_handles(self),
+            ObjKey::Place => ProxyDbBase::get_place_handles(self),
+            ObjKey::Source => ProxyDbBase::get_source_handles(self),
+            ObjKey::Citation => ProxyDbBase::get_citation_handles(self),
+            ObjKey::Media => ProxyDbBase::get_media_handles(self),
+            ObjKey::Repository => ProxyDbBase::get_repository_handles(self),
+            ObjKey::Note => ProxyDbBase::get_note_handles(self),
+            ObjKey::Tag => ProxyDbBase::get_tag_handles(self),
+        }
+    }
+
     fn db(&self) -> &dyn ReadDb {
         self.db
     }

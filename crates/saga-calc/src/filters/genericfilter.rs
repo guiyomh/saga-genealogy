@@ -135,7 +135,7 @@ impl Namespace {
     }
 }
 
-/// `_iter_raw_place_tree_data` of gramps/plugins/db/dbapi/dbapi.py: the places enclosed by no place, then depth first the places they enclose, each level in table order. A place is enclosed by the place of its first place reference, as the `enclosed_by` column holds.
+/// `_iter_raw_place_tree_data` of gramps/plugins/db/dbapi/dbapi.py over [`ReadDb`], so that a filter over a proxy reads it too (`DbGeneric::iter_raw_place_tree_data` is the database's own): the places enclosed by no place, then depth first the places they enclose, each level in table order. A place is enclosed by the place of its first place reference, as the `enclosed_by` column holds.
 fn place_tree_handles(db: &dyn ReadDb) -> Result<Vec<Handle>, DbError> {
     let mut enclosed: HashMap<String, Vec<Handle>> = HashMap::new();
     for place in db.iter_places() {

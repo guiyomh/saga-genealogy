@@ -49,7 +49,7 @@ pub const MIN_FORMAT_VERSION: i64 = 1;
 pub const FORMAT_KEY: &str = "saga_format_version";
 
 /// Rows read at a time by an iteration, as `fetchmany` reads them in `_iter_raw_data`.
-const PAGE: i64 = 1000;
+const PAGE: i64 = crate::dbconst::ARRAYSIZE;
 
 /// A secondary column: name, SQL type, and the key of the state it is read from.
 #[derive(Debug, Clone)]

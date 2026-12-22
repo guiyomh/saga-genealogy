@@ -220,22 +220,25 @@ impl CallbackManager {
             for method in METHODS_LIST {
                 let signal = format!("{key}{method}");
                 self.do_unconnect(db, &signal);
-                let id = db.connect(&signal, self.callbackcreator(&signal, false));
-                self.connected.insert(signal, id);
+                if let Some(id) = db.connect(&signal, self.callbackcreator(&signal, false)) {
+                    self.connected.insert(signal, id);
+                }
             }
             for method in METHODS_NONE {
                 let signal = format!("{key}{method}");
                 self.do_unconnect(db, &signal);
-                let id = db.connect(&signal, self.callbackcreator(&signal, true));
-                self.connected.insert(signal, id);
+                if let Some(id) = db.connect(&signal, self.callbackcreator(&signal, true)) {
+                    self.connected.insert(signal, id);
+                }
             }
         }
     }
 
     /// `add_db_signal`: a database signal outside the object signals.
     pub fn add_db_signal(&mut self, db: &mut DbGeneric, name: &str, callback: Callback) {
-        let id = db.connect(name, Box::new(move |handles| callback(handles)));
-        self.custom_signal_keys.push(id);
+        if let Some(id) = db.connect(name, Box::new(move |handles| callback(handles))) {
+            self.custom_signal_keys.push(id);
+        }
     }
 
     /// `__add_callback`.

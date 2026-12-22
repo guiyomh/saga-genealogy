@@ -1,6 +1,6 @@
 //! Port of gramps/cli/grampscli.py: `CLIDbLoader` and `CLIManager`, which open a family tree for the command line
 //!
-//! [`open_activate`] does what `CLIManager.open_activate` does through `_read_recent_file`, `CLIDbLoader.read_file` and `_post_load_newdb_nongui`: refuse a missing or locked tree, open it (read-only, with a warning, when the file is not writable), then put it in the recent list under its title. Gramps' dialogs end the session with `sys.exit(1)`: here they print the same message and return the code. The progress bar, the preferred researcher copied into an empty tree, the name formats and the signals of the database state wait for the preferences (M6) and the GUI (M7). `startcli` is `crate::arghandler::startcli`.
+//! [`open_activate`] does what `CLIManager.open_activate` does through `_read_recent_file`, `CLIDbLoader.read_file` and `_post_load_newdb_nongui`: refuse a missing or locked tree, open it (read-only, with a warning, when the file is not writable), then copy the preferred researcher into an empty tree that has no owner, give the name displayer the tree's name formats and the preferred one, turn the database's signals on, remember the tree in `paths.recent-file` and put it in the recent list under its title. Gramps' dialogs end the session with `sys.exit(1)`: here they print the same message and return the code. Not here (`port/notes.md`, M5): the progress bar of `read_file` and the signals of the database state (`signal_change`), which are the GUI's (`saga_app::session`, `saga_app::exchange::ProgressUser`); `db_name`, the title Gramps gives the open database, which a Saga tree keeps in its metadata; `do_reg_plugins`, which is `crate::plug`. `startcli` is `crate::arghandler::startcli`.
 
 use std::io::Write;
 use std::path::Path;
@@ -32,9 +32,9 @@ pub fn open_activate(path: &str, err: &mut dyn Write) -> Result<DbGeneric, Exit>
             &tr("Use the --force-unlock option if you are sure that the database is not in use."),
         ));
     }
-    let db = read_file(file, err)?;
+    let mut db = read_file(file, err)?;
     let title = db.get_dbname().unwrap_or_else(|| path.to_owned());
-    post_load_newdb_nongui(path, &title);
+    post_load_newdb_nongui(&mut db, path, &title);
     Ok(db)
 }
 
@@ -73,9 +73,14 @@ fn read_file(file: &Path, err: &mut dyn Write) -> Result<DbGeneric, Exit> {
     })
 }
 
-/// `_post_load_newdb_nongui`: the tree goes first in the recent list, under its title.
-fn post_load_newdb_nongui(filename: &str, title: &str) {
-    let filename = filename.strip_suffix('/').unwrap_or(filename);
+/// `_post_load_newdb_nongui`: what follows the opening of a tree.
+pub fn post_load_newdb_nongui(db: &mut DbGeneric, filename: &str, title: &str) {
+    if filename.is_empty() {
+        return;
+    }
+    let filename = filename
+        .strip_suffix(std::path::MAIN_SEPARATOR)
+        .unwrap_or(filename);
     let name = if title.is_empty() {
         Path::new(filename)
             .file_name()
@@ -84,5 +89,26 @@ fn post_load_newdb_nongui(filename: &str, title: &str) {
     } else {
         title.to_owned()
     };
+    // The preferred researcher, when the tree has no owner and is empty.
+    let res = db.get_researcher();
+    let owner = saga_calc::utils_config::get_researcher();
+    if res.is_empty() && !owner.is_empty() && db.get_total() == 0 {
+        db.set_researcher(&owner);
+    }
+    let fmt_default = saga_calc::config::config()
+        .get("preferences.name-format")
+        .ok()
+        .and_then(|value| value.as_int())
+        .unwrap_or(1);
+    {
+        let mut name_displayer = saga_calc::display_name::displayer();
+        name_displayer.clear_custom_formats();
+        name_displayer.set_name_format(&saga_calc::display_name::name_formats_of_db(
+            &db.name_formats,
+        ));
+        name_displayer.set_default_format(fmt_default);
+    }
+    db.signals().enable_signals();
+    let _ = saga_calc::config::config().set("paths.recent-file", filename);
     saga_db::recentfiles::recent_files(filename, &name);
 }

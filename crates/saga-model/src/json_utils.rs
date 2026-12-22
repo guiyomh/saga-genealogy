@@ -2,7 +2,7 @@
 //!
 //! Conversions between objects, their state dictionaries and JSON text. `data_to_object` finds the class of a state by its `_class`, in [`REGISTRY`], to which each ported class adds one line.
 //!
-//! Not ported: `DataDict` and `DataList`, which give Python attribute access to raw data, and the `_object` cache they keep; Rust code reads the state as `serde_json::Value` or the object itself.
+//! Not ported (`port/notes.md`, M5): `DataDict` and `DataList`, which give Python attribute access to raw data, and the `_object` cache they keep; Rust code reads the state as `serde_json::Value` or the object itself. So `object_to_data` is `object_to_dict`, `string_to_data` is `string_to_dict`, and `remove_object` only matters for a state that holds a key `_object`, which Saga never writes.
 
 use serde_json::Value;
 
@@ -93,7 +93,46 @@ pub fn string_to_dict(string: &str) -> Result<Value, StateError> {
     serde_json::from_str(string).map_err(|e| StateError(format!("JSONDecodeError: {e}")))
 }
 
-/// `dict_to_string` and `data_to_string`.
+/// `dict_to_string`.
 pub fn dict_to_string(dict: &Value) -> String {
     dict.to_string()
+}
+
+/// `remove_object`: the data without the `_object` keys of its dictionaries, at every depth.
+pub fn remove_object(data: &Value) -> Value {
+    match data {
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .filter(|(key, _)| key.as_str() != "_object")
+                .map(|(key, value)| (key.clone(), remove_object(value)))
+                .collect(),
+        ),
+        Value::Array(items) => Value::Array(items.iter().map(remove_object).collect()),
+        other => other.clone(),
+    }
+}
+
+/// `convert_state_to_object`: the object of a state's `_class`, as `data_to_object` builds it.
+pub fn convert_state_to_object(obj_dict: &Value) -> Result<Box<dyn BaseObject>, StateError> {
+    data_to_object(obj_dict)
+}
+
+/// `convert_object_to_state`.
+pub fn convert_object_to_state(obj: &dyn BaseObject) -> Value {
+    obj.get_object_state()
+}
+
+/// `object_to_data`: the state, as `object_to_dict` gives it (no `DataDict`, no `_object` cache).
+pub fn object_to_data(obj: &dyn BaseObject) -> Value {
+    object_to_dict(obj)
+}
+
+/// `string_to_data`: the data of a JSON string, as `string_to_dict` reads it.
+pub fn string_to_data(string: &str) -> Result<Value, StateError> {
+    string_to_dict(string)
+}
+
+/// `data_to_string`: the data without `_object` keys, as compact JSON.
+pub fn data_to_string(data: &Value) -> String {
+    dict_to_string(&remove_object(data))
 }
