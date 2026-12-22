@@ -10472,6 +10472,11 @@ msgstr "この参照を編集できません"
 msgid "Origin"
 msgstr "起源"
 
+#: ../gramps/gui/glade/styleeditor.glade:613
+#: ../gramps/plugins/drawreport/fanchart.py:817
+msgid "Background color"
+msgstr "背景色"
+
 #: ../gramps/gui/merge/mergecitation.py:71
 #: ../gramps/plugins/tool/tools.gpr.py:490
 msgid "Merge Citations"
@@ -10652,6 +10657,11 @@ msgstr "SVG ドキュメント"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "文章をSVG形式で生成 (.svg)"
+
+#: ../gramps/plugins/docgen/svgdrawdoc.py:352
+#: ../gramps/plugins/drawreport/fanchart.py:818
+msgid "white"
+msgstr "白"
 
 #: ../gramps/plugins/drawreport/ancestortree.py:143
 msgid "Ancestor Graph"
@@ -11115,6 +11125,19 @@ msgstr "ノート表示に使用されている基本スタイル。"
 msgid "The style used for the title."
 msgstr "タイトルで使用されるスタイル。"
 
+#: ../gramps/plugins/drawreport/calendarreport.py:607
+#: ../gramps/plugins/drawreport/fanchart.py:797
+#: ../gramps/plugins/graph/gvrelgraph.py:886
+#: ../gramps/plugins/textreport/ancestorreport.py:304
+#: ../gramps/plugins/textreport/descendreport.py:575
+#: ../gramps/plugins/textreport/detancestralreport.py:865
+#: ../gramps/plugins/textreport/detdescendantreport.py:1056
+#: ../gramps/plugins/textreport/endoflinereport.py:281
+#: ../gramps/plugins/textreport/kinshipreport.py:373
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:218
+msgid "The center person for the report"
+msgstr "レポートの中心人物"
+
 #: ../gramps/plugins/drawreport/descendtree.py:175
 #, python-format
 msgid "Descendant Chart for %(person)s and %(father1)s, %(mother1)s"
@@ -11373,6 +11396,119 @@ msgstr "タイムライン チャート"
 #: ../gramps/plugins/drawreport/drawplugins.gpr.py:233
 msgid "Produces a timeline chart."
 msgstr "タイムラインチャートを生成する。"
+
+#: ../gramps/plugins/drawreport/fanchart.py:266
+#, python-format
+msgid "%(generations)d Generation Fan Chart for %(person)s"
+msgstr "%(person)s の %(generations)d 世代ファンチャート"
+
+#: ../gramps/plugins/drawreport/fanchart.py:281
+#, python-format
+msgid ""
+"%(generations)d Generation Fan Chart for\n"
+"%(person)s"
+msgstr "%(person)s の %(generations)d 世代ファンチャート"
+
+#: ../gramps/plugins/drawreport/fanchart.py:801
+#: ../gramps/plugins/textreport/ancestorreport.py:308
+#: ../gramps/plugins/textreport/descendreport.py:593
+#: ../gramps/plugins/textreport/detancestralreport.py:873
+#: ../gramps/plugins/textreport/detdescendantreport.py:1085
+msgid "The number of generations to include in the report"
+msgstr "レポートに含める世代数"
+
+#: ../gramps/plugins/drawreport/fanchart.py:804
+msgid "Type of graph"
+msgstr "グラフの種類"
+
+#: ../gramps/plugins/drawreport/fanchart.py:805
+msgid "full circle"
+msgstr "円"
+
+#: ../gramps/plugins/drawreport/fanchart.py:806
+msgid "half circle"
+msgstr "半円"
+
+#: ../gramps/plugins/drawreport/fanchart.py:807
+msgid "overhang"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/fanchart.py:808
+msgid "quarter circle"
+msgstr "4分円"
+
+#: ../gramps/plugins/drawreport/fanchart.py:811
+#, fuzzy
+#| msgid "The form of the graph: full circle, half circle, or quarter circle."
+msgid ""
+"The form of the graph: full circle, half circle, half circle with overhang "
+"or quarter circle."
+msgstr "グラフの形式: 円、半円、または4分円。"
+
+#: ../gramps/plugins/drawreport/fanchart.py:819
+msgid "generation dependent"
+msgstr "世代に依存"
+
+#: ../gramps/plugins/drawreport/fanchart.py:821
+msgid "Background color is either white or generation dependent"
+msgstr "背景色は白か、世代に依存します"
+
+#: ../gramps/plugins/drawreport/fanchart.py:825
+msgid "Orientation of radial texts"
+msgstr "周辺テキストの開始位置"
+
+#: ../gramps/plugins/drawreport/fanchart.py:826
+msgid "upright"
+msgstr "まっすぐ"
+
+#: ../gramps/plugins/drawreport/fanchart.py:827
+msgid "roundabout"
+msgstr "円周方向"
+
+#: ../gramps/plugins/drawreport/fanchart.py:828
+msgid "Print radial texts upright or roundabout"
+msgstr "周辺テキストをまっすぐ、または円周方向に表示するかどうか"
+
+#: ../gramps/plugins/drawreport/fanchart.py:830
+msgid "Draw empty boxes"
+msgstr "空ボックスを作成する"
+
+#: ../gramps/plugins/drawreport/fanchart.py:832
+msgid "Draw the background although there is no information"
+msgstr "情報がない場合でも背景を作成する"
+
+#: ../gramps/plugins/drawreport/fanchart.py:836
+msgid "Use one font style for all generations"
+msgstr "単一のフォントスタイルを全ての世代に使用する"
+
+#: ../gramps/plugins/drawreport/fanchart.py:839
+msgid ""
+"You can customize font and color for each generation in the style editor"
+msgstr ""
+"各世代のフォントと色をスタイルエディターでカスタマイズすることができます"
+
+#: ../gramps/plugins/drawreport/fanchart.py:846
+msgid "Flip names that are on the bottom half of the fan"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/fanchart.py:849
+msgid "Flip names for generations 2, 3 and 4 i.e. those found in circles"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/fanchart.py:853
+#, fuzzy
+#| msgid "The title of the calendar"
+msgid "Exclude the title of the chart"
+msgstr "このカレンダーのタイトル"
+
+#: ../gramps/plugins/drawreport/fanchart.py:854
+msgid "Exclude the title to make more room for the chart"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/fanchart.py:909
+#, python-format
+msgid "The style used for the text display of generation \"%d\""
+msgstr "“%d”世代のテキスト表示に使われるスタイル"
 
 #: ../gramps/plugins/drawreport/timeline.py:323
 #: ../gramps/plugins/lib/libgedcom.py:8391

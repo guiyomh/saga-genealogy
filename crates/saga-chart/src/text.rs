@@ -1,6 +1,6 @@
 //! The embedded fonts, shaping and measurement.
 //!
-//! Charts use two families, both under the SIL Open Font License 1.1 (`fonts/*-OFL.txt`): Poppins for names and titles, Inter for dates, places and other details. Noto Sans Hebrew and Noto Sans Arabic, under the same licence, draw the characters those two lack; Chinese, Japanese and Korean have no fallback yet (`port/notes.md`, M8). Text is shaped once with `rustybuzz`; the same glyphs and advances serve the layout (what is measured) and the writers (what is printed), so a box is never too narrow for its text.
+//! Charts use two families, both under the SIL Open Font License 1.1 (`fonts/*-OFL.txt`): Poppins for names and titles, Inter for dates, places and other details. Inter draws the characters Poppins lacks (Cyrillic, Greek), and Noto Sans Hebrew and Noto Sans Arabic, under the same licence, the characters both lack; Chinese, Japanese and Korean have no fallback yet (`port/notes.md`, M8). Text is shaped once with `rustybuzz`; the same glyphs and advances serve the layout (what is measured) and the writers (what is printed), so a box is never too narrow for its text.
 //!
 //! Lengths are in millimetres, font sizes in points.
 
@@ -46,8 +46,17 @@ impl FontId {
         FontId::NotoSansArabic,
     ];
 
-    /// The fonts tried, in order, for a character the chosen font lacks.
-    pub const FALLBACKS: [FontId; 2] = [FontId::NotoSansHebrew, FontId::NotoSansArabic];
+    /// The fonts tried, in order, for a character this font lacks: Inter for Poppins (which has no Cyrillic or Greek), at the nearest weight, then Noto Sans Hebrew and Arabic.
+    pub fn fallbacks(self) -> &'static [FontId] {
+        match self {
+            FontId::PoppinsMedium | FontId::PoppinsSemiBold => &[
+                FontId::InterSemiBold,
+                FontId::NotoSansHebrew,
+                FontId::NotoSansArabic,
+            ],
+            _ => &[FontId::NotoSansHebrew, FontId::NotoSansArabic],
+        }
+    }
 
     /// The CSS family name, for SVG text.
     pub fn family(self) -> &'static str {
@@ -209,7 +218,7 @@ fn font_of(font: FontId, c: char) -> Option<FontId> {
         };
     }
     Some(
-        FontId::FALLBACKS
+        font.fallbacks()
             .iter()
             .copied()
             .find(|f| covers(*f, c))
@@ -265,7 +274,8 @@ pub fn shape(text: &str, font: FontId, size_pt: f32) -> ShapedText {
         // A neutral character stays in the current run if its font has it.
         let f = match (runs.last(), f) {
             (Some(last), None) if c.is_whitespace() || covers(last.1, c) => last.1,
-            (_, None) => FontId::FALLBACKS
+            (_, None) => font
+                .fallbacks()
                 .iter()
                 .copied()
                 .find(|f| !covers(font, c) && covers(*f, c))
@@ -465,6 +475,21 @@ mod tests {
                 .iter()
                 .all(|g| g.font == FontId::PoppinsMedium)
         );
+    }
+
+    #[test]
+    fn cyrillic_names_fall_back_to_inter() {
+        let shaped = shape("Николай Петров", FontId::PoppinsMedium, 10.0);
+        assert!(
+            shaped
+                .glyphs
+                .iter()
+                .all(|g| g.font == FontId::InterSemiBold)
+        );
+        assert!(shaped.glyphs.iter().all(|g| g.id != 0), "no missing glyph");
+        let mixed = shape("Ivan Иванов", FontId::PoppinsMedium, 10.0);
+        assert_eq!(mixed.glyphs[0].font, FontId::PoppinsMedium);
+        assert_eq!(mixed.glyphs.last().unwrap().font, FontId::InterSemiBold);
     }
 
     #[test]

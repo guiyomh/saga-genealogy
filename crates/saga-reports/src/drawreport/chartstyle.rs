@@ -99,6 +99,27 @@ pub fn add_chart_style_options(menu: &mut Menu, direction: Direction) {
     menu.add_option(CATEGORY, "assembly", assembly);
 }
 
+/// The style options of the fan chart, which has no boxes or branches: `theme` (Éventail by default) and `monochrome`.
+pub fn add_fan_style_options(menu: &mut Menu) {
+    menu.add_option(
+        CATEGORY,
+        "theme",
+        choice(
+            "Theme",
+            "The look of the chart",
+            "eventail",
+            &[
+                ("eventail", "Éventail"),
+                ("classique", "Classique Saga"),
+                ("moderne", "Moderne"),
+            ],
+        ),
+    );
+    let mut mono = MenuOption::boolean("Black and white", false);
+    mono.set_help("Draw without colours, for a black and white printer");
+    menu.add_option(CATEGORY, "monochrome", mono);
+}
+
 fn str_value(menu: &Menu, name: &str) -> String {
     menu.get_option_by_name(name)
         .and_then(|o| o.get_value().as_str().map(str::to_owned))
@@ -109,6 +130,7 @@ fn str_value(menu: &Menu, name: &str) -> String {
 pub fn theme_of(menu: &Menu) -> Theme {
     let mut theme = match str_value(menu, "theme").as_str() {
         "moderne" => Theme::moderne(),
+        "eventail" => Theme::eventail(),
         _ => Theme::classique_saga(),
     };
     match str_value(menu, "box_shape").as_str() {

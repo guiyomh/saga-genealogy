@@ -36,6 +36,24 @@ impl PaperChoice {
         Paper::from_cm(self.size.get_height() as f32, self.size.get_width() as f32)
     }
 
+    /// The usable width and height of a page, in centimetres: the paper in its orientation, less the margins.
+    pub fn usable_cm(&self) -> (f64, f64) {
+        let (w, h) = (self.size.get_width(), self.size.get_height());
+        let (w, h) = if self.orientation == PAPER_LANDSCAPE {
+            (h, w)
+        } else {
+            (w, h)
+        };
+        let [left, right, top, bottom] = self.margins;
+        (w - left - right, h - top - bottom)
+    }
+
+    /// Whether `title` is wider than the usable width of a page in the theme's title font (the fan chart's title then takes two lines).
+    pub fn title_too_wide(&self, title: &str, theme: &Theme) -> bool {
+        let (font, size) = theme.typography.title;
+        f64::from(saga_chart::text::width(title, font, size)) > self.usable_cm().0 * 10.0
+    }
+
     fn orientation(&self) -> Orientation {
         if self.orientation == PAPER_LANDSCAPE {
             Orientation::Landscape
@@ -246,6 +264,33 @@ pub fn draw_graph(
     let spacing = saga_chart::tree::Spacing::of(&theme, 1.0);
     let scene = saga_chart::tree::render(chart, &theme, spacing);
     let pages = pages_in(&scene, graph_layout(menu, paper), menu, paper, &theme);
+    write(&pages, format, filename)
+}
+
+/// Draw a fan chart into `filename`, on one page: drawn once to find its size, then again at the scale that fits it in the page's usable area, so that its text is sized at the scale it is printed.
+pub fn draw_fan(
+    chart: &saga_chart::fan::FanChart,
+    theme: &Theme,
+    menu: &Menu,
+    paper: &PaperChoice,
+    format: &str,
+    filename: &str,
+) -> Result<(), (String, String)> {
+    let (w, h) = paper.usable_cm();
+    let probe = 10.0;
+    let first = saga_chart::fan::render(chart, theme, probe);
+    let scale = if first.width > 0.0 && first.height > 0.0 {
+        ((w * 10.0) as f32 / first.width).min((h * 10.0) as f32 / first.height)
+    } else {
+        1.0
+    };
+    let scene = saga_chart::fan::render(chart, theme, probe * scale);
+    let placement = Placement::Fit {
+        paper: paper.paper(),
+        orientation: page::OrientationChoice::Fixed(paper.orientation()),
+        margins: paper.margins(),
+    };
+    let pages = pages_in(&scene, Layout::Placed(placement), menu, paper, theme);
     write(&pages, format, filename)
 }
 

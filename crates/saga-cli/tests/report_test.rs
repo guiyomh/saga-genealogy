@@ -84,7 +84,7 @@ fn show_lists_the_options_and_their_values() {
 #[test]
 fn unknown_reports_list_the_reports_saga_makes() {
     let dir = scratch("unknown");
-    let output = report(&dir, "name=fan_chart");
+    let output = report(&dir, "name=statistics_chart");
     let err = String::from_utf8_lossy(&output.stderr);
     assert!(err.contains("Unknown report name.\n Available names are:\n   ancestor_chart            - Ancestor Tree\n"), "{err}");
     let _ = std::fs::remove_dir_all(&dir);
@@ -141,6 +141,37 @@ fn descendant_charts_as_svg() {
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     let svg = std::fs::read_to_string(&of).expect("family.svg written");
     assert!(svg.contains("Family Chart for"), "title drawn");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The fan chart, as a full circle in SVG and as Gramps' default half circle in PDF.
+#[test]
+fn fan_chart_as_svg_and_pdf() {
+    let dir = scratch("fan");
+    let of = dir.join("fan.svg");
+    let output = report(
+        &dir,
+        &format!(
+            "name=fan_chart,pid=I0001,maxgen=6,circle=0,off=svg,of={}",
+            of.display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let svg = std::fs::read_to_string(&of).expect("fan.svg written");
+    assert!(svg.contains("Generation Fan Chart for"), "title drawn");
+    assert!(svg.contains("Sarah Suzanne"), "centre person drawn");
+    assert!(svg.contains("rotate("), "text turned");
+    let of = dir.join("fan.pdf");
+    let output = report(
+        &dir,
+        &format!("name=fan_chart,pid=I0044,off=pdf,of={}", of.display()),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    assert!(
+        std::fs::read(&of)
+            .expect("fan.pdf written")
+            .starts_with(b"%PDF")
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }
 

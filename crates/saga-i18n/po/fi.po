@@ -10631,6 +10631,11 @@ msgstr "Tätä viitettä ei voi muokata"
 msgid "Origin"
 msgstr "Alkuperä"
 
+#: ../gramps/gui/glade/styleeditor.glade:613
+#: ../gramps/plugins/drawreport/fanchart.py:817
+msgid "Background color"
+msgstr "Taustaväri"
+
 #: ../gramps/gui/merge/mergecitation.py:71
 #: ../gramps/plugins/tool/tools.gpr.py:490
 msgid "Merge Citations"
@@ -10810,6 +10815,11 @@ msgstr "SVG-dokumentti"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "Tuottaa Scalable Vector Graphics -muotoisia (.svg) dokumentteja."
+
+#: ../gramps/plugins/docgen/svgdrawdoc.py:352
+#: ../gramps/plugins/drawreport/fanchart.py:818
+msgid "white"
+msgstr "valkoinen"
 
 #: ../gramps/plugins/drawreport/ancestortree.py:143
 msgid "Ancestor Graph"
@@ -11280,6 +11290,19 @@ msgstr "Käytettävä näyttöperustyyli lisätiedoille."
 msgid "The style used for the title."
 msgstr "Otsikolle käytettävä tyyli."
 
+#: ../gramps/plugins/drawreport/calendarreport.py:607
+#: ../gramps/plugins/drawreport/fanchart.py:797
+#: ../gramps/plugins/graph/gvrelgraph.py:886
+#: ../gramps/plugins/textreport/ancestorreport.py:304
+#: ../gramps/plugins/textreport/descendreport.py:575
+#: ../gramps/plugins/textreport/detancestralreport.py:865
+#: ../gramps/plugins/textreport/detdescendantreport.py:1056
+#: ../gramps/plugins/textreport/endoflinereport.py:281
+#: ../gramps/plugins/textreport/kinshipreport.py:373
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:218
+msgid "The center person for the report"
+msgstr "Raportin keskushenkilö"
+
 #: ../gramps/plugins/drawreport/descendtree.py:175
 #, python-format
 msgid "Descendant Chart for %(person)s and %(father1)s, %(mother1)s"
@@ -11545,6 +11568,119 @@ msgstr "Aikajanakaavio"
 #: ../gramps/plugins/drawreport/drawplugins.gpr.py:233
 msgid "Produces a timeline chart."
 msgstr "Tuottaa aikajanakaavion."
+
+#: ../gramps/plugins/drawreport/fanchart.py:266
+#, python-format
+msgid "%(generations)d Generation Fan Chart for %(person)s"
+msgstr "%(person)s, %(generations)d sukupolven viuhkakaavio"
+
+#: ../gramps/plugins/drawreport/fanchart.py:281
+#, python-format
+msgid ""
+"%(generations)d Generation Fan Chart for\n"
+"%(person)s"
+msgstr ""
+"%(generations)d sukupolven viuhkakaavio\n"
+"henkilölle %(person)s"
+
+#: ../gramps/plugins/drawreport/fanchart.py:801
+#: ../gramps/plugins/textreport/ancestorreport.py:308
+#: ../gramps/plugins/textreport/descendreport.py:593
+#: ../gramps/plugins/textreport/detancestralreport.py:873
+#: ../gramps/plugins/textreport/detdescendantreport.py:1085
+msgid "The number of generations to include in the report"
+msgstr "Raporttiin mukaan otettavien sukupolvien lukumäärä"
+
+#: ../gramps/plugins/drawreport/fanchart.py:804
+msgid "Type of graph"
+msgstr "Kaavion tyyppi"
+
+#: ../gramps/plugins/drawreport/fanchart.py:805
+msgid "full circle"
+msgstr "ympyrä"
+
+#: ../gramps/plugins/drawreport/fanchart.py:806
+msgid "half circle"
+msgstr "puoliympyrä"
+
+#: ../gramps/plugins/drawreport/fanchart.py:807
+msgid "overhang"
+msgstr "puoliympyrä ylityksellä"
+
+#: ../gramps/plugins/drawreport/fanchart.py:808
+msgid "quarter circle"
+msgstr "neljännesympyrä"
+
+#: ../gramps/plugins/drawreport/fanchart.py:811
+msgid ""
+"The form of the graph: full circle, half circle, half circle with overhang "
+"or quarter circle."
+msgstr ""
+"Kuvaajan muoto: täysympyrä, puoliympyrä, puoliympyrä ylityksellä tai "
+"neljännesympyrä."
+
+#: ../gramps/plugins/drawreport/fanchart.py:819
+msgid "generation dependent"
+msgstr "sukupolvesta riippuva"
+
+#: ../gramps/plugins/drawreport/fanchart.py:821
+msgid "Background color is either white or generation dependent"
+msgstr "Taustaväri on joko valkoinen tai riippuu sukupolvesta"
+
+#: ../gramps/plugins/drawreport/fanchart.py:825
+msgid "Orientation of radial texts"
+msgstr "Kaaritekstien suunta"
+
+#: ../gramps/plugins/drawreport/fanchart.py:826
+msgid "upright"
+msgstr "pystysuora"
+
+#: ../gramps/plugins/drawreport/fanchart.py:827
+msgid "roundabout"
+msgstr "kiertävä"
+
+#: ../gramps/plugins/drawreport/fanchart.py:828
+msgid "Print radial texts upright or roundabout"
+msgstr "Tulosta kaaritekstit pystysuoraan tai kiertäen"
+
+#: ../gramps/plugins/drawreport/fanchart.py:830
+msgid "Draw empty boxes"
+msgstr "Piirrä tyhjät laatikot"
+
+#: ../gramps/plugins/drawreport/fanchart.py:832
+msgid "Draw the background although there is no information"
+msgstr "Piirrä tausta vaikkei tietoja ole"
+
+#: ../gramps/plugins/drawreport/fanchart.py:836
+msgid "Use one font style for all generations"
+msgstr "Käytä yhtä kirjaintyyppiä kaikille sukupolville"
+
+#: ../gramps/plugins/drawreport/fanchart.py:839
+msgid ""
+"You can customize font and color for each generation in the style editor"
+msgstr ""
+"Voit mukauttaa fonttia ja väriä jokaiselle sukupolvelle tyylieditorissa"
+
+#: ../gramps/plugins/drawreport/fanchart.py:846
+msgid "Flip names that are on the bottom half of the fan"
+msgstr "Käännä viuhkakaavion alaosassa olevat nimet"
+
+#: ../gramps/plugins/drawreport/fanchart.py:849
+msgid "Flip names for generations 2, 3 and 4 i.e. those found in circles"
+msgstr "Käännä sukupolvien 2, 3 ja 4 nimet eli ne, jotka löytyvät ympyröistä"
+
+#: ../gramps/plugins/drawreport/fanchart.py:853
+msgid "Exclude the title of the chart"
+msgstr "Jätä kaavion otsikko pois"
+
+#: ../gramps/plugins/drawreport/fanchart.py:854
+msgid "Exclude the title to make more room for the chart"
+msgstr "Jätä otsikko pois, jotta kaaviolle jää enemmän tilaa"
+
+#: ../gramps/plugins/drawreport/fanchart.py:909
+#, python-format
+msgid "The style used for the text display of generation \"%d\""
+msgstr "Käytettävä perustyyli sukupolven tekstin näytölle \"%d\""
 
 #: ../gramps/plugins/drawreport/timeline.py:323
 #: ../gramps/plugins/lib/libgedcom.py:8391

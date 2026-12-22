@@ -10549,6 +10549,11 @@ msgstr "Не можу редагувати це посилання"
 msgid "Origin"
 msgstr "Походження"
 
+#: ../gramps/gui/glade/styleeditor.glade:613
+#: ../gramps/plugins/drawreport/fanchart.py:817
+msgid "Background color"
+msgstr "Колір фону"
+
 #: ../gramps/gui/merge/mergecitation.py:71
 #: ../gramps/plugins/tool/tools.gpr.py:490
 msgid "Merge Citations"
@@ -10728,6 +10733,11 @@ msgstr "Документ SVG"
 #: ../gramps/plugins/docgen/docgen.gpr.py:203
 msgid "Generates documents in Scalable Vector Graphics format (.svg)."
 msgstr "Створення документів у форматі Структурована Векторна Графіка (.svg)."
+
+#: ../gramps/plugins/docgen/svgdrawdoc.py:352
+#: ../gramps/plugins/drawreport/fanchart.py:818
+msgid "white"
+msgstr "білий"
 
 #: ../gramps/plugins/drawreport/ancestortree.py:143
 msgid "Ancestor Graph"
@@ -11199,6 +11209,19 @@ msgstr "Базовий стиль для приміток."
 msgid "The style used for the title."
 msgstr "Стиль заголовку."
 
+#: ../gramps/plugins/drawreport/calendarreport.py:607
+#: ../gramps/plugins/drawreport/fanchart.py:797
+#: ../gramps/plugins/graph/gvrelgraph.py:886
+#: ../gramps/plugins/textreport/ancestorreport.py:304
+#: ../gramps/plugins/textreport/descendreport.py:575
+#: ../gramps/plugins/textreport/detancestralreport.py:865
+#: ../gramps/plugins/textreport/detdescendantreport.py:1056
+#: ../gramps/plugins/textreport/endoflinereport.py:281
+#: ../gramps/plugins/textreport/kinshipreport.py:373
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:218
+msgid "The center person for the report"
+msgstr "Основна особа для звіту"
+
 #: ../gramps/plugins/drawreport/descendtree.py:175
 #, python-format
 msgid "Descendant Chart for %(person)s and %(father1)s, %(mother1)s"
@@ -11457,6 +11480,119 @@ msgstr "Часова діаграма"
 #: ../gramps/plugins/drawreport/drawplugins.gpr.py:233
 msgid "Produces a timeline chart."
 msgstr "Будує часову діаграму."
+
+#: ../gramps/plugins/drawreport/fanchart.py:266
+#, python-format
+msgid "%(generations)d Generation Fan Chart for %(person)s"
+msgstr "Діаграма-віяло поколінь%(generations)d для %(person)s"
+
+#: ../gramps/plugins/drawreport/fanchart.py:281
+#, python-format
+msgid ""
+"%(generations)d Generation Fan Chart for\n"
+"%(person)s"
+msgstr ""
+"Діаграма-віяло поколінь%(generations)d для \n"
+"%(person)s"
+
+#: ../gramps/plugins/drawreport/fanchart.py:801
+#: ../gramps/plugins/textreport/ancestorreport.py:308
+#: ../gramps/plugins/textreport/descendreport.py:593
+#: ../gramps/plugins/textreport/detancestralreport.py:873
+#: ../gramps/plugins/textreport/detdescendantreport.py:1085
+msgid "The number of generations to include in the report"
+msgstr "Кількість поколінь, що будуть показані у звіті"
+
+#: ../gramps/plugins/drawreport/fanchart.py:804
+msgid "Type of graph"
+msgstr "Тип діаграми"
+
+#: ../gramps/plugins/drawreport/fanchart.py:805
+msgid "full circle"
+msgstr "повне коло"
+
+#: ../gramps/plugins/drawreport/fanchart.py:806
+msgid "half circle"
+msgstr "півколо"
+
+#: ../gramps/plugins/drawreport/fanchart.py:807
+msgid "overhang"
+msgstr "звис"
+
+#: ../gramps/plugins/drawreport/fanchart.py:808
+msgid "quarter circle"
+msgstr "чверть кола"
+
+#: ../gramps/plugins/drawreport/fanchart.py:811
+msgid ""
+"The form of the graph: full circle, half circle, half circle with overhang "
+"or quarter circle."
+msgstr ""
+"Форма графіка: повне коло, півколо, півколо з вильотом або чверть кола."
+
+#: ../gramps/plugins/drawreport/fanchart.py:819
+msgid "generation dependent"
+msgstr "залежно від покоління"
+
+#: ../gramps/plugins/drawreport/fanchart.py:821
+msgid "Background color is either white or generation dependent"
+msgstr "Колір фону або білий, або залежно від покоління"
+
+#: ../gramps/plugins/drawreport/fanchart.py:825
+msgid "Orientation of radial texts"
+msgstr "Орієнтація радіального тексту"
+
+#: ../gramps/plugins/drawreport/fanchart.py:826
+msgid "upright"
+msgstr "вгору"
+
+#: ../gramps/plugins/drawreport/fanchart.py:827
+msgid "roundabout"
+msgstr "навколо"
+
+#: ../gramps/plugins/drawreport/fanchart.py:828
+msgid "Print radial texts upright or roundabout"
+msgstr "Друкувати радіальний текст прямо чи по колу"
+
+#: ../gramps/plugins/drawreport/fanchart.py:830
+msgid "Draw empty boxes"
+msgstr "малювати порожні блоки"
+
+#: ../gramps/plugins/drawreport/fanchart.py:832
+msgid "Draw the background although there is no information"
+msgstr "Малювати фон, хоч дані відсутні"
+
+#: ../gramps/plugins/drawreport/fanchart.py:836
+msgid "Use one font style for all generations"
+msgstr "Використовувати один стиль шрифту для всіх поколінь"
+
+#: ../gramps/plugins/drawreport/fanchart.py:839
+msgid ""
+"You can customize font and color for each generation in the style editor"
+msgstr ""
+"Ви можете змінити шрифт і колір для кожної генерації у редакторі стилів"
+
+#: ../gramps/plugins/drawreport/fanchart.py:846
+msgid "Flip names that are on the bottom half of the fan"
+msgstr "Міняти місцями прізвище й ім'я в нижній частині віялової діаграми"
+
+#: ../gramps/plugins/drawreport/fanchart.py:849
+msgid "Flip names for generations 2, 3 and 4 i.e. those found in circles"
+msgstr ""
+"Міняти місцями прізвище й ім'я для 2, 3, 4 тощо покоління (тих, що в кругах)"
+
+#: ../gramps/plugins/drawreport/fanchart.py:853
+msgid "Exclude the title of the chart"
+msgstr "Прибрати назву діаграми"
+
+#: ../gramps/plugins/drawreport/fanchart.py:854
+msgid "Exclude the title to make more room for the chart"
+msgstr "Прибрати назву, щоб було більше місця для діаграми"
+
+#: ../gramps/plugins/drawreport/fanchart.py:909
+#, python-format
+msgid "The style used for the text display of generation \"%d\""
+msgstr "Стиль для тексту поколінь \"%d\""
 
 #: ../gramps/plugins/drawreport/timeline.py:323
 #: ../gramps/plugins/lib/libgedcom.py:8391

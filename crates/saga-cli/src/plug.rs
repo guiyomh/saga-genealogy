@@ -13,6 +13,7 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use saga_reports::docgen::{PAPER_LANDSCAPE, PAPER_PORTRAIT, StyleSheet, StyleSheetList};
 use saga_reports::drawreport::ancestortree::{self, AncestorTreeOptions};
 use saga_reports::drawreport::descendtree::{self, DescendTreeOptions};
+use saga_reports::drawreport::fanchart::{self, FanChartOptions};
 use saga_reports::drawreport::output::{self, DRAW_FORMATS, PaperChoice};
 use saga_reports::graph::hourglass::{self, HourGlassOptions};
 use saga_reports::menu::OptionKind;
@@ -174,6 +175,7 @@ fn options_class(pdata: &PluginData) -> Option<Box<dyn OptionsClass>> {
             name: pdata.id.to_owned(),
         })),
         "HourGlassOptions" => Some(Box::new(HourGlassOptions)),
+        "FanChartOptions" => Some(Box::new(FanChartOptions)),
         _ => None,
     }
 }
@@ -712,6 +714,23 @@ pub fn cl_report(
                 .and_then(|chart| {
                     output::draw_tree(&chart, menu, &clr.paper, &clr.format, &filename)
                 })
+        }
+        "FanChart" => {
+            let name_formats = tree_name_formats(&database.name_formats);
+            let menu = &clr.option_class.menu;
+            let theme = saga_reports::drawreport::chartstyle::theme_of(menu);
+            let paper = &clr.paper;
+            fanchart::run(database, menu, &name_formats, paper.usable_cm(), &|title| {
+                paper.title_too_wide(title, &theme)
+            })
+            .map_err(|e| {
+                let (m1, m2) = e.messages();
+                (m1.to_owned(), m2.to_owned())
+            })
+            .and_then(|fan| {
+                let chart = fanchart::chart(&fan, menu, &theme);
+                output::draw_fan(&chart, &theme, menu, paper, &clr.format, &filename)
+            })
         }
         "HourGlassReport" => {
             let name_formats = tree_name_formats(&database.name_formats);

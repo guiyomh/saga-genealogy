@@ -156,8 +156,8 @@ fn write_text(out: &mut String, run: &TextRun, options: SvgOptions, indent: &str
     } else {
         // The line's family, then the fallbacks its glyphs use.
         let mut families = s.font.family().to_owned();
-        for f in crate::text::FontId::FALLBACKS {
-            if s.glyphs.iter().any(|g| g.font == f) {
+        for &f in s.font.fallbacks() {
+            if f.family() != s.font.family() && s.glyphs.iter().any(|g| g.font == f) {
                 families.push_str(", ");
                 families.push_str(f.family());
             }

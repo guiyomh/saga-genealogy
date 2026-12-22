@@ -3,4 +3,5 @@
 pub mod ancestortree;
 pub mod chartstyle;
 pub mod descendtree;
+pub mod fanchart;
 pub mod output;

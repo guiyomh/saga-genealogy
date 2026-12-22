@@ -47,6 +47,8 @@ impl PluginData {
                 | "descend_chart,BKI"
                 | "family_descend_chart"
                 | "family_descend_chart,BKI"
+                | "fan_chart"
+                | "fan_chart,BKI"
                 | "hourglass_graph"
         )
     }
