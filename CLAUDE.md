@@ -2,7 +2,7 @@
 
 Saga ports Gramps 6.0.8 to Rust, 1:1, and gives it a new user interface. The Gramps Python code in `upstream/gramps/` is the specification: when in doubt about a behaviour, the answer is in Gramps.
 
-The rules live in `.claude/rules/`, one file per topic: `porting.md`, `ledger.md`, `rust.md`, `data.md` and `writing.md`. They apply to humans and agents alike.
+The rules live in `.claude/rules/`, one file per topic: `porting.md`, `ledger.md`, `rust.md`, `data.md`, `writing.md` and `subagents.md`. They apply to humans and agents alike.
 
 ## Where things are
 
