@@ -47,7 +47,7 @@ po-extract:
 po-check:
     python3 port/tools/po-check.py
 
-# Write every chart specimen in every theme to target/chart-gallery/, as SVG and PDF, and ancestor trees, descendant trees, an hourglass graph and fan charts of Gramps' example tree, for review by eye
+# Write every chart specimen in every theme to target/chart-gallery/, as SVG and PDF, and ancestor trees, descendant trees, an hourglass graph, family lines, relationship graphs and fan charts of Gramps' example tree, for review by eye
 chart-gallery:
     cargo run -q -p saga-chart --example gallery -- target/chart-gallery
     cargo build -q -p saga-cli
@@ -61,6 +61,10 @@ chart-gallery:
     GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=fan_chart,pid=I0001,maxgen=8,circle=0,of=target/chart-gallery/fan-full"
     GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=fan_chart,pid=I0044,maxgen=6,circle=3,background=0,of=target/chart-gallery/fan-overhang"
     GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=fan_chart,pid=I0001,maxgen=6,circle=2,radial=1,theme=classique,of=target/chart-gallery/fan-quarter"
+    GRAMPSHOME=target/chart-gallery/home GRAMPS_RESOURCES=upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=familylines_graph,gidlist=I0044 I0001,of=target/chart-gallery/familylines"
+    GRAMPSHOME=target/chart-gallery/home GRAMPS_RESOURCES=upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=familylines_graph,gidlist=I0044,surnamecolors=Garner #ffe0a0,usesubgraphs=False,incimages=True,imageonside=1,of=target/chart-gallery/familylines-surnames"
+    GRAMPSHOME=target/chart-gallery/home GRAMPS_RESOURCES=upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=rel_graph,filter=3,pid=I0044,includeImages=True,inc_id=1,of=target/chart-gallery/relgraph-ancestors"
+    GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=rel_graph,filter=1,pid=I0044,event_choice=2,rank_dir=LR,of=target/chart-gallery/relgraph-descendants"
 
 # Regenerate the test tables recorded from the Gramps code in upstream/
 oracle:
@@ -149,6 +153,8 @@ oracle:
     python3 -I port/tools/oracle/descendtree_fixture.py
     python3 -I port/tools/oracle/hourglass_fixture.py
     python3 -I port/tools/oracle/fanchart_fixture.py
+    python3 -I port/tools/oracle/familylines_fixture.py
+    python3 -I port/tools/oracle/relgraph_fixture.py
     python3 -I port/tools/oracle/check_fixture.py
 
 # Make the oracle's Python environment, with PyICU built on Homebrew's ICU: Gramps sorts with ICU when it is installed, and the sorting fixtures are recorded so.

@@ -10732,6 +10732,31 @@ msgstr "No se puede editar esta referencia"
 msgid "Origin"
 msgstr "Origen"
 
+#: ../gramps/gui/editors/filtereditor.py:1224
+#: ../gramps/plugins/drawreport/calendarreport.py:599
+#: ../gramps/plugins/drawreport/statisticschart.py:1124
+#: ../gramps/plugins/drawreport/timeline.py:427
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1168
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1184
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1200
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1216
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1232
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1248
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1264
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1280
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1296
+#: ../gramps/plugins/graph/gvrelgraph.py:880
+#: ../gramps/plugins/quickview/quickview.gpr.py:142
+#: ../gramps/plugins/textreport/birthdayreport.py:560
+#: ../gramps/plugins/textreport/familygroup.py:721
+#: ../gramps/plugins/textreport/indivcomplete.py:1100
+#: ../gramps/plugins/textreport/recordsreport.py:235
+#: ../gramps/plugins/tool/sortevents.py:176
+#: ../gramps/plugins/webreport/narrativeweb.py:2131
+#: ../gramps/plugins/webreport/webcal.py:1847
+msgid "Filter"
+msgstr "Filtro"
+
 #: ../gramps/gui/glade/styleeditor.glade:613
 #: ../gramps/plugins/drawreport/fanchart.py:817
 msgid "Background color"
@@ -11802,6 +11827,11 @@ msgstr "Estilo usado para la presentación de texto de la generación \"%d\""
 msgid "No Date Information"
 msgstr "Sin información de fecha"
 
+#: ../gramps/plugins/export/exportcsv.py:149
+#: ../gramps/plugins/graph/gvfamilylines.py:285
+msgid "Include places"
+msgstr "Incluir lugares"
+
 #: ../gramps/plugins/export/exportgedcom.py:438
 msgid "Writing individuals"
 msgstr "Escribiendo personas"
@@ -11882,6 +11912,18 @@ msgstr ""
 msgid "Shows some interesting records about people and families"
 msgstr "Muestra algunos récords interesantes de personas y familias"
 
+#: ../gramps/plugins/gramplet/statsgramplet.py:144
+#: ../gramps/plugins/graph/gvfamilylines.py:335
+#: ../gramps/plugins/textreport/summary.py:127
+#: ../gramps/plugins/webreport/basepage.py:2057
+#: ../gramps/plugins/webreport/basepage.py:2121
+#: ../gramps/plugins/webreport/basepage.py:2252
+#: ../gramps/plugins/webreport/person.py:362
+#: ../gramps/plugins/webreport/statistics.py:120
+#: ../gramps/plugins/webreport/statistics.py:230
+msgid "Individuals"
+msgstr "Personas"
+
 #: ../gramps/plugins/gramplet/statsgramplet.py:193
 #: ../gramps/plugins/importer/importxml.py:353
 #: ../gramps/plugins/textreport/summary.py:321
@@ -11932,6 +11974,62 @@ msgstr "Contorno en color"
 msgid "Color fill"
 msgstr "Relleno en color"
 
+#: ../gramps/plugins/graph/gvfamilylines.py:88
+#: ../gramps/plugins/graph/gvrelgraph.py:88
+msgid "Descendants <- Ancestors"
+msgstr "Descendientes ← ascendientes"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:89
+#: ../gramps/plugins/graph/gvrelgraph.py:89
+msgid "Descendants -> Ancestors"
+msgstr "Descendientes → ascendientes"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:90
+#: ../gramps/plugins/graph/gvrelgraph.py:90
+msgid "Descendants <-> Ancestors"
+msgstr "Descendientes ↔ ascendientes"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:91
+#: ../gramps/plugins/graph/gvrelgraph.py:91
+msgid "Descendants - Ancestors"
+msgstr "Descendientes - ascendientes"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:98
+msgid "Both"
+msgstr "Ambos"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:140
+msgid "Follow parents to determine \"family lines\""
+msgstr "Seguir los padres para determinar las «líneas familiares»"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:144
+msgid ""
+"Parents and their ancestors will be considered when determining \"family "
+"lines\"."
+msgstr ""
+"Se considerarán los padres y sus ascendientes para determinar las «líneas "
+"familiares»."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:151
+msgid "Follow children to determine \"family lines\""
+msgstr "Seguir los hijos para determinar las «líneas familiares»"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:154
+msgid "Children will be considered when determining \"family lines\"."
+msgstr "Se considerarán los hijos al determinar las «líneas familiares»."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:159
+msgid "Try to remove extra people and families"
+msgstr "Intentar quitar las personas y familias sobrantes"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:163
+msgid ""
+"People and families not directly related to people of interest will be "
+"removed when determining \"family lines\"."
+msgstr ""
+"Las personas y las familias no relacionadas directamente a las personas de "
+"interés se quitarán al determinar las «líneas familiares»."
+
 #: ../gramps/plugins/graph/gvfamilylines.py:171
 #: ../gramps/plugins/graph/gvhourglass.py:458
 #: ../gramps/plugins/graph/gvrelgraph.py:890
@@ -11949,6 +12047,162 @@ msgstr "Escoja la dirección a la que apunta la flecha."
 #: ../gramps/plugins/graph/gvrelgraph.py:896
 msgid "Graph coloring"
 msgstr "Coloreado del gráfico"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:182
+msgid ""
+"Males will be shown with blue, females with red, unless otherwise set above "
+"for filled. If the sex of an individual is unknown it will be shown with "
+"gray."
+msgstr ""
+"Los hombres se mostrarán en azul, las mujeres en rojo. Si no se conoce el "
+"sexo de un individuo, se mostrará en gris."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:190
+msgid "Rounded corners"
+msgstr "Esquinas redondeadas"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:194
+msgid "Use rounded corners e.g. to differentiate between women and men."
+msgstr ""
+"Usar esquinas redondeadas, por ejemplo para diferenciar entre mujeres y "
+"hombres."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:215
+msgid "Use subgraphs"
+msgstr "Usar subgrafos"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:218
+msgid ""
+"Subgraphs can help Graphviz position spouses together, but with non-trivial "
+"graphs will result in longer lines and larger graphs."
+msgstr ""
+"Los subgráficos pueden ayudar a GraphViz a posicionar a los cónyuges juntos, "
+"pero con gráficos no triviales se producirán líneas más largas y gráficos "
+"más grandes."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:227
+msgid "People of Interest"
+msgstr "Personas de interés"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:230
+msgid "People of interest"
+msgstr "Personas de interés"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:233
+msgid ""
+"People of interest are used as a starting point when determining \"family "
+"lines\"."
+msgstr ""
+"Se usan las personas de interés como punto de inicio al determinar las "
+"«líneas familiares»."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:239
+msgid "Limit the number of ancestors"
+msgstr "Limitar el número de ascendientes"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:240
+msgid "Whether to limit the number of ancestors."
+msgstr "Indica si se debe limitar el número de ascendientes."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:245
+msgid "The maximum number of ancestors to include."
+msgstr "Número máximo de ascendientes a incluir."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:249
+msgid "Limit the number of descendants"
+msgstr "Limitar el número de descendientes"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:252
+msgid "Whether to limit the number of descendants."
+msgstr "Indica si se debe limitar el número de descendientes."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:259
+msgid "The maximum number of descendants to include."
+msgstr "El número de descendientes a incluir."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:268
+msgid "Include dates"
+msgstr "Incluir fechas"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:270
+msgid "Whether to include dates for people and families."
+msgstr "Indica si se deben incluir fechas de personas y familias."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:275
+msgid "Limit dates to years only"
+msgstr "Limitar fechas a solo los años"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:278
+msgid ""
+"Prints just dates' year, neither month or day nor date approximation or "
+"interval are shown."
+msgstr ""
+"Imprime sólo el año de las fechas, no se muestra ni el mes ni el día ni "
+"otros detalles."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:287
+msgid "Whether to include placenames for people and families."
+msgstr "Indica si se deben incluir lugares de personas y familias."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:292
+msgid "Include the number of children"
+msgstr "Incluir el número de hijos"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:296
+msgid ""
+"Whether to include the number of children for families with more than 1 "
+"child."
+msgstr ""
+"Indica si se debe incluir el número de hijos en las familias con más de un "
+"hijo."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:304
+#: ../gramps/plugins/graph/gvrelgraph.py:1003
+msgid "Include thumbnail images of people"
+msgstr "Incluir imágenes miniatura de las personas"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:307
+msgid "Whether to include thumbnail images of people."
+msgstr "Indica si se deben incluir miniaturas de las personas."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:312
+msgid "Thumbnail location"
+msgstr "Posición de la miniatura"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:313
+#: ../gramps/plugins/graph/gvrelgraph.py:1010
+msgid "Above the name"
+msgstr "Encima del nombre"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:314
+#: ../gramps/plugins/graph/gvrelgraph.py:1011
+msgid "Beside the name"
+msgstr "Junto al nombre"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:316
+#: ../gramps/plugins/graph/gvrelgraph.py:1013
+msgid "Where the thumbnail image should appear relative to the name"
+msgstr "Dónde se debe colocar la imagen miniatura respecto al nombre"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:320
+msgid "Thumbnail size"
+msgstr "Tamaño de las miniaturas"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:323
+msgid "Size of the thumbnail image"
+msgstr "Tamaño de la imagen en miniatura"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:327
+msgid "Family Colors"
+msgstr "Colores para las familias"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:330
+msgid "Family colors"
+msgstr "Colores para las familias"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:331
+msgid "Colors to use for various family lines."
+msgstr "Colores a utilizar para las distintas líneas familiares."
 
 #: ../gramps/plugins/graph/gvfamilylines.py:339
 #: ../gramps/plugins/graph/gvhourglass.py:503
@@ -11981,6 +12235,62 @@ msgstr "Color para utilizar cuando se desconoce el género."
 #: ../gramps/plugins/graph/gvrelgraph.py:1063
 msgid "The color to use to display families."
 msgstr "Color a utilizar para mostrar las familias."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:471
+#: ../gramps/plugins/textreport/familygroup.py:689
+#: ../gramps/plugins/textreport/indivcomplete.py:856
+msgid "You did not specify anybody"
+msgstr "No especificó ninguna persona"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:530
+msgid "Number of people in database:"
+msgstr "Número de personas en la base de datos:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:533
+msgid "Number of people of interest:"
+msgstr "Número de personas de interés:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:538
+msgid "Number of families in database:"
+msgstr "Número de familias en la base de datos:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:543
+msgid "Number of families of interest:"
+msgstr "Número de familias de interés:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:547
+msgid "Additional people removed:"
+msgstr "Personas adicionales quitadas:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:551
+msgid "Additional families removed:"
+msgstr "Familias adicionales relovidas:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:553
+msgid "Initial list of people of interest:"
+msgstr "Lista inicial de personas de interés:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1062
+#, python-brace-format
+msgid "{number_of} child"
+msgid_plural "{number_of} children"
+msgstr[0] "{number_of} hijo"
+msgstr[1] "{number_of} hijos"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1135
+#, python-format
+msgid "father: %s"
+msgstr "padre: %s"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1150
+#, python-format
+msgid "mother: %s"
+msgstr "madre: %s"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1168
+#, python-format
+msgid "child: %s"
+msgstr "hijo: %s"
 
 #: ../gramps/plugins/graph/gvhourglass.py:73
 msgid "Center -> Others"
@@ -12075,6 +12385,192 @@ msgid "Show genealogical symbols for birth, marriage and death events."
 msgstr ""
 "Mostrar símbolos genealógicos para eventos de nacimiento, matrimonio y "
 "defunción."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:225
+#: ../gramps/plugins/textreport/indivcomplete.py:860
+#: ../gramps/plugins/textreport/notelinkreport.py:111
+#: ../gramps/plugins/textreport/placereport.py:168
+msgid "Generating report"
+msgstr "Generación del informe"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:881
+msgid "Determines what people are included in the graph"
+msgstr "Determina qué personas se incluyen en el diagrama"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:916
+msgid "Use hexagons"
+msgstr "Usar hexágonos"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:918
+msgid "Use hexagons to differentiate those of unknown gender."
+msgstr "Usar hexágonos para diferenciar a los de género desconocido."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:946
+msgid "Dates and/or Places"
+msgstr "Fechas y/o lugares"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:947
+msgid "Do not include any dates or places"
+msgstr "No incluir ninguna fecha o lugar"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:949
+msgid "Include (birth, marriage, death) dates, but no places"
+msgstr "Incluir fechas (nacimiento, matrimonio, defunción), pero no lugares"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:952
+msgid "Include (birth, marriage, death) dates, and places"
+msgstr "Incluir fechas (nacimiento, matrimonio, defunción) y lugares"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:955
+msgid "Include (birth, marriage, death) dates, and places if no dates"
+msgstr ""
+"Incluir fechas (nacimiento, matrimonio, defunción) y lugares si no hay fechas"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:958
+msgid "Include (birth, marriage, death) years, but no places"
+msgstr "Incluir años (nacimiento, matrimonio, defunción), pero no lugares"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:961
+msgid "Include (birth, marriage, death) years, and places"
+msgstr "Incluir años (nacimiento, matrimonio, defunción) y lugares"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:964
+msgid "Include (birth, marriage, death) places, but no dates"
+msgstr "Incluir lugares (nacimiento, matrimonio, defunción), pero no fechas"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:967
+msgid "Include (birth, marriage, death) dates and places on same line"
+msgstr ""
+"Incluir fechas (nacimiento, matrimonio, defunción) y lugares en la misma "
+"línea"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:969
+msgid "Whether to include dates and/or places"
+msgstr "Indica si se deben incluir fechas y/o lugares"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:972
+msgid "Show all family nodes"
+msgstr "Mostrar todos los nodos de familia"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:975
+msgid ""
+"Show family nodes even if the output contains only one member of the family."
+msgstr ""
+"Mostrar los nodos de familia incluso si el resultado contiene un solo "
+"miembro de la familia."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:981
+msgid "Include URLs"
+msgstr "Incluir URLs"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:984
+msgid ""
+"Include a URL in each graph node so that PDF and imagemap files can be "
+"generated that contain active links to the files generated by the 'Narrated "
+"Web Site' report."
+msgstr ""
+"Incluir una URL en cada nodo del gráfico para que se puedan generar archivos "
+"PDF e imagemap que contengan enlaces activos a los archivos generados por el "
+"informe 'Generar Sitio Web'."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:994
+#: ../gramps/plugins/textreport/birthdayreport.py:656
+#: ../gramps/plugins/textreport/indivcomplete.py:1193
+msgid "Include relationship to center person"
+msgstr "Incluir parentesco con la persona central"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:997
+msgid "Whether to show every person's relationship to the center person"
+msgstr ""
+"Indica si se debe mostrar la relación de cada persona con la persona central"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1005
+msgid "Whether to include thumbnails of people."
+msgstr "Indica si se deben incluir miniaturas de las personas."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1009
+msgid "Thumbnail Location"
+msgstr "Posición de la miniatura"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1018
+msgid "Include occupation"
+msgstr "Incluir ocupación"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1019
+msgid "Do not include any occupation"
+msgstr "No incluir ninguna ocupación"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1020
+msgid "Include description of most recent occupation"
+msgstr "Incluir descripción de la ocupación más reciente"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1022
+msgid "Include date, description and place of all occupations"
+msgstr "Incluir fecha, descripción y lugar de todas las ocupaciones"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1024
+msgid "Whether to include the last occupation"
+msgstr "Indica si se debe incluir la última ocupación"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1029
+msgid "Include relationship debugging numbers also"
+msgstr "Incluir también números de depuración de parentesco"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1033
+msgid ""
+"Whether to include 'Ga' and 'Gb' also, to debug the relationship calculator"
+msgstr ""
+"Indica si se debe incluir también «Ga» y «Gb», para depurar la calculadora "
+"de parentesco"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1067
+msgid "Indicate non-birth relationships with dotted lines"
+msgstr "Indicar relaciones que no son de nacimiento con líneas punteadas"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1070
+msgid "Non-birth relationships will show up as dotted lines in the graph."
+msgstr ""
+"Las relaciones que no son de nacimiento aparecerán como líneas punteadas en "
+"el gráfico."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1074
+msgid "Show family nodes"
+msgstr "Mostrar nodos familiares"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1076
+msgid "Families will show up as ellipses, linked to parents and children."
+msgstr "Las familias aparecerán como elipses, unidas a los padres e hijos."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1080
+msgid "Parent grouping"
+msgstr "Agrupación de padres"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1082
+msgid "Parents together"
+msgstr "Padres juntos"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1083
+msgid "Parents offset"
+msgstr "Compensación de los padres"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1086
+msgid ""
+"In the 'Normal' setting parents will be located to keep most lines short.\n"
+"The 'Parents together' setting can help position spouses next to each other, "
+"but with non-trivial graphs will result in longer lines and larger graphs.\n"
+"The Parents offset setting will also try to put spouses near each other, "
+"however they will be offset from each other.  This will tend to make graphs "
+"with many people in a generation more square."
+msgstr ""
+"En la configuración \"Normal\" los padres estarán localizados para mantener "
+"la mayoría de las líneas cortas.\n"
+"La configuración \"Padres juntos\" puede ayudar a posicionar a los cónyuges "
+"uno al lado del otro, pero con gráficos no triviales dará lugar a líneas más "
+"largas y gráficos más grandes.\n"
+"La configuración del desplazamiento de los padres también intentará poner a "
+"los cónyuges cerca el uno del otro, sin embargo, estarán desplazados el uno "
+"del otro.  Esto tenderá a hacer que los gráficos con muchas personas en una "
+"generación sean más cuadrados."
 
 #: ../gramps/plugins/importer/importcsv.py:158
 #: ../gramps/plugins/importer/importgedcom.py:142

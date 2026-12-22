@@ -10472,6 +10472,31 @@ msgstr "この参照を編集できません"
 msgid "Origin"
 msgstr "起源"
 
+#: ../gramps/gui/editors/filtereditor.py:1224
+#: ../gramps/plugins/drawreport/calendarreport.py:599
+#: ../gramps/plugins/drawreport/statisticschart.py:1124
+#: ../gramps/plugins/drawreport/timeline.py:427
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1168
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1184
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1200
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1216
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1232
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1248
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1264
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1280
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1296
+#: ../gramps/plugins/graph/gvrelgraph.py:880
+#: ../gramps/plugins/quickview/quickview.gpr.py:142
+#: ../gramps/plugins/textreport/birthdayreport.py:560
+#: ../gramps/plugins/textreport/familygroup.py:721
+#: ../gramps/plugins/textreport/indivcomplete.py:1100
+#: ../gramps/plugins/textreport/recordsreport.py:235
+#: ../gramps/plugins/tool/sortevents.py:176
+#: ../gramps/plugins/webreport/narrativeweb.py:2131
+#: ../gramps/plugins/webreport/webcal.py:1847
+msgid "Filter"
+msgstr "フィルタ"
+
 #: ../gramps/gui/glade/styleeditor.glade:613
 #: ../gramps/plugins/drawreport/fanchart.py:817
 msgid "Background color"
@@ -11515,6 +11540,11 @@ msgstr "“%d”世代のテキスト表示に使われるスタイル"
 msgid "No Date Information"
 msgstr "日付情報がありません"
 
+#: ../gramps/plugins/export/exportcsv.py:149
+#: ../gramps/plugins/graph/gvfamilylines.py:285
+msgid "Include places"
+msgstr "場所を含める"
+
 #: ../gramps/plugins/export/exportgedcom.py:438
 msgid "Writing individuals"
 msgstr "個人を書き込み"
@@ -11593,6 +11623,18 @@ msgstr ""
 msgid "Shows some interesting records about people and families"
 msgstr "人物と家族について、いくつかの興味深いレコードを表示する"
 
+#: ../gramps/plugins/gramplet/statsgramplet.py:144
+#: ../gramps/plugins/graph/gvfamilylines.py:335
+#: ../gramps/plugins/textreport/summary.py:127
+#: ../gramps/plugins/webreport/basepage.py:2057
+#: ../gramps/plugins/webreport/basepage.py:2121
+#: ../gramps/plugins/webreport/basepage.py:2252
+#: ../gramps/plugins/webreport/person.py:362
+#: ../gramps/plugins/webreport/statistics.py:120
+#: ../gramps/plugins/webreport/statistics.py:230
+msgid "Individuals"
+msgstr "個人"
+
 #: ../gramps/plugins/gramplet/statsgramplet.py:193
 #: ../gramps/plugins/importer/importxml.py:353
 #: ../gramps/plugins/textreport/summary.py:321
@@ -11643,6 +11685,59 @@ msgstr "色付きの外郭線"
 msgid "Color fill"
 msgstr "フィルの色"
 
+#: ../gramps/plugins/graph/gvfamilylines.py:88
+#: ../gramps/plugins/graph/gvrelgraph.py:88
+msgid "Descendants <- Ancestors"
+msgstr "子孫 <- 先祖"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:89
+#: ../gramps/plugins/graph/gvrelgraph.py:89
+msgid "Descendants -> Ancestors"
+msgstr "子孫 -> 先祖"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:90
+#: ../gramps/plugins/graph/gvrelgraph.py:90
+msgid "Descendants <-> Ancestors"
+msgstr "子孫 <-> 先祖"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:91
+#: ../gramps/plugins/graph/gvrelgraph.py:91
+msgid "Descendants - Ancestors"
+msgstr "子孫 - 先祖"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:98
+msgid "Both"
+msgstr "両方"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:140
+msgid "Follow parents to determine \"family lines\""
+msgstr "親をたどって「家族線」を特定します。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:144
+msgid ""
+"Parents and their ancestors will be considered when determining \"family "
+"lines\"."
+msgstr "「家族線」を特定する際に、親とその先祖が考慮されます。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:151
+msgid "Follow children to determine \"family lines\""
+msgstr "子供をたどって「家族線」を特定します。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:154
+msgid "Children will be considered when determining \"family lines\"."
+msgstr "「家族線」を特定する際に、子とその子孫が考慮されます。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:159
+msgid "Try to remove extra people and families"
+msgstr "余分な人物と家族を除きます"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:163
+msgid ""
+"People and families not directly related to people of interest will be "
+"removed when determining \"family lines\"."
+msgstr ""
+"「家族線」を特定する際に、対象の人々に直接関係しない人物と家族は除かれます。"
+
 #: ../gramps/plugins/graph/gvfamilylines.py:171
 #: ../gramps/plugins/graph/gvhourglass.py:458
 #: ../gramps/plugins/graph/gvrelgraph.py:890
@@ -11660,6 +11755,154 @@ msgstr "矢印が示す方向を選んでください。"
 #: ../gramps/plugins/graph/gvrelgraph.py:896
 msgid "Graph coloring"
 msgstr "グラフの色"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:182
+msgid ""
+"Males will be shown with blue, females with red, unless otherwise set above "
+"for filled. If the sex of an individual is unknown it will be shown with "
+"gray."
+msgstr ""
+"上でフィルを設定しない場合、男性は青、女性は赤で表示されます。個人の性別が不"
+"明の場合は、灰色で表示されます。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:190
+msgid "Rounded corners"
+msgstr "角を丸める"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:194
+msgid "Use rounded corners e.g. to differentiate between women and men."
+msgstr "女性と男性の区別などに丸められた角を使用する。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:215
+msgid "Use subgraphs"
+msgstr "サブグラフの使用"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:218
+#, fuzzy
+msgid ""
+"Subgraphs can help Graphviz position spouses together, but with non-trivial "
+"graphs will result in longer lines and larger graphs."
+msgstr ""
+"Subgraphs can help GraphViz position spouses together, but with non-trivial "
+"graphs will result in longer lines and larger graphs."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:227
+msgid "People of Interest"
+msgstr "対象の人々"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:230
+msgid "People of interest"
+msgstr "対象の人々"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:233
+msgid ""
+"People of interest are used as a starting point when determining \"family "
+"lines\"."
+msgstr "対象の人々は「家族線」を特定する際の始点となります。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:239
+msgid "Limit the number of ancestors"
+msgstr "祖先の数を制限する"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:240
+msgid "Whether to limit the number of ancestors."
+msgstr "祖先の数を制限するかどうか。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:245
+msgid "The maximum number of ancestors to include."
+msgstr "表示する祖先の最大数。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:249
+msgid "Limit the number of descendants"
+msgstr "子孫の数を制限する"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:252
+msgid "Whether to limit the number of descendants."
+msgstr "子孫の数を制限するかどうか。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:259
+msgid "The maximum number of descendants to include."
+msgstr "表示する子孫の最大数。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:268
+msgid "Include dates"
+msgstr "日付を含む"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:270
+msgid "Whether to include dates for people and families."
+msgstr "人物と家族に日付を含むかどうか。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:275
+msgid "Limit dates to years only"
+msgstr "日付を年だけに制限する"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:278
+msgid ""
+"Prints just dates' year, neither month or day nor date approximation or "
+"interval are shown."
+msgstr "日付の年のみを印刷します。月、日、概算日や間隔は表示されません。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:287
+msgid "Whether to include placenames for people and families."
+msgstr "人々と家族の場所名を含めるかどうか。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:292
+msgid "Include the number of children"
+msgstr "子の数を含める"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:296
+msgid ""
+"Whether to include the number of children for families with more than 1 "
+"child."
+msgstr "２人以上の子がいる家族の子の数を含めるかどうか。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:304
+#: ../gramps/plugins/graph/gvrelgraph.py:1003
+msgid "Include thumbnail images of people"
+msgstr "人々のサムネイル画像を含める"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:307
+msgid "Whether to include thumbnail images of people."
+msgstr "人々のサムネイル画像を含めるかどうか。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:312
+msgid "Thumbnail location"
+msgstr "サムネイルの場所"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:313
+#: ../gramps/plugins/graph/gvrelgraph.py:1010
+msgid "Above the name"
+msgstr "名前の上"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:314
+#: ../gramps/plugins/graph/gvrelgraph.py:1011
+msgid "Beside the name"
+msgstr "名前の横"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:316
+#: ../gramps/plugins/graph/gvrelgraph.py:1013
+msgid "Where the thumbnail image should appear relative to the name"
+msgstr "名前のどこにサムネイル画像を表示するか"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:320
+msgid "Thumbnail size"
+msgstr "サムネイルの大きさ"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:323
+msgid "Size of the thumbnail image"
+msgstr "サムネイル画像の大きさ"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:327
+msgid "Family Colors"
+msgstr "家族の色"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:330
+msgid "Family colors"
+msgstr "家族の色"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:331
+msgid "Colors to use for various family lines."
+msgstr "様々な家族線に使用する色。"
 
 #: ../gramps/plugins/graph/gvfamilylines.py:339
 #: ../gramps/plugins/graph/gvhourglass.py:503
@@ -11692,6 +11935,64 @@ msgstr "性別が不明な際に使用する色。"
 #: ../gramps/plugins/graph/gvrelgraph.py:1063
 msgid "The color to use to display families."
 msgstr "家族を表示するために使用する色。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:471
+#: ../gramps/plugins/textreport/familygroup.py:689
+#: ../gramps/plugins/textreport/indivcomplete.py:856
+msgid "You did not specify anybody"
+msgstr "人物が指定されていません"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:530
+msgid "Number of people in database:"
+msgstr "データベース中の人物の数:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:533
+msgid "Number of people of interest:"
+msgstr "対象の人々の数:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:538
+msgid "Number of families in database:"
+msgstr "データベース中の人物の数:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:543
+msgid "Number of families of interest:"
+msgstr "対象の家族の数:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:547
+#, fuzzy
+msgid "Additional people removed:"
+msgstr "削除された追加の人物:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:551
+#, fuzzy
+msgid "Additional families removed:"
+msgstr "削除された追加の家族:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:553
+msgid "Initial list of people of interest:"
+msgstr "対象の人々のイニシャルリスト:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1062
+#, python-brace-format
+msgid "{number_of} child"
+msgid_plural "{number_of} children"
+msgstr[0] "{number_of} 人の子"
+msgstr[1] "子供の数"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1135
+#, python-format
+msgid "father: %s"
+msgstr "父親: %s"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1150
+#, python-format
+msgid "mother: %s"
+msgstr "母親: %s"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1168
+#, python-format
+msgid "child: %s"
+msgstr "子: %s"
 
 #: ../gramps/plugins/graph/gvhourglass.py:73
 msgid "Center -> Others"
@@ -11787,6 +12088,179 @@ msgstr "すべてのイベントを表示"
 
 #: ../gramps/plugins/graph/gvhourglass.py:542
 msgid "Show genealogical symbols for birth, marriage and death events."
+msgstr ""
+
+#: ../gramps/plugins/graph/gvrelgraph.py:225
+#: ../gramps/plugins/textreport/indivcomplete.py:860
+#: ../gramps/plugins/textreport/notelinkreport.py:111
+#: ../gramps/plugins/textreport/placereport.py:168
+msgid "Generating report"
+msgstr "レポートを生成"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:881
+msgid "Determines what people are included in the graph"
+msgstr "グラフに含まれる人物を特定します"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:916
+msgid "Use hexagons"
+msgstr "六角形を使用する"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:918
+msgid "Use hexagons to differentiate those of unknown gender."
+msgstr "性別が不明な人物を区別するために六角形を使用する。"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:946
+msgid "Dates and/or Places"
+msgstr "日付と/あるいは場所"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:947
+msgid "Do not include any dates or places"
+msgstr "日付や場所を含めない"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:949
+msgid "Include (birth, marriage, death) dates, but no places"
+msgstr "(誕生、結婚、死亡)の日付を含めるが、場所は含めない"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:952
+msgid "Include (birth, marriage, death) dates, and places"
+msgstr "(誕生、結婚、死亡)の日付と場所を含める"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:955
+msgid "Include (birth, marriage, death) dates, and places if no dates"
+msgstr "(誕生、結婚、死亡)の日付と、日付がない場合は場所を含める"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:958
+msgid "Include (birth, marriage, death) years, but no places"
+msgstr "(誕生、結婚、死亡)の年を含めるが、場所は含めない"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:961
+msgid "Include (birth, marriage, death) years, and places"
+msgstr "(誕生、結婚、死亡)の年と場所を含める"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:964
+msgid "Include (birth, marriage, death) places, but no dates"
+msgstr "(誕生、結婚、死亡)の場所を含めるが、日付は含めない"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:967
+msgid "Include (birth, marriage, death) dates and places on same line"
+msgstr "(誕生、結婚、死亡)の日付と場所を同じ線上に含める"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:969
+msgid "Whether to include dates and/or places"
+msgstr "日付と/あるいは場所を含めるかどうか"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:972
+msgid "Show all family nodes"
+msgstr "全ての家族ノードを表示"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:975
+msgid ""
+"Show family nodes even if the output contains only one member of the family."
+msgstr "出力時に家族のうち１人しか表示されない場合でも家族ノードを表示する。"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:981
+msgid "Include URLs"
+msgstr "URLを含める"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:984
+msgid ""
+"Include a URL in each graph node so that PDF and imagemap files can be "
+"generated that contain active links to the files generated by the 'Narrated "
+"Web Site' report."
+msgstr ""
+"各グラフノードにURLを含めることで、Narrated Web Siteレポートによって生成され"
+"たファイルへのアクティブリンクを含むPDFとイメージマップファイルが作成されま"
+"す。"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:994
+#: ../gramps/plugins/textreport/birthdayreport.py:656
+#: ../gramps/plugins/textreport/indivcomplete.py:1193
+msgid "Include relationship to center person"
+msgstr "中央の人物との関係を含む"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:997
+msgid "Whether to show every person's relationship to the center person"
+msgstr "各人物の中央の人物との関係を表示するかどうか"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1005
+msgid "Whether to include thumbnails of people."
+msgstr "人々のサムネイルを含めるかどうか。"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1009
+msgid "Thumbnail Location"
+msgstr "サムネイルの場所"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1018
+msgid "Include occupation"
+msgstr "職業を含める"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1019
+msgid "Do not include any occupation"
+msgstr "職業を含めない"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1020
+msgid "Include description of most recent occupation"
+msgstr "直近の職業の説明を含める"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1022
+msgid "Include date, description and place of all occupations"
+msgstr "全ての職業の日付、説明、場所を含める"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1024
+msgid "Whether to include the last occupation"
+msgstr "最後の職業を含めるかどうか"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1029
+msgid "Include relationship debugging numbers also"
+msgstr "関係デバッグナンバーも含める"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1033
+msgid ""
+"Whether to include 'Ga' and 'Gb' also, to debug the relationship calculator"
+msgstr "関係計算のデバッグのために、「Ga」と「Gb」も含めるかどう"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1067
+msgid "Indicate non-birth relationships with dotted lines"
+msgstr "点線で非出生の関係を示す"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1070
+msgid "Non-birth relationships will show up as dotted lines in the graph."
+msgstr "非出生の関係は、グラフに点線で表示されます。"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1074
+msgid "Show family nodes"
+msgstr "家族ノードを表示する"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1076
+msgid "Families will show up as ellipses, linked to parents and children."
+msgstr "家族は楕円で表示され、両親と子供と関連付けられます。"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1080
+#, fuzzy
+#| msgid "Event groups"
+msgid "Parent grouping"
+msgstr "イベントグループ"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1082
+#, fuzzy
+#| msgid "Parent Notes"
+msgid "Parents together"
+msgstr "親のノート"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1083
+#, fuzzy
+#| msgid "Parent Notes"
+msgid "Parents offset"
+msgstr "親のノート"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1086
+msgid ""
+"In the 'Normal' setting parents will be located to keep most lines short.\n"
+"The 'Parents together' setting can help position spouses next to each other, "
+"but with non-trivial graphs will result in longer lines and larger graphs.\n"
+"The Parents offset setting will also try to put spouses near each other, "
+"however they will be offset from each other.  This will tend to make graphs "
+"with many people in a generation more square."
 msgstr ""
 
 #: ../gramps/plugins/importer/importcsv.py:158

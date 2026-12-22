@@ -10458,6 +10458,31 @@ msgstr "无法编辑本参照"
 msgid "Origin"
 msgstr "由来"
 
+#: ../gramps/gui/editors/filtereditor.py:1224
+#: ../gramps/plugins/drawreport/calendarreport.py:599
+#: ../gramps/plugins/drawreport/statisticschart.py:1124
+#: ../gramps/plugins/drawreport/timeline.py:427
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1168
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1184
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1200
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1216
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1232
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1248
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1264
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1280
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1296
+#: ../gramps/plugins/graph/gvrelgraph.py:880
+#: ../gramps/plugins/quickview/quickview.gpr.py:142
+#: ../gramps/plugins/textreport/birthdayreport.py:560
+#: ../gramps/plugins/textreport/familygroup.py:721
+#: ../gramps/plugins/textreport/indivcomplete.py:1100
+#: ../gramps/plugins/textreport/recordsreport.py:235
+#: ../gramps/plugins/tool/sortevents.py:176
+#: ../gramps/plugins/webreport/narrativeweb.py:2131
+#: ../gramps/plugins/webreport/webcal.py:1847
+msgid "Filter"
+msgstr "筛选器"
+
 #: ../gramps/gui/glade/styleeditor.glade:613
 #: ../gramps/plugins/drawreport/fanchart.py:817
 msgid "Background color"
@@ -11504,6 +11529,11 @@ msgstr "用于第 ”%d” 代文字显示的样式"
 msgid "No Date Information"
 msgstr "无日期信息"
 
+#: ../gramps/plugins/export/exportcsv.py:149
+#: ../gramps/plugins/graph/gvfamilylines.py:285
+msgid "Include places"
+msgstr "包括地点"
+
 #: ../gramps/plugins/export/exportgedcom.py:438
 msgid "Writing individuals"
 msgstr "单独写入"
@@ -11580,6 +11610,18 @@ msgstr ""
 msgid "Shows some interesting records about people and families"
 msgstr "显示一些关于家庭和个人有趣的纪录"
 
+#: ../gramps/plugins/gramplet/statsgramplet.py:144
+#: ../gramps/plugins/graph/gvfamilylines.py:335
+#: ../gramps/plugins/textreport/summary.py:127
+#: ../gramps/plugins/webreport/basepage.py:2057
+#: ../gramps/plugins/webreport/basepage.py:2121
+#: ../gramps/plugins/webreport/basepage.py:2252
+#: ../gramps/plugins/webreport/person.py:362
+#: ../gramps/plugins/webreport/statistics.py:120
+#: ../gramps/plugins/webreport/statistics.py:230
+msgid "Individuals"
+msgstr "个人"
+
 #: ../gramps/plugins/gramplet/statsgramplet.py:193
 #: ../gramps/plugins/importer/importxml.py:353
 #: ../gramps/plugins/textreport/summary.py:321
@@ -11630,6 +11672,58 @@ msgstr "彩色轮廓"
 msgid "Color fill"
 msgstr "色彩填充"
 
+#: ../gramps/plugins/graph/gvfamilylines.py:88
+#: ../gramps/plugins/graph/gvrelgraph.py:88
+msgid "Descendants <- Ancestors"
+msgstr "后代 <- 祖先"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:89
+#: ../gramps/plugins/graph/gvrelgraph.py:89
+msgid "Descendants -> Ancestors"
+msgstr "后代 -> 祖先"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:90
+#: ../gramps/plugins/graph/gvrelgraph.py:90
+msgid "Descendants <-> Ancestors"
+msgstr "后代<->祖先"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:91
+#: ../gramps/plugins/graph/gvrelgraph.py:91
+msgid "Descendants - Ancestors"
+msgstr "后代 － 祖先"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:98
+msgid "Both"
+msgstr "全部"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:140
+msgid "Follow parents to determine \"family lines\""
+msgstr "根据父母确立家庭线"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:144
+msgid ""
+"Parents and their ancestors will be considered when determining \"family "
+"lines\"."
+msgstr "父母和他们的祖先也将被作为确定家庭线的考虑."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:151
+msgid "Follow children to determine \"family lines\""
+msgstr "以子女确立家庭线"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:154
+msgid "Children will be considered when determining \"family lines\"."
+msgstr "在确定家庭线时，子女也将会被纳入考虑范围."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:159
+msgid "Try to remove extra people and families"
+msgstr "尽可能移除额外的人员和家庭"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:163
+msgid ""
+"People and families not directly related to people of interest will be "
+"removed when determining \"family lines\"."
+msgstr "人员和家庭没有和被关注的人员有直接的联系，将会在确定家庭线时 被移除."
+
 #: ../gramps/plugins/graph/gvfamilylines.py:171
 #: ../gramps/plugins/graph/gvhourglass.py:458
 #: ../gramps/plugins/graph/gvrelgraph.py:890
@@ -11647,6 +11741,153 @@ msgstr "选择箭头所指方向."
 #: ../gramps/plugins/graph/gvrelgraph.py:896
 msgid "Graph coloring"
 msgstr "图表上色"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:182
+msgid ""
+"Males will be shown with blue, females with red, unless otherwise set above "
+"for filled. If the sex of an individual is unknown it will be shown with "
+"gray."
+msgstr ""
+"男性将以蓝色显示，女性以红色显示，除非另有设定，否则按照以上填充.如果性别不确"
+"定将会以灰色显示."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:190
+msgid "Rounded corners"
+msgstr "圆角"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:194
+msgid "Use rounded corners e.g. to differentiate between women and men."
+msgstr "使用圆角，比如用来区分男性和女性。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:215
+msgid "Use subgraphs"
+msgstr "使用子图"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:218
+msgid ""
+"Subgraphs can help Graphviz position spouses together, but with non-trivial "
+"graphs will result in longer lines and larger graphs."
+msgstr ""
+"子图表可以帮助 Graphviz 把配偶放在一起，但对于不平凡的图表将会产生更长的线和"
+"更大的图。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:227
+msgid "People of Interest"
+msgstr "有意向的成员"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:230
+msgid "People of interest"
+msgstr "有意向的成员"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:233
+msgid ""
+"People of interest are used as a starting point when determining \"family "
+"lines\"."
+msgstr "关注的人员被用于作为起点，当制定家庭线时."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:239
+msgid "Limit the number of ancestors"
+msgstr "限定前辈的数量"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:240
+msgid "Whether to limit the number of ancestors."
+msgstr "是否限定前辈的数量。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:245
+msgid "The maximum number of ancestors to include."
+msgstr "能包含的最大祖先数量."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:249
+msgid "Limit the number of descendants"
+msgstr "限定后代数量"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:252
+msgid "Whether to limit the number of descendants."
+msgstr "是否限定后代数量。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:259
+msgid "The maximum number of descendants to include."
+msgstr "最多包括的后代数量。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:268
+msgid "Include dates"
+msgstr "包含日期"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:270
+msgid "Whether to include dates for people and families."
+msgstr "是否为成员和家庭包含日期."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:275
+msgid "Limit dates to years only"
+msgstr "限定日期到年"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:278
+msgid ""
+"Prints just dates' year, neither month or day nor date approximation or "
+"interval are shown."
+msgstr "仅仅打印出日期年，不要月和日 或者 近似的日期或者间隔 被显示出来."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:287
+msgid "Whether to include placenames for people and families."
+msgstr "是否为成员和家庭包含地点名."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:292
+msgid "Include the number of children"
+msgstr "包含子女数量"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:296
+msgid ""
+"Whether to include the number of children for families with more than 1 "
+"child."
+msgstr "是否为多于一个孩子的家庭显示子女的数目."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:304
+#: ../gramps/plugins/graph/gvrelgraph.py:1003
+msgid "Include thumbnail images of people"
+msgstr "包含人员的缩略图"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:307
+msgid "Whether to include thumbnail images of people."
+msgstr "是否包含人员的缩略图。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:312
+msgid "Thumbnail location"
+msgstr "缩略图位置"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:313
+#: ../gramps/plugins/graph/gvrelgraph.py:1010
+msgid "Above the name"
+msgstr "位于名字上面"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:314
+#: ../gramps/plugins/graph/gvrelgraph.py:1011
+msgid "Beside the name"
+msgstr "位于名字旁边"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:316
+#: ../gramps/plugins/graph/gvrelgraph.py:1013
+msgid "Where the thumbnail image should appear relative to the name"
+msgstr "缩略图应该出现在相关人员的什么位置"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:320
+msgid "Thumbnail size"
+msgstr "缩略图大小"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:323
+msgid "Size of the thumbnail image"
+msgstr "缩略图大小"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:327
+msgid "Family Colors"
+msgstr "家庭颜色"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:330
+msgid "Family colors"
+msgstr "家庭颜色"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:331
+msgid "Colors to use for various family lines."
+msgstr "区分不同家庭线所使用的颜色。"
 
 #: ../gramps/plugins/graph/gvfamilylines.py:339
 #: ../gramps/plugins/graph/gvhourglass.py:503
@@ -11677,6 +11918,61 @@ msgstr "显示未知性别使用的颜色。"
 #: ../gramps/plugins/graph/gvrelgraph.py:1063
 msgid "The color to use to display families."
 msgstr "显示家庭使用的颜色。"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:471
+#: ../gramps/plugins/textreport/familygroup.py:689
+#: ../gramps/plugins/textreport/indivcomplete.py:856
+msgid "You did not specify anybody"
+msgstr "您未指定任何人"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:530
+msgid "Number of people in database:"
+msgstr "数据库中的人数："
+
+#: ../gramps/plugins/graph/gvfamilylines.py:533
+msgid "Number of people of interest:"
+msgstr "感兴趣的人员数量："
+
+#: ../gramps/plugins/graph/gvfamilylines.py:538
+msgid "Number of families in database:"
+msgstr "数据库中的家庭数："
+
+#: ../gramps/plugins/graph/gvfamilylines.py:543
+msgid "Number of families of interest:"
+msgstr "感兴趣的家庭数量："
+
+#: ../gramps/plugins/graph/gvfamilylines.py:547
+msgid "Additional people removed:"
+msgstr "移除了额外人员："
+
+#: ../gramps/plugins/graph/gvfamilylines.py:551
+msgid "Additional families removed:"
+msgstr "已移除额外的家庭："
+
+#: ../gramps/plugins/graph/gvfamilylines.py:553
+msgid "Initial list of people of interest:"
+msgstr "感兴趣人员的初始列表："
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1062
+#, python-brace-format
+msgid "{number_of} child"
+msgid_plural "{number_of} children"
+msgstr[0] "{number_of} 个子女"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1135
+#, python-format
+msgid "father: %s"
+msgstr "父亲：%s"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1150
+#, python-format
+msgid "mother: %s"
+msgstr "母亲：%s"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1168
+#, python-format
+msgid "child: %s"
+msgstr "子女：%s"
 
 #: ../gramps/plugins/graph/gvhourglass.py:73
 msgid "Center -> Others"
@@ -11766,6 +12062,177 @@ msgstr "显示事件符号"
 #: ../gramps/plugins/graph/gvhourglass.py:542
 msgid "Show genealogical symbols for birth, marriage and death events."
 msgstr "显示出生、婚姻和死亡的系谱学符号。"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:225
+#: ../gramps/plugins/textreport/indivcomplete.py:860
+#: ../gramps/plugins/textreport/notelinkreport.py:111
+#: ../gramps/plugins/textreport/placereport.py:168
+msgid "Generating report"
+msgstr "生成报告"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:881
+msgid "Determines what people are included in the graph"
+msgstr "决定在图像中包含什么样的人"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:916
+msgid "Use hexagons"
+msgstr "使用六边形"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:918
+msgid "Use hexagons to differentiate those of unknown gender."
+msgstr "使用六边形来区分未知性别的人员。"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:946
+msgid "Dates and/or Places"
+msgstr "日期和/或地点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:947
+msgid "Do not include any dates or places"
+msgstr "不包括任何日期和地点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:949
+msgid "Include (birth, marriage, death) dates, but no places"
+msgstr "包含(出生，结婚和去世)日期，但不含地点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:952
+msgid "Include (birth, marriage, death) dates, and places"
+msgstr "包含（出生、结婚、去世）日期和地点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:955
+msgid "Include (birth, marriage, death) dates, and places if no dates"
+msgstr "包含（出生、结婚、去世）日期，如果没有日期则包含地点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:958
+msgid "Include (birth, marriage, death) years, but no places"
+msgstr "包含（出生、结婚、去世）年份，但不包含地点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:961
+msgid "Include (birth, marriage, death) years, and places"
+msgstr "包含（出生、结婚、去世）年份和地点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:964
+msgid "Include (birth, marriage, death) places, but no dates"
+msgstr "包含（出生、结婚、去世）地点，但不包含日期"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:967
+msgid "Include (birth, marriage, death) dates and places on same line"
+msgstr "在同一行显示（出生、结婚、去世）日期和地点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:969
+msgid "Whether to include dates and/or places"
+msgstr "是否包含日期和/或地点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:972
+msgid "Show all family nodes"
+msgstr "显示全部家庭节点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:975
+msgid ""
+"Show family nodes even if the output contains only one member of the family."
+msgstr "即时输出中的家庭仅包含一名家庭成员也显示家庭节点。"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:981
+msgid "Include URLs"
+msgstr "包含 URL地址"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:984
+msgid ""
+"Include a URL in each graph node so that PDF and imagemap files can be "
+"generated that contain active links to the files generated by the 'Narrated "
+"Web Site' report."
+msgstr ""
+"每个曲线节点包含一个URL，因此PDF 和 位图文件可以被生成包含动态链接到"
+"由'Narrated Web Site'报告生成的文件 ."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:994
+#: ../gramps/plugins/textreport/birthdayreport.py:656
+#: ../gramps/plugins/textreport/indivcomplete.py:1193
+msgid "Include relationship to center person"
+msgstr "包含与中心人员的关系"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:997
+msgid "Whether to show every person's relationship to the center person"
+msgstr "是否显示每个人员与中心人员的关系"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1005
+msgid "Whether to include thumbnails of people."
+msgstr "是否包含人员的缩略图."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1009
+msgid "Thumbnail Location"
+msgstr "缩略图位置"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1018
+msgid "Include occupation"
+msgstr "包含职业"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1019
+msgid "Do not include any occupation"
+msgstr "不包含职业"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1020
+msgid "Include description of most recent occupation"
+msgstr "包含最近期的职业介绍"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1022
+msgid "Include date, description and place of all occupations"
+msgstr "包括所有职业的日期，描述和地点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1024
+msgid "Whether to include the last occupation"
+msgstr "是否包含上一个职业"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1029
+msgid "Include relationship debugging numbers also"
+msgstr "同时包含人员关系调试的次数"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1033
+msgid ""
+"Whether to include 'Ga' and 'Gb' also, to debug the relationship calculator"
+msgstr "是否也包括 Ga 和 Gb 以便调试关系计算器"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1067
+msgid "Indicate non-birth relationships with dotted lines"
+msgstr "使用点线标识非生育关系"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1070
+msgid "Non-birth relationships will show up as dotted lines in the graph."
+msgstr "非生育关系在曲线图中将会由点线来显示."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1074
+msgid "Show family nodes"
+msgstr "显示家庭节点"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1076
+msgid "Families will show up as ellipses, linked to parents and children."
+msgstr "家庭将会显示为椭圆，链接父母和子女."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1080
+msgid "Parent grouping"
+msgstr "父母成组"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1082
+msgid "Parents together"
+msgstr "父母一起"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1083
+msgid "Parents offset"
+msgstr "父母偏移"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1086
+msgid ""
+"In the 'Normal' setting parents will be located to keep most lines short.\n"
+"The 'Parents together' setting can help position spouses next to each other, "
+"but with non-trivial graphs will result in longer lines and larger graphs.\n"
+"The Parents offset setting will also try to put spouses near each other, "
+"however they will be offset from each other.  This will tend to make graphs "
+"with many people in a generation more square."
+msgstr ""
+"在“常规”设置下，父母会被放到让多数线条最短的位置。\n"
+"“父母在一起”的设置，会将配偶放到彼此相邻的位置，但是有复杂图表内容时，图会变"
+"得更大、连线会变得更长。\n"
+"“父母偏移”设置也会尝试将配偶放置到彼此相邻的位置，不过彼此间会有一定的距"
+"离。    这样可以让一代中含有很多人员的图变得更方一些。"
 
 #: ../gramps/plugins/importer/importcsv.py:158
 #: ../gramps/plugins/importer/importgedcom.py:142

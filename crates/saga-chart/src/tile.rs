@@ -231,6 +231,7 @@ fn item_bounds(item: &Item) -> Option<Rect> {
             })
         }
         Item::Text(run) => Some(run.bounds()),
+        Item::Image { rect, .. } => Some(*rect),
         Item::Group { rotate, items, .. } => {
             let b = items
                 .iter()

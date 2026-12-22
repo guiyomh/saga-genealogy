@@ -181,6 +181,28 @@ fn write_text(out: &mut String, run: &TextRun, options: SvgOptions, indent: &str
     }
 }
 
+/// Standard base64, for images embedded in SVG.
+fn base64(data: &[u8]) -> String {
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
+    for chunk in data.chunks(3) {
+        let b = [
+            chunk[0],
+            *chunk.get(1).unwrap_or(&0),
+            *chunk.get(2).unwrap_or(&0),
+        ];
+        let n = (u32::from(b[0]) << 16) | (u32::from(b[1]) << 8) | u32::from(b[2]);
+        for (i, shift) in [18, 12, 6, 0].into_iter().enumerate() {
+            if i <= chunk.len() {
+                out.push(ALPHABET[((n >> shift) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
 fn write_item(out: &mut String, item: &Item, options: SvgOptions, depth: usize) {
     let indent = "  ".repeat(depth);
     match item {
@@ -193,6 +215,18 @@ fn write_item(out: &mut String, item: &Item, options: SvgOptions, depth: usize) 
             );
         }
         Item::Text(run) => write_text(out, run, options, &indent),
+        Item::Image { rect, image } => {
+            let _ = writeln!(
+                out,
+                "{indent}<image x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" preserveAspectRatio=\"none\" href=\"data:{};base64,{}\"/>",
+                num(rect.x),
+                num(rect.y),
+                num(rect.width),
+                num(rect.height),
+                image.format.mime(),
+                base64(&image.data)
+            );
+        }
         Item::Group { id, rotate, items } => {
             let mut attrs = String::new();
             if let Some(id) = id {

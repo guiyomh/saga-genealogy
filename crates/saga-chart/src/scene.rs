@@ -377,6 +377,72 @@ impl TextRun {
     }
 }
 
+/// The encoding of an image's bytes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ImageFormat {
+    Png,
+    Jpeg,
+    Gif,
+    Webp,
+}
+
+impl ImageFormat {
+    /// The format of an image file, from its first bytes.
+    pub fn sniff(data: &[u8]) -> Option<ImageFormat> {
+        if data.starts_with(b"\x89PNG") {
+            Some(ImageFormat::Png)
+        } else if data.starts_with(&[0xff, 0xd8]) {
+            Some(ImageFormat::Jpeg)
+        } else if data.starts_with(b"GIF8") {
+            Some(ImageFormat::Gif)
+        } else if data.len() > 12 && &data[0..4] == b"RIFF" && &data[8..12] == b"WEBP" {
+            Some(ImageFormat::Webp)
+        } else {
+            None
+        }
+    }
+
+    /// The MIME type, for SVG.
+    pub fn mime(self) -> &'static str {
+        match self {
+            ImageFormat::Png => "image/png",
+            ImageFormat::Jpeg => "image/jpeg",
+            ImageFormat::Gif => "image/gif",
+            ImageFormat::Webp => "image/webp",
+        }
+    }
+}
+
+/// An image file's bytes, shared between the scenes and pages that draw it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Image {
+    pub data: std::sync::Arc<Vec<u8>>,
+    pub format: ImageFormat,
+}
+
+impl Image {
+    /// The width and height in pixels, `None` when the image does not decode.
+    pub fn pixel_size(&self) -> Option<(u32, u32)> {
+        let data = krilla::Data::from(self.data.clone());
+        let image = match self.format {
+            ImageFormat::Png => krilla::image::Image::from_png(data, false),
+            ImageFormat::Jpeg => krilla::image::Image::from_jpeg(data, false),
+            ImageFormat::Gif => krilla::image::Image::from_gif(data, false),
+            ImageFormat::Webp => krilla::image::Image::from_webp(data, false),
+        };
+        image.ok().map(|i| i.size())
+    }
+
+    /// An image from a file's bytes; `None` when the format is not one Saga draws.
+    pub fn new(data: Vec<u8>) -> Option<Image> {
+        let format = ImageFormat::sniff(&data)?;
+        Some(Image {
+            data: std::sync::Arc::new(data),
+            format,
+        })
+    }
+}
+
 /// An element of a scene.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Item {
@@ -386,6 +452,11 @@ pub enum Item {
         stroke: Option<Stroke>,
     },
     Text(TextRun),
+    /// A raster image (a person's photograph) drawn into `rect`, stretched to it.
+    Image {
+        rect: Rect,
+        image: Image,
+    },
     /// Items kept together, with a stable id (a person, a link) and an optional rotation about a point (degrees, clockwise), for the fan chart's text.
     Group {
         id: Option<String>,
@@ -428,6 +499,7 @@ impl Item {
                 Some(stroke.as_ref().map_or(b, |s| b.inflate(s.width / 2.0)))
             }
             Item::Text(run) => Some(run.bounds()),
+            Item::Image { rect, .. } => Some(*rect),
             Item::Group { rotate, items, .. } => {
                 let b = items
                     .iter()
@@ -519,6 +591,10 @@ pub fn translate(item: &mut Item, dx: f32, dy: f32) {
             }
         }
         Item::Text(run) => translate_point(&mut run.origin, dx, dy),
+        Item::Image { rect, .. } => {
+            rect.x += dx;
+            rect.y += dy;
+        }
         Item::Group { rotate, items, .. } => {
             if let Some((_, c)) = rotate {
                 translate_point(c, dx, dy);

@@ -267,6 +267,21 @@ pub fn draw_graph(
     write(&pages, format, filename)
 }
 
+/// Draw a layered graph into `filename`, laid out by [`graph_layout`].
+pub fn draw_layered(
+    chart: &saga_chart::graph::GraphChart,
+    menu: &Menu,
+    paper: &PaperChoice,
+    format: &str,
+    filename: &str,
+) -> Result<(), (String, String)> {
+    let theme = crate::drawreport::chartstyle::theme_of(menu);
+    let spacing = saga_chart::tree::Spacing::of(&theme, 1.0);
+    let scene = saga_chart::graph::render(chart, &theme, spacing);
+    let pages = pages_in(&scene, graph_layout(menu, paper), menu, paper, &theme);
+    write(&pages, format, filename)
+}
+
 /// Draw a fan chart into `filename`, on one page: drawn once to find its size, then again at the scale that fits it in the page's usable area, so that its text is sized at the scale it is printed.
 pub fn draw_fan(
     chart: &saga_chart::fan::FanChart,

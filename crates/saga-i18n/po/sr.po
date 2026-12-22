@@ -10769,6 +10769,31 @@ msgstr "Не могу да уредим ову упуту"
 msgid "Origin"
 msgstr "Порекло"
 
+#: ../gramps/gui/editors/filtereditor.py:1224
+#: ../gramps/plugins/drawreport/calendarreport.py:599
+#: ../gramps/plugins/drawreport/statisticschart.py:1124
+#: ../gramps/plugins/drawreport/timeline.py:427
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1168
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1184
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1200
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1216
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1232
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1248
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1264
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1280
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1296
+#: ../gramps/plugins/graph/gvrelgraph.py:880
+#: ../gramps/plugins/quickview/quickview.gpr.py:142
+#: ../gramps/plugins/textreport/birthdayreport.py:560
+#: ../gramps/plugins/textreport/familygroup.py:721
+#: ../gramps/plugins/textreport/indivcomplete.py:1100
+#: ../gramps/plugins/textreport/recordsreport.py:235
+#: ../gramps/plugins/tool/sortevents.py:176
+#: ../gramps/plugins/webreport/narrativeweb.py:2131
+#: ../gramps/plugins/webreport/webcal.py:1847
+msgid "Filter"
+msgstr "Пропусник"
+
 #: ../gramps/gui/glade/styleeditor.glade:613
 #: ../gramps/plugins/drawreport/fanchart.py:817
 msgid "Background color"
@@ -11842,6 +11867,11 @@ msgstr "Стил коришћен за приказ текста генерац�
 msgid "No Date Information"
 msgstr "Нема податка о датуму"
 
+#: ../gramps/plugins/export/exportcsv.py:149
+#: ../gramps/plugins/graph/gvfamilylines.py:285
+msgid "Include places"
+msgstr "Укључи места"
+
 #: ../gramps/plugins/export/exportgedcom.py:438
 msgid "Writing individuals"
 msgstr "Записујем појединце"
@@ -11923,6 +11953,18 @@ msgstr ""
 msgid "Shows some interesting records about people and families"
 msgstr "Приказује неке унтересантне записе о особама и породицама"
 
+#: ../gramps/plugins/gramplet/statsgramplet.py:144
+#: ../gramps/plugins/graph/gvfamilylines.py:335
+#: ../gramps/plugins/textreport/summary.py:127
+#: ../gramps/plugins/webreport/basepage.py:2057
+#: ../gramps/plugins/webreport/basepage.py:2121
+#: ../gramps/plugins/webreport/basepage.py:2252
+#: ../gramps/plugins/webreport/person.py:362
+#: ../gramps/plugins/webreport/statistics.py:120
+#: ../gramps/plugins/webreport/statistics.py:230
+msgid "Individuals"
+msgstr "Појединци"
+
 #: ../gramps/plugins/gramplet/statsgramplet.py:193
 #: ../gramps/plugins/importer/importxml.py:353
 #: ../gramps/plugins/textreport/summary.py:321
@@ -11973,6 +12015,62 @@ msgstr "Контура у боји"
 msgid "Color fill"
 msgstr "Попуњавање бојом"
 
+#: ../gramps/plugins/graph/gvfamilylines.py:88
+#: ../gramps/plugins/graph/gvrelgraph.py:88
+msgid "Descendants <- Ancestors"
+msgstr "Потомци <— Преци"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:89
+#: ../gramps/plugins/graph/gvrelgraph.py:89
+msgid "Descendants -> Ancestors"
+msgstr "Потомци —> Преци"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:90
+#: ../gramps/plugins/graph/gvrelgraph.py:90
+msgid "Descendants <-> Ancestors"
+msgstr "Потомци <—> Преци"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:91
+#: ../gramps/plugins/graph/gvrelgraph.py:91
+msgid "Descendants - Ancestors"
+msgstr "Потомци — Преци"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:98
+msgid "Both"
+msgstr "Оба"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:140
+msgid "Follow parents to determine \"family lines\""
+msgstr "Прати родитеље за одређивање „породичне линије“"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:144
+msgid ""
+"Parents and their ancestors will be considered when determining \"family "
+"lines\"."
+msgstr ""
+"Родитељи и њихови преци ће се узимати у обзир приликом одређивања „породичне "
+"линије“."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:151
+msgid "Follow children to determine \"family lines\""
+msgstr "Прати децу за одређивање „породичне линије“"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:154
+msgid "Children will be considered when determining \"family lines\"."
+msgstr "Деца ће се узимати у обзир приликом одређивања „породичне линије“."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:159
+msgid "Try to remove extra people and families"
+msgstr "Покушај да уклониш вишак особа и породица"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:163
+msgid ""
+"People and families not directly related to people of interest will be "
+"removed when determining \"family lines\"."
+msgstr ""
+"Особе и породице које нису непосредно у вези са особама о којима се ради "
+"биће уклоњене приликом одређивања „породичне линије“."
+
 #: ../gramps/plugins/graph/gvfamilylines.py:171
 #: ../gramps/plugins/graph/gvhourglass.py:458
 #: ../gramps/plugins/graph/gvrelgraph.py:890
@@ -11990,6 +12088,161 @@ msgstr "Изаберите смер у коме стрелица показуј�
 #: ../gramps/plugins/graph/gvrelgraph.py:896
 msgid "Graph coloring"
 msgstr "Боја графика"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:182
+msgid ""
+"Males will be shown with blue, females with red, unless otherwise set above "
+"for filled. If the sex of an individual is unknown it will be shown with "
+"gray."
+msgstr ""
+"Мушкарци ће бити приказани плавом бојом, а жене црвеном, осим ако није "
+"другачије подешено за поље. Ако пол појединца није познат биће приказан "
+"сивом бојом."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:190
+#, fuzzy
+msgid "Rounded corners"
+msgstr "Користи заобљене углове"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:194
+msgid "Use rounded corners e.g. to differentiate between women and men."
+msgstr "Користите заобљене углове, нпр. да разликујете жене од мушкараца."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:215
+msgid "Use subgraphs"
+msgstr "Користи подграфиконе"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:218
+msgid ""
+"Subgraphs can help Graphviz position spouses together, but with non-trivial "
+"graphs will result in longer lines and larger graphs."
+msgstr ""
+"Подграфикони могу помоћи Графвизу да постави супружнике заједно, али са "
+"графиконима који нису веома једноставни резултираће у дужим линијама и жирим "
+"графиконима."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:227
+msgid "People of Interest"
+msgstr "Особе од интереса"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:230
+msgid "People of interest"
+msgstr "Особе од интереса"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:233
+msgid ""
+"People of interest are used as a starting point when determining \"family "
+"lines\"."
+msgstr ""
+"Особе од интереса се користе као полазна тачка приликом одређивања "
+"„породичне линије“."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:239
+msgid "Limit the number of ancestors"
+msgstr "Ограничи број предака"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:240
+msgid "Whether to limit the number of ancestors."
+msgstr "Да ли да ограничи број предака."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:245
+msgid "The maximum number of ancestors to include."
+msgstr "Највећи број предака за укључивање."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:249
+msgid "Limit the number of descendants"
+msgstr "Ограничи број потомака"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:252
+msgid "Whether to limit the number of descendants."
+msgstr "Да ли да ограничи број потомака."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:259
+msgid "The maximum number of descendants to include."
+msgstr "Највећи број потомака за укључивање."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:268
+msgid "Include dates"
+msgstr "Укључи датуме"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:270
+msgid "Whether to include dates for people and families."
+msgstr "Да ли да укључи датуме за особе и породице."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:275
+msgid "Limit dates to years only"
+msgstr "Ограничи датуме само на године"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:278
+msgid ""
+"Prints just dates' year, neither month or day nor date approximation or "
+"interval are shown."
+msgstr ""
+"Испишите само датуме године, ни месец или дан ни приближни датум или период "
+"неће бити приказани."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:287
+msgid "Whether to include placenames for people and families."
+msgstr "Да ли да укључи називе места за особе и породице."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:292
+msgid "Include the number of children"
+msgstr "Укључи број деце"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:296
+msgid ""
+"Whether to include the number of children for families with more than 1 "
+"child."
+msgstr "Да ли да укључи број деце за породице са више од 1 детета."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:304
+#: ../gramps/plugins/graph/gvrelgraph.py:1003
+msgid "Include thumbnail images of people"
+msgstr "Укључи минијатурне слике особа"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:307
+msgid "Whether to include thumbnail images of people."
+msgstr "Да ли да укључи минијатурне слике особа."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:312
+msgid "Thumbnail location"
+msgstr "Место минијатуре"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:313
+#: ../gramps/plugins/graph/gvrelgraph.py:1010
+msgid "Above the name"
+msgstr "Изнад имена"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:314
+#: ../gramps/plugins/graph/gvrelgraph.py:1011
+msgid "Beside the name"
+msgstr "Поред имена"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:316
+#: ../gramps/plugins/graph/gvrelgraph.py:1013
+msgid "Where the thumbnail image should appear relative to the name"
+msgstr "Где треба да се појави слика минијатуре у односу на име"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:320
+#, fuzzy
+msgid "Thumbnail size"
+msgstr "Минијатуре"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:323
+msgid "Size of the thumbnail image"
+msgstr "Величина слике минијатуре"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:327
+msgid "Family Colors"
+msgstr "Боје породице"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:330
+msgid "Family colors"
+msgstr "Боје породице"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:331
+msgid "Colors to use for various family lines."
+msgstr "Боје које ће се користити за различите породичне линије."
 
 #: ../gramps/plugins/graph/gvfamilylines.py:339
 #: ../gramps/plugins/graph/gvhourglass.py:503
@@ -12022,6 +12275,63 @@ msgstr "Боја за приказивање непознатог пола."
 #: ../gramps/plugins/graph/gvrelgraph.py:1063
 msgid "The color to use to display families."
 msgstr "Боја за приказивање породица."
+
+#: ../gramps/plugins/graph/gvfamilylines.py:471
+#: ../gramps/plugins/textreport/familygroup.py:689
+#: ../gramps/plugins/textreport/indivcomplete.py:856
+msgid "You did not specify anybody"
+msgstr "Нисте навели никога"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:530
+msgid "Number of people in database:"
+msgstr "Број особа у бази података:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:533
+msgid "Number of people of interest:"
+msgstr "Број особа од интереса:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:538
+msgid "Number of families in database:"
+msgstr "Број породица у бази података:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:543
+msgid "Number of families of interest:"
+msgstr "Број породица од интереса:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:547
+msgid "Additional people removed:"
+msgstr ""
+
+#: ../gramps/plugins/graph/gvfamilylines.py:551
+msgid "Additional families removed:"
+msgstr "Додатне породице уклоњене:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:553
+msgid "Initial list of people of interest:"
+msgstr "Почетни списак особа од интереса:"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1062
+#, python-brace-format
+msgid "{number_of} child"
+msgid_plural "{number_of} children"
+msgstr[0] "{number_of} дете"
+msgstr[1] "{number_of} детета"
+msgstr[2] "{number_of} деце"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1135
+#, python-format
+msgid "father: %s"
+msgstr "отац: %s"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1150
+#, fuzzy, python-format
+msgid "mother: %s"
+msgstr "Напомена: %s"
+
+#: ../gramps/plugins/graph/gvfamilylines.py:1168
+#, python-format
+msgid "child: %s"
+msgstr "дете: %s"
 
 #: ../gramps/plugins/graph/gvhourglass.py:73
 #, fuzzy
@@ -12124,6 +12434,196 @@ msgstr "Прикажи све догађаје"
 
 #: ../gramps/plugins/graph/gvhourglass.py:542
 msgid "Show genealogical symbols for birth, marriage and death events."
+msgstr ""
+
+#: ../gramps/plugins/graph/gvrelgraph.py:225
+#: ../gramps/plugins/textreport/indivcomplete.py:860
+#: ../gramps/plugins/textreport/notelinkreport.py:111
+#: ../gramps/plugins/textreport/placereport.py:168
+msgid "Generating report"
+msgstr "Извештај генерације"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:881
+msgid "Determines what people are included in the graph"
+msgstr "Одређује које особе су укључене у график"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:916
+#, fuzzy
+msgid "Use hexagons"
+msgstr "Користи осенчавање"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:918
+msgid "Use hexagons to differentiate those of unknown gender."
+msgstr "Користите хексагоне да се истакну они чији је пол непознат."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:946
+#, fuzzy
+msgid "Dates and/or Places"
+msgstr "Датуми сродника"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:947
+#, fuzzy
+msgid "Do not include any dates or places"
+msgstr "Не укључуј наслов"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:949
+#, fuzzy
+msgid "Include (birth, marriage, death) dates, but no places"
+msgstr "Укључи датуме рођења, венчања и смрти"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:952
+#, fuzzy
+msgid "Include (birth, marriage, death) dates, and places"
+msgstr "Укључи датуме рођења, венчања и смрти"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:955
+#, fuzzy
+msgid "Include (birth, marriage, death) dates, and places if no dates"
+msgstr "Укључи датуме рођења, венчања и смрти"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:958
+#, fuzzy
+msgid "Include (birth, marriage, death) years, but no places"
+msgstr "Укључи датуме рођења, венчања и смрти"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:961
+#, fuzzy
+msgid "Include (birth, marriage, death) years, and places"
+msgstr "Укључи датуме рођења, венчања и смрти"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:964
+#, fuzzy
+msgid "Include (birth, marriage, death) places, but no dates"
+msgstr "Укључи датуме рођења, венчања и смрти"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:967
+#, fuzzy
+msgid "Include (birth, marriage, death) dates and places on same line"
+msgstr "Укључи датуме рођења, венчања и смрти"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:969
+msgid "Whether to include dates and/or places"
+msgstr "Да ли да укључи датуме или/и места"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:972
+#, fuzzy
+msgid "Show all family nodes"
+msgstr "Прикажи породичне чворове"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:975
+msgid ""
+"Show family nodes even if the output contains only one member of the family."
+msgstr ""
+"Прикажи чворишта породица чак и када приказ садржи само једног члана "
+"породице."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:981
+msgid "Include URLs"
+msgstr "Укључи адресе"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:984
+msgid ""
+"Include a URL in each graph node so that PDF and imagemap files can be "
+"generated that contain active links to the files generated by the 'Narrated "
+"Web Site' report."
+msgstr ""
+"Укључите адресу у сваком чвору графика тако да датотеке ПДФ-а и мапе слика "
+"могу бити направљене а да садрже радне везе према датотекама створеним "
+"извештајем „Испричана веб страницу“."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:994
+#: ../gramps/plugins/textreport/birthdayreport.py:656
+#: ../gramps/plugins/textreport/indivcomplete.py:1193
+msgid "Include relationship to center person"
+msgstr "Укључи сродство са средишњом особом"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:997
+msgid "Whether to show every person's relationship to the center person"
+msgstr "Да ли да покаже сродство сваке особе са средишњом особом"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1005
+msgid "Whether to include thumbnails of people."
+msgstr "Да ли да укључи минијатуре особа."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1009
+msgid "Thumbnail Location"
+msgstr "Место минијатуре"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1018
+#, fuzzy
+msgid "Include occupation"
+msgstr "Укључи рођаке"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1019
+#, fuzzy
+msgid "Do not include any occupation"
+msgstr "Не укључуј наслов"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1020
+#, fuzzy
+msgid "Include description of most recent occupation"
+msgstr "Укључи сродство са средишњом особом"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1022
+msgid "Include date, description and place of all occupations"
+msgstr ""
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1024
+msgid "Whether to include the last occupation"
+msgstr "Да ли да укључи последње занимање"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1029
+msgid "Include relationship debugging numbers also"
+msgstr ""
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1033
+msgid ""
+"Whether to include 'Ga' and 'Gb' also, to debug the relationship calculator"
+msgstr "Да ли да такође укључи и „Ga“и „Gb“, за проверу рачунача сродства"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1067
+msgid "Indicate non-birth relationships with dotted lines"
+msgstr "Укажи на сродства не по рођењу са истачканим линијама"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1070
+msgid "Non-birth relationships will show up as dotted lines in the graph."
+msgstr ""
+"Сродства не по рођењу ће бити приказана као истачкане линије у графикону."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1074
+msgid "Show family nodes"
+msgstr "Прикажи породичне чворове"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1076
+msgid "Families will show up as ellipses, linked to parents and children."
+msgstr "Породице ће бити приказане као елипсе, повезане са родитељима и децом."
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1080
+#, fuzzy
+#| msgid "Event groups"
+msgid "Parent grouping"
+msgstr "Групе догађаја"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1082
+#, fuzzy
+#| msgid "Parent Notes"
+msgid "Parents together"
+msgstr "Напомене родитеља"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1083
+#, fuzzy
+#| msgid "Parent Notes"
+msgid "Parents offset"
+msgstr "Напомене родитеља"
+
+#: ../gramps/plugins/graph/gvrelgraph.py:1086
+msgid ""
+"In the 'Normal' setting parents will be located to keep most lines short.\n"
+"The 'Parents together' setting can help position spouses next to each other, "
+"but with non-trivial graphs will result in longer lines and larger graphs.\n"
+"The Parents offset setting will also try to put spouses near each other, "
+"however they will be offset from each other.  This will tend to make graphs "
+"with many people in a generation more square."
 msgstr ""
 
 #: ../gramps/plugins/importer/importcsv.py:158

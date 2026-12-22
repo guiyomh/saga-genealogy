@@ -6,7 +6,8 @@ use std::ops::Range;
 
 use krilla::Document;
 use krilla::color::rgb;
-use krilla::geom::{PathBuilder, Point as KPoint, Transform as KTransform};
+use krilla::geom::{PathBuilder, Point as KPoint, Size as KSize, Transform as KTransform};
+use krilla::image::Image as KImage;
 use krilla::num::NormalizedF32;
 use krilla::page::PageSettings;
 use krilla::paint::{Fill as KFill, FillRule, LineCap, LineJoin, Stroke as KStroke, StrokeDash};
@@ -14,7 +15,7 @@ use krilla::surface::Surface;
 use krilla::text::{Font, GlyphId, Tag};
 
 use crate::page::Page;
-use crate::scene::{Color, Fill, Item, Path, PathCmd, Rect, Stroke, TextRun};
+use crate::scene::{Color, Fill, ImageFormat, Item, Path, PathCmd, Rect, Stroke, TextRun};
 use crate::text::{FontId, Glyph};
 
 /// Points in a millimetre.
@@ -141,6 +142,21 @@ fn draw_item(surface: &mut Surface, item: &Item, fonts: &Fonts) {
             surface.draw_path(&p);
         }
         Item::Text(run) => draw_text(surface, run, fonts),
+        Item::Image { rect, image } => {
+            let data = krilla::Data::from(image.data.clone());
+            let decoded = match image.format {
+                ImageFormat::Png => KImage::from_png(data, true),
+                ImageFormat::Jpeg => KImage::from_jpeg(data, true),
+                ImageFormat::Gif => KImage::from_gif(data, true),
+                ImageFormat::Webp => KImage::from_webp(data, true),
+            };
+            // An image that does not decode is left out.
+            if let (Ok(decoded), Some(size)) = (decoded, KSize::from_wh(rect.width, rect.height)) {
+                surface.push_transform(&KTransform::from_translate(rect.x, rect.y));
+                surface.draw_image(decoded, size);
+                surface.pop();
+            }
+        }
         Item::Group { rotate, items, .. } => {
             if let Some((angle, c)) = rotate {
                 surface.push_transform(&KTransform::from_rotate_at(*angle, c.x, c.y));

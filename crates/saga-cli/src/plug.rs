@@ -15,7 +15,9 @@ use saga_reports::drawreport::ancestortree::{self, AncestorTreeOptions};
 use saga_reports::drawreport::descendtree::{self, DescendTreeOptions};
 use saga_reports::drawreport::fanchart::{self, FanChartOptions};
 use saga_reports::drawreport::output::{self, DRAW_FORMATS, PaperChoice};
+use saga_reports::graph::familylines::{self, FamilyLinesOptions};
 use saga_reports::graph::hourglass::{self, HourGlassOptions};
+use saga_reports::graph::relgraph::{self, RelGraphOptions};
 use saga_reports::menu::OptionKind;
 use saga_reports::registry::PluginData;
 use saga_reports::report::constants::{CATEGORY_DRAW, CATEGORY_GRAPHVIZ};
@@ -166,7 +168,7 @@ pub fn validate_options(options: &mut ReportOptions, dbase: &dyn ReadDb, err: &m
 }
 
 /// The options class of a report Saga makes.
-fn options_class(pdata: &PluginData) -> Option<Box<dyn OptionsClass>> {
+fn options_class(database: &DbGeneric, pdata: &PluginData) -> Option<Box<dyn OptionsClass>> {
     match pdata.optionclass {
         "AncestorTreeOptions" => Some(Box::new(AncestorTreeOptions {
             name: pdata.id.to_owned(),
@@ -176,6 +178,18 @@ fn options_class(pdata: &PluginData) -> Option<Box<dyn OptionsClass>> {
         })),
         "HourGlassOptions" => Some(Box::new(HourGlassOptions)),
         "FanChartOptions" => Some(Box::new(FanChartOptions)),
+        "FamilyLinesOptions" => Some(Box::new(FamilyLinesOptions)),
+        "RelGraphOptions" => {
+            // The options look people up by Gramps ID; the command line gives them the tree's people.
+            let people: std::collections::HashMap<String, _> = database
+                .iter_people()
+                .filter_map(Result::ok)
+                .filter_map(|p| Some((p.gramps_id.clone()?, p)))
+                .collect();
+            Some(Box::new(RelGraphOptions::new(std::rc::Rc::new(
+                move |gid: &str| people.get(gid).cloned(),
+            ))))
+        }
         _ => None,
     }
 }
@@ -681,7 +695,7 @@ pub fn cl_report(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) {
-    let Some(class) = options_class(pdata) else {
+    let Some(class) = options_class(database, pdata) else {
         return;
     };
     let clr = CommandLineReport::new(
@@ -731,6 +745,59 @@ pub fn cl_report(
                 let chart = fanchart::chart(&fan, menu, &theme);
                 output::draw_fan(&chart, &theme, menu, paper, &clr.format, &filename)
             })
+        }
+        "FamilyLinesReport" => {
+            let name_formats = tree_name_formats(&database.name_formats);
+            let menu = &clr.option_class.menu;
+            let mut graph = saga_reports::graph::GraphCollector::default();
+            let env = saga_db::file::FileEnv::from_process();
+            // Saga's thumbnail of a media file is the file itself, read when the graph is drawn.
+            let thumbnail = |path: &str, _rectangle: Option<_>, _size: i64| {
+                saga_db::file::media_path_full(database, path, None, &env)
+                    .unwrap_or_else(|_| path.to_owned())
+            };
+            familylines::run(database, menu, &name_formats, &thumbnail, &mut graph)
+                .map_err(|e| {
+                    let (m1, m2) = e.messages();
+                    (m1.to_owned(), m2.to_owned())
+                })
+                .and_then(|()| {
+                    let mut chart = saga_reports::graph::layered(
+                        &graph,
+                        saga_reports::graph::direction_of(menu),
+                        false,
+                        &|id| saga_reports::graph::gender_accent(database, id),
+                        &saga_reports::graph::image_file,
+                    );
+                    chart.note = saga_reports::graph::note_of(menu);
+                    output::draw_layered(&chart, menu, &clr.paper, &clr.format, &filename)
+                })
+        }
+        "RelGraphReport" => {
+            let name_formats = tree_name_formats(&database.name_formats);
+            let menu = &clr.option_class.menu;
+            let mut graph = saga_reports::graph::GraphCollector::default();
+            let env = saga_db::file::FileEnv::from_process();
+            // Saga's thumbnail of a media file is the file itself, read when the graph is drawn.
+            let thumbnail = |path: &str, _rectangle: Option<_>| {
+                saga_db::file::media_path_full(database, path, None, &env).unwrap_or_default()
+            };
+            relgraph::run(database, menu, &name_formats, &thumbnail, &mut graph)
+                .map_err(|e| {
+                    let (m1, m2) = e.messages();
+                    (m1.to_owned(), m2.to_owned())
+                })
+                .and_then(|()| {
+                    let mut chart = saga_reports::graph::layered(
+                        &graph,
+                        saga_reports::graph::direction_of(menu),
+                        false,
+                        &|id| saga_reports::graph::gender_accent(database, id),
+                        &saga_reports::graph::image_file,
+                    );
+                    chart.note = saga_reports::graph::note_of(menu);
+                    output::draw_layered(&chart, menu, &clr.paper, &clr.format, &filename)
+                })
         }
         "HourGlassReport" => {
             let name_formats = tree_name_formats(&database.name_formats);

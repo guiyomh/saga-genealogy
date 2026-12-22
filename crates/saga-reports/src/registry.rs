@@ -50,6 +50,8 @@ impl PluginData {
                 | "fan_chart"
                 | "fan_chart,BKI"
                 | "hourglass_graph"
+                | "familylines_graph"
+                | "rel_graph"
         )
     }
 }

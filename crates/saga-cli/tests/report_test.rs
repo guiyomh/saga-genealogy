@@ -175,6 +175,56 @@ fn fan_chart_as_svg_and_pdf() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// The family lines graph, laid out by Saga, with a photograph from the example tree's media.
+#[test]
+fn family_lines_as_svg() {
+    let dir = scratch("familylines");
+    let of = dir.join("lines.svg");
+    let upstream = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream");
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_saga"))
+        .env("GRAMPSHOME", dir.join("home"))
+        .env("GRAMPS_RESOURCES", &upstream)
+        .arg("-i")
+        .arg(upstream.join("example/gramps/example.gramps"))
+        .args(["-a", "report", "-p"])
+        .arg(format!(
+            "name=familylines_graph,gidlist=I0044,off=svg,of={}",
+            of.display()
+        ))
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let svg = std::fs::read_to_string(&of).expect("lines.svg written");
+    assert!(svg.contains("Garner, Eugene Stanley"), "people drawn");
+    assert!(
+        svg.contains("data:image/jpeg;base64,"),
+        "photograph embedded"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The relationship graph of a person's ancestors, laid out by Saga.
+#[test]
+fn relationship_graph_as_svg() {
+    let dir = scratch("relgraph");
+    let of = dir.join("rel.svg");
+    let output = report(
+        &dir,
+        &format!(
+            "name=rel_graph,filter=3,pid=I0044,inc_id=1,off=svg,of={}",
+            of.display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let svg = std::fs::read_to_string(&of).expect("rel.svg written");
+    assert!(
+        svg.contains("Garner, Robert W. (I0106)"),
+        "a parent drawn: {svg}"
+    );
+    assert!(svg.contains("id=\"I0044\""), "centre person drawn");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// A graph: Gramps' Graphviz PDF format names give Saga's PDF, and the Graphviz options are accepted.
 #[test]
 fn hourglass_graph_as_pdf_and_svg() {

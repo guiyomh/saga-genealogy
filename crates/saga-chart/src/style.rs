@@ -292,6 +292,19 @@ impl Theme {
         accent: Accent,
         lines: &[(TextRole, &str)],
     ) -> Item {
+        self.framed_box(id, rect, rect, accent, lines, Vec::new())
+    }
+
+    /// A person box at `rect` whose lines are centred in `text_rect`, with `extra` items (a photograph) drawn over the frame.
+    pub fn framed_box(
+        &self,
+        id: &str,
+        rect: Rect,
+        text_rect: Rect,
+        accent: Accent,
+        lines: &[(TextRole, &str)],
+        extra: Vec<Item>,
+    ) -> Item {
         let p = &self.palette;
         let mut items = Vec::new();
         let outline = match self.box_shape {
@@ -341,9 +354,10 @@ impl Theme {
             } else {
                 self.typography.line_gap
             };
-        let left = rect.x + self.accent_edge;
-        let cx = left + (rect.right() - left) / 2.0;
-        let mut y = rect.y + (rect.height - text_height) / 2.0;
+        items.extend(extra);
+        let left = text_rect.x.max(rect.x + self.accent_edge);
+        let cx = left + (text_rect.right() - left) / 2.0;
+        let mut y = text_rect.y + (text_rect.height - text_height) / 2.0;
         for (role, line) in lines {
             let (font, size) = self.typography.of(*role);
             let m = text::metrics(font, size);
