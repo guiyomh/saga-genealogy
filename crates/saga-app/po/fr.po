@@ -3078,3 +3078,111 @@ msgstr "Ouvrir l'acte ↗"
 
 msgid "None."
 msgstr "Aucune."
+
+msgid "Normalise places"
+msgstr "Normaliser les lieux"
+
+msgid "Turns flat places such as “Laon, 02408, Aisne, Picardie, France” into a hierarchy of places, finds the communes on Wikidata (official name, code, coordinates, dated enclosing places) and merges the duplicates."
+msgstr "Transforme les lieux à plat comme « Laon, 02408, Aisne, Picardie, France » en une hiérarchie de lieux, retrouve les communes sur Wikidata (nom officiel, code, coordonnées, lieux englobants datés) et fusionne les doublons."
+
+msgid "The names and codes of the places are sent to Wikidata, never the people; its answers are kept on this computer, so that a second run needs no network."
+msgstr "Les noms et les codes des lieux sont envoyés à Wikidata, jamais les personnes ; ses réponses sont gardées sur cet ordinateur, si bien qu'un second passage n'a pas besoin du réseau."
+
+msgid "Use only the answers kept from earlier runs"
+msgstr "N'utiliser que les réponses gardées des passages précédents"
+
+msgid "Forget Wikidata's answers"
+msgstr "Oublier les réponses de Wikidata"
+
+msgid "Reading the places of the tree"
+msgstr "Lecture des lieux de l'arbre"
+
+msgid "Looking up the communes on Wikidata: %(done)d of %(total)d"
+msgstr "Recherche des communes sur Wikidata : %(done)d sur %(total)d"
+
+msgid "The lookup stopped."
+msgstr "La recherche s'est arrêtée."
+
+msgid "Tick “Use only the answers kept from earlier runs” to work without Wikidata."
+msgstr "Cochez « N'utiliser que les réponses gardées des passages précédents » pour travailler sans Wikidata."
+
+msgid "Places created"
+msgstr "Lieux créés"
+
+msgid "Places changed"
+msgstr "Lieux modifiés"
+
+msgid "Places merged"
+msgstr "Lieux fusionnés"
+
+msgid "Doubtful merges, unticked"
+msgstr "Fusions douteuses, décochées"
+
+msgid "Places left alone"
+msgstr "Lieux laissés tels quels"
+
+msgid "Places left as they are"
+msgstr "Lieux laissés tels quels"
+
+msgid "No place needs normalising."
+msgstr "Aucun lieu n'est à normaliser."
+
+msgid "Untick a place to leave it out with what it encloses, or a merge to leave that place as it is. The doubtful merges start unticked."
+msgstr "Décochez un lieu pour l'écarter avec ce qu'il englobe, ou une fusion pour laisser ce lieu tel quel. Les fusions douteuses sont décochées au départ."
+
+msgid "keeps %s"
+msgstr "garde %s"
+
+msgid "not found on Wikidata"
+msgstr "introuvable sur Wikidata"
+
+msgid "1 reference"
+msgstr "1 référence"
+
+msgid "%d references"
+msgstr "%d références"
+
+msgid "doubtful"
+msgstr "douteuse"
+
+msgid "not found"
+msgstr "introuvable"
+
+msgid "several fit: %s"
+msgstr "plusieurs conviennent : %s"
+
+msgid "Places normalised"
+msgstr "Lieux normalisés"
+
+msgid "%(created)d places created, %(changed)d changed, %(merged)d merged. Edit > Undo takes it all back."
+msgstr "%(created)d lieux créés, %(changed)d modifiés, %(merged)d fusionnés. Édition > Annuler revient sur le tout."
+
+msgid "Looking up the INSEE, NIS and postal codes on Wikidata"
+msgstr "Recherche des codes INSEE, NIS et postaux sur Wikidata"
+
+msgid "Loading the communes found and their départements, regions and countries"
+msgstr "Chargement des communes trouvées et de leurs départements, régions et pays"
+
+msgid "%(requests)d requests sent, %(cached)d answers from the cache"
+msgstr "%(requests)d requêtes envoyées, %(cached)d réponses du cache"
+
+msgid "Wikidata asks to slow down"
+msgstr "Wikidata demande de ralentir"
+
+msgid "Wikidata is unavailable for a moment (HTTP %d)"
+msgstr "Wikidata est momentanément indisponible (HTTP %d)"
+
+msgid "Wikidata's servers are busy"
+msgstr "Les serveurs de Wikidata sont surchargés"
+
+msgid "%(why)s: pause, attempt %(attempt)d of 6 in %(seconds)d s"
+msgstr "%(why)s : pause, essai %(attempt)d sur 6 dans %(seconds)d s"
+
+msgid "%(start)s to %(end)s"
+msgstr "de %(start)s à %(end)s"
+
+msgid "since %s"
+msgstr "depuis %s"
+
+msgid "until %s"
+msgstr "jusqu'en %s"

@@ -57,6 +57,7 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "tool-relcalc",
     "tool-verify",
     "tool-loop",
+    "tool-places",
 ];
 
 /// The asset source of the application.

@@ -6,6 +6,7 @@ pub mod check;
 pub mod finddupes;
 pub mod findloop;
 pub mod mergecitations;
+pub mod normalizeplaces;
 pub mod normalizesources;
 pub mod rebuild;
 pub mod rebuildgenderstat;
@@ -13,6 +14,7 @@ pub mod rebuildrefmap;
 pub mod relcalc;
 pub mod removeunused;
 pub mod verify;
+pub mod wikidata;
 
 /// `_ = glocale.translation.gettext`.
 pub(crate) fn tr(msgid: &str) -> String {

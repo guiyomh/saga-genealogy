@@ -20,6 +20,8 @@ saga-db = { path = "../saga-db" }
 saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
 serde_json = { version = "1", features = ["preserve_order"] }
+# The Wikidata lookup of "Normalise places" (a Saga addition, `port/notes.md`): the same client and TLS as `saga-app`.
+ureq = { version = "3", default-features = false, features = ["native-tls-no-default", "gzip"] }
 
 [features]
 # Tests read their own empty preferences, never the user's (`config::user_dirs`): the crates' tests enable it through their dev-dependencies.
