@@ -328,6 +328,10 @@ pub trait PlaceLookup {
     fn by_name(&mut self, name: &str, language: &str) -> Result<Vec<String>, LookupError>;
     /// The items of these ids that exist.
     fn entities(&mut self, ids: &[String]) -> Result<Vec<Entity>, LookupError>;
+    /// The items a full-text search finds, which forgives a misspelling ("Avernes le Comte" finds Avesnes-le-Comte): asked when [`PlaceLookup::by_name`] finds nothing.
+    fn search_text(&mut self, _text: &str) -> Result<Vec<String>, LookupError> {
+        Ok(Vec::new())
+    }
 }
 
 /// The languages whose labels and aliases are asked for.
@@ -692,6 +696,36 @@ impl PlaceLookup for WikidataLookup {
             .into_iter()
             .flatten()
             .filter_map(|hit| hit.get("id").and_then(Value::as_str))
+            .map(str::to_owned)
+            .collect();
+        self.write(&file, &json!(ids));
+        Ok(ids)
+    }
+
+    fn search_text(&mut self, text: &str) -> Result<Vec<String>, LookupError> {
+        let file = format!("search-{}.json", md5_hex(text.as_bytes()));
+        if let Some(value) = self.read(&file) {
+            return Ok(Self::ids_of(&value));
+        }
+        if self.offline {
+            return Ok(Vec::new());
+        }
+        let value = self.get(&[
+            ("action", "query"),
+            ("list", "search"),
+            ("srsearch", text),
+            ("srnamespace", "0"),
+            ("srlimit", "20"),
+            ("srinfo", "suggestion"),
+            ("srprop", ""),
+        ])?;
+        let ids: Vec<String> = value
+            .pointer("/query/search")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|hit| hit.get("title").and_then(Value::as_str))
+            .filter(|id| id.starts_with('Q'))
             .map(str::to_owned)
             .collect();
         self.write(&file, &json!(ids));

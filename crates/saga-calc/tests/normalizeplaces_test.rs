@@ -3,8 +3,8 @@
 use std::collections::HashMap;
 
 use saga_calc::tool::normalizeplaces::{
-    Found, NodeKind, Options, Parsed, TRANSACTION, apply, build_plan, collect, key, resolve,
-    split_title,
+    Found, NodeKind, Options, Parsed, TRANSACTION, apply, build_plan, collect, former_until, key,
+    resolve, split_title, suggest, suggestion_type,
 };
 use saga_calc::tool::wikidata::{
     Claim, Entity, LookupError, LookupStatus, PlaceLookup, Rank, Stage, Ymd,
@@ -462,4 +462,154 @@ fn apply_is_one_undoable_transaction() {
     apply(&mut db, &plan, TRANSACTION).unwrap();
     assert!(db.undo().unwrap());
     assert_eq!(places(&db), before);
+}
+
+/// What the place editor's "Suggest with Wikidata" gives: the communes of the name, the one in the département the text names first, with its official name, code, coordinates, names in other languages and the places that enclose it today.
+#[test]
+fn suggest_gives_the_best_fit_first() {
+    let mut lookup = FakeLookup::new();
+    let found = suggest("Villeneuve, Dept X", &mut lookup, &Options::default()).unwrap();
+    let ids: Vec<&str> = found.iter().map(|s| s.id.as_str()).collect();
+    assert_eq!(ids, ["Q10", "Q12"]);
+    let best = &found[0];
+    assert_eq!(
+        (best.name.as_str(), best.lang.as_str()),
+        ("Villeneuve", "fr")
+    );
+    assert_eq!(best.alt_names, [("Nieuwstad".to_owned(), "nl".to_owned())]);
+    assert_eq!(
+        (best.code.as_str(), best.lat.as_str(), best.long.as_str()),
+        ("99001", "49.5", "3.25")
+    );
+    // Through the arrondissement, which the hierarchy does not keep; the département's current region.
+    let enclosing: Vec<&str> = best.enclosing.iter().map(|(_, n)| n.as_str()).collect();
+    assert_eq!(enclosing, ["Dept X", "Région Neuve", "Pays Z"]);
+    assert_eq!(best.context(), "Dept X, Région Neuve, Pays Z · 99001");
+    assert_eq!(
+        suggestion_type(best, &Options::default()).string(),
+        "Commune"
+    );
+    // A postal code that is another commune's INSEE code: the commune of the name comes first.
+    let found = suggest(
+        "Autreville, 99001, Dept X",
+        &mut lookup,
+        &Options::default(),
+    )
+    .unwrap();
+    assert_eq!(found[0].id, "Q11");
+    let found = suggest(
+        "Villeneuve, 99500, Dept X",
+        &mut lookup,
+        &Options::default(),
+    )
+    .unwrap();
+    assert_eq!(found[0].id, "Q10");
+    // A code finds its commune, whatever the name; a département is suggested too.
+    let found = suggest("Autre nom, 99002", &mut lookup, &Options::default()).unwrap();
+    assert_eq!(found[0].id, "Q11");
+    let found = suggest("Dept X", &mut lookup, &Options::default()).unwrap();
+    assert_eq!((found[0].id.as_str(), found[0].code.as_str()), ("Q4", "99"));
+    assert!(
+        suggest("Nulle Part", &mut lookup, &Options::default())
+            .unwrap()
+            .is_empty()
+    );
+    // A place of a kind the hierarchy does not keep, that bears the name, rather than the commune of the postal code.
+    let region = entity(
+        "Q20",
+        "Pays Ancien",
+        "Q1620908",
+        vec![claim("Q1", None, None)],
+        &[],
+    );
+    lookup
+        .names
+        .entry(key("Pays Ancien"))
+        .or_default()
+        .push("Q20".to_owned());
+    lookup.entities.insert("Q20".to_owned(), region);
+    let found = suggest(
+        "Pays Ancien, 99500, Dept X",
+        &mut lookup,
+        &Options::default(),
+    )
+    .unwrap();
+    let ids: Vec<&str> = found.iter().map(|s| s.id.as_str()).collect();
+    assert_eq!(ids, ["Q20"]);
+    assert_eq!(found[0].level, None);
+    assert_eq!(
+        suggestion_type(&found[0], &Options::default()).string(),
+        "Unknown"
+    );
+}
+
+/// Of namesakes, the current place is kept rather than the former commune merged into it (Wikidata keeps both, with the same INSEE code), and the place rather than a part of it of the same name (a Belgian section inside its municipality); a former place alone is still found.
+#[test]
+fn namesakes_keep_the_current_place() {
+    let mut lookup = FakeLookup::new();
+    let mut former = entity(
+        "Q13",
+        "Villeneuve",
+        "Q484170",
+        vec![claim("Q4", None, None)],
+        &[("P374", "99001")],
+    );
+    former.instance_of[0].end = Some(Ymd {
+        year: 1943,
+        month: 2,
+        day: 18,
+    });
+    let section = entity(
+        "Q14",
+        "Villeneuve",
+        "Q2785216",
+        vec![claim("Q10", None, None)],
+        &[],
+    );
+    let lone = {
+        let mut e = entity(
+            "Q15",
+            "Vieilleville",
+            "Q484170",
+            vec![claim("Q4", None, None)],
+            &[],
+        );
+        e.instance_of[0].end = Some(Ymd {
+            year: 1973,
+            month: 0,
+            day: 0,
+        });
+        e
+    };
+    for e in [former, section, lone] {
+        for n in e.labels.values() {
+            lookup.names.entry(key(n)).or_default().push(e.id.clone());
+        }
+        lookup.entities.insert(e.id.clone(), e);
+    }
+    assert_eq!(
+        former_until(&lookup.entities["Q13"]).map(|d| d.year),
+        Some(1943)
+    );
+    assert!(former_until(&lookup.entities["Q10"]).is_none());
+    let found = suggest("Villeneuve, Dept X", &mut lookup, &Options::default()).unwrap();
+    let ids: Vec<&str> = found.iter().map(|s| s.id.as_str()).collect();
+    assert_eq!(ids, ["Q10", "Q12"]);
+    let mut db = DbGeneric::new();
+    let mut trans = db.transaction_begin("setup", false);
+    for title in ["Villeneuve, 99001, Dept X", "Vieilleville, Dept X"] {
+        let mut place = Place::new();
+        place.name = PlaceName {
+            value: title.to_owned(),
+            ..PlaceName::new()
+        };
+        db.add_place(&mut place, &mut trans, true).unwrap();
+    }
+    db.transaction_commit(&mut trans).unwrap();
+    let collected = collect(&db).unwrap();
+    let resolution = resolve(&collected.candidates, &mut lookup, &LookupStatus::default()).unwrap();
+    assert!(matches!(&resolution.found[0], Found::Item { id, certain: true, .. } if id == "Q10"));
+    assert!(matches!(&resolution.found[1], Found::Item { id, .. } if id == "Q15"));
+    let found = suggest("Vieilleville", &mut lookup, &Options::default()).unwrap();
+    assert_eq!(found[0].former_until, Some(1973));
 }

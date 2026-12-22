@@ -1,16 +1,21 @@
 //! The editors of the place (D18), source (D19) and repository (D20), and of the citation.
 //!
-//! - Place: `EditPlace` (gramps/gui/editors/editplace.py): name, language, type, code, latitude and longitude checked as `_validate_coordinate` checks them, "Paste coordinates" (`set_latlongitude`), the title `display_place` gives (`update_title`), enclosed by with dates (`PlaceRefEmbedList`, editplaceref.py), the other names with language and date (`PlaceNameEmbedList`, editplacename.py), and the tabs citations, notes, media, internet links (`WebEmbedList`, editurl.py) and references (`PlaceBackRefList`), the places it encloses shown apart. "Choose on the map" is not built.
+//! - Place: `EditPlace` (gramps/gui/editors/editplace.py): name, language, "Suggest with Wikidata" (a Saga addition, `saga_calc::tool::normalizeplaces::suggest`: the places Wikidata suggests for the name, one click fills the name, language, type, code, coordinates, other names, the Wikidata link and the enclosing place when the tree has it), type (a custom type such as "Commune" kept), code, latitude and longitude checked as `_validate_coordinate` checks them, "Paste coordinates" (`set_latlongitude`), the title `display_place` gives (`update_title`), enclosed by with dates (`PlaceRefEmbedList`, editplaceref.py), the other names with language and date (`PlaceNameEmbedList`, editplacename.py), and the tabs citations, notes, media, internet links (`WebEmbedList`, editurl.py) and references (`PlaceBackRefList`), the places it encloses shown apart. "Choose on the map" is not built.
 //! - Source: `EditSource` (editsource.py): title, author, abbreviation, publication; the repositories with call number and media type (`RepoEmbedList`, editreporef.py); the tabs data (`SrcAttrEmbedList`), notes, media and the citations that use it (`CitedInTab`).
 //! - Repository: `EditRepository` (editrepository.py): name, type, addresses (`AddrEmbedList`, editaddress.py), internet links, notes, and the sources it holds (`SourceBackRefList`).
 //! - Citation: `EditCitation` (editcitation.py), its main fields and its source.
 //!
 //! Every one has the tags (`MonitoredTagList`), Private and the Gramps ID. The save rules are those of `crate::edit`. The note of a source or citation is edited in `crate::note_editor`; `Record::Note` stays for the callers that open a note by record, and the workspace opens the note editor for it.
 
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
+use std::sync::mpsc;
+use std::time::Duration;
 
-use gpui::{Context, Entity, EventEmitter, Role, Window, div, prelude::*, px, rgb};
+use gpui::{
+    Context, Entity, EventEmitter, FontWeight, Role, SharedString, Window, div, prelude::*, px, rgb,
+};
 use gpui_component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
+use saga_calc::tool::normalizeplaces::{self as places, Suggestion};
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::address::Address;
@@ -101,6 +106,16 @@ pub const NOTE_TYPES: [i32; 4] = [
     NoteType::SOURCE_TEXT,
 ];
 
+/// Where "Suggest with Wikidata" stands.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub enum Suggest {
+    #[default]
+    Idle,
+    Looking,
+    Found(Vec<Suggestion>),
+    Failed(String),
+}
+
 /// A record editor.
 pub struct RecordEditor {
     base: Record,
@@ -110,6 +125,13 @@ pub struct RecordEditor {
     pub date: Option<Entity<crate::date_input::DateInput>>,
     /// The type chosen among the chips (place, repository, note).
     pub kind: i32,
+    /// The text of a custom place type (`kind` is `CUSTOM`), such as "Commune": kept, and offered as a chip.
+    pub custom_kind: String,
+    /// "Suggest with Wikidata", and what makes its lookup (a test gives its own).
+    pub suggest: Suggest,
+    pub lookup_maker: crate::tools_view::LookupMaker,
+    /// The places of the tree that hold a Wikidata link, by item.
+    pub by_item: BTreeMap<String, Handle>,
     /// The text of a note, or a new note of a source or citation.
     text: Entity<TextareaState>,
     /// The citation's source.
@@ -305,6 +327,7 @@ impl RecordEditor {
             fields.push((name, caption.clone(), text_input(window, cx, text, caption)));
         };
         let mut kind = 0;
+        let mut custom_kind = String::new();
         let mut link = None;
         let mut choices = Vec::new();
         let mut confidence = Citation::CONF_NORMAL;
@@ -416,6 +439,9 @@ impl RecordEditor {
                     cx,
                 );
                 kind = o.get_type().value();
+                if kind == PlaceType::CUSTOM {
+                    custom_kind = o.get_type().string();
+                }
                 reflist(
                     ObjKey::Citation,
                     tr("Source Citations"),
@@ -511,10 +537,18 @@ impl RecordEditor {
             },
             _ => Vec::new(),
         };
+        let by_item = match &record {
+            Record::Place(_) => places::places_by_item(db),
+            _ => BTreeMap::new(),
+        };
         RecordEditor {
             fields,
             date,
             kind,
+            custom_kind,
+            suggest: Suggest::Idle,
+            lookup_maker: crate::tools_view::wikidata_maker(),
+            by_item,
             text,
             link,
             link_query: text_input(window, cx, "", tr("Search")),
@@ -816,7 +850,13 @@ impl RecordEditor {
                 o.code = self.field("code", cx).trim().to_owned();
                 o.set_latitude(self.field("latitude", cx).trim().to_owned());
                 o.set_longitude(self.field("longitude", cx).trim().to_owned());
-                o.set_type(PlaceType::from_value(self.kind));
+                o.set_type(
+                    if self.kind == PlaceType::CUSTOM && !self.custom_kind.is_empty() {
+                        PlaceType::from_string(&self.custom_kind)
+                    } else {
+                        PlaceType::from_value(self.kind)
+                    },
+                );
                 o.placeref_list = self.enclosed_by.items(cx);
                 for (handle, _) in &self.pending {
                     let mut r = PlaceRef::new();
@@ -865,6 +905,189 @@ impl RecordEditor {
         }
     }
 
+    /// Ask Wikidata for the places that fit the name, on a thread of its own.
+    pub fn start_suggest(&mut self, cx: &mut Context<Self>) {
+        let text = self.field("name", cx);
+        if text.trim().is_empty() || self.suggest == Suggest::Looking {
+            return;
+        }
+        self.suggest = Suggest::Looking;
+        let maker = self.lookup_maker.clone();
+        let options = crate::tools::places_options();
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let mut lookup = maker(false);
+            let _ = tx.send(places::suggest(&text, lookup.as_mut(), &options));
+        });
+        cx.spawn(async move |this, cx| {
+            let result = loop {
+                match rx.try_recv() {
+                    Ok(result) => break result,
+                    Err(mpsc::TryRecvError::Empty) => {
+                        cx.background_executor()
+                            .timer(Duration::from_millis(100))
+                            .await;
+                    }
+                    Err(mpsc::TryRecvError::Disconnected) => {
+                        break Err(saga_calc::tool::wikidata::LookupError(tr(
+                            "The lookup stopped.",
+                        )));
+                    }
+                }
+            };
+            let _ = this.update(cx, |this, cx| {
+                this.suggest = match result {
+                    Ok(found) => Suggest::Found(found),
+                    Err(error) => Suggest::Failed(error.to_string()),
+                };
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    /// Fill the editor with a suggestion: name and language, type, code and coordinates when Wikidata has them, the names in other languages, the Wikidata link, and the nearest enclosing place the tree has (by its Wikidata link) when the place has none.
+    pub fn apply_suggestion(
+        &mut self,
+        suggestion: &Suggestion,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let options = crate::tools::places_options();
+        self.set_field("name", &suggestion.name, window, cx);
+        self.set_field("lang", &suggestion.lang, window, cx);
+        if !suggestion.code.is_empty() {
+            self.set_field("code", &suggestion.code, window, cx);
+        }
+        if !suggestion.lat.is_empty() {
+            self.set_field("latitude", &suggestion.lat, window, cx);
+            self.set_field("longitude", &suggestion.long, window, cx);
+        }
+        let kind = places::suggestion_type(suggestion, &options);
+        self.kind = kind.value();
+        if self.kind == PlaceType::CUSTOM {
+            self.custom_kind = kind.string();
+        }
+        let names = self.alt_names.items(cx);
+        for (name, lang) in &suggestion.alt_names {
+            if !names.iter().any(|n| n.get_value() == name) {
+                let mut alt = PlaceName::new();
+                alt.set_value(name.clone());
+                alt.set_language(lang.clone());
+                self.alt_names.push(alt, None, window, cx);
+            }
+        }
+        let path = format!("{}{}", places::WIKIDATA_URL, suggestion.id);
+        if !self.urls.items(cx).iter().any(|u| *u.get_path() == path) {
+            let mut url = Url::new();
+            url.set_type(UrlType::from_value(UrlType::WEB_HOME));
+            url.set_path(path);
+            url.set_description("Wikidata".to_owned());
+            self.urls.push(url, None, window, cx);
+        }
+        if self.enclosed_by.items(cx).is_empty()
+            && let Some(handle) = suggestion
+                .enclosing
+                .iter()
+                .find_map(|(item, _)| self.by_item.get(item).cloned())
+        {
+            let title = label_of(&self.places.choices, Some(&handle));
+            self.set_link(Some((handle, title)), window, cx);
+        }
+        self.suggest = Suggest::Idle;
+        cx.notify();
+    }
+
+    /// The button, then what Wikidata suggests.
+    fn render_suggest(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let looking = self.suggest == Suggest::Looking;
+        let mut column = div().flex().flex_col().gap_2().child(
+            div()
+                .flex()
+                .items_center()
+                .gap_3()
+                .child(
+                    link("place-suggest", tr("Suggest with Wikidata"))
+                        .flex_none()
+                        .on_click(cx.listener(|this, _, _, cx| this.start_suggest(cx))),
+                )
+                .child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(rgb(theme::MUTED))
+                        .child(match &self.suggest {
+                            Suggest::Looking => tr("Looking on Wikidata…"),
+                            Suggest::Found(found) if found.is_empty() => {
+                                tr("Wikidata suggests no place for this name.")
+                            }
+                            Suggest::Failed(error) => error.clone(),
+                            _ => tr("Only the name is sent to Wikidata."),
+                        }),
+                ),
+        );
+        if looking {
+            return column;
+        }
+        if let Suggest::Found(found) = &self.suggest {
+            let options = crate::tools::places_options();
+            for (index, suggestion) in found.iter().enumerate() {
+                let chosen = suggestion.clone();
+                let kind = places::suggestion_type(suggestion, &options).to_string();
+                column = column.child(
+                    div()
+                        .id(SharedString::from(format!("place-suggestion-{index}")))
+                        .role(Role::Button)
+                        .aria_label(format!(
+                            "{} · {kind} · {}",
+                            suggestion.name,
+                            suggestion.context()
+                        ))
+                        .flex()
+                        .flex_col()
+                        .px_3()
+                        .py_2()
+                        .rounded(px(8.))
+                        .border_1()
+                        .border_color(rgb(theme::LINE))
+                        .cursor_pointer()
+                        .hover(|d| d.bg(rgb(theme::HOVER)))
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.apply_suggestion(&chosen, window, cx)
+                        }))
+                        .child(
+                            div()
+                                .flex()
+                                .gap_2()
+                                .text_size(px(14.))
+                                .child(
+                                    div()
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .child(suggestion.name.clone()),
+                                )
+                                .child(div().text_color(rgb(theme::MUTED)).child(kind)),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .text_color(rgb(theme::MUTED))
+                                .truncate()
+                                .child(match suggestion.former_until {
+                                    Some(year) => format!(
+                                        "{} · {}",
+                                        suggestion.context(),
+                                        tr("former place, until %s")
+                                            .replace("%s", &year.to_string())
+                                    ),
+                                    None => suggestion.context(),
+                                }),
+                        ),
+                );
+            }
+        }
+        column
+    }
+
     fn types(&self) -> &'static [i32] {
         match self.base {
             Record::Place(_) => &PLACE_TYPES,
@@ -892,6 +1115,9 @@ impl RecordEditor {
         let mut body = div().flex().flex_col().gap_3();
         for (name, caption, state) in &self.fields {
             body = body.child(label(caption.clone())).child(Input::new(state));
+            if *name == "name" && matches!(self.base, Record::Place(_)) {
+                body = body.child(self.render_suggest(cx));
+            }
             let shown = value(state, cx);
             let note = match *name {
                 "latitude" => crate::edit::latitude_error(shown.trim()),
@@ -916,6 +1142,19 @@ impl RecordEditor {
         let types = self.types();
         if !types.is_empty() {
             let mut row = div().flex().flex_wrap().gap_2();
+            if matches!(self.base, Record::Place(_)) && !self.custom_kind.is_empty() {
+                row = row.child(
+                    chip(
+                        "record-type-custom",
+                        self.custom_kind.clone(),
+                        self.kind == PlaceType::CUSTOM,
+                    )
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.kind = PlaceType::CUSTOM;
+                        cx.notify();
+                    })),
+                );
+            }
             for &value in types {
                 row = row.child(
                     chip(

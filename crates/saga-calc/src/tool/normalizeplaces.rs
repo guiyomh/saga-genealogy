@@ -330,6 +330,20 @@ pub fn level(entity: &Entity) -> Option<Level> {
     .map(|(_, level)| level)
 }
 
+/// The date a former place ceased to be one: every class the hierarchy keeps that it is an instance of has an end (`P582`), as the communes merged into another (Beauvais before 1943, Q84321409, replaced by Beauvais, Q174257). `None` for a current place.
+pub fn former_until(entity: &Entity) -> Option<Ymd> {
+    let kept: Vec<&str> = [COMMUNE, MUNICIPALITY, DEPARTMENT, PROVINCE, REGION, COUNTRY].concat();
+    let claims: Vec<_> = entity
+        .instance_of
+        .iter()
+        .filter(|c| c.rank != Rank::Deprecated && kept.contains(&c.item.as_str()))
+        .collect();
+    if claims.is_empty() || claims.iter().any(|c| c.end.is_none()) {
+        return None;
+    }
+    claims.iter().filter_map(|c| c.end).max()
+}
+
 fn is_commune(entity: &Entity) -> bool {
     matches!(level(entity), Some(Level::Commune | Level::Municipality))
 }
@@ -443,6 +457,59 @@ impl Resolver<'_> {
         keys
     }
 
+    /// The items an item is in, to six levels up.
+    fn ancestor_ids(&self, id: &str) -> HashSet<String> {
+        let mut ids = HashSet::new();
+        let mut frontier = vec![id.to_owned()];
+        for _ in 0..6 {
+            let mut next = Vec::new();
+            for id in frontier {
+                let Some(entity) = self.entities.get(&id) else {
+                    continue;
+                };
+                for claim in entity.located_in.iter().chain(&entity.country) {
+                    if claim.rank != Rank::Deprecated && ids.insert(claim.item.clone()) {
+                        next.push(claim.item.clone());
+                    }
+                }
+            }
+            frontier = next;
+        }
+        ids
+    }
+
+    /// Of items that bear the same name, the one to keep: a current place rather than a former one (a commune merged into its namesake), and a place rather than a part of it of the same name (the section Oostkamp of the municipality Oostkamp). The order is kept.
+    fn prefer(&mut self, ids: Vec<String>) -> Result<Vec<String>, LookupError> {
+        if ids.len() < 2 {
+            return Ok(ids);
+        }
+        self.fetch_up(&ids)?;
+        let names = |id: &String| -> HashSet<String> {
+            self.entities
+                .get(id)
+                .map(|e| e.names().map(key).collect())
+                .unwrap_or_default()
+        };
+        let keep: Vec<String> = ids
+            .iter()
+            .filter(|id| {
+                let mine = names(id);
+                let namesake = |other: &&String| *other != *id && !names(other).is_disjoint(&mine);
+                let former = self.entities.get(*id).and_then(former_until).is_some();
+                let current_namesake = ids.iter().filter(namesake).any(|other| {
+                    self.entities
+                        .get(other)
+                        .is_some_and(|e| former_until(e).is_none())
+                });
+                let ancestors = self.ancestor_ids(id);
+                let inside_namesake = ids.iter().filter(namesake).any(|o| ancestors.contains(o));
+                !(former && current_namesake) && !inside_namesake
+            })
+            .cloned()
+            .collect();
+        Ok(if keep.is_empty() { ids } else { keep })
+    }
+
     /// The communes among `ids` that bear the name `name`.
     fn named(&self, ids: &[String], name: &str) -> Vec<String> {
         let wanted = key(name);
@@ -500,6 +567,7 @@ impl Resolver<'_> {
             return Ok(Found::NotFound);
         }
         self.fetch_up(&ids)?;
+        let ids = self.prefer(ids)?;
         let scored: Vec<(usize, String)> = ids
             .iter()
             .map(|id| (self.score(id, parsed), id.clone()))
@@ -531,6 +599,7 @@ impl Resolver<'_> {
                 let ids = self.lookup.by_code(property, code)?;
                 self.fetch(&ids)?;
                 let named = self.named(&ids, &parsed.commune);
+                let named = self.prefer(named)?;
                 if let [one] = named.as_slice() {
                     return Ok(Found::Item {
                         id: one.clone(),
@@ -542,6 +611,7 @@ impl Resolver<'_> {
             let ids = self.lookup.by_code("P281", code)?;
             self.fetch(&ids)?;
             let named = self.named(&ids, &parsed.commune);
+            let named = self.prefer(named)?;
             if let [one] = named.as_slice() {
                 self.fetch_up(std::slice::from_ref(one))?;
                 return Ok(Found::Item {
@@ -1786,4 +1856,236 @@ mod tests {
         assert_eq!(keys, ["Hauts", "Picardie", "France"]);
         assert_eq!(links[2].start, None);
     }
+}
+
+// ---- Suggesting ------------------------------------------------------------------
+
+/// A place Wikidata suggests for what the place editor holds: what the editor fills in when it is chosen.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Suggestion {
+    /// The Wikidata item.
+    pub id: String,
+    /// The name in the first of the languages that has one, and that language.
+    pub name: String,
+    pub lang: String,
+    /// The names in the other languages, with their language.
+    pub alt_names: Vec<(String, String)>,
+    /// The level the hierarchy keeps it at; `None` for a place of another kind that bears the name (a historical region such as the Cambrésis).
+    pub level: Option<Level>,
+    /// The official code: INSEE, NIS, département, region or ISO code.
+    pub code: String,
+    /// Gramps' text form of the coordinates, empty when Wikidata has none.
+    pub lat: String,
+    pub long: String,
+    /// The places that enclose it today, the nearest first: their items and names.
+    pub enclosing: Vec<(String, String)>,
+    /// For a former place, the year it ceased to be one.
+    pub former_until: Option<i64>,
+}
+
+impl Suggestion {
+    /// The line the editor shows: the enclosing places, then the code.
+    pub fn context(&self) -> String {
+        let mut parts: Vec<String> = Vec::new();
+        if !self.enclosing.is_empty() {
+            parts.push(
+                self.enclosing
+                    .iter()
+                    .map(|(_, name)| name.as_str())
+                    .collect::<Vec<_>>()
+                    .join(", "),
+            );
+        }
+        if !self.code.is_empty() {
+            parts.push(self.code.clone());
+        }
+        parts.join(" · ")
+    }
+}
+
+/// The most suggestions given.
+pub const SUGGESTIONS: usize = 5;
+
+/// The places Wikidata suggests for `text`, the best first: what `split_title` reads in it is looked up by code (INSEE, NIS, postal), then by name in the search languages, then by a full-text search that forgives a misspelling; any level the hierarchy keeps (country to commune) is suggested, scored by the fields of `text` that name a place enclosing it.
+pub fn suggest(
+    text: &str,
+    lookup: &mut dyn PlaceLookup,
+    options: &Options,
+) -> Result<Vec<Suggestion>, LookupError> {
+    let Some(parsed) = split_title(text) else {
+        return Ok(Vec::new());
+    };
+    let mut resolver = Resolver {
+        lookup,
+        entities: HashMap::new(),
+    };
+    let mut ids: Vec<String> = Vec::new();
+    let add = |ids: &mut Vec<String>, found: Vec<String>| {
+        for id in found {
+            if !ids.contains(&id) {
+                ids.push(id);
+            }
+        }
+    };
+    for code in parsed.codes.iter().filter(|c| is_commune_code(c)) {
+        for property in ["P374", "P1567", "P281"] {
+            if property != "P281" && code.len() != 5 {
+                continue;
+            }
+            add(&mut ids, resolver.lookup.by_code(property, code)?);
+        }
+    }
+    // The names to look for: the commune, then the lieux-dits (a title "Avernes le Comte - Pas de calais" names the commune first).
+    let mut names: Vec<&str> = vec![parsed.commune.as_str()];
+    names.extend(parsed.localities.iter().rev().map(String::as_str));
+    // The codes may lead only to other communes (a postal code that is another commune's INSEE code): then the name is looked up too.
+    resolver.fetch(&ids)?;
+    let wanted: HashSet<String> = names.iter().map(|n| key(n)).collect();
+    let named_among = |resolver: &Resolver, ids: &[String]| {
+        ids.iter().any(|id| {
+            resolver
+                .entities
+                .get(id)
+                .is_some_and(|e| e.names().any(|n| wanted.contains(&key(n))))
+        })
+    };
+    if !named_among(&resolver, &ids) {
+        for name in &names {
+            for language in SEARCH_LANGUAGES {
+                add(&mut ids, resolver.lookup.by_name(name, language)?);
+            }
+        }
+    }
+    resolver.fetch(&ids)?;
+    if !named_among(&resolver, &ids) {
+        for name in &names {
+            add(&mut ids, resolver.lookup.search_text(name)?);
+        }
+    }
+    resolver.fetch_up(&ids)?;
+    let ids = resolver.prefer(ids)?;
+    let any_named = named_among(&resolver, &ids);
+    // The order: the name first (a postal code is shared by several communes, and may be another commune's INSEE code: 59122 is Cambrai's INSEE code and Hondschoote's postal code), then an official code of the text, then the context.
+    let mut scored: Vec<((bool, bool, usize), usize, String)> = ids
+        .iter()
+        .enumerate()
+        .filter(|(_, id)| {
+            // Once a place bears the name, only the places that bear it are suggested, of any kind: a code then only orders them (59000, the postal code of Lille, does not make Lille a suggestion for "Cambrésis, 59000").
+            resolver.entities.get(*id).is_some_and(|e| {
+                if any_named {
+                    e.names().any(|n| wanted.contains(&key(n)))
+                } else {
+                    level(e).is_some()
+                }
+            })
+        })
+        .map(|(rank, id)| {
+            let entity = &resolver.entities[id];
+            let named = entity.names().any(|n| wanted.contains(&key(n)));
+            let coded = ["P374", "P1567"].iter().any(|p| {
+                entity
+                    .code(p)
+                    .is_some_and(|c| parsed.codes.iter().any(|code| code == c))
+            });
+            (
+                (named, coded, resolver.score(id, &parsed)),
+                rank,
+                id.clone(),
+            )
+        })
+        .collect();
+    scored.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+    let entities = &resolver.entities;
+    Ok(scored
+        .into_iter()
+        .take(SUGGESTIONS)
+        .filter_map(|(_, _, id)| suggestion(&id, entities, options))
+        .collect())
+}
+
+/// What a suggestion holds of the item `id`.
+fn suggestion(
+    id: &str,
+    entities: &HashMap<String, Entity>,
+    options: &Options,
+) -> Option<Suggestion> {
+    let entity = entities.get(id)?;
+    let level = level(entity);
+    let (name, lang) = entity.label(&options.languages)?;
+    let (name, lang) = (name.to_owned(), lang.to_owned());
+    let mut alt_names: Vec<(String, String)> = Vec::new();
+    for language in &options.languages {
+        if let Some(other) = entity.labels.get(language)
+            && *other != name
+            && !alt_names.iter().any(|(n, _)| n == other)
+        {
+            alt_names.push((other.clone(), language.clone()));
+        }
+    }
+    let code = ["P374", "P1567", "P2586", "P2585", "P297"]
+        .iter()
+        .find_map(|p| entity.code(p))
+        .unwrap_or_default()
+        .to_owned();
+    let (lat, long) = entity
+        .coordinates
+        .map(|(lat, long)| (coordinate(lat), coordinate(long)))
+        .unwrap_or_default();
+    // The enclosing places of today: from each, its first link without an end (else its last), as a hierarchy's primary parent.
+    let mut enclosing: Vec<(String, String)> = Vec::new();
+    let mut at = id.to_owned();
+    for _ in 0..6 {
+        let links = order_parents(mapped_parents(&at, entities, 0));
+        let Some(next) = links
+            .iter()
+            .find(|l| l.end.is_none())
+            .or_else(|| links.last())
+            .map(|l| l.key.clone())
+        else {
+            break;
+        };
+        if next == id || enclosing.iter().any(|(e, _)| *e == next) {
+            break;
+        }
+        let Some(parent) = entities.get(&next) else {
+            break;
+        };
+        let parent_name = parent
+            .label(&options.languages)
+            .map(|(n, _)| n.to_owned())
+            .unwrap_or_else(|| next.clone());
+        enclosing.push((next.clone(), parent_name));
+        at = next;
+    }
+    Some(Suggestion {
+        id: id.to_owned(),
+        name,
+        lang,
+        alt_names,
+        level,
+        code,
+        lat,
+        long,
+        enclosing,
+        former_until: former_until(entity).map(|d| d.year),
+    })
+}
+
+/// The place type of a suggestion, as the plan types its places.
+pub fn suggestion_type(suggestion: &Suggestion, options: &Options) -> PlaceType {
+    match suggestion.level {
+        Some(level) => place_type(NodeKind::Item(level), options),
+        None => place_type(NodeKind::Unknown, options),
+    }
+}
+
+/// The places of the tree that hold a Wikidata link, by item: the enclosing places a suggestion can be linked to.
+pub fn places_by_item(db: &DbGeneric) -> BTreeMap<String, Handle> {
+    let mut out = BTreeMap::new();
+    for place in db.iter_places().filter_map(Result::ok) {
+        if let (Some(item), Some(handle)) = (item_of(&place), place.handle.clone()) {
+            out.entry(item).or_insert(handle);
+        }
+    }
+    out
 }

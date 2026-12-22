@@ -3186,3 +3186,18 @@ msgstr "depuis %s"
 
 msgid "until %s"
 msgstr "jusqu'en %s"
+
+msgid "Suggest with Wikidata"
+msgstr "Suggérer avec Wikidata"
+
+msgid "Looking on Wikidata…"
+msgstr "Recherche sur Wikidata…"
+
+msgid "Wikidata suggests no place for this name."
+msgstr "Wikidata ne suggère aucun lieu pour ce nom."
+
+msgid "Only the name is sent to Wikidata."
+msgstr "Seul le nom est envoyé à Wikidata."
+
+msgid "former place, until %s"
+msgstr "ancien lieu, jusqu'en %s"

@@ -770,3 +770,156 @@ async fn new_note_from_a_section(cx: &mut TestAppContext) {
         assert_eq!(last.get(), "Witnesses: synthetic.");
     });
 }
+
+/// A synthetic Wikidata for "Suggest with Wikidata": a country, a département in it, a commune in the département; the commune is found by name only through the full-text search, as a misspelt name is.
+struct FakeWikidata;
+
+impl saga_calc::tool::wikidata::PlaceLookup for FakeWikidata {
+    fn by_code(
+        &mut self,
+        _property: &str,
+        _code: &str,
+    ) -> Result<Vec<String>, saga_calc::tool::wikidata::LookupError> {
+        Ok(Vec::new())
+    }
+    fn by_name(
+        &mut self,
+        _name: &str,
+        _language: &str,
+    ) -> Result<Vec<String>, saga_calc::tool::wikidata::LookupError> {
+        Ok(Vec::new())
+    }
+    fn search_text(
+        &mut self,
+        text: &str,
+    ) -> Result<Vec<String>, saga_calc::tool::wikidata::LookupError> {
+        Ok(if text.starts_with("Vilneuve") {
+            vec!["Q10".to_owned()]
+        } else {
+            Vec::new()
+        })
+    }
+    fn entities(
+        &mut self,
+        ids: &[String],
+    ) -> Result<Vec<saga_calc::tool::wikidata::Entity>, saga_calc::tool::wikidata::LookupError>
+    {
+        use saga_calc::tool::wikidata::{Claim, Entity, Rank};
+        let claim = |item: &str| Claim {
+            item: item.to_owned(),
+            rank: Rank::Normal,
+            start: None,
+            end: None,
+        };
+        let entity = |id: &str, label: &str, class: &str, located_in: Vec<Claim>| {
+            let mut e = Entity {
+                id: id.to_owned(),
+                ..Entity::default()
+            };
+            e.labels.insert("fr".to_owned(), label.to_owned());
+            e.instance_of = vec![claim(class)];
+            e.located_in = located_in;
+            e
+        };
+        let mut commune = entity("Q10", "Villeneuve", "Q484170", vec![claim("Q4")]);
+        commune
+            .codes
+            .insert("P374".to_owned(), vec!["99001".to_owned()]);
+        commune.coordinates = Some((49.5, 3.25));
+        commune
+            .labels
+            .insert("nl".to_owned(), "Nieuwstad".to_owned());
+        let all = [
+            entity("Q1", "Pays Z", "Q6256", Vec::new()),
+            entity("Q4", "Dept X", "Q6465", vec![claim("Q1")]),
+            commune,
+        ];
+        Ok(all.into_iter().filter(|e| ids.contains(&e.id)).collect())
+    }
+}
+
+/// "Suggest with Wikidata" in a new place: the lookup runs on its own thread, a suggestion fills the name, language, the custom type "Commune", code, coordinates, the name in Dutch, the Wikidata link and the enclosing place the tree holds by its Wikidata link; saved, the custom type is kept, and kept again when the place is edited and saved once more.
+#[gpui::test]
+async fn place_editor_suggests_with_wikidata(cx: &mut TestAppContext) {
+    use saga_app::record_editor::Suggest;
+    let (workspace, mut cx, _dir) = open(cx, "editors-suggest").await;
+    let department = first(&workspace, &cx, ObjKey::Place);
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.new_object(ObjKey::Place, window, cx)
+    });
+    let editor = record(&workspace, &cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.lookup_maker = std::sync::Arc::new(|_| Box::new(FakeWikidata));
+        e.by_item.insert("Q4".to_owned(), department.clone());
+        e.set_field("name", "Vilneuve - Dept X", window, cx);
+        e.start_suggest(cx);
+    });
+    for _ in 0..500 {
+        if editor.read_with(&cx, |e, _| matches!(e.suggest, Suggest::Found(_))) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(150));
+        cx.run_until_parked();
+    }
+    let found = editor.read_with(&cx, |e, _| match &e.suggest {
+        Suggest::Found(found) => found.clone(),
+        other => panic!("{other:?}"),
+    });
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].context(), "Dept X, Pays Z · 99001");
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.apply_suggestion(&found[0], window, cx)
+    });
+    let place = editor.read_with(&cx, |e, cx| match e.result(cx) {
+        Record::Place(p) => p,
+        _ => panic!(),
+    });
+    assert_eq!(place.get_name().get_value(), "Villeneuve");
+    assert_eq!(place.get_name().get_language(), "fr");
+    assert_eq!(place.get_type().string(), "Commune");
+    assert_eq!(place.code, "99001");
+    assert_eq!(
+        (place.get_latitude(), place.get_longitude()),
+        ("49.5", "3.25")
+    );
+    assert_eq!(place.alt_names.len(), 1);
+    assert_eq!(place.alt_names[0].get_value(), "Nieuwstad");
+    assert_eq!(
+        place.urls[0].get_path(),
+        "https://www.wikidata.org/wiki/Q10"
+    );
+    assert_eq!(place.placeref_list.len(), 1);
+    assert_eq!(place.placeref_list[0].r#ref.as_ref(), Some(&department));
+    save(&editor, &mut cx);
+    let handle = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let place = db
+            .iter_places()
+            .filter_map(Result::ok)
+            .find(|p| p.code == "99001")
+            .expect("saved");
+        assert_eq!(place.get_type().string(), "Commune");
+        place.handle.unwrap()
+    });
+    // Edited again: the custom type stays, though it is not one of the chips.
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_object(ObjKey::Place, &handle, window, cx)
+    });
+    let editor = record(&workspace, &cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_field("code", "99002", window, cx)
+    });
+    save(&editor, &mut cx);
+    workspace.read_with(&cx, |ws, _| {
+        let place = ws
+            .tree()
+            .unwrap()
+            .db
+            .get_place_from_handle(&handle)
+            .unwrap();
+        assert_eq!(place.code, "99002");
+        assert_eq!(place.get_type().string(), "Commune");
+    });
+}
