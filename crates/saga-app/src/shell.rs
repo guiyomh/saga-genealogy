@@ -30,6 +30,7 @@ use crate::family::{self, FamilySheet, family_of};
 use crate::family_editor::{FamilyEditor, FamilyRequest, Slot};
 use crate::family_view;
 use crate::i18n::{gramps, tr};
+use crate::list_view::{ListEvent, ListModel, ListView};
 use crate::pedigree::Pedigree;
 use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
 use crate::record_editor::{NewRepository, Record, RecordEditor};
@@ -41,7 +42,7 @@ use crate::sheet::{self, PersonSheet, Sourcing};
 use crate::sheet_view::{self, MediaNav, Navigate};
 use crate::thumbnails::Thumbnails;
 use crate::tree_view::{TreeEdit, TreeEvent, TreeView};
-use crate::{fonts, theme};
+use crate::{fonts, theme, welcome};
 
 /// The metadata key of the tree where Saga keeps the active person.
 pub const ACTIVE_PERSON_KEY: &str = "saga-active-person";
@@ -56,43 +57,81 @@ pub enum ListItem {
 /// The height of a person list row.
 pub const ROW_HEIGHT: f32 = 30.;
 
-/// The sections of the left rail.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// The sections of the left rail, as the mockups' rail: the views of the tree, then Search, Import and export, and Tools.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Section {
     Person,
     Family,
     Tree,
+    Events,
+    Places,
+    Sources,
+    Media,
+    Notes,
     Search,
     Exchange,
+    Tools,
 }
 
 impl Section {
-    const ALL: [Section; 5] = [
+    pub const ALL: [Section; 11] = [
         Section::Person,
         Section::Family,
         Section::Tree,
+        Section::Events,
+        Section::Places,
+        Section::Sources,
+        Section::Media,
+        Section::Notes,
         Section::Search,
         Section::Exchange,
+        Section::Tools,
     ];
 
-    fn label(self) -> String {
+    pub fn label(self) -> String {
         match self {
-            Section::Person => tr("Person"),
-            Section::Family => tr("Family"),
+            Section::Person => gramps("People"),
+            Section::Family => gramps("Families"),
             Section::Tree => tr("Tree"),
+            Section::Events => gramps("Events"),
+            Section::Places => gramps("Places"),
+            Section::Sources => gramps("Sources"),
+            Section::Media => gramps("Media"),
+            Section::Notes => gramps("Notes"),
             Section::Search => tr("Search"),
             Section::Exchange => tr("Import and export"),
+            Section::Tools => tr("Tools"),
         }
     }
 
-    /// Available in this batch: all of them since batch 6.
-    fn enabled(self) -> bool {
-        true
+    /// The list sections (D12 to D16), drawn by `crate::list_view`.
+    pub fn is_list(self) -> bool {
+        matches!(
+            self,
+            Section::Events | Section::Places | Section::Sources | Section::Media | Section::Notes
+        )
+    }
+
+    /// The model of a list section, `None` while its batch has not built it.
+    fn list_model(self) -> Option<Box<dyn ListModel>> {
+        match self {
+            Section::Events => crate::event_list::model(),
+            Section::Places => crate::place_list::model(),
+            Section::Sources => crate::source_list::model(),
+            Section::Media => crate::media_list::model(),
+            Section::Notes => crate::note_list::model(),
+            _ => None,
+        }
     }
 
     /// Shown without an open tree: the import, which can create one.
     fn without_tree(self) -> bool {
         self == Section::Exchange
+    }
+
+    /// The first entry after the gap of the rail.
+    fn after_gap(self) -> bool {
+        self == Section::Search
     }
 }
 
@@ -197,6 +236,10 @@ pub struct Workspace {
     job: Option<Arc<Progress>>,
     /// The tree an import is writing into: the window closed it for the time of the import, and opens it again after.
     importing: Option<PathBuf>,
+    /// The list screens built so far (D12 to D16), by section.
+    lists: HashMap<Section, Entity<ListView>>,
+    /// The civil status filter of the person list (D1): only the people whose vital events are sourced so.
+    sourcing_filter: Option<Sourcing>,
 }
 
 /// Where an import goes.
@@ -247,6 +290,17 @@ impl Workspace {
             },
         )
         .detach();
+        let mut lists = HashMap::new();
+        for section in Section::ALL {
+            if let Some(model) = section.list_model() {
+                let view = cx.new(|cx| ListView::new(model, window, cx));
+                cx.subscribe_in(&view, window, |this, _, event: &ListEvent, window, cx| {
+                    this.list_event(event, window, cx);
+                })
+                .detach();
+                lists.insert(section, view);
+            }
+        }
         cx.on_app_quit(|this, _| {
             this.close_current();
             async {}
@@ -280,6 +334,8 @@ impl Workspace {
             exchange,
             job: None,
             importing: None,
+            lists,
+            sourcing_filter: None,
         }
     }
 
@@ -1981,10 +2037,103 @@ impl Workspace {
 
     /// Show a section of the rail: its view is built for the active person.
     pub fn set_section(&mut self, section: Section, cx: &mut Context<Self>) {
-        if section.enabled() && (self.tree.is_some() || section.without_tree()) {
+        if self.section_enabled(section) && (self.tree.is_some() || section.without_tree()) {
             self.section = section;
             self.refresh_section(cx);
         }
+    }
+
+    /// Whether a rail entry can be chosen: a list once its batch has built it; Tools with batch 12.
+    pub fn section_enabled(&self, section: Section) -> bool {
+        if section.is_list() {
+            self.lists.contains_key(&section)
+        } else {
+            section != Section::Tools
+        }
+    }
+
+    /// The list screen of a list section, once built.
+    pub fn list(&self, section: Section) -> Option<&Entity<ListView>> {
+        self.lists.get(&section)
+    }
+
+    fn list_event(&mut self, event: &ListEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match event {
+            ListEvent::Selected(_, handle) => {
+                let Some(tree) = &self.tree else {
+                    return;
+                };
+                if let Some(view) = self.lists.get(&self.section) {
+                    let detail = (!handle.is_empty())
+                        .then(|| view.read(cx).model().detail(&tree.db, handle))
+                        .flatten();
+                    view.update(cx, |view, cx| view.set_detail(detail, cx));
+                }
+                if !handle.is_empty() {
+                    // A tab change sends an empty handle: its rows are loaded now.
+                    return;
+                }
+                self.refresh_section(cx);
+            }
+            ListEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
+            ListEvent::New(key) => self.new_object(*key, window, cx),
+            ListEvent::Import => self.import_dialog(window, cx),
+        }
+    }
+
+    /// Open an object from a list: its editor when the tree can be written, else its view.
+    pub fn open_object(
+        &mut self,
+        key: ObjKey,
+        handle: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let writable = !tree.readonly;
+        let db = &tree.db;
+        let record = match key {
+            ObjKey::Person => return self.open_result(Kind::Person, handle, window, cx),
+            ObjKey::Family => return self.open_result(Kind::Family, handle, window, cx),
+            ObjKey::Event => return self.open_result(Kind::Event, handle, window, cx),
+            ObjKey::Place => db.get_place_from_handle(handle).ok().map(Record::Place),
+            ObjKey::Source => db.get_source_from_handle(handle).ok().map(Record::Source),
+            ObjKey::Citation => db
+                .get_citation_from_handle(handle)
+                .ok()
+                .map(Record::Citation),
+            ObjKey::Repository => db
+                .get_repository_from_handle(handle)
+                .ok()
+                .map(Record::Repository),
+            ObjKey::Note => db.get_note_from_handle(handle).ok().map(Record::Note),
+            // The media editor comes with batch 11.
+            ObjKey::Media | ObjKey::Tag => None,
+        };
+        if let Some(record) = record.filter(|_| writable) {
+            self.open_record(record, Return::None, window, cx);
+        }
+    }
+
+    /// Add an object of a list's kind, in its editor.
+    pub fn new_object(&mut self, key: ObjKey, window: &mut Window, cx: &mut Context<Self>) {
+        if self.tree.as_ref().is_none_or(|t| t.readonly) {
+            return;
+        }
+        let record = match key {
+            ObjKey::Person => return self.edit_person(None, window, cx),
+            ObjKey::Family => return self.edit_family(None, window, cx),
+            ObjKey::Place => Record::Place(saga_model::place::Place::new()),
+            ObjKey::Source => Record::Source(saga_model::src::Source::new()),
+            ObjKey::Citation => Record::Citation(saga_model::citation::Citation::new()),
+            ObjKey::Repository => Record::Repository(saga_model::repo::Repository::new()),
+            ObjKey::Note => Record::Note(saga_model::note::Note::new("")),
+            // An event without a person or family, and media files, come with batches 10 and 11.
+            ObjKey::Event | ObjKey::Media | ObjKey::Tag => return,
+        };
+        self.open_record(record, Return::None, window, cx);
     }
 
     /// The family view's family.
@@ -2011,6 +2160,9 @@ impl Workspace {
         }
         let Some(tree) = &self.tree else {
             self.family = None;
+            for view in self.lists.values() {
+                view.update(cx, |view, cx| view.clear(cx));
+            }
             self.tree_view.update(cx, |view, cx| {
                 view.set_pedigree(None, cx);
                 view.set_preview(None, cx);
@@ -2046,6 +2198,12 @@ impl Workspace {
                 );
                 self.tree_view
                     .update(cx, |view, cx| view.set_pedigree(pedigree, cx));
+            }
+            section if section.is_list() => {
+                if let Some(view) = self.lists.get(&section) {
+                    let writable = !tree.readonly;
+                    view.update(cx, |view, cx| view.load(&tree.db, writable, cx));
+                }
             }
             _ => {}
         }
@@ -2373,6 +2531,9 @@ impl Workspace {
         };
         tree.reload_people();
         self.extras.clear();
+        for view in self.lists.values() {
+            view.update(cx, |view, _| view.invalidate());
+        }
         let exists = |h: &str| tree.db.has_handle(saga_db::dbconst::ObjKey::Person, h);
         let current = self.history.get(self.history_pos).cloned();
         self.history.retain(|h| exists(h));
@@ -2580,16 +2741,42 @@ impl Workspace {
             self.filtered.clear();
             return;
         };
-        self.filtered = if text.is_empty() {
-            (0..tree.people.len()).collect()
-        } else {
-            tree.people
-                .iter()
-                .enumerate()
-                .filter(|(_, row)| row.search.contains(text))
-                .map(|(i, _)| i)
-                .collect()
-        };
+        let extras = &mut self.extras;
+        let sourcing = self.sourcing_filter;
+        self.filtered = tree
+            .people
+            .iter()
+            .enumerate()
+            .filter(|(_, row)| text.is_empty() || row.search.contains(text))
+            .filter(|(_, row)| {
+                sourcing.is_none_or(|wanted| {
+                    extras
+                        .entry(row.row.handle.clone())
+                        .or_insert_with(|| sheet::list_extras(&tree.db, &row.row.handle))
+                        .1
+                        == wanted
+                })
+            })
+            .map(|(i, _)| i)
+            .collect();
+    }
+
+    /// The civil status filter of the person list.
+    pub fn sourcing_filter(&self) -> Option<Sourcing> {
+        self.sourcing_filter
+    }
+
+    /// Keep only the people whose civil status is sourced so, or everyone with `None`. Choosing the filter shown clears it.
+    pub fn set_sourcing_filter(&mut self, sourcing: Option<Sourcing>, cx: &mut Context<Self>) {
+        let started = Instant::now();
+        self.sourcing_filter = sourcing;
+        let text = self.filter.read(cx).value().to_lowercase();
+        self.apply_filter(&text);
+        log::debug!(
+            "civil status filter applied in {} ms",
+            started.elapsed().as_millis()
+        );
+        cx.notify();
     }
 
     /// Show a tree that has been opened, or the error that kept it closed. A locked tree asks whether to break the lock, as gramps/gui/dbman.py does.
@@ -2816,10 +3003,14 @@ impl Workspace {
                     .child("Saga"),
             );
         for section in Section::ALL {
+            if section.after_gap() {
+                rail = rail.child(div().h(px(18.)));
+            }
             let shown = self.tree.is_some() || section.without_tree();
             let active = self.section == section && shown;
-            let enabled =
-                section.enabled() && shown && (!self.busy() || section == Section::Exchange);
+            let enabled = self.section_enabled(section)
+                && shown
+                && (!self.busy() || section == Section::Exchange);
             rail = rail.child(
                 div()
                     .id(SharedString::from(format!("rail-{section:?}")))
@@ -2850,122 +3041,14 @@ impl Workspace {
         rail
     }
 
-    fn render_welcome(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let button = |id: &'static str, label: String| {
-            div()
-                .id(id)
-                .role(Role::Button)
-                .aria_label(label.clone())
-                .px_4()
-                .py_2()
-                .rounded_md()
-                .bg(rgb(theme::ACCENT))
-                .text_color(rgb(theme::PANEL))
-                .text_sm()
-                .cursor_pointer()
-                .child(label)
-        };
-        let mut recent = div()
-            .id("recent")
-            .role(Role::List)
-            .aria_label(tr("Recent family trees"))
-            .flex()
-            .flex_col()
-            .w(px(460.))
-            .rounded_md()
-            .border_1()
-            .border_color(rgb(theme::LINE))
-            .bg(rgb(theme::PANEL));
-        let items = session::recent_trees();
-        if items.is_empty() {
-            recent = recent.child(
-                div()
-                    .p_4()
-                    .text_sm()
-                    .text_color(rgb(theme::MUTED))
-                    .child(tr("No recent family tree")),
-            );
-        }
-        for (i, item) in items.into_iter().enumerate() {
-            let path = PathBuf::from(&item.path);
-            recent = recent.child(
-                div()
-                    .id(("recent-item", i))
-                    .role(Role::ListItem)
-                    .aria_label(item.name.clone())
-                    .flex()
-                    .flex_col()
-                    .px_4()
-                    .py_2()
-                    .when(i > 0, |d| d.border_t_1().border_color(rgb(theme::LINE)))
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.open_path(path.clone(), false, window, cx)
-                    }))
-                    .child(
-                        div()
-                            .text_sm()
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_color(rgb(theme::INK))
-                            .child(item.name.clone()),
-                    )
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(rgb(theme::MUTED))
-                            .child(item.path.clone()),
-                    ),
-            );
-        }
-        div()
-            .id("welcome")
-            .role(Role::Main)
-            .flex_1()
-            .h_full()
-            .flex()
-            .flex_col()
-            .items_center()
-            .justify_center()
-            .gap_6()
-            .child(
-                div()
-                    .font_family(fonts::TITLE)
-                    .text_3xl()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(rgb(theme::INK))
-                    .child(tr("Welcome to Saga")),
-            )
-            .child(
-                div()
-                    .flex()
-                    .gap_3()
-                    .child(
-                        button("welcome-new", tr("New Family Tree…"))
-                            .on_click(cx.listener(|this, _, window, cx| this.new_tree(window, cx))),
-                    )
-                    .child(
-                        button("welcome-open", tr("Open…")).on_click(
-                            cx.listener(|this, _, window, cx| this.open_dialog(window, cx)),
-                        ),
-                    ),
-            )
-            .child(
-                div()
-                    .text_xs()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(rgb(theme::ACCENT))
-                    .child(tr("Open Recent").to_uppercase()),
-            )
-            .child(recent)
-            .when_some(self.opening.as_ref(), |d, _| {
-                d.child(
-                    div()
-                        .text_sm()
-                        .text_color(rgb(theme::MUTED))
-                        .child(self.status.clone()),
-                )
-            })
+    /// The tree being opened on a background thread, if any.
+    pub fn opening(&self) -> Option<&PathBuf> {
+        self.opening.as_ref()
+    }
+
+    /// The status line's text.
+    pub fn status(&self) -> &SharedString {
+        &self.status
     }
 
     fn render_list(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -2985,6 +3068,8 @@ impl Workspace {
                     .px_4()
                     .pt_4()
                     .pb_3()
+                    .border_b_1()
+                    .border_color(rgb(theme::LINE))
                     .flex()
                     .flex_col()
                     .gap_2()
@@ -3007,8 +3092,11 @@ impl Workspace {
                                     .child(self.filtered.len().to_string()),
                             ),
                     )
-                    .child(Input::new(&self.filter))
-                    .child(render_legend()),
+                    .child(
+                        Input::new(&self.filter)
+                            .prefix(div().text_color(rgb(theme::MUTED)).child("⌕")),
+                    )
+                    .child(self.render_sourcing_filter(cx)),
             )
             .child(
                 uniform_list(
@@ -3021,6 +3109,73 @@ impl Workspace {
                 .track_scroll(&self.list_scroll)
                 .px_2()
                 .flex_1(),
+            )
+    }
+
+    /// The caption "Civil status" over the one-line segmented filter of D1: Complete, Partial, Without source, each with its light. It is also the legend of the list's lights.
+    fn render_sourcing_filter(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let current = self.sourcing_filter;
+        let segment = |sourcing: Sourcing, label: String, first: bool| {
+            let on = current == Some(sourcing);
+            div()
+                .id(SharedString::from(format!("sourcing-{sourcing:?}")))
+                .debug_selector(move || format!("sourcing-{sourcing:?}"))
+                .role(Role::RadioButton)
+                .aria_label(label.clone())
+                .flex_1()
+                .flex()
+                .items_center()
+                .justify_center()
+                .gap_1()
+                .py_1()
+                .cursor_pointer()
+                .when(!first, |d| d.border_l_1().border_color(rgb(theme::LINE)))
+                .when(on, |d| {
+                    d.bg(rgb(theme::ACCENT_TINT))
+                        .text_color(rgb(theme::ACCENT))
+                        .font_weight(FontWeight::SEMIBOLD)
+                })
+                .when(!on, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    let next = (this.sourcing_filter != Some(sourcing)).then_some(sourcing);
+                    this.set_sourcing_filter(next, cx);
+                }))
+                .child(
+                    div()
+                        .size(px(8.))
+                        .flex_none()
+                        .rounded_full()
+                        .bg(rgb(sheet_view::sourcing_color(sourcing))),
+                )
+                .child(label)
+        };
+        div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(
+                div()
+                    .text_size(px(10.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(rgb(theme::MUTED))
+                    .child(tr("Civil status").to_uppercase()),
+            )
+            .child(
+                div()
+                    .id("sourcing-filter")
+                    .role(Role::RadioGroup)
+                    .aria_label(tr("Civil status"))
+                    .flex()
+                    .rounded(px(9.))
+                    .border_1()
+                    .border_color(rgb(theme::LINE))
+                    .bg(rgb(theme::PANEL))
+                    .overflow_hidden()
+                    .text_size(px(12.))
+                    .text_color(rgb(theme::INK))
+                    .child(segment(Sourcing::Complete, tr("Complete"), true))
+                    .child(segment(Sourcing::Partial, tr("Partial"), false))
+                    .child(segment(Sourcing::None, tr("Without source"), false)),
             )
     }
 
@@ -3295,31 +3450,6 @@ impl Workspace {
     }
 }
 
-/// The legend of the list's dots: how well the civil status is sourced.
-fn render_legend() -> impl IntoElement {
-    let entry = |sourcing: Sourcing, label: String| {
-        div()
-            .flex()
-            .items_center()
-            .gap_1()
-            .child(
-                div()
-                    .size(px(8.))
-                    .rounded_full()
-                    .bg(rgb(sheet_view::sourcing_color(sourcing))),
-            )
-            .child(label)
-    };
-    div()
-        .flex()
-        .gap_3()
-        .text_size(px(12.))
-        .text_color(rgb(theme::MUTED))
-        .child(entry(Sourcing::Complete, tr("Complete")))
-        .child(entry(Sourcing::Partial, tr("Partial")))
-        .child(entry(Sourcing::None, tr("No source")))
-}
-
 /// A menu label from a Gramps msgid with a mnemonic: the translation without its underscore.
 pub fn menu_label(msgid: &str) -> String {
     tr(msgid).replace('_', "")
@@ -3354,12 +3484,16 @@ impl Render for Workspace {
                 .when(self.section == Section::Search, |d| {
                     d.child(self.search.clone())
                 })
-                .when(self.section != Section::Search, |d| {
-                    d.child(self.render_person(cx))
+                .when_some(self.lists.get(&self.section).cloned(), |d, view| {
+                    d.child(view)
                 })
+                .when(
+                    self.section != Section::Search && !self.section.is_list(),
+                    |d| d.child(self.render_person(cx)),
+                )
                 .into_any_element()
         } else {
-            self.render_welcome(cx).into_any_element()
+            welcome::render(self, cx).into_any_element()
         };
         let editor = self.editor().map(OpenEditor::view);
         let document = self.document.clone();

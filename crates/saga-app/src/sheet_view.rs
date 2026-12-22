@@ -876,17 +876,10 @@ fn render_header(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl 
             )
             .child(
                 div()
-                    .flex()
-                    .gap(px(3.))
-                    .children(sheet.vitals.iter().map(|v| {
-                        div().w(px(8.)).h(px(14.)).rounded(px(2.)).bg(rgb(
-                            if v.event.citations.is_empty() {
-                                colors::BAR_OFF
-                            } else {
-                                theme::ACCENT
-                            },
-                        ))
-                    })),
+                    .size(px(10.))
+                    .flex_none()
+                    .rounded_full()
+                    .bg(rgb(sourcing_color(sourcing))),
             )
             .child(match sourcing {
                 Sourcing::Complete => tr("complete"),

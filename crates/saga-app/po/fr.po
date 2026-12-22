@@ -314,6 +314,9 @@ msgstr "Estimé(e)"
 msgid "family"
 msgstr "famille"
 
+msgid "Filter"
+msgstr "Filtrer"
+
 #. Gramps: gramps/gui/editors/editdate.py
 msgid "From"
 msgstr "De"
@@ -329,6 +332,9 @@ msgstr "Gramps pense que cette base de données est déjà en cours d'édition. 
 #. Gramps: gramps/gui/dbloader.py
 msgid "Import"
 msgstr "Importer"
+
+msgid "Import a file…"
+msgstr "Importer un fichier…"
 
 #. Gramps: gramps/gui/editors/editeventref.py
 msgid "Modify Event"
@@ -442,9 +448,16 @@ msgstr "Cet évènement ne peut pas être vide"
 msgid "To"
 msgstr "A"
 
+#. Gramps: gramps/gui/displaystate.py
+msgid "Tools"
+msgstr "Outils"
+
 #. Gramps: gramps/gui/editors/editperson.py
 msgid "Unknown gender specified"
 msgstr "Genre inconnu"
+
+msgid "Without source"
+msgstr "Sans source"
 
 #. Gramps: gramps/gui/editors/editcitation.py
 msgid "You have attempted to use the existing Gramps ID with value %(id)s. This value is already used by '%(prim_object)s'. Please enter a different ID or leave blank to get the next available ID value."

@@ -1,0 +1,129 @@
+//! The empty state of a view (D30): one sentence, one main action and an import shortcut, as every view of a tree without these objects shows it. Gramps has no such page: its views of an empty tree are empty lists (gramps/gui/viewmanager.py). A Saga addition, recorded in `port/notes.md`, M7.
+
+use gpui::{App, ClickEvent, FontWeight, Role, Window, div, prelude::*, px, rgb};
+
+use crate::i18n::tr;
+use crate::{fonts, theme};
+
+/// What an action of the empty state does.
+pub type Action = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
+
+/// What an empty view says.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct EmptyState {
+    /// The title ("No event yet").
+    pub title: String,
+    /// The sentence under it.
+    pub text: String,
+    /// The main action's label ("+ Add an event"), shown when the view gives the action.
+    pub action: Option<String>,
+    /// The numbered next steps, for the empty tree.
+    pub steps: Vec<String>,
+}
+
+/// Draw an empty state; `action` is the main action, `import` the import shortcut.
+pub fn render(
+    state: &EmptyState,
+    action: Option<Action>,
+    import: Option<Action>,
+) -> impl IntoElement {
+    let mut buttons = div().flex().gap_3();
+    if let (Some(label), Some(action)) = (state.action.clone(), action) {
+        buttons = buttons.child(
+            div()
+                .id("empty-action")
+                .role(Role::Button)
+                .aria_label(label.clone())
+                .px_5()
+                .py_2()
+                .rounded(px(12.))
+                .bg(rgb(theme::ACCENT))
+                .text_color(rgb(theme::PANEL))
+                .text_size(px(14.))
+                .font_weight(FontWeight::MEDIUM)
+                .cursor_pointer()
+                .on_click(action)
+                .child(label),
+        );
+    }
+    if let Some(import) = import {
+        let label = tr("Import a file…");
+        buttons = buttons.child(
+            div()
+                .id("empty-import")
+                .role(Role::Button)
+                .aria_label(label.clone())
+                .px_5()
+                .py_2()
+                .rounded(px(12.))
+                .border_1()
+                .border_color(rgb(theme::LINE))
+                .bg(rgb(theme::PANEL))
+                .text_color(rgb(theme::INK))
+                .text_size(px(14.))
+                .cursor_pointer()
+                .hover(|d| d.bg(rgb(theme::HOVER)))
+                .on_click(import)
+                .child(label),
+        );
+    }
+    div()
+        .id("empty-state")
+        .role(Role::Main)
+        .flex_1()
+        .h_full()
+        .flex()
+        .flex_col()
+        .items_center()
+        .justify_center()
+        .gap_4()
+        .p_8()
+        .child(
+            div()
+                .font_family(fonts::TITLE)
+                .text_size(px(24.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(theme::INK))
+                .child(state.title.clone()),
+        )
+        .child(
+            div()
+                .max_w(px(520.))
+                .text_size(px(14.))
+                .text_color(rgb(theme::MUTED))
+                .text_center()
+                .child(state.text.clone()),
+        )
+        .child(buttons)
+        .when(!state.steps.is_empty(), |d| {
+            d.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .pt_4()
+                    .max_w(px(520.))
+                    .children(state.steps.iter().enumerate().map(|(i, step)| {
+                        div()
+                            .flex()
+                            .gap_3()
+                            .text_size(px(13.))
+                            .text_color(rgb(theme::INK))
+                            .child(
+                                div()
+                                    .size(px(22.))
+                                    .flex_none()
+                                    .rounded_full()
+                                    .bg(rgb(theme::ACCENT_TINT))
+                                    .text_color(rgb(theme::ACCENT))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .text_size(px(12.))
+                                    .child((i + 1).to_string()),
+                            )
+                            .child(step.clone())
+                    })),
+            )
+        })
+}
