@@ -168,7 +168,10 @@ oracle:
     python3 -I port/tools/oracle/asciidoc_fixture.py
     python3 -I port/tools/oracle/htmldoc_fixture.py
     python3 -I port/tools/oracle/numberofancestors_fixture.py
+    python3 -I port/tools/oracle/ancestorreport_fixture.py
     python3 -I port/tools/oracle/descendreport_fixture.py
+    python3 -I port/tools/oracle/detancestralreport_fixture.py
+    python3 -I port/tools/oracle/detdescendantreport_fixture.py
     python3 -I port/tools/oracle/endoflinereport_fixture.py
     python3 -I port/tools/oracle/kinshipreport_fixture.py
     python3 -I port/tools/oracle/libnarrate_fixture.py

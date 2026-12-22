@@ -2,7 +2,10 @@
 //!
 //! Each report writes Gramps' sequence of `TextDoc` calls into any [`TextDoc`](crate::docgen::TextDoc): plain text (`docgen::asciidoc`), HTML (`docgen::htmldoc`) or PDF (`docgen::pdfdoc`). Its `write_report` takes the database, the report's menu and the tree's name formats, as the drawn reports' `run` do, and returns Gramps' `ReportError` when the report cannot be written.
 
+pub mod ancestorreport;
 pub mod descendreport;
+pub mod detancestralreport;
+pub mod detdescendantreport;
 pub mod endoflinereport;
 pub mod kinshipreport;
 pub mod numberofancestorsreport;

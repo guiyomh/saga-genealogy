@@ -15,12 +15,18 @@ Written for a session that picks the work up from `main`. Details and deviations
   - the shared libraries: `libnarrate.py`, `_bibliography.py`, `endnotes.py`, `plugins/cite/` (`cite.gpr.py`, `legacy.py`);
   - the reports `numberofancestorsreport`, `descendreport`, `endoflinereport` and `kinshipreport`;
   - the tests no longer read the user's preferences (the `test-home` feature of `saga-calc`).
-- **Batch 11, remaining:** `ancestorreport`, `detancestralreport` and `detdescendantreport`.
-  - They use the narrator (`libs::libnarrate`, whose `NarratorOptions::get_endnote_numbers` takes a closure around `report::endnotes::cite_source`) and the endnotes (`report::endnotes::write_endnotes`).
-  - Follow `textreport::descendreport` as the model, with one oracle fixture per report.
-  - Each report needs: its id in `PluginData::implemented` (`saga_reports::registry`); its options class in `options_class` and its report class in `cl_report` (`crates/saga-cli/src/plug.rs`); its fixture in the `oracle` recipe of the justfile; its ledger line.
+- **Batch 11, done in full (11b):** `ancestorreport`, `detancestralreport` and `detdescendantreport`, each with its oracle fixture; the two detailed reports' oracles also compare their menus with Gramps'.
+  - To harmonise in batch 13: `detancestralreport` takes its image paths and warnings from its caller (`MediaFiles`) and warns on the standard error; `detdescendantreport` takes a `FileEnv` (`write_report_in`), has its own `media_path_full` on a `ReadDb` and leaves a missing photograph out without a warning. One `media_path_full` on a `ReadDb` in `report::utils`, used by both, with Gramps' warning.
 - **Batch 12:** not started.
 - **Then the report UI** in `saga-app`, coordinated with the stage 7 screens.
+
+### The plan to finish M8 (approved by the user, 2026-12-22)
+
+- **11b**, the end of batch 11: `ancestorreport` first, by the coordinating session, then `detancestralreport` and `detdescendantreport` by two subagents in their own worktrees; the shared files (`registry.rs`, `saga-cli/src/plug.rs`, the justfile, the ledger) are merged by the coordinating session.
+- **12a**, the text reports that stand alone: `tabbeddoc` and `csvtab`, `librecords` with `recordsreport`, `summary`, `tagreport`, `notelinkreport`, `placereport`, `birthdayreport`, `familygroup`, `indivcomplete`; at most two subagents building at once. `odstab.py` goes to `later` (question 10).
+- **12b**, books: `_book.py`, `-a book`, `alphabeticalindex`, `tableofcontents`, `simplebooktitle`, `custombooktext`, the table of contents and index of PDF documents, and `reports_test.py` against `saga-cli`.
+- **13**, comparisons: an oracle fixture of every report's menu (name, label, help, default, kind) brings the `ported` menu options to `verified` and closes "the menus of the text reports not compared"; `basedoc`, `drawdoc`, `_reportbase` and `_constants` compared; the three partial cairo units settled or their reason recorded.
+- **Then** a proposal of the report interface in `saga-app`, discussed with the user before it is built.
 
 ### Open points
 
