@@ -24,6 +24,7 @@ saga-reports = { path = "../saga-reports" }
 saga-xml = { path = "../saga-xml" }
 
 [dev-dependencies]
+saga-calc = { path = "../saga-calc", features = ["test-home"] }
 saga-db = { path = "../saga-db" }
 flate2 = "1"
 serde_json = { version = "1", features = ["preserve_order"] }
