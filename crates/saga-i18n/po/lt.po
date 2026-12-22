@@ -8364,6 +8364,78 @@ msgstr "Paieška internete"
 msgid "FTP"
 msgstr "FTP"
 
+#: ../gramps/gen/merge/diff.py:109
+msgid "Family Tree Differences"
+msgstr "Šeima medžio skirtumai"
+
+#: ../gramps/gen/merge/diff.py:109
+msgid "Searching..."
+msgstr "Ieškoma..."
+
+#: ../gramps/gen/merge/mergecitationquery.py:72
+msgid "Merge Citation"
+msgstr "Apjungti citavimus"
+
+#: ../gramps/gen/merge/mergeeventquery.py:61
+msgid "Merge Event Objects"
+msgstr "Apjungti įvykius"
+
+#: ../gramps/gen/merge/mergefamilyquery.py:93
+msgid "A parent should be a father or mother."
+msgstr "Tėvas arba motina."
+
+#: ../gramps/gen/merge/mergefamilyquery.py:111
+#: ../gramps/gen/merge/mergefamilyquery.py:127
+#: ../gramps/gen/merge/mergepersonquery.py:63
+#: ../gramps/gen/merge/test/merge_ref_test.py:2151
+#: ../gramps/gen/merge/test/merge_ref_test.py:2187
+#: ../gramps/gen/merge/test/merge_ref_test.py:2223
+msgid ""
+"A parent and child cannot be merged. To merge these people, you must first "
+"break the relationship between them."
+msgstr ""
+"Tėvas ir vaikas negali būti sujungti. Norint sujungti šiuos žmonės, "
+"pirmiausia reikia nutraukti ryšius tarp jų."
+
+#: ../gramps/gen/merge/mergefamilyquery.py:149
+msgid "Merge Family"
+msgstr "Apjungti šeimą"
+
+#: ../gramps/gen/merge/mergemediaquery.py:61
+#: ../gramps/gui/merge/mergemedia.py:69
+msgid "Merge Media Objects"
+msgstr "Apjungti multimedijos kūrinius"
+
+#: ../gramps/gen/merge/mergenotequery.py:69 ../gramps/gui/merge/mergenote.py:67
+msgid "Merge Notes"
+msgstr "Apjungti pastabas"
+
+#: ../gramps/gen/merge/mergepersonquery.py:55
+msgid ""
+"Spouses cannot be merged. To merge these people, you must first break the "
+"relationship between them."
+msgstr ""
+"Sutuoktinių įrašai negali būti apjungti. Norėdami juos apjungti, prieš tai  "
+"Jūs turite nutraukti ryšius tarp jų."
+
+#: ../gramps/gen/merge/mergepersonquery.py:135
+msgid "Merge Person"
+msgstr "Apjungti asmenis"
+
+#: ../gramps/gen/merge/mergeplacequery.py:62
+#: ../gramps/gui/merge/mergeplace.py:78
+msgid "Merge Places"
+msgstr "Apjungti vietoves"
+
+#: ../gramps/gen/merge/mergerepositoryquery.py:61
+#: ../gramps/gui/merge/mergerepository.py:70
+msgid "Merge Repositories"
+msgstr "Apjungti saugyklas"
+
+#: ../gramps/gen/merge/mergesourcequery.py:63
+msgid "Merge Source"
+msgstr "Apjungti šaltinus"
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832
@@ -8406,6 +8478,11 @@ msgstr "FTP"
 #, python-format
 msgid "Could not create %s"
 msgstr "Negalėjau sukurti %s"
+
+#: ../gramps/gen/plug/docgen/treedoc.py:67
+#: ../gramps/plugins/tool/finddupes.py:61
+msgid "Medium"
+msgstr "Vidutinis"
 
 #: ../gramps/gen/plug/docgen/treedoc.py:124 ../gramps/gen/utils/string.py:63
 #: ../gramps/gui/editors/editcitation.py:239
@@ -9496,10 +9573,194 @@ msgstr "Kinų (tradicinis)"
 msgid "Media Object"
 msgstr "Vaizdo/garso rinkmena"
 
+#: ../gramps/gui/configure.py:2521 ../gramps/gui/configure.py:2551
+#: ../gramps/gui/configure.py:2578 ../gramps/gui/dbloader.py:362
+#: ../gramps/gui/dbloader.py:399 ../gramps/gui/editors/edittaglist.py:122
+#: ../gramps/gui/glade/addmedia.glade:22
+#: ../gramps/gui/glade/baseselector.glade:25
+#: ../gramps/gui/glade/configure.glade:23 ../gramps/gui/glade/dialog.glade:453
+#: ../gramps/gui/glade/dialog.glade:776 ../gramps/gui/glade/dialog.glade:918
+#: ../gramps/gui/glade/editaddress.glade:21
+#: ../gramps/gui/glade/editattribute.glade:21
+#: ../gramps/gui/glade/editchildref.glade:22
+#: ../gramps/gui/glade/editcitation.glade:42
+#: ../gramps/gui/glade/editdate.glade:68 ../gramps/gui/glade/editevent.glade:21
+#: ../gramps/gui/glade/editeventref.glade:37
+#: ../gramps/gui/glade/editfamily.glade:21
+#: ../gramps/gui/glade/editldsord.glade:39
+#: ../gramps/gui/glade/editlink.glade:22
+#: ../gramps/gui/glade/editlocation.glade:21
+#: ../gramps/gui/glade/editmedia.glade:22
+#: ../gramps/gui/glade/editmediaref.glade:44
+#: ../gramps/gui/glade/editname.glade:21 ../gramps/gui/glade/editnote.glade:21
+#: ../gramps/gui/glade/editperson.glade:45
+#: ../gramps/gui/glade/editpersonref.glade:21
+#: ../gramps/gui/glade/editplace.glade:21
+#: ../gramps/gui/glade/editplacename.glade:21
+#: ../gramps/gui/glade/editplaceref.glade:38
+#: ../gramps/gui/glade/editreporef.glade:22
+#: ../gramps/gui/glade/editrepository.glade:22
+#: ../gramps/gui/glade/editsource.glade:23 ../gramps/gui/glade/editurl.glade:21
+#: ../gramps/gui/glade/mergecitation.glade:21
+#: ../gramps/gui/glade/mergedata.glade:25
+#: ../gramps/gui/glade/mergedata.glade:256
+#: ../gramps/gui/glade/mergedata.glade:455
+#: ../gramps/gui/glade/mergedata.glade:694
+#: ../gramps/gui/glade/mergeevent.glade:21
+#: ../gramps/gui/glade/mergefamily.glade:21
+#: ../gramps/gui/glade/mergemedia.glade:21
+#: ../gramps/gui/glade/mergenote.glade:21
+#: ../gramps/gui/glade/mergeperson.glade:21
+#: ../gramps/gui/glade/mergeplace.glade:21
+#: ../gramps/gui/glade/mergerepository.glade:21
+#: ../gramps/gui/glade/mergesource.glade:21
+#: ../gramps/gui/glade/reorder.glade:21 ../gramps/gui/glade/rule.glade:309
+#: ../gramps/gui/glade/rule.glade:734 ../gramps/gui/glade/styleeditor.glade:86
+#: ../gramps/gui/glade/styleeditor.glade:1770
+#: ../gramps/gui/logger/_errorview.py:187 ../gramps/gui/plug/_guioptions.py:83
+#: ../gramps/gui/plug/_guioptions.py:1761 ../gramps/gui/plug/_windows.py:863
+#: ../gramps/gui/plug/_windows.py:1426
+#: ../gramps/gui/plug/report/_fileentry.py:67
+#: ../gramps/gui/plug/report/_reportdialog.py:169 ../gramps/gui/utils.py:266
+#: ../gramps/gui/viewmanager.py:1946 ../gramps/gui/views/listview.py:1260
+#: ../gramps/gui/views/navigationview.py:356 ../gramps/gui/views/tags.py:726
+#: ../gramps/gui/widgets/progressdialog.py:440
+#: ../gramps/plugins/importer/importprogen.glade:28
+#: ../gramps/plugins/lib/maps/geography.py:1115
+#: ../gramps/plugins/lib/maps/geography.py:1537
+#: ../gramps/plugins/tool/changenames.glade:88
+#: ../gramps/plugins/tool/changetypes.glade:22
+#: ../gramps/plugins/tool/check.py:835 ../gramps/plugins/tool/eventcmp.py:409
+#: ../gramps/plugins/tool/finddupes.glade:28
+#: ../gramps/plugins/tool/mergecitations.glade:28
+#: ../gramps/plugins/tool/ownereditor.glade:21
+#: ../gramps/plugins/tool/patchnames.glade:37
+#: ../gramps/plugins/tool/populatesources.py:98
+#: ../gramps/plugins/tool/reorderids.glade:181
+#: ../gramps/plugins/tool/testcasegenerator.py:393
+msgid "_Cancel"
+msgstr "_Atšaukti"
+
+#: ../gramps/gui/dbman.py:122 ../gramps/gui/editors/edittaglist.py:123
+#: ../gramps/gui/glade/addmedia.glade:37
+#: ../gramps/gui/glade/baseselector.glade:40 ../gramps/gui/glade/book.glade:54
+#: ../gramps/gui/glade/book.glade:642 ../gramps/gui/glade/configure.glade:38
+#: ../gramps/gui/glade/dbman.glade:24 ../gramps/gui/glade/editaddress.glade:36
+#: ../gramps/gui/glade/editattribute.glade:36
+#: ../gramps/gui/glade/editchildref.glade:37
+#: ../gramps/gui/glade/editcitation.glade:57
+#: ../gramps/gui/glade/editdate.glade:83 ../gramps/gui/glade/editevent.glade:40
+#: ../gramps/gui/glade/editeventref.glade:52
+#: ../gramps/gui/glade/editfamily.glade:39
+#: ../gramps/gui/glade/editldsord.glade:54
+#: ../gramps/gui/glade/editlink.glade:37
+#: ../gramps/gui/glade/editlocation.glade:36
+#: ../gramps/gui/glade/editmedia.glade:37
+#: ../gramps/gui/glade/editmediaref.glade:59
+#: ../gramps/gui/glade/editname.glade:39 ../gramps/gui/glade/editnote.glade:36
+#: ../gramps/gui/glade/editperson.glade:63
+#: ../gramps/gui/glade/editpersonref.glade:36
+#: ../gramps/gui/glade/editplace.glade:36
+#: ../gramps/gui/glade/editplacename.glade:36
+#: ../gramps/gui/glade/editplaceref.glade:53
+#: ../gramps/gui/glade/editreporef.glade:40
+#: ../gramps/gui/glade/editrepository.glade:40
+#: ../gramps/gui/glade/editsource.glade:40 ../gramps/gui/glade/editurl.glade:36
+#: ../gramps/gui/glade/mergecitation.glade:36
+#: ../gramps/gui/glade/mergedata.glade:271
+#: ../gramps/gui/glade/mergedata.glade:471
+#: ../gramps/gui/glade/mergedata.glade:709
+#: ../gramps/gui/glade/mergeevent.glade:36
+#: ../gramps/gui/glade/mergefamily.glade:36
+#: ../gramps/gui/glade/mergemedia.glade:36
+#: ../gramps/gui/glade/mergenote.glade:36
+#: ../gramps/gui/glade/mergeperson.glade:36
+#: ../gramps/gui/glade/mergeplace.glade:36
+#: ../gramps/gui/glade/mergerepository.glade:36
+#: ../gramps/gui/glade/mergesource.glade:36
+#: ../gramps/gui/glade/reorder.glade:36 ../gramps/gui/glade/rule.glade:325
+#: ../gramps/gui/glade/rule.glade:750 ../gramps/gui/glade/styleeditor.glade:102
+#: ../gramps/gui/glade/styleeditor.glade:1786
+#: ../gramps/gui/plug/_guioptions.py:83 ../gramps/gui/plug/_windows.py:863
+#: ../gramps/gui/plug/report/_reportdialog.py:172 ../gramps/gui/utils.py:280
+#: ../gramps/gui/viewmanager.py:1801 ../gramps/gui/views/tags.py:727
+#: ../gramps/plugins/importer/importgedcom.glade:46
+#: ../gramps/plugins/tool/changetypes.glade:38
+#: ../gramps/plugins/tool/check.py:835
+#: ../gramps/plugins/tool/finddupes.glade:44
+#: ../gramps/plugins/tool/mergecitations.glade:44
+#: ../gramps/plugins/tool/ownereditor.glade:37
+#: ../gramps/plugins/tool/patchnames.py:151
+#: ../gramps/plugins/tool/populatesources.py:98
+#: ../gramps/plugins/tool/reorderids.glade:197
+#: ../gramps/plugins/tool/testcasegenerator.py:394
+msgid "_OK"
+msgstr "_Gerai"
+
+#: ../gramps/gui/editors/displaytabs/backreflist.py:60
+#: ../gramps/gui/editors/displaytabs/citationembedlist.py:87
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:91
+#: ../gramps/gui/editors/displaytabs/personrefembedlist.py:66
+#: ../gramps/gui/editors/displaytabs/placerefembedlist.py:59
+#: ../gramps/gui/editors/displaytabs/repoembedlist.py:66
+#: ../gramps/gui/editors/editfamily.py:137
+#: ../gramps/gui/editors/filtereditor.py:1091
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:113
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:120
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:111
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:132
+#: ../gramps/gui/filters/sidebar/_mediasidebarfilter.py:94
+#: ../gramps/gui/filters/sidebar/_notesidebarfilter.py:102
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:160
+#: ../gramps/gui/filters/sidebar/_placesidebarfilter.py:115
+#: ../gramps/gui/filters/sidebar/_reposidebarfilter.py:111
+#: ../gramps/gui/filters/sidebar/_sourcesidebarfilter.py:93
+#: ../gramps/gui/merge/mergeperson.py:193
+#: ../gramps/gui/plug/_guioptions.py:1190
+#: ../gramps/gui/plug/_guioptions.py:1373
+#: ../gramps/gui/selectors/selectcitation.py:73
+#: ../gramps/gui/selectors/selectevent.py:71
+#: ../gramps/gui/selectors/selectfamily.py:66
+#: ../gramps/gui/selectors/selectnote.py:71
+#: ../gramps/gui/selectors/selectobject.py:80
+#: ../gramps/gui/selectors/selectperson.py:106
+#: ../gramps/gui/selectors/selectplace.py:68
+#: ../gramps/gui/selectors/selectrepository.py:67
+#: ../gramps/gui/selectors/selectsource.py:69
+#: ../gramps/gui/views/bookmarks.py:298
+#: ../gramps/gui/views/navigationview.py:350
+#: ../gramps/plugins/gramplet/locations.py:91
+#: ../gramps/plugins/lib/libpersonview.py:100
+#: ../gramps/plugins/lib/libplaceview.py:86
+#: ../gramps/plugins/tool/eventcmp.py:259
+#: ../gramps/plugins/tool/notrelated.py:130
+#: ../gramps/plugins/tool/patchnames.py:456
+#: ../gramps/plugins/tool/removeunused.py:216
+#: ../gramps/plugins/tool/sortevents.py:61 ../gramps/plugins/tool/verify.py:812
+#: ../gramps/plugins/view/citationlistview.py:100
+#: ../gramps/plugins/view/citationtreeview.py:96
+#: ../gramps/plugins/view/eventview.py:81
+#: ../gramps/plugins/view/familyview.py:81
+#: ../gramps/plugins/view/mediaview.py:100
+#: ../gramps/plugins/view/noteview.py:83 ../gramps/plugins/view/relview.py:747
+#: ../gramps/plugins/view/repoview.py:86
+#: ../gramps/plugins/view/sourceview.py:84
+msgid "ID"
+msgstr "ID"
+
 #: ../gramps/gui/editors/displaytabs/surnametab.py:82
 #: ../gramps/plugins/lib/libgedcom.py:754
 msgid "Origin"
 msgstr "Kilmė"
+
+#: ../gramps/gui/merge/mergecitation.py:71
+#: ../gramps/plugins/tool/tools.gpr.py:490
+msgid "Merge Citations"
+msgstr "Apjungti citatas"
+
+#: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
+msgid "Warning"
+msgstr "Įspėjimas"
 
 #: ../gramps/gui/plug/report/_reportdialog.py:561
 #: ../gramps/plugins/export/exportxml.py:161
@@ -9517,6 +9778,15 @@ msgstr ""
 "Nėra aplanko %s\n"
 "\n"
 "Pasirinkite kitą aplanką arba sukurkite jį."
+
+#: ../gramps/gui/plug/report/_reportdialog.py:713
+#: ../gramps/gui/plug/tool.py:156 ../gramps/plugins/tool/relcalc.py:160
+msgid "Active person has not been set"
+msgstr "Nenustatytas aktyvus asmuo"
+
+#: ../gramps/gui/plug/tool.py:158 ../gramps/plugins/tool/relcalc.py:162
+msgid "You must select an active person for this tool to work properly."
+msgstr "Norint kad šis įrankis veiktų, reikia pasirinkti aktyvų asmenį."
 
 #: ../gramps/plugins/db/bsddb/bsddb.gpr.py:26
 msgid "BSDDB"
@@ -10523,6 +10793,24 @@ msgstr ""
 msgid "Your GEDCOM file is empty."
 msgstr "GEDCOM rinkmena tuščia."
 
+#: ../gramps/plugins/quickview/all_relations.py:83
+#: ../gramps/plugins/tool/relcalc.py:208
+#, python-format
+msgid "%(person)s and %(active_person)s are the same person."
+msgstr "%(person)s ir %(active_person)s yra tas pats asmuo."
+
+#: ../gramps/plugins/quickview/all_relations.py:94
+#: ../gramps/plugins/tool/relcalc.py:221
+#, python-format
+msgid "%(person)s is the %(relationship)s of %(active_person)s."
+msgstr "%(person)s yra %(active_person)s %(relationship)s ."
+
+#: ../gramps/plugins/quickview/lineage.py:168
+#: ../gramps/plugins/quickview/lineage.py:190
+#: ../gramps/plugins/tool/verify.py:1510
+msgid "Unknown gender"
+msgstr "Nežinoma lytis"
+
 #: ../gramps/plugins/rel/relplugins.gpr.py:34
 msgid "Catalan Relationship Calculator"
 msgstr "Kataloniškas ryšių skaičiuotuvas"
@@ -10651,3 +10939,1070 @@ msgstr "Nustato ryšį tarp asmenų"
 #: ../gramps/plugins/rel/relplugins.gpr.py:582
 msgid "Ukrainian Relationship Calculator"
 msgstr "Ukrainietiškas ryšių skaičiuotuvas"
+
+#: ../gramps/plugins/tool/check.py:138 ../gramps/plugins/tool/check.py:320
+msgid "Checking Database"
+msgstr "Tikrinama duombazė"
+
+#: ../gramps/plugins/tool/check.py:139
+msgid "Looking for cross table duplicates"
+msgstr "Kryžminės lentelės pasikartojimų paieška"
+
+#: ../gramps/plugins/tool/check.py:200
+msgid ""
+"Your Family Tree contains cross table duplicate handles.\n"
+" This is bad and can be fixed by making a backup of your\n"
+"Family Tree and importing that backup in an empty family\n"
+"tree. The rest of the checking is skipped, the Check and\n"
+"Repair tool should be run anew on this new Family Tree."
+msgstr ""
+"Jūsų giminės medį sudaro kryžminės lentelės pasikartojimai.\n"
+"Tai negerai ir gali būti pataisyta padarant jūsų giminės medžio\n"
+"atsarginę kopiją ir įkeliant tą atsarginę kopiją į tuščią giminės medį.\n"
+"Likusi tikrinimo dalis yra praleista. Tikrinimo ir tvarkymo\n"
+"įrankis turėtų būti paleistas iš naujo šiame naujame giminės medyje."
+
+#: ../gramps/plugins/tool/check.py:212
+msgid "Check Integrity"
+msgstr "Tikrinti vientisumą"
+
+#: ../gramps/plugins/tool/check.py:259
+#: ../gramps/plugins/tool/rebuildrefmap.py:78
+#: ../gramps/plugins/tool/rebuildrefmap.py:81
+msgid "Rebuilding reference maps..."
+msgstr "Perkuriami nuorodų žemėlapiai..."
+
+#: ../gramps/plugins/tool/check.py:324
+#, python-format
+msgid ""
+"Objects referenced by this note were referenced but missing so that is why "
+"they have been created when you ran Check and Repair on %s."
+msgstr ""
+"Objektai, susieti su šia pastaba, buvo nurodyti, bet dingo, todėl tai, kodėl "
+"jie buvo sukurti, kai jūs paleidote Tinkrinimą ir Tvarkymą per %s."
+
+#: ../gramps/plugins/tool/check.py:351
+msgid "Looking for invalid name format references"
+msgstr "Ieškoma blogų vardo formato nuorodų"
+
+#: ../gramps/plugins/tool/check.py:404
+msgid "Looking for duplicate spouses"
+msgstr "Ieškoma besidubliuojančių sutuoktinių įrašų"
+
+#: ../gramps/plugins/tool/check.py:427
+msgid "Looking for character encoding errors"
+msgstr "Ieškoma simbolių kodavimo klaidų"
+
+#: ../gramps/plugins/tool/check.py:474
+msgid "Looking for ctrl characters in notes"
+msgstr "Pastabose ieškoma ctrl simbolių"
+
+#: ../gramps/plugins/tool/check.py:503
+msgid "Looking for bad alternate place names"
+msgstr "Ieškoma netinkamų alternatyvių vietovių pavadinimų"
+
+#: ../gramps/plugins/tool/check.py:532
+msgid "Looking for broken family links"
+msgstr "Ieškoma sugadintų šeimos nuorodų"
+
+#: ../gramps/plugins/tool/check.py:754
+msgid "Looking for unused objects"
+msgstr "Ieškoma nenaudojamų objektų"
+
+#: ../gramps/plugins/tool/check.py:832
+msgid "Select file"
+msgstr "Pasirinkite rinkmeną"
+
+#: ../gramps/plugins/tool/check.py:871
+msgid "Media object could not be found"
+msgstr "Nurodyta garso/vaizdo rinkmena nerasta"
+
+#: ../gramps/plugins/tool/check.py:873
+#, python-format
+msgid ""
+"The file:\n"
+"%(file_name)s\n"
+"is referenced in the database, but no longer exists.\n"
+"The file may have been deleted or moved to a different location.\n"
+"You may choose to either remove the reference from the database,\n"
+"keep the reference to the missing file, or select a new file."
+msgstr ""
+"Rinkmena:\n"
+"%(file_name)s\n"
+"susieta duombazėje, bet jos nėra.\n"
+"Rinkmena tikriausiai ištrinta arba perkelta kitur.\n"
+"Galite pasirinkti pašalinti nuorodą iš duombazės,\n"
+"išsaugoti nuorodą į nesamą rinkmeną arba pasirinkti naują rinkmeną."
+
+#: ../gramps/plugins/tool/check.py:953
+msgid "Looking for empty people records"
+msgstr "Ieškoma tuščių asmenų įrašų"
+
+#: ../gramps/plugins/tool/check.py:962
+msgid "Looking for empty family records"
+msgstr "Ieškoma tuščių šeimų įrašų"
+
+#: ../gramps/plugins/tool/check.py:971
+msgid "Looking for empty event records"
+msgstr "Ieškoma tuščių įvykių įrašų"
+
+#: ../gramps/plugins/tool/check.py:980
+msgid "Looking for empty source records"
+msgstr "Ieškoma tuščių šaltinių įrašų"
+
+#: ../gramps/plugins/tool/check.py:989
+msgid "Looking for empty citation records"
+msgstr "Ieškoma tuščių citavimo įrašų"
+
+#: ../gramps/plugins/tool/check.py:998
+msgid "Looking for empty place records"
+msgstr "Ieškoma tuščių vietovių įrašų"
+
+#: ../gramps/plugins/tool/check.py:1007
+msgid "Looking for empty media records"
+msgstr "Ieškoma tuščių garso/vaizdo įrašų"
+
+#: ../gramps/plugins/tool/check.py:1016
+msgid "Looking for empty repository records"
+msgstr "Ieškoma tuščių saugyklų  įrašų"
+
+#: ../gramps/plugins/tool/check.py:1025
+msgid "Looking for empty note records"
+msgstr "Ieškoma tuščių pastabų įrašų"
+
+#: ../gramps/plugins/tool/check.py:1078
+msgid "Looking for empty families"
+msgstr "Ieškoma tuščių šeimų"
+
+#: ../gramps/plugins/tool/check.py:1115
+msgid "Looking for broken parent relationships"
+msgstr "Ieškoma nutrauktų ryšių tarp tėvų"
+
+#: ../gramps/plugins/tool/check.py:1156
+msgid "Looking for event problems"
+msgstr "Ieškoma  įvykių problemų"
+
+#: ../gramps/plugins/tool/check.py:1361 ../gramps/plugins/tool/check.py:1390
+#: ../gramps/plugins/tool/check.py:1418
+#, fuzzy
+msgid "Looking for backlink reference problems"
+msgstr "Ieškoma vietovių nuorodų problemų"
+
+#: ../gramps/plugins/tool/check.py:1453
+msgid "Looking for person reference problems"
+msgstr "Ieškoma asmenų nuorodų problemų"
+
+#: ../gramps/plugins/tool/check.py:1489
+msgid "Looking for family reference problems"
+msgstr "Ieškoma šeimos nuorodų problemų"
+
+#: ../gramps/plugins/tool/check.py:1520
+msgid "Looking for repository reference problems"
+msgstr "Ieškoma saugyklų nuorodų problemų"
+
+#: ../gramps/plugins/tool/check.py:1560
+msgid "Looking for place reference problems"
+msgstr "Ieškoma vietovių nuorodų problemų"
+
+#: ../gramps/plugins/tool/check.py:1692
+msgid "Looking for citation reference problems"
+msgstr "Ieškoma citavimo nuorodų problemų"
+
+#: ../gramps/plugins/tool/check.py:1812
+msgid "Looking for source reference problems"
+msgstr "Ieškoma šaltinių nuorodų problemų"
+
+#: ../gramps/plugins/tool/check.py:1859
+msgid "Looking for media object reference problems"
+msgstr "Ieškoma garso/vaizdo objektų nuorodų problemų"
+
+#: ../gramps/plugins/tool/check.py:1990
+msgid "Looking for note reference problems"
+msgstr "Ieškoma pastabų nuorodų problemų"
+
+#: ../gramps/plugins/tool/check.py:2123
+msgid "Updating checksums on media"
+msgstr "Atnaujinama garso/vaizdo kontrolinė suma"
+
+#: ../gramps/plugins/tool/check.py:2151
+msgid "Looking for tag reference problems"
+msgstr "Ieškoma gairių nuorodų problemų"
+
+#: ../gramps/plugins/tool/check.py:2295
+msgid "Looking for media source reference problems"
+msgstr "Ieškoma garso/vaizdo šaltinio nuorodų problemų"
+
+#: ../gramps/plugins/tool/check.py:2365
+msgid "Looking for Duplicated Gramps ID problems"
+msgstr "Ieškoma besidubliuojančių Gramps ID problemų"
+
+#: ../gramps/plugins/tool/check.py:2517
+#, fuzzy
+msgid "Checking for bad links in Notes"
+msgstr "Ieškoti priedų atnaujinimų"
+
+#: ../gramps/plugins/tool/check.py:2581
+msgid "Coalescing duplicate roles in events referenced by people"
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:2602
+msgid "Coalescing duplicate roles in events referenced by families"
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:2775
+msgid "No errors were found"
+msgstr "Klaidų nerasta"
+
+#: ../gramps/plugins/tool/check.py:2776
+msgid "The database has passed internal checks"
+msgstr "Vidinis duombazės patikrinimas baigtas"
+
+#: ../gramps/plugins/tool/check.py:2782
+msgid "No errors were found: the database has passed internal checks."
+msgstr "Vidinis duombazės patikrinimas baigtas. Klaidų nerasta."
+
+#: ../gramps/plugins/tool/check.py:2792
+#, python-brace-format
+msgid "{quantity} broken child/family link was fixed\n"
+msgid_plural "{quantity} broken child/family links were fixed\n"
+msgstr[0] "Sutvarkyta {quantity} sugadinta nuoroda į vaiką/šeimą\n"
+msgstr[1] "Sutvarkytos {quantity} sugadintos nuorodos į vaiką/šeimą\n"
+msgstr[2] "Sutvarkyta {quantity} sugadintų nuorodų į vaiką/šeimą\n"
+
+#: ../gramps/plugins/tool/check.py:2801
+msgid "Non existing child"
+msgstr "Neegzistuojantis vaikas"
+
+#: ../gramps/plugins/tool/check.py:2812
+#, python-format
+msgid "%(person)s was removed from the family of %(family)s\n"
+msgstr "%(person)s buvo ištrintas iš %(family)s šeimos\n"
+
+#: ../gramps/plugins/tool/check.py:2820
+#, python-brace-format
+msgid "{quantity} broken spouse/family link was fixed\n"
+msgid_plural "{quantity} broken spouse/family links were fixed\n"
+msgstr[0] "Sutvarkta {quantity} sugadinta nuoroda į sutuoktinį/šeimą\n"
+msgstr[1] "Sutvarkytos {quantity} sugadintos nuorodos į sutuoktinį/šeimą\n"
+msgstr[2] "Sutvarkyta {quantity} sugadintų nuorodų į sutuoktinį/šeimą\n"
+
+#: ../gramps/plugins/tool/check.py:2829 ../gramps/plugins/tool/check.py:2857
+msgid "Non existing person"
+msgstr "Neegzistuojantis asmuo"
+
+#: ../gramps/plugins/tool/check.py:2840 ../gramps/plugins/tool/check.py:2868
+#, python-format
+msgid "%(person)s was restored to the family of %(family)s\n"
+msgstr "%(person)s buvo atstatytas į %(family)s šeimą\n"
+
+#: ../gramps/plugins/tool/check.py:2848
+#, python-brace-format
+msgid "{quantity} duplicate spouse/family link was found\n"
+msgid_plural "{quantity} duplicate spouse/family links were found\n"
+msgstr[0] "Rasta {quantity} sudvejinta sutuoktinio/šeimos nuoroda\n"
+msgstr[1] "Rastos {quantity} sudvejintos sutuoktinio/šeimos nuorodos\n"
+msgstr[2] "Rasta {quantity} sudvejintų sutuoktinio/šeimos nuorodų\n"
+
+#: ../gramps/plugins/tool/check.py:2876
+#, python-brace-format
+msgid "{quantity} family with no parents or children found, removed.\n"
+msgid_plural ""
+"{quantity} families with no parents or children found, removed.\n"
+msgstr[0] "Pašalinta rasta {quantity} šeima be tėvų ar vaikų.\n"
+msgstr[1] "Pašalinta rasta {quantity} šeimos be tėvų ar vaikų.\n"
+msgstr[2] "Pašalinta rasta {quantity} šeimų be tėvų ar vaikų.\n"
+
+#: ../gramps/plugins/tool/check.py:2890
+#, python-brace-format
+msgid "{quantity} corrupted family relationship fixed\n"
+msgid_plural "{quantity} corrupted family relationships fixed\n"
+msgstr[0] "Sutaisyta {quantity} sugadintas šeimos ryšys\n"
+msgstr[1] "Sutaisyta {quantity} sugadinti šeimos ryšiai\n"
+msgstr[2] "Sutaisyta {quantity} sugadintų šeimos ryšių\n"
+
+#: ../gramps/plugins/tool/check.py:2900
+#, python-brace-format
+msgid "{quantity} place alternate name fixed\n"
+msgid_plural "{quantity} place alternate names fixed\n"
+msgstr[0] "Ištaisytas {quantity} vietos alternatyvusis pavadinimas\n"
+msgstr[1] "Ištaisytos {quantity} vietų alternatyvieji pavadinimai\n"
+msgstr[2] "Ištaisyta {quantity} vietų alternatyviųjų pavadinimų\n"
+
+#: ../gramps/plugins/tool/check.py:2910
+#, python-brace-format
+msgid "{quantity} person was referenced but not found\n"
+msgid_plural "{quantity} persons were referenced, but not found\n"
+msgstr[0] "{quantity} asmuo buvo nurodytas, bet nerastas\n"
+msgstr[1] "{quantity} asmenys buvo nurodyti, bet nerasti\n"
+msgstr[2] "{quantity} asmenų buvo nurodyta, bet nerasta\n"
+
+#: ../gramps/plugins/tool/check.py:2920
+#, python-brace-format
+msgid "{quantity} family was referenced but not found\n"
+msgid_plural "{quantity} families were referenced, but not found\n"
+msgstr[0] "{quantity} šeima buvo nurodyta, bet nerastas\n"
+msgstr[1] "{quantity} šeimos buvo nurodytos, bet nerastos\n"
+msgstr[2] "{quantity} šeimų buvo nurodyta, bet nerastos\n"
+
+#: ../gramps/plugins/tool/check.py:2930
+#, python-brace-format
+msgid "{quantity} date was corrected\n"
+msgid_plural "{quantity} dates were corrected\n"
+msgstr[0] "pataisyta {quantity} data\n"
+msgstr[1] "pataisytos {quantity} datos\n"
+msgstr[2] "pataisyta {quantity} datų\n"
+
+#: ../gramps/plugins/tool/check.py:2940
+#, python-brace-format
+msgid "{quantity} repository was referenced but not found\n"
+msgid_plural "{quantity} repositories were referenced, but not found\n"
+msgstr[0] "{quantity} talpykla buvo nurodyta, bet nerasta\n"
+msgstr[1] "{quantity} talpyklos buvo nurodytos, bet nerastos\n"
+msgstr[2] "{quantity} talpyklų buvo nurodyta, bet nerastos\n"
+
+#: ../gramps/plugins/tool/check.py:2950 ../gramps/plugins/tool/check.py:3050
+#, python-brace-format
+msgid "{quantity} media object was referenced but not found\n"
+msgid_plural "{quantity} media objects were referenced, but not found\n"
+msgstr[0] "Nukreipta į {quantity} garso/vaizdo objektą, bet jis nerastas\n"
+msgstr[1] "Nukreipta į {quantity} garso/vaizdo objektus, bet jie nerasti\n"
+msgstr[2] "Nukreipta į {quantity} garso/vaizdo objektų, bet jie nerasti\n"
+
+#: ../gramps/plugins/tool/check.py:2960
+#, fuzzy, python-brace-format
+#| msgid "Reference to {quantity} missing media object was kept\n"
+#| msgid_plural "References to {quantity} media objects were kept\n"
+msgid "Reference to {quantity} missing media object was kept\n"
+msgid_plural "References to {quantity} missing media objects were kept\n"
+msgstr[0] "Išsaugota {quantity} nuoroda į trūkstamą garso/vaizdo objektą\n"
+msgstr[1] "Išsaugotos {quantity} nuorodos į trūkstamus garso/vaizdo objektus\n"
+msgstr[2] "Išsaugota {quantity} nuorodų į trūkstamus garso/vaizdo objektus\n"
+
+#: ../gramps/plugins/tool/check.py:2970
+#, python-brace-format
+msgid "{quantity} missing media object was replaced\n"
+msgid_plural "{quantity} missing media objects were replaced\n"
+msgstr[0] "Pakeistas {quantity} trūkstamas garso/vaizdo objektas\n"
+msgstr[1] "Pakeisti {quantity} trūkstami garso/vaizdo objektai\n"
+msgstr[2] "Pakeista {quantity} trūkstamų garso/vaizdo objektų\n"
+
+#: ../gramps/plugins/tool/check.py:2980
+#, python-brace-format
+msgid "{quantity} missing media object was removed\n"
+msgid_plural "{quantity} missing media objects were removed\n"
+msgstr[0] "Ištrintas {quantity} trūkstamas garso/vaizdo objektas\n"
+msgstr[1] "Ištrinti {quantity} trūkstami garso/vaizdo objektai\n"
+msgstr[2] "Ištrinta {quantity} trūkstamų garso/vaizdo objektų\n"
+
+#: ../gramps/plugins/tool/check.py:2990
+#, python-brace-format
+msgid "{quantity} event was referenced but not found\n"
+msgid_plural "{quantity} events were referenced, but not found\n"
+msgstr[0] "{quantity} įvykis buvo nurodytas, bet nerastas\n"
+msgstr[1] "{quantity} įvykiai buvo nurodyti, bet nerasti\n"
+msgstr[2] "{quantity} įvykių buvo nurodyta, bet nerasta\n"
+
+#: ../gramps/plugins/tool/check.py:3000
+#, python-brace-format
+msgid "{quantity} invalid birth event name was fixed\n"
+msgid_plural "{quantity} invalid birth event names were fixed\n"
+msgstr[0] "Pataisytas {quantity} netinkamas gimimo įvykio pavadinimas\n"
+msgstr[1] "Pataisyti {quantity} netinkami gimimo įvykio pavadinimai\n"
+msgstr[2] "Pataisyta {quantity} netinkamų gimimo įvykio pavadinimų\n"
+
+#: ../gramps/plugins/tool/check.py:3010
+#, python-brace-format
+msgid "{quantity} invalid death event name was fixed\n"
+msgid_plural "{quantity} invalid death event names were fixed\n"
+msgstr[0] "Ištaisytas {quantity} netinkamas mirties įvykio pavadinimas\n"
+msgstr[1] "Ištaisyti {quantity} netinkami mirties įvykio pavadinimai\n"
+msgstr[2] "Ištaisyta {quantity} netinkamų mirties įvykio pavadinimų\n"
+
+#: ../gramps/plugins/tool/check.py:3020
+#, python-brace-format
+msgid "{quantity} place was referenced but not found\n"
+msgid_plural "{quantity} places were referenced, but not found\n"
+msgstr[0] "{quantity} vietovė buvo nurodyta, bet nerasta\n"
+msgstr[1] "{quantity} vietovės buvo nurodytos, bet nerastos\n"
+msgstr[2] "{quantity} vietovių buvo nurodyta, bet nerasta\n"
+
+#: ../gramps/plugins/tool/check.py:3030
+#, python-brace-format
+msgid "{quantity} citation was referenced but not found\n"
+msgid_plural "{quantity} citations were referenced, but not found\n"
+msgstr[0] "{quantity} citata nurodyta, bet nerasta\n"
+msgstr[1] "{quantity} citatos nurodytos, bet nerastos\n"
+msgstr[2] "{quantity} citatų nurodyta, bet nerasta\n"
+
+#: ../gramps/plugins/tool/check.py:3040
+#, python-brace-format
+msgid "{quantity} source was referenced but not found\n"
+msgid_plural "{quantity} sources were referenced, but not found\n"
+msgstr[0] "{quantity} šaltinis nurodytas, bet nerastas\n"
+msgstr[1] "{quantity} šaltiniai nurodyti, bet nerasti\n"
+msgstr[2] "{quantity} šaltinių nurodyta, bet nerasta\n"
+
+#: ../gramps/plugins/tool/check.py:3060
+#, python-brace-format
+msgid "{quantity} note object was referenced but not found\n"
+msgid_plural "{quantity} note objects were referenced, but not found\n"
+msgstr[0] "Susietas {quantity} pastabos objektas, bet jis nerastas\n"
+msgstr[1] "Susieti {quantity} pastabos objektai, bet jie nerasti\n"
+msgstr[2] "Susieta {quantity} pastabos objektų, bet jie nerasti\n"
+
+#: ../gramps/plugins/tool/check.py:3070 ../gramps/plugins/tool/check.py:3080
+#, python-brace-format
+msgid "{quantity} tag object was referenced but not found\n"
+msgid_plural "{quantity} tag objects were referenced, but not found\n"
+msgstr[0] "Susietas {quantity} gairės objektas, bet jis nerastas\n"
+msgstr[1] "Susieti {quantity} gairių objektai, bet jie nerasti\n"
+msgstr[2] "Susieta {quantity} gairių objektų, bet jie nerasti\n"
+
+#: ../gramps/plugins/tool/check.py:3090
+#, python-brace-format
+msgid "{quantity} invalid name format reference was removed\n"
+msgid_plural "{quantity} invalid name format references were removed\n"
+msgstr[0] "Pašalinta {quantity} netinkamo vardo formato nuoroda\n"
+msgstr[1] "Pašalintos {quantity} netinkamo vardo formato nuorodos\n"
+msgstr[2] "Pašalinta {quantity} netinkamo vardo formato nuorodų\n"
+
+#: ../gramps/plugins/tool/check.py:3100
+#, python-brace-format
+msgid "{quantity} invalid source citation was fixed\n"
+msgid_plural "{quantity} invalid source citations were fixed\n"
+msgstr[0] "Pataisytas {quantity} netinkamas šaltinio citavimas\n"
+msgstr[1] "Pataisyti {quantity} netinkami šaltinio citavimai\n"
+msgstr[2] "Pataisyta {quantity} netinkamų šaltinio citavimų\n"
+
+#: ../gramps/plugins/tool/check.py:3110
+#, python-brace-format
+msgid "{quantity} Duplicated Gramps ID fixed\n"
+msgid_plural "{quantity} Duplicated Gramps IDs fixed\n"
+msgstr[0] "Pataisytas {quantity} pasikartojantis Gramps ID\n"
+msgstr[1] "Pataisyti {quantity} pasikartojantys Gramps ID\n"
+msgstr[2] "Pataisyta {quantity} pasikartojančių Gramps ID\n"
+
+#: ../gramps/plugins/tool/check.py:3119
+#, python-format
+msgid ""
+"%(empty_obj)d empty objects removed:\n"
+"   %(person)d person objects\n"
+"   %(family)d family objects\n"
+"   %(event)d event objects\n"
+"   %(source)d source objects\n"
+"   %(media)d media objects\n"
+"   %(place)d place objects\n"
+"   %(repo)d repository objects\n"
+"   %(note)d note objects\n"
+msgstr ""
+"Pašalina %(empty_obj)d  tuščių objektų:\n"
+"   %(person)d asmenų objektų\n"
+"   %(family)d šeimų objektų\n"
+"   %(event)d įvykių objektų\n"
+"   %(source)d šaltinių objektų\n"
+"   %(media)d garso/vaizdo objektų\n"
+"   %(place)d vietovių objektų\n"
+"   %(repo)d saugyklų objektų\n"
+"   %(note)d pastabų objektų\n"
+
+#: ../gramps/plugins/tool/check.py:3144
+#, python-format
+msgid "%d bad backlinks were fixed;\n"
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:3145
+#: ../gramps/plugins/tool/rebuildrefmap.py:90
+#: ../gramps/plugins/tool/rebuildrefmap.py:94
+msgid "All reference maps have been rebuilt."
+msgstr "Visi nuorodų žemėlapiai buvo perkurti."
+
+#: ../gramps/plugins/tool/check.py:3150
+#, python-format
+msgid "%d bad Note Links were fixed;\n"
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:3155
+#, python-format
+msgid ""
+"%(names)d duplicate event role names coalesced. %(refs)d references updated\n"
+msgstr ""
+
+#: ../gramps/plugins/tool/check.py:3191
+msgid "Integrity Check Results"
+msgstr "Vientisumo tikrinimo rezultatai"
+
+#: ../gramps/plugins/tool/check.py:3198
+msgid "Check and Repair"
+msgstr "Tikrinti ir taisyti duombazę"
+
+#: ../gramps/plugins/tool/eventnames.py:85
+#: ../gramps/plugins/tool/tools.gpr.py:147
+msgid "Extract Event Description"
+msgstr "Tikslus įvykio aprašymas"
+
+#: ../gramps/plugins/tool/finddupes.py:66
+msgctxt "manual"
+msgid "Find_Possible_Duplicate_People"
+msgstr "Surasti_Galimai_Besikartojančius_Asmenis"
+
+#: ../gramps/plugins/tool/finddupes.py:126
+#: ../gramps/plugins/tool/tools.gpr.py:171
+msgid "Find Possible Duplicate People"
+msgstr "Surasti galimai besikartojančius asmenis"
+
+#: ../gramps/plugins/tool/finddupes.py:146
+msgid "Find Duplicates tool"
+msgstr "Surasti pasikartojančius įrašus"
+
+#: ../gramps/plugins/tool/finddupes.py:146
+#: ../gramps/plugins/tool/mergecitations.py:169
+#: ../gramps/plugins/tool/verify.py:479
+msgid "Tool settings"
+msgstr "Įrankių nustatymai"
+
+#: ../gramps/plugins/tool/finddupes.py:180
+msgid "No matches found"
+msgstr "Atitikmenų nerasta"
+
+#: ../gramps/plugins/tool/finddupes.py:181
+msgid "No potential duplicate people were found"
+msgstr "Galimų pasikartojančių žmonių įrašų nerasta"
+
+#: ../gramps/plugins/tool/finddupes.py:199
+msgid "Find Duplicates"
+msgstr "Surasti pasikartojančius įrašus"
+
+#: ../gramps/plugins/tool/finddupes.py:199
+msgid "Looking for duplicate people"
+msgstr "Ieškoma sudubliuotų asmenų įrašų"
+
+#: ../gramps/plugins/tool/finddupes.py:209
+msgid "Pass 1: Building preliminary lists"
+msgstr "Pirmas žingsnis: kuriamas išankstinis sąrašas"
+
+#: ../gramps/plugins/tool/finddupes.py:226
+msgid "Pass 2: Calculating potential matches"
+msgstr "Antras žingsnis: skaičiuojami galimi sutapimai"
+
+#: ../gramps/plugins/tool/finddupes.py:557
+msgid "Potential Merges"
+msgstr "Galimi suliejimai"
+
+#: ../gramps/plugins/tool/finddupes.py:576
+msgid "Rating"
+msgstr "Vertinimas"
+
+#: ../gramps/plugins/tool/finddupes.py:577
+msgid "First Person"
+msgstr "Pirmas asmuo"
+
+#: ../gramps/plugins/tool/finddupes.py:578
+msgid "Second Person"
+msgstr "Antras asmuo"
+
+#: ../gramps/plugins/tool/finddupes.py:587
+msgid "Merge candidates"
+msgstr "Suliejimo kandidatai"
+
+#: ../gramps/plugins/tool/finddupes.py:587
+msgid "Merge persons"
+msgstr "Apjungti asmenis"
+
+#: ../gramps/plugins/tool/findloop.py:74
+#: ../gramps/plugins/tool/tools.gpr.py:517
+msgid "Find database loop"
+msgstr "Rasti duombazės ciklą"
+
+#: ../gramps/plugins/tool/mediamanager.py:91
+#: ../gramps/plugins/tool/mediamanager.py:121
+#: ../gramps/plugins/tool/tools.gpr.py:198
+msgid "Media Manager"
+msgstr "Garso/vaizdo tvarkymas"
+
+#: ../gramps/plugins/tool/mergecitations.py:76
+msgid "Match on Page/Volume, Date and Confidence"
+msgstr "Palyginti puslapius/tomus, datas ir slaptumą"
+
+#: ../gramps/plugins/tool/mergecitations.py:77
+msgid "Ignore Date"
+msgstr "Nepaisyti datos"
+
+#: ../gramps/plugins/tool/mergecitations.py:78
+msgid "Ignore Confidence"
+msgstr "Nepaisyti patikimumo"
+
+#: ../gramps/plugins/tool/mergecitations.py:79
+msgid "Ignore Date and Confidence"
+msgstr "Nepaisyti datos ir patikimumo"
+
+#: ../gramps/plugins/tool/mergecitations.py:83
+msgctxt "manual"
+msgid "Merge_citations"
+msgstr "Apjungti_citatas"
+
+#: ../gramps/plugins/tool/mergecitations.py:135
+msgid ""
+"Notes, media objects and data-items of matching citations will be combined."
+msgstr ""
+"Pastabos, garso/vaizdo rinkmenos ir duomenų masyvai atitinkantys citatas bus "
+"sujungti."
+
+#: ../gramps/plugins/tool/mergecitations.py:169
+msgid "Merge citations tool"
+msgstr "Citatų apjungimo įrankis"
+
+#: ../gramps/plugins/tool/mergecitations.py:190
+msgid "Checking Sources"
+msgstr "Tikrinami šaltiniai"
+
+#: ../gramps/plugins/tool/mergecitations.py:192
+msgid "Looking for citation fields"
+msgstr "Ieškoma citavimo laukų"
+
+#: ../gramps/plugins/tool/mergecitations.py:245
+msgid "Number of merges done"
+msgstr "Atliktų apjungimų kiekis"
+
+#: ../gramps/plugins/tool/mergecitations.py:248
+#, python-brace-format
+msgid "{number_of} citation merged"
+msgid_plural "{number_of} citations merged"
+msgstr[0] "apjungta {number_of} citata"
+msgstr[1] "apjungtos {number_of} citatos"
+msgstr[2] "apjungta {number_of} citatų"
+
+#: ../gramps/plugins/tool/rebuildrefmap.py:89
+msgid "Reference maps rebuilt"
+msgstr "Nuorodų žemėlapių perkūrimas"
+
+#: ../gramps/plugins/tool/relcalc.py:67 ../gramps/plugins/tool/tools.gpr.py:370
+msgid "Relationship Calculator"
+msgstr "Ryšių skaičiuotuvas"
+
+#: ../gramps/plugins/tool/relcalc.py:109
+#, python-format
+msgid "Relationship calculator: %(person_name)s"
+msgstr "Ryšių skaičiuoklė: %(person_name)s"
+
+#: ../gramps/plugins/tool/relcalc.py:117
+#, python-format
+msgid "Relationship to %(person_name)s"
+msgstr "Ryšys su %(person_name)s"
+
+#: ../gramps/plugins/tool/relcalc.py:181
+msgid "Relationship Calculator tool"
+msgstr "Ryšių skaičiuotuvas"
+
+#: ../gramps/plugins/tool/relcalc.py:214
+#, python-format
+msgid "%(person)s and %(active_person)s are not related."
+msgstr "%(person)s ir %(active_person)s nėra susiję."
+
+#: ../gramps/plugins/tool/relcalc.py:233
+#, python-format
+msgid "Their common ancestor is %s."
+msgstr "Jų bendras protėvis yra %s."
+
+#: ../gramps/plugins/tool/relcalc.py:240
+#, python-format
+msgid "Their common ancestors are %(ancestor1)s and %(ancestor2)s."
+msgstr "Jų bendri protėviai yra %(ancestor1)s ir %(ancestor2)s."
+
+#: ../gramps/plugins/tool/relcalc.py:244
+msgid "Their common ancestors are: "
+msgstr "Jų bendri protėviai yra: "
+
+#: ../gramps/plugins/tool/removespaces.py:90
+#: ../gramps/plugins/tool/tools.gpr.py:542
+msgid "Clean input data"
+msgstr "Tvarkyti įvestus duomenis"
+
+#: ../gramps/plugins/tool/removeunused.py:71
+msgid "Unused Objects"
+msgstr "Nenaudojami objektai"
+
+#: ../gramps/plugins/tool/removeunused.py:204
+#: ../gramps/plugins/tool/verify.py:790
+msgid "Mark"
+msgstr "Pažymėti"
+
+#: ../gramps/plugins/tool/removeunused.py:328
+msgid "Remove unused objects"
+msgstr "Pašalinti nenaudojamus objektus"
+
+#: ../gramps/plugins/tool/reorderids.py:248
+#: ../gramps/plugins/tool/reorderids.py:476
+#: ../gramps/plugins/tool/reorderids.py:587
+#: ../gramps/plugins/tool/reorderids.py:691
+#: ../gramps/plugins/tool/reorderids.py:697
+#: ../gramps/plugins/tool/tools.gpr.py:418
+msgid "Reorder Gramps IDs"
+msgstr "Pertvarkyti Gramps ID"
+
+#: ../gramps/plugins/tool/tools.gpr.py:40
+msgid "Fix Capitalization of Family Names"
+msgstr "Pavardėse sutvarkyti raidžių dydžius"
+
+#: ../gramps/plugins/tool/tools.gpr.py:42
+msgid ""
+"Searches the entire database and attempts to fix capitalization of the names."
+msgstr ""
+"Peržiūrima visa duombazė ir bandoma sutvarkyti varduose didžiąsias/mažąsias "
+"raides."
+
+#: ../gramps/plugins/tool/tools.gpr.py:67
+msgid "Rename Event Types"
+msgstr "Pervadinti įvykių rūšis"
+
+#: ../gramps/plugins/tool/tools.gpr.py:69
+msgid "Allows all the events of a certain name to be renamed to a new name."
+msgstr "Visi tam tikro vardo įvykiai bus pakeisti į naują vardą."
+
+#: ../gramps/plugins/tool/tools.gpr.py:93
+msgid "Check and Repair Database"
+msgstr "Tikrinti ir taisyti duombazę"
+
+#: ../gramps/plugins/tool/tools.gpr.py:95
+msgid ""
+"Checks the database for integrity problems, fixing the problems that it can"
+msgstr "Tikrina duombazės vientisumą, ir taiso problemas, kurias gali"
+
+#: ../gramps/plugins/tool/tools.gpr.py:119
+msgid "Compare Individual Events"
+msgstr "Palyginti asmeninius įvykius"
+
+#: ../gramps/plugins/tool/tools.gpr.py:121
+msgid ""
+"Aids in the analysis of data by allowing the development of custom filters "
+"that can be applied to the database to find similar events"
+msgstr ""
+"Analizuojant duomenis galima kurti savo filtrus, kurie gali padėti surasti "
+"panašius įvykius"
+
+#: ../gramps/plugins/tool/tools.gpr.py:148
+msgid "Extracts event descriptions from the event data"
+msgstr "Iš įvykių duomenų ištraukia įvykių antraštės informaciją"
+
+#: ../gramps/plugins/tool/tools.gpr.py:173
+msgid ""
+"Searches the entire database, looking for individual entries that may "
+"represent the same person."
+msgstr ""
+"Paieška visoje duombazėje, ieškant įrašų, kurie gali būti apie tą patį "
+"asmenį."
+
+#: ../gramps/plugins/tool/tools.gpr.py:199
+msgid "Manages batch operations on media files"
+msgstr "Tvarko garso/vaizdo rinkmenų nuorodų paketines operacijas"
+
+#: ../gramps/plugins/tool/tools.gpr.py:222
+msgid "Not Related"
+msgstr "Nesusiję"
+
+#: ../gramps/plugins/tool/tools.gpr.py:224
+msgid "Find people who are not in any way related to the selected person"
+msgstr "Suranda žmones, kurie nėra niekaip susiję su pažymėtu asmeniu"
+
+#: ../gramps/plugins/tool/tools.gpr.py:248
+msgid "Edit Database Owner Information"
+msgstr "Taisyti duombazės savininko informaciją"
+
+#: ../gramps/plugins/tool/tools.gpr.py:249
+msgid "Allow editing database owner information."
+msgstr "Leidžia taisyti duombazės savininko informaciją."
+
+#: ../gramps/plugins/tool/tools.gpr.py:272
+msgid "Extract Information from Names"
+msgstr "Ištraukos informacija nuo vardų"
+
+#: ../gramps/plugins/tool/tools.gpr.py:274
+msgid ""
+"Extract titles, prefixes and compound surnames from given name or family "
+"name."
+msgstr ""
+"Ištraukos antraštė, priešdėliai ir sudėtinės pavardės nuo vardo ar pavardės."
+
+#: ../gramps/plugins/tool/tools.gpr.py:298
+msgid "Rebuild Secondary Indexes"
+msgstr "Antrinių indeksų perkūrimas"
+
+#: ../gramps/plugins/tool/tools.gpr.py:299
+msgid "Rebuilds secondary indexes"
+msgstr "Perkuria antrinius indeksus"
+
+#: ../gramps/plugins/tool/tools.gpr.py:322
+msgid "Rebuild Reference Maps"
+msgstr "Perkurti nuorodų žemėlapius"
+
+#: ../gramps/plugins/tool/tools.gpr.py:323
+msgid "Rebuilds reference maps"
+msgstr "Perkuria nuorodų žemėlapius"
+
+#: ../gramps/plugins/tool/tools.gpr.py:346
+msgid "Rebuild Gender Statistics"
+msgstr "Atnaujina lyčių statistiką"
+
+#: ../gramps/plugins/tool/tools.gpr.py:347
+msgid "Rebuilds gender statistics for name gender guessing..."
+msgstr "Atstato lyčių statistiką, spėjančią vardo lytį..."
+
+#: ../gramps/plugins/tool/tools.gpr.py:371
+msgid "Calculates the relationship between two people"
+msgstr "Nustato ryšį tarp dviejų asmenų"
+
+#: ../gramps/plugins/tool/tools.gpr.py:394
+msgid "Remove Unused Objects"
+msgstr "Ištrinti nenaudojamus objektus"
+
+#: ../gramps/plugins/tool/tools.gpr.py:395
+msgid "Removes unused objects from the database"
+msgstr "Pašalina iš duombazės nenaudojamus objektus"
+
+#: ../gramps/plugins/tool/tools.gpr.py:419
+msgid "Reorders the Gramps IDs according to Gramps' default rules."
+msgstr "Perrikiuoti Gramps ID pagal Gramps numatytąsias taisykles."
+
+#: ../gramps/plugins/tool/tools.gpr.py:442
+#: ../gramps/plugins/tool/tools.gpr.py:443
+msgid "Sort events"
+msgstr "Rūšiuoja įvykius"
+
+#: ../gramps/plugins/tool/tools.gpr.py:466
+msgid "Verify the Data"
+msgstr "Patikrinti duomenis"
+
+#: ../gramps/plugins/tool/tools.gpr.py:467
+msgid "Verifies the data against user-defined tests"
+msgstr "Tikrina duomenis naudojant vartotojo apibrėžtus testus"
+
+#: ../gramps/plugins/tool/tools.gpr.py:492
+msgid ""
+"Searches the entire database, looking for citations that have the same "
+"Volume/Page, Date and Confidence."
+msgstr ""
+"Paieška visoje duombazėje, ieškant citatų, turinčių tą patį tomą/puslapį, "
+"datą ir patikimumą."
+
+#: ../gramps/plugins/tool/tools.gpr.py:518
+msgid "Searches the entire database, looking for a possible loop."
+msgstr "Paieška visoje duombazėje, ieškant įrašų, ieškant galimų ciklų."
+
+#: ../gramps/plugins/tool/tools.gpr.py:544
+#, fuzzy
+msgid ""
+"Searches the entire database, looking for trailing or leading spaces for "
+"places and people. Search comma in coordinates fields in places."
+msgstr ""
+"Paieška visoje duombazėje, ieškant citatų, turinčių tą patį tomą/puslapį, "
+"datą ir patikimumą."
+
+#: ../gramps/plugins/tool/verify.glade:1030
+#: ../gramps/plugins/tool/verify.py:944
+msgid "_Hide marked"
+msgstr "_Paslėpti pasirinktus"
+
+#: ../gramps/plugins/tool/verify.py:92
+msgctxt "manual"
+msgid "Verify_the_Data"
+msgstr "Patikrinti duomenis"
+
+#: ../gramps/plugins/tool/verify.py:418
+msgid "Data Verify tool"
+msgstr "Duomenų tikrinimo įrankis"
+
+#: ../gramps/plugins/tool/verify.py:442
+#, python-format
+msgid "%(severity)s: %(msg)s, %(type)s: %(gid)s, %(name)s"
+msgstr "%(severity)s: %(msg)s, %(type)s: %(gid)s, %(name)s"
+
+#: ../gramps/plugins/tool/verify.py:728
+msgid "Data Verification Results"
+msgstr "Duomenų patikrinimo rezultatai"
+
+#: ../gramps/plugins/tool/verify.py:941
+msgid "_Show all"
+msgstr "_Rodyti visus"
+
+#: ../gramps/plugins/tool/verify.py:1374
+msgid "Baptism before birth"
+msgstr "Krikštas prieš gimimą"
+
+#: ../gramps/plugins/tool/verify.py:1393
+msgid "Death before baptism"
+msgstr "Mirtis prieš krikštą"
+
+#: ../gramps/plugins/tool/verify.py:1412
+msgid "Burial before birth"
+msgstr "Laidotuvės prieš gimimą"
+
+#: ../gramps/plugins/tool/verify.py:1431
+msgid "Burial before death"
+msgstr "Laidotuvės prieš mirtį"
+
+#: ../gramps/plugins/tool/verify.py:1450
+msgid "Death before birth"
+msgstr "Mirtis prieš gimimą"
+
+#: ../gramps/plugins/tool/verify.py:1469
+msgid "Burial before baptism"
+msgstr "Laidotuvės prieš krikštą"
+
+#: ../gramps/plugins/tool/verify.py:1495
+msgid "Old age at death"
+msgstr "Mirė senyvas"
+
+#: ../gramps/plugins/tool/verify.py:1526
+msgid "Multiple parents"
+msgstr "Keletas tėvų"
+
+#: ../gramps/plugins/tool/verify.py:1551
+msgid "Married often"
+msgstr "Dažna santuoka"
+
+#: ../gramps/plugins/tool/verify.py:1578
+msgid "Old and unmarried"
+msgstr "Senyvas/a ir nevedęs/netekėjusi"
+
+#: ../gramps/plugins/tool/verify.py:1611
+msgid "Too many children"
+msgstr "Per daug vaikų"
+
+#: ../gramps/plugins/tool/verify.py:1630
+msgid "Same sex marriage"
+msgstr "Tos pačios lyties santuoka"
+
+#: ../gramps/plugins/tool/verify.py:1646
+msgid "Female husband"
+msgstr "Moteris vyras"
+
+#: ../gramps/plugins/tool/verify.py:1662
+msgid "Male wife"
+msgstr "Vyras žmona"
+
+#: ../gramps/plugins/tool/verify.py:1696
+msgid "Husband and wife with the same surname"
+msgstr "Vyras ir žmona su ta pačia pavarde"
+
+#: ../gramps/plugins/tool/verify.py:1728
+msgid "Large age difference between spouses"
+msgstr "Didelis amžiaus skirtumas tarp sutuoktinių"
+
+#: ../gramps/plugins/tool/verify.py:1769
+msgid "Marriage before birth"
+msgstr "Santuoka prieš gimimą"
+
+#: ../gramps/plugins/tool/verify.py:1810
+msgid "Marriage after death"
+msgstr "Santuoka po mirties"
+
+#: ../gramps/plugins/tool/verify.py:1861
+msgid "Early marriage"
+msgstr "Ankstyva santuoka"
+
+#: ../gramps/plugins/tool/verify.py:1907
+msgid "Late marriage"
+msgstr "Vėlyva santuoka"
+
+#: ../gramps/plugins/tool/verify.py:1959
+msgid "Old father"
+msgstr "Senyvas tėvas"
+
+#: ../gramps/plugins/tool/verify.py:1963
+msgid "Old mother"
+msgstr "Senyva motina"
+
+#: ../gramps/plugins/tool/verify.py:2015
+msgid "Young father"
+msgstr "Jaunas tėvas"
+
+#: ../gramps/plugins/tool/verify.py:2019
+msgid "Young mother"
+msgstr "Jauna motina"
+
+#: ../gramps/plugins/tool/verify.py:2069
+msgid "Unborn father"
+msgstr "Negimęs tėvas"
+
+#: ../gramps/plugins/tool/verify.py:2073
+msgid "Unborn mother"
+msgstr "Negimusi motina"
+
+#: ../gramps/plugins/tool/verify.py:2131
+msgid "Dead father"
+msgstr "Miręs tėvas"
+
+#: ../gramps/plugins/tool/verify.py:2135
+msgid "Dead mother"
+msgstr "Mirusi motina"
+
+#: ../gramps/plugins/tool/verify.py:2165
+msgid "Large year span for all children"
+msgstr "Didelis metų tarpsnis tarp visų vaikų"
+
+#: ../gramps/plugins/tool/verify.py:2196
+msgid "Large age differences between children"
+msgstr "Didelis amžiaus skirtumas tarp vaikų"
+
+#: ../gramps/plugins/tool/verify.py:2215
+msgid "Disconnected individual"
+msgstr "Nesusijęs asmuo"
+
+#: ../gramps/plugins/tool/verify.py:2238
+msgid "Invalid birth date"
+msgstr "Netinkama gimimo data"
+
+#: ../gramps/plugins/tool/verify.py:2261
+msgid "Invalid death date"
+msgstr "Netinkama mirties data"
+
+#: ../gramps/plugins/tool/verify.py:2284
+msgid "Marriage date but not married"
+msgstr "Santuokos data, bet nevedęs/netekėjusi"
+
+#: ../gramps/plugins/tool/verify.py:2315
+msgid "Old age but no death"
+msgstr "Senas, bet gyvas"
+
+#: ../gramps/plugins/tool/verify.py:2334
+msgid "Birth date equals death date"
+msgstr "Gimimo data sutampa mirties data"
+
+#: ../gramps/plugins/tool/verify.py:2355
+msgid "Birth date equals marriage date"
+msgstr "Gimimo data sutampa su santuokos data"
+
+#: ../gramps/plugins/tool/verify.py:2376
+msgid "Death date equals marriage date"
+msgstr "Mirties data sutampa su santuokos data"
+
+#: ../gramps/plugins/tool/verify.py:2437
+msgid "Baptism too late according to family tradition"
+msgstr "Krikštas per vėlai pagal šeimos tradiciją"
+
+#: ../gramps/plugins/tool/verify.py:2462
+msgid "Burial too late"
+msgstr "Palaidojimas per vėlyvas"
+
+#: ../gramps/plugins/tool/verify.py:2499
+msgid "Children are not in chronological order"
+msgstr "Vaikai nėra išdėstyti chronologine tvarka"
+
+#: ../gramps/plugins/tool/verify.py:2563
+msgid "Families are not in chronological order"
+msgstr "Šeimos nėra išdėstytos chronologine tvarka"
+
+#: ../gramps/plugins/tool/verify.py:2576
+msgid "Family has events with role Unknown"
+msgstr "Šeimoje yra įvykių, kurių vaidmuo yra Nežinomas"
+
+#: ../gramps/plugins/tool/verify.py:2589
+msgid "Person has events with role Unknown"
+msgstr "Asmuo turi įvykių, kurių vaidmuo yra Nežinomas"
+
+#: ../gramps/plugins/tool/verify.py:2602
+msgid "Family events are not in chronological order"
+msgstr "Šeimos įvykiai nėra išdėstyti chronologine tvarka"
+
+#: ../gramps/plugins/tool/verify.py:2615
+msgid "Person events are not in chronological order"
+msgstr "Asmens įvykiai nėra išdėstyti chronologine tvarka"

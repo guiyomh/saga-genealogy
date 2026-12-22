@@ -2,7 +2,7 @@
 //!
 //! `DbGeneric`, the database every Gramps backend shares, over a [`Storage`]: in memory ([`MemoryStorage`]) or in a `.saga` file (`crate::sqlite::SqliteStorage`), the part `gramps/plugins/db/dbapi/dbapi.py` plays in Gramps. Objects are stored as their JSON state, as Gramps 6 stores them, and every read builds a new object from it: changing an object changes the database only through `commit_*`, as in Gramps. The orders of reads are those SQLite gives for Gramps' queries; `crate::storage` lists them.
 //!
-//! Ported so far (`port/notes.md`, M3 and M5): add, commit, get, has, remove, iterate, ID templates, metadata and what `load` and `close` read and write there, bookmarks, researcher, name groups, tags by name, transactions with rollback, the reference map and its records in transactions, undo and redo (`crate::undoredo`), the object signals, the surname list, gender statistics, the sets of custom types. Not yet: sorted handle lists (M6), `rebuild_secondary`, `reindex_reference_map` and the place tree iteration, which wait for the tools that call them.
+//! Ported so far (`port/notes.md`, M3 and M5): add, commit, get, has, remove, iterate, ID templates, metadata and what `load` and `close` read and write there, bookmarks, researcher, name groups, tags by name, transactions with rollback, the reference map and its records in transactions, undo and redo (`crate::undoredo`), the object signals, the surname list, gender statistics, the sets of custom types. `rebuild_secondary`, `reindex_reference_map` and `request_rebuild` (M6, for the rebuild tools). Not yet: sorted handle lists (M6) and the place tree iteration.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -1025,6 +1025,102 @@ impl DbGeneric {
         }
     }
 
+    // ---- rebuilds -------------------------------------------------------
+
+    /// `reindex_reference_map` of `DBAPI`: empty the reference table, then insert the references of every object, table by table, in one storage transaction. Gramps inserts an object's references from a Python `set`, in an order that changes from run to run; here they are in the order `get_referenced_handles_recursively` gives them, without repeats (`port/notes.md`, M6). The progress callback is not taken.
+    pub fn reindex_reference_map(&mut self) -> Result<(), DbError> {
+        fn table<T: DbObject>(db: &mut DbGeneric) -> Result<(), DbError> {
+            let objects: Vec<T> = db.iter_objects::<T>().collect::<Result<_, _>>()?;
+            let class = T::KEY.class_name();
+            for obj in objects {
+                let handle = obj.handle().cloned().unwrap_or_default();
+                let mut references: Vec<(String, Handle)> = Vec::new();
+                for reference in obj.get_referenced_handles_recursively() {
+                    if !references.contains(&reference) {
+                        references.push(reference);
+                    }
+                }
+                for (ref_class, ref_handle) in references {
+                    db.storage.insert_reference(&(
+                        handle.clone(),
+                        class.to_owned(),
+                        ref_handle,
+                        ref_class,
+                    ));
+                }
+            }
+            Ok(())
+        }
+        self.txn_begin();
+        self.storage.clear_references();
+        let result = (|| {
+            table::<Person>(self)?;
+            table::<Family>(self)?;
+            table::<Event>(self)?;
+            table::<Place>(self)?;
+            table::<Source>(self)?;
+            table::<Citation>(self)?;
+            table::<Media>(self)?;
+            table::<Repository>(self)?;
+            table::<Note>(self)?;
+            table::<Tag>(self)
+        })();
+        if let Err(err) = result {
+            if !self.in_transaction {
+                self.storage.rollback();
+            }
+            return Err(err);
+        }
+        self.txn_commit()
+    }
+
+    /// `rebuild_secondary` of `DBAPI`: store every object again, so that its secondary columns (Gramps ID, names, the enclosing place…) are computed anew, then read the gender statistics back from storage. Nothing for a read-only database. The progress callback is not taken.
+    pub fn rebuild_secondary(&mut self) -> Result<(), DbError> {
+        if self.readonly {
+            return Ok(());
+        }
+        self.txn_begin();
+        for key in [
+            ObjKey::Person,
+            ObjKey::Family,
+            ObjKey::Event,
+            ObjKey::Place,
+            ObjKey::Repository,
+            ObjKey::Source,
+            ObjKey::Citation,
+            ObjKey::Media,
+            ObjKey::Note,
+            ObjKey::Tag,
+        ] {
+            for handle in self.storage.get_handles(key) {
+                if let Some(data) = self.storage.get_raw_data(key, &handle) {
+                    self.storage.put(key, &handle, &data);
+                }
+            }
+        }
+        self.txn_commit()?;
+        self.gender_stats = GenderStats::new(Some(self.storage.get_gender_stats()));
+        Ok(())
+    }
+
+    /// `request_rebuild`: emit the `<class>-rebuild` signal of every class, for the views to read the tree again.
+    pub fn request_rebuild(&mut self) {
+        for class in [
+            "person",
+            "family",
+            "place",
+            "source",
+            "citation",
+            "media",
+            "event",
+            "repository",
+            "note",
+            "tag",
+        ] {
+            self.emit(&format!("{class}-rebuild"), &[]);
+        }
+    }
+
     // ---- what commit keeps beside the tables --------------------------
 
     /// `get_surname_list` of `DBAPI`: the distinct surnames of the person table, sorted.
@@ -1053,6 +1149,13 @@ impl DbGeneric {
             .get(key)
             .map(|set| set.iter().cloned().collect())
             .unwrap_or_default()
+    }
+
+    /// Drop a value from a set of custom types, as `fix_duplicated_event_role_names` of gramps/plugins/tool/check.py does with `event_role_names.discard`.
+    pub fn discard_custom_type(&mut self, key: &str, value: &str) {
+        if let Some(set) = self.custom_types.get_mut(key) {
+            set.shift_remove(value);
+        }
     }
 
     /// `get_event_types`.
