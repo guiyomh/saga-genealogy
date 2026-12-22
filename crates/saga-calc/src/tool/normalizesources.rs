@@ -468,6 +468,8 @@ pub struct NormalizePlan {
     pub repositories: BTreeMap<String, Existing>,
     /// The Sources of the tree, by register key.
     pub registers: BTreeMap<String, Existing>,
+    /// What each register's records are about: the places and years of the events its citations source, for the provisional title.
+    pub contexts: BTreeMap<String, String>,
 }
 
 /// A register in the tree view of the plan.
@@ -628,6 +630,7 @@ pub fn build_plan(db: &DbGeneric, wording: Wording) -> Result<NormalizePlan, DbE
         unrecognised: Vec::new(),
         repositories: BTreeMap::new(),
         registers: BTreeMap::new(),
+        contexts: BTreeMap::new(),
     };
     for repo in db.iter_objects::<Repository>() {
         let repo = repo?;
@@ -752,7 +755,75 @@ pub fn build_plan(db: &DbGeneric, wording: Wording) -> Result<NormalizePlan, DbE
             kept_because: kept_because(source),
         });
     }
+    plan.contexts = contexts(db, &plan.moves);
     Ok(plan)
+}
+
+/// The places (their first part, most cited first, at most two) and the years of the events a register's citations source: `Soissons, 1789–1792`.
+fn contexts(db: &DbGeneric, moves: &[SourceMove]) -> BTreeMap<String, String> {
+    let displayer = crate::display_place::displayer();
+    /// The places with their counts, and the first and last years.
+    type Seen = (Vec<(String, usize)>, Option<(i64, i64)>);
+    let mut seen: HashMap<String, Seen> = HashMap::new();
+    for m in moves {
+        let mut events = Vec::new();
+        for (citation, _) in &m.citations {
+            for (class, handle) in db.find_backlink_handles(&citation.handle, Some(&["Event"])) {
+                if class == "Event"
+                    && let Ok(event) = db.get_event_from_handle(&handle)
+                {
+                    events.push(event);
+                }
+            }
+        }
+        for planned in &m.links {
+            let (places, years) = seen.entry(planned.link.register.clone()).or_default();
+            for event in &events {
+                let place = displayer
+                    .display_event(db, Some(event), -1)
+                    .unwrap_or_default();
+                let place = place
+                    .split(',')
+                    .next()
+                    .unwrap_or_default()
+                    .trim()
+                    .to_owned();
+                if !place.is_empty() {
+                    match places.iter_mut().find(|(p, _)| *p == place) {
+                        Some((_, count)) => *count += 1,
+                        None => places.push((place, 1)),
+                    }
+                }
+                let year = event.date.get_year();
+                if year != 0 {
+                    *years = Some(match *years {
+                        Some((low, high)) => (low.min(year), high.max(year)),
+                        None => (year, year),
+                    });
+                }
+            }
+        }
+    }
+    seen.into_iter()
+        .filter_map(|(register, (mut places, years))| {
+            places.sort_by_key(|a| std::cmp::Reverse(a.1));
+            let mut parts = Vec::new();
+            if !places.is_empty() {
+                let mut names: Vec<String> =
+                    places.iter().take(2).map(|(p, _)| p.clone()).collect();
+                if places.len() > 2 {
+                    names.push("…".to_owned());
+                }
+                parts.push(names.join(" / "));
+            }
+            match years {
+                Some((low, high)) if low == high => parts.push(low.to_string()),
+                Some((low, high)) => parts.push(format!("{low}–{high}")),
+                None => {}
+            }
+            (!parts.is_empty()).then(|| (register, parts.join(", ")))
+        })
+        .collect()
 }
 
 impl NormalizePlan {
@@ -769,17 +840,20 @@ impl NormalizePlan {
         plan
     }
 
-    /// The provisional title of a new register Source.
+    /// The provisional title of a new register Source: the repository and what its records are about (places and years of the events they source), or else its key.
     pub fn register_title(&self, link: &Link) -> String {
         match link.kind {
             RegisterKind::Tree => fill(
                 &self.wording.tree_title,
                 &[("user", link.register.trim_start_matches("geneanet:"))],
             ),
-            _ => fill(
-                &self.wording.register_title,
-                &[("repository", link.site.name), ("key", &link.register)],
-            ),
+            _ => match self.contexts.get(&link.register) {
+                Some(context) => format!("{} — {context}", link.site.name),
+                None => fill(
+                    &self.wording.register_title,
+                    &[("repository", link.site.name), ("key", &link.register)],
+                ),
+            },
         }
     }
 

@@ -10,8 +10,8 @@ use saga_app::exchange;
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_app::tools::{
-    self, Category, CheckOutcome, NormalizeRow, ToolId, UnusedModel, VerifyModel, backup_name,
-    report_cards,
+    self, Category, CheckOutcome, NormalizeRow, NormalizeTab, ToolId, UnusedModel, VerifyModel,
+    backup_name, report_cards,
 };
 use saga_app::tools_view::{Screen, ToolRequest};
 use saga_calc::tool::check::check;
@@ -545,6 +545,10 @@ async fn normalize_sources_previews_then_applies(cx: &mut TestAppContext) {
     let summary = model.summary();
     assert_eq!((summary.repositories_new, summary.sources_new), (2, 3));
     assert_eq!((summary.citations_moved, summary.citations_new), (2, 1));
+    // The sources removed, kept, and with links not recognised, are lists of their own.
+    assert_eq!(model.lines(NormalizeTab::Removed).len(), 2);
+    assert!(model.lines(NormalizeTab::Kept).is_empty());
+    assert!(model.lines(NormalizeTab::Preview).is_empty());
     // The rows: the Aisne archives with its two registers, then Geneanet.
     let rows = model.rows();
     assert_eq!(rows[0], NormalizeRow::Repository(0));
@@ -590,4 +594,17 @@ fn the_sheet_reads_the_link_notes() {
     let note = link_note(&format!("A record\n{ARK_A}"), ARK_A);
     assert_eq!(saga_app::sheet::note_links(&note), vec![ARK_A.to_owned()]);
     assert!(saga_app::sheet::note_links(&Note::new(ARK_A)).is_empty());
+}
+
+/// Every tool has its icon built in.
+#[test]
+fn every_tool_has_an_icon() {
+    use gpui::AssetSource;
+    for info in &tools::TOOLS {
+        let path = saga_app::assets::icon(info.id.icon());
+        assert!(
+            saga_app::assets::Assets.load(&path).unwrap().is_some(),
+            "{path}"
+        );
+    }
 }

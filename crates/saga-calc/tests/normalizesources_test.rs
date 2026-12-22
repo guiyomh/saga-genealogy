@@ -352,3 +352,43 @@ fn the_wording_is_the_users() {
     );
     assert_eq!(register.citations[0].page, "vue 13");
 }
+
+/// A register's provisional title says what its records are about: the places and years of the events its citations source.
+#[test]
+fn the_provisional_title_comes_from_the_records() {
+    use saga_model::citationbase::CitationBase as _;
+    use saga_model::place::Place;
+    use saga_model::placename::PlaceName;
+    let mut db = DbGeneric::new();
+    let mut trans = db.transaction_begin("setup", false);
+    let mut place = Place::new();
+    let mut name = PlaceName::new();
+    name.set_value("Soissons".to_owned());
+    place.set_name(name);
+    let place = db.add_place(&mut place, &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+    for (url, year) in [(ARK_A, 1789), (ARK_A2, 1792)] {
+        let (citation, _) = cited_source(&mut db, url);
+        let mut trans = db.transaction_begin("setup", false);
+        let mut event = saga_model::event::Event::new();
+        event.place = place.clone();
+        event.date.set_year(year);
+        event.add_citation(citation);
+        db.add_event(&mut event, &mut trans, true).unwrap();
+        db.transaction_commit(&mut trans).unwrap();
+    }
+    cited_source(&mut db, ARK_B);
+    let plan = build_plan(&db, Wording::default()).unwrap();
+    let titles: Vec<String> = plan
+        .tree()
+        .iter()
+        .flat_map(|r| r.registers.iter().map(|g| g.title.clone()))
+        .collect();
+    assert_eq!(
+        titles,
+        vec![
+            "Archives départementales de Loire-Atlantique, register ark:/42067/g0000000000000000000000000000000b".to_owned(),
+            "Archives départementales du Morbihan — Soissons, 1789–1792".to_owned(),
+        ]
+    );
+}
