@@ -473,7 +473,7 @@ impl DocumentView {
             .border_color(rgb(GROUND_LINE))
             .text_color(rgb(GROUND_TEXT))
             .child(
-                Self::tool("document-close", gramps("Close"), "×", false)
+                Self::tool("document-close", tr("Close"), "×", false)
                     .text_size(px(20.))
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(DocumentEvent::Close))),
             )

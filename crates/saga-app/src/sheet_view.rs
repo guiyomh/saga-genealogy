@@ -28,7 +28,7 @@ pub struct MediaNav<'a> {
     pub open: &'a dyn Fn(usize) -> Navigate,
 }
 
-/// A media thumbnail: the cached picture, cropped to the reference's region, or a blank card while it is being made or when there is none.
+/// A media thumbnail: the cached picture, cropped to the reference's region and shown whole in the frame, or a blank card while it is being made or when there is none.
 pub fn thumbnail(path: Option<PathBuf>, width: f32, height: f32) -> AnyElement {
     let frame = div()
         .w(px(width))
@@ -39,7 +39,7 @@ pub fn thumbnail(path: Option<PathBuf>, width: f32, height: f32) -> AnyElement {
         .bg(rgb(0xefe8da));
     match path {
         Some(path) => frame
-            .child(img(path).size_full().object_fit(ObjectFit::Cover))
+            .child(img(path).size_full().object_fit(ObjectFit::Contain))
             .into_any_element(),
         None => frame.into_any_element(),
     }
@@ -517,8 +517,18 @@ fn civil_card(
                         .text_size(px(17.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(rgb(theme::INK))
-                        .child(event.date.clone()),
+                        .child(if event.date_words.is_empty() {
+                            event.date.clone()
+                        } else {
+                            event.date_words.clone()
+                        }),
                 )
+                .children(event.gregorian.as_ref().map(|(calendar, gregorian)| {
+                    div()
+                        .text_size(px(13.))
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(format!("{calendar} · {gregorian}"))
+                }))
                 .child(
                     div()
                         .text_size(px(13.))
@@ -699,6 +709,8 @@ pub struct SheetEdit<'a> {
     pub name: &'a dyn Fn(Option<usize>) -> Navigate,
     /// "Set Home Person", offered when the person is not the home person already.
     pub set_home: &'a dyn Fn() -> Navigate,
+    /// "+ Document": files added to the person's gallery.
+    pub add_media: &'a dyn Fn() -> Navigate,
     /// Whether the menu of "Add…" is open, what opens or closes it, and what closes it on a click outside.
     pub add_open: bool,
     pub toggle_add: &'a dyn Fn() -> Navigate,
@@ -895,11 +907,34 @@ fn render_associations(
     Some(associations)
 }
 
-fn render_media(sheet: &PersonSheet, nav: Option<&MediaNav>) -> Option<impl IntoElement> {
-    if sheet.media.is_empty() {
+fn render_media(
+    sheet: &PersonSheet,
+    nav: Option<&MediaNav>,
+    edit: Option<&SheetEdit>,
+) -> Option<impl IntoElement> {
+    if sheet.media.is_empty() && edit.is_none() {
         return None;
     }
     let mut media = section("sheet-media", tr("Photos and documents"));
+    if let Some(edit) = edit {
+        media = media.child(
+            div().flex().child(
+                div()
+                    .id("sheet-add-media")
+                    .debug_selector(|| "sheet-add-media".to_owned())
+                    .role(Role::Button)
+                    .aria_label(tr("+ Document"))
+                    .px_1()
+                    .rounded_md()
+                    .text_size(px(13.))
+                    .text_color(rgb(theme::ACCENT))
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                    .on_click((edit.add_media)())
+                    .child(tr("+ Document")),
+            ),
+        );
+    }
     let mut grid = div().flex().flex_wrap().gap_4();
     for (index, item) in sheet.media.iter().enumerate() {
         let thumb = nav.and_then(|nav| (nav.thumb)(item));
@@ -912,17 +947,22 @@ fn render_media(sheet: &PersonSheet, nav: Option<&MediaNav>) -> Option<impl Into
             .flex_col()
             .gap_1()
             .child(thumbnail(thumb, 220., 120.))
-            .child(
-                div()
-                    .text_size(px(14.))
-                    .font_weight(FontWeight::MEDIUM)
-                    .text_color(rgb(theme::INK))
-                    .child(item.title.clone()),
-            )
+            // A media without a title of its own is titled by its path: it is written once.
+            .when(item.title != item.path, |d| {
+                d.child(
+                    div()
+                        .text_size(px(14.))
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(rgb(theme::INK))
+                        .line_clamp(2)
+                        .child(item.title.clone()),
+                )
+            })
             .child(
                 div()
                     .text_size(px(12.))
                     .text_color(rgb(colors::MUTED_2))
+                    .line_clamp(2)
                     .child(item.path.clone()),
             );
         if let Some(nav) = nav {
@@ -970,7 +1010,15 @@ fn render_families(
             .text_size(px(12.))
             .text_color(rgb(colors::TEXT_2));
         if !family.marriage.is_empty() {
-            siblings = siblings.child(format!("⚭ {}", family.marriage));
+            // A long place wraps inside the panel instead of running out of it.
+            siblings = siblings.child(
+                div()
+                    .id(SharedString::from(format!("parents{f}-marriage")))
+                    .debug_selector(move || format!("parents{f}-marriage"))
+                    .min_w_0()
+                    .max_w_full()
+                    .child(format!("⚭ {}", family.marriage)),
+            );
         }
         if !family.siblings.is_empty() {
             siblings = siblings.child(format!("· {}", tr("siblings:")));
@@ -1074,6 +1122,8 @@ fn render_families(
         if !union.marriage.is_empty() {
             block = block.child(
                 div()
+                    .min_w_0()
+                    .max_w_full()
                     .text_size(px(12.))
                     .text_color(rgb(colors::TEXT_2))
                     .child(format!("⚭ {}", union.marriage)),
@@ -1411,7 +1461,7 @@ fn render_header(
                     Some(path) => d.child(
                         gpui::img(path)
                             .size(px(88.))
-                            .object_fit(gpui::ObjectFit::Cover),
+                            .object_fit(gpui::ObjectFit::Contain),
                     ),
                     // No photo: the initials, and the word "Photo" saying where it goes, as D1 draws it.
                     None => d.flex_col().gap_0p5().child(initials).child(
@@ -1742,7 +1792,7 @@ pub fn render(
                         .child(render_vitals(sheet, nav, edit))
                         .child(render_events(sheet, nav, edit))
                         .children(render_associations(sheet, nav))
-                        .children(render_media(sheet, media)),
+                        .children(render_media(sheet, media, edit)),
                 )
                 .child(
                     div()

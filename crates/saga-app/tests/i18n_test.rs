@@ -13,6 +13,20 @@ fn msgids(path: &Path) -> HashSet<String> {
         .collect()
 }
 
+/// The msgids of a catalogue whose translation is the msgid itself: a Gramps string whose French is the English (Notes, Standard…).
+fn same_in_french(path: &Path) -> HashSet<String> {
+    let text = std::fs::read_to_string(path).unwrap();
+    let lines: Vec<&str> = text.lines().collect();
+    lines
+        .windows(2)
+        .filter_map(|pair| {
+            let id = pair[0].strip_prefix("msgid \"")?.strip_suffix('"')?;
+            let text = pair[1].strip_prefix("msgstr \"")?.strip_suffix('"')?;
+            (!id.is_empty() && id == text).then(|| id.to_owned())
+        })
+        .collect()
+}
+
 /// The strings `src/` passes to `tr`, `gramps` and `menu_label`, with the function.
 fn interface_strings() -> Vec<(String, String)> {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
@@ -40,7 +54,8 @@ fn every_string_is_translated_into_french() {
     saga_app::i18n::init_language("fr_FR");
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let saga = msgids(&root.join("po/fr.po"));
-    let gramps = msgids(&root.join("../../upstream/po/fr.po"));
+    // `gramps` translates only with the entries `saga-i18n` keeps of Gramps' catalogue (dates and model objects): another Gramps string goes through `tr` and Saga's catalogue.
+    let same = same_in_french(&root.join("../../upstream/po/fr.po"));
     let strings = interface_strings();
     assert!(strings.len() > 50);
     let mut missing = Vec::new();
@@ -49,8 +64,8 @@ fn every_string_is_translated_into_french() {
             "gramps" => saga_app::i18n::gramps(&msgid) != msgid,
             _ => saga_app::i18n::tr(&msgid) != msgid || saga.contains(&msgid),
         };
-        // A Gramps string whose French is the English (Notes, Parents…) is translated too.
-        if !translated && !(function == "gramps" && gramps.contains(&msgid)) {
+        // A Gramps string whose French is the English (Notes, Standard…) is translated too.
+        if !translated && !(function == "gramps" && same.contains(&msgid)) {
             missing.push(format!("{function}(\"{msgid}\")"));
         }
     }

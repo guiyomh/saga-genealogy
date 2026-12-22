@@ -35,7 +35,6 @@ use saga_model::srcmediatype::SourceMediaType;
 use saga_model::url::Url;
 use saga_model::urltype::UrlType;
 
-use crate::datefield;
 use crate::editor::{
     EditorEvent, FieldRows, Picker, RefList, SectionRequest, Sections, TagField, back_references,
     backref_section, chip, confidence_labels, date_text, error_banner, frame, header, label, link,
@@ -107,6 +106,8 @@ pub struct RecordEditor {
     base: Record,
     /// The text fields, by name: the source's title, author, pubinfo and abbreviation; the citation's page and date; the place's name, language, code, latitude and longitude; the repository's name.
     fields: Vec<(&'static str, String, Entity<InputState>)>,
+    /// The citation's date.
+    pub date: Option<Entity<crate::date_input::DateInput>>,
     /// The type chosen among the chips (place, repository, note).
     pub kind: i32,
     /// The text of a note, or a new note of a source or citation.
@@ -295,6 +296,7 @@ impl RecordEditor {
         cx: &mut Context<Self>,
     ) -> Self {
         let mut fields = Vec::new();
+        let mut date = None;
         let mut field = |name: &'static str,
                          caption: String,
                          text: &str,
@@ -366,19 +368,22 @@ impl RecordEditor {
                     .iter()
                     .filter_map(|r| r.r#ref.clone())
                     .collect();
-                reflist(ObjKey::Media, gramps("Gallery"), &media, 0, window, cx);
+                reflist(ObjKey::Media, tr("Gallery"), &media, 0, window, cx);
                 tag_list = &o.tag_list;
                 private = o.private;
             }
             Record::Citation(o) => {
                 field("page", gramps("Volume/Page"), o.get_page(), window, cx);
-                field(
-                    "date",
-                    gramps("Date"),
-                    &date_text(o.get_date_object()),
-                    window,
-                    cx,
-                );
+                let input = cx.new(|cx| {
+                    crate::date_input::DateInput::new(
+                        o.get_date_object(),
+                        "record-date",
+                        window,
+                        cx,
+                    )
+                });
+                cx.observe(&input, |_, _, cx| cx.notify()).detach();
+                date = Some(input);
                 confidence = o.get_confidence_level();
                 choices = db
                     .iter_sources()
@@ -432,7 +437,7 @@ impl RecordEditor {
                     .iter()
                     .filter_map(|r| r.r#ref.clone())
                     .collect();
-                reflist(ObjKey::Media, gramps("Gallery"), &media, 0, window, cx);
+                reflist(ObjKey::Media, tr("Gallery"), &media, 0, window, cx);
                 tag_list = &o.tag_list;
                 private = o.private;
             }
@@ -508,6 +513,7 @@ impl RecordEditor {
         };
         RecordEditor {
             fields,
+            date,
             kind,
             text,
             link,
@@ -567,7 +573,7 @@ impl RecordEditor {
             ),
             repositories: Picker::new(repo_list, tr("Search a repository"), window, cx),
             data: FieldRows::new(
-                vec![gramps("Key"), gramps("Value")],
+                vec![tr("Key"), gramps("Value")],
                 &source.attribute_list,
                 None,
                 srcattr_get,
@@ -791,7 +797,9 @@ impl RecordEditor {
             Record::Citation(o) => {
                 let mut o = o.clone();
                 o.set_page(self.field("page", cx));
-                o.set_date_object(parse_date(&self.field("date", cx)));
+                if let Some(date) = &self.date {
+                    o.set_date_object(date.read(cx).date(cx));
+                }
                 o.set_confidence_level(self.confidence);
                 o.set_reference_handle(self.link.as_ref().map(|(h, _)| h.clone()));
                 o.tag_list = tags;
@@ -886,7 +894,6 @@ impl RecordEditor {
             body = body.child(label(caption.clone())).child(Input::new(state));
             let shown = value(state, cx);
             let note = match *name {
-                "date" => datefield::understood(&shown),
                 "latitude" => crate::edit::latitude_error(shown.trim()),
                 "longitude" => crate::edit::longitude_error(shown.trim()),
                 _ => None,
@@ -898,14 +905,13 @@ impl RecordEditor {
                         .role(Role::Status)
                         .aria_label(line.clone())
                         .text_size(px(13.))
-                        .text_color(rgb(if *name == "date" {
-                            theme::ACCENT
-                        } else {
-                            0x8a1f1f
-                        }))
+                        .text_color(rgb(0x8a1f1f))
                         .child(line),
                 )
             });
+        }
+        if let Some(date) = &self.date {
+            body = body.child(label(gramps("Date"))).child(date.clone());
         }
         let types = self.types();
         if !types.is_empty() {
@@ -960,7 +966,7 @@ impl RecordEditor {
                     .text_color(rgb(theme::MUTED))
                     .child(tr("Paste “latitude, longitude” copied from a map site.")),
             )
-            .child(label(gramps("Enclosed By")))
+            .child(label(tr("Enclosed By")))
             .child(self.enclosed_by.render(
                 "enclosed-by",
                 |this: &mut Self| &mut this.enclosed_by,
@@ -988,7 +994,7 @@ impl RecordEditor {
                     .text_color(rgb(theme::MUTED))
                     .child(tr("computed, by the place format")),
             )
-            .child(label(gramps("Alternative Names")))
+            .child(label(tr("Alternative Names")))
             .child(self.alt_names.render(
                 "alt-names",
                 |this: &mut Self| &mut this.alt_names,
@@ -1076,7 +1082,7 @@ impl RecordEditor {
             .render("data", |this: &mut Self| &mut this.data, Some(add_data), cx);
         let mut right = div().flex().flex_col().gap_3().child(section_card(
             "data",
-            gramps("Data"),
+            tr("Data"),
             self.data.summary(cx),
             self.data.len(),
             self.open.contains("data"),

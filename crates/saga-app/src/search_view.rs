@@ -572,7 +572,7 @@ impl SearchPanel {
                             .on_click(cx.listener(|this, _, _, cx| this.confirm_rule(cx))),
                     )
                     .child(
-                        button("rule-cancel", gramps("Cancel"), false).on_click(cx.listener(
+                        button("rule-cancel", tr("Cancel"), false).on_click(cx.listener(
                             |this, _, _, cx| {
                                 this.adding = None;
                                 cx.notify();

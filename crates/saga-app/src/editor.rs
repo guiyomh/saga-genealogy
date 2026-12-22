@@ -22,7 +22,6 @@ use saga_model::grampstype::GrampsType;
 use saga_model::placebase::PlaceBase;
 use saga_model::primaryobj::BasicPrimaryObject;
 
-use crate::datefield::{self, QUALIFIERS};
 use crate::i18n::{gramps, tr};
 use crate::theme;
 
@@ -179,10 +178,14 @@ pub fn frame<T: EventEmitter<EditorEvent>>(
         .child(
             div()
                 .id("editor")
+                .debug_selector(|| "editor".to_owned())
                 .role(Role::Dialog)
                 .aria_label(title.clone())
-                .w(px(920.))
-                .max_h(px(760.))
+                // The editor follows the window: wider and taller as the window grows, within bounds.
+                .w(gpui::relative(0.9))
+                .min_w(px(720.))
+                .max_w(px(1240.))
+                .max_h(gpui::relative(0.92))
                 .flex()
                 .flex_col()
                 .rounded(px(14.))
@@ -352,7 +355,7 @@ pub struct EventEditor {
     /// "Other type…" is chosen: the type is the text of `custom_type`.
     custom: bool,
     custom_type: Entity<InputState>,
-    pub date: Entity<InputState>,
+    pub date: Entity<crate::date_input::DateInput>,
     place_query: Entity<InputState>,
     places: Vec<(Handle, String)>,
     pub place: Option<(Handle, String)>,
@@ -404,11 +407,6 @@ impl EventEditor {
             .cloned();
         let event_type = event.get_type().clone();
         let custom = event.handle.is_some() && !type_choices(&target).contains(&event_type.value());
-        let date_text = if event.get_date_object().is_empty() {
-            String::new()
-        } else {
-            saga_date::datehandler::display(event.get_date_object())
-        };
         let custom_type = text_input(
             window,
             cx,
@@ -419,12 +417,10 @@ impl EventEditor {
             },
             tr("Other type…"),
         );
-        let date = text_input(
-            window,
-            cx,
-            &date_text,
-            tr("For example: 3 March 1850, about 1850, between 1850 and 1855"),
-        );
+        let date = cx.new(|cx| {
+            crate::date_input::DateInput::new(event.get_date_object(), "date", window, cx)
+        });
+        cx.observe(&date, |_, _, cx| cx.notify()).detach();
         let place_query = text_input(window, cx, "", tr("Search a place"));
         let description = text_input(window, cx, event.get_description(), gramps("Description"));
         let gramps_id = text_input(
@@ -496,7 +492,7 @@ impl EventEditor {
     /// Write the date's text, as typing it would.
     pub fn set_date_text(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.date
-            .update(cx, |state, cx| state.set_value(text.to_owned(), window, cx));
+            .update(cx, |date, cx| date.set_text(text, window, cx));
         cx.notify();
     }
 
@@ -542,12 +538,7 @@ impl EventEditor {
         } else {
             event.set_type(self.event_type.clone());
         }
-        let mut date = saga_date::date::Date::default();
-        let text = value(&self.date, cx);
-        if !text.trim().is_empty() {
-            saga_date::datehandler::set_date(&mut date, &text);
-        }
-        event.set_date_object(date);
+        event.set_date_object(self.date.read(cx).date(cx));
         event.set_place_handle(
             self.place
                 .as_ref()
@@ -600,23 +591,6 @@ impl EventEditor {
                 cx.notify();
             }),
         ));
-        let date_text = value(&self.date, cx);
-        let mut qualifiers = div().flex().flex_wrap().gap_1();
-        for (i, qualifier) in QUALIFIERS.into_iter().enumerate() {
-            let on = datefield::is_on(&date_text, qualifier);
-            qualifiers = qualifiers.child(
-                chip(
-                    format!("qualifier-{i}"),
-                    datefield::qualifier_label(qualifier),
-                    on,
-                )
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    let text = datefield::apply(&value(&this.date, cx), qualifier);
-                    this.set_date_text(&text, window, cx);
-                })),
-            );
-        }
-        let understood = datefield::understood(&date_text);
         let place_query = value(&self.place_query, cx);
         let mut place_list = div().flex().flex_col();
         for (i, (handle, title)) in matches(&self.places, &place_query, 6)
@@ -667,19 +641,7 @@ impl EventEditor {
             .child(types)
             .when(self.custom, |d| d.child(Input::new(&self.custom_type)))
             .child(label(gramps("Date")))
-            .child(Input::new(&self.date))
-            .child(qualifiers)
-            .when_some(understood, |d, line| {
-                d.child(
-                    div()
-                        .id("date-understood")
-                        .role(Role::Status)
-                        .aria_label(line.clone())
-                        .text_size(px(13.))
-                        .text_color(rgb(theme::ACCENT))
-                        .child(line),
-                )
-            })
+            .child(self.date.clone())
             .child(label(gramps("Place")))
             .child(
                 div()
@@ -703,7 +665,7 @@ impl EventEditor {
             )
             .child(label(gramps("Description")))
             .child(Input::new(&self.description))
-            .child(label(gramps("Role")))
+            .child(label(tr("Role")))
             .child(roles)
     }
 
@@ -1734,7 +1696,16 @@ pub fn two_columns(left: gpui::AnyElement, right: gpui::AnyElement) -> gpui::Any
         .flex()
         .gap_6()
         .items_start()
-        .child(div().flex_1().flex().flex_col().gap_3().child(left))
+        // `min_w_0`: a wide left column (the family's children table) scrolls instead of pushing the right one out of the editor.
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .gap_3()
+                .child(left),
+        )
         .child(
             div()
                 .w(px(330.))
