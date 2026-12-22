@@ -11,3 +11,4 @@ pub mod specimen;
 pub mod style;
 pub mod svg;
 pub mod text;
+pub mod tree;

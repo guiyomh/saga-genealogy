@@ -1,6 +1,6 @@
 //! `just chart-gallery`: every specimen in every theme, in colour and in black and white, as SVG (text and outlines) and PDF, in the directory given (`target/chart-gallery` by default), for review by eye.
 
-use saga_chart::page::{self, OrientationChoice, Paper, Placement};
+use saga_chart::page::{self, Margins, OrientationChoice, Paper, Placement};
 use saga_chart::specimen::specimen;
 use saga_chart::style::Theme;
 use saga_chart::svg::{self, SvgOptions};
@@ -15,13 +15,18 @@ fn main() -> Result<(), String> {
         for (theme, suffix) in [(base.clone(), ""), (base.monochrome(), "-bw")] {
             let scene = specimen(&theme);
             let name = format!("specimen-{}{suffix}", theme.id);
-            let poster = page::place(&scene, Placement::Poster { margin: 0.0 });
+            let poster = page::place(
+                &scene,
+                Placement::Poster {
+                    margins: Margins::uniform(0.0),
+                },
+            );
             let a4 = page::place(
                 &scene,
                 Placement::Fit {
                     paper: Paper::A4,
                     orientation: OrientationChoice::Auto,
-                    margin: 10.0,
+                    margins: Margins::uniform(10.0),
                 },
             );
             let files = [

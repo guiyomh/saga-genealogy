@@ -97,74 +97,143 @@ pub struct Page {
     pub layers: Vec<Layer>,
 }
 
+/// The margins of a page, in millimetres.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Margins {
+    pub left: f32,
+    pub right: f32,
+    pub top: f32,
+    pub bottom: f32,
+}
+
+impl Margins {
+    /// The same margin on every side.
+    pub fn uniform(m: f32) -> Margins {
+        Margins {
+            left: m,
+            right: m,
+            top: m,
+            bottom: m,
+        }
+    }
+
+    fn width(&self) -> f32 {
+        self.left + self.right
+    }
+
+    fn height(&self) -> f32 {
+        self.top + self.bottom
+    }
+}
+
 /// How a chart is placed on paper.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Placement {
-    /// One page of `paper`, the chart scaled to fit inside the margin (never enlarged) and centred.
+    /// One page of `paper`, the chart scaled to fit inside the margins (never enlarged) and centred.
     Fit {
         paper: Paper,
         orientation: OrientationChoice,
-        margin: f32,
+        margins: Margins,
     },
-    /// One page of the chart's own size, plus the margin: a poster for a print shop.
-    Poster { margin: f32 },
+    /// The chart scaled to the paper's width (never enlarged), on one page as tall as it needs, at least the paper's height.
+    FitWidth {
+        paper: Paper,
+        orientation: Orientation,
+        margins: Margins,
+    },
+    /// One page of the chart's own size, plus the margins: a poster for a print shop.
+    Poster { margins: Margins },
 }
 
-/// The scale at which `scene` fits in `paper` within `margin`, at most 1.
-fn fit_scale(scene: &Scene, paper: Paper, margin: f32) -> f32 {
-    let (w, h) = (paper.width - 2.0 * margin, paper.height - 2.0 * margin);
+/// The scale at which `scene` fits in `paper` within `margins`, at most 1.
+fn fit_scale(scene: &Scene, paper: Paper, margins: Margins) -> f32 {
+    let (w, h) = (
+        paper.width - margins.width(),
+        paper.height - margins.height(),
+    );
     if scene.width <= 0.0 || scene.height <= 0.0 {
         return 1.0;
     }
     (w / scene.width).min(h / scene.height).min(1.0)
 }
 
+fn one_page(width: f32, height: f32, transform: Transform, items: Arc<Vec<Item>>) -> Vec<Page> {
+    vec![Page {
+        width,
+        height,
+        layers: vec![Layer {
+            transform,
+            clip: None,
+            items,
+        }],
+    }]
+}
+
 /// Place a scene on pages.
 pub fn place(scene: &Scene, placement: Placement) -> Vec<Page> {
     let items = Arc::new(scene.items.clone());
     match placement {
-        Placement::Poster { margin } => vec![Page {
-            width: scene.width + 2.0 * margin,
-            height: scene.height + 2.0 * margin,
-            layers: vec![Layer {
-                transform: Transform {
-                    scale: 1.0,
-                    tx: margin,
-                    ty: margin,
+        Placement::Poster { margins } => one_page(
+            scene.width + margins.width(),
+            scene.height + margins.height(),
+            Transform {
+                scale: 1.0,
+                tx: margins.left,
+                ty: margins.top,
+            },
+            items,
+        ),
+        Placement::FitWidth {
+            paper,
+            orientation,
+            margins,
+        } => {
+            let paper = paper.oriented(orientation);
+            let usable = paper.width - margins.width();
+            let scale = if scene.width > 0.0 {
+                (usable / scene.width).min(1.0)
+            } else {
+                1.0
+            };
+            let height = (scene.height * scale + margins.height()).max(paper.height);
+            let tx = margins.left + (usable - scene.width * scale) / 2.0;
+            one_page(
+                paper.width,
+                height,
+                Transform {
+                    scale,
+                    tx,
+                    ty: margins.top,
                 },
-                clip: None,
                 items,
-            }],
-        }],
+            )
+        }
         Placement::Fit {
             paper,
             orientation,
-            margin,
+            margins,
         } => {
             let paper = match orientation {
                 OrientationChoice::Fixed(o) => paper.oriented(o),
                 OrientationChoice::Auto => {
                     let p = paper.oriented(Orientation::Portrait);
                     let l = paper.oriented(Orientation::Landscape);
-                    if fit_scale(scene, l, margin) > fit_scale(scene, p, margin) {
+                    if fit_scale(scene, l, margins) > fit_scale(scene, p, margins) {
                         l
                     } else {
                         p
                     }
                 }
             };
-            let scale = fit_scale(scene, paper, margin);
-            let tx = (paper.width - scene.width * scale) / 2.0;
-            let ty = (paper.height - scene.height * scale) / 2.0;
-            vec![Page {
-                width: paper.width,
-                height: paper.height,
-                layers: vec![Layer {
-                    transform: Transform { scale, tx, ty },
-                    clip: None,
-                    items,
-                }],
-            }]
+            let scale = fit_scale(scene, paper, margins);
+            let tx = margins.left + (paper.width - margins.width() - scene.width * scale) / 2.0;
+            let ty = margins.top + (paper.height - margins.height() - scene.height * scale) / 2.0;
+            one_page(
+                paper.width,
+                paper.height,
+                Transform { scale, tx, ty },
+                items,
+            )
         }
     }
 }
@@ -181,7 +250,7 @@ mod tests {
             Placement::Fit {
                 paper: Paper::A4,
                 orientation: OrientationChoice::Auto,
-                margin: 10.0,
+                margins: Margins::uniform(10.0),
             },
         );
         assert_eq!((pages[0].width, pages[0].height), (297.0, 210.0));
@@ -198,7 +267,7 @@ mod tests {
             Placement::Fit {
                 paper: Paper::A4,
                 orientation: OrientationChoice::Fixed(Orientation::Portrait),
-                margin: 10.0,
+                margins: Margins::uniform(10.0),
             },
         );
         assert_eq!(pages[0].layers[0].transform.scale, 1.0);
@@ -208,7 +277,9 @@ mod tests {
     fn poster_is_the_chart_size() {
         let pages = place(
             &Scene::new(1200.0, 800.0),
-            Placement::Poster { margin: 15.0 },
+            Placement::Poster {
+                margins: Margins::uniform(15.0),
+            },
         );
         assert_eq!((pages[0].width, pages[0].height), (1230.0, 830.0));
     }

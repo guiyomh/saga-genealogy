@@ -409,9 +409,12 @@ impl Item {
             stroke: Some(stroke),
         }
     }
+
+    /// A group named `id`; an empty id names nothing.
     pub fn group(id: impl Into<String>, items: Vec<Item>) -> Item {
+        let id = id.into();
         Item::Group {
-            id: Some(id.into()),
+            id: (!id.is_empty()).then_some(id),
             rotate: None,
             items,
         }

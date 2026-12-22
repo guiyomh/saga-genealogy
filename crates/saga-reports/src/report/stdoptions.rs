@@ -1,16 +1,17 @@
 //! Port of gramps/gen/plug/report/stdoptions.py: the options many reports share, and what they do when the report runs.
 //!
-//! Deviations (`port/notes.md`, M8): `run_private_data_option` and `run_living_people_option` replace `report.database` with a proxy in Gramps; Saga's proxies borrow the database they wrap, so [`with_report_database`] applies both and gives the result to the report's code. The date format option's examples are dates of `today`, a parameter of [`add_date_format_option_at`] so that tests can fix it. `run_date_format_option` returns the warning Gramps gives to `report._user.warn`.
+//! Deviations (`port/notes.md`, M8): `run_private_data_option` and `run_living_people_option` replace `report.database` with a proxy in Gramps; Saga's proxies borrow the database they wrap, so [`with_report_database`] applies both and gives the result to the report's code. The date format option's examples are dates of `today`, from the clock tests fix (`saga_db::clock`), or a parameter of [`add_date_format_option_at`]. `run_date_format_option` returns the warning Gramps gives to `report._user.warn`.
 
 use std::rc::Rc;
 use std::sync::Arc;
 
+use saga_calc::alive::today;
 use saga_calc::dbread::ReadDb;
 use saga_calc::grampslocale::{GrampsLocale, gramps_locale};
 use saga_calc::proxy::living::LivingProxyDb;
 use saga_calc::proxy::private::PrivateProxyDb;
 use saga_calc::pyvalue::PyValue;
-use saga_date::date::{Date, today};
+use saga_date::date::Date;
 use saga_date::datehandler;
 use saga_i18n::Translation;
 

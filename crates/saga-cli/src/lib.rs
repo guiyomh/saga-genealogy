@@ -9,6 +9,7 @@ pub mod argparser;
 pub mod clidbman;
 pub mod getopt;
 pub mod grampscli;
+pub mod plug;
 pub mod tool;
 pub mod user;
 

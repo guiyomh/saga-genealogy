@@ -65,7 +65,7 @@ impl<'a> ReportBase<'a> {
         })
     }
 
-    /// `set_locale(language)`: the locale of the interface for "default", of the language's date displayer when there is one, else a locale of that language. `name_formats` are the tree's own name formats (`database.name_formats`), `name_format` the preference `preferences.name-format`.
+    /// `set_locale(language)`: the locale of [`report_locale`], whose direction the document takes.
     pub fn set_locale(
         &mut self,
         language: &str,
@@ -73,34 +73,9 @@ impl<'a> ReportBase<'a> {
         name_formats: &[NameFormat],
         name_format: i64,
     ) -> &ReportLocale {
-        let glocale = gramps_locale();
-        let locale = if language == DEFAULT_TRANSLATION_STR {
-            glocale.clone()
-        } else if datehandler::display_class(language).is_some() {
-            // `LANG_TO_DISPLAY[main_locale[language]]._locale`.
-            let main = datehandler::main_locale(language).unwrap_or(language);
-            GrampsLocale::new(Some(&registration_locale(main)), None, glocale)
-        } else {
-            GrampsLocale::new(Some(language), None, glocale)
-        };
-        let translation = locale.translation.clone();
-        let date_format = saga_calc::config::config()
-            .get("preferences.date-format")
-            .ok()
-            .and_then(|v| v.as_int())
-            .unwrap_or(0)
-            .max(0) as usize;
-        let ldd = locale_date_displayer(&locale, date_format);
-        doc.set_rtl_doc(locale.rtl_locale);
-        let mut name_display = NameDisplay::new(Some(&locale));
-        name_display.set_name_format(name_formats);
-        name_display.set_default_format(name_format);
-        self.locale = Some(ReportLocale {
-            locale,
-            translation,
-            ldd,
-            name_display,
-        });
+        let locale = report_locale(language, name_formats, name_format);
+        doc.set_rtl_doc(locale.locale.rtl_locale);
+        self.locale = Some(locale);
         self.locale.as_ref().expect("just set")
     }
 
@@ -110,6 +85,41 @@ impl<'a> ReportBase<'a> {
             doc.close()?;
         }
         Ok(())
+    }
+}
+
+/// What `set_locale(language)` gives a report: the locale of the interface for "default", of the language's date displayer when there is one, else a locale of that language. `name_formats` are the tree's own name formats (`database.name_formats`), `name_format` the preference `preferences.name-format`.
+pub fn report_locale(
+    language: &str,
+    name_formats: &[NameFormat],
+    name_format: i64,
+) -> ReportLocale {
+    let glocale = gramps_locale();
+    let locale = if language == DEFAULT_TRANSLATION_STR {
+        glocale.clone()
+    } else if datehandler::display_class(language).is_some() {
+        // `LANG_TO_DISPLAY[main_locale[language]]._locale`.
+        let main = datehandler::main_locale(language).unwrap_or(language);
+        GrampsLocale::new(Some(&registration_locale(main)), None, glocale)
+    } else {
+        GrampsLocale::new(Some(language), None, glocale)
+    };
+    let translation = locale.translation.clone();
+    let date_format = saga_calc::config::config()
+        .get("preferences.date-format")
+        .ok()
+        .and_then(|v| v.as_int())
+        .unwrap_or(0)
+        .max(0) as usize;
+    let ldd = locale_date_displayer(&locale, date_format);
+    let mut name_display = NameDisplay::new(Some(&locale));
+    name_display.set_name_format(name_formats);
+    name_display.set_default_format(name_format);
+    ReportLocale {
+        locale,
+        translation,
+        ldd,
+        name_display,
     }
 }
 

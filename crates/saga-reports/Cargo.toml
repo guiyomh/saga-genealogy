@@ -12,6 +12,7 @@ workspace = true
 [dependencies]
 indexmap = "2"
 saga-calc = { path = "../saga-calc" }
+saga-chart = { path = "../saga-chart" }
 saga-date = { path = "../saga-date" }
 saga-db = { path = "../saga-db" }
 saga-i18n = { path = "../saga-i18n" }

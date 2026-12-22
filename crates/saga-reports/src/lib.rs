@@ -5,8 +5,11 @@
 #![forbid(unsafe_code)]
 
 pub mod docgen;
+pub mod drawreport;
+pub mod libs;
 pub mod menu;
 pub mod options;
+pub mod registry;
 pub mod report;
 
 /// `_ = glocale.translation.gettext`.

@@ -10499,6 +10499,13 @@ msgstr "Chinesisch (Hongkong)"
 msgid "Chinese (Traditional)"
 msgstr "Chinesisch (traditionell)"
 
+#: ../gramps/gui/columnorder.py:140
+#: ../gramps/plugins/drawreport/ancestortree.py:972
+#: ../gramps/plugins/drawreport/descendtree.py:1707
+#: ../gramps/plugins/webreport/narrativeweb.py:2286
+msgid "Display"
+msgstr "Anzeige"
+
 #: ../gramps/gui/configure.py:819 ../gramps/plugins/importer/importxml.py:325
 msgid "Media Object"
 msgstr "Medienobjekt"
@@ -10678,6 +10685,15 @@ msgstr "_OK"
 msgid "ID"
 msgstr "ID"
 
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:341
+#: ../gramps/gui/editors/displaytabs/eventembedlist.py:417
+#: ../gramps/gui/editors/displaytabs/gallerytab.py:400
+#: ../gramps/gui/editors/displaytabs/repoembedlist.py:181
+#: ../gramps/plugins/drawreport/ancestortree.py:1163
+#: ../gramps/plugins/drawreport/descendtree.py:1857
+msgid "Cannot edit this reference"
+msgstr "Diese Referenz kann nicht bearbeitet werden"
+
 #: ../gramps/gui/editors/displaytabs/surnametab.py:82
 #: ../gramps/plugins/lib/libgedcom.py:754
 msgid "Origin"
@@ -10691,6 +10707,38 @@ msgstr "Fundstellen zusammenführen"
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "Warnung"
+
+#: ../gramps/gui/plug/report/_reportdialog.py:374
+#: ../gramps/plugins/drawreport/ancestortree.py:896
+#: ../gramps/plugins/drawreport/calendarreport.py:595
+#: ../gramps/plugins/drawreport/descendtree.py:1628
+#: ../gramps/plugins/drawreport/fanchart.py:794
+#: ../gramps/plugins/drawreport/statisticschart.py:1120
+#: ../gramps/plugins/drawreport/timeline.py:425
+#: ../gramps/plugins/graph/gvfamilylines.py:135
+#: ../gramps/plugins/graph/gvhourglass.py:440
+#: ../gramps/plugins/graph/gvrelgraph.py:876
+#: ../gramps/plugins/textreport/alphabeticalindex.py:101
+#: ../gramps/plugins/textreport/ancestorreport.py:301
+#: ../gramps/plugins/textreport/birthdayreport.py:558
+#: ../gramps/plugins/textreport/descendreport.py:572
+#: ../gramps/plugins/textreport/detancestralreport.py:861
+#: ../gramps/plugins/textreport/detdescendantreport.py:1052
+#: ../gramps/plugins/textreport/endoflinereport.py:278
+#: ../gramps/plugins/textreport/familygroup.py:717
+#: ../gramps/plugins/textreport/indivcomplete.py:1097
+#: ../gramps/plugins/textreport/kinshipreport.py:370
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:215
+#: ../gramps/plugins/textreport/placereport.py:471
+#: ../gramps/plugins/textreport/recordsreport.py:233
+#: ../gramps/plugins/textreport/simplebooktitle.py:142
+#: ../gramps/plugins/textreport/summary.py:394
+#: ../gramps/plugins/textreport/tableofcontents.py:100
+#: ../gramps/plugins/textreport/tagreport.py:911
+#: ../gramps/plugins/webreport/narrativeweb.py:2108
+#: ../gramps/plugins/webreport/webcal.py:1831
+msgid "Report Options"
+msgstr "Berichtsoptionen"
 
 #: ../gramps/gui/plug/report/_reportdialog.py:561
 #: ../gramps/plugins/export/exportxml.py:161
@@ -10751,6 +10799,645 @@ msgstr "Datenbankversion"
 #: ../gramps/plugins/db/dbapi/sqlite.py:67
 msgid "Database module location"
 msgstr "Speicherort des Datenbankmoduls"
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:34
+msgid "Plain Text"
+msgstr "Einfacher Text"
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:35
+msgid "Generates documents in plain text format (.txt)."
+msgstr "Erzeugt Dokumente im reinen Textformat (.txt)."
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:55
+#: ../gramps/plugins/view/fanchartview.py:164
+#: ../gramps/plugins/view/fanchartview.py:227
+#: ../gramps/plugins/view/geoclose.py:90 ../gramps/plugins/view/geoclose.py:166
+#: ../gramps/plugins/view/geoevents.py:82
+#: ../gramps/plugins/view/geoevents.py:132
+#: ../gramps/plugins/view/geofamclose.py:88
+#: ../gramps/plugins/view/geofamclose.py:164
+#: ../gramps/plugins/view/geofamily.py:81
+#: ../gramps/plugins/view/geofamily.py:131
+#: ../gramps/plugins/view/geomoves.py:90 ../gramps/plugins/view/geomoves.py:153
+#: ../gramps/plugins/view/geoperson.py:89
+#: ../gramps/plugins/view/geoplaces.py:84
+#: ../gramps/plugins/view/geoplaces.py:134
+msgid "Print..."
+msgstr "Drucken..."
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:56
+msgid "Generates documents and prints them directly."
+msgstr "Erzeugt Dokumente und druckt sie direkt aus."
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:76
+msgid "HTML"
+msgstr "HTML"
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:77
+msgid "Generates documents in HTML format."
+msgstr "Erzeugt Dokumente im HTML-Format."
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:97
+msgid "LaTeX"
+msgstr "LaTeX"
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:98
+msgid "Generates documents in LaTeX format."
+msgstr "Erzeugt Dokumente im LaTeX-Format."
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:118
+msgid "OpenDocument Text"
+msgstr "OpenDocument Text"
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:119
+msgid "Generates documents in OpenDocument Text format (.odt)."
+msgstr "Erzeugt Dokumente im OpenDocument Text-Format (.odt)."
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:139
+msgid "PDF document"
+msgstr "PDF-Dokument"
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:140
+msgid "Generates documents in PDF format (.pdf)."
+msgstr "Erzeugt Dokumente im PDF-Format (.pdf)."
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:161
+msgid "Generates documents in PostScript format (.ps)."
+msgstr "Erzeugt Dokumente im PostScript-Format (.ps)."
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:181
+msgid "RTF document"
+msgstr "RTF-Dokument"
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:182
+msgid "Generates documents in Rich Text format (.rtf)."
+msgstr "Erzeugt Dokumente im Rich-Text-Format (.rtf)."
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:202
+msgid "SVG document"
+msgstr "SVG-Dokument"
+
+#: ../gramps/plugins/docgen/docgen.gpr.py:203
+msgid "Generates documents in Scalable Vector Graphics format (.svg)."
+msgstr "Erzeugt Dokumente im Format Scalable Vector Graphics (.svg)."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:143
+msgid "Ancestor Graph"
+msgstr "Ahnendiagramm"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:162
+#, python-format
+msgid "Ancestor Graph for %s"
+msgstr "Ahnendiagramm für %s"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:405
+#: ../gramps/plugins/drawreport/calendarreport.py:138
+#: ../gramps/plugins/drawreport/descendtree.py:740
+#: ../gramps/plugins/drawreport/fanchart.py:222
+#: ../gramps/plugins/graph/gvhourglass.py:123
+#: ../gramps/plugins/graph/gvrelgraph.py:199
+#: ../gramps/plugins/textreport/ancestorreport.py:125
+#: ../gramps/plugins/textreport/birthdayreport.py:134
+#: ../gramps/plugins/textreport/descendreport.py:488
+#: ../gramps/plugins/textreport/detancestralreport.py:176
+#: ../gramps/plugins/textreport/detdescendantreport.py:198
+#: ../gramps/plugins/textreport/endoflinereport.py:98
+#: ../gramps/plugins/textreport/kinshipreport.py:116
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:91
+#, python-format
+msgid "Person %s is not in the Database"
+msgstr "Person %s ist nicht in der Datenbank"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:650
+#: ../gramps/plugins/drawreport/ancestortree.py:742
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:55
+msgid "Ancestor Tree"
+msgstr "Ahnentafel"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:650
+msgid "Making the Tree..."
+msgstr "Erstelle den Baum..."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:742
+msgid "Printing the Tree..."
+msgstr "Drucke den Baum..."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:841
+#: ../gramps/plugins/drawreport/calendarreport.py:606
+#: ../gramps/plugins/drawreport/fanchart.py:796
+#: ../gramps/plugins/graph/gvhourglass.py:442
+#: ../gramps/plugins/graph/gvrelgraph.py:885
+#: ../gramps/plugins/textreport/ancestorreport.py:303
+#: ../gramps/plugins/textreport/descendreport.py:574
+#: ../gramps/plugins/textreport/detancestralreport.py:864
+#: ../gramps/plugins/textreport/detdescendantreport.py:1055
+#: ../gramps/plugins/textreport/endoflinereport.py:280
+#: ../gramps/plugins/textreport/kinshipreport.py:372
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:217
+msgid "Center Person"
+msgstr "Zentrale Person"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:842
+msgid "The center person for the tree"
+msgstr "Die zentrale Person für den Baum"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:845
+msgid "Include siblings of the center person"
+msgstr "Geschwister der Hauptperson einbeziehen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:848
+msgid ""
+"Whether to only display the center person or all of his/her siblings too"
+msgstr ""
+"Ob nur die zentrale Person oder auch alle ihre Geschwister angezeigt werden "
+"sollen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:854
+#: ../gramps/plugins/drawreport/descendtree.py:1584
+#: ../gramps/plugins/drawreport/fanchart.py:800
+#: ../gramps/plugins/textreport/ancestorreport.py:307
+#: ../gramps/plugins/textreport/descendreport.py:592
+#: ../gramps/plugins/textreport/detancestralreport.py:872
+#: ../gramps/plugins/textreport/detdescendantreport.py:1084
+msgid "Generations"
+msgstr "Generationen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:855
+#: ../gramps/plugins/drawreport/descendtree.py:1585
+msgid "The number of generations to include in the tree"
+msgstr "Die Anzahl der Generationen, die in den Baum aufgenommen werden sollen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:858
+msgid ""
+"Display unknown\n"
+"generations"
+msgstr ""
+"Anzeige unbekannter\n"
+"Generationen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:860
+msgid "The number of generations of empty boxes that will be displayed"
+msgstr "Die Anzahl der Generationen von leeren Kästchen, die angezeigt werden"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:867
+#: ../gramps/plugins/drawreport/descendtree.py:1605
+msgid "Compress tree"
+msgstr "Baum komprimieren"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:870
+msgid ""
+"Whether to remove any extra blank spaces set aside for people that are "
+"unknown"
+msgstr ""
+"Ob zusätzliche Leerzeichen entfernt werden sollen, die für unbekannte "
+"Personen reserviert sind"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:876
+msgid "Show Index"
+msgstr "Index anzeigen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:877
+msgid "Display index of each person"
+msgstr "Index jeder Person anzeigen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:881
+msgid "Start Index"
+msgstr "Start-Index"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:882
+msgid "The start index"
+msgstr "Der Startindex"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:898
+#: ../gramps/plugins/drawreport/descendtree.py:1630
+msgid "Report Title"
+msgstr "Berichtstitel"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:899
+#: ../gramps/plugins/drawreport/descendtree.py:1631
+#: ../gramps/plugins/drawreport/descendtree.py:1803
+msgid "Do not include a title"
+msgstr "Keinen Titel einfügen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:900
+msgid "Include Report Title"
+msgstr "Berichtstitel einbeziehen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:901
+#: ../gramps/plugins/drawreport/descendtree.py:1637
+msgid "Choose a title for the report"
+msgstr "Wähle einen Titel für den Bericht"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:904
+#: ../gramps/plugins/drawreport/descendtree.py:1641
+msgid "Include a border"
+msgstr "Einen Rahmen einbeziehen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:905
+#: ../gramps/plugins/drawreport/descendtree.py:1642
+msgid "Whether to make a border around the report."
+msgstr "Ob ein Rahmen um den Bericht gezogen werden soll."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:908
+#: ../gramps/plugins/drawreport/descendtree.py:1645
+msgid "Include Page Numbers"
+msgstr "Seitenzahlen einschließen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:909
+msgid "Whether to print page numbers on each page."
+msgstr "Ob Seitenzahlen auf jeder Seite gedruckt werden sollen."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:912
+#: ../gramps/plugins/drawreport/descendtree.py:1649
+msgid "Scale tree to fit"
+msgstr "Baum passend skalieren"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:913
+#: ../gramps/plugins/drawreport/descendtree.py:1650
+msgid "Do not scale tree"
+msgstr "Baum nicht skalieren"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:914
+#: ../gramps/plugins/drawreport/descendtree.py:1651
+msgid "Scale tree to fit page width only"
+msgstr "Baum nur auf Seitenbreite skalieren"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:915
+#: ../gramps/plugins/drawreport/descendtree.py:1652
+msgid "Scale tree to fit the size of the page"
+msgstr "Baum an die Seitengröße anpassen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:916
+#: ../gramps/plugins/drawreport/descendtree.py:1653
+msgid "Whether to scale the tree to fit a specific paper size"
+msgstr "Ob der Baum an eine bestimmte Papiergröße angepasst werden soll"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:923
+#: ../gramps/plugins/drawreport/descendtree.py:1660
+msgid ""
+"Resize Page to Fit Tree size\n"
+"\n"
+"Note: Overrides options in the 'Paper Option' tab"
+msgstr ""
+"Größe der Seite an Baumgröße anpassen\n"
+"\n"
+"Hinweis: Überschreibt die Optionen auf der Registerkarte \"Papieroptionen\""
+
+#: ../gramps/plugins/drawreport/ancestortree.py:931
+#: ../gramps/plugins/drawreport/descendtree.py:1668
+msgid ""
+"Whether to resize the page to fit the size \n"
+"of the tree.  Note:  the page will have a \n"
+"non standard size.\n"
+"\n"
+"With this option selected, the following will happen:\n"
+"\n"
+"With the 'Do not scale tree' option the page\n"
+"  is resized to the height/width of the tree\n"
+"\n"
+"With 'Scale tree to fit page width only' the height of\n"
+"  the page is resized to the height of the tree\n"
+"\n"
+"With 'Scale tree to fit the size of the page' the page\n"
+"  is resized to remove any gap in either height or width"
+msgstr ""
+"Ob die Größe der Seite an die Größe des Baums angepasst \n"
+"werden soll.  Hinweis:  Die Seite hat dann eine nicht Standardgröße.\n"
+"\n"
+"Wenn diese Option ausgewählt ist, geschieht Folgendes:\n"
+"\n"
+"Mit der Option \"Baum nicht skalieren\" wird die \n"
+"Seite auf die Höhe/Breite des Baums skaliert\n"
+"\n"
+"Bei der Option \"Baum nur auf Seitenbreite skalieren\" \n"
+"wird die Höhe der Seite an die Höhe des Baums angepasst\n"
+"\n"
+"Mit der Option 'Baum an die Seitengröße anpassen' wird \n"
+"die Größe der Seite so angepasst, dass keine Lücke \n"
+"in Höhe oder Breite entsteht"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:952
+#: ../gramps/plugins/drawreport/descendtree.py:1689
+msgid "Include Blank Pages"
+msgstr "Leere Seiten einbeziehen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:953
+#: ../gramps/plugins/drawreport/descendtree.py:1690
+msgid "Whether to include pages that are blank."
+msgstr "Ob leere Seiten einbezogen werden sollen."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:959
+#: ../gramps/plugins/drawreport/calendarreport.py:624
+#: ../gramps/plugins/drawreport/descendtree.py:1694
+#: ../gramps/plugins/drawreport/fanchart.py:857
+#: ../gramps/plugins/drawreport/statisticschart.py:1187
+#: ../gramps/plugins/drawreport/timeline.py:445
+#: ../gramps/plugins/graph/gvfamilylines.py:201
+#: ../gramps/plugins/graph/gvhourglass.py:485
+#: ../gramps/plugins/graph/gvrelgraph.py:925
+#: ../gramps/plugins/textreport/ancestorreport.py:321
+#: ../gramps/plugins/textreport/birthdayreport.py:589
+#: ../gramps/plugins/textreport/descendreport.py:622
+#: ../gramps/plugins/textreport/detancestralreport.py:886
+#: ../gramps/plugins/textreport/detdescendantreport.py:1098
+#: ../gramps/plugins/textreport/familygroup.py:739
+#: ../gramps/plugins/textreport/indivcomplete.py:1128
+#: ../gramps/plugins/textreport/kinshipreport.py:400
+#: ../gramps/plugins/textreport/placereport.py:494
+#: ../gramps/plugins/textreport/recordsreport.py:267
+#: ../gramps/plugins/webreport/webcal.py:1890
+msgid "Report Options (2)"
+msgstr "Berichtsoptionen (2)"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:975
+msgid ""
+"Father\n"
+"Display Format"
+msgstr ""
+"Vater\n"
+"Anzeigeformat"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:977
+msgid "Display format for the fathers box."
+msgstr "Anzeigeformat für die Vaterbox."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:989
+msgid ""
+"Mother\n"
+"Display Format"
+msgstr ""
+"Mutter\n"
+"Anzeigeformat"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:992
+msgid "Display format for the mothers box."
+msgstr "Anzeigeformat für die Mutterbox."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:995
+msgid ""
+"Center person uses\n"
+"which format"
+msgstr ""
+"Zentrale Person verwendet\n"
+"welches Format"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:996
+msgid "Use Fathers Display format"
+msgstr "Anzeigeformat für Väter verwenden"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:997
+msgid "Use Mothers display format"
+msgstr "Anzeigeformat für Mütter verwenden"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:998
+msgid "The display format for the center person"
+msgstr "Das Anzeigeformat für die zentrale Person"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1001
+#: ../gramps/plugins/drawreport/descendtree.py:1728
+msgid "Include Marriage box"
+msgstr "Heiratsbox einbeziehen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1003
+#: ../gramps/plugins/drawreport/descendtree.py:1730
+msgid "Whether to include a separate marital box in the report"
+msgstr ""
+"Ob ein separates Feld für den Familienstand in den Bericht aufgenommen "
+"werden soll"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1008
+#: ../gramps/plugins/drawreport/descendtree.py:1735
+msgid ""
+"Marriage\n"
+"Display Format"
+msgstr ""
+"Heirat\n"
+"Anzeigeformat"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1009
+#: ../gramps/plugins/drawreport/descendtree.py:1736
+msgid "Display format for the marital box."
+msgstr "Anzeigeformat für die Ehebox."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1014
+#: ../gramps/plugins/drawreport/descendtree.py:1741
+msgid "Advanced"
+msgstr "Fortgeschrittene"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1017
+#: ../gramps/plugins/drawreport/descendtree.py:1744
+msgid ""
+"Replace Display Format:\n"
+"'Replace this'/' with this'"
+msgstr ""
+"Anzeigeformat austauschen:\n"
+"'Ersetze dies'/'durch dieses'"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1019
+#: ../gramps/plugins/drawreport/descendtree.py:1746
+msgid ""
+"i.e.\n"
+"United States of America/U.S.A."
+msgstr ""
+"d.h.\n"
+"Vereinigte Staaten von Amerika/U.S.A."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1030
+#: ../gramps/plugins/drawreport/descendtree.py:1749
+msgid "Include a note"
+msgstr "Eine Notiz aufnehmen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1031
+#: ../gramps/plugins/drawreport/descendtree.py:1750
+msgid "Whether to include a note on the report."
+msgstr "Ob eine Notiz in den Bericht aufgenommen werden soll."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1036
+#: ../gramps/plugins/drawreport/descendtree.py:1755
+msgid ""
+"Add a note\n"
+"\n"
+"$T inserts today's date"
+msgstr ""
+"Hinzufügen einer Notiz\n"
+"\n"
+"$T fügt das heutige Datum ein"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1040
+#: ../gramps/plugins/drawreport/descendtree.py:1759
+msgid "Note Location"
+msgstr "Notiz Position"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1043
+#: ../gramps/plugins/drawreport/descendtree.py:1762
+msgid "Where to place the note."
+msgstr "Wo die Notiz platziert werden soll."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1048
+msgid "inter-box scale factor"
+msgstr "Skalierungsfaktor zwischen den Boxen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1050
+msgid "Make the inter-box spacing bigger or smaller"
+msgstr "Vergrößern oder Verkleinern der Abstände zwischen den Boxen"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1054
+#: ../gramps/plugins/drawreport/descendtree.py:1773
+msgid "box shadow scale factor"
+msgstr "Skalierungsfaktor des Boxschattens"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1056
+#: ../gramps/plugins/drawreport/descendtree.py:1775
+msgid "Make the box shadow bigger or smaller"
+msgstr "Den Boxschatten vergrößern oder verkleinern"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1093
+msgid "No generations of empty boxes for unknown ancestors"
+msgstr "Keine Generierung von leeren Feldern für unbekannte Vorfahren"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1097
+msgid "One Generation of empty boxes for unknown ancestors"
+msgstr "Eine Generation von leeren Boxen für unbekannte Vorfahren"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1101
+msgid " Generations of empty boxes for unknown ancestors"
+msgstr " Generationen von leeren Boxen für unbekannte Vorfahren"
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1118
+#: ../gramps/plugins/drawreport/descendtree.py:1830
+#: ../gramps/plugins/drawreport/fanchart.py:898
+#: ../gramps/plugins/drawreport/timeline.py:490
+#: ../gramps/plugins/textreport/alphabeticalindex.py:128
+#: ../gramps/plugins/textreport/ancestorreport.py:397
+#: ../gramps/plugins/textreport/detancestralreport.py:1058
+#: ../gramps/plugins/textreport/detdescendantreport.py:1289
+#: ../gramps/plugins/textreport/endoflinereport.py:325
+#: ../gramps/plugins/textreport/familygroup.py:883
+#: ../gramps/plugins/textreport/indivcomplete.py:1287
+#: ../gramps/plugins/textreport/kinshipreport.py:442
+#: ../gramps/plugins/textreport/notelinkreport.py:215
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:246
+#: ../gramps/plugins/textreport/placereport.py:603
+#: ../gramps/plugins/textreport/recordsreport.py:358
+#: ../gramps/plugins/textreport/summary.py:436
+#: ../gramps/plugins/textreport/tagreport.py:985
+msgid "The basic style used for the text display."
+msgstr "Das grundlegende Format, das für die Textanzeige verwendet wird."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1127
+#: ../gramps/plugins/drawreport/descendtree.py:1848
+#: ../gramps/plugins/textreport/familygroup.py:895
+#: ../gramps/plugins/textreport/tagreport.py:1003
+msgid "The basic style used for the note display."
+msgstr "Das grundlegende Format, das für die Notizenanzeige verwendet wird."
+
+#: ../gramps/plugins/drawreport/ancestortree.py:1136
+#: ../gramps/plugins/drawreport/descendtree.py:1822
+#: ../gramps/plugins/drawreport/fanchart.py:889
+#: ../gramps/plugins/drawreport/statisticschart.py:1271
+#: ../gramps/plugins/drawreport/timeline.py:508
+#: ../gramps/plugins/textreport/alphabeticalindex.py:111
+#: ../gramps/plugins/textreport/ancestorreport.py:374
+#: ../gramps/plugins/textreport/descendreport.py:649
+#: ../gramps/plugins/textreport/detancestralreport.py:1011
+#: ../gramps/plugins/textreport/detdescendantreport.py:1242
+#: ../gramps/plugins/textreport/endoflinereport.py:307
+#: ../gramps/plugins/textreport/familygroup.py:874
+#: ../gramps/plugins/textreport/indivcomplete.py:1255
+#: ../gramps/plugins/textreport/kinshipreport.py:424
+#: ../gramps/plugins/textreport/notelinkreport.py:195
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:239
+#: ../gramps/plugins/textreport/placereport.py:536
+#: ../gramps/plugins/textreport/recordsreport.py:331
+#: ../gramps/plugins/textreport/simplebooktitle.py:184
+#: ../gramps/plugins/textreport/summary.py:417
+#: ../gramps/plugins/textreport/tableofcontents.py:110
+#: ../gramps/plugins/textreport/tagreport.py:954
+msgid "The style used for the title."
+msgstr "Das für den Titel verwendete Format."
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:38
+msgid "Ancestor Chart"
+msgstr "Ahnentafel"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:39
+msgid "Produces a graphical ancestral chart"
+msgstr "Erzeugt eine grafische Ahnentafel"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:56
+msgid "Produces a graphical ancestral tree"
+msgstr "Erzeugt eine grafische Ahnentafel in Baumstruktur"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:79
+msgid "Produces a graphical calendar"
+msgstr "Erzeugt einen grafischen Kalender"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:101
+msgid "Descendant Chart"
+msgstr "Nachkommendiagramm"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:102
+msgid "Produces a graphical descendant chart"
+msgstr "Erzeugt ein grafisches Nachkommendiagramm"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:118
+msgid "Descendant Tree"
+msgstr "Nachkommenbaum"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:119
+msgid "Produces a graphical descendant tree"
+msgstr "Erzeugt einen grafischen Nachkommenbaum"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:141
+msgid "Family Descendant Chart"
+msgstr "Abstammungstafel der Familie"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:142
+msgid "Produces a graphical descendant chart around a family"
+msgstr "Erzeugt ein grafisches Nachkommendiagramm um eine Familie"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:159
+msgid "Family Descendant Tree"
+msgstr "Familie Nachkommenbaum"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:160
+msgid "Produces a graphical descendant tree around a family"
+msgstr "Erzeugt einen grafischen Nachkommenbaum um eine Familie"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:183
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:136
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:145
+#: ../gramps/plugins/view/fanchartview.py:76
+#: ../gramps/plugins/view/view.gpr.py:151
+msgid "Fan Chart"
+msgstr "Fächerdiagramm"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:184
+msgid "Produces fan charts"
+msgstr "Erzeugt Fächerdiagramme"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:206
+#: ../gramps/plugins/drawreport/statisticschart.py:915
+#: ../gramps/plugins/drawreport/statisticschart.py:933
+#: ../gramps/plugins/drawreport/statisticschart.py:970
+#: ../gramps/plugins/drawreport/statisticschart.py:972
+msgid "Statistics Charts"
+msgstr "Statistikdiagramme"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:208
+msgid "Produces statistical bar and pie charts of the people in the database"
+msgstr ""
+"Erzeugt statistische Balken- und Tortendiagramme der Personen in der "
+"Datenbank"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:232
+#: ../gramps/plugins/drawreport/timeline.py:284
+msgid "Timeline Chart"
+msgstr "Zeitleistendiagramm"
+
+#: ../gramps/plugins/drawreport/drawplugins.gpr.py:233
+msgid "Produces a timeline chart."
+msgstr "Erzeugt ein Zeitleistendiagramm."
 
 #: ../gramps/plugins/drawreport/timeline.py:323
 #: ../gramps/plugins/lib/libgedcom.py:8391
@@ -10832,12 +11519,42 @@ msgstr ""
 "Schreibberechtigung für die Datei hast. Bitte vergewissere dich, dass du "
 "Schreibrechte für die Datei hast und versuche es erneut."
 
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1305
+#: ../gramps/plugins/textreport/textplugins.gpr.py:436
+msgid "Shows some interesting records about people and families"
+msgstr "Zeigt einige interessante Rekorde von Personen und Familien"
+
 #: ../gramps/plugins/gramplet/statsgramplet.py:193
 #: ../gramps/plugins/importer/importxml.py:353
 #: ../gramps/plugins/textreport/summary.py:321
 #: ../gramps/plugins/webreport/statistics.py:157
 msgid "Media Objects"
 msgstr "Medienobjekte"
+
+#: ../gramps/plugins/graph/graphplugins.gpr.py:37
+msgid "Family Lines Graph"
+msgstr "Diagramm der Familienlinien"
+
+#: ../gramps/plugins/graph/graphplugins.gpr.py:38
+msgid "Produces family line graphs using Graphviz."
+msgstr "Erzeugt Familienliniendiagramme mit Graphviz."
+
+#: ../gramps/plugins/graph/graphplugins.gpr.py:61
+msgid "Hourglass Graph"
+msgstr "Sanduhrdiagramm"
+
+#: ../gramps/plugins/graph/graphplugins.gpr.py:62
+msgid "Produces an hourglass graph using Graphviz."
+msgstr "Erzeugt ein Sanduhrdiagramm mit Graphviz."
+
+#: ../gramps/plugins/graph/graphplugins.gpr.py:84
+#: ../gramps/plugins/graph/gvrelgraph.py:224
+msgid "Relationship Graph"
+msgstr "Beziehungsdiagramm"
+
+#: ../gramps/plugins/graph/graphplugins.gpr.py:85
+msgid "Produces relationship graphs using Graphviz."
+msgstr "Erzeugt Beziehungsdiagramme mit Graphviz."
 
 #: ../gramps/plugins/importer/importcsv.py:158
 #: ../gramps/plugins/importer/importgedcom.py:142
@@ -11706,6 +12423,22 @@ msgstr ""
 msgid "Your GEDCOM file is empty."
 msgstr "Deine GEDCOM-Datei ist leer."
 
+#: ../gramps/plugins/lib/libtreebase.py:777
+msgid "Top Left"
+msgstr "Oben links"
+
+#: ../gramps/plugins/lib/libtreebase.py:778
+msgid "Top Right"
+msgstr "Oben rechts"
+
+#: ../gramps/plugins/lib/libtreebase.py:779
+msgid "Bottom Left"
+msgstr "Unten links"
+
+#: ../gramps/plugins/lib/libtreebase.py:780
+msgid "Bottom Right"
+msgstr "Unten rechts"
+
 #: ../gramps/plugins/quickview/all_relations.py:83
 #: ../gramps/plugins/tool/relcalc.py:208
 #, python-format
@@ -11844,6 +12577,178 @@ msgstr "Berechnet die Beziehung zwischen Personen"
 #: ../gramps/plugins/rel/relplugins.gpr.py:582
 msgid "Ukrainian Relationship Calculator"
 msgstr "Ukrainischer Beziehungsrechner"
+
+#: ../gramps/plugins/textreport/alphabeticalindex.py:73
+#: ../gramps/plugins/textreport/textplugins.gpr.py:412
+msgid "Alphabetical Index"
+msgstr "Alphabetischer Index"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:81
+#: ../gramps/plugins/textreport/birthdayreport.py:254
+#: ../gramps/plugins/textreport/birthdayreport.py:299
+#: ../gramps/plugins/textreport/textplugins.gpr.py:61
+msgid "Birthday and Anniversary Report"
+msgstr "Geburtstags- und Jahrestagsbericht"
+
+#: ../gramps/plugins/textreport/custombooktext.py:93
+#: ../gramps/plugins/textreport/custombooktext.py:95
+#: ../gramps/plugins/textreport/custombooktext.py:97
+#: ../gramps/plugins/textreport/custombooktext.py:99
+#: ../gramps/plugins/textreport/textplugins.gpr.py:84
+msgid "Custom Text"
+msgstr "Benutzerdefinierter Text"
+
+#: ../gramps/plugins/textreport/familygroup.py:630
+#: ../gramps/plugins/textreport/familygroup.py:682
+#: ../gramps/plugins/textreport/textplugins.gpr.py:199
+msgid "Family Group Report"
+msgstr "Familiengruppenbericht"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:860
+#: ../gramps/plugins/textreport/indivcomplete.py:883
+#: ../gramps/plugins/textreport/textplugins.gpr.py:225
+msgid "Complete Individual Report"
+msgstr "Vollständiger Individuum Bericht"
+
+#: ../gramps/plugins/textreport/placereport.py:135
+#: ../gramps/plugins/textreport/placereport.py:150
+#: ../gramps/plugins/textreport/placereport.py:168
+#: ../gramps/plugins/textreport/textplugins.gpr.py:318
+msgid "Place Report"
+msgstr "Ortsbericht"
+
+#: ../gramps/plugins/textreport/summary.py:97
+#: ../gramps/plugins/textreport/textplugins.gpr.py:365
+msgid "Database Summary Report"
+msgstr "Datenbankzusammenfassungsbericht"
+
+#: ../gramps/plugins/textreport/tableofcontents.py:72
+#: ../gramps/plugins/textreport/textplugins.gpr.py:389
+msgid "Table Of Contents"
+msgstr "Inhaltsverzeichnis"
+
+#: ../gramps/plugins/textreport/tagreport.py:113
+#: ../gramps/plugins/textreport/textplugins.gpr.py:271
+msgid "Tag Report"
+msgstr "Etikettenbericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:38
+msgid "Ahnentafel Report"
+msgstr "Ahnentafel Bericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:39
+msgid "Produces a textual ancestral report"
+msgstr "Erzeugt einen Ahnenbericht in Textform"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:62
+msgid "Produces a report of birthdays and anniversaries"
+msgstr "Erstellt einen Bericht über Geburtstage und Jahrestage"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:85
+msgid "Add custom text to the book report"
+msgstr "Benutzerdefinierten Text zum Buchbericht hinzufügen"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:107
+msgid "Descendant Report"
+msgstr "Nachkommenbericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:108
+msgid "Produces a list of descendants of the active person"
+msgstr "Erzeugt eine Liste der Nachkommen der aktiven Person"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:130
+msgid "Detailed Ancestral Report"
+msgstr "Detaillierter Ahnenbericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:131
+msgid "Produces a detailed ancestral report"
+msgstr "Erstellt einen detaillierten Ahnenbericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:153
+msgid "Detailed Descendant Report"
+msgstr "Detaillierter Nachkommenbericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:154
+msgid "Produces a detailed descendant report"
+msgstr "Erzeugt einen detaillierten Nachkommenschaftsbericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:176
+msgid "End of Line Report"
+msgstr "Linienendebericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:177
+msgid "Produces a textual end of line report"
+msgstr "Erzeugt einen textlichen Linienendebericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:201
+msgid ""
+"Produces a family group report showing information on a set of parents and "
+"their children."
+msgstr ""
+"Erstellt einen Familiengruppenbericht mit Informationen über eine Gruppe von "
+"Eltern und deren Kinder."
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:226
+msgid "Produces a complete report on the selected people"
+msgstr "Erstellt einen vollständigen Bericht über die ausgewählten Personen"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:248
+msgid "Kinship Report"
+msgstr "Verwandtschaftsbericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:249
+msgid "Produces a textual report of kinship for a given person"
+msgstr ""
+"Erzeugt einen textlichen Bericht über die Verwandtschaft einer bestimmten "
+"Person"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:272
+msgid "Produces a list of people with a specified tag"
+msgstr "Erzeugt eine Liste von Personen mit einem bestimmten Etikett"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:295
+msgid "Number of Ancestors Report"
+msgstr "Anzahl der Vorfahren Bericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:296
+msgid "Counts number of ancestors of selected person"
+msgstr "Zählt die Anzahl der Vorfahren der ausgewählten Person"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:319
+msgid "Produces a textual place report"
+msgstr "Erzeugt einen textlichen Ortsbericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:342
+msgid "Title Page"
+msgstr "Titelseite"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:343
+msgid "Produces a title page for book reports."
+msgstr "Erstellt ein Titelblatt für Buchberichte."
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:366
+msgid "Provides a summary of the current database"
+msgstr "Liefert eine Zusammenfassung der aktuellen Datenbank"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:390
+msgid "Produces a table of contents for book reports."
+msgstr "Erstellt ein Inhaltsverzeichnis für Buchberichte."
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:413
+msgid "Produces an alphabetical index for book reports."
+msgstr "Erzeugt einen alphabetischen Index für Buchbesprechungen."
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:435
+msgid "Records Report"
+msgstr "Rekordebericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:458
+msgid "Note Link Report"
+msgstr "Notiz Verknüpfung Bericht"
+
+#: ../gramps/plugins/textreport/textplugins.gpr.py:459
+msgid "Shows status of links in notes"
+msgstr "Zeigt den Status von Verknüpfungen in Notizen an"
 
 #: ../gramps/plugins/tool/check.py:138 ../gramps/plugins/tool/check.py:320
 msgid "Checking Database"

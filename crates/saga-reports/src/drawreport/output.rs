@@ -1,0 +1,189 @@
+//! A drawn report on paper and in a file: the paper of the report's options, the options of the tree charts that place the chart on it (`scale_tree`, `resize_page`, `inc_border`), and the PDF and SVG files of `saga-chart`.
+//!
+//! Gramps' draw documents (`gramps/plugins/docgen/`: `svgdrawdoc.py`, the Cairo PDF and PostScript documents, `odfdoc.py`) are replaced by Saga's PDF and SVG writers (`port/plans/etape-8.md`, question 4). Until the tiling of batch 4, a chart Gramps would spread over several pages ("Do not scale tree" without "Resize Page") is drawn on one poster page of its own size.
+
+use std::sync::Arc;
+
+use saga_chart::page::{self, Layer, Margins, Orientation, Page, Paper, Placement, Transform};
+use saga_chart::scene::{Item, Path, Rect, Scene, Stroke};
+use saga_chart::style::Theme;
+use saga_chart::svg::{self, SvgOptions};
+
+use crate::docgen::{PAPER_LANDSCAPE, PaperSize};
+use crate::menu::Menu;
+
+/// The file formats of the drawn reports, as gramps/plugins/docgen/docgen.gpr.py registers them: `(extension, description)`, untranslated; the first is the default.
+pub const DRAW_FORMATS: [(&str, &str); 2] = [
+    ("pdf", "Generates documents in PDF format (.pdf)."),
+    (
+        "svg",
+        "Generates documents in Scalable Vector Graphics format (.svg).",
+    ),
+];
+
+/// The paper of a report: its size, orientation (`PAPER_PORTRAIT` or `PAPER_LANDSCAPE`) and margins, in centimetres as Gramps holds them.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PaperChoice {
+    pub size: PaperSize,
+    pub orientation: i64,
+    /// Left, right, top, bottom.
+    pub margins: [f64; 4],
+}
+
+impl PaperChoice {
+    fn paper(&self) -> Paper {
+        Paper::from_cm(self.size.get_height() as f32, self.size.get_width() as f32)
+    }
+
+    fn orientation(&self) -> Orientation {
+        if self.orientation == PAPER_LANDSCAPE {
+            Orientation::Landscape
+        } else {
+            Orientation::Portrait
+        }
+    }
+
+    fn margins(&self) -> Margins {
+        let [left, right, top, bottom] = self.margins.map(|m| (m * 10.0) as f32);
+        Margins {
+            left,
+            right,
+            top,
+            bottom,
+        }
+    }
+}
+
+fn int(menu: &Menu, name: &str) -> i64 {
+    menu.get_option_by_name(name)
+        .and_then(|o| o.get_value().as_int())
+        .unwrap_or(0)
+}
+
+fn truth(menu: &Menu, name: &str) -> bool {
+    menu.get_option_by_name(name)
+        .is_some_and(|o| o.get_value().truth())
+}
+
+/// Where the tree chart goes: "Resize Page" gives a page of the tree's size (its width scaled to the paper with "fit page width"); "fit the size of the page" scales it into the paper; "fit page width only" scales it to the paper's width, on one page as tall as it needs; otherwise the tree keeps its size.
+pub fn placement(menu: &Menu, paper: &PaperChoice) -> Placement {
+    let margins = paper.margins();
+    let resize = truth(menu, "resize_page");
+    match int(menu, "scale_tree") {
+        2 if !resize => Placement::Fit {
+            paper: paper.paper(),
+            orientation: page::OrientationChoice::Fixed(paper.orientation()),
+            margins,
+        },
+        1 | 2 => Placement::FitWidth {
+            paper: paper.paper(),
+            orientation: paper.orientation(),
+            margins,
+        },
+        _ => Placement::Poster { margins },
+    }
+}
+
+/// The pages of a chart, with Gramps' border (`inc_border`) around the usable area of each.
+pub fn pages(scene: &Scene, menu: &Menu, paper: &PaperChoice, theme: &Theme) -> Vec<Page> {
+    let mut pages = page::place(scene, placement(menu, paper));
+    if truth(menu, "inc_border") {
+        let m = paper.margins();
+        for page in &mut pages {
+            let rect = Rect::new(
+                m.left,
+                m.top,
+                page.width - m.left - m.right,
+                page.height - m.top - m.bottom,
+            );
+            page.layers.push(Layer {
+                transform: Transform::IDENTITY,
+                clip: None,
+                items: Arc::new(vec![Item::stroke(
+                    Path::rect(rect),
+                    Stroke::solid(theme.palette.line, theme.line_width),
+                )]),
+            });
+        }
+    }
+    pages
+}
+
+/// The files `open(filename)` of Gramps' documents writes: a PDF goes to `filename`, with `.pdf` added when it has no extension (`CairoDoc.open`); SVG pages go to `root.svg`, `root-2.svg`… where `root` is `filename` without its `.svg` (`SvgDrawDoc.open` and `start_page`).
+pub fn file_names(format: &str, filename: &str, pages: usize) -> Vec<String> {
+    match format {
+        "svg" => {
+            let root = filename.strip_suffix(".svg").unwrap_or(filename);
+            (1..=pages.max(1))
+                .map(|page| {
+                    if page == 1 {
+                        format!("{root}.svg")
+                    } else {
+                        format!("{root}-{page}.svg")
+                    }
+                })
+                .collect()
+        }
+        _ => {
+            if filename.split('.').count() == 1 {
+                vec![format!("{filename}.pdf")]
+            } else {
+                vec![filename.to_owned()]
+            }
+        }
+    }
+}
+
+/// Write the pages as `format` (`pdf` or `svg`) to the files of [`file_names`]. The error is Gramps' "Could not create %s" with the system's message.
+pub fn write(pages: &[Page], format: &str, filename: &str) -> Result<(), (String, String)> {
+    let names = file_names(format, filename, pages.len());
+    let could_not = |name: &str| crate::tr("Could not create %s").replacen("%s", name, 1);
+    match format {
+        "svg" => {
+            for (page, name) in pages.iter().zip(&names) {
+                std::fs::write(name, svg::write(page, SvgOptions::default()))
+                    .map_err(|e| (could_not(name), e.to_string()))?;
+            }
+            Ok(())
+        }
+        _ => {
+            let bytes = saga_chart::pdf::write(pages).map_err(|e| (could_not(&names[0]), e))?;
+            std::fs::write(&names[0], bytes).map_err(|e| (could_not(&names[0]), e.to_string()))
+        }
+    }
+}
+
+/// Draw a tree chart on the report's paper and write it: the theme and spacing of the chart style options (`box_Yscale` scales the space between boxes), the placement of [`placement`], the border, the files of [`write`].
+pub fn draw_tree(
+    chart: &saga_chart::tree::TreeChart,
+    menu: &Menu,
+    paper: &PaperChoice,
+    format: &str,
+    filename: &str,
+) -> Result<(), (String, String)> {
+    let theme = crate::drawreport::chartstyle::theme_of(menu);
+    let factor = menu
+        .get_option_by_name("box_Yscale")
+        .and_then(|o| o.get_value().as_float())
+        .unwrap_or(1.0) as f32;
+    let spacing = saga_chart::tree::Spacing::of(&theme, factor);
+    let scene = saga_chart::tree::render(chart, &theme, spacing);
+    let pages = pages(&scene, menu, paper, &theme);
+    write(&pages, format, filename)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn file_names_follow_gramps() {
+        assert_eq!(file_names("pdf", "tree", 1), ["tree.pdf"]);
+        assert_eq!(file_names("pdf", "tree.svg", 1), ["tree.svg"]);
+        assert_eq!(
+            file_names("svg", "tree.svg", 3),
+            ["tree.svg", "tree-2.svg", "tree-3.svg"]
+        );
+        assert_eq!(file_names("svg", "tree", 1), ["tree.svg"]);
+    }
+}

@@ -1,6 +1,6 @@
 //! Port of gramps/cli/arghandler.py: carries out a command line session, with `startcli` of gramps/cli/grampscli.py.
 //!
-//! What Saga has today: family trees as `.saga` files (`-O`, `-C`, `-l`, `-L`, `-t`, `-r`, `-u`, through `crate::clidbman` and `crate::grampscli`), imports into the open tree or, without one, into a database in memory (where Gramps creates a temporary family tree), exports, and the formats Saga reads or writes (`ged`, `gw` and `gramps` in, `ged` and `gramps` out). A tree given to `-O` is a `.saga` path or the title of a recent tree; `-C` creates the `.saga` file at the path given (`port/notes.md`, M5). Reports and books come with M8: Saga lists none; the tools Saga runs from the command line are in `crate::tool` (M6). See `port/notes.md`, M3 and M5.
+//! What Saga has today: family trees as `.saga` files (`-O`, `-C`, `-l`, `-L`, `-t`, `-r`, `-u`, through `crate::clidbman` and `crate::grampscli`), imports into the open tree or, without one, into a database in memory (where Gramps creates a temporary family tree), exports, and the formats Saga reads or writes (`ged`, `gw` and `gramps` in, `ged` and `gramps` out). A tree given to `-O` is a `.saga` path or the title of a recent tree; `-C` creates the `.saga` file at the path given (`port/notes.md`, M5). Reports are those of `crate::plug` (M8), books come later and Saga lists none; the tools Saga runs from the command line are in `crate::tool` (M6). See `port/notes.md`, M3 and M5.
 
 use std::io::Write;
 use std::path::Path;
@@ -551,7 +551,7 @@ impl ArgHandler {
         }
     }
 
-    /// `cl_action`. Saga has no report or book yet (M8): their lists of names are empty. The tools are those of `crate::tool`.
+    /// `cl_action`. The reports are those Saga makes (`saga_reports::registry`, `crate::plug`); Saga has no book yet (M8): their list of names is empty. The tools are those of `crate::tool`.
     pub fn cl_action(
         &mut self,
         action: &str,
@@ -561,24 +561,49 @@ impl ArgHandler {
     ) -> Result<(), Exit> {
         let mut names = String::new();
         let msg = match action {
-            "report" | "book" => {
+            "report" => {
                 let mut dict = split_options(options_str);
                 let name = dict.shift_remove("name");
-                let (unknown, missing) = if action == "report" {
-                    (
-                        "Unknown report name.",
-                        "Report name not given. Please use one of %(donottranslate)s=reportname",
-                    )
-                } else {
-                    (
-                        "Unknown book name.",
-                        "Book name not given. Please use one of %(donottranslate)s=bookname.",
-                    )
+                let cl_list: Vec<_> = saga_reports::registry::get_reg_reports(false)
+                    .into_iter()
+                    .filter(|p| p.implemented())
+                    .collect();
+                let msg = match name.filter(|n| !n.is_empty()) {
+                    Some(name) => {
+                        if let Some(pdata) = cl_list.iter().find(|p| p.id == name) {
+                            crate::plug::cl_report(&self.db, pdata, dict, out, err);
+                            return Ok(());
+                        }
+                        tr("Unknown report name.")
+                    }
+                    None => {
+                        tr("Report name not given. Please use one of %(donottranslate)s=reportname")
+                            .replace("%(donottranslate)s", "[-p|--options] name")
+                    }
                 };
+                let mut sorted = cl_list;
+                sorted.sort_by_key(|p| p.id.to_lowercase());
+                for pdata in sorted {
+                    let id = pdata.id;
+                    if id.chars().count() <= 25 {
+                        let pad = " ".repeat(26 - id.chars().count());
+                        names.push_str(&format!("   {id}{pad}- {}\n", pdata.name()));
+                    } else {
+                        names.push_str(&format!("   {id}\t- {}\n", pdata.name()));
+                    }
+                }
+                msg
+            }
+            "book" => {
+                let mut dict = split_options(options_str);
+                let name = dict.shift_remove("name");
                 // `if name:`: an empty name is no name.
                 match name.filter(|n| !n.is_empty()) {
-                    Some(_) => tr(unknown),
-                    None => tr(missing).replace("%(donottranslate)s", "[-p|--options] name"),
+                    Some(_) => tr("Unknown book name."),
+                    None => {
+                        tr("Book name not given. Please use one of %(donottranslate)s=bookname.")
+                            .replace("%(donottranslate)s", "[-p|--options] name")
+                    }
                 }
             }
             "tool" => {

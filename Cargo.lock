@@ -5605,6 +5605,7 @@ dependencies = [
  "saga-gedcom",
  "saga-i18n",
  "saga-model",
+ "saga-reports",
  "saga-xml",
  "serde_json",
 ]
@@ -5667,6 +5668,7 @@ version = "0.0.0"
 dependencies = [
  "indexmap",
  "saga-calc",
+ "saga-chart",
  "saga-date",
  "saga-db",
  "saga-i18n",

@@ -1,0 +1,761 @@
+//! Port of gramps/cli/plug/__init__.py: the reports of the command line (`-a report`).
+//!
+//! Deviations (`port/notes.md`, M8): Saga makes the drawn reports it has ported (`saga_reports::registry`), in PDF or SVG (`saga_reports::drawreport::output`); Gramps' document generators and their options (`do_doc_options`) are not ported, so no report has document options. The books (`cl_book`, `write_book_item`) and `run_report` come with the books (batch 12). The people of `show=pid` are sorted by surname with the collation key of the locale, Gramps' database orders by its SQL collation. A report Saga cannot make yet is an unknown report.
+
+use std::io::Write;
+
+use indexmap::IndexMap;
+use saga_calc::dbread::ReadDb;
+use saga_calc::display_name::displayer;
+use saga_calc::pyvalue::PyValue;
+use saga_db::DbGeneric;
+use saga_model::primaryobj::BasicPrimaryObject;
+use saga_reports::docgen::{PAPER_LANDSCAPE, PAPER_PORTRAIT, StyleSheet, StyleSheetList};
+use saga_reports::drawreport::ancestortree::{self, AncestorTreeOptions};
+use saga_reports::drawreport::output::{self, DRAW_FORMATS, PaperChoice};
+use saga_reports::menu::OptionKind;
+use saga_reports::registry::PluginData;
+use saga_reports::report::constants::CATEGORY_DRAW;
+use saga_reports::report::options::{
+    OptionsClass, ReportOptions, report_collection, report_options_file,
+};
+use saga_reports::report::paper::paper_sizes;
+use saga_reports::report::reportbase::tree_name_formats;
+
+use crate::tr;
+
+/// The third item of an `options_help` entry: a text or a list of lines.
+#[derive(Debug, Clone, PartialEq)]
+pub enum HelpValues {
+    Text(String),
+    List(Vec<String>),
+}
+
+/// `_convert_str_to_match_type(str_val, type_val)`: the value of `str_val` with the type of `type_val`; the messages Gramps prints for a value that does not convert go to `out`.
+pub fn convert_str_to_match_type(
+    str_val: &str,
+    type_val: &PyValue,
+    out: &mut dyn Write,
+) -> PyValue {
+    let str_val = str_val.trim();
+    match type_val {
+        PyValue::Str(_) => {
+            let quoted = str_val.len() >= 2
+                && ((str_val.starts_with('\'') && str_val.ends_with('\''))
+                    || (str_val.starts_with('"') && str_val.ends_with('"')));
+            if quoted {
+                PyValue::Str(str_val[1..str_val.len() - 1].to_owned())
+            } else {
+                PyValue::Str(str_val.to_owned())
+            }
+        }
+        PyValue::Int(_) => match saga_calc::pyconv::py_int(str_val) {
+            Some(v) => PyValue::Int(v),
+            None => {
+                let _ = writeln!(out, "'{str_val}' is not an integer number");
+                PyValue::Int(0)
+            }
+        },
+        PyValue::Float(_) => match saga_calc::pyconv::py_float(str_val) {
+            Some(v) => PyValue::Float(v),
+            None => {
+                let _ = writeln!(out, "'{str_val}' is not a decimal number");
+                PyValue::Float(0.0)
+            }
+        },
+        PyValue::Bool(_) => match str_val {
+            "True" => PyValue::Bool(true),
+            "False" => PyValue::Bool(false),
+            _ => {
+                let _ = writeln!(out, "'{str_val}' is not a boolean-- try 'True' or 'False'");
+                PyValue::Bool(false)
+            }
+        },
+        PyValue::List(_) => {
+            let mut ret_val = Vec::new();
+            if !(str_val.starts_with('[') && str_val.ends_with(']')) || str_val.len() < 2 {
+                let _ = writeln!(out, "'{str_val}' is not a list-- try: [{str_val}]");
+                return PyValue::List(ret_val);
+            }
+            let mut entry = String::new();
+            let mut quote_type: Option<char> = None;
+            for c in str_val[1..str_val.len() - 1].chars() {
+                if (c == '\'' || c == '"') && quote_type.is_none() {
+                    quote_type = Some(c);
+                } else if Some(c) == quote_type {
+                    quote_type = None;
+                } else if quote_type.is_none() && c == ',' {
+                    ret_val.push(PyValue::Str(entry.trim().to_owned()));
+                    entry.clear();
+                } else {
+                    entry.push(c);
+                }
+            }
+            if !entry.is_empty() {
+                ret_val.push(PyValue::Str(entry.trim().to_owned()));
+            }
+            PyValue::List(ret_val)
+        }
+        // Gramps returns `None` for any other type.
+        _ => PyValue::None,
+    }
+}
+
+/// `_validate_options(options, dbase)`: a person or family option whose ID is not in the tree takes the home person (or the first person) or the home person's first family (or the first family).
+pub fn validate_options(options: &mut ReportOptions, dbase: &dyn ReadDb, err: &mut dyn Write) {
+    for name in options.menu.get_all_option_names() {
+        let Some(option) = options.menu.get_option_by_name(&name) else {
+            continue;
+        };
+        match option.kind {
+            OptionKind::Person => {
+                let pid = option.get_value().py_str();
+                let mut person = dbase.get_person_from_gramps_id(&pid).ok().flatten();
+                if person.is_none() {
+                    person = dbase.get_default_person().ok().flatten();
+                    if person.is_none() {
+                        let phandle = dbase.iter_person_handles().next();
+                        person = phandle.and_then(|h| dbase.get_person_from_handle(&h).ok());
+                        if person.is_none() {
+                            let _ = writeln!(err, "{}", tr("ERROR: Please specify a person"));
+                        }
+                    }
+                }
+                if let Some(person) = person {
+                    options.menu.set_value(
+                        &name,
+                        PyValue::Str(person.get_gramps_id().cloned().unwrap_or_default()),
+                    );
+                }
+            }
+            OptionKind::Family => {
+                let fid = option.get_value().py_str();
+                if dbase
+                    .get_family_from_gramps_id(&fid)
+                    .ok()
+                    .flatten()
+                    .is_none()
+                {
+                    let person = dbase.get_default_person().ok().flatten();
+                    let family_list = person
+                        .map(|p| p.get_family_handle_list().to_vec())
+                        .unwrap_or_default();
+                    let family_handle = match family_list.first() {
+                        Some(h) => Some(h.clone()),
+                        None => dbase.iter_family_handles().next(),
+                    };
+                    match family_handle.and_then(|h| dbase.get_family_from_handle(&h).ok()) {
+                        Some(family) => {
+                            options.menu.set_value(
+                                &name,
+                                PyValue::Str(family.get_gramps_id().cloned().unwrap_or_default()),
+                            );
+                        }
+                        None => {
+                            let _ = writeln!(err, "{}", tr("ERROR: Please specify a family"));
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// The options class of a report Saga makes.
+fn options_class(pdata: &PluginData) -> Option<Box<dyn OptionsClass>> {
+    match pdata.optionclass {
+        "AncestorTreeOptions" => Some(Box::new(AncestorTreeOptions {
+            name: pdata.id.to_owned(),
+        })),
+        _ => None,
+    }
+}
+
+/// `CommandLineReport`: the options of a report on the command line.
+pub struct CommandLineReport {
+    pub category: i64,
+    pub option_class: ReportOptions,
+    pub options_dict: IndexMap<String, PyValue>,
+    pub options_help: IndexMap<String, (String, String, HelpValues)>,
+    pub show: Option<String>,
+    pub paper: PaperChoice,
+    /// The extension of the document format.
+    pub format: String,
+    pub selected_style: Option<StyleSheet>,
+    default_style: StyleSheet,
+    options_str_dict: IndexMap<String, String>,
+}
+
+impl CommandLineReport {
+    /// `CommandLineReport(database, name, category, option_class, options_str_dict)`.
+    pub fn new(
+        database: &DbGeneric,
+        name: &str,
+        category: i64,
+        class: &dyn OptionsClass,
+        mut options_str_dict: IndexMap<String, String>,
+        out: &mut dyn Write,
+        err: &mut dyn Write,
+    ) -> Self {
+        let db_name = database.get_dbname().unwrap_or_default();
+        let mut option_class = ReportOptions::menu_report(name, &db_name, class);
+        let collection = match report_collection(&report_options_file()) {
+            Ok(collection) => collection,
+            Err(message) => {
+                let _ = writeln!(err, "{message}");
+                report_collection("").unwrap_or_else(|_| unreachable!("no file, no error"))
+            }
+        };
+        for message in option_class.load_previous_values(collection) {
+            let _ = writeln!(err, "{message}");
+        }
+        validate_options(&mut option_class, database, err);
+        let show = options_str_dict.shift_remove("show");
+        let mut default_style = StyleSheet::new();
+        class.make_default_style(&mut default_style);
+        let mut clr = CommandLineReport {
+            category,
+            option_class,
+            options_dict: IndexMap::new(),
+            options_help: IndexMap::new(),
+            show,
+            paper: PaperChoice {
+                size: paper_sizes()[0].clone(),
+                orientation: PAPER_PORTRAIT,
+                margins: [2.54; 4],
+            },
+            format: String::new(),
+            selected_style: None,
+            default_style,
+            options_str_dict,
+        };
+        clr.init_standard_options();
+        clr.init_report_options();
+        clr.parse_options(out, err);
+        clr.init_report_options_help(database, err);
+        clr.show_options(out, err);
+        clr
+    }
+
+    fn handler(&self) -> &saga_reports::options::OptionHandler {
+        self.option_class
+            .handler
+            .as_ref()
+            .expect("load_previous_values sets it")
+    }
+
+    fn style_list(&self) -> Option<StyleSheetList> {
+        let file = self
+            .handler()
+            .get_stylesheet_savefile(&saga_calc::config::user_dirs().user_data);
+        StyleSheetList::new(&file, &self.default_style).ok()
+    }
+
+    /// `init_standard_options`.
+    fn init_standard_options(&mut self) {
+        let handler = self.handler().clone();
+        let margin = |i: usize| PyValue::Float(handler.margins.get(i).copied().unwrap_or(0.0));
+        self.options_dict = IndexMap::from([
+            ("of".to_owned(), PyValue::Str(handler.module_name.clone())),
+            ("off".to_owned(), PyValue::Str(handler.format_name.clone())),
+            ("style".to_owned(), PyValue::Str(handler.style_name.clone())),
+            (
+                "papers".to_owned(),
+                PyValue::Str(handler.paper_name.clone()),
+            ),
+            ("papero".to_owned(), PyValue::Int(handler.orientation)),
+            ("paperml".to_owned(), margin(0)),
+            ("papermr".to_owned(), margin(1)),
+            ("papermt".to_owned(), margin(2)),
+            ("papermb".to_owned(), margin(3)),
+            ("css".to_owned(), PyValue::Str(handler.css_filename.clone())),
+        ]);
+        let text = |s: &str| HelpValues::Text(s.to_owned());
+        let user_home = saga_calc::config::user_dirs().user_home.clone();
+        let mut off = Vec::new();
+        if self.category == CATEGORY_DRAW {
+            for (ext, description) in DRAW_FORMATS {
+                off.push(format!("{ext}\t{}", tr(description)));
+            }
+        }
+        let papers = paper_sizes()
+            .iter()
+            .map(|p| p.get_name().to_owned())
+            .filter(|n| n != "Custom Size")
+            .collect();
+        let styles = self
+            .style_list()
+            .map(|l| l.get_style_names())
+            .unwrap_or_default();
+        let entries: [(&str, &str, &str, HelpValues); 10] = [
+            (
+                "of",
+                "=filename",
+                "Output file name. MANDATORY",
+                text(&format!(
+                    "{}/whatever_name",
+                    user_home.trim_end_matches('/')
+                )),
+            ),
+            (
+                "off",
+                "=format",
+                "Output file format.",
+                HelpValues::List(off),
+            ),
+            ("style", "=name", "Style name.", HelpValues::List(styles)),
+            (
+                "papers",
+                "=name",
+                "Paper size name.",
+                HelpValues::List(papers),
+            ),
+            (
+                "papero",
+                "=number",
+                "Paper orientation number.",
+                HelpValues::List(vec![
+                    format!("{PAPER_PORTRAIT}\tPortrait"),
+                    format!("{PAPER_LANDSCAPE}\tLandscape"),
+                ]),
+            ),
+            (
+                "paperml",
+                "=number",
+                "Left paper margin",
+                text(&tr("Size in cm")),
+            ),
+            (
+                "papermr",
+                "=number",
+                "Right paper margin",
+                text(&tr("Size in cm")),
+            ),
+            (
+                "papermt",
+                "=number",
+                "Top paper margin",
+                text(&tr("Size in cm")),
+            ),
+            (
+                "papermb",
+                "=number",
+                "Bottom paper margin",
+                text(&tr("Size in cm")),
+            ),
+            (
+                "css",
+                "=css filename",
+                "CSS filename to use, html format only",
+                text(&format!(
+                    "{}/whatever_name.css",
+                    user_home.trim_end_matches('/')
+                )),
+            ),
+        ];
+        self.options_help = entries
+            .into_iter()
+            .map(|(key, value, help, values)| (key.to_owned(), (tr(value), tr(help), values)))
+            .collect();
+    }
+
+    /// `init_report_options`.
+    fn init_report_options(&mut self) {
+        let menu = &self.option_class.menu;
+        for name in menu.get_all_option_names() {
+            if let Some(option) = menu.get_option_by_name(&name) {
+                self.options_dict.insert(name, option.get_value().clone());
+            }
+        }
+    }
+
+    /// `init_report_options_help`.
+    fn init_report_options_help(&mut self, database: &DbGeneric, err: &mut dyn Write) {
+        let menu = &self.option_class.menu;
+        let display = |handle: &str| {
+            database
+                .get_person_from_handle(handle)
+                .ok()
+                .and_then(|p| displayer().display(&p).ok())
+                .unwrap_or_default()
+        };
+        for name in menu.get_all_option_names() {
+            let Some(option) = menu.get_option_by_name(&name) else {
+                continue;
+            };
+            let values = match &option.kind {
+                OptionKind::Person => {
+                    let mut handles: Vec<(String, String)> = Vec::new();
+                    let sort = saga_calc::sort::Sort::new(database);
+                    for handle in database.get_person_handles() {
+                        let key = sort.by_last_name_key(&handle).unwrap_or_default();
+                        handles.push((key, handle));
+                    }
+                    handles.sort_by(|a, b| a.0.cmp(&b.0));
+                    HelpValues::List(
+                        handles
+                            .iter()
+                            .filter_map(|(_, h)| {
+                                let person = database.get_person_from_handle(h).ok()?;
+                                Some(format!(
+                                    "{}\t{}",
+                                    person.get_gramps_id().map_or("", |s| s.as_str()),
+                                    display(h)
+                                ))
+                            })
+                            .collect(),
+                    )
+                }
+                OptionKind::Family => HelpValues::List(
+                    database
+                        .iter_families()
+                        .flatten()
+                        .map(|family| {
+                            let mname = family
+                                .get_mother_handle()
+                                .map(|h| display(h))
+                                .unwrap_or_default();
+                            let fname = family
+                                .get_father_handle()
+                                .map(|h| display(h))
+                                .unwrap_or_default();
+                            tr("%(id)s:\t%(father)s, %(mother)s")
+                                .replace(
+                                    "%(id)s",
+                                    family.get_gramps_id().map_or("", |s| s.as_str()),
+                                )
+                                .replace("%(father)s", &fname)
+                                .replace("%(mother)s", &mname)
+                        })
+                        .collect(),
+                ),
+                OptionKind::Note => HelpValues::List(
+                    database
+                        .iter_notes()
+                        .flatten()
+                        .map(|n| n.get_gramps_id().cloned().unwrap_or_default())
+                        .collect(),
+                ),
+                OptionKind::Media => HelpValues::List(
+                    database
+                        .iter_media()
+                        .flatten()
+                        .map(|m| m.get_gramps_id().cloned().unwrap_or_default())
+                        .collect(),
+                ),
+                OptionKind::PersonList => HelpValues::Text(String::new()),
+                OptionKind::Number { .. } => HelpValues::Text("A number".to_owned()),
+                OptionKind::Boolean => {
+                    HelpValues::List(vec!["False".to_owned(), "True".to_owned()])
+                }
+                OptionKind::Destination { .. } => HelpValues::Text("A file system path".to_owned()),
+                OptionKind::String => HelpValues::Text("Any text".to_owned()),
+                OptionKind::Text => HelpValues::Text(
+                    "A list of text values. Each entry in the list represents one line of text."
+                        .to_owned(),
+                ),
+                OptionKind::EnumeratedList(_)
+                | OptionKind::Filter { .. }
+                | OptionKind::Style { .. } => HelpValues::List(
+                    option
+                        .get_items(false)
+                        .iter()
+                        .map(|(value, description)| {
+                            let tabs = match value {
+                                PyValue::Str(s) if s.chars().count() < 10 => "\t\t",
+                                _ => "\t",
+                            };
+                            format!("{}{tabs}{description}", value.py_str())
+                        })
+                        .collect(),
+                ),
+                // `Option`, the base class: its help.
+                _ => {
+                    let _ = err;
+                    HelpValues::Text(option.get_help().to_owned())
+                }
+            };
+            self.options_help.insert(
+                name.clone(),
+                (String::new(), option.get_help().to_owned(), values),
+            );
+        }
+    }
+
+    fn valid_options(&self, err: &mut dyn Write) {
+        let keys: Vec<&str> = self.options_dict.keys().map(String::as_str).collect();
+        let _ = writeln!(
+            err,
+            "{} {}",
+            tr("   Valid options are:"),
+            keys.join(&tr(", "))
+        );
+        let _ = writeln!(
+            err,
+            "{}",
+            tr("   Use '%(donottranslate)s' to see description and acceptable values")
+                .replace("%(donottranslate)s", "show=option")
+        );
+    }
+
+    /// `parse_options`.
+    fn parse_options(&mut self, out: &mut dyn Write, err: &mut dyn Write) {
+        let format_str = self.options_str_dict.shift_remove("off");
+        if let Some(f) = format_str.as_ref().filter(|f| !f.is_empty()) {
+            self.options_dict
+                .insert("off".to_owned(), PyValue::Str(f.clone()));
+        }
+        let mut chosen_format = None;
+        if self.category == CATEGORY_DRAW {
+            let off = self.options_dict["off"].py_str();
+            match DRAW_FORMATS.iter().find(|(ext, _)| *ext == off) {
+                Some((ext, _)) => self.format = (*ext).to_owned(),
+                None => {
+                    self.format = DRAW_FORMATS[0].0.to_owned();
+                    chosen_format = Some(DRAW_FORMATS[0].0);
+                }
+            }
+        }
+        if let (Some(chosen), Some(_)) =
+            (chosen_format, format_str.as_ref().filter(|f| !f.is_empty()))
+        {
+            let _ = writeln!(
+                err,
+                "{}",
+                tr("Ignoring '%(notranslate1)s=%(notranslate2)s' and using '%(notranslate1)s=%(notranslate3)s'.")
+                    .replace("%(notranslate1)s", "off")
+                    .replace("%(notranslate2)s", &self.options_dict["off"].py_str())
+                    .replace("%(notranslate3)s", chosen)
+            );
+            let _ = writeln!(
+                err,
+                "{}",
+                tr("Use '%(notranslate)s' to see valid values.")
+                    .replace("%(notranslate)s", "show=off")
+            );
+        }
+        let menu_opt_names = self.option_class.menu.get_all_option_names();
+        let options_str_dict = std::mem::take(&mut self.options_str_dict);
+        for (opt, value) in &options_str_dict {
+            if let Some(current) = self.options_dict.get(opt) {
+                let converted = convert_str_to_match_type(value, current, out);
+                self.options_dict.insert(opt.clone(), converted.clone());
+                if let Some(handler) = self.option_class.handler.as_mut() {
+                    handler.options_dict.insert(opt.clone(), converted.clone());
+                }
+                if menu_opt_names.contains(opt) {
+                    self.option_class.menu.set_value(opt, converted);
+                }
+            } else {
+                let _ = writeln!(
+                    err,
+                    "{}",
+                    tr("Ignoring unknown option: %s").replacen("%s", opt, 1)
+                );
+                self.valid_options(err);
+            }
+        }
+        self.options_str_dict = options_str_dict;
+        let of = self.options_dict["of"].py_str();
+        self.option_class.set_output(Some(&of));
+        let sizes = paper_sizes();
+        let papers = self.options_dict["papers"].py_str();
+        let size = sizes
+            .iter()
+            .rev()
+            .find(|p| p.get_name() == papers)
+            .unwrap_or(&sizes[0])
+            .clone();
+        let number = |key: &str| self.options_dict[key].as_float().unwrap_or(0.0);
+        self.paper = PaperChoice {
+            size,
+            orientation: self.options_dict["papero"]
+                .as_int()
+                .unwrap_or(PAPER_PORTRAIT),
+            margins: [
+                number("paperml"),
+                number("papermr"),
+                number("papermt"),
+                number("papermb"),
+            ],
+        };
+        if self.category == CATEGORY_DRAW {
+            let style_name = self.handler().style_name.clone();
+            self.selected_style = self
+                .style_list()
+                .and_then(|l| l.get_style_sheet(&style_name).cloned());
+        }
+    }
+
+    /// `show_options`: `show=all` lists the options on `out`, `show=<option>` its values.
+    fn show_options(&self, out: &mut dyn Write, err: &mut dyn Write) {
+        let Some(show) = self.show.as_deref() else {
+            return;
+        };
+        let tabs_of = |key: &str| {
+            if key.chars().count() < 10 {
+                "\t\t"
+            } else {
+                "\t"
+            }
+        };
+        if show == "all" {
+            let _ = writeln!(out, "{}", tr("   Available options:"));
+            let mut keys: Vec<&String> = self.options_dict.keys().collect();
+            keys.sort();
+            for key in keys {
+                let tabs = tabs_of(key);
+                match self.options_help.get(key) {
+                    Some((value, help, _)) => {
+                        let _ = writeln!(out, "      {key}{tabs}{help} ({value})");
+                    }
+                    None => {
+                        let _ = writeln!(out, "      {key}{tabs}{}", tr("(no help available)"));
+                    }
+                }
+            }
+            let _ = writeln!(
+                out,
+                "{}",
+                tr("   Use '%(donottranslate)s' to see description and acceptable values")
+                    .replace("%(donottranslate)s", "show=option")
+            );
+        } else if let Some((value, help, values)) = self.options_help.get(show) {
+            let _ = writeln!(out, "{}", tr("   Available values are:"));
+            let _ = writeln!(out, "      {show}{}{help} ({value})", tabs_of(show));
+            match values {
+                HelpValues::List(items) => {
+                    for item in items {
+                        let _ = writeln!(out, "      {item}");
+                    }
+                }
+                HelpValues::Text(text) => {
+                    let _ = writeln!(out, "      {text}");
+                }
+            }
+        } else {
+            let _ = writeln!(
+                err,
+                "{}",
+                tr("option '%(optionname)s' not valid. Use '%(donottranslate)s' to see all valid options.")
+                    .replace("%(optionname)s", show)
+                    .replace("%(donottranslate)s", "show=all")
+            );
+        }
+    }
+}
+
+/// `cl_report(database, name, category, report_class, options_class, options_str_dict)`: make the report, or show its options. A report that fails prints Gramps' "Failed to write report." and the error.
+pub fn cl_report(
+    database: &DbGeneric,
+    pdata: &PluginData,
+    options_str_dict: IndexMap<String, String>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) {
+    let Some(class) = options_class(pdata) else {
+        return;
+    };
+    let clr = CommandLineReport::new(
+        database,
+        pdata.id,
+        pdata.category,
+        class.as_ref(),
+        options_str_dict,
+        out,
+        err,
+    );
+    if clr.show.is_some() {
+        return;
+    }
+    let filename = clr.option_class.get_output().unwrap_or_default().to_owned();
+    let result = match pdata.reportclass {
+        "AncestorTree" => {
+            let name_formats = tree_name_formats(&database.name_formats);
+            ancestortree::run(database, &clr.option_class.menu, &name_formats)
+                .map_err(|e| {
+                    let (m1, m2) = e.messages();
+                    (m1.to_owned(), m2.to_owned())
+                })
+                .and_then(|(_, chart)| {
+                    output::draw_tree(
+                        &chart,
+                        &clr.option_class.menu,
+                        &clr.paper,
+                        &clr.format,
+                        &filename,
+                    )
+                })
+        }
+        _ => Ok(()),
+    };
+    if let Err((msg1, msg2)) = result {
+        let _ = writeln!(err, "{}", tr("Failed to write report. "));
+        let _ = writeln!(err, "{msg1}");
+        if !msg2.is_empty() {
+            let _ = writeln!(err, "{msg2}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The value (as `Debug` shows it) and what was printed.
+    fn convert(s: &str, t: PyValue) -> (String, String) {
+        let mut out = Vec::new();
+        let v = convert_str_to_match_type(s, &t, &mut out);
+        (format!("{v:?}"), String::from_utf8(out).unwrap())
+    }
+
+    fn dbg(v: PyValue) -> String {
+        format!("{v:?}")
+    }
+
+    #[test]
+    fn convert_str_to_match_type_follows_gramps() {
+        assert_eq!(
+            convert(" 'a b' ", PyValue::Str(String::new())).0,
+            dbg(PyValue::Str("a b".into()))
+        );
+        assert_eq!(convert("12", PyValue::Int(0)).0, dbg(PyValue::Int(12)));
+        assert_eq!(
+            convert("x", PyValue::Int(0)),
+            (
+                dbg(PyValue::Int(0)),
+                "'x' is not an integer number\n".into()
+            )
+        );
+        assert_eq!(
+            convert("1.5", PyValue::Float(0.0)).0,
+            dbg(PyValue::Float(1.5))
+        );
+        assert_eq!(
+            convert("True", PyValue::Bool(false)).0,
+            dbg(PyValue::Bool(true))
+        );
+        assert_eq!(
+            convert("true", PyValue::Bool(false)),
+            (
+                dbg(PyValue::Bool(false)),
+                "'true' is not a boolean-- try 'True' or 'False'\n".into()
+            )
+        );
+        assert_eq!(
+            convert("['a, b', c]", PyValue::List(vec![])).0,
+            dbg(PyValue::List(vec![
+                PyValue::Str("a, b".into()),
+                PyValue::Str("c".into())
+            ]))
+        );
+        assert_eq!(
+            convert("a", PyValue::List(vec![])),
+            (
+                dbg(PyValue::List(vec![])),
+                "'a' is not a list-- try: [a]\n".into()
+            )
+        );
+    }
+}

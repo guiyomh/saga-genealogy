@@ -47,9 +47,12 @@ po-extract:
 po-check:
     python3 port/tools/po-check.py
 
-# Write every chart specimen in every theme to target/chart-gallery/, as SVG and PDF, for review by eye
+# Write every chart specimen in every theme to target/chart-gallery/, as SVG and PDF, and ancestor trees of Gramps' example tree, for review by eye
 chart-gallery:
     cargo run -q -p saga-chart --example gallery -- target/chart-gallery
+    cargo build -q -p saga-cli
+    GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=ancestor_chart,pid=I0044,maxgen=5,inc_siblings=True,of=target/chart-gallery/ancestor-tree"
+    GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=ancestor_chart,pid=I0001,maxgen=6,inc_marr=True,report_title=1,scale_tree=2,theme=moderne,box_shape=rounded,branch_shape=curved,off=svg,of=target/chart-gallery/ancestor-tree-moderne.svg"
 
 # Regenerate the test tables recorded from the Gramps code in upstream/
 oracle:
@@ -133,6 +136,8 @@ oracle:
     python3 -I port/tools/oracle/tool_fixture.py
     python3 -I port/tools/oracle/verify_fixture.py
     python3 -I port/tools/oracle/report_fixture.py
+    python3 -I port/tools/oracle/substkeyword_fixture.py
+    python3 -I port/tools/oracle/ancestortree_fixture.py
     python3 -I port/tools/oracle/check_fixture.py
 
 # Make the oracle's Python environment, with PyICU built on Homebrew's ICU: Gramps sorts with ICU when it is installed, and the sorting fixtures are recorded so.

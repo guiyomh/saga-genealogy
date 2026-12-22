@@ -191,6 +191,11 @@ pub trait ReadDb {
         None
     }
 
+    /// `get_dbname`: the name of the tree, `None` when it has none; a proxy gives the name of the database it wraps.
+    fn get_dbname(&self) -> Option<String> {
+        self.proxied_db().and_then(ReadDb::get_dbname)
+    }
+
     /// `get_family_bookmarks().get()`: the bookmarked families.
     fn get_family_bookmarks(&self) -> Vec<Handle>;
 
@@ -419,6 +424,10 @@ impl ReadDb for DbGeneric {
 
     fn get_researcher(&self) -> Researcher {
         DbGeneric::get_researcher(self).clone()
+    }
+
+    fn get_dbname(&self) -> Option<String> {
+        DbGeneric::get_dbname(self)
     }
 
     fn get_mediapath(&self) -> Option<String> {

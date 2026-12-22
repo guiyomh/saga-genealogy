@@ -1,0 +1,5 @@
+//! The drawn reports of gramps/plugins/drawreport/: their selection and content, laid out and drawn by `saga-chart`.
+
+pub mod ancestortree;
+pub mod chartstyle;
+pub mod output;

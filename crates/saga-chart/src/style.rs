@@ -365,12 +365,26 @@ impl Theme {
         direction: Direction,
         kind: LineKind,
     ) -> Item {
-        let path = branch_path(
+        self.branch_at(id, from, to, direction, kind, None)
+    }
+
+    /// [`Theme::branch`], with the bar that joins the children at `mid`, a coordinate along the growth (x when growing right or left, y when up or down), instead of halfway to the nearest child.
+    pub fn branch_at(
+        &self,
+        id: &str,
+        from: Point,
+        to: &[Point],
+        direction: Direction,
+        kind: LineKind,
+        mid: Option<f32>,
+    ) -> Item {
+        let path = branch_path_at(
             self.branch_shape,
             from,
             to,
             direction,
             self.corner_radius.max(1.5),
+            mid,
         );
         Item::group(id, vec![Item::stroke(path, self.line_stroke(kind))])
     }
@@ -404,7 +418,7 @@ fn right_rounded_rect(r: Rect, radius: f32) -> Path {
 }
 
 /// Coordinates along the growth (`u`) and across it (`v`).
-fn to_local(p: Point, d: Direction) -> (f32, f32) {
+pub(crate) fn to_local(p: Point, d: Direction) -> (f32, f32) {
     match d {
         Direction::Down => (p.y, p.x),
         Direction::Up => (-p.y, p.x),
@@ -413,7 +427,7 @@ fn to_local(p: Point, d: Direction) -> (f32, f32) {
     }
 }
 
-fn to_world(u: f32, v: f32, d: Direction) -> Point {
+pub(crate) fn to_world(u: f32, v: f32, d: Direction) -> Point {
     match d {
         Direction::Down => Point::new(v, u),
         Direction::Up => Point::new(v, -u),
@@ -430,6 +444,18 @@ pub fn branch_path(
     d: Direction,
     radius: f32,
 ) -> Path {
+    branch_path_at(shape, from, to, d, radius, None)
+}
+
+/// [`branch_path`] with the joining bar at `mid` along the growth, when given.
+pub fn branch_path_at(
+    shape: BranchShape,
+    from: Point,
+    to: &[Point],
+    d: Direction,
+    radius: f32,
+    mid: Option<f32>,
+) -> Path {
     let mut path = Path::new();
     if to.is_empty() {
         return path;
@@ -439,7 +465,10 @@ pub fn branch_path(
         .iter()
         .map(|p| to_local(*p, d).0)
         .fold(f32::INFINITY, f32::min);
-    let mid = (fu + nearest) / 2.0;
+    let mid = match mid {
+        Some(m) => to_local(Point::new(m, m), d).0,
+        None => (fu + nearest) / 2.0,
+    };
     let w = |u: f32, v: f32| to_world(u, v, d);
     for child in to {
         let (cu, cv) = to_local(*child, d);

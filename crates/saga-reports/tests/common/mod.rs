@@ -6,6 +6,7 @@ use std::path::Path;
 
 use saga_calc::pyvalue::PyValue;
 use saga_db::generic::DbGeneric;
+use saga_reports::menu::{Menu, MenuOption, OptionKind};
 use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::{Value, json};
 
@@ -62,4 +63,62 @@ pub fn report(section: &str, failures: &[String]) {
         failures.len(),
         failures.join("\n")
     );
+}
+
+/// `[value, description]` pairs of an enumerated option.
+pub fn items_json(items: &[(PyValue, String)]) -> Value {
+    Value::Array(items.iter().map(|(v, d)| json!([py_json(v), d])).collect())
+}
+
+/// `option_json` of the oracle.
+pub fn option_json(name: &str, option: &MenuOption) -> Value {
+    let mut out = json!({
+        "name": name,
+        "class": option.kind.class_name(),
+        "label": option.get_label(),
+        "value": py_json(option.get_value()),
+        "help": option.get_help(),
+        "available": option.get_available(),
+    });
+    let map = out.as_object_mut().unwrap();
+    if option.enum_items().is_some() {
+        map.insert("items".into(), items_json(option.get_items(false)));
+        map.insert("xml_items".into(), items_json(option.get_items(true)));
+    }
+    if let OptionKind::Number { .. } = option.kind {
+        map.insert(
+            "bounds".into(),
+            json!([
+                py_json(option.get_min().unwrap()),
+                py_json(option.get_max().unwrap()),
+                py_json(option.get_step().unwrap())
+            ]),
+        );
+    }
+    if let OptionKind::BooleanList { .. } = option.kind {
+        map.insert("descriptions".into(), json!(option.get_descriptions()));
+        map.insert("selected".into(), json!(option.get_selected()));
+    }
+    if let OptionKind::Destination { .. } = option.kind {
+        map.insert("directory".into(), json!(option.get_directory_entry()));
+        map.insert("extension".into(), json!(option.get_extension()));
+    }
+    out
+}
+
+/// `menu_json` of the oracle.
+pub fn menu_json(menu: &Menu) -> Value {
+    Value::Array(
+        menu.get_categories()
+            .iter()
+            .map(|category| {
+                json!({
+                    "category": category,
+                    "options": menu.get_option_names(category).iter()
+                        .map(|n| option_json(n, menu.get_option(category, n).unwrap()))
+                        .collect::<Vec<_>>(),
+                })
+            })
+            .collect(),
+    )
 }

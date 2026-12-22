@@ -1,0 +1,91 @@
+//! `-a report` (gramps/cli/plug/__init__.py) on Gramps' example tree: the ancestor tree written as PDF and as SVG, and the option listings of `show=`. Each run gets its own `SAGAHOME` and `GRAMPSHOME`, so no saved report option of the user is read.
+
+use std::path::{Path, PathBuf};
+use std::process::{Command, Output};
+
+fn example() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/example.gramps")
+}
+
+fn scratch(name: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("saga-report-test-{}-{name}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("directory");
+    dir
+}
+
+fn report(dir: &Path, options: &str) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_saga"))
+        .env("SAGAHOME", dir.join("home"))
+        .env("GRAMPSHOME", dir.join("home"))
+        .env("LANGUAGE", "en")
+        .arg("-i")
+        .arg(example())
+        .arg("-a")
+        .arg("report")
+        .arg("-p")
+        .arg(options)
+        .output()
+        .expect("saga runs")
+}
+
+#[test]
+fn ancestor_chart_as_pdf_adds_the_extension() {
+    let dir = scratch("pdf");
+    let of = dir.join("tree");
+    let output = report(
+        &dir,
+        &format!("name=ancestor_chart,pid=I0044,maxgen=4,of={}", of.display()),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let pdf = std::fs::read(dir.join("tree.pdf")).expect("tree.pdf written");
+    assert!(pdf.starts_with(b"%PDF-"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn ancestor_chart_as_svg_with_a_title() {
+    let dir = scratch("svg");
+    let of = dir.join("tree.svg");
+    let output = report(
+        &dir,
+        &format!(
+            "name=ancestor_chart,pid=I0044,off=svg,report_title=1,scale_tree=2,of={}",
+            of.display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let svg = std::fs::read_to_string(&of).expect("tree.svg written");
+    assert!(svg.contains("Ancestor Graph for"), "title drawn");
+    assert!(svg.contains("Garner"), "names drawn");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn show_lists_the_options_and_their_values() {
+    let dir = scratch("show");
+    let output = report(&dir, "name=ancestor_chart,show=all");
+    let out = String::from_utf8_lossy(&output.stdout);
+    assert!(out.contains("   Available options:"));
+    assert!(out.contains("      maxgen\t\tThe number of generations to include in the tree ()"));
+    assert!(out.contains("      papero\t\tPaper orientation number. (=number)"));
+    let output = report(&dir, "name=ancestor_chart,show=off");
+    let out = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        out.contains("      pdf\tGenerates documents in PDF format (.pdf)."),
+        "{out}"
+    );
+    let output = report(&dir, "name=ancestor_chart,show=nothing");
+    let err = String::from_utf8_lossy(&output.stderr);
+    assert!(err.contains("option 'nothing' not valid. Use 'show=all' to see all valid options."));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn unknown_reports_list_the_reports_saga_makes() {
+    let dir = scratch("unknown");
+    let output = report(&dir, "name=fan_chart");
+    let err = String::from_utf8_lossy(&output.stderr);
+    assert!(err.contains("Unknown report name.\n Available names are:\n   ancestor_chart            - Ancestor Tree\n"), "{err}");
+    let _ = std::fs::remove_dir_all(&dir);
+}

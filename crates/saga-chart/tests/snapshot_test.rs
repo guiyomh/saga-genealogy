@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use saga_chart::page::{self, Orientation, OrientationChoice, Paper, Placement};
+use saga_chart::page::{self, Margins, Orientation, OrientationChoice, Paper, Placement};
 use saga_chart::specimen::specimen;
 use saga_chart::style::Theme;
 use saga_chart::svg::{self, SvgOptions};
@@ -36,13 +36,23 @@ fn snapshot(name: &str, actual: &str) {
 fn specimens_match_their_snapshots() {
     for theme in Theme::all() {
         let scene = specimen(&theme);
-        let pages = page::place(&scene, Placement::Poster { margin: 0.0 });
+        let pages = page::place(
+            &scene,
+            Placement::Poster {
+                margins: Margins::uniform(0.0),
+            },
+        );
         snapshot(
             &format!("specimen-{}.svg", theme.id),
             &svg::write(&pages[0], SvgOptions::default()),
         );
         let bw = specimen(&theme.monochrome());
-        let pages = page::place(&bw, Placement::Poster { margin: 0.0 });
+        let pages = page::place(
+            &bw,
+            Placement::Poster {
+                margins: Margins::uniform(0.0),
+            },
+        );
         snapshot(
             &format!("specimen-{}-bw-outlines.svg", theme.id),
             &svg::write(
@@ -94,7 +104,7 @@ fn specimen_pdf_structure() {
         Placement::Fit {
             paper: Paper::A4,
             orientation: OrientationChoice::Fixed(Orientation::Landscape),
-            margin: 10.0,
+            margins: Margins::uniform(10.0),
         },
     );
     let pdf = saga_chart::pdf::write(&pages).unwrap();

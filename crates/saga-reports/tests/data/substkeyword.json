@@ -1,0 +1,13234 @@
+{
+ "formats": [
+  "$n",
+  "$n(f L)",
+  "$n(L, f)",
+  "$n(t f c n x s l g p)",
+  "$n(T F C N X S L G P)",
+  "$n(x l)",
+  "$n(f<, >l)",
+  "$n[Also Known As]",
+  "$n[Married Name](f l)",
+  "$n[Nope](f)",
+  "$n[Nope]",
+  "$s",
+  "$s(f l)",
+  "$s(L)",
+  "$i",
+  "$j",
+  "$n(f)$n(l)",
+  "$n(q)",
+  "$n(f",
+  "$b",
+  "$b(yyyy)",
+  "$b(y)",
+  "$b(yy)",
+  "$b(yyy)",
+  "$b(yyyyy)",
+  "$b(m/d/yyyy)",
+  "$b(mm/dd/yyyy)",
+  "$b(dd.mm.yyyy)",
+  "$b(mmm d, yyyy)",
+  "$b(mmmm)",
+  "$b(mmmmm)",
+  "$b(MMM)",
+  "$b(MMMM yyyy)",
+  "$b(M)",
+  "$b(o yyyy)",
+  "$b(O yyyy)",
+  "$b(t)",
+  "$b(T)",
+  "$b(z-n-e)",
+  "$b(yyyy<->zzzz)",
+  "$b(yyyy< to >zzzz)",
+  "$b(d<.>m<.>yyyy)",
+  "$b(N)",
+  "$b(nnn)",
+  "$d",
+  "$d(yyyy)",
+  "$d(o<: >yyyy)",
+  "$m",
+  "$m(yyyy)",
+  "$m(mm/yyyy)",
+  "$v",
+  "$v(yyyy)",
+  "$B",
+  "$B(c, n)",
+  "$B(e l c u s p n o i t x y)",
+  "$B(C N)",
+  "$B(t)",
+  "$B(x<, >y)",
+  "$D",
+  "$D(c<, >s<, >n)",
+  "$M",
+  "$M(c)",
+  "$V",
+  "$V(c)",
+  "$a[Nickname]",
+  "$a[Description]",
+  "$a[Social Security Number]",
+  "$a[None]",
+  "$a[]",
+  "$a",
+  "$u[Number of Children]",
+  "$u[x]",
+  "$u",
+  "$e[Birth]",
+  "$e[Birth](n)",
+  "$e[Birth](d)",
+  "$e[Birth](d(yyyy))",
+  "$e[Birth](D)",
+  "$e[Birth](D(c))",
+  "$e[Birth](i)",
+  "$e[Birth](a[Time])",
+  "$e[Death](a[Cause])",
+  "$e[Death](n<: >d(yyyy)<, >D)",
+  "$e[Burial](d)",
+  "$e[Nope](d(yyyy) D(c) a[x])",
+  "$e[Nope]",
+  "$e",
+  "$t[Marriage]",
+  "$t[Marriage](d(yyyy)<, >D(c))",
+  "$t[Marriage](i)",
+  "$t[Nope](i)",
+  "$p",
+  "$p(n)",
+  "$p(i<: >d(yyyy))",
+  "$p(d)",
+  "$p(a[Description])",
+  "$P(n)",
+  "$P",
+  "$P(i d a[x])",
+  "$T",
+  "$T(yyyy-mm-dd)",
+  "$T(mmmm d)",
+  "$T(o)",
+  "$Gv",
+  "$Gt",
+  "$Gx",
+  "$Gd",
+  "$G",
+  "{b. $b}",
+  "{b. $b(yyyy)}{ d. $d(yyyy)}",
+  "$n{ ($b(yyyy)<->$d(yyyy))}",
+  "{$b(yyyy){ in $B(c)}}",
+  "{unclosed $d(yyyy)",
+  "close} only",
+  "{}",
+  "{{$v}}",
+  "{a{$v}b}",
+  "{$b(yyyy)}<, >{$d(yyyy)}",
+  "$b(yyyy)<, >$B<, >$d(yyyy)",
+  "{<x>$v<y>}",
+  "\\$n is \\{literal\\}",
+  "a\\<b\\>",
+  "trailing\\",
+  "$$n",
+  "$x$n",
+  "price: 5$",
+  "plain text",
+  "<only>",
+  "<sep>$n",
+  "$n<sep>",
+  "<a>$v<b>$i<c>",
+  "$v<a>",
+  "<unclosed",
+  "-$d(yyyy)",
+  "-Died {$d}",
+  "-$v",
+  "-text only",
+  "-",
+  "-$i"
+ ],
+ "replacements": [
+  "Garner/GARNER",
+  "a/b/c",
+  "e/E",
+  "bad",
+  "/x",
+  "1/one"
+ ],
+ "calc_lines_lines": [
+  "$n",
+  "$b(yyyy) $B",
+  "-{$d}"
+ ],
+ "multi_lines": [
+  [
+   "$n",
+   "",
+   "-$d(yyyy)",
+   "{* $b}"
+  ],
+  [],
+  [
+   "-$v"
+  ],
+  [
+   "",
+   ""
+  ],
+  [
+   "$n(f L)",
+   "$b(yyyy)-$d(yyyy)",
+   "-{m. $m(yyyy)}"
+  ]
+ ],
+ "languages": {
+  "default": [
+   {
+    "person": "I0044",
+    "family": null,
+    "lines": [
+     [
+      "Garner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "Lewis Anderson GARNER VON ZIELIŃSKI"
+     ],
+     [
+      "GARNER VON ZIELIŃSKI, Lewis Anderson"
+     ],
+     [
+      "Dr. Lewis Anderson Anderson Big Louie Anderson Sr Garner von Zieliński Beauregard Garner"
+     ],
+     [
+      "DR. LEWIS ANDERSON ANDERSON BIG LOUIE ANDERSON SR GARNER VON ZIELIŃSKI BEAUREGARD GARNER"
+     ],
+     [
+      "Anderson Garner von Zieliński"
+     ],
+     [
+      "Lewis Anderson, Garner von Zieliński"
+     ],
+     [
+      "Garner, Louis"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Martel, Luella Jacques"
+     ],
+     [
+      "Luella Jacques Martel"
+     ],
+     [
+      "MARTEL"
+     ],
+     [
+      "I0044"
+     ],
+     [
+      "F0017"
+     ],
+     [
+      "Lewis AndersonGarner von Zieliński"
+     ],
+     [
+      ""
+     ],
+     [
+      "Lewis Anderson"
+     ],
+     [
+      "1855-06-21"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "55"
+     ],
+     [
+      "55"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "185555"
+     ],
+     [
+      "6/21/1855"
+     ],
+     [
+      "06/21/1855"
+     ],
+     [
+      "21.06.1855"
+     ],
+     [
+      "Jun 21, 1855"
+     ],
+     [
+      "June"
+     ],
+     [
+      "June6"
+     ],
+     [
+      "JUN"
+     ],
+     [
+      "JUNE 1855"
+     ],
+     [
+      "6"
+     ],
+     [
+      " 1855"
+     ],
+     [
+      " 1855"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1855"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "21.6.1855"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1911-06-28"
+     ],
+     [
+      "1911"
+     ],
+     [
+      "1911"
+     ],
+     [
+      "1875-04-01"
+     ],
+     [
+      "1875"
+     ],
+     [
+      "04/1875"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Great Falls, MT, USA"
+     ],
+     [
+      "Great Falls, USA"
+     ],
+     [
+      "  Great Falls  MT  USA   Great Falls, MT  "
+     ],
+     [
+      "GREAT FALLS USA"
+     ],
+     [
+      "Great Falls, MT"
+     ],
+     [
+      ""
+     ],
+     [
+      "Twin Falls, Twin Falls, ID, USA"
+     ],
+     [
+      "Twin Falls, ID, USA"
+     ],
+     [
+      "Paragould, Greene, AR, USA"
+     ],
+     [
+      "Paragould"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Big Louie"
+     ],
+     [
+      "10 fingers, 10 toes."
+     ],
+     [
+      "123-456-7890"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "8"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Garner, Lewis Anderson"
+     ],
+     [
+      "Birth of Garner, Lewis Anderson"
+     ],
+     [
+      "1855-06-21"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "Great Falls, MT, USA"
+     ],
+     [
+      "Great Falls"
+     ],
+     [
+      "E1656"
+     ],
+     [
+      "10:00 pm"
+     ],
+     [
+      "Laughter"
+     ],
+     [
+      "Death of Garner, Lewis Anderson: 1911, Twin Falls, Twin Falls, ID, USA"
+     ],
+     [
+      "1911-07-01"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Garner, Lewis Anderson and Martel, Luella Jacques"
+     ],
+     [
+      "1875, Paragould"
+     ],
+     [
+      "E2815"
+     ],
+     [
+      ""
+     ],
+     [
+      "654px-Aksel_Andersson"
+     ],
+     [
+      "654px-Aksel_Andersson"
+     ],
+     [
+      "O0008"
+     ],
+     [
+      ""
+     ],
+     [
+      "This seems to be a photo of a relative"
+     ],
+     [
+      "Alimehemet"
+     ],
+     [
+      "Alimehemet"
+     ],
+     [
+      "O0006  "
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1855-06-21"
+     ],
+     [
+      "b. 1855 d. 1911"
+     ],
+     [
+      "Garner von Zieliński, Lewis Anderson Sr (1855-1911)"
+     ],
+     [
+      "1855 in Great Falls"
+     ],
+     [
+      "unclosed 1911"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1855, 1911"
+     ],
+     [
+      "1855, Great Falls, MT, USA, 1911"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Garner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "$xGarner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepGarner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "Garner von Zieliński, Lewis Anderson Srsep"
+     ],
+     [
+      "bI0044c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1911"
+     ],
+     [
+      "Died 1911-06-28"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0044"
+     ]
+    ],
+    "multi": [
+     [
+      "Garner von Zieliński, Lewis Anderson Sr",
+      "",
+      "1911",
+      "* 1855-06-21"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Lewis Anderson GARNER VON ZIELIŃSKI",
+      "1855-1911",
+      "m. 1875"
+     ]
+    ],
+    "calc_lines": [
+     "xGxAxRxNxExRx xvxoxnx xZxixExlxixńxsxkxix,x xLxExwxixsx xAxnxdxExrxsxoxnx xSxrx",
+     "xonex8x5x5x xGxrxExaxtx xFxaxlxlxsx,x xMxTx,x xUxSxAx",
+     "xonex9xonexonex-x0x6x-x2x8x"
+    ]
+   },
+   {
+    "person": "I0044",
+    "family": "F0017",
+    "lines": [
+     [
+      "Garner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "Lewis Anderson GARNER VON ZIELIŃSKI"
+     ],
+     [
+      "GARNER VON ZIELIŃSKI, Lewis Anderson"
+     ],
+     [
+      "Dr. Lewis Anderson Anderson Big Louie Anderson Sr Garner von Zieliński Beauregard Garner"
+     ],
+     [
+      "DR. LEWIS ANDERSON ANDERSON BIG LOUIE ANDERSON SR GARNER VON ZIELIŃSKI BEAUREGARD GARNER"
+     ],
+     [
+      "Anderson Garner von Zieliński"
+     ],
+     [
+      "Lewis Anderson, Garner von Zieliński"
+     ],
+     [
+      "Garner, Louis"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Martel, Luella Jacques"
+     ],
+     [
+      "Luella Jacques Martel"
+     ],
+     [
+      "MARTEL"
+     ],
+     [
+      "I0044"
+     ],
+     [
+      "F0017"
+     ],
+     [
+      "Lewis AndersonGarner von Zieliński"
+     ],
+     [
+      ""
+     ],
+     [
+      "Lewis Anderson"
+     ],
+     [
+      "1855-06-21"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "55"
+     ],
+     [
+      "55"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "185555"
+     ],
+     [
+      "6/21/1855"
+     ],
+     [
+      "06/21/1855"
+     ],
+     [
+      "21.06.1855"
+     ],
+     [
+      "Jun 21, 1855"
+     ],
+     [
+      "June"
+     ],
+     [
+      "June6"
+     ],
+     [
+      "JUN"
+     ],
+     [
+      "JUNE 1855"
+     ],
+     [
+      "6"
+     ],
+     [
+      " 1855"
+     ],
+     [
+      " 1855"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1855"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "21.6.1855"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1911-06-28"
+     ],
+     [
+      "1911"
+     ],
+     [
+      "1911"
+     ],
+     [
+      "1875-04-01"
+     ],
+     [
+      "1875"
+     ],
+     [
+      "04/1875"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Great Falls, MT, USA"
+     ],
+     [
+      "Great Falls, USA"
+     ],
+     [
+      "  Great Falls  MT  USA   Great Falls, MT  "
+     ],
+     [
+      "GREAT FALLS USA"
+     ],
+     [
+      "Great Falls, MT"
+     ],
+     [
+      ""
+     ],
+     [
+      "Twin Falls, Twin Falls, ID, USA"
+     ],
+     [
+      "Twin Falls, ID, USA"
+     ],
+     [
+      "Paragould, Greene, AR, USA"
+     ],
+     [
+      "Paragould"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Big Louie"
+     ],
+     [
+      "10 fingers, 10 toes."
+     ],
+     [
+      "123-456-7890"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "8"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Garner, Lewis Anderson"
+     ],
+     [
+      "Birth of Garner, Lewis Anderson"
+     ],
+     [
+      "1855-06-21"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "Great Falls, MT, USA"
+     ],
+     [
+      "Great Falls"
+     ],
+     [
+      "E1656"
+     ],
+     [
+      "10:00 pm"
+     ],
+     [
+      "Laughter"
+     ],
+     [
+      "Death of Garner, Lewis Anderson: 1911, Twin Falls, Twin Falls, ID, USA"
+     ],
+     [
+      "1911-07-01"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Garner, Lewis Anderson and Martel, Luella Jacques"
+     ],
+     [
+      "1875, Paragould"
+     ],
+     [
+      "E2815"
+     ],
+     [
+      ""
+     ],
+     [
+      "654px-Aksel_Andersson"
+     ],
+     [
+      "654px-Aksel_Andersson"
+     ],
+     [
+      "O0008"
+     ],
+     [
+      ""
+     ],
+     [
+      "This seems to be a photo of a relative"
+     ],
+     [
+      "Alimehemet"
+     ],
+     [
+      "Alimehemet"
+     ],
+     [
+      "O0006  "
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1855-06-21"
+     ],
+     [
+      "b. 1855 d. 1911"
+     ],
+     [
+      "Garner von Zieliński, Lewis Anderson Sr (1855-1911)"
+     ],
+     [
+      "1855 in Great Falls"
+     ],
+     [
+      "unclosed 1911"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1855, 1911"
+     ],
+     [
+      "1855, Great Falls, MT, USA, 1911"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Garner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "$xGarner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepGarner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "Garner von Zieliński, Lewis Anderson Srsep"
+     ],
+     [
+      "bI0044c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1911"
+     ],
+     [
+      "Died 1911-06-28"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0044"
+     ]
+    ],
+    "multi": [
+     [
+      "Garner von Zieliński, Lewis Anderson Sr",
+      "",
+      "1911",
+      "* 1855-06-21"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Lewis Anderson GARNER VON ZIELIŃSKI",
+      "1855-1911",
+      "m. 1875"
+     ]
+    ],
+    "calc_lines": [
+     "xGxAxRxNxExRx xvxoxnx xZxixExlxixńxsxkxix,x xLxExwxixsx xAxnxdxExrxsxoxnx xSxrx",
+     "xonex8x5x5x xGxrxExaxtx xFxaxlxlxsx,x xMxTx,x xUxSxAx",
+     "xonex9xonexonex-x0x6x-x2x8x"
+    ]
+   },
+   {
+    "person": "I1725",
+    "family": null,
+    "lines": [
+     [
+      "Rodriquez, Mordica"
+     ],
+     [
+      "Mordica RODRIQUEZ"
+     ],
+     [
+      "RODRIQUEZ, Mordica"
+     ],
+     [
+      " Mordica   Mordica  Rodriquez  Rodriquez"
+     ],
+     [
+      " MORDICA   MORDICA  RODRIQUEZ  RODRIQUEZ"
+     ],
+     [
+      "Mordica Rodriquez"
+     ],
+     [
+      "Mordica, Rodriquez"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Казаков, Jane"
+     ],
+     [
+      "Jane Казаков"
+     ],
+     [
+      "КАЗАКОВ"
+     ],
+     [
+      "I1725"
+     ],
+     [
+      "F0559"
+     ],
+     [
+      "MordicaRodriquez"
+     ],
+     [
+      ""
+     ],
+     [
+      "Mordica"
+     ],
+     [
+      "1772-01-06"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "72"
+     ],
+     [
+      "72"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "177272"
+     ],
+     [
+      "1/6/1772"
+     ],
+     [
+      "01/06/1772"
+     ],
+     [
+      "06.01.1772"
+     ],
+     [
+      "Jan 6, 1772"
+     ],
+     [
+      "January"
+     ],
+     [
+      "January1"
+     ],
+     [
+      "JAN"
+     ],
+     [
+      "JANUARY 1772"
+     ],
+     [
+      "1"
+     ],
+     [
+      " 1772"
+     ],
+     [
+      " 1772"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1772"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "6.1.1772"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1853-07"
+     ],
+     [
+      "1853"
+     ],
+     [
+      "1853"
+     ],
+     [
+      "1793-10-20"
+     ],
+     [
+      "1793"
+     ],
+     [
+      "10/1793"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "La Follette, TN, USA"
+     ],
+     [
+      "La Follette, USA"
+     ],
+     [
+      "  La Follette  TN  USA   La Follette, TN  "
+     ],
+     [
+      "LA FOLLETTE USA"
+     ],
+     [
+      "La Follette, TN"
+     ],
+     [
+      ""
+     ],
+     [
+      "Augusta, ME, USA"
+     ],
+     [
+      "Augusta, ME, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Rodriquez, Mordica"
+     ],
+     [
+      "Birth of Rodriquez, Mordica"
+     ],
+     [
+      "1772-01-06"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "La Follette, TN, USA"
+     ],
+     [
+      "La Follette"
+     ],
+     [
+      "E0844"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Rodriquez, Mordica: 1853, Augusta, ME, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Rodriquez, Mordica and Казаков, Jane"
+     ],
+     [
+      "1793"
+     ],
+     [
+      "E3240"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1772-01-06"
+     ],
+     [
+      "b. 1772 d. 1853"
+     ],
+     [
+      "Rodriquez, Mordica (1772-1853)"
+     ],
+     [
+      "1772 in La Follette"
+     ],
+     [
+      "unclosed 1853"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1772, 1853"
+     ],
+     [
+      "1772, La Follette, TN, USA, 1853"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Rodriquez, Mordica"
+     ],
+     [
+      "$xRodriquez, Mordica"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepRodriquez, Mordica"
+     ],
+     [
+      "Rodriquez, Mordicasep"
+     ],
+     [
+      "bI1725c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1853"
+     ],
+     [
+      "Died 1853-07"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I1725"
+     ]
+    ],
+    "multi": [
+     [
+      "Rodriquez, Mordica",
+      "",
+      "1853",
+      "* 1772-01-06"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Mordica RODRIQUEZ",
+      "1772-1853",
+      "m. 1793"
+     ]
+    ],
+    "calc_lines": [
+     "xRxoxdxrxixqxuxExzx,x xMxoxrxdxixcxax",
+     "xonex7x7x2x xLxax xFxoxlxlxExtxtxEx,x xTxNx,x xUxSxAx",
+     "xonex8x5x3x-x0x7x"
+    ]
+   },
+   {
+    "person": "I1725",
+    "family": "F0560",
+    "lines": [
+     [
+      "Rodriquez, Mordica"
+     ],
+     [
+      "Mordica RODRIQUEZ"
+     ],
+     [
+      "RODRIQUEZ, Mordica"
+     ],
+     [
+      " Mordica   Mordica  Rodriquez  Rodriquez"
+     ],
+     [
+      " MORDICA   MORDICA  RODRIQUEZ  RODRIQUEZ"
+     ],
+     [
+      "Mordica Rodriquez"
+     ],
+     [
+      "Mordica, Rodriquez"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Воронов, Katherine"
+     ],
+     [
+      "Katherine Воронов"
+     ],
+     [
+      "ВОРОНОВ"
+     ],
+     [
+      "I1725"
+     ],
+     [
+      "F0560"
+     ],
+     [
+      "MordicaRodriquez"
+     ],
+     [
+      ""
+     ],
+     [
+      "Mordica"
+     ],
+     [
+      "1772-01-06"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "72"
+     ],
+     [
+      "72"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "177272"
+     ],
+     [
+      "1/6/1772"
+     ],
+     [
+      "01/06/1772"
+     ],
+     [
+      "06.01.1772"
+     ],
+     [
+      "Jan 6, 1772"
+     ],
+     [
+      "January"
+     ],
+     [
+      "January1"
+     ],
+     [
+      "JAN"
+     ],
+     [
+      "JANUARY 1772"
+     ],
+     [
+      "1"
+     ],
+     [
+      " 1772"
+     ],
+     [
+      " 1772"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1772"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "6.1.1772"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1853-07"
+     ],
+     [
+      "1853"
+     ],
+     [
+      "1853"
+     ],
+     [
+      "1849-02-02"
+     ],
+     [
+      "1849"
+     ],
+     [
+      "02/1849"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "La Follette, TN, USA"
+     ],
+     [
+      "La Follette, USA"
+     ],
+     [
+      "  La Follette  TN  USA   La Follette, TN  "
+     ],
+     [
+      "LA FOLLETTE USA"
+     ],
+     [
+      "La Follette, TN"
+     ],
+     [
+      ""
+     ],
+     [
+      "Augusta, ME, USA"
+     ],
+     [
+      "Augusta, ME, USA"
+     ],
+     [
+      "Augusta, ME, USA"
+     ],
+     [
+      "Augusta"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Rodriquez, Mordica"
+     ],
+     [
+      "Birth of Rodriquez, Mordica"
+     ],
+     [
+      "1772-01-06"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "La Follette, TN, USA"
+     ],
+     [
+      "La Follette"
+     ],
+     [
+      "E0844"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Rodriquez, Mordica: 1853, Augusta, ME, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Rodriquez, Mordica and Воронов, Katherine"
+     ],
+     [
+      "1849, Augusta"
+     ],
+     [
+      "E3242"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1772-01-06"
+     ],
+     [
+      "b. 1772 d. 1853"
+     ],
+     [
+      "Rodriquez, Mordica (1772-1853)"
+     ],
+     [
+      "1772 in La Follette"
+     ],
+     [
+      "unclosed 1853"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1772, 1853"
+     ],
+     [
+      "1772, La Follette, TN, USA, 1853"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Rodriquez, Mordica"
+     ],
+     [
+      "$xRodriquez, Mordica"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepRodriquez, Mordica"
+     ],
+     [
+      "Rodriquez, Mordicasep"
+     ],
+     [
+      "bI1725c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1853"
+     ],
+     [
+      "Died 1853-07"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I1725"
+     ]
+    ],
+    "multi": [
+     [
+      "Rodriquez, Mordica",
+      "",
+      "1853",
+      "* 1772-01-06"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Mordica RODRIQUEZ",
+      "1772-1853",
+      "m. 1849"
+     ]
+    ],
+    "calc_lines": [
+     "xRxoxdxrxixqxuxExzx,x xMxoxrxdxixcxax",
+     "xonex7x7x2x xLxax xFxoxlxlxExtxtxEx,x xTxNx,x xUxSxAx",
+     "xonex8x5x3x-x0x7x"
+    ]
+   },
+   {
+    "person": "I1725",
+    "family": "F0017",
+    "lines": [
+     [
+      "Rodriquez, Mordica"
+     ],
+     [
+      "Mordica RODRIQUEZ"
+     ],
+     [
+      "RODRIQUEZ, Mordica"
+     ],
+     [
+      " Mordica   Mordica  Rodriquez  Rodriquez"
+     ],
+     [
+      " MORDICA   MORDICA  RODRIQUEZ  RODRIQUEZ"
+     ],
+     [
+      "Mordica Rodriquez"
+     ],
+     [
+      "Mordica, Rodriquez"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Казаков, Jane"
+     ],
+     [
+      "Jane Казаков"
+     ],
+     [
+      "КАЗАКОВ"
+     ],
+     [
+      "I1725"
+     ],
+     [
+      "F0559"
+     ],
+     [
+      "MordicaRodriquez"
+     ],
+     [
+      ""
+     ],
+     [
+      "Mordica"
+     ],
+     [
+      "1772-01-06"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "72"
+     ],
+     [
+      "72"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "177272"
+     ],
+     [
+      "1/6/1772"
+     ],
+     [
+      "01/06/1772"
+     ],
+     [
+      "06.01.1772"
+     ],
+     [
+      "Jan 6, 1772"
+     ],
+     [
+      "January"
+     ],
+     [
+      "January1"
+     ],
+     [
+      "JAN"
+     ],
+     [
+      "JANUARY 1772"
+     ],
+     [
+      "1"
+     ],
+     [
+      " 1772"
+     ],
+     [
+      " 1772"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1772"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "6.1.1772"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1853-07"
+     ],
+     [
+      "1853"
+     ],
+     [
+      "1853"
+     ],
+     [
+      "1793-10-20"
+     ],
+     [
+      "1793"
+     ],
+     [
+      "10/1793"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "La Follette, TN, USA"
+     ],
+     [
+      "La Follette, USA"
+     ],
+     [
+      "  La Follette  TN  USA   La Follette, TN  "
+     ],
+     [
+      "LA FOLLETTE USA"
+     ],
+     [
+      "La Follette, TN"
+     ],
+     [
+      ""
+     ],
+     [
+      "Augusta, ME, USA"
+     ],
+     [
+      "Augusta, ME, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Rodriquez, Mordica"
+     ],
+     [
+      "Birth of Rodriquez, Mordica"
+     ],
+     [
+      "1772-01-06"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "La Follette, TN, USA"
+     ],
+     [
+      "La Follette"
+     ],
+     [
+      "E0844"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Rodriquez, Mordica: 1853, Augusta, ME, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Rodriquez, Mordica and Казаков, Jane"
+     ],
+     [
+      "1793"
+     ],
+     [
+      "E3240"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1772-01-06"
+     ],
+     [
+      "b. 1772 d. 1853"
+     ],
+     [
+      "Rodriquez, Mordica (1772-1853)"
+     ],
+     [
+      "1772 in La Follette"
+     ],
+     [
+      "unclosed 1853"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1772, 1853"
+     ],
+     [
+      "1772, La Follette, TN, USA, 1853"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Rodriquez, Mordica"
+     ],
+     [
+      "$xRodriquez, Mordica"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepRodriquez, Mordica"
+     ],
+     [
+      "Rodriquez, Mordicasep"
+     ],
+     [
+      "bI1725c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1853"
+     ],
+     [
+      "Died 1853-07"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I1725"
+     ]
+    ],
+    "multi": [
+     [
+      "Rodriquez, Mordica",
+      "",
+      "1853",
+      "* 1772-01-06"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Mordica RODRIQUEZ",
+      "1772-1853",
+      "m. 1793"
+     ]
+    ],
+    "calc_lines": [
+     "xRxoxdxrxixqxuxExzx,x xMxoxrxdxixcxax",
+     "xonex7x7x2x xLxax xFxoxlxlxExtxtxEx,x xTxNx,x xUxSxAx",
+     "xonex8x5x3x-x0x7x"
+    ]
+   },
+   {
+    "person": "I0106",
+    "family": null,
+    "lines": [
+     [
+      "Garner, Robert W."
+     ],
+     [
+      "Robert W. GARNER"
+     ],
+     [
+      "GARNER, Robert W."
+     ],
+     [
+      " Robert W.   Robert  Garner  Garner"
+     ],
+     [
+      " ROBERT W.   ROBERT  GARNER  GARNER"
+     ],
+     [
+      "Robert Garner"
+     ],
+     [
+      "Robert W., Garner"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Zieliński, Phoebe Emily"
+     ],
+     [
+      "Phoebe Emily Zieliński"
+     ],
+     [
+      "ZIELIŃSKI"
+     ],
+     [
+      "I0106"
+     ],
+     [
+      "F0018"
+     ],
+     [
+      "Robert W.Garner"
+     ],
+     [
+      ""
+     ],
+     [
+      "Robert W."
+     ],
+     [
+      "1826/7-04-24 (Julian)"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "27"
+     ],
+     [
+      "27"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "182727"
+     ],
+     [
+      "4/24/1827"
+     ],
+     [
+      "04/24/1827"
+     ],
+     [
+      "24.04.1827"
+     ],
+     [
+      "Apr 24, 1827"
+     ],
+     [
+      "April"
+     ],
+     [
+      "April4"
+     ],
+     [
+      "APR"
+     ],
+     [
+      "APRIL 1827"
+     ],
+     [
+      "4"
+     ],
+     [
+      " 1827"
+     ],
+     [
+      " 1827"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1827"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "24.4.1827"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1916-02-03"
+     ],
+     [
+      "1916"
+     ],
+     [
+      "1916"
+     ],
+     [
+      "1849-10-04"
+     ],
+     [
+      "1849"
+     ],
+     [
+      "10/1849"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Aberdeen, WA, USA"
+     ],
+     [
+      "Aberdeen, USA"
+     ],
+     [
+      "  Aberdeen  WA  USA   Aberdeen, WA  "
+     ],
+     [
+      "ABERDEEN USA"
+     ],
+     [
+      "Aberdeen, WA"
+     ],
+     [
+      ""
+     ],
+     [
+      "Portsmouth, OH, USA"
+     ],
+     [
+      "Portsmouth, OH, USA"
+     ],
+     [
+      "Paragould, Greene, AR, USA"
+     ],
+     [
+      "Paragould"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Garner, Robert W."
+     ],
+     [
+      "Birth of Garner, Robert W."
+     ],
+     [
+      "1826/7-04-24 (Julian)"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "Aberdeen, WA, USA"
+     ],
+     [
+      "Aberdeen"
+     ],
+     [
+      "E0105"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Garner, Robert W.: 1916, Portsmouth, OH, USA"
+     ],
+     [
+      "1916-02-05 (Mar25)"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Garner, Robert W. and Zieliński, Phoebe Emily"
+     ],
+     [
+      "1849, Paragould"
+     ],
+     [
+      "E2825"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1826/7-04-24 (Julian)"
+     ],
+     [
+      "b. 1827 d. 1916"
+     ],
+     [
+      "Garner, Robert W. (1827-1916)"
+     ],
+     [
+      "1827 in Aberdeen"
+     ],
+     [
+      "unclosed 1916"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1827, 1916"
+     ],
+     [
+      "1827, Aberdeen, WA, USA, 1916"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Garner, Robert W."
+     ],
+     [
+      "$xGarner, Robert W."
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepGarner, Robert W."
+     ],
+     [
+      "Garner, Robert W.sep"
+     ],
+     [
+      "bI0106c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1916"
+     ],
+     [
+      "Died 1916-02-03"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0106"
+     ]
+    ],
+    "multi": [
+     [
+      "Garner, Robert W.",
+      "",
+      "1916",
+      "* 1826/7-04-24 (Julian)"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Robert W. GARNER",
+      "1827-1916",
+      "m. 1849"
+     ]
+    ],
+    "calc_lines": [
+     "xGxAxRxNxExRx,x xRxoxbxExrxtx xWx.x",
+     "xonex8x2x7x xAxbxExrxdxExExnx,x xWxAx,x xUxSxAx",
+     "xonex9xonex6x-x0x2x-x0x3x"
+    ]
+   },
+   {
+    "person": "I0554",
+    "family": null,
+    "lines": [
+     [
+      "Adams, Jane"
+     ],
+     [
+      "Jane ADAMS"
+     ],
+     [
+      "ADAMS, Jane"
+     ],
+     [
+      " Jane   Jane  Adams  Adams"
+     ],
+     [
+      " JANE   JANE  ADAMS  ADAMS"
+     ],
+     [
+      "Jane Adams"
+     ],
+     [
+      "Jane, Adams"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Adkins, John"
+     ],
+     [
+      "John Adkins"
+     ],
+     [
+      "ADKINS"
+     ],
+     [
+      "I0554"
+     ],
+     [
+      "F0139"
+     ],
+     [
+      "JaneAdams"
+     ],
+     [
+      ""
+     ],
+     [
+      "Jane"
+     ],
+     [
+      "between 1746 and 1755"
+     ],
+     [
+      "1746"
+     ],
+     [
+      "46"
+     ],
+     [
+      "46"
+     ],
+     [
+      "1746"
+     ],
+     [
+      "174646"
+     ],
+     [
+      "//1746"
+     ],
+     [
+      "//1746"
+     ],
+     [
+      "..1746"
+     ],
+     [
+      " , 1746"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     [
+      " 1746"
+     ],
+     [
+      " 1746"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "55--"
+     ],
+     [
+      "1746-1755"
+     ],
+     [
+      "1746 to 1755"
+     ],
+     [
+      "1746"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "estimated from 1800 to 1805"
+     ],
+     [
+      "1800"
+     ],
+     [
+      "1800"
+     ],
+     [
+      "1762-06-20"
+     ],
+     [
+      "1762"
+     ],
+     [
+      "06/1762"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Plattsburgh, Clinton, NY, USA"
+     ],
+     [
+      "Plattsburgh, USA"
+     ],
+     [
+      "  Plattsburgh Clinton NY  USA   Plattsburgh, NY -73.4529124 44.6994873"
+     ],
+     [
+      "PLATTSBURGH USA"
+     ],
+     [
+      "Plattsburgh, NY"
+     ],
+     [
+      "-73.4529124, 44.6994873"
+     ],
+     [
+      "Jefferson City, MO, USA"
+     ],
+     [
+      "Jefferson City, MO, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Adams, Jane"
+     ],
+     [
+      "Birth of Adams, Jane"
+     ],
+     [
+      "between 1746 and 1755"
+     ],
+     [
+      "1746"
+     ],
+     [
+      "Plattsburgh, Clinton, NY, USA"
+     ],
+     [
+      "Plattsburgh"
+     ],
+     [
+      "E1896"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Adams, Jane: 1800, Jefferson City, MO, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Adkins, John and Adams, Jane"
+     ],
+     [
+      "1762"
+     ],
+     [
+      "E2782"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. between 1746 and 1755"
+     ],
+     [
+      "b. 1746 d. 1800"
+     ],
+     [
+      "Adams, Jane (1746-1800)"
+     ],
+     [
+      "1746 in Plattsburgh"
+     ],
+     [
+      "unclosed 1800"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1746, 1800"
+     ],
+     [
+      "1746, Plattsburgh, Clinton, NY, USA, 1800"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Adams, Jane"
+     ],
+     [
+      "$xAdams, Jane"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepAdams, Jane"
+     ],
+     [
+      "Adams, Janesep"
+     ],
+     [
+      "bI0554c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1800"
+     ],
+     [
+      "Died estimated from 1800 to 1805"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0554"
+     ]
+    ],
+    "multi": [
+     [
+      "Adams, Jane",
+      "",
+      "1800",
+      "* between 1746 and 1755"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Jane ADAMS",
+      "1746-1800",
+      "m. 1762"
+     ]
+    ],
+    "calc_lines": [
+     "xAxdxaxmxsx,x xJxaxnxEx",
+     "xonex7x4x6x xPxlxaxtxtxsxbxuxrxgxhx,x xCxlxixnxtxoxnx,x xNxYx,x xUxSxAx",
+     "xExsxtxixmxaxtxExdx xfxrxoxmx xonex8x0x0x xtxox xonex8x0x5x"
+    ]
+   },
+   {
+    "person": "I2111",
+    "family": null,
+    "lines": [
+     [
+      ", أحمد"
+     ],
+     [
+      "أحمد "
+     ],
+     [
+      ", أحمد"
+     ],
+     [
+      " أحمد   أحمد    "
+     ],
+     [
+      " أحمد   أحمد    "
+     ],
+     [
+      "أحمد "
+     ],
+     [
+      "أحمد"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "الفضل, العباسة"
+     ],
+     [
+      "العباسة الفضل"
+     ],
+     [
+      "الفضل"
+     ],
+     [
+      "I2111"
+     ],
+     [
+      "F0745"
+     ],
+     [
+      "أحمد"
+     ],
+     [
+      ""
+     ],
+     [
+      "أحمد"
+     ],
+     [
+      "164-03 (Islamic)"
+     ],
+     [
+      "0164"
+     ],
+     [
+      "64"
+     ],
+     [
+      "64"
+     ],
+     [
+      "164"
+     ],
+     [
+      "016464"
+     ],
+     [
+      "3//0164"
+     ],
+     [
+      "03//0164"
+     ],
+     [
+      ".03.0164"
+     ],
+     [
+      "Mar , 0164"
+     ],
+     [
+      "March"
+     ],
+     [
+      "March3"
+     ],
+     [
+      "MAR"
+     ],
+     [
+      "MARCH 0164"
+     ],
+     [
+      "3"
+     ],
+     [
+      " 0164"
+     ],
+     [
+      " 0164"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "0164"
+     ],
+     [
+      "0164"
+     ],
+     [
+      "3.0164"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "241-03-12 (Islamic)"
+     ],
+     [
+      "0241"
+     ],
+     [
+      "0241"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "164-03 (Islamic)"
+     ],
+     [
+      "0164"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "E3406"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "0241"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 164-03 (Islamic)"
+     ],
+     [
+      "b. 0164 d. 0241"
+     ],
+     [
+      ", أحمد (0164-0241)"
+     ],
+     [
+      "0164"
+     ],
+     [
+      "unclosed 0241"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "0164, 0241"
+     ],
+     [
+      "0164, 0241"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$, أحمد"
+     ],
+     [
+      "$x, أحمد"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sep, أحمد"
+     ],
+     [
+      ", أحمدsep"
+     ],
+     [
+      "bI2111c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "0241"
+     ],
+     [
+      "Died 241-03-12 (Islamic)"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I2111"
+     ]
+    ],
+    "multi": [
+     [
+      ", أحمد",
+      "",
+      "0241",
+      "* 164-03 (Islamic)"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "أحمد ",
+      "0164-0241"
+     ]
+    ],
+    "calc_lines": [
+     "x,x xأxحxمxدx",
+     "x0xonex6x4x x",
+     "x2x4xonex-x0x3x-xonex2x x(xIxsxlxaxmxixcx)x"
+    ]
+   },
+   {
+    "person": "I2112",
+    "family": null,
+    "lines": [
+     [
+      "الفضل, العباسة"
+     ],
+     [
+      "العباسة الفضل"
+     ],
+     [
+      "الفضل, العباسة"
+     ],
+     [
+      " العباسة   العباسة  الفضل  الفضل"
+     ],
+     [
+      " العباسة   العباسة  الفضل  الفضل"
+     ],
+     [
+      "العباسة الفضل"
+     ],
+     [
+      "العباسة, الفضل"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ", أحمد"
+     ],
+     [
+      "أحمد "
+     ],
+     [
+      ""
+     ],
+     [
+      "I2112"
+     ],
+     [
+      "F0745"
+     ],
+     [
+      "العباسةالفضل"
+     ],
+     [
+      ""
+     ],
+     [
+      "العباسة"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "234 (Islamic)"
+     ],
+     [
+      "0234"
+     ],
+     [
+      "0234"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "0234"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      ""
+     ],
+     [
+      " d. 0234"
+     ],
+     [
+      "الفضل, العباسة (0234)"
+     ],
+     [
+      ""
+     ],
+     [
+      "unclosed 0234"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "0234"
+     ],
+     [
+      "0234"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$الفضل, العباسة"
+     ],
+     [
+      "$xالفضل, العباسة"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepالفضل, العباسة"
+     ],
+     [
+      "الفضل, العباسةsep"
+     ],
+     [
+      "bI2112c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "0234"
+     ],
+     [
+      "Died 234 (Islamic)"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I2112"
+     ]
+    ],
+    "multi": [
+     [
+      "الفضل, العباسة",
+      "",
+      "0234",
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "العباسة الفضل",
+      "-0234"
+     ]
+    ],
+    "calc_lines": [
+     "xاxلxفxضxلx,x xاxلxعxبxاxسxةx",
+     "x x",
+     "x2x3x4x x(xIxsxlxaxmxixcx)x"
+    ]
+   },
+   {
+    "person": "I1102",
+    "family": null,
+    "lines": [
+     [
+      "Guzman, Isabella"
+     ],
+     [
+      "Isabella GUZMAN"
+     ],
+     [
+      "GUZMAN, Isabella"
+     ],
+     [
+      " Isabella   Isabella  Guzman  Guzman"
+     ],
+     [
+      " ISABELLA   ISABELLA  GUZMAN  GUZMAN"
+     ],
+     [
+      "Isabella Guzman"
+     ],
+     [
+      "Isabella, Guzman"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Brooks, Marquis I"
+     ],
+     [
+      "Marquis I Brooks"
+     ],
+     [
+      "BROOKS"
+     ],
+     [
+      "I1102"
+     ],
+     [
+      "F0362"
+     ],
+     [
+      "IsabellaGuzman"
+     ],
+     [
+      ""
+     ],
+     [
+      "Isabella"
+     ],
+     [
+      "about 1695"
+     ],
+     [
+      "1695"
+     ],
+     [
+      "95"
+     ],
+     [
+      "95"
+     ],
+     [
+      "1695"
+     ],
+     [
+      "169595"
+     ],
+     [
+      "//1695"
+     ],
+     [
+      "//1695"
+     ],
+     [
+      "..1695"
+     ],
+     [
+      " , 1695"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     [
+      "about 1695"
+     ],
+     [
+      "ABOUT 1695"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1695"
+     ],
+     [
+      "1695"
+     ],
+     [
+      "1695"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "after 1700"
+     ],
+     [
+      "1700"
+     ],
+     [
+      "after: 1700"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "McAlester, OK, USA"
+     ],
+     [
+      "McAlester, USA"
+     ],
+     [
+      "  McAlester  OK  USA   McAlester, OK  "
+     ],
+     [
+      "MCALESTER USA"
+     ],
+     [
+      "McAlester, OK"
+     ],
+     [
+      ""
+     ],
+     [
+      "McAlester, OK, USA"
+     ],
+     [
+      "McAlester, OK, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Guzman, Isabella"
+     ],
+     [
+      "Birth of Guzman, Isabella"
+     ],
+     [
+      "about 1695"
+     ],
+     [
+      "1695"
+     ],
+     [
+      "McAlester, OK, USA"
+     ],
+     [
+      "McAlester"
+     ],
+     [
+      "E0172"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Guzman, Isabella: 1700, McAlester, OK, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Brooks, Marquis I and Guzman, Isabella"
+     ],
+     [
+      ""
+     ],
+     [
+      "E3028"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. about 1695"
+     ],
+     [
+      "b. 1695 d. 1700"
+     ],
+     [
+      "Guzman, Isabella (1695-1700)"
+     ],
+     [
+      "1695 in McAlester"
+     ],
+     [
+      "unclosed 1700"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1695, 1700"
+     ],
+     [
+      "1695, McAlester, OK, USA, 1700"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Guzman, Isabella"
+     ],
+     [
+      "$xGuzman, Isabella"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepGuzman, Isabella"
+     ],
+     [
+      "Guzman, Isabellasep"
+     ],
+     [
+      "bI1102c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1700"
+     ],
+     [
+      "Died after 1700"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I1102"
+     ]
+    ],
+    "multi": [
+     [
+      "Guzman, Isabella",
+      "",
+      "1700",
+      "* about 1695"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Isabella GUZMAN",
+      "1695-1700"
+     ]
+    ],
+    "calc_lines": [
+     "xGxuxzxmxaxnx,x xIxsxaxbxExlxlxax",
+     "xonex6x9x5x xMxcxAxlxExsxtxExrx,x xOxKx,x xUxSxAx",
+     "xaxfxtxExrx xonex7x0x0x"
+    ]
+   },
+   {
+    "person": "I0478",
+    "family": null,
+    "lines": [
+     [
+      "Benson, Martha Ellen M."
+     ],
+     [
+      "Martha Ellen M. BENSON"
+     ],
+     [
+      "BENSON, Martha Ellen M."
+     ],
+     [
+      " Martha Ellen M.   Martha  Benson  Benson"
+     ],
+     [
+      " MARTHA ELLEN M.   MARTHA  BENSON  BENSON"
+     ],
+     [
+      "Martha Benson"
+     ],
+     [
+      "Martha Ellen M., Benson"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "James, Thomas Sr."
+     ],
+     [
+      "Thomas Sr. James"
+     ],
+     [
+      "JAMES"
+     ],
+     [
+      "I0478"
+     ],
+     [
+      "F0110"
+     ],
+     [
+      "Martha Ellen M.Benson"
+     ],
+     [
+      ""
+     ],
+     [
+      "Martha Ellen M."
+     ],
+     [
+      "about 1747"
+     ],
+     [
+      "1747"
+     ],
+     [
+      "47"
+     ],
+     [
+      "47"
+     ],
+     [
+      "1747"
+     ],
+     [
+      "174747"
+     ],
+     [
+      "//1747"
+     ],
+     [
+      "//1747"
+     ],
+     [
+      "..1747"
+     ],
+     [
+      " , 1747"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     [
+      "about 1747"
+     ],
+     [
+      "ABOUT 1747"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1747"
+     ],
+     [
+      "1747"
+     ],
+     [
+      "1747"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "before 1806"
+     ],
+     [
+      "1806"
+     ],
+     [
+      "before: 1806"
+     ],
+     [
+      "1767"
+     ],
+     [
+      "1767"
+     ],
+     [
+      "/1767"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Laredo, Webb, TX, USA"
+     ],
+     [
+      "Laredo, USA"
+     ],
+     [
+      "  Laredo Webb TX  USA   Laredo, TX -99.5075421 27.506407"
+     ],
+     [
+      "LAREDO USA"
+     ],
+     [
+      "Laredo, TX"
+     ],
+     [
+      "-99.5075421, 27.506407"
+     ],
+     [
+      "Davenport, Scott, IA, USA"
+     ],
+     [
+      "Davenport, IA, USA"
+     ],
+     [
+      "Mayfield, Graves, KY, USA"
+     ],
+     [
+      "Mayfield"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Benson, Martha Ellen M."
+     ],
+     [
+      "Birth of Benson, Martha Ellen M."
+     ],
+     [
+      "about 1747"
+     ],
+     [
+      "1747"
+     ],
+     [
+      "Laredo, Webb, TX, USA"
+     ],
+     [
+      "Laredo"
+     ],
+     [
+      "E1750"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Benson, Martha Ellen M.: 1806, Davenport, Scott, IA, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of James, Thomas Sr. and Benson, Martha Ellen M."
+     ],
+     [
+      "1767, Mayfield"
+     ],
+     [
+      "E2751"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. about 1747"
+     ],
+     [
+      "b. 1747 d. 1806"
+     ],
+     [
+      "Benson, Martha Ellen M. (1747-1806)"
+     ],
+     [
+      "1747 in Laredo"
+     ],
+     [
+      "unclosed 1806"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1747, 1806"
+     ],
+     [
+      "1747, Laredo, Webb, TX, USA, 1806"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Benson, Martha Ellen M."
+     ],
+     [
+      "$xBenson, Martha Ellen M."
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepBenson, Martha Ellen M."
+     ],
+     [
+      "Benson, Martha Ellen M.sep"
+     ],
+     [
+      "bI0478c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1806"
+     ],
+     [
+      "Died before 1806"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0478"
+     ]
+    ],
+    "multi": [
+     [
+      "Benson, Martha Ellen M.",
+      "",
+      "1806",
+      "* about 1747"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Martha Ellen M. BENSON",
+      "1747-1806",
+      "m. 1767"
+     ]
+    ],
+    "calc_lines": [
+     "xBxExnxsxoxnx,x xMxaxrxtxhxax xExlxlxExnx xMx.x",
+     "xonex7x4x7x xLxaxrxExdxox,x xWxExbxbx,x xTxXx,x xUxSxAx",
+     "xbxExfxoxrxEx xonex8x0x6x"
+    ]
+   },
+   {
+    "person": "I1776",
+    "family": null,
+    "lines": [
+     [
+      "Caldwell, Niall"
+     ],
+     [
+      "Niall CALDWELL"
+     ],
+     [
+      "CALDWELL, Niall"
+     ],
+     [
+      " Niall   Niall  Caldwell  Caldwell"
+     ],
+     [
+      " NIALL   NIALL  CALDWELL  CALDWELL"
+     ],
+     [
+      "Niall Caldwell"
+     ],
+     [
+      "Niall, Caldwell"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "I1776"
+     ],
+     [
+      ""
+     ],
+     [
+      "NiallCaldwell"
+     ],
+     [
+      ""
+     ],
+     [
+      "Niall"
+     ],
+     [
+      "1985"
+     ],
+     [
+      "1985"
+     ],
+     [
+      "85"
+     ],
+     [
+      "85"
+     ],
+     [
+      "1985"
+     ],
+     [
+      "198585"
+     ],
+     [
+      "//1985"
+     ],
+     [
+      "//1985"
+     ],
+     [
+      "..1985"
+     ],
+     [
+      " , 1985"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     [
+      " 1985"
+     ],
+     [
+      " 1985"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1985"
+     ],
+     [
+      "1985"
+     ],
+     [
+      "1985"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Caldwell, Niall"
+     ],
+     [
+      "Birth of Caldwell, Niall"
+     ],
+     [
+      "1985"
+     ],
+     [
+      "1985"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "E0886"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1985"
+     ],
+     [
+      "b. 1985"
+     ],
+     [
+      "Caldwell, Niall (1985)"
+     ],
+     [
+      "1985"
+     ],
+     [
+      ""
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1985"
+     ],
+     [
+      "1985"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Caldwell, Niall"
+     ],
+     [
+      "$xCaldwell, Niall"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepCaldwell, Niall"
+     ],
+     [
+      "Caldwell, Niallsep"
+     ],
+     [
+      "bI1776c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I1776"
+     ]
+    ],
+    "multi": [
+     [
+      "Caldwell, Niall",
+      "",
+      "* 1985"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Niall CALDWELL",
+      "1985-"
+     ]
+    ],
+    "calc_lines": [
+     "xCxaxlxdxwxExlxlx,x xNxixaxlxlx",
+     "xonex9x8x5x x"
+    ]
+   },
+   {
+    "person": "I0552",
+    "family": null,
+    "lines": [
+     [
+      "Nielsen, Martha"
+     ],
+     [
+      "Martha NIELSEN"
+     ],
+     [
+      "NIELSEN, Martha"
+     ],
+     [
+      " Martha   Martha  Nielsen  Nielsen"
+     ],
+     [
+      " MARTHA   MARTHA  NIELSEN  NIELSEN"
+     ],
+     [
+      "Martha Nielsen"
+     ],
+     [
+      "Martha, Nielsen"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Adkins, Robert Sr."
+     ],
+     [
+      "Robert Sr. Adkins"
+     ],
+     [
+      "ADKINS"
+     ],
+     [
+      "I0552"
+     ],
+     [
+      "F0138"
+     ],
+     [
+      "MarthaNielsen"
+     ],
+     [
+      ""
+     ],
+     [
+      "Martha"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Adkins, Robert Sr. and Nielsen, Martha"
+     ],
+     [
+      ""
+     ],
+     [
+      "E2781"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Nielsen, Martha"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Nielsen, Martha"
+     ],
+     [
+      "$xNielsen, Martha"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepNielsen, Martha"
+     ],
+     [
+      "Nielsen, Marthasep"
+     ],
+     [
+      "bI0552c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0552"
+     ]
+    ],
+    "multi": [
+     [
+      "Nielsen, Martha",
+      "",
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Martha NIELSEN",
+      "-"
+     ]
+    ],
+    "calc_lines": [
+     "xNxixExlxsxExnx,x xMxaxrxtxhxax",
+     "x x"
+    ]
+   },
+   {
+    "person": "I0107",
+    "family": null,
+    "lines": [
+     [
+      "Zieliński, Phoebe Emily"
+     ],
+     [
+      "Phoebe Emily ZIELIŃSKI"
+     ],
+     [
+      "ZIELIŃSKI, Phoebe Emily"
+     ],
+     [
+      " Phoebe Emily   Phoebe  Zieliński  Zieliński"
+     ],
+     [
+      " PHOEBE EMILY   PHOEBE  ZIELIŃSKI  ZIELIŃSKI"
+     ],
+     [
+      "Phoebe Zieliński"
+     ],
+     [
+      "Phoebe Emily, Zieliński"
+     ],
+     [
+      ""
+     ],
+     [
+      "Phoebe Emily Garner"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Garner, Robert W."
+     ],
+     [
+      "Robert W. Garner"
+     ],
+     [
+      "GARNER"
+     ],
+     [
+      "I0107"
+     ],
+     [
+      "F0018"
+     ],
+     [
+      "Phoebe EmilyZieliński"
+     ],
+     [
+      ""
+     ],
+     [
+      "Phoebe Emily"
+     ],
+     [
+      "1827-04-12"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "27"
+     ],
+     [
+      "27"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "182727"
+     ],
+     [
+      "4/12/1827"
+     ],
+     [
+      "04/12/1827"
+     ],
+     [
+      "12.04.1827"
+     ],
+     [
+      "Apr 12, 1827"
+     ],
+     [
+      "April"
+     ],
+     [
+      "April4"
+     ],
+     [
+      "APR"
+     ],
+     [
+      "APRIL 1827"
+     ],
+     [
+      "4"
+     ],
+     [
+      " 1827"
+     ],
+     [
+      " 1827"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1827"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "12.4.1827"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1882-03-07"
+     ],
+     [
+      "1882"
+     ],
+     [
+      "1882"
+     ],
+     [
+      "1849-10-04"
+     ],
+     [
+      "1849"
+     ],
+     [
+      "10/1849"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Bogalusa, Washington, LA, USA"
+     ],
+     [
+      "Bogalusa, USA"
+     ],
+     [
+      "  Bogalusa  LA  USA  Washington Bogalusa, LA -89.8486858 30.7910204"
+     ],
+     [
+      "BOGALUSA USA"
+     ],
+     [
+      "Bogalusa, LA"
+     ],
+     [
+      "-89.8486858, 30.7910204"
+     ],
+     [
+      "Albuquerque, NM, USA"
+     ],
+     [
+      "Albuquerque, NM, USA"
+     ],
+     [
+      "Paragould, Greene, AR, USA"
+     ],
+     [
+      "Paragould"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Zieliński, Phoebe Emily"
+     ],
+     [
+      "Birth of Zieliński, Phoebe Emily"
+     ],
+     [
+      "1827-04-12"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "Bogalusa, Washington, LA, USA"
+     ],
+     [
+      "Bogalusa"
+     ],
+     [
+      "E0124"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Zieliński, Phoebe Emily: 1882, Albuquerque, NM, USA"
+     ],
+     [
+      "1882-03-09"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Garner, Robert W. and Zieliński, Phoebe Emily"
+     ],
+     [
+      "1849, Paragould"
+     ],
+     [
+      "E2825"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1827-04-12"
+     ],
+     [
+      "b. 1827 d. 1882"
+     ],
+     [
+      "Zieliński, Phoebe Emily (1827-1882)"
+     ],
+     [
+      "1827 in Bogalusa"
+     ],
+     [
+      "unclosed 1882"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1827, 1882"
+     ],
+     [
+      "1827, Bogalusa, Washington, LA, USA, 1882"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Zieliński, Phoebe Emily"
+     ],
+     [
+      "$xZieliński, Phoebe Emily"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepZieliński, Phoebe Emily"
+     ],
+     [
+      "Zieliński, Phoebe Emilysep"
+     ],
+     [
+      "bI0107c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1882"
+     ],
+     [
+      "Died 1882-03-07"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0107"
+     ]
+    ],
+    "multi": [
+     [
+      "Zieliński, Phoebe Emily",
+      "",
+      "1882",
+      "* 1827-04-12"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Phoebe Emily ZIELIŃSKI",
+      "1827-1882",
+      "m. 1849"
+     ]
+    ],
+    "calc_lines": [
+     "xZxixExlxixńxsxkxix,x xPxhxoxExbxEx xExmxixlxyx",
+     "xonex8x2x7x xBxoxgxaxlxuxsxax,x xWxaxsxhxixnxgxtxoxnx,x xLxAx,x xUxSxAx",
+     "xonex8x8x2x-x0x3x-x0x7x"
+    ]
+   },
+   {
+    "person": "I0623",
+    "family": null,
+    "lines": [
+     [
+      "Garner, Jesse V."
+     ],
+     [
+      "Jesse V. GARNER"
+     ],
+     [
+      "GARNER, Jesse V."
+     ],
+     [
+      " Jesse V.   Jesse  Garner  Garner"
+     ],
+     [
+      " JESSE V.   JESSE  GARNER  GARNER"
+     ],
+     [
+      "Jesse Garner"
+     ],
+     [
+      "Jesse V., Garner"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Taylor, Viola"
+     ],
+     [
+      "Viola Taylor"
+     ],
+     [
+      "TAYLOR"
+     ],
+     [
+      "I0623"
+     ],
+     [
+      "F0178"
+     ],
+     [
+      "Jesse V.Garner"
+     ],
+     [
+      ""
+     ],
+     [
+      "Jesse V."
+     ],
+     [
+      "1876-06-18"
+     ],
+     [
+      "1876"
+     ],
+     [
+      "76"
+     ],
+     [
+      "76"
+     ],
+     [
+      "1876"
+     ],
+     [
+      "187676"
+     ],
+     [
+      "6/18/1876"
+     ],
+     [
+      "06/18/1876"
+     ],
+     [
+      "18.06.1876"
+     ],
+     [
+      "Jun 18, 1876"
+     ],
+     [
+      "June"
+     ],
+     [
+      "June6"
+     ],
+     [
+      "JUN"
+     ],
+     [
+      "JUNE 1876"
+     ],
+     [
+      "6"
+     ],
+     [
+      " 1876"
+     ],
+     [
+      " 1876"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1876"
+     ],
+     [
+      "1876"
+     ],
+     [
+      "18.6.1876"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1929-01-21"
+     ],
+     [
+      "1929"
+     ],
+     [
+      "1929"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Paragould, Greene, AR, USA"
+     ],
+     [
+      "Paragould, USA"
+     ],
+     [
+      "  Paragould Greene AR  USA   Paragould, AR -90.4973286 36.0584021"
+     ],
+     [
+      "PARAGOULD USA"
+     ],
+     [
+      "Paragould, AR"
+     ],
+     [
+      "-90.4973286, 36.0584021"
+     ],
+     [
+      "Cedar City, UT, USA"
+     ],
+     [
+      "Cedar City, UT, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Garner, Jesse V."
+     ],
+     [
+      "Birth of Garner, Jesse V."
+     ],
+     [
+      "1876-06-18"
+     ],
+     [
+      "1876"
+     ],
+     [
+      "Paragould, Greene, AR, USA"
+     ],
+     [
+      "Paragould"
+     ],
+     [
+      "E2037"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Garner, Jesse V.: 1929, Cedar City, UT, USA"
+     ],
+     [
+      "1929"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Garner, Jesse V. and Taylor, Viola"
+     ],
+     [
+      ""
+     ],
+     [
+      "E2823"
+     ],
+     [
+      ""
+     ],
+     [
+      "E_W_Dahlgren"
+     ],
+     [
+      "E_W_Dahlgren"
+     ],
+     [
+      "O0007"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1876-06-18"
+     ],
+     [
+      "b. 1876 d. 1929"
+     ],
+     [
+      "Garner, Jesse V. (1876-1929)"
+     ],
+     [
+      "1876 in Paragould"
+     ],
+     [
+      "unclosed 1929"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1876, 1929"
+     ],
+     [
+      "1876, Paragould, Greene, AR, USA, 1929"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Garner, Jesse V."
+     ],
+     [
+      "$xGarner, Jesse V."
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepGarner, Jesse V."
+     ],
+     [
+      "Garner, Jesse V.sep"
+     ],
+     [
+      "bI0623c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1929"
+     ],
+     [
+      "Died 1929-01-21"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0623"
+     ]
+    ],
+    "multi": [
+     [
+      "Garner, Jesse V.",
+      "",
+      "1929",
+      "* 1876-06-18"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Jesse V. GARNER",
+      "1876-1929"
+     ]
+    ],
+    "calc_lines": [
+     "xGxAxRxNxExRx,x xJxExsxsxEx xVx.x",
+     "xonex8x7x6x xPxaxrxaxgxoxuxlxdx,x xGxrxExExnxEx,x xAxRx,x xUxSxAx",
+     "xonex9x2x9x-x0xonex-x2xonex"
+    ]
+   },
+   {
+    "person": "I1123",
+    "family": null,
+    "lines": [
+     [
+      "Garner, Robert F."
+     ],
+     [
+      "Robert F. GARNER"
+     ],
+     [
+      "GARNER, Robert F."
+     ],
+     [
+      " Robert F.   Robert  Garner  Garner"
+     ],
+     [
+      " ROBERT F.   ROBERT  GARNER  GARNER"
+     ],
+     [
+      "Robert Garner"
+     ],
+     [
+      "Robert F., Garner"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Cannon, Mary Jane"
+     ],
+     [
+      "Mary Jane Cannon"
+     ],
+     [
+      "CANNON"
+     ],
+     [
+      "I1123"
+     ],
+     [
+      "F0369"
+     ],
+     [
+      "Robert F.Garner"
+     ],
+     [
+      ""
+     ],
+     [
+      "Robert F."
+     ],
+     [
+      "1863-04-04"
+     ],
+     [
+      "1863"
+     ],
+     [
+      "63"
+     ],
+     [
+      "63"
+     ],
+     [
+      "1863"
+     ],
+     [
+      "186363"
+     ],
+     [
+      "4/4/1863"
+     ],
+     [
+      "04/04/1863"
+     ],
+     [
+      "04.04.1863"
+     ],
+     [
+      "Apr 4, 1863"
+     ],
+     [
+      "April"
+     ],
+     [
+      "April4"
+     ],
+     [
+      "APR"
+     ],
+     [
+      "APRIL 1863"
+     ],
+     [
+      "4"
+     ],
+     [
+      " 1863"
+     ],
+     [
+      " 1863"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1863"
+     ],
+     [
+      "1863"
+     ],
+     [
+      "4.4.1863"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1940-02-17"
+     ],
+     [
+      "1940"
+     ],
+     [
+      "1940"
+     ],
+     [
+      "1880-11-25"
+     ],
+     [
+      "1880"
+     ],
+     [
+      "11/1880"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Paragould, Greene, AR, USA"
+     ],
+     [
+      "Paragould, USA"
+     ],
+     [
+      "  Paragould Greene AR  USA   Paragould, AR -90.4973286 36.0584021"
+     ],
+     [
+      "PARAGOULD USA"
+     ],
+     [
+      "Paragould, AR"
+     ],
+     [
+      "-90.4973286, 36.0584021"
+     ],
+     [
+      "Marshalltown, Marshall, IA, USA"
+     ],
+     [
+      "Marshalltown, IA, USA"
+     ],
+     [
+      "Paragould, Greene, AR, USA"
+     ],
+     [
+      "Paragould"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Garner, Robert F."
+     ],
+     [
+      "Birth of Garner, Robert F."
+     ],
+     [
+      "1863-04-04"
+     ],
+     [
+      "1863"
+     ],
+     [
+      "Paragould, Greene, AR, USA"
+     ],
+     [
+      "Paragould"
+     ],
+     [
+      "E0211"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Garner, Robert F.: 1940, Marshalltown, Marshall, IA, USA"
+     ],
+     [
+      "1940-02-19"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Garner, Robert F. and Cannon, Mary Jane"
+     ],
+     [
+      "1880, Paragould"
+     ],
+     [
+      "E3034"
+     ],
+     [
+      ""
+     ],
+     [
+      "1897_expeditionsmannschaft_rio_a"
+     ],
+     [
+      "1897_expeditionsmannschaft_rio_a"
+     ],
+     [
+      "O0010: 1897"
+     ],
+     [
+      "1897"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1863-04-04"
+     ],
+     [
+      "b. 1863 d. 1940"
+     ],
+     [
+      "Garner, Robert F. (1863-1940)"
+     ],
+     [
+      "1863 in Paragould"
+     ],
+     [
+      "unclosed 1940"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1863, 1940"
+     ],
+     [
+      "1863, Paragould, Greene, AR, USA, 1940"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Garner, Robert F."
+     ],
+     [
+      "$xGarner, Robert F."
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepGarner, Robert F."
+     ],
+     [
+      "Garner, Robert F.sep"
+     ],
+     [
+      "bI1123c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1940"
+     ],
+     [
+      "Died 1940-02-17"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I1123"
+     ]
+    ],
+    "multi": [
+     [
+      "Garner, Robert F.",
+      "",
+      "1940",
+      "* 1863-04-04"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Robert F. GARNER",
+      "1863-1940",
+      "m. 1880"
+     ]
+    ],
+    "calc_lines": [
+     "xGxAxRxNxExRx,x xRxoxbxExrxtx xFx.x",
+     "xonex8x6x3x xPxaxrxaxgxoxuxlxdx,x xGxrxExExnxEx,x xAxRx,x xUxSxAx",
+     "xonex9x4x0x-x0x2x-xonex7x"
+    ]
+   },
+   {
+    "person": "I0821",
+    "family": null,
+    "lines": [
+     [
+      "Карпов, Sarah"
+     ],
+     [
+      "Sarah КАРПОВ"
+     ],
+     [
+      "КАРПОВ, Sarah"
+     ],
+     [
+      " Sarah   Sarah  Карпов  Карпов"
+     ],
+     [
+      " SARAH   SARAH  КАРПОВ  КАРПОВ"
+     ],
+     [
+      "Sarah Карпов"
+     ],
+     [
+      "Sarah, Карпов"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "I0821"
+     ],
+     [
+      ""
+     ],
+     [
+      "SarahКарпов"
+     ],
+     [
+      ""
+     ],
+     [
+      "Sarah"
+     ],
+     [
+      "1987"
+     ],
+     [
+      "1987"
+     ],
+     [
+      "87"
+     ],
+     [
+      "87"
+     ],
+     [
+      "1987"
+     ],
+     [
+      "198787"
+     ],
+     [
+      "//1987"
+     ],
+     [
+      "//1987"
+     ],
+     [
+      "..1987"
+     ],
+     [
+      " , 1987"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     [
+      " 1987"
+     ],
+     [
+      " 1987"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1987"
+     ],
+     [
+      "1987"
+     ],
+     [
+      "1987"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "West Helena, Phillips, AR, USA"
+     ],
+     [
+      "West Helena, USA"
+     ],
+     [
+      "  West Helena Phillips AR  USA   West Helena, AR -90.6417741 34.5506573"
+     ],
+     [
+      "WEST HELENA USA"
+     ],
+     [
+      "West Helena, AR"
+     ],
+     [
+      "-90.6417741, 34.5506573"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Карпов, Sarah"
+     ],
+     [
+      "Birth of Карпов, Sarah"
+     ],
+     [
+      "1987"
+     ],
+     [
+      "1987"
+     ],
+     [
+      "West Helena, Phillips, AR, USA"
+     ],
+     [
+      "West Helena"
+     ],
+     [
+      "E2369"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1987"
+     ],
+     [
+      "b. 1987"
+     ],
+     [
+      "Карпов, Sarah (1987)"
+     ],
+     [
+      "1987 in West Helena"
+     ],
+     [
+      ""
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1987"
+     ],
+     [
+      "1987, West Helena, Phillips, AR, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Карпов, Sarah"
+     ],
+     [
+      "$xКарпов, Sarah"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepКарпов, Sarah"
+     ],
+     [
+      "Карпов, Sarahsep"
+     ],
+     [
+      "bI0821c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0821"
+     ]
+    ],
+    "multi": [
+     [
+      "Карпов, Sarah",
+      "",
+      "* 1987"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Sarah КАРПОВ",
+      "1987-"
+     ]
+    ],
+    "calc_lines": [
+     "xКxаxрxпxоxвx,x xSxaxrxaxhx",
+     "xonex9x8x7x xWxExsxtx xHxExlxExnxax,x xPxhxixlxlxixpxsx,x xAxRx,x xUxSxAx"
+    ]
+   },
+   {
+    "person": "I0842",
+    "family": null,
+    "lines": [
+     [
+      "Boucher, Prof. William Joseph"
+     ],
+     [
+      "Prof. William Joseph BOUCHER"
+     ],
+     [
+      "BOUCHER, Prof. William Joseph"
+     ],
+     [
+      " Prof. William Joseph   Prof.  Boucher  Boucher"
+     ],
+     [
+      " PROF. WILLIAM JOSEPH   PROF.  BOUCHER  BOUCHER"
+     ],
+     [
+      "Prof. Boucher"
+     ],
+     [
+      "Prof. William Joseph, Boucher"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "I0842"
+     ],
+     [
+      ""
+     ],
+     [
+      "Prof. William JosephBoucher"
+     ],
+     [
+      ""
+     ],
+     [
+      "Prof. William Joseph"
+     ],
+     [
+      "1886"
+     ],
+     [
+      "1886"
+     ],
+     [
+      "86"
+     ],
+     [
+      "86"
+     ],
+     [
+      "1886"
+     ],
+     [
+      "188686"
+     ],
+     [
+      "//1886"
+     ],
+     [
+      "//1886"
+     ],
+     [
+      "..1886"
+     ],
+     [
+      " , 1886"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     [
+      " 1886"
+     ],
+     [
+      " 1886"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1886"
+     ],
+     [
+      "1886"
+     ],
+     [
+      "1886"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1977-01-26"
+     ],
+     [
+      "1977"
+     ],
+     [
+      "1977"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Summerville, Chattooga, GA, USA"
+     ],
+     [
+      "Summerville, USA"
+     ],
+     [
+      "  Summerville Chattooga GA  USA   Summerville, GA -85.3477343 34.480642"
+     ],
+     [
+      "SUMMERVILLE USA"
+     ],
+     [
+      "Summerville, GA"
+     ],
+     [
+      "-85.3477343, 34.480642"
+     ],
+     [
+      "Emporia, Lyon, KS, USA"
+     ],
+     [
+      "Emporia, KS, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Boucher, Prof. William Joseph"
+     ],
+     [
+      "Birth of Boucher, Prof. William Joseph"
+     ],
+     [
+      "1886"
+     ],
+     [
+      "1886"
+     ],
+     [
+      "Summerville, Chattooga, GA, USA"
+     ],
+     [
+      "Summerville"
+     ],
+     [
+      "E2413"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Boucher, Prof. William Joseph: 1977, Emporia, Lyon, KS, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1886"
+     ],
+     [
+      "b. 1886 d. 1977"
+     ],
+     [
+      "Boucher, Prof. William Joseph (1886-1977)"
+     ],
+     [
+      "1886 in Summerville"
+     ],
+     [
+      "unclosed 1977"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1886, 1977"
+     ],
+     [
+      "1886, Summerville, Chattooga, GA, USA, 1977"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Boucher, Prof. William Joseph"
+     ],
+     [
+      "$xBoucher, Prof. William Joseph"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepBoucher, Prof. William Joseph"
+     ],
+     [
+      "Boucher, Prof. William Josephsep"
+     ],
+     [
+      "bI0842c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1977"
+     ],
+     [
+      "Died 1977-01-26"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0842"
+     ]
+    ],
+    "multi": [
+     [
+      "Boucher, Prof. William Joseph",
+      "",
+      "1977",
+      "* 1886"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Prof. William Joseph BOUCHER",
+      "1886-1977"
+     ]
+    ],
+    "calc_lines": [
+     "xBxoxuxcxhxExrx,x xPxrxoxfx.x xWxixlxlxixaxmx xJxoxsxExpxhx",
+     "xonex8x8x6x xSxuxmxmxExrxvxixlxlxEx,x xCxhxaxtxtxoxoxgxax,x xGxAx,x xUxSxAx",
+     "xonex9x7x7x-x0xonex-x2x6x"
+    ]
+   },
+   {
+    "person": "I0001",
+    "family": null,
+    "lines": [
+     [
+      "Warner, Sarah Suzanne"
+     ],
+     [
+      "Sarah Suzanne WARNER"
+     ],
+     [
+      "WARNER, Sarah Suzanne"
+     ],
+     [
+      " Sarah Suzanne   Sarah  Warner  Warner"
+     ],
+     [
+      " SARAH SUZANNE   SARAH  WARNER  WARNER"
+     ],
+     [
+      "Sarah Warner"
+     ],
+     [
+      "Sarah Suzanne, Warner"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "I0001"
+     ],
+     [
+      ""
+     ],
+     [
+      "Sarah SuzanneWarner"
+     ],
+     [
+      ""
+     ],
+     [
+      "Sarah Suzanne"
+     ],
+     [
+      "1987-08-29"
+     ],
+     [
+      "1987"
+     ],
+     [
+      "87"
+     ],
+     [
+      "87"
+     ],
+     [
+      "1987"
+     ],
+     [
+      "198787"
+     ],
+     [
+      "8/29/1987"
+     ],
+     [
+      "08/29/1987"
+     ],
+     [
+      "29.08.1987"
+     ],
+     [
+      "Aug 29, 1987"
+     ],
+     [
+      "August"
+     ],
+     [
+      "August8"
+     ],
+     [
+      "AUG"
+     ],
+     [
+      "AUGUST 1987"
+     ],
+     [
+      "8"
+     ],
+     [
+      " 1987"
+     ],
+     [
+      " 1987"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1987"
+     ],
+     [
+      "1987"
+     ],
+     [
+      "29.8.1987"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Gainesville, Llano, TX, USA"
+     ],
+     [
+      "Gainesville, USA"
+     ],
+     [
+      "  Gainesville Llano TX  USA   Gainesville, TX -97.1333453 33.6259414"
+     ],
+     [
+      "GAINESVILLE USA"
+     ],
+     [
+      "Gainesville, TX"
+     ],
+     [
+      "-97.1333453, 33.6259414"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Warner, Sarah Suzanne"
+     ],
+     [
+      "Birth of Warner, Sarah Suzanne"
+     ],
+     [
+      "1987-08-29"
+     ],
+     [
+      "1987"
+     ],
+     [
+      "Gainesville, Llano, TX, USA"
+     ],
+     [
+      "Gainesville"
+     ],
+     [
+      "E0000"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1987-08-29"
+     ],
+     [
+      "b. 1987"
+     ],
+     [
+      "Warner, Sarah Suzanne (1987)"
+     ],
+     [
+      "1987 in Gainesville"
+     ],
+     [
+      ""
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1987"
+     ],
+     [
+      "1987, Gainesville, Llano, TX, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Warner, Sarah Suzanne"
+     ],
+     [
+      "$xWarner, Sarah Suzanne"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepWarner, Sarah Suzanne"
+     ],
+     [
+      "Warner, Sarah Suzannesep"
+     ],
+     [
+      "bI0001c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0001"
+     ]
+    ],
+    "multi": [
+     [
+      "Warner, Sarah Suzanne",
+      "",
+      "* 1987-08-29"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Sarah Suzanne WARNER",
+      "1987-"
+     ]
+    ],
+    "calc_lines": [
+     "xWxaxrxnxExrx,x xSxaxrxaxhx xSxuxzxaxnxnxEx",
+     "xonex9x8x7x xGxaxixnxExsxvxixlxlxEx,x xLxlxaxnxox,x xTxXx,x xUxSxAx"
+    ]
+   },
+   {
+    "person": null,
+    "family": null,
+    "lines": [
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$"
+     ],
+     [
+      "$x"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ]
+    ],
+    "multi": [
+     [
+      "",
+      "",
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "",
+      "-"
+     ]
+    ],
+    "calc_lines": [
+     "x",
+     "x x"
+    ]
+   }
+  ],
+  "fr": [
+   {
+    "person": "I0044",
+    "family": null,
+    "lines": [
+     [
+      "Garner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "Lewis Anderson GARNER VON ZIELIŃSKI"
+     ],
+     [
+      "GARNER VON ZIELIŃSKI, Lewis Anderson"
+     ],
+     [
+      "Dr. Lewis Anderson Anderson Big Louie Anderson Sr Garner von Zieliński Beauregard Garner"
+     ],
+     [
+      "DR. LEWIS ANDERSON ANDERSON BIG LOUIE ANDERSON SR GARNER VON ZIELIŃSKI BEAUREGARD GARNER"
+     ],
+     [
+      "Anderson Garner von Zieliński"
+     ],
+     [
+      "Lewis Anderson, Garner von Zieliński"
+     ],
+     [
+      "Garner, Louis"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Martel, Luella Jacques"
+     ],
+     [
+      "Luella Jacques Martel"
+     ],
+     [
+      "MARTEL"
+     ],
+     [
+      "I0044"
+     ],
+     [
+      "F0017"
+     ],
+     [
+      "Lewis AndersonGarner von Zieliński"
+     ],
+     [
+      ""
+     ],
+     [
+      "Lewis Anderson"
+     ],
+     [
+      "1855-06-21"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "55"
+     ],
+     [
+      "55"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "185555"
+     ],
+     [
+      "6/21/1855"
+     ],
+     [
+      "06/21/1855"
+     ],
+     [
+      "21.06.1855"
+     ],
+     [
+      "juin 21, 1855"
+     ],
+     [
+      "juin"
+     ],
+     [
+      "juin6"
+     ],
+     [
+      "JUIN"
+     ],
+     [
+      "JUIN 1855"
+     ],
+     [
+      "6"
+     ],
+     [
+      " 1855"
+     ],
+     [
+      " 1855"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1855"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "21.6.1855"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1911-06-28"
+     ],
+     [
+      "1911"
+     ],
+     [
+      "1911"
+     ],
+     [
+      "1875-04-01"
+     ],
+     [
+      "1875"
+     ],
+     [
+      "04/1875"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Great Falls, MT, USA"
+     ],
+     [
+      "Great Falls, USA"
+     ],
+     [
+      "  Great Falls  MT  USA   Great Falls, MT  "
+     ],
+     [
+      "GREAT FALLS USA"
+     ],
+     [
+      "Great Falls, MT"
+     ],
+     [
+      ""
+     ],
+     [
+      "Twin Falls, Twin Falls, ID, USA"
+     ],
+     [
+      "Twin Falls, ID, USA"
+     ],
+     [
+      "Paragould, Greene, AR, USA"
+     ],
+     [
+      "Paragould"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Big Louie"
+     ],
+     [
+      "10 fingers, 10 toes."
+     ],
+     [
+      "123-456-7890"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "8"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Garner, Lewis Anderson"
+     ],
+     [
+      "Birth of Garner, Lewis Anderson"
+     ],
+     [
+      "1855-06-21"
+     ],
+     [
+      "1855"
+     ],
+     [
+      "Great Falls, MT, USA"
+     ],
+     [
+      "Great Falls"
+     ],
+     [
+      "E1656"
+     ],
+     [
+      "10:00 pm"
+     ],
+     [
+      "Laughter"
+     ],
+     [
+      "Death of Garner, Lewis Anderson: 1911, Twin Falls, Twin Falls, ID, USA"
+     ],
+     [
+      "1911-07-01"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Garner, Lewis Anderson and Martel, Luella Jacques"
+     ],
+     [
+      "1875, Paragould"
+     ],
+     [
+      "E2815"
+     ],
+     [
+      ""
+     ],
+     [
+      "654px-Aksel_Andersson"
+     ],
+     [
+      "654px-Aksel_Andersson"
+     ],
+     [
+      "O0008"
+     ],
+     [
+      ""
+     ],
+     [
+      "This seems to be a photo of a relative"
+     ],
+     [
+      "Alimehemet"
+     ],
+     [
+      "Alimehemet"
+     ],
+     [
+      "O0006  "
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1855-06-21"
+     ],
+     [
+      "b. 1855 d. 1911"
+     ],
+     [
+      "Garner von Zieliński, Lewis Anderson Sr (1855-1911)"
+     ],
+     [
+      "1855 in Great Falls"
+     ],
+     [
+      "unclosed 1911"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1855, 1911"
+     ],
+     [
+      "1855, Great Falls, MT, USA, 1911"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Garner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "$xGarner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepGarner von Zieliński, Lewis Anderson Sr"
+     ],
+     [
+      "Garner von Zieliński, Lewis Anderson Srsep"
+     ],
+     [
+      "bI0044c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1911"
+     ],
+     [
+      "Died 1911-06-28"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0044"
+     ]
+    ],
+    "multi": [
+     [
+      "Garner von Zieliński, Lewis Anderson Sr",
+      "",
+      "1911",
+      "* 1855-06-21"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Lewis Anderson GARNER VON ZIELIŃSKI",
+      "1855-1911",
+      "m. 1875"
+     ]
+    ],
+    "calc_lines": [
+     "xGxAxRxNxExRx xvxoxnx xZxixExlxixńxsxkxix,x xLxExwxixsx xAxnxdxExrxsxoxnx xSxrx",
+     "xonex8x5x5x xGxrxExaxtx xFxaxlxlxsx,x xMxTx,x xUxSxAx",
+     "xonex9xonexonex-x0x6x-x2x8x"
+    ]
+   },
+   {
+    "person": "I1725",
+    "family": null,
+    "lines": [
+     [
+      "Rodriquez, Mordica"
+     ],
+     [
+      "Mordica RODRIQUEZ"
+     ],
+     [
+      "RODRIQUEZ, Mordica"
+     ],
+     [
+      " Mordica   Mordica  Rodriquez  Rodriquez"
+     ],
+     [
+      " MORDICA   MORDICA  RODRIQUEZ  RODRIQUEZ"
+     ],
+     [
+      "Mordica Rodriquez"
+     ],
+     [
+      "Mordica, Rodriquez"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Казаков, Jane"
+     ],
+     [
+      "Jane Казаков"
+     ],
+     [
+      "КАЗАКОВ"
+     ],
+     [
+      "I1725"
+     ],
+     [
+      "F0559"
+     ],
+     [
+      "MordicaRodriquez"
+     ],
+     [
+      ""
+     ],
+     [
+      "Mordica"
+     ],
+     [
+      "1772-01-06"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "72"
+     ],
+     [
+      "72"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "177272"
+     ],
+     [
+      "1/6/1772"
+     ],
+     [
+      "01/06/1772"
+     ],
+     [
+      "06.01.1772"
+     ],
+     [
+      "janv 6, 1772"
+     ],
+     [
+      "janvier"
+     ],
+     [
+      "janvier1"
+     ],
+     [
+      "JANV"
+     ],
+     [
+      "JANVIER 1772"
+     ],
+     [
+      "1"
+     ],
+     [
+      " 1772"
+     ],
+     [
+      " 1772"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1772"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "6.1.1772"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1853-07"
+     ],
+     [
+      "1853"
+     ],
+     [
+      "1853"
+     ],
+     [
+      "1793-10-20"
+     ],
+     [
+      "1793"
+     ],
+     [
+      "10/1793"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "La Follette, TN, USA"
+     ],
+     [
+      "La Follette, USA"
+     ],
+     [
+      "  La Follette  TN  USA   La Follette, TN  "
+     ],
+     [
+      "LA FOLLETTE USA"
+     ],
+     [
+      "La Follette, TN"
+     ],
+     [
+      ""
+     ],
+     [
+      "Augusta, ME, USA"
+     ],
+     [
+      "Augusta, ME, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Rodriquez, Mordica"
+     ],
+     [
+      "Birth of Rodriquez, Mordica"
+     ],
+     [
+      "1772-01-06"
+     ],
+     [
+      "1772"
+     ],
+     [
+      "La Follette, TN, USA"
+     ],
+     [
+      "La Follette"
+     ],
+     [
+      "E0844"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Rodriquez, Mordica: 1853, Augusta, ME, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Rodriquez, Mordica and Казаков, Jane"
+     ],
+     [
+      "1793"
+     ],
+     [
+      "E3240"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1772-01-06"
+     ],
+     [
+      "b. 1772 d. 1853"
+     ],
+     [
+      "Rodriquez, Mordica (1772-1853)"
+     ],
+     [
+      "1772 in La Follette"
+     ],
+     [
+      "unclosed 1853"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1772, 1853"
+     ],
+     [
+      "1772, La Follette, TN, USA, 1853"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Rodriquez, Mordica"
+     ],
+     [
+      "$xRodriquez, Mordica"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepRodriquez, Mordica"
+     ],
+     [
+      "Rodriquez, Mordicasep"
+     ],
+     [
+      "bI1725c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1853"
+     ],
+     [
+      "Died 1853-07"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I1725"
+     ]
+    ],
+    "multi": [
+     [
+      "Rodriquez, Mordica",
+      "",
+      "1853",
+      "* 1772-01-06"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Mordica RODRIQUEZ",
+      "1772-1853",
+      "m. 1793"
+     ]
+    ],
+    "calc_lines": [
+     "xRxoxdxrxixqxuxExzx,x xMxoxrxdxixcxax",
+     "xonex7x7x2x xLxax xFxoxlxlxExtxtxEx,x xTxNx,x xUxSxAx",
+     "xonex8x5x3x-x0x7x"
+    ]
+   },
+   {
+    "person": "I0106",
+    "family": null,
+    "lines": [
+     [
+      "Garner, Robert W."
+     ],
+     [
+      "Robert W. GARNER"
+     ],
+     [
+      "GARNER, Robert W."
+     ],
+     [
+      " Robert W.   Robert  Garner  Garner"
+     ],
+     [
+      " ROBERT W.   ROBERT  GARNER  GARNER"
+     ],
+     [
+      "Robert Garner"
+     ],
+     [
+      "Robert W., Garner"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Zieliński, Phoebe Emily"
+     ],
+     [
+      "Phoebe Emily Zieliński"
+     ],
+     [
+      "ZIELIŃSKI"
+     ],
+     [
+      "I0106"
+     ],
+     [
+      "F0018"
+     ],
+     [
+      "Robert W.Garner"
+     ],
+     [
+      ""
+     ],
+     [
+      "Robert W."
+     ],
+     [
+      "1826/7-04-24 (Julien)"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "27"
+     ],
+     [
+      "27"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "182727"
+     ],
+     [
+      "4/24/1827"
+     ],
+     [
+      "04/24/1827"
+     ],
+     [
+      "24.04.1827"
+     ],
+     [
+      "avril 24, 1827"
+     ],
+     [
+      "avril"
+     ],
+     [
+      "avril4"
+     ],
+     [
+      "AVRIL"
+     ],
+     [
+      "AVRIL 1827"
+     ],
+     [
+      "4"
+     ],
+     [
+      " 1827"
+     ],
+     [
+      " 1827"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1827"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "24.4.1827"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "1916-02-03"
+     ],
+     [
+      "1916"
+     ],
+     [
+      "1916"
+     ],
+     [
+      "1849-10-04"
+     ],
+     [
+      "1849"
+     ],
+     [
+      "10/1849"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Aberdeen, WA, USA"
+     ],
+     [
+      "Aberdeen, USA"
+     ],
+     [
+      "  Aberdeen  WA  USA   Aberdeen, WA  "
+     ],
+     [
+      "ABERDEEN USA"
+     ],
+     [
+      "Aberdeen, WA"
+     ],
+     [
+      ""
+     ],
+     [
+      "Portsmouth, OH, USA"
+     ],
+     [
+      "Portsmouth, OH, USA"
+     ],
+     [
+      "Paragould, Greene, AR, USA"
+     ],
+     [
+      "Paragould"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Garner, Robert W."
+     ],
+     [
+      "Birth of Garner, Robert W."
+     ],
+     [
+      "1826/7-04-24 (Julien)"
+     ],
+     [
+      "1827"
+     ],
+     [
+      "Aberdeen, WA, USA"
+     ],
+     [
+      "Aberdeen"
+     ],
+     [
+      "E0105"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Garner, Robert W.: 1916, Portsmouth, OH, USA"
+     ],
+     [
+      "1916-02-05 (Mar25)"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Garner, Robert W. and Zieliński, Phoebe Emily"
+     ],
+     [
+      "1849, Paragould"
+     ],
+     [
+      "E2825"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 1826/7-04-24 (Julien)"
+     ],
+     [
+      "b. 1827 d. 1916"
+     ],
+     [
+      "Garner, Robert W. (1827-1916)"
+     ],
+     [
+      "1827 in Aberdeen"
+     ],
+     [
+      "unclosed 1916"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1827, 1916"
+     ],
+     [
+      "1827, Aberdeen, WA, USA, 1916"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Garner, Robert W."
+     ],
+     [
+      "$xGarner, Robert W."
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepGarner, Robert W."
+     ],
+     [
+      "Garner, Robert W.sep"
+     ],
+     [
+      "bI0106c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1916"
+     ],
+     [
+      "Died 1916-02-03"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0106"
+     ]
+    ],
+    "multi": [
+     [
+      "Garner, Robert W.",
+      "",
+      "1916",
+      "* 1826/7-04-24 (Julien)"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Robert W. GARNER",
+      "1827-1916",
+      "m. 1849"
+     ]
+    ],
+    "calc_lines": [
+     "xGxAxRxNxExRx,x xRxoxbxExrxtx xWx.x",
+     "xonex8x2x7x xAxbxExrxdxExExnx,x xWxAx,x xUxSxAx",
+     "xonex9xonex6x-x0x2x-x0x3x"
+    ]
+   },
+   {
+    "person": "I0554",
+    "family": null,
+    "lines": [
+     [
+      "Adams, Jane"
+     ],
+     [
+      "Jane ADAMS"
+     ],
+     [
+      "ADAMS, Jane"
+     ],
+     [
+      " Jane   Jane  Adams  Adams"
+     ],
+     [
+      " JANE   JANE  ADAMS  ADAMS"
+     ],
+     [
+      "Jane Adams"
+     ],
+     [
+      "Jane, Adams"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Adkins, John"
+     ],
+     [
+      "John Adkins"
+     ],
+     [
+      "ADKINS"
+     ],
+     [
+      "I0554"
+     ],
+     [
+      "F0139"
+     ],
+     [
+      "JaneAdams"
+     ],
+     [
+      ""
+     ],
+     [
+      "Jane"
+     ],
+     [
+      "entre 1746 et 1755"
+     ],
+     [
+      "1746"
+     ],
+     [
+      "46"
+     ],
+     [
+      "46"
+     ],
+     [
+      "1746"
+     ],
+     [
+      "174646"
+     ],
+     [
+      "//1746"
+     ],
+     [
+      "//1746"
+     ],
+     [
+      "..1746"
+     ],
+     [
+      " , 1746"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     [
+      " 1746"
+     ],
+     [
+      " 1746"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "55--"
+     ],
+     [
+      "1746-1755"
+     ],
+     [
+      "1746 to 1755"
+     ],
+     [
+      "1746"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "estimée de 1800 à 1805"
+     ],
+     [
+      "1800"
+     ],
+     [
+      "1800"
+     ],
+     [
+      "1762-06-20"
+     ],
+     [
+      "1762"
+     ],
+     [
+      "06/1762"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Plattsburgh, Clinton, NY, USA"
+     ],
+     [
+      "Plattsburgh, USA"
+     ],
+     [
+      "  Plattsburgh Clinton NY  USA   Plattsburgh, NY -73.4529124 44.6994873"
+     ],
+     [
+      "PLATTSBURGH USA"
+     ],
+     [
+      "Plattsburgh, NY"
+     ],
+     [
+      "-73.4529124, 44.6994873"
+     ],
+     [
+      "Jefferson City, MO, USA"
+     ],
+     [
+      "Jefferson City, MO, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Adams, Jane"
+     ],
+     [
+      "Birth of Adams, Jane"
+     ],
+     [
+      "entre 1746 et 1755"
+     ],
+     [
+      "1746"
+     ],
+     [
+      "Plattsburgh, Clinton, NY, USA"
+     ],
+     [
+      "Plattsburgh"
+     ],
+     [
+      "E1896"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Adams, Jane: 1800, Jefferson City, MO, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Adkins, John and Adams, Jane"
+     ],
+     [
+      "1762"
+     ],
+     [
+      "E2782"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. entre 1746 et 1755"
+     ],
+     [
+      "b. 1746 d. 1800"
+     ],
+     [
+      "Adams, Jane (1746-1800)"
+     ],
+     [
+      "1746 in Plattsburgh"
+     ],
+     [
+      "unclosed 1800"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1746, 1800"
+     ],
+     [
+      "1746, Plattsburgh, Clinton, NY, USA, 1800"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Adams, Jane"
+     ],
+     [
+      "$xAdams, Jane"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepAdams, Jane"
+     ],
+     [
+      "Adams, Janesep"
+     ],
+     [
+      "bI0554c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1800"
+     ],
+     [
+      "Died estimée de 1800 à 1805"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0554"
+     ]
+    ],
+    "multi": [
+     [
+      "Adams, Jane",
+      "",
+      "1800",
+      "* entre 1746 et 1755"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Jane ADAMS",
+      "1746-1800",
+      "m. 1762"
+     ]
+    ],
+    "calc_lines": [
+     "xAxdxaxmxsx,x xJxaxnxEx",
+     "xonex7x4x6x xPxlxaxtxtxsxbxuxrxgxhx,x xCxlxixnxtxoxnx,x xNxYx,x xUxSxAx",
+     "xExsxtxixmxéxEx xdxEx xonex8x0x0x xàx xonex8x0x5x"
+    ]
+   },
+   {
+    "person": "I2111",
+    "family": null,
+    "lines": [
+     [
+      ", أحمد"
+     ],
+     [
+      "أحمد "
+     ],
+     [
+      ", أحمد"
+     ],
+     [
+      " أحمد   أحمد    "
+     ],
+     [
+      " أحمد   أحمد    "
+     ],
+     [
+      "أحمد "
+     ],
+     [
+      "أحمد"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "الفضل, العباسة"
+     ],
+     [
+      "العباسة الفضل"
+     ],
+     [
+      "الفضل"
+     ],
+     [
+      "I2111"
+     ],
+     [
+      "F0745"
+     ],
+     [
+      "أحمد"
+     ],
+     [
+      ""
+     ],
+     [
+      "أحمد"
+     ],
+     [
+      "164-03 (Hégirien)"
+     ],
+     [
+      "0164"
+     ],
+     [
+      "64"
+     ],
+     [
+      "64"
+     ],
+     [
+      "164"
+     ],
+     [
+      "016464"
+     ],
+     [
+      "3//0164"
+     ],
+     [
+      "03//0164"
+     ],
+     [
+      ".03.0164"
+     ],
+     [
+      "mars , 0164"
+     ],
+     [
+      "mars"
+     ],
+     [
+      "mars3"
+     ],
+     [
+      "MARS"
+     ],
+     [
+      "MARS 0164"
+     ],
+     [
+      "3"
+     ],
+     [
+      " 0164"
+     ],
+     [
+      " 0164"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "0164"
+     ],
+     [
+      "0164"
+     ],
+     [
+      "3.0164"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "241-03-12 (Hégirien)"
+     ],
+     [
+      "0241"
+     ],
+     [
+      "0241"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "164-03 (Hégirien)"
+     ],
+     [
+      "0164"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "E3406"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "0241"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. 164-03 (Hégirien)"
+     ],
+     [
+      "b. 0164 d. 0241"
+     ],
+     [
+      ", أحمد (0164-0241)"
+     ],
+     [
+      "0164"
+     ],
+     [
+      "unclosed 0241"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "0164, 0241"
+     ],
+     [
+      "0164, 0241"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$, أحمد"
+     ],
+     [
+      "$x, أحمد"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sep, أحمد"
+     ],
+     [
+      ", أحمدsep"
+     ],
+     [
+      "bI2111c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "0241"
+     ],
+     [
+      "Died 241-03-12 (Hégirien)"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I2111"
+     ]
+    ],
+    "multi": [
+     [
+      ", أحمد",
+      "",
+      "0241",
+      "* 164-03 (Hégirien)"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "أحمد ",
+      "0164-0241"
+     ]
+    ],
+    "calc_lines": [
+     "x,x xأxحxمxدx",
+     "x0xonex6x4x x",
+     "x2x4xonex-x0x3x-xonex2x x(xHxéxgxixrxixExnx)x"
+    ]
+   },
+   {
+    "person": "I1102",
+    "family": null,
+    "lines": [
+     [
+      "Guzman, Isabella"
+     ],
+     [
+      "Isabella GUZMAN"
+     ],
+     [
+      "GUZMAN, Isabella"
+     ],
+     [
+      " Isabella   Isabella  Guzman  Guzman"
+     ],
+     [
+      " ISABELLA   ISABELLA  GUZMAN  GUZMAN"
+     ],
+     [
+      "Isabella Guzman"
+     ],
+     [
+      "Isabella, Guzman"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Brooks, Marquis I"
+     ],
+     [
+      "Marquis I Brooks"
+     ],
+     [
+      "BROOKS"
+     ],
+     [
+      "I1102"
+     ],
+     [
+      "F0362"
+     ],
+     [
+      "IsabellaGuzman"
+     ],
+     [
+      ""
+     ],
+     [
+      "Isabella"
+     ],
+     [
+      "vers 1695"
+     ],
+     [
+      "1695"
+     ],
+     [
+      "95"
+     ],
+     [
+      "95"
+     ],
+     [
+      "1695"
+     ],
+     [
+      "169595"
+     ],
+     [
+      "//1695"
+     ],
+     [
+      "//1695"
+     ],
+     [
+      "..1695"
+     ],
+     [
+      " , 1695"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     [
+      "vers 1695"
+     ],
+     [
+      "VERS 1695"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1695"
+     ],
+     [
+      "1695"
+     ],
+     [
+      "1695"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "après 1700"
+     ],
+     [
+      "1700"
+     ],
+     [
+      "après: 1700"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "McAlester, OK, USA"
+     ],
+     [
+      "McAlester, USA"
+     ],
+     [
+      "  McAlester  OK  USA   McAlester, OK  "
+     ],
+     [
+      "MCALESTER USA"
+     ],
+     [
+      "McAlester, OK"
+     ],
+     [
+      ""
+     ],
+     [
+      "McAlester, OK, USA"
+     ],
+     [
+      "McAlester, OK, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Guzman, Isabella"
+     ],
+     [
+      "Birth of Guzman, Isabella"
+     ],
+     [
+      "vers 1695"
+     ],
+     [
+      "1695"
+     ],
+     [
+      "McAlester, OK, USA"
+     ],
+     [
+      "McAlester"
+     ],
+     [
+      "E0172"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Guzman, Isabella: 1700, McAlester, OK, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Brooks, Marquis I and Guzman, Isabella"
+     ],
+     [
+      ""
+     ],
+     [
+      "E3028"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. vers 1695"
+     ],
+     [
+      "b. 1695 d. 1700"
+     ],
+     [
+      "Guzman, Isabella (1695-1700)"
+     ],
+     [
+      "1695 in McAlester"
+     ],
+     [
+      "unclosed 1700"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1695, 1700"
+     ],
+     [
+      "1695, McAlester, OK, USA, 1700"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Guzman, Isabella"
+     ],
+     [
+      "$xGuzman, Isabella"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepGuzman, Isabella"
+     ],
+     [
+      "Guzman, Isabellasep"
+     ],
+     [
+      "bI1102c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1700"
+     ],
+     [
+      "Died après 1700"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I1102"
+     ]
+    ],
+    "multi": [
+     [
+      "Guzman, Isabella",
+      "",
+      "1700",
+      "* vers 1695"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Isabella GUZMAN",
+      "1695-1700"
+     ]
+    ],
+    "calc_lines": [
+     "xGxuxzxmxaxnx,x xIxsxaxbxExlxlxax",
+     "xonex6x9x5x xMxcxAxlxExsxtxExrx,x xOxKx,x xUxSxAx",
+     "xaxpxrxèxsx xonex7x0x0x"
+    ]
+   },
+   {
+    "person": "I0478",
+    "family": null,
+    "lines": [
+     [
+      "Benson, Martha Ellen M."
+     ],
+     [
+      "Martha Ellen M. BENSON"
+     ],
+     [
+      "BENSON, Martha Ellen M."
+     ],
+     [
+      " Martha Ellen M.   Martha  Benson  Benson"
+     ],
+     [
+      " MARTHA ELLEN M.   MARTHA  BENSON  BENSON"
+     ],
+     [
+      "Martha Benson"
+     ],
+     [
+      "Martha Ellen M., Benson"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "James, Thomas Sr."
+     ],
+     [
+      "Thomas Sr. James"
+     ],
+     [
+      "JAMES"
+     ],
+     [
+      "I0478"
+     ],
+     [
+      "F0110"
+     ],
+     [
+      "Martha Ellen M.Benson"
+     ],
+     [
+      ""
+     ],
+     [
+      "Martha Ellen M."
+     ],
+     [
+      "vers 1747"
+     ],
+     [
+      "1747"
+     ],
+     [
+      "47"
+     ],
+     [
+      "47"
+     ],
+     [
+      "1747"
+     ],
+     [
+      "174747"
+     ],
+     [
+      "//1747"
+     ],
+     [
+      "//1747"
+     ],
+     [
+      "..1747"
+     ],
+     [
+      " , 1747"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     {
+      "error": "AttributeError"
+     },
+     [
+      "vers 1747"
+     ],
+     [
+      "VERS 1747"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1747"
+     ],
+     [
+      "1747"
+     ],
+     [
+      "1747"
+     ],
+     {
+      "error": "AttributeError"
+     },
+     [
+      ""
+     ],
+     [
+      "avant 1806"
+     ],
+     [
+      "1806"
+     ],
+     [
+      "avant: 1806"
+     ],
+     [
+      "1767"
+     ],
+     [
+      "1767"
+     ],
+     [
+      "/1767"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Laredo, Webb, TX, USA"
+     ],
+     [
+      "Laredo, USA"
+     ],
+     [
+      "  Laredo Webb TX  USA   Laredo, TX -99.5075421 27.506407"
+     ],
+     [
+      "LAREDO USA"
+     ],
+     [
+      "Laredo, TX"
+     ],
+     [
+      "-99.5075421, 27.506407"
+     ],
+     [
+      "Davenport, Scott, IA, USA"
+     ],
+     [
+      "Davenport, IA, USA"
+     ],
+     [
+      "Mayfield, Graves, KY, USA"
+     ],
+     [
+      "Mayfield"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Birth of Benson, Martha Ellen M."
+     ],
+     [
+      "Birth of Benson, Martha Ellen M."
+     ],
+     [
+      "vers 1747"
+     ],
+     [
+      "1747"
+     ],
+     [
+      "Laredo, Webb, TX, USA"
+     ],
+     [
+      "Laredo"
+     ],
+     [
+      "E1750"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Death of Benson, Martha Ellen M.: 1806, Davenport, Scott, IA, USA"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of James, Thomas Sr. and Benson, Martha Ellen M."
+     ],
+     [
+      "1767, Mayfield"
+     ],
+     [
+      "E2751"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      "b. vers 1747"
+     ],
+     [
+      "b. 1747 d. 1806"
+     ],
+     [
+      "Benson, Martha Ellen M. (1747-1806)"
+     ],
+     [
+      "1747 in Laredo"
+     ],
+     [
+      "unclosed 1806"
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1747, 1806"
+     ],
+     [
+      "1747, Laredo, Webb, TX, USA, 1806"
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Benson, Martha Ellen M."
+     ],
+     [
+      "$xBenson, Martha Ellen M."
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepBenson, Martha Ellen M."
+     ],
+     [
+      "Benson, Martha Ellen M.sep"
+     ],
+     [
+      "bI0478c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "1806"
+     ],
+     [
+      "Died avant 1806"
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0478"
+     ]
+    ],
+    "multi": [
+     [
+      "Benson, Martha Ellen M.",
+      "",
+      "1806",
+      "* vers 1747"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Martha Ellen M. BENSON",
+      "1747-1806",
+      "m. 1767"
+     ]
+    ],
+    "calc_lines": [
+     "xBxExnxsxoxnx,x xMxaxrxtxhxax xExlxlxExnx xMx.x",
+     "xonex7x4x7x xLxaxrxExdxox,x xWxExbxbx,x xTxXx,x xUxSxAx",
+     "xaxvxaxnxtx xonex8x0x6x"
+    ]
+   },
+   {
+    "person": "I0552",
+    "family": null,
+    "lines": [
+     [
+      "Nielsen, Martha"
+     ],
+     [
+      "Martha NIELSEN"
+     ],
+     [
+      "NIELSEN, Martha"
+     ],
+     [
+      " Martha   Martha  Nielsen  Nielsen"
+     ],
+     [
+      " MARTHA   MARTHA  NIELSEN  NIELSEN"
+     ],
+     [
+      "Martha Nielsen"
+     ],
+     [
+      "Martha, Nielsen"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Adkins, Robert Sr."
+     ],
+     [
+      "Robert Sr. Adkins"
+     ],
+     [
+      "ADKINS"
+     ],
+     [
+      "I0552"
+     ],
+     [
+      "F0138"
+     ],
+     [
+      "MarthaNielsen"
+     ],
+     [
+      ""
+     ],
+     [
+      "Martha"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Marriage of Adkins, Robert Sr. and Nielsen, Martha"
+     ],
+     [
+      ""
+     ],
+     [
+      "E2781"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "Nielsen, Martha"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$Nielsen, Martha"
+     ],
+     [
+      "$xNielsen, Martha"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      "sepNielsen, Martha"
+     ],
+     [
+      "Nielsen, Marthasep"
+     ],
+     [
+      "bI0552c"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      "I0552"
+     ]
+    ],
+    "multi": [
+     [
+      "Nielsen, Martha",
+      "",
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "Martha NIELSEN",
+      "-"
+     ]
+    ],
+    "calc_lines": [
+     "xNxixExlxsxExnx,x xMxaxrxtxhxax",
+     "x x"
+    ]
+   },
+   {
+    "person": null,
+    "family": null,
+    "lines": [
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "2026-04-09"
+     ],
+     [
+      "April 9"
+     ],
+     [
+      ""
+     ],
+     [
+      "6.0.8"
+     ],
+     [
+      ""
+     ],
+     [
+      "$Gx"
+     ],
+     [
+      ""
+     ],
+     {
+      "error": "TypeError"
+     },
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "close} only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "$n is {literal}"
+     ],
+     [
+      "a<b>"
+     ],
+     [
+      "trailing\\"
+     ],
+     [
+      "$"
+     ],
+     [
+      "$x"
+     ],
+     [
+      "price: 5$"
+     ],
+     [
+      "plain text"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "text only"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ]
+    ],
+    "multi": [
+     [
+      "",
+      "",
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "",
+      ""
+     ],
+     [
+      "",
+      "-"
+     ]
+    ],
+    "calc_lines": [
+     "x",
+     "x x"
+    ]
+   }
+  ]
+ }
+}
