@@ -12,9 +12,12 @@ use saga_db::DbGeneric;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_reports::docgen::{PAPER_LANDSCAPE, PAPER_PORTRAIT, StyleSheet, StyleSheetList};
 use saga_reports::drawreport::ancestortree::{self, AncestorTreeOptions};
+use saga_reports::drawreport::calendarreport::{self, CalendarOptions};
 use saga_reports::drawreport::descendtree::{self, DescendTreeOptions};
 use saga_reports::drawreport::fanchart::{self, FanChartOptions};
 use saga_reports::drawreport::output::{self, DRAW_FORMATS, PaperChoice};
+use saga_reports::drawreport::statisticschart::{self, StatisticsChartOptions};
+use saga_reports::drawreport::timeline::{self, TimeLineOptions};
 use saga_reports::graph::familylines::{self, FamilyLinesOptions};
 use saga_reports::graph::hourglass::{self, HourGlassOptions};
 use saga_reports::graph::relgraph::{self, RelGraphOptions};
@@ -167,6 +170,16 @@ pub fn validate_options(options: &mut ReportOptions, dbase: &dyn ReadDb, err: &m
     }
 }
 
+/// The person of each Gramps ID, for the options that look people up (Gramps' options keep the database): the tree's people, read once.
+fn person_lookup(database: &DbGeneric) -> saga_reports::graph::relgraph::PersonOfId {
+    let people: std::collections::HashMap<String, _> = database
+        .iter_people()
+        .filter_map(Result::ok)
+        .filter_map(|p| Some((p.gramps_id.clone()?, p)))
+        .collect();
+    std::rc::Rc::new(move |gid: &str| people.get(gid).cloned())
+}
+
 /// The options class of a report Saga makes.
 fn options_class(database: &DbGeneric, pdata: &PluginData) -> Option<Box<dyn OptionsClass>> {
     match pdata.optionclass {
@@ -179,17 +192,12 @@ fn options_class(database: &DbGeneric, pdata: &PluginData) -> Option<Box<dyn Opt
         "HourGlassOptions" => Some(Box::new(HourGlassOptions)),
         "FanChartOptions" => Some(Box::new(FanChartOptions)),
         "FamilyLinesOptions" => Some(Box::new(FamilyLinesOptions)),
-        "RelGraphOptions" => {
-            // The options look people up by Gramps ID; the command line gives them the tree's people.
-            let people: std::collections::HashMap<String, _> = database
-                .iter_people()
-                .filter_map(Result::ok)
-                .filter_map(|p| Some((p.gramps_id.clone()?, p)))
-                .collect();
-            Some(Box::new(RelGraphOptions::new(std::rc::Rc::new(
-                move |gid: &str| people.get(gid).cloned(),
-            ))))
-        }
+        "RelGraphOptions" => Some(Box::new(RelGraphOptions::new(person_lookup(database)))),
+        "TimeLineOptions" => Some(Box::new(TimeLineOptions::new(person_lookup(database)))),
+        "CalendarOptions" => Some(Box::new(CalendarOptions::new(person_lookup(database)))),
+        "StatisticsChartOptions" => Some(Box::new(StatisticsChartOptions::new(person_lookup(
+            database,
+        )))),
         _ => None,
     }
 }
@@ -727,6 +735,49 @@ pub fn cl_report(
                 })
                 .and_then(|chart| {
                     output::draw_tree(&chart, menu, &clr.paper, &clr.format, &filename)
+                })
+        }
+        "Calendar" => {
+            let name_formats = tree_name_formats(&database.name_formats);
+            let menu = &clr.option_class.menu;
+            let theme = saga_reports::drawreport::chartstyle::theme_of(menu);
+            calendarreport::run(database, menu, &name_formats)
+                .map_err(|e| {
+                    let (m1, m2) = e.messages();
+                    (m1.to_owned(), m2.to_owned())
+                })
+                .and_then(|calendar| {
+                    let pages = calendarreport::pages(&calendar, &theme, clr.paper.usable_cm());
+                    output::draw_scenes(&pages, &theme, menu, &clr.paper, &clr.format, &filename)
+                })
+        }
+        "StatisticsChart" => {
+            let name_formats = tree_name_formats(&database.name_formats);
+            let menu = &clr.option_class.menu;
+            let theme = saga_reports::drawreport::chartstyle::theme_of(menu);
+            statisticschart::run(database, menu, &name_formats)
+                .map_err(|e| {
+                    let (m1, m2) = e.messages();
+                    (m1.to_owned(), m2.to_owned())
+                })
+                .and_then(|stats| {
+                    let pages = statisticschart::pages(&stats, &theme, clr.paper.usable_cm().1);
+                    output::draw_scenes(&pages, &theme, menu, &clr.paper, &clr.format, &filename)
+                })
+        }
+        "TimeLine" => {
+            let name_formats = tree_name_formats(&database.name_formats);
+            let menu = &clr.option_class.menu;
+            let theme = saga_reports::drawreport::chartstyle::theme_of(menu);
+            let paper = &clr.paper;
+            timeline::run(database, menu, &name_formats)
+                .map_err(|e| {
+                    let (m1, m2) = e.messages();
+                    (m1.to_owned(), m2.to_owned())
+                })
+                .and_then(|tl| {
+                    let pages = timeline::pages(&tl, database, &theme, paper.usable_cm());
+                    output::draw_scenes(&pages, &theme, menu, paper, &clr.format, &filename)
                 })
         }
         "FanChart" => {

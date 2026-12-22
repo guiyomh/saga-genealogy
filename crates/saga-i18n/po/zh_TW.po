@@ -27,6 +27,218 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 5.7-dev\n"
 
+#: ../data/holidays.xml:3
+msgid "Bulgaria"
+msgstr "保加利亞"
+
+#: ../data/holidays.xml:52
+msgid "Canada"
+msgstr "加拿大"
+
+#: ../data/holidays.xml:84
+#, fuzzy
+#| msgid "Catalan"
+msgid "Catalonia"
+msgstr "加泰隆尼亞語"
+
+#: ../data/holidays.xml:101
+msgid "Chile"
+msgstr "智利"
+
+#: ../data/holidays.xml:124
+msgid "China"
+msgstr "中國"
+
+#: ../data/holidays.xml:127
+msgid "Croatia"
+msgstr "克羅埃西亞"
+
+#: ../data/holidays.xml:143
+msgid "Czech Republic"
+msgstr "捷克共和國"
+
+#: ../data/holidays.xml:158
+msgid "England"
+msgstr "英格蘭"
+
+#: ../data/holidays.xml:188
+msgid "Finland"
+msgstr "芬蘭"
+
+#: ../data/holidays.xml:282
+msgid "France"
+msgstr "法國"
+
+#: ../data/holidays.xml:318
+msgid "Germany"
+msgstr "德國"
+
+#: ../data/holidays.xml:335
+msgid "Japan"
+msgstr "日本"
+
+#: ../data/holidays.xml:358
+msgid "Jewish Holidays"
+msgstr "猶太人節日"
+
+#: ../data/holidays.xml:359
+msgid "Purim"
+msgstr "普珥節"
+
+#: ../data/holidays.xml:360
+msgid "Passover"
+msgstr "逾越節"
+
+#: ../data/holidays.xml:361
+msgid "2 of Passover"
+msgstr "逾越節第二天"
+
+#: ../data/holidays.xml:362
+msgid "3 of Passover"
+msgstr "逾越節第三天"
+
+#: ../data/holidays.xml:363
+msgid "4 of Passover"
+msgstr "逾越節第四天"
+
+#: ../data/holidays.xml:364
+msgid "5 of Passover"
+msgstr "逾越節第五天"
+
+#: ../data/holidays.xml:365
+msgid "6 of Passover"
+msgstr "逾越節第六天"
+
+#: ../data/holidays.xml:366
+msgid "7 of Passover"
+msgstr "逾越節第七天"
+
+#: ../data/holidays.xml:367
+msgid "Shavuot"
+msgstr "(猶太教)五旬節"
+
+#: ../data/holidays.xml:368
+msgid "Rosh Ha'Shana"
+msgstr "猶太教的新年"
+
+#: ../data/holidays.xml:369
+msgid "Rosh Ha'Shana 2"
+msgstr ""
+
+#: ../data/holidays.xml:370
+msgid "Yom Kippur"
+msgstr "『猶太教』贖罪日"
+
+#: ../data/holidays.xml:371
+msgid "Sukot"
+msgstr ""
+
+#: ../data/holidays.xml:372
+msgid "2 of Sukot"
+msgstr ""
+
+#: ../data/holidays.xml:373
+msgid "3 of Sukot"
+msgstr ""
+
+#: ../data/holidays.xml:374
+msgid "4 of Sukot"
+msgstr ""
+
+#: ../data/holidays.xml:375
+msgid "5 of Sukot"
+msgstr ""
+
+#: ../data/holidays.xml:376
+msgid "6 of Sukot"
+msgstr ""
+
+#: ../data/holidays.xml:377
+msgid "7 of Sukot"
+msgstr ""
+
+#: ../data/holidays.xml:378
+msgid "Simhat Tora"
+msgstr ""
+"(猶太教)慶法節(在猶太曆每年7月23日, 慶祝一年會堂誦經結束, 新的一年更始)"
+
+#: ../data/holidays.xml:379
+msgid "Hanuka"
+msgstr "(猶太教的)獻殿節"
+
+#: ../data/holidays.xml:380
+msgid "2 of Hanuka"
+msgstr ""
+
+#: ../data/holidays.xml:381
+msgid "3 of Hanuka"
+msgstr ""
+
+#: ../data/holidays.xml:382
+msgid "4 of Hanuka"
+msgstr ""
+
+#: ../data/holidays.xml:383
+msgid "5 of Hanuka"
+msgstr ""
+
+#: ../data/holidays.xml:384
+msgid "6 of Hanuka"
+msgstr ""
+
+#: ../data/holidays.xml:385
+msgid "7 of Hanuka"
+msgstr ""
+
+#: ../data/holidays.xml:386
+msgid "8 of Hanuka"
+msgstr ""
+
+#: ../data/holidays.xml:388
+#, fuzzy
+#| msgid "Italic"
+msgid "Italy"
+msgstr "斜體"
+
+#: ../data/holidays.xml:402
+msgid "New Zealand"
+msgstr "紐西蘭"
+
+#: ../data/holidays.xml:418
+msgid "Russia"
+msgstr "俄罗斯"
+
+#: ../data/holidays.xml:434
+msgid "Serbia"
+msgstr "塞爾維亞"
+
+#: ../data/holidays.xml:449
+#, fuzzy
+msgid "Serbia (Latin)"
+msgstr "塞爾維亞語"
+
+#: ../data/holidays.xml:464
+msgid "Slovakia"
+msgstr "斯洛伐克"
+
+#: ../data/holidays.xml:481 ../gramps/plugins/mapservices/eniroswedenmap.py:48
+msgid "Sweden"
+msgstr "瑞典"
+
+#: ../data/holidays.xml:508
+#, fuzzy
+#| msgid "Turkish"
+msgid "Turkey"
+msgstr "土耳其語"
+
+#: ../data/holidays.xml:536
+msgid "Ukraine"
+msgstr "烏克蘭"
+
+#: ../data/holidays.xml:563
+msgid "United States of America"
+msgstr "美國"
+
 #: ../data/org.gramps_project.Gramps.metainfo.xml.in:38
 #: ../gramps/plugins/importer/importxml.py:349
 #: ../gramps/plugins/quickview/filterbyname.py:95
@@ -10725,10 +10937,29 @@ msgstr "由來"
 msgid "Filter"
 msgstr "篩查器"
 
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:167
+#: ../gramps/plugins/drawreport/statisticschart.py:404
+#: ../gramps/plugins/export/exportcsv.py:428
+#: ../gramps/plugins/importer/importcsv.py:241
+msgid "Birth place"
+msgstr "出生地點"
+
+#: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:173
+#: ../gramps/plugins/drawreport/statisticschart.py:410
+#: ../gramps/plugins/export/exportcsv.py:434
+msgid "Death place"
+msgstr "死亡地點"
+
 #: ../gramps/gui/glade/styleeditor.glade:613
 #: ../gramps/plugins/drawreport/fanchart.py:817
 msgid "Background color"
 msgstr "背景顏色"
+
+#: ../gramps/gui/glade/styleeditor.glade:796
+#: ../gramps/gui/glade/styleeditor.glade:1304
+#: ../gramps/plugins/drawreport/calendarreport.py:806
+msgid "Borders"
+msgstr "邊界"
 
 #: ../gramps/gui/merge/mergecitation.py:71
 #: ../gramps/plugins/tool/tools.gpr.py:490
@@ -10738,6 +10969,11 @@ msgstr "合併引用"
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "警告"
+
+#: ../gramps/gui/plug/report/_bookdialog.py:399
+#: ../gramps/plugins/drawreport/statisticschart.py:330
+msgid "Item name"
+msgstr "條目名稱"
 
 #: ../gramps/gui/plug/report/_reportdialog.py:374
 #: ../gramps/plugins/drawreport/ancestortree.py:896
@@ -11406,6 +11642,73 @@ msgstr "筆記顯示的基本樣式。"
 msgid "The style used for the title."
 msgstr "標題應用的風格."
 
+#: ../gramps/plugins/drawreport/calendarreport.py:95
+msgid "My Calendar"
+msgstr "我的日曆"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:96
+#: ../gramps/plugins/textreport/birthdayreport.py:83
+msgid "Produced with Gramps"
+msgstr "以 Gramps 生成"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:232
+#: ../gramps/plugins/drawreport/calendarreport.py:257
+#: ../gramps/plugins/drawreport/calendarreport.py:356
+msgid "Calendar Report"
+msgstr "日曆報告"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:232
+#: ../gramps/plugins/textreport/birthdayreport.py:254
+msgid "Formatting months..."
+msgstr "格式化月份..."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:356
+#: ../gramps/plugins/textreport/birthdayreport.py:299
+#: ../gramps/plugins/webreport/calendar.py:963
+#: ../gramps/plugins/webreport/webcal.py:1414
+msgid "Reading database..."
+msgstr "讀取資料庫..."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:417
+#, python-format
+msgid "%(person)s, birth"
+msgstr "%(person)s 的生日"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:424
+#, python-brace-format
+msgid "{person}, {age}"
+msgid_plural "{person}, {age}"
+msgstr[0] ""
+
+#: ../gramps/plugins/drawreport/calendarreport.py:518
+#, fuzzy, python-format
+#| msgid ""
+#| "%(spouse)s and\n"
+#| " %(person)s, wedding"
+msgid ""
+"%(wife)s and\n"
+" %(person)s, wedding"
+msgstr ""
+"%(spouse)s 和\n"
+" %(person)s, 婚禮"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:531
+#, python-brace-format
+msgid ""
+"{wife} and\n"
+" {person}, {nyears}"
+msgid_plural ""
+"{wife} and\n"
+" {person}, {nyears}"
+msgstr[0] ""
+"{wife} 和\n"
+" {person}, {nyears}"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:601
+#: ../gramps/plugins/webreport/webcal.py:1849
+msgid "Select filter to restrict people that appear on calendar"
+msgstr "選擇篩查器限制出現在日曆上的成員"
+
 #: ../gramps/plugins/drawreport/calendarreport.py:607
 #: ../gramps/plugins/drawreport/fanchart.py:797
 #: ../gramps/plugins/graph/gvrelgraph.py:886
@@ -11418,6 +11721,192 @@ msgstr "標題應用的風格."
 #: ../gramps/plugins/textreport/numberofancestorsreport.py:218
 msgid "The center person for the report"
 msgstr "此報告的中心人物"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:611
+#: ../gramps/plugins/textreport/birthdayreport.py:574
+msgid "Text Area 1"
+msgstr "文字區域 1"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:612
+msgid "First line of text at bottom of calendar"
+msgstr "日曆底部第一行文字"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:615
+#: ../gramps/plugins/textreport/birthdayreport.py:578
+msgid "Text Area 2"
+msgstr "文字區域 2"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:616
+msgid "Second line of text at bottom of calendar"
+msgstr "日曆底部文字的第二行"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:619
+#: ../gramps/plugins/textreport/birthdayreport.py:583
+msgid "Text Area 3"
+msgstr "文字區域3"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:620
+msgid "Third line of text at bottom of calendar"
+msgstr "日曆底部文字的第三行"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:635
+#: ../gramps/plugins/textreport/birthdayreport.py:596
+#: ../gramps/plugins/webreport/narrativeweb.py:3186
+#: ../gramps/plugins/webreport/webcal.py:1909
+msgid "Include only living people"
+msgstr "僅包含健在人員"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:636
+#: ../gramps/plugins/webreport/narrativeweb.py:3187
+#: ../gramps/plugins/webreport/webcal.py:1910
+msgid "Include only living people in the calendar"
+msgstr "在日曆中僅包含健在人員"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:642
+#: ../gramps/plugins/textreport/birthdayreport.py:614
+#: ../gramps/plugins/textreport/detancestralreport.py:903
+#: ../gramps/plugins/textreport/detdescendantreport.py:1115
+#: ../gramps/plugins/view/relview.py:1970
+msgid "Content"
+msgstr "內容"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:646
+#: ../gramps/plugins/drawreport/calendarreport.py:647
+msgid "Year of calendar"
+msgstr "日曆年份"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:650
+#: ../gramps/plugins/textreport/birthdayreport.py:620
+#: ../gramps/plugins/webreport/webcal.py:1950
+msgid "Country for holidays"
+msgstr "法定假日所屬國家/地區"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:660
+#: ../gramps/plugins/textreport/birthdayreport.py:630
+msgid "Select the country to see associated holidays"
+msgstr "選擇國家/地區以檢視相關假期"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:663
+#: ../gramps/plugins/webreport/narrativeweb.py:3147
+#: ../gramps/plugins/webreport/webcal.py:1966
+msgid "First day of week"
+msgstr "每週第一天"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:669
+#: ../gramps/plugins/webreport/narrativeweb.py:3151
+#: ../gramps/plugins/webreport/webcal.py:1969
+msgid "Select the first day of the week for the calendar"
+msgstr "選擇日曆中周的第一天"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:672
+#: ../gramps/plugins/textreport/birthdayreport.py:633
+#: ../gramps/plugins/webreport/narrativeweb.py:3155
+#: ../gramps/plugins/webreport/webcal.py:1972
+msgid "Birthday surname"
+msgstr "生日姓"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:674
+#: ../gramps/plugins/textreport/birthdayreport.py:635
+#: ../gramps/plugins/webreport/narrativeweb.py:3158
+#: ../gramps/plugins/webreport/webcal.py:1975
+msgid "Wives use husband's surname (from first family listed)"
+msgstr "妻隨夫姓（從列在第一位的家庭）"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:677
+#: ../gramps/plugins/textreport/birthdayreport.py:638
+#: ../gramps/plugins/webreport/narrativeweb.py:3161
+#: ../gramps/plugins/webreport/webcal.py:1978
+msgid "Wives use husband's surname (from last family listed)"
+msgstr "妻隨夫姓"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:679
+#: ../gramps/plugins/textreport/birthdayreport.py:640
+#: ../gramps/plugins/webreport/narrativeweb.py:3163
+#: ../gramps/plugins/webreport/webcal.py:1980
+msgid "Wives use their own surname"
+msgstr "妻子使用自己原姓"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:680
+#: ../gramps/plugins/textreport/birthdayreport.py:641
+#: ../gramps/plugins/webreport/narrativeweb.py:3164
+#: ../gramps/plugins/webreport/webcal.py:1981
+msgid "Select married women's displayed surname"
+msgstr "選擇已婚婦女所顯示的姓氏"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:683
+#: ../gramps/plugins/textreport/birthdayreport.py:644
+#: ../gramps/plugins/webreport/narrativeweb.py:3174
+#: ../gramps/plugins/webreport/webcal.py:2061
+msgid "Include birthdays"
+msgstr "包括生日"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:684
+#: ../gramps/plugins/textreport/birthdayreport.py:645
+#, fuzzy
+msgid "Whether to include birthdays"
+msgstr "是否包含影象."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:687
+#: ../gramps/plugins/textreport/birthdayreport.py:648
+#: ../gramps/plugins/webreport/narrativeweb.py:3178
+#: ../gramps/plugins/webreport/webcal.py:2065
+msgid "Include anniversaries"
+msgstr "包含週年紀念"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:688
+#: ../gramps/plugins/textreport/birthdayreport.py:649
+#, fuzzy
+msgid "Whether to include anniversaries"
+msgstr "是否包含影象."
+
+#: ../gramps/plugins/drawreport/calendarreport.py:691
+#: ../gramps/plugins/webreport/narrativeweb.py:3182
+#: ../gramps/plugins/webreport/webcal.py:2069
+#, fuzzy
+msgid "Include death dates"
+msgstr "包含日期"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:692
+#: ../gramps/plugins/webreport/narrativeweb.py:3183
+#: ../gramps/plugins/webreport/webcal.py:2070
+#, fuzzy
+msgid "Include death anniversaries in the calendar"
+msgstr "在日曆中包含週年紀念日"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:775
+msgid "Title text and background color"
+msgstr "標題文字和背景顏色"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:782
+msgid "Calendar day numbers"
+msgstr "日曆天數"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:784
+msgid "Daily text display"
+msgstr "每日文字顯示"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:786
+msgid "Holiday text display"
+msgstr "假日文字顯示"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:791
+msgid "Days of the week text"
+msgstr "周文本天數Days of t他week text"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:798
+#: ../gramps/plugins/textreport/birthdayreport.py:765
+msgid "Text at bottom, line 1"
+msgstr "底部文字, 第一行"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:801
+#: ../gramps/plugins/textreport/birthdayreport.py:772
+msgid "Text at bottom, line 2"
+msgstr "底部文字, 第二行"
+
+#: ../gramps/plugins/drawreport/calendarreport.py:804
+#: ../gramps/plugins/textreport/birthdayreport.py:779
+msgid "Text at bottom, line 3"
+msgstr "底部文字, 第三行"
 
 #: ../gramps/plugins/drawreport/descendtree.py:175
 #, python-format
@@ -11802,11 +12291,365 @@ msgstr ""
 msgid "The style used for the text display of generation \"%d\""
 msgstr "文字顯示使用粗體類型"
 
+#: ../gramps/plugins/drawreport/statisticschart.py:329
+msgid "Item count"
+msgstr "欄目計數"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:333
+msgid "All"
+msgstr "全部"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:334
+#: ../gramps/plugins/drawreport/statisticschart.py:501
+#: ../gramps/plugins/drawreport/statisticschart.py:892
+#: ../gramps/plugins/tool/verify.glade:685
+msgid "Men"
+msgstr "男"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:335
+#: ../gramps/plugins/drawreport/statisticschart.py:503
+#: ../gramps/plugins/drawreport/statisticschart.py:894
+#: ../gramps/plugins/tool/verify.glade:555
+msgid "Women"
+msgstr "女"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:361
+msgctxt "person"
+msgid "Title"
+msgstr "頭銜"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:373
+msgid "Forename"
+msgstr "名字"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:380
+msgid "Birth year"
+msgstr "出生年份"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:386
+msgid "Death year"
+msgstr "死亡年份"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:392
+msgid "Birth month"
+msgstr "出生月份"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:398
+msgid "Death month"
+msgstr "死亡月份"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:416
+msgid "Marriage place"
+msgstr "結婚地點"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:422
+msgid "Number of relationships"
+msgstr "關係數目"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:428
+msgid "Age when first child born"
+msgstr "第一個孩子出生時的年齡"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:434
+msgid "Age when last child born"
+msgstr "最後一個孩子出生時的年紀"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:440
+msgid "Number of children"
+msgstr "子女數量"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:446
+msgid "Age at marriage"
+msgstr "結婚年齡"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:452
+msgid "Age at death"
+msgstr "死亡歲數"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:459
+#: ../gramps/plugins/webreport/multiselect.py:157
+#: ../gramps/plugins/webreport/multiselect.py:216
+msgid "Event type"
+msgstr "事件類型"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:475
+msgid "(Preferred) title missing"
+msgstr "（首選）頭銜缺失"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:484
+#: ../gramps/plugins/drawreport/statisticschart.py:1042
+msgid "(Preferred) forename missing"
+msgstr "（首選）名字缺失"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:494
+msgid "(Preferred) surname missing"
+msgstr "（首選）姓氏缺失"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:506
+msgid "Gender unknown"
+msgstr "未知性別"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:516
+#: ../gramps/plugins/drawreport/statisticschart.py:537
+#: ../gramps/plugins/drawreport/statisticschart.py:644
+#: ../gramps/plugins/drawreport/statisticschart.py:1043
+msgid "Date(s) missing"
+msgstr "日期缺失"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:546
+#: ../gramps/plugins/drawreport/statisticschart.py:560
+msgid "Place missing"
+msgstr "地址缺失"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:568
+msgid "Already dead"
+msgstr "已故"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:575
+msgid "Still alive"
+msgstr "健在"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:583
+#: ../gramps/plugins/drawreport/statisticschart.py:595
+msgid "Events missing"
+msgstr "事件缺失"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:603
+#: ../gramps/plugins/drawreport/statisticschart.py:611
+#: ../gramps/plugins/drawreport/statisticschart.py:1046
+msgid "Children missing"
+msgstr "子女遺漏"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:633
+#: ../gramps/plugins/drawreport/statisticschart.py:1045
+msgid "Birth missing"
+msgstr "出生遺漏"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:735
+#: ../gramps/plugins/drawreport/statisticschart.py:1044
+msgid "Personal information missing"
+msgstr "個人資訊缺失"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:886
+#: ../gramps/plugins/drawreport/timeline.py:128
+#: ../gramps/plugins/textreport/placereport.py:106
+#: ../gramps/plugins/textreport/recordsreport.py:104
+#: ../gramps/plugins/textreport/tagreport.py:106
+#, python-format
+msgid "(Living people: %(option_name)s)"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/statisticschart.py:901
+#, python-format
+msgid "%s born"
+msgstr ""
+
+#: ../gramps/plugins/drawreport/statisticschart.py:903
+#, fuzzy
+msgid "Persons born"
+msgstr "成員參照"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:916
+msgid "Collecting data..."
+msgstr "收集資料..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:933
+msgid "Sorting data..."
+msgstr "整理資料..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:972
+msgid "Saving charts..."
+msgstr "儲存圖表..."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1025
+#: ../gramps/plugins/drawreport/statisticschart.py:1073
+#, python-format
+msgid "%s (persons):"
+msgstr "%s （個人）："
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1126
+#: ../gramps/plugins/textreport/recordsreport.py:236
+msgid "Determines what people are included in the report."
+msgstr "決定何類成員應當包含在報告中。"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1131
+#: ../gramps/plugins/drawreport/timeline.py:432
+#: ../gramps/plugins/textreport/birthdayreport.py:565
+#: ../gramps/plugins/textreport/indivcomplete.py:1105
+#: ../gramps/plugins/textreport/recordsreport.py:240
+#: ../gramps/plugins/tool/sortevents.py:181
+#: ../gramps/plugins/webreport/narrativeweb.py:2138
+#: ../gramps/plugins/webreport/webcal.py:1854
+msgid "Filter Person"
+msgstr "篩選人員"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1132
+#: ../gramps/plugins/textreport/birthdayreport.py:566
+#: ../gramps/plugins/textreport/indivcomplete.py:1106
+msgid "The center person for the filter."
+msgstr "中心成員篩選"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1136
+msgid "Sort chart items by"
+msgstr "整理圖表欄目,通過"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1139
+msgid "Select how the statistical data is sorted."
+msgstr "選擇統計資料如何被整理."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1142
+msgid "Sort in reverse order"
+msgstr "反向順序整理"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1143
+msgid "Check to reverse the sorting order."
+msgstr "鉤選反向排列順序."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1147
+msgid "People Born After"
+msgstr "出生於 ..之後"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1148
+msgid "Birth year from which to include people."
+msgstr "以出生年份，包含家族成員"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1151
+msgid "People Born Before"
+msgstr "出生於 ...之前"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1152
+msgid "Birth year until which to include people"
+msgstr "Birth year until which to include people"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1155
+msgid "Include people without known birth years"
+msgstr "包含未知出生年份的人員"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1156
+msgid "Whether to include people without known birth years."
+msgstr "是否包含未知出生年份的成員"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1159
+msgid "Genders included"
+msgstr "包含的性別"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1162
+msgid "Select which genders are included into statistics."
+msgstr "選擇何種性別納入統計."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1165
+msgid "Max. items for a pie"
+msgstr "餅圖中最多項目"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1168
+msgid ""
+"With fewer items pie chart and legend will be used instead of a bar chart."
+msgstr "更少的項目的餅圖和 lengend 將被使用來代替條狀圖."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1175
+#, fuzzy
+msgid "Include counts of missing information"
+msgstr "為缺少的資訊輸出空區域"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1179
+#, fuzzy
+msgid ""
+"Whether to include counts of the number of people who lack the given "
+"information."
+msgstr "是否包含父母的事件."
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1214
+#, fuzzy
+msgid "Charts 3"
+msgstr "圖表－1"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1216
+msgid "Charts 2"
+msgstr "圖表－2"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1218
+msgid "Charts 1"
+msgstr "圖表－1"
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1220
+msgid "Include charts with indicated data."
+msgstr "包含有顯示資料的圖表 "
+
+#: ../gramps/plugins/drawreport/statisticschart.py:1262
+#: ../gramps/plugins/textreport/placereport.py:634
+msgid "The style used for the items and values."
+msgstr "欄目和數值的應用風格."
+
+#: ../gramps/plugins/drawreport/timeline.py:75
+msgctxt "sorted by"
+msgid "Birth Date"
+msgstr "出生日期"
+
+#: ../gramps/plugins/drawreport/timeline.py:76
+msgctxt "sorted by"
+msgid "Name"
+msgstr "名字"
+
+#: ../gramps/plugins/drawreport/timeline.py:168
+msgid "Sorting dates..."
+msgstr "整理日期..."
+
+#: ../gramps/plugins/drawreport/timeline.py:168
+#: ../gramps/plugins/drawreport/timeline.py:180
+#: ../gramps/plugins/drawreport/timeline.py:350
+msgid "Timeline"
+msgstr "年譜"
+
+#: ../gramps/plugins/drawreport/timeline.py:180
+msgid "Calculating timeline..."
+msgstr "計算時間線..."
+
+#: ../gramps/plugins/drawreport/timeline.py:286
+#, python-format
+msgid "Sorted by %s"
+msgstr "依照%s排序"
+
 #: ../gramps/plugins/drawreport/timeline.py:323
 #: ../gramps/plugins/lib/libgedcom.py:8391
 #, fuzzy
 msgid "No Date Information"
 msgstr "相關資訊"
+
+#: ../gramps/plugins/drawreport/timeline.py:350
+#, fuzzy
+msgid "Finding date range..."
+msgstr "篩選資料..."
+
+#: ../gramps/plugins/drawreport/timeline.py:428
+msgid "Determines what people are included in the report"
+msgstr "決定何類人應當包含在報告中"
+
+#: ../gramps/plugins/drawreport/timeline.py:433
+#: ../gramps/plugins/textreport/recordsreport.py:241
+#: ../gramps/plugins/tool/sortevents.py:182
+#: ../gramps/plugins/webreport/narrativeweb.py:2139
+#: ../gramps/plugins/webreport/webcal.py:1855
+msgid "The center person for the filter"
+msgstr "中心任務篩選器"
+
+#: ../gramps/plugins/drawreport/timeline.py:437
+#: ../gramps/plugins/tool/sortevents.py:188
+msgid "Sort by"
+msgstr "排列"
+
+#: ../gramps/plugins/drawreport/timeline.py:442
+#: ../gramps/plugins/tool/sortevents.py:193
+msgid "Sorting method to use"
+msgstr "使用分類方法"
+
+#: ../gramps/plugins/drawreport/timeline.py:499
+#: ../gramps/plugins/textreport/indivcomplete.py:1267
+#: ../gramps/plugins/textreport/notelinkreport.py:205
+#: ../gramps/plugins/textreport/placereport.py:565
+#: ../gramps/plugins/textreport/recordsreport.py:350
+#: ../gramps/plugins/textreport/tagreport.py:975
+msgid "The style used for the section headers."
+msgstr "部分頁首應用風格."
 
 #: ../gramps/plugins/export/exportcsv.py:149
 #: ../gramps/plugins/graph/gvfamilylines.py:285
