@@ -444,7 +444,7 @@ pub fn render(
     sheet: &FamilySheet,
     nav: &dyn Fn(Handle) -> Navigate,
     family_nav: &dyn Fn(Handle) -> Navigate,
-    edit: Option<(Navigate, Navigate)>,
+    edit: Option<(Navigate, Navigate, Navigate)>,
     media: Option<&MediaNav>,
 ) -> AnyElement {
     let name = |s: &Option<Spouse>| {
@@ -455,6 +455,7 @@ pub fn render(
     let title = format!("{} ⚭ {}", name(&sheet.father), name(&sheet.mother));
     let header = div()
         .flex()
+        .flex_wrap()
         .items_center()
         .gap_3()
         .child(
@@ -486,7 +487,7 @@ pub fn render(
                 .text_size(px(13.))
                 .child(sheet.relationship.clone()),
         )
-        .children(edit.map(|(edit, delete)| {
+        .children(edit.map(|(edit, delete, merge)| {
             let action = |id: &'static str, text: String, on_click: Navigate| {
                 div()
                     .id(id)
@@ -511,6 +512,10 @@ pub fn render(
                     edit,
                 ))
                 .child(action("family-delete", tr("Delete Family…"), delete))
+                .child(
+                    action("family-merge", tr("Merge with…"), merge)
+                        .debug_selector(|| "family-merge".to_owned()),
+                )
         }));
     let mut children = div().flex().flex_wrap().gap_3();
     for (k, child) in sheet.children.iter().enumerate() {

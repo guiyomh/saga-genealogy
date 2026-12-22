@@ -331,6 +331,8 @@ pub struct SheetEdit<'a> {
     pub person: &'a dyn Fn() -> Navigate,
     /// Open the family editor on a family, or on a new one: with the person as child (`add_parents`), or as spouse (`add_spouse`).
     pub family: &'a dyn Fn(FamilyEdit) -> Navigate,
+    /// "Merge with…": the search for the other person, then the merge (D11).
+    pub merge: &'a dyn Fn() -> Navigate,
 }
 
 /// What the family editor opens on, from the sheet.
@@ -993,6 +995,22 @@ pub fn render(
                 .flex()
                 .items_start()
                 .child(div().flex_1().min_w_0().child(render_header(sheet, nav)))
+                .children(edit.map(|edit| {
+                    div()
+                        .id("sheet-merge-person")
+                        .debug_selector(|| "sheet-merge-person".to_owned())
+                        .role(Role::Button)
+                        .aria_label(tr("Merge with…"))
+                        .flex_none()
+                        .px_2()
+                        .rounded_md()
+                        .text_size(px(13.))
+                        .text_color(rgb(theme::ACCENT))
+                        .cursor_pointer()
+                        .hover(|d| d.bg(rgb(theme::HOVER)))
+                        .on_click((edit.merge)())
+                        .child(tr("Merge with…"))
+                }))
                 .children(edit.map(|edit| {
                     edit_button(
                         "sheet-edit-person".into(),

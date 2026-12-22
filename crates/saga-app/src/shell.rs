@@ -22,6 +22,7 @@ use saga_model::grampstype::GrampsType;
 use crate::app::{self, error_dialog};
 use crate::document::{self, Document, MediaPaths};
 use crate::document_view::{DocumentEvent, DocumentView};
+use crate::dupes_view::{DupesEvent, DupesView};
 use crate::edit::{self, EventTarget};
 use crate::editor::{EditorEvent, EventEditor, EventRequest, SectionRequest, Sections};
 use crate::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
@@ -32,6 +33,10 @@ use crate::family_view;
 use crate::i18n::{gramps, tr};
 use crate::list_view::{ListEvent, ListModel, ListView};
 use crate::media_editor::MediaEditor;
+use crate::merge::{self, FamilyMerge, PersonMerge};
+use crate::merge_view::{
+    MergeEvent, MergeModel, MergePicker, MergeView, Merges, PairPos, PickerEvent, PickerKind,
+};
 use crate::note_editor::NoteEditor;
 use crate::pedigree::Pedigree;
 use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
@@ -43,6 +48,7 @@ use crate::session::{self, OpenError, Tree};
 use crate::sheet::{self, PersonSheet, Sourcing};
 use crate::sheet_view::{self, MediaNav, Navigate};
 use crate::thumbnails::Thumbnails;
+use crate::tools_view::{ToolRequest, ToolsEvent, ToolsView};
 use crate::tree_view::{TreeEdit, TreeEvent, TreeView};
 use crate::{fonts, theme, welcome};
 
@@ -298,6 +304,10 @@ pub struct Workspace {
     sourcing_filter: Option<Sourcing>,
     /// The welcome screen's state and the dialog over the window (D8, D28, D29, D31; `crate::welcome`).
     pub(crate) welcome: Entity<welcome::Welcome>,
+    /// The Tools section (D23 to D27).
+    tools: Entity<ToolsView>,
+    /// The find duplicates screen (D10), the merge dialog (D11, D11 bis) and the "Merge with…" search.
+    merges: Merges,
 }
 
 /// Where an import goes.
@@ -360,6 +370,12 @@ impl Workspace {
             }
         }
         let welcome = welcome::Welcome::new(window, cx);
+        let workspace = cx.weak_entity();
+        let tools = cx.new(|cx| ToolsView::new(workspace, window, cx));
+        cx.subscribe_in(&tools, window, |this, _, event: &ToolsEvent, window, cx| {
+            this.tools_event(event, window, cx);
+        })
+        .detach();
         cx.on_app_quit(|this, _| {
             this.close_current();
             async {}
@@ -396,6 +412,8 @@ impl Workspace {
             lists,
             sourcing_filter: None,
             welcome,
+            tools,
+            merges: Merges::default(),
         }
     }
 
@@ -2398,17 +2416,18 @@ impl Workspace {
     /// Show a section of the rail: its view is built for the active person.
     pub fn set_section(&mut self, section: Section, cx: &mut Context<Self>) {
         if self.section_enabled(section) && (self.tree.is_some() || section.without_tree()) {
+            self.merges.dupes_shown = false;
             self.section = section;
             self.refresh_section(cx);
         }
     }
 
-    /// Whether a rail entry can be chosen: a list once its batch has built it; Tools with batch 12.
+    /// Whether a rail entry can be chosen: a list once its batch has built it; the others, Tools included (batch 12), always.
     pub fn section_enabled(&self, section: Section) -> bool {
         if section.is_list() {
             self.lists.contains_key(&section)
         } else {
-            section != Section::Tools
+            true
         }
     }
 
@@ -2602,8 +2621,332 @@ impl Workspace {
         self.open_record(record, Return::None, window, cx);
     }
 
-    /// Show the find duplicates screen (D10), from the Tools section: filled by batch 12.
-    pub fn open_duplicates(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {}
+    /// Show the find duplicates screen (D10), from the Tools section. The screen keeps its pairs while the tree stays open.
+    pub fn open_duplicates(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let path = tree.path.clone();
+        if self.merges.dupes.as_ref().is_none_or(|(p, _)| *p != path) {
+            let view = cx.new(|_| DupesView::new());
+            cx.subscribe_in(&view, window, |this, _, event: &DupesEvent, window, cx| {
+                this.dupes_event(event, window, cx);
+            })
+            .detach();
+            self.merges.dupes = Some((path, view));
+        }
+        self.section = Section::Tools;
+        self.merges.dupes_shown = true;
+        cx.notify();
+    }
+
+    /// The find duplicates screen, once opened.
+    pub fn duplicates(&self) -> Option<&Entity<DupesView>> {
+        self.merges.dupes.as_ref().map(|(_, view)| view)
+    }
+
+    /// Whether the find duplicates screen is the one shown.
+    pub fn duplicates_shown(&self) -> bool {
+        self.merges.dupes_shown && self.merges.dupes.is_some()
+    }
+
+    /// The merge dialog open over the window.
+    pub fn merge_dialog(&self) -> Option<&Entity<MergeView>> {
+        self.merges.dialog.as_ref()
+    }
+
+    /// The "Merge with…" search open over the window.
+    pub fn merge_picker(&self) -> Option<&Entity<MergePicker>> {
+        self.merges.picker.as_ref()
+    }
+
+    fn dupes_event(&mut self, event: &DupesEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match event {
+            DupesEvent::Run {
+                threshold,
+                use_soundex,
+            } => self.find_duplicates(*threshold, *use_soundex, window, cx),
+            DupesEvent::Compare(index) => self.open_pair(*index, window, cx),
+            DupesEvent::Back => {
+                self.merges.dupes_shown = false;
+                cx.notify();
+            }
+        }
+    }
+
+    /// `DuplicatePeopleTool.on_merge_ok_clicked`: the pairs of the tree, into D10.
+    pub fn find_duplicates(
+        &mut self,
+        threshold: f64,
+        use_soundex: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let (Some(tree), Some(view)) = (&self.tree, self.duplicates().cloned()) else {
+            return;
+        };
+        let started = Instant::now();
+        match merge::find_duplicates(&tree.db, threshold, use_soundex, &Default::default()) {
+            Ok(pairs) => {
+                let status = tr("Search done · {n} people compared in {s} s")
+                    .replace("{n}", &tree.people.len().to_string())
+                    .replace("{s}", &format!("{:.1}", started.elapsed().as_secs_f64()));
+                view.update(cx, |view, cx| view.set_pairs(pairs, status, cx));
+            }
+            Err(error) => self.db_error(&error, window, cx),
+        }
+    }
+
+    /// Open the merge of the pair at `index` of D10's list (D11).
+    pub fn open_pair(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let (Some(tree), Some(view)) = (&self.tree, self.duplicates()) else {
+            return;
+        };
+        let Some(pairs) = view.read(cx).pairs.clone() else {
+            return;
+        };
+        let Some(pair) = pairs.get(index) else {
+            return;
+        };
+        let Ok(model) = PersonMerge::new(&tree.db, &pair.first.handle, &pair.second.handle) else {
+            return;
+        };
+        let pos = PairPos {
+            index,
+            total: pairs.len(),
+            rating: pair.rating(),
+        };
+        self.show_merge(MergeModel::Person(Box::new(model)), Some(pos), window, cx);
+    }
+
+    /// Open the merge dialog on two people (D11).
+    pub fn merge_people(
+        &mut self,
+        first: &str,
+        second: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
+            return;
+        };
+        if let Ok(model) = PersonMerge::new(&tree.db, first, second) {
+            self.show_merge(MergeModel::Person(Box::new(model)), None, window, cx);
+        }
+    }
+
+    /// Open the merge dialog on two families (D11 bis).
+    pub fn merge_families(
+        &mut self,
+        first: &str,
+        second: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
+            return;
+        };
+        if let Ok(model) = FamilyMerge::new(&tree.db, first, second) {
+            self.show_merge(MergeModel::Family(Box::new(model)), None, window, cx);
+        }
+    }
+
+    fn show_merge(
+        &mut self,
+        model: MergeModel,
+        pair: Option<PairPos>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let view = cx.new(|_| MergeView::new(model, pair));
+        cx.subscribe_in(&view, window, |this, _, event: &MergeEvent, window, cx| {
+            this.merge_event(*event, window, cx);
+        })
+        .detach();
+        self.merges.dialog = Some(view);
+        cx.notify();
+    }
+
+    fn merge_event(&mut self, event: MergeEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match event {
+            MergeEvent::Cancel => {
+                self.merges.dialog = None;
+                cx.notify();
+            }
+            MergeEvent::Pair(index) => self.open_pair(index, window, cx),
+            MergeEvent::Merge => self.merge_now(window, cx),
+        }
+    }
+
+    /// Merge as the dialog shows: one undoable transaction, then the person or family kept is shown.
+    pub fn merge_now(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (Some(tree), Some(dialog)) = (&mut self.tree, self.merges.dialog.clone()) else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let model = dialog.read(cx).model.clone();
+        let result = match &model {
+            MergeModel::Person(m) => m.execute(&mut tree.db),
+            MergeModel::Family(m) => m.execute(&mut tree.db),
+        };
+        match result {
+            Ok(merged) => {
+                self.merges.dialog = None;
+                match &model {
+                    MergeModel::Person(m) => {
+                        let gone = m.person(m.base.other()).handle.clone().unwrap_or_default();
+                        if let Some(view) = self.duplicates() {
+                            view.update(cx, |view, cx| view.remove_person(&gone, cx));
+                        }
+                        self.merges.dupes_shown = false;
+                        self.section = Section::Person;
+                        self.changed(Some(merged.message), cx);
+                        self.select(&merged.kept, cx);
+                    }
+                    MergeModel::Family(_) => {
+                        self.changed(Some(merged.message), cx);
+                        self.show_family(&merged.kept, cx);
+                    }
+                }
+                if let Some(warning) = merged.warning {
+                    drop(window.prompt(
+                        PromptLevel::Warning,
+                        &warning.title,
+                        Some(&warning.text),
+                        &[gramps("Close").as_str()],
+                        cx,
+                    ));
+                }
+            }
+            Err(edit::SaveError::Dialog { title, text }) => {
+                dialog.update(cx, |view, cx| view.set_error(title, text, cx));
+            }
+            Err(edit::SaveError::Db(error)) => self.db_error(&error, window, cx),
+        }
+    }
+
+    /// "Merge with…" from the person sheet or the family view: the search for the other person or family.
+    pub fn merge_with(
+        &mut self,
+        kind: PickerKind,
+        from: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
+            return;
+        };
+        let choices = match kind {
+            PickerKind::Person => merge::people_choices(&tree.db, from),
+            PickerKind::Family => merge::family_choices(&tree.db, from),
+        };
+        let from = from.to_owned();
+        let picker = cx.new(|cx| MergePicker::new(kind, from, choices, window, cx));
+        cx.subscribe_in(
+            &picker,
+            window,
+            |this, picker, event: &PickerEvent, window, cx| {
+                let (kind, from) = {
+                    let picker = picker.read(cx);
+                    (picker.kind, picker.from.clone())
+                };
+                this.merges.picker = None;
+                if let PickerEvent::Chosen(other) = event {
+                    match kind {
+                        PickerKind::Person => this.merge_people(&from, other, window, cx),
+                        PickerKind::Family => this.merge_families(&from, other, window, cx),
+                    }
+                }
+                cx.notify();
+            },
+        )
+        .detach();
+        let query = picker.read(cx).query.clone();
+        query.update(cx, |state, cx| state.focus(window, cx));
+        self.merges.picker = Some(picker);
+        cx.notify();
+    }
+
+    /// The Tools section (D23 to D27).
+    pub fn tools_view(&self) -> &Entity<ToolsView> {
+        &self.tools
+    }
+
+    /// What the Tools section asks: a run, one step at a time on the window's thread (`DbGeneric` is not `Send`) with a pause before each step so that its progress draws; an object to open; a person to show in the tree; the duplicates screen.
+    fn tools_event(&mut self, event: &ToolsEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let gramps_id = |this: &Self, key: ObjKey, id: &str| {
+            let db = &this.tree.as_ref()?.db;
+            match key {
+                ObjKey::Family => {
+                    db.get_from_gramps_id::<saga_model::family::Family>(id)
+                        .ok()??
+                        .handle
+                }
+                _ => {
+                    db.get_from_gramps_id::<saga_model::person::Person>(id)
+                        .ok()??
+                        .handle
+                }
+            }
+        };
+        match event {
+            ToolsEvent::Run(steps) => {
+                let steps = steps.clone();
+                cx.spawn_in(window, async move |this, cx| {
+                    for step in steps {
+                        let started = this.update(cx, |this, cx| {
+                            this.tools
+                                .update(cx, |view, cx| view.step_started(&step, cx))
+                        });
+                        if started.is_err() {
+                            return;
+                        }
+                        cx.background_executor()
+                            .timer(Duration::from_millis(30))
+                            .await;
+                        if !matches!(
+                            this.update(cx, |this, cx| this.run_tool_step(step, cx)),
+                            Ok(true)
+                        ) {
+                            break;
+                        }
+                    }
+                    let _ = this.update(cx, |this, cx| {
+                        this.tools.update(cx, |view, cx| view.finished(cx))
+                    });
+                })
+                .detach();
+            }
+            ToolsEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
+            ToolsEvent::OpenFamily(id) => {
+                if let Some(handle) = gramps_id(self, ObjKey::Family, id) {
+                    self.open_object(ObjKey::Family, &handle, window, cx);
+                }
+            }
+            ToolsEvent::ShowInTree(id) => {
+                if let Some(handle) = gramps_id(self, ObjKey::Person, id) {
+                    self.select(&handle, cx);
+                    self.set_section(Section::Tree, cx);
+                }
+            }
+            ToolsEvent::FindDuplicates => self.open_duplicates(window, cx),
+        }
+    }
+
+    /// Run one step of a tool on the open tree, at once (the tests run tools so): whether the next step may run.
+    pub fn run_tool_step(&mut self, step: ToolRequest, cx: &mut Context<Self>) -> bool {
+        let active = self.selected.clone();
+        let Some(tree) = &mut self.tree else {
+            return false;
+        };
+        let outcome = crate::tools_view::run(&self.tools, tree, active.as_deref(), step, cx);
+        if let Some(message) = outcome.changed {
+            self.changed(Some(message), cx);
+        }
+        outcome.go_on
+    }
 
     /// The family view's family.
     pub fn family(&self) -> Option<&FamilySheet> {
@@ -3810,8 +4153,9 @@ impl Workspace {
                     Some(family) => {
                         let handle = family.handle.clone();
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
-                        let edit: Option<(Navigate, Navigate)> = writable.then(|| {
+                        let edit: Option<(Navigate, Navigate, Navigate)> = writable.then(|| {
                             let other = handle.clone();
+                            let merging = handle.clone();
                             let edit: Navigate =
                                 Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
                                     this.edit_family(Some(handle.clone()), window, cx)
@@ -3820,7 +4164,11 @@ impl Workspace {
                                 Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
                                     this.delete_family(&other, window, cx)
                                 }));
-                            (edit, delete)
+                            let merge: Navigate =
+                                Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                    this.merge_with(PickerKind::Family, &merging, window, cx)
+                                }));
+                            (edit, delete, merge)
                         });
                         let open = Self::media_open(family.media.clone(), None, cx);
                         let media = MediaNav {
@@ -3876,10 +4224,17 @@ impl Workspace {
                                 },
                             ))
                         };
+                        let merge_person = || -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.merge_with(PickerKind::Person, &person, window, cx)
+                            }))
+                        };
                         let edit = sheet_view::SheetEdit {
                             event: &edit_event,
                             person: &edit_person,
                             family: &edit_family,
+                            merge: &merge_person,
                         };
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
                         let open = Self::media_open(sheet.media.clone(), Some(person.clone()), cx);
@@ -3930,8 +4285,14 @@ fn dirs_home() -> PathBuf {
 
 impl Render for Workspace {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let dupes = self
+            .duplicates()
+            .filter(|_| self.merges.dupes_shown && self.tree.is_some())
+            .cloned();
         let body = if self.section == Section::Exchange {
             self.exchange.clone().into_any_element()
+        } else if let Some(dupes) = dupes {
+            dupes.into_any_element()
         } else if self.tree.is_some() {
             div()
                 .flex()
@@ -3946,8 +4307,13 @@ impl Render for Workspace {
                 .when_some(self.lists.get(&self.section).cloned(), |d, view| {
                     d.child(view)
                 })
+                .when(self.section == Section::Tools, |d| {
+                    d.child(self.tools.clone())
+                })
                 .when(
-                    self.section != Section::Search && !self.section.is_list(),
+                    self.section != Section::Search
+                        && self.section != Section::Tools
+                        && !self.section.is_list(),
                     |d| d.child(self.render_person(cx)),
                 )
                 .into_any_element()
@@ -3992,6 +4358,8 @@ impl Render for Workspace {
             .children(document)
             .children(editor)
             .children(welcome::render_dialog(self, cx))
+            .children(self.merges.dialog.clone())
+            .children(self.merges.picker.clone())
     }
 }
 

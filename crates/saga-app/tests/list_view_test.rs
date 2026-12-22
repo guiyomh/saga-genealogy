@@ -218,7 +218,7 @@ async fn list_view_loads_selects_and_switches_tabs(cx: &mut TestAppContext) {
     cx.run_until_parked();
 }
 
-/// The rail has the mockups' eleven entries; a list entry is enabled once its model is built, Tools with batch 12.
+/// The rail has the mockups' eleven entries; a list entry is enabled once its model is built, the others (Tools since batch 12) always.
 #[gpui::test]
 async fn rail_has_eleven_entries(cx: &mut TestAppContext) {
     init(cx);
@@ -236,11 +236,7 @@ async fn rail_has_eleven_entries(cx: &mut TestAppContext) {
     workspace.read_with(&cx, |ws, _| {
         for section in Section::ALL {
             let built = ws.list(section).is_some();
-            let expected = if section.is_list() {
-                built
-            } else {
-                section != Section::Tools
-            };
+            let expected = if section.is_list() { built } else { true };
             assert_eq!(ws.section_enabled(section), expected, "{section:?}");
         }
     });

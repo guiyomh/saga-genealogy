@@ -1,0 +1,616 @@
+//! The model of the Tools section (D23 to D27), without GPUI: the tools Saga ports and their categories, the report of "Check and Repair Database" as cards, the backup made before it, the marks of "Verify the Data" and "Remove Unused Objects", and the file where the marks of "Verify the Data" are kept.
+//!
+//! What each tool computes or repairs is `saga_calc::tool`'s; this module ports what Gramps' windows add around it:
+//! - the Tools dialog (gramps/gui/plug/_dialogs.py, `PluginDialog.build_plugin_tree`, with `tool_categories` of gramps/gui/plug/tool.py and the registrations of gramps/plugins/tool/tools.gpr.py): the categories in the order of their keys, the tools of each by name;
+//! - `CheckReport` of gramps/plugins/tool/check.py, whose text [`report_cards`] splits into cards;
+//! - `ViewManager.__backup` of gramps/gui/viewmanager.py, the Gramps XML backup, which Saga writes before a repair ([`backup`]);
+//! - `VerifyResults` of gramps/plugins/tool/verify.py: the warnings grouped by message, the marks, Mark all, Unmark all, Invert, Hide marked, and `load_ignored` and `save_ignored` ([`VerifyModel`], [`load_ignored`], [`save_ignored`]);
+//! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`UnusedModel`]).
+//!
+//! Deviations are recorded in `port/notes.md`, M7, batch 12.
+
+use std::cell::RefCell;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+
+use saga_calc::tool::ToolError;
+use saga_calc::tool::check::check;
+use saga_calc::tool::removeunused::{TABLES, UnusedRow};
+use saga_calc::tool::verify::{ERROR, VerifyResult};
+use saga_db::DbGeneric;
+use saga_db::dbconst::ObjKey;
+use saga_db::file::FileEnv;
+use saga_model::baseobj::Handle;
+use serde_json::{Value, json};
+
+use crate::exchange::{self, Content, ExportChoice, ExportFormat};
+use crate::i18n::{gramps, tr};
+
+// ---- The tools and their categories ------------------------------------
+
+/// The categories of `tool_categories` (gramps/gui/plug/tool.py).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Category {
+    Debug,
+    Analysis,
+    Processing,
+    Repair,
+    RevisionControl,
+    Utilities,
+}
+
+impl Category {
+    /// The first item of the category's pair, by which the Tools dialog sorts its categories.
+    pub fn key(self) -> &'static str {
+        match self {
+            Category::Debug => "ToolDebug",
+            Category::Analysis => "ToolAnExp",
+            Category::Processing => "ToolProc",
+            Category::Repair => "ToolRep",
+            Category::RevisionControl => "ToolRev",
+            Category::Utilities => "ToolUtil",
+        }
+    }
+
+    /// The category's name.
+    pub fn label(self) -> String {
+        tr(match self {
+            Category::Debug => "Debug",
+            Category::Analysis => "Analysis and Exploration",
+            Category::Processing => "Family Tree Processing",
+            Category::Repair => "Family Tree Repair",
+            Category::RevisionControl => "Revision Control",
+            Category::Utilities => "Utilities",
+        })
+    }
+}
+
+/// The tools of gramps/plugins/tool/ that Saga ports (`saga_calc::tool`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ToolId {
+    FindDuplicates,
+    MergeCitations,
+    Check,
+    Rebuild,
+    RebuildRefMap,
+    RebuildGenderStat,
+    RemoveUnused,
+    RelCalc,
+    Verify,
+    FindLoop,
+}
+
+/// A tool's registration in gramps/plugins/tool/tools.gpr.py: its id, name, description (msgids) and category.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ToolInfo {
+    pub id: ToolId,
+    pub gramps_id: &'static str,
+    pub name: &'static str,
+    pub description: &'static str,
+    pub category: Category,
+}
+
+/// The registrations of the tools Saga ports, as tools.gpr.py writes them.
+pub const TOOLS: [ToolInfo; 10] = [
+    ToolInfo {
+        id: ToolId::FindDuplicates,
+        gramps_id: "dupfind",
+        name: "Find Possible Duplicate People",
+        description: "Searches the entire database, looking for individual entries that may represent the same person.",
+        category: Category::Processing,
+    },
+    ToolInfo {
+        id: ToolId::MergeCitations,
+        gramps_id: "mergecitations",
+        name: "Merge Citations",
+        description: "Searches the entire database, looking for citations that have the same Volume/Page, Date and Confidence.",
+        category: Category::Processing,
+    },
+    ToolInfo {
+        id: ToolId::Check,
+        gramps_id: "check",
+        name: "Check and Repair Database",
+        description: "Checks the database for integrity problems, fixing the problems that it can",
+        category: Category::Repair,
+    },
+    ToolInfo {
+        id: ToolId::Rebuild,
+        gramps_id: "rebuild",
+        name: "Rebuild Secondary Indexes",
+        description: "Rebuilds secondary indexes",
+        category: Category::Repair,
+    },
+    ToolInfo {
+        id: ToolId::RebuildRefMap,
+        gramps_id: "rebuild_refmap",
+        name: "Rebuild Reference Maps",
+        description: "Rebuilds reference maps",
+        category: Category::Repair,
+    },
+    ToolInfo {
+        id: ToolId::RebuildGenderStat,
+        gramps_id: "rebuild_genstats",
+        name: "Rebuild Gender Statistics",
+        description: "Rebuilds gender statistics for name gender guessing...",
+        category: Category::Repair,
+    },
+    ToolInfo {
+        id: ToolId::RemoveUnused,
+        gramps_id: "remove_unused",
+        name: "Remove Unused Objects",
+        description: "Removes unused objects from the database",
+        category: Category::Repair,
+    },
+    ToolInfo {
+        id: ToolId::RelCalc,
+        gramps_id: "relcalc",
+        name: "Relationship Calculator",
+        description: "Calculates the relationship between two people",
+        category: Category::Utilities,
+    },
+    ToolInfo {
+        id: ToolId::Verify,
+        gramps_id: "verify",
+        name: "Verify the Data",
+        description: "Verifies the data against user-defined tests",
+        category: Category::Utilities,
+    },
+    ToolInfo {
+        id: ToolId::FindLoop,
+        gramps_id: "loop",
+        name: "Find database loop",
+        description: "Searches the entire database, looking for a possible loop.",
+        category: Category::Utilities,
+    },
+];
+
+impl ToolId {
+    /// The tool's registration.
+    pub fn info(self) -> &'static ToolInfo {
+        TOOLS
+            .iter()
+            .find(|info| info.id == self)
+            .expect("every tool is registered")
+    }
+
+    /// The tool's name.
+    pub fn name(self) -> String {
+        tr(self.info().name)
+    }
+
+    /// The tool's description.
+    pub fn description(self) -> String {
+        tr(self.info().description)
+    }
+
+    /// The tool's category.
+    pub fn category(self) -> Category {
+        self.info().category
+    }
+
+    /// Whether Gramps runs the tool as a `BatchTool`, which asks about the undo history first.
+    pub fn is_batch(self) -> bool {
+        matches!(self, ToolId::Check | ToolId::MergeCitations)
+    }
+}
+
+/// `build_plugin_tree`: the categories that have a tool, sorted by their key (each new category goes in front of the previous ones, after a reverse sort), and the tools of each sorted by translated name.
+pub fn grouped() -> Vec<(Category, Vec<ToolId>)> {
+    let mut categories: Vec<Category> = Vec::new();
+    for info in &TOOLS {
+        if !categories.contains(&info.category) {
+            categories.push(info.category);
+        }
+    }
+    categories.sort_by_key(|c| c.key());
+    categories
+        .into_iter()
+        .map(|category| {
+            let mut tools: Vec<ToolId> = TOOLS
+                .iter()
+                .filter(|info| info.category == category)
+                .map(|info| info.id)
+                .collect();
+            tools.sort_by_key(|id| id.name());
+            (category, tools)
+        })
+        .collect()
+}
+
+// ---- Check and repair --------------------------------------------------
+
+/// A card of D24: a line of the report, with the lines under it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReportCard {
+    pub title: String,
+    pub details: Vec<String>,
+}
+
+/// What a run of "Check and Repair Database" gave.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CheckOutcome {
+    /// The tree is read-only: Gramps runs nothing.
+    ReadOnly,
+    /// `OkDialog(_("No errors were found"), _("The database has passed internal checks"))`.
+    NoErrors,
+    /// The text of `CheckReport`, and its cards.
+    Report {
+        text: String,
+        cards: Vec<ReportCard>,
+    },
+}
+
+/// Split the text of `CheckReport` into cards: a line that does not start with a tab or spaces starts a card, the indented lines under it are its details.
+pub fn report_cards(text: &str) -> Vec<ReportCard> {
+    let mut cards: Vec<ReportCard> = Vec::new();
+    for line in text.lines() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        let indented = line.starts_with('\t') || line.starts_with(' ');
+        match cards.last_mut() {
+            Some(card) if indented => card.details.push(line.trim().to_owned()),
+            _ => cards.push(ReportCard {
+                title: line.trim().to_owned(),
+                details: Vec::new(),
+            }),
+        }
+    }
+    cards
+}
+
+thread_local! {
+    /// The file environment of the check in this thread, for tests: `None` is the process's.
+    static FILE_ENV: RefCell<Option<FileEnv>> = const { RefCell::new(None) };
+}
+
+/// Use `env` to expand the media path in the checks of this thread, or the process environment again with `None`; for tests, since the examples' media path names `GRAMPS_RESOURCES`, which only Gramps' launcher sets.
+pub fn set_file_env(env: Option<FileEnv>) {
+    FILE_ENV.with(|e| *e.borrow_mut() = env);
+}
+
+/// The file environment of the check: the process's (`FileEnv::from_process`), unless [`set_file_env`] gave another.
+pub fn file_env() -> FileEnv {
+    FILE_ENV
+        .with(|e| e.borrow().clone())
+        .unwrap_or_else(FileEnv::from_process)
+}
+
+/// The message of an error that stopped a tool: a media path that names a variable not set says so.
+pub fn error_text(error: &ToolError) -> String {
+    match error {
+        ToolError::File(variable) => {
+            tr("The media path of the tree names %s, which is not set: the media files cannot be found.")
+                .replace("%s", variable)
+        }
+        _ => error.to_string(),
+    }
+}
+
+/// `Check.__init__` in the window: the passes in one batch transaction, then the report; an error rolls the transaction back. The dialog Gramps shows for each missing media file is not asked: the references are kept and listed, as from the command line.
+pub fn run_check(db: &mut DbGeneric, env: FileEnv) -> Result<CheckOutcome, ToolError> {
+    let checked = match check(db, env) {
+        Ok(checked) => checked,
+        Err(error) => {
+            // `DbTxn.__exit__` aborts the transaction on an exception: `check` returns its error with the transaction open.
+            db.transaction_abort(&mut saga_db::txn::DbTxn::new("", true));
+            return Err(error);
+        }
+    };
+    Ok(match checked {
+        None => CheckOutcome::ReadOnly,
+        Some(text)
+            if text == gramps("No errors were found: the database has passed internal checks.") =>
+        {
+            CheckOutcome::NoErrors
+        }
+        Some(text) => CheckOutcome::Report {
+            cards: report_cards(&text),
+            text,
+        },
+    })
+}
+
+/// The name of a backup, as `ViewManager.__backup` writes it: `<tree name>-<%Y-%m-%d-%H-%M-%S>.gramps`. The time is UTC, as Saga's other times (`port/notes.md`, M2); a path separator in the name becomes a hyphen.
+pub fn backup_name(title: &str, secs: i64) -> String {
+    let days = secs.div_euclid(86_400);
+    let rest = secs.rem_euclid(86_400);
+    // 2440588 is the serial day number of 1970-01-01.
+    let (y, m, d) = saga_date::gcalendar::gregorian_ymd(2_440_588 + days);
+    let name = title.replace(['/', '\\'], "-");
+    format!(
+        "{name}-{y:04}-{m:02}-{d:02}-{:02}-{:02}-{:02}.gramps",
+        rest / 3600,
+        rest / 60 % 60,
+        rest % 60
+    )
+}
+
+/// `ViewManager.__backup`: the whole tree in Gramps XML, compressed (`database.compress-backup`), without any proxy. Saga writes it next to the tree's file, where Gramps writes it in `database.backup-path`.
+pub fn backup(db: &DbGeneric, tree_path: &Path, title: &str) -> Result<PathBuf, Vec<String>> {
+    let dir = tree_path.parent().unwrap_or(Path::new("."));
+    let path = dir.join(backup_name(title, saga_db::clock::time() as i64));
+    let choice = ExportChoice {
+        format: ExportFormat::GrampsXml,
+        compress: true,
+        witnesses: true,
+        content: Content::Whole,
+        hide_living: false,
+        private: false,
+    };
+    let mut user = saga_db::user::NoUser;
+    exchange::export_tree(db, &path, &choice, &mut user).map(|report| report.path)
+}
+
+// ---- Verify the data ---------------------------------------------------
+
+/// A rule's ID and parameters, as `Rule.report_itself` gives them.
+pub type RuleId = (i64, Vec<i64>);
+
+/// `VerifyResults.ignores`: the rules marked for each object.
+pub type Ignores = BTreeMap<Handle, BTreeSet<RuleId>>;
+
+thread_local! {
+    /// The directory of the marks files in this thread, for tests: `None` is Saga's user data directory.
+    static MARKS_DIR: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
+}
+
+/// Keep the marks files of this thread in `dir` rather than Saga's user data directory, or there again with `None`; for tests, which must not touch the user's.
+pub fn set_marks_dir(dir: Option<PathBuf>) {
+    MARKS_DIR.with(|d| *d.borrow_mut() = dir);
+}
+
+/// `_set_filename`: the file of a tree's marks, named by the MD5 of the tree's path with the extension `vfm`, in Saga's user data directory (Gramps' `USER_DATA_VERSION`).
+pub fn ignores_path(tree_path: &Path) -> PathBuf {
+    let dir = MARKS_DIR
+        .with(|d| d.borrow().clone())
+        .unwrap_or_else(saga_db::recentfiles::user_data_dir);
+    let md5 = saga_db::file::md5_hex(tree_path.to_string_lossy().as_bytes());
+    dir.join(format!("{md5}.vfm"))
+}
+
+/// `load_ignored`: the marks kept in `path`, none when the file is missing or cannot be read. Saga writes JSON (`{handle: [[rule, [parameters…]], …]}`) where Gramps pickles its dictionary.
+pub fn load_ignored(path: &Path) -> Ignores {
+    let Ok(text) = std::fs::read_to_string(path) else {
+        return Ignores::new();
+    };
+    let Ok(Value::Object(map)) = serde_json::from_str::<Value>(&text) else {
+        return Ignores::new();
+    };
+    let mut ignores = Ignores::new();
+    for (handle, rules) in map {
+        let set: BTreeSet<RuleId> = rules
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|rule| {
+                let id = rule.get(0)?.as_i64()?;
+                let params = rule
+                    .get(1)?
+                    .as_array()?
+                    .iter()
+                    .filter_map(Value::as_i64)
+                    .collect();
+                Some((id, params))
+            })
+            .collect();
+        ignores.insert(handle, set);
+    }
+    ignores
+}
+
+/// `save_ignored`: write the marks to `path`; whether it was written.
+pub fn save_ignored(path: &Path, ignores: &Ignores) -> bool {
+    let map: serde_json::Map<String, Value> = ignores
+        .iter()
+        .map(|(handle, rules)| {
+            let rules: Vec<Value> = rules
+                .iter()
+                .map(|(id, params)| json!([id, params]))
+                .collect();
+            (handle.clone(), Value::Array(rules))
+        })
+        .collect();
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    std::fs::write(path, Value::Object(map).to_string()).is_ok()
+}
+
+/// A group of `VerifyResults`' tree: the warnings with the same message.
+#[derive(Debug, Clone, PartialEq)]
+pub struct VerifyGroup {
+    pub msg: String,
+    /// The rows of the group, indexes into [`VerifyModel::rows`].
+    pub rows: Vec<usize>,
+    /// The first warning's severity is an error: the line is red.
+    pub error: bool,
+}
+
+/// The list of `VerifyResults`: the results, each with its mark, grouped by message in the order they came.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct VerifyModel {
+    pub rows: Vec<(VerifyResult, bool)>,
+    pub groups: Vec<VerifyGroup>,
+    /// "Hide marked".
+    pub hide_marked: bool,
+}
+
+impl VerifyModel {
+    /// `add_results` for each result: marked when `ignores` has its rule for its object; grouped by message (`parent_iter_cache`, keyed by the message since some rules have messages of their own).
+    pub fn new(results: Vec<VerifyResult>, ignores: &Ignores) -> Self {
+        let mut model = VerifyModel::default();
+        for result in results {
+            let marked = ignores
+                .get(&result.handle)
+                .is_some_and(|rules| rules.contains(&result.rule_id));
+            let index = model.rows.len();
+            match model.groups.iter_mut().find(|g| g.msg == result.msg) {
+                Some(group) => group.rows.push(index),
+                None => model.groups.push(VerifyGroup {
+                    msg: result.msg.clone(),
+                    rows: vec![index],
+                    error: result.severity == ERROR,
+                }),
+            }
+            model.rows.push((result, marked));
+        }
+        model
+    }
+
+    /// The number of marked warnings.
+    pub fn marked(&self) -> usize {
+        self.rows.iter().filter(|(_, m)| *m).count()
+    }
+
+    /// Whether every warning of a group is marked: the group's own mark.
+    pub fn group_marked(&self, group: usize) -> bool {
+        self.groups[group].rows.iter().all(|&r| self.rows[r].1)
+    }
+
+    /// `selection_toggled` on a warning.
+    pub fn toggle(&mut self, row: usize) {
+        self.rows[row].1 = !self.rows[row].1;
+    }
+
+    /// `selection_toggled` on a group: its warnings all take the opposite of the group's mark.
+    pub fn toggle_group(&mut self, group: usize) {
+        let mark = !self.group_marked(group);
+        for &row in &self.groups[group].rows {
+            self.rows[row].1 = mark;
+        }
+    }
+
+    /// `mark_unmark`: Mark all, Unmark all.
+    pub fn mark_all(&mut self, mark: bool) {
+        for row in &mut self.rows {
+            row.1 = mark;
+        }
+    }
+
+    /// `invert_clicked`.
+    pub fn invert(&mut self) {
+        for row in &mut self.rows {
+            row.1 = !row.1;
+        }
+    }
+
+    /// The groups shown and their warnings shown: all, or with "Hide marked" those not marked (a group whose warnings are all marked is hidden).
+    pub fn visible(&self) -> Vec<(usize, Vec<usize>)> {
+        self.groups
+            .iter()
+            .enumerate()
+            .map(|(index, group)| {
+                let rows: Vec<usize> = group
+                    .rows
+                    .iter()
+                    .copied()
+                    .filter(|&r| !(self.hide_marked && self.rows[r].1))
+                    .collect();
+                (index, rows)
+            })
+            .filter(|(_, rows)| !rows.is_empty())
+            .collect()
+    }
+
+    /// `set_parent_text`: the group's message with the number of its warnings shown.
+    pub fn group_text(&self, group: usize, shown: usize) -> String {
+        format!("{} ({shown})", self.groups[group].msg)
+    }
+
+    /// `get_new_marking`: the marks of the warnings listed, to be saved.
+    pub fn ignores(&self) -> Ignores {
+        let mut ignores = Ignores::new();
+        for (result, marked) in &self.rows {
+            if *marked {
+                ignores
+                    .entry(result.handle.clone())
+                    .or_default()
+                    .insert(result.rule_id.clone());
+            }
+        }
+        ignores
+    }
+}
+
+/// The table of an object a warning names: Gramps' `Rule.TYPE_PERSON` or `TYPE_FAMILY`.
+pub fn verify_key(the_type: &str) -> ObjKey {
+    if the_type == "Family" {
+        ObjKey::Family
+    } else {
+        ObjKey::Person
+    }
+}
+
+// ---- Remove unused objects ---------------------------------------------
+
+/// The options of `RemoveUnusedOptions`, in the order of `TABLES`: every table is searched by default.
+pub const UNUSED_DEFAULTS: [bool; 7] = [true; 7];
+
+/// The labels of the check buttons of removeunused.glade, in the order of `TABLES`.
+pub const UNUSED_LABELS: [&str; 7] = [
+    "Search for events",
+    "Search for sources",
+    "Search for citations",
+    "Search for places",
+    "Search for media",
+    "Search for repositories",
+    "Search for notes",
+];
+
+/// The table of a row.
+pub fn unused_key(row: &UnusedRow) -> ObjKey {
+    TABLES
+        .iter()
+        .find(|(name, _)| *name == row.the_type)
+        .map(|(_, key)| *key)
+        .expect("a row of the tool")
+}
+
+/// The list of `RemoveUnused`: the unused objects, each with its mark, none marked at first.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct UnusedModel {
+    pub rows: Vec<(UnusedRow, bool)>,
+}
+
+impl UnusedModel {
+    /// The rows of `collect_unused`, unmarked (`add_results` appends `False` in the mark column).
+    pub fn new(rows: Vec<UnusedRow>) -> Self {
+        UnusedModel {
+            rows: rows.into_iter().map(|row| (row, false)).collect(),
+        }
+    }
+
+    /// `selection_toggled`.
+    pub fn toggle(&mut self, row: usize) {
+        self.rows[row].1 = !self.rows[row].1;
+    }
+
+    /// `mark_clicked`, `unmark_clicked`.
+    pub fn mark_all(&mut self, mark: bool) {
+        for row in &mut self.rows {
+            row.1 = mark;
+        }
+    }
+
+    /// `invert_clicked`.
+    pub fn invert(&mut self) {
+        for row in &mut self.rows {
+            row.1 = !row.1;
+        }
+    }
+
+    /// The marked rows, in the list's order.
+    pub fn marked(&self) -> Vec<UnusedRow> {
+        self.rows
+            .iter()
+            .filter(|(_, m)| *m)
+            .map(|(row, _)| row.clone())
+            .collect()
+    }
+
+    /// After `do_remove`: the marked rows leave the list (`self.real_model.remove(row.iter)`).
+    pub fn drop_marked(&mut self) {
+        self.rows.retain(|(_, m)| !*m);
+    }
+}
