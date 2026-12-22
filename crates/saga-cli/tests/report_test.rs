@@ -84,7 +84,7 @@ fn show_lists_the_options_and_their_values() {
 #[test]
 fn unknown_reports_list_the_reports_saga_makes() {
     let dir = scratch("unknown");
-    let output = report(&dir, "name=ancestor_report");
+    let output = report(&dir, "name=tag_report");
     let err = String::from_utf8_lossy(&output.stderr);
     assert!(err.contains("Unknown report name.\n Available names are:\n   ancestor_chart            - Ancestor Tree\n"), "{err}");
     let _ = std::fs::remove_dir_all(&dir);
@@ -411,12 +411,24 @@ fn a_text_report_in_plain_text_html_and_pdf() {
 }
 
 #[test]
-fn the_descendant_end_of_line_and_kinship_reports_in_plain_text() {
+fn the_genealogy_text_reports_in_plain_text() {
     let dir = scratch("text-reports");
     for (name, title) in [
         (
+            "ancestor_report",
+            "Ahnentafel Report for Garner von Zieliński, Lewis Anderson Sr",
+        ),
+        (
             "descend_report",
             "Descendants of Garner von Zieliński, Lewis Anderson",
+        ),
+        (
+            "det_ancestor_report",
+            "Ancestral Report for Garner von Zieliński, Lewis Anderson",
+        ),
+        (
+            "det_descendant_report",
+            "Descendant Report for Garner von Zieliński, Lewis Anderson",
         ),
         (
             "endofline_report",

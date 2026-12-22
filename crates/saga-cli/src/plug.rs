@@ -31,7 +31,10 @@ use saga_reports::report::options::{
 };
 use saga_reports::report::paper::paper_sizes;
 use saga_reports::report::reportbase::tree_name_formats;
+use saga_reports::textreport::ancestorreport::{self, AncestorOptions};
 use saga_reports::textreport::descendreport::{self, DescendantOptions};
+use saga_reports::textreport::detancestralreport::{self, DetAncestorOptions};
+use saga_reports::textreport::detdescendantreport::{self, DetDescendantOptions};
 use saga_reports::textreport::endoflinereport::{self, EndOfLineOptions};
 use saga_reports::textreport::kinshipreport::{self, KinshipOptions};
 use saga_reports::textreport::numberofancestorsreport::{self, NumberOfAncestorsOptions};
@@ -205,7 +208,10 @@ fn options_class(database: &DbGeneric, pdata: &PluginData) -> Option<Box<dyn Opt
         "StatisticsChartOptions" => Some(Box::new(StatisticsChartOptions::new(person_lookup(
             database,
         )))),
+        "AncestorOptions" => Some(Box::new(AncestorOptions)),
         "DescendantOptions" => Some(Box::new(DescendantOptions)),
+        "DetAncestorOptions" => Some(Box::new(DetAncestorOptions)),
+        "DetDescendantOptions" => Some(Box::new(DetDescendantOptions)),
         "EndOfLineOptions" => Some(Box::new(EndOfLineOptions)),
         "KinshipOptions" => Some(Box::new(KinshipOptions)),
         "NumberOfAncestorsOptions" => Some(Box::new(NumberOfAncestorsOptions)),
@@ -976,9 +982,21 @@ pub fn cl_report(
                     output::draw_layered(&chart, menu, &clr.paper, &clr.format, &filename)
                 })
         }
+        "AncestorReport" => {
+            write_text_report(&clr, database, &filename, &ancestorreport::write_report)
+        }
         "DescendantReport" => {
             write_text_report(&clr, database, &filename, &descendreport::write_report)
         }
+        "DetAncestorReport" => {
+            write_text_report(&clr, database, &filename, &detancestralreport::write_report)
+        }
+        "DetDescendantReport" => write_text_report(
+            &clr,
+            database,
+            &filename,
+            &detdescendantreport::write_report,
+        ),
         "EndOfLineReport" => {
             write_text_report(&clr, database, &filename, &endoflinereport::write_report)
         }

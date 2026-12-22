@@ -94,7 +94,10 @@ impl DateValue {
 }
 
 /// `template % value_map`: Python's `%` with a mapping, for the `%(key)s` conversions and `%%` the sentences use.
-fn percent_format(template: &str, values: &[(&str, &str)]) -> Result<String, ReportError> {
+pub(crate) fn percent_format(
+    template: &str,
+    values: &[(&str, &str)],
+) -> Result<String, ReportError> {
     let mut out = String::new();
     let mut chars = template.chars();
     while let Some(c) = chars.next() {
