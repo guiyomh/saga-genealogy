@@ -3025,6 +3025,9 @@ impl Workspace {
             ListEvent::Import => self.import_dialog(window, cx),
             ListEvent::Reload => self.refresh_section(cx),
             ListEvent::Delete(..) | ListEvent::AddFiles => self.list_request(event, window, cx),
+            ListEvent::DownloadImage(citation, link) => {
+                self.download_record_image(citation.clone(), link.clone(), window, cx)
+            }
         }
     }
 
@@ -3185,6 +3188,52 @@ impl Workspace {
             ObjKey::Event | ObjKey::Tag => return,
         };
         self.open_record(record, Return::None, window, cx);
+    }
+
+    /// "Download the record's image": fetch it on a background thread, then keep it as a media object of the citation (`crate::record_image`).
+    pub fn download_record_image(
+        &mut self,
+        citation: Handle,
+        link: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.tree.as_ref().is_none_or(|t| t.readonly) {
+            return;
+        }
+        let Some(request) = saga_calc::tool::recordimage::image_request(&link) else {
+            return;
+        };
+        let task = cx
+            .background_executor()
+            .spawn(async move { saga_calc::tool::recordimage::fetch(&request) });
+        cx.spawn_in(window, async move |this, cx| {
+            let fetched = task.await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                let result = match fetched {
+                    Ok(image) => match &mut this.tree {
+                        Some(tree) => {
+                            crate::record_image::attach(&mut tree.db, &citation, &link, &image)
+                        }
+                        None => return,
+                    },
+                    Err(error) => {
+                        log::warn!("record image of {link}: {error:?}");
+                        Err(crate::record_image::error_dialog(&error))
+                    }
+                };
+                if !this.saved(result, window, cx) {
+                    // The detail stays: its button comes back.
+                    if let Some(view) = this.lists.get(&this.section) {
+                        view.update(cx, |view, cx| {
+                            view.downloading = false;
+                            cx.notify();
+                        });
+                    }
+                }
+            });
+        })
+        .detach();
     }
 
     /// Add an object in another one, in its editor: a citation in its source (`CitationTreeView.share`), a source with a reference to its repository (a Saga addition, the sources' hierarchy).

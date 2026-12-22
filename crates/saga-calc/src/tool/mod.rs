@@ -11,6 +11,7 @@ pub mod normalizesources;
 pub mod rebuild;
 pub mod rebuildgenderstat;
 pub mod rebuildrefmap;
+pub mod recordimage;
 pub mod relcalc;
 pub mod removeunused;
 pub mod verify;

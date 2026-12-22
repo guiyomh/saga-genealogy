@@ -365,6 +365,8 @@ impl ListModel for PlaceList {
         Some(Detail {
             map,
             links: Vec::new(),
+            download: None,
+            image: None,
             kind: gramps("Place"),
             id: place.get_gramps_id().cloned().unwrap_or_default(),
             title: place.name.get_value().to_owned(),

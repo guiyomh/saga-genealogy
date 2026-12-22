@@ -134,6 +134,10 @@ pub struct Detail {
     pub map: Option<(f64, f64)>,
     /// Web addresses that open in the browser: a citation's record, a repository's site.
     pub links: Vec<String>,
+    /// The link whose record image can be downloaded into the tree (a citation's, `crate::record_image`).
+    pub download: Option<String>,
+    /// An image to show in the panel, and the media object a click opens: a citation's record.
+    pub image: Option<(PathBuf, Handle)>,
 }
 
 /// A "+ New" button: its label, the kind of object it adds, and the object the new one goes in (a citation in its source).
@@ -778,6 +782,8 @@ pub enum ListEvent {
     Reload,
     /// Delete the object, after Gramps' questions (`delete_question`, `delete_object`).
     Delete(ObjKey, Handle),
+    /// Download the image of the record of a link and attach it to the citation `0` (`crate::record_image`).
+    DownloadImage(Handle, String),
     /// "+ Add files" of the media list: choose files, one media object each (`media_list::add_files`).
     AddFiles,
 }
@@ -790,6 +796,8 @@ pub struct ListView {
     rule_input: Entity<InputState>,
     scroll: UniformListScrollHandle,
     selected: Option<Handle>,
+    /// A record image being downloaded for the selected citation.
+    pub downloading: bool,
     detail: Option<Detail>,
     /// The tree can be written: "+ New", Edit and Delete are shown.
     writable: bool,
@@ -857,6 +865,7 @@ impl ListView {
             rule_input,
             scroll: UniformListScrollHandle::new(),
             selected: None,
+            downloading: false,
             detail: None,
             writable: false,
             loaded: false,
@@ -925,6 +934,10 @@ impl ListView {
             .selected
             .as_ref()
             .and_then(|h| self.model.detail(db, h));
+        if reloaded {
+            // A download ends with a change of the tree: its button comes back.
+            self.downloading = false;
+        }
         cx.notify();
     }
 
@@ -1200,6 +1213,7 @@ impl ListView {
 
     pub fn set_detail(&mut self, detail: Option<Detail>, cx: &mut Context<Self>) {
         self.detail = detail;
+        self.downloading = false;
         cx.notify();
     }
 
@@ -2043,6 +2057,50 @@ impl ListView {
                             .text_color(rgb(theme::INK))
                             .child(value.clone()),
                     ),
+            );
+        }
+        if let Some((path, media)) = detail.image.clone() {
+            panel = panel.child(
+                div()
+                    .id("detail-image")
+                    .debug_selector(|| "detail-image".to_owned())
+                    .role(Role::Button)
+                    .aria_label(detail.title.clone())
+                    .w_full()
+                    .h(px(380.))
+                    .flex_none()
+                    .rounded(px(8.))
+                    .overflow_hidden()
+                    .border_1()
+                    .border_color(rgb(theme::LINE))
+                    .bg(rgb(theme::HOVER))
+                    .cursor_pointer()
+                    .child(img(path).size_full().object_fit(ObjectFit::Contain))
+                    .on_click(cx.listener(move |_, _, _, cx| {
+                        cx.emit(ListEvent::Open(ObjKey::Media, media.clone()))
+                    })),
+            );
+        }
+        if let Some(link) = detail.download.clone().filter(|_| self.writable) {
+            let citation = self.selected.clone().unwrap_or_default();
+            let busy = self.downloading;
+            panel = panel.child(
+                crate::editor::button(
+                    "detail-download",
+                    if busy {
+                        tr("Downloading…")
+                    } else {
+                        tr("Download the record's image")
+                    },
+                    false,
+                )
+                .when(!busy, |b| {
+                    b.on_click(cx.listener(move |this, _, _, cx| {
+                        this.downloading = true;
+                        cx.emit(ListEvent::DownloadImage(citation.clone(), link.clone()));
+                        cx.notify();
+                    }))
+                }),
             );
         }
         for (k, link) in detail.links.iter().enumerate() {

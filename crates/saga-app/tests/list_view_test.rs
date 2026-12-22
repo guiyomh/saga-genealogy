@@ -148,6 +148,8 @@ impl ListModel for Notes {
         Some(Detail {
             map: None,
             links: Vec::new(),
+            download: None,
+            image: None,
             kind: "Note".into(),
             id: note.gramps_id.clone().unwrap_or_default(),
             title: note.get().chars().take(20).collect(),

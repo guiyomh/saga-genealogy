@@ -366,6 +366,8 @@ impl ListModel for EventList {
         Some(Detail {
             map: None,
             links: Vec::new(),
+            download: None,
+            image: None,
             kind: gramps("Event"),
             id: event.get_gramps_id().cloned().unwrap_or_default(),
             title: event.r#type.to_string(),

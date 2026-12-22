@@ -1,0 +1,123 @@
+//! The image of a record (`saga_calc::tool::recordimage`, a Saga addition): the manifest and canvas of a link, and the image of a canvas in synthetic IIIF manifests of versions 2 and 3. No request is made.
+
+use saga_calc::tool::recordimage::{
+    CanvasImage, ImageRequest, canvas_image, image_request, is_image,
+};
+use serde_json::json;
+
+/// A Ligeo viewer link names its canvas in its `id` parameter; the manifest is the ARK's.
+#[test]
+fn image_request_of_an_ark_link() {
+    let url = "https://archives.aisne.fr/ark:/63271/vtsynthetic01/daogrp/0/12?id=https%3A%2F%2Farchives.aisne.fr%2Fark%3A%2F63271%2Fvtsynthetic01%2Fcanvas%2F0%2F12";
+    assert_eq!(
+        image_request(url),
+        Some(ImageRequest {
+            manifest: "https://archives.aisne.fr/ark:/63271/vtsynthetic01/manifest".into(),
+            canvas: Some("https://archives.aisne.fr/ark:/63271/vtsynthetic01/canvas/0/12".into()),
+            view: Some(12),
+        })
+    );
+    let bare = "https://archives.aisne.fr/ark:/63271/vtsynthetic01/daogrp/0/7";
+    let request = image_request(bare).unwrap();
+    assert_eq!((request.canvas, request.view), (None, Some(7)));
+}
+
+/// A link that is not an ARK permalink of a known archive has no manifest.
+#[test]
+fn image_request_of_other_links() {
+    assert_eq!(
+        image_request("https://www.geneanet.org/registres/view/12345/6"),
+        None
+    );
+    assert_eq!(image_request("https://example.org/ark:/99999/x/1"), None);
+    assert_eq!(image_request("not a link"), None);
+}
+
+fn manifest_v2() -> serde_json::Value {
+    let canvas = |n: u32, name: &str| {
+        json!({
+            "@id": format!("https://archives.example/ark:/1/r/canvas/0/{n}"),
+            "@type": "sc:Canvas",
+            "images": [{
+                "@type": "oa:Annotation",
+                "resource": {
+                    "@id": format!("https://archives.example/download?file={name}"),
+                    "@type": "dctypes:Image",
+                    "service": {
+                        "@context": "http://iiif.io/api/image/2/context.json",
+                        "@id": format!("https://archives.example/iiif/R/{name}"),
+                        "profile": "https://iiif.io/api/image/2/level1.json"
+                    }
+                }
+            }]
+        })
+    };
+    json!({
+        "@type": "sc:Manifest",
+        "sequences": [{"canvases": [canvas(1, "R_0001.jpg"), canvas(2, "R_0002.jpg"), canvas(3, "R_0003.jpg")]}]
+    })
+}
+
+/// Version 2: the canvas named, else the canvas of the view; the full image of its image service, named after it.
+#[test]
+fn canvas_image_of_a_v2_manifest() {
+    let manifest = manifest_v2();
+    let second = CanvasImage {
+        url: "https://archives.example/iiif/R/R_0002.jpg/full/full/0/default.jpg".into(),
+        file_name: "R_0002.jpg".into(),
+    };
+    assert_eq!(
+        canvas_image(
+            &manifest,
+            Some("https://archives.example/ark:/1/r/canvas/0/2"),
+            Some(3)
+        ),
+        Some(second.clone())
+    );
+    assert_eq!(canvas_image(&manifest, None, Some(2)), Some(second));
+    assert_eq!(canvas_image(&manifest, None, Some(9)), None);
+    assert_eq!(canvas_image(&manifest, None, None), None);
+}
+
+/// Version 3: canvases in `items`, the image in the annotation's `body`, `full/max` for an `ImageService3`; without a service, the image itself.
+#[test]
+fn canvas_image_of_a_v3_manifest() {
+    let manifest = json!({
+        "type": "Manifest",
+        "items": [
+            {"id": "https://museum.example/c/a", "type": "Canvas", "items": [{"type": "AnnotationPage", "items": [{
+                "type": "Annotation",
+                "body": {"id": "https://museum.example/img/a.jpg", "type": "Image",
+                         "service": [{"id": "https://museum.example/iiif/a", "type": "ImageService3"}]}
+            }]}]},
+            {"id": "https://museum.example/c/b", "type": "Canvas", "items": [{"type": "AnnotationPage", "items": [{
+                "type": "Annotation",
+                "body": {"id": "https://museum.example/img/b.png?size=full", "type": "Image"}
+            }]}]}
+        ]
+    });
+    assert_eq!(
+        canvas_image(&manifest, None, Some(1)),
+        Some(CanvasImage {
+            url: "https://museum.example/iiif/a/full/max/0/default.jpg".into(),
+            file_name: "a.jpg".into(),
+        })
+    );
+    assert_eq!(
+        canvas_image(&manifest, Some("https://museum.example/c/b"), None),
+        Some(CanvasImage {
+            url: "https://museum.example/img/b.png?size=full".into(),
+            file_name: "b.png".into(),
+        })
+    );
+}
+
+/// An answer is kept only when it is an image: an HTML page (a bot check, an error) is not.
+#[test]
+fn is_image_by_its_bytes() {
+    assert!(is_image(&[0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10]));
+    assert!(is_image(b"\x89PNG\r\n\x1a\n"));
+    assert!(!is_image(
+        b"<!doctype html><title>Making sure you're not a bot!"
+    ));
+}

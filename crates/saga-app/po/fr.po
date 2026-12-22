@@ -3243,3 +3243,30 @@ msgstr "Sans dépôt"
 
 msgid "Sources whose repository is not recorded. Tools › Normalise sources from web links groups by archive those that hold web links."
 msgstr "Sources dont le dépôt n'est pas renseigné. Outils › Normaliser les sources à partir des liens web regroupe par archive celles qui contiennent des liens web."
+
+msgid "Download the record's image"
+msgstr "Télécharger l'image de l'acte"
+
+msgid "Downloading…"
+msgstr "Téléchargement…"
+
+msgid "Could not download the record's image"
+msgstr "Impossible de télécharger l'image de l'acte"
+
+msgid "This archive does not publish its registers in the IIIF format. Open the record in your browser and save its image there."
+msgstr "Ce service d'archives ne publie pas ses registres au format IIIF. Ouvrez l'acte dans votre navigateur et enregistrez son image depuis celui-ci."
+
+msgid "The archive's description of the register has no image for this record."
+msgstr "La description du registre publiée par le service d'archives ne contient pas d'image pour cet acte."
+
+msgid "The archive did not answer: %s"
+msgstr "Le service d'archives n'a pas répondu : %s"
+
+msgid "Records"
+msgstr "Actes"
+
+msgid "Image already attached"
+msgstr "Image déjà jointe"
+
+msgid "The citation already has this image."
+msgstr "La citation a déjà cette image."
