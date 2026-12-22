@@ -5,6 +5,7 @@
 //! - D25, "Verify the Data" (gramps/plugins/tool/verify.py and verify.glade, `Verify` and `VerifyResults`): the options with Gramps' defaults, the warnings grouped by message with their marks, kept between runs (`load_ignored`, `save_ignored`); a double click opens the person or family;
 //! - D26, "Find database loop" (gramps/plugins/tool/findloop.py, `FindLoop`): the rows, Open the family, Show in the tree;
 //! - D27, "Remove Unused Objects" (gramps/plugins/tool/removeunused.py, `RemoveUnused`): the seven tables, Find, the marks, a double click opens the object, the marked ones removed in one undoable transaction;
+//! - "Normalise sources from web links", a Saga addition (`saga_calc::tool::normalizesources`): the preview of what a run creates, changes and removes, repository by repository and register by register, each with a tick box; Apply writes what is ticked in one undoable transaction;
 //! - plain screens for the rebuilds (rebuild.py, rebuildrefmap.py, rebuildgenderstat.py: the text of their `OkDialog`), "Merge Citations" (mergecitations.py) and the "Relationship Calculator" (relcalc.py).
 //!
 //! The work runs in the workspace (`crate::shell`), on the window's thread since `DbGeneric` is not `Send`, one step at a time with a pause between steps so that the progress draws; this view shows the state and says what the user asked ([`ToolsEvent`]). [`run`] does one step on the open tree. Deviations are recorded in `port/notes.md`, M7, batch 12.
@@ -22,6 +23,7 @@ use gpui_component::input::{Input, InputState};
 use saga_calc::relationship::get_relationship_calculator;
 use saga_calc::tool::findloop::{FindLoop, LoopRow};
 use saga_calc::tool::mergecitations::{FIELDS_LABELS, merge_citations, merged_message};
+use saga_calc::tool::normalizesources::{self, NormalizePlan, TRANSACTION, build_plan};
 use saga_calc::tool::rebuild::rebuild;
 use saga_calc::tool::rebuildgenderstat::rebuild_gender_stat;
 use saga_calc::tool::rebuildrefmap::rebuild_ref_map;
@@ -36,8 +38,8 @@ use crate::i18n::{gramps, tr};
 use crate::session::Tree;
 use crate::shell::{Workspace, menu_label};
 use crate::tools::{
-    self, CheckOutcome, ToolId, UNUSED_DEFAULTS, UNUSED_LABELS, UnusedModel, VerifyModel,
-    unused_key, verify_key,
+    self, CheckOutcome, NormalizeModel, NormalizeRow, ToolId, UNUSED_DEFAULTS, UNUSED_LABELS,
+    UnusedModel, VerifyModel, normalize_wording, unused_key, verify_key,
 };
 use crate::{fonts, theme};
 
@@ -66,6 +68,10 @@ pub enum ToolRequest {
     },
     /// The Relationship Calculator's text for this person against the active one.
     RelCalc(Handle),
+    /// "Normalise sources from web links": compute the preview.
+    NormalizePreview,
+    /// Write this plan.
+    NormalizeApply(NormalizePlan),
 }
 
 impl ToolRequest {
@@ -81,6 +87,9 @@ impl ToolRequest {
             ToolRequest::RebuildGenderStat => ToolId::RebuildGenderStat,
             ToolRequest::MergeCitations { .. } => ToolId::MergeCitations,
             ToolRequest::RelCalc(_) => ToolId::RelCalc,
+            ToolRequest::NormalizePreview | ToolRequest::NormalizeApply(_) => {
+                ToolId::NormalizeSources
+            }
         }
     }
 
@@ -100,6 +109,8 @@ impl ToolRequest {
             }
             ToolRequest::MergeCitations { .. } => tr("Looking for citation fields"),
             ToolRequest::RelCalc(_) => String::new(),
+            ToolRequest::NormalizePreview => tr("Looking for web links in the sources"),
+            ToolRequest::NormalizeApply(_) => tr(TRANSACTION),
         }
     }
 }
@@ -189,6 +200,9 @@ pub struct ToolsView {
     unused_scroll: UniformListScrollHandle,
     pub merge_fields: i64,
     pub merge_dont_notes: bool,
+    /// The preview of "Normalise sources from web links".
+    pub normalize: Option<NormalizeModel>,
+    normalize_scroll: UniformListScrollHandle,
     /// The text Gramps shows at the end of the simple tools: title and message, by tool.
     pub messages: HashMap<ToolId, (String, String)>,
     relcalc_filter: Entity<InputState>,
@@ -231,6 +245,8 @@ impl ToolsView {
             unused_scroll: UniformListScrollHandle::new(),
             merge_fields: 1,
             merge_dont_notes: false,
+            normalize: None,
+            normalize_scroll: UniformListScrollHandle::new(),
             messages: HashMap::new(),
             relcalc_filter: text_input(window, cx, "", tr("Filter by name or ID")),
             relcalc_matches: (String::from("\u{0}"), Vec::new()),
@@ -253,6 +269,7 @@ impl ToolsView {
         self.loops = None;
         self.loop_selected = None;
         self.unused = None;
+        self.normalize = None;
         self.messages.clear();
         self.relcalc_other = None;
         self.relcalc_result = None;
@@ -392,6 +409,14 @@ impl ToolsView {
                 (None, Some(mark)) => model.mark_all(mark),
                 (None, None) => model.invert(),
             }
+        }
+        cx.notify();
+    }
+
+    /// Tick or untick a repository or a register of the preview.
+    pub fn toggle_normalize(&mut self, row: NormalizeRow, cx: &mut Context<Self>) {
+        if let Some(model) = &mut self.normalize {
+            model.toggle(row);
         }
         cx.notify();
     }
@@ -551,6 +576,36 @@ pub fn run(
                         v.merge_dont_notes = dont_merge_notes;
                         v.messages
                             .insert(tool, (tr("Number of merges done"), merged_message(count)));
+                        cx.notify();
+                    });
+                }
+                Err(error) => fail(view, error.to_string(), cx),
+            }
+        }
+        ToolRequest::NormalizePreview => match build_plan(&tree.db, normalize_wording()) {
+            Ok(plan) => view.update(cx, |v, cx| {
+                v.normalize = Some(NormalizeModel::new(plan));
+                v.messages.remove(&tool);
+                cx.notify();
+            }),
+            Err(error) => fail(view, error.to_string(), cx),
+        },
+        ToolRequest::NormalizeApply(plan) => {
+            if tree.readonly || plan.moves.is_empty() {
+                return outcome;
+            }
+            match normalizesources::apply(&mut tree.db, &plan, &tr(TRANSACTION)) {
+                Ok(done) => {
+                    outcome.changed = Some(tr(TRANSACTION));
+                    let text = tr("%(repositories)d repositories and %(sources)d sources created, %(moved)d citations moved, %(copies)d citations created, %(removed)d sources removed. Edit > Undo takes it all back.")
+                        .replace("%(repositories)d", &done.repositories.to_string())
+                        .replace("%(sources)d", &done.sources.to_string())
+                        .replace("%(moved)d", &done.citations_moved.to_string())
+                        .replace("%(copies)d", &done.citations_new.to_string())
+                        .replace("%(removed)d", &done.sources_removed.to_string());
+                    view.update(cx, |v, cx| {
+                        v.normalize = None;
+                        v.messages.insert(tool, (tr("Sources normalised"), text));
                         cx.notify();
                     });
                 }
@@ -1808,6 +1863,382 @@ impl ToolsView {
             .collect()
     }
 
+    /// "Normalise sources from web links": Preview, the numbers of what Apply writes, the repositories, registers and citations with their tick boxes, the sources removed or kept, the links not recognised, Apply and Copy the preview.
+    fn render_normalize(&self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
+        let tool = ToolId::NormalizeSources;
+        let running = self.running.as_ref().is_some_and(|r| r.tool == tool);
+        let intro = card("normalize-intro")
+            .py_3()
+            .child(div().text_size(px(15.)).child(tool.description()))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .child(div().flex_1().child(muted(tr(
+                        "Nothing is written until you apply: the preview shows every repository, source and citation the run creates, changes or removes.",
+                    ))))
+                    .child(
+                        button("normalize-preview", tr("Preview"), self.normalize.is_none())
+                            .on_click(cx.listener(|this, _, _, cx| {
+                                this.request(vec![ToolRequest::NormalizePreview], cx)
+                            })),
+                    ),
+            );
+        let mut column = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h_0()
+            .gap_4()
+            .child(self.render_heading(tool, None))
+            .children(self.error_banner(tool))
+            .child(intro);
+        if running {
+            return column.children(self.render_progress()).into_any_element();
+        }
+        if let Some((title, text)) = self.messages.get(&tool) {
+            column = column.child(banner(false, Some(title.clone()), text.clone()));
+        }
+        let Some(model) = &self.normalize else {
+            return column.into_any_element();
+        };
+        let s = model.summary();
+        let numbers = [
+            (
+                tr("Repositories"),
+                tr("%(new)d new, %(reused)d reused")
+                    .replace("%(new)d", &s.repositories_new.to_string())
+                    .replace("%(reused)d", &s.repositories_reused.to_string()),
+            ),
+            (
+                tr("Register sources"),
+                tr("%(new)d new, %(reused)d reused")
+                    .replace("%(new)d", &s.sources_new.to_string())
+                    .replace("%(reused)d", &s.sources_reused.to_string()),
+            ),
+            (
+                tr("Citations"),
+                tr("%(moved)d moved, %(new)d new")
+                    .replace("%(moved)d", &s.citations_moved.to_string())
+                    .replace("%(new)d", &s.citations_new.to_string()),
+            ),
+            (
+                tr("Original sources"),
+                tr("%(removed)d removed, %(kept)d kept")
+                    .replace("%(removed)d", &s.sources_removed.to_string())
+                    .replace("%(kept)d", &s.sources_kept.to_string()),
+            ),
+            (tr("Links not recognised"), s.unrecognised.to_string()),
+        ];
+        let mut summary = div().flex().flex_wrap().gap_3();
+        for (index, (title, value)) in numbers.into_iter().enumerate() {
+            summary = summary.child(
+                div()
+                    .id(SharedString::from(format!("normalize-number-{index}")))
+                    .flex()
+                    .flex_col()
+                    .px_4()
+                    .py_2()
+                    .rounded(px(10.))
+                    .bg(rgb(theme::PANEL))
+                    .border_1()
+                    .border_color(rgb(theme::LINE))
+                    .child(muted(title))
+                    .child(
+                        div()
+                            .text_size(px(15.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(value),
+                    ),
+            );
+        }
+        column = column.child(summary);
+        let rows = model.rows();
+        let count = rows.len();
+        let enabled = !model.current().moves.is_empty() && !info.readonly;
+        let mut panel = card("normalize-results")
+            .flex_1()
+            .min_h(px(320.))
+            .p_0()
+            .gap_0();
+        if count == 0 {
+            panel = panel.child(
+                div()
+                    .p_5()
+                    .child(muted(tr("No source has a web link the tool recognises."))),
+            );
+        } else {
+            panel = panel.child(
+                uniform_list(
+                    "normalize-rows",
+                    count,
+                    cx.processor(|this, range: Range<usize>, _window, cx| {
+                        this.render_normalize_rows(range, cx)
+                    }),
+                )
+                .track_scroll(&self.normalize_scroll)
+                .flex_1(),
+            );
+        }
+        let report = model.current().report().join("\n");
+        panel = panel.child(
+            div()
+                .flex()
+                .items_center()
+                .gap_3()
+                .px_3()
+                .py_3()
+                .border_t_1()
+                .border_color(rgb(0xeef0ed))
+                .child(div().flex_1().child(muted(format!(
+                    "{} {}",
+                    tr("Untick a repository or a register to leave it out: the sources with a link to it are left as they are."),
+                    tr("Applying is one change, which Edit > Undo takes back.")
+                ))))
+                .child(small("normalize-copy", tr("Copy the preview")).on_click(
+                    move |_, _, cx: &mut App| {
+                        cx.write_to_clipboard(ClipboardItem::new_string(report.clone()))
+                    },
+                ))
+                .child(
+                    button("normalize-apply", tr("Apply"), enabled).on_click(cx.listener(
+                        move |this, _, _, cx| {
+                            if !enabled {
+                                return;
+                            }
+                            if let Some(model) = &this.normalize {
+                                let plan = model.current().clone();
+                                this.request(vec![ToolRequest::NormalizeApply(plan)], cx);
+                            }
+                        },
+                    )),
+                ),
+        );
+        column = column.child(panel);
+        let plan = model.current();
+        let removed: Vec<String> = plan
+            .moves
+            .iter()
+            .filter(|m| m.kept_because.is_none())
+            .map(|m| format!("{} · {}", m.source.gramps_id, m.title))
+            .collect();
+        let kept: Vec<String> = plan
+            .moves
+            .iter()
+            .filter_map(|m| {
+                m.kept_because
+                    .as_ref()
+                    .map(|why| format!("{} · {} ({why})", m.source.gramps_id, m.title))
+            })
+            .collect();
+        let mut unknown: Vec<String> = model
+            .plan
+            .unrecognised
+            .iter()
+            .map(|u| format!("{} · {}", u.source.gramps_id, u.url))
+            .collect();
+        for m in &plan.moves {
+            unknown.extend(
+                m.unrecognised
+                    .iter()
+                    .map(|u| format!("{} · {u}", m.source.gramps_id)),
+            );
+        }
+        for (id, title, lines) in [
+            ("normalize-removed", tr("Sources removed"), removed),
+            (
+                "normalize-kept",
+                tr("Sources kept: they hold more than their links"),
+                kept,
+            ),
+            (
+                "normalize-unknown",
+                tr("Links not recognised, left as they are"),
+                unknown,
+            ),
+        ] {
+            if lines.is_empty() {
+                continue;
+            }
+            let mut list = card(id).child(
+                div()
+                    .text_size(px(12.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(rgb(theme::MUTED))
+                    .child(format!("{} · {}", title.to_uppercase(), lines.len())),
+            );
+            for line in lines {
+                list = list.child(div().text_size(px(13.)).truncate().child(line));
+            }
+            column = column.child(list);
+        }
+        column.into_any_element()
+    }
+
+    fn render_normalize_rows(
+        &self,
+        range: Range<usize>,
+        cx: &mut Context<Self>,
+    ) -> Vec<gpui::AnyElement> {
+        let Some(model) = &self.normalize else {
+            return Vec::new();
+        };
+        let rows = model.rows();
+        let state = |existing: bool| if existing { tr("reused") } else { tr("new") };
+        range
+            .filter_map(|index| rows.get(index).map(|row| (index, *row)))
+            .map(|(index, row)| {
+                let applied = model.applied(row);
+                let line = div()
+                    .id(SharedString::from(format!("normalize-row-{index}")))
+                    .w_full()
+                    .h(px(ROW))
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .px_3()
+                    .border_b_1()
+                    .border_color(rgb(0xeef0ed))
+                    .text_size(px(14.))
+                    .when(!applied, |d| d.opacity(0.45));
+                match row {
+                    NormalizeRow::Repository(r) => {
+                        let repo = &model.tree[r];
+                        line.bg(rgb(0xfbfbf9))
+                            .child(
+                                checkbox(
+                                    format!("normalize-tick-{index}"),
+                                    String::new(),
+                                    model.ticked(row),
+                                )
+                                .on_click(
+                                    cx.listener(move |this, _, _, cx| {
+                                        this.toggle_normalize(row, cx)
+                                    }),
+                                ),
+                            )
+                            .child(
+                                div()
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .truncate()
+                                    .child(repo.site.name),
+                            )
+                            .child(muted(repo.site.home.to_owned()))
+                            .child(div().flex_1())
+                            .child(chip(
+                                format!("normalize-state-{index}"),
+                                match &repo.existing {
+                                    Some(e) => format!("{} {}", state(true), e.gramps_id),
+                                    None => state(false),
+                                },
+                                false,
+                            ))
+                            .into_any_element()
+                    }
+                    NormalizeRow::Register(r, g) => {
+                        let register = &model.tree[r].registers[g];
+                        line.pl(px(32.))
+                            .child(
+                                checkbox(
+                                    format!("normalize-tick-{index}"),
+                                    String::new(),
+                                    model.ticked(row),
+                                )
+                                .on_click(
+                                    cx.listener(move |this, _, _, cx| {
+                                        this.toggle_normalize(row, cx)
+                                    }),
+                                ),
+                            )
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .truncate()
+                                    .child(register.title.clone()),
+                            )
+                            .child(muted(
+                                tr("%d citations")
+                                    .replace("%d", &register.citations.len().to_string()),
+                            ))
+                            .child(chip(
+                                format!("normalize-state-{index}"),
+                                match &register.existing {
+                                    Some(e) => format!("{} {}", state(true), e.gramps_id),
+                                    None => state(false),
+                                },
+                                false,
+                            ))
+                            .into_any_element()
+                    }
+                    NormalizeRow::Citation(r, g, c) => {
+                        let citation = &model.tree[r].registers[g].citations[c];
+                        let handle = citation.citation.handle.clone();
+                        let what = if citation.copy {
+                            tr("new, copy of %s").replace("%s", &citation.citation.gramps_id)
+                        } else {
+                            citation.citation.gramps_id.clone()
+                        };
+                        let by = citation
+                            .cited_by
+                            .iter()
+                            .map(|(class, id)| format!("{} {id}", gramps(class)))
+                            .collect::<Vec<_>>()
+                            .join(", ");
+                        let url = citation
+                            .note_text
+                            .lines()
+                            .last()
+                            .unwrap_or_default()
+                            .to_owned();
+                        line.pl(px(64.))
+                            .text_size(px(13.))
+                            .hover(|d| d.bg(rgb(theme::HOVER)))
+                            .on_click(cx.listener(move |_, event: &ClickEvent, _, cx| {
+                                if event.click_count() > 1 {
+                                    cx.emit(ToolsEvent::Open(ObjKey::Citation, handle.clone()));
+                                }
+                            }))
+                            .child(div().w(px(150.)).flex_none().truncate().child(what))
+                            .child(
+                                div()
+                                    .w(px(130.))
+                                    .flex_none()
+                                    .truncate()
+                                    .child(citation.page.clone()),
+                            )
+                            .child(
+                                div()
+                                    .w(px(170.))
+                                    .flex_none()
+                                    .truncate()
+                                    .text_color(rgb(theme::MUTED))
+                                    .child(tr("from %s").replace("%s", &citation.from.gramps_id)),
+                            )
+                            .child(
+                                div()
+                                    .w(px(220.))
+                                    .flex_none()
+                                    .truncate()
+                                    .text_color(rgb(theme::MUTED))
+                                    .child(by),
+                            )
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .truncate()
+                                    .text_color(rgb(theme::ACCENT))
+                                    .child(url),
+                            )
+                            .into_any_element()
+                    }
+                }
+            })
+            .collect()
+    }
+
     /// The screens of the rebuilds and of "Merge Citations": the description, the options, Run, and the text Gramps shows at the end.
     fn render_simple(
         &self,
@@ -2264,6 +2695,7 @@ impl Render for ToolsView {
                 ToolId::Verify => self.render_verify(info, cx),
                 ToolId::FindLoop => self.render_loops(info, cx),
                 ToolId::RemoveUnused => self.render_unused(info, cx),
+                ToolId::NormalizeSources => self.render_normalize(info, cx),
                 ToolId::RelCalc => self.render_relcalc(info, cx),
                 ToolId::FindDuplicates => self.render_overview(cx),
                 _ => self.render_simple(tool, info, cx),

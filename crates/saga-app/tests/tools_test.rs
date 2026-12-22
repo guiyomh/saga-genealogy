@@ -10,7 +10,8 @@ use saga_app::exchange;
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_app::tools::{
-    self, Category, CheckOutcome, ToolId, UnusedModel, VerifyModel, backup_name, report_cards,
+    self, Category, CheckOutcome, NormalizeRow, ToolId, UnusedModel, VerifyModel, backup_name,
+    report_cards,
 };
 use saga_app::tools_view::{Screen, ToolRequest};
 use saga_calc::tool::check::check;
@@ -58,7 +59,8 @@ fn tools_are_grouped_as_gramps_groups_them() {
                 Category::Processing,
                 vec![
                     "Find Possible Duplicate People".to_owned(),
-                    "Merge Citations".to_owned()
+                    "Merge Citations".to_owned(),
+                    "Normalise sources from web links".to_owned(),
                 ]
             ),
             (
@@ -318,6 +320,7 @@ async fn tools_entry_opens_each_screen(cx: &mut TestAppContext) {
         ToolId::RebuildGenderStat,
         ToolId::MergeCitations,
         ToolId::RelCalc,
+        ToolId::NormalizeSources,
     ] {
         let button = cx
             .debug_bounds(Box::leak(format!("tool-{tool:?}").into_boxed_str()))
@@ -488,4 +491,103 @@ async fn verify_marks_are_kept_between_runs(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(cx.debug_bounds("verify-mark-all").is_some());
     tools::set_marks_dir(None);
+}
+
+const ARK_A: &str = "https://archives.aisne.fr/ark:/63271/vta0000000001/daogrp/0/4";
+const ARK_B: &str = "https://archives.aisne.fr/ark:/63271/vta0000000002/daogrp/0/9";
+const REGISTER: &str = "https://www.geneanet.org/registres/view/1000001/12";
+
+/// The example `.saga` with three sources whose titles are web links, each cited by a new event: two registers of one archive, one in the other's title with a Geneanet register.
+fn example_with_links(dir: &TempDir) -> (std::path::PathBuf, String) {
+    use saga_model::citation::Citation;
+    use saga_model::citationbase::CitationBase;
+    use saga_model::src::Source;
+    let path = example_saga(&dir.file("example.saga"));
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    let mut trans = db.transaction_begin("add", false);
+    let mut event_of_a = String::new();
+    for title in [ARK_A.to_owned(), format!("{ARK_B} ; {REGISTER}")] {
+        let mut source = Source::new();
+        source.title = title;
+        let source = db.add_source(&mut source, &mut trans, true).unwrap();
+        let mut citation = Citation::new();
+        citation.source_handle = Some(source);
+        let citation = db.add_citation(&mut citation, &mut trans, true).unwrap();
+        let mut event = Event::new();
+        event.add_citation(citation);
+        let event = db.add(&mut event, &mut trans, true).unwrap();
+        if event_of_a.is_empty() {
+            event_of_a = event;
+        }
+    }
+    db.transaction_commit(&mut trans).unwrap();
+    db.close().unwrap();
+    (path, event_of_a)
+}
+
+/// "Normalise sources from web links" from the window: the preview writes nothing, unticking a register leaves its sources out, Apply writes the rest in one change that Edit > Undo takes back.
+#[gpui::test]
+async fn normalize_sources_previews_then_applies(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tools-normalize");
+    let (path, _) = example_with_links(&dir);
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let count = |ws: &Workspace| {
+        let db = &ws.tree().unwrap().db;
+        (db.get_number_of_repositories(), db.get_number_of_sources())
+    };
+    let before = workspace.read_with(&cx, |ws, _| count(ws));
+    workspace.update(&mut cx, |ws, cx| {
+        ws.run_tool_step(ToolRequest::NormalizePreview, cx)
+    });
+    assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
+    let model = tools.read_with(&cx, |v, _| v.normalize.clone().unwrap());
+    let summary = model.summary();
+    assert_eq!((summary.repositories_new, summary.sources_new), (2, 3));
+    assert_eq!((summary.citations_moved, summary.citations_new), (2, 1));
+    // The rows: the Aisne archives with its two registers, then Geneanet.
+    let rows = model.rows();
+    assert_eq!(rows[0], NormalizeRow::Repository(0));
+    assert_eq!(model.tree[0].site.key, "ad02");
+    assert_eq!(model.tree[0].registers[0].citations[0].page, "view 4");
+    // Unticking the Geneanet register leaves out the source that has a link to it, with its archive link.
+    let geneanet = rows
+        .iter()
+        .position(|r| *r == NormalizeRow::Repository(1))
+        .unwrap();
+    tools.update(&mut cx, |v, cx| v.toggle_normalize(rows[geneanet + 1], cx));
+    let model = tools.read_with(&cx, |v, _| v.normalize.clone().unwrap());
+    assert!(!model.ticked(rows[geneanet + 1]));
+    assert!(model.ticked(NormalizeRow::Repository(0)));
+    assert!(!model.applied(NormalizeRow::Citation(0, 1, 0)));
+    let summary = model.summary();
+    assert_eq!(
+        (
+            summary.repositories_new,
+            summary.sources_new,
+            summary.sources_removed
+        ),
+        (1, 1, 1)
+    );
+    let plan = model.current().clone();
+    workspace.update(&mut cx, |ws, cx| {
+        ws.run_tool_step(ToolRequest::NormalizeApply(plan), cx)
+    });
+    assert_eq!(
+        workspace.read_with(&cx, |ws, _| count(ws)),
+        (before.0 + 1, before.1)
+    );
+    assert!(tools.read_with(&cx, |v, _| v.normalize.is_none()
+        && v.messages.contains_key(&ToolId::NormalizeSources)));
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
+}
+
+/// The person sheet opens the record of a citation from the link its note holds.
+#[test]
+fn the_sheet_reads_the_link_notes() {
+    use saga_calc::tool::normalizesources::link_note;
+    let note = link_note(&format!("A record\n{ARK_A}"), ARK_A);
+    assert_eq!(saga_app::sheet::note_links(&note), vec![ARK_A.to_owned()]);
+    assert!(saga_app::sheet::note_links(&Note::new(ARK_A)).is_empty());
 }

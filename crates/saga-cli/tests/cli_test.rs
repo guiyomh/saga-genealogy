@@ -152,3 +152,54 @@ fn test1_cli() {
         "List of known Family Trees in your database path\n\n"
     );
 }
+
+/// "Normalise sources from web links" (Saga's `normalizesources`): a dry run by default, `apply=1` writes, `exclude=` leaves sites out.
+#[test]
+fn normalizesources_previews_then_applies() {
+    use saga_model::citation::Citation;
+    use saga_model::src::Source;
+    let mut db = saga_db::DbGeneric::new();
+    let mut trans = db.transaction_begin("setup", false);
+    for url in [
+        "https://archives.aisne.fr/ark:/63271/vta0000000001/daogrp/0/4",
+        "https://www.geneanet.org/registres/view/1000001/12",
+    ] {
+        let mut source = Source::new();
+        source.title = url.to_owned();
+        let handle = db.add_source(&mut source, &mut trans, true).unwrap();
+        let mut citation = Citation::new();
+        citation.source_handle = Some(handle);
+        db.add_citation(&mut citation, &mut trans, true).unwrap();
+    }
+    db.transaction_commit(&mut trans).unwrap();
+    let mut user = saga_cli::user::User::new(true, true);
+    let run =
+        |db: &mut saga_db::DbGeneric, user: &mut saga_cli::user::User, opts: &[(&str, &str)]| {
+            let options = opts
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect();
+            let (mut out, mut err) = (Vec::new(), Vec::new());
+            assert!(saga_cli::tool::cli_tool(
+                db,
+                user,
+                "normalizesources",
+                options,
+                &mut out,
+                &mut err
+            ));
+            String::from_utf8(out).unwrap()
+        };
+    let out = run(&mut db, &mut user, &[]);
+    assert!(out.starts_with("Repositories: 2 new, 0 reused\n"), "{out}");
+    assert!(out.contains("Nothing was written"), "{out}");
+    assert_eq!(db.get_number_of_repositories(), 0);
+    let out = run(
+        &mut db,
+        &mut user,
+        &[("exclude", "geneanet"), ("apply", "1")],
+    );
+    assert!(out.contains("Applied: 1 repositories and 1 sources created, 1 citations moved, 0 created, 1 sources removed."), "{out}");
+    let out = run(&mut db, &mut user, &[]);
+    assert!(out.starts_with("Repositories: 1 new, 0 reused\n"), "{out}");
+}

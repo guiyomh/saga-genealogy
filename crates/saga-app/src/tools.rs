@@ -5,16 +5,18 @@
 //! - `CheckReport` of gramps/plugins/tool/check.py, whose text [`report_cards`] splits into cards;
 //! - `ViewManager.__backup` of gramps/gui/viewmanager.py, the Gramps XML backup, which Saga writes before a repair ([`backup`]);
 //! - `VerifyResults` of gramps/plugins/tool/verify.py: the warnings grouped by message, the marks, Mark all, Unmark all, Invert, Hide marked, and `load_ignored` and `save_ignored` ([`VerifyModel`], [`load_ignored`], [`save_ignored`]);
-//! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`UnusedModel`]).
+//! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`UnusedModel`]);
+//! - the preview of "Normalise sources from web links", a Saga addition ([`NormalizeModel`] over `saga_calc::tool::normalizesources`).
 //!
 //! Deviations are recorded in `port/notes.md`, M7, batch 12.
 
 use std::cell::RefCell;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
 use saga_calc::tool::ToolError;
 use saga_calc::tool::check::check;
+use saga_calc::tool::normalizesources::{NormalizePlan, RepositoryView, Summary, Wording};
 use saga_calc::tool::removeunused::{TABLES, UnusedRow};
 use saga_calc::tool::verify::{ERROR, VerifyResult};
 use saga_db::DbGeneric;
@@ -78,6 +80,8 @@ pub enum ToolId {
     RelCalc,
     Verify,
     FindLoop,
+    /// "Normalise sources from web links", a Saga addition.
+    NormalizeSources,
 }
 
 /// A tool's registration in gramps/plugins/tool/tools.gpr.py: its id, name, description (msgids) and category.
@@ -91,7 +95,7 @@ pub struct ToolInfo {
 }
 
 /// The registrations of the tools Saga ports, as tools.gpr.py writes them.
-pub const TOOLS: [ToolInfo; 10] = [
+pub const TOOLS: [ToolInfo; 11] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         gramps_id: "dupfind",
@@ -104,6 +108,13 @@ pub const TOOLS: [ToolInfo; 10] = [
         gramps_id: "mergecitations",
         name: "Merge Citations",
         description: "Searches the entire database, looking for citations that have the same Volume/Page, Date and Confidence.",
+        category: Category::Processing,
+    },
+    ToolInfo {
+        id: ToolId::NormalizeSources,
+        gramps_id: "normalizesources",
+        name: "Normalise sources from web links",
+        description: "Turns the web links in the titles of the sources into repositories, one source per register and citations whose note opens the record in one click.",
         category: Category::Processing,
     },
     ToolInfo {
@@ -612,5 +623,121 @@ impl UnusedModel {
     /// After `do_remove`: the marked rows leave the list (`self.real_model.remove(row.iter)`).
     pub fn drop_marked(&mut self) {
         self.rows.retain(|(_, m)| !*m);
+    }
+}
+
+// ---- Normalise sources from web links ----------------------------------
+
+/// The words the tool writes in the tree, in the interface's language.
+pub fn normalize_wording() -> Wording {
+    Wording {
+        view: tr("view {n}"),
+        register_title: tr("{repository}, register {key}"),
+        tree_title: tr("Geneanet, tree of {user}"),
+    }
+}
+
+/// A row of the preview: a repository, a register or a citation, by their places in [`NormalizeModel::tree`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NormalizeRow {
+    Repository(usize),
+    Register(usize, usize),
+    Citation(usize, usize, usize),
+}
+
+/// The preview of "Normalise sources from web links": the plan, and the repositories and registers unticked.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NormalizeModel {
+    pub plan: NormalizePlan,
+    /// The whole plan as a tree, whatever is unticked.
+    pub tree: Vec<RepositoryView>,
+    /// The keys unticked: a site's key or a register's.
+    pub excluded: HashSet<String>,
+    /// The plan less what is unticked, and the original sources it still rewrites.
+    current: NormalizePlan,
+    moved: HashSet<Handle>,
+}
+
+impl NormalizeModel {
+    pub fn new(plan: NormalizePlan) -> Self {
+        let tree = plan.tree();
+        let mut model = NormalizeModel {
+            current: plan.clone(),
+            plan,
+            tree,
+            excluded: HashSet::new(),
+            moved: HashSet::new(),
+        };
+        model.refresh();
+        model
+    }
+
+    fn refresh(&mut self) {
+        let excluded: Vec<String> = self.excluded.iter().cloned().collect();
+        self.current = self.plan.without(&excluded);
+        self.moved = self
+            .current
+            .moves
+            .iter()
+            .map(|m| m.source.handle.clone())
+            .collect();
+    }
+
+    /// The plan Apply writes.
+    pub fn current(&self) -> &NormalizePlan {
+        &self.current
+    }
+
+    /// The numbers of what Apply writes.
+    pub fn summary(&self) -> Summary {
+        self.current.summary()
+    }
+
+    /// Tick or untick a repository (all its registers) or a register.
+    pub fn toggle(&mut self, row: NormalizeRow) {
+        let key = match row {
+            NormalizeRow::Repository(r) => self.tree[r].site.key.to_owned(),
+            NormalizeRow::Register(r, g) | NormalizeRow::Citation(r, g, _) => {
+                self.tree[r].registers[g].register.clone()
+            }
+        };
+        if !self.excluded.remove(&key) {
+            self.excluded.insert(key);
+        }
+        self.refresh();
+    }
+
+    /// Whether a row is ticked: a register is unticked with its repository.
+    pub fn ticked(&self, row: NormalizeRow) -> bool {
+        let site = |r: usize| !self.excluded.contains(self.tree[r].site.key);
+        match row {
+            NormalizeRow::Repository(r) => site(r),
+            NormalizeRow::Register(r, g) | NormalizeRow::Citation(r, g, _) => {
+                site(r) && !self.excluded.contains(&self.tree[r].registers[g].register)
+            }
+        }
+    }
+
+    /// Whether a citation is in the plan Apply writes: its register is ticked, and so is every other register its original source has a link to.
+    pub fn applied(&self, row: NormalizeRow) -> bool {
+        match row {
+            NormalizeRow::Citation(r, g, c) => self
+                .moved
+                .contains(&self.tree[r].registers[g].citations[c].from.handle),
+            _ => self.ticked(row),
+        }
+    }
+
+    /// The rows of the preview, citations under their register.
+    pub fn rows(&self) -> Vec<NormalizeRow> {
+        let mut rows = Vec::new();
+        for (r, repo) in self.tree.iter().enumerate() {
+            rows.push(NormalizeRow::Repository(r));
+            for (g, register) in repo.registers.iter().enumerate() {
+                rows.push(NormalizeRow::Register(r, g));
+                rows.extend((0..register.citations.len()).map(|c| NormalizeRow::Citation(r, g, c)));
+            }
+        }
+        rows
     }
 }
