@@ -49,6 +49,10 @@ fn recent_tree_rows() {
     assert_eq!(rows[0].counts, Some((2157, 762)));
     assert_eq!(rows[0].state, TreeState::LastOpened);
     assert_eq!(rows[0].counts_text(), "2157 · 762 families");
+    assert_eq!(
+        rows[0].counts_lines(),
+        ("2157 people".to_owned(), "762 families".to_owned())
+    );
     assert!(!rows[0].last_opened_text().is_empty());
     assert_eq!(rows[1].counts, Some((0, 0)));
     assert_eq!(rows[1].state, TreeState::None);
@@ -453,4 +457,19 @@ async fn demonstration_tree(cx: &mut TestAppContext) {
     workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
     let rows = session::recent_tree_rows();
     assert_eq!(rows[0].state, TreeState::Example);
+}
+
+/// The recent trees keep their columns: the state of the tree opened last, beside its Open button, stays on one line.
+#[gpui::test]
+async fn recent_trees_columns(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("welcome-columns");
+    let path = example_saga(&dir.file("example.saga"));
+    session::open_tree(&path, false).unwrap().close();
+    let (_workspace, mut cx) = window(cx).await;
+    cx.run_until_parked();
+    let state = cx.debug_bounds("recent-state-0").expect("the state cell");
+    let row = cx.debug_bounds("recent-item-0").expect("the row");
+    assert!(state.size.width >= gpui::px(150.), "{state:?}");
+    assert!(row.size.height < gpui::px(90.), "{row:?}");
 }

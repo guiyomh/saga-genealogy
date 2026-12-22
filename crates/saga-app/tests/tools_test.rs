@@ -489,3 +489,28 @@ async fn verify_marks_are_kept_between_runs(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("verify-mark-all").is_some());
     tools::set_marks_dir(None);
 }
+
+/// "Verify the Data": the long labels wrap and every stepper stays inside the options card.
+#[gpui::test]
+async fn verify_options_fit_their_card(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tools-verify-layout");
+    let path = example_saga(&dir.file("example.saga"));
+    let (_workspace, mut cx) = open(cx, &dir, &path).await;
+    cx.run_until_parked();
+    let rail = cx.debug_bounds("rail-Tools").unwrap();
+    cx.simulate_click(rail.center(), Modifiers::none());
+    cx.run_until_parked();
+    let button = cx.debug_bounds("tool-Verify").unwrap();
+    cx.simulate_click(button.center(), Modifiers::none());
+    cx.run_until_parked();
+    let card = cx.debug_bounds("verify-options").expect("the options card");
+    for key in ["wedder", "lngwdw", "oldunm", "cbspan"] {
+        let plus = cx
+            .debug_bounds(Box::leak(format!("verify-{key}-plus").into_boxed_str()))
+            .unwrap_or_else(|| panic!("the + of {key}"));
+        assert!(
+            plus.right() <= card.right(),
+            "{key}: {plus:?} outside {card:?}"
+        );
+    }
+}

@@ -18,8 +18,12 @@ use crate::session::{self, RecentTree, TreeState};
 use crate::shell::{Section, Workspace};
 use crate::{fonts, splash, theme};
 
-/// Width of the last column of the recent trees: the Open button and the ⋯ menu.
-const ACTIONS_WIDTH: f32 = 52.;
+/// Width of the last column of the recent trees: the Open button and the ⋯ menu, kept on every row so that the columns line up.
+const ACTIONS_WIDTH: f32 = 120.;
+/// Widths of the people, last opening and state columns; the name takes the rest, and is cut short.
+const PEOPLE_WIDTH: f32 = 120.;
+const OPENED_WIDTH: f32 = 115.;
+const STATE_WIDTH: f32 = 180.;
 
 /// A dialog drawn over the window.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -635,9 +639,13 @@ pub fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement {
             ),
         );
 
-    let header = |text: String, width: f32| {
+    let header = |text: String, width: Option<f32>| {
         div()
-            .w(gpui::relative(width))
+            .map(|d| match width {
+                Some(width) => d.flex_none().w(px(width)),
+                None => d.flex_1().min_w_0(),
+            })
+            .whitespace_nowrap()
             .px(px(14.))
             .py(px(10.))
             .text_size(px(12.))
@@ -660,10 +668,10 @@ pub fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement {
                 .flex()
                 .border_b_1()
                 .border_color(rgb(0xe3e6e2))
-                .child(header(tr("Tree"), 0.34))
-                .child(header(gramps("People"), 0.17))
-                .child(header(tr("Last opened"), 0.2))
-                .child(div().flex_1().min_w_0().child(header(tr("State"), 1.)))
+                .child(header(tr("Tree"), None))
+                .child(header(gramps("People"), Some(PEOPLE_WIDTH)))
+                .child(header(tr("Last opened"), Some(OPENED_WIDTH)))
+                .child(header(tr("State"), Some(STATE_WIDTH)))
                 .child(div().flex_none().w(px(ACTIONS_WIDTH))),
         );
     if rows.is_empty() {
@@ -708,7 +716,12 @@ pub fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement {
                 .child(row.state_text())
                 .into_any_element(),
             TreeState::LastOpened => div()
+                .px_2p5()
+                .py_0p5()
+                .rounded_full()
+                .bg(rgb(0xd9ece8))
                 .text_size(px(13.))
+                .font_weight(FontWeight::MEDIUM)
                 .text_color(rgb(0x0b4f49))
                 .child(row.state_text())
                 .into_any_element(),
@@ -763,7 +776,7 @@ pub fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement {
                 }))
                 .child(
                     div()
-                        .w(gpui::relative(0.34))
+                        .flex_1()
                         .min_w_0()
                         .overflow_hidden()
                         .px(px(14.))
@@ -784,27 +797,22 @@ pub fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement {
                                 }),
                         ),
                 )
-                .child(
-                    div()
-                        .w(gpui::relative(0.17))
-                        .px(px(14.))
-                        .text_size(px(14.))
-                        .text_color(rgb(theme::INK))
-                        .child(row.counts_text()),
-                )
-                .child(
-                    div()
-                        .w(gpui::relative(0.2))
-                        .px(px(14.))
-                        .text_size(px(14.))
-                        .text_color(rgb(theme::INK))
-                        .child(row.last_opened_text()),
-                )
-                .child(div().flex_1().min_w_0().px(px(14.)).child(state))
+                .child(two_lines(PEOPLE_WIDTH, row.counts_lines()))
+                .child(two_lines(OPENED_WIDTH, row.last_opened_lines()))
                 .child(
                     div()
                         .flex_none()
-                        .min_w(px(ACTIONS_WIDTH))
+                        .w(px(STATE_WIDTH))
+                        .debug_selector(move || format!("recent-state-{i}"))
+                        .px(px(14.))
+                        .flex()
+                        .whitespace_nowrap()
+                        .child(state),
+                )
+                .child(
+                    div()
+                        .flex_none()
+                        .w(px(ACTIONS_WIDTH))
                         .pr(px(14.))
                         .flex()
                         .justify_end()
@@ -1007,4 +1015,27 @@ fn render_menu(
             .with_priority(1)
             .into_any_element(),
     )
+}
+
+/// A cell of the recent trees on two lines that do not wrap: the first in ink, the second muted.
+fn two_lines(width: f32, (first, second): (String, String)) -> gpui::Div {
+    div()
+        .flex_none()
+        .w(px(width))
+        .px(px(14.))
+        .flex()
+        .flex_col()
+        .whitespace_nowrap()
+        .child(
+            div()
+                .text_size(px(14.))
+                .text_color(rgb(theme::INK))
+                .child(first),
+        )
+        .child(
+            div()
+                .text_size(px(12.))
+                .text_color(rgb(theme::MUTED))
+                .child(second),
+        )
 }

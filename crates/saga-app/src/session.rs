@@ -404,6 +404,26 @@ impl RecentTree {
         }
     }
 
+    /// The people and the families on two lines, for the table: "1167 people", "504 families".
+    pub fn counts_lines(&self) -> (String, String) {
+        match self.counts {
+            Some((people, families)) => (
+                tr("%d people").replace("%d", &people.to_string()),
+                tr("%d families").replace("%d", &families.to_string()),
+            ),
+            None => (String::new(), String::new()),
+        }
+    }
+
+    /// The last opening on two lines, the date then the time.
+    pub fn last_opened_lines(&self) -> (String, String) {
+        let text = self.last_opened_text();
+        match text.split_once(' ') {
+            Some((date, time)) => (date.to_owned(), time.to_owned()),
+            None => (text, String::new()),
+        }
+    }
+
     /// The last opening, as `format_time` writes it.
     pub fn last_opened_text(&self) -> String {
         if self.last_opened > 0 {

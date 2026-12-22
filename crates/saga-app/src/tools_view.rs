@@ -592,8 +592,11 @@ struct TreeInfo {
 }
 
 fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
+    let id = id.into();
+    let selector = id.to_string();
     div()
-        .id(gpui::ElementId::Name(id.into()))
+        .id(gpui::ElementId::Name(id))
+        .debug_selector(move || selector.clone())
         .flex()
         .flex_col()
         .gap_3()
@@ -1159,7 +1162,7 @@ impl ToolsView {
             ),
         ];
         let mut options = card("verify-options")
-            .w(px(300.))
+            .w(px(400.))
             .flex_none()
             .gap_1()
             .overflow_y_scroll();
@@ -1183,16 +1186,22 @@ impl ToolsView {
                         .border_b_1()
                         .border_color(rgb(0xeef0ed))
                         .text_size(px(13.))
-                        .child(div().flex_1().child(menu_label(msgid)))
-                        .child(small(format!("verify-{key}-minus"), "−".into()).on_click(step(-1)))
+                        // The label wraps; the stepper keeps its width.
+                        .child(div().flex_1().min_w_0().child(menu_label(msgid)))
+                        .child(div().flex_none().child(
+                            small(format!("verify-{key}-minus"), "−".into()).on_click(step(-1)),
+                        ))
                         .child(
                             div()
                                 .id(SharedString::from(format!("verify-{key}")))
+                                .flex_none()
                                 .w(px(30.))
                                 .text_right()
                                 .child(value.to_string()),
                         )
-                        .child(small(format!("verify-{key}-plus"), "+".into()).on_click(step(1))),
+                        .child(div().flex_none().child(
+                            small(format!("verify-{key}-plus"), "+".into()).on_click(step(1)),
+                        )),
                 );
             }
         }
