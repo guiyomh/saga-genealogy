@@ -1,6 +1,8 @@
 //! The report framework: port of gramps/gen/plug/report/.
 
+pub mod bibliography;
 pub mod constants;
+pub mod endnotes;
 pub mod options;
 pub mod paper;
 pub mod reportbase;

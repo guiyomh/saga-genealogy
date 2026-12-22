@@ -11196,6 +11196,13 @@ msgstr "Граници"
 msgid "Merge Citations"
 msgstr "Цитат"
 
+#: ../gramps/gui/merge/mergeperson.py:256
+#: ../gramps/gui/widgets/fanchart.py:2090
+#: ../gramps/plugins/textreport/kinshipreport.py:142
+#: ../gramps/plugins/view/pedigreeview.py:1889
+msgid "Spouses"
+msgstr "Съпрузи"
+
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "Предупреждение"
@@ -11260,10 +11267,27 @@ msgstr ""
 msgid "Active person has not been set"
 msgstr "Активното лице не е зададено"
 
+#: ../gramps/gui/plug/report/_styleeditor.py:190
+#: ../gramps/gui/plug/report/_styleeditor.py:205
+#: ../gramps/plugins/textreport/detancestralreport.py:991
+#: ../gramps/plugins/textreport/detdescendantreport.py:1222
+msgid "Missing information"
+msgstr "Липсваща информация"
+
 #: ../gramps/gui/plug/tool.py:158 ../gramps/plugins/tool/relcalc.py:162
 msgid "You must select an active person for this tool to work properly."
 msgstr ""
 "За да работи правилно този инструмент, трябва да зададете активно лице."
+
+#: ../gramps/plugins/cite/cite.gpr.py:34
+msgid "Legacy"
+msgstr ""
+
+#: ../gramps/plugins/cite/cite.gpr.py:35
+#, fuzzy
+#| msgid "Publication Information"
+msgid "Legacy citation formatter"
+msgstr "Информация за публикацията"
 
 #: ../gramps/plugins/db/bsddb/bsddb.gpr.py:26
 msgid "BSDDB"
@@ -12944,6 +12968,13 @@ msgstr "Метод за сортиране"
 msgid "The style used for the section headers."
 msgstr "Стилът, използван за заглавните части на разделите."
 
+#: ../gramps/plugins/export/exportcsv.py:148
+#: ../gramps/plugins/textreport/detancestralreport.py:933
+#: ../gramps/plugins/textreport/detdescendantreport.py:1141
+#, fuzzy
+msgid "Include children"
+msgstr "%d деца"
+
 #: ../gramps/plugins/export/exportcsv.py:149
 #: ../gramps/plugins/graph/gvfamilylines.py:285
 msgid "Include places"
@@ -13030,6 +13061,15 @@ msgstr ""
 #: ../gramps/plugins/textreport/textplugins.gpr.py:436
 msgid "Shows some interesting records about people and families"
 msgstr "Показва някои интересни рекорди за хората и семействата"
+
+#: ../gramps/plugins/gramplet/pedigreegramplet.py:280
+#: ../gramps/plugins/textreport/ancestorreport.py:231
+#: ../gramps/plugins/textreport/detancestralreport.py:243
+#: ../gramps/plugins/textreport/detdescendantreport.py:377
+#: ../gramps/plugins/textreport/endoflinereport.py:192
+#, python-format
+msgid "Generation %d"
+msgstr "Поколение %d"
 
 #: ../gramps/plugins/gramplet/statsgramplet.py:144
 #: ../gramps/plugins/graph/gvfamilylines.py:335
@@ -14607,6 +14647,3221 @@ msgstr ""
 msgid "Your GEDCOM file is empty."
 msgstr "Вашият файл GEDCOM е празен."
 
+#: ../gramps/plugins/lib/libnarrate.py:110
+#, python-format
+msgid "%(unknown_gender_name)s was born on %(birth_date)s in %(birth_place)s."
+msgstr "%(unknown_gender_name)s е роден/а на %(birth_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:112
+#, python-format
+msgid "%(male_name)s was born on %(birth_date)s in %(birth_place)s."
+msgstr "%(male_name)s е роден на %(birth_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:114
+#, python-format
+msgid "%(female_name)s was born on %(birth_date)s in %(birth_place)s."
+msgstr "%(female_name)s е родена на %(birth_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:118
+#, python-format
+msgid "This person was born on %(birth_date)s in %(birth_place)s."
+msgstr "Лицето е родено на %(birth_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:119
+#, python-format
+msgid "He was born on %(birth_date)s in %(birth_place)s."
+msgstr "Той е роден на %(birth_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:120
+#, python-format
+msgid "She was born on %(birth_date)s in %(birth_place)s."
+msgstr "Тя е родена на %(birth_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:122
+#, python-format
+msgid "Born %(birth_date)s in %(birth_place)s."
+msgstr "Лицето е родено на %(birth_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:128
+#, python-format
+msgid "%(unknown_gender_name)s was born %(modified_date)s in %(birth_place)s."
+msgstr ""
+"%(unknown_gender_name)s е роден/а на %(modified_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:130
+#, python-format
+msgid "%(male_name)s was born %(modified_date)s in %(birth_place)s."
+msgstr "%(male_name)s е роден на %(modified_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:132
+#, python-format
+msgid "%(female_name)s was born %(modified_date)s in %(birth_place)s."
+msgstr "%(female_name)s е роден на %(modified_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:136
+#, python-format
+msgid "This person was born %(modified_date)s in %(birth_place)s."
+msgstr "Лицето е родено на%(modified_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:137
+#, python-format
+msgid "He was born %(modified_date)s in %(birth_place)s."
+msgstr "Той е роден на %(modified_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:138
+#, python-format
+msgid "She was born %(modified_date)s in %(birth_place)s."
+msgstr "Тя е родена на %(modified_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:140
+#, python-format
+msgid "Born %(modified_date)s in %(birth_place)s."
+msgstr "Лицето е родено на %(modified_date)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:145
+#, python-format
+msgid "%(unknown_gender_name)s was born on %(birth_date)s."
+msgstr "%(unknown_gender_name)s бил/а роден/а на %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:146
+#, python-format
+msgid "%(male_name)s was born on %(birth_date)s."
+msgstr "%(male_name)s е роден на %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:147
+#, python-format
+msgid "%(female_name)s was born on %(birth_date)s."
+msgstr "%(female_name)s е родена на %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:150
+#, python-format
+msgid "This person was born on %(birth_date)s."
+msgstr "Това лице е родено на %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:151
+#, python-format
+msgid "He was born on %(birth_date)s."
+msgstr "Той е роден на %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:152
+#, python-format
+msgid "She was born on %(birth_date)s."
+msgstr "Тя е родена на %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:154
+#: ../gramps/plugins/webreport/calendar.py:1421
+#: ../gramps/plugins/webreport/webcal.py:2312
+#, python-format
+msgid "Born %(birth_date)s."
+msgstr "Роден %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:159
+#, python-format
+msgid "%(unknown_gender_name)s was born %(modified_date)s."
+msgstr "%(unknown_gender_name)s бил/а роден/а на %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:160
+#, python-format
+msgid "%(male_name)s was born %(modified_date)s."
+msgstr "%(male_name)s е роден на %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:161
+#, python-format
+msgid "%(female_name)s was born %(modified_date)s."
+msgstr "%(female_name)s е родена на %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:164
+#, python-format
+msgid "This person was born %(modified_date)s."
+msgstr "Това лице е родено на %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:165
+#, python-format
+msgid "He was born %(modified_date)s."
+msgstr "Той е роден на %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:166
+#, python-format
+msgid "She was born %(modified_date)s."
+msgstr "Тя е родена на %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:168
+#, python-format
+msgid "Born %(modified_date)s."
+msgstr "Роден %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:174
+#, python-format
+msgid "%(unknown_gender_name)s was born in %(month_year)s in %(birth_place)s."
+msgstr ""
+"%(unknown_gender_name)s е роден/а през %(month_year)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:176
+#, python-format
+msgid "%(male_name)s was born in %(month_year)s in %(birth_place)s."
+msgstr "%(male_name)s е роден през %(month_year)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:178
+#, python-format
+msgid "%(female_name)s was born in %(month_year)s in %(birth_place)s."
+msgstr "%(female_name)s е родена през %(month_year)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:182
+#, python-format
+msgid "This person was born in %(month_year)s in %(birth_place)s."
+msgstr "Лицето е родено през %(month_year)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:183
+#, python-format
+msgid "He was born in %(month_year)s in %(birth_place)s."
+msgstr "Той е роден през %(month_year)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:184
+#, python-format
+msgid "She was born in %(month_year)s in %(birth_place)s."
+msgstr "Тя е родена през %(month_year)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:186
+#, python-format
+msgid "Born %(month_year)s in %(birth_place)s."
+msgstr "Лицето е родено на %(month_year)s в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:191
+#, python-format
+msgid "%(unknown_gender_name)s was born in %(month_year)s."
+msgstr "%(unknown_gender_name)s е роден/а през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:192
+#, python-format
+msgid "%(male_name)s was born in %(month_year)s."
+msgstr "%(male_name)s е роден през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:193
+#, python-format
+msgid "%(female_name)s was born in %(month_year)s."
+msgstr "%(female_name)s е родена през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:196
+#, python-format
+msgid "This person was born in %(month_year)s."
+msgstr "Лицето е родено през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:197
+#, python-format
+msgid "He was born in %(month_year)s."
+msgstr "Той е роден през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:198
+#, python-format
+msgid "She was born in %(month_year)s."
+msgstr "Тя е родена през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:200
+#, python-format
+msgid "Born %(month_year)s."
+msgstr "Лицето е родено %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:205
+#, python-format
+msgid "%(unknown_gender_name)s was born in %(birth_place)s."
+msgstr "%(unknown_gender_name)s е роден/а в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:206
+#, python-format
+msgid "%(male_name)s was born in %(birth_place)s."
+msgstr "%(male_name)s е роден в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:207
+#, python-format
+msgid "%(female_name)s was born in %(birth_place)s."
+msgstr "%(female_name)s е родена в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:210
+#, python-format
+msgid "This person was born in %(birth_place)s."
+msgstr "Лицето е родено в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:211
+#, python-format
+msgid "He was born in %(birth_place)s."
+msgstr "Той е роден в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:212
+#, python-format
+msgid "She was born in %(birth_place)s."
+msgstr "Тя е родена в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:214
+#, python-format
+msgid "Born in %(birth_place)s."
+msgstr "Лицето е родено в %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:225
+#, python-format
+msgid "%(unknown_gender_name)s died on %(death_date)s in %(death_place)s."
+msgstr "%(unknown_gender_name)s почива на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:227
+#, fuzzy, python-format
+msgid ""
+"%(unknown_gender_name)s died on %(death_date)s in %(death_place)s at the age "
+"of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s почива на %(death_date)s в %(death_place)s на "
+"възраст %(age)d ден/дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:231
+#, python-format
+msgid "%(male_name)s died on %(death_date)s in %(death_place)s."
+msgstr "%(male_name)s Умира на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:233
+#, fuzzy, python-format
+msgid ""
+"%(male_name)s died on %(death_date)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(male_name)s почива на %(death_date)s в %(death_place)s на възраст от "
+"%(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:237
+#, python-format
+msgid "%(female_name)s died on %(death_date)s in %(death_place)s."
+msgstr "%(female_name)s почива на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:239
+#, fuzzy, python-format
+msgid ""
+"%(female_name)s died on %(death_date)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(female_name)s почива на %(death_date)s в %(death_place)s на възраст от "
+"%(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:245
+#, python-format
+msgid "This person died on %(death_date)s in %(death_place)s."
+msgstr "Лицето почива на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:247
+#, fuzzy, python-format
+msgid ""
+"This person died on %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Лицето почива на %(death_date)s в %(death_place)s на възраст %(age)d дена."
+
+#: ../gramps/plugins/lib/libnarrate.py:251
+#, python-format
+msgid "He died on %(death_date)s in %(death_place)s."
+msgstr "Той почива на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:252
+#, fuzzy, python-format
+msgid "He died on %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Той почива на %(death_date)s в %(death_place)s на възраст %(age)d ден/а."
+
+#: ../gramps/plugins/lib/libnarrate.py:255
+#, python-format
+msgid "She died on %(death_date)s in %(death_place)s."
+msgstr "Тя почива на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:256
+#, fuzzy, python-format
+msgid "She died on %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Тя почива на %(death_date)s в %(death_place)s на възраст %(age)d ден/дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:260
+#: ../gramps/plugins/lib/libnarrate.py:303
+#, python-format
+msgid "Died %(death_date)s in %(death_place)s."
+msgstr "Починал/а на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:261
+#: ../gramps/plugins/lib/libnarrate.py:304
+#, fuzzy, python-format
+msgid "Died %(death_date)s in %(death_place)s (%(age)s)."
+msgstr "Починал/а на %(death_date)s в %(death_place)s (възраст %(age)d дни)."
+
+#: ../gramps/plugins/lib/libnarrate.py:268
+#, python-format
+msgid "%(unknown_gender_name)s died %(death_date)s in %(death_place)s."
+msgstr "%(unknown_gender_name)s почива на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:270
+#, fuzzy, python-format
+msgid ""
+"%(unknown_gender_name)s died %(death_date)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(unknown_gender_name)s почива на %(death_date)s в %(death_place)s на "
+"възраст %(age)d ден/дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:274
+#, python-format
+msgid "%(male_name)s died %(death_date)s in %(death_place)s."
+msgstr "%(male_name)s почива на на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:276
+#, fuzzy, python-format
+msgid ""
+"%(male_name)s died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"%(male_name)s почива на %(death_date)s в %(death_place)s на възраст от "
+"%(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:280
+#, python-format
+msgid "%(female_name)s died %(death_date)s in %(death_place)s."
+msgstr "%(female_name)s почива на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:282
+#, fuzzy, python-format
+msgid ""
+"%(female_name)s died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"%(female_name)s почива на %(death_date)s в %(death_place)s на възраст от "
+"%(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:288
+#, python-format
+msgid "This person died %(death_date)s in %(death_place)s."
+msgstr "Лицето почива на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:290
+#, fuzzy, python-format
+msgid ""
+"This person died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Лицето почива на %(death_date)s в %(death_place)s на възраст %(age)d дена."
+
+#: ../gramps/plugins/lib/libnarrate.py:294
+#, python-format
+msgid "He died %(death_date)s in %(death_place)s."
+msgstr "Той почива на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:295
+#, fuzzy, python-format
+msgid "He died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr "Той почива на %(death_date)s в %(death_place)s на възраст %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:298
+#, python-format
+msgid "She died %(death_date)s in %(death_place)s."
+msgstr "Тя почива на %(death_date)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:299
+#, fuzzy, python-format
+msgid "She died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr "Тя почива на %(death_date)s в %(death_place)s на възраст %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:311
+#, python-format
+msgid "%(unknown_gender_name)s died on %(death_date)s."
+msgstr "%(unknown_gender_name)s почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:312
+#, fuzzy, python-format
+msgid "%(unknown_gender_name)s died on %(death_date)s at the age of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s почива на %(death_date)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:315
+#, python-format
+msgid "%(male_name)s died on %(death_date)s."
+msgstr "%(male_name)s почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:316
+#, fuzzy, python-format
+msgid "%(male_name)s died on %(death_date)s at the age of %(age)s."
+msgstr "%(male_name)s почива на %(death_date)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:319
+#, python-format
+msgid "%(female_name)s died on %(death_date)s."
+msgstr "%(female_name)s почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:320
+#, fuzzy, python-format
+msgid "%(female_name)s died on %(death_date)s at the age of %(age)s."
+msgstr "%(female_name)s died on %(death_date)s at the age of %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:325
+#, python-format
+msgid "This person died on %(death_date)s."
+msgstr "Лицето почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:326
+#, fuzzy, python-format
+msgid "This person died on %(death_date)s at the age of %(age)s."
+msgstr "Лицето почива на %(death_date)s на възраст %(age)d дена."
+
+#: ../gramps/plugins/lib/libnarrate.py:329
+#, python-format
+msgid "He died on %(death_date)s."
+msgstr "Той почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:330
+#, fuzzy, python-format
+msgid "He died on %(death_date)s at the age of %(age)s."
+msgstr "Той почива на %(death_date)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:333
+#, python-format
+msgid "She died on %(death_date)s."
+msgstr "Тя почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:334
+#, fuzzy, python-format
+msgid "She died on %(death_date)s at the age of %(age)s."
+msgstr "Тя почива на %(death_date)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:338
+#: ../gramps/plugins/lib/libnarrate.py:373
+#: ../gramps/plugins/webreport/calendar.py:1408
+#: ../gramps/plugins/webreport/webcal.py:2299
+#, python-format
+msgid "Died %(death_date)s."
+msgstr "Починал/а на: %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:339
+#: ../gramps/plugins/lib/libnarrate.py:374
+#, fuzzy, python-format
+msgid "Died %(death_date)s (%(age)s)."
+msgstr "Починал/а на %(death_date)s (възраст %(age)d days)."
+
+#: ../gramps/plugins/lib/libnarrate.py:346
+#, python-format
+msgid "%(unknown_gender_name)s died %(death_date)s."
+msgstr "%(unknown_gender_name)s почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:347
+#, fuzzy, python-format
+msgid "%(unknown_gender_name)s died %(death_date)s at the age of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s почива на %(death_date)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:350
+#, python-format
+msgid "%(male_name)s died %(death_date)s."
+msgstr "%(male_name)s почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:351
+#, fuzzy, python-format
+msgid "%(male_name)s died %(death_date)s at the age of %(age)s."
+msgstr "%(male_name)s почива на %(death_date)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:354
+#, python-format
+msgid "%(female_name)s died %(death_date)s."
+msgstr "%(female_name)s почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:355
+#, fuzzy, python-format
+msgid "%(female_name)s died %(death_date)s at the age of %(age)s."
+msgstr "%(female_name)s почива на %(death_date)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:360
+#, python-format
+msgid "This person died %(death_date)s."
+msgstr "Лицето почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:361
+#, fuzzy, python-format
+msgid "This person died %(death_date)s at the age of %(age)s."
+msgstr "Лицето почива на %(death_date)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:364
+#, python-format
+msgid "He died %(death_date)s."
+msgstr "Той почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:365
+#, fuzzy, python-format
+msgid "He died %(death_date)s at the age of %(age)s."
+msgstr "Той почива на %(death_date)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:368
+#, python-format
+msgid "She died %(death_date)s."
+msgstr "Тя почива на %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:369
+#, fuzzy, python-format
+msgid "She died %(death_date)s at the age of %(age)s."
+msgstr "Тя почива на %(death_date)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:381
+#, python-format
+msgid "%(unknown_gender_name)s died in %(month_year)s in %(death_place)s."
+msgstr "%(unknown_gender_name)s почива през %(month_year)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:383
+#, fuzzy, python-format
+msgid ""
+"%(unknown_gender_name)s died in %(month_year)s in %(death_place)s at the age "
+"of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s почива през %(month_year)s в %(death_place)s на "
+"възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:387
+#, python-format
+msgid "%(male_name)s died in %(month_year)s in %(death_place)s."
+msgstr "%(male_name)s почива през %(month_year)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:389
+#, fuzzy, python-format
+msgid ""
+"%(male_name)s died in %(month_year)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(male_name)s почива през %(month_year)s в %(death_place)s на възраст от "
+"%(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:393
+#, python-format
+msgid "%(female_name)s died in %(month_year)s in %(death_place)s."
+msgstr "%(female_name)s почива през %(month_year)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:395
+#, fuzzy, python-format
+msgid ""
+"%(female_name)s died in %(month_year)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(female_name)s почива през %(month_year)s в %(death_place)s на възраст от "
+"%(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:401
+#, python-format
+msgid "This person died in %(month_year)s in %(death_place)s."
+msgstr "Лицето почива през %(month_year)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:403
+#, fuzzy, python-format
+msgid ""
+"This person died in %(month_year)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Лицето почива през %(month_year)s в %(death_place)s на възраст от %(age)d "
+"дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:407
+#, python-format
+msgid "He died in %(month_year)s in %(death_place)s."
+msgstr "Той почива през %(month_year)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:408
+#, fuzzy, python-format
+msgid "He died in %(month_year)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Той почива през %(month_year)s в %(death_place)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:411
+#, python-format
+msgid "She died in %(month_year)s in %(death_place)s."
+msgstr "Тя почива през %(month_year)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:412
+#, fuzzy, python-format
+msgid "She died in %(month_year)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Тя почива през %(month_year)s в %(death_place)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:416
+#, python-format
+msgid "Died %(month_year)s in %(death_place)s."
+msgstr "Починал/а през %(month_year)s в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:417
+#, fuzzy, python-format
+msgid "Died %(month_year)s in %(death_place)s (%(age)s)."
+msgstr "Починал/а през %(month_year)s в %(death_place)s (възраст %(age)d дни)."
+
+#: ../gramps/plugins/lib/libnarrate.py:424
+#, python-format
+msgid "%(unknown_gender_name)s died in %(month_year)s."
+msgstr "%(unknown_gender_name)s почива през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:425
+#, fuzzy, python-format
+msgid "%(unknown_gender_name)s died in %(month_year)s at the age of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s почива през %(month_year)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:428
+#, python-format
+msgid "%(male_name)s died in %(month_year)s."
+msgstr "%(male_name)s почива през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:429
+#, fuzzy, python-format
+msgid "%(male_name)s died in %(month_year)s at the age of %(age)s."
+msgstr "%(male_name)s почива през %(month_year)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:432
+#, python-format
+msgid "%(female_name)s died in %(month_year)s."
+msgstr "%(female_name)s почива през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:433
+#, fuzzy, python-format
+msgid "%(female_name)s died in %(month_year)s at the age of %(age)s."
+msgstr "%(female_name)s почива през %(month_year)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:438
+#, python-format
+msgid "This person died in %(month_year)s."
+msgstr "Лицето почива през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:439
+#, fuzzy, python-format
+msgid "This person died in %(month_year)s at the age of %(age)s."
+msgstr "Лицето почива през %(month_year)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:442
+#, python-format
+msgid "He died in %(month_year)s."
+msgstr "Той почива през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:443
+#, fuzzy, python-format
+msgid "He died in %(month_year)s at the age of %(age)s."
+msgstr "Той почива през %(month_year)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:446
+#, python-format
+msgid "She died in %(month_year)s."
+msgstr "Тя почива през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:447
+#, fuzzy, python-format
+msgid "She died in %(month_year)s at the age of %(age)s."
+msgstr "Тя почива през %(month_year)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:451
+#, python-format
+msgid "Died %(month_year)s."
+msgstr "Лицето почива през %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:452
+#, fuzzy, python-format
+msgid "Died %(month_year)s (%(age)s)."
+msgstr "Лицето почива през %(month_year)s (възраст %(age)d дни)."
+
+#: ../gramps/plugins/lib/libnarrate.py:459
+#, python-format
+msgid "%(unknown_gender_name)s died in %(death_place)s."
+msgstr "%(unknown_gender_name)s почива в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:460
+#, fuzzy, python-format
+msgid "%(unknown_gender_name)s died in %(death_place)s at the age of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s почива в %(death_place)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:463
+#, python-format
+msgid "%(male_name)s died in %(death_place)s."
+msgstr "%(male_name)s почива в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:464
+#, fuzzy, python-format
+msgid "%(male_name)s died in %(death_place)s at the age of %(age)s."
+msgstr "%(male_name)s почива в %(death_place)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:467
+#, python-format
+msgid "%(female_name)s died in %(death_place)s."
+msgstr "%(female_name)s почива в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:468
+#, fuzzy, python-format
+msgid "%(female_name)s died in %(death_place)s at the age of %(age)s."
+msgstr "%(female_name)s почива в %(death_place)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:473
+#, python-format
+msgid "This person died in %(death_place)s."
+msgstr "Лицето почива в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:474
+#, fuzzy, python-format
+msgid "This person died in %(death_place)s at the age of %(age)s."
+msgstr "Лицето почива в %(death_place)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:477
+#, python-format
+msgid "He died in %(death_place)s."
+msgstr "Той почива в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:478
+#, fuzzy, python-format
+msgid "He died in %(death_place)s at the age of %(age)s."
+msgstr "Той почива в %(death_place)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:481
+#, python-format
+msgid "She died in %(death_place)s."
+msgstr "Тя почива в %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:482
+#, fuzzy, python-format
+msgid "She died in %(death_place)s at the age of %(age)s."
+msgstr "Тя почива в %(death_place)s на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:486
+#, python-format
+msgid "Died in %(death_place)s."
+msgstr "Починал в: %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:487
+#, fuzzy, python-format
+msgid "Died in %(death_place)s (%(age)s)."
+msgstr "Лицето почива в %(death_place)s (възраст %(age)d дни)."
+
+#: ../gramps/plugins/lib/libnarrate.py:495
+#, fuzzy, python-format
+msgid "%(unknown_gender_name)s died at the age of %(age)s."
+msgstr "%(unknown_gender_name)s почива на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:499
+#, fuzzy, python-format
+msgid "%(male_name)s died at the age of %(age)s."
+msgstr "%(male_name)s почива на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:503
+#, fuzzy, python-format
+msgid "%(female_name)s died at the age of %(age)s."
+msgstr "%(female_name)s почива на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:509
+#, fuzzy, python-format
+msgid "This person died at the age of %(age)s."
+msgstr "Лицето почива на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:513
+#, fuzzy, python-format
+msgid "He died at the age of %(age)s."
+msgstr "Той почива на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:517
+#, fuzzy, python-format
+msgid "She died at the age of %(age)s."
+msgstr "Тя почива на възраст от %(age)d дни."
+
+#: ../gramps/plugins/lib/libnarrate.py:522
+#, fuzzy, python-format
+msgid "Died (%(age)s)."
+msgstr "Починало лице (възраст %(age)d дни)."
+
+#: ../gramps/plugins/lib/libnarrate.py:534
+#, python-format
+msgid ""
+"%(male_name)s was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s e погребан на %(burial_date)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:536
+#, python-format
+msgid "He was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Той e погребан на %(burial_date)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:540
+#, python-format
+msgid ""
+"%(female_name)s was buried on %(burial_date)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s e погребана %(burial_date)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:542
+#, python-format
+msgid "She was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Тя e погребана на %(burial_date)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:546
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was buried on %(burial_date)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s e погребан на %(burial_date)s в "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:548
+#, python-format
+msgid ""
+"This person was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"Това лице e погребано на %(burial_date)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:550
+#, python-format
+msgid "Buried %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Погребан на %(burial_date)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:555
+#, python-format
+msgid "%(male_name)s was buried on %(burial_date)s%(endnotes)s."
+msgstr "%(male_name)s e погребан на %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:556
+#, python-format
+msgid "He was buried on %(burial_date)s%(endnotes)s."
+msgstr "Той e погребан на %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:559
+#, python-format
+msgid "%(female_name)s was buried on %(burial_date)s%(endnotes)s."
+msgstr "%(female_name)s e погребана %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:560
+#, python-format
+msgid "She was buried on %(burial_date)s%(endnotes)s."
+msgstr "Тя e погребана на %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:563
+#, python-format
+msgid "%(unknown_gender_name)s was buried on %(burial_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s e погребан на %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:564
+#, python-format
+msgid "This person was buried on %(burial_date)s%(endnotes)s."
+msgstr "Това лице e погребано наn %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:566
+#, python-format
+msgid "Buried %(burial_date)s%(endnotes)s."
+msgstr "Погребано на %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:572
+#, python-format
+msgid ""
+"%(male_name)s was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s е погребан през %(month_year)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:574
+#, python-format
+msgid "He was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr "Той e погребан през %(month_year)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:578
+#, python-format
+msgid ""
+"%(female_name)s was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s e погребана през %(month_year)s в "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:580
+#, python-format
+msgid "She was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr "Тя e погребана през %(month_year)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:584
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was buried in %(month_year)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s e погребан през %(month_year)s в "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:586
+#, python-format
+msgid ""
+"This person was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"Това лице e погребано през %(month_year)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:588
+#, python-format
+msgid "Buried %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr "Погребан през %(month_year)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:593
+#, python-format
+msgid "%(male_name)s was buried in %(month_year)s%(endnotes)s."
+msgstr "%(male_name)s e погребан през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:594
+#, python-format
+msgid "He was buried in %(month_year)s%(endnotes)s."
+msgstr "Той e погребан през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:597
+#, python-format
+msgid "%(female_name)s was buried in %(month_year)s%(endnotes)s."
+msgstr "%(female_name)s e погребана през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:598
+#, python-format
+msgid "She was buried in %(month_year)s%(endnotes)s."
+msgstr "Тя e погребана през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:601
+#, python-format
+msgid "%(unknown_gender_name)s was buried in %(month_year)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s e погребан през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:602
+#, python-format
+msgid "This person was buried in %(month_year)s%(endnotes)s."
+msgstr "Лицето e погребано през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:604
+#, python-format
+msgid "Buried %(month_year)s%(endnotes)s."
+msgstr "Погребан през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:610
+#, python-format
+msgid ""
+"%(male_name)s was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s e погребан на %(modified_date)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:612
+#, python-format
+msgid "He was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Той e погребан на %(modified_date)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:616
+#, python-format
+msgid ""
+"%(female_name)s was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s e погребана на %(modified_date)s в "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:618
+#, python-format
+msgid "She was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Тя e погребана на %(modified_date)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:622
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was buried %(modified_date)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s e погребан %(modified_date)s в "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:624
+#, python-format
+msgid ""
+"This person was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"Лицето e погребано на %(modified_date)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:626
+#, python-format
+msgid "Buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Погребан на %(modified_date)s в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:631
+#, python-format
+msgid "%(male_name)s was buried %(modified_date)s%(endnotes)s."
+msgstr "%(male_name)s e погребан на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:632
+#, python-format
+msgid "He was buried %(modified_date)s%(endnotes)s."
+msgstr "Той e погребан на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:635
+#, python-format
+msgid "%(female_name)s was buried %(modified_date)s%(endnotes)s."
+msgstr "%(female_name)s e погребана на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:636
+#, python-format
+msgid "She was buried %(modified_date)s%(endnotes)s."
+msgstr "Тя e погребана на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:639
+#, python-format
+msgid "%(unknown_gender_name)s was buried %(modified_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s e погребан на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:640
+#, python-format
+msgid "This person was buried %(modified_date)s%(endnotes)s."
+msgstr "Това лице e погребано на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:642
+#, python-format
+msgid "Buried %(modified_date)s%(endnotes)s."
+msgstr "Погребан на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:647
+#, python-format
+msgid "%(male_name)s was buried in %(burial_place)s%(endnotes)s."
+msgstr "%(male_name)s e погребан в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:648
+#, python-format
+msgid "He was buried in %(burial_place)s%(endnotes)s."
+msgstr "Той e погребан в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:651
+#, python-format
+msgid "%(female_name)s was buried in %(burial_place)s%(endnotes)s."
+msgstr "%(female_name)s e погребана в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:652
+#, python-format
+msgid "She was buried in %(burial_place)s%(endnotes)s."
+msgstr "e погребана в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:655
+#, python-format
+msgid "%(unknown_gender_name)s was buried in %(burial_place)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s e погребан в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:656
+#, python-format
+msgid "This person was buried in %(burial_place)s%(endnotes)s."
+msgstr "Лицето e погребано в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:658
+#, python-format
+msgid "Buried in %(burial_place)s%(endnotes)s."
+msgstr "Погребан в %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:663
+#, python-format
+msgid "%(male_name)s was buried%(endnotes)s."
+msgstr "%(male_name)s e погребан%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:664
+#, python-format
+msgid "He was buried%(endnotes)s."
+msgstr "Той e погребан%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:667
+#, python-format
+msgid "%(female_name)s was buried%(endnotes)s."
+msgstr "%(female_name)s e погребана%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:668
+#, python-format
+msgid "She was buried%(endnotes)s."
+msgstr "Тя e погребана%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:671
+#, python-format
+msgid "%(unknown_gender_name)s was buried%(endnotes)s."
+msgstr "%(unknown_gender_name)s e погребан%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:672
+#, python-format
+msgid "This person was buried%(endnotes)s."
+msgstr "Това лице e погребано%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:674
+#, python-format
+msgid "Buried%(endnotes)s."
+msgstr "Погребан%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:684
+#, fuzzy, python-format
+msgid ""
+"%(male_name)s was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s приема вярата на %(baptism_date)s в "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:686
+#, fuzzy, python-format
+msgid "He was baptized on %(baptism_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Той приема вярата на %(baptism_date)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:690
+#, fuzzy, python-format
+msgid ""
+"%(female_name)s was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s приема вярата на %(baptism_date)s в "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:692
+#, fuzzy, python-format
+msgid "She was baptized on %(baptism_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Тя приема вярата на %(baptism_date)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:696
+#, fuzzy, python-format
+msgid ""
+"%(unknown_gender_name)s was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s приема вярата на %(baptism_date)s в "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:699
+#, fuzzy, python-format
+msgid ""
+"This person was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"Лицето приема вярата на %(baptism_date)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:702
+#, fuzzy, python-format
+msgid "Baptized %(baptism_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Приема вярата на %(baptism_date)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:707
+#, fuzzy, python-format
+msgid "%(male_name)s was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "%(male_name)s приема вярата на %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:708
+#, fuzzy, python-format
+msgid "He was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "Той приема вярата на %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:711
+#, fuzzy, python-format
+msgid "%(female_name)s was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "%(female_name)s приема вярата на %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:712
+#, fuzzy, python-format
+msgid "She was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "Тя приема вярата на %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:715
+#, fuzzy, python-format
+msgid "%(unknown_gender_name)s was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s приема вярата на %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:716
+#, fuzzy, python-format
+msgid "This person was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "Това лице приема вярата на %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:718
+#, fuzzy, python-format
+msgid "Baptized %(baptism_date)s%(endnotes)s."
+msgstr "Приема вярата на %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:724
+#, fuzzy, python-format
+msgid ""
+"%(male_name)s was baptized in %(month_year)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s приема вярата през %(month_year)s в "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:726
+#, fuzzy, python-format
+msgid "He was baptized in %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr "Той приема вярата през %(month_year)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:730
+#, fuzzy, python-format
+msgid ""
+"%(female_name)s was baptized in %(month_year)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s приема вярата през %(month_year)s в "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:732
+#, fuzzy, python-format
+msgid "She was baptized in %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr "Тя приема вярата през %(month_year)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:736
+#, fuzzy, python-format
+msgid ""
+"%(unknown_gender_name)s was baptized in %(month_year)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s приема вярата на %(month_year)s в "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:739
+#, fuzzy, python-format
+msgid ""
+"This person was baptized in %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr ""
+"Лицето приема вярата на %(month_year)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:742
+#, fuzzy, python-format
+msgid "Baptized %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr "Приема вярата на %(month_year)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:747
+#, fuzzy, python-format
+msgid "%(male_name)s was baptized in %(month_year)s%(endnotes)s."
+msgstr "%(male_name)s приема вярата през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:748
+#, fuzzy, python-format
+msgid "He was baptized in %(month_year)s%(endnotes)s."
+msgstr "Той приема вярата през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:751
+#, fuzzy, python-format
+msgid "%(female_name)s was baptized in %(month_year)s%(endnotes)s."
+msgstr "%(female_name)s приема вярата през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:752
+#, fuzzy, python-format
+msgid "She was baptized in %(month_year)s%(endnotes)s."
+msgstr "Тя приема вярата през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:755
+#, fuzzy, python-format
+msgid "%(unknown_gender_name)s was baptized in %(month_year)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s приема вярата през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:756
+#, fuzzy, python-format
+msgid "This person was baptized in %(month_year)s%(endnotes)s."
+msgstr "Лицето приема вярата през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:758
+#, fuzzy, python-format
+msgid "Baptized %(month_year)s%(endnotes)s."
+msgstr "Приема вярата през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:764
+#, fuzzy, python-format
+msgid ""
+"%(male_name)s was baptized %(modified_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s приема вярата на %(modified_date)s в "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:766
+#, fuzzy, python-format
+msgid "He was baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr ""
+"Той приема вярата на %(modified_date)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:770
+#, fuzzy, python-format
+msgid ""
+"%(female_name)s was baptized %(modified_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s приема вярата на %(modified_date)s в "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:772
+#, fuzzy, python-format
+msgid "She was baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Тя приема вярата на %(modified_date)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:776
+#, fuzzy, python-format
+msgid ""
+"%(unknown_gender_name)s was baptized %(modified_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s приема вярата на %(modified_date)s в "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:779
+#, fuzzy, python-format
+msgid ""
+"This person was baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr ""
+"Лицето приема вярата на %(modified_date)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:782
+#, fuzzy, python-format
+msgid "Baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Приема вярата на %(modified_date)s в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:787
+#, fuzzy, python-format
+msgid "%(male_name)s was baptized %(modified_date)s%(endnotes)s."
+msgstr "%(male_name)s приема вярата на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:788
+#, fuzzy, python-format
+msgid "He was baptized %(modified_date)s%(endnotes)s."
+msgstr "Той приема вярата на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:791
+#, fuzzy, python-format
+msgid "%(female_name)s was baptized %(modified_date)s%(endnotes)s."
+msgstr "%(female_name)s приема вярата на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:792
+#, fuzzy, python-format
+msgid "She was baptized %(modified_date)s%(endnotes)s."
+msgstr "Тя приема вярата на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:795
+#, fuzzy, python-format
+msgid "%(unknown_gender_name)s was baptized %(modified_date)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s приема вярата на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:796
+#, fuzzy, python-format
+msgid "This person was baptized %(modified_date)s%(endnotes)s."
+msgstr "Лицето приема вярата на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:798
+#, fuzzy, python-format
+msgid "Baptized %(modified_date)s%(endnotes)s."
+msgstr "Приема вярата на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:803
+#, fuzzy, python-format
+msgid "%(male_name)s was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "%(male_name)s приема вярата в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:804
+#, fuzzy, python-format
+msgid "He was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Той приема вярата в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:807
+#, fuzzy, python-format
+msgid "%(female_name)s was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "%(female_name)s приема вярата в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:808
+#, fuzzy, python-format
+msgid "She was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Тя приема вярата в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:811
+#, fuzzy, python-format
+msgid "%(unknown_gender_name)s was baptized in %(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s приема вярата на %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:812
+#, fuzzy, python-format
+msgid "This person was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Лицето приема вярата в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:814
+#, fuzzy, python-format
+msgid "Baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Приема вярата в %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:819
+#, fuzzy, python-format
+msgid "%(male_name)s was baptized%(endnotes)s."
+msgstr "%(male_name)s приема вярата%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:820
+#, fuzzy, python-format
+msgid "He was baptized%(endnotes)s."
+msgstr "Той приема вярата%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:823
+#, fuzzy, python-format
+msgid "%(female_name)s was baptized%(endnotes)s."
+msgstr "%(female_name)s приема вярата%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:824
+#, fuzzy, python-format
+msgid "She was baptized%(endnotes)s."
+msgstr "Тя приема вярата%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:827
+#, fuzzy, python-format
+msgid "%(unknown_gender_name)s was baptized%(endnotes)s."
+msgstr "%(unknown_gender_name)s приема вярата%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:828
+#, fuzzy, python-format
+msgid "This person was baptized%(endnotes)s."
+msgstr "Това лице приема вярата%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:830
+#, fuzzy, python-format
+msgid "Baptized%(endnotes)s."
+msgstr "Лицето приема вярата%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:841
+#, python-format
+msgid ""
+"%(male_name)s was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s е кръстен на %(christening_date)s в "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:844
+#, python-format
+msgid ""
+"He was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Той беше кръстен на %(christening_date)s в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:849
+#, python-format
+msgid ""
+"%(female_name)s was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s е кръстена на %(christening_date)s в "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:852
+#, python-format
+msgid ""
+"She was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Тя беше кръстена на %(christening_date)s в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:857
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s беше покръстен на %(christening_date)s в "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:860
+#, python-format
+msgid ""
+"This person was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Това лице беше кръстено на %(christening_date)s в "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:864
+#, python-format
+msgid "Christened %(christening_date)s in %(christening_place)s%(endnotes)s."
+msgstr "Кръстен на %(christening_date)s в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:870
+#, python-format
+msgid "%(male_name)s was christened on %(christening_date)s%(endnotes)s."
+msgstr "%(male_name)s e кръстен на %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:871
+#, python-format
+msgid "He was christened on %(christening_date)s%(endnotes)s."
+msgstr "Той e кръстен на %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:874
+#, python-format
+msgid "%(female_name)s was christened on %(christening_date)s%(endnotes)s."
+msgstr "%(female_name)s e кръстена %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:875
+#, python-format
+msgid "She was christened on %(christening_date)s%(endnotes)s."
+msgstr "Тя e кръстена на %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:879
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened on %(christening_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s e кръстен на %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:881
+#, python-format
+msgid "This person was christened on %(christening_date)s%(endnotes)s."
+msgstr "Това лице e кръстено на %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:883
+#, python-format
+msgid "Christened %(christening_date)s%(endnotes)s."
+msgstr "Кръстено на %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:889
+#, python-format
+msgid ""
+"%(male_name)s was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s е кръстен през %(month_year)s в "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:891
+#, python-format
+msgid ""
+"He was christened in %(month_year)s in %(christening_place)s%(endnotes)s."
+msgstr "Той e кръстен през %(month_year)s в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:895
+#, python-format
+msgid ""
+"%(female_name)s was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s e кръстена през %(month_year)s в "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:897
+#, python-format
+msgid ""
+"She was christened in %(month_year)s in %(christening_place)s%(endnotes)s."
+msgstr "Тя e кръстена през %(month_year)s в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:901
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s e кръстен през %(month_year)s в "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:904
+#, python-format
+msgid ""
+"This person was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Това лице e кръстено през %(month_year)s в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:907
+#, python-format
+msgid "Christened %(month_year)s in %(christening_place)s%(endnotes)s."
+msgstr "Кръстен през %(month_year)s в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:912
+#, python-format
+msgid "%(male_name)s was christened in %(month_year)s%(endnotes)s."
+msgstr "%(male_name)s e кръстен през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:913
+#, python-format
+msgid "He was christened in %(month_year)s%(endnotes)s."
+msgstr "Той e кръстен през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:916
+#, python-format
+msgid "%(female_name)s was christened in %(month_year)s%(endnotes)s."
+msgstr "%(female_name)s e кръстена през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:917
+#, python-format
+msgid "She was christened in %(month_year)s%(endnotes)s."
+msgstr "Тя e кръстена през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:920
+#, python-format
+msgid "%(unknown_gender_name)s was christened in %(month_year)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s e кръстен през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:921
+#, python-format
+msgid "This person was christened in %(month_year)s%(endnotes)s."
+msgstr "Лицето e кръстено през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:923
+#, python-format
+msgid "Christened %(month_year)s%(endnotes)s."
+msgstr "Кръстен през %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:929
+#, python-format
+msgid ""
+"%(male_name)s was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s e кръстен на %(modified_date)s в "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:931
+#, python-format
+msgid ""
+"He was christened %(modified_date)s in %(christening_place)s%(endnotes)s."
+msgstr ""
+"Той e кръстен на %(modified_date)s в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:935
+#, python-format
+msgid ""
+"%(female_name)s was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s e кръстена на %(modified_date)s в "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:937
+#, python-format
+msgid ""
+"She was christened %(modified_date)s in %(christening_place)s%(endnotes)s."
+msgstr ""
+"Тя e кръстена на %(modified_date)s в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:941
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s e кръстен %(modified_date)s в "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:944
+#, python-format
+msgid ""
+"This person was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Лицето e кръстено на %(modified_date)s в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:947
+#, python-format
+msgid "Christened %(modified_date)s in %(christening_place)s%(endnotes)s."
+msgstr "Кръстен на %(modified_date)s в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:952
+#, python-format
+msgid "%(male_name)s was christened %(modified_date)s%(endnotes)s."
+msgstr "%(male_name)s e кръстен на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:953
+#, python-format
+msgid "He was christened %(modified_date)s%(endnotes)s."
+msgstr "Той e кръстен на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:956
+#, python-format
+msgid "%(female_name)s was christened %(modified_date)s%(endnotes)s."
+msgstr "%(female_name)s e кръстен на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:957
+#, python-format
+msgid "She was christened %(modified_date)s%(endnotes)s."
+msgstr "Тя e кръстена на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:960
+#, python-format
+msgid "%(unknown_gender_name)s was christened %(modified_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s е кръстен на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:961
+#, python-format
+msgid "This person was christened %(modified_date)s%(endnotes)s."
+msgstr "Лицето е кръстено на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:963
+#, python-format
+msgid "Christened %(modified_date)s%(endnotes)s."
+msgstr "Кръстен на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:968
+#, python-format
+msgid "%(male_name)s was christened in %(christening_place)s%(endnotes)s."
+msgstr "%(male_name)s e кръстен в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:969
+#, python-format
+msgid "He was christened in %(christening_place)s%(endnotes)s."
+msgstr "Той e кръстен в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:972
+#, python-format
+msgid "%(female_name)s was christened in %(christening_place)s%(endnotes)s."
+msgstr "%(female_name)s e кръстена в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:973
+#, python-format
+msgid "She was christened in %(christening_place)s%(endnotes)s."
+msgstr "Тя е кръстена в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:977
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened in %(christening_place)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s e кръстен в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:979
+#, python-format
+msgid "This person was christened in %(christening_place)s%(endnotes)s."
+msgstr "Лицето e кръстено в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:981
+#, python-format
+msgid "Christened in %(christening_place)s%(endnotes)s."
+msgstr "Кръстен в %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:986
+#, python-format
+msgid "%(male_name)s was christened%(endnotes)s."
+msgstr "%(male_name)s е кръстен%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:987
+#, python-format
+msgid "He was christened%(endnotes)s."
+msgstr "Той е кръстен%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:990
+#, python-format
+msgid "%(female_name)s was christened%(endnotes)s."
+msgstr "%(female_name)s e кръстена %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:991
+#, python-format
+msgid "She was christened%(endnotes)s."
+msgstr "Тя e кръстена%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:994
+#, python-format
+msgid "%(unknown_gender_name)s was christened%(endnotes)s."
+msgstr "%(unknown_gender_name)s е кръстен%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:995
+#, python-format
+msgid "This person was christened%(endnotes)s."
+msgstr "Това лице е кръстено%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:997
+#, python-format
+msgid "Christened%(endnotes)s."
+msgstr "Кръстен%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1008
+#, python-format
+msgid "%(male_name)s is the child of %(father)s and %(mother)s."
+msgstr "%(male_name)s е детето на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1009
+#, python-format
+msgid "%(male_name)s was the child of %(father)s and %(mother)s."
+msgstr "%(male_name)s беше детето на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1012
+#, python-format
+msgid "This person is the child of %(father)s and %(mother)s."
+msgstr "Лицето е дете на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1013
+#, python-format
+msgid "This person was the child of %(father)s and %(mother)s."
+msgstr "Лицето беше дете на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1015
+#, python-format
+msgid "Child of %(father)s and %(mother)s."
+msgstr "Дете на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1019
+#, python-format
+msgid "%(male_name)s is the son of %(father)s and %(mother)s."
+msgstr "%(male_name)s е син на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1020
+#, python-format
+msgid "%(male_name)s was the son of %(father)s and %(mother)s."
+msgstr "%(male_name)s е син на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1023
+#, python-format
+msgid "He is the son of %(father)s and %(mother)s."
+msgstr "Той е син на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1024
+#, python-format
+msgid "He was the son of %(father)s and %(mother)s."
+msgstr "Той е син на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1026
+#, python-format
+msgid "Son of %(father)s and %(mother)s."
+msgstr "Син на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1030
+#, python-format
+msgid "%(female_name)s is the daughter of %(father)s and %(mother)s."
+msgstr "%(female_name)s е дъщеря на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1031
+#, python-format
+msgid "%(female_name)s was the daughter of %(father)s and %(mother)s."
+msgstr "%(female_name)s е дъщеря на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1034
+#, python-format
+msgid "She is the daughter of %(father)s and %(mother)s."
+msgstr "Тя е дъщеря на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1035
+#, python-format
+msgid "She was the daughter of %(father)s and %(mother)s."
+msgstr "Тя е дъщеря на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1037
+#, python-format
+msgid "Daughter of %(father)s and %(mother)s."
+msgstr "Дъщеря на %(father)s и %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1044
+#, python-format
+msgid "%(male_name)s is the child of %(father)s."
+msgstr "%(male_name)s е дете на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1045
+#, python-format
+msgid "%(male_name)s was the child of %(father)s."
+msgstr "%(male_name)s е дете на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1048
+#, python-format
+msgid "This person is the child of %(father)s."
+msgstr "Това лице е дете на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1049
+#, python-format
+msgid "This person was the child of %(father)s."
+msgstr "Това лице е е дете на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1051
+#, python-format
+msgid "Child of %(father)s."
+msgstr "Дете на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1055
+#, python-format
+msgid "%(male_name)s is the son of %(father)s."
+msgstr "%(male_name)s е син на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1056
+#, python-format
+msgid "%(male_name)s was the son of %(father)s."
+msgstr "%(male_name)s е син на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1059
+#, python-format
+msgid "He is the son of %(father)s."
+msgstr "Той е син на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1060
+#, python-format
+msgid "He was the son of %(father)s."
+msgstr "Той е син на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1062
+#, python-format
+msgid "Son of %(father)s."
+msgstr "Син на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1066
+#, python-format
+msgid "%(female_name)s is the daughter of %(father)s."
+msgstr "%(female_name)s е дъщеря на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1067
+#, python-format
+msgid "%(female_name)s was the daughter of %(father)s."
+msgstr "%(female_name)s е дъщеря на%(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1070
+#, python-format
+msgid "She is the daughter of %(father)s."
+msgstr "Тя е дъщеря на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1071
+#, python-format
+msgid "She was the daughter of %(father)s."
+msgstr "Тя е дъщеря на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1073
+#, python-format
+msgid "Daughter of %(father)s."
+msgstr "Дъщеря на %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1080
+#, python-format
+msgid "%(male_name)s is the child of %(mother)s."
+msgstr "%(male_name)s е дете на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1081
+#, python-format
+msgid "%(male_name)s was the child of %(mother)s."
+msgstr "%(male_name)s бил дете на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1084
+#, python-format
+msgid "This person is the child of %(mother)s."
+msgstr "Лицето е дете на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1085
+#, python-format
+msgid "This person was the child of %(mother)s."
+msgstr "Лицето е дете на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1087
+#, python-format
+msgid "Child of %(mother)s."
+msgstr "Дете на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1091
+#, python-format
+msgid "%(male_name)s is the son of %(mother)s."
+msgstr "%(male_name)s е син на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1092
+#, python-format
+msgid "%(male_name)s was the son of %(mother)s."
+msgstr "%(male_name)s бил син на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1095
+#, python-format
+msgid "He is the son of %(mother)s."
+msgstr "Той е син на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1096
+#, python-format
+msgid "He was the son of %(mother)s."
+msgstr "Той бил син на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1098
+#, python-format
+msgid "Son of %(mother)s."
+msgstr "Син на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1102
+#, python-format
+msgid "%(female_name)s is the daughter of %(mother)s."
+msgstr "%(female_name)s е дъщеря на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1103
+#, python-format
+msgid "%(female_name)s was the daughter of %(mother)s."
+msgstr "%(female_name)s е дъщеря на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1106
+#, python-format
+msgid "She is the daughter of %(mother)s."
+msgstr "Тя е дъщеря на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1107
+#, python-format
+msgid "She was the daughter of %(mother)s."
+msgstr "Тя е дъщеря на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1109
+#, python-format
+msgid "Daughter of %(mother)s."
+msgstr "Дъщеря на %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1121
+#, python-format
+msgid ""
+"This person married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключи брак с %(spouse)s през %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1123
+#, python-format
+msgid ""
+"This person married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключи брак с %(spouse)s на %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1124
+#, python-format
+msgid ""
+"This person married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключи брак с %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1127
+#, python-format
+msgid "He married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr "Той се жени за %(spouse)s на %(partial_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1128
+#, python-format
+msgid "He married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Той се жени за %(spouse)s на %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1129
+#, python-format
+msgid "He married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr "Той се жени за %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1132
+#, python-format
+msgid "She married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Тя се омъжва за %(spouse)s на %(partial_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1133
+#, python-format
+msgid "She married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Тя се омъжва за %(spouse)s на %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1134
+#, python-format
+msgid "She married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr "Тя се омъжва за %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1137
+#, python-format
+msgid "Married %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключи брак с %(spouse)s на %(partial_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1138
+#, python-format
+msgid "Married %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключи брак с %(spouse)s на %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1139
+#, python-format
+msgid "Married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключи брак с %(spouse)s на %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1146
+#, python-format
+msgid ""
+"This person also married %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Същото лице сключи брак и с %(spouse)s през %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1149
+#, python-format
+msgid ""
+"This person also married %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Същото лице сключи брак и с %(spouse)s на %(full_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1152
+#, python-format
+msgid ""
+"This person also married %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Същото лице сключи брак и с %(spouse)s %(modified_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1156
+#, python-format
+msgid ""
+"He also married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Той се ожени и за %(spouse)s през %(partial_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1157
+#, python-format
+msgid "He also married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Той се ожени и за %(spouse)s на %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1158
+#, python-format
+msgid "He also married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Той се ожени и за %(spouse)s на %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1161
+#, python-format
+msgid ""
+"She also married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Тя се омъжи и за %(spouse)s през %(partial_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1162
+#, python-format
+msgid "She also married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Тя се омъжи и за %(spouse)s на %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1163
+#, python-format
+msgid "She also married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Тя се омъжи и за %(spouse)s на %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1166
+#, python-format
+msgid "Also married %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Същото лице сключи брак и с %(spouse)s на %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1167
+#, python-format
+msgid "Also married %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Същото лице сключи брак и с %(spouse)s на %(full_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1168
+#, python-format
+msgid "Also married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Същото лице сключи брак и с %(spouse)s на %(modified_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1174
+#, python-format
+msgid "This person married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Лицето сключи брак с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1175
+#, python-format
+msgid "This person married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Лицето сключи брак с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1176
+#, python-format
+msgid "This person married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Лицето сключи брак с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1179
+#, python-format
+msgid "He married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Той се ожени за %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1180
+#, python-format
+msgid "He married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Той се ожени за %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1181
+#, python-format
+msgid "He married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Той се ожени за %(spouse)s на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1184
+#, python-format
+msgid "She married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Тя се омъжи за %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1185
+#, python-format
+msgid "She married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Тя се омъжи за %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1186
+#, python-format
+msgid "She married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Тя се омъжи за %(spouse)s на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1189
+#, python-format
+msgid "Married %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Сключен брак с %(spouse)s на %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1190
+#, python-format
+msgid "Married %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Сключен брак с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1191
+#, python-format
+msgid "Married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Сключен брак с %(spouse)s на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1197
+#, python-format
+msgid "This person also married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr ""
+"Същото лице сключи брак и с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1198
+#, python-format
+msgid "This person also married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Същото лице сключи брак и с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1199
+#, python-format
+msgid "This person also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Същото лице сключи брак и с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1202
+#, python-format
+msgid "He also married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "той се ожени и за %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1203
+#, python-format
+msgid "He also married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Той се ожени и за %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1204
+#, python-format
+msgid "He also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Той се ожени и за %(spouse)s на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1207
+#, python-format
+msgid "She also married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Тя се омъжи и за %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1208
+#, python-format
+msgid "She also married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Тя се омъжи и за %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1209
+#, python-format
+msgid "She also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Тя се омъжи и за %(spouse)s на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1212
+#, python-format
+msgid "Also married %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr ""
+"Същото лице сключи брак и с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1213
+#, python-format
+msgid "Also married %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Същото лице сключи брак и с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1214
+#, python-format
+msgid "Also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr ""
+"Същото лице сключи брак и с %(spouse)s на %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1219
+#, python-format
+msgid "This person married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Лицето сключи брак с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1220
+#, python-format
+msgid "He married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Той се ожени за %(spouse)s през %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1221
+#, python-format
+msgid "She married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Тя се омъжи за %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1222
+#, python-format
+msgid "Married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Лицето сключи брак с %(spouse)s през %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1226
+#, python-format
+msgid "This person also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Същото лице сключи брак и с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1227
+#, python-format
+msgid "He also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "То се ожени и за %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1228
+#, python-format
+msgid "She also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Тя се омъжи и за %(spouse)s през %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1229
+#, python-format
+msgid "Also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Лицето сключи брак и с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1233
+#, python-format
+msgid "This person married %(spouse)s%(endnotes)s."
+msgstr "Лицето сключи брак с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1234
+#, python-format
+msgid "He married %(spouse)s%(endnotes)s."
+msgstr "Той се ожени за %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1235
+#, python-format
+msgid "She married %(spouse)s%(endnotes)s."
+msgstr "Тя се ожени за %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1236
+#, python-format
+msgid "Married %(spouse)s%(endnotes)s."
+msgstr "Лицето сключи брак с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1240
+#, python-format
+msgid "This person also married %(spouse)s%(endnotes)s."
+msgstr "Същото лице сключи брак и с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1241
+#, python-format
+msgid "He also married %(spouse)s%(endnotes)s."
+msgstr "Той се ожени и за%(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1242
+#, python-format
+msgid "She also married %(spouse)s%(endnotes)s."
+msgstr "Тя се ожени и за %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1243
+#, python-format
+msgid "Also married %(spouse)s%(endnotes)s."
+msgstr "Лицето сключи брак и с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1254
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак с %(spouse)s през %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1257
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s on %(full_date)s "
+"in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак с %(spouse)s на %(full_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1260
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s %(modified_date)s "
+"in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак с %(spouse)s %(modified_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1265
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва неформален брак с %(spouse)s през %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1268
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва неформален брак с %(spouse)s на %(full_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1271
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва неформален брак с %(spouse)s %(modified_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1276
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Тя сключва неформален брак с %(spouse)s през %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1279
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Тя сключва неформален брак с %(spouse)s на %(full_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1282
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Тя сключва неформален брак с %(spouse)s %(modified_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1287
+#: ../gramps/plugins/lib/libnarrate.py:1334
+#, python-format
+msgid ""
+"Unmarried relationship with %(spouse)s %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr "Неформален брак с %(spouse)s %(partial_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1290
+#: ../gramps/plugins/lib/libnarrate.py:1337
+#, python-format
+msgid ""
+"Unmarried relationship with %(spouse)s %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr "Неформален брак с %(spouse)s %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1293
+#: ../gramps/plugins/lib/libnarrate.py:1340
+#, python-format
+msgid ""
+"Unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Неформален брак с %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1301
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак и с %(spouse)s през %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1304
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак и с %(spouse)s на %(full_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1307
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак и с %(spouse)s %(modified_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1312
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва неформален брак и с %(spouse)s през %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1315
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва неформален брак и с %(spouse)s на %(full_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1318
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва неформален брак и с %(spouse)s %(modified_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1323
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s in %(partial_date)s "
+"in %(place)s%(endnotes)s."
+msgstr ""
+"Тя сключва неформален брак и с %(spouse)s през %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1326
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Тя сключва неформален брак и с %(spouse)s на %(full_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1329
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Тя сключва неформален брак и с %(spouse)s %(modified_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1348
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак с %(spouse)s през "
+"%(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1351
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1354
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1359
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Той сключва неформален брак с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1362
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr "Той сключва неформален брак с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1365
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Той сключва неформален брак с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1370
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Тя сключва неформален брак с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1373
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr "Тя сключва неформален брак с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1376
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Тя сключва неформален брак и с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1380
+#, python-format
+msgid "Unmarried relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Неформален брак с %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1381
+#, python-format
+msgid "Unmarried relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Неформален брак с %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1382
+#, python-format
+msgid "Unmarried relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Неформален брак с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1389
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак и с %(spouse)s през "
+"%(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1392
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак и с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1395
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Лицето сключва неформален брак и с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1400
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Той сключва неформален брак и с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1403
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Той сключва неформален брак и с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1406
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Той сключва неформален брак и с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1411
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Тя сключва неформален брак и с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1414
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Тя сключва неформален брак и с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1417
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Тя сключва неформален брак и с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1421
+#, python-format
+msgid ""
+"Also unmarried relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Неформален брак и с %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1422
+#, python-format
+msgid "Also unmarried relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Неформален брак и с %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1423
+#, python-format
+msgid ""
+"Also unmarried relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Неформален брак и с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1429
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr "Лицето сключва неформален брак с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1432
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Той сключва неформален брак с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1435
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Тя сключва неформален брак с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1437
+#: ../gramps/plugins/lib/libnarrate.py:1450
+#, python-format
+msgid "Unmarried relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Неформален брак с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1442
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr "Лицето сключва и неформален брак с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1445
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr "Той сключва и неформален брак с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1448
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr "Тя сключва неформален брак и с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1455
+#, python-format
+msgid "This person had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Лицето сключва неформален брак %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1457
+#, python-format
+msgid "He had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Той сключва неформален брак с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1458
+#, python-format
+msgid "She had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Тя сключва неформален брак с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1459
+#: ../gramps/plugins/lib/libnarrate.py:1472
+#, python-format
+msgid "Unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Неформален брак с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1464
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Лицето сключва и неформален брак с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1467
+#, python-format
+msgid "He also had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Той сключва и неформален брак с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1470
+#, python-format
+msgid "She also had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Тя сключва и неформален брак с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1484
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва брак с %(spouse)s през %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1487
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва брак с %(spouse)s на %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1490
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва брак с %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1495
+#, python-format
+msgid ""
+"He had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва брак с %(spouse)s през %(partial_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1498
+#, python-format
+msgid ""
+"He had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва брак с %(spouse)s на %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1501
+#, python-format
+msgid ""
+"He had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва брак с %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1506
+#, python-format
+msgid ""
+"She had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Тя има брак с %(spouse)s през %(partial_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1509
+#, python-format
+msgid ""
+"She had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr "Тя сключва брак %(spouse)s на %(full_date)s in %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1512
+#, python-format
+msgid ""
+"She had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Тя сключва брак с %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1516
+#, python-format
+msgid "Relationship with %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr "Брак с %(spouse)s %(partial_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1517
+#, python-format
+msgid "Relationship with %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Брак с %(spouse)s %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1518
+#, python-format
+msgid ""
+"Relationship with %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr "Брак с %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1525
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва брак и с %(spouse)s през %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1528
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва брак и с %(spouse)s на %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1531
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Лицето сключва брак и с %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1536
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва брак и с %(spouse)s през %(partial_date)s в "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1539
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва брак и с %(spouse)s на %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1542
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Той сключва брак и с %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1547
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Тя сключва брак и с %(spouse)s през %(partial_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1550
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Тя сключва брак и с %(spouse)s на %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1553
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Тя сключва брак и с %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1558
+#, python-format
+msgid ""
+"Also relationship with %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr "Връзка и с %(spouse)s %(partial_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1560
+#, python-format
+msgid ""
+"Also relationship with %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Връзка и с %(spouse)s %(full_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1562
+#, python-format
+msgid ""
+"Also relationship with %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr "Връзка и с %(spouse)s %(modified_date)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1570
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr "Лицето сключва брак с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1573
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Лицето сключва брак с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1576
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Лицето сключва брак с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1580
+#, python-format
+msgid "He had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Той сключва брак с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1581
+#, python-format
+msgid "He had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Той сключва брак с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1582
+#, python-format
+msgid "He had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Той сключва брак с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1585
+#, python-format
+msgid "She had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Тя сключва брак с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1586
+#, python-format
+msgid "She had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Тя сключва брак с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1587
+#, python-format
+msgid "She had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Тя сключва брак с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1590
+#, python-format
+msgid "Relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Брак с %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1591
+#, python-format
+msgid "Relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Брак с %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1592
+#, python-format
+msgid "Relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Брак с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1599
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr "Лицето сключва брак и с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1602
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr "Лицето сключва брак и с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1605
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr "Лицето сключва брак и с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1610
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Той е имал връзка и с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1612
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Той сключва брак и с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1613
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Той сключва брак и с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1617
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Тя сключва брак и с %(spouse)s през %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1619
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Тя сключва брак и с %(spouse)s на %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1620
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Тя сключва брак и с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1623
+#, python-format
+msgid "Also relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Връзка и с %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1624
+#, python-format
+msgid "Also relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Връзка и с %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1625
+#, python-format
+msgid "Also relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Връзка и с %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1631
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Това лице е имало връзка с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1633
+#, python-format
+msgid "He had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Той е имал връзка с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1635
+#, python-format
+msgid "She had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Тя е имала връзка с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1637
+#, python-format
+msgid "Relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Връзка с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1642
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Лицето сключва брак и с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1645
+#, python-format
+msgid "He also had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Той сключва брак и с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1648
+#, python-format
+msgid "She also had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Тя сключва брак и с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1650
+#, python-format
+msgid "Also relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Връзка и с %(spouse)s в %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1654
+#, python-format
+msgid "This person had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Това лице е имало връзка с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1655
+#, python-format
+msgid "He had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Той е имал връзка с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1656
+#, python-format
+msgid "She had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Тя е имала връзка с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1657
+#, python-format
+msgid "Relationship with %(spouse)s%(endnotes)s."
+msgstr "Връзка с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1662
+#, python-format
+msgid "This person also had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Лицето сключва брак и с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1664
+#, python-format
+msgid "He also had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Той сключва брак и с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1665
+#, python-format
+msgid "She also had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Тя сключва брак и с %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1666
+#, python-format
+msgid "Also relationship with %(spouse)s%(endnotes)s."
+msgstr "Връзка и с %(spouse)s%(endnotes)s."
+
 #: ../gramps/plugins/lib/libtreebase.py:777
 #, fuzzy
 msgid "Top Left"
@@ -14783,6 +18038,32 @@ msgstr "Калкулатор на семейни връзки"
 msgid "Alphabetical Index"
 msgstr ""
 
+#: ../gramps/plugins/textreport/ancestorreport.py:212
+#, python-format
+msgid "Ahnentafel Report for %s"
+msgstr "Ахнентафел доклад за %s"
+
+#: ../gramps/plugins/textreport/ancestorreport.py:313
+#: ../gramps/plugins/textreport/detancestralreport.py:878
+#: ../gramps/plugins/textreport/detdescendantreport.py:1090
+msgid "Page break between generations"
+msgstr "Разделител на страници между поколенията"
+
+#: ../gramps/plugins/textreport/ancestorreport.py:314
+#: ../gramps/plugins/textreport/detancestralreport.py:879
+#: ../gramps/plugins/textreport/detdescendantreport.py:1091
+msgid "Whether to start a new page after each generation."
+msgstr "Дали да се започва нова страница след всяко поколение."
+
+#: ../gramps/plugins/textreport/ancestorreport.py:317
+msgid "Add linebreak after each name"
+msgstr "Добавяне на край на ред след всяко име"
+
+#: ../gramps/plugins/textreport/ancestorreport.py:318
+#, fuzzy
+msgid "Whether a line break should follow the name."
+msgstr "Указва дали след името да има един празен ред."
+
 #: ../gramps/plugins/textreport/birthdayreport.py:81
 #: ../gramps/plugins/textreport/birthdayreport.py:254
 #: ../gramps/plugins/textreport/birthdayreport.py:299
@@ -14798,6 +18079,583 @@ msgstr "Доклад за рождените дни и годишнините"
 msgid "Custom Text"
 msgstr "Потребителски текст"
 
+#: ../gramps/plugins/textreport/descendreport.py:344
+#: ../gramps/plugins/textreport/descendreport.py:352
+#, python-format
+msgid "sp. %(spouse)s"
+msgstr "съпр. %(spouse)s"
+
+#: ../gramps/plugins/textreport/descendreport.py:367
+#, python-format
+msgid "sp. see %(reference)s: %(spouse)s"
+msgstr ""
+
+#: ../gramps/plugins/textreport/descendreport.py:428
+#, python-format
+msgid "%s sp."
+msgstr "%s съпр."
+
+#: ../gramps/plugins/textreport/descendreport.py:578
+#: ../gramps/plugins/textreport/detdescendantreport.py:1059
+msgid "Numbering system"
+msgstr "Система за номерация"
+
+#: ../gramps/plugins/textreport/descendreport.py:581
+#, fuzzy
+msgid "Simple numbering"
+msgstr "Номерация Дабовил"
+
+#: ../gramps/plugins/textreport/descendreport.py:582
+#: ../gramps/plugins/textreport/detdescendantreport.py:1064
+msgid "d'Aboville numbering"
+msgstr "Номерация Дабовил"
+
+#: ../gramps/plugins/textreport/descendreport.py:583
+#: ../gramps/plugins/textreport/detdescendantreport.py:1062
+msgid "Henry numbering"
+msgstr "Номерация Хенри"
+
+#: ../gramps/plugins/textreport/descendreport.py:584
+#: ../gramps/plugins/textreport/detdescendantreport.py:1063
+#, fuzzy
+msgid "Modified Henry numbering"
+msgstr "Номерация Хенри"
+
+#: ../gramps/plugins/textreport/descendreport.py:585
+#, fuzzy
+msgid "de Villiers/Pama numbering"
+msgstr "Номерация Дабовил"
+
+#: ../gramps/plugins/textreport/descendreport.py:586
+#, fuzzy
+msgid "Meurgey de Tupigny numbering"
+msgstr "Номерация Хенри"
+
+#: ../gramps/plugins/textreport/descendreport.py:589
+#: ../gramps/plugins/textreport/detdescendantreport.py:1071
+msgid "The numbering system to be used"
+msgstr "Системаза номерация която ще се използва"
+
+#: ../gramps/plugins/textreport/descendreport.py:598
+#: ../gramps/plugins/textreport/detancestralreport.py:929
+#: ../gramps/plugins/textreport/detdescendantreport.py:1137
+msgid "Show gender symbol in front of name"
+msgstr ""
+
+#: ../gramps/plugins/textreport/descendreport.py:600
+#, fuzzy
+msgid "Whether to show gender symbol in front of name in the report."
+msgstr "Дали да се показват съпрузи/ги в дървото."
+
+#: ../gramps/plugins/textreport/descendreport.py:604
+#, fuzzy
+msgid "Show marriage info"
+msgstr "Показва датата на брака"
+
+#: ../gramps/plugins/textreport/descendreport.py:605
+#, fuzzy
+msgid "Whether to show marriage information in the report."
+msgstr "Дали да се включва информация за брака на родителите."
+
+#: ../gramps/plugins/textreport/descendreport.py:608
+msgid "Show divorce info"
+msgstr ""
+
+#: ../gramps/plugins/textreport/descendreport.py:609
+#, fuzzy
+msgid "Whether to show divorce information in the report."
+msgstr "Дали да се показват съпрузи/ги в дървото."
+
+#: ../gramps/plugins/textreport/descendreport.py:612
+#, fuzzy
+msgid "Show birth and death info"
+msgstr "Показва датата на брака"
+
+#: ../gramps/plugins/textreport/descendreport.py:614
+#, fuzzy
+msgid "Whether to show birth and death information in the report."
+msgstr "Дали да се показват съпрузи/ги в дървото."
+
+#: ../gramps/plugins/textreport/descendreport.py:618
+#, fuzzy
+msgid "Show duplicate trees"
+msgstr "Показва датите"
+
+#: ../gramps/plugins/textreport/descendreport.py:619
+#, fuzzy
+msgid "Whether to show duplicate Family Trees in the report."
+msgstr "Дали да се показват съпрузи/ги в дървото."
+
+#: ../gramps/plugins/textreport/descendreport.py:661
+#, python-format
+msgid "The style used for the level %d display."
+msgstr "Стил на изобразяване на ниво %d."
+
+#: ../gramps/plugins/textreport/descendreport.py:670
+#, python-format
+msgid "The style used for the spouse level %d display."
+msgstr "Стил на изобразяване на ниво %d на съпругите/зите."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:231
+#, python-format
+msgid "Ancestral Report for %s"
+msgstr "Доклад за прародителите на %s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:301
+#: ../gramps/plugins/textreport/detdescendantreport.py:937
+#: ../gramps/plugins/textreport/detdescendantreport.py:959
+#: ../gramps/plugins/textreport/detdescendantreport.py:971
+#: ../gramps/plugins/textreport/detdescendantreport.py:997
+#, python-format
+msgid "More about %(person_name)s:"
+msgstr "Повече за %(person_name)s:"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:341
+#, python-format
+msgid "%(name)s is the same person as [%(id_str)s]."
+msgstr "%(name)s е същото лице като [%(id_str)s]."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:386
+#: ../gramps/plugins/textreport/detdescendantreport.py:920
+#, python-format
+msgid "Notes for %s"
+msgstr "Бележки за %s"
+
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/plugins/textreport/detancestralreport.py:404
+#: ../gramps/plugins/textreport/detancestralreport.py:458
+#: ../gramps/plugins/textreport/detancestralreport.py:530
+#: ../gramps/plugins/textreport/detdescendantreport.py:555
+#: ../gramps/plugins/textreport/detdescendantreport.py:854
+#: ../gramps/plugins/textreport/detdescendantreport.py:945
+#: ../gramps/plugins/textreport/detdescendantreport.py:1006
+#, python-format
+msgid "%(type)s: %(value)s%(endnotes)s"
+msgstr "%(type)s: %(value)s%(endnotes)s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:436
+#: ../gramps/plugins/textreport/detdescendantreport.py:984
+msgid "Address: "
+msgstr "Адрес: "
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/plugins/textreport/detancestralreport.py:445
+#: ../gramps/plugins/textreport/detdescendantreport.py:987
+#, fuzzy, python-format
+msgid "%s, "
+msgstr "%s, ..."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:507
+#, fuzzy, python-format
+msgid "%(event_role)s at %(event_name)s of %(primary_person)s: %(event_text)s"
+msgstr "%(event_name)s: %(event_text)s"
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/plugins/textreport/detancestralreport.py:527
+#: ../gramps/plugins/textreport/detdescendantreport.py:443
+#: ../gramps/plugins/textreport/detdescendantreport.py:552
+#: ../gramps/plugins/textreport/familygroup.py:145
+#, fuzzy
+msgid "; "
+msgstr ", "
+
+#: ../gramps/plugins/textreport/detancestralreport.py:637
+#: ../gramps/plugins/textreport/detdescendantreport.py:714
+#, python-format
+msgid "Children of %(mother_name)s and %(father_name)s"
+msgstr "Деца на %(mother_name)s и %(father_name)s:"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:724
+#: ../gramps/plugins/textreport/detdescendantreport.py:827
+#: ../gramps/plugins/textreport/detdescendantreport.py:846
+#, python-format
+msgid "More about %(mother_name)s and %(father_name)s:"
+msgstr "Повече за %(mother_name)s и %(father_name)s:"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:782
+#: ../gramps/plugins/textreport/detdescendantreport.py:653
+#, python-format
+msgid "Spouse: %s"
+msgstr "Съпрузи: %s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:784
+#: ../gramps/plugins/textreport/detdescendantreport.py:655
+#, python-format
+msgid "Relationship with: %s"
+msgstr "Роднинство с: %s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:868
+msgid "Sosa-Stradonitz number"
+msgstr ""
+
+#: ../gramps/plugins/textreport/detancestralreport.py:869
+msgid "The Sosa-Stradonitz number of the central person."
+msgstr ""
+
+#: ../gramps/plugins/textreport/detancestralreport.py:882
+#: ../gramps/plugins/textreport/detdescendantreport.py:1094
+#: ../gramps/plugins/textreport/indivcomplete.py:1114
+#, fuzzy
+msgid "Page break before end notes"
+msgstr "Разделител на страници между поколенията"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:883
+#: ../gramps/plugins/textreport/detdescendantreport.py:1095
+#: ../gramps/plugins/textreport/indivcomplete.py:1115
+#, fuzzy
+msgid "Whether to start a new page before the end notes."
+msgstr "Дали да се започва нова страница след всяко поколение."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:905
+#: ../gramps/plugins/textreport/detdescendantreport.py:1117
+msgid "Use complete sentences"
+msgstr "Използване на пълни изречения"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:906
+#: ../gramps/plugins/textreport/detdescendantreport.py:1118
+msgid "Whether to use complete sentences or succinct language."
+msgstr "Дали да се използват цели изречения или кратък език."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:909
+#: ../gramps/plugins/textreport/detdescendantreport.py:1121
+msgid "Use full dates instead of only the year"
+msgstr "Използване на пълни дати а не само на година"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:910
+#: ../gramps/plugins/textreport/detdescendantreport.py:1122
+msgid "Whether to use full dates instead of just year."
+msgstr "Дали да се използват пълни дати, вместо само година."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:913
+#: ../gramps/plugins/textreport/detdescendantreport.py:1125
+msgid "Compute death age"
+msgstr "Изчисляване възрастта на смъртта"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:914
+#: ../gramps/plugins/textreport/detdescendantreport.py:1126
+msgid "Whether to compute a person's age at death."
+msgstr "Дали да се изчислява възрастта на която лицето е починало."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:917
+msgid "Omit duplicate ancestors"
+msgstr "Пропускане на дублираните прародители"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:918
+msgid "Whether to omit duplicate ancestors."
+msgstr "Дали да се пропускат дублираните прародители."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:921
+#: ../gramps/plugins/textreport/detdescendantreport.py:1129
+msgid "Use callname for common name"
+msgstr "Използва прякора за основно име"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:922
+#: ../gramps/plugins/textreport/detdescendantreport.py:1130
+msgid "Whether to use the call name as the first name."
+msgstr "Дали като първо име да се използва прякора."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:930
+#: ../gramps/plugins/textreport/detdescendantreport.py:1138
+#, fuzzy
+msgid "Whether to show gender symbol in front of name."
+msgstr "Дали да се включат идентификаторите на обектите на Gramps"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:934
+#: ../gramps/plugins/textreport/detdescendantreport.py:1142
+msgid "Whether to list children."
+msgstr "Дали да се изброяват децата."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:937
+#: ../gramps/plugins/textreport/detdescendantreport.py:1145
+#, fuzzy
+msgid "Include spouses of children"
+msgstr "Включване броя на децата"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:938
+#: ../gramps/plugins/textreport/detdescendantreport.py:1146
+#, fuzzy
+msgid "Whether to list the spouses of the children."
+msgstr "Дали да се показват съпрузи/ги в дървото."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:941
+#: ../gramps/plugins/textreport/detdescendantreport.py:1157
+msgid "Include events"
+msgstr "Включване на събитията"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:942
+#: ../gramps/plugins/textreport/detdescendantreport.py:1158
+msgid "Whether to include events."
+msgstr "Дали да се включват събитията."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:945
+#, fuzzy
+msgid "Include other events"
+msgstr "Включване на събитията"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:947
+#, fuzzy
+msgid "Whether to include other events people participated in."
+msgstr "Дали да се включват събитията за родителите."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:951
+#: ../gramps/plugins/textreport/detdescendantreport.py:1161
+#, fuzzy
+msgid "Include descendant reference in child list"
+msgstr "Добавя справка за потомците в списъка на децата"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:952
+#: ../gramps/plugins/textreport/detdescendantreport.py:1162
+msgid "Whether to add descendant references in child list."
+msgstr "Дали да се добавят отпратки за потомците в списъка на децата."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:955
+#: ../gramps/plugins/textreport/detdescendantreport.py:1165
+#: ../gramps/plugins/textreport/indivcomplete.py:1170
+msgid "Include Photo/Images from Gallery"
+msgstr "Включване на Снимки/Изображения от галерията"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:956
+#: ../gramps/plugins/textreport/detdescendantreport.py:1166
+#: ../gramps/plugins/textreport/indivcomplete.py:1171
+msgid "Whether to include images."
+msgstr "Дали да се включват изображенията."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:959
+#: ../gramps/plugins/textreport/detdescendantreport.py:1169
+#: ../gramps/plugins/textreport/familygroup.py:787
+#: ../gramps/plugins/textreport/indivcomplete.py:1175
+#, fuzzy
+msgid "Include (2)"
+msgstr "Включване"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:961
+#: ../gramps/plugins/textreport/detdescendantreport.py:1171
+msgid "Include notes"
+msgstr "Включване на бележките"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:962
+#: ../gramps/plugins/textreport/detdescendantreport.py:1172
+msgid "Whether to include notes."
+msgstr "Дали да се включват бележките."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:965
+#: ../gramps/plugins/textreport/detdescendantreport.py:1175
+msgid "Include sources"
+msgstr "Включване на източници"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:966
+#: ../gramps/plugins/textreport/detdescendantreport.py:1176
+msgid "Whether to include source references."
+msgstr "Дали да се включват отпратките към източниците."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:969
+#: ../gramps/plugins/textreport/detdescendantreport.py:1179
+#: ../gramps/plugins/textreport/indivcomplete.py:1159
+msgid "Include sources notes"
+msgstr "Включване на източници"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:972
+#: ../gramps/plugins/textreport/detdescendantreport.py:1182
+#: ../gramps/plugins/textreport/indivcomplete.py:1162
+msgid ""
+"Whether to include source notes in the Endnotes section. Only works if "
+"Include sources is selected."
+msgstr ""
+"Дали да се включват бележките за източниците в секция „Крайни бележки“. "
+"Работи само ако е избано „Включване на източниците“."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:978
+#: ../gramps/plugins/textreport/detdescendantreport.py:1188
+msgid "Include attributes"
+msgstr "Включване на признаците"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:979
+#: ../gramps/plugins/textreport/detdescendantreport.py:1189
+#: ../gramps/plugins/textreport/familygroup.py:779
+#: ../gramps/plugins/textreport/indivcomplete.py:1185
+msgid "Whether to include attributes."
+msgstr "Дали да се включват признаците."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:982
+#: ../gramps/plugins/textreport/detdescendantreport.py:1192
+msgid "Include addresses"
+msgstr "Включване на адресите"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:983
+#: ../gramps/plugins/textreport/detdescendantreport.py:1193
+msgid "Whether to include addresses."
+msgstr "Дали да се включват адресите."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:986
+#: ../gramps/plugins/textreport/detdescendantreport.py:1196
+msgid "Include alternative names"
+msgstr "Включване на алтернативните имена"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:987
+#: ../gramps/plugins/textreport/detdescendantreport.py:1197
+msgid "Whether to include other names."
+msgstr "Дали да се включват другите имена."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:993
+#: ../gramps/plugins/textreport/detdescendantreport.py:1224
+msgid "Replace missing places with ______"
+msgstr "Замества липсващите места с ______"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:994
+#: ../gramps/plugins/textreport/detdescendantreport.py:1225
+msgid "Whether to replace missing Places with blanks."
+msgstr "Дали липсващите места да се заместват с празноти."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:997
+#: ../gramps/plugins/textreport/detdescendantreport.py:1228
+msgid "Replace missing dates with ______"
+msgstr "Замества липсващите дати с ______"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:998
+#: ../gramps/plugins/textreport/detdescendantreport.py:1229
+msgid "Whether to replace missing Dates with blanks."
+msgstr "Дали липсващите дати да се заместват с празноти."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1031
+#: ../gramps/plugins/textreport/detdescendantreport.py:1262
+msgid "The style used for the children list title."
+msgstr "Стилът използван за заглавието на списъка с деца."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1041
+#: ../gramps/plugins/textreport/detdescendantreport.py:1272
+#: ../gramps/plugins/textreport/familygroup.py:904
+msgid "The style used for the text related to the children."
+msgstr "Стил на текста свързан с децата."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1051
+#: ../gramps/plugins/textreport/detdescendantreport.py:1282
+#, fuzzy
+msgid "The style used for the note header."
+msgstr "Използваният стил за заглавната част на поколението."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1065
+#: ../gramps/plugins/textreport/detdescendantreport.py:1296
+#: ../gramps/plugins/textreport/tableofcontents.py:125
+#, fuzzy
+msgid "The style used for first level headings."
+msgstr "Стилът използван за заглавки."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1075
+#: ../gramps/plugins/textreport/detdescendantreport.py:1306
+#: ../gramps/plugins/textreport/kinshipreport.py:434
+#: ../gramps/plugins/textreport/summary.py:426
+#: ../gramps/plugins/textreport/tableofcontents.py:131
+#, fuzzy
+msgid "The style used for second level headings."
+msgstr "Стилът използван за заглавки."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1085
+#: ../gramps/plugins/textreport/detdescendantreport.py:1316
+#: ../gramps/plugins/textreport/endoflinereport.py:343
+#: ../gramps/plugins/textreport/placereport.py:577
+#, fuzzy
+msgid "The style used for details."
+msgstr "Използваният стил за подробностите за местата."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:365
+#, python-format
+msgid "Descendant Report for %(person_name)s"
+msgstr "Подробен доклад за %(person_name)s"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:671
+#, fuzzy, python-format
+msgid "Ref: %(number)s. %(name)s"
+msgstr "%(number)s. %(name)s (%(value)s)"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:803
+#, fuzzy, python-format
+msgid "Notes for %(mother_name)s and %(father_name)s:"
+msgstr "Повече за %(mother_name)s и %(father_name)s:"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1067
+msgid "Record (Modified Register) numbering"
+msgstr "Записно номериране (Модифицирън Регистър)"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1074
+#, fuzzy
+msgid "Report structure"
+msgstr "Доклад"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1077
+#, fuzzy
+msgid "show people by generations"
+msgstr "Всички поколения"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1078
+msgid "show people by lineage"
+msgstr ""
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1081
+#, fuzzy
+msgid "How people are organized in the report"
+msgstr "Определя какви хора са включени в доклада"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1149
+#: ../gramps/plugins/textreport/kinshipreport.py:388
+msgid "Include spouses"
+msgstr "Включва съпрузите/гите"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1150
+msgid "Whether to include detailed spouse information."
+msgstr "Дали да се включва подробна информация за брачния партньор."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1153
+#, fuzzy
+msgid "Include spouse reference"
+msgstr "Включва съпрузите/гите"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1154
+#, fuzzy
+msgid "Whether to include reference to spouse."
+msgstr "Дали да се включват отпратките към източниците."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1201
+msgid "Include sign of succession ('+') in child-list"
+msgstr "Добавя знак за наследници („+“) в списъка на децата"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1205
+msgid ""
+"Whether to include a sign ('+') before the descendant number in the child-"
+"list to indicate a child has succession."
+msgstr ""
+"Дали да се добави знак („+“) преди броя на потомците в списъка на децата за "
+"да сеотбележи, че детето има наследници."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1212
+msgid "Include path to start-person"
+msgstr "Включване на роднинските връзки с основното лице"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1215
+msgid ""
+"Whether to include the path of descendancy from the start-person to each "
+"descendant."
+msgstr ""
+"Дали да се включат роднинските връзки от основното лице до всеки от "
+"потомците."
+
+#: ../gramps/plugins/textreport/endoflinereport.py:166
+#, python-format
+msgid "End of Line Report for %s"
+msgstr "Доклад Край на родовата линия за %s"
+
+#: ../gramps/plugins/textreport/endoflinereport.py:173
+#, python-format
+msgid "All the ancestors of %s who are missing a parent"
+msgstr "Всички прародители на %s на които им липсват родител"
+
+#: ../gramps/plugins/textreport/endoflinereport.py:316
+#: ../gramps/plugins/textreport/placereport.py:551
+#: ../gramps/plugins/textreport/recordsreport.py:341
+#: ../gramps/plugins/textreport/simplebooktitle.py:194
+#: ../gramps/plugins/textreport/tagreport.py:965
+msgid "The style used for the subtitle."
+msgstr "Стилът на подзаглавието."
+
 #: ../gramps/plugins/textreport/familygroup.py:630
 #: ../gramps/plugins/textreport/familygroup.py:682
 #: ../gramps/plugins/textreport/textplugins.gpr.py:199
@@ -14809,6 +18667,70 @@ msgstr "Доклад за семейна група"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:225
 msgid "Complete Individual Report"
 msgstr "Пълен личен доклад"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:134
+#, python-format
+msgid "Kinship Report for %s"
+msgstr "Доклад за родство за %s"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:377
+msgid "The maximum number of descendant generations"
+msgstr "Максималният брой поколения на наследниците"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:381
+msgid "The maximum number of ancestor generations"
+msgstr "Максималният брой поколения на прародителите"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:384
+#, fuzzy
+msgid "Show Gramps ID"
+msgstr "Gramps изглед"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:385
+#, fuzzy
+msgid "Whether to show Gramps ID"
+msgstr "Дали да се включат идентификаторите на обектите на Gramps"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:389
+msgid "Whether to include spouses"
+msgstr "Дали да се включват съпругите/зите"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:392
+msgid "Include cousins"
+msgstr "Включване на братовчедите"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:393
+msgid "Whether to include cousins"
+msgstr "Дали да се включват братовчеди"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:396
+msgid "Include aunts/uncles/nephews/nieces"
+msgstr "Включване на лели/чичовци/племенници"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:397
+msgid "Whether to include aunts/uncles/nephews/nieces"
+msgstr "Дали да се включват лели/чичовци/племенници"
+
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:111
+#, python-format
+msgid "Number of Ancestors for %s"
+msgstr "Брой на прародителите за %s"
+
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:133
+#, fuzzy, python-brace-format
+msgid "Generation {number} has {count} individual. {percent}"
+msgid_plural "Generation {number} has {count} individuals. {percent}"
+msgstr[0] "Поколение %(generation)d има %(count)d човек. %(percent)s"
+msgstr[1] "Поколене %(generation)d има %(count)d души. %(percent)s"
+
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:176
+#, python-format
+msgid ""
+"Total ancestors in generations %(second_generation)d to %(last_generation)d "
+"is %(count)d. %(percent)s"
+msgstr ""
+"Общ брой на прародителите от поколение %(second_generation)d до поколение "
+"%(last_generation)d е %(count)d. %(percent)s"
 
 #: ../gramps/plugins/textreport/placereport.py:135
 #: ../gramps/plugins/textreport/placereport.py:150

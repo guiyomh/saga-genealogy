@@ -1,6 +1,6 @@
 //! Port of gramps/cli/plug/__init__.py: the reports of the command line (`-a report`).
 //!
-//! Deviations (`port/notes.md`, M8): Saga makes the drawn reports it has ported (`saga_reports::registry`), in PDF or SVG (`saga_reports::drawreport::output`); Gramps' document generators and their options (`do_doc_options`) are not ported, so no report has document options. The books (`cl_book`, `write_book_item`) and `run_report` come with the books (batch 12). The people of `show=pid` are sorted by surname with the collation key of the locale, Gramps' database orders by its SQL collation. A report Saga cannot make yet is an unknown report.
+//! Deviations (`port/notes.md`, M8): Saga makes the reports it has ported (`saga_reports::registry`): the drawn reports in PDF or SVG (`saga_reports::drawreport::output`), the text reports in plain text, HTML or PDF (`saga_reports::textreport::write_document`); of Gramps' document generators' options (`do_doc_options`) only plain text has one, its characters per line. The books (`cl_book`, `write_book_item`) and `run_report` come with the books (batch 12). The people of `show=pid` are sorted by surname with the collation key of the locale, Gramps' database orders by its SQL collation. A report Saga cannot make yet is an unknown report.
 
 use std::io::Write;
 
@@ -10,6 +10,8 @@ use saga_calc::display_name::displayer;
 use saga_calc::pyvalue::PyValue;
 use saga_db::DbGeneric;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_reports::docgen::PaperStyle;
+use saga_reports::docgen::asciidoc::AsciiDocOptions;
 use saga_reports::docgen::{PAPER_LANDSCAPE, PAPER_PORTRAIT, StyleSheet, StyleSheetList};
 use saga_reports::drawreport::ancestortree::{self, AncestorTreeOptions};
 use saga_reports::drawreport::calendarreport::{self, CalendarOptions};
@@ -23,12 +25,17 @@ use saga_reports::graph::hourglass::{self, HourGlassOptions};
 use saga_reports::graph::relgraph::{self, RelGraphOptions};
 use saga_reports::menu::OptionKind;
 use saga_reports::registry::PluginData;
-use saga_reports::report::constants::{CATEGORY_DRAW, CATEGORY_GRAPHVIZ};
+use saga_reports::report::constants::{CATEGORY_DRAW, CATEGORY_GRAPHVIZ, CATEGORY_TEXT};
 use saga_reports::report::options::{
-    OptionsClass, ReportOptions, report_collection, report_options_file,
+    DocOptions, OptionsClass, ReportOptions, report_collection, report_options_file,
 };
 use saga_reports::report::paper::paper_sizes;
 use saga_reports::report::reportbase::tree_name_formats;
+use saga_reports::textreport::descendreport::{self, DescendantOptions};
+use saga_reports::textreport::endoflinereport::{self, EndOfLineOptions};
+use saga_reports::textreport::kinshipreport::{self, KinshipOptions};
+use saga_reports::textreport::numberofancestorsreport::{self, NumberOfAncestorsOptions};
+use saga_reports::textreport::{self, TEXT_FORMATS};
 
 use crate::tr;
 
@@ -198,6 +205,10 @@ fn options_class(database: &DbGeneric, pdata: &PluginData) -> Option<Box<dyn Opt
         "StatisticsChartOptions" => Some(Box::new(StatisticsChartOptions::new(person_lookup(
             database,
         )))),
+        "DescendantOptions" => Some(Box::new(DescendantOptions)),
+        "EndOfLineOptions" => Some(Box::new(EndOfLineOptions)),
+        "KinshipOptions" => Some(Box::new(KinshipOptions)),
+        "NumberOfAncestorsOptions" => Some(Box::new(NumberOfAncestorsOptions)),
         _ => None,
     }
 }
@@ -213,6 +224,12 @@ pub struct CommandLineReport {
     /// The extension of the document format.
     pub format: String,
     pub selected_style: Option<StyleSheet>,
+    /// `css_filename`: the `css` option of a text report.
+    pub css_filename: Option<String>,
+    /// `doc_options`: the options of the document generator (plain text's characters per line).
+    pub doc_options: Option<DocOptions>,
+    /// `raw_name`: the report's name.
+    raw_name: String,
     default_style: StyleSheet,
     options_str_dict: IndexMap<String, String>,
 }
@@ -272,6 +289,9 @@ impl CommandLineReport {
             },
             format: String::new(),
             selected_style: None,
+            css_filename: None,
+            doc_options: None,
+            raw_name: name.to_owned(),
             default_style,
             options_str_dict,
         };
@@ -321,6 +341,10 @@ impl CommandLineReport {
         let mut off = Vec::new();
         if self.category == CATEGORY_DRAW || self.category == CATEGORY_GRAPHVIZ {
             for (ext, description) in DRAW_FORMATS {
+                off.push(format!("{ext}\t{}", tr(description)));
+            }
+        } else if self.category == CATEGORY_TEXT {
+            for (ext, description) in TEXT_FORMATS {
                 off.push(format!("{ext}\t{}", tr(description)));
             }
         }
@@ -552,7 +576,18 @@ impl CommandLineReport {
                 .insert("off".to_owned(), PyValue::Str(f.clone()));
         }
         let mut chosen_format = None;
-        if self.category == CATEGORY_DRAW || self.category == CATEGORY_GRAPHVIZ {
+        self.css_filename = None;
+        if self.category == CATEGORY_TEXT {
+            self.css_filename = Some(self.options_dict["css"].py_str());
+            let off = self.options_dict["off"].py_str();
+            match TEXT_FORMATS.iter().find(|(ext, _)| *ext == off) {
+                Some((ext, _)) => self.format = (*ext).to_owned(),
+                None => {
+                    self.format = TEXT_FORMATS[0].0.to_owned();
+                    chosen_format = Some(TEXT_FORMATS[0].0);
+                }
+            }
+        } else if self.category == CATEGORY_DRAW || self.category == CATEGORY_GRAPHVIZ {
             let mut off = self.options_dict["off"].py_str();
             // Gramps' PDF formats of graphs, through Graphviz or Ghostscript: Saga's PDF.
             if self.category == CATEGORY_GRAPHVIZ && matches!(off.as_str(), "gvpdf" | "gspdf") {
@@ -584,6 +619,7 @@ impl CommandLineReport {
                     .replace("%(notranslate)s", "show=off")
             );
         }
+        self.do_doc_options(out);
         let menu_opt_names = self.option_class.menu.get_all_option_names();
         let options_str_dict = std::mem::take(&mut self.options_str_dict);
         for (opt, value) in &options_str_dict {
@@ -629,12 +665,53 @@ impl CommandLineReport {
                 number("papermb"),
             ],
         };
-        if self.category == CATEGORY_DRAW {
+        if self.category == CATEGORY_DRAW || self.category == CATEGORY_TEXT {
             let style_name = self.handler().style_name.clone();
             self.selected_style = self
                 .style_list()
                 .and_then(|l| l.get_style_sheet(&style_name).cloned());
         }
+    }
+
+    /// `do_doc_options`: the options of the document generator, which only plain text has (its characters per line), added to the report's menu and to the options of the command line.
+    fn do_doc_options(&mut self, out: &mut dyn Write) {
+        self.doc_options = None;
+        if !(self.category == CATEGORY_TEXT && self.format == "txt") {
+            return;
+        }
+        let mut doc_options = AsciiDocOptions::doc_options(&self.raw_name);
+        let _ = doc_options.load_previous_values(&report_options_file());
+        let category = saga_reports::docgen::asciidoc::DOCGEN_OPTIONS;
+        for oname in doc_options.options.menu.get_option_names(category) {
+            if let Some(value) = self.options_str_dict.get(&oname).cloned()
+                && let Some(current) = doc_options.options.options_dict.get(&oname).cloned()
+            {
+                let converted = convert_str_to_match_type(&value, &current, out);
+                doc_options
+                    .options
+                    .options_dict
+                    .insert(oname.clone(), converted);
+                self.options_str_dict.shift_remove(&oname);
+            }
+            if let Some(value) = doc_options.options.options_dict.get(&oname).cloned() {
+                doc_options.options.menu.set_value(&oname, value);
+            }
+            if let Some(option) = doc_options.options.menu.get_option_by_name(&oname) {
+                self.option_class
+                    .menu
+                    .add_option(category, &oname, option.clone());
+            }
+        }
+        for (oname, value) in &doc_options.options.options_dict {
+            self.options_dict.insert(oname.clone(), value.clone());
+            if let Some((value, help)) = doc_options.options.options_help.get(oname) {
+                self.options_help.insert(
+                    oname.clone(),
+                    (value.clone(), help.clone(), HelpValues::List(Vec::new())),
+                );
+            }
+        }
+        self.doc_options = Some(doc_options);
     }
 
     /// `show_options`: `show=all` lists the options on `out`, `show=<option>` its values.
@@ -693,6 +770,48 @@ impl CommandLineReport {
             );
         }
     }
+}
+
+/// A text report's `write_report`, as the reports of `saga_reports::textreport` take it.
+type WriteTextReport = dyn Fn(
+    &dyn ReadDb,
+    &saga_reports::menu::Menu,
+    &[saga_calc::display_name::NameFormat],
+    &mut dyn saga_reports::docgen::TextDoc,
+) -> Result<(), saga_reports::report::ReportError>;
+
+/// The text part of `cl_report`: the document of the chosen format, with the chosen style sheet (the report's default one when the name is not found), the paper and the document options, written by the report.
+fn write_text_report(
+    clr: &CommandLineReport,
+    database: &DbGeneric,
+    filename: &str,
+    write: &WriteTextReport,
+) -> Result<(), (String, String)> {
+    let name_formats = tree_name_formats(&database.name_formats);
+    let style = clr
+        .selected_style
+        .clone()
+        .unwrap_or_else(|| clr.default_style.clone());
+    let [left, right, top, bottom] = clr.paper.margins;
+    let paper = PaperStyle::new(
+        &clr.paper.size,
+        clr.paper.orientation,
+        left,
+        right,
+        top,
+        bottom,
+    );
+    let creator = database.get_researcher().get_name().to_owned();
+    textreport::write_document(
+        &clr.format,
+        &style,
+        &paper,
+        clr.doc_options.as_ref(),
+        clr.css_filename.as_deref().unwrap_or(""),
+        &creator,
+        filename,
+        &mut |doc| write(database, &clr.option_class.menu, &name_formats, doc),
+    )
 }
 
 /// `cl_report(database, name, category, report_class, options_class, options_str_dict)`: make the report, or show its options. A report that fails prints Gramps' "Failed to write report." and the error.
@@ -857,6 +976,21 @@ pub fn cl_report(
                     output::draw_layered(&chart, menu, &clr.paper, &clr.format, &filename)
                 })
         }
+        "DescendantReport" => {
+            write_text_report(&clr, database, &filename, &descendreport::write_report)
+        }
+        "EndOfLineReport" => {
+            write_text_report(&clr, database, &filename, &endoflinereport::write_report)
+        }
+        "KinshipReport" => {
+            write_text_report(&clr, database, &filename, &kinshipreport::write_report)
+        }
+        "NumberOfAncestorsReport" => write_text_report(
+            &clr,
+            database,
+            &filename,
+            &numberofancestorsreport::write_report,
+        ),
         "HourGlassReport" => {
             let name_formats = tree_name_formats(&database.name_formats);
             let menu = &clr.option_class.menu;

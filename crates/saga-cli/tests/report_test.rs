@@ -352,3 +352,87 @@ fn hourglass_graph_as_pdf_and_svg() {
     assert!(svg.contains("<svg"));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_text_report_in_plain_text_html_and_pdf() {
+    let dir = scratch("text");
+    let of = dir.join("noa");
+    let output = report(
+        &dir,
+        &format!(
+            "name=number_of_ancestors,pid=I0044,linechars=60,of={}",
+            of.display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let txt = std::fs::read_to_string(dir.join("noa.txt")).expect("noa.txt written");
+    assert!(
+        txt.contains("Number of Ancestors for Garner von Zieliński, Lewis Anderson\n"),
+        "the title wraps at 60: {txt}"
+    );
+    assert!(
+        txt.contains("Generation 3 has 4 individuals. (100.00%)"),
+        "{txt}"
+    );
+    assert!(
+        txt.lines().all(|l| l.chars().count() <= 60),
+        "60 characters per line: {txt}"
+    );
+
+    let html = dir.join("noa.html");
+    let output = report(
+        &dir,
+        &format!(
+            "name=number_of_ancestors,pid=I0044,off=html,css=Web_Basic-Ash.css,of={}",
+            html.display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let page = std::fs::read_to_string(&html).expect("noa.html written");
+    assert!(page.contains("Generation 2 has 2 individuals."), "{page}");
+    assert!(
+        dir.join("noa").join("grampstextdoc.css").exists(),
+        "the report's styles in the page's folder, as Gramps writes them"
+    );
+    // As in Gramps, `css` is read before the options of the command line are applied: only a saved value links a style sheet.
+    assert!(!dir.join("noa").join("grampshtml.css").exists());
+
+    let output = report(
+        &dir,
+        &format!(
+            "name=number_of_ancestors,pid=I0044,off=pdf,of={}",
+            dir.join("noa").display()
+        ),
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let pdf = std::fs::read(dir.join("noa.pdf")).expect("noa.pdf written");
+    assert!(pdf.starts_with(b"%PDF-"));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_descendant_end_of_line_and_kinship_reports_in_plain_text() {
+    let dir = scratch("text-reports");
+    for (name, title) in [
+        (
+            "descend_report",
+            "Descendants of Garner von Zieliński, Lewis Anderson",
+        ),
+        (
+            "endofline_report",
+            "End of Line Report for Garner von Zieliński, Lewis Anderson",
+        ),
+        (
+            "kinship_report",
+            "Kinship Report for Garner von Zieliński, Lewis Anderson",
+        ),
+    ] {
+        let of = dir.join(name);
+        let output = report(&dir, &format!("name={name},pid=I0044,of={}", of.display()));
+        assert_eq!(output.status.code(), Some(0), "{name}: {output:?}");
+        let txt = std::fs::read_to_string(dir.join(format!("{name}.txt")))
+            .unwrap_or_else(|err| panic!("{name}.txt written: {err}"));
+        assert!(txt.contains(title), "{name}: {txt}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
