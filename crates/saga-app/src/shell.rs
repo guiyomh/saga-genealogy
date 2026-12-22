@@ -3935,6 +3935,11 @@ impl Workspace {
                 .filter_map(|row| Some((row.row.handle.clone(), label(&row.row.handle)?)))
                 .collect(),
             readonly: tree.readonly,
+            example: tree
+                .db
+                .get_default_handle()
+                .and_then(|h| tree.db.get_person_from_handle(&h).ok())
+                .map(|p| p.get_primary_name().clone()),
         })
     }
 
@@ -3958,6 +3963,14 @@ impl Workspace {
                 }
             }
             PreferencesEvent::SetHome(handle) => self.set_home_person(&handle, cx),
+            PreferencesEvent::NameFormats(formats) => {
+                if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
+                    tree.db.name_formats = crate::preferences::name_formats_value(&formats);
+                    let value = serde_json::Value::Array(tree.db.name_formats.clone());
+                    tree.db.set_metadata("name_formats", value);
+                }
+                return;
+            }
             PreferencesEvent::MediaPath(path) => {
                 if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
                     tree.db.set_mediapath(path.as_deref());
@@ -4323,6 +4336,8 @@ impl Workspace {
         self.close_current();
         // The ID formats of the preferences, as `DbGeneric.load` sets them (`set_prefixes`).
         crate::preferences::apply_prefixes(&mut tree.db);
+        // The tree's custom name formats, as Gramps loads them with the tree (`_nd.set_name_format(db.name_formats)`).
+        crate::preferences::load_name_formats(&tree.db.name_formats);
         window.set_window_title(&format!("{} — Saga", tree.title));
         self.status =
             SharedString::from(tr("People: %d").replace("%d", &tree.people.len().to_string()));
@@ -4398,6 +4413,7 @@ impl Workspace {
     /// File > Close.
     pub fn close_tree(&mut self, cx: &mut Context<Self>) {
         self.close_current();
+        crate::preferences::load_name_formats(&[]);
         self.search
             .update(cx, |panel, cx| panel.set_index(None, cx));
         self.section = Section::Person;
