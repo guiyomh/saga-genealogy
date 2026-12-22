@@ -120,8 +120,32 @@ pub fn init(dirs: UserDirs) -> bool {
 }
 
 /// The directories of the process, as gramps/gen/const.py computes them on import.
+///
+/// In tests (`cfg(test)`, or the `test-home` feature the crates' tests enable), a process without `GRAMPSHOME` gets an empty one of its own, so that no test reads the user's preferences, saved report options or custom filters (`port/notes.md`, M8). A test that gives `GRAMPSHOME` keeps it.
 pub fn user_dirs() -> &'static UserDirs {
-    DIRS.get_or_init(UserDirs::from_process)
+    DIRS.get_or_init(|| {
+        #[cfg(any(test, feature = "test-home"))]
+        {
+            UserDirs::from_vars(&test_vars(std::env::vars().collect()))
+        }
+        #[cfg(not(any(test, feature = "test-home")))]
+        {
+            UserDirs::from_process()
+        }
+    })
+}
+
+/// The variables of a test process: `GRAMPSHOME`, when not given, an empty directory of the process.
+#[cfg(any(test, feature = "test-home"))]
+fn test_vars(mut vars: BTreeMap<String, String>) -> BTreeMap<String, String> {
+    vars.entry("GRAMPSHOME".to_owned()).or_insert_with(|| {
+        let home = std::env::temp_dir().join(format!("saga-test-home-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        let _ = std::fs::create_dir_all(&home);
+        home.to_string_lossy().into_owned()
+    });
+    vars.remove("SAFEMODE");
+    vars
 }
 
 /// `config` (`CONFIGMAN`): the preferences of the process. A callback connected to a setting must read the manager it is given, not call this again.

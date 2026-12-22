@@ -3071,3 +3071,6 @@ msgstr "de %s"
 
 msgid "Open the record ↗"
 msgstr "Ouvrir l'acte ↗"
+
+msgid "None."
+msgstr "Aucune."

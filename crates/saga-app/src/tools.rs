@@ -194,6 +194,23 @@ impl ToolId {
         tr(self.info().description)
     }
 
+    /// The tool's icon (`crate::assets::icon`), drawn for Saga.
+    pub fn icon(self) -> &'static str {
+        match self {
+            ToolId::FindDuplicates => "tool-duplicates",
+            ToolId::MergeCitations => "tool-merge",
+            ToolId::NormalizeSources => "tool-links",
+            ToolId::Check => "tool-check",
+            ToolId::Rebuild => "tool-rebuild",
+            ToolId::RebuildRefMap => "tool-refmap",
+            ToolId::RebuildGenderStat => "tool-genderstats",
+            ToolId::RemoveUnused => "tool-unused",
+            ToolId::RelCalc => "tool-relcalc",
+            ToolId::Verify => "tool-verify",
+            ToolId::FindLoop => "tool-loop",
+        }
+    }
+
     /// The tool's category.
     pub fn category(self) -> Category {
         self.info().category
@@ -645,6 +662,16 @@ pub enum NormalizeRow {
     Citation(usize, usize, usize),
 }
 
+/// What the preview's panel lists: the repositories, registers and citations, or the original sources removed, kept, or with links not recognised.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum NormalizeTab {
+    #[default]
+    Preview,
+    Removed,
+    Kept,
+    Unrecognised,
+}
+
 /// The preview of "Normalise sources from web links": the plan, and the repositories and registers unticked.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NormalizeModel {
@@ -725,6 +752,59 @@ impl NormalizeModel {
                 .moved
                 .contains(&self.tree[r].registers[g].citations[c].from.handle),
             _ => self.ticked(row),
+        }
+    }
+
+    /// The lines of a list tab: the original source (to open it) and its text. The preview tab has none: it lists [`Self::rows`].
+    pub fn lines(&self, tab: NormalizeTab) -> Vec<(Handle, String)> {
+        let plan = &self.current;
+        match tab {
+            NormalizeTab::Preview => Vec::new(),
+            NormalizeTab::Removed => plan
+                .moves
+                .iter()
+                .filter(|m| m.kept_because.is_none())
+                .map(|m| {
+                    (
+                        m.source.handle.clone(),
+                        format!("{} · {}", m.source.gramps_id, m.title),
+                    )
+                })
+                .collect(),
+            NormalizeTab::Kept => plan
+                .moves
+                .iter()
+                .filter_map(|m| {
+                    m.kept_because.as_ref().map(|why| {
+                        (
+                            m.source.handle.clone(),
+                            format!("{} · {} ({why})", m.source.gramps_id, m.title),
+                        )
+                    })
+                })
+                .collect(),
+            NormalizeTab::Unrecognised => {
+                let mut lines: Vec<(Handle, String)> = self
+                    .plan
+                    .unrecognised
+                    .iter()
+                    .map(|u| {
+                        (
+                            u.source.handle.clone(),
+                            format!("{} · {}", u.source.gramps_id, u.url),
+                        )
+                    })
+                    .collect();
+                for m in &plan.moves {
+                    lines.extend(m.unrecognised.iter().map(|u| {
+                        (
+                            m.source.handle.clone(),
+                            format!("{} · {u}", m.source.gramps_id),
+                        )
+                    }));
+                }
+                lines
+            }
         }
     }
 
