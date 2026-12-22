@@ -160,3 +160,88 @@ fn sourcing() {
     assert_eq!(sourcing_of([uncited]), Sourcing::None);
     assert_eq!(sourcing_of([]), Sourcing::None);
 }
+
+/// The photo of the sheet's header is the person's first media when it is an image, as in Gramps' relationship view (`write_person`); some people of the example have one.
+#[test]
+fn photo_is_the_first_image_media() {
+    let db = example_db();
+    let mut photos = 0;
+    for person in db.iter_people().filter_map(Result::ok) {
+        let sheet = PersonSheet::build(&db, person.handle.as_deref().unwrap()).unwrap();
+        let photo = saga_app::sheet_view::photo_line(&sheet);
+        match sheet.media.first() {
+            Some(first) if first.mime.starts_with("image") => {
+                assert_eq!(photo, Some(first));
+                photos += 1;
+            }
+            _ => assert_eq!(photo, None),
+        }
+    }
+    assert!(photos > 0);
+}
+
+/// The web addresses of a citation's text, which the sheet makes links, without the punctuation after them.
+#[test]
+fn web_addresses_of_a_text() {
+    let text = "AD 56, https://recherche.archives.morbihan.fr/ark:/15049/vta5/daogrp/0/11. Voir aussi http://a.fr/x, fin";
+    let urls: Vec<&str> = saga_app::sheet_view::url_ranges(text)
+        .into_iter()
+        .map(|r| &text[r])
+        .collect();
+    assert_eq!(
+        urls,
+        [
+            "https://recherche.archives.morbihan.fr/ark:/15049/vta5/daogrp/0/11",
+            "http://a.fr/x"
+        ]
+    );
+    assert!(saga_app::sheet_view::url_ranges("no address; http:// alone").is_empty());
+}
+
+/// The civil status cards: an icon per kind, and the age at death beside the death (`get_age`).
+#[test]
+fn vitals_icons_and_age_at_death() {
+    let db = example_db();
+    let mut aged = 0;
+    for person in db.iter_people().filter_map(Result::ok) {
+        let sheet = PersonSheet::build(&db, person.handle.as_deref().unwrap()).unwrap();
+        for vital in &sheet.vitals {
+            assert!(["birth", "baptism", "death", "burial"].contains(&vital.icon));
+            if vital.icon != "death" {
+                assert_eq!(vital.age, None);
+            }
+            if let Some(age) = &vital.age {
+                assert!(age.starts_with("aged "), "{age}");
+                aged += 1;
+            }
+        }
+    }
+    assert!(aged > 0);
+}
+
+/// The marriages of the civil status: one per family that has a marriage or an event standing for it, with the spouse, their parents and their death.
+#[test]
+fn marriages_in_the_civil_status() {
+    let db = example_db();
+    let home = sheet(&db, "I0044");
+    assert_eq!(home.marriages.len(), 1);
+    let marriage = &home.marriages[0];
+    assert_eq!(marriage.family, home.unions[0].handle);
+    let spouse = marriage.spouse.as_ref().unwrap();
+    assert_eq!(Some(&spouse.card), home.unions[0].spouse.as_ref());
+    let mut with_parents = 0;
+    for person in db.iter_people().filter_map(Result::ok) {
+        let sheet = PersonSheet::build(&db, person.handle.as_deref().unwrap()).unwrap();
+        assert!(sheet.marriages.len() <= sheet.unions.len());
+        for marriage in &sheet.marriages {
+            assert!(sheet.unions.iter().any(|u| u.handle == marriage.family));
+            with_parents += usize::from(
+                marriage
+                    .spouse
+                    .as_ref()
+                    .is_some_and(|s| s.father.is_some() || s.mother.is_some()),
+            );
+        }
+    }
+    assert!(with_parents > 0);
+}

@@ -165,6 +165,35 @@ fn pedigree_layout_and_children() {
     assert_eq!((father.fill, father.border), (0xb8cee6, 0x000000));
 }
 
+/// The marks of more ancestors and descendants: a box has parents exactly when its parents are drawn, unless it is on the last generation; with two generations some of the last generation still have parents; each child's mark says whether they have children.
+#[test]
+fn pedigree_marks_more_ancestors_and_descendants() {
+    setup();
+    let db = example_db();
+    let home = db.get_default_handle().unwrap();
+    let tree = Pedigree::build(&db, &home, 4).unwrap();
+    for (index, item) in tree.boxes.iter().enumerate() {
+        let Some(item) = item else { continue };
+        if Pedigree::generation_of(index) < 3 {
+            let drawn = tree.boxes[2 * index + 1].is_some() || tree.boxes[2 * index + 2].is_some();
+            assert_eq!(item.has_parents, drawn, "{}", item.card.name);
+        }
+    }
+    let short = Pedigree::build(&db, &home, 2).unwrap();
+    assert!(short.boxes[1..].iter().flatten().any(|b| b.has_parents));
+    assert_eq!(tree.child_has_children.len(), tree.children.len());
+    for (card, more) in tree.children.iter().zip(&tree.child_has_children) {
+        let child = db.get_person_from_handle(&card.handle).unwrap();
+        let has = child.get_family_handle_list().iter().any(|f| {
+            !db.get_family_from_handle(f)
+                .unwrap()
+                .get_child_ref_list()
+                .is_empty()
+        });
+        assert_eq!(*more, has, "{}", card.name);
+    }
+}
+
 /// The rows of the Reorder Relationships dialog, for every person.
 #[test]
 fn reorder_rows_match_gramps() {

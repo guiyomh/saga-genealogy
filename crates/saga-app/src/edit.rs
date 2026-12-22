@@ -1,4 +1,4 @@
-//! Port of the rules of gramps/gui/editors/ that do not need GTK: the checks and transactions of the `save` method of `EditPerson`, `EditFamily`, `EditEvent`, `EditSource`, `EditCitation`, `EditPlace`, `EditRepository` and `EditNote`, `EditEventRef.ok_clicked`, `EditPrimary.object_is_empty`, `data_has_changed` and `_uses_duplicate_id`, `EditReference.check_for_duplicate_id`, the surname guessing of `EditFamily` and `ChildEmbedList` (gramps/gui/editors/displaytabs/childembedlist.py), `EditFamily.check_for_existing_family`, `EditPerson._given_focus_out_event` and `editplacename.validate_iso`.
+//! Port of the rules of gramps/gui/editors/ that do not need GTK: the checks and transactions of the `save` method of `EditPerson`, `EditFamily`, `EditEvent`, `EditSource`, `EditCitation`, `EditPlace`, `EditRepository` and `EditNote`, `EditEventRef.ok_clicked`, `EditPrimary.object_is_empty`, `data_has_changed` and `_uses_duplicate_id`, `EditReference.check_for_duplicate_id`, the surname guessing of `EditFamily` and `ChildEmbedList` (gramps/gui/editors/displaytabs/childembedlist.py), `EditFamily.check_for_existing_family`, `EditPerson._given_focus_out_event`, `editplacename.validate_iso`, and for the editors D17 to D22 `EditMedia.save` with `determine_mime`, `EditTag._save` (gramps/gui/views/tags.py) for a new tag, `EditPlace.set_latlongitude` and `_validate_coordinate`, and the birth sort key of `ChildModel.column_birth_sort` (gramps/gui/editors/displaytabs/childmodel.py).
 //!
 //! An `ErrorDialog` of Gramps is a [`SaveError::Dialog`] here, and its `WarningDialog` a [`Warning`]; the views of `saga-app` show them. A save returns the description of the transaction it committed, or `None` when nothing changed.
 
@@ -11,12 +11,14 @@ use saga_db::generic::{DbError, DbGeneric, DbObject};
 use saga_model::baseobj::{BaseObject, Handle};
 use saga_model::childref::ChildRef;
 use saga_model::citation::Citation;
+use saga_model::datebase::DateBase;
 use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::family::Family;
 use saga_model::grampstype::GrampsType;
+use saga_model::media::Media;
 use saga_model::name::Name;
 use saga_model::note::Note;
 use saga_model::person::Person;
@@ -27,8 +29,10 @@ use saga_model::src::Source;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 use saga_model::tableobj::TableObject;
+use saga_model::tag::Tag;
 use serde_json::Value;
 
+use crate::document::MediaPaths;
 use crate::i18n::{gramps, tr};
 
 /// Why a save did not happen.
@@ -882,6 +886,174 @@ pub fn save_note(db: &mut DbGeneric, note: &mut Note) -> Saved {
     let original = original_of(db, note);
     let changed = data_has_changed(db, note, original.as_ref(), &empty);
     add_or_commit(db, note, changed, &tr("Add Note"), &tr("Edit Note"))
+}
+
+// ---- EditMedia ----------------------------------------------------------
+
+/// `EditMedia.determine_mime`: a web page for a URL, else the type of the file when the path changed.
+fn determine_mime(media: &mut Media, path: &str, full: &str) {
+    if path.starts_with("https://") || path.starts_with("http://") {
+        media.set_mime_type(saga_xml::mime::REMOTE_MIME.to_owned());
+        return;
+    }
+    if path != media.get_path() && full != media.get_path() {
+        let mime = saga_xml::mime::get_type(&saga_db::file::find_file(full));
+        media.set_mime_type(mime);
+    }
+}
+
+/// `EditMedia.data_has_changed`: as `EditEvent`'s, without the date's text.
+fn media_has_changed(db: &DbGeneric, media: &Media) -> bool {
+    if db.readonly {
+        return false;
+    }
+    let empty = Media::new();
+    match media.get_handle() {
+        Some(_) => {
+            let original = original_of(db, media);
+            state_but_handle(original.as_ref().unwrap_or(&empty), true)
+                != state_but_handle(media, true)
+        }
+        None => state_but_handle(&empty, true) != state_but_handle(media, false),
+    }
+}
+
+/// `EditMedia.save`: `media` is the object as the editor shows it, with the path it was opened with, and `path` the text of the path field.
+pub fn save_media(db: &mut DbGeneric, media: &mut Media, path: &str, paths: &MediaPaths) -> Saved {
+    if object_is_empty(media, &Media::new()) {
+        return Err(dialog(
+            tr("Cannot save media object"),
+            tr("No data exists for this media object. Please enter data or cancel the edit."),
+        ));
+    }
+    if let Some((id, prim_object)) = uses_duplicate_id(db, media)? {
+        return Err(dialog(
+            tr("Cannot save media object. ID already exists."),
+            duplicate_text(&id, Some(prim_object.get_description())),
+        ));
+    }
+    let full = paths.full_path(path).unwrap_or_default();
+    if std::path::Path::new(&full).is_file()
+        || path.starts_with("http://")
+        || path.starts_with("https://")
+    {
+        determine_mime(media, path, &full);
+    } else {
+        return Err(dialog(
+            tr("There is no media matching the current path value!"),
+            tr("You have attempted to use the path with value '%(path)s'. This path does not exist! Please enter a different path")
+                .replace("%(path)s", path),
+        ));
+    }
+    media.set_path(path.trim());
+    let changed = media_has_changed(db, media);
+    let description = media.get_description().clone();
+    add_or_commit(
+        db,
+        media,
+        changed,
+        &tr("Add Media Object (%s)").replace("%s", &description),
+        &tr("Edit Media Object (%s)").replace("%s", &description),
+    )
+}
+
+/// The path the media editor keeps for a file chosen in the file dialog: relative to the tree's media base path, as `AddMedia` makes it when its "Convert to relative path" box is ticked (`relative_path` of gramps/gen/utils/file.py).
+pub fn media_file_path(paths: &MediaPaths, chosen: &str) -> String {
+    match saga_db::file::expand_media_path(
+        paths.mediapath.as_deref(),
+        paths.save_path.as_deref(),
+        &paths.env,
+    ) {
+        Ok(base) => saga_db::file::relative_path(chosen, &base),
+        Err(_) => chosen.to_owned(),
+    }
+}
+
+// ---- Tags ----------------------------------------------------------------
+
+/// `TagSidebarFilter.cb_new_tag` with `EditTag`'s defaults: a tag named `name`, last in priority, black.
+pub fn new_tag(db: &DbGeneric, name: &str) -> Tag {
+    let mut tag = Tag::new();
+    tag.set_name(name.trim());
+    tag.set_color("#000000");
+    tag.set_priority(db.get_number_of_tags() as i64);
+    tag
+}
+
+/// `EditTag._save` for a new tag: "Add Tag (name)".
+pub fn save_new_tag(db: &mut DbGeneric, tag: &mut Tag) -> Saved {
+    if tag.get_name().is_empty() {
+        return Err(dialog(
+            tr("Cannot save tag"),
+            tr("The tag name cannot be empty"),
+        ));
+    }
+    let msg = tr("Add Tag (%s)").replace("%s", tag.get_name());
+    let mut trans = db.transaction_begin(&msg, false);
+    db.add(tag, &mut trans, true)?;
+    db.transaction_commit(&mut trans)?;
+    Ok(Some(msg))
+}
+
+// ---- EditPlace -----------------------------------------------------------
+
+/// `EditPlace.set_latlongitude`: the latitude and longitude of a pasted "latitude, longitude", or `None` when Gramps' parse fails (its bare `except`).
+pub fn split_latlon(value: &str) -> Option<(String, String)> {
+    let parts: Vec<&str> = value.split(", ").collect();
+    if parts.len() == 2 {
+        Some((
+            parts[0].trim().replace(',', "."),
+            parts[1].trim().replace(',', "."),
+        ))
+    } else {
+        let parts: Vec<&str> = value.split(',').collect();
+        (parts.len() == 2).then(|| (parts[0].to_owned(), parts[1].to_owned()))
+    }
+}
+
+fn coordinate_ok(latitude: &str, longitude: &str) -> bool {
+    matches!(
+        saga_calc::utils_place::conv_lat_lon(latitude, longitude, "ISO-D"),
+        Ok(saga_calc::utils_place::LatLon::Iso(Some(text))) if !text.is_empty()
+    )
+}
+
+/// `EditPlace._validate_coordinate` for the latitude: the error shown under the field, `None` when valid or empty.
+pub fn latitude_error(text: &str) -> Option<String> {
+    (!text.is_empty() && !coordinate_ok(text, "0"))
+        .then(|| tr("Invalid latitude\n(syntax: 18°9'48.21\"S, -18.2412 or -18:9:48.21)"))
+}
+
+/// `EditPlace._validate_coordinate` for the longitude.
+pub fn longitude_error(text: &str) -> Option<String> {
+    (!text.is_empty() && !coordinate_ok("0", text))
+        .then(|| tr("Invalid longitude\n(syntax: 18°9'48.21\"E, -18.2412 or -18:9:48.21)"))
+}
+
+// ---- The children of a family ------------------------------------------
+
+/// `ChildModel.column_birth_sort`: the sort value of the birth, or of the event standing for it, 0 without one.
+pub fn birth_sort_value(db: &DbGeneric, child: &Person) -> i64 {
+    saga_calc::utils_db::get_birth_or_fallback(db, child, None)
+        .ok()
+        .flatten()
+        .map(|found| found.event.get_date_object().get_sort_value())
+        .unwrap_or(0)
+}
+
+/// "Sort by birth" of the D17 mockup: the children in the order of the Birth Date column of `ChildEmbedList` (`column_birth_sort`), stable for equal keys.
+pub fn children_by_birth(db: &DbGeneric, refs: &[ChildRef]) -> Vec<ChildRef> {
+    let mut keyed: Vec<(i64, ChildRef)> = refs
+        .iter()
+        .map(|r| {
+            let key = person_of(db, r.r#ref.as_ref())
+                .map(|p| birth_sort_value(db, &p))
+                .unwrap_or(0);
+            (key, r.clone())
+        })
+        .collect();
+    keyed.sort_by_key(|(k, _)| *k);
+    keyed.into_iter().map(|(_, r)| r).collect()
 }
 
 // ---- Undo and redo ----------------------------------------------------

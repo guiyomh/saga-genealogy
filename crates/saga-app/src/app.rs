@@ -36,6 +36,7 @@ actions!(
         EditPerson,
         AddEvent,
         DeletePerson,
+        SetHomePerson,
         Search,
         About,
         GoBack,
@@ -84,12 +85,14 @@ impl Global for SagaApp {}
 
 /// Run the application, opening `tree` if given.
 pub fn run(tree: Option<PathBuf>) {
-    gpui_platform::application().run(move |cx: &mut App| {
-        // The language comes from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
-        crate::i18n::init();
-        init(cx);
-        start(tree, cx);
-    });
+    gpui_platform::application()
+        .with_assets(crate::assets::Assets)
+        .run(move |cx: &mut App| {
+            // The language comes from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
+            crate::i18n::init();
+            init(cx);
+            start(tree, cx);
+        });
 }
 
 /// What every window needs: components, fonts, theme, actions, shortcuts, menus. The translations are chosen before ([`crate::i18n::init`]).
@@ -99,7 +102,7 @@ pub fn init(cx: &mut App) {
     theme::apply(cx);
     cx.set_global(SagaApp::default());
     cx.on_action(|_: &Quit, cx| cx.quit());
-    cx.on_action(|_: &About, cx| about(cx));
+    cx.on_action(|_: &About, cx| with_workspace(cx, |ws, _, cx| ws.show_about(cx)));
     cx.on_action(|_: &NewTree, cx| with_workspace(cx, |ws, window, cx| ws.new_tree(window, cx)));
     cx.on_action(|_: &OpenTree, cx| {
         with_workspace(cx, |ws, window, cx| ws.open_dialog(window, cx))
@@ -148,6 +151,13 @@ pub fn init(cx: &mut App) {
     });
     cx.on_action(|_: &GoBack, cx| with_workspace(cx, |ws, _, cx| ws.go_back(cx)));
     cx.on_action(|_: &GoForward, cx| with_workspace(cx, |ws, _, cx| ws.go_forward(cx)));
+    cx.on_action(|_: &SetHomePerson, cx| {
+        with_workspace(cx, |ws, _, cx| {
+            if let Some(handle) = ws.selected().map(str::to_owned) {
+                ws.set_home_person(&handle, cx)
+            }
+        })
+    });
     cx.on_action(|_: &GoHome, cx| with_workspace(cx, |ws, _, cx| ws.go_home(cx)));
     cx.on_action(|_: &ClearRecent, cx| {
         session::clear_recent_trees();
@@ -156,6 +166,7 @@ pub fn init(cx: &mut App) {
     cx.bind_keys([
         KeyBinding::new(shortcut!("n"), NewTree, None),
         KeyBinding::new(shortcut!("o"), OpenTree, None),
+        KeyBinding::new(shortcut!("shift-i"), ImportFile, None),
         KeyBinding::new(shortcut!("w"), CloseTree, None),
         KeyBinding::new(shortcut!("q"), Quit, None),
         KeyBinding::new(shortcut!("z"), Undo, None),
@@ -259,6 +270,8 @@ pub fn set_menus(cx: &mut App) {
             MenuItem::separator(),
             MenuItem::action(tr("Delete Person…"), DeletePerson).disabled(!can_delete),
             MenuItem::separator(),
+            MenuItem::action(menu_label("Set _Home Person"), SetHomePerson).disabled(!can_delete),
+            MenuItem::separator(),
             MenuItem::action(tr("Search…"), Search).disabled(!can_search),
         ]),
         Menu::new(tr("View")),
@@ -271,22 +284,6 @@ pub fn set_menus(cx: &mut App) {
         Menu::new(tr("Window")),
         Menu::new(tr("Help")).items([MenuItem::action(tr("About Saga"), About)]),
     ]);
-}
-
-/// Help > About: the name, version and licence, in a dialog.
-fn about(cx: &mut App) {
-    let Some(window) = cx.global::<SagaApp>().window else {
-        return;
-    };
-    let _ = window.update(cx, |_, window, cx| {
-        let detail = format!(
-            "{}\n\n{}",
-            splash::version_line(),
-            tr("Free software under the GNU Affero General Public License, version 3. A port of Gramps, the free genealogy program.")
-        );
-        // The answer is not needed: the dialog only informs.
-        drop(window.prompt(PromptLevel::Info, "Saga", Some(&detail), &[tr("OK").as_str()], cx));
-    });
 }
 
 /// What the start-up thread tells the interface.
@@ -372,6 +369,10 @@ fn start(argument: Option<PathBuf>, cx: &mut App) {
     .detach();
 }
 
+/// The main window's minimum size.
+pub const MIN_WIDTH: f32 = 960.;
+pub const MIN_HEIGHT: f32 = 600.;
+
 /// Open the main window, with the tree read at start, if any. The task gives the window once it is open.
 pub fn open_main_window(
     start: Option<(PathBuf, Result<PreparedTree, OpenError>)>,
@@ -381,6 +382,8 @@ pub fn open_main_window(
     let window = cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
+            // Under this size the views no longer fit (a Saga addition): the rail, the people list and a sheet of one column.
+            window_min_size: Some(size(px(MIN_WIDTH), px(MIN_HEIGHT))),
             titlebar: Some(gpui::TitlebarOptions {
                 title: Some(SharedString::from("Saga")),
                 ..Default::default()

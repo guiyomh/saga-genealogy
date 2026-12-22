@@ -13,6 +13,7 @@ use crate::i18n::{gramps, tr};
 use crate::pedigree::{MAX_GENERATIONS, MIN_GENERATIONS, Pedigree};
 use crate::sheet::{PersonCard, PersonSheet};
 use crate::sheet_view::{caption, colors, sourcing_color, sourcing_label};
+use crate::shell::menu_label;
 use crate::{fonts, theme};
 
 /// What the tree view asks of the workspace.
@@ -22,6 +23,8 @@ pub enum TreeEvent {
     Preview(Option<Handle>),
     /// Make this person the active one: the tree is centred on them.
     Activate(Handle),
+    /// Make this person the tree's home person (Gramps' "Set Home Person").
+    SetHome(Handle),
     /// Open this person's sheet.
     OpenSheet(Handle),
     /// Show this many generations.
@@ -59,6 +62,34 @@ impl Slot {
 const CHILDREN_W: f32 = 120.;
 const MARGIN: f32 = 24.;
 const COLUMN_GAP: f32 = 30.;
+/// The size of the chevrons that mark more ancestors or descendants.
+const CHEVRON: f32 = 18.;
+
+/// A chevron that marks more ancestors or descendants, placed by the caller.
+fn chevron(
+    id: SharedString,
+    label: String,
+    glyph: &'static str,
+    z: f32,
+) -> gpui::Stateful<gpui::Div> {
+    let selector = id.to_string();
+    div()
+        .id(id)
+        .debug_selector(move || selector.clone())
+        .role(Role::Button)
+        .aria_label(label)
+        .absolute()
+        .size(px(CHEVRON * z))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(5. * z))
+        .text_size(px(13. * z))
+        .text_color(rgb(theme::ACCENT))
+        .cursor_pointer()
+        .hover(|d| d.bg(rgb(theme::ACCENT_TINT)))
+        .child(glyph)
+}
 /// The smallest and largest zoom.
 pub const MIN_ZOOM: f32 = 0.4;
 pub const MAX_ZOOM: f32 = 2.;
@@ -390,6 +421,39 @@ impl TreeView {
         )
     }
 
+    /// A Saga addition: a chevron beside each box of the last generation whose person has parents, which centres the tree on that person to show them. Gramps has only two "Jump to father/mother" arrows for the active person (`PedigreeView.rebuild`).
+    fn render_more_ancestors(&self, slots: &[Slot], cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let Some(pedigree) = &self.pedigree else {
+            return Vec::new();
+        };
+        let last = pedigree.generations - 1;
+        let z = self.zoom;
+        slots
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| Pedigree::generation_of(*index) == last)
+            .filter_map(|(index, slot)| {
+                let item = pedigree.boxes[index].as_ref().filter(|b| b.has_parents)?;
+                let handle = item.card.handle.clone();
+                Some(
+                    chevron(
+                        SharedString::from(format!("more-ancestors-{index}")),
+                        tr("Show the ancestors of %s").replace("%s", &item.card.name),
+                        "▸",
+                        z,
+                    )
+                    .left(px((slot.x + slot.w + 4.) * z))
+                    .top(px((slot.mid_y() - CHEVRON / 2.) * z))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        cx.stop_propagation();
+                        this.click_box(&handle, 2, cx);
+                    }))
+                    .into_any_element(),
+                )
+            })
+            .collect()
+    }
+
     /// The lines from each person to their parents: across to the middle of the gap, along between the parents, then across to each. A parent who is not a birth parent has a dashed line.
     fn render_lines(&self, slots: &[Slot]) -> Vec<AnyElement> {
         let Some(pedigree) = &self.pedigree else {
@@ -478,7 +542,9 @@ impl TreeView {
             );
         for (c, child) in pedigree.children.iter().enumerate() {
             let handle = child.handle.clone();
+            let more_handle = child.handle.clone();
             let card = child.clone();
+            let descendants = pedigree.child_has_children.get(c).copied().unwrap_or(false);
             let given = child
                 .name
                 .split_once(", ")
@@ -490,6 +556,7 @@ impl TreeView {
                     .id(SharedString::from(format!("tree-child-{c}")))
                     .role(Role::Button)
                     .aria_label(format!("{} {}", child.name, child.years))
+                    .relative()
                     .flex()
                     .justify_between()
                     .gap(px(4. * z))
@@ -519,7 +586,26 @@ impl TreeView {
                             .text_ellipsis()
                             .child(given),
                     )
-                    .child(div().text_color(rgb(colors::MUTED_2)).child(year)),
+                    .child(div().text_color(rgb(colors::MUTED_2)).child(year))
+                    // A Saga addition: a chevron on the left of a child who has children, which centres the tree on them.
+                    .when(descendants, |d| {
+                        d.child(
+                            chevron(
+                                SharedString::from(format!("more-descendants-{c}")),
+                                tr("Show the descendants of %s").replace("%s", &child.name),
+                                "◂",
+                                z,
+                            )
+                            .left(px(-(CHEVRON + 6.) * z))
+                            .top(px(((30. - 4. - CHEVRON) / 2.) * z))
+                            .on_click(cx.listener(
+                                move |this, _, _, cx| {
+                                    cx.stop_propagation();
+                                    this.click_box(&more_handle, 2, cx);
+                                },
+                            )),
+                        )
+                    }),
             );
         }
         Some(column.into_any_element())
@@ -543,6 +629,9 @@ impl TreeView {
             if let Some(element) = self.render_box(index, *slot, cx) {
                 layer = layer.child(element);
             }
+        }
+        for chevron in self.render_more_ancestors(&slots, cx) {
+            layer = layer.child(chevron);
         }
         div()
             .id("tree-surface")
@@ -625,6 +714,7 @@ impl TreeView {
         };
         let open = card.handle.clone();
         let centre = card.handle.clone();
+        let home = card.handle.clone();
         let menu = div()
             .id("tree-menu")
             .role(Role::Menu)
@@ -666,6 +756,17 @@ impl TreeView {
                     }),
                 ),
             )
+            .child(
+                item("menu-home", menu_label("Set _Home Person"), self.writable).when(
+                    self.writable,
+                    |d| {
+                        d.on_click(cx.listener(move |this, _, _, cx| {
+                            this.menu = None;
+                            cx.emit(TreeEvent::SetHome(home.clone()));
+                        }))
+                    },
+                ),
+            )
             .child(div().my_1().h(px(1.)).bg(rgb(0xeceeec)))
             .children(
                 [
@@ -696,126 +797,183 @@ impl TreeView {
     fn render_preview(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let sheet = self.preview.as_ref()?;
         let handle = sheet.card.handle.clone();
-        let link = |id: String, card: &PersonCard, cx: &mut Context<Self>| {
+        // A person as a small card, as in the children's column: the gender bar, the name, the years; a click previews them.
+        let person = |id: String, card: &PersonCard, cx: &mut Context<Self>| {
             let handle = card.handle.clone();
             div()
                 .id(SharedString::from(id))
                 .role(Role::Link)
-                .aria_label(card.name.clone())
-                .text_color(rgb(theme::ACCENT))
+                .aria_label(format!("{} {}", card.name, card.years))
+                .flex()
+                .items_center()
+                .justify_between()
+                .gap_2()
+                .px_2p5()
+                .py_1p5()
+                .rounded(px(8.))
+                .bg(rgb(theme::BG))
+                .border_l(px(3.))
+                .border_color(rgb(theme::gender_color(card.gender)))
+                .text_size(px(13.))
                 .cursor_pointer()
-                .hover(|d| d.underline())
+                .hover(|d| d.bg(rgb(theme::HOVER)))
                 .on_click(cx.listener(move |_, _, _, cx| {
                     cx.emit(TreeEvent::Preview(Some(handle.clone())));
                 }))
-                .child(card.name.clone())
+                .child(
+                    div()
+                        .min_w_0()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .text_color(rgb(theme::INK))
+                        .child(card.name.clone()),
+                )
+                .child(
+                    div()
+                        .flex_none()
+                        .text_size(px(12.))
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(card.years.clone()),
+                )
         };
-        let rule = || div().h(px(1.)).bg(rgb(0xeceeec));
-        let mut facts = div().flex().flex_col().gap_2().child(caption(tr("Facts")));
+        let label = |text: String| {
+            div()
+                .text_size(px(12.))
+                .text_color(rgb(colors::MUTED_2))
+                .child(text)
+        };
+        let section = |title: String| div().flex().flex_col().gap_2().child(caption(title));
+
+        let mut facts = section(tr("Facts"));
         for vital in &sheet.vitals {
+            let date = if vital.event.date.is_empty() {
+                "—".to_owned()
+            } else {
+                vital.event.date.clone()
+            };
             facts = facts.child(
                 div()
                     .flex()
                     .flex_col()
+                    .gap_0p5()
                     .child(
                         div()
                             .flex()
                             .justify_between()
+                            .items_baseline()
+                            .gap_3()
                             .text_size(px(14.))
                             .child(
                                 div()
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .child(vital.kind.clone()),
                             )
-                            .child(vital.event.date.clone()),
+                            .child(
+                                div()
+                                    .text_color(rgb(if vital.event.date.is_empty() {
+                                        colors::MUTED_2
+                                    } else {
+                                        theme::INK
+                                    }))
+                                    .child(date),
+                            ),
                     )
-                    .child(
-                        div()
-                            .text_size(px(12.))
-                            .text_color(rgb(colors::MUTED_2))
-                            .child(vital.event.place.clone()),
-                    ),
+                    .when(!vital.event.place.is_empty(), |d| {
+                        d.child(label(vital.event.place.clone()))
+                    }),
             );
         }
-        let mut family = div()
-            .flex()
-            .flex_col()
-            .gap_1p5()
-            .text_size(px(13.))
-            .child(caption(gramps("Family")));
+
+        let mut family = section(gramps("Family"));
         for (f, parents) in sheet.parents.iter().enumerate() {
-            let mut line = div().flex().flex_wrap().gap_x_1().child(
-                div()
-                    .text_color(rgb(colors::MUTED_2))
-                    .child(format!("{} :", tr("Parents"))),
-            );
+            let mut block = div().flex().flex_col().gap_1().child(label(tr("Parents")));
             for (p, parent) in [&parents.father, &parents.mother]
                 .into_iter()
                 .flatten()
                 .enumerate()
             {
-                line = line.child(link(format!("pv-par{f}-{p}"), parent, cx));
+                block = block.child(person(format!("pv-par{f}-{p}"), parent, cx));
             }
-            family = family.child(line);
+            family = family.child(block);
         }
         for (u, union) in sheet.unions.iter().enumerate() {
-            let mut line = div().flex().flex_wrap().gap_x_1();
+            let mut block = div().flex().flex_col().gap_1();
             if let Some(spouse) = &union.spouse {
-                line = line
-                    .child(
-                        div()
-                            .text_color(rgb(colors::MUTED_2))
-                            .child(format!("{} :", gramps("Spouse"))),
-                    )
-                    .child(link(format!("pv-sp{u}"), spouse, cx));
+                block = block.child(label(gramps("Spouse"))).child(person(
+                    format!("pv-sp{u}"),
+                    spouse,
+                    cx,
+                ));
             }
             if !union.children.is_empty() {
-                line = line.child(
-                    div()
-                        .text_color(rgb(colors::MUTED_2))
-                        .child(format!("· {} :", gramps("Children"))),
-                );
+                let mut children = div().flex().flex_col().gap_1().pl_3().child(label(format!(
+                    "{} · {}",
+                    gramps("Children"),
+                    union.children.len()
+                )));
                 for (c, child) in union.children.iter().enumerate() {
-                    line = line.child(link(format!("pv-ch{u}-{c}"), child, cx));
+                    children = children.child(person(format!("pv-ch{u}-{c}"), child, cx));
                 }
+                block = block.child(children);
             }
-            family = family.child(line);
+            family = family.child(block);
         }
-        let cited: Vec<(String, String, bool)> = sheet
-            .vitals
-            .iter()
-            .map(|v| {
-                let text = v
+
+        let mut sources = section(tr("Sources"));
+        for vital in &sheet.vitals {
+            let missing = vital.event.citations.is_empty();
+            let text = if missing {
+                tr("No source: to be researched")
+            } else {
+                vital
                     .event
                     .citations
                     .iter()
                     .map(|c| c.text.clone())
                     .collect::<Vec<_>>()
-                    .join(" · ");
-                (v.kind.clone(), text, v.event.citations.is_empty())
-            })
-            .collect();
-        let mut sources = div()
-            .flex()
-            .flex_col()
-            .gap_1p5()
-            .text_size(px(13.))
-            .child(caption(tr("Sources")));
-        for (kind, text, missing) in cited {
+                    .join(" · ")
+            };
             sources = sources.child(
                 div()
-                    .text_color(rgb(if missing {
-                        colors::NONE_TEXT
-                    } else {
-                        colors::TEXT_2
-                    }))
-                    .child(if missing {
-                        format!("{kind} : {}", tr("No source: to be researched"))
-                    } else {
-                        format!("{kind} : {text}")
-                    }),
+                    .flex()
+                    .gap_2()
+                    .items_start()
+                    .text_size(px(13.))
+                    .child(
+                        div()
+                            .mt(px(6.))
+                            .size(px(7.))
+                            .flex_none()
+                            .rounded_full()
+                            .bg(rgb(if missing { colors::NONE } else { theme::ACCENT })),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .flex()
+                            .flex_col()
+                            .child(
+                                div()
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .child(vital.kind.clone()),
+                            )
+                            .child(
+                                div()
+                                    .text_size(px(12.))
+                                    .line_clamp(2)
+                                    .text_ellipsis()
+                                    .text_color(rgb(if missing {
+                                        colors::NONE_TEXT
+                                    } else {
+                                        colors::TEXT_2
+                                    }))
+                                    .child(text),
+                            ),
+                    ),
             );
         }
+        let rule = || div().h(px(1.)).bg(rgb(0xeceeec));
         Some(
             div()
                 .id("tree-preview")

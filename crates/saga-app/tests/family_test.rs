@@ -100,3 +100,42 @@ fn other_unions_and_family_of() {
         without.get_parent_family_handle_list().first().cloned()
     );
 }
+
+/// The family view's arrows: up from each grandparent to their parents' family when it has a parent, down from each child to their first union.
+#[test]
+fn arrows_to_the_families_above_and_below() {
+    setup();
+    let db = example_db();
+    let parents_family = |handle: Option<&String>| {
+        let person = db.get_person_from_handle(handle?).ok()?;
+        let family = db
+            .get_family_from_handle(person.get_parent_family_handle_list().first()?)
+            .ok()?;
+        (family.get_father_handle().is_some() || family.get_mother_handle().is_some())
+            .then(|| family.handle.clone())
+            .flatten()
+    };
+    let (mut ups, mut downs) = (0, 0);
+    for family in db.iter_families().collect::<Vec<_>>() {
+        let family = family.unwrap();
+        let sheet = FamilySheet::build(&db, family.handle.as_deref().unwrap()).unwrap();
+        for spouse in [&sheet.father, &sheet.mother].into_iter().flatten() {
+            let up = |card: &Option<saga_app::sheet::PersonCard>| {
+                parents_family(card.as_ref().map(|c| &c.handle))
+            };
+            assert_eq!(spouse.father_up, up(&spouse.father));
+            assert_eq!(spouse.mother_up, up(&spouse.mother));
+            ups +=
+                usize::from(spouse.father_up.is_some()) + usize::from(spouse.mother_up.is_some());
+        }
+        for child in &sheet.children {
+            let person = db.get_person_from_handle(&child.card.handle).unwrap();
+            assert_eq!(
+                child.family.as_ref(),
+                person.get_family_handle_list().first()
+            );
+            downs += usize::from(child.family.is_some());
+        }
+    }
+    assert!(ups > 0 && downs > 0);
+}

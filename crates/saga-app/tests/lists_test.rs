@@ -1,0 +1,765 @@
+//! The list screens D12 to D16 (`saga_app::event_list`, `place_list`, `source_list`, `media_list`, `note_list`, batch 10) on Gramps' example: the columns and their default visibility, the texts and sort keys of known rows as Gramps' tree models give them, the quick filters, the rules (Gramps' sidebar filters), the place hierarchy, the detail panels, deleting with the references and undo, adding media files; then the lists in the workspace, headless.
+
+mod common;
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
+use common::{TempDir, example_db, example_saga};
+use gpui::{AppContext, TestAppContext, VisualTestContext};
+use saga_app::event_list::EventList;
+use saga_app::list_view::{self, DeleteQuestion, ListEvent, ListModel, ListState, Row};
+use saga_app::media_list::{self, MediaList};
+use saga_app::note_list::{self, NoteList};
+use saga_app::place_list::PlaceList;
+use saga_app::session;
+use saga_app::shell::{OpenEditor, Section, Workspace};
+use saga_app::source_list::SourceList;
+use saga_app::thumbnails::Thumbnails;
+use saga_db::dbconst::ObjKey;
+use saga_db::generic::DbGeneric;
+use saga_model::primaryobj::BasicPrimaryObject;
+
+fn english() {
+    saga_app::i18n::init_language("en_US");
+}
+
+fn titles(model: &dyn ListModel) -> Vec<String> {
+    model.columns().iter().map(|c| c.title.clone()).collect()
+}
+
+fn shown(model: &dyn ListModel) -> Vec<String> {
+    model
+        .columns()
+        .iter()
+        .filter(|c| c.visible)
+        .map(|c| c.title.clone())
+        .collect()
+}
+
+/// The row of the object with this Gramps ID (the ID column).
+fn by_id<'a>(rows: &'a [Row], col: usize, id: &str) -> &'a Row {
+    rows.iter()
+        .find(|r| r.cells[col] == id)
+        .unwrap_or_else(|| panic!("no row {id}"))
+}
+
+fn state(rows: Vec<Row>, hierarchy: bool) -> ListState {
+    let mut state = ListState::default();
+    state.set_rows(rows, hierarchy);
+    state
+}
+
+/// The events list: Gramps' columns in the order of `EventView`'s `columns.rank`, six shown; the texts of E0000 as `EventModel` gives them; the main participants of every event are `get_participant_from_event(all_=True)` and the place `display_event`; dates sort by their sort value.
+#[test]
+fn events_columns_texts_and_sort() {
+    english();
+    let db = example_db();
+    let mut model = EventList;
+    assert_eq!(
+        titles(&model),
+        [
+            "Type",
+            "Main Participants",
+            "Date",
+            "Place",
+            "Description",
+            "ID",
+            "Private",
+            "Tags",
+            "Last Changed"
+        ]
+    );
+    assert_eq!(
+        shown(&model),
+        [
+            "Type",
+            "Main Participants",
+            "Date",
+            "Place",
+            "Description",
+            "ID"
+        ]
+    );
+    let rows = model.load(&db);
+    assert_eq!(rows.len(), db.get_number_of_events());
+    let e0 = by_id(&rows, 5, "E0000");
+    assert_eq!(
+        e0.cells[..6],
+        [
+            "Birth",
+            "Warner, Sarah Suzanne",
+            "1987-08-29",
+            "Gainesville, Llano, TX, USA",
+            "Birth of Warner, Sarah Suzanne",
+            "E0000"
+        ]
+    );
+    // `sort_date`: "%09d" of the sort value (the day number); `sort_change`: "%012x".
+    assert_eq!(e0.keys[2], "002447037");
+    let event = db.get_event_from_handle(&e0.handle).unwrap();
+    assert_eq!(e0.keys[8], format!("{:012x}", event.change));
+    // A family event names the family.
+    let e3085 = by_id(&rows, 5, "E3085");
+    assert_eq!(e3085.cells[1], "Богданов, Dr. Brent and Cruz, Ann Lynn");
+
+    let display = saga_calc::display_place::displayer();
+    let mut places = Vec::new();
+    for row in &rows {
+        let event = db.get_event_from_handle(&row.handle).unwrap();
+        places.push((
+            row.cells[3].clone(),
+            display.display_event(&db, Some(&event), -1),
+        ));
+    }
+    drop(display);
+    for (text, expected) in places {
+        assert_eq!(text, expected.unwrap());
+    }
+    for row in &rows {
+        assert_eq!(
+            row.cells[1],
+            saga_calc::utils_db::get_participant_from_event(&db, &row.handle, true).unwrap(),
+            "{}",
+            row.cells[5]
+        );
+    }
+
+    let mut st = state(rows, false);
+    st.sort_by(2);
+    let keys: Vec<String> = st
+        .visible
+        .iter()
+        .map(|&i| st.rows[i].keys[2].clone())
+        .collect();
+    assert!(keys.windows(2).all(|w| w[0] <= w[1]));
+    assert_eq!(keys[0], "000000000", "events without a date first");
+    st.sort_by(2);
+    assert_eq!(&st.rows[st.visible[0]].keys[2], keys.last().unwrap());
+}
+
+/// The quick filters of the events: the types, and the events without a citation; the rules are `EventSidebarFilter.get_filter` run by `saga_calc::filters`.
+#[test]
+fn events_quick_filters_and_rules() {
+    english();
+    let db = example_db();
+    let mut model = EventList;
+    assert_eq!(
+        model.filters(),
+        [
+            "All types",
+            "Births",
+            "Marriages",
+            "Deaths",
+            "Without source"
+        ]
+    );
+    let rows = model.load(&db);
+    let mut st = state(rows, false);
+    let all = st.visible.len();
+    st.set_filter(1);
+    assert!(st.visible.len() > 100);
+    assert!(st.visible.iter().all(|&i| st.rows[i].cells[0] == "Birth"));
+    let births = st.visible.len();
+    st.set_filter(4);
+    for &i in &st.visible {
+        let event = db.get_event_from_handle(&st.rows[i].handle).unwrap();
+        assert!(event.citation_list.is_empty());
+    }
+    assert!(st.visible.len() < all);
+    st.set_filter(0);
+
+    assert_eq!(model.rule_fields().len(), 9);
+    let filter = model.rule_filter(&[(2, "Birth".into())]).unwrap();
+    let kept = filter.apply(&db, None, false).unwrap();
+    assert_eq!(kept.len(), births);
+    let filter = model
+        .rule_filter(&[(0, "E0000".into()), (5, "Gainesville".into())])
+        .unwrap();
+    let kept: std::collections::HashSet<_> = filter
+        .apply(&db, None, false)
+        .unwrap()
+        .into_iter()
+        .collect();
+    assert_eq!(kept.len(), 1);
+    st.set_keep(Some(kept));
+    assert_eq!(st.visible.len(), 1);
+    assert_eq!(st.rows[st.visible[0]].cells[5], "E0000");
+}
+
+/// The detail of an event: date, place, description; its participants with their roles.
+#[test]
+fn event_detail() {
+    english();
+    let db = example_db();
+    let mut model = EventList;
+    let rows = model.load(&db);
+    let e0 = by_id(&rows, 5, "E0000");
+    let detail = model.detail(&db, &e0.handle).unwrap();
+    assert_eq!(
+        (detail.kind.as_str(), detail.id.as_str()),
+        ("Event", "E0000")
+    );
+    assert_eq!(detail.title, "Birth");
+    assert!(
+        detail
+            .fields
+            .contains(&("Place".into(), "Gainesville, Llano, TX, USA".into()))
+    );
+    let participants = &detail.sections[0];
+    assert_eq!(participants.title, "Participants");
+    assert_eq!(participants.lines[0].text, "Warner, Sarah Suzanne");
+    assert_eq!(participants.lines[0].note, "Primary");
+    assert_eq!(
+        participants.lines[0].target.as_ref().unwrap().0,
+        ObjKey::Person
+    );
+}
+
+/// The places: `PlaceBaseView`'s columns, Name, ID, Type and Code shown; the hierarchy puts each place under the place of its first reference (`PlaceTreeModel.add_row`); the title is `place_displayer.display`, the coordinates in the DEG format with ISO-DMS sort keys (`PlaceBaseModel`).
+#[test]
+fn places_hierarchy_and_list() {
+    english();
+    let db = example_db();
+    let mut model = PlaceList::default();
+    assert_eq!(model.tabs(), ["Hierarchy", "List"]);
+    assert_eq!(
+        titles(&model),
+        [
+            "Name",
+            "Title",
+            "ID",
+            "Type",
+            "Code",
+            "Latitude",
+            "Longitude",
+            "Private",
+            "Tags",
+            "Last Changed"
+        ]
+    );
+    assert_eq!(shown(&model), ["Name", "ID", "Type", "Code"]);
+    assert!(model.hierarchy());
+    let rows = model.load(&db);
+    assert_eq!(rows.len(), db.get_number_of_places());
+    let gainesville = by_id(&rows, 2, "P0860").clone();
+    assert_eq!(
+        gainesville.cells[..7],
+        [
+            "Gainesville",
+            "Gainesville, Llano, TX, USA",
+            "P0860",
+            "City",
+            "",
+            "33°37'33.39\"N",
+            "97°08'00.04\"W"
+        ]
+    );
+    assert_eq!(gainesville.keys[5], "+333733.389+0000000.000");
+    assert_eq!(gainesville.keys[6], "+000000.000-0970800.043");
+    assert_eq!(gainesville.depth, 3);
+    let index: HashMap<&str, &Row> = rows.iter().map(|r| (r.handle.as_str(), r)).collect();
+    let llano = index[gainesville.parent.as_deref().unwrap()];
+    assert_eq!((llano.cells[0].as_str(), llano.depth), ("Llano", 2));
+    assert!(llano.has_children);
+    let texas = index[llano.parent.as_deref().unwrap()];
+    let usa = index[texas.parent.as_deref().unwrap()];
+    assert_eq!(
+        (usa.cells[0].as_str(), usa.depth, &usa.parent),
+        ("USA", 0, &None)
+    );
+    // Depth first: every row after its parent.
+    let position: HashMap<&str, usize> = rows
+        .iter()
+        .enumerate()
+        .map(|(i, r)| (r.handle.as_str(), i))
+        .collect();
+    for (i, row) in rows.iter().enumerate() {
+        if let Some(p) = &row.parent {
+            assert!(position[p.as_str()] < i);
+        }
+    }
+
+    let usa_handle = usa.handle.clone();
+    let texas_handle = texas.handle.clone();
+    let llano_handle = llano.handle.clone();
+    let mut st = state(rows.clone(), true);
+    st.sort_by(0);
+    assert!(st.visible.iter().all(|&i| st.rows[i].depth == 0));
+    st.toggle(&usa_handle);
+    st.toggle(&texas_handle);
+    st.toggle(&llano_handle);
+    assert!(st.visible.iter().any(|&i| st.rows[i].cells[2] == "P0860"));
+    // A filter shows the places kept with the places that enclose them.
+    let mut st = state(rows, true);
+    st.set_text("gainesville, llano");
+    let kept: Vec<&str> = st
+        .visible
+        .iter()
+        .map(|&i| st.rows[i].cells[0].as_str())
+        .collect();
+    assert_eq!(kept, ["USA", "TX", "Llano", "Gainesville"]);
+
+    model.set_tab(1);
+    assert!(!model.hierarchy());
+    let flat = model.load(&db);
+    assert!(flat.iter().all(|r| r.depth == 0 && r.parent.is_none()));
+}
+
+/// The quick filters of the places and their rules (`PlaceSidebarFilter.get_filter`).
+#[test]
+fn places_filters_and_rules() {
+    english();
+    let db = example_db();
+    let mut model = PlaceList::default();
+    model.set_tab(1);
+    assert_eq!(
+        model.filters(),
+        [
+            "All types",
+            "City",
+            "Municipality",
+            "Parish",
+            "Without coordinates",
+            "Without event"
+        ]
+    );
+    let rows = model.load(&db);
+    let mut st = state(rows, false);
+    st.set_filter(4);
+    assert!(st.visible.iter().any(|&i| st.rows[i].cells[2] == "P0896"));
+    assert!(!st.visible.iter().any(|&i| st.rows[i].cells[2] == "P0860"));
+    st.set_filter(5);
+    for &i in &st.visible {
+        assert!(
+            db.find_backlink_handles(&st.rows[i].handle, Some(&["Event"]))
+                .is_empty()
+        );
+    }
+    st.set_filter(1);
+    assert!(st.visible.iter().all(|&i| st.rows[i].cells[3] == "City"));
+
+    let filter = model
+        .rule_filter(&[(1, "Gainesville".into()), (2, "City".into())])
+        .unwrap();
+    let kept = filter.apply(&db, None, false).unwrap();
+    assert!(!kept.is_empty());
+    for h in &kept {
+        let place = db.get_place_from_handle(h).unwrap();
+        assert!(place.name.get_value().contains("Gainesville"));
+    }
+}
+
+/// A place that encloses others is not deleted (`PlaceBaseView.remove`); one that does not is, with every reference to it, in one transaction that undo takes back.
+#[test]
+fn delete_place() {
+    english();
+    let mut db = example_db();
+    let usa = db
+        .iter_places()
+        .filter_map(Result::ok)
+        .find(|p| p.name.get_value() == "USA" && p.placeref_list.is_empty())
+        .unwrap();
+    let usa_handle = usa.handle.clone().unwrap();
+    assert!(matches!(
+        list_view::delete_question(&db, ObjKey::Place, &usa_handle),
+        Some(DeleteQuestion::Refused { .. })
+    ));
+    let gainesville = db.get_place_from_gramps_id("P0860").unwrap().unwrap();
+    let handle = gainesville.handle.clone().unwrap();
+    let Some(DeleteQuestion::Ask {
+        title,
+        text,
+        button,
+        in_use,
+    }) = list_view::delete_question(&db, ObjKey::Place, &handle)
+    else {
+        panic!("no question");
+    };
+    assert_eq!(title, "Delete Place [P0860]?");
+    assert!(text.starts_with("Deleting item will remove it from the database."));
+    assert_eq!(button, "Delete");
+    assert_eq!(in_use.0, "Delete P0860?");
+    assert!(in_use.1.starts_with("This item is currently being used."));
+    let users = db.find_backlink_handles(&handle, None);
+    assert_eq!(users.len(), 4);
+    let message = list_view::delete_object(&mut db, ObjKey::Place, &handle).unwrap();
+    assert_eq!(message.as_deref(), Some("Delete Place [P0860]"));
+    assert!(!db.has_handle(ObjKey::Place, &handle));
+    for (_, event) in &users {
+        assert!(db.get_event_from_handle(event).unwrap().place.is_empty());
+    }
+    assert!(db.undo().unwrap());
+    assert!(db.has_handle(ObjKey::Place, &handle));
+    assert_eq!(db.get_event_from_handle(&users[0].1).unwrap().place, handle);
+}
+
+/// The sources screen: three tabs, each Gramps' view's columns; the texts of S0000, of its citation C0000 (`CitationListModel`) and of R0003 (`RepositoryModel`); a source is deleted with its citations (`LibSourceView.remove_object_from_handle`), undone as one.
+#[test]
+fn sources_citations_repositories() {
+    english();
+    let mut db = example_db();
+    let mut model = SourceList::default();
+    assert_eq!(model.tabs(), ["Sources", "Citations", "Repositories"]);
+    assert_eq!(
+        shown(&model),
+        ["Title", "ID", "Author", "Publication Information"]
+    );
+    let rows = model.load(&db);
+    assert_eq!(rows.len(), 4);
+    let s0 = by_id(&rows, 1, "S0000");
+    assert_eq!(
+        s0.cells[..5],
+        [
+            "Baptize registry 1850 - 1867 Great Falls Church",
+            "S0000",
+            "Priests of Great Falls Church 1850 - 1867",
+            "BR-GFC 1850",
+            "Microfilm Public Library Great Falls"
+        ]
+    );
+    let source = s0.handle.clone();
+    let detail = model.detail(&db, &source).unwrap();
+    assert_eq!(
+        detail.sections[0].lines[0].text,
+        "Public Library Great Falls"
+    );
+    assert_eq!(detail.sections[0].lines[0].note, "32Z-345");
+    assert_eq!(detail.sections[1].count, Some(2));
+    let mut st = state(rows, false);
+    st.set_filter(1);
+    assert!(st.visible.is_empty(), "every source has a citation");
+    let kept = model
+        .rule_filter(&[(2, "Priests".into())])
+        .unwrap()
+        .apply(&db, None, false)
+        .unwrap();
+    assert_eq!(kept, std::slice::from_ref(&source));
+
+    model.set_tab(1);
+    assert_eq!(model.key(), ObjKey::Citation);
+    assert_eq!(shown(&model), ["Volume/Page", "ID", "Date", "Confidence"]);
+    assert_eq!(titles(&model).len(), 14);
+    let rows = model.load(&db);
+    assert_eq!(rows.len(), db.get_number_of_citations());
+    let c0 = by_id(&rows, 1, "C0000");
+    assert_eq!(c0.cells[..4], ["", "C0000", "1855-06-25", "High"]);
+    assert_eq!(c0.keys[3], "3");
+    assert_eq!(
+        c0.cells[7],
+        "Baptize registry 1850 - 1867 Great Falls Church"
+    );
+    let kept = model
+        .rule_filter(&[(0, "S0000".into())])
+        .unwrap()
+        .apply(&db, None, false)
+        .unwrap();
+    assert_eq!(kept.len(), 2);
+
+    model.set_tab(2);
+    assert_eq!(model.key(), ObjKey::Repository);
+    assert_eq!(shown(&model), ["Name", "ID", "Type", "Home URL", "Street"]);
+    let rows = model.load(&db);
+    let r3 = by_id(&rows, 1, "R0003");
+    assert_eq!(
+        r3.cells[..9],
+        [
+            "Aunt Martha's Attic",
+            "R0003",
+            "Collection",
+            "http://library.gramps-project.org",
+            "123 Main St",
+            "",
+            "Someville",
+            "ST",
+            "USA"
+        ]
+    );
+
+    let citations: Vec<String> = db
+        .find_backlink_handles(&source, Some(&["Citation"]))
+        .into_iter()
+        .map(|(_, h)| h)
+        .collect();
+    assert_eq!(citations.len(), 2);
+    let cited_by = db.find_backlink_handles(&citations[0], None);
+    let message = list_view::delete_object(&mut db, ObjKey::Source, &source).unwrap();
+    assert_eq!(message.as_deref(), Some("Delete Source [S0000]"));
+    assert!(!db.has_handle(ObjKey::Source, &source));
+    assert!(
+        citations
+            .iter()
+            .all(|c| !db.has_handle(ObjKey::Citation, c))
+    );
+    for (class, h) in &cited_by {
+        assert!(
+            db.find_backlink_handles(&citations[0], None).is_empty(),
+            "{class} {h}"
+        );
+    }
+    assert!(db.undo().unwrap());
+    assert!(db.has_handle(ObjKey::Source, &source));
+    assert!(citations.iter().all(|c| db.has_handle(ObjKey::Citation, c)));
+    assert_eq!(db.find_backlink_handles(&citations[0], None), cited_by);
+}
+
+/// A database of Gramps' example with its media directory set to the example's pictures.
+fn example_with_media() -> DbGeneric {
+    let mut db = example_db();
+    let pictures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/example/gramps");
+    let pictures = std::fs::canonicalize(pictures).unwrap();
+    db.set_mediapath(Some(&pictures.to_string_lossy()));
+    db
+}
+
+/// The media: thumbnails first, then the list with `MediaView`'s columns; the quick filters "Not attached" and "File not found" with their counts; the missing thumbnails made on a background job.
+#[test]
+fn media_grid_list_and_thumbnails() {
+    english();
+    let dir = TempDir::new("lists-media");
+    let mut model = MediaList::new(Thumbnails::new(dir.file("thumbs")));
+    assert_eq!(model.tabs(), ["Thumbnails", "List"]);
+    assert!(model.grid());
+    assert_eq!(shown(&model), ["Title", "ID", "Type", "Path", "Date"]);
+    let db = example_db();
+    let rows = model.load(&db);
+    assert_eq!(rows.len(), db.get_number_of_media());
+    let o10 = by_id(&rows, 1, "O0010");
+    assert_eq!(
+        o10.cells[..5],
+        [
+            "1897_expeditionsmannschaft_rio_a",
+            "O0010",
+            "image/jpeg",
+            "1897_expeditionsmannschaft_rio_a.jpg",
+            "1897"
+        ]
+    );
+    let filters = model.filters();
+    assert_eq!(filters[4], format!("File not found · {}", rows.len()));
+    assert!(model.missing_thumbs().is_none());
+
+    let db = example_with_media();
+    let rows = model.load(&db);
+    let filters = model.filters();
+    assert_eq!(filters[4], "File not found · 0");
+    let st = {
+        let mut st = state(rows.clone(), false);
+        st.set_filter(3);
+        st
+    };
+    for &i in &st.visible {
+        assert!(
+            db.find_backlink_handles(&st.rows[i].handle, None)
+                .is_empty()
+        );
+    }
+    assert_eq!(filters[3], format!("Not attached · {}", st.visible.len()));
+    let job = model.missing_thumbs().expect("thumbnails to make");
+    let made = job();
+    assert_eq!(made.len(), rows.len());
+    assert!(made.iter().all(|(_, p)| p.is_file()));
+    let rows = model.load(&db);
+    assert!(rows.iter().all(|r| r.thumb.is_some()));
+    assert!(model.missing_thumbs().is_none());
+
+    let detail = model.detail(&db, &by_id(&rows, 1, "O0010").handle).unwrap();
+    let people = &detail.sections[0];
+    assert_eq!(people.title, "People");
+    assert!(people.lines.iter().any(|l| l.note == "region"));
+}
+
+/// "+ Add files": one media object per file, the path relative to the media directory, the title from the file name, the MIME type and checksum; all in one transaction.
+#[test]
+fn add_media_files() {
+    english();
+    let mut db = example_with_media();
+    let base = PathBuf::from(db.get_mediapath().unwrap());
+    let before = db.get_number_of_media();
+    let files = [base.join("O0.jpg"), base.join("AntoineClaudet.png")];
+    let message = media_list::add_files(&mut db, &files).unwrap();
+    assert_eq!(message.as_deref(), Some("Add 2 media objects"));
+    assert_eq!(db.get_number_of_media(), before + 2);
+    let added: Vec<_> = db
+        .iter_media()
+        .filter_map(Result::ok)
+        .filter(|m| {
+            m.path == "O0.jpg"
+                || (m.path == "AntoineClaudet.png"
+                    && m.desc == "AntoineClaudet"
+                    && m.get_gramps_id().is_some_and(|id| id != "O0011"))
+        })
+        .collect();
+    assert_eq!(added.len(), 2);
+    let o0 = added.iter().find(|m| m.path == "O0.jpg").unwrap();
+    assert_eq!((o0.desc.as_str(), o0.mime.as_str()), ("O0", "image/jpeg"));
+    assert_eq!(o0.checksum.len(), 32);
+    assert!(db.undo().unwrap());
+    assert_eq!(db.get_number_of_media(), before);
+
+    let message = media_list::add_files(&mut db, &files[..1]).unwrap();
+    assert_eq!(message.as_deref(), Some("Add Media Object (O0)"));
+}
+
+/// The notes: `NoteView`'s columns; the preview is `NoteModel.column_preview` (blanks collapsed, 80 characters and "..."); the detail says what the note is attached to.
+#[test]
+fn notes_list() {
+    english();
+    let db = example_db();
+    let mut model = NoteList;
+    assert_eq!(shown(&model), ["Preview", "ID", "Type"]);
+    assert_eq!(
+        note_list::preview("  a\n\nb  c "),
+        "a b c",
+        "blanks collapsed"
+    );
+    let long = "x".repeat(81);
+    assert_eq!(note_list::preview(&long), format!("{}...", "x".repeat(80)));
+    let rows = model.load(&db);
+    assert_eq!(rows.len(), db.get_number_of_notes());
+    let n12 = by_id(&rows, 1, "N0012");
+    assert_eq!(
+        n12.cells[..3],
+        [
+            "How did he die? We need to find out! Perhaps we find info in the new york librar...",
+            "N0012",
+            "Event Note"
+        ]
+    );
+    let mut st = state(rows.clone(), false);
+    st.set_filter(3);
+    assert!(
+        st.visible
+            .iter()
+            .all(|&i| st.rows[i].cells[2] == "Person Note")
+    );
+    assert!(!st.visible.is_empty());
+    let detail = model.detail(&db, &n12.handle).unwrap();
+    assert_eq!(detail.sections[0].title, "Attached to");
+    assert!(
+        detail.sections[0].lines[0]
+            .text
+            .starts_with("[E1657] Death")
+    );
+    let kept = model
+        .rule_filter(&[(1, "york library".into())])
+        .unwrap()
+        .apply(&db, None, false)
+        .unwrap();
+    assert_eq!(kept, std::slice::from_ref(&n12.handle));
+}
+
+fn init(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_component::init(cx);
+        saga_app::i18n::init_language("en_US");
+    });
+}
+
+/// In the workspace: each list section is enabled, loads its rows when shown and sorts them on the first column shown; a click selects a row and shows its detail; Open opens the record's editor; the column chooser hides and moves columns for the session; a rule narrows the rows; deleting a note from its list asks Gramps' two questions and is undone as one.
+#[gpui::test]
+async fn lists_in_the_workspace(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("lists-workspace");
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    workspace.update(&mut cx, |ws, _| ws.set_thumbnail_dir(dir.file("thumbs")));
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+
+    for section in [
+        Section::Events,
+        Section::Places,
+        Section::Sources,
+        Section::Media,
+        Section::Notes,
+    ] {
+        workspace.update(&mut cx, |ws, cx| {
+            assert!(ws.section_enabled(section), "{section:?}");
+            ws.set_section(section, cx);
+        });
+        cx.run_until_parked();
+        let view = workspace.read_with(&cx, |ws, _| ws.list(section).unwrap().clone());
+        let first = view.read_with(&cx, |v, _| {
+            assert!(!v.state.visible.is_empty(), "{section:?} loaded");
+            let first_col = v.shown_columns()[0];
+            assert_eq!(v.state.sort, Some((first_col, false)));
+            v.state.rows[v.state.visible[0]].handle.clone()
+        });
+        view.update(&mut cx, |v, cx| v.select(&first, cx));
+        cx.run_until_parked();
+        view.read_with(&cx, |v, _| {
+            assert!(v.detail().is_some(), "{section:?} detail")
+        });
+    }
+
+    // Open a note from its list: the note editor (D22).
+    let notes = workspace.read_with(&cx, |ws, _| ws.list(Section::Notes).unwrap().clone());
+    let note = notes.read_with(&cx, |v, _| v.selected().unwrap().to_owned());
+    notes.update(&mut cx, |_, cx| {
+        cx.emit(ListEvent::Open(ObjKey::Note, note.clone()))
+    });
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert!(matches!(ws.editor(), Some(OpenEditor::Note(_))))
+    });
+    workspace.update(&mut cx, |ws, cx| ws.close_editor(false, cx));
+
+    // Columns: hide the ID, move the type first.
+    notes.update(&mut cx, |v, cx| {
+        v.toggle_column(1, cx);
+        v.move_column(2, true, cx);
+        v.move_column(2, true, cx);
+    });
+    notes.read_with(&cx, |v, _| assert_eq!(v.shown_columns(), [2, 0]));
+
+    // A rule: the notes whose text has "york library".
+    let all = notes.read_with(&cx, |v, _| v.state.visible.len());
+    notes.update(&mut cx, |v, cx| v.add_rule(1, "york library", cx));
+    cx.run_until_parked();
+    notes.read_with(&cx, |v, _| assert_eq!(v.state.visible.len(), 1));
+    notes.update(&mut cx, |v, cx| v.remove_rule(0, cx));
+    cx.run_until_parked();
+    notes.read_with(&cx, |v, _| assert_eq!(v.state.visible.len(), all));
+
+    // Delete the selected note: Gramps' question, then `_in_use_prompt`.
+    notes.update(&mut cx, |_, cx| {
+        cx.emit(ListEvent::Delete(ObjKey::Note, note.clone()))
+    });
+    cx.run_until_parked();
+    cx.simulate_prompt_answer("Delete");
+    cx.run_until_parked();
+    cx.simulate_prompt_answer("Yes");
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert!(!ws.tree().unwrap().db.has_handle(ObjKey::Note, &note))
+    });
+    notes.read_with(&cx, |v, _| assert_eq!(v.state.visible.len(), all - 1));
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert!(ws.tree().unwrap().db.has_handle(ObjKey::Note, &note))
+    });
+    notes.read_with(&cx, |v, _| assert_eq!(v.state.visible.len(), all));
+
+    // The places' tabs: the list, then back to the hierarchy.
+    let places = workspace.read_with(&cx, |ws, _| ws.list(Section::Places).unwrap().clone());
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Places, cx));
+    places.update(&mut cx, |v, cx| v.set_tab(1, cx));
+    cx.run_until_parked();
+    places.read_with(&cx, |v, _| {
+        assert_eq!(v.model().tab(), 1);
+        assert!(!v.state.hierarchy);
+        assert_eq!(v.state.visible.len(), v.state.rows.len());
+    });
+    workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
+}

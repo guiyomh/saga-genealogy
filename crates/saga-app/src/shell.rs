@@ -11,10 +11,12 @@ use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
 use gpui::{
-    Context, Entity, FontWeight, PathPromptOptions, PromptLevel, Role, ScrollStrategy,
-    SharedString, UniformListScrollHandle, Window, div, prelude::*, px, rgb, uniform_list,
+    AnyElement, Context, Div, Entity, FontWeight, PathPromptOptions, PromptLevel, Role,
+    ScrollStrategy, SharedString, Stateful, UniformListScrollHandle, Window, div, prelude::*, px,
+    rgb, svg, uniform_list,
 };
 use gpui_component::input::{Input, InputEvent, InputState};
+use gpui_component::tooltip::Tooltip;
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
 use saga_model::grampstype::GrampsType;
@@ -22,17 +24,25 @@ use saga_model::grampstype::GrampsType;
 use crate::app::{self, error_dialog};
 use crate::document::{self, Document, MediaPaths};
 use crate::document_view::{DocumentEvent, DocumentView};
+use crate::dupes_view::{DupesEvent, DupesView};
 use crate::edit::{self, EventTarget};
-use crate::editor::{EditorEvent, EventEditor, EventRequest};
+use crate::editor::{EditorEvent, EventEditor, EventRequest, SectionRequest, Sections};
 use crate::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
 use crate::exchange_view::{ExchangeEvent, ExchangePanel, Job};
 use crate::family::{self, FamilySheet, family_of};
 use crate::family_editor::{FamilyEditor, FamilyRequest, Slot};
 use crate::family_view;
 use crate::i18n::{gramps, tr};
+use crate::list_view::{ListEvent, ListModel, ListView};
+use crate::media_editor::MediaEditor;
+use crate::merge::{self, FamilyMerge, PersonMerge};
+use crate::merge_view::{
+    MergeEvent, MergeModel, MergePicker, MergeView, Merges, PairPos, PickerEvent, PickerKind,
+};
+use crate::note_editor::NoteEditor;
 use crate::pedigree::Pedigree;
 use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
-use crate::record_editor::{NewRepository, Record, RecordEditor};
+use crate::record_editor::{NewRepository, PlaceChanged, Record, RecordEditor};
 use crate::reorder_editor::ReorderEditor;
 use crate::search::{self, Kind, SearchIndex, SearchRule};
 use crate::search_view::{Preview, SearchEvent, SearchPanel};
@@ -40,8 +50,9 @@ use crate::session::{self, OpenError, Tree};
 use crate::sheet::{self, PersonSheet, Sourcing};
 use crate::sheet_view::{self, MediaNav, Navigate};
 use crate::thumbnails::Thumbnails;
+use crate::tools_view::{ToolRequest, ToolsEvent, ToolsView};
 use crate::tree_view::{TreeEdit, TreeEvent, TreeView};
-use crate::{fonts, theme};
+use crate::{fonts, theme, welcome};
 
 /// The metadata key of the tree where Saga keeps the active person.
 pub const ACTIVE_PERSON_KEY: &str = "saga-active-person";
@@ -56,43 +67,128 @@ pub enum ListItem {
 /// The height of a person list row.
 pub const ROW_HEIGHT: f32 = 30.;
 
-/// The sections of the left rail.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// The widths of the rail and of the people list, unfolded and folded.
+pub const RAIL_WIDTH: f32 = 168.;
+pub const RAIL_FOLDED: f32 = 56.;
+pub const LIST_WIDTH: f32 = 280.;
+pub const LIST_FOLDED: f32 = 36.;
+
+/// A small square button with a chevron icon, to fold or unfold the rail or the people list (a Saga addition).
+fn fold_button(id: &'static str, label: String, icon: &str) -> Stateful<Div> {
+    div()
+        .id(id)
+        .debug_selector(move || id.to_owned())
+        .role(Role::Button)
+        .aria_label(label.clone())
+        .tooltip(move |window, cx| Tooltip::new(label.clone()).build(window, cx))
+        .size(px(24.))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded_md()
+        .cursor_pointer()
+        .hover(|d| d.bg(rgb(theme::HOVER)))
+        .child(
+            svg()
+                .path(crate::assets::icon(icon))
+                .size(px(14.))
+                .text_color(rgb(theme::MUTED)),
+        )
+}
+
+/// The sections of the left rail, as the mockups' rail: the views of the tree, then Search, Import and export, and Tools.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Section {
     Person,
     Family,
     Tree,
+    Events,
+    Places,
+    Sources,
+    Media,
+    Notes,
     Search,
     Exchange,
+    Tools,
 }
 
 impl Section {
-    const ALL: [Section; 5] = [
+    pub const ALL: [Section; 11] = [
         Section::Person,
         Section::Family,
         Section::Tree,
+        Section::Events,
+        Section::Places,
+        Section::Sources,
+        Section::Media,
+        Section::Notes,
         Section::Search,
         Section::Exchange,
+        Section::Tools,
     ];
 
-    fn label(self) -> String {
+    pub fn label(self) -> String {
         match self {
-            Section::Person => tr("Person"),
-            Section::Family => tr("Family"),
+            Section::Person => gramps("People"),
+            Section::Family => gramps("Families"),
             Section::Tree => tr("Tree"),
+            Section::Events => gramps("Events"),
+            Section::Places => gramps("Places"),
+            Section::Sources => gramps("Sources"),
+            Section::Media => gramps("Media"),
+            Section::Notes => gramps("Notes"),
             Section::Search => tr("Search"),
             Section::Exchange => tr("Import and export"),
+            Section::Tools => tr("Tools"),
         }
     }
 
-    /// Available in this batch: all of them since batch 6.
-    fn enabled(self) -> bool {
-        true
+    /// The icon of the section in the folded rail (`crate::assets`).
+    pub fn icon(self) -> SharedString {
+        crate::assets::icon(match self {
+            Section::Person => "person",
+            Section::Family => "family",
+            Section::Tree => "tree",
+            Section::Events => "events",
+            Section::Places => "places",
+            Section::Sources => "sources",
+            Section::Media => "media",
+            Section::Notes => "notes",
+            Section::Search => "search",
+            Section::Exchange => "exchange",
+            Section::Tools => "tools",
+        })
+    }
+
+    /// The list sections (D12 to D16), drawn by `crate::list_view`.
+    pub fn is_list(self) -> bool {
+        matches!(
+            self,
+            Section::Events | Section::Places | Section::Sources | Section::Media | Section::Notes
+        )
+    }
+
+    /// The model of a list section, `None` while its batch has not built it.
+    fn list_model(self) -> Option<Box<dyn ListModel>> {
+        match self {
+            Section::Events => crate::event_list::model(),
+            Section::Places => crate::place_list::model(),
+            Section::Sources => crate::source_list::model(),
+            Section::Media => crate::media_list::model(),
+            Section::Notes => crate::note_list::model(),
+            _ => None,
+        }
     }
 
     /// Shown without an open tree: the import, which can create one.
     fn without_tree(self) -> bool {
         self == Section::Exchange
+    }
+
+    /// The first entry after the gap of the rail.
+    fn after_gap(self) -> bool {
+        self == Section::Search
     }
 }
 
@@ -104,6 +200,56 @@ pub enum OpenEditor {
     Family(Entity<FamilyEditor>),
     Record(Entity<RecordEditor>),
     Reorder(Entity<ReorderEditor>),
+    Media(Entity<MediaEditor>),
+    Note(Entity<NoteEditor>),
+}
+
+/// An editor with sections, to which a nested editor gives back what it saved.
+#[derive(Clone)]
+pub enum SectionOwner {
+    Family(Entity<FamilyEditor>),
+    Record(Entity<RecordEditor>),
+    Media(Entity<MediaEditor>),
+    Note(Entity<NoteEditor>),
+}
+
+impl SectionOwner {
+    /// Run `f` on the owner's sections.
+    fn update(&self, cx: &mut gpui::App, f: impl FnOnce(&mut dyn SectionsDyn)) {
+        match self {
+            SectionOwner::Family(e) => e.update(cx, |e, cx| {
+                f(e);
+                cx.notify();
+            }),
+            SectionOwner::Record(e) => e.update(cx, |e, cx| {
+                f(e);
+                cx.notify();
+            }),
+            SectionOwner::Media(e) => e.update(cx, |e, cx| {
+                f(e);
+                cx.notify();
+            }),
+            SectionOwner::Note(e) => e.update(cx, |e, cx| {
+                f(e);
+                cx.notify();
+            }),
+        }
+    }
+}
+
+/// [`Sections`] without its events, as a trait object.
+trait SectionsDyn {
+    fn lists(&mut self) -> &mut Vec<crate::editor::RefList>;
+    fn tags(&mut self) -> &mut crate::editor::TagField;
+}
+
+impl<T: Sections> SectionsDyn for T {
+    fn lists(&mut self) -> &mut Vec<crate::editor::RefList> {
+        self.ref_lists()
+    }
+    fn tags(&mut self) -> &mut crate::editor::TagField {
+        self.tag_field()
+    }
 }
 
 /// Where what a nested editor saves goes back.
@@ -127,6 +273,8 @@ pub enum Return {
     Repository(Entity<RecordEditor>),
     /// A saved note: the person editor's notes are reloaded.
     Notes(Entity<PersonEditor>),
+    /// A saved citation, note or media: added to the section of its kind, or relabelled there.
+    Refs(SectionOwner, ObjKey),
 }
 
 /// What an editor saved.
@@ -146,6 +294,8 @@ impl OpenEditor {
             OpenEditor::Family(e) => e.clone().into(),
             OpenEditor::Record(e) => e.clone().into(),
             OpenEditor::Reorder(e) => e.clone().into(),
+            OpenEditor::Media(e) => e.clone().into(),
+            OpenEditor::Note(e) => e.clone().into(),
         }
     }
 }
@@ -153,6 +303,16 @@ impl OpenEditor {
 /// The main window's view.
 pub struct Workspace {
     tree: Option<Tree>,
+    /// The left rail shows only the sections' icons (a Saga addition).
+    rail_collapsed: bool,
+    /// The people list is folded into a thin strip (a Saga addition).
+    list_collapsed: bool,
+    /// The menu of the sheet's "Add…" is open.
+    sheet_add_open: bool,
+    /// The sheet's name form, when open (`crate::name_form`).
+    name_form: Option<crate::name_form::NameForm>,
+    /// The window's width at the last render, for the layout of the sheet and the family view.
+    viewport_width: f32,
     /// A tree being opened on a background thread.
     opening: Option<PathBuf>,
     /// Indexes into `tree.people` of the rows the filter keeps.
@@ -197,6 +357,16 @@ pub struct Workspace {
     job: Option<Arc<Progress>>,
     /// The tree an import is writing into: the window closed it for the time of the import, and opens it again after.
     importing: Option<PathBuf>,
+    /// The list screens built so far (D12 to D16), by section.
+    lists: HashMap<Section, Entity<ListView>>,
+    /// The civil status filter of the person list (D1): only the people whose vital events are sourced so.
+    sourcing_filter: Option<Sourcing>,
+    /// The welcome screen's state and the dialog over the window (D8, D28, D29, D31; `crate::welcome`).
+    pub(crate) welcome: Entity<welcome::Welcome>,
+    /// The Tools section (D23 to D27).
+    tools: Entity<ToolsView>,
+    /// The find duplicates screen (D10), the merge dialog (D11, D11 bis) and the "Merge with…" search.
+    merges: Merges,
 }
 
 /// Where an import goes.
@@ -247,12 +417,35 @@ impl Workspace {
             },
         )
         .detach();
+        let mut lists = HashMap::new();
+        for section in Section::ALL {
+            if let Some(model) = section.list_model() {
+                let view = cx.new(|cx| ListView::new(model, window, cx));
+                cx.subscribe_in(&view, window, |this, _, event: &ListEvent, window, cx| {
+                    this.list_event(event, window, cx);
+                })
+                .detach();
+                lists.insert(section, view);
+            }
+        }
+        let welcome = welcome::Welcome::new(window, cx);
+        let workspace = cx.weak_entity();
+        let tools = cx.new(|cx| ToolsView::new(workspace, window, cx));
+        cx.subscribe_in(&tools, window, |this, _, event: &ToolsEvent, window, cx| {
+            this.tools_event(event, window, cx);
+        })
+        .detach();
         cx.on_app_quit(|this, _| {
             this.close_current();
             async {}
         })
         .detach();
         Workspace {
+            rail_collapsed: false,
+            list_collapsed: false,
+            sheet_add_open: false,
+            name_form: None,
+            viewport_width: 1280.,
             tree: None,
             opening: None,
             filtered: Vec::new(),
@@ -280,6 +473,11 @@ impl Workspace {
             exchange,
             job: None,
             importing: None,
+            lists,
+            sourcing_filter: None,
+            welcome,
+            tools,
+            merges: Merges::default(),
         }
     }
 
@@ -504,6 +702,21 @@ impl Workspace {
                 report.file.display(),
                 report.took.as_millis()
             );
+        }
+        // D29: a failed import shows its error over the window; a new tree was removed (`import_new_db`).
+        if let (Err(failure @ exchange::ImportFailure::Failed(_)), Some(job)) =
+            (&result, &self.exchange.read(cx).job)
+        {
+            let into_new = match &target {
+                Target::New(path) => {
+                    !path.as_os_str().is_empty()
+                        || self.tree.is_none()
+                        || self.exchange.read(cx).into_new_tree
+                }
+                Target::Open(_) => false,
+            };
+            let failed = exchange::FailedImport::new(&PathBuf::from(&job.file), into_new, failure);
+            self.show_dialog(Some(welcome::Dialog::ImportFailed(failed)), cx);
         }
         let status = match &result {
             Ok((report, _)) => {
@@ -1050,6 +1263,10 @@ impl Workspace {
             .pop()
             .map(|(_, _, b)| b)
             .unwrap_or(Return::None);
+        // D30: the first person of a tree becomes its home person.
+        if let (Saved::Person(handle), Some(tree)) = (&saved, &mut self.tree) {
+            crate::empty_state::first_person_saved(&mut tree.db, handle);
+        }
         let Some(tree) = &self.tree else {
             return back;
         };
@@ -1083,7 +1300,15 @@ impl Workspace {
                 event.update(cx, |e, cx| e.refresh_citations(db, cx));
             }
             (Return::Repository(source), Saved::Record(handle, label)) => {
-                source.update(cx, |e, cx| e.set_link(Some((handle, label)), cx));
+                source.update(cx, |e, cx| e.queue_link((handle, label), cx));
+            }
+            (Return::Refs(owner, key), Saved::Record(handle, label)) => {
+                let key = *key;
+                owner.update(cx, |e| {
+                    if let Some(list) = e.lists().iter_mut().find(|l| l.key == key) {
+                        list.add(handle, label);
+                    }
+                });
             }
             (Return::Notes(person), Saved::Record(..)) => {
                 let db = &tree.db;
@@ -1247,8 +1472,18 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if let Record::Note(note) = record {
+            return self.open_note(note, back, window, cx);
+        }
         let Some(tree) = &self.tree else {
             return;
+        };
+        let handle = match &record {
+            Record::Source(o) => o.handle.clone(),
+            Record::Citation(o) => o.handle.clone(),
+            Record::Place(o) => o.handle.clone(),
+            Record::Repository(o) => o.handle.clone(),
+            Record::Note(o) => o.handle.clone(),
         };
         let new = match &record {
             Record::Source(o) => o.handle.is_none(),
@@ -1265,6 +1500,13 @@ impl Workspace {
             Record::Note(_) => ("Note", tr("New Note"), tr("Edit Note")),
         };
         let title = if new { kind.1 } else { kind.2 };
+        let key = format!("record:{}:{}", kind.0, handle.as_deref().unwrap_or("new"));
+        if handle.is_some()
+            && matches!(back, Return::None)
+            && let Some(draft) = self.drafts.get(&key).cloned()
+        {
+            return self.show_editor(key, draft, cx);
+        }
         let db = &tree.db;
         let entity = cx.new(|cx| RecordEditor::new(db, record, title, window, cx));
         cx.subscribe_in(
@@ -1274,6 +1516,27 @@ impl Workspace {
                 this.record_editor_event(editor, *event, window, cx)
             },
         )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &SectionRequest, window, cx| {
+                let owner = SectionOwner::Record(editor.clone());
+                this.section_request(owner, request.clone(), window, cx)
+            },
+        )
+        .detach();
+        cx.subscribe_in(&entity, window, |this, editor, _: &PlaceChanged, _, cx| {
+            let Some(tree) = &this.tree else {
+                return;
+            };
+            if let Record::Place(place) = editor.read(cx).result(cx) {
+                let title = saga_calc::display_place::displayer()
+                    .display(&tree.db, Some(&place), None, 0)
+                    .unwrap_or_default();
+                editor.update(cx, |e, cx| e.set_title_preview(title, cx));
+            }
+        })
         .detach();
         cx.subscribe_in(
             &entity,
@@ -1289,12 +1552,226 @@ impl Workspace {
             },
         )
         .detach();
-        self.push_editor(
-            format!("record:{}", kind.0),
-            OpenEditor::Record(entity),
-            back,
-            cx,
-        );
+        self.push_editor(key, OpenEditor::Record(entity), back, cx);
+    }
+
+    /// Open the note editor (D22) over the editor shown, or alone.
+    fn open_note(
+        &mut self,
+        note: saga_model::note::Note,
+        back: Return,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let key = format!("note:{}", note.handle.as_deref().unwrap_or("new"));
+        if note.handle.is_some()
+            && matches!(back, Return::None)
+            && let Some(draft) = self.drafts.get(&key).cloned()
+        {
+            return self.show_editor(key, draft, cx);
+        }
+        let title = match note.gramps_id.as_ref() {
+            Some(id) if note.handle.is_some() => tr("Note: %s").replace("%s", id),
+            _ => tr("New Note"),
+        };
+        let db = &tree.db;
+        let entity = cx.new(|cx| NoteEditor::new(db, note, title, window, cx));
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, event: &EditorEvent, window, cx| {
+                this.note_editor_event(editor, *event, window, cx)
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &SectionRequest, window, cx| {
+                let owner = SectionOwner::Note(editor.clone());
+                this.section_request(owner, request.clone(), window, cx)
+            },
+        )
+        .detach();
+        self.push_editor(key, OpenEditor::Note(entity), back, cx);
+    }
+
+    fn note_editor_event(
+        &mut self,
+        editor: &Entity<NoteEditor>,
+        event: EditorEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match event {
+            EditorEvent::Cancel => return self.close_editor(false, cx),
+            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Save { .. } => {}
+        }
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let mut note = editor.read(cx).note(cx);
+        let result = edit::save_note(&mut tree.db, &mut note);
+        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+            return self.refused(&OpenEditor::Note(editor.clone()), error, window, cx);
+        }
+        let Some(handle) = note.handle.clone() else {
+            return;
+        };
+        let label = crate::editor::first_line(&note.get());
+        self.editor_saved(Saved::Record(handle, label), cx);
+        self.saved(result, window, cx);
+    }
+
+    /// Open the media editor (D21) over the editor shown, or alone.
+    fn open_media(
+        &mut self,
+        media: saga_model::media::Media,
+        back: Return,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let key = format!("media:{}", media.handle.as_deref().unwrap_or("new"));
+        if media.handle.is_some()
+            && matches!(back, Return::None)
+            && let Some(draft) = self.drafts.get(&key).cloned()
+        {
+            return self.show_editor(key, draft, cx);
+        }
+        let title = match media.gramps_id.as_ref() {
+            Some(id) if media.handle.is_some() => tr("Media: %s").replace("%s", id),
+            _ => tr("New Media"),
+        };
+        let db = &tree.db;
+        let entity = cx.new(|cx| MediaEditor::new(db, media, title, window, cx));
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, event: &EditorEvent, window, cx| {
+                this.media_editor_event(editor, *event, window, cx)
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &SectionRequest, window, cx| {
+                let owner = SectionOwner::Media(editor.clone());
+                this.section_request(owner, request.clone(), window, cx)
+            },
+        )
+        .detach();
+        self.push_editor(key, OpenEditor::Media(entity), back, cx);
+    }
+
+    fn media_editor_event(
+        &mut self,
+        editor: &Entity<MediaEditor>,
+        event: EditorEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match event {
+            EditorEvent::Cancel => return self.close_editor(false, cx),
+            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Save { .. } => {}
+        }
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let (mut media, path) = {
+            let e = editor.read(cx);
+            (e.media(cx), e.path_text(cx))
+        };
+        let paths = document::MediaPaths::of(&tree.db);
+        let result = edit::save_media(&mut tree.db, &mut media, &path, &paths);
+        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+            return self.refused(&OpenEditor::Media(editor.clone()), error, window, cx);
+        }
+        let Some(handle) = media.handle.clone() else {
+            return;
+        };
+        let label = media.get_description().clone();
+        self.editor_saved(Saved::Record(handle, label), cx);
+        self.saved(result, window, cx);
+    }
+
+    /// What an editor asks for its sections: open an object of a section in its editor, make a new note or citation, or create a tag.
+    fn section_request(
+        &mut self,
+        owner: SectionOwner,
+        request: SectionRequest,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        match request {
+            SectionRequest::Open(key, handle) => {
+                let back = Return::Refs(owner, key);
+                let db = &tree.db;
+                match key {
+                    ObjKey::Citation => {
+                        if let Ok(o) = db.get_citation_from_handle(&handle) {
+                            self.open_record(Record::Citation(o), back, window, cx);
+                        }
+                    }
+                    ObjKey::Note => {
+                        if let Ok(o) = db.get_note_from_handle(&handle) {
+                            self.open_note(o, back, window, cx);
+                        }
+                    }
+                    ObjKey::Media => {
+                        if let Ok(o) = db.get_media_from_handle(&handle) {
+                            self.open_media(o, back, window, cx);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            SectionRequest::New(key, note_type) => {
+                let back = Return::Refs(owner, key);
+                match key {
+                    ObjKey::Note => {
+                        let mut note = saga_model::note::Note::new("");
+                        if note_type != 0 {
+                            note.set_type(saga_model::notetype::NoteType::from_value(note_type));
+                        }
+                        self.open_note(note, back, window, cx);
+                    }
+                    ObjKey::Citation => self.open_record(
+                        Record::Citation(saga_model::citation::Citation::new()),
+                        back,
+                        window,
+                        cx,
+                    ),
+                    _ => {}
+                }
+            }
+            SectionRequest::NewTag(name) => {
+                let mut tag = edit::new_tag(&tree.db, &name);
+                let result = edit::save_new_tag(&mut tree.db, &mut tag);
+                if let (Ok(_), Some(handle)) = (&result, tag.handle.clone()) {
+                    let name = tag.get_name().to_owned();
+                    owner.update(cx, |e| e.tags().add(handle, name));
+                }
+                self.saved(result, window, cx);
+            }
+        }
     }
 
     fn record_editor_event(
@@ -1305,7 +1782,8 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         match event {
-            EditorEvent::Cancel | EditorEvent::Dismiss => return self.close_editor(false, cx),
+            EditorEvent::Cancel => return self.close_editor(false, cx),
+            EditorEvent::Dismiss => return self.close_editor(true, cx),
             EditorEvent::Save { .. } => {}
         }
         let Some(tree) = &mut self.tree else {
@@ -1675,6 +2153,171 @@ impl Workspace {
         }
     }
 
+    /// The sheet's name form, drawn in place of the name it edits (D1): the type, the given name, the surname, the date; Delete for an alternate name, Cancel, Save.
+    fn render_name_form(&self, cx: &mut Context<Self>) -> Option<(Option<usize>, AnyElement)> {
+        use crate::editor::{button, chip, label};
+        use saga_model::grampstype::GrampsType;
+        let form = self.name_form.as_ref()?;
+        let mut kinds = div().flex().flex_wrap().items_center().gap_2();
+        for code in crate::name_form::TYPES {
+            kinds = kinds.child(
+                chip(
+                    format!("name-kind-{code}"),
+                    saga_model::nametype::NameType::from_value(code).to_string(),
+                    form.kind == Some(code),
+                )
+                .debug_selector(move || format!("name-kind-{code}"))
+                .on_click(
+                    cx.listener(move |this, _, _, cx| this.set_name_form_kind(Some(code), cx)),
+                ),
+            );
+        }
+        kinds = kinds.child(
+            chip("name-kind-custom", tr("Other"), form.kind.is_none())
+                .on_click(cx.listener(|this, _, _, cx| this.set_name_form_kind(None, cx))),
+        );
+        if form.kind.is_none() {
+            kinds = kinds.child(div().w(px(200.)).child(Input::new(&form.custom)));
+        }
+        let field = |title: String, state: &Entity<InputState>| {
+            div()
+                .flex_1()
+                .min_w(px(140.))
+                .flex()
+                .flex_col()
+                .gap_1()
+                .child(label(title))
+                .child(Input::new(state))
+        };
+        let removable = form.index.is_some_and(|i| i > 0);
+        let element = div()
+            .id("name-form")
+            .debug_selector(|| "name-form".to_owned())
+            .flex()
+            .flex_col()
+            .gap_3()
+            .my_1()
+            .p_4()
+            .rounded(px(14.))
+            .border_1()
+            .border_color(rgb(theme::LINE))
+            .bg(rgb(theme::PANEL))
+            .shadow_md()
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(label(crate::i18n::gramps("Type")))
+                    .child(kinds),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .gap_3()
+                    .child(field(tr("Given name"), &form.given))
+                    .child(field(tr("Surname"), &form.surname))
+                    .child(field(crate::i18n::gramps("Date"), &form.date)),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .when(removable, |d| {
+                        d.child(
+                            button("name-form-delete", tr("Delete"), false)
+                                .text_color(rgb(0xb42318))
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.save_name_form(true, window, cx)
+                                })),
+                        )
+                    })
+                    .child(div().flex_1())
+                    .child(
+                        button("name-form-cancel", tr("Cancel"), false)
+                            .on_click(cx.listener(|this, _, _, cx| this.cancel_name_form(cx))),
+                    )
+                    .child(button("name-form-save", tr("Save"), true).on_click(
+                        cx.listener(|this, _, window, cx| this.save_name_form(false, window, cx)),
+                    )),
+            )
+            .into_any_element();
+        Some((form.index, element))
+    }
+
+    /// Open the sheet's name form on a name of the selected person (by index, the primary name first), or on a new one.
+    pub fn open_name_form(
+        &mut self,
+        index: Option<usize>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(person) = self.selected_person() else {
+            return;
+        };
+        self.name_form = Some(crate::name_form::NameForm::new(&person, index, window, cx));
+        cx.notify();
+    }
+
+    pub fn name_form(&self) -> Option<&crate::name_form::NameForm> {
+        self.name_form.as_ref()
+    }
+
+    /// Close the name form without saving.
+    pub fn cancel_name_form(&mut self, cx: &mut Context<Self>) {
+        self.name_form = None;
+        cx.notify();
+    }
+
+    /// Choose the type of the name form among the offered ones, or the custom one (`None`).
+    pub fn set_name_form_kind(&mut self, kind: Option<i32>, cx: &mut Context<Self>) {
+        if let Some(form) = &mut self.name_form {
+            form.kind = kind;
+            cx.notify();
+        }
+    }
+
+    fn selected_person(&self) -> Option<saga_model::person::Person> {
+        let tree = self.tree.as_ref()?;
+        tree.db
+            .get_person_from_handle(self.selected.as_deref()?)
+            .ok()
+    }
+
+    /// Save the name form into the person, in one undoable transaction ("Edit Person"), or remove its name when `remove` is set.
+    pub fn save_name_form(&mut self, remove: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(form) = &self.name_form else {
+            return;
+        };
+        let Some(mut person) = self.selected_person() else {
+            return;
+        };
+        if remove {
+            match form.index {
+                Some(index) if crate::name_form::remove(&mut person, index) => {}
+                _ => return,
+            }
+        } else {
+            form.apply(&mut person, cx);
+        }
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let result = edit::save_person(&mut tree.db, &mut person);
+        // A refusal is shown by `saved`, and the form stays open.
+        if self.saved(result, window, cx) {
+            self.name_form = None;
+            if let Some(handle) = person.handle.clone() {
+                self.show(&handle, cx);
+            }
+        }
+    }
+
     /// Show the refusal of a save in its editor.
     fn refused(
         &mut self,
@@ -1689,6 +2332,8 @@ impl Workspace {
                 OpenEditor::Person(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
                 OpenEditor::Family(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
                 OpenEditor::Record(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
+                OpenEditor::Media(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
+                OpenEditor::Note(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
                 OpenEditor::Reorder(_) => {}
             },
             edit::SaveError::Db(error) => self.db_error(&error, window, cx),
@@ -1885,6 +2530,15 @@ impl Workspace {
             },
         )
         .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &SectionRequest, window, cx| {
+                let owner = SectionOwner::Family(editor.clone());
+                this.section_request(owner, request.clone(), window, cx)
+            },
+        )
+        .detach();
         self.show_editor(key, OpenEditor::Family(entity.clone()), cx);
         Some(entity)
     }
@@ -1939,6 +2593,15 @@ impl Workspace {
                     ));
                 }
             }
+            FamilyRequest::ChildAdded => {
+                if let Some(tree) = &self.tree {
+                    let db = &tree.db;
+                    editor.update(cx, |e, cx| {
+                        e.refresh_children(db);
+                        cx.notify();
+                    });
+                }
+            }
             FamilyRequest::Event(event) => {
                 if let Some(handle) = editor.read(cx).handle() {
                     let back = Return::FamilyEvents(editor.clone());
@@ -1981,10 +2644,537 @@ impl Workspace {
 
     /// Show a section of the rail: its view is built for the active person.
     pub fn set_section(&mut self, section: Section, cx: &mut Context<Self>) {
-        if section.enabled() && (self.tree.is_some() || section.without_tree()) {
+        if self.section_enabled(section) && (self.tree.is_some() || section.without_tree()) {
+            self.merges.dupes_shown = false;
             self.section = section;
             self.refresh_section(cx);
         }
+    }
+
+    /// Whether a rail entry can be chosen: a list once its batch has built it; the others, Tools included (batch 12), always.
+    pub fn section_enabled(&self, section: Section) -> bool {
+        if section.is_list() {
+            self.lists.contains_key(&section)
+        } else {
+            true
+        }
+    }
+
+    /// The list screen of a list section, once built.
+    pub fn list(&self, section: Section) -> Option<&Entity<ListView>> {
+        self.lists.get(&section)
+    }
+
+    fn list_event(&mut self, event: &ListEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match event {
+            ListEvent::Selected(_, handle) => {
+                let Some(tree) = &self.tree else {
+                    return;
+                };
+                if let Some(view) = self.lists.get(&self.section) {
+                    let detail = (!handle.is_empty())
+                        .then(|| view.read(cx).model().detail(&tree.db, handle))
+                        .flatten();
+                    view.update(cx, |view, cx| view.set_detail(detail, cx));
+                }
+                if !handle.is_empty() {
+                    // A tab change sends an empty handle: its rows are loaded now.
+                    return;
+                }
+                self.refresh_section(cx);
+            }
+            ListEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
+            ListEvent::New(key) => self.new_object(*key, window, cx),
+            ListEvent::Import => self.import_dialog(window, cx),
+            ListEvent::Reload => self.refresh_section(cx),
+            ListEvent::Delete(..) | ListEvent::AddFiles => self.list_request(event, window, cx),
+        }
+    }
+
+    /// Delete an object from a list, after Gramps' questions (`crate::list_view::delete_question`; an event through [`Self::delete_event`]), or add media files ("+ Add files", `crate::media_list::add_files`); each one transaction.
+    fn list_request(&mut self, event: &ListEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        match event {
+            ListEvent::Delete(ObjKey::Event, handle) => self.delete_event(handle, window, cx),
+            ListEvent::Delete(key, handle) => {
+                let key = *key;
+                let handle = handle.clone();
+                match crate::list_view::delete_question(&tree.db, key, &handle) {
+                    None => {}
+                    Some(crate::list_view::DeleteQuestion::Refused { title, text }) => {
+                        drop(window.prompt(
+                            PromptLevel::Critical,
+                            &title,
+                            Some(&text),
+                            &[gramps("Close").as_str()],
+                            cx,
+                        ));
+                    }
+                    Some(crate::list_view::DeleteQuestion::Ask {
+                        title,
+                        text,
+                        button,
+                        in_use: (title2, text2, yes, no),
+                    }) => {
+                        let answer = window.prompt(
+                            PromptLevel::Warning,
+                            &title,
+                            Some(&text),
+                            &[button.as_str(), tr("Cancel").as_str()],
+                            cx,
+                        );
+                        cx.spawn_in(window, async move |this, cx| {
+                            if answer.await != Ok(0) {
+                                return;
+                            }
+                            let Ok(second) = this.update_in(cx, |_, window, cx| {
+                                window.prompt(
+                                    PromptLevel::Warning,
+                                    &title2,
+                                    Some(&text2),
+                                    &[yes.as_str(), no.as_str()],
+                                    cx,
+                                )
+                            }) else {
+                                return;
+                            };
+                            if second.await == Ok(0) {
+                                let _ = this.update_in(cx, |this, window, cx| {
+                                    if let Some(tree) = &mut this.tree {
+                                        let result = crate::list_view::delete_object(
+                                            &mut tree.db,
+                                            key,
+                                            &handle,
+                                        );
+                                        this.saved(result, window, cx);
+                                    }
+                                });
+                            }
+                        })
+                        .detach();
+                    }
+                }
+            }
+            ListEvent::AddFiles => {
+                let paths = cx.prompt_for_paths(PathPromptOptions {
+                    files: true,
+                    directories: false,
+                    multiple: true,
+                    prompt: Some(SharedString::from(tr("Add"))),
+                });
+                cx.spawn_in(window, async move |this, cx| {
+                    if let Ok(Ok(Some(paths))) = paths.await {
+                        let _ = this.update_in(cx, |this, window, cx| {
+                            if let Some(tree) = &mut this.tree {
+                                let result = crate::media_list::add_files(&mut tree.db, &paths);
+                                this.saved(result, window, cx);
+                            }
+                        });
+                    }
+                })
+                .detach();
+            }
+            _ => {}
+        }
+    }
+
+    /// Open an object from a list: its editor when the tree can be written, else its view.
+    pub fn open_object(
+        &mut self,
+        key: ObjKey,
+        handle: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let writable = !tree.readonly;
+        let db = &tree.db;
+        let record = match key {
+            ObjKey::Person => return self.open_result(Kind::Person, handle, window, cx),
+            // `FamilyView.edit`: the family editor (D17), when the tree can be written.
+            ObjKey::Family if writable => {
+                return self.edit_family(Some(handle.to_owned()), window, cx);
+            }
+            ObjKey::Family => return self.open_result(Kind::Family, handle, window, cx),
+            ObjKey::Event => return self.open_result(Kind::Event, handle, window, cx),
+            ObjKey::Place => db.get_place_from_handle(handle).ok().map(Record::Place),
+            ObjKey::Source => db.get_source_from_handle(handle).ok().map(Record::Source),
+            ObjKey::Citation => db
+                .get_citation_from_handle(handle)
+                .ok()
+                .map(Record::Citation),
+            ObjKey::Repository => db
+                .get_repository_from_handle(handle)
+                .ok()
+                .map(Record::Repository),
+            ObjKey::Note => db.get_note_from_handle(handle).ok().map(Record::Note),
+            ObjKey::Media => {
+                if let Some(media) = db.get_media_from_handle(handle).ok().filter(|_| writable) {
+                    self.open_media(media, Return::None, window, cx);
+                }
+                return;
+            }
+            ObjKey::Tag => None,
+        };
+        if let Some(record) = record.filter(|_| writable) {
+            self.open_record(record, Return::None, window, cx);
+        }
+    }
+
+    /// Add an object of a list's kind, in its editor.
+    pub fn new_object(&mut self, key: ObjKey, window: &mut Window, cx: &mut Context<Self>) {
+        if self.tree.as_ref().is_none_or(|t| t.readonly) {
+            return;
+        }
+        let record = match key {
+            ObjKey::Person => return self.edit_person(None, window, cx),
+            ObjKey::Family => return self.edit_family(None, window, cx),
+            ObjKey::Place => Record::Place(saga_model::place::Place::new()),
+            ObjKey::Source => Record::Source(saga_model::src::Source::new()),
+            ObjKey::Citation => Record::Citation(saga_model::citation::Citation::new()),
+            ObjKey::Repository => Record::Repository(saga_model::repo::Repository::new()),
+            ObjKey::Note => Record::Note(saga_model::note::Note::new("")),
+            ObjKey::Media => {
+                return self.open_media(saga_model::media::Media::new(), Return::None, window, cx);
+            }
+            // An event without a person or family comes with batch 10.
+            ObjKey::Event | ObjKey::Tag => return,
+        };
+        self.open_record(record, Return::None, window, cx);
+    }
+
+    /// Show the find duplicates screen (D10), from the Tools section. The screen keeps its pairs while the tree stays open.
+    pub fn open_duplicates(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let path = tree.path.clone();
+        if self.merges.dupes.as_ref().is_none_or(|(p, _)| *p != path) {
+            let view = cx.new(|_| DupesView::new());
+            cx.subscribe_in(&view, window, |this, _, event: &DupesEvent, window, cx| {
+                this.dupes_event(event, window, cx);
+            })
+            .detach();
+            self.merges.dupes = Some((path, view));
+        }
+        self.section = Section::Tools;
+        self.merges.dupes_shown = true;
+        cx.notify();
+    }
+
+    /// The find duplicates screen, once opened.
+    pub fn duplicates(&self) -> Option<&Entity<DupesView>> {
+        self.merges.dupes.as_ref().map(|(_, view)| view)
+    }
+
+    /// Whether the find duplicates screen is the one shown.
+    pub fn duplicates_shown(&self) -> bool {
+        self.merges.dupes_shown && self.merges.dupes.is_some()
+    }
+
+    /// The merge dialog open over the window.
+    pub fn merge_dialog(&self) -> Option<&Entity<MergeView>> {
+        self.merges.dialog.as_ref()
+    }
+
+    /// The "Merge with…" search open over the window.
+    pub fn merge_picker(&self) -> Option<&Entity<MergePicker>> {
+        self.merges.picker.as_ref()
+    }
+
+    fn dupes_event(&mut self, event: &DupesEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match event {
+            DupesEvent::Run {
+                threshold,
+                use_soundex,
+            } => self.find_duplicates(*threshold, *use_soundex, window, cx),
+            DupesEvent::Compare(index) => self.open_pair(*index, window, cx),
+            DupesEvent::Back => {
+                self.merges.dupes_shown = false;
+                cx.notify();
+            }
+        }
+    }
+
+    /// `DuplicatePeopleTool.on_merge_ok_clicked`: the pairs of the tree, into D10.
+    pub fn find_duplicates(
+        &mut self,
+        threshold: f64,
+        use_soundex: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let (Some(tree), Some(view)) = (&self.tree, self.duplicates().cloned()) else {
+            return;
+        };
+        let started = Instant::now();
+        match merge::find_duplicates(&tree.db, threshold, use_soundex, &Default::default()) {
+            Ok(pairs) => {
+                let status = tr("Search done · {n} people compared in {s} s")
+                    .replace("{n}", &tree.people.len().to_string())
+                    .replace("{s}", &format!("{:.1}", started.elapsed().as_secs_f64()));
+                view.update(cx, |view, cx| view.set_pairs(pairs, status, cx));
+            }
+            Err(error) => self.db_error(&error, window, cx),
+        }
+    }
+
+    /// Open the merge of the pair at `index` of D10's list (D11).
+    pub fn open_pair(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let (Some(tree), Some(view)) = (&self.tree, self.duplicates()) else {
+            return;
+        };
+        let Some(pairs) = view.read(cx).pairs.clone() else {
+            return;
+        };
+        let Some(pair) = pairs.get(index) else {
+            return;
+        };
+        let Ok(model) = PersonMerge::new(&tree.db, &pair.first.handle, &pair.second.handle) else {
+            return;
+        };
+        let pos = PairPos {
+            index,
+            total: pairs.len(),
+            rating: pair.rating(),
+        };
+        self.show_merge(MergeModel::Person(Box::new(model)), Some(pos), window, cx);
+    }
+
+    /// Open the merge dialog on two people (D11).
+    pub fn merge_people(
+        &mut self,
+        first: &str,
+        second: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
+            return;
+        };
+        if let Ok(model) = PersonMerge::new(&tree.db, first, second) {
+            self.show_merge(MergeModel::Person(Box::new(model)), None, window, cx);
+        }
+    }
+
+    /// Open the merge dialog on two families (D11 bis).
+    pub fn merge_families(
+        &mut self,
+        first: &str,
+        second: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
+            return;
+        };
+        if let Ok(model) = FamilyMerge::new(&tree.db, first, second) {
+            self.show_merge(MergeModel::Family(Box::new(model)), None, window, cx);
+        }
+    }
+
+    fn show_merge(
+        &mut self,
+        model: MergeModel,
+        pair: Option<PairPos>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let view = cx.new(|_| MergeView::new(model, pair));
+        cx.subscribe_in(&view, window, |this, _, event: &MergeEvent, window, cx| {
+            this.merge_event(*event, window, cx);
+        })
+        .detach();
+        self.merges.dialog = Some(view);
+        cx.notify();
+    }
+
+    fn merge_event(&mut self, event: MergeEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match event {
+            MergeEvent::Cancel => {
+                self.merges.dialog = None;
+                cx.notify();
+            }
+            MergeEvent::Pair(index) => self.open_pair(index, window, cx),
+            MergeEvent::Merge => self.merge_now(window, cx),
+        }
+    }
+
+    /// Merge as the dialog shows: one undoable transaction, then the person or family kept is shown.
+    pub fn merge_now(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (Some(tree), Some(dialog)) = (&mut self.tree, self.merges.dialog.clone()) else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let model = dialog.read(cx).model.clone();
+        let result = match &model {
+            MergeModel::Person(m) => m.execute(&mut tree.db),
+            MergeModel::Family(m) => m.execute(&mut tree.db),
+        };
+        match result {
+            Ok(merged) => {
+                self.merges.dialog = None;
+                match &model {
+                    MergeModel::Person(m) => {
+                        let gone = m.person(m.base.other()).handle.clone().unwrap_or_default();
+                        if let Some(view) = self.duplicates() {
+                            view.update(cx, |view, cx| view.remove_person(&gone, cx));
+                        }
+                        self.merges.dupes_shown = false;
+                        self.section = Section::Person;
+                        self.changed(Some(merged.message), cx);
+                        self.select(&merged.kept, cx);
+                    }
+                    MergeModel::Family(_) => {
+                        self.changed(Some(merged.message), cx);
+                        self.show_family(&merged.kept, cx);
+                    }
+                }
+                if let Some(warning) = merged.warning {
+                    drop(window.prompt(
+                        PromptLevel::Warning,
+                        &warning.title,
+                        Some(&warning.text),
+                        &[gramps("Close").as_str()],
+                        cx,
+                    ));
+                }
+            }
+            Err(edit::SaveError::Dialog { title, text }) => {
+                dialog.update(cx, |view, cx| view.set_error(title, text, cx));
+            }
+            Err(edit::SaveError::Db(error)) => self.db_error(&error, window, cx),
+        }
+    }
+
+    /// "Merge with…" from the person sheet or the family view: the search for the other person or family.
+    pub fn merge_with(
+        &mut self,
+        kind: PickerKind,
+        from: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
+            return;
+        };
+        let choices = match kind {
+            PickerKind::Person => merge::people_choices(&tree.db, from),
+            PickerKind::Family => merge::family_choices(&tree.db, from),
+        };
+        let from = from.to_owned();
+        let picker = cx.new(|cx| MergePicker::new(kind, from, choices, window, cx));
+        cx.subscribe_in(
+            &picker,
+            window,
+            |this, picker, event: &PickerEvent, window, cx| {
+                let (kind, from) = {
+                    let picker = picker.read(cx);
+                    (picker.kind, picker.from.clone())
+                };
+                this.merges.picker = None;
+                if let PickerEvent::Chosen(other) = event {
+                    match kind {
+                        PickerKind::Person => this.merge_people(&from, other, window, cx),
+                        PickerKind::Family => this.merge_families(&from, other, window, cx),
+                    }
+                }
+                cx.notify();
+            },
+        )
+        .detach();
+        let query = picker.read(cx).query.clone();
+        query.update(cx, |state, cx| state.focus(window, cx));
+        self.merges.picker = Some(picker);
+        cx.notify();
+    }
+
+    /// The Tools section (D23 to D27).
+    pub fn tools_view(&self) -> &Entity<ToolsView> {
+        &self.tools
+    }
+
+    /// What the Tools section asks: a run, one step at a time on the window's thread (`DbGeneric` is not `Send`) with a pause before each step so that its progress draws; an object to open; a person to show in the tree; the duplicates screen.
+    fn tools_event(&mut self, event: &ToolsEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let gramps_id = |this: &Self, key: ObjKey, id: &str| {
+            let db = &this.tree.as_ref()?.db;
+            match key {
+                ObjKey::Family => {
+                    db.get_from_gramps_id::<saga_model::family::Family>(id)
+                        .ok()??
+                        .handle
+                }
+                _ => {
+                    db.get_from_gramps_id::<saga_model::person::Person>(id)
+                        .ok()??
+                        .handle
+                }
+            }
+        };
+        match event {
+            ToolsEvent::Run(steps) => {
+                let steps = steps.clone();
+                cx.spawn_in(window, async move |this, cx| {
+                    for step in steps {
+                        let started = this.update(cx, |this, cx| {
+                            this.tools
+                                .update(cx, |view, cx| view.step_started(&step, cx))
+                        });
+                        if started.is_err() {
+                            return;
+                        }
+                        cx.background_executor()
+                            .timer(Duration::from_millis(30))
+                            .await;
+                        if !matches!(
+                            this.update(cx, |this, cx| this.run_tool_step(step, cx)),
+                            Ok(true)
+                        ) {
+                            break;
+                        }
+                    }
+                    let _ = this.update(cx, |this, cx| {
+                        this.tools.update(cx, |view, cx| view.finished(cx))
+                    });
+                })
+                .detach();
+            }
+            ToolsEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
+            ToolsEvent::OpenFamily(id) => {
+                if let Some(handle) = gramps_id(self, ObjKey::Family, id) {
+                    self.open_object(ObjKey::Family, &handle, window, cx);
+                }
+            }
+            ToolsEvent::ShowInTree(id) => {
+                if let Some(handle) = gramps_id(self, ObjKey::Person, id) {
+                    self.select(&handle, cx);
+                    self.set_section(Section::Tree, cx);
+                }
+            }
+            ToolsEvent::FindDuplicates => self.open_duplicates(window, cx),
+        }
+    }
+
+    /// Run one step of a tool on the open tree, at once (the tests run tools so): whether the next step may run.
+    pub fn run_tool_step(&mut self, step: ToolRequest, cx: &mut Context<Self>) -> bool {
+        let active = self.selected.clone();
+        let Some(tree) = &mut self.tree else {
+            return false;
+        };
+        let outcome = crate::tools_view::run(&self.tools, tree, active.as_deref(), step, cx);
+        if let Some(message) = outcome.changed {
+            self.changed(Some(message), cx);
+        }
+        outcome.go_on
     }
 
     /// The family view's family.
@@ -2011,6 +3201,9 @@ impl Workspace {
         }
         let Some(tree) = &self.tree else {
             self.family = None;
+            for view in self.lists.values() {
+                view.update(cx, |view, cx| view.clear(cx));
+            }
             self.tree_view.update(cx, |view, cx| {
                 view.set_pedigree(None, cx);
                 view.set_preview(None, cx);
@@ -2047,6 +3240,12 @@ impl Workspace {
                 self.tree_view
                     .update(cx, |view, cx| view.set_pedigree(pedigree, cx));
             }
+            section if section.is_list() => {
+                if let Some(view) = self.lists.get(&section) {
+                    let writable = !tree.readonly;
+                    view.update(cx, |view, cx| view.load(&tree.db, writable, cx));
+                }
+            }
             _ => {}
         }
         self.make_thumbnails(cx);
@@ -2073,7 +3272,8 @@ impl Workspace {
         lines.extend(self.family.iter().flat_map(|f| f.media.iter().cloned()));
         let paths = MediaPaths::of(&tree.db);
         let thumbs = self.thumbs.clone();
-        lines.retain(|line| paths.thumb(&thumbs, line).is_none() && line.mime.starts_with("image"));
+        lines
+            .retain(|line| paths.thumb(&thumbs, line).is_none() && crate::document::is_image(line));
         if lines.is_empty() {
             return;
         }
@@ -2240,6 +3440,7 @@ impl Workspace {
                     .update(cx, |view, cx| view.set_preview(preview, cx));
             }
             TreeEvent::Activate(handle) => self.select(handle, cx),
+            TreeEvent::SetHome(handle) => self.set_home_person(handle, cx),
             TreeEvent::OpenSheet(handle) => {
                 self.section = Section::Person;
                 self.select(handle, cx);
@@ -2317,6 +3518,9 @@ impl Workspace {
             .get_person_from_handle(handle)
             .ok()
             .and_then(|p| family_of(&p));
+        if self.selected.as_deref() != Some(handle) {
+            self.name_form = None;
+        }
         self.selected = Some(handle.to_owned());
         self.sheet = Some(sheet);
         self.family_handle = family;
@@ -2356,6 +3560,21 @@ impl Workspace {
     }
 
     /// Go > Home: the home person's sheet.
+    /// `set_default_person` of gramps/gui/views/navigationview.py and `cb_set_home` of gramps/plugins/view/pedigreeview.py: make this person the tree's home person ("Set Home Person"), then go to them. Like Gramps, it is the tree's metadata, outside the undo history. Only on a writable tree.
+    pub fn set_home_person(&mut self, handle: &str, cx: &mut Context<Self>) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        if tree.readonly || !tree.db.has_handle(saga_db::dbconst::ObjKey::Person, handle) {
+            return;
+        }
+        tree.db.set_default_person_handle(Some(handle));
+        self.extras.clear();
+        self.select(handle, cx);
+        self.refresh_section(cx);
+        cx.notify();
+    }
+
     pub fn go_home(&mut self, cx: &mut Context<Self>) {
         let home = self
             .tree
@@ -2373,6 +3592,9 @@ impl Workspace {
         };
         tree.reload_people();
         self.extras.clear();
+        for view in self.lists.values() {
+            view.update(cx, |view, _| view.invalidate());
+        }
         let exists = |h: &str| tree.db.has_handle(saga_db::dbconst::ObjKey::Person, h);
         let current = self.history.get(self.history_pos).cloned();
         self.history.retain(|h| exists(h));
@@ -2580,19 +3802,45 @@ impl Workspace {
             self.filtered.clear();
             return;
         };
-        self.filtered = if text.is_empty() {
-            (0..tree.people.len()).collect()
-        } else {
-            tree.people
-                .iter()
-                .enumerate()
-                .filter(|(_, row)| row.search.contains(text))
-                .map(|(i, _)| i)
-                .collect()
-        };
+        let extras = &mut self.extras;
+        let sourcing = self.sourcing_filter;
+        self.filtered = tree
+            .people
+            .iter()
+            .enumerate()
+            .filter(|(_, row)| text.is_empty() || row.search.contains(text))
+            .filter(|(_, row)| {
+                sourcing.is_none_or(|wanted| {
+                    extras
+                        .entry(row.row.handle.clone())
+                        .or_insert_with(|| sheet::list_extras(&tree.db, &row.row.handle))
+                        .1
+                        == wanted
+                })
+            })
+            .map(|(i, _)| i)
+            .collect();
     }
 
-    /// Show a tree that has been opened, or the error that kept it closed. A locked tree asks whether to break the lock, as gramps/gui/dbman.py does.
+    /// The civil status filter of the person list.
+    pub fn sourcing_filter(&self) -> Option<Sourcing> {
+        self.sourcing_filter
+    }
+
+    /// Keep only the people whose civil status is sourced so, or everyone with `None`. Choosing the filter shown clears it.
+    pub fn set_sourcing_filter(&mut self, sourcing: Option<Sourcing>, cx: &mut Context<Self>) {
+        let started = Instant::now();
+        self.sourcing_filter = sourcing;
+        let text = self.filter.read(cx).value().to_lowercase();
+        self.apply_filter(&text);
+        log::debug!(
+            "civil status filter applied in {} ms",
+            started.elapsed().as_millis()
+        );
+        cx.notify();
+    }
+
+    /// Show a tree that has been opened, or the error that kept it closed. A locked tree asks whether to break the lock, as gramps/gui/dbman.py does, in the D28 dialog.
     pub fn loaded(
         &mut self,
         path: PathBuf,
@@ -2603,22 +3851,9 @@ impl Workspace {
         self.opening = None;
         match result {
             Ok(tree) => self.set_tree(tree, window, cx),
-            Err(error @ OpenError::Locked(_)) => {
-                let answer = window.prompt(
-                    PromptLevel::Warning,
-                    &error.title(),
-                    Some(&error.message()),
-                    &[tr("Break lock").as_str(), tr("Cancel").as_str()],
-                    cx,
-                );
-                cx.spawn_in(window, async move |this, cx| {
-                    if answer.await == Ok(0) {
-                        let _ = this.update_in(cx, |this, window, cx| {
-                            this.open_path(path, true, window, cx)
-                        });
-                    }
-                })
-                .detach();
+            Err(OpenError::Locked(locked)) => {
+                let question = crate::lock_dialog::LockQuestion::new(&locked);
+                self.show_dialog(Some(welcome::Dialog::Lock(question)), cx);
             }
             Err(error) => {
                 if matches!(error, OpenError::Missing(_)) {
@@ -2791,43 +4026,128 @@ impl Workspace {
         .detach();
     }
 
+    /// The width of the rail, folded or not.
+    pub fn rail_width(&self) -> f32 {
+        if self.rail_collapsed {
+            RAIL_FOLDED
+        } else {
+            RAIL_WIDTH
+        }
+    }
+
+    /// The width left to the view at the right of the rail and of the people list: what the sheet and the family view lay themselves out in.
+    pub fn content_width(&self) -> f32 {
+        let list = if self.section == Section::Person {
+            if self.list_collapsed {
+                LIST_FOLDED
+            } else {
+                LIST_WIDTH
+            }
+        } else {
+            0.
+        };
+        self.viewport_width - self.rail_width() - list
+    }
+
+    /// Fold the rail to its icons, or unfold it.
+    pub fn toggle_rail(&mut self, cx: &mut Context<Self>) {
+        self.rail_collapsed = !self.rail_collapsed;
+        cx.notify();
+    }
+
+    pub fn rail_collapsed(&self) -> bool {
+        self.rail_collapsed
+    }
+
+    /// Fold the people list into a strip, or unfold it.
+    pub fn toggle_list(&mut self, cx: &mut Context<Self>) {
+        self.list_collapsed = !self.list_collapsed;
+        cx.notify();
+    }
+
+    pub fn list_collapsed(&self) -> bool {
+        self.list_collapsed
+    }
+
     fn render_rail(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let folded = self.rail_collapsed;
+        let toggle_label = if folded {
+            tr("Show the menu")
+        } else {
+            tr("Fold the menu")
+        };
         let mut rail = div()
             .id("rail")
             .role(Role::Navigation)
             .aria_label(tr("Views"))
-            .w(px(168.))
+            .w(px(self.rail_width()))
+            .flex_none()
             .h_full()
             .flex()
             .flex_col()
             .gap_1()
             .p_3()
+            .when(folded, |d| d.px_2().items_center())
             .bg(rgb(theme::PANEL))
             .border_r_1()
             .border_color(rgb(theme::LINE))
             .child(
                 div()
-                    .px_2()
+                    .w_full()
                     .pb_4()
-                    .font_family(fonts::TITLE)
-                    .text_xl()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(rgb(theme::ACCENT))
-                    .child("Saga"),
+                    .flex()
+                    .items_center()
+                    .when(!folded, |d| d.justify_between().pl_2())
+                    .when(folded, |d| d.flex_col().gap_2())
+                    .child(
+                        div()
+                            .font_family(fonts::TITLE)
+                            .text_xl()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(rgb(theme::ACCENT))
+                            .child(if folded { "S" } else { "Saga" }),
+                    )
+                    .child(
+                        fold_button(
+                            "rail-toggle",
+                            toggle_label,
+                            if folded { "expand" } else { "collapse" },
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| this.toggle_rail(cx))),
+                    ),
             );
         for section in Section::ALL {
+            if section.after_gap() {
+                rail = rail.child(div().h(px(18.)));
+            }
             let shown = self.tree.is_some() || section.without_tree();
             let active = self.section == section && shown;
-            let enabled =
-                section.enabled() && shown && (!self.busy() || section == Section::Exchange);
+            let enabled = self.section_enabled(section)
+                && shown
+                && (!self.busy() || section == Section::Exchange);
+            let color = if active {
+                theme::ACCENT
+            } else if enabled {
+                theme::INK
+            } else {
+                theme::LINE
+            };
             rail = rail.child(
                 div()
                     .id(SharedString::from(format!("rail-{section:?}")))
                     .debug_selector(move || format!("rail-{section:?}"))
                     .role(Role::Button)
                     .aria_label(section.label())
+                    .flex()
+                    .items_center()
+                    .gap_2()
                     .px_2()
                     .py_1()
+                    .when(folded, |d| {
+                        d.py_1p5().tooltip(move |window, cx| {
+                            Tooltip::new(section.label()).build(window, cx)
+                        })
+                    })
                     .rounded_md()
                     .text_sm()
                     .when(active, |d| {
@@ -2844,136 +4164,57 @@ impl Workspace {
                             this.set_section(section, cx);
                         }
                     }))
-                    .child(section.label()),
+                    .child(
+                        svg()
+                            .path(section.icon())
+                            .size(px(if folded { 20. } else { 16. }))
+                            .flex_none()
+                            .text_color(rgb(color)),
+                    )
+                    .when(!folded, |d| d.child(section.label())),
             );
         }
         rail
     }
 
-    fn render_welcome(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let button = |id: &'static str, label: String| {
-            div()
-                .id(id)
-                .role(Role::Button)
-                .aria_label(label.clone())
-                .px_4()
-                .py_2()
-                .rounded_md()
-                .bg(rgb(theme::ACCENT))
-                .text_color(rgb(theme::PANEL))
-                .text_sm()
-                .cursor_pointer()
-                .child(label)
-        };
-        let mut recent = div()
-            .id("recent")
-            .role(Role::List)
-            .aria_label(tr("Recent family trees"))
-            .flex()
-            .flex_col()
-            .w(px(460.))
-            .rounded_md()
-            .border_1()
-            .border_color(rgb(theme::LINE))
-            .bg(rgb(theme::PANEL));
-        let items = session::recent_trees();
-        if items.is_empty() {
-            recent = recent.child(
-                div()
-                    .p_4()
-                    .text_sm()
-                    .text_color(rgb(theme::MUTED))
-                    .child(tr("No recent family tree")),
-            );
-        }
-        for (i, item) in items.into_iter().enumerate() {
-            let path = PathBuf::from(&item.path);
-            recent = recent.child(
-                div()
-                    .id(("recent-item", i))
-                    .role(Role::ListItem)
-                    .aria_label(item.name.clone())
-                    .flex()
-                    .flex_col()
-                    .px_4()
-                    .py_2()
-                    .when(i > 0, |d| d.border_t_1().border_color(rgb(theme::LINE)))
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.open_path(path.clone(), false, window, cx)
-                    }))
-                    .child(
-                        div()
-                            .text_sm()
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_color(rgb(theme::INK))
-                            .child(item.name.clone()),
-                    )
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(rgb(theme::MUTED))
-                            .child(item.path.clone()),
-                    ),
-            );
-        }
-        div()
-            .id("welcome")
-            .role(Role::Main)
-            .flex_1()
-            .h_full()
-            .flex()
-            .flex_col()
-            .items_center()
-            .justify_center()
-            .gap_6()
-            .child(
-                div()
-                    .font_family(fonts::TITLE)
-                    .text_3xl()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(rgb(theme::INK))
-                    .child(tr("Welcome to Saga")),
-            )
-            .child(
-                div()
-                    .flex()
-                    .gap_3()
-                    .child(
-                        button("welcome-new", tr("New Family Tree…"))
-                            .on_click(cx.listener(|this, _, window, cx| this.new_tree(window, cx))),
-                    )
-                    .child(
-                        button("welcome-open", tr("Open…")).on_click(
-                            cx.listener(|this, _, window, cx| this.open_dialog(window, cx)),
-                        ),
-                    ),
-            )
-            .child(
-                div()
-                    .text_xs()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(rgb(theme::ACCENT))
-                    .child(tr("Open Recent").to_uppercase()),
-            )
-            .child(recent)
-            .when_some(self.opening.as_ref(), |d, _| {
-                d.child(
-                    div()
-                        .text_sm()
-                        .text_color(rgb(theme::MUTED))
-                        .child(self.status.clone()),
-                )
-            })
+    /// The tree being opened on a background thread, if any.
+    pub fn opening(&self) -> Option<&PathBuf> {
+        self.opening.as_ref()
     }
 
-    fn render_list(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    /// The status line's text.
+    pub fn status(&self) -> &SharedString {
+        &self.status
+    }
+
+    fn render_list(&self, cx: &mut Context<Self>) -> AnyElement {
+        if self.list_collapsed {
+            return div()
+                .id("people")
+                .role(Role::List)
+                .aria_label(gramps("People"))
+                .w(px(LIST_FOLDED))
+                .flex_none()
+                .h_full()
+                .pt_4()
+                .flex()
+                .flex_col()
+                .items_center()
+                .bg(rgb(0xfbfbf9))
+                .border_r_1()
+                .border_color(rgb(theme::LINE))
+                .child(
+                    fold_button("list-toggle", tr("Show the list"), "expand")
+                        .on_click(cx.listener(|this, _, _, cx| this.toggle_list(cx))),
+                )
+                .into_any_element();
+        }
         div()
             .id("people")
             .role(Role::List)
             .aria_label(gramps("People"))
-            .w(px(280.))
+            .w(px(LIST_WIDTH))
+            .flex_none()
             .h_full()
             .flex()
             .flex_col()
@@ -2985,6 +4226,8 @@ impl Workspace {
                     .px_4()
                     .pt_4()
                     .pb_3()
+                    .border_b_1()
+                    .border_color(rgb(theme::LINE))
                     .flex()
                     .flex_col()
                     .gap_2()
@@ -3002,13 +4245,28 @@ impl Workspace {
                             )
                             .child(
                                 div()
-                                    .text_size(px(13.))
-                                    .text_color(rgb(theme::MUTED))
-                                    .child(self.filtered.len().to_string()),
+                                    .flex()
+                                    .items_center()
+                                    .gap_2()
+                                    .child(
+                                        div()
+                                            .text_size(px(13.))
+                                            .text_color(rgb(theme::MUTED))
+                                            .child(self.filtered.len().to_string()),
+                                    )
+                                    .child(
+                                        fold_button("list-toggle", tr("Fold the list"), "collapse")
+                                            .on_click(
+                                                cx.listener(|this, _, _, cx| this.toggle_list(cx)),
+                                            ),
+                                    ),
                             ),
                     )
-                    .child(Input::new(&self.filter))
-                    .child(render_legend()),
+                    .child(
+                        Input::new(&self.filter)
+                            .prefix(div().text_color(rgb(theme::MUTED)).child("⌕")),
+                    )
+                    .child(self.render_sourcing_filter(cx)),
             )
             .child(
                 uniform_list(
@@ -3021,6 +4279,74 @@ impl Workspace {
                 .track_scroll(&self.list_scroll)
                 .px_2()
                 .flex_1(),
+            )
+            .into_any_element()
+    }
+
+    /// The caption "Civil status" over the one-line segmented filter of D1: Complete, Partial, Without source, each with its light. It is also the legend of the list's lights.
+    fn render_sourcing_filter(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let current = self.sourcing_filter;
+        let segment = |sourcing: Sourcing, label: String, first: bool| {
+            let on = current == Some(sourcing);
+            div()
+                .id(SharedString::from(format!("sourcing-{sourcing:?}")))
+                .debug_selector(move || format!("sourcing-{sourcing:?}"))
+                .role(Role::RadioButton)
+                .aria_label(label.clone())
+                .flex_1()
+                .flex()
+                .items_center()
+                .justify_center()
+                .gap_1()
+                .py_1()
+                .cursor_pointer()
+                .when(!first, |d| d.border_l_1().border_color(rgb(theme::LINE)))
+                .when(on, |d| {
+                    d.bg(rgb(theme::ACCENT_TINT))
+                        .text_color(rgb(theme::ACCENT))
+                        .font_weight(FontWeight::SEMIBOLD)
+                })
+                .when(!on, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    let next = (this.sourcing_filter != Some(sourcing)).then_some(sourcing);
+                    this.set_sourcing_filter(next, cx);
+                }))
+                .child(
+                    div()
+                        .size(px(8.))
+                        .flex_none()
+                        .rounded_full()
+                        .bg(rgb(sheet_view::sourcing_color(sourcing))),
+                )
+                .child(label)
+        };
+        div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(
+                div()
+                    .text_size(px(10.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(rgb(theme::MUTED))
+                    .child(tr("Civil status").to_uppercase()),
+            )
+            .child(
+                div()
+                    .id("sourcing-filter")
+                    .role(Role::RadioGroup)
+                    .aria_label(tr("Civil status"))
+                    .flex()
+                    .rounded(px(9.))
+                    .border_1()
+                    .border_color(rgb(theme::LINE))
+                    .bg(rgb(theme::PANEL))
+                    .overflow_hidden()
+                    .text_size(px(12.))
+                    .text_color(rgb(theme::INK))
+                    .child(segment(Sourcing::Complete, tr("Complete"), true))
+                    .child(segment(Sourcing::Partial, tr("Partial"), false))
+                    .child(segment(Sourcing::None, tr("Without source"), false)),
             )
     }
 
@@ -3130,6 +4456,7 @@ impl Workspace {
 
     fn render_person(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let (back, forward) = self.can_go();
+        let name_form = self.render_name_form(cx);
         let nav_button = |id: &'static str, label: String, glyph: &'static str, enabled: bool| {
             div()
                 .id(id)
@@ -3199,8 +4526,9 @@ impl Workspace {
                     Some(family) => {
                         let handle = family.handle.clone();
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
-                        let edit: Option<(Navigate, Navigate)> = writable.then(|| {
+                        let edit: Option<(Navigate, Navigate, Navigate)> = writable.then(|| {
                             let other = handle.clone();
+                            let merging = handle.clone();
                             let edit: Navigate =
                                 Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
                                     this.edit_family(Some(handle.clone()), window, cx)
@@ -3209,14 +4537,25 @@ impl Workspace {
                                 Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
                                     this.delete_family(&other, window, cx)
                                 }));
-                            (edit, delete)
+                            let merge: Navigate =
+                                Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                    this.merge_with(PickerKind::Family, &merging, window, cx)
+                                }));
+                            (edit, delete, merge)
                         });
                         let open = Self::media_open(family.media.clone(), None, cx);
                         let media = MediaNav {
                             thumb: &thumb,
                             open: &open,
                         };
-                        family_view::render(family, &navigate, &family_navigate, edit, Some(&media))
+                        family_view::render(
+                            family,
+                            &navigate,
+                            &family_navigate,
+                            edit,
+                            Some(&media),
+                            self.content_width(),
+                        )
                     }
                     None => div()
                         .flex_1()
@@ -3232,6 +4571,7 @@ impl Workspace {
                         let edit_event = |event: Option<Handle>| -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.sheet_add_open = false;
                                 this.edit_event(
                                     EventTarget::Person(person.clone()),
                                     event.clone(),
@@ -3243,13 +4583,15 @@ impl Workspace {
                         let edit_person = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.sheet_add_open = false;
                                 this.edit_person(Some(person.clone()), window, cx)
                             }))
                         };
                         let edit_family = |what: sheet_view::FamilyEdit| -> Navigate {
                             let person = person.clone();
-                            Box::new(cx.listener(
-                                move |this: &mut Self, _, window, cx| match &what {
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.sheet_add_open = false;
+                                match &what {
                                     sheet_view::FamilyEdit::Family(h) => {
                                         this.edit_family(Some(h.clone()), window, cx)
                                     }
@@ -3262,13 +4604,58 @@ impl Workspace {
                                     sheet_view::FamilyEdit::Reorder => {
                                         this.reorder(&person, window, cx)
                                     }
-                                },
-                            ))
+                                }
+                            }))
+                        };
+                        let merge_person = || -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.sheet_add_open = false;
+                                this.merge_with(PickerKind::Person, &person, window, cx)
+                            }))
+                        };
+                        let set_home = || -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
+                                this.sheet_add_open = false;
+                                this.set_home_person(&person, cx)
+                            }))
+                        };
+                        let name = |index: Option<usize>| -> Navigate {
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.sheet_add_open = false;
+                                this.open_name_form(index, window, cx)
+                            }))
+                        };
+                        let toggle_add = || -> Navigate {
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                this.sheet_add_open = !this.sheet_add_open;
+                                cx.notify();
+                            }))
+                        };
+                        let close_add = || -> sheet_view::MouseDownOut {
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                this.sheet_add_open = false;
+                                cx.notify();
+                            }))
                         };
                         let edit = sheet_view::SheetEdit {
                             event: &edit_event,
                             person: &edit_person,
                             family: &edit_family,
+                            merge: &merge_person,
+                            set_home: &set_home,
+                            name: &name,
+                            add_open: self.sheet_add_open,
+                            toggle_add: &toggle_add,
+                            close_add: &close_add,
+                        };
+                        let in_tree: Navigate = {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
+                                this.select(&person, cx);
+                                this.set_section(Section::Tree, cx);
+                            }))
                         };
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
                         let open = Self::media_open(sheet.media.clone(), Some(person.clone()), cx);
@@ -3282,7 +4669,15 @@ impl Workspace {
                             &family_navigate,
                             writable.then_some(&edit),
                             Some(&media),
+                            sheet_view::SheetFrame {
+                                in_tree: Some(in_tree),
+                                name_form,
+                                width: self.content_width(),
+                            },
                         )
+                    }
+                    None if crate::empty_state::is_empty_tree(self) => {
+                        crate::empty_state::render_empty_tree(self, cx)
                     }
                     None => div()
                         .flex_1()
@@ -3293,31 +4688,6 @@ impl Workspace {
                 },
             })
     }
-}
-
-/// The legend of the list's dots: how well the civil status is sourced.
-fn render_legend() -> impl IntoElement {
-    let entry = |sourcing: Sourcing, label: String| {
-        div()
-            .flex()
-            .items_center()
-            .gap_1()
-            .child(
-                div()
-                    .size(px(8.))
-                    .rounded_full()
-                    .bg(rgb(sheet_view::sourcing_color(sourcing))),
-            )
-            .child(label)
-    };
-    div()
-        .flex()
-        .gap_3()
-        .text_size(px(12.))
-        .text_color(rgb(theme::MUTED))
-        .child(entry(Sourcing::Complete, tr("Complete")))
-        .child(entry(Sourcing::Partial, tr("Partial")))
-        .child(entry(Sourcing::None, tr("No source")))
 }
 
 /// A menu label from a Gramps msgid with a mnemonic: the translation without its underscore.
@@ -3340,9 +4710,16 @@ fn dirs_home() -> PathBuf {
 }
 
 impl Render for Workspace {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.viewport_width = f32::from(window.viewport_size().width);
+        let dupes = self
+            .duplicates()
+            .filter(|_| self.merges.dupes_shown && self.tree.is_some())
+            .cloned();
         let body = if self.section == Section::Exchange {
             self.exchange.clone().into_any_element()
+        } else if let Some(dupes) = dupes {
+            dupes.into_any_element()
         } else if self.tree.is_some() {
             div()
                 .flex()
@@ -3354,12 +4731,21 @@ impl Render for Workspace {
                 .when(self.section == Section::Search, |d| {
                     d.child(self.search.clone())
                 })
-                .when(self.section != Section::Search, |d| {
-                    d.child(self.render_person(cx))
+                .when_some(self.lists.get(&self.section).cloned(), |d, view| {
+                    d.child(view)
                 })
+                .when(self.section == Section::Tools, |d| {
+                    d.child(self.tools.clone())
+                })
+                .when(
+                    self.section != Section::Search
+                        && self.section != Section::Tools
+                        && !self.section.is_list(),
+                    |d| d.child(self.render_person(cx)),
+                )
                 .into_any_element()
         } else {
-            self.render_welcome(cx).into_any_element()
+            welcome::render(self, cx).into_any_element()
         };
         let editor = self.editor().map(OpenEditor::view);
         let document = self.document.clone();
@@ -3398,6 +4784,9 @@ impl Render for Workspace {
             )
             .children(document)
             .children(editor)
+            .children(welcome::render_dialog(self, cx))
+            .children(self.merges.dialog.clone())
+            .children(self.merges.picker.clone())
     }
 }
 

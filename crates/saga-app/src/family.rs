@@ -30,6 +30,9 @@ pub struct Spouse {
     pub card: PersonCard,
     pub father: Option<PersonCard>,
     pub mother: Option<PersonCard>,
+    /// The parent family of the father and of the mother above, when it has a father or a mother: where the view's up arrows go (a Saga addition).
+    pub father_up: Option<Handle>,
+    pub mother_up: Option<Handle>,
     /// The rank of this family among the spouse's families, from 1, and their count.
     pub rank: usize,
     pub unions: usize,
@@ -44,6 +47,8 @@ pub struct ChildLine {
     pub mother_relation: String,
     /// Both relationships are birth ones.
     pub birth: bool,
+    /// The child's first union: where the view's down arrow goes (a Saga addition).
+    pub family: Option<Handle>,
 }
 
 /// The family view.
@@ -75,6 +80,19 @@ pub fn family_of(person: &Person) -> Option<Handle> {
         .first()
         .or_else(|| person.get_parent_family_handle_list().first())
         .cloned()
+}
+
+/// The first parent family of a person, when it has a father or a mother.
+fn parents_up(db: &dyn ReadDb, handle: Option<&Handle>) -> Option<Handle> {
+    let person = db
+        .get_person_from_handle(handle.filter(|h| !h.is_empty())?)
+        .ok()?;
+    let family = db
+        .get_family_from_handle(person.get_parent_family_handle_list().first()?)
+        .ok()?;
+    (family.get_father_handle().is_some() || family.get_mother_handle().is_some())
+        .then(|| family.handle.clone())
+        .flatten()
 }
 
 fn spouse(db: &dyn ReadDb, handle: Option<&Handle>, family: &str) -> Option<Spouse> {
@@ -111,6 +129,12 @@ fn spouse(db: &dyn ReadDb, handle: Option<&Handle>, family: &str) -> Option<Spou
         mother: parents
             .as_ref()
             .and_then(|f| card_of(db, f.get_mother_handle())),
+        father_up: parents
+            .as_ref()
+            .and_then(|f| parents_up(db, f.get_father_handle())),
+        mother_up: parents
+            .as_ref()
+            .and_then(|f| parents_up(db, f.get_mother_handle())),
         rank: families
             .iter()
             .position(|h| h == family)
@@ -161,6 +185,11 @@ impl FamilySheet {
                     mother_relation: child_ref.mrel.to_string(),
                     birth: child_ref.frel.value() == ChildRefType::BIRTH
                         && child_ref.mrel.value() == ChildRefType::BIRTH,
+                    family: child_ref
+                        .r#ref
+                        .as_ref()
+                        .and_then(|h| db.get_person_from_handle(h).ok())
+                        .and_then(|child| child.get_family_handle_list().first().cloned()),
                 })
             })
             .collect();

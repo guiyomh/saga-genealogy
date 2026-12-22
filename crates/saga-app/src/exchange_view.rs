@@ -750,3 +750,116 @@ impl Render for ExchangePanel {
             )
     }
 }
+
+/// The failed import of D29, as a dialog over the window: the importer's error and what became of the tree (`DbLoader.import_file` shows the error in an `ErrorDialog`), the first lines of the file, what may have happened, then Copy the details, Close and Choose another file….
+pub fn render_failed(
+    failed: &crate::exchange::FailedImport,
+    copy: crate::lock_dialog::Action,
+    close: crate::lock_dialog::Action,
+    choose: crate::lock_dialog::Action,
+) -> impl IntoElement {
+    use crate::lock_dialog::{button, frame, heading};
+    let text = div()
+        .flex()
+        .flex_col()
+        .gap_1()
+        .text_size(px(14.))
+        .text_color(rgb(0x3d474f))
+        .child(failed.reason())
+        .child(
+            div()
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(failed.outcome()),
+        )
+        .into_any_element();
+    let lines = div()
+        .id("import-failed-lines")
+        .flex()
+        .flex_col()
+        .gap_1p5()
+        .child(caption(tr("Start of the file")))
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .px_4()
+                .py_3()
+                .rounded(px(12.))
+                .bg(rgb(0x1f2a30))
+                .text_color(rgb(0xe9efed))
+                .text_size(px(12.))
+                .children(failed.first_lines.iter().enumerate().map(|(i, line)| {
+                    div()
+                        .flex()
+                        .gap_3()
+                        .child(
+                            div()
+                                .w(px(18.))
+                                .flex_none()
+                                .text_color(rgb(0x8d9a97))
+                                .child((i + 1).to_string()),
+                        )
+                        .child(div().flex_1().min_w_0().child(line.clone()))
+                })),
+        );
+    let hints = failed.hints();
+    let body = div()
+        .flex()
+        .flex_col()
+        .gap_4()
+        .child(heading("⚠", 0xfbe9e4, 0xa3302a, failed.title(), text))
+        .when(!failed.first_lines.is_empty(), |d| d.child(lines))
+        .when(!hints.is_empty(), |d| {
+            d.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(caption(tr("What may have happened")))
+                    .children(hints.into_iter().map(|hint| {
+                        div()
+                            .text_size(px(14.))
+                            .text_color(rgb(0x3d474f))
+                            .child(format!("· {hint}"))
+                    })),
+            )
+        })
+        .child(
+            div()
+                .flex()
+                .gap_2p5()
+                .items_center()
+                .pt_1()
+                .child(
+                    button("import-failed-copy", tr("Copy the details"), false, false)
+                        .on_click(copy),
+                )
+                .child(div().flex_1())
+                .child(button("import-failed-close", tr("Close"), false, false).on_click(close))
+                .child(
+                    button(
+                        "import-failed-choose",
+                        tr("Choose another file…"),
+                        true,
+                        false,
+                    )
+                    .on_click(choose),
+                ),
+        );
+    frame(
+        "import-failed",
+        failed.title(),
+        Role::AlertDialog,
+        620.,
+        body,
+    )
+}
+
+/// A small upper-case caption.
+fn caption(text: String) -> impl IntoElement {
+    div()
+        .text_size(px(12.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_color(rgb(theme::MUTED))
+        .child(text.to_uppercase())
+}

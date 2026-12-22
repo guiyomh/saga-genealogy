@@ -5,17 +5,22 @@
 use std::path::PathBuf;
 
 use gpui::{
-    AnyElement, App, ClickEvent, FontWeight, ObjectFit, Role, SharedString, Stateful, Window, div,
-    img, prelude::*, px, rgb,
+    AnyElement, App, ClickEvent, FontWeight, ObjectFit, Role, SharedString, Stateful, Window,
+    anchored, deferred, div, img, prelude::*, px, rgb, svg,
 };
 use saga_model::baseobj::Handle;
 
 use crate::i18n::{gramps, tr};
-use crate::sheet::{CitationLine, EventLine, MediaLine, PersonCard, PersonSheet, Sourcing};
+use crate::sheet::{
+    CitationLine, EventLine, MediaLine, PersonCard, PersonSheet, Sourcing, SpouseSummary,
+};
 use crate::{fonts, theme};
 
 /// What a click on a person does: open their sheet.
 pub type Navigate = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+
+/// What a click outside an element does (`on_mouse_down_out`).
+pub type MouseDownOut = Box<dyn Fn(&gpui::MouseDownEvent, &mut Window, &mut App)>;
 
 /// The media of a sheet or family: the cached thumbnail of a line (`crate::thumbnails`), and what a click on the line at an index does (open the document view, D5).
 pub struct MediaNav<'a> {
@@ -100,6 +105,7 @@ pub(crate) fn section_title(text: String) -> impl IntoElement {
 pub(crate) fn section(id: &'static str, title: String) -> Stateful<gpui::Div> {
     div()
         .id(id)
+        .debug_selector(move || id.to_owned())
         .role(Role::Region)
         .aria_label(title.clone())
         .flex()
@@ -217,8 +223,57 @@ pub(crate) fn citations_line(id: SharedString, citations: &[CitationLine]) -> im
         } else {
             colors::TEXT_2
         }))
-        .child(confidence_bars(id, best))
-        .child(div().flex_1().min_w_0().child(text))
+        .child(confidence_bars(id.clone(), best))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .child(linked_text(SharedString::from(format!("{id}-text")), text)),
+        )
+}
+
+/// The byte ranges of the web addresses (http and https) of a text, without the punctuation that ends a sentence.
+pub fn url_ranges(text: &str) -> Vec<std::ops::Range<usize>> {
+    let mut ranges = Vec::new();
+    let mut from = 0;
+    while let Some(found) = ["https://", "http://"]
+        .iter()
+        .filter_map(|scheme| text[from..].find(scheme))
+        .min()
+    {
+        let start = from + found;
+        let len = text[start..]
+            .find(|c: char| c.is_whitespace() || matches!(c, '"' | '<' | '>'))
+            .unwrap_or(text.len() - start);
+        let url =
+            text[start..start + len].trim_end_matches(['.', ',', ';', ':', ')', ']', '!', '?']);
+        if url.len() > "https://".len() {
+            ranges.push(start..start + url.len());
+        }
+        from = start + len.max(1);
+    }
+    ranges
+}
+
+/// A text whose web addresses are links, opened in the browser (a Saga addition: Gramps shows a citation's page as plain text).
+pub(crate) fn linked_text(id: SharedString, text: String) -> AnyElement {
+    let ranges = url_ranges(&text);
+    if ranges.is_empty() {
+        return div().child(text).into_any_element();
+    }
+    let urls: Vec<String> = ranges.iter().map(|r| text[r.clone()].to_owned()).collect();
+    let style = gpui::HighlightStyle {
+        color: Some(rgb(theme::ACCENT).into()),
+        underline: Some(gpui::UnderlineStyle {
+            thickness: px(1.),
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    let highlights: Vec<_> = ranges.iter().map(|r| (r.clone(), style)).collect();
+    gpui::InteractiveText::new(id, gpui::StyledText::new(text).with_highlights(highlights))
+        .on_click(ranges, move |index, _, cx| cx.open_url(&urls[index]))
+        .into_any_element()
 }
 
 pub(crate) fn participants_line(
@@ -252,33 +307,335 @@ pub(crate) fn participants_line(
     Some(line)
 }
 
-fn render_names(sheet: &PersonSheet) -> impl IntoElement {
-    let mut names = section("sheet-names", tr("Names"));
-    for name in &sheet.names {
+/// The names, as D1 lists them: the type, the name, then its date and where it appears; each has its edit button, and "+ Name" adds one. `form` is the open name form (`crate::name_form`), with the index of the name it edits (`None` for a new one): it takes the place of that name.
+fn render_names(
+    sheet: &PersonSheet,
+    edit: Option<&SheetEdit>,
+    form: Option<(Option<usize>, AnyElement)>,
+) -> impl IntoElement {
+    let (form_at, mut form) = match form {
+        Some((at, element)) => (Some(at), Some(element)),
+        None => (None, None),
+    };
+    let mut names = div()
+        .id("sheet-names")
+        .debug_selector(|| "sheet-names".to_owned())
+        .role(Role::Region)
+        .aria_label(tr("Names"))
+        .flex()
+        .flex_col()
+        .gap_2()
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap_3()
+                .mb_2()
+                .child(
+                    div()
+                        .font_family(fonts::TITLE)
+                        .text_size(px(20.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(theme::INK))
+                        .child(tr("Names")),
+                )
+                .child(div().flex_1().h(px(1.)).bg(rgb(colors::RULE)))
+                .children(edit.filter(|_| form_at.is_none()).map(|edit| {
+                    div()
+                        .id("sheet-add-name")
+                        .debug_selector(|| "sheet-add-name".to_owned())
+                        .role(Role::Button)
+                        .aria_label(tr("+ Name"))
+                        .px_1()
+                        .rounded_md()
+                        .text_size(px(13.))
+                        .text_color(rgb(theme::ACCENT))
+                        .cursor_pointer()
+                        .hover(|d| d.bg(rgb(theme::HOVER)))
+                        .on_click((edit.name)(None))
+                        .child(tr("+ Name"))
+                })),
+        );
+    for (i, name) in sheet.names.iter().enumerate() {
+        if form_at == Some(Some(i))
+            && let Some(form) = form.take()
+        {
+            names = names.child(form);
+            continue;
+        }
+        let detail = [name.source.clone(), name.date.clone()]
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join(", ");
         names = names.child(
             div()
                 .flex()
                 .items_center()
                 .gap_4()
-                .py_1()
+                .py_1p5()
                 .border_b_1()
                 .border_color(rgb(0xeceeec))
-                .child(div().w(px(150.)).child(caption(name.type_name.clone())))
                 .child(
                     div()
+                        .w(px(150.))
+                        .flex_none()
+                        .child(caption(name.type_name.clone())),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .flex()
+                        .flex_wrap()
+                        .gap_x_1()
                         .text_size(px(14.))
-                        .text_color(rgb(theme::INK))
-                        .when(name.primary, |d| d.font_weight(FontWeight::SEMIBOLD))
-                        .child(name.name.clone()),
-                ),
+                        .child(
+                            div()
+                                .text_color(rgb(theme::INK))
+                                .when(name.primary, |d| d.font_weight(FontWeight::SEMIBOLD))
+                                .child(name.name.clone()),
+                        )
+                        .when(!detail.is_empty(), |d| {
+                            d.child(
+                                div()
+                                    .text_color(rgb(colors::TEXT_2))
+                                    .child(format!("· {detail}")),
+                            )
+                        }),
+                )
+                .children(edit.filter(|_| form_at.is_none()).map(|edit| {
+                    edit_button(
+                        SharedString::from(format!("sheet-edit-name-{i}")),
+                        tr("Edit the name"),
+                        (edit.name)(Some(i)),
+                    )
+                })),
         );
+    }
+    if let Some(form) = form {
+        names = names.child(form);
     }
     names
 }
 
-fn render_vitals(sheet: &PersonSheet) -> impl IntoElement {
+/// A card of the civil status, as D1 draws it: the kind with its icon, the date, the place (and what follows it), the sources, then what the card adds (the spouse of a marriage), and the edit button.
+fn civil_card(
+    key: &str,
+    icon: &str,
+    kind: String,
+    event: &EventLine,
+    after_place: Option<String>,
+    extra: Option<AnyElement>,
+    on_edit: Option<Navigate>,
+) -> impl IntoElement {
+    let mut middle = div().flex_1().min_w(px(220.)).flex().flex_col().gap_2();
+    if let Some(extra) = extra {
+        middle = middle.child(extra);
+    }
+    if event.citations.is_empty() {
+        middle = middle.child(citations_line(
+            SharedString::from(format!("{key}-conf")),
+            &event.citations,
+        ));
+    }
+    for (k, citation) in event.citations.iter().enumerate() {
+        // "Source: …", as D1 words it, with the confidence of the citation.
+        middle = middle.child(
+            div()
+                .flex()
+                .items_start()
+                .gap_2()
+                .text_size(px(13.))
+                .text_color(rgb(colors::TEXT_2))
+                .child(
+                    svg()
+                        .path(crate::assets::icon("source"))
+                        .mt(px(2.))
+                        .size(px(14.))
+                        .flex_none()
+                        .text_color(rgb(colors::MUTED_2)),
+                )
+                .child(div().flex_1().min_w_0().child(linked_text(
+                    SharedString::from(format!("{key}-source{k}")),
+                    format!("{} {}", tr("Source:"), citation.text),
+                )))
+                .child(div().mt(px(2.)).child(confidence_bars(
+                    SharedString::from(format!("{key}-conf{k}")),
+                    Some(citation.confidence),
+                ))),
+        );
+    }
+    let place = [Some(event.place.clone()), after_place]
+        .into_iter()
+        .flatten()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(", ");
+    div()
+        .id(SharedString::from(key.to_owned()))
+        .flex()
+        .flex_wrap()
+        .items_start()
+        .gap_x_5()
+        .gap_y_3()
+        .p_4()
+        .rounded(px(14.))
+        .bg(rgb(colors::SUBTLE))
+        .child(
+            div()
+                .w(px(200.))
+                .flex_none()
+                .flex()
+                .flex_col()
+                .gap_1()
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .child(
+                            div()
+                                .size(px(28.))
+                                .flex_none()
+                                .rounded(px(8.))
+                                .bg(rgb(theme::ACCENT_TINT))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .child(
+                                    svg()
+                                        .path(crate::assets::icon(icon))
+                                        .size(px(16.))
+                                        .text_color(rgb(theme::ACCENT)),
+                                ),
+                        )
+                        .child(caption(kind)),
+                )
+                .child(
+                    div()
+                        .text_size(px(17.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(theme::INK))
+                        .child(event.date.clone()),
+                )
+                .child(
+                    div()
+                        .text_size(px(13.))
+                        .text_color(rgb(colors::TEXT_2))
+                        .child(place),
+                ),
+        )
+        .child(middle)
+        .children(on_edit.map(|on_edit| {
+            square_edit_button(
+                SharedString::from(format!("{key}-edit")),
+                tr("Edit event"),
+                on_edit,
+            )
+        }))
+}
+
+/// The spouse of a marriage in its civil status card: "with" the spouse, their occupation and parents, their death; a click opens their sheet.
+fn spouse_box(key: &str, spouse: &SpouseSummary, nav: &dyn Fn(Handle) -> Navigate) -> AnyElement {
+    let card = &spouse.card;
+    let mut parents = div()
+        .flex()
+        .flex_wrap()
+        .gap_x_1()
+        .text_size(px(13.))
+        .text_color(rgb(colors::TEXT_2));
+    if let Some(occupation) = &spouse.occupation {
+        parents = parents.child(occupation.clone());
+    }
+    let named: Vec<(usize, &PersonCard)> = [&spouse.father, &spouse.mother]
+        .into_iter()
+        .enumerate()
+        .filter_map(|(p, c)| c.as_ref().map(|c| (p, c)))
+        .collect();
+    if !named.is_empty() {
+        if spouse.occupation.is_some() {
+            parents = parents.child("·");
+        }
+        parents = parents.child(match card.gender {
+            g if g == saga_model::person::Person::MALE => tr("son of"),
+            g if g == saga_model::person::Person::FEMALE => tr("daughter of"),
+            _ => tr("child of"),
+        });
+        for (n, (p, parent)) in named.iter().enumerate() {
+            if n > 0 {
+                parents = parents.child(tr("and"));
+            }
+            parents = parents.child(person_link(
+                SharedString::from(format!("{key}-parent{p}")),
+                parent,
+                nav,
+            ));
+        }
+    }
+    div()
+        .flex()
+        .flex_col()
+        .gap_0p5()
+        .px_3()
+        .py_2()
+        .rounded(px(10.))
+        .bg(rgb(theme::PANEL))
+        .border_l_3()
+        .border_color(rgb(theme::gender_color(card.gender)))
+        .child(
+            div()
+                .id(SharedString::from(format!("{key}-spouse")))
+                .debug_selector({
+                    let key = key.to_owned();
+                    move || format!("{key}-spouse")
+                })
+                .flex()
+                .items_baseline()
+                .gap_2()
+                .cursor_pointer()
+                .on_click(nav(card.handle.clone()))
+                .child(
+                    div()
+                        .text_size(px(12.))
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(tr("with")),
+                )
+                .child(
+                    div()
+                        .text_size(px(15.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(theme::ACCENT))
+                        .child(card.name.clone()),
+                )
+                .child(
+                    div()
+                        .flex_1()
+                        .text_size(px(12.))
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(card.years.clone()),
+                )
+                .child(div().text_color(rgb(colors::MUTED_2)).child("›")),
+        )
+        .when(spouse.occupation.is_some() || !named.is_empty(), |d| {
+            d.child(parents)
+        })
+        .children(spouse.death.as_ref().map(|death| {
+            div()
+                .text_size(px(13.))
+                .text_color(rgb(colors::TEXT_2))
+                .child(format!("† {death}"))
+        }))
+        .into_any_element()
+}
+
+fn render_vitals(
+    sheet: &PersonSheet,
+    nav: &dyn Fn(Handle) -> Navigate,
+    edit: Option<&SheetEdit>,
+) -> impl IntoElement {
     let mut vitals = section("sheet-vitals", tr("Civil status"));
-    if sheet.vitals.is_empty() {
+    if sheet.vitals.is_empty() && sheet.marriages.is_empty() {
         vitals = vitals.child(
             div()
                 .text_size(px(14.))
@@ -286,41 +643,46 @@ fn render_vitals(sheet: &PersonSheet) -> impl IntoElement {
                 .child(tr("No birth or death is recorded.")),
         );
     }
-    for (i, vital) in sheet.vitals.iter().enumerate() {
-        let event = &vital.event;
-        vitals = vitals.child(
-            div()
-                .flex()
-                .gap_5()
-                .p_3()
-                .rounded(px(12.))
-                .bg(rgb(colors::SUBTLE))
-                .child(
-                    div()
-                        .w(px(180.))
-                        .flex()
-                        .flex_col()
-                        .gap_0p5()
-                        .child(caption(vital.kind.clone()))
-                        .child(
-                            div()
-                                .text_size(px(15.))
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_color(rgb(theme::INK))
-                                .child(event.date.clone()),
-                        )
-                        .child(
-                            div()
-                                .text_size(px(13.))
-                                .text_color(rgb(colors::TEXT_2))
-                                .child(event.place.clone()),
-                        ),
-                )
-                .child(div().flex_1().min_w_0().pt_0p5().child(citations_line(
-                    SharedString::from(format!("vital{i}-conf")),
-                    &event.citations,
-                ))),
-        );
+    // The marriages come after the birth and baptism, before the death and burial.
+    let split = sheet
+        .vitals
+        .iter()
+        .position(|v| v.icon == "death" || v.icon == "burial")
+        .unwrap_or(sheet.vitals.len());
+    let vital = |i: usize| {
+        let vital = &sheet.vitals[i];
+        civil_card(
+            &format!("vital{i}"),
+            vital.icon,
+            vital.kind.clone(),
+            &vital.event,
+            vital.age.clone(),
+            None,
+            edit.map(|edit| (edit.event)(Some(vital.event.handle.clone()))),
+        )
+        .into_any_element()
+    };
+    for i in 0..split {
+        vitals = vitals.child(vital(i));
+    }
+    for (k, marriage) in sheet.marriages.iter().enumerate() {
+        let key = format!("marriage{k}");
+        vitals = vitals.child(civil_card(
+            &key,
+            "marriage",
+            marriage.event.type_name.clone(),
+            &marriage.event,
+            None,
+            marriage
+                .spouse
+                .as_ref()
+                .map(|spouse| spouse_box(&key, spouse, nav)),
+            // A family event is edited with its family, as Gramps' EditFamily does.
+            edit.map(|edit| (edit.family)(FamilyEdit::Family(marriage.family.clone()))),
+        ));
+    }
+    for i in split..sheet.vitals.len() {
+        vitals = vitals.child(vital(i));
     }
     vitals
 }
@@ -331,6 +693,16 @@ pub struct SheetEdit<'a> {
     pub person: &'a dyn Fn() -> Navigate,
     /// Open the family editor on a family, or on a new one: with the person as child (`add_parents`), or as spouse (`add_spouse`).
     pub family: &'a dyn Fn(FamilyEdit) -> Navigate,
+    /// "Merge with…": the search for the other person, then the merge (D11).
+    pub merge: &'a dyn Fn() -> Navigate,
+    /// Open the name form on a name of the sheet (by index, the primary name first), or on a new one.
+    pub name: &'a dyn Fn(Option<usize>) -> Navigate,
+    /// "Set Home Person", offered when the person is not the home person already.
+    pub set_home: &'a dyn Fn() -> Navigate,
+    /// Whether the menu of "Add…" is open, what opens or closes it, and what closes it on a click outside.
+    pub add_open: bool,
+    pub toggle_add: &'a dyn Fn() -> Navigate,
+    pub close_add: &'a dyn Fn() -> MouseDownOut,
 }
 
 /// What the family editor opens on, from the sheet.
@@ -343,9 +715,40 @@ pub enum FamilyEdit {
     Reorder,
 }
 
-fn edit_button(id: SharedString, label: String, on_click: Navigate) -> impl IntoElement {
+/// The edit button of a civil status card, as D1 draws it: a square with a pencil.
+fn square_edit_button(id: SharedString, label: String, on_click: Navigate) -> impl IntoElement {
+    let selector = id.to_string();
     div()
         .id(id)
+        .debug_selector(move || selector.clone())
+        .role(Role::Button)
+        .aria_label(label)
+        .size(px(34.))
+        .flex_none()
+        .ml_auto()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(9.))
+        .bg(rgb(theme::PANEL))
+        .border_1()
+        .border_color(rgb(0xd5dadf))
+        .cursor_pointer()
+        .hover(|d| d.bg(rgb(theme::HOVER)))
+        .on_click(on_click)
+        .child(
+            svg()
+                .path(crate::assets::icon("edit"))
+                .size(px(15.))
+                .text_color(rgb(theme::ACCENT)),
+        )
+}
+
+fn edit_button(id: SharedString, label: String, on_click: Navigate) -> impl IntoElement {
+    let selector = id.to_string();
+    div()
+        .id(id)
+        .debug_selector(move || selector.clone())
         .role(Role::Button)
         .aria_label(label)
         .flex_none()
@@ -376,6 +779,8 @@ fn render_events(
         if !event.place.is_empty() {
             title = title.child(
                 div()
+                    .min_w_0()
+                    .max_w_full()
                     .text_color(rgb(colors::TEXT_2))
                     .child(format!("· {}", event.place)),
             );
@@ -399,7 +804,7 @@ fn render_events(
                 .hover(|d| d.bg(rgb(colors::SUBTLE)))
                 .child(
                     div()
-                        .w(px(120.))
+                        .w(px(100.))
                         .flex_none()
                         .text_right()
                         .text_size(px(14.))
@@ -763,8 +1168,8 @@ fn render_families(
     panel
 }
 
-fn render_notes(sheet: &PersonSheet) -> Option<impl IntoElement> {
-    if sheet.notes.is_empty() {
+fn render_notes(sheet: &PersonSheet, edit: Option<&SheetEdit>) -> Option<impl IntoElement> {
+    if sheet.notes.is_empty() && edit.is_none() {
         return None;
     }
     let mut notes = div()
@@ -777,20 +1182,61 @@ fn render_notes(sheet: &PersonSheet) -> Option<impl IntoElement> {
         .p_4()
         .rounded(px(14.))
         .bg(rgb(theme::PANEL))
-        .child(caption(gramps("Notes")));
-    for note in &sheet.notes {
+        .child(
+            div()
+                .flex()
+                .justify_between()
+                .items_center()
+                .child(caption(gramps("Notes")))
+                .children(edit.map(|edit| {
+                    div()
+                        .id("sheet-add-note-link")
+                        .debug_selector(|| "sheet-add-note-link".to_owned())
+                        .role(Role::Button)
+                        .aria_label(tr("+ Note"))
+                        .px_1()
+                        .rounded_md()
+                        .text_size(px(13.))
+                        .text_color(rgb(theme::ACCENT))
+                        .cursor_pointer()
+                        .hover(|d| d.bg(rgb(theme::HOVER)))
+                        .on_click((edit.person)())
+                        .child(tr("+ Note"))
+                })),
+        );
+    for (i, note) in sheet.notes.iter().enumerate() {
         notes = notes.child(
             div()
                 .text_size(px(14.))
                 .line_height(px(21.))
                 .text_color(rgb(colors::TEXT_2))
-                .child(note.clone()),
+                .child(linked_text(
+                    SharedString::from(format!("sheet-note-{i}")),
+                    note.clone(),
+                )),
         );
     }
     Some(notes)
 }
 
-fn render_header(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl IntoElement {
+/// The person's photo, as Gramps' relationship view finds it (`write_person` of gramps/plugins/view/relview.py): the thumbnail of the first media of the person, with its region, when it is an image.
+fn photo(sheet: &PersonSheet, media: Option<&MediaNav>) -> Option<PathBuf> {
+    (media?.thumb)(photo_line(sheet)?)
+}
+
+/// The media line of the person's photo: their first media, when it is an image.
+pub fn photo_line(sheet: &PersonSheet) -> Option<&MediaLine> {
+    sheet
+        .media
+        .first()
+        .filter(|line| crate::document::is_image(line))
+}
+
+fn render_header(
+    sheet: &PersonSheet,
+    nav: &dyn Fn(Handle) -> Navigate,
+    photo: Option<PathBuf>,
+) -> impl IntoElement {
     let chip = || {
         div()
             .flex()
@@ -819,7 +1265,30 @@ fn render_header(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl 
                         .font_weight(FontWeight::SEMIBOLD)
                         .child("ID"),
                 )
-                .child(sheet.gramps_id.clone()),
+                .child(sheet.gramps_id.clone())
+                .child({
+                    let id = sheet.gramps_id.clone();
+                    div()
+                        .id("sheet-copy-id")
+                        .debug_selector(|| "sheet-copy-id".to_owned())
+                        .role(Role::Button)
+                        .aria_label(tr("Copy the ID"))
+                        .ml_1()
+                        .p_0p5()
+                        .rounded(px(5.))
+                        .bg(rgb(theme::PANEL))
+                        .cursor_pointer()
+                        .hover(|d| d.bg(rgb(theme::HOVER)))
+                        .on_click(move |_, _, cx| {
+                            cx.write_to_clipboard(gpui::ClipboardItem::new_string(id.clone()))
+                        })
+                        .child(
+                            svg()
+                                .path(crate::assets::icon("copy"))
+                                .size(px(13.))
+                                .text_color(rgb(colors::CHIP_TEXT)),
+                        )
+                }),
         );
     if let Some(sosa) = &sheet.sosa {
         let mut badge = chip()
@@ -842,10 +1311,22 @@ fn render_header(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl 
             badge = badge
                 .child(tr("of"))
                 .child(person_link("sosa-of".into(), &sosa.of, nav));
-        } else {
-            badge = badge.child(tr("home person"));
         }
         badges = badges.child(badge);
+        if sosa.number == 1 {
+            // The home person, said at once (a Saga addition): Gramps marks it only in its views' Home button.
+            badges = badges.child(
+                chip()
+                    .id("sheet-home-tag")
+                    .debug_selector(|| "sheet-home-tag".to_owned())
+                    .bg(rgb(theme::ACCENT))
+                    .border_color(rgb(theme::ACCENT))
+                    .text_color(rgb(theme::PANEL))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child("⌂")
+                    .child(tr("Home person of the tree")),
+            );
+        }
     }
     if let Some((relationship, of)) = &sheet.relationship {
         badges = badges.child(
@@ -876,22 +1357,28 @@ fn render_header(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl 
             )
             .child(
                 div()
-                    .flex()
-                    .gap(px(3.))
-                    .children(sheet.vitals.iter().map(|v| {
-                        div().w(px(8.)).h(px(14.)).rounded(px(2.)).bg(rgb(
-                            if v.event.citations.is_empty() {
-                                colors::BAR_OFF
-                            } else {
-                                theme::ACCENT
-                            },
-                        ))
-                    })),
+                    .size(px(10.))
+                    .flex_none()
+                    .rounded_full()
+                    .bg(rgb(sourcing_color(sourcing))),
             )
             .child(match sourcing {
                 Sourcing::Complete => tr("complete"),
                 Sourcing::Partial => tr("partial"),
                 Sourcing::None => tr("no source"),
+            })
+            .when(!sheet.vitals.is_empty(), |d| {
+                let cited = sheet
+                    .vitals
+                    .iter()
+                    .filter(|v| !v.event.citations.is_empty())
+                    .count();
+                d.child(div().text_color(rgb(colors::TEXT_2)).child(format!(
+                            "· {}",
+                            tr("%(cited)d/%(total)d sourced")
+                                .replace("%(cited)d", &cited.to_string())
+                                .replace("%(total)d", &sheet.vitals.len().to_string())
+                        )))
             }),
     );
     let initials: String = sheet
@@ -919,7 +1406,22 @@ fn render_header(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl 
                 .text_size(px(30.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(rgb(theme::gender_color(sheet.card.gender)))
-                .child(initials),
+                .overflow_hidden()
+                .map(|d| match photo {
+                    Some(path) => d.child(
+                        gpui::img(path)
+                            .size(px(88.))
+                            .object_fit(gpui::ObjectFit::Cover),
+                    ),
+                    // No photo: the initials, and the word "Photo" saying where it goes, as D1 draws it.
+                    None => d.flex_col().gap_0p5().child(initials).child(
+                        div()
+                            .text_size(px(11.))
+                            .font_weight(FontWeight::MEDIUM)
+                            .text_color(rgb(theme::MUTED))
+                            .child(gramps("Photo")),
+                    ),
+                }),
         )
         .child(
             div()
@@ -974,14 +1476,224 @@ pub(crate) fn family_link(
         .child(tr("Family view ›"))
 }
 
-/// The sheet; `nav` opens a person's sheet, `family_nav` a family's view.
+/// What the workspace adds around the sheet: "Show in the tree", the open name form with the index of the name it edits, and the width the sheet has.
+pub struct SheetFrame {
+    pub in_tree: Option<Navigate>,
+    pub name_form: Option<(Option<usize>, AnyElement)>,
+    pub width: f32,
+}
+
+/// A button of the sheet's header: outlined, or filled for the main one.
+fn header_button(id: &'static str, primary: bool) -> Stateful<gpui::Div> {
+    div()
+        .id(id)
+        .debug_selector(move || id.to_owned())
+        .role(Role::Button)
+        .flex()
+        .items_center()
+        .gap_1p5()
+        .px_4()
+        .py_1p5()
+        .rounded(px(10.))
+        .text_size(px(14.))
+        .font_weight(FontWeight::MEDIUM)
+        .cursor_pointer()
+        .map(|d| {
+            if primary {
+                d.bg(rgb(theme::ACCENT))
+                    .text_color(rgb(theme::PANEL))
+                    .hover(|d| d.opacity(0.9))
+            } else {
+                d.bg(rgb(theme::PANEL))
+                    .border_1()
+                    .border_color(rgb(0xd5dadf))
+                    .text_color(rgb(theme::INK))
+                    .hover(|d| d.bg(rgb(theme::HOVER)))
+            }
+        })
+}
+
+/// The actions of the header, as D1 draws them: "Show in the tree", "Edit", and "Add…" with its menu; under them, "Merge with…" and "Set Home Person".
+fn render_actions(
+    sheet: &PersonSheet,
+    in_tree: Option<Navigate>,
+    edit: Option<&SheetEdit>,
+) -> impl IntoElement {
+    let link = |id: &'static str, text: String, on_click: Navigate| {
+        div()
+            .id(id)
+            .debug_selector(move || id.to_owned())
+            .role(Role::Button)
+            .aria_label(text.clone())
+            .px_2()
+            .rounded_md()
+            .text_size(px(13.))
+            .text_color(rgb(theme::ACCENT))
+            .cursor_pointer()
+            .hover(|d| d.bg(rgb(theme::HOVER)))
+            .on_click(on_click)
+            .child(text)
+    };
+    let mut buttons = div().flex().items_center().gap_2();
+    if let Some(in_tree) = in_tree {
+        buttons = buttons.child(
+            header_button("sheet-in-tree", false)
+                .aria_label(tr("Show in the tree"))
+                .on_click(in_tree)
+                .child(tr("Show in the tree")),
+        );
+    }
+    let mut links = div().flex().justify_end().gap_1();
+    if let Some(edit) = edit {
+        buttons = buttons
+            .child(
+                header_button("sheet-edit-person", false)
+                    .aria_label(tr("Edit Person…"))
+                    .on_click((edit.person)())
+                    .child(
+                        svg()
+                            .path(crate::assets::icon("edit"))
+                            .size(px(14.))
+                            .text_color(rgb(theme::ACCENT)),
+                    )
+                    .child(tr("Edit")),
+            )
+            .child(
+                div()
+                    .relative()
+                    .child(
+                        header_button("sheet-add", true)
+                            .aria_label(tr("Add…"))
+                            .on_click((edit.toggle_add)())
+                            .child(tr("Add…"))
+                            .child(
+                                svg()
+                                    .path(crate::assets::icon("chevron-down"))
+                                    .size(px(14.))
+                                    .text_color(rgb(theme::PANEL)),
+                            ),
+                    )
+                    .when(edit.add_open, |d| d.child(render_add_menu(edit))),
+            );
+        links = links.child(link(
+            "sheet-merge-person",
+            tr("Merge with…"),
+            (edit.merge)(),
+        ));
+        if sheet.sosa.as_ref().is_none_or(|s| s.number != 1) {
+            links = links.child(link(
+                "sheet-set-home",
+                format!("⌂ {}", crate::shell::menu_label("Set _Home Person")),
+                (edit.set_home)(),
+            ));
+        }
+    }
+    div()
+        .flex()
+        .flex_col()
+        .items_end()
+        .gap_2()
+        .child(buttons)
+        .child(links)
+}
+
+/// The menu of "Add…": what can be added to the person, each with a line saying what it is.
+fn render_add_menu(edit: &SheetEdit) -> impl IntoElement {
+    let item = |id: &'static str, title: String, detail: String, on_click: Navigate| {
+        div()
+            .id(id)
+            .debug_selector(move || id.to_owned())
+            .role(Role::MenuItem)
+            .aria_label(title.clone())
+            .flex()
+            .flex_col()
+            .px_4()
+            .py_2()
+            .rounded(px(8.))
+            .cursor_pointer()
+            .hover(|d| d.bg(rgb(theme::HOVER)))
+            .on_click(on_click)
+            .child(
+                div()
+                    .text_size(px(15.))
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(rgb(theme::INK))
+                    .child(title),
+            )
+            .child(
+                div()
+                    .text_size(px(13.))
+                    .text_color(rgb(theme::MUTED))
+                    .child(detail),
+            )
+    };
+    let menu = div()
+        .id("sheet-add-menu")
+        .occlude()
+        .role(Role::Menu)
+        .w(px(300.))
+        .p_1p5()
+        .flex()
+        .flex_col()
+        .rounded(px(12.))
+        .bg(rgb(theme::PANEL))
+        .border_1()
+        .border_color(rgb(theme::LINE))
+        .shadow_lg()
+        .on_mouse_down_out((edit.close_add)())
+        .child(item(
+            "sheet-add-event",
+            tr("Event"),
+            tr("birth, occupation, census…"),
+            (edit.event)(None),
+        ))
+        .child(item(
+            "sheet-add-union",
+            tr("Union"),
+            tr("marriage, spouse, children"),
+            (edit.family)(FamilyEdit::Spouse),
+        ))
+        .child(item(
+            "sheet-add-parents",
+            tr("Parents"),
+            tr("father, mother, siblings"),
+            (edit.family)(FamilyEdit::Parents),
+        ))
+        .child(item(
+            "sheet-add-note",
+            gramps("Note"),
+            tr("research note"),
+            (edit.person)(),
+        ));
+    div().absolute().top_full().right_0().child(
+        deferred(
+            anchored()
+                .anchor(gpui::Anchor::TopRight)
+                .snap_to_window()
+                .child(div().mt_1().child(menu)),
+        )
+        .with_priority(1),
+    )
+}
+
+/// The content width from which the sheet has two columns, the families column at the right of the main one; under it, the families column goes below.
+pub const TWO_COLUMNS: f32 = 920.;
+
+/// The sheet; `nav` opens a person's sheet, `family_nav` a family's view; `width` is the width the sheet has, for its layout.
 pub fn render(
     sheet: &PersonSheet,
     nav: &dyn Fn(Handle) -> Navigate,
     family_nav: &dyn Fn(Handle) -> Navigate,
     edit: Option<&SheetEdit>,
     media: Option<&MediaNav>,
+    frame: SheetFrame,
 ) -> AnyElement {
+    let SheetFrame {
+        in_tree,
+        name_form,
+        width,
+    } = frame;
+    let wide = width >= TWO_COLUMNS;
     div()
         .id("sheet")
         .role(Role::Main)
@@ -998,21 +1710,22 @@ pub fn render(
         .child(
             div()
                 .flex()
+                .flex_wrap()
                 .items_start()
-                .child(div().flex_1().min_w_0().child(render_header(sheet, nav)))
-                .children(edit.map(|edit| {
-                    edit_button(
-                        "sheet-edit-person".into(),
-                        tr("Edit Person…"),
-                        (edit.person)(),
-                    )
-                })),
+                .gap_y_2()
+                .child(div().flex_1().min_w(px(300.)).child(render_header(
+                    sheet,
+                    nav,
+                    photo(sheet, media),
+                )))
+                .child(render_actions(sheet, in_tree, edit)),
         )
         .child(
             div()
+                .id("sheet-columns")
                 .flex()
                 .gap_5()
-                .items_start()
+                .map(|d| if wide { d.items_start() } else { d.flex_col() })
                 .child(
                     div()
                         .flex_1()
@@ -1025,21 +1738,28 @@ pub fn render(
                         .pb_9()
                         .rounded(px(14.))
                         .bg(rgb(theme::PANEL))
-                        .child(render_names(sheet))
-                        .child(render_vitals(sheet))
+                        .child(render_names(sheet, edit, name_form))
+                        .child(render_vitals(sheet, nav, edit))
                         .child(render_events(sheet, nav, edit))
                         .children(render_associations(sheet, nav))
                         .children(render_media(sheet, media)),
                 )
                 .child(
                     div()
-                        .w(px(380.))
-                        .flex_none()
+                        .id("sheet-aside")
+                        .debug_selector(|| "sheet-aside".to_owned())
+                        .map(|d| {
+                            if wide {
+                                d.w(px(380.)).flex_none()
+                            } else {
+                                d.w_full()
+                            }
+                        })
                         .flex()
                         .flex_col()
                         .gap_5()
                         .child(render_families(sheet, nav, family_nav, edit))
-                        .children(render_notes(sheet)),
+                        .children(render_notes(sheet, edit)),
                 ),
         )
         .into_any_element()

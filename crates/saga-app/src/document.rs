@@ -59,25 +59,45 @@ impl MediaPaths {
 
     /// The cached thumbnail of a media line, without making it.
     pub fn thumb(&self, thumbs: &Thumbnails, line: &MediaLine) -> Option<PathBuf> {
-        let full = self.full_path(&line.path).ok()?;
+        let full = if crate::remote_media::wants_image(&line.path, &line.mime) {
+            crate::remote_media::cached(&thumbs.thumb_dir, &line.path)?
+                .to_string_lossy()
+                .into_owned()
+        } else {
+            self.full_path(&line.path).ok()?
+        };
         thumbs.cached(&full, line.rect.as_ref(), SIZE_NORMAL)
     }
 
     /// Make the missing thumbnails of the image media lines, and say how many there are; for a background thread.
     pub fn make_thumbs(&self, thumbs: &Thumbnails, lines: &[MediaLine]) -> usize {
         let mut made = 0;
-        for line in lines.iter().filter(|line| line.mime.starts_with("image")) {
-            let Ok(full) = self.full_path(&line.path) else {
-                continue;
+        for line in lines.iter().filter(|line| is_image(line)) {
+            // A Saga addition: the image of a URL comes from its downloaded copy (`crate::remote_media`).
+            let full = if crate::remote_media::wants_image(&line.path, &line.mime) {
+                match crate::remote_media::fetch(&thumbs.thumb_dir, &line.path) {
+                    Ok(local) => local.to_string_lossy().into_owned(),
+                    Err(_) => continue,
+                }
+            } else {
+                match self.full_path(&line.path) {
+                    Ok(full) => full,
+                    Err(_) => continue,
+                }
             };
             let thumb =
-                thumbs.get_thumbnail_path(&full, Some(&line.mime), line.rect.as_ref(), SIZE_NORMAL);
+                thumbs.get_thumbnail_path(&full, Some("image/"), line.rect.as_ref(), SIZE_NORMAL);
             if thumb.file().is_some() {
                 made += 1;
             }
         }
         made
     }
+}
+
+/// Whether a media line is an image: its MIME type says so, or it is a URL whose image Saga fetches (`crate::remote_media::wants_image`).
+pub fn is_image(line: &MediaLine) -> bool {
+    line.mime.starts_with("image") || crate::remote_media::wants_image(&line.path, &line.mime)
 }
 
 /// A media line of a person or family: the media and the region of the reference.
