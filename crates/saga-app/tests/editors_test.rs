@@ -923,3 +923,62 @@ async fn place_editor_suggests_with_wikidata(cx: &mut TestAppContext) {
         assert_eq!(place.get_type().string(), "Commune");
     });
 }
+
+/// The sources' hierarchy: "+ Citation" adds a citation to the selected source (`CitationTreeView.share`), "+ Source" a source with a reference to the selected repository; each saved, then undone.
+#[gpui::test]
+async fn new_citation_and_source_from_the_hierarchy(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir) = open(cx, "editors-hierarchy").await;
+    let source = first(&workspace, &cx, ObjKey::Source);
+    let repository = first(&workspace, &cx, ObjKey::Repository);
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.new_object_in(
+            ObjKey::Citation,
+            &(ObjKey::Source, source.clone()),
+            window,
+            cx,
+        )
+    });
+    let editor = record(&workspace, &cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_field("page", "vue 12", window, cx)
+    });
+    save(&editor, &mut cx);
+    workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let citation = db
+            .iter_citations()
+            .filter_map(Result::ok)
+            .find(|c| c.get_page() == "vue 12")
+            .unwrap();
+        assert_eq!(citation.source_handle.as_deref(), Some(source.as_str()));
+    });
+    undo(&workspace, &mut cx, "Add Citation (vue 12)");
+
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.new_object_in(
+            ObjKey::Source,
+            &(ObjKey::Repository, repository.clone()),
+            window,
+            cx,
+        )
+    });
+    let editor = record(&workspace, &cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_field("title", "Synthetic register, 1843", window, cx)
+    });
+    save(&editor, &mut cx);
+    workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let source = db
+            .iter_sources()
+            .filter_map(Result::ok)
+            .find(|s| s.get_title() == "Synthetic register, 1843")
+            .unwrap();
+        assert_eq!(source.reporef_list.len(), 1);
+        assert_eq!(
+            source.reporef_list[0].r#ref.as_deref(),
+            Some(repository.as_str())
+        );
+    });
+    undo(&workspace, &mut cx, "Add Source (Synthetic register, 1843)");
+}

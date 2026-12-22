@@ -116,6 +116,7 @@ impl ListModel for NoteList {
         )];
         Some(Detail {
             map: None,
+            links: Vec::new(),
             kind: gramps("Note"),
             id: note.get_gramps_id().cloned().unwrap_or_default(),
             title: note.r#type.to_string(),

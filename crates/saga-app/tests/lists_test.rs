@@ -14,7 +14,7 @@ use saga_app::note_list::{self, NoteList};
 use saga_app::place_list::PlaceList;
 use saga_app::session;
 use saga_app::shell::{OpenEditor, Section, Workspace};
-use saga_app::source_list::SourceList;
+use saga_app::source_list::{self, SourceList};
 use saga_app::thumbnails::Thumbnails;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
@@ -394,13 +394,17 @@ fn delete_place() {
     assert_eq!(db.get_event_from_handle(&users[0].1).unwrap().place, handle);
 }
 
-/// The sources screen: three tabs, each Gramps' view's columns; the texts of S0000, of its citation C0000 (`CitationListModel`) and of R0003 (`RepositoryModel`); a source is deleted with its citations (`LibSourceView.remove_object_from_handle`), undone as one.
+/// The sources screen: the hierarchy, then three tabs, each Gramps' view's columns; the texts of S0000, of its citation C0000 (`CitationListModel`) and of R0003 (`RepositoryModel`); a source is deleted with its citations (`LibSourceView.remove_object_from_handle`), undone as one.
 #[test]
 fn sources_citations_repositories() {
     english();
     let mut db = example_db();
     let mut model = SourceList::default();
-    assert_eq!(model.tabs(), ["Sources", "Citations", "Repositories"]);
+    assert_eq!(
+        model.tabs(),
+        ["Hierarchy", "Sources", "Citations", "Repositories"]
+    );
+    model.set_tab(source_list::SOURCES);
     assert_eq!(
         shown(&model),
         ["Title", "ID", "Author", "Publication Information"]
@@ -436,7 +440,7 @@ fn sources_citations_repositories() {
         .unwrap();
     assert_eq!(kept, std::slice::from_ref(&source));
 
-    model.set_tab(1);
+    model.set_tab(source_list::CITATIONS);
     assert_eq!(model.key(), ObjKey::Citation);
     assert_eq!(shown(&model), ["Volume/Page", "ID", "Date", "Confidence"]);
     assert_eq!(titles(&model).len(), 14);
@@ -456,7 +460,7 @@ fn sources_citations_repositories() {
         .unwrap();
     assert_eq!(kept.len(), 2);
 
-    model.set_tab(2);
+    model.set_tab(source_list::REPOSITORIES);
     assert_eq!(model.key(), ObjKey::Repository);
     assert_eq!(shown(&model), ["Name", "ID", "Type", "Home URL", "Street"]);
     let rows = model.load(&db);
@@ -831,4 +835,164 @@ fn place_detail_links_the_events_people() {
             .filter(|l| l.target.as_ref().is_some_and(|t| t.0 != ObjKey::Event))
             .all(|l| l.links.is_empty())
     );
+}
+
+/// A "+ New" button: its label, kind and parent.
+type Action = (String, ObjKey, Option<(ObjKey, String)>);
+
+/// The sources' hierarchy (`CitationTreeModel`, with Saga's level of repositories): each repository, its sources under the repository of their first reference (S0002, held by R0002 and R0003, only under R0002), the sources without one under the last group "No repository", each citation under its source; the header's summary; a search keeps a source with its repository, and the source found can still be opened; the rules filter the citations, as Gramps' tree; the "+ New" buttons follow the selection; the detail panel follows the row's kind.
+#[test]
+fn sources_hierarchy() {
+    english();
+    let db = example_db();
+    let mut model = SourceList::default();
+    assert_eq!(model.tab(), source_list::HIERARCHY);
+    assert!(model.hierarchy());
+    assert_eq!(
+        shown(&model),
+        [
+            "Name / Title / Volume/Page",
+            "ID",
+            "Source: Author",
+            "Source: Publication Information",
+            "Citations"
+        ]
+    );
+    let rows = model.load(&db);
+    let citations = db.get_number_of_citations();
+    assert_eq!(rows.len(), 3 + 1 + 4 + citations);
+    let row = |id: &str| by_id(&rows, 1, id);
+    let (r0, r2, r3) = (row("R0000"), row("R0002"), row("R0003"));
+    let (s0, s1, s2, s3) = (row("S0000"), row("S0001"), row("S0002"), row("S0003"));
+    for r in [r0, r2, r3] {
+        assert_eq!(
+            (r.depth, r.parent.as_deref(), r.kind),
+            (0, None, Some(ObjKey::Repository))
+        );
+    }
+    assert!(!r3.has_children);
+    assert_eq!(r3.cells[10], "0");
+    assert_eq!(s0.parent.as_deref(), Some(r0.handle.as_str()));
+    assert_eq!(s2.parent.as_deref(), Some(r2.handle.as_str()));
+    assert_eq!(s3.parent.as_deref(), Some(r2.handle.as_str()));
+    assert_eq!(s1.parent.as_deref(), Some(source_list::NO_REPOSITORY));
+    assert_eq!(rows.iter().filter(|r| r.handle == s2.handle).count(), 1);
+    let group = rows.iter().find(|r| r.group).unwrap();
+    assert_eq!(group.handle, source_list::NO_REPOSITORY);
+    assert_eq!(group.cells[0], "No repository");
+    assert_eq!((s0.depth, s0.kind), (1, Some(ObjKey::Source)));
+    assert_eq!(s0.cells[10], "2");
+    let s0_citations: Vec<&Row> = rows
+        .iter()
+        .filter(|r| r.parent.as_deref() == Some(s0.handle.as_str()))
+        .collect();
+    assert_eq!(s0_citations.len(), 2);
+    assert!(
+        s0_citations
+            .iter()
+            .all(|c| c.depth == 2 && c.kind == Some(ObjKey::Citation))
+    );
+    assert_eq!(r0.cells[10], "2");
+    // Depth-first: each row after its parent.
+    for (i, r) in rows.iter().enumerate() {
+        if let Some(p) = &r.parent {
+            assert!(
+                rows[..i].iter().any(|q| &q.handle == p),
+                "{} before its parent",
+                r.cells[1]
+            );
+        }
+    }
+    assert_eq!(
+        model.summary(&rows).unwrap(),
+        format!("3 repositories · 4 sources · {citations} citations")
+    );
+
+    // Closed, sorted on the name either way: the group stays last.
+    let mut st = state(rows.clone(), true);
+    st.sort_by(0);
+    let top: Vec<&str> = st
+        .visible
+        .iter()
+        .map(|&i| st.rows[i].cells[0].as_str())
+        .collect();
+    assert_eq!(top.len(), 4);
+    assert_eq!(top[3], "No repository");
+    st.sort_by(0);
+    assert_eq!(
+        st.rows[*st.visible.last().unwrap()].cells[0],
+        "No repository"
+    );
+
+    // A search: the source found with its repository, open; the source opens by hand.
+    let mut st = state(rows.clone(), true);
+    st.set_text("baptize");
+    let shown_ids = |st: &ListState| -> Vec<String> {
+        st.visible
+            .iter()
+            .map(|&i| st.rows[i].cells[1].clone())
+            .collect()
+    };
+    assert_eq!(shown_ids(&st), ["R0000", "S0000"]);
+    assert!(st.is_open(&r0.handle) && !st.is_open(&s0.handle));
+    st.toggle(&s0.handle);
+    assert_eq!(st.visible.len(), 4);
+
+    // The rules: the citations of S0000, under their source and repository.
+    let keep: std::collections::HashSet<String> = model
+        .rule_filter(&[(0, "S0000".into())])
+        .unwrap()
+        .apply(&db, None, false)
+        .unwrap()
+        .into_iter()
+        .collect();
+    let mut st = state(rows.clone(), true);
+    st.set_keep(Some(keep));
+    assert_eq!(st.visible.len(), 4);
+    assert_eq!(shown_ids(&st)[..2], ["R0000", "S0000"]);
+
+    // "+ New".
+    let labels = |selected: Option<&Row>| -> Vec<Action> {
+        model
+            .new_actions(selected)
+            .into_iter()
+            .map(|a| (a.label, a.key, a.parent))
+            .collect()
+    };
+    assert_eq!(
+        labels(None),
+        [
+            ("+ Source".to_owned(), ObjKey::Source, None),
+            ("+ Repository".to_owned(), ObjKey::Repository, None)
+        ]
+    );
+    assert_eq!(
+        labels(Some(r0))[0],
+        (
+            "+ Source".to_owned(),
+            ObjKey::Source,
+            Some((ObjKey::Repository, r0.handle.clone()))
+        )
+    );
+    let in_s0 = (
+        "+ Citation".to_owned(),
+        ObjKey::Citation,
+        Some((ObjKey::Source, s0.handle.clone())),
+    );
+    assert_eq!(labels(Some(s0))[0], in_s0);
+    assert_eq!(labels(Some(s0_citations[0]))[0], in_s0);
+    assert_eq!(labels(Some(s0)).len(), 3);
+    assert_eq!(labels(Some(group)).len(), 2);
+
+    // The detail panel by kind.
+    assert_eq!(model.detail(&db, &r0.handle).unwrap().kind, "Repository");
+    assert_eq!(model.detail(&db, &s0.handle).unwrap().kind, "Source");
+    assert_eq!(
+        model.detail(&db, &s0_citations[0].handle).unwrap().kind,
+        "Citation"
+    );
+    let detail = model.detail(&db, source_list::NO_REPOSITORY).unwrap();
+    assert_eq!(detail.kind, "No repository");
+    assert_eq!(detail.sections[0].count, Some(1));
+    assert_eq!(detail.sections[0].lines[0].text, "All possible citations");
 }

@@ -364,6 +364,7 @@ impl ListModel for PlaceList {
         sections.extend(list_view::note_section(db, &place.note_list));
         Some(Detail {
             map,
+            links: Vec::new(),
             kind: gramps("Place"),
             id: place.get_gramps_id().cloned().unwrap_or_default(),
             title: place.name.get_value().to_owned(),
