@@ -126,6 +126,10 @@ msgstr "Après"
 msgid "Ancestors"
 msgstr "Ascendants"
 
+#. Gramps: gramps/gen/plug/report/utils.py, gramps/gui/plug/export/_exportoptions.py
+msgid "Ancestors of %s"
+msgstr "Ascendants de %s"
+
 #. Gramps: gramps/plugins/textreport/indivcomplete.py
 msgid "Associations"
 msgstr "Associations"
@@ -238,6 +242,14 @@ msgstr "La suppression de l'article l'enlèvera de la base de données."
 msgid "Deleting the person will remove the person from the database."
 msgstr "La suppression de l'individu l'enlèvera de la base de données."
 
+#. Gramps: gramps/gui/plug/export/_exportoptions.py
+msgid "Do not include living people"
+msgstr "Ne pas inclure les individus vivants"
+
+#. Gramps: gramps/gui/plug/export/_exportoptions.py (_Do not include records marked private)
+msgid "Do not include records marked private"
+msgstr "Ne pas inclure les données privées"
+
 #. Gramps: gramps/gui/editors/editfamily.py
 msgid "Duplicate Family"
 msgstr "Famille double"
@@ -313,6 +325,10 @@ msgstr "Générations"
 #. Gramps: gramps/gui/dbman.py
 msgid "Gramps believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database."
 msgstr "Gramps pense que cette base de données est déjà en cours d'édition. Vous ne pouvez pas l'éditer tant qu'elle est verrouillée. Si personne ne l'édite vous pouvez enlever le verrou en toute sécurité. Par contre, si quelqu'un d'autre que vous édite effectivement cette base de données et que vous enlevez le verrou, vous allez probablement la corrompre."
+
+#. Gramps: gramps/gui/dbloader.py
+msgid "Import"
+msgstr "Importer"
 
 #. Gramps: gramps/gui/editors/editeventref.py
 msgid "Modify Event"
@@ -402,6 +418,10 @@ msgstr "Réorganiser les relations"
 msgid "Reorder Relationships: %s"
 msgstr "Réorganiser les relations : %s"
 
+#. Gramps: gramps/gui/glade/baseselector.glade
+msgid "Show all"
+msgstr "Tout afficher"
+
 #. Gramps: gramps/plugins/webreport/person.py
 msgid "Sources"
 msgstr "Sources"
@@ -445,6 +465,9 @@ msgstr "Zoom"
 msgid "%d more; refine the search"
 msgstr "%d de plus ; affinez la recherche"
 
+msgid "%d objects were created with the type 'Unknown'."
+msgstr "%d objets ont été créés avec le type « Inconnu »."
+
 msgid "%d results"
 msgstr "%d résultats"
 
@@ -454,11 +477,17 @@ msgstr "%s a une autre union :"
 msgid "(no surname)"
 msgstr "(sans nom)"
 
+msgid "+ Frame %s"
+msgstr "+ Encadrer %s"
+
 msgid "+ Rule"
 msgstr "+ Règle"
 
 msgid "18* — any year 18xx"
 msgstr "18* — toute année 18xx"
+
+msgid "5.5.1, import, export"
+msgstr "5.5.1, import, export"
 
 msgid "A file with this name exists already"
 msgstr "Un fichier de ce nom existe déjà"
@@ -468,6 +497,9 @@ msgstr "Un filtre de ce nom existe ; choisissez un autre nom."
 
 msgid "About Saga"
 msgstr "À propos de Saga"
+
+msgid "About the document"
+msgstr "Informations sur le document"
 
 msgid "Add a child"
 msgstr "Ajouter un enfant"
@@ -514,6 +546,18 @@ msgstr "Arbre d'ascendance"
 msgid "Applying the rules…"
 msgstr "Application des règles…"
 
+msgid "B/W"
+msgstr "N/B"
+
+msgid "Back to the sheet"
+msgstr "Retour à la fiche"
+
+msgid "Black and white"
+msgstr "Noir et blanc"
+
+msgid "browse the computer"
+msgstr "parcourez l'ordinateur"
+
 msgid "Centre the tree on this person"
 msgstr "Centrer l'arbre sur cette personne"
 
@@ -553,6 +597,12 @@ msgstr "complet"
 msgid "Complete"
 msgstr "Complet"
 
+msgid "Compressed (gzip)"
+msgstr "Compressé (gzip)"
+
+msgid "Content"
+msgstr "Contenu"
+
 msgid "Date between"
 msgstr "Date entre"
 
@@ -568,8 +618,20 @@ msgstr "Supprimer la personne…"
 msgid "Delete…"
 msgstr "Supprimer…"
 
+msgid "Document"
+msgstr "Document"
+
 msgid "Draft kept in memory"
 msgstr "Brouillon gardé en mémoire"
+
+msgid "Drag over the picture to frame the person · Esc cancels"
+msgstr "Faites glisser sur l'image pour encadrer la personne · Échap annule"
+
+msgid "Draw region"
+msgstr "Encadrer"
+
+msgid "Drop a file here"
+msgstr "Déposez un fichier ici"
 
 msgid "Edit"
 msgstr "Édition"
@@ -582,6 +644,24 @@ msgstr "Modifier la personne…"
 
 msgid "Edit the person"
 msgstr "Modifier la personne"
+
+msgid "Error"
+msgstr "Erreur"
+
+msgid "Exchanges"
+msgstr "Échanges"
+
+msgid "Export"
+msgstr "Exporter"
+
+msgid "Exported %d people"
+msgstr "%d personnes exportées"
+
+msgid "Exported %d people to %s in %.1f s"
+msgstr "%d personnes exportées dans %s en %.1f s"
+
+msgid "Exporting to %s…"
+msgstr "Export vers %s…"
 
 msgid "Export…"
 msgstr "Exporter…"
@@ -601,6 +681,9 @@ msgstr "Événements et sources de la famille"
 msgid "Family Tree"
 msgstr "Arbre familial"
 
+msgid "Family tree renamed to “%s”"
+msgstr "Arbre renommé en « %s »"
+
 msgid "Family view ›"
 msgstr "Vue famille ›"
 
@@ -616,8 +699,17 @@ msgstr "Nom du filtre"
 msgid "Filter “%s” saved."
 msgstr "Filtre « %s » enregistré."
 
+msgid "Filter:"
+msgstr "Filtre :"
+
+msgid "Fit to window"
+msgstr "Ajuster à la fenêtre"
+
 msgid "For example: 3 March 1850, about 1850, between 1850 and 1855"
 msgstr "Par exemple : 3 mars 1850, vers 1850, entre 1850 et 1855"
+
+msgid "For Geneanet: GEDCOM 5.5.1, witnesses as associations, living people left out."
+msgstr "Pour Geneanet : GEDCOM 5.5.1, témoins en associations, personnes vivantes exclues."
 
 msgid "Free software under the AGPL v3 · based on Gramps"
 msgstr "Logiciel libre sous licence AGPL v3 · d'après Gramps"
@@ -634,6 +726,9 @@ msgstr "Donnez un nom au filtre."
 msgid "Go to"
 msgstr "Aller à"
 
+msgid "Gramps XML"
+msgstr "XML Gramps"
+
 msgid "Help"
 msgstr "Aide"
 
@@ -643,8 +738,38 @@ msgstr "personne de référence"
 msgid "I0042 — go to an ID"
 msgstr "I0042 — aller à un identifiant"
 
+msgid "Image tools"
+msgstr "Outils d'image"
+
+msgid "import"
+msgstr "import"
+
+msgid "Import a file to see here what it brought, and what to examine."
+msgstr "Importez un fichier pour voir ici ce qu'il a apporté, et ce qu'il faut examiner."
+
 msgid "Import and export"
 msgstr "Import et export"
+
+msgid "Import cancelled"
+msgstr "Import annulé"
+
+msgid "Import error"
+msgstr "Erreur d'import"
+
+msgid "Import failed"
+msgstr "Échec de l'import"
+
+msgid "import, export"
+msgstr "import, export"
+
+msgid "Imported %d people"
+msgstr "%d personnes importées"
+
+msgid "Imported in %.1f s"
+msgstr "Importé en %.1f s"
+
+msgid "Importing %s…"
+msgstr "Import de %s…"
 
 msgid "Import…"
 msgstr "Importer…"
@@ -658,8 +783,17 @@ msgstr "Dans l'arbre"
 msgid "Indexing the tree…"
 msgstr "Indexation de l'arbre…"
 
+msgid "Into a new tree"
+msgstr "Dans un nouvel arbre"
+
+msgid "Into this tree"
+msgstr "Dans cet arbre"
+
 msgid "Loading preferences…"
 msgstr "Chargement des préférences…"
+
+msgid "Loading…"
+msgstr "Chargement…"
 
 msgid "Name contains"
 msgstr "Nom contient"
@@ -688,6 +822,9 @@ msgstr "Nouveau dépôt…"
 msgid "New source…"
 msgstr "Nouvelle source…"
 
+msgid "Next document"
+msgstr "Document suivant"
+
 msgid "No birth or death is recorded."
 msgstr "Aucune naissance ni aucun décès n'est enregistré."
 
@@ -703,14 +840,23 @@ msgstr "Aucune famille n'est enregistrée."
 msgid "No family."
 msgstr "Aucune famille."
 
+msgid "No filter named “%s”."
+msgstr "Aucun filtre nommé « %s »."
+
 msgid "No person is selected."
 msgstr "Aucune personne n'est sélectionnée."
 
 msgid "No place"
 msgstr "Aucun lieu"
 
+msgid "No preview for this type of document."
+msgstr "Pas d'aperçu pour ce type de document."
+
 msgid "No recent family tree"
 msgstr "Aucun arbre familial récent"
+
+msgid "No region"
+msgstr "Pas de zone"
 
 msgid "no source"
 msgstr "sans source"
@@ -718,11 +864,23 @@ msgstr "sans source"
 msgid "No source"
 msgstr "Sans source"
 
+msgid "No source."
+msgstr "Aucune source."
+
 msgid "No source: to be researched"
 msgstr "Aucune source : à rechercher"
 
+msgid "No transcription."
+msgstr "Pas de transcription."
+
 msgid "Nobody"
 msgstr "Personne"
+
+msgid "Nobody refers to this document."
+msgstr "Personne n'est lié à ce document."
+
+msgid "Not done"
+msgstr "Non effectué"
 
 msgid "Not understood: kept as text"
 msgstr "Non comprise : gardée comme texte"
@@ -748,6 +906,9 @@ msgstr "Ouvrir"
 msgid "Open Recent"
 msgstr "Ouvrir un fichier récent"
 
+msgid "Open the imported tree"
+msgstr "Ouvrir l'arbre importé"
+
 msgid "Open the sheet"
 msgstr "Ouvrir la fiche"
 
@@ -756,6 +917,9 @@ msgstr "Ouverture de %s…"
 
 msgid "Open…"
 msgstr "Ouvrir…"
+
+msgid "or"
+msgstr "ou"
 
 msgid "Other type…"
 msgstr "Autre type…"
@@ -769,6 +933,9 @@ msgstr "Partiel"
 msgid "partial"
 msgstr "partiel"
 
+msgid "People on the document"
+msgstr "Personnes sur le document"
+
 msgid "People: %d"
 msgstr "Individus : %d"
 
@@ -777,6 +944,9 @@ msgstr "Individu"
 
 msgid "Photos and documents"
 msgstr "Photos et documents"
+
+msgid "Previous document"
+msgstr "Document précédent"
 
 msgid "Pub. info."
 msgstr "Infos de publication"
@@ -793,8 +963,20 @@ msgstr "Arbres familiaux récents"
 msgid "Redo"
 msgstr "Rétablir"
 
+msgid "Redraw region"
+msgstr "Réencadrer"
+
+msgid "Region drawn"
+msgstr "Zone encadrée"
+
 msgid "Relationship type"
 msgstr "Type de relation"
+
+msgid "Rename"
+msgstr "Renommer"
+
+msgid "Rename Family Tree…"
+msgstr "Renommer l'arbre…"
 
 msgid "Reorder…"
 msgstr "Réordonner…"
@@ -838,11 +1020,17 @@ msgstr "Rechercher…"
 msgid "Services"
 msgstr "Services"
 
+msgid "Show fewer"
+msgstr "Afficher moins"
+
 msgid "siblings:"
 msgstr "fratrie :"
 
 msgid "Sounds like"
 msgstr "Se prononce comme"
+
+msgid "Source and citation"
+msgstr "Source et citation"
 
 msgid "Source Citations"
 msgstr "Citations"
@@ -856,8 +1044,29 @@ msgstr "Démarrage…"
 msgid "The change could not be saved"
 msgstr "La modification n’a pas pu être enregistrée"
 
+msgid "The file is missing: %s"
+msgstr "Le fichier est introuvable : %s"
+
+msgid "The imported file was not self-contained"
+msgstr "Le fichier importé n'était pas autonome"
+
+msgid "The media base path uses {%s}, which is not set."
+msgstr "Le chemin de base des médias utilise {%s}, qui n'est pas défini."
+
+msgid "Title of the tree"
+msgstr "Titre de l'arbre"
+
+msgid "To check"
+msgstr "À vérifier"
+
+msgid "To examine"
+msgstr "À examiner"
+
 msgid "To year"
 msgstr "À l'année"
+
+msgid "Transcription"
+msgstr "Transcription"
 
 msgid "Tree"
 msgstr "Arbre"
@@ -874,6 +1083,12 @@ msgstr "Union %d"
 msgid "Union %d of %d"
 msgstr "Union %d sur %d"
 
+msgid "Unknown file format"
+msgstr "Format de fichier inconnu"
+
+msgid "Used by"
+msgstr "Utilisé par"
+
 msgid "Version %s · development"
 msgstr "Version %s · développement"
 
@@ -886,6 +1101,9 @@ msgstr "Vues"
 msgid "Welcome to Saga"
 msgstr "Bienvenue dans Saga"
 
+msgid "Whole tree (%d people)"
+msgstr "Tout l'arbre (%d personnes)"
+
 msgid "Window"
 msgstr "Fenêtre"
 
@@ -895,6 +1113,9 @@ msgstr "avec"
 
 msgid "With:"
 msgstr "Avec :"
+
+msgid "Witnesses as associations (Geneanet)"
+msgstr "Témoins en associations (Geneanet)"
 
 msgid "Zoom in"
 msgstr "Zoom avant"

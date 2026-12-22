@@ -9,8 +9,8 @@ use crate::family::{ChildLine, FamilySheet, Spouse};
 use crate::i18n::{gramps, tr};
 use crate::sheet::PersonCard;
 use crate::sheet_view::{
-    Navigate, caption, citations_line, colors, family_link, participants_line, person_card,
-    person_link,
+    MediaNav, Navigate, caption, citations_line, colors, family_link, participants_line,
+    person_card, person_link,
 };
 use crate::{fonts, theme};
 
@@ -320,7 +320,11 @@ fn other_unions(
     rows
 }
 
-fn aside(sheet: &FamilySheet, nav: &dyn Fn(Handle) -> Navigate) -> impl IntoElement {
+fn aside(
+    sheet: &FamilySheet,
+    nav: &dyn Fn(Handle) -> Navigate,
+    media_nav: Option<&MediaNav>,
+) -> impl IntoElement {
     let rule = || div().h(px(1.)).bg(rgb(0xeceeec));
     let mut panel = div()
         .id("family-aside")
@@ -402,20 +406,34 @@ fn aside(sheet: &FamilySheet, nav: &dyn Fn(Handle) -> Navigate) -> impl IntoElem
         panel = panel
             .child(rule())
             .child(caption(tr("Photos and documents")));
-        for media in &sheet.media {
-            panel = panel.child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .text_size(px(13.))
-                    .child(media.title.clone())
-                    .child(
-                        div()
-                            .text_size(px(11.))
-                            .text_color(rgb(colors::MUTED_2))
-                            .child(media.path.clone()),
-                    ),
-            );
+        for (index, media) in sheet.media.iter().enumerate() {
+            let thumb = media_nav.and_then(|nav| (nav.thumb)(media));
+            let mut line = div()
+                .id(SharedString::from(format!("family-media-{index}")))
+                .role(Role::Button)
+                .aria_label(media.title.clone())
+                .flex()
+                .items_center()
+                .gap_3()
+                .child(crate::sheet_view::thumbnail(thumb, 56., 42.))
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .min_w_0()
+                        .text_size(px(13.))
+                        .child(media.title.clone())
+                        .child(
+                            div()
+                                .text_size(px(11.))
+                                .text_color(rgb(colors::MUTED_2))
+                                .child(media.path.clone()),
+                        ),
+                );
+            if let Some(nav) = media_nav {
+                line = line.cursor_pointer().on_click((nav.open)(index));
+            }
+            panel = panel.child(line);
         }
     }
     panel
@@ -427,6 +445,7 @@ pub fn render(
     nav: &dyn Fn(Handle) -> Navigate,
     family_nav: &dyn Fn(Handle) -> Navigate,
     edit: Option<(Navigate, Navigate)>,
+    media: Option<&MediaNav>,
 ) -> AnyElement {
     let name = |s: &Option<Spouse>| {
         s.as_ref()
@@ -562,7 +581,7 @@ pub fn render(
                 .gap_5()
                 .items_start()
                 .child(main)
-                .child(aside(sheet, nav)),
+                .child(aside(sheet, nav, media)),
         )
         .into_any_element()
 }

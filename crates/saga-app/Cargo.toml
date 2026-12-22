@@ -20,12 +20,16 @@ env_logger = { version = "0.11", default-features = false, features = ["auto-col
 gpui = "=0.3.0"
 gpui_platform = { version = "=0.3.0", features = ["font-kit"] }
 gpui-component = "=1.1.0"
+# The media of batch 7 (gramps/gen/utils/image.py and thumbnails.py): GPUI already depends on this version with these formats, so this adds no crate; pinned to GPUI's version so that its `Frame` is the one `gpui::RenderImage` takes.
+image = { version = "=0.25.9", default-features = false, features = ["bmp", "gif", "jpeg", "png", "tiff", "webp"] }
 log = "0.4"
 saga-calc = { path = "../saga-calc" }
 saga-db = { path = "../saga-db" }
 saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
 saga-date = { path = "../saga-date" }
+saga-gedcom = { path = "../saga-gedcom" }
+saga-xml = { path = "../saga-xml" }
 serde_json = { version = "1", features = ["preserve_order"] }
 
 # GPUI draws through Wayland or X11 on Linux; `gpui_platform` enables neither by default.
@@ -34,7 +38,6 @@ gpui_platform = { version = "=0.3.0", features = ["font-kit", "wayland", "x11"] 
 
 [dev-dependencies]
 gpui = { version = "=0.3.0", features = ["test-support"] }
-saga-xml = { path = "../saga-xml" }
 
 # The macOS platform must be created on the main thread, which libtest's threads are not: this test has its own `main`.
 [[test]]

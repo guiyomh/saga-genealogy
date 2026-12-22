@@ -1,12 +1,14 @@
 //! Port of gramps/plugins/export/exportgedcom.py.
 //!
-//! The writer has no option box here: Gramps' command line exports the whole database without filters, as `export_data(database, filename, user)` does without one.
+//! The writer has no option box here: Gramps' command line exports the whole database without filters, as `export_data(database, filename, user)` does without one; the GUI applies the option box's proxies before (`saga_app::exchange`). Progress goes to the user's `callback` through an `UpdateCallback` ([`export_data_with_user`]), as in Gramps.
 
 use std::fmt::Write as _;
 
 use saga_date::date::{Date, Modifier};
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbObject;
+use saga_db::updatecallback::UpdateCallback;
+use saga_db::user::{NoUser, User};
 use saga_db::{DbError, DbGeneric, clock};
 use saga_model::attribute::Attribute;
 use saga_model::attrtype::AttributeType;
@@ -213,9 +215,14 @@ fn event_has_subordinate_data(event: Option<&Event>, event_ref: &EventRef) -> bo
         || !event.media_list.is_empty()
 }
 
+/// `NOTES_PER_PERSON`: the notes counted as one step of the progress.
+const NOTES_PER_PERSON: usize = 104;
+
 /// `GedcomWriter`.
 pub struct GedcomWriter<'a> {
     dbase: &'a DbGeneric,
+    /// `UpdateCallback.__init__(self, user.callback)`.
+    progress: UpdateCallback<'a>,
     out: String,
     datewritten: bool,
     adop_written: bool,
@@ -230,6 +237,7 @@ impl<'a> GedcomWriter<'a> {
     pub fn new(database: &'a DbGeneric) -> Self {
         GedcomWriter {
             dbase: database,
+            progress: UpdateCallback::default(),
             out: String::new(),
             datewritten: false,
             adop_written: false,
@@ -252,8 +260,20 @@ impl<'a> GedcomWriter<'a> {
         })
     }
 
+    /// The `user` of `GedcomWriter(database, user, option_box)`, who gets the progress.
+    pub fn set_user(&mut self, user: Box<dyn User + 'a>) {
+        self.progress = UpdateCallback::new(user);
+    }
+
     /// `write_gedcom_file`: the GEDCOM text, which the caller writes to `filename`.
     pub fn write_gedcom_file(&mut self, filename: &str) -> Result<String, DbError> {
+        let person_len = self.dbase.get_number_of(ObjKey::Person);
+        let family_len = self.dbase.get_number_of(ObjKey::Family);
+        let source_len = self.dbase.get_number_of(ObjKey::Source);
+        let repo_len = self.dbase.get_number_of(ObjKey::Repository);
+        let note_len = self.dbase.get_number_of(ObjKey::Note) as f64 / NOTES_PER_PERSON as f64;
+        self.progress
+            .set_total((person_len + family_len + source_len + repo_len) as f64 + note_len);
         self.header(filename);
         self.submitter();
         self.individuals()?;
@@ -344,7 +364,9 @@ impl<'a> GedcomWriter<'a> {
 
     /// `_individuals`.
     fn individuals(&mut self) -> Result<(), DbError> {
+        self.progress.set_text(&tr("Writing individuals"));
         for (_, handle) in sort_handles_by_id(self.dbase, ObjKey::Person) {
+            self.progress.update(None);
             if let Some(person) = self.get::<Person>(&handle) {
                 self.person(&person)?;
             }
@@ -677,7 +699,9 @@ impl<'a> GedcomWriter<'a> {
 
     /// `_families`.
     fn families(&mut self) -> Result<(), DbError> {
+        self.progress.set_text(&tr("Writing families"));
         for (_, handle) in sort_handles_by_id(self.dbase, ObjKey::Family) {
+            self.progress.update(None);
             if let Some(family) = self.get::<Family>(&handle) {
                 self.family(&family)?;
             }
@@ -793,7 +817,9 @@ impl<'a> GedcomWriter<'a> {
 
     /// `_sources`.
     fn sources(&mut self) -> Result<(), DbError> {
+        self.progress.set_text(&tr("Writing sources"));
         for (source_id, handle) in sort_handles_by_id(self.dbase, ObjKey::Source) {
+            self.progress.update(None);
             let Some(source) = self.get::<Source>(&handle) else {
                 continue;
             };
@@ -829,7 +855,15 @@ impl<'a> GedcomWriter<'a> {
 
     /// `_notes`.
     fn notes(&mut self) -> Result<(), DbError> {
-        for (_, handle) in sort_handles_by_id(self.dbase, ObjKey::Note) {
+        self.progress.set_text(&tr("Writing notes"));
+        for (note_cnt, (_, handle)) in sort_handles_by_id(self.dbase, ObjKey::Note)
+            .into_iter()
+            .enumerate()
+        {
+            // The progress bar moves once every `NOTES_PER_PERSON` notes.
+            if note_cnt % NOTES_PER_PERSON == 0 {
+                self.progress.update(None);
+            }
             if let Some(note) = self.get::<Note>(&handle) {
                 let gid = note
                     .get_gramps_id()
@@ -844,7 +878,9 @@ impl<'a> GedcomWriter<'a> {
 
     /// `_repos`.
     fn repos(&mut self) -> Result<(), DbError> {
+        self.progress.set_text(&tr("Writing repositories"));
         for (repo_id, handle) in sort_handles_by_id(self.dbase, ObjKey::Repository) {
+            self.progress.update(None);
             let Some(repo) = self.get::<Repository>(&handle) else {
                 continue;
             };
@@ -1211,7 +1247,9 @@ impl<'a> GedcomWriter<'a> {
 
     /// `_all_media`.
     fn all_media(&mut self) -> Result<(), DbError> {
+        self.progress.set_text(&tr("Writing media"));
         for (_, handle) in sort_handles_by_id(self.dbase, ObjKey::Media) {
+            self.progress.update(None);
             if let Some(media) = self.get::<Media>(&handle) {
                 self.media(&media);
             }
@@ -1331,7 +1369,18 @@ pub fn export_data_with(
     filename: &str,
     options: GedcomOptions,
 ) -> ExportOutcome {
+    export_data_with_user(database, filename, options, &mut NoUser)
+}
+
+/// [`export_data_with`], reporting progress to `user`.
+pub fn export_data_with_user(
+    database: &DbGeneric,
+    filename: &str,
+    options: GedcomOptions,
+    user: &mut dyn User,
+) -> ExportOutcome {
     let mut writer = GedcomWriter::new(database);
+    writer.set_user(Box::new(user));
     writer.witnesses = options.witnesses;
     match writer.write_gedcom_file(filename) {
         Ok(text) => match std::fs::write(filename, text) {

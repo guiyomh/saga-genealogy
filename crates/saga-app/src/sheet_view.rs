@@ -2,18 +2,43 @@
 //!
 //! Read only in batch 2: the add and edit controls of the mockup come with editing, in batch 4.
 
+use std::path::PathBuf;
+
 use gpui::{
-    AnyElement, App, ClickEvent, FontWeight, Role, SharedString, Stateful, Window, div, prelude::*,
-    px, rgb,
+    AnyElement, App, ClickEvent, FontWeight, ObjectFit, Role, SharedString, Stateful, Window, div,
+    img, prelude::*, px, rgb,
 };
 use saga_model::baseobj::Handle;
 
 use crate::i18n::{gramps, tr};
-use crate::sheet::{CitationLine, EventLine, PersonCard, PersonSheet, Sourcing};
+use crate::sheet::{CitationLine, EventLine, MediaLine, PersonCard, PersonSheet, Sourcing};
 use crate::{fonts, theme};
 
 /// What a click on a person does: open their sheet.
 pub type Navigate = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+
+/// The media of a sheet or family: the cached thumbnail of a line (`crate::thumbnails`), and what a click on the line at an index does (open the document view, D5).
+pub struct MediaNav<'a> {
+    pub thumb: &'a dyn Fn(&MediaLine) -> Option<PathBuf>,
+    pub open: &'a dyn Fn(usize) -> Navigate,
+}
+
+/// A media thumbnail: the cached picture, cropped to the reference's region, or a blank card while it is being made or when there is none.
+pub fn thumbnail(path: Option<PathBuf>, width: f32, height: f32) -> AnyElement {
+    let frame = div()
+        .w(px(width))
+        .h(px(height))
+        .flex_none()
+        .rounded(px(10.))
+        .overflow_hidden()
+        .bg(rgb(0xefe8da));
+    match path {
+        Some(path) => frame
+            .child(img(path).size_full().object_fit(ObjectFit::Cover))
+            .into_any_element(),
+        None => frame.into_any_element(),
+    }
+}
 
 /// Colours of D1 that the other screens do not use.
 pub(crate) mod colors {
@@ -465,34 +490,40 @@ fn render_associations(
     Some(associations)
 }
 
-fn render_media(sheet: &PersonSheet) -> Option<impl IntoElement> {
+fn render_media(sheet: &PersonSheet, nav: Option<&MediaNav>) -> Option<impl IntoElement> {
     if sheet.media.is_empty() {
         return None;
     }
     let mut media = section("sheet-media", tr("Photos and documents"));
     let mut grid = div().flex().flex_wrap().gap_4();
-    for item in &sheet.media {
-        grid = grid.child(
-            div()
-                .w(px(220.))
-                .flex()
-                .flex_col()
-                .gap_1()
-                .child(div().h(px(120.)).rounded(px(12.)).bg(rgb(0xefe8da)))
-                .child(
-                    div()
-                        .text_size(px(14.))
-                        .font_weight(FontWeight::MEDIUM)
-                        .text_color(rgb(theme::INK))
-                        .child(item.title.clone()),
-                )
-                .child(
-                    div()
-                        .text_size(px(12.))
-                        .text_color(rgb(colors::MUTED_2))
-                        .child(item.path.clone()),
-                ),
-        );
+    for (index, item) in sheet.media.iter().enumerate() {
+        let thumb = nav.and_then(|nav| (nav.thumb)(item));
+        let mut card = div()
+            .id(SharedString::from(format!("sheet-media-{index}")))
+            .role(Role::Button)
+            .aria_label(item.title.clone())
+            .w(px(220.))
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(thumbnail(thumb, 220., 120.))
+            .child(
+                div()
+                    .text_size(px(14.))
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(rgb(theme::INK))
+                    .child(item.title.clone()),
+            )
+            .child(
+                div()
+                    .text_size(px(12.))
+                    .text_color(rgb(colors::MUTED_2))
+                    .child(item.path.clone()),
+            );
+        if let Some(nav) = nav {
+            card = card.cursor_pointer().on_click((nav.open)(index));
+        }
+        grid = grid.child(card);
     }
     media = media.child(grid);
     Some(media)
@@ -949,6 +980,7 @@ pub fn render(
     nav: &dyn Fn(Handle) -> Navigate,
     family_nav: &dyn Fn(Handle) -> Navigate,
     edit: Option<&SheetEdit>,
+    media: Option<&MediaNav>,
 ) -> AnyElement {
     div()
         .id("sheet")
@@ -997,7 +1029,7 @@ pub fn render(
                         .child(render_vitals(sheet))
                         .child(render_events(sheet, nav, edit))
                         .children(render_associations(sheet, nav))
-                        .children(render_media(sheet)),
+                        .children(render_media(sheet, media)),
                 )
                 .child(
                     div()
