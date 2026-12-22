@@ -10830,6 +10830,13 @@ msgstr "Rubovi"
 msgid "Merge Citations"
 msgstr "Spoji citate"
 
+#: ../gramps/gui/merge/mergeperson.py:256
+#: ../gramps/gui/widgets/fanchart.py:2090
+#: ../gramps/plugins/textreport/kinshipreport.py:142
+#: ../gramps/plugins/view/pedigreeview.py:1889
+msgid "Spouses"
+msgstr "Supružnici"
+
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "Upozorenje"
@@ -10893,9 +10900,24 @@ msgstr ""
 msgid "Active person has not been set"
 msgstr "Aktivna osoba nije određena"
 
+#: ../gramps/gui/plug/report/_styleeditor.py:190
+#: ../gramps/gui/plug/report/_styleeditor.py:205
+#: ../gramps/plugins/textreport/detancestralreport.py:991
+#: ../gramps/plugins/textreport/detdescendantreport.py:1222
+msgid "Missing information"
+msgstr "Nedostaju podaci"
+
 #: ../gramps/gui/plug/tool.py:158 ../gramps/plugins/tool/relcalc.py:162
 msgid "You must select an active person for this tool to work properly."
 msgstr "Za ispravan rad ovog alata moraš postaviti aktivnu osobu."
+
+#: ../gramps/plugins/cite/cite.gpr.py:34
+msgid "Legacy"
+msgstr "Zastarjelo"
+
+#: ../gramps/plugins/cite/cite.gpr.py:35
+msgid "Legacy citation formatter"
+msgstr "Zastarjelo formatiranje citata"
 
 #: ../gramps/plugins/db/bsddb/bsddb.gpr.py:26
 msgid "BSDDB"
@@ -12515,6 +12537,12 @@ msgstr "Način svrstavanja"
 msgid "The style used for the section headers."
 msgstr "Stil korišten za zaglavlja odjelka."
 
+#: ../gramps/plugins/export/exportcsv.py:148
+#: ../gramps/plugins/textreport/detancestralreport.py:933
+#: ../gramps/plugins/textreport/detdescendantreport.py:1141
+msgid "Include children"
+msgstr "Uključi djecu"
+
 #: ../gramps/plugins/export/exportcsv.py:149
 #: ../gramps/plugins/graph/gvfamilylines.py:285
 msgid "Include places"
@@ -12597,6 +12625,15 @@ msgstr ""
 #: ../gramps/plugins/textreport/textplugins.gpr.py:436
 msgid "Shows some interesting records about people and families"
 msgstr "Prikazuje neke zanimljive podatke o osobama i obiteljima"
+
+#: ../gramps/plugins/gramplet/pedigreegramplet.py:280
+#: ../gramps/plugins/textreport/ancestorreport.py:231
+#: ../gramps/plugins/textreport/detancestralreport.py:243
+#: ../gramps/plugins/textreport/detdescendantreport.py:377
+#: ../gramps/plugins/textreport/endoflinereport.py:192
+#, python-format
+msgid "Generation %d"
+msgstr "%d. generacija"
 
 #: ../gramps/plugins/gramplet/statsgramplet.py:144
 #: ../gramps/plugins/graph/gvfamilylines.py:335
@@ -14096,6 +14133,3253 @@ msgstr ""
 msgid "Your GEDCOM file is empty."
 msgstr "Tvoja je GEDCOM datoteka prazna."
 
+#: ../gramps/plugins/lib/libnarrate.py:110
+#, python-format
+msgid "%(unknown_gender_name)s was born on %(birth_date)s in %(birth_place)s."
+msgstr ""
+"%(unknown_gender_name)s je rođen/a %(birth_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:112
+#, python-format
+msgid "%(male_name)s was born on %(birth_date)s in %(birth_place)s."
+msgstr "%(male_name)s je rođen %(birth_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:114
+#, python-format
+msgid "%(female_name)s was born on %(birth_date)s in %(birth_place)s."
+msgstr "%(female_name)s je rođena %(birth_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:118
+#, python-format
+msgid "This person was born on %(birth_date)s in %(birth_place)s."
+msgstr "Ova je osoba rođena %(birth_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:119
+#, python-format
+msgid "He was born on %(birth_date)s in %(birth_place)s."
+msgstr "Rođen je %(birth_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:120
+#, python-format
+msgid "She was born on %(birth_date)s in %(birth_place)s."
+msgstr "Rođena je%(birth_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:122
+#, python-format
+msgid "Born %(birth_date)s in %(birth_place)s."
+msgstr "Rođenje %(birth_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:128
+#, python-format
+msgid "%(unknown_gender_name)s was born %(modified_date)s in %(birth_place)s."
+msgstr ""
+"%(unknown_gender_name)s je rođen/a %(modified_date)s u mjestu "
+"%(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:130
+#, python-format
+msgid "%(male_name)s was born %(modified_date)s in %(birth_place)s."
+msgstr "%(male_name)s je rođen %(modified_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:132
+#, python-format
+msgid "%(female_name)s was born %(modified_date)s in %(birth_place)s."
+msgstr "%(female_name)s je rođena %(modified_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:136
+#, python-format
+msgid "This person was born %(modified_date)s in %(birth_place)s."
+msgstr "Ova je osoba rođena %(modified_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:137
+#, python-format
+msgid "He was born %(modified_date)s in %(birth_place)s."
+msgstr "Rođen je %(modified_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:138
+#, python-format
+msgid "She was born %(modified_date)s in %(birth_place)s."
+msgstr "Rođena je %(modified_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:140
+#, python-format
+msgid "Born %(modified_date)s in %(birth_place)s."
+msgstr "Rođenje %(modified_date)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:145
+#, python-format
+msgid "%(unknown_gender_name)s was born on %(birth_date)s."
+msgstr "%(unknown_gender_name)s je rođen/a %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:146
+#, python-format
+msgid "%(male_name)s was born on %(birth_date)s."
+msgstr "%(male_name)s je rođen %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:147
+#, python-format
+msgid "%(female_name)s was born on %(birth_date)s."
+msgstr "%(female_name)s je rođena %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:150
+#, python-format
+msgid "This person was born on %(birth_date)s."
+msgstr "Ova je osoba rođena %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:151
+#, python-format
+msgid "He was born on %(birth_date)s."
+msgstr "Rođen je %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:152
+#, python-format
+msgid "She was born on %(birth_date)s."
+msgstr "Rođena je %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:154
+#: ../gramps/plugins/webreport/calendar.py:1421
+#: ../gramps/plugins/webreport/webcal.py:2312
+#, python-format
+msgid "Born %(birth_date)s."
+msgstr "Rođenje %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:159
+#, python-format
+msgid "%(unknown_gender_name)s was born %(modified_date)s."
+msgstr "%(unknown_gender_name)s je rođen/a %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:160
+#, python-format
+msgid "%(male_name)s was born %(modified_date)s."
+msgstr "%(male_name)s je rođen %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:161
+#, python-format
+msgid "%(female_name)s was born %(modified_date)s."
+msgstr "%(female_name)s je rođena %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:164
+#, python-format
+msgid "This person was born %(modified_date)s."
+msgstr "Ova je osoba rođena %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:165
+#, python-format
+msgid "He was born %(modified_date)s."
+msgstr "Rođen je %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:166
+#, python-format
+msgid "She was born %(modified_date)s."
+msgstr "Rođena je %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:168
+#, python-format
+msgid "Born %(modified_date)s."
+msgstr "Rođenje %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:174
+#, python-format
+msgid "%(unknown_gender_name)s was born in %(month_year)s in %(birth_place)s."
+msgstr ""
+"%(unknown_gender_name)s je rođen/a %(month_year)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:176
+#, python-format
+msgid "%(male_name)s was born in %(month_year)s in %(birth_place)s."
+msgstr "%(male_name)s je rođen %(month_year)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:178
+#, python-format
+msgid "%(female_name)s was born in %(month_year)s in %(birth_place)s."
+msgstr "%(female_name)s je rođena %(month_year)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:182
+#, python-format
+msgid "This person was born in %(month_year)s in %(birth_place)s."
+msgstr "Ova je osoba rođena %(month_year)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:183
+#, python-format
+msgid "He was born in %(month_year)s in %(birth_place)s."
+msgstr "Rođen je %(month_year)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:184
+#, python-format
+msgid "She was born in %(month_year)s in %(birth_place)s."
+msgstr "Rođena je %(month_year)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:186
+#, python-format
+msgid "Born %(month_year)s in %(birth_place)s."
+msgstr "Rođenje %(month_year)s u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:191
+#, python-format
+msgid "%(unknown_gender_name)s was born in %(month_year)s."
+msgstr "%(unknown_gender_name)s je rođen/a %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:192
+#, python-format
+msgid "%(male_name)s was born in %(month_year)s."
+msgstr "%(male_name)s je rođen %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:193
+#, python-format
+msgid "%(female_name)s was born in %(month_year)s."
+msgstr "%(female_name)s je rođena %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:196
+#, python-format
+msgid "This person was born in %(month_year)s."
+msgstr "Ova je osoba rođena %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:197
+#, python-format
+msgid "He was born in %(month_year)s."
+msgstr "Rođen je %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:198
+#, python-format
+msgid "She was born in %(month_year)s."
+msgstr "Rođena je %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:200
+#, python-format
+msgid "Born %(month_year)s."
+msgstr "Rođenje %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:205
+#, python-format
+msgid "%(unknown_gender_name)s was born in %(birth_place)s."
+msgstr "%(unknown_gender_name)s je rođen/a u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:206
+#, python-format
+msgid "%(male_name)s was born in %(birth_place)s."
+msgstr "%(male_name)s je rođen u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:207
+#, python-format
+msgid "%(female_name)s was born in %(birth_place)s."
+msgstr "%(female_name)s je rođena u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:210
+#, python-format
+msgid "This person was born in %(birth_place)s."
+msgstr "Ova je osoba rođena u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:211
+#, python-format
+msgid "He was born in %(birth_place)s."
+msgstr "Rođen je u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:212
+#, python-format
+msgid "She was born in %(birth_place)s."
+msgstr "Rođena je u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:214
+#, python-format
+msgid "Born in %(birth_place)s."
+msgstr "Rođenje u mjestu %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:225
+#, python-format
+msgid "%(unknown_gender_name)s died on %(death_date)s in %(death_place)s."
+msgstr ""
+"%(unknown_gender_name)s je umro/la %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:227
+#, python-format
+msgid ""
+"%(unknown_gender_name)s died on %(death_date)s in %(death_place)s at the age "
+"of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s je umro/la %(death_date)s u mjestu %(death_place)s u "
+"dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:231
+#, python-format
+msgid "%(male_name)s died on %(death_date)s in %(death_place)s."
+msgstr "%(male_name)s je umro %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:233
+#, python-format
+msgid ""
+"%(male_name)s died on %(death_date)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(male_name)s je umro %(death_date)s u mjestu %(death_place)s u dobi od "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:237
+#, python-format
+msgid "%(female_name)s died on %(death_date)s in %(death_place)s."
+msgstr "%(female_name)s je umrla %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:239
+#, python-format
+msgid ""
+"%(female_name)s died on %(death_date)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(female_name)s je umrla %(death_date)s u mjestu %(death_place)s u dobi od "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:245
+#, python-format
+msgid "This person died on %(death_date)s in %(death_place)s."
+msgstr "Ova je osoba umrla %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:247
+#, python-format
+msgid ""
+"This person died on %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Ova je osoba umrla %(death_date)s u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:251
+#, python-format
+msgid "He died on %(death_date)s in %(death_place)s."
+msgstr "Umro je %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:252
+#, python-format
+msgid "He died on %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr "Umro je %(death_date)s u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:255
+#, python-format
+msgid "She died on %(death_date)s in %(death_place)s."
+msgstr "Umrla je %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:256
+#, python-format
+msgid "She died on %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr "Umrla je %(death_date)s u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:260
+#: ../gramps/plugins/lib/libnarrate.py:303
+#, python-format
+msgid "Died %(death_date)s in %(death_place)s."
+msgstr "Umro/la je %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:261
+#: ../gramps/plugins/lib/libnarrate.py:304
+#, python-format
+msgid "Died %(death_date)s in %(death_place)s (%(age)s)."
+msgstr "Umro/la je %(death_date)s u mjestu %(death_place)s (%(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:268
+#, python-format
+msgid "%(unknown_gender_name)s died %(death_date)s in %(death_place)s."
+msgstr ""
+"%(unknown_gender_name)s je umro/la %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:270
+#, python-format
+msgid ""
+"%(unknown_gender_name)s died %(death_date)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(unknown_gender_name)s je umro/la %(death_date)s u mjestu %(death_place)s u "
+"dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:274
+#, python-format
+msgid "%(male_name)s died %(death_date)s in %(death_place)s."
+msgstr "%(male_name)s je umro %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:276
+#, python-format
+msgid ""
+"%(male_name)s died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"%(male_name)s je umro %(death_date)s u mjestu %(death_place)s u dobi od "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:280
+#, python-format
+msgid "%(female_name)s died %(death_date)s in %(death_place)s."
+msgstr "%(female_name)s je umrla %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:282
+#, python-format
+msgid ""
+"%(female_name)s died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"%(female_name)s je umrla %(death_date)s u mjestu %(death_place)s u dobi od "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:288
+#, python-format
+msgid "This person died %(death_date)s in %(death_place)s."
+msgstr "Ova je osoba umrla %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:290
+#, python-format
+msgid ""
+"This person died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Ova je osoba umrla %(death_date)s u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:294
+#, python-format
+msgid "He died %(death_date)s in %(death_place)s."
+msgstr "Umro je %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:295
+#, python-format
+msgid "He died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr "Umro je %(death_date)s u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:298
+#, python-format
+msgid "She died %(death_date)s in %(death_place)s."
+msgstr "Umrla je %(death_date)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:299
+#, python-format
+msgid "She died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr "Umrla je %(death_date)s u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:311
+#, python-format
+msgid "%(unknown_gender_name)s died on %(death_date)s."
+msgstr "%(unknown_gender_name)s je umro/la %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:312
+#, python-format
+msgid "%(unknown_gender_name)s died on %(death_date)s at the age of %(age)s."
+msgstr "%(unknown_gender_name)s je umro/la %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:315
+#, python-format
+msgid "%(male_name)s died on %(death_date)s."
+msgstr "%(male_name)s je umro %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:316
+#, python-format
+msgid "%(male_name)s died on %(death_date)s at the age of %(age)s."
+msgstr "%(male_name)s je umro %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:319
+#, python-format
+msgid "%(female_name)s died on %(death_date)s."
+msgstr "%(female_name)s je umrla %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:320
+#, python-format
+msgid "%(female_name)s died on %(death_date)s at the age of %(age)s."
+msgstr "%(female_name)s je umrla %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:325
+#, python-format
+msgid "This person died on %(death_date)s."
+msgstr "Ova je osoba umrla %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:326
+#, python-format
+msgid "This person died on %(death_date)s at the age of %(age)s."
+msgstr "Ova je osoba umrla %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:329
+#, python-format
+msgid "He died on %(death_date)s."
+msgstr "Umro je %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:330
+#, python-format
+msgid "He died on %(death_date)s at the age of %(age)s."
+msgstr "Umro je %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:333
+#, python-format
+msgid "She died on %(death_date)s."
+msgstr "Umrla je %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:334
+#, python-format
+msgid "She died on %(death_date)s at the age of %(age)s."
+msgstr "Umrla je %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:338
+#: ../gramps/plugins/lib/libnarrate.py:373
+#: ../gramps/plugins/webreport/calendar.py:1408
+#: ../gramps/plugins/webreport/webcal.py:2299
+#, python-format
+msgid "Died %(death_date)s."
+msgstr "Umro/la je %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:339
+#: ../gramps/plugins/lib/libnarrate.py:374
+#, python-format
+msgid "Died %(death_date)s (%(age)s)."
+msgstr "Umro/la je %(death_date)s (%(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:346
+#, python-format
+msgid "%(unknown_gender_name)s died %(death_date)s."
+msgstr "%(unknown_gender_name)s je umro/la %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:347
+#, python-format
+msgid "%(unknown_gender_name)s died %(death_date)s at the age of %(age)s."
+msgstr "%(unknown_gender_name)s je umro/la %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:350
+#, python-format
+msgid "%(male_name)s died %(death_date)s."
+msgstr "%(male_name)s je umro %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:351
+#, python-format
+msgid "%(male_name)s died %(death_date)s at the age of %(age)s."
+msgstr "%(male_name)s je umro %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:354
+#, python-format
+msgid "%(female_name)s died %(death_date)s."
+msgstr "%(female_name)s je umrla %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:355
+#, python-format
+msgid "%(female_name)s died %(death_date)s at the age of %(age)s."
+msgstr "%(female_name)s je umrla %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:360
+#, python-format
+msgid "This person died %(death_date)s."
+msgstr "Ova je osoba umrla %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:361
+#, python-format
+msgid "This person died %(death_date)s at the age of %(age)s."
+msgstr "Ova je osoba umrla %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:364
+#, python-format
+msgid "He died %(death_date)s."
+msgstr "Umro je %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:365
+#, python-format
+msgid "He died %(death_date)s at the age of %(age)s."
+msgstr "Umro je %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:368
+#, python-format
+msgid "She died %(death_date)s."
+msgstr "Umrla je %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:369
+#, python-format
+msgid "She died %(death_date)s at the age of %(age)s."
+msgstr "Umrla je %(death_date)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:381
+#, python-format
+msgid "%(unknown_gender_name)s died in %(month_year)s in %(death_place)s."
+msgstr ""
+"%(unknown_gender_name)s je umro/la %(month_year)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:383
+#, python-format
+msgid ""
+"%(unknown_gender_name)s died in %(month_year)s in %(death_place)s at the age "
+"of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s je umro/la %(month_year)s u mjestu %(death_place)s u "
+"dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:387
+#, python-format
+msgid "%(male_name)s died in %(month_year)s in %(death_place)s."
+msgstr "%(male_name)s je umro %(month_year)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:389
+#, python-format
+msgid ""
+"%(male_name)s died in %(month_year)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(male_name)s je umro %(month_year)s u mjestu %(death_place)s u dobi od "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:393
+#, python-format
+msgid "%(female_name)s died in %(month_year)s in %(death_place)s."
+msgstr "%(female_name)s je umrla %(month_year)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:395
+#, python-format
+msgid ""
+"%(female_name)s died in %(month_year)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(female_name)s je umrla %(month_year)s u mjestu %(death_place)s u dobi od "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:401
+#, python-format
+msgid "This person died in %(month_year)s in %(death_place)s."
+msgstr "Ova je osoba umrla %(month_year)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:403
+#, python-format
+msgid ""
+"This person died in %(month_year)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Ova je osoba umrla %(month_year)s u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:407
+#, python-format
+msgid "He died in %(month_year)s in %(death_place)s."
+msgstr "Umro je %(month_year)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:408
+#, python-format
+msgid "He died in %(month_year)s in %(death_place)s at the age of %(age)s."
+msgstr "Umro je %(month_year)s u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:411
+#, python-format
+msgid "She died in %(month_year)s in %(death_place)s."
+msgstr "Umrla je %(month_year)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:412
+#, python-format
+msgid "She died in %(month_year)s in %(death_place)s at the age of %(age)s."
+msgstr "Umrla je %(month_year)s u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:416
+#, python-format
+msgid "Died %(month_year)s in %(death_place)s."
+msgstr "Smrt %(month_year)s u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:417
+#, python-format
+msgid "Died %(month_year)s in %(death_place)s (%(age)s)."
+msgstr "Smrt %(month_year)s u mjestu %(death_place)s (%(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:424
+#, python-format
+msgid "%(unknown_gender_name)s died in %(month_year)s."
+msgstr "%(unknown_gender_name)s je umro/la %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:425
+#, python-format
+msgid "%(unknown_gender_name)s died in %(month_year)s at the age of %(age)s."
+msgstr "%(unknown_gender_name)s je umro/la %(month_year)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:428
+#, python-format
+msgid "%(male_name)s died in %(month_year)s."
+msgstr "%(male_name)s je umro %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:429
+#, python-format
+msgid "%(male_name)s died in %(month_year)s at the age of %(age)s."
+msgstr "%(male_name)s je umro %(month_year)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:432
+#, python-format
+msgid "%(female_name)s died in %(month_year)s."
+msgstr "%(female_name)s je umrla %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:433
+#, python-format
+msgid "%(female_name)s died in %(month_year)s at the age of %(age)s."
+msgstr "%(female_name)s je umrla %(month_year)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:438
+#, python-format
+msgid "This person died in %(month_year)s."
+msgstr "Ova je osoba umrla %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:439
+#, python-format
+msgid "This person died in %(month_year)s at the age of %(age)s."
+msgstr "Ova je osoba umrla %(month_year)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:442
+#, python-format
+msgid "He died in %(month_year)s."
+msgstr "Umro je %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:443
+#, python-format
+msgid "He died in %(month_year)s at the age of %(age)s."
+msgstr "Umro je %(month_year)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:446
+#, python-format
+msgid "She died in %(month_year)s."
+msgstr "Umrla je %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:447
+#, python-format
+msgid "She died in %(month_year)s at the age of %(age)s."
+msgstr "Umrla je %(month_year)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:451
+#, python-format
+msgid "Died %(month_year)s."
+msgstr "Umro/la je %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:452
+#, python-format
+msgid "Died %(month_year)s (%(age)s)."
+msgstr "Smrt %(month_year)s (%(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:459
+#, python-format
+msgid "%(unknown_gender_name)s died in %(death_place)s."
+msgstr "%(unknown_gender_name)s je umro/la u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:460
+#, python-format
+msgid "%(unknown_gender_name)s died in %(death_place)s at the age of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s je umro/la u mjestu %(death_place)s u dobi od "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:463
+#, python-format
+msgid "%(male_name)s died in %(death_place)s."
+msgstr "%(male_name)s je umro u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:464
+#, python-format
+msgid "%(male_name)s died in %(death_place)s at the age of %(age)s."
+msgstr "%(male_name)s je umro u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:467
+#, python-format
+msgid "%(female_name)s died in %(death_place)s."
+msgstr "%(female_name)s je umrla u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:468
+#, python-format
+msgid "%(female_name)s died in %(death_place)s at the age of %(age)s."
+msgstr "%(female_name)s je umrla u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:473
+#, python-format
+msgid "This person died in %(death_place)s."
+msgstr "Ova je osoba umrla u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:474
+#, python-format
+msgid "This person died in %(death_place)s at the age of %(age)s."
+msgstr "Ova je osoba umrla u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:477
+#, python-format
+msgid "He died in %(death_place)s."
+msgstr "Umro je u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:478
+#, python-format
+msgid "He died in %(death_place)s at the age of %(age)s."
+msgstr "Umro je u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:481
+#, python-format
+msgid "She died in %(death_place)s."
+msgstr "Umrla je u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:482
+#, python-format
+msgid "She died in %(death_place)s at the age of %(age)s."
+msgstr "Umrla je u mjestu %(death_place)s u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:486
+#, python-format
+msgid "Died in %(death_place)s."
+msgstr "Smrt u mjestu %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:487
+#, python-format
+msgid "Died in %(death_place)s (%(age)s)."
+msgstr "Smrt u mjestu %(death_place)s (%(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:495
+#, python-format
+msgid "%(unknown_gender_name)s died at the age of %(age)s."
+msgstr "%(unknown_gender_name)s je umro/la u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:499
+#, python-format
+msgid "%(male_name)s died at the age of %(age)s."
+msgstr "%(male_name)s je umro u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:503
+#, python-format
+msgid "%(female_name)s died at the age of %(age)s."
+msgstr "%(female_name)s je umrla u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:509
+#, python-format
+msgid "This person died at the age of %(age)s."
+msgstr "Ova je osoba umrla u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:513
+#, python-format
+msgid "He died at the age of %(age)s."
+msgstr "Umro je u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:517
+#, python-format
+msgid "She died at the age of %(age)s."
+msgstr "Umrla je u dobi od %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:522
+#, python-format
+msgid "Died (%(age)s)."
+msgstr "Smrt (%(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:534
+#, python-format
+msgid ""
+"%(male_name)s was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s je pokopan %(burial_date)s u mjestu "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:536
+#, python-format
+msgid "He was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Pokopan je %(burial_date)s u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:540
+#, python-format
+msgid ""
+"%(female_name)s was buried on %(burial_date)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s je pokopana %(burial_date)s u mjestu "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:542
+#, python-format
+msgid "She was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Pokopana je %(burial_date)s u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:546
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was buried on %(burial_date)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je pokopan/a %(burial_date)s u mjestu "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:548
+#, python-format
+msgid ""
+"This person was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba pokopana %(burial_date)s u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:550
+#, python-format
+msgid "Buried %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Pokopan/a je %(burial_date)s u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:555
+#, python-format
+msgid "%(male_name)s was buried on %(burial_date)s%(endnotes)s."
+msgstr "%(male_name)s je pokopan %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:556
+#, python-format
+msgid "He was buried on %(burial_date)s%(endnotes)s."
+msgstr "Pokopan je %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:559
+#, python-format
+msgid "%(female_name)s was buried on %(burial_date)s%(endnotes)s."
+msgstr "%(female_name)s je pokopana %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:560
+#, python-format
+msgid "She was buried on %(burial_date)s%(endnotes)s."
+msgstr "Pokopana je %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:563
+#, python-format
+msgid "%(unknown_gender_name)s was buried on %(burial_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s je pokopan/a %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:564
+#, python-format
+msgid "This person was buried on %(burial_date)s%(endnotes)s."
+msgstr "Ova je osoba pokopana %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:566
+#, python-format
+msgid "Buried %(burial_date)s%(endnotes)s."
+msgstr "Pokopan/a %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:572
+#, python-format
+msgid ""
+"%(male_name)s was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s je pokopan %(month_year)s u mjestu "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:574
+#, python-format
+msgid "He was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr "Pokopan je %(month_year)s u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:578
+#, python-format
+msgid ""
+"%(female_name)s was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s je pokopana %(month_year)s u mjestu "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:580
+#, python-format
+msgid "She was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr "Pokopana je %(month_year)s u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:584
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was buried in %(month_year)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je pokopan/a %(month_year)s u mjestu "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:586
+#, python-format
+msgid ""
+"This person was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba pokopana %(month_year)s u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:588
+#, python-format
+msgid "Buried %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr "Pokopan/a %(month_year)s u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:593
+#, python-format
+msgid "%(male_name)s was buried in %(month_year)s%(endnotes)s."
+msgstr "%(male_name)s je pokopan %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:594
+#, python-format
+msgid "He was buried in %(month_year)s%(endnotes)s."
+msgstr "Pokopan je %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:597
+#, python-format
+msgid "%(female_name)s was buried in %(month_year)s%(endnotes)s."
+msgstr "%(female_name)s je pokopana %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:598
+#, python-format
+msgid "She was buried in %(month_year)s%(endnotes)s."
+msgstr "Pokopana je %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:601
+#, python-format
+msgid "%(unknown_gender_name)s was buried in %(month_year)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s je pokopan/a %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:602
+#, python-format
+msgid "This person was buried in %(month_year)s%(endnotes)s."
+msgstr "Ova je osoba pokopana %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:604
+#, python-format
+msgid "Buried %(month_year)s%(endnotes)s."
+msgstr "Pokop %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:610
+#, python-format
+msgid ""
+"%(male_name)s was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s je pokopan %(modified_date)s u mjestu "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:612
+#, python-format
+msgid "He was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Pokopan je %(modified_date)s u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:616
+#, python-format
+msgid ""
+"%(female_name)s was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s je pokopana %(modified_date)s u mjestu "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:618
+#, python-format
+msgid "She was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Pokopana je %(modified_date)s u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:622
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was buried %(modified_date)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je pokopan/a %(modified_date)s u mjestu "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:624
+#, python-format
+msgid ""
+"This person was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba pokopana %(modified_date)s u mjestu "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:626
+#, python-format
+msgid "Buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Pokopan/a %(modified_date)s u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:631
+#, python-format
+msgid "%(male_name)s was buried %(modified_date)s%(endnotes)s."
+msgstr "%(male_name)s je pokopan %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:632
+#, python-format
+msgid "He was buried %(modified_date)s%(endnotes)s."
+msgstr "Pokopan je %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:635
+#, python-format
+msgid "%(female_name)s was buried %(modified_date)s%(endnotes)s."
+msgstr "%(female_name)s je pokopana %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:636
+#, python-format
+msgid "She was buried %(modified_date)s%(endnotes)s."
+msgstr "Pokopana je %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:639
+#, python-format
+msgid "%(unknown_gender_name)s was buried %(modified_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s je pokopan/a %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:640
+#, python-format
+msgid "This person was buried %(modified_date)s%(endnotes)s."
+msgstr "Ova je osoba pokopana %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:642
+#, python-format
+msgid "Buried %(modified_date)s%(endnotes)s."
+msgstr "Pokop %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:647
+#, python-format
+msgid "%(male_name)s was buried in %(burial_place)s%(endnotes)s."
+msgstr "%(male_name)s je pokopan u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:648
+#, python-format
+msgid "He was buried in %(burial_place)s%(endnotes)s."
+msgstr "Pokopan je u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:651
+#, python-format
+msgid "%(female_name)s was buried in %(burial_place)s%(endnotes)s."
+msgstr "%(female_name)s je pokopana u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:652
+#, python-format
+msgid "She was buried in %(burial_place)s%(endnotes)s."
+msgstr "Pokopana je u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:655
+#, python-format
+msgid "%(unknown_gender_name)s was buried in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je pokopan/a u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:656
+#, python-format
+msgid "This person was buried in %(burial_place)s%(endnotes)s."
+msgstr "Ova je osoba pokopana u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:658
+#, python-format
+msgid "Buried in %(burial_place)s%(endnotes)s."
+msgstr "Pokopan/a u mjestu %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:663
+#, python-format
+msgid "%(male_name)s was buried%(endnotes)s."
+msgstr "%(male_name)s je pokopan%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:664
+#, python-format
+msgid "He was buried%(endnotes)s."
+msgstr "Pokopan je%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:667
+#, python-format
+msgid "%(female_name)s was buried%(endnotes)s."
+msgstr "%(female_name)s je pokopana%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:668
+#, python-format
+msgid "She was buried%(endnotes)s."
+msgstr "Pokopana je%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:671
+#, python-format
+msgid "%(unknown_gender_name)s was buried%(endnotes)s."
+msgstr "%(unknown_gender_name)s je pokopan/a%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:672
+#, python-format
+msgid "This person was buried%(endnotes)s."
+msgstr "Ova je osoba pokopana%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:674
+#, python-format
+msgid "Buried%(endnotes)s."
+msgstr "Pokop%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:684
+#, python-format
+msgid ""
+"%(male_name)s was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s je kršten %(baptism_date)s u mjestu "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:686
+#, python-format
+msgid "He was baptized on %(baptism_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Kršten je %(baptism_date)s u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:690
+#, python-format
+msgid ""
+"%(female_name)s was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s je krštena %(baptism_date)s u mjestu "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:692
+#, python-format
+msgid "She was baptized on %(baptism_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Krštena je %(baptism_date)s u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:696
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je kršten/a %(baptism_date)s u mjestu "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:699
+#, python-format
+msgid ""
+"This person was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba krštena %(baptism_date)s u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:702
+#, python-format
+msgid "Baptized %(baptism_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Krštenje %(baptism_date)s u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:707
+#, python-format
+msgid "%(male_name)s was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "%(male_name)s je kršten %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:708
+#, python-format
+msgid "He was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "Kršten je %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:711
+#, python-format
+msgid "%(female_name)s was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "%(female_name)s je krštena %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:712
+#, python-format
+msgid "She was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "Krštena je %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:715
+#, python-format
+msgid "%(unknown_gender_name)s was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s je kršten/a %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:716
+#, python-format
+msgid "This person was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "Ova je osoba krštena %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:718
+#, python-format
+msgid "Baptized %(baptism_date)s%(endnotes)s."
+msgstr "Krštenje %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:724
+#, python-format
+msgid ""
+"%(male_name)s was baptized in %(month_year)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s je kršten %(month_year)s u mjestu "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:726
+#, python-format
+msgid "He was baptized in %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr "Kršten je %(month_year)s u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:730
+#, python-format
+msgid ""
+"%(female_name)s was baptized in %(month_year)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s je krštena %(month_year)s u mjestu "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:732
+#, python-format
+msgid "She was baptized in %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr "Krštena je %(month_year)s u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:736
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was baptized in %(month_year)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je kršten/a %(month_year)s u mjestu "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:739
+#, python-format
+msgid ""
+"This person was baptized in %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba krštena %(month_year)s u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:742
+#, python-format
+msgid "Baptized %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr "Krštenje %(month_year)s u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:747
+#, python-format
+msgid "%(male_name)s was baptized in %(month_year)s%(endnotes)s."
+msgstr "%(male_name)s je kršten %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:748
+#, python-format
+msgid "He was baptized in %(month_year)s%(endnotes)s."
+msgstr "Kršten je %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:751
+#, python-format
+msgid "%(female_name)s was baptized in %(month_year)s%(endnotes)s."
+msgstr "%(female_name)s je krštena %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:752
+#, python-format
+msgid "She was baptized in %(month_year)s%(endnotes)s."
+msgstr "Krštena je %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:755
+#, python-format
+msgid "%(unknown_gender_name)s was baptized in %(month_year)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s je kršten/a %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:756
+#, python-format
+msgid "This person was baptized in %(month_year)s%(endnotes)s."
+msgstr "Ova je osoba krštena %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:758
+#, python-format
+msgid "Baptized %(month_year)s%(endnotes)s."
+msgstr "Kršten/a je %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:764
+#, python-format
+msgid ""
+"%(male_name)s was baptized %(modified_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s je kršten %(modified_date)s u mjestu "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:766
+#, python-format
+msgid "He was baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Kršten je %(modified_date)s u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:770
+#, python-format
+msgid ""
+"%(female_name)s was baptized %(modified_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s je krštena %(modified_date)s u mjestu "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:772
+#, python-format
+msgid "She was baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Krštena je %(modified_date)s u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:776
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was baptized %(modified_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je kršten/a %(modified_date)s u mjestu "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:779
+#, python-format
+msgid ""
+"This person was baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba krštena %(modified_date)s u mjestu "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:782
+#, python-format
+msgid "Baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Krštenje %(modified_date)s u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:787
+#, python-format
+msgid "%(male_name)s was baptized %(modified_date)s%(endnotes)s."
+msgstr "%(male_name)s je kršten %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:788
+#, python-format
+msgid "He was baptized %(modified_date)s%(endnotes)s."
+msgstr "Kršten je %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:791
+#, python-format
+msgid "%(female_name)s was baptized %(modified_date)s%(endnotes)s."
+msgstr "%(female_name)s je krštena %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:792
+#, python-format
+msgid "She was baptized %(modified_date)s%(endnotes)s."
+msgstr "Krštena je %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:795
+#, python-format
+msgid "%(unknown_gender_name)s was baptized %(modified_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s je kršten/a %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:796
+#, python-format
+msgid "This person was baptized %(modified_date)s%(endnotes)s."
+msgstr "Ova je osoba krštena %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:798
+#, python-format
+msgid "Baptized %(modified_date)s%(endnotes)s."
+msgstr "Kršten/a je %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:803
+#, python-format
+msgid "%(male_name)s was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "%(male_name)s je kršten u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:804
+#, python-format
+msgid "He was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Kršten je u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:807
+#, python-format
+msgid "%(female_name)s was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "%(female_name)s je krštena u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:808
+#, python-format
+msgid "She was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Krštena je u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:811
+#, python-format
+msgid "%(unknown_gender_name)s was baptized in %(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je kršten/a u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:812
+#, python-format
+msgid "This person was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Ova je osoba krštena u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:814
+#, python-format
+msgid "Baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Krštenje u mjestu %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:819
+#, python-format
+msgid "%(male_name)s was baptized%(endnotes)s."
+msgstr "%(male_name)s je kršten%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:820
+#, python-format
+msgid "He was baptized%(endnotes)s."
+msgstr "Kršten je%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:823
+#, python-format
+msgid "%(female_name)s was baptized%(endnotes)s."
+msgstr "%(female_name)s je krštena%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:824
+#, python-format
+msgid "She was baptized%(endnotes)s."
+msgstr "Krštena je%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:827
+#, python-format
+msgid "%(unknown_gender_name)s was baptized%(endnotes)s."
+msgstr "%(unknown_gender_name)s je kršten/a%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:828
+#, python-format
+msgid "This person was baptized%(endnotes)s."
+msgstr "Ova je osoba krštena%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:830
+#, python-format
+msgid "Baptized%(endnotes)s."
+msgstr "Kršten/a je%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:841
+#, python-format
+msgid ""
+"%(male_name)s was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s je kršten %(christening_date)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:844
+#, python-format
+msgid ""
+"He was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Kršten je %(christening_date)s u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:849
+#, python-format
+msgid ""
+"%(female_name)s was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s je krštena %(christening_date)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:852
+#, python-format
+msgid ""
+"She was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Krštena je %(christening_date)s u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:857
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je kršten/a %(christening_date)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:860
+#, python-format
+msgid ""
+"This person was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba krštena %(christening_date)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:864
+#, python-format
+msgid "Christened %(christening_date)s in %(christening_place)s%(endnotes)s."
+msgstr ""
+"Krštenje %(christening_date)s u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:870
+#, python-format
+msgid "%(male_name)s was christened on %(christening_date)s%(endnotes)s."
+msgstr "%(male_name)s je kršten %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:871
+#, python-format
+msgid "He was christened on %(christening_date)s%(endnotes)s."
+msgstr "Kršten je %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:874
+#, python-format
+msgid "%(female_name)s was christened on %(christening_date)s%(endnotes)s."
+msgstr "%(female_name)s je krštena %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:875
+#, python-format
+msgid "She was christened on %(christening_date)s%(endnotes)s."
+msgstr "Krštena je %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:879
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened on %(christening_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s je kršten/a %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:881
+#, python-format
+msgid "This person was christened on %(christening_date)s%(endnotes)s."
+msgstr "Ova je osoba krštena %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:883
+#, python-format
+msgid "Christened %(christening_date)s%(endnotes)s."
+msgstr "Krštenje %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:889
+#, python-format
+msgid ""
+"%(male_name)s was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s je kršten %(month_year)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:891
+#, python-format
+msgid ""
+"He was christened in %(month_year)s in %(christening_place)s%(endnotes)s."
+msgstr "Kršten je %(month_year)s u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:895
+#, python-format
+msgid ""
+"%(female_name)s was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s je krštena %(month_year)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:897
+#, python-format
+msgid ""
+"She was christened in %(month_year)s in %(christening_place)s%(endnotes)s."
+msgstr "Krštena je %(month_year)s u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:901
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je kršten/a %(month_year)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:904
+#, python-format
+msgid ""
+"This person was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba krštena %(month_year)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:907
+#, python-format
+msgid "Christened %(month_year)s in %(christening_place)s%(endnotes)s."
+msgstr "Krštenje %(month_year)s u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:912
+#, python-format
+msgid "%(male_name)s was christened in %(month_year)s%(endnotes)s."
+msgstr "%(male_name)s je kršten %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:913
+#, python-format
+msgid "He was christened in %(month_year)s%(endnotes)s."
+msgstr "Kršten je %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:916
+#, python-format
+msgid "%(female_name)s was christened in %(month_year)s%(endnotes)s."
+msgstr "%(female_name)s je krštena %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:917
+#, python-format
+msgid "She was christened in %(month_year)s%(endnotes)s."
+msgstr "Krštena je %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:920
+#, python-format
+msgid "%(unknown_gender_name)s was christened in %(month_year)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s je kršten/a %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:921
+#, python-format
+msgid "This person was christened in %(month_year)s%(endnotes)s."
+msgstr "Ova je osoba krštena %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:923
+#, python-format
+msgid "Christened %(month_year)s%(endnotes)s."
+msgstr "Kršten/a je %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:929
+#, python-format
+msgid ""
+"%(male_name)s was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s je kršten %(modified_date)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:931
+#, python-format
+msgid ""
+"He was christened %(modified_date)s in %(christening_place)s%(endnotes)s."
+msgstr ""
+"Kršten je %(modified_date)s u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:935
+#, python-format
+msgid ""
+"%(female_name)s was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s je krštena %(modified_date)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:937
+#, python-format
+msgid ""
+"She was christened %(modified_date)s in %(christening_place)s%(endnotes)s."
+msgstr ""
+"Krštena je %(modified_date)s u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:941
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je kršten/a %(modified_date)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:944
+#, python-format
+msgid ""
+"This person was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba krštena %(modified_date)s u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:947
+#, python-format
+msgid "Christened %(modified_date)s in %(christening_place)s%(endnotes)s."
+msgstr "Krštenje %(modified_date)s u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:952
+#, python-format
+msgid "%(male_name)s was christened %(modified_date)s%(endnotes)s."
+msgstr "%(male_name)s je kršten %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:953
+#, python-format
+msgid "He was christened %(modified_date)s%(endnotes)s."
+msgstr "Kršten je %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:956
+#, python-format
+msgid "%(female_name)s was christened %(modified_date)s%(endnotes)s."
+msgstr "%(female_name)s je krštena %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:957
+#, python-format
+msgid "She was christened %(modified_date)s%(endnotes)s."
+msgstr "Krštena je %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:960
+#, python-format
+msgid "%(unknown_gender_name)s was christened %(modified_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s je kršten/a %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:961
+#, python-format
+msgid "This person was christened %(modified_date)s%(endnotes)s."
+msgstr "Ova je osoba krštena %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:963
+#, python-format
+msgid "Christened %(modified_date)s%(endnotes)s."
+msgstr "Kršten/a je %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:968
+#, python-format
+msgid "%(male_name)s was christened in %(christening_place)s%(endnotes)s."
+msgstr "%(male_name)s je kršten u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:969
+#, python-format
+msgid "He was christened in %(christening_place)s%(endnotes)s."
+msgstr "Kršten je u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:972
+#, python-format
+msgid "%(female_name)s was christened in %(christening_place)s%(endnotes)s."
+msgstr "%(female_name)s je krštena u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:973
+#, python-format
+msgid "She was christened in %(christening_place)s%(endnotes)s."
+msgstr "Krštena je u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:977
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened in %(christening_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s je kršten/a u mjestu "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:979
+#, python-format
+msgid "This person was christened in %(christening_place)s%(endnotes)s."
+msgstr "Ova je osoba krštena u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:981
+#, python-format
+msgid "Christened in %(christening_place)s%(endnotes)s."
+msgstr "Krštenje u mjestu %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:986
+#, python-format
+msgid "%(male_name)s was christened%(endnotes)s."
+msgstr "%(male_name)s je kršten%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:987
+#, python-format
+msgid "He was christened%(endnotes)s."
+msgstr "Kršten je%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:990
+#, python-format
+msgid "%(female_name)s was christened%(endnotes)s."
+msgstr "%(female_name)s je krštena%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:991
+#, python-format
+msgid "She was christened%(endnotes)s."
+msgstr "Krštena je%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:994
+#, python-format
+msgid "%(unknown_gender_name)s was christened%(endnotes)s."
+msgstr "%(unknown_gender_name)s je kršten/a%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:995
+#, python-format
+msgid "This person was christened%(endnotes)s."
+msgstr "Ova je osoba krštena%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:997
+#, python-format
+msgid "Christened%(endnotes)s."
+msgstr "Kršten/a je%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1008
+#, python-format
+msgid "%(male_name)s is the child of %(father)s and %(mother)s."
+msgstr "%(male_name)s je dijete od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1009
+#, python-format
+msgid "%(male_name)s was the child of %(father)s and %(mother)s."
+msgstr "%(male_name)s je bio dijete od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1012
+#, python-format
+msgid "This person is the child of %(father)s and %(mother)s."
+msgstr "Ova je osoba dijete od %(father)s and %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1013
+#, python-format
+msgid "This person was the child of %(father)s and %(mother)s."
+msgstr "Ova je osoba bila dijete od %(father)s and %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1015
+#, python-format
+msgid "Child of %(father)s and %(mother)s."
+msgstr "Dijete od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1019
+#, python-format
+msgid "%(male_name)s is the son of %(father)s and %(mother)s."
+msgstr "%(male_name)s je sin od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1020
+#, python-format
+msgid "%(male_name)s was the son of %(father)s and %(mother)s."
+msgstr "%(male_name)s je bio sin od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1023
+#, python-format
+msgid "He is the son of %(father)s and %(mother)s."
+msgstr "On je sin od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1024
+#, python-format
+msgid "He was the son of %(father)s and %(mother)s."
+msgstr "Bio je sin od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1026
+#, python-format
+msgid "Son of %(father)s and %(mother)s."
+msgstr "Sin od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1030
+#, python-format
+msgid "%(female_name)s is the daughter of %(father)s and %(mother)s."
+msgstr "%(female_name)s je kći od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1031
+#, python-format
+msgid "%(female_name)s was the daughter of %(father)s and %(mother)s."
+msgstr "%(female_name)s je bila kći od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1034
+#, python-format
+msgid "She is the daughter of %(father)s and %(mother)s."
+msgstr "Ona je kći od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1035
+#, python-format
+msgid "She was the daughter of %(father)s and %(mother)s."
+msgstr "Bila je kći od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1037
+#, python-format
+msgid "Daughter of %(father)s and %(mother)s."
+msgstr "Kći od %(father)s i %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1044
+#, python-format
+msgid "%(male_name)s is the child of %(father)s."
+msgstr "%(male_name)s je dijete od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1045
+#, python-format
+msgid "%(male_name)s was the child of %(father)s."
+msgstr "%(male_name)s je bio dijete od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1048
+#, python-format
+msgid "This person is the child of %(father)s."
+msgstr "Ova je osoba dijete od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1049
+#, python-format
+msgid "This person was the child of %(father)s."
+msgstr "Ova je osoba bila dijete od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1051
+#, python-format
+msgid "Child of %(father)s."
+msgstr "Dijete od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1055
+#, python-format
+msgid "%(male_name)s is the son of %(father)s."
+msgstr "%(male_name)s je sin od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1056
+#, python-format
+msgid "%(male_name)s was the son of %(father)s."
+msgstr "%(male_name)s je bio sin od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1059
+#, python-format
+msgid "He is the son of %(father)s."
+msgstr "On je sin od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1060
+#, python-format
+msgid "He was the son of %(father)s."
+msgstr "Bio je sin od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1062
+#, python-format
+msgid "Son of %(father)s."
+msgstr "Sin od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1066
+#, python-format
+msgid "%(female_name)s is the daughter of %(father)s."
+msgstr "%(female_name)s je kći od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1067
+#, python-format
+msgid "%(female_name)s was the daughter of %(father)s."
+msgstr "%(female_name)s je bila kći od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1070
+#, python-format
+msgid "She is the daughter of %(father)s."
+msgstr "Ona je kći od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1071
+#, python-format
+msgid "She was the daughter of %(father)s."
+msgstr "Bila je kći od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1073
+#, python-format
+msgid "Daughter of %(father)s."
+msgstr "Kći od %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1080
+#, python-format
+msgid "%(male_name)s is the child of %(mother)s."
+msgstr "%(male_name)s je dijete od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1081
+#, python-format
+msgid "%(male_name)s was the child of %(mother)s."
+msgstr "%(male_name)s je bio dijete od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1084
+#, python-format
+msgid "This person is the child of %(mother)s."
+msgstr "Ova je osoba dijete od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1085
+#, python-format
+msgid "This person was the child of %(mother)s."
+msgstr "Ova je osoba bila dijete od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1087
+#, python-format
+msgid "Child of %(mother)s."
+msgstr "Dijete od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1091
+#, python-format
+msgid "%(male_name)s is the son of %(mother)s."
+msgstr "%(male_name)s je sin od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1092
+#, python-format
+msgid "%(male_name)s was the son of %(mother)s."
+msgstr "%(male_name)s je bio sin od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1095
+#, python-format
+msgid "He is the son of %(mother)s."
+msgstr "On je sin od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1096
+#, python-format
+msgid "He was the son of %(mother)s."
+msgstr "Bio je sin od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1098
+#, python-format
+msgid "Son of %(mother)s."
+msgstr "Sin od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1102
+#, python-format
+msgid "%(female_name)s is the daughter of %(mother)s."
+msgstr "%(female_name)s je kći od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1103
+#, python-format
+msgid "%(female_name)s was the daughter of %(mother)s."
+msgstr "%(female_name)s je bila kći od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1106
+#, python-format
+msgid "She is the daughter of %(mother)s."
+msgstr "Ona je kći od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1107
+#, python-format
+msgid "She was the daughter of %(mother)s."
+msgstr "Bila je kći od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1109
+#, python-format
+msgid "Daughter of %(mother)s."
+msgstr "Kći od %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1121
+#, python-format
+msgid ""
+"This person married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba sklopila brak sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1123
+#, python-format
+msgid ""
+"This person married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba sklopila brak sa %(spouse)s %(full_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1124
+#, python-format
+msgid ""
+"This person married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba sklopila brak sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1127
+#, python-format
+msgid "He married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr "Oženio je %(spouse)s %(partial_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1128
+#, python-format
+msgid "He married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Oženio je %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1129
+#, python-format
+msgid "He married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr "Oženio je %(spouse)s %(modified_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1132
+#, python-format
+msgid "She married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Udala se za %(spouse)s %(partial_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1133
+#, python-format
+msgid "She married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Udala se za %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1134
+#, python-format
+msgid "She married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Udala se za %(spouse)s %(modified_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1137
+#, python-format
+msgid "Married %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Sklopljen brak sa %(spouse)s %(partial_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1138
+#, python-format
+msgid "Married %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Sklopljen brak sa %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1139
+#, python-format
+msgid "Married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Sklopljen brak sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1146
+#, python-format
+msgid ""
+"This person also married %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba sklopila brak i sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1149
+#, python-format
+msgid ""
+"This person also married %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba sklopila brak i sa %(spouse)s %(full_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1152
+#, python-format
+msgid ""
+"This person also married %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba sklopila brak i sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1156
+#, python-format
+msgid ""
+"He also married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Oženio je i %(spouse)s %(partial_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1157
+#, python-format
+msgid "He also married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Oženio je i %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1158
+#, python-format
+msgid "He also married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Oženio je i %(spouse)s %(modified_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1161
+#, python-format
+msgid ""
+"She also married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Udala se i za %(spouse)s %(partial_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1162
+#, python-format
+msgid "She also married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Udala se i za %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1163
+#, python-format
+msgid "She also married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Udala se i za %(spouse)s %(modified_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1166
+#, python-format
+msgid "Also married %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Osim toga, sklopljen brak sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1167
+#, python-format
+msgid "Also married %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Osim toga, sklopljen brak sa %(spouse)s %(full_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1168
+#, python-format
+msgid "Also married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Osim toga, sklopljen brak sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1174
+#, python-format
+msgid "This person married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Ova je osoba sklopila brak sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1175
+#, python-format
+msgid "This person married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Ova je osoba sklopila brak sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1176
+#, python-format
+msgid "This person married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr ""
+"Ova je osoba sklopila brak sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1179
+#, python-format
+msgid "He married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Oženio je %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1180
+#, python-format
+msgid "He married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Oženio je %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1181
+#, python-format
+msgid "He married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Oženio je %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1184
+#, python-format
+msgid "She married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Udala se za %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1185
+#, python-format
+msgid "She married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Udala se za %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1186
+#, python-format
+msgid "She married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Udala se za %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1189
+#, python-format
+msgid "Married %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Sklopljen brak sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1190
+#, python-format
+msgid "Married %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Sklopljen brak sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1191
+#, python-format
+msgid "Married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Sklopljen brak sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1197
+#, python-format
+msgid "This person also married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr ""
+"Ova je osoba sklopila brak i sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1198
+#, python-format
+msgid "This person also married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Ova je osoba sklopila brak i sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1199
+#, python-format
+msgid "This person also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr ""
+"Ova je osoba sklopila brak i sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1202
+#, python-format
+msgid "He also married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Oženio je i %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1203
+#, python-format
+msgid "He also married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Oženio je i %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1204
+#, python-format
+msgid "He also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Oženio je i %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1207
+#, python-format
+msgid "She also married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Udala se i za %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1208
+#, python-format
+msgid "She also married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Udala se i za %(spouse)s on %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1209
+#, python-format
+msgid "She also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Udala se i za %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1212
+#, python-format
+msgid "Also married %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Osim toga, sklopljen brak sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1213
+#, python-format
+msgid "Also married %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Osim toga, sklopljen brak sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1214
+#, python-format
+msgid "Also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Osim toga, sklopljen brak sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1219
+#, python-format
+msgid "This person married %(spouse)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba sklopila brak sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1220
+#, python-format
+msgid "He married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Oženio je %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1221
+#, python-format
+msgid "She married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Udala se za %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1222
+#, python-format
+msgid "Married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Sklopljen brak sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1226
+#, python-format
+msgid "This person also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba sklopila brak i sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1227
+#, python-format
+msgid "He also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Oženio je i %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1228
+#, python-format
+msgid "She also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Udala se i za %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1229
+#, python-format
+msgid "Also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr ""
+"Osim toga, sklopljen brak sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1233
+#, python-format
+msgid "This person married %(spouse)s%(endnotes)s."
+msgstr "Ova je osoba sklopila brak sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1234
+#, python-format
+msgid "He married %(spouse)s%(endnotes)s."
+msgstr "Oženio je %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1235
+#, python-format
+msgid "She married %(spouse)s%(endnotes)s."
+msgstr "Udala se za %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1236
+#, python-format
+msgid "Married %(spouse)s%(endnotes)s."
+msgstr "Sklopljen brak sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1240
+#, python-format
+msgid "This person also married %(spouse)s%(endnotes)s."
+msgstr "Ova je osoba sklopila brak i sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1241
+#, python-format
+msgid "He also married %(spouse)s%(endnotes)s."
+msgstr "Oženio je i %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1242
+#, python-format
+msgid "She also married %(spouse)s%(endnotes)s."
+msgstr "Udala se i za %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1243
+#, python-format
+msgid "Also married %(spouse)s%(endnotes)s."
+msgstr "Osim toga, sklopljen brak sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1254
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1257
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s on %(full_date)s "
+"in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu sa %(spouse)s %(full_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1260
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s %(modified_date)s "
+"in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1265
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je nevjenčanu vezu sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1268
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je nevjenčanu vezu sa %(spouse)s %(full_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1271
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je nevjenčanu vezu sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1276
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je nevjenčanu vezu sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1279
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je nevjenčanu vezu sa %(spouse)s %(full_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1282
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je nevjenčanu vezu sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1287
+#: ../gramps/plugins/lib/libnarrate.py:1334
+#, python-format
+msgid ""
+"Unmarried relationship with %(spouse)s %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Nevjenčana veza sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1290
+#: ../gramps/plugins/lib/libnarrate.py:1337
+#, python-format
+msgid ""
+"Unmarried relationship with %(spouse)s %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Nevjenčana veza sa %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1293
+#: ../gramps/plugins/lib/libnarrate.py:1340
+#, python-format
+msgid ""
+"Unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Nevjenčana veza sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1301
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu i sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1304
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu i sa %(spouse)s %(full_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1307
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu i sa %(spouse)s %(modified_date)s u "
+"mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1312
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je nevjenčanu vezu i sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1315
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je nevjenčanu vezu i sa %(spouse)s %(full_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1318
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je nevjenčanu vezu i sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1323
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s in %(partial_date)s "
+"in %(place)s%(endnotes)s."
+msgstr ""
+"Imala je nevjenčanu vezu i sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1326
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je nevjenčanu vezu i sa %(spouse)s %(full_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1329
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je nevjenčanu vezu i sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1348
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu sa %(spouse)s "
+"%(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1351
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1354
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu sa %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1359
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr "Imao je nevjenčanu vezu sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1362
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr "Imao je nevjenčanu vezu sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1365
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr "Imao je nevjenčanu vezu sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1370
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr "Imala je nevjenčanu vezu sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1373
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr "Imala je nevjenčanu vezu sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1376
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr "Imala je nevjenčanu vezu sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1380
+#, python-format
+msgid "Unmarried relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Nevjenčana veza sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1381
+#, python-format
+msgid "Unmarried relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Nevjenčana veza sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1382
+#, python-format
+msgid "Unmarried relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Nevjenčana veza sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1389
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu i sa %(spouse)s "
+"%(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1392
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu i sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1395
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu i sa %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1400
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr "Imao je nevjenčanu vezu i sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1403
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr "Imao je nevjenčanu vezu i sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1406
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr "Imao je nevjenčanu vezu i sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1411
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr "Imala je nevjenčanu vezu i sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1414
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr "Imala je nevjenčanu vezu i sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1417
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Imala je nevjenčanu vezu i sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1421
+#, python-format
+msgid ""
+"Also unmarried relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Osim toga, nevjenčana veza sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1422
+#, python-format
+msgid "Also unmarried relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Osim toga, nevjenčana veza sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1423
+#, python-format
+msgid ""
+"Also unmarried relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr ""
+"Osim toga, nevjenčana veza sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1429
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu sa %(spouse)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1432
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Imao je nevjenčanu vezu sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1435
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Imala je nevjenčanu vezu sa %(spouse)s in %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1437
+#: ../gramps/plugins/lib/libnarrate.py:1450
+#, python-format
+msgid "Unmarried relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Nevjenčana veza sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1442
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala nevjenčanu vezu i sa %(spouse)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1445
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je nevjenčanu vezu i sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1448
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je nevjenčanu vezu i sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1455
+#, python-format
+msgid "This person had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Ova je osoba imala nevjenčanu vezu sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1457
+#, python-format
+msgid "He had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Imao je nevjenčanu vezu sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1458
+#, python-format
+msgid "She had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Imala je nevjenčanu vezu sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1459
+#: ../gramps/plugins/lib/libnarrate.py:1472
+#, python-format
+msgid "Unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Nevjenčana veza sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1464
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Ova je osoba imala nevjenčanu vezu i sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1467
+#, python-format
+msgid "He also had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Imao je nevjenčanu vezu i sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1470
+#, python-format
+msgid "She also had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Imala je nevjenčanu vezu i sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1484
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala vezu sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1487
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala vezu sa %(spouse)s %(full_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1490
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala vezu sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1495
+#, python-format
+msgid ""
+"He had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je vezu sa %(spouse)s %(partial_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1498
+#, python-format
+msgid ""
+"He had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je vezu sa %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1501
+#, python-format
+msgid ""
+"He had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je vezu sa %(spouse)s %(modified_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1506
+#, python-format
+msgid ""
+"She had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je vezu sa %(spouse)s %(partial_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1509
+#, python-format
+msgid ""
+"She had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je vezu sa %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1512
+#, python-format
+msgid ""
+"She had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je vezu sa %(spouse)s %(modified_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1516
+#, python-format
+msgid "Relationship with %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr "Veza sa %(spouse)s %(partial_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1517
+#, python-format
+msgid "Relationship with %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Veza sa %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1518
+#, python-format
+msgid ""
+"Relationship with %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr "Veza sa %(spouse)s %(modified_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1525
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala vezu i sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1528
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala vezu i sa %(spouse)s %(full_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1531
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala vezu i sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1536
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je vezu i sa %(spouse)s %(partial_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1539
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je vezu i sa %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1542
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imao je vezu i sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1547
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je vezu i sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1550
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je vezu i sa %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1553
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Imala je vezu i sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1558
+#, python-format
+msgid ""
+"Also relationship with %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Osim toga, veza sa %(spouse)s %(partial_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1560
+#, python-format
+msgid ""
+"Also relationship with %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Osim toga, veza sa %(spouse)s %(full_date)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1562
+#, python-format
+msgid ""
+"Also relationship with %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Osim toga, veza sa %(spouse)s %(modified_date)s u mjestu "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1570
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr "Ova je osoba imala vezu sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1573
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Ova je osoba imala vezu sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1576
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Ova je osoba imala vezu sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1580
+#, python-format
+msgid "He had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Imao je vezu sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1581
+#, python-format
+msgid "He had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Imao je vezu sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1582
+#, python-format
+msgid "He had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Imao je vezu sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1585
+#, python-format
+msgid "She had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Imala je vezu sa %(spouse)s in %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1586
+#, python-format
+msgid "She had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Imala je vezu sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1587
+#, python-format
+msgid "She had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Imala je vezu sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1590
+#, python-format
+msgid "Relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Veza sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1591
+#, python-format
+msgid "Relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Veza sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1592
+#, python-format
+msgid "Relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Veza sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1599
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr "Ova je osoba imala vezu i sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1602
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr "Ova je osoba imala vezu i sa %(spouse)s on %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1605
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr "Ova je osoba imala vezu i sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1610
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Imao je vezu i sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1612
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Imao je vezu i sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1613
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Imao je vezu i sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1617
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Imala je vezu i sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1619
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Imala je vezu i sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1620
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Imala je vezu i sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1623
+#, python-format
+msgid "Also relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Osim toga, veza sa %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1624
+#, python-format
+msgid "Also relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Osim toga, veza sa %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1625
+#, python-format
+msgid "Also relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Osim toga, veza sa %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1631
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Ova je osoba imala vezu sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1633
+#, python-format
+msgid "He had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Imao je vezu sa %(spouse)s in %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1635
+#, python-format
+msgid "She had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Imala je vezu sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1637
+#, python-format
+msgid "Relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Veza sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1642
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ova je osoba imala vezu i sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1645
+#, python-format
+msgid "He also had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Imao je vezu i sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1648
+#, python-format
+msgid "She also had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Imala je vezu i sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1650
+#, python-format
+msgid "Also relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Osim toga, veza sa %(spouse)s u mjestu %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1654
+#, python-format
+msgid "This person had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Ova je osoba imala vezu sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1655
+#, python-format
+msgid "He had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Imao je vezu sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1656
+#, python-format
+msgid "She had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Imala je vezu sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1657
+#, python-format
+msgid "Relationship with %(spouse)s%(endnotes)s."
+msgstr "Veza sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1662
+#, python-format
+msgid "This person also had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Ova je osoba imala vezu i sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1664
+#, python-format
+msgid "He also had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Imao je vezu i sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1665
+#, python-format
+msgid "She also had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Imala je vezu i sa %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1666
+#, python-format
+msgid "Also relationship with %(spouse)s%(endnotes)s."
+msgstr "Osim toga, veza sa %(spouse)s%(endnotes)s."
+
 #: ../gramps/plugins/lib/libtreebase.py:777
 msgid "Top Left"
 msgstr "Gore lijevo"
@@ -14256,6 +17540,31 @@ msgstr "Ukrajinski kalkulator srodstva"
 msgid "Alphabetical Index"
 msgstr "Abecedni indeks"
 
+#: ../gramps/plugins/textreport/ancestorreport.py:212
+#, python-format
+msgid "Ahnentafel Report for %s"
+msgstr "Izvještaj s pločom predaka za %s"
+
+#: ../gramps/plugins/textreport/ancestorreport.py:313
+#: ../gramps/plugins/textreport/detancestralreport.py:878
+#: ../gramps/plugins/textreport/detdescendantreport.py:1090
+msgid "Page break between generations"
+msgstr "Prijelom stranice između generacija"
+
+#: ../gramps/plugins/textreport/ancestorreport.py:314
+#: ../gramps/plugins/textreport/detancestralreport.py:879
+#: ../gramps/plugins/textreport/detdescendantreport.py:1091
+msgid "Whether to start a new page after each generation."
+msgstr "Da li započeti s novom stranicom nakon svake generacije."
+
+#: ../gramps/plugins/textreport/ancestorreport.py:317
+msgid "Add linebreak after each name"
+msgstr "Prijelom retka nakon svakog imena"
+
+#: ../gramps/plugins/textreport/ancestorreport.py:318
+msgid "Whether a line break should follow the name."
+msgstr "Da li započeti s novim retkom nakon imena."
+
 #: ../gramps/plugins/textreport/birthdayreport.py:81
 #: ../gramps/plugins/textreport/birthdayreport.py:254
 #: ../gramps/plugins/textreport/birthdayreport.py:299
@@ -14271,6 +17580,552 @@ msgstr "Izvještaj o rođendanima i godišnjicama"
 msgid "Custom Text"
 msgstr "Proizvoljan tekst"
 
+#: ../gramps/plugins/textreport/descendreport.py:344
+#: ../gramps/plugins/textreport/descendreport.py:352
+#, python-format
+msgid "sp. %(spouse)s"
+msgstr "sup. %(spouse)s"
+
+#: ../gramps/plugins/textreport/descendreport.py:367
+#, python-format
+msgid "sp. see %(reference)s: %(spouse)s"
+msgstr "sup. pogledaj %(reference)s : %(spouse)s"
+
+#: ../gramps/plugins/textreport/descendreport.py:428
+#, python-format
+msgid "%s sp."
+msgstr "%s sup."
+
+#: ../gramps/plugins/textreport/descendreport.py:578
+#: ../gramps/plugins/textreport/detdescendantreport.py:1059
+msgid "Numbering system"
+msgstr "Brojevni sustav"
+
+#: ../gramps/plugins/textreport/descendreport.py:581
+msgid "Simple numbering"
+msgstr "Jednostavni brojevni sustav"
+
+#: ../gramps/plugins/textreport/descendreport.py:582
+#: ../gramps/plugins/textreport/detdescendantreport.py:1064
+msgid "d'Aboville numbering"
+msgstr "d’’Aboville brojevni sustav"
+
+#: ../gramps/plugins/textreport/descendreport.py:583
+#: ../gramps/plugins/textreport/detdescendantreport.py:1062
+msgid "Henry numbering"
+msgstr "Henryev brojevni sustav"
+
+#: ../gramps/plugins/textreport/descendreport.py:584
+#: ../gramps/plugins/textreport/detdescendantreport.py:1063
+msgid "Modified Henry numbering"
+msgstr "Promijenjeno po Henryevom brojevnom sustav"
+
+#: ../gramps/plugins/textreport/descendreport.py:585
+msgid "de Villiers/Pama numbering"
+msgstr "de Villiers/Pama brojevni sustav"
+
+#: ../gramps/plugins/textreport/descendreport.py:586
+msgid "Meurgey de Tupigny numbering"
+msgstr "Meurgey de Tupigny brojevni sustav"
+
+#: ../gramps/plugins/textreport/descendreport.py:589
+#: ../gramps/plugins/textreport/detdescendantreport.py:1071
+msgid "The numbering system to be used"
+msgstr "Brojevni sustav koji će se koristiti"
+
+#: ../gramps/plugins/textreport/descendreport.py:598
+#: ../gramps/plugins/textreport/detancestralreport.py:929
+#: ../gramps/plugins/textreport/detdescendantreport.py:1137
+msgid "Show gender symbol in front of name"
+msgstr "Prikaži simbol spola ispred imena"
+
+#: ../gramps/plugins/textreport/descendreport.py:600
+msgid "Whether to show gender symbol in front of name in the report."
+msgstr "Da li prikazati simbol spola ispred imena u izvještaju."
+
+#: ../gramps/plugins/textreport/descendreport.py:604
+msgid "Show marriage info"
+msgstr "Prikaži podatke o braku"
+
+#: ../gramps/plugins/textreport/descendreport.py:605
+msgid "Whether to show marriage information in the report."
+msgstr "Da li prikazati podatake o braku u izvještaju."
+
+#: ../gramps/plugins/textreport/descendreport.py:608
+msgid "Show divorce info"
+msgstr "Prikaži podatke razvoda braka"
+
+#: ../gramps/plugins/textreport/descendreport.py:609
+msgid "Whether to show divorce information in the report."
+msgstr "Da li prikazati podatke o razvodu braka u izvještaju."
+
+#: ../gramps/plugins/textreport/descendreport.py:612
+msgid "Show birth and death info"
+msgstr "Prikaži podatke rođenja i smrti"
+
+#: ../gramps/plugins/textreport/descendreport.py:614
+msgid "Whether to show birth and death information in the report."
+msgstr "Da li prikazati podatke rođenja i smrti u izvještaju."
+
+#: ../gramps/plugins/textreport/descendreport.py:618
+msgid "Show duplicate trees"
+msgstr "Prikaži dupla obiteljska stabla"
+
+#: ../gramps/plugins/textreport/descendreport.py:619
+msgid "Whether to show duplicate Family Trees in the report."
+msgstr "Da li prikazati duple rodoslove u izvještaju."
+
+#: ../gramps/plugins/textreport/descendreport.py:661
+#, python-format
+msgid "The style used for the level %d display."
+msgstr "Stil korišten za prikaz %d. razine."
+
+#: ../gramps/plugins/textreport/descendreport.py:670
+#, python-format
+msgid "The style used for the spouse level %d display."
+msgstr "Stil korišten za prikaz %d. razine supružnika."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:231
+#, python-format
+msgid "Ancestral Report for %s"
+msgstr "Izvještaj o precima za %s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:301
+#: ../gramps/plugins/textreport/detdescendantreport.py:937
+#: ../gramps/plugins/textreport/detdescendantreport.py:959
+#: ../gramps/plugins/textreport/detdescendantreport.py:971
+#: ../gramps/plugins/textreport/detdescendantreport.py:997
+#, python-format
+msgid "More about %(person_name)s:"
+msgstr "Više o osobi %(person_name)s:"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:341
+#, python-format
+msgid "%(name)s is the same person as [%(id_str)s]."
+msgstr "%(name)s je ista osoba kao [%(id_str)s]."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:386
+#: ../gramps/plugins/textreport/detdescendantreport.py:920
+#, python-format
+msgid "Notes for %s"
+msgstr "Zabilješke za %s"
+
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/plugins/textreport/detancestralreport.py:404
+#: ../gramps/plugins/textreport/detancestralreport.py:458
+#: ../gramps/plugins/textreport/detancestralreport.py:530
+#: ../gramps/plugins/textreport/detdescendantreport.py:555
+#: ../gramps/plugins/textreport/detdescendantreport.py:854
+#: ../gramps/plugins/textreport/detdescendantreport.py:945
+#: ../gramps/plugins/textreport/detdescendantreport.py:1006
+#, python-format
+msgid "%(type)s: %(value)s%(endnotes)s"
+msgstr "%(type)s: %(value)s%(endnotes)s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:436
+#: ../gramps/plugins/textreport/detdescendantreport.py:984
+msgid "Address: "
+msgstr "Adresa: "
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/plugins/textreport/detancestralreport.py:445
+#: ../gramps/plugins/textreport/detdescendantreport.py:987
+#, python-format
+msgid "%s, "
+msgstr "%s, "
+
+#: ../gramps/plugins/textreport/detancestralreport.py:507
+#, python-format
+msgid "%(event_role)s at %(event_name)s of %(primary_person)s: %(event_text)s"
+msgstr ""
+"%(event_role)s pri %(event_name)s od %(primary_person)s: %(event_text)s"
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/plugins/textreport/detancestralreport.py:527
+#: ../gramps/plugins/textreport/detdescendantreport.py:443
+#: ../gramps/plugins/textreport/detdescendantreport.py:552
+#: ../gramps/plugins/textreport/familygroup.py:145
+msgid "; "
+msgstr "; "
+
+#: ../gramps/plugins/textreport/detancestralreport.py:637
+#: ../gramps/plugins/textreport/detdescendantreport.py:714
+#, python-format
+msgid "Children of %(mother_name)s and %(father_name)s"
+msgstr "Djeca od %(mother_name)s i %(father_name)s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:724
+#: ../gramps/plugins/textreport/detdescendantreport.py:827
+#: ../gramps/plugins/textreport/detdescendantreport.py:846
+#, python-format
+msgid "More about %(mother_name)s and %(father_name)s:"
+msgstr "Više o %(mother_name)s i %(father_name)s:"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:782
+#: ../gramps/plugins/textreport/detdescendantreport.py:653
+#, python-format
+msgid "Spouse: %s"
+msgstr "Supružnik: %s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:784
+#: ../gramps/plugins/textreport/detdescendantreport.py:655
+#, python-format
+msgid "Relationship with: %s"
+msgstr "Veza sa: %s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:868
+msgid "Sosa-Stradonitz number"
+msgstr "Sosa-Stradonitz broj"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:869
+msgid "The Sosa-Stradonitz number of the central person."
+msgstr "Sosa-Stradonitz broj centralne osobe."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:882
+#: ../gramps/plugins/textreport/detdescendantreport.py:1094
+#: ../gramps/plugins/textreport/indivcomplete.py:1114
+msgid "Page break before end notes"
+msgstr "Prekid stranice prije završnih zabilješki"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:883
+#: ../gramps/plugins/textreport/detdescendantreport.py:1095
+#: ../gramps/plugins/textreport/indivcomplete.py:1115
+msgid "Whether to start a new page before the end notes."
+msgstr "Da li započeti s novom stranicom za završne zabilješke."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:905
+#: ../gramps/plugins/textreport/detdescendantreport.py:1117
+msgid "Use complete sentences"
+msgstr "Koristi potpune rečenice"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:906
+#: ../gramps/plugins/textreport/detdescendantreport.py:1118
+msgid "Whether to use complete sentences or succinct language."
+msgstr "Da li koristiti potpune rečenice ili sažeti oblik."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:909
+#: ../gramps/plugins/textreport/detdescendantreport.py:1121
+msgid "Use full dates instead of only the year"
+msgstr "Koristi potpune datume, umjesto samo godine"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:910
+#: ../gramps/plugins/textreport/detdescendantreport.py:1122
+msgid "Whether to use full dates instead of just year."
+msgstr "Da li koristiti potpune datume, umjesto samo godine."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:913
+#: ../gramps/plugins/textreport/detdescendantreport.py:1125
+msgid "Compute death age"
+msgstr "Izračunaj starost pri smrti"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:914
+#: ../gramps/plugins/textreport/detdescendantreport.py:1126
+msgid "Whether to compute a person's age at death."
+msgstr "Da li izračunati starost osobe pri smrti."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:917
+msgid "Omit duplicate ancestors"
+msgstr "Izostavi duple pretke"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:918
+msgid "Whether to omit duplicate ancestors."
+msgstr "Da li izostaviti duple pretke."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:921
+#: ../gramps/plugins/textreport/detdescendantreport.py:1129
+msgid "Use callname for common name"
+msgstr "Koristi upotrebno ime kao ime"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:922
+#: ../gramps/plugins/textreport/detdescendantreport.py:1130
+msgid "Whether to use the call name as the first name."
+msgstr "Da li koristiti upotrebno ime kao ime."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:930
+#: ../gramps/plugins/textreport/detdescendantreport.py:1138
+msgid "Whether to show gender symbol in front of name."
+msgstr "Da li prikazati simbol spola ispred imena."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:934
+#: ../gramps/plugins/textreport/detdescendantreport.py:1142
+msgid "Whether to list children."
+msgstr "Da li popisati djecu."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:937
+#: ../gramps/plugins/textreport/detdescendantreport.py:1145
+msgid "Include spouses of children"
+msgstr "Uključi supružnike djece"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:938
+#: ../gramps/plugins/textreport/detdescendantreport.py:1146
+msgid "Whether to list the spouses of the children."
+msgstr "Da li popisati supružnike djece."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:941
+#: ../gramps/plugins/textreport/detdescendantreport.py:1157
+msgid "Include events"
+msgstr "Uključi događaje"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:942
+#: ../gramps/plugins/textreport/detdescendantreport.py:1158
+msgid "Whether to include events."
+msgstr "Da li uključiti događaje."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:945
+msgid "Include other events"
+msgstr "Uključi ostale događaje"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:947
+msgid "Whether to include other events people participated in."
+msgstr "Da li uključiti ostale događaje, u kojima su osobe sudjelovale."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:951
+#: ../gramps/plugins/textreport/detdescendantreport.py:1161
+msgid "Include descendant reference in child list"
+msgstr "Uključi silazne reference u popis djece"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:952
+#: ../gramps/plugins/textreport/detdescendantreport.py:1162
+msgid "Whether to add descendant references in child list."
+msgstr "Da li dodati reference potomaka u popisu djece."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:955
+#: ../gramps/plugins/textreport/detdescendantreport.py:1165
+#: ../gramps/plugins/textreport/indivcomplete.py:1170
+msgid "Include Photo/Images from Gallery"
+msgstr "Uključi fotografije/slike iz galerije"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:956
+#: ../gramps/plugins/textreport/detdescendantreport.py:1166
+#: ../gramps/plugins/textreport/indivcomplete.py:1171
+msgid "Whether to include images."
+msgstr "Da li uključiti slike."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:959
+#: ../gramps/plugins/textreport/detdescendantreport.py:1169
+#: ../gramps/plugins/textreport/familygroup.py:787
+#: ../gramps/plugins/textreport/indivcomplete.py:1175
+msgid "Include (2)"
+msgstr "Uključi (2)"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:961
+#: ../gramps/plugins/textreport/detdescendantreport.py:1171
+msgid "Include notes"
+msgstr "Uključi zabilješke"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:962
+#: ../gramps/plugins/textreport/detdescendantreport.py:1172
+msgid "Whether to include notes."
+msgstr "Da li uključiti zabilješke."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:965
+#: ../gramps/plugins/textreport/detdescendantreport.py:1175
+msgid "Include sources"
+msgstr "Uključi izvore"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:966
+#: ../gramps/plugins/textreport/detdescendantreport.py:1176
+msgid "Whether to include source references."
+msgstr "Da li uključiti reference izvora."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:969
+#: ../gramps/plugins/textreport/detdescendantreport.py:1179
+#: ../gramps/plugins/textreport/indivcomplete.py:1159
+msgid "Include sources notes"
+msgstr "Uključi zabilješke izvora"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:972
+#: ../gramps/plugins/textreport/detdescendantreport.py:1182
+#: ../gramps/plugins/textreport/indivcomplete.py:1162
+msgid ""
+"Whether to include source notes in the Endnotes section. Only works if "
+"Include sources is selected."
+msgstr ""
+"Da li uključiti zabilješke izvora u odlomku završnih zabilješki. Radi samo "
+"ako su izvori uključeni."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:978
+#: ../gramps/plugins/textreport/detdescendantreport.py:1188
+msgid "Include attributes"
+msgstr "Uključi svojstva"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:979
+#: ../gramps/plugins/textreport/detdescendantreport.py:1189
+#: ../gramps/plugins/textreport/familygroup.py:779
+#: ../gramps/plugins/textreport/indivcomplete.py:1185
+msgid "Whether to include attributes."
+msgstr "Da li uključiti svojstva."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:982
+#: ../gramps/plugins/textreport/detdescendantreport.py:1192
+msgid "Include addresses"
+msgstr "Uključi adrese"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:983
+#: ../gramps/plugins/textreport/detdescendantreport.py:1193
+msgid "Whether to include addresses."
+msgstr "Da li uključiti adrese."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:986
+#: ../gramps/plugins/textreport/detdescendantreport.py:1196
+msgid "Include alternative names"
+msgstr "Uključi alternativna imena"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:987
+#: ../gramps/plugins/textreport/detdescendantreport.py:1197
+msgid "Whether to include other names."
+msgstr "Da li uključiti druga imena."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:993
+#: ../gramps/plugins/textreport/detdescendantreport.py:1224
+msgid "Replace missing places with ______"
+msgstr "Zamijeni imena nedostajućih mjesta sa ______"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:994
+#: ../gramps/plugins/textreport/detdescendantreport.py:1225
+msgid "Whether to replace missing Places with blanks."
+msgstr "Da li zamijeniti nedostajuća mjesta podvlakama."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:997
+#: ../gramps/plugins/textreport/detdescendantreport.py:1228
+msgid "Replace missing dates with ______"
+msgstr "Zamijeni nedostajuće datume sa ______"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:998
+#: ../gramps/plugins/textreport/detdescendantreport.py:1229
+msgid "Whether to replace missing Dates with blanks."
+msgstr "Da li zamijeniti nedostajuće datume podvlakama."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1031
+#: ../gramps/plugins/textreport/detdescendantreport.py:1262
+msgid "The style used for the children list title."
+msgstr "Stil korišten za naslov popisa djece."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1041
+#: ../gramps/plugins/textreport/detdescendantreport.py:1272
+#: ../gramps/plugins/textreport/familygroup.py:904
+msgid "The style used for the text related to the children."
+msgstr "Stil korišten za tekst, koji se odnosi na djecu."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1051
+#: ../gramps/plugins/textreport/detdescendantreport.py:1282
+msgid "The style used for the note header."
+msgstr "Stil korišten za zaglavlje zabilješke."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1065
+#: ../gramps/plugins/textreport/detdescendantreport.py:1296
+#: ../gramps/plugins/textreport/tableofcontents.py:125
+msgid "The style used for first level headings."
+msgstr "Stil korišten za naslove prve razine."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1075
+#: ../gramps/plugins/textreport/detdescendantreport.py:1306
+#: ../gramps/plugins/textreport/kinshipreport.py:434
+#: ../gramps/plugins/textreport/summary.py:426
+#: ../gramps/plugins/textreport/tableofcontents.py:131
+msgid "The style used for second level headings."
+msgstr "Stil korišten za naslove druge razine."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1085
+#: ../gramps/plugins/textreport/detdescendantreport.py:1316
+#: ../gramps/plugins/textreport/endoflinereport.py:343
+#: ../gramps/plugins/textreport/placereport.py:577
+msgid "The style used for details."
+msgstr "Stil korišten za detalje."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:365
+#, python-format
+msgid "Descendant Report for %(person_name)s"
+msgstr "Izvještaj o potomcima za %(person_name)s"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:671
+#, python-format
+msgid "Ref: %(number)s. %(name)s"
+msgstr "Ref: %(number)s. %(name)s"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:803
+#, python-format
+msgid "Notes for %(mother_name)s and %(father_name)s:"
+msgstr "Zabilješke za %(mother_name)s i %(father_name)s:"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1067
+msgid "Record (Modified Register) numbering"
+msgstr "Numeracija podataka (promijenjeni registar)"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1074
+msgid "Report structure"
+msgstr "Struktura izvještaja"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1077
+msgid "show people by generations"
+msgstr "prikaži osobe po generacijama"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1078
+msgid "show people by lineage"
+msgstr "prikaži osobe po lozama"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1081
+msgid "How people are organized in the report"
+msgstr "Kako su osobe organizirane u izvještaju"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1149
+#: ../gramps/plugins/textreport/kinshipreport.py:388
+msgid "Include spouses"
+msgstr "Uključi supružnike"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1150
+msgid "Whether to include detailed spouse information."
+msgstr "Da li uključiti detaljne podatke o supružnicima."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1153
+msgid "Include spouse reference"
+msgstr "Uključi reference supružnika"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1154
+msgid "Whether to include reference to spouse."
+msgstr "Da li uključiti podatke o supružnicima."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1201
+msgid "Include sign of succession ('+') in child-list"
+msgstr "Uključi znak za nasljednike („+”) u popisu djece"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1205
+msgid ""
+"Whether to include a sign ('+') before the descendant number in the child-"
+"list to indicate a child has succession."
+msgstr ""
+"Da li uključiti znak („+”) ispred broja potomka u popisu djece, kao oznaku "
+"da dijete ima nasljednike."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1212
+msgid "Include path to start-person"
+msgstr "Uključi liniju prema početnoj osobi"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1215
+msgid ""
+"Whether to include the path of descendancy from the start-person to each "
+"descendant."
+msgstr ""
+"Da li uključiti liniju potomstva, od početne osobe prema svakom potomku."
+
+#: ../gramps/plugins/textreport/endoflinereport.py:166
+#, python-format
+msgid "End of Line Report for %s"
+msgstr "Izvještaj o kraju grane za %s"
+
+#: ../gramps/plugins/textreport/endoflinereport.py:173
+#, python-format
+msgid "All the ancestors of %s who are missing a parent"
+msgstr "Svi preci od %s, kojima nedostaje roditelj"
+
+#: ../gramps/plugins/textreport/endoflinereport.py:316
+#: ../gramps/plugins/textreport/placereport.py:551
+#: ../gramps/plugins/textreport/recordsreport.py:341
+#: ../gramps/plugins/textreport/simplebooktitle.py:194
+#: ../gramps/plugins/textreport/tagreport.py:965
+msgid "The style used for the subtitle."
+msgstr "Stil korišten za podnaslov."
+
 #: ../gramps/plugins/textreport/familygroup.py:630
 #: ../gramps/plugins/textreport/familygroup.py:682
 #: ../gramps/plugins/textreport/textplugins.gpr.py:199
@@ -14282,6 +18137,69 @@ msgstr "Izvještaj o obiteljskoj grupi"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:225
 msgid "Complete Individual Report"
 msgstr "Cjeloviti izvještaj o osobi"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:134
+#, python-format
+msgid "Kinship Report for %s"
+msgstr "Izvještaj o srodstvu za %s"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:377
+msgid "The maximum number of descendant generations"
+msgstr "Maksimalni broj generacija potomaka"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:381
+msgid "The maximum number of ancestor generations"
+msgstr "Maksimalni broj generacija predaka"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:384
+msgid "Show Gramps ID"
+msgstr "Prikaži Gramps ID"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:385
+msgid "Whether to show Gramps ID"
+msgstr "Da li prikazati Gramps ID"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:389
+msgid "Whether to include spouses"
+msgstr "Da li uključiti supružnike"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:392
+msgid "Include cousins"
+msgstr "Uključi rođake"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:393
+msgid "Whether to include cousins"
+msgstr "Da li uključiti rođake"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:396
+msgid "Include aunts/uncles/nephews/nieces"
+msgstr "Uključi tete/stričeve/nećake/nećakinje"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:397
+msgid "Whether to include aunts/uncles/nephews/nieces"
+msgstr "Da li uključiti tete/stričeve/nećake/nećakinje"
+
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:111
+#, python-format
+msgid "Number of Ancestors for %s"
+msgstr "Broj predaka za %s"
+
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:133
+#, python-brace-format
+msgid "Generation {number} has {count} individual. {percent}"
+msgid_plural "Generation {number} has {count} individuals. {percent}"
+msgstr[0] "{number}. generacija sadrži {count} osobu. {percent}"
+msgstr[1] "{number}. generacija sadrži {count} osobe. {percent}"
+msgstr[2] "{number}. generacija sadrži {count} osoba. {percent}"
+
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:176
+#, python-format
+msgid ""
+"Total ancestors in generations %(second_generation)d to %(last_generation)d "
+"is %(count)d. %(percent)s"
+msgstr ""
+"Ukupni broj predaka od %(second_generation)d. do %(last_generation)d. "
+"generacije je %(count)d. %(percent)s"
 
 #: ../gramps/plugins/textreport/placereport.py:135
 #: ../gramps/plugins/textreport/placereport.py:150

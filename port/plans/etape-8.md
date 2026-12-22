@@ -1,6 +1,40 @@
 # Stage 8: reports and charts
 
-Status: approved by the user on 2026-12-22, with the proposed answers to the eleven questions below (recorded in `port/notes.md`, M8). Batch 1 done (the report framework; `GVDoc` moved to batch 7 with the graphs, as charts are Saga's own). Batch 2 done (`saga-chart`, with `krilla` and `rustybuzz` approved). Batch 3 done (the ancestor tree, `libsubstkeyword`, `-a report` in PDF and SVG). Batch 4 done (tiling with overlap, assembly marks and plan, used by the ancestor tree where Gramps prints several pages). Batch 5 done (the descendant trees, the hourglass graph with `GVDoc`, the Hebrew and Arabic fallback fonts). Batch 6 done (the fan chart, the Éventail theme, Inter as Poppins' fallback). Batch 7 done (the relationship graph and family lines, Saga's layered graph layout, photographs in nodes). Batch 8 done (the statistics charts, the timeline, the calendar and `libholiday`). Batch 9 done (the Médaillons, Arbre vivant and Registre themes, portraits, black and white). Batch 10 done (the plain-text and HTML documents ported 1:1 with oracles, the PDF text document as Saga's own typesetting, replaying recorded calls; the text formats reach the command line with the text reports, batch 11). Batch 11 next.
+Status: approved by the user on 2026-12-22, with the proposed answers to the eleven questions below (recorded in `port/notes.md`, M8). Batch 1 done (the report framework; `GVDoc` moved to batch 7 with the graphs, as charts are Saga's own). Batch 2 done (`saga-chart`, with `krilla` and `rustybuzz` approved). Batch 3 done (the ancestor tree, `libsubstkeyword`, `-a report` in PDF and SVG). Batch 4 done (tiling with overlap, assembly marks and plan, used by the ancestor tree where Gramps prints several pages). Batch 5 done (the descendant trees, the hourglass graph with `GVDoc`, the Hebrew and Arabic fallback fonts). Batch 6 done (the fan chart, the Éventail theme, Inter as Poppins' fallback). Batch 7 done (the relationship graph and family lines, Saga's layered graph layout, photographs in nodes). Batch 8 done (the statistics charts, the timeline, the calendar and `libholiday`). Batch 9 done (the Médaillons, Arbre vivant and Registre themes, portraits, black and white). Batch 10 done (the plain-text and HTML documents ported 1:1 with oracles, the PDF text document as Saga's own typesetting, replaying recorded calls; the text formats reach the command line with the text reports, batch 11). Batch 11 in part (see "Where stage 8 stands" below).
+
+## Where stage 8 stands
+
+Written for a session that picks the work up from `main`. Details and deviations are in `port/notes.md`, M8; the state of each unit is its ledger line.
+
+- **Batches 1 to 10 done.**
+- **Batch 11, done:**
+  - the text reports' frame, `saga_reports::textreport`: `write_document` builds the plain text, HTML or PDF document; each report has a `write_report(database, menu, name_formats, doc)`;
+  - their oracle: `port/tools/oracle/textreport_lib.py` and `compare_text_runs` in `crates/saga-reports/tests/common/mod.rs`, which compare the `TextDoc` calls and the plain text with Gramps', exactly;
+  - `-a report` for text reports in `txt`, `html` and `pdf`, with plain text's `linechars` option;
+  - the registrations of `textplugins.gpr.py` in `saga_reports::registry`;
+  - the shared libraries: `libnarrate.py`, `_bibliography.py`, `endnotes.py`, `plugins/cite/` (`cite.gpr.py`, `legacy.py`);
+  - the reports `numberofancestorsreport`, `descendreport`, `endoflinereport` and `kinshipreport`;
+  - the tests no longer read the user's preferences (the `test-home` feature of `saga-calc`).
+- **Batch 11, remaining:** `ancestorreport`, `detancestralreport` and `detdescendantreport`.
+  - They use the narrator (`libs::libnarrate`, whose `NarratorOptions::get_endnote_numbers` takes a closure around `report::endnotes::cite_source`) and the endnotes (`report::endnotes::write_endnotes`).
+  - Follow `textreport::descendreport` as the model, with one oracle fixture per report.
+  - Each report needs: its id in `PluginData::implemented` (`saga_reports::registry`); its options class in `options_class` and its report class in `cl_report` (`crates/saga-cli/src/plug.rs`); its fixture in the `oracle` recipe of the justfile; its ledger line.
+- **Batch 12:** not started.
+- **Then the report UI** in `saga-app`, coordinated with the stage 7 screens.
+
+### Open points
+
+- **PDF text documents** (`docgen::pdfdoc`):
+  - no italic: Saga embeds no italic face, so italic text is upright;
+  - no font face tag, no clickable links;
+  - no table of contents and no alphabetical index: `insert_toc` and `insert_index` write nothing;
+  - a right-to-left word followed by punctuation shows the punctuation on the wrong side.
+- **Missing glyphs:** the chart and PDF fonts have no CJK glyphs (Chinese, Japanese and Korean), so such names still show missing glyphs; adding a font needs the user's OK and a licence check.
+- **The `css` option:** Gramps' `parse_options` reads `css` before it applies the command line's options, so `css=` given on the command line links no style sheet; Saga keeps this.
+- **Not compared with Gramps:**
+  - the menus of the text reports' options classes;
+  - private citations, sources and notes, which the example tree lacks.
+- **`saga-app`'s tests run alone** (`cargo test -p saga-app`) still read the user's preferences until `saga-app` takes the `test-home` dev-dependency of `saga-calc`; a workspace `cargo test` is covered.
 
 Work plan of milestone M8 (`port/ledger.md`): Gramps' text reports, drawn reports and graphs. Text reports keep Gramps' content and get a modern layout. Charts are Saga's own (user's decision, 2026-12-22, to be recorded in `docs/cadrage.md`, "Les rapports", and `port/notes.md`, M8, "Charts are Saga's own"; until the main session commits it, this plan is the reference): Saga lays out and draws its trees and graphs itself, in the app's style (Poppins and Inter, fir green `#0f6a62`), with no Graphviz, no `.dot` and no `.dot` export. From Gramps comes only what a chart shows: which people, which links, which information in each box, and the options that choose them (`gramps/plugins/drawreport/`, `gramps/plugins/graph/`). The user chooses the shape of the branches and of the person boxes, and can print a large chart over many A4 or A3 sheets, with an overlap and assembly marks, to paste into one big tree.
 

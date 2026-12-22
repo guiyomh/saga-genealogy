@@ -166,8 +166,14 @@ oracle:
     python3 -I port/tools/oracle/calendar_fixture.py
     python3 -I port/tools/oracle/asciidoc_fixture.py
     python3 -I port/tools/oracle/htmldoc_fixture.py
+    python3 -I port/tools/oracle/numberofancestors_fixture.py
+    python3 -I port/tools/oracle/descendreport_fixture.py
+    python3 -I port/tools/oracle/endoflinereport_fixture.py
+    python3 -I port/tools/oracle/kinshipreport_fixture.py
+    python3 -I port/tools/oracle/libnarrate_fixture.py
     port/tools/oracle/.venv/bin/python -I port/tools/oracle/timeline_fixture.py
     python3 -I port/tools/oracle/check_fixture.py
+    python3 -I port/tools/oracle/endnotes_fixture.py
 
 # Make the oracle's Python environment, with PyICU built on Homebrew's ICU: Gramps sorts with ICU when it is installed, and the sorting fixtures are recorded so.
 oracle-venv:

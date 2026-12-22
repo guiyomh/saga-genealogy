@@ -1,0 +1,1378 @@
+{
+ "runs": [
+  {
+   "name": "default",
+   "changes": {
+    "pid": "I0044"
+   },
+   "calls": [
+    [
+     "start_paragraph",
+     "NOA-Title",
+     null
+    ],
+    [
+     "write_text",
+     "Number of Ancestors for Garner von Zieliński, Lewis Anderson Sr",
+     [
+      "Number of Ancestors for Garner von Zieliński, Lewis Anderson Sr",
+      1,
+      1
+     ],
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 1 has 1 individual. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 2 has 2 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 3 has 4 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Total ancestors in generations 2 to 3 is 6. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "txt": "    Number of Ancestors for Garner von Zieliński, Lewis Anderson Sr\n\nGeneration 1 has 1 individual. (100.00%)\n\nGeneration 2 has 2 individuals. (100.00%)\n\nGeneration 3 has 4 individuals. (100.00%)\n\nTotal ancestors in generations 2 to 3 is 6. (100.00%)\n\n",
+   "error": null
+  },
+  {
+   "name": "deep",
+   "changes": {
+    "pid": "I0001"
+   },
+   "calls": [
+    [
+     "start_paragraph",
+     "NOA-Title",
+     null
+    ],
+    [
+     "write_text",
+     "Number of Ancestors for Warner, Sarah Suzanne",
+     [
+      "Number of Ancestors for Warner, Sarah Suzanne",
+      1,
+      1
+     ],
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 1 has 1 individual. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 2 has 2 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 3 has 4 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 4 has 8 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 5 has 16 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 6 has 32 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 7 has 47 individuals. (73.44%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 8 has 48 individuals. (37.50%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 9 has 54 individuals. (21.09%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 10 has 48 individuals. (9.38%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 11 has 53 individuals. (5.18%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 12 has 38 individuals. (1.95%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 13 has 29 individuals. (0.81%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 14 has 23 individuals. (0.34%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 15 has 17 individuals. (0.12%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 16 has 15 individuals. (0.06%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 17 has 7 individuals. (0.01%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 18 has 3 individuals. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 19 has 1 individual. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 20 has 1 individual. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 21 has 1 individual. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 22 has 1 individual. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Total ancestors in generations 2 to 22 is 433. (0.01%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "txt": "             Number of Ancestors for Warner, Sarah Suzanne\n\nGeneration 1 has 1 individual. (100.00%)\n\nGeneration 2 has 2 individuals. (100.00%)\n\nGeneration 3 has 4 individuals. (100.00%)\n\nGeneration 4 has 8 individuals. (100.00%)\n\nGeneration 5 has 16 individuals. (100.00%)\n\nGeneration 6 has 32 individuals. (100.00%)\n\nGeneration 7 has 47 individuals. (73.44%)\n\nGeneration 8 has 48 individuals. (37.50%)\n\nGeneration 9 has 54 individuals. (21.09%)\n\nGeneration 10 has 48 individuals. (9.38%)\n\nGeneration 11 has 53 individuals. (5.18%)\n\nGeneration 12 has 38 individuals. (1.95%)\n\nGeneration 13 has 29 individuals. (0.81%)\n\nGeneration 14 has 23 individuals. (0.34%)\n\nGeneration 15 has 17 individuals. (0.12%)\n\nGeneration 16 has 15 individuals. (0.06%)\n\nGeneration 17 has 7 individuals. (0.01%)\n\nGeneration 18 has 3 individuals. (0.00%)\n\nGeneration 19 has 1 individual. (0.00%)\n\nGeneration 20 has 1 individual. (0.00%)\n\nGeneration 21 has 1 individual. (0.00%)\n\nGeneration 22 has 1 individual. (0.00%)\n\nTotal ancestors in generations 2 to 22 is 433. (0.01%)\n\n",
+   "error": null
+  },
+  {
+   "name": "no_parents",
+   "changes": {
+    "pid": "I0000"
+   },
+   "calls": [
+    [
+     "start_paragraph",
+     "NOA-Title",
+     null
+    ],
+    [
+     "write_text",
+     "Number of Ancestors for Person, The First",
+     [
+      "Number of Ancestors for Person, The First",
+      1,
+      1
+     ],
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 1 has 1 individual. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Total ancestors in generations 2 to 1 is 0. 0",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "txt": "               Number of Ancestors for Person, The First\n\nGeneration 1 has 1 individual. (100.00%)\n\nTotal ancestors in generations 2 to 1 is 0. 0\n\n",
+   "error": null
+  },
+  {
+   "name": "name_format",
+   "changes": {
+    "pid": "I0044",
+    "name_format": 2
+   },
+   "calls": [
+    [
+     "start_paragraph",
+     "NOA-Title",
+     null
+    ],
+    [
+     "write_text",
+     "Number of Ancestors for Lewis Anderson Garner von Zieliński Sr",
+     [
+      "Number of Ancestors for Lewis Anderson Garner von Zieliński Sr",
+      1,
+      1
+     ],
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 1 has 1 individual. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 2 has 2 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 3 has 4 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Total ancestors in generations 2 to 3 is 6. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "txt": "     Number of Ancestors for Lewis Anderson Garner von Zieliński Sr\n\nGeneration 1 has 1 individual. (100.00%)\n\nGeneration 2 has 2 individuals. (100.00%)\n\nGeneration 3 has 4 individuals. (100.00%)\n\nTotal ancestors in generations 2 to 3 is 6. (100.00%)\n\n",
+   "error": null
+  },
+  {
+   "name": "private_excluded",
+   "changes": {
+    "pid": "I0001",
+    "incl_private": false
+   },
+   "calls": [
+    [
+     "start_paragraph",
+     "NOA-Title",
+     null
+    ],
+    [
+     "write_text",
+     "Number of Ancestors for Warner, Sarah Suzanne",
+     [
+      "Number of Ancestors for Warner, Sarah Suzanne",
+      1,
+      1
+     ],
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 1 has 1 individual. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 2 has 2 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 3 has 4 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 4 has 8 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 5 has 16 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 6 has 32 individuals. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 7 has 46 individuals. (71.88%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 8 has 48 individuals. (37.50%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 9 has 54 individuals. (21.09%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 10 has 48 individuals. (9.38%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 11 has 53 individuals. (5.18%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 12 has 38 individuals. (1.95%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 13 has 29 individuals. (0.81%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 14 has 23 individuals. (0.34%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 15 has 17 individuals. (0.12%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 16 has 15 individuals. (0.06%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 17 has 7 individuals. (0.01%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 18 has 3 individuals. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 19 has 1 individual. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 20 has 1 individual. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 21 has 1 individual. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 22 has 1 individual. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Total ancestors in generations 2 to 22 is 432. (0.01%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "txt": "             Number of Ancestors for Warner, Sarah Suzanne\n\nGeneration 1 has 1 individual. (100.00%)\n\nGeneration 2 has 2 individuals. (100.00%)\n\nGeneration 3 has 4 individuals. (100.00%)\n\nGeneration 4 has 8 individuals. (100.00%)\n\nGeneration 5 has 16 individuals. (100.00%)\n\nGeneration 6 has 32 individuals. (100.00%)\n\nGeneration 7 has 46 individuals. (71.88%)\n\nGeneration 8 has 48 individuals. (37.50%)\n\nGeneration 9 has 54 individuals. (21.09%)\n\nGeneration 10 has 48 individuals. (9.38%)\n\nGeneration 11 has 53 individuals. (5.18%)\n\nGeneration 12 has 38 individuals. (1.95%)\n\nGeneration 13 has 29 individuals. (0.81%)\n\nGeneration 14 has 23 individuals. (0.34%)\n\nGeneration 15 has 17 individuals. (0.12%)\n\nGeneration 16 has 15 individuals. (0.06%)\n\nGeneration 17 has 7 individuals. (0.01%)\n\nGeneration 18 has 3 individuals. (0.00%)\n\nGeneration 19 has 1 individual. (0.00%)\n\nGeneration 20 has 1 individual. (0.00%)\n\nGeneration 21 has 1 individual. (0.00%)\n\nGeneration 22 has 1 individual. (0.00%)\n\nTotal ancestors in generations 2 to 22 is 432. (0.01%)\n\n",
+   "error": null
+  },
+  {
+   "name": "french",
+   "changes": {
+    "pid": "I0001",
+    "trans": "fr"
+   },
+   "calls": [
+    [
+     "start_paragraph",
+     "NOA-Title",
+     null
+    ],
+    [
+     "write_text",
+     "Nombre d'ascendants pour Warner, Sarah Suzanne",
+     [
+      "Nombre d'ascendants pour Warner, Sarah Suzanne",
+      1,
+      1
+     ],
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 1 contient 1 individu. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 2 contient 2 individus. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 3 contient 4 individus. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 4 contient 8 individus. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 5 contient 16 individus. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 6 contient 32 individus. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 7 contient 47 individus. (73.44%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 8 contient 48 individus. (37.50%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 9 contient 54 individus. (21.09%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 10 contient 48 individus. (9.38%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 11 contient 53 individus. (5.18%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 12 contient 38 individus. (1.95%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 13 contient 29 individus. (0.81%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 14 contient 23 individus. (0.34%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 15 contient 17 individus. (0.12%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 16 contient 15 individus. (0.06%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 17 contient 7 individus. (0.01%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 18 contient 3 individus. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 19 contient 1 individu. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 20 contient 1 individu. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 21 contient 1 individu. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "La génération 22 contient 1 individu. (0.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Total d'ascendants de la génération 2 à 22 est 433. (0.01%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "txt": "             Nombre d'ascendants pour Warner, Sarah Suzanne\n\nLa génération 1 contient 1 individu. (100.00%)\n\nLa génération 2 contient 2 individus. (100.00%)\n\nLa génération 3 contient 4 individus. (100.00%)\n\nLa génération 4 contient 8 individus. (100.00%)\n\nLa génération 5 contient 16 individus. (100.00%)\n\nLa génération 6 contient 32 individus. (100.00%)\n\nLa génération 7 contient 47 individus. (73.44%)\n\nLa génération 8 contient 48 individus. (37.50%)\n\nLa génération 9 contient 54 individus. (21.09%)\n\nLa génération 10 contient 48 individus. (9.38%)\n\nLa génération 11 contient 53 individus. (5.18%)\n\nLa génération 12 contient 38 individus. (1.95%)\n\nLa génération 13 contient 29 individus. (0.81%)\n\nLa génération 14 contient 23 individus. (0.34%)\n\nLa génération 15 contient 17 individus. (0.12%)\n\nLa génération 16 contient 15 individus. (0.06%)\n\nLa génération 17 contient 7 individus. (0.01%)\n\nLa génération 18 contient 3 individus. (0.00%)\n\nLa génération 19 contient 1 individu. (0.00%)\n\nLa génération 20 contient 1 individu. (0.00%)\n\nLa génération 21 contient 1 individu. (0.00%)\n\nLa génération 22 contient 1 individu. (0.00%)\n\nTotal d'ascendants de la génération 2 à 22 est 433. (0.01%)\n\n",
+   "error": null
+  },
+  {
+   "name": "german",
+   "changes": {
+    "pid": "I0044",
+    "trans": "de"
+   },
+   "calls": [
+    [
+     "start_paragraph",
+     "NOA-Title",
+     null
+    ],
+    [
+     "write_text",
+     "Anzahl der Vorfahren für Garner von Zieliński, Lewis Anderson Sr",
+     [
+      "Anzahl der Vorfahren für Garner von Zieliński, Lewis Anderson Sr",
+      1,
+      1
+     ],
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 1 enthält 1 Person. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 2 enthält 2 Personen. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Generation 3 enthält 4 Personen. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ],
+    [
+     "start_paragraph",
+     "NOA-Normal",
+     null
+    ],
+    [
+     "write_text",
+     "Die Gesamtzahl der Vorfahren in den Generationen 2 bis 3 beträgt 6. (100.00%)",
+     null,
+     false
+    ],
+    [
+     "end_paragraph"
+    ]
+   ],
+   "txt": "    Anzahl der Vorfahren für Garner von Zieliński, Lewis Anderson Sr\n\nGeneration 1 enthält 1 Person. (100.00%)\n\nGeneration 2 enthält 2 Personen. (100.00%)\n\nGeneration 3 enthält 4 Personen. (100.00%)\n\nDie Gesamtzahl der Vorfahren in den Generationen 2 bis 3 beträgt 6. \n(100.00%)\n\n",
+   "error": null
+  },
+  {
+   "name": "missing_person",
+   "changes": {
+    "pid": "I9999"
+   },
+   "calls": [],
+   "txt": "",
+   "error": [
+    "Person I9999 is not in the Database",
+    ""
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 """Shared logic of po-extract.py and po-check.py.
 
-Saga copies from `upstream/po/<lang>.po` only the entries the ported code needs, unchanged, into `crates/saga-i18n/po/<lang>.po`. An entry is needed when it is the header (it carries `Plural-Forms`), or when its `#:` references, in the language file or in `upstream/po/gramps.pot`, point to one of the `SOURCES`: `gramps/gen/datehandler/` and `gramps/gen/lib/` (the dates, and the model objects, which translate their type names and JSON schema titles) since M2; the database, the utilities, the file formats and the command line since M3 and M4; the preferences (`gramps/gen/config.py`) and the relationship calculators (`gramps/gen/relationship.py`, `gramps/plugins/rel/`) the filters (`gramps/gen/filters/`) and the proxies (`gramps/gen/proxy/`) since M6; the report framework (`gramps/gen/plug/_options.py`, `gramps/gen/plug/menu/`, `gramps/gen/plug/docgen/`, `gramps/gen/plug/report/`) since M8, then each report as it is ported, with the box text and the report registries (`libsubstkeyword.py`, `libtreebase.py`, `drawplugins.gpr.py`, `graphplugins.gpr.py`, `textplugins.gpr.py`). The date code looks up no other msgid: its only translation call whose argument is not a literal, `trans_text(fmt)` in `gramps/gen/datehandler/_dateutils.py`, translates the `formats` names of `gramps/gen/datehandler/_datedisplay.py`, which are marked there and so referenced.
+Saga copies from `upstream/po/<lang>.po` only the entries the ported code needs, unchanged, into `crates/saga-i18n/po/<lang>.po`. An entry is needed when it is the header (it carries `Plural-Forms`), or when its `#:` references, in the language file or in `upstream/po/gramps.pot`, point to one of the `SOURCES`: `gramps/gen/datehandler/` and `gramps/gen/lib/` (the dates, and the model objects, which translate their type names and JSON schema titles) since M2; the database, the utilities, the file formats and the command line since M3 and M4; the preferences (`gramps/gen/config.py`) and the relationship calculators (`gramps/gen/relationship.py`, `gramps/plugins/rel/`) the filters (`gramps/gen/filters/`) and the proxies (`gramps/gen/proxy/`) since M6; the report framework (`gramps/gen/plug/_options.py`, `gramps/gen/plug/menu/`, `gramps/gen/plug/docgen/`, `gramps/gen/plug/report/`) since M8, then each report as it is ported, with the box text and the report registries (`libsubstkeyword.py`, `libtreebase.py`, `drawplugins.gpr.py`, `graphplugins.gpr.py`, `textplugins.gpr.py`), the narrator of the detailed reports (`libnarrate.py`) and the citation formatters (`gramps/plugins/cite/`). The date code looks up no other msgid: its only translation call whose argument is not a literal, `trans_text(fmt)` in `gramps/gen/datehandler/_dateutils.py`, translates the `formats` names of `gramps/gen/datehandler/_datedisplay.py`, which are marked there and so referenced.
 
 The languages are the `.po` files whose name a `gramps/gen/datehandler/_date_<lang>.py` module registers with `register_datehandler`: the 29 date languages, plus the regional files that Gramps picks for the same date handler (`de_AT`, `nn`, `pt_BR`, `pt_PT`, `sr_Latn`, `zh_HK`; there is no `pt.po`).
 """
@@ -78,6 +78,15 @@ SOURCES = (
     "gramps/plugins/docgen/htmldoc.py",
     "gramps/gen/plug/docbackend/docbackend.py",
     "gramps/plugins/lib/libhtmlbackend.py",
+    "gramps/plugins/textreport/ancestorreport.py",
+    "gramps/plugins/textreport/descendreport.py",
+    "gramps/plugins/textreport/detancestralreport.py",
+    "gramps/plugins/textreport/detdescendantreport.py",
+    "gramps/plugins/textreport/endoflinereport.py",
+    "gramps/plugins/textreport/numberofancestorsreport.py",
+    "gramps/plugins/textreport/kinshipreport.py",
+    "gramps/plugins/lib/libnarrate.py",
+    "gramps/plugins/cite/",
 )
 
 Key = tuple[str | None, str]

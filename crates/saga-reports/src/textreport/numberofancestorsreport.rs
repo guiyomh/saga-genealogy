@@ -1,0 +1,172 @@
+//! Port of gramps/plugins/textreport/numberofancestorsreport.py: the number of ancestors of a person in each generation, and the share of the theoretical number they make.
+
+use std::collections::HashMap;
+
+use indexmap::IndexMap;
+use saga_calc::dbread::ReadDb;
+use saga_calc::display_name::NameFormat;
+
+use super::{format_3_2f, preferences_name_format, value_of};
+use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
+use crate::docgen::{FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet};
+use crate::drawreport::ancestortree::report_error;
+use crate::menu::{Menu, MenuOption};
+use crate::report::ReportError;
+use crate::report::options::OptionsClass;
+use crate::report::reportbase::{ReportBase, report_locale};
+use crate::report::stdoptions;
+use crate::report::utils::pt2cm;
+use crate::tr;
+
+/// `NumberOfAncestorsReport(database, options, user)` then `write_report`, into `doc`. `name_formats` are the tree's name formats.
+pub fn write_report(
+    database: &dyn ReadDb,
+    menu: &Menu,
+    name_formats: &[NameFormat],
+    doc: &mut dyn TextDoc,
+) -> Result<(), ReportError> {
+    let trans = value_of(menu, "trans").py_str();
+    let name_format = preferences_name_format();
+    let llocale = report_locale(&trans, name_formats, name_format).locale;
+    // `run_private_data_option`; this report has no living people option.
+    stdoptions::with_report_database(database, menu, Some(&llocale), &mut |db| {
+        let pid = value_of(menu, "pid").py_str();
+        let person = db
+            .get_person_from_gramps_id(&pid)
+            .map_err(report_error)?
+            .ok_or_else(|| {
+                ReportError::new(
+                    &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+                    "",
+                )
+            })?;
+        let mut base = ReportBase {
+            database: db,
+            standalone: false,
+            locale: Some(report_locale(&trans, name_formats, name_format)),
+        };
+        stdoptions::run_name_format_option(&mut base, menu);
+        let locale = base.locale.as_ref().expect("set above");
+
+        // `thisgen` and `all_people` are Python dicts: insertion order, which only the sums read.
+        let mut thisgen: IndexMap<String, i64> = IndexMap::new();
+        let mut all_people: HashMap<String, i64> = HashMap::new();
+        let mut total_theoretical = 0.0_f64;
+        thisgen.insert(person.handle.clone().unwrap_or_default(), 1);
+
+        doc.start_paragraph("NOA-Title", None);
+        let name = locale.name_display.display(&person).map_err(report_error)?;
+        // feature request 2356: avoid genitive form
+        let title = locale
+            .tr("Number of Ancestors for %s")
+            .replacen("%s", &name, 1);
+        let mark = IndexMark::new(&title, INDEX_TYPE_TOC, 1);
+        doc.write_text(&title, Some(&mark), false);
+        doc.end_paragraph();
+
+        let mut thisgensize = 1;
+        let mut gen_number = 0;
+        while thisgensize > 0 {
+            thisgensize = 0;
+            if !thisgen.is_empty() {
+                thisgensize = thisgen.len();
+                gen_number += 1;
+                let theoretical = 2f64.powi(gen_number - 1);
+                total_theoretical += theoretical;
+                let sum: i64 = thisgen.values().sum();
+                let percent = format!("({}%)", format_3_2f(sum as f64 / theoretical * 100.0));
+                let text = locale
+                    .translation
+                    .ngettext(
+                        "Generation {number} has {count} individual. {percent}",
+                        "Generation {number} has {count} individuals. {percent}",
+                        thisgensize as i64,
+                    )
+                    .replace("{number}", &gen_number.to_string())
+                    .replace("{count}", &thisgensize.to_string())
+                    .replace("{percent}", &percent);
+                doc.start_paragraph("NOA-Normal", None);
+                doc.write_text(&text, None, false);
+                doc.end_paragraph();
+            }
+
+            let temp = std::mem::take(&mut thisgen);
+            for (person_handle, person_data) in temp {
+                let person = db
+                    .get_person_from_handle(&person_handle)
+                    .map_err(report_error)?;
+                if let Some(family_handle) = person.get_main_parents_family_handle() {
+                    let family = db
+                        .get_family_from_handle(family_handle)
+                        .map_err(report_error)?;
+                    for parent in [&family.father_handle, &family.mother_handle]
+                        .into_iter()
+                        .flatten()
+                    {
+                        *thisgen.entry(parent.clone()).or_insert(0) += person_data;
+                        *all_people.entry(parent.clone()).or_insert(0) += person_data;
+                    }
+                }
+            }
+        }
+
+        let percent = if total_theoretical != 1.0 {
+            let sum: i64 = all_people.values().sum();
+            format!(
+                "({}%)",
+                format_3_2f(sum as f64 / (total_theoretical - 1.0) * 100.0)
+            )
+        } else {
+            "0".to_owned()
+        };
+        let text = locale
+            .tr("Total ancestors in generations %(second_generation)d to %(last_generation)d is %(count)d. %(percent)s")
+            .replace("%(second_generation)d", "2")
+            .replace("%(last_generation)d", &gen_number.to_string())
+            .replace("%(count)d", &all_people.len().to_string())
+            .replace("%(percent)s", &percent);
+        doc.start_paragraph("NOA-Normal", None);
+        doc.write_text(&text, None, false);
+        doc.end_paragraph();
+        Ok(())
+    })
+}
+
+/// `NumberOfAncestorsOptions`.
+#[derive(Debug, Clone, Default)]
+pub struct NumberOfAncestorsOptions;
+
+impl OptionsClass for NumberOfAncestorsOptions {
+    fn add_menu_options(&self, menu: &mut Menu) {
+        let category_name = tr("Report Options");
+        let mut pid = MenuOption::person(&tr("Center Person"));
+        pid.set_help(&tr("The center person for the report"));
+        menu.add_option(&category_name, "pid", pid);
+        stdoptions::add_name_format_option(menu, &category_name);
+        stdoptions::add_private_data_option(menu, &category_name, true);
+        stdoptions::add_localization_option(menu, &category_name);
+    }
+
+    /// Make the default output style for the Number of Ancestors Report.
+    fn make_default_style(&self, default_style: &mut StyleSheet) {
+        let mut font = FontStyle::new();
+        font.set_size(16.0);
+        font.set_type_face(FONT_SANS_SERIF);
+        font.set_bold(1);
+        let mut para = ParagraphStyle::new();
+        para.set_header_level(1);
+        para.set_bottom_border(1);
+        para.set_bottom_margin(pt2cm(8.0));
+        para.set_font(&font);
+        para.set_alignment(PARA_ALIGN_CENTER);
+        para.set_description(&tr("The style used for the title."));
+        default_style.add_paragraph_style("NOA-Title", &para);
+
+        let mut font = FontStyle::new();
+        font.set_size(12.0);
+        let mut para = ParagraphStyle::new();
+        para.set_font(&font);
+        para.set_description(&tr("The basic style used for the text display."));
+        default_style.add_paragraph_style("NOA-Normal", &para);
+    }
+}

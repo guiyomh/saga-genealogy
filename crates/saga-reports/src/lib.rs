@@ -4,6 +4,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod cite;
 pub mod docgen;
 pub mod drawreport;
 pub mod graph;
@@ -12,6 +13,7 @@ pub mod menu;
 pub mod options;
 pub mod registry;
 pub mod report;
+pub mod textreport;
 
 /// `_ = glocale.translation.gettext`.
 pub(crate) fn tr(msgid: &str) -> String {

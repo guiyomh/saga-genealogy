@@ -11093,6 +11093,13 @@ msgstr "Rammer"
 msgid "Merge Citations"
 msgstr "Flett saman referansar"
 
+#: ../gramps/gui/merge/mergeperson.py:256
+#: ../gramps/gui/widgets/fanchart.py:2090
+#: ../gramps/plugins/textreport/kinshipreport.py:142
+#: ../gramps/plugins/view/pedigreeview.py:1889
+msgid "Spouses"
+msgstr "Ektefeller"
+
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "Åtvaring"
@@ -11156,10 +11163,29 @@ msgstr ""
 msgid "Active person has not been set"
 msgstr "Aktiv person er ikkje vald"
 
+#: ../gramps/gui/plug/report/_styleeditor.py:190
+#: ../gramps/gui/plug/report/_styleeditor.py:205
+#: ../gramps/plugins/textreport/detancestralreport.py:991
+#: ../gramps/plugins/textreport/detdescendantreport.py:1222
+msgid "Missing information"
+msgstr "Manglar informasjon"
+
 #: ../gramps/gui/plug/tool.py:158 ../gramps/plugins/tool/relcalc.py:162
 msgid "You must select an active person for this tool to work properly."
 msgstr ""
 "Du må velja ein aktiv person for at dette verktøyet skal fungera skikkeleg."
+
+#: ../gramps/plugins/cite/cite.gpr.py:34
+#, fuzzy
+#| msgid "Legal"
+msgid "Legacy"
+msgstr "Lovleg"
+
+#: ../gramps/plugins/cite/cite.gpr.py:35
+#, fuzzy
+#| msgid "Publication Information"
+msgid "Legacy citation formatter"
+msgstr "Informasjon om publikasjon"
 
 #: ../gramps/plugins/db/bsddb/bsddb.gpr.py:26
 msgid "BSDDB"
@@ -12820,6 +12846,12 @@ msgstr "Sorteringsmetode som skal brukast"
 msgid "The style used for the section headers."
 msgstr "Stilen som blir brukt i kapitteloverskriftene."
 
+#: ../gramps/plugins/export/exportcsv.py:148
+#: ../gramps/plugins/textreport/detancestralreport.py:933
+#: ../gramps/plugins/textreport/detdescendantreport.py:1141
+msgid "Include children"
+msgstr "Ta med barn"
+
 #: ../gramps/plugins/export/exportcsv.py:149
 #: ../gramps/plugins/graph/gvfamilylines.py:285
 msgid "Include places"
@@ -12903,6 +12935,15 @@ msgstr ""
 #: ../gramps/plugins/textreport/textplugins.gpr.py:436
 msgid "Shows some interesting records about people and families"
 msgstr "Viser nokre interessante postar om personar og familiar"
+
+#: ../gramps/plugins/gramplet/pedigreegramplet.py:280
+#: ../gramps/plugins/textreport/ancestorreport.py:231
+#: ../gramps/plugins/textreport/detancestralreport.py:243
+#: ../gramps/plugins/textreport/detdescendantreport.py:377
+#: ../gramps/plugins/textreport/endoflinereport.py:192
+#, python-format
+msgid "Generation %d"
+msgstr "Generasjon %d"
 
 #: ../gramps/plugins/gramplet/statsgramplet.py:144
 #: ../gramps/plugins/graph/gvfamilylines.py:335
@@ -14433,6 +14474,3252 @@ msgstr ""
 msgid "Your GEDCOM file is empty."
 msgstr "GEDCOM-fila di er tom."
 
+#: ../gramps/plugins/lib/libnarrate.py:110
+#, python-format
+msgid "%(unknown_gender_name)s was born on %(birth_date)s in %(birth_place)s."
+msgstr ""
+"%(unknown_gender_name)s vart fødd den %(birth_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:112
+#, python-format
+msgid "%(male_name)s was born on %(birth_date)s in %(birth_place)s."
+msgstr "%(male_name)s blei fødd %(birth_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:114
+#, python-format
+msgid "%(female_name)s was born on %(birth_date)s in %(birth_place)s."
+msgstr "%(female_name)s blei fødd %(birth_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:118
+#, python-format
+msgid "This person was born on %(birth_date)s in %(birth_place)s."
+msgstr "Denne personen vart fødd den %(birth_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:119
+#, python-format
+msgid "He was born on %(birth_date)s in %(birth_place)s."
+msgstr "Han vart fødd den %(birth_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:120
+#, python-format
+msgid "She was born on %(birth_date)s in %(birth_place)s."
+msgstr "Ho vart fødd den %(birth_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:122
+#, python-format
+msgid "Born %(birth_date)s in %(birth_place)s."
+msgstr "Fødd %(birth_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:128
+#, python-format
+msgid "%(unknown_gender_name)s was born %(modified_date)s in %(birth_place)s."
+msgstr ""
+"%(unknown_gender_name)s vart fødd den %(modified_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:130
+#, python-format
+msgid "%(male_name)s was born %(modified_date)s in %(birth_place)s."
+msgstr "%(male_name)s vart fødd %(modified_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:132
+#, python-format
+msgid "%(female_name)s was born %(modified_date)s in %(birth_place)s."
+msgstr "%(female_name)s vart fødd %(modified_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:136
+#, python-format
+msgid "This person was born %(modified_date)s in %(birth_place)s."
+msgstr "Denne personen vart fødd den %(modified_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:137
+#, python-format
+msgid "He was born %(modified_date)s in %(birth_place)s."
+msgstr "Han vart fødd den %(modified_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:138
+#, python-format
+msgid "She was born %(modified_date)s in %(birth_place)s."
+msgstr "Ho vart fødd den %(modified_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:140
+#, python-format
+msgid "Born %(modified_date)s in %(birth_place)s."
+msgstr "Fødd %(modified_date)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:145
+#, python-format
+msgid "%(unknown_gender_name)s was born on %(birth_date)s."
+msgstr "%(unknown_gender_name)s vart fødd %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:146
+#, python-format
+msgid "%(male_name)s was born on %(birth_date)s."
+msgstr "%(male_name)s vart fødd %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:147
+#, python-format
+msgid "%(female_name)s was born on %(birth_date)s."
+msgstr "%(female_name)s vart fødd %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:150
+#, python-format
+msgid "This person was born on %(birth_date)s."
+msgstr "Denne personen vart fødd %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:151
+#, python-format
+msgid "He was born on %(birth_date)s."
+msgstr "Han vart fødd %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:152
+#, python-format
+msgid "She was born on %(birth_date)s."
+msgstr "Ho vart fødd %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:154
+#: ../gramps/plugins/webreport/calendar.py:1421
+#: ../gramps/plugins/webreport/webcal.py:2312
+#, python-format
+msgid "Born %(birth_date)s."
+msgstr "Born %(birth_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:159
+#, python-format
+msgid "%(unknown_gender_name)s was born %(modified_date)s."
+msgstr "%(unknown_gender_name)s vart fødd %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:160
+#, python-format
+msgid "%(male_name)s was born %(modified_date)s."
+msgstr "%(male_name)s vart fødd %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:161
+#, python-format
+msgid "%(female_name)s was born %(modified_date)s."
+msgstr "%(female_name)s vart fødd %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:164
+#, python-format
+msgid "This person was born %(modified_date)s."
+msgstr "Denne personen vart fødd %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:165
+#, python-format
+msgid "He was born %(modified_date)s."
+msgstr "Han vart fødd %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:166
+#, python-format
+msgid "She was born %(modified_date)s."
+msgstr "Ho vart fødd %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:168
+#, python-format
+msgid "Born %(modified_date)s."
+msgstr "Fødd %(modified_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:174
+#, python-format
+msgid "%(unknown_gender_name)s was born in %(month_year)s in %(birth_place)s."
+msgstr "%(unknown_gender_name)s vart fødd %(month_year)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:176
+#, python-format
+msgid "%(male_name)s was born in %(month_year)s in %(birth_place)s."
+msgstr "%(male_name)s vart fødd %(month_year)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:178
+#, python-format
+msgid "%(female_name)s was born in %(month_year)s in %(birth_place)s."
+msgstr "%(female_name)s vart fødd %(month_year)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:182
+#, python-format
+msgid "This person was born in %(month_year)s in %(birth_place)s."
+msgstr "Denne personen blei fødd i %(month_year)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:183
+#, python-format
+msgid "He was born in %(month_year)s in %(birth_place)s."
+msgstr "Han vart fødd i %(month_year)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:184
+#, python-format
+msgid "She was born in %(month_year)s in %(birth_place)s."
+msgstr "Ho vart fødd i %(month_year)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:186
+#, python-format
+msgid "Born %(month_year)s in %(birth_place)s."
+msgstr "Born %(month_year)s i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:191
+#, python-format
+msgid "%(unknown_gender_name)s was born in %(month_year)s."
+msgstr "%(unknown_gender_name)s vart fødd i %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:192
+#, python-format
+msgid "%(male_name)s was born in %(month_year)s."
+msgstr "%(male_name)s vart fødd i %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:193
+#, python-format
+msgid "%(female_name)s was born in %(month_year)s."
+msgstr "%(female_name)s vart fødd i %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:196
+#, python-format
+msgid "This person was born in %(month_year)s."
+msgstr "Denne personen vart fødd i %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:197
+#, python-format
+msgid "He was born in %(month_year)s."
+msgstr "Han vart fødd i %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:198
+#, python-format
+msgid "She was born in %(month_year)s."
+msgstr "Ho vart fødd i %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:200
+#, python-format
+msgid "Born %(month_year)s."
+msgstr "Born %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:205
+#, python-format
+msgid "%(unknown_gender_name)s was born in %(birth_place)s."
+msgstr "%(unknown_gender_name)s vart fødd i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:206
+#, python-format
+msgid "%(male_name)s was born in %(birth_place)s."
+msgstr "%(male_name)s vart fødd i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:207
+#, python-format
+msgid "%(female_name)s was born in %(birth_place)s."
+msgstr "%(female_name)s vart fødd i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:210
+#, python-format
+msgid "This person was born in %(birth_place)s."
+msgstr "Denne personen vart fødd i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:211
+#, python-format
+msgid "He was born in %(birth_place)s."
+msgstr "Han vart fødd i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:212
+#, python-format
+msgid "She was born in %(birth_place)s."
+msgstr "Ho vart fødd i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:214
+#, python-format
+msgid "Born in %(birth_place)s."
+msgstr "Fødd i %(birth_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:225
+#, python-format
+msgid "%(unknown_gender_name)s died on %(death_date)s in %(death_place)s."
+msgstr "%(unknown_gender_name)s døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:227
+#, python-format
+msgid ""
+"%(unknown_gender_name)s died on %(death_date)s in %(death_place)s at the age "
+"of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s døydde den %(death_date)s i %(death_place)s i ein "
+"alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:231
+#, python-format
+msgid "%(male_name)s died on %(death_date)s in %(death_place)s."
+msgstr "%(male_name)s døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:233
+#, python-format
+msgid ""
+"%(male_name)s died on %(death_date)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(male_name)s døydde den %(death_date)s i %(death_place)s i ein alder av "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:237
+#, python-format
+msgid "%(female_name)s died on %(death_date)s in %(death_place)s."
+msgstr "%(female_name)s døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:239
+#, python-format
+msgid ""
+"%(female_name)s died on %(death_date)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(female_name)s døydde den %(death_date)s i %(death_place)s i ein alder av "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:245
+#, python-format
+msgid "This person died on %(death_date)s in %(death_place)s."
+msgstr "Denne personen døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:247
+#, python-format
+msgid ""
+"This person died on %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Denne personen døydde den %(death_date)s i %(death_place)s i ein alder av "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:251
+#, python-format
+msgid "He died on %(death_date)s in %(death_place)s."
+msgstr "Han døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:252
+#, python-format
+msgid "He died on %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Han døydde den %(death_date)s i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:255
+#, python-format
+msgid "She died on %(death_date)s in %(death_place)s."
+msgstr "Ho døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:256
+#, python-format
+msgid "She died on %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr "Ho døydde den %(death_date)s i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:260
+#: ../gramps/plugins/lib/libnarrate.py:303
+#, python-format
+msgid "Died %(death_date)s in %(death_place)s."
+msgstr "Døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:261
+#: ../gramps/plugins/lib/libnarrate.py:304
+#, python-format
+msgid "Died %(death_date)s in %(death_place)s (%(age)s)."
+msgstr "Døydde den %(death_date)s i %(death_place)s (alder %(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:268
+#, python-format
+msgid "%(unknown_gender_name)s died %(death_date)s in %(death_place)s."
+msgstr "%(unknown_gender_name)s døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:270
+#, python-format
+msgid ""
+"%(unknown_gender_name)s died %(death_date)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(unknown_gender_name)s døydde %(death_date)s i %(death_place)s i ein alder "
+"av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:274
+#, python-format
+msgid "%(male_name)s died %(death_date)s in %(death_place)s."
+msgstr "%(male_name)s døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:276
+#, python-format
+msgid ""
+"%(male_name)s died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"%(male_name)s døydde %(death_date)s i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:280
+#, python-format
+msgid "%(female_name)s died %(death_date)s in %(death_place)s."
+msgstr "%(female_name)s døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:282
+#, python-format
+msgid ""
+"%(female_name)s died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"%(female_name)s døydde %(death_date)s i %(death_place)s i ein alder av "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:288
+#, python-format
+msgid "This person died %(death_date)s in %(death_place)s."
+msgstr "Denne personen døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:290
+#, python-format
+msgid ""
+"This person died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Denne personen døydde %(death_date)s i %(death_place)s i ein alder av "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:294
+#, python-format
+msgid "He died %(death_date)s in %(death_place)s."
+msgstr "Han døydde %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:295
+#, python-format
+msgid "He died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr "Han døydde %(death_date)s i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:298
+#, python-format
+msgid "She died %(death_date)s in %(death_place)s."
+msgstr "Ho died %(death_date)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:299
+#, python-format
+msgid "She died %(death_date)s in %(death_place)s at the age of %(age)s."
+msgstr "Ho døydde %(death_date)s i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:311
+#, python-format
+msgid "%(unknown_gender_name)s died on %(death_date)s."
+msgstr "%(unknown_gender_name)s døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:312
+#, python-format
+msgid "%(unknown_gender_name)s died on %(death_date)s at the age of %(age)s."
+msgstr "%(unknown_gender_name)s døydde %(death_date)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:315
+#, python-format
+msgid "%(male_name)s died on %(death_date)s."
+msgstr "%(male_name)s døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:316
+#, python-format
+msgid "%(male_name)s died on %(death_date)s at the age of %(age)s."
+msgstr "%(male_name)s døydde %(death_date)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:319
+#, python-format
+msgid "%(female_name)s died on %(death_date)s."
+msgstr "%(female_name)s døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:320
+#, python-format
+msgid "%(female_name)s died on %(death_date)s at the age of %(age)s."
+msgstr "%(female_name)s døydde %(death_date)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:325
+#, python-format
+msgid "This person died on %(death_date)s."
+msgstr "Denne personen døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:326
+#, python-format
+msgid "This person died on %(death_date)s at the age of %(age)s."
+msgstr "Denne personen døydde den%(death_date)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:329
+#, python-format
+msgid "He died on %(death_date)s."
+msgstr "Han døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:330
+#, python-format
+msgid "He died on %(death_date)s at the age of %(age)s."
+msgstr "Han døydde den %(death_date)s i ein alder av of %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:333
+#, python-format
+msgid "She died on %(death_date)s."
+msgstr "Ho døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:334
+#, python-format
+msgid "She died on %(death_date)s at the age of %(age)s."
+msgstr "Ho døydde den %(death_date)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:338
+#: ../gramps/plugins/lib/libnarrate.py:373
+#: ../gramps/plugins/webreport/calendar.py:1408
+#: ../gramps/plugins/webreport/webcal.py:2299
+#, python-format
+msgid "Died %(death_date)s."
+msgstr "Døydde den %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:339
+#: ../gramps/plugins/lib/libnarrate.py:374
+#, python-format
+msgid "Died %(death_date)s (%(age)s)."
+msgstr "Døydde den %(death_date)s ( %(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:346
+#, python-format
+msgid "%(unknown_gender_name)s died %(death_date)s."
+msgstr "%(unknown_gender_name)s døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:347
+#, python-format
+msgid "%(unknown_gender_name)s died %(death_date)s at the age of %(age)s."
+msgstr "%(unknown_gender_name)s døydde %(death_date)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:350
+#, python-format
+msgid "%(male_name)s died %(death_date)s."
+msgstr "%(male_name)s døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:351
+#, python-format
+msgid "%(male_name)s died %(death_date)s at the age of %(age)s."
+msgstr "%(male_name)s døydde %(death_date)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:354
+#, python-format
+msgid "%(female_name)s died %(death_date)s."
+msgstr "%(female_name)s døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:355
+#, python-format
+msgid "%(female_name)s died %(death_date)s at the age of %(age)s."
+msgstr "%(female_name)s døydde %(death_date)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:360
+#, python-format
+msgid "This person died %(death_date)s."
+msgstr "Denne personen døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:361
+#, python-format
+msgid "This person died %(death_date)s at the age of %(age)s."
+msgstr "Denne personen døydde %(death_date)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:364
+#, python-format
+msgid "He died %(death_date)s."
+msgstr "Han døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:365
+#, python-format
+msgid "He died %(death_date)s at the age of %(age)s."
+msgstr "Han døydde %(death_date)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:368
+#, python-format
+msgid "She died %(death_date)s."
+msgstr "Ho døydde %(death_date)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:369
+#, python-format
+msgid "She died %(death_date)s at the age of %(age)s."
+msgstr "Ho døydde %(death_date)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:381
+#, python-format
+msgid "%(unknown_gender_name)s died in %(month_year)s in %(death_place)s."
+msgstr "%(unknown_gender_name)s døydde i %(month_year)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:383
+#, python-format
+msgid ""
+"%(unknown_gender_name)s died in %(month_year)s in %(death_place)s at the age "
+"of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s døydde i %(month_year)s i %(death_place)s i ein "
+"alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:387
+#, python-format
+msgid "%(male_name)s died in %(month_year)s in %(death_place)s."
+msgstr "%(male_name)s døydde i %(month_year)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:389
+#, python-format
+msgid ""
+"%(male_name)s died in %(month_year)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(male_name)s døydde i %(month_year)s i %(death_place)s i ein alder av "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:393
+#, python-format
+msgid "%(female_name)s died in %(month_year)s in %(death_place)s."
+msgstr "%(female_name)s døydde i %(month_year)s in %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:395
+#, python-format
+msgid ""
+"%(female_name)s died in %(month_year)s in %(death_place)s at the age of "
+"%(age)s."
+msgstr ""
+"%(female_name)s døydde i %(month_year)s i %(death_place)s i ein alder av "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:401
+#, python-format
+msgid "This person died in %(month_year)s in %(death_place)s."
+msgstr "Denne personen døydde %(month_year)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:403
+#, python-format
+msgid ""
+"This person died in %(month_year)s in %(death_place)s at the age of %(age)s."
+msgstr ""
+"Denne personen døydde i %(month_year)s i %(death_place)s i ein alder av "
+"%(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:407
+#, python-format
+msgid "He died in %(month_year)s in %(death_place)s."
+msgstr "Han døydde %(month_year)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:408
+#, python-format
+msgid "He died in %(month_year)s in %(death_place)s at the age of %(age)s."
+msgstr "Han døydde i %(month_year)s i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:411
+#, python-format
+msgid "She died in %(month_year)s in %(death_place)s."
+msgstr "Ho døydde %(month_year)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:412
+#, python-format
+msgid "She died in %(month_year)s in %(death_place)s at the age of %(age)s."
+msgstr "Ho døydde %(month_year)s i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:416
+#, python-format
+msgid "Died %(month_year)s in %(death_place)s."
+msgstr "Døydde %(month_year)s i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:417
+#, python-format
+msgid "Died %(month_year)s in %(death_place)s (%(age)s)."
+msgstr "Døydde %(month_year)s i %(death_place)s (alder %(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:424
+#, python-format
+msgid "%(unknown_gender_name)s died in %(month_year)s."
+msgstr "%(unknown_gender_name)s døydde i %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:425
+#, python-format
+msgid "%(unknown_gender_name)s died in %(month_year)s at the age of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s døydde i %(month_year)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:428
+#, python-format
+msgid "%(male_name)s died in %(month_year)s."
+msgstr "%(male_name)s dødde %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:429
+#, python-format
+msgid "%(male_name)s died in %(month_year)s at the age of %(age)s."
+msgstr "%(male_name)s døydde i %(month_year)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:432
+#, python-format
+msgid "%(female_name)s died in %(month_year)s."
+msgstr "%(female_name)s døydde i %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:433
+#, python-format
+msgid "%(female_name)s died in %(month_year)s at the age of %(age)s."
+msgstr "%(female_name)s døydde i %(month_year)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:438
+#, python-format
+msgid "This person died in %(month_year)s."
+msgstr "Denne personen døydde %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:439
+#, python-format
+msgid "This person died in %(month_year)s at the age of %(age)s."
+msgstr "Denne personen døydde i %(month_year)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:442
+#, python-format
+msgid "He died in %(month_year)s."
+msgstr "Han døydde i %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:443
+#, python-format
+msgid "He died in %(month_year)s at the age of %(age)s."
+msgstr "Han døydde i %(month_year)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:446
+#, python-format
+msgid "She died in %(month_year)s."
+msgstr "Ho døydde i %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:447
+#, python-format
+msgid "She died in %(month_year)s at the age of %(age)s."
+msgstr "Ho døydde i %(month_year)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:451
+#, python-format
+msgid "Died %(month_year)s."
+msgstr "Døydde %(month_year)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:452
+#, python-format
+msgid "Died %(month_year)s (%(age)s)."
+msgstr "Døydde %(month_year)s (%(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:459
+#, python-format
+msgid "%(unknown_gender_name)s died in %(death_place)s."
+msgstr "%(unknown_gender_name)s døydde i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:460
+#, python-format
+msgid "%(unknown_gender_name)s died in %(death_place)s at the age of %(age)s."
+msgstr ""
+"%(unknown_gender_name)s døydde i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:463
+#, python-format
+msgid "%(male_name)s died in %(death_place)s."
+msgstr "%(male_name)s døydde i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:464
+#, python-format
+msgid "%(male_name)s died in %(death_place)s at the age of %(age)s."
+msgstr "%(male_name)s døydde i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:467
+#, python-format
+msgid "%(female_name)s died in %(death_place)s."
+msgstr "%(female_name)s døydde i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:468
+#, python-format
+msgid "%(female_name)s died in %(death_place)s at the age of %(age)s."
+msgstr "%(female_name)s døydde i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:473
+#, python-format
+msgid "This person died in %(death_place)s."
+msgstr "Denne personen døydde i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:474
+#, python-format
+msgid "This person died in %(death_place)s at the age of %(age)s."
+msgstr "Denne personen døydde i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:477
+#, python-format
+msgid "He died in %(death_place)s."
+msgstr "Han døydde i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:478
+#, python-format
+msgid "He died in %(death_place)s at the age of %(age)s."
+msgstr "Han døydde i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:481
+#, python-format
+msgid "She died in %(death_place)s."
+msgstr "Ho døydde i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:482
+#, python-format
+msgid "She died in %(death_place)s at the age of %(age)s."
+msgstr "Ho døydde i %(death_place)s i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:486
+#, python-format
+msgid "Died in %(death_place)s."
+msgstr "Døydde i %(death_place)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:487
+#, python-format
+msgid "Died in %(death_place)s (%(age)s)."
+msgstr "Døydde i %(death_place)s (%(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:495
+#, python-format
+msgid "%(unknown_gender_name)s died at the age of %(age)s."
+msgstr "%(unknown_gender_name)s døydde i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:499
+#, python-format
+msgid "%(male_name)s died at the age of %(age)s."
+msgstr "%(male_name)s døydde i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:503
+#, python-format
+msgid "%(female_name)s died at the age of %(age)s."
+msgstr "%(female_name)s døydde i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:509
+#, python-format
+msgid "This person died at the age of %(age)s."
+msgstr "Denne personen døydde i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:513
+#, python-format
+msgid "He died at the age of %(age)s."
+msgstr "Han døydde i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:517
+#, python-format
+msgid "She died at the age of %(age)s."
+msgstr "Ho døydde i ein alder av %(age)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:522
+#, python-format
+msgid "Died (%(age)s)."
+msgstr "Døydde (%(age)s)."
+
+#: ../gramps/plugins/lib/libnarrate.py:534
+#, python-format
+msgid ""
+"%(male_name)s was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s vart gravlagd %(burial_date)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:536
+#, python-format
+msgid "He was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Han vart gravlagd %(burial_date)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:540
+#, python-format
+msgid ""
+"%(female_name)s was buried on %(burial_date)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s vart gravlagd %(burial_date)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:542
+#, python-format
+msgid "She was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Ho vart gravlagd %(burial_date)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:546
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was buried on %(burial_date)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s vart gravlagd %(burial_date)s i "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:548
+#, python-format
+msgid ""
+"This person was buried on %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"Denne personen vart gravlagd %(burial_date)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:550
+#, python-format
+msgid "Buried %(burial_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Gravlagd %(burial_date)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:555
+#, python-format
+msgid "%(male_name)s was buried on %(burial_date)s%(endnotes)s."
+msgstr "%(male_name)s vart gravlagd %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:556
+#, python-format
+msgid "He was buried on %(burial_date)s%(endnotes)s."
+msgstr "Han vart gravlagd %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:559
+#, python-format
+msgid "%(female_name)s was buried on %(burial_date)s%(endnotes)s."
+msgstr "%(female_name)s vart gravlagd %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:560
+#, python-format
+msgid "She was buried on %(burial_date)s%(endnotes)s."
+msgstr "Ho vart gravlagd %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:563
+#, python-format
+msgid "%(unknown_gender_name)s was buried on %(burial_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart gravlagd %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:564
+#, python-format
+msgid "This person was buried on %(burial_date)s%(endnotes)s."
+msgstr "Denne personen vart gravlagd %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:566
+#, python-format
+msgid "Buried %(burial_date)s%(endnotes)s."
+msgstr "Gravlagd %(burial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:572
+#, python-format
+msgid ""
+"%(male_name)s was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s vart gravlagd i %(month_year)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:574
+#, python-format
+msgid "He was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr "Han vart gravlagd i %(month_year)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:578
+#, python-format
+msgid ""
+"%(female_name)s was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s vart gravlagd i %(month_year)s i "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:580
+#, python-format
+msgid "She was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr "Ho vart gravlagd i %(month_year)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:584
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was buried in %(month_year)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s vart gravlagd i %(month_year)s i "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:586
+#, python-format
+msgid ""
+"This person was buried in %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"Denne personen vart gravlagd i %(month_year)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:588
+#, python-format
+msgid "Buried %(month_year)s in %(burial_place)s%(endnotes)s."
+msgstr "Gravlagd %(month_year)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:593
+#, python-format
+msgid "%(male_name)s was buried in %(month_year)s%(endnotes)s."
+msgstr "%(male_name)s vart gravlagd i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:594
+#, python-format
+msgid "He was buried in %(month_year)s%(endnotes)s."
+msgstr "Han vart gravlagd i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:597
+#, python-format
+msgid "%(female_name)s was buried in %(month_year)s%(endnotes)s."
+msgstr "%(female_name)s vart gravlagd i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:598
+#, python-format
+msgid "She was buried in %(month_year)s%(endnotes)s."
+msgstr "Ho vart gravlagd i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:601
+#, python-format
+msgid "%(unknown_gender_name)s was buried in %(month_year)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart gravlagd i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:602
+#, python-format
+msgid "This person was buried in %(month_year)s%(endnotes)s."
+msgstr "Denne personen vart gravlagd i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:604
+#, python-format
+msgid "Buried %(month_year)s%(endnotes)s."
+msgstr "Gravlagd %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:610
+#, python-format
+msgid ""
+"%(male_name)s was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s vart gravlagd %(modified_date)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:612
+#, python-format
+msgid "He was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Han vart gravlagd %(modified_date)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:616
+#, python-format
+msgid ""
+"%(female_name)s was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s vart gravlagd %(modified_date)s i "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:618
+#, python-format
+msgid "She was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Ho vart gravlagd %(modified_date)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:622
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was buried %(modified_date)s in "
+"%(burial_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s vart gravlagd %(modified_date)s i "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:624
+#, python-format
+msgid ""
+"This person was buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr ""
+"Denne personen vart gravlagd %(modified_date)s i "
+"%(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:626
+#, python-format
+msgid "Buried %(modified_date)s in %(burial_place)s%(endnotes)s."
+msgstr "Gravlagd %(modified_date)s i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:631
+#, python-format
+msgid "%(male_name)s was buried %(modified_date)s%(endnotes)s."
+msgstr "%(male_name)s vart gravlagd %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:632
+#, python-format
+msgid "He was buried %(modified_date)s%(endnotes)s."
+msgstr "Han vart gravlagd %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:635
+#, python-format
+msgid "%(female_name)s was buried %(modified_date)s%(endnotes)s."
+msgstr "%(female_name)s vart gravlagd %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:636
+#, python-format
+msgid "She was buried %(modified_date)s%(endnotes)s."
+msgstr "Ho vart gravlagd %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:639
+#, python-format
+msgid "%(unknown_gender_name)s was buried %(modified_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart gravlagd %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:640
+#, python-format
+msgid "This person was buried %(modified_date)s%(endnotes)s."
+msgstr "Denne personen vart gravlagd %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:642
+#, python-format
+msgid "Buried %(modified_date)s%(endnotes)s."
+msgstr "Gravlagd %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:647
+#, python-format
+msgid "%(male_name)s was buried in %(burial_place)s%(endnotes)s."
+msgstr "%(male_name)s vart gravlagd i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:648
+#, python-format
+msgid "He was buried in %(burial_place)s%(endnotes)s."
+msgstr "Han vart gravlagd i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:651
+#, python-format
+msgid "%(female_name)s was buried in %(burial_place)s%(endnotes)s."
+msgstr "%(female_name)s vart gravlagd i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:652
+#, python-format
+msgid "She was buried in %(burial_place)s%(endnotes)s."
+msgstr "Ho vart gravlagd i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:655
+#, python-format
+msgid "%(unknown_gender_name)s was buried in %(burial_place)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart gravlagd i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:656
+#, python-format
+msgid "This person was buried in %(burial_place)s%(endnotes)s."
+msgstr "Denne personen vart gravlagd i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:658
+#, python-format
+msgid "Buried in %(burial_place)s%(endnotes)s."
+msgstr "Gravlagd i %(burial_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:663
+#, python-format
+msgid "%(male_name)s was buried%(endnotes)s."
+msgstr "%(male_name)s vart gravlagd%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:664
+#, python-format
+msgid "He was buried%(endnotes)s."
+msgstr "Han vart gravlagd %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:667
+#, python-format
+msgid "%(female_name)s was buried%(endnotes)s."
+msgstr "%(female_name)s vart gravlagd%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:668
+#, python-format
+msgid "She was buried%(endnotes)s."
+msgstr "Ho vart gravlagd %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:671
+#, python-format
+msgid "%(unknown_gender_name)s was buried%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart gravlagd %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:672
+#, python-format
+msgid "This person was buried%(endnotes)s."
+msgstr "Denne personen vart gravlagd %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:674
+#, python-format
+msgid "Buried%(endnotes)s."
+msgstr "Gravlagd%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:684
+#, python-format
+msgid ""
+"%(male_name)s was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s vart døypt den %(baptism_date)s i "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:686
+#, python-format
+msgid "He was baptized on %(baptism_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Han vart døypt den %(baptism_date)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:690
+#, python-format
+msgid ""
+"%(female_name)s was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s vart døypt den %(baptism_date)s i "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:692
+#, python-format
+msgid "She was baptized on %(baptism_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Ho vart døypt den %(baptism_date)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:696
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s vart døypt den %(baptism_date)s i "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:699
+#, python-format
+msgid ""
+"This person was baptized on %(baptism_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"Denne personen vart døypt den %(baptism_date)s i "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:702
+#, python-format
+msgid "Baptized %(baptism_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Døypt %(baptism_date)s i %(baptism_place)s %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:707
+#, python-format
+msgid "%(male_name)s was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "%(male_name)s vart døypt den %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:708
+#, python-format
+msgid "He was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "Han vart døypt den %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:711
+#, python-format
+msgid "%(female_name)s was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "%(female_name)s vart døypt den %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:712
+#, python-format
+msgid "She was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "Ho vart døypt den %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:715
+#, python-format
+msgid "%(unknown_gender_name)s was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart døypt den %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:716
+#, python-format
+msgid "This person was baptized on %(baptism_date)s%(endnotes)s."
+msgstr "Denne personen vart døypt den %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:718
+#, python-format
+msgid "Baptized %(baptism_date)s%(endnotes)s."
+msgstr "Døypt %(baptism_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:724
+#, python-format
+msgid ""
+"%(male_name)s was baptized in %(month_year)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s vart døypt i %(month_year)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:726
+#, python-format
+msgid "He was baptized in %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr "Han vart døypt i %(month_year)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:730
+#, python-format
+msgid ""
+"%(female_name)s was baptized in %(month_year)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s vart døypt i %(month_year)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:732
+#, python-format
+msgid "She was baptized in %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr "Ho vart døypt i %(month_year)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:736
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was baptized in %(month_year)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s vart døypt i %(month_year)s i "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:739
+#, python-format
+msgid ""
+"This person was baptized in %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr ""
+"Denne personen vart døypt i %(month_year)s i %(baptism_place)s %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:742
+#, python-format
+msgid "Baptized %(month_year)s in %(baptism_place)s%(endnotes)s."
+msgstr "Døypt %(month_year)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:747
+#, python-format
+msgid "%(male_name)s was baptized in %(month_year)s%(endnotes)s."
+msgstr "%(male_name)s vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:748
+#, python-format
+msgid "He was baptized in %(month_year)s%(endnotes)s."
+msgstr "Han vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:751
+#, python-format
+msgid "%(female_name)s was baptized in %(month_year)s%(endnotes)s."
+msgstr "%(female_name)s vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:752
+#, python-format
+msgid "She was baptized in %(month_year)s%(endnotes)s."
+msgstr "Ho vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:755
+#, python-format
+msgid "%(unknown_gender_name)s was baptized in %(month_year)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:756
+#, python-format
+msgid "This person was baptized in %(month_year)s%(endnotes)s."
+msgstr "Denne personen vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:758
+#, python-format
+msgid "Baptized %(month_year)s%(endnotes)s."
+msgstr "Døypt %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:764
+#, python-format
+msgid ""
+"%(male_name)s was baptized %(modified_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s vart døypt %(modified_date)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:766
+#, python-format
+msgid "He was baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Han vart døypt %(modified_date)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:770
+#, python-format
+msgid ""
+"%(female_name)s was baptized %(modified_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s vart døypt %(modified_date)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:772
+#, python-format
+msgid "She was baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Ho vart døypt %(modified_date)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:776
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was baptized %(modified_date)s in "
+"%(baptism_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s vart døypt %(modified_date)s i "
+"%(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:779
+#, python-format
+msgid ""
+"This person was baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr ""
+"Denne personen vart døypt %(modified_date)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:782
+#, python-format
+msgid "Baptized %(modified_date)s in %(baptism_place)s%(endnotes)s."
+msgstr "Døypt %(modified_date)s i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:787
+#, python-format
+msgid "%(male_name)s was baptized %(modified_date)s%(endnotes)s."
+msgstr "%(male_name)s vart døypt %(modified_date)s %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:788
+#, python-format
+msgid "He was baptized %(modified_date)s%(endnotes)s."
+msgstr "Han vart døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:791
+#, python-format
+msgid "%(female_name)s was baptized %(modified_date)s%(endnotes)s."
+msgstr "%(female_name)s vart døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:792
+#, python-format
+msgid "She was baptized %(modified_date)s%(endnotes)s."
+msgstr "Ho vart døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:795
+#, python-format
+msgid "%(unknown_gender_name)s was baptized %(modified_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:796
+#, python-format
+msgid "This person was baptized %(modified_date)s%(endnotes)s."
+msgstr "Denne personen vart døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:798
+#, python-format
+msgid "Baptized %(modified_date)s%(endnotes)s."
+msgstr "Døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:803
+#, python-format
+msgid "%(male_name)s was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "%(male_name)s vart døypt i %(baptism_place)s %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:804
+#, python-format
+msgid "He was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Han vart døypt i %(baptism_place)s %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:807
+#, python-format
+msgid "%(female_name)s was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "%(female_name)s vart døypt i %(baptism_place)s %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:808
+#, python-format
+msgid "She was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Ho vart døypt i %(baptism_place)s %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:811
+#, python-format
+msgid "%(unknown_gender_name)s was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart døypt i %(baptism_place)s %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:812
+#, python-format
+msgid "This person was baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Denne personen vart døypt i %(baptism_place)s %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:814
+#, python-format
+msgid "Baptized in %(baptism_place)s%(endnotes)s."
+msgstr "Døypt i %(baptism_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:819
+#, python-format
+msgid "%(male_name)s was baptized%(endnotes)s."
+msgstr "%(male_name)s vart døypt %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:820
+#, python-format
+msgid "He was baptized%(endnotes)s."
+msgstr "Han vart døypt %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:823
+#, python-format
+msgid "%(female_name)s was baptized%(endnotes)s."
+msgstr "%(female_name)s vart døypt %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:824
+#, python-format
+msgid "She was baptized%(endnotes)s."
+msgstr "Ho vart døypt %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:827
+#, python-format
+msgid "%(unknown_gender_name)s was baptized%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart døypt %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:828
+#, python-format
+msgid "This person was baptized%(endnotes)s."
+msgstr "Denne personen vart døypt %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:830
+#, python-format
+msgid "Baptized%(endnotes)s."
+msgstr "Døypt%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:841
+#, python-format
+msgid ""
+"%(male_name)s was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s vart døypt den %(christening_date)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:844
+#, python-format
+msgid ""
+"He was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Han vart døypt den %(christening_date)s i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:849
+#, python-format
+msgid ""
+"%(female_name)s was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s vart døypt den %(christening_date)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:852
+#, python-format
+msgid ""
+"She was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Ho vart døypt %(christening_date)s i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:857
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s vart døypt den %(christening_date)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:860
+#, python-format
+msgid ""
+"This person was christened on %(christening_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"This person vart døypt den %(christening_date)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:864
+#, python-format
+msgid "Christened %(christening_date)s in %(christening_place)s%(endnotes)s."
+msgstr "Døypt %(christening_date)s i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:870
+#, python-format
+msgid "%(male_name)s was christened on %(christening_date)s%(endnotes)s."
+msgstr "%(male_name)s vart døypt %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:871
+#, python-format
+msgid "He was christened on %(christening_date)s%(endnotes)s."
+msgstr "Han vart døypt %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:874
+#, python-format
+msgid "%(female_name)s was christened on %(christening_date)s%(endnotes)s."
+msgstr "%(female_name)s vart døypt %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:875
+#, python-format
+msgid "She was christened on %(christening_date)s%(endnotes)s."
+msgstr "Ho vart døypt %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:879
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened on %(christening_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart døypt %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:881
+#, python-format
+msgid "This person was christened on %(christening_date)s%(endnotes)s."
+msgstr "Denne personen vart døypt %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:883
+#, python-format
+msgid "Christened %(christening_date)s%(endnotes)s."
+msgstr "Døypt %(christening_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:889
+#, python-format
+msgid ""
+"%(male_name)s was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s vart døypt i %(month_year)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:891
+#, python-format
+msgid ""
+"He was christened in %(month_year)s in %(christening_place)s%(endnotes)s."
+msgstr "Han vart døypt i %(month_year)s i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:895
+#, python-format
+msgid ""
+"%(female_name)s was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s vart døypt i %(month_year)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:897
+#, python-format
+msgid ""
+"She was christened in %(month_year)s in %(christening_place)s%(endnotes)s."
+msgstr "Ho vart døypt i %(month_year)s i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:901
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s vart døypt i %(month_year)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:904
+#, python-format
+msgid ""
+"This person was christened in %(month_year)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Denne personen vart døypt i %(month_year)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:907
+#, python-format
+msgid "Christened %(month_year)s in %(christening_place)s%(endnotes)s."
+msgstr "Døypt %(month_year)s i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:912
+#, python-format
+msgid "%(male_name)s was christened in %(month_year)s%(endnotes)s."
+msgstr "%(male_name)s vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:913
+#, python-format
+msgid "He was christened in %(month_year)s%(endnotes)s."
+msgstr "Han vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:916
+#, python-format
+msgid "%(female_name)s was christened in %(month_year)s%(endnotes)s."
+msgstr "%(female_name)s vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:917
+#, python-format
+msgid "She was christened in %(month_year)s%(endnotes)s."
+msgstr "Ho vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:920
+#, python-format
+msgid "%(unknown_gender_name)s was christened in %(month_year)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:921
+#, python-format
+msgid "This person was christened in %(month_year)s%(endnotes)s."
+msgstr "Denne personen vart døypt i %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:923
+#, python-format
+msgid "Christened %(month_year)s%(endnotes)s."
+msgstr "Døypt %(month_year)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:929
+#, python-format
+msgid ""
+"%(male_name)s was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(male_name)s vart døypt %(modified_date)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:931
+#, python-format
+msgid ""
+"He was christened %(modified_date)s in %(christening_place)s%(endnotes)s."
+msgstr "He was døypt %(modified_date)s i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:935
+#, python-format
+msgid ""
+"%(female_name)s was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(female_name)s vart døypt %(modified_date)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:937
+#, python-format
+msgid ""
+"She was christened %(modified_date)s in %(christening_place)s%(endnotes)s."
+msgstr "Ho vart døypt %(modified_date)s i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:941
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s vart døypt %(modified_date)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:944
+#, python-format
+msgid ""
+"This person was christened %(modified_date)s in "
+"%(christening_place)s%(endnotes)s."
+msgstr ""
+"Denne personen vart døypt %(modified_date)s i "
+"%(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:947
+#, python-format
+msgid "Christened %(modified_date)s in %(christening_place)s%(endnotes)s."
+msgstr "Døypt %(modified_date)s i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:952
+#, python-format
+msgid "%(male_name)s was christened %(modified_date)s%(endnotes)s."
+msgstr "%(male_name)s vart døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:953
+#, python-format
+msgid "He was christened %(modified_date)s%(endnotes)s."
+msgstr "Han vart døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:956
+#, python-format
+msgid "%(female_name)s was christened %(modified_date)s%(endnotes)s."
+msgstr "%(female_name)s vart døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:957
+#, python-format
+msgid "She was christened %(modified_date)s%(endnotes)s."
+msgstr "Ho vart døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:960
+#, python-format
+msgid "%(unknown_gender_name)s was christened %(modified_date)s%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:961
+#, python-format
+msgid "This person was christened %(modified_date)s%(endnotes)s."
+msgstr "Denne personen vart døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:963
+#, python-format
+msgid "Christened %(modified_date)s%(endnotes)s."
+msgstr "Døypt %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:968
+#, python-format
+msgid "%(male_name)s was christened in %(christening_place)s%(endnotes)s."
+msgstr "%(male_name)s vart døypt i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:969
+#, python-format
+msgid "He was christened in %(christening_place)s%(endnotes)s."
+msgstr "Han vart døypt i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:972
+#, python-format
+msgid "%(female_name)s was christened in %(christening_place)s%(endnotes)s."
+msgstr "%(female_name)s vart døypt i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:973
+#, python-format
+msgid "She was christened in %(christening_place)s%(endnotes)s."
+msgstr "Ho vart døypt i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:977
+#, python-format
+msgid ""
+"%(unknown_gender_name)s was christened in %(christening_place)s%(endnotes)s."
+msgstr ""
+"%(unknown_gender_name)s vart døypt i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:979
+#, python-format
+msgid "This person was christened in %(christening_place)s%(endnotes)s."
+msgstr "Denne personen vart døypt i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:981
+#, python-format
+msgid "Christened in %(christening_place)s%(endnotes)s."
+msgstr "Døypt i %(christening_place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:986
+#, python-format
+msgid "%(male_name)s was christened%(endnotes)s."
+msgstr "%(male_name)s vart døypt%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:987
+#, python-format
+msgid "He was christened%(endnotes)s."
+msgstr "Han vart døypt%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:990
+#, python-format
+msgid "%(female_name)s was christened%(endnotes)s."
+msgstr "%(female_name)s vart døypt%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:991
+#, python-format
+msgid "She was christened%(endnotes)s."
+msgstr "Ho vart døypt %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:994
+#, python-format
+msgid "%(unknown_gender_name)s was christened%(endnotes)s."
+msgstr "%(unknown_gender_name)s vart døypt %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:995
+#, python-format
+msgid "This person was christened%(endnotes)s."
+msgstr "Denne personen vart døypt %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:997
+#, python-format
+msgid "Christened%(endnotes)s."
+msgstr "Døypt %(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1008
+#, python-format
+msgid "%(male_name)s is the child of %(father)s and %(mother)s."
+msgstr "%(male_name)s er barnet til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1009
+#, python-format
+msgid "%(male_name)s was the child of %(father)s and %(mother)s."
+msgstr "%(male_name)s var barnet til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1012
+#, python-format
+msgid "This person is the child of %(father)s and %(mother)s."
+msgstr "Denne personen er barnet til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1013
+#, python-format
+msgid "This person was the child of %(father)s and %(mother)s."
+msgstr "Denne personen var barnet til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1015
+#, python-format
+msgid "Child of %(father)s and %(mother)s."
+msgstr "Barn til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1019
+#, python-format
+msgid "%(male_name)s is the son of %(father)s and %(mother)s."
+msgstr "%(male_name)s er son til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1020
+#, python-format
+msgid "%(male_name)s was the son of %(father)s and %(mother)s."
+msgstr "%(male_name)s var son til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1023
+#, python-format
+msgid "He is the son of %(father)s and %(mother)s."
+msgstr "Han er son til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1024
+#, python-format
+msgid "He was the son of %(father)s and %(mother)s."
+msgstr "Han var son til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1026
+#, python-format
+msgid "Son of %(father)s and %(mother)s."
+msgstr "Son til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1030
+#, python-format
+msgid "%(female_name)s is the daughter of %(father)s and %(mother)s."
+msgstr "%(female_name)s er dotter til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1031
+#, python-format
+msgid "%(female_name)s was the daughter of %(father)s and %(mother)s."
+msgstr "%(female_name)s var dotter til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1034
+#, python-format
+msgid "She is the daughter of %(father)s and %(mother)s."
+msgstr "Ho er dotter til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1035
+#, python-format
+msgid "She was the daughter of %(father)s and %(mother)s."
+msgstr "Ho var dotter til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1037
+#, python-format
+msgid "Daughter of %(father)s and %(mother)s."
+msgstr "Dotter til %(father)s og %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1044
+#, python-format
+msgid "%(male_name)s is the child of %(father)s."
+msgstr "%(male_name)s er barnet til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1045
+#, python-format
+msgid "%(male_name)s was the child of %(father)s."
+msgstr "%(male_name)s var barnet til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1048
+#, python-format
+msgid "This person is the child of %(father)s."
+msgstr "Denne personen er barnet til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1049
+#, python-format
+msgid "This person was the child of %(father)s."
+msgstr "Denne personen var barnet til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1051
+#, python-format
+msgid "Child of %(father)s."
+msgstr "Barnet til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1055
+#, python-format
+msgid "%(male_name)s is the son of %(father)s."
+msgstr "%(male_name)s er son til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1056
+#, python-format
+msgid "%(male_name)s was the son of %(father)s."
+msgstr "%(male_name)s var son til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1059
+#, python-format
+msgid "He is the son of %(father)s."
+msgstr "Han er son til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1060
+#, python-format
+msgid "He was the son of %(father)s."
+msgstr "Han var son til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1062
+#, python-format
+msgid "Son of %(father)s."
+msgstr "Son til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1066
+#, python-format
+msgid "%(female_name)s is the daughter of %(father)s."
+msgstr "%(female_name)s er dotter til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1067
+#, python-format
+msgid "%(female_name)s was the daughter of %(father)s."
+msgstr "%(female_name)s var dotter til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1070
+#, python-format
+msgid "She is the daughter of %(father)s."
+msgstr "Ho er dotter til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1071
+#, python-format
+msgid "She was the daughter of %(father)s."
+msgstr "Ho var dottera til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1073
+#, python-format
+msgid "Daughter of %(father)s."
+msgstr "Dotter til %(father)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1080
+#, python-format
+msgid "%(male_name)s is the child of %(mother)s."
+msgstr "%(male_name)s er barnet til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1081
+#, python-format
+msgid "%(male_name)s was the child of %(mother)s."
+msgstr "%(male_name)s var son til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1084
+#, python-format
+msgid "This person is the child of %(mother)s."
+msgstr "Denne personen er barnet til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1085
+#, python-format
+msgid "This person was the child of %(mother)s."
+msgstr "Denne personen var barnet til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1087
+#, python-format
+msgid "Child of %(mother)s."
+msgstr "Barnet til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1091
+#, python-format
+msgid "%(male_name)s is the son of %(mother)s."
+msgstr "%(male_name)s er son til of %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1092
+#, python-format
+msgid "%(male_name)s was the son of %(mother)s."
+msgstr "%(male_name)s var son til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1095
+#, python-format
+msgid "He is the son of %(mother)s."
+msgstr "Han er son til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1096
+#, python-format
+msgid "He was the son of %(mother)s."
+msgstr "Han var son til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1098
+#, python-format
+msgid "Son of %(mother)s."
+msgstr "Son til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1102
+#, python-format
+msgid "%(female_name)s is the daughter of %(mother)s."
+msgstr "%(female_name)s er dotter til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1103
+#, python-format
+msgid "%(female_name)s was the daughter of %(mother)s."
+msgstr "%(female_name)s var dotter til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1106
+#, python-format
+msgid "She is the daughter of %(mother)s."
+msgstr "Ho er dotter til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1107
+#, python-format
+msgid "She was the daughter of %(mother)s."
+msgstr "Ho var dotter til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1109
+#, python-format
+msgid "Daughter of %(mother)s."
+msgstr "Dotter til %(mother)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1121
+#, python-format
+msgid ""
+"This person married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Denne personen gifta seg med %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1123
+#, python-format
+msgid ""
+"This person married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Denne personen gifta seg med %(spouse)s %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1124
+#, python-format
+msgid ""
+"This person married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Denne personen gifta seg med %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1127
+#, python-format
+msgid "He married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr "Han gifta seg med %(spouse)s %(partial_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1128
+#, python-format
+msgid "He married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Han gifta seg med %(spouse)s den %(full_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1129
+#, python-format
+msgid "He married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Han gifta seg med %(spouse)s %(modified_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1132
+#, python-format
+msgid "She married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ho gifta seg med %(spouse)s i %(partial_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1133
+#, python-format
+msgid "She married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Ho gifta seg med %(spouse)s den %(full_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1134
+#, python-format
+msgid "She married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr "Ho gifta seg med %(spouse)s %(modified_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1137
+#, python-format
+msgid "Married %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr "Gifta seg med %(spouse)s %(partial_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1138
+#, python-format
+msgid "Married %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Gifta seg med %(spouse)s %(full_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1139
+#, python-format
+msgid "Married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr "Gifta seg med %(spouse)s %(modified_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1146
+#, python-format
+msgid ""
+"This person also married %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Denne personen gifta seg og med %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1149
+#, python-format
+msgid ""
+"This person also married %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Denne personen gifta seg og med %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1152
+#, python-format
+msgid ""
+"This person also married %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Denne personen gifta seg og med %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1156
+#, python-format
+msgid ""
+"He also married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Han gifta seg og med %(spouse)s i %(partial_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1157
+#, python-format
+msgid "He also married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Han gifta seg og med %(spouse)s den %(full_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1158
+#, python-format
+msgid "He also married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Han gifta seg og med %(spouse)s %(modified_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1161
+#, python-format
+msgid ""
+"She also married %(spouse)s in %(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ho gifta seg og med %(spouse)s i %(partial_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1162
+#, python-format
+msgid "She also married %(spouse)s on %(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ho gifta seg og med %(spouse)s den %(full_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1163
+#, python-format
+msgid "She also married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Ho gifta seg og med %(spouse)s %(modified_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1166
+#, python-format
+msgid "Also married %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr "Gifta seg og med %(spouse)s %(partial_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1167
+#, python-format
+msgid "Also married %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Gifta seg og med %(spouse)s %(full_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1168
+#, python-format
+msgid "Also married %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr "Gifta seg og med %(spouse)s %(modified_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1174
+#, python-format
+msgid "This person married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr ""
+"Denne personen gifta seg med %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1175
+#, python-format
+msgid "This person married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Denne personen gifta seg med %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1176
+#, python-format
+msgid "This person married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Denne personen gifta seg med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1179
+#, python-format
+msgid "He married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Han gifta seg med %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1180
+#, python-format
+msgid "He married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Han gifta seg med %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1181
+#, python-format
+msgid "He married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Han gifta seg med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1184
+#, python-format
+msgid "She married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Ho gifta seg med %(spouse)s in %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1185
+#, python-format
+msgid "She married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Ho gifta seg med %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1186
+#, python-format
+msgid "She married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Ho gifta seg med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1189
+#, python-format
+msgid "Married %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Gifta seg med %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1190
+#, python-format
+msgid "Married %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Gifta seg med %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1191
+#, python-format
+msgid "Married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Gifta seg med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1197
+#, python-format
+msgid "This person also married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr ""
+"Denne personen gifta seg og med %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1198
+#, python-format
+msgid "This person also married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr ""
+"Denne personen gifta seg og med %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1199
+#, python-format
+msgid "This person also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr ""
+"Denne personen gifta seg og med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1202
+#, python-format
+msgid "He also married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Han gifta seg og med %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1203
+#, python-format
+msgid "He also married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Han gifta seg og med %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1204
+#, python-format
+msgid "He also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Han gifta seg og med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1207
+#, python-format
+msgid "She also married %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Ho gifta seg og med %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1208
+#, python-format
+msgid "She also married %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Ho gifta seg og med %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1209
+#, python-format
+msgid "She also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Ho gifta seg og med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1212
+#, python-format
+msgid "Also married %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Gifta seg og med %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1213
+#, python-format
+msgid "Also married %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Gifta seg og med %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1214
+#, python-format
+msgid "Also married %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Gifta seg og med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1219
+#, python-format
+msgid "This person married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Denne personen gifta seg med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1220
+#, python-format
+msgid "He married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Han gifta seg med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1221
+#, python-format
+msgid "She married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Ho gifta seg med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1222
+#, python-format
+msgid "Married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Gifta seg med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1226
+#, python-format
+msgid "This person also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Denne personen gifta seg og med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1227
+#, python-format
+msgid "He also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Han gifta seg og med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1228
+#, python-format
+msgid "She also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Ho gifta seg og med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1229
+#, python-format
+msgid "Also married %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Gifta seg og med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1233
+#, python-format
+msgid "This person married %(spouse)s%(endnotes)s."
+msgstr "Denne personen gifta seg med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1234
+#, python-format
+msgid "He married %(spouse)s%(endnotes)s."
+msgstr "Han gifta seg med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1235
+#, python-format
+msgid "She married %(spouse)s%(endnotes)s."
+msgstr "Ho gifta seg med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1236
+#, python-format
+msgid "Married %(spouse)s%(endnotes)s."
+msgstr "Gifta seg med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1240
+#, python-format
+msgid "This person also married %(spouse)s%(endnotes)s."
+msgstr "Denne personen gifta seg og med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1241
+#, python-format
+msgid "He also married %(spouse)s%(endnotes)s."
+msgstr "Han gifta seg og med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1242
+#, python-format
+msgid "She also married %(spouse)s%(endnotes)s."
+msgstr "Ho vart og gift med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1243
+#, python-format
+msgid "Also married %(spouse)s%(endnotes)s."
+msgstr "Gifta seg og med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1254
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit ugift forhold til %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1257
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s on %(full_date)s "
+"in %(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit ugift forhold til %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1260
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s %(modified_date)s "
+"in %(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit ugift forhold til %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1265
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde eit ugift forhold med %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1268
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde eit ugift forhold med %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1271
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde eit ugift forhold til %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1276
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde eit ugift forhold til %(spouse)s in %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1279
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde eit ugift forhold til %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1282
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde eit ugift forhold til %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1287
+#: ../gramps/plugins/lib/libnarrate.py:1334
+#, python-format
+msgid ""
+"Unmarried relationship with %(spouse)s %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr "Ugift forhold til %(spouse)s %(partial_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1290
+#: ../gramps/plugins/lib/libnarrate.py:1337
+#, python-format
+msgid ""
+"Unmarried relationship with %(spouse)s %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr "Ugift forhold til %(spouse)s %(full_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1293
+#: ../gramps/plugins/lib/libnarrate.py:1340
+#, python-format
+msgid ""
+"Unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ugift forhold til %(spouse)s %(modified_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1301
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit ugift forhold med %(spouse)s i %(partial_date)s "
+"i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1304
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit ugift forhold med %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1307
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit ugift forhold til %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1312
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde og eit ugift forhold til %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1315
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde og eit ugift forhold til %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1318
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde og eit ugift forhold til %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1323
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s in %(partial_date)s "
+"in %(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde og eit ugift forhold til %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1326
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde og eit ugift forhold til %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1329
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde og eit ugift forhold til %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1348
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit ugift forhold til %(spouse)s i "
+"%(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1351
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit ugift forhold til %(spouse)s den "
+"%(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1354
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit ugift forhold til %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1359
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Han hadde eit ugift forhold til %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1362
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Han hadde eit ugift forhold til %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1365
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Han hadde eit ugift forhold til %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1370
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Ho hadde eit ugift forhold med %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1373
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Ho hadde eit ugift forhold med %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1376
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Ho hadde eit ugift forhold med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1380
+#, python-format
+msgid "Unmarried relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Ugift forhold med %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1381
+#, python-format
+msgid "Unmarried relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Ugift forhold med %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1382
+#, python-format
+msgid "Unmarried relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Ugift forhold med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1389
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit ugift forhold med %(spouse)s i "
+"%(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1392
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit ugift forhold med %(spouse)s den "
+"%(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1395
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit ugift forhold med %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1400
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Han hadde og eit ugift forhold med %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1403
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Han hadde og eit ugift forhold med %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1406
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Han hadde og eit ugift forhold med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1411
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Ho hadde og eit ugift forhold med %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1414
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Ho hadde og eit ugift forhold til %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1417
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Ho hadde og eit ugift forhold til %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1421
+#, python-format
+msgid ""
+"Also unmarried relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Også eit ugift forhold til %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1422
+#, python-format
+msgid "Also unmarried relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Også ugift forhold til %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1423
+#, python-format
+msgid ""
+"Also unmarried relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Også ugift forhold til %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1429
+#, python-format
+msgid ""
+"This person had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit ugift forhold til %(spouse)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1432
+#, python-format
+msgid ""
+"He had an unmarried relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Han hadde eit ugift forhold med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1435
+#, python-format
+msgid ""
+"She had an unmarried relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Ho hadde eit ugift forhold med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1437
+#: ../gramps/plugins/lib/libnarrate.py:1450
+#, python-format
+msgid "Unmarried relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Ugift forhold med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1442
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit ugift forhold til %(spouse)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1445
+#, python-format
+msgid ""
+"He also had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr "Han hadde og eit ugift forhold til %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1448
+#, python-format
+msgid ""
+"She also had an unmarried relationship with %(spouse)s in "
+"%(place)s%(endnotes)s."
+msgstr "Ho hadde og eit ugift forhold til %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1455
+#, python-format
+msgid "This person had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Denne personen hadde eit ugift forhold til %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1457
+#, python-format
+msgid "He had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Han hadde eit ugift forhold til %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1458
+#, python-format
+msgid "She had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Ho hadde eit ugift forhold til %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1459
+#: ../gramps/plugins/lib/libnarrate.py:1472
+#, python-format
+msgid "Unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Ugift forhold til %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1464
+#, python-format
+msgid ""
+"This person also had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Denne personen hadde og eit ugift forhold til %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1467
+#, python-format
+msgid "He also had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Han hadde og eit ugift forhold til %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1470
+#, python-format
+msgid "She also had an unmarried relationship with %(spouse)s%(endnotes)s."
+msgstr "Ho hadde og eit ugift forhold til %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1484
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit forhold til %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1487
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit forhold med %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1490
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit forhold med %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1495
+#, python-format
+msgid ""
+"He had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde eit forhold med %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1498
+#, python-format
+msgid ""
+"He had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde eit forhold med %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1501
+#, python-format
+msgid ""
+"He had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde eit forhold til %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1506
+#, python-format
+msgid ""
+"She had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde eit forhold til %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1509
+#, python-format
+msgid ""
+"She had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde eit forhold med %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1512
+#, python-format
+msgid ""
+"She had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde eit forhold med %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1516
+#, python-format
+msgid "Relationship with %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr "Forhold med %(spouse)s %(partial_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1517
+#, python-format
+msgid "Relationship with %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr "forhold med %(spouse)s %(full_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1518
+#, python-format
+msgid ""
+"Relationship with %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr "Forhold med %(spouse)s %(modified_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1525
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit forhold med %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1528
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit forhold med %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1531
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit forhold med %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1536
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde og eit forhold med %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1539
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde og eit forhold med with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1542
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Han hadde og eit forhold med %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1547
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s in %(partial_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde og eit forhold til %(spouse)s i %(partial_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1550
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s on %(full_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde og eit forhold til %(spouse)s den %(full_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1553
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s %(modified_date)s in "
+"%(place)s%(endnotes)s."
+msgstr ""
+"Ho hadde og eit forhold til %(spouse)s %(modified_date)s i "
+"%(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1558
+#, python-format
+msgid ""
+"Also relationship with %(spouse)s %(partial_date)s in %(place)s%(endnotes)s."
+msgstr "Også forhold med %(spouse)s %(partial_date)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1560
+#, python-format
+msgid ""
+"Also relationship with %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+msgstr "Også forhold til %(spouse)s %(full_date)s in %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1562
+#, python-format
+msgid ""
+"Also relationship with %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+msgstr ""
+"Også forhold til %(spouse)s %(modified_date)s in %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1570
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit forhold med %(spouse)s i "
+"%(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1573
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit forhold med %(spouse)s den "
+"%(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1576
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit forhold til %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1580
+#, python-format
+msgid "He had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Han hadde eit forhold til %(spouse)s in %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1581
+#, python-format
+msgid "He had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Han hadde eit forhold til %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1582
+#, python-format
+msgid "He had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Han hadde eit forhold til %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1585
+#, python-format
+msgid "She had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Ho hadde eit forhold til %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1586
+#, python-format
+msgid "She had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Ho hadde eit forhold til %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1587
+#, python-format
+msgid "She had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Ho hadde eit forhold til %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1590
+#, python-format
+msgid "Relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Forhold til %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1591
+#, python-format
+msgid "Relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Forhold til %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1592
+#, python-format
+msgid "Relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Forhold til %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1599
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s in "
+"%(partial_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit forhold til %(spouse)s i "
+"%(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1602
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s on "
+"%(full_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit forhold til %(spouse)s den "
+"%(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1605
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde og eit forhold til %(spouse)s "
+"%(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1610
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr ""
+"Han hadde og eit forhold med %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1612
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Han hadde og eit forhold med %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1613
+#, python-format
+msgid ""
+"He also had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Han hadde og eit forhold med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1617
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s in %(partial_date)s%(endnotes)s."
+msgstr "Ho hadde og eit forhold til %(spouse)s i %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1619
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s on %(full_date)s%(endnotes)s."
+msgstr "Ho hadde og eit forhold til %(spouse)s den %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1620
+#, python-format
+msgid ""
+"She also had a relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Ho hadde og eit forhold til %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1623
+#, python-format
+msgid "Also relationship with %(spouse)s %(partial_date)s%(endnotes)s."
+msgstr "Også forhold med %(spouse)s %(partial_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1624
+#, python-format
+msgid "Also relationship with %(spouse)s %(full_date)s%(endnotes)s."
+msgstr "Også forhold med %(spouse)s %(full_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1625
+#, python-format
+msgid "Also relationship with %(spouse)s %(modified_date)s%(endnotes)s."
+msgstr "Også forhold med %(spouse)s %(modified_date)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1631
+#, python-format
+msgid ""
+"This person had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr ""
+"Denne personen hadde eit forhold med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1633
+#, python-format
+msgid "He had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Han hadde eit forhold med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1635
+#, python-format
+msgid "She had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Ho hadde eit forhold med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1637
+#, python-format
+msgid "Relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Forhold med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1642
+#, python-format
+msgid ""
+"This person also had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Forhold med %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1645
+#, python-format
+msgid "He also had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Han hadde og eit forhold til %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1648
+#, python-format
+msgid "She also had a relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Ho hadde og eit forhold til %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1650
+#, python-format
+msgid "Also relationship with %(spouse)s in %(place)s%(endnotes)s."
+msgstr "Også forhold til %(spouse)s i %(place)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1654
+#, python-format
+msgid "This person had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Denne personen hadde eit forhold med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1655
+#, python-format
+msgid "He had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Han hadde eit forhold med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1656
+#, python-format
+msgid "She had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Ho hadde eit forhold med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1657
+#, python-format
+msgid "Relationship with %(spouse)s%(endnotes)s."
+msgstr "Forhold med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1662
+#, python-format
+msgid "This person also had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Denne personen hadde og eit forhold til %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1664
+#, python-format
+msgid "He also had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Han hadde og eit forhold til %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1665
+#, python-format
+msgid "She also had a relationship with %(spouse)s%(endnotes)s."
+msgstr "Ho hadde og eit forhold med %(spouse)s%(endnotes)s."
+
+#: ../gramps/plugins/lib/libnarrate.py:1666
+#, python-format
+msgid "Also relationship with %(spouse)s%(endnotes)s."
+msgstr "Forhold også til %(spouse)s%(endnotes)s."
+
 #: ../gramps/plugins/lib/libtreebase.py:777
 msgid "Top Left"
 msgstr "Øverst til venstre"
@@ -14601,6 +17888,31 @@ msgstr "Ukrainsk relasjonskalkulator"
 msgid "Alphabetical Index"
 msgstr "Alfabetisk indeks"
 
+#: ../gramps/plugins/textreport/ancestorreport.py:212
+#, python-format
+msgid "Ahnentafel Report for %s"
+msgstr "Ahnentafel-rapport for %s"
+
+#: ../gramps/plugins/textreport/ancestorreport.py:313
+#: ../gramps/plugins/textreport/detancestralreport.py:878
+#: ../gramps/plugins/textreport/detdescendantreport.py:1090
+msgid "Page break between generations"
+msgstr "Sideskift mellom generasjonar"
+
+#: ../gramps/plugins/textreport/ancestorreport.py:314
+#: ../gramps/plugins/textreport/detancestralreport.py:879
+#: ../gramps/plugins/textreport/detdescendantreport.py:1091
+msgid "Whether to start a new page after each generation."
+msgstr "Om det skal vera sideskift etter kvar generasjon."
+
+#: ../gramps/plugins/textreport/ancestorreport.py:317
+msgid "Add linebreak after each name"
+msgstr "Legg til linjeskift etter kvart namn"
+
+#: ../gramps/plugins/textreport/ancestorreport.py:318
+msgid "Whether a line break should follow the name."
+msgstr "Viser om det skal vera linjeskift etter namnet."
+
 #: ../gramps/plugins/textreport/birthdayreport.py:81
 #: ../gramps/plugins/textreport/birthdayreport.py:254
 #: ../gramps/plugins/textreport/birthdayreport.py:299
@@ -14616,6 +17928,561 @@ msgstr "Fødselsdag- og jubileumsrapport"
 msgid "Custom Text"
 msgstr "Tilpassa tekst"
 
+#: ../gramps/plugins/textreport/descendreport.py:344
+#: ../gramps/plugins/textreport/descendreport.py:352
+#, python-format
+msgid "sp. %(spouse)s"
+msgstr "ef. %(spouse)s"
+
+#: ../gramps/plugins/textreport/descendreport.py:367
+#, python-format
+msgid "sp. see %(reference)s: %(spouse)s"
+msgstr "ef. sjå %(reference)s : %(spouse)s"
+
+#: ../gramps/plugins/textreport/descendreport.py:428
+#, python-format
+msgid "%s sp."
+msgstr "%s ef."
+
+#: ../gramps/plugins/textreport/descendreport.py:578
+#: ../gramps/plugins/textreport/detdescendantreport.py:1059
+msgid "Numbering system"
+msgstr "Nummereringssystem"
+
+#: ../gramps/plugins/textreport/descendreport.py:581
+msgid "Simple numbering"
+msgstr "Enkel nummerering"
+
+#: ../gramps/plugins/textreport/descendreport.py:582
+#: ../gramps/plugins/textreport/detdescendantreport.py:1064
+msgid "d'Aboville numbering"
+msgstr "d'Aboville-nummerering"
+
+#: ../gramps/plugins/textreport/descendreport.py:583
+#: ../gramps/plugins/textreport/detdescendantreport.py:1062
+msgid "Henry numbering"
+msgstr "Henry-nummerering"
+
+#: ../gramps/plugins/textreport/descendreport.py:584
+#: ../gramps/plugins/textreport/detdescendantreport.py:1063
+msgid "Modified Henry numbering"
+msgstr "Modifisert Henry-nummerering"
+
+#: ../gramps/plugins/textreport/descendreport.py:585
+msgid "de Villiers/Pama numbering"
+msgstr "de Villiers/Pama-nummerering"
+
+#: ../gramps/plugins/textreport/descendreport.py:586
+msgid "Meurgey de Tupigny numbering"
+msgstr "Meurgey de Tupigny-nummerering"
+
+#: ../gramps/plugins/textreport/descendreport.py:589
+#: ../gramps/plugins/textreport/detdescendantreport.py:1071
+msgid "The numbering system to be used"
+msgstr "Nummersystem som skal brukast"
+
+#: ../gramps/plugins/textreport/descendreport.py:598
+#: ../gramps/plugins/textreport/detancestralreport.py:929
+#: ../gramps/plugins/textreport/detdescendantreport.py:1137
+msgid "Show gender symbol in front of name"
+msgstr ""
+
+#: ../gramps/plugins/textreport/descendreport.py:600
+#, fuzzy
+#| msgid "Whether to show divorce information in the report."
+msgid "Whether to show gender symbol in front of name in the report."
+msgstr "Om skilsmisse-informasjon skal visast i rapporten."
+
+#: ../gramps/plugins/textreport/descendreport.py:604
+msgid "Show marriage info"
+msgstr "Vis ekteskapsinformasjon"
+
+#: ../gramps/plugins/textreport/descendreport.py:605
+msgid "Whether to show marriage information in the report."
+msgstr "Om ekteskapsinformasjon skal takast med i rapporten."
+
+#: ../gramps/plugins/textreport/descendreport.py:608
+msgid "Show divorce info"
+msgstr "Vis skilsmisse-informasjon"
+
+#: ../gramps/plugins/textreport/descendreport.py:609
+msgid "Whether to show divorce information in the report."
+msgstr "Om skilsmisse-informasjon skal visast i rapporten."
+
+#: ../gramps/plugins/textreport/descendreport.py:612
+#, fuzzy
+#| msgid "Show divorce info"
+msgid "Show birth and death info"
+msgstr "Vis skilsmisse-informasjon"
+
+#: ../gramps/plugins/textreport/descendreport.py:614
+#, fuzzy
+#| msgid "Whether to show divorce information in the report."
+msgid "Whether to show birth and death information in the report."
+msgstr "Om skilsmisse-informasjon skal visast i rapporten."
+
+#: ../gramps/plugins/textreport/descendreport.py:618
+msgid "Show duplicate trees"
+msgstr "Vis duplikate tre"
+
+#: ../gramps/plugins/textreport/descendreport.py:619
+msgid "Whether to show duplicate Family Trees in the report."
+msgstr "Om duplikate slektstre skal visast i rapporten."
+
+#: ../gramps/plugins/textreport/descendreport.py:661
+#, python-format
+msgid "The style used for the level %d display."
+msgstr "Stilen som blir brukt for visning av nivå %d."
+
+#: ../gramps/plugins/textreport/descendreport.py:670
+#, python-format
+msgid "The style used for the spouse level %d display."
+msgstr "Stilen som blir brukt for visning av ektefelleniva %d."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:231
+#, python-format
+msgid "Ancestral Report for %s"
+msgstr "Anerapport for %s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:301
+#: ../gramps/plugins/textreport/detdescendantreport.py:937
+#: ../gramps/plugins/textreport/detdescendantreport.py:959
+#: ../gramps/plugins/textreport/detdescendantreport.py:971
+#: ../gramps/plugins/textreport/detdescendantreport.py:997
+#, python-format
+msgid "More about %(person_name)s:"
+msgstr "Meir om %(person_name)s:"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:341
+#, python-format
+msgid "%(name)s is the same person as [%(id_str)s]."
+msgstr "%(name)s er den same personen som [%(id_str)s]."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:386
+#: ../gramps/plugins/textreport/detdescendantreport.py:920
+#, python-format
+msgid "Notes for %s"
+msgstr "Kommentarar for %s"
+
+#. Translators: needed for French, ignore otherwise
+#: ../gramps/plugins/textreport/detancestralreport.py:404
+#: ../gramps/plugins/textreport/detancestralreport.py:458
+#: ../gramps/plugins/textreport/detancestralreport.py:530
+#: ../gramps/plugins/textreport/detdescendantreport.py:555
+#: ../gramps/plugins/textreport/detdescendantreport.py:854
+#: ../gramps/plugins/textreport/detdescendantreport.py:945
+#: ../gramps/plugins/textreport/detdescendantreport.py:1006
+#, python-format
+msgid "%(type)s: %(value)s%(endnotes)s"
+msgstr "%(type)s: %(value)s%(endnotes)s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:436
+#: ../gramps/plugins/textreport/detdescendantreport.py:984
+msgid "Address: "
+msgstr "Adresse: "
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/plugins/textreport/detancestralreport.py:445
+#: ../gramps/plugins/textreport/detdescendantreport.py:987
+#, python-format
+msgid "%s, "
+msgstr "%s, "
+
+#: ../gramps/plugins/textreport/detancestralreport.py:507
+#, python-format
+msgid "%(event_role)s at %(event_name)s of %(primary_person)s: %(event_text)s"
+msgstr ""
+"%(event_role)s ved %(event_name)s til %(primary_person)s: %(event_text)s"
+
+#. Translators: needed for Arabic, ignore otherwise
+#: ../gramps/plugins/textreport/detancestralreport.py:527
+#: ../gramps/plugins/textreport/detdescendantreport.py:443
+#: ../gramps/plugins/textreport/detdescendantreport.py:552
+#: ../gramps/plugins/textreport/familygroup.py:145
+msgid "; "
+msgstr "; "
+
+#: ../gramps/plugins/textreport/detancestralreport.py:637
+#: ../gramps/plugins/textreport/detdescendantreport.py:714
+#, python-format
+msgid "Children of %(mother_name)s and %(father_name)s"
+msgstr "Barn til %(mother_name)s og %(father_name)s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:724
+#: ../gramps/plugins/textreport/detdescendantreport.py:827
+#: ../gramps/plugins/textreport/detdescendantreport.py:846
+#, python-format
+msgid "More about %(mother_name)s and %(father_name)s:"
+msgstr "Meir om %(mother_name)s og %(father_name)s:"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:782
+#: ../gramps/plugins/textreport/detdescendantreport.py:653
+#, python-format
+msgid "Spouse: %s"
+msgstr "Ektefelle: %s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:784
+#: ../gramps/plugins/textreport/detdescendantreport.py:655
+#, python-format
+msgid "Relationship with: %s"
+msgstr "Relasjon til: %s"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:868
+msgid "Sosa-Stradonitz number"
+msgstr "Sosa-Stradonitz-nummer"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:869
+msgid "The Sosa-Stradonitz number of the central person."
+msgstr "Sosa-Stradonitz-nummeret til senterpersonen."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:882
+#: ../gramps/plugins/textreport/detdescendantreport.py:1094
+#: ../gramps/plugins/textreport/indivcomplete.py:1114
+msgid "Page break before end notes"
+msgstr "Sideskift før sluttnotatane"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:883
+#: ../gramps/plugins/textreport/detdescendantreport.py:1095
+#: ../gramps/plugins/textreport/indivcomplete.py:1115
+msgid "Whether to start a new page before the end notes."
+msgstr "Om det skal vera sideskift før sluttnotatane."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:905
+#: ../gramps/plugins/textreport/detdescendantreport.py:1117
+msgid "Use complete sentences"
+msgstr "Bruk fullstendige setningar"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:906
+#: ../gramps/plugins/textreport/detdescendantreport.py:1118
+msgid "Whether to use complete sentences or succinct language."
+msgstr "Om det skal brukast fullstendige setningar eller eit kompakt språk."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:909
+#: ../gramps/plugins/textreport/detdescendantreport.py:1121
+msgid "Use full dates instead of only the year"
+msgstr "Bruk fullstendige datoar i staden for berre årtalet"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:910
+#: ../gramps/plugins/textreport/detdescendantreport.py:1122
+msgid "Whether to use full dates instead of just year."
+msgstr "Om fullstendige datoar skal brukast i staden for berre årtal."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:913
+#: ../gramps/plugins/textreport/detdescendantreport.py:1125
+msgid "Compute death age"
+msgstr "Rekna ut dødsalder"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:914
+#: ../gramps/plugins/textreport/detdescendantreport.py:1126
+msgid "Whether to compute a person's age at death."
+msgstr "Om alder ved død skal reknast ut."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:917
+msgid "Omit duplicate ancestors"
+msgstr "Utelat dobbelt oppførte forfedrar"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:918
+msgid "Whether to omit duplicate ancestors."
+msgstr "Om dobbelt oppførte forfedrar skal utelatast."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:921
+#: ../gramps/plugins/textreport/detdescendantreport.py:1129
+msgid "Use callname for common name"
+msgstr "Bruk kallenamn som vanleg namn"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:922
+#: ../gramps/plugins/textreport/detdescendantreport.py:1130
+msgid "Whether to use the call name as the first name."
+msgstr "Om kallenamn skal brukast som første namn."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:930
+#: ../gramps/plugins/textreport/detdescendantreport.py:1138
+#, fuzzy
+#| msgid "Whether to include Gramps ID next to names."
+msgid "Whether to show gender symbol in front of name."
+msgstr "Om Gramps-ID skal takast med ved sida av namn."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:934
+#: ../gramps/plugins/textreport/detdescendantreport.py:1142
+msgid "Whether to list children."
+msgstr "Om det skal lagast ei liste over barna."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:937
+#: ../gramps/plugins/textreport/detdescendantreport.py:1145
+msgid "Include spouses of children"
+msgstr "Ta med ektefeller til barn"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:938
+#: ../gramps/plugins/textreport/detdescendantreport.py:1146
+msgid "Whether to list the spouses of the children."
+msgstr "Om barna sine ektefeller skal visast."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:941
+#: ../gramps/plugins/textreport/detdescendantreport.py:1157
+msgid "Include events"
+msgstr "Ta med hendingar"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:942
+#: ../gramps/plugins/textreport/detdescendantreport.py:1158
+msgid "Whether to include events."
+msgstr "Om hendingar skal takast med."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:945
+msgid "Include other events"
+msgstr "Ta med andre hendingar"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:947
+msgid "Whether to include other events people participated in."
+msgstr "Om hendingar for andre personar skal takast med."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:951
+#: ../gramps/plugins/textreport/detdescendantreport.py:1161
+msgid "Include descendant reference in child list"
+msgstr "Ta med etterkomar-referansar i lista over barn"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:952
+#: ../gramps/plugins/textreport/detdescendantreport.py:1162
+msgid "Whether to add descendant references in child list."
+msgstr "Om det skal leggjast til etterkomar-referansar i lista over barn."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:955
+#: ../gramps/plugins/textreport/detdescendantreport.py:1165
+#: ../gramps/plugins/textreport/indivcomplete.py:1170
+msgid "Include Photo/Images from Gallery"
+msgstr "Ta med foto/bilete frå galleriet"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:956
+#: ../gramps/plugins/textreport/detdescendantreport.py:1166
+#: ../gramps/plugins/textreport/indivcomplete.py:1171
+msgid "Whether to include images."
+msgstr "Om bilete skal takast med."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:959
+#: ../gramps/plugins/textreport/detdescendantreport.py:1169
+#: ../gramps/plugins/textreport/familygroup.py:787
+#: ../gramps/plugins/textreport/indivcomplete.py:1175
+msgid "Include (2)"
+msgstr "Ta med (2)"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:961
+#: ../gramps/plugins/textreport/detdescendantreport.py:1171
+msgid "Include notes"
+msgstr "Ta med kommentarar"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:962
+#: ../gramps/plugins/textreport/detdescendantreport.py:1172
+msgid "Whether to include notes."
+msgstr "Om notat skal takast med."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:965
+#: ../gramps/plugins/textreport/detdescendantreport.py:1175
+msgid "Include sources"
+msgstr "Ta med kjelder"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:966
+#: ../gramps/plugins/textreport/detdescendantreport.py:1176
+msgid "Whether to include source references."
+msgstr "Om kjeldereferansar skal takast med."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:969
+#: ../gramps/plugins/textreport/detdescendantreport.py:1179
+#: ../gramps/plugins/textreport/indivcomplete.py:1159
+msgid "Include sources notes"
+msgstr "Ta med notat om kjelder"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:972
+#: ../gramps/plugins/textreport/detdescendantreport.py:1182
+#: ../gramps/plugins/textreport/indivcomplete.py:1162
+msgid ""
+"Whether to include source notes in the Endnotes section. Only works if "
+"Include sources is selected."
+msgstr ""
+"Om notat om kjelder skal takast med i sluttnotata i rapporten. Verkar berre "
+"dersom 'Ta med kjelder' er vald."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:978
+#: ../gramps/plugins/textreport/detdescendantreport.py:1188
+msgid "Include attributes"
+msgstr "Ta med eigenskapar"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:979
+#: ../gramps/plugins/textreport/detdescendantreport.py:1189
+#: ../gramps/plugins/textreport/familygroup.py:779
+#: ../gramps/plugins/textreport/indivcomplete.py:1185
+msgid "Whether to include attributes."
+msgstr "Om eigenskapar skal takast med."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:982
+#: ../gramps/plugins/textreport/detdescendantreport.py:1192
+msgid "Include addresses"
+msgstr "Ta med adresser"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:983
+#: ../gramps/plugins/textreport/detdescendantreport.py:1193
+msgid "Whether to include addresses."
+msgstr "Om adresser skal takast med."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:986
+#: ../gramps/plugins/textreport/detdescendantreport.py:1196
+msgid "Include alternative names"
+msgstr "Ta med alternative namn"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:987
+#: ../gramps/plugins/textreport/detdescendantreport.py:1197
+msgid "Whether to include other names."
+msgstr "Om andre namn skal takast med."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:993
+#: ../gramps/plugins/textreport/detdescendantreport.py:1224
+msgid "Replace missing places with ______"
+msgstr "Erstatt manglande stadar med______"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:994
+#: ../gramps/plugins/textreport/detdescendantreport.py:1225
+msgid "Whether to replace missing Places with blanks."
+msgstr "Om manglande stader skal erstattast med tomrom."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:997
+#: ../gramps/plugins/textreport/detdescendantreport.py:1228
+msgid "Replace missing dates with ______"
+msgstr "Erstatt manglande datoar med______"
+
+#: ../gramps/plugins/textreport/detancestralreport.py:998
+#: ../gramps/plugins/textreport/detdescendantreport.py:1229
+msgid "Whether to replace missing Dates with blanks."
+msgstr "Om manglande datoar skal erstattast med tomrom."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1031
+#: ../gramps/plugins/textreport/detdescendantreport.py:1262
+msgid "The style used for the children list title."
+msgstr "Stilen som blir brukt for tittelen på lista over barn."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1041
+#: ../gramps/plugins/textreport/detdescendantreport.py:1272
+#: ../gramps/plugins/textreport/familygroup.py:904
+msgid "The style used for the text related to the children."
+msgstr "Stilen som blir brukt på tekst som viser til barna."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1051
+#: ../gramps/plugins/textreport/detdescendantreport.py:1282
+msgid "The style used for the note header."
+msgstr "Stilen som vert brukt på overskrifta for notat."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1065
+#: ../gramps/plugins/textreport/detdescendantreport.py:1296
+#: ../gramps/plugins/textreport/tableofcontents.py:125
+msgid "The style used for first level headings."
+msgstr "Stil som skal brukast for overskrifter på første nivå."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1075
+#: ../gramps/plugins/textreport/detdescendantreport.py:1306
+#: ../gramps/plugins/textreport/kinshipreport.py:434
+#: ../gramps/plugins/textreport/summary.py:426
+#: ../gramps/plugins/textreport/tableofcontents.py:131
+msgid "The style used for second level headings."
+msgstr "Stil som skal brukast for overskrifter på andre nivå."
+
+#: ../gramps/plugins/textreport/detancestralreport.py:1085
+#: ../gramps/plugins/textreport/detdescendantreport.py:1316
+#: ../gramps/plugins/textreport/endoflinereport.py:343
+#: ../gramps/plugins/textreport/placereport.py:577
+msgid "The style used for details."
+msgstr "Stilen som blir brukt for detaljar."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:365
+#, python-format
+msgid "Descendant Report for %(person_name)s"
+msgstr "Etterkomarrapport for %(person_name)s"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:671
+#, python-format
+msgid "Ref: %(number)s. %(name)s"
+msgstr "Ref: %(number)s. %(name)s"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:803
+#, python-format
+msgid "Notes for %(mother_name)s and %(father_name)s:"
+msgstr "Notat for %(mother_name)s og %(father_name)s:"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1067
+msgid "Record (Modified Register) numbering"
+msgstr "Postnummerering - modifisert register"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1074
+msgid "Report structure"
+msgstr "Rapport-struktur"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1077
+msgid "show people by generations"
+msgstr "Vis personar etter generasjonar"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1078
+msgid "show people by lineage"
+msgstr "vis personar etter slekt"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1081
+msgid "How people are organized in the report"
+msgstr "Korleis personar vert organisert i rapporten"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1149
+#: ../gramps/plugins/textreport/kinshipreport.py:388
+msgid "Include spouses"
+msgstr "Ta med ektefeller"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1150
+msgid "Whether to include detailed spouse information."
+msgstr "Om detaljert informasjon om ektefeller skal takast med."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1153
+msgid "Include spouse reference"
+msgstr "Ta med ektefelle-referanse"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1154
+msgid "Whether to include reference to spouse."
+msgstr "Om referansar til ektefelle skal takast med."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1201
+msgid "Include sign of succession ('+') in child-list"
+msgstr "Ta med teikn (+) på at det fins etterkomarar i lista over barn"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1205
+msgid ""
+"Whether to include a sign ('+') before the descendant number in the child-"
+"list to indicate a child has succession."
+msgstr ""
+"Om eit teikn ('+') skal takast med før etterkomarnummeret i barnelista for å "
+"visa at eit har etterkomarar."
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1212
+msgid "Include path to start-person"
+msgstr "Ta med sti til startpersonen"
+
+#: ../gramps/plugins/textreport/detdescendantreport.py:1215
+msgid ""
+"Whether to include the path of descendancy from the start-person to each "
+"descendant."
+msgstr ""
+"Om det skal takast med ein etterkomarsti frå startpersonen til kvar "
+"etterkomar."
+
+#: ../gramps/plugins/textreport/endoflinereport.py:166
+#, python-format
+msgid "End of Line Report for %s"
+msgstr "Rapport som viser slutt på greinene for %s"
+
+#: ../gramps/plugins/textreport/endoflinereport.py:173
+#, python-format
+msgid "All the ancestors of %s who are missing a parent"
+msgstr "Alle forfedrene til %s som manglar ein forelder"
+
+#: ../gramps/plugins/textreport/endoflinereport.py:316
+#: ../gramps/plugins/textreport/placereport.py:551
+#: ../gramps/plugins/textreport/recordsreport.py:341
+#: ../gramps/plugins/textreport/simplebooktitle.py:194
+#: ../gramps/plugins/textreport/tagreport.py:965
+msgid "The style used for the subtitle."
+msgstr "Stil som blir brukt på undertittelen."
+
 #: ../gramps/plugins/textreport/familygroup.py:630
 #: ../gramps/plugins/textreport/familygroup.py:682
 #: ../gramps/plugins/textreport/textplugins.gpr.py:199
@@ -14627,6 +18494,71 @@ msgstr "Familierapport"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:225
 msgid "Complete Individual Report"
 msgstr "Fullstendig Personrapport"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:134
+#, python-format
+msgid "Kinship Report for %s"
+msgstr "Slektskapsrapport for %s"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:377
+msgid "The maximum number of descendant generations"
+msgstr "Høgaste tal på generasjonar med etterkomarar"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:381
+msgid "The maximum number of ancestor generations"
+msgstr "Høgaste tal på generasjonar med forfedre"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:384
+#, fuzzy
+msgid "Show Gramps ID"
+msgstr "Gramps-id"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:385
+#, fuzzy
+#| msgid "Whether to include Gramps IDs"
+msgid "Whether to show Gramps ID"
+msgstr "Om Gramps-IDar skal takast med"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:389
+msgid "Whether to include spouses"
+msgstr "Om ektefeller skal takast med"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:392
+msgid "Include cousins"
+msgstr "Ta med søskenbarn"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:393
+msgid "Whether to include cousins"
+msgstr "Om søskenbarn skal takast med"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:396
+msgid "Include aunts/uncles/nephews/nieces"
+msgstr "Ta med tanter/onklar/nevøar/nieser"
+
+#: ../gramps/plugins/textreport/kinshipreport.py:397
+msgid "Whether to include aunts/uncles/nephews/nieces"
+msgstr "Om tanter/onklar/nevøar/nieser skal takast med"
+
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:111
+#, python-format
+msgid "Number of Ancestors for %s"
+msgstr "Tal på aner for %s"
+
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:133
+#, python-brace-format
+msgid "Generation {number} has {count} individual. {percent}"
+msgid_plural "Generation {number} has {count} individuals. {percent}"
+msgstr[0] "Generasjon {number} har {count} person. {percent}"
+msgstr[1] "Generasjon {number} har {count} personar. {percent}"
+
+#: ../gramps/plugins/textreport/numberofancestorsreport.py:176
+#, python-format
+msgid ""
+"Total ancestors in generations %(second_generation)d to %(last_generation)d "
+"is %(count)d. %(percent)s"
+msgstr ""
+"Samla tal på forfedre i generasjonane %(second_generation)d til "
+"%(last_generation)d is %(count)d. %(percent)s"
 
 #: ../gramps/plugins/textreport/placereport.py:135
 #: ../gramps/plugins/textreport/placereport.py:150
