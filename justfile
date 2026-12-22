@@ -53,6 +53,7 @@ chart-gallery:
     cargo build -q -p saga-cli
     GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=ancestor_chart,pid=I0044,maxgen=5,inc_siblings=True,of=target/chart-gallery/ancestor-tree"
     GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=ancestor_chart,pid=I0001,maxgen=6,inc_marr=True,report_title=1,scale_tree=2,theme=moderne,box_shape=rounded,branch_shape=curved,off=svg,of=target/chart-gallery/ancestor-tree-moderne.svg"
+    GRAMPSHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=ancestor_chart,pid=I0001,maxgen=6,inc_marr=True,of=target/chart-gallery/ancestor-tree-tiled"
 
 # Regenerate the test tables recorded from the Gramps code in upstream/
 oracle:

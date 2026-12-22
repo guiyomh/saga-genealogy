@@ -1,6 +1,6 @@
 //! Saga's chart engine: a drawing library that knows nothing of genealogy.
 //!
-//! The reports of `saga-reports` hand it an abstract chart; it measures text with the embedded fonts ([`text`]), builds a vector scene in millimetres ([`scene`]), styles it with a theme ([`style`]), places it on pages ([`page`]), and writes SVG ([`svg`]) and PDF ([`pdf`]). Charts are Saga's own design, not Gramps' (`port/notes.md`, M8).
+//! The reports of `saga-reports` hand it an abstract chart; it measures text with the embedded fonts ([`text`]), builds a vector scene in millimetres ([`scene`]), styles it with a theme ([`style`]), places it on pages ([`page`]) or tiles it over sheets ([`tile`]), and writes SVG ([`svg`]) and PDF ([`pdf`]). Charts are Saga's own design, not Gramps' (`port/notes.md`, M8).
 
 #![forbid(unsafe_code)]
 
@@ -11,4 +11,5 @@ pub mod specimen;
 pub mod style;
 pub mod svg;
 pub mod text;
+pub mod tile;
 pub mod tree;

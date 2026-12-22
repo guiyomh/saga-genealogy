@@ -89,3 +89,28 @@ fn unknown_reports_list_the_reports_saga_makes() {
     assert!(err.contains("Unknown report name.\n Available names are:\n   ancestor_chart            - Ancestor Tree\n"), "{err}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// "Do not scale tree" without "Resize Page": Gramps prints the tree over several pages; Saga tiles it, with an assembly plan first.
+#[test]
+fn a_large_tree_is_tiled_over_sheets() {
+    let dir = scratch("tiled");
+    let of = dir.join("tiled.pdf");
+    let pages = |options: &str| {
+        let output = report(
+            &dir,
+            &format!(
+                "name=ancestor_chart,pid=I0001,maxgen=6,{options}of={}",
+                of.display()
+            ),
+        );
+        assert_eq!(output.status.code(), Some(0), "{output:?}");
+        let pdf = std::fs::read(&of).expect("tiled.pdf written");
+        let count = |pat: &[u8]| pdf.windows(pat.len()).filter(|w| *w == pat).count();
+        count(b"/Type/Page") - count(b"/Type/Pages")
+    };
+    let tiled = pages("");
+    assert!(tiled > 2, "{tiled} pages");
+    assert_eq!(pages("assembly=False,"), tiled - 1, "no assembly plan");
+    assert_eq!(pages("scale_tree=2,"), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}

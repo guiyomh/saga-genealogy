@@ -1,6 +1,6 @@
 //! Pages: a scene placed on paper.
 //!
-//! The paper sizes themselves are Gramps' list (`papersize.xml`, read by `saga-reports`); here a paper is its width and height. A chart is placed on one page fitted to the paper (Gramps' `scale_tree`), or on one poster page of the chart's own size. Tiling over several sheets builds on the same pages (`port/plans/etape-8.md`, batch 4).
+//! The paper sizes themselves are Gramps' list (`papersize.xml`, read by `saga-reports`); here a paper is its width and height. A chart is placed on one page fitted to the paper (Gramps' `scale_tree`), or on one poster page of the chart's own size. Tiling over several sheets builds on the same pages (`crate::tile`).
 
 use std::sync::Arc;
 

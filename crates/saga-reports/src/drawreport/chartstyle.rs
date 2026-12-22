@@ -1,4 +1,4 @@
-//! Saga's chart style options, which Gramps does not have: the theme, the shapes of boxes and branches, the direction of growth, black and white. They are added to the menu of each chart in their own category, so a Gramps command line still works and may also choose them (`port/notes.md`, M8). Their texts are Saga's, in English until Saga has its own catalogue.
+//! Saga's chart style options, which Gramps does not have: the theme, the shapes of boxes and branches, the direction of growth, black and white, and the overlap and assembly marks of a chart printed over several sheets. They are added to the menu of each chart in their own category, so a Gramps command line still works and may also choose them (`port/notes.md`, M8). Their texts are Saga's, in English until Saga has its own catalogue.
 
 use saga_calc::pyvalue::PyValue;
 use saga_chart::style::{BoxShape, BranchShape, Direction, Theme};
@@ -17,7 +17,7 @@ fn choice(label: &str, help: &str, value: &str, items: &[(&str, &str)]) -> MenuO
     option
 }
 
-/// Add `theme`, `box_shape`, `branch_shape`, `growth` and `monochrome` to `menu`; `growth` defaults to `direction`.
+/// Add `theme`, `box_shape`, `branch_shape`, `growth`, `monochrome`, and the tiling options `overlap` and `assembly`, to `menu`; `growth` defaults to `direction`.
 pub fn add_chart_style_options(menu: &mut Menu, direction: Direction) {
     menu.add_option(
         CATEGORY,
@@ -85,6 +85,18 @@ pub fn add_chart_style_options(menu: &mut Menu, direction: Direction) {
     let mut mono = MenuOption::boolean("Black and white", false);
     mono.set_help("Draw without colours, for a black and white printer");
     menu.add_option(CATEGORY, "monochrome", mono);
+    let mut overlap = MenuOption::number(
+        "Overlap of sheets (mm)",
+        PyValue::Float(15.0),
+        PyValue::Float(0.0),
+        PyValue::Float(50.0),
+        PyValue::Float(1.0),
+    );
+    overlap.set_help("When the chart is printed over several sheets, the strip two neighbouring sheets both print, to glue them");
+    menu.add_option(CATEGORY, "overlap", overlap);
+    let mut assembly = MenuOption::boolean("Assembly marks and plan", true);
+    assembly.set_help("When the chart is printed over several sheets, crop marks, glue strips and labels on each sheet, and a first page with the assembly plan");
+    menu.add_option(CATEGORY, "assembly", assembly);
 }
 
 fn str_value(menu: &Menu, name: &str) -> String {

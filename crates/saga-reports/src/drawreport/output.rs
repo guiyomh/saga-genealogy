@@ -1,6 +1,6 @@
 //! A drawn report on paper and in a file: the paper of the report's options, the options of the tree charts that place the chart on it (`scale_tree`, `resize_page`, `inc_border`), and the PDF and SVG files of `saga-chart`.
 //!
-//! Gramps' draw documents (`gramps/plugins/docgen/`: `svgdrawdoc.py`, the Cairo PDF and PostScript documents, `odfdoc.py`) are replaced by Saga's PDF and SVG writers (`port/plans/etape-8.md`, question 4). Until the tiling of batch 4, a chart Gramps would spread over several pages ("Do not scale tree" without "Resize Page") is drawn on one poster page of its own size.
+//! Gramps' draw documents (`gramps/plugins/docgen/`: `svgdrawdoc.py`, the Cairo PDF and PostScript documents, `odfdoc.py`) are replaced by Saga's PDF and SVG writers (`port/plans/etape-8.md`, question 4). A chart Gramps spreads over several pages ("Do not scale tree" without "Resize Page") is tiled over sheets with an overlap and assembly marks (`saga_chart::tile`).
 
 use std::sync::Arc;
 
@@ -8,6 +8,7 @@ use saga_chart::page::{self, Layer, Margins, Orientation, Page, Paper, Placement
 use saga_chart::scene::{Item, Path, Rect, Scene, Stroke};
 use saga_chart::style::Theme;
 use saga_chart::svg::{self, SvgOptions};
+use saga_chart::tile::{self, TileSettings};
 
 use crate::docgen::{PAPER_LANDSCAPE, PaperSize};
 use crate::menu::Menu;
@@ -65,28 +66,60 @@ fn truth(menu: &Menu, name: &str) -> bool {
         .is_some_and(|o| o.get_value().truth())
 }
 
-/// Where the tree chart goes: "Resize Page" gives a page of the tree's size (its width scaled to the paper with "fit page width"); "fit the size of the page" scales it into the paper; "fit page width only" scales it to the paper's width, on one page as tall as it needs; otherwise the tree keeps its size.
-pub fn placement(menu: &Menu, paper: &PaperChoice) -> Placement {
+/// How a tree chart goes on paper.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Layout {
+    /// On one page (`page::place`).
+    Placed(Placement),
+    /// Over several sheets (`tile::tile`).
+    Tiled(TileSettings),
+}
+
+fn number(menu: &Menu, name: &str, default: f64) -> f64 {
+    menu.get_option_by_name(name)
+        .and_then(|o| o.get_value().as_float())
+        .unwrap_or(default)
+}
+
+/// Where the tree chart goes: "Resize Page" gives a page of the tree's size (its width scaled to the paper with "fit page width"); "fit the size of the page" scales it into the paper; "fit page width only" scales it to the paper's width, on one page as tall as it needs; otherwise the tree keeps its size and is tiled over sheets of the paper, as Gramps prints it over several pages, with the overlap and assembly marks of the chart style options and Gramps' "Include Blank Pages".
+pub fn layout(menu: &Menu, paper: &PaperChoice) -> Layout {
     let margins = paper.margins();
     let resize = truth(menu, "resize_page");
     match int(menu, "scale_tree") {
-        2 if !resize => Placement::Fit {
+        2 if !resize => Layout::Placed(Placement::Fit {
             paper: paper.paper(),
             orientation: page::OrientationChoice::Fixed(paper.orientation()),
             margins,
-        },
-        1 | 2 => Placement::FitWidth {
+        }),
+        1 | 2 => Layout::Placed(Placement::FitWidth {
             paper: paper.paper(),
             orientation: paper.orientation(),
             margins,
-        },
-        _ => Placement::Poster { margins },
+        }),
+        _ if resize => Layout::Placed(Placement::Poster { margins }),
+        _ => {
+            let assembly = menu
+                .get_option_by_name("assembly")
+                .is_none_or(|o| o.get_value().truth());
+            let mut settings = TileSettings::new(paper.paper());
+            settings.orientation = page::OrientationChoice::Fixed(paper.orientation());
+            settings.margins = margins;
+            settings.overlap = number(menu, "overlap", 15.0) as f32;
+            settings.blank_pages = truth(menu, "inc_blank");
+            settings.marks = assembly;
+            settings.plan = assembly;
+            Layout::Tiled(settings)
+        }
     }
 }
 
-/// The pages of a chart, with Gramps' border (`inc_border`) around the usable area of each.
+/// The pages of a chart. Gramps' border (`inc_border`) is drawn around the usable area of a page the chart is placed on; tiled sheets have their crop marks instead.
 pub fn pages(scene: &Scene, menu: &Menu, paper: &PaperChoice, theme: &Theme) -> Vec<Page> {
-    let mut pages = page::place(scene, placement(menu, paper));
+    let settings = match layout(menu, paper) {
+        Layout::Tiled(settings) => return tile::tile(scene, &settings, theme).pages,
+        Layout::Placed(placement) => placement,
+    };
+    let mut pages = page::place(scene, settings);
     if truth(menu, "inc_border") {
         let m = paper.margins();
         for page in &mut pages {
