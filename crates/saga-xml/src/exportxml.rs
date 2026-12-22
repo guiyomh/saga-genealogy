@@ -2,7 +2,9 @@
 //!
 //! [`GrampsXmlWriter::write_xml_data`] writes the database as Gramps 6.0.8 does, byte for byte; [`XmlWriter::write`] and [`export_data`] write it to a file, compressed with gzip or not.
 //!
-//! Deviations (`port/notes.md`, M3): no progress callback (`UpdateCallback`); the date of the header is the UTC date of [`saga_db::clock::time`] (Gramps takes the local date); writing to standard output (`-`) and `write_handle` are not ported; errors are returned instead of reported to the user; the export filters and options of the GUI's option box are not ported.
+//! Progress goes to the user's `callback` through an `UpdateCallback` (`saga_db::updatecallback`), one step per object, as in Gramps ([`GrampsXmlWriter::set_user`], [`export_data_with_user`]).
+//!
+//! Deviations (`port/notes.md`, M3): the date of the header is the UTC date of [`saga_db::clock::time`] (Gramps takes the local date); writing to standard output (`-`) and `write_handle` are not ported; errors are returned instead of reported to the user; the export filters and options of the GUI's option box are not ported.
 
 use std::io::Write as _;
 
@@ -10,6 +12,8 @@ use saga_date::date::{Calendar, Date, Dmy, Modifier, Quality};
 use saga_db::clock;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::{DbError, DbGeneric};
+use saga_db::updatecallback::UpdateCallback;
+use saga_db::user::User;
 use saga_model::address::Address;
 use saga_model::attribute::Attribute;
 use saga_model::baseobj::Handle;
@@ -129,6 +133,8 @@ fn today() -> (i64, i64, i64) {
 /// `GrampsXmlWriter`: writes a database as Gramps XML.
 pub struct GrampsXmlWriter<'a> {
     db: &'a DbGeneric,
+    /// `UpdateCallback.__init__(self, user.callback)`.
+    progress: UpdateCallback<'a>,
     /// `strip_photos`: 0 keeps media paths, 1 keeps their file names, 2 removes the leading slash of absolute paths.
     pub strip_photos: i32,
     /// `compress`: write with gzip.
@@ -158,11 +164,17 @@ impl<'a> GrampsXmlWriter<'a> {
     pub fn new(db: &'a DbGeneric, strip_photos: i32, compress: bool, version: &str) -> Self {
         Self {
             db,
+            progress: UpdateCallback::default(),
             strip_photos,
             compress,
             version: version.to_owned(),
             g: String::new(),
         }
+    }
+
+    /// The `user` of `GrampsXmlWriter(db, strip_photos, compress, version, user)`, who gets the progress.
+    pub fn set_user(&mut self, user: Box<dyn User + 'a>) {
+        self.progress = UpdateCallback::new(user);
     }
 
     /// `write`: write the database to the file `filename`.
@@ -236,6 +248,18 @@ impl<'a> GrampsXmlWriter<'a> {
         let obj_len = db.get_number_of(ObjKey::Media);
         let note_len = db.get_number_of(ObjKey::Note);
         let tag_len = db.get_number_of(ObjKey::Tag);
+        self.progress.set_total(
+            (person_len
+                + family_len
+                + event_len
+                + citation_len
+                + source_len
+                + place_len
+                + repo_len
+                + obj_len
+                + note_len
+                + tag_len) as f64,
+        );
 
         self.w("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         self.w(&format!(
@@ -272,6 +296,7 @@ impl<'a> GrampsXmlWriter<'a> {
             for handle in db.get_handles(ObjKey::Tag) {
                 let tag: Tag = db.get_from_handle(&handle)?;
                 self.write_tag(&tag, 2);
+                self.progress.update(None);
             }
             self.w("  </tags>\n");
         }
@@ -280,6 +305,7 @@ impl<'a> GrampsXmlWriter<'a> {
             for handle in db.get_handles(ObjKey::Event) {
                 let event: Event = db.get_from_handle(&handle)?;
                 self.write_event(&event, 2);
+                self.progress.update(None);
             }
             self.w("  </events>\n");
         }
@@ -292,6 +318,7 @@ impl<'a> GrampsXmlWriter<'a> {
             for handle in db.get_handles(ObjKey::Person) {
                 let person: Person = db.get_from_handle(&handle)?;
                 self.write_person(&person, 2);
+                self.progress.update(None);
             }
             self.w("  </people>\n");
         }
@@ -300,6 +327,7 @@ impl<'a> GrampsXmlWriter<'a> {
             for handle in db.get_handles(ObjKey::Family) {
                 let family: Family = db.get_from_handle(&handle)?;
                 self.write_family(&family, 2);
+                self.progress.update(None);
             }
             self.w("  </families>\n");
         }
@@ -308,6 +336,7 @@ impl<'a> GrampsXmlWriter<'a> {
             for handle in db.get_handles(ObjKey::Citation) {
                 let citation: Citation = db.get_from_handle(&handle)?;
                 self.write_citation(&citation, 2);
+                self.progress.update(None);
             }
             self.w("  </citations>\n");
         }
@@ -316,6 +345,7 @@ impl<'a> GrampsXmlWriter<'a> {
             for handle in db.get_handles(ObjKey::Source) {
                 let source: Source = db.get_from_handle(&handle)?;
                 self.write_source(&source, 2);
+                self.progress.update(None);
             }
             self.w("  </sources>\n");
         }
@@ -324,6 +354,7 @@ impl<'a> GrampsXmlWriter<'a> {
             for handle in db.get_handles(ObjKey::Place) {
                 let place: Place = db.get_from_handle(&handle)?;
                 self.write_place_obj(&place, 2);
+                self.progress.update(None);
             }
             self.w("  </places>\n");
         }
@@ -332,6 +363,7 @@ impl<'a> GrampsXmlWriter<'a> {
             for handle in db.get_handles(ObjKey::Media) {
                 let obj: Media = db.get_from_handle(&handle)?;
                 self.write_object(&obj, 2);
+                self.progress.update(None);
             }
             self.w("  </objects>\n");
         }
@@ -340,6 +372,7 @@ impl<'a> GrampsXmlWriter<'a> {
             for handle in db.get_handles(ObjKey::Repository) {
                 let repo: Repository = db.get_from_handle(&handle)?;
                 self.write_repository(&repo, 2);
+                self.progress.update(None);
             }
             self.w("  </repositories>\n");
         }
@@ -348,6 +381,7 @@ impl<'a> GrampsXmlWriter<'a> {
             for handle in db.get_handles(ObjKey::Note) {
                 let note: Note = db.get_from_handle(&handle)?;
                 self.write_note(&note, 2);
+                self.progress.update(None);
             }
             self.w("  </notes>\n");
         }
@@ -1334,6 +1368,21 @@ impl<'a> XmlWriter<'a> {
     pub fn write(&mut self, filename: &str) -> Result<(), ExportError> {
         self.0.write(filename)
     }
+}
+
+/// [`export_data`], reporting progress to `user`.
+pub fn export_data_with_user(
+    database: &DbGeneric,
+    filename: &str,
+    compress: bool,
+    user: &mut dyn User,
+) -> Result<(), ExportError> {
+    if std::path::Path::new(filename).is_file() {
+        let _ = std::fs::copy(filename, format!("{filename}.bak"));
+    }
+    let mut writer = XmlWriter::new(database, 0, compress);
+    writer.0.set_user(Box::new(user));
+    writer.write(filename)
 }
 
 /// `export_data`: back up an existing file to `FILENAME.bak`, then write the database to it, compressed or not.

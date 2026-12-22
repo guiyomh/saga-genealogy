@@ -29,6 +29,7 @@ actions!(
         ClearRecent,
         ImportFile,
         ExportFile,
+        RenameTree,
         Undo,
         Redo,
         AddPerson,
@@ -84,17 +85,18 @@ impl Global for SagaApp {}
 /// Run the application, opening `tree` if given.
 pub fn run(tree: Option<PathBuf>) {
     gpui_platform::application().run(move |cx: &mut App| {
+        // The language comes from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
+        crate::i18n::init();
         init(cx);
         start(tree, cx);
     });
 }
 
-/// What every window needs: components, fonts, theme, translations, actions, shortcuts, menus.
+/// What every window needs: components, fonts, theme, actions, shortcuts, menus. The translations are chosen before ([`crate::i18n::init`]).
 pub fn init(cx: &mut App) {
     gpui_component::init(cx);
     fonts::load(cx);
     theme::apply(cx);
-    crate::i18n::init();
     cx.set_global(SagaApp::default());
     cx.on_action(|_: &Quit, cx| cx.quit());
     cx.on_action(|_: &About, cx| about(cx));
@@ -108,6 +110,17 @@ pub fn init(cx: &mut App) {
         with_workspace(cx, move |ws, window, cx| {
             ws.open_path(path, false, window, cx)
         });
+    });
+    cx.on_action(|_: &ImportFile, cx| {
+        with_workspace(cx, |ws, window, cx| ws.import_dialog(window, cx))
+    });
+    cx.on_action(|_: &ExportFile, cx| {
+        with_workspace(cx, |ws, _, cx| {
+            ws.set_section(crate::shell::Section::Exchange, cx)
+        })
+    });
+    cx.on_action(|_: &RenameTree, cx| {
+        with_workspace(cx, |ws, window, cx| ws.rename_dialog(window, cx))
     });
     cx.on_action(|_: &Undo, cx| with_workspace(cx, |ws, window, cx| ws.undo(window, cx)));
     cx.on_action(|_: &Redo, cx| with_workspace(cx, |ws, window, cx| ws.redo(window, cx)));
@@ -186,7 +199,7 @@ pub fn set_menus(cx: &mut App) {
         .try_global::<SagaApp>()
         .and_then(|state| state.workspace.as_ref())
         .and_then(WeakEntity::upgrade);
-    let ((undo, redo), can_delete, can_add, can_search) = workspace
+    let ((undo, redo), can_delete, can_add, can_search, busy) = workspace
         .map(|ws| {
             let ws = ws.read(cx);
             (
@@ -194,9 +207,10 @@ pub fn set_menus(cx: &mut App) {
                 ws.selected().is_some() && ws.tree().is_some_and(|t| !t.readonly),
                 ws.tree().is_some_and(|t| !t.readonly),
                 ws.tree().is_some(),
+                ws.busy(),
             )
         })
-        .unwrap_or(((None, None), false, false, false));
+        .unwrap_or(((None, None), false, false, false, false));
     let recent = session::recent_trees();
     let mut recent_items: Vec<MenuItem> = recent
         .iter()
@@ -228,8 +242,10 @@ pub fn set_menus(cx: &mut App) {
             MenuItem::separator(),
             MenuItem::action(tr("Close"), CloseTree),
             MenuItem::separator(),
-            MenuItem::action(tr("Import…"), ImportFile).disabled(true),
-            MenuItem::action(tr("Export…"), ExportFile).disabled(true),
+            MenuItem::action(tr("Rename Family Tree…"), RenameTree).disabled(!can_add || busy),
+            MenuItem::separator(),
+            MenuItem::action(tr("Import…"), ImportFile).disabled(busy),
+            MenuItem::action(tr("Export…"), ExportFile).disabled(!can_search || busy),
         ]),
         Menu::new(tr("Edit")).items([
             MenuItem::action(undo.clone().unwrap_or_else(|| tr("Undo")), Undo)

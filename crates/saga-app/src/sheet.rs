@@ -84,12 +84,14 @@ pub struct Association {
     pub person: PersonCard,
 }
 
-/// A media object of the person.
+/// A media object of the person or family, with the region of the reference.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MediaLine {
     pub handle: Handle,
     pub title: String,
     pub path: String,
+    pub mime: String,
+    pub rect: Option<saga_model::mediaref::Rect>,
 }
 
 /// A family where the person is a child: the parents, their marriage and the siblings.
@@ -473,15 +475,7 @@ impl PersonSheet {
         let media = person
             .media_list
             .iter()
-            .filter_map(|media_ref| {
-                let handle = media_ref.r#ref.clone()?;
-                let media = db.get_media_from_handle(&handle).ok()?;
-                Some(MediaLine {
-                    handle,
-                    title: media.get_description().clone(),
-                    path: media.get_path().clone(),
-                })
-            })
+            .filter_map(|media_ref| crate::document::media_line(db, media_ref))
             .collect();
         let notes = person
             .note_list

@@ -8,6 +8,8 @@ use indexmap::IndexMap;
 use saga_db::dbconst::ObjKey;
 use saga_db::libplaceimport::PlaceImport;
 use saga_db::unknown::{UnknownArgs, UnknownObject, create_explanation_note, make_unknown};
+use saga_db::updatecallback::UpdateCallback;
+use saga_db::user::User;
 use saga_db::{DbError, DbGeneric, DbTxn};
 use saga_model::baseobj::Equivalence;
 use saga_model::family::Family;
@@ -43,6 +45,8 @@ use crate::tr;
 pub enum ParseError {
     Gedcom(GedcomError),
     Db(DbError),
+    /// The user cancelled the import (Saga): the transaction rolls back as on an error.
+    Cancelled,
 }
 
 impl From<GedcomError> for ParseError {
@@ -62,6 +66,7 @@ impl std::fmt::Display for ParseError {
         match self {
             ParseError::Gedcom(e) => write!(f, "{e}"),
             ParseError::Db(e) => write!(f, "{e}"),
+            ParseError::Cancelled => f.write_str("import cancelled"),
         }
     }
 }
@@ -168,6 +173,8 @@ pub struct GedcomParser {
     pub witnesses: bool,
     /// Saga: the witnesses of a family, resolved once every record is read.
     pub family_witnesses: Vec<super::witnesses::FamilyWitness>,
+    /// `UpdateCallback.__init__(self, user.callback)`, then `set_total(stage_one.get_line_count())`: one step per line read.
+    pub progress: UpdateCallback<'static>,
 }
 
 /// `os.path.basename(filename)`.
@@ -312,6 +319,11 @@ impl GedcomParser {
             warnings: Vec::new(),
             witnesses: false,
             family_witnesses: Vec::new(),
+            progress: {
+                let mut progress = UpdateCallback::default();
+                progress.set_total(stage_one.get_line_count() as f64);
+                progress
+            },
         })
     }
 
@@ -341,6 +353,13 @@ impl GedcomParser {
     }
 
     /// `parse_gedcom_file`.
+    /// The `user` of `GedcomParser(dbase, ifile, filename, user, …)`, who gets the progress and may cancel.
+    pub fn set_user(&mut self, user: Box<dyn User>) {
+        let total = self.progress.total;
+        self.progress = UpdateCallback::new(user);
+        self.progress.set_total(total);
+    }
+
     pub fn parse_gedcom_file(&mut self) -> PResult {
         self.parse_header_head()?;
         self.want_parse_warnings = false;
@@ -653,6 +672,10 @@ impl GedcomParser {
         if !self.backoff {
             let Self { lexer, msgs, .. } = self;
             self.groups = lexer.readline(&mut |m: &str| msgs.add(m));
+            self.progress.update(None);
+            if self.progress.cancelled() {
+                return Err(ParseError::Cancelled);
+            }
             if self.groups.is_none() {
                 self.backoff = false;
                 let msg = tr("Your GEDCOM file is corrupted. It appears to have been truncated.");

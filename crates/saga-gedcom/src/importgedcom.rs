@@ -1,8 +1,9 @@
 //! Port of gramps/plugins/importer/importgedcom.py: `importData`.
 //!
-//! Gramps reports through its `User`: `user.info` gets the import report, `user.notify_error` the errors that stop the import. Saga returns them in an [`ImportOutcome`].
+//! Progress goes to the user's `callback` ([`import_data_with_user`]). Gramps reports through its `User`: `user.info` gets the import report, `user.notify_error` the errors that stop the import. Saga returns them in an [`ImportOutcome`].
 
 use saga_db::DbGeneric;
+use saga_db::user::{NoUser, User};
 
 use crate::libformatting::ImportInfo;
 use crate::libgedcom::parser::{GedcomParser, ImportReport, ParseError};
@@ -20,6 +21,8 @@ pub struct ImportOutcome {
     pub notify_error: Vec<(String, String)>,
     /// What `user.warn` received, title then text.
     pub warnings: Vec<(String, String)>,
+    /// The user cancelled the import (Saga): the transaction was rolled back.
+    pub cancelled: bool,
 }
 
 pub use crate::options::GedcomOptions;
@@ -34,6 +37,16 @@ pub fn import_data_with(
     database: &mut DbGeneric,
     filename: &str,
     options: GedcomOptions,
+) -> ImportOutcome {
+    import_data_with_user(database, filename, options, Box::new(NoUser))
+}
+
+/// [`import_data_with`], reporting progress to `user`, one step per line read, as Gramps' `GedcomParser` does through `UpdateCallback`. A user who cancels stops the parse, and the transaction rolls back as on an error.
+pub fn import_data_with_user(
+    database: &mut DbGeneric,
+    filename: &str,
+    options: GedcomOptions,
+    user: Box<dyn User>,
 ) -> ImportOutcome {
     let mut outcome = ImportOutcome::default();
     let data = match std::fs::read(filename) {
@@ -79,9 +92,15 @@ pub fn import_data_with(
             database.transaction_abort(&mut txn);
             outcome.notify_error.push((String::new(), err.to_string()));
             return outcome;
+        } // The parser reads no line before it is built.
+        Err(ParseError::Cancelled) => {
+            database.transaction_abort(&mut txn);
+            outcome.cancelled = true;
+            return outcome;
         }
     };
     gedparse.witnesses = options.witnesses;
+    gedparse.set_user(user);
     let result = gedparse.parse_gedcom_file();
     outcome.report = gedparse.report.take();
     outcome.warnings = std::mem::take(&mut gedparse.warnings);
@@ -109,6 +128,7 @@ pub fn import_data_with(
         Err(ParseError::Db(err)) => {
             outcome.notify_error.push((String::new(), err.to_string()));
         }
+        Err(ParseError::Cancelled) => outcome.cancelled = true,
     }
     outcome
 }

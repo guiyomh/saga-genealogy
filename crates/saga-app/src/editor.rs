@@ -77,6 +77,7 @@ pub fn label(text: String) -> impl IntoElement {
 pub fn button(id: &'static str, text: String, primary: bool) -> Stateful<gpui::Div> {
     div()
         .id(id)
+        .debug_selector(|| id.to_owned())
         .role(Role::Button)
         .aria_label(text.clone())
         .px_4()
@@ -168,6 +169,8 @@ pub fn frame<T: EventEmitter<EditorEvent>>(
         .id("editor-scrim")
         .absolute()
         .inset_0()
+        // The editor is modal: a click on it, or beside it, must not reach the view under it.
+        .occlude()
         .flex()
         .items_center()
         .justify_center()
