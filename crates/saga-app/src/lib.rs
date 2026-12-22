@@ -7,6 +7,7 @@
 pub mod about;
 pub mod app;
 pub mod assets;
+pub mod association_form;
 pub mod callman;
 pub mod date_input;
 pub mod datefield;
@@ -39,6 +40,7 @@ pub mod note_list;
 pub mod pedigree;
 pub mod person_editor;
 pub mod place_list;
+pub mod preferences;
 pub mod record_editor;
 pub mod relcalc;
 pub mod remote_media;

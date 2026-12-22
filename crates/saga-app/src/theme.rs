@@ -27,6 +27,8 @@ pub const MALE: u32 = 0x56627a;
 pub const FEMALE: u32 = 0xb26b45;
 /// Another gender: plum.
 pub const OTHER: u32 = 0x7b6896;
+/// A deletion's link ("Delete Person…", "Delete Family…"): the orange red of "no source".
+pub const DANGER: u32 = 0xc2410c;
 
 /// The colour of a person's gender mark.
 pub fn gender_color(gender: i64) -> u32 {

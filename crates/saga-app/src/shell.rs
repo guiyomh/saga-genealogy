@@ -311,6 +311,10 @@ pub struct Workspace {
     sheet_add_open: bool,
     /// The sheet's name form, when open (`crate::name_form`).
     name_form: Option<crate::name_form::NameForm>,
+    /// The sheet's association form, when open (`crate::association_form`).
+    association_form: Option<crate::association_form::AssociationForm>,
+    /// The Preferences window (D9), when open.
+    preferences: Option<Entity<crate::preferences::Preferences>>,
     /// The window's width at the last render, for the layout of the sheet and the family view.
     viewport_width: f32,
     /// A tree being opened on a background thread.
@@ -451,6 +455,8 @@ impl Workspace {
             list_collapsed: false,
             sheet_add_open: false,
             name_form: None,
+            association_form: None,
+            preferences: None,
             viewport_width: 1280.,
             tree: None,
             opening: None,
@@ -1215,6 +1221,11 @@ impl Workspace {
     /// The editor shown: the top of the stack.
     pub fn editor(&self) -> Option<&OpenEditor> {
         self.editors.last().map(|(_, e, _)| e)
+    }
+
+    /// The editors open, the bottom one first.
+    pub fn editors(&self) -> Vec<OpenEditor> {
+        self.editors.iter().map(|(_, e, _)| e.clone()).collect()
     }
 
     /// The number of editors open, one over the other.
@@ -2269,6 +2280,206 @@ impl Workspace {
         Some((form.index, element))
     }
 
+    /// The sheet's association form, drawn in place of the association it edits (D1): the relation, the person chosen by a search; Delete for an association of the tree, Cancel, Save.
+    fn render_association_form(
+        &self,
+        cx: &mut Context<Self>,
+    ) -> Option<(Option<usize>, AnyElement)> {
+        use crate::editor::{button, label, matches};
+        let form = self.association_form.as_ref()?;
+        let query = crate::editor::value(&form.query, cx);
+        let mut choices = div().flex().flex_col();
+        for (i, (handle, name)) in matches(&form.people, &query, 6).into_iter().enumerate() {
+            let choice = (handle.clone(), name.clone());
+            choices = choices.child(
+                div()
+                    .id(("association-person", i))
+                    .debug_selector(move || format!("association-person-{i}"))
+                    .role(Role::ListBoxOption)
+                    .aria_label(name.clone())
+                    .px_2()
+                    .py_1()
+                    .rounded_md()
+                    .text_sm()
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.set_association_person(Some(choice.clone()), window, cx)
+                    }))
+                    .child(name.clone()),
+            );
+        }
+        let element = div()
+            .id("association-form")
+            .debug_selector(|| "association-form".to_owned())
+            .flex()
+            .flex_col()
+            .gap_3()
+            .my_1()
+            .p_4()
+            .rounded(px(14.))
+            .border_1()
+            .border_color(rgb(theme::LINE))
+            .bg(rgb(theme::PANEL))
+            .shadow_md()
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(label(tr("Association")))
+                    .child(Input::new(&form.relation)),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(label(crate::i18n::gramps("Person")))
+                    .child(
+                        div()
+                            .text_sm()
+                            .text_color(rgb(if form.person.is_some() {
+                                theme::INK
+                            } else {
+                                theme::MUTED
+                            }))
+                            .child(
+                                form.person
+                                    .as_ref()
+                                    .map_or_else(|| tr("No person selected"), |(_, n)| n.clone()),
+                            ),
+                    )
+                    .child(Input::new(&form.query))
+                    .child(choices),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .when(form.index.is_some(), |d| {
+                        d.child(
+                            button("association-form-delete", tr("Delete"), false)
+                                .text_color(rgb(0xb42318))
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.save_association_form(true, window, cx)
+                                })),
+                        )
+                    })
+                    .child(div().flex_1())
+                    .child(
+                        button("association-form-cancel", tr("Cancel"), false).on_click(
+                            cx.listener(|this, _, _, cx| this.cancel_association_form(cx)),
+                        ),
+                    )
+                    .child(button("association-form-save", tr("Save"), true).on_click(
+                        cx.listener(|this, _, window, cx| {
+                            this.save_association_form(false, window, cx)
+                        }),
+                    )),
+            )
+            .into_any_element();
+        Some((form.index, element))
+    }
+
+    /// Open the sheet's association form on an association of the selected person (by index in their list), or on a new one.
+    pub fn open_association_form(
+        &mut self,
+        index: Option<usize>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(person) = self.selected_person() else {
+            return;
+        };
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let db = &tree.db;
+        let form = crate::association_form::AssociationForm::new(db, &person, index, window, cx);
+        cx.observe(&form.query, |_, _, cx| cx.notify()).detach();
+        self.association_form = Some(form);
+        cx.notify();
+    }
+
+    pub fn association_form(&self) -> Option<&crate::association_form::AssociationForm> {
+        self.association_form.as_ref()
+    }
+
+    /// Type in the association form's person search.
+    pub fn set_association_query(
+        &mut self,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(form) = &self.association_form {
+            form.query
+                .update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
+        }
+        cx.notify();
+    }
+
+    /// Choose the person of the association form.
+    pub fn set_association_person(
+        &mut self,
+        person: Option<(Handle, String)>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(form) = &mut self.association_form {
+            form.person = person;
+            form.query
+                .update(cx, |s, cx| s.set_value(String::new(), window, cx));
+        }
+        cx.notify();
+    }
+
+    /// Close the association form without saving.
+    pub fn cancel_association_form(&mut self, cx: &mut Context<Self>) {
+        self.association_form = None;
+        cx.notify();
+    }
+
+    /// Save the association form into the person, in one undoable transaction ("Edit Person"), or remove its association when `remove` is set.
+    pub fn save_association_form(
+        &mut self,
+        remove: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(form) = &self.association_form else {
+            return;
+        };
+        let Some(mut person) = self.selected_person() else {
+            return;
+        };
+        if remove {
+            match form.index {
+                Some(index) if crate::association_form::remove(&mut person, index) => {}
+                _ => return,
+            }
+        } else if let Err(error) = form.apply(&mut person, cx) {
+            // `EditPersonRef.save`: no person, an error and the form stays open.
+            self.saved(Err(error), window, cx);
+            return;
+        }
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let result = edit::save_person(&mut tree.db, &mut person);
+        if self.saved(result, window, cx) {
+            self.association_form = None;
+            if let Some(handle) = person.handle.clone() {
+                self.show(&handle, cx);
+            }
+        }
+    }
+
     /// "+ Document" of the sheet: the platform's file dialog, then the files in the person's gallery.
     pub fn add_person_media(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
         let paths = cx.prompt_for_paths(PathPromptOptions {
@@ -2529,13 +2740,22 @@ impl Workspace {
         }
     }
 
-    /// Add a child to a person (the tree's menu): the family editor on the person's first family, or on a new one with the person as parent, with the person editor over it for the new child.
+    /// Add a child to a person (the tree's menu): the family editor on the person's first family with a spouse, else on the first family, or on a new one with the person as parent, with the person editor over it for the new child.
     pub fn add_child(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let first = self
-            .tree
-            .as_ref()
-            .and_then(|t| t.db.get_person_from_handle(person).ok())
-            .and_then(|p| p.get_family_handle_list().first().cloned());
+        // The person's first family with a spouse, else the first family (a Saga choice: the menu has no family to name, as the relationship view's per-family buttons do).
+        let first = self.tree.as_ref().and_then(|t| {
+            let families =
+                t.db.get_person_from_handle(person)
+                    .ok()?
+                    .get_family_handle_list()
+                    .clone();
+            let with_spouse = families.iter().find(|handle| {
+                t.db.get_family_from_handle(handle).is_ok_and(|family| {
+                    family.get_father_handle().is_some() && family.get_mother_handle().is_some()
+                })
+            });
+            with_spouse.or(families.first()).cloned()
+        });
         let editor = match first {
             Some(family) => {
                 self.edit_family(Some(family), window, cx);
@@ -3625,6 +3845,7 @@ impl Workspace {
             .and_then(|p| family_of(&p));
         if self.selected.as_deref() != Some(handle) {
             self.name_form = None;
+            self.association_form = None;
         }
         self.selected = Some(handle.to_owned());
         self.sheet = Some(sheet);
@@ -3666,6 +3887,118 @@ impl Workspace {
 
     /// Go > Home: the home person's sheet.
     /// `set_default_person` of gramps/gui/views/navigationview.py and `cb_set_home` of gramps/plugins/view/pedigreeview.py: make this person the tree's home person ("Set Home Person"), then go to them. Like Gramps, it is the tree's metadata, outside the undo history. Only on a writable tree.
+    /// Saga > Preferences… (D9): the window, over the workspace.
+    pub fn open_preferences(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.preferences.is_some() {
+            return;
+        }
+        let info = self.preferences_tree();
+        let view = cx.new(|cx| crate::preferences::Preferences::new(info, window, cx));
+        cx.subscribe_in(&view, window, |this, _, event, window, cx| {
+            this.preferences_event(event.clone(), window, cx)
+        })
+        .detach();
+        self.preferences = Some(view);
+        cx.notify();
+    }
+
+    /// The Preferences window, when open.
+    pub fn preferences(&self) -> Option<&Entity<crate::preferences::Preferences>> {
+        self.preferences.as_ref()
+    }
+
+    /// What the Family Tree panel shows of the open tree.
+    fn preferences_tree(&self) -> Option<crate::preferences::TreeInfo> {
+        let tree = self.tree.as_ref()?;
+        let label = |handle: &str| {
+            use saga_model::primaryobj::BasicPrimaryObject;
+            let person = tree.db.get_person_from_handle(handle).ok()?;
+            let card = crate::sheet::card(&tree.db, &person);
+            Some(match person.get_gramps_id() {
+                Some(id) => format!("{} ({id})", card.name),
+                None => card.name,
+            })
+        };
+        Some(crate::preferences::TreeInfo {
+            title: tree.title.clone(),
+            path: tree.path.display().to_string(),
+            size: std::fs::metadata(&tree.path).map(|m| m.len()).unwrap_or(0),
+            home: tree
+                .db
+                .get_default_handle()
+                .filter(|h| !h.is_empty())
+                .and_then(|h| Some((h.clone(), label(&h)?))),
+            mediapath: tree.db.get_mediapath().filter(|p| !p.is_empty()),
+            people: tree
+                .people
+                .iter()
+                .filter_map(|row| Some((row.row.handle.clone(), label(&row.row.handle)?)))
+                .collect(),
+            readonly: tree.readonly,
+        })
+    }
+
+    fn preferences_event(
+        &mut self,
+        event: crate::preferences::PreferencesEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use crate::preferences::PreferencesEvent;
+        match event {
+            PreferencesEvent::Close => {
+                self.preferences = None;
+                cx.notify();
+                return;
+            }
+            PreferencesEvent::Changed => self.changed(None, cx),
+            PreferencesEvent::Prefixes => {
+                if let Some(tree) = &mut self.tree {
+                    crate::preferences::apply_prefixes(&mut tree.db);
+                }
+            }
+            PreferencesEvent::SetHome(handle) => self.set_home_person(&handle, cx),
+            PreferencesEvent::MediaPath(path) => {
+                if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
+                    tree.db.set_mediapath(path.as_deref());
+                    let photos = MediaPaths::of(&tree.db);
+                    let thumbs = self.thumbs.clone();
+                    self.tree_view
+                        .update(cx, |view, _| view.set_photo_source(photos, thumbs));
+                    self.changed(None, cx);
+                }
+            }
+            PreferencesEvent::ChooseMediaPath => {
+                let paths = cx.prompt_for_paths(PathPromptOptions {
+                    files: false,
+                    directories: true,
+                    multiple: false,
+                    prompt: Some(SharedString::from(tr("Choose…"))),
+                });
+                cx.spawn_in(window, async move |this, cx| {
+                    if let Ok(Ok(Some(paths))) = paths.await
+                        && let Some(path) = paths.into_iter().next()
+                    {
+                        let path = path.display().to_string();
+                        let _ = this.update_in(cx, |this, window, cx| {
+                            this.preferences_event(
+                                crate::preferences::PreferencesEvent::MediaPath(Some(path)),
+                                window,
+                                cx,
+                            )
+                        });
+                    }
+                })
+                .detach();
+                return;
+            }
+        }
+        let info = self.preferences_tree();
+        if let Some(view) = &self.preferences {
+            view.update(cx, |view, cx| view.set_tree(info, window, cx));
+        }
+    }
+
     pub fn set_home_person(&mut self, handle: &str, cx: &mut Context<Self>) {
         let Some(tree) = &mut self.tree else {
             return;
@@ -3836,7 +4169,19 @@ impl Workspace {
 
     /// Delete the active person, after Gramps' question (`ListView.remove_selected_objects`).
     pub fn delete_person(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let (Some(tree), Some(handle)) = (&self.tree, self.selected.clone()) else {
+        if let Some(handle) = self.selected.clone() {
+            self.ask_delete_person(handle, window, cx);
+        }
+    }
+
+    /// Gramps' question before deleting a person (`delete_person_question`), answered Yes or No, then the deletion on Yes.
+    pub fn ask_delete_person(
+        &mut self,
+        handle: Handle,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
             return;
         };
         if tree.readonly {
@@ -3845,12 +4190,14 @@ impl Workspace {
         let Ok(person) = tree.db.get_person_from_handle(&handle) else {
             return;
         };
-        let (title, text, button) = edit::delete_person_question(&person);
+        let (title, text, _) = edit::delete_person_question(&person);
+        // Yes or No, at the user's request, where Gramps offers "Delete" and "Cancel" (`port/notes.md`, M7).
+        let (yes, no) = (tr("_Yes").replace('_', ""), tr("_No").replace('_', ""));
         let answer = window.prompt(
             PromptLevel::Warning,
             &title,
             Some(&text),
-            &[button.as_str(), tr("Cancel").as_str()],
+            &[yes.as_str(), no.as_str()],
             cx,
         );
         cx.spawn_in(window, async move |this, cx| {
@@ -3972,8 +4319,10 @@ impl Workspace {
     }
 
     /// Replace the open tree.
-    pub fn set_tree(&mut self, tree: Tree, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn set_tree(&mut self, mut tree: Tree, window: &mut Window, cx: &mut Context<Self>) {
         self.close_current();
+        // The ID formats of the preferences, as `DbGeneric.load` sets them (`set_prefixes`).
+        crate::preferences::apply_prefixes(&mut tree.db);
         window.set_window_title(&format!("{} — Saga", tree.title));
         self.status =
             SharedString::from(tr("People: %d").replace("%d", &tree.people.len().to_string()));
@@ -4208,13 +4557,30 @@ impl Workspace {
                     .items_center()
                     .when(!folded, |d| d.justify_between().pl_2())
                     .when(folded, |d| d.flex_col().gap_2())
+                    // The logo of the splash screen (D0), with the name when the rail is open.
                     .child(
                         div()
-                            .font_family(fonts::TITLE)
-                            .text_xl()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(rgb(theme::ACCENT))
-                            .child(if folded { "S" } else { "Saga" }),
+                            .id("rail-logo")
+                            .debug_selector(|| "rail-logo".to_owned())
+                            .flex()
+                            .items_center()
+                            .gap_2p5()
+                            .child(
+                                gpui::img(crate::splash::logo())
+                                    .size(px(30.))
+                                    .flex_none()
+                                    .aria_label("Saga"),
+                            )
+                            .when(!folded, |d| {
+                                d.child(
+                                    div()
+                                        .font_family(fonts::TITLE)
+                                        .text_xl()
+                                        .font_weight(FontWeight::SEMIBOLD)
+                                        .text_color(rgb(theme::ACCENT))
+                                        .child("Saga"),
+                                )
+                            }),
                     )
                     .child(
                         fold_button(
@@ -4566,6 +4932,7 @@ impl Workspace {
     fn render_person(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let (back, forward) = self.can_go();
         let name_form = self.render_name_form(cx);
+        let association_form = self.render_association_form(cx);
         let nav_button = |id: &'static str, label: String, glyph: &'static str, enabled: bool| {
             div()
                 .id(id)
@@ -4730,6 +5097,19 @@ impl Workspace {
                                 this.add_person_media(&person, window, cx)
                             }))
                         };
+                        let association = |index: Option<usize>| -> Navigate {
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.sheet_add_open = false;
+                                this.open_association_form(index, window, cx)
+                            }))
+                        };
+                        let delete = || -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.sheet_add_open = false;
+                                this.ask_delete_person(person.clone(), window, cx)
+                            }))
+                        };
                         let set_home = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
@@ -4761,7 +5141,9 @@ impl Workspace {
                             family: &edit_family,
                             merge: &merge_person,
                             set_home: &set_home,
+                            delete: &delete,
                             add_media: &add_media,
+                            association: &association,
                             name: &name,
                             add_open: self.sheet_add_open,
                             toggle_add: &toggle_add,
@@ -4789,6 +5171,7 @@ impl Workspace {
                             sheet_view::SheetFrame {
                                 in_tree: Some(in_tree),
                                 name_form,
+                                association_form,
                                 width: self.content_width(),
                             },
                         )
@@ -4904,6 +5287,7 @@ impl Render for Workspace {
             .children(welcome::render_dialog(self, cx))
             .children(self.merges.dialog.clone())
             .children(self.merges.picker.clone())
+            .children(self.preferences.clone())
     }
 }
 

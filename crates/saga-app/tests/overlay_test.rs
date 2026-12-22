@@ -688,6 +688,217 @@ async fn the_families_panel_wraps_a_long_marriage(cx: &mut TestAppContext) {
     );
 }
 
+/// The sheet's association form (`EditPersonRef`): a new association, "Godfather" by default, refused without a person; then changed and deleted, each in one transaction.
+#[gpui::test]
+async fn the_sheet_association_form(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, home) = open(cx, "overlay-sheet-associations").await;
+    cx.run_until_parked();
+    let refs = |cx: &mut VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            ws.tree()
+                .unwrap()
+                .db
+                .get_person_from_handle(&home)
+                .unwrap()
+                .get_person_ref_list()
+                .clone()
+        })
+    };
+    let before = refs(&mut cx).len();
+    assert!(cx.debug_bounds("sheet-add-association").is_some());
+
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_association_form(None, window, cx)
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("association-form").is_some());
+    assert!(cx.debug_bounds("association-form-delete").is_none());
+    let relation = workspace.read_with(&cx, |ws, cx| {
+        saga_app::editor::value(&ws.association_form().unwrap().relation, cx)
+    });
+    assert_eq!(relation, "Godfather");
+
+    // No person: refused, and the form stays open.
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.save_association_form(false, window, cx)
+    });
+    cx.run_until_parked();
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Close");
+    assert!(workspace.read_with(&cx, |ws, _| ws.association_form().is_some()));
+    assert_eq!(refs(&mut cx).len(), before);
+
+    // The search offers the tree's people, not the person.
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.set_association_query("Garner", window, cx)
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("association-person-0").is_some());
+    let first = workspace.read_with(&cx, |ws, _| {
+        saga_app::editor::matches(&ws.association_form().unwrap().people, "Garner", 1)[0].clone()
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.set_association_person(Some(first), window, cx)
+    });
+    let chosen = workspace.read_with(&cx, |ws, _| {
+        ws.association_form().unwrap().person.clone().unwrap()
+    });
+    assert_ne!(chosen.0, home);
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.save_association_form(false, window, cx)
+    });
+    cx.run_until_parked();
+    assert!(workspace.read_with(&cx, |ws, _| ws.association_form().is_none()));
+    let list = refs(&mut cx);
+    assert_eq!(list.len(), before + 1);
+    assert_eq!(list[before].get_relation(), "Godfather");
+    assert_eq!(list[before].r#ref.as_ref(), Some(&chosen.0));
+    assert!(workspace.read_with(&cx, |ws, _| {
+        ws.sheet()
+            .unwrap()
+            .associations
+            .iter()
+            .any(|a| a.index == before)
+    }));
+
+    // Changed, then deleted.
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_association_form(Some(before), window, cx);
+        let relation = ws.association_form().unwrap().relation.clone();
+        relation.update(cx, |s, cx| s.set_value("Witness", window, cx));
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("association-form-delete").is_some());
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.save_association_form(false, window, cx)
+    });
+    cx.run_until_parked();
+    assert_eq!(refs(&mut cx)[before].get_relation(), "Witness");
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_association_form(Some(before), window, cx);
+        ws.save_association_form(true, window, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(refs(&mut cx).len(), before);
+}
+
+/// The header's badges — the ID, the relationship, the civil status — are on one line, across the sheet, not one under the other beside the actions.
+#[gpui::test]
+async fn the_sheet_badges_are_on_one_line(cx: &mut TestAppContext) {
+    let size = gpui::size(gpui::px(1440.), gpui::px(900.));
+    let (_workspace, mut cx, _dir, _home) =
+        open_sized(cx, "overlay-sheet-badges", Some(size)).await;
+    cx.run_until_parked();
+    let id = cx.debug_bounds("sheet-copy-id").expect("the ID");
+    let status = cx.debug_bounds("civil-status").expect("the civil status");
+    let dy = (id.center().y - status.center().y).abs();
+    assert!(dy < gpui::px(8.), "{id:?} {status:?}");
+}
+
+/// Add a child, from the tree's menu on a mother: the family editor opens on her family with her husband, with her as mother and him as father, even when a family where she has no spouse comes first in her list.
+#[gpui::test]
+async fn add_child_to_a_mother(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, home) = open_edited(cx, "overlay-add-child", None, |db, home| {
+        let person = db.get_person_from_handle(home).unwrap();
+        let parents = db
+            .get_family_from_handle(&person.get_parent_family_handle_list()[0])
+            .unwrap();
+        let mother = parents.get_mother_handle().unwrap().clone();
+        let mut alone = saga_model::family::Family {
+            handle: Some(saga_db::id::create_id()),
+            ..Default::default()
+        };
+        alone.set_mother_handle(Some(mother.clone()));
+        saga_app::edit::save_family(db, &mut alone).unwrap();
+        let mut mother = db.get_person_from_handle(&mother).unwrap();
+        let mut list = mother.get_family_handle_list().clone();
+        list.rotate_right(1);
+        mother.set_family_handle_list(list);
+        saga_app::edit::save_person(db, &mut mother).unwrap();
+    })
+    .await;
+    let (mother, father) = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let person = db.get_person_from_handle(&home).unwrap();
+        let family = person.get_main_parents_family_handle().unwrap().clone();
+        let family = db.get_family_from_handle(&family).unwrap();
+        (
+            family.get_mother_handle().unwrap().clone(),
+            family.get_father_handle().unwrap().clone(),
+        )
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| ws.add_child(&mother, window, cx));
+    cx.run_until_parked();
+    let (got_father, got_mother) = workspace.read_with(&cx, |ws, cx| {
+        let family = ws
+            .editors()
+            .iter()
+            .find_map(|e| match e {
+                saga_app::shell::OpenEditor::Family(f) => Some(f.clone()),
+                _ => None,
+            })
+            .expect("the family editor");
+        let f = family.read(cx);
+        (
+            f.father.as_ref().map(|(h, _)| h.clone()),
+            f.mother.as_ref().map(|(h, _)| h.clone()),
+        )
+    });
+    assert_eq!(got_mother, Some(mother));
+    assert_eq!(got_father, Some(father));
+}
+
+/// "Delete Person…" on the sheet asks first, Yes or No: No keeps the person, Yes deletes them.
+#[gpui::test]
+async fn the_sheet_deletes_after_a_yes(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, home) = open(cx, "overlay-sheet-delete").await;
+    let people = workspace.read_with(&cx, |ws, _| ws.tree().unwrap().db.get_number_of_people());
+    cx.run_until_parked();
+    let delete = cx
+        .debug_bounds("sheet-delete-person")
+        .expect("Delete Person…");
+    cx.simulate_click(delete.center(), Modifiers::none());
+    cx.run_until_parked();
+    assert!(cx.has_pending_prompt(), "the question");
+    cx.simulate_prompt_answer("No");
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        assert_eq!(db.get_number_of_people(), people);
+    });
+    let delete = cx
+        .debug_bounds("sheet-delete-person")
+        .expect("Delete Person…");
+    cx.simulate_click(delete.center(), Modifiers::none());
+    cx.run_until_parked();
+    cx.simulate_prompt_answer("Yes");
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        assert_eq!(db.get_number_of_people(), people - 1);
+        assert!(db.get_person_from_handle(&home).is_err());
+    });
+}
+
+/// The rail shows the splash screen's logo, open or folded.
+#[gpui::test]
+async fn the_rail_shows_the_logo(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, _home) = open(cx, "overlay-rail-logo").await;
+    cx.run_until_parked();
+    let open = cx.debug_bounds("rail-logo").expect("the logo");
+    assert!(
+        open.size.width > gpui::px(60.),
+        "the logo and the name: {open:?}"
+    );
+    workspace.update(&mut cx, |ws, cx| ws.toggle_rail(cx));
+    cx.run_until_parked();
+    let folded = cx.debug_bounds("rail-logo").expect("the logo, folded");
+    assert!(
+        folded.size.width < gpui::px(40.),
+        "the logo alone: {folded:?}"
+    );
+}
+
 /// The family editor keeps its right column inside the dialog, and the dialog grows with the window.
 #[gpui::test]
 async fn the_family_editor_fits(cx: &mut TestAppContext) {

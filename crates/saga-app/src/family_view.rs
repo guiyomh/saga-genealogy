@@ -584,7 +584,10 @@ pub fn render(
                     format!("✎ {}", tr("Edit Family")),
                     edit,
                 ))
-                .child(action("family-delete", tr("Delete Family…"), delete))
+                .child(
+                    action("family-delete", tr("Delete Family…"), delete)
+                        .text_color(rgb(theme::DANGER)),
+                )
                 .child(
                     action("family-merge", tr("Merge with…"), merge)
                         .debug_selector(|| "family-merge".to_owned()),

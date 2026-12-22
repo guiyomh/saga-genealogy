@@ -39,6 +39,7 @@ actions!(
         SetHomePerson,
         Search,
         About,
+        OpenPreferences,
         GoBack,
         GoForward,
         GoHome
@@ -88,8 +89,12 @@ pub fn run(tree: Option<PathBuf>) {
     gpui_platform::application()
         .with_assets(crate::assets::Assets)
         .run(move |cx: &mut App| {
-            // The language comes from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
-            crate::i18n::init();
+            // The language comes from the preferences (D9), else from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
+            crate::preferences::use_file();
+            match crate::preferences::chosen_language() {
+                Some(code) => crate::i18n::init_language(&code),
+                None => crate::i18n::init(),
+            }
             init(cx);
             start(tree, cx);
         });
@@ -103,6 +108,9 @@ pub fn init(cx: &mut App) {
     cx.set_global(SagaApp::default());
     cx.on_action(|_: &Quit, cx| cx.quit());
     cx.on_action(|_: &About, cx| with_workspace(cx, |ws, _, cx| ws.show_about(cx)));
+    cx.on_action(|_: &OpenPreferences, cx| {
+        with_workspace(cx, |ws, window, cx| ws.open_preferences(window, cx))
+    });
     cx.on_action(|_: &NewTree, cx| with_workspace(cx, |ws, window, cx| ws.new_tree(window, cx)));
     cx.on_action(|_: &OpenTree, cx| {
         with_workspace(cx, |ws, window, cx| ws.open_dialog(window, cx))
@@ -174,6 +182,7 @@ pub fn init(cx: &mut App) {
         KeyBinding::new(shortcut!("shift-n"), AddPerson, None),
         KeyBinding::new(shortcut!("e"), EditPerson, None),
         KeyBinding::new(shortcut!("k"), Search, None),
+        KeyBinding::new(shortcut!(","), OpenPreferences, None),
         KeyBinding::new(nav_shortcut!("left"), GoBack, None),
         KeyBinding::new(nav_shortcut!("right"), GoForward, None),
         KeyBinding::new(nav_shortcut!("home"), GoHome, None),
@@ -192,15 +201,18 @@ fn with_workspace(
     cx: &mut App,
     f: impl FnOnce(&mut Workspace, &mut gpui::Window, &mut gpui::Context<Workspace>) + 'static,
 ) {
-    let state = cx.global::<SagaApp>();
-    let (Some(workspace), Some(window)) = (
-        state.workspace.as_ref().and_then(WeakEntity::upgrade),
-        state.window,
-    ) else {
-        return;
-    };
-    let _ = window.update(cx, |_, window, cx| {
-        workspace.update(cx, |ws, cx| f(ws, window, cx));
+    // A menu item or a shortcut is dispatched while GPUI updates the window, which cannot be updated again from its handler (`window.update` fails, and the action did nothing): the workspace runs it right after.
+    cx.defer(move |cx| {
+        let state = cx.global::<SagaApp>();
+        let (Some(workspace), Some(window)) = (
+            state.workspace.as_ref().and_then(WeakEntity::upgrade),
+            state.window,
+        ) else {
+            return;
+        };
+        let _ = window.update(cx, |_, window, cx| {
+            workspace.update(cx, |ws, cx| f(ws, window, cx));
+        });
     });
 }
 
@@ -241,6 +253,8 @@ pub fn set_menus(cx: &mut App) {
     cx.set_menus([
         Menu::new("Saga").items([
             MenuItem::action(tr("About Saga"), About),
+            MenuItem::separator(),
+            MenuItem::action(tr("Preferences…"), OpenPreferences),
             MenuItem::separator(),
             MenuItem::os_submenu(tr("Services"), SystemMenuType::Services),
             MenuItem::separator(),

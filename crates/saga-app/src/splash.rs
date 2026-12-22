@@ -15,8 +15,8 @@ use gpui::{
 use crate::i18n::tr;
 use crate::{fonts, theme};
 
-/// The shortest time the splash screen stays, so that it does not flash on a fast start.
-pub const MIN_TIME: Duration = Duration::from_millis(800);
+/// The shortest time the splash screen stays, so that it does not flash on a fast start and can be seen (three seconds, at the user's request).
+pub const MIN_TIME: Duration = Duration::from_millis(3000);
 
 /// The period of the indeterminate bar.
 pub const BAR_PERIOD: Duration = Duration::from_millis(1300);
