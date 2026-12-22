@@ -2136,6 +2136,9 @@ impl Workspace {
         self.open_record(record, Return::None, window, cx);
     }
 
+    /// Show the find duplicates screen (D10), from the Tools section: filled by batch 12.
+    pub fn open_duplicates(&mut self, _window: &mut Window, _cx: &mut Context<Self>) {}
+
     /// The family view's family.
     pub fn family(&self) -> Option<&FamilySheet> {
         self.family.as_ref()
