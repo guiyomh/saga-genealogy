@@ -531,6 +531,8 @@ These deviations from Gramps were decided before the port started. The full reas
 
 ## M8: reports and charts
 
+- **Charts are Saga's own** (user's decision, 2026-12-22). Saga lays out and draws its trees and graphs itself, in the application's style; it uses neither Graphviz nor the `.dot` format and exports no `.dot`. What is ported from Gramps is the selection of people, links and displayed information (the graph and draw reports' content and options); the drawing is new, so the `gramps/plugins/graph` reports and `gramps/plugins/docgen/gvdoc.py`-style backends are a recorded deviation, not a 1:1 port of their output. The user chooses the shape of branches (straight, elbow, curved…) and of leaves, the person boxes (rectangle, rounded, medallion, leaf…). A chart prints large over several A4 or A3 sheets, tiled with an overlap margin and assembly marks (crop marks, row and column numbers), to be pasted into one large tree.
+
 ## M9: first public release
 
 - **No web version** (user's decision, 2026-12-22). Saga stays a desktop application and the roadmap ends with the first public release; milestone M10 (web version) is removed from `docs/cadrage.md`, `port/ledger.md` and `port/tools/ledger_lib.py`. No ledger line used it. The core stays free of any interface, which keeps the door open at no cost, and the licence stays AGPL v3.

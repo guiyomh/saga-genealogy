@@ -35,6 +35,8 @@ Décision (2026-12-22) : il n'y aura pas de version web. Saga reste une applicat
 - L'import et l'export : GEDCOM et XML Gramps en priorité, puis les autres formats que Gramps sait lire ou écrire (CSV, vCard, GeneWeb…) (`gramps/plugins/lib/libgedcom.py`, `gramps/plugins/importer`, `gramps/plugins/export`).
 - Les calculs : calcul de parenté et formulation du lien (« cousin issu de germain »), affichage des noms, tri, filtres, détection des doublons, fusion de fiches, vérification de cohérence (« né après la mort de sa mère »), contrôle et réparation de la base (`gramps/gen/relationship.py`, `gramps/gen/filters`, `gramps/gen/merge`, `gramps/plugins/tool`).
 - Les rapports : le contenu des rapports texte et graphiques de Gramps (descendance, ascendance, fiche individuelle, statistiques…), dont la mise en page pourra être modernisée.
+
+Décision (2026-12-22, étape 8) : les graphiques sont l'endroit où Saga se démarque de Gramps. Saga calcule lui-même le placement et le dessin de ses arbres et graphes, avec un rendu soigné dans le style de l'application ; il n'utilise ni Graphviz ni le format `.dot`, et n'exporte pas de `.dot`. Ce qui est porté de Gramps, c'est le choix des personnes, des liens et des informations affichées ; le dessin est réinventé. L'utilisateur choisit la forme des branches (droites, coudées, courbes…) et celle des feuilles, c'est-à-dire des cases de chaque personne (rectangle, coins arrondis, médaillon, feuille…). Un graphique s'imprime en grand sur plusieurs feuilles A4 ou A3, découpé en pages avec une marge de recouvrement et des repères d'assemblage (traits de coupe, numéros de ligne et de colonne), pour être collé en un seul grand arbre.
 - Les traductions : les fichiers de traduction de Gramps, pour les termes de généalogie et la formulation des liens de parenté dans chaque langue.
 - Les tests : les tests unitaires de Gramps et ses fichiers d'exemple (`example.gramps`, fichiers GEDCOM de test) deviennent des tests de Saga.
 
@@ -116,5 +118,5 @@ Chaque étape se termine quand ses tests de conformité passent et que les ligne
 5. Stockage : `saga-db`, transactions, annuler/rétablir, ouverture rapide de gros arbres (100 000 personnes et plus).
 6. Calculs : parenté, noms, filtres, doublons, fusion, vérifications, chacun comparé à Gramps. En parallèle : choix du framework d'interface sur un prototype (fiche individu, navigation, arbre).
 7. Interface v1 : fiche individu, famille, saisie d'événements et de sources, vue d'arbre, recherche, import et export.
-8. Rapports et graphiques : contenu identique à Gramps, mise en page modernisée.
+8. Rapports et graphiques : contenu identique à Gramps, mise en page modernisée ; graphiques dessinés par Saga, avec formes de branches et de feuilles au choix et impression en grand sur plusieurs feuilles A4 ou A3 avec repères d'assemblage.
 9. Première version publique : paquets pour les plateformes choisies, site, documentation, traductions.
