@@ -9554,6 +9554,11 @@ msgstr "编号"
 msgid "Origin"
 msgstr "由来"
 
+#: ../gramps/gui/merge/mergecitation.py:71
+#: ../gramps/plugins/tool/tools.gpr.py:490
+msgid "Merge Citations"
+msgstr "合并引用"
+
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "警告"
@@ -11110,6 +11115,11 @@ msgstr "完整性检查结果"
 msgid "Check and Repair"
 msgstr "检查和修复"
 
+#: ../gramps/plugins/tool/eventnames.py:85
+#: ../gramps/plugins/tool/tools.gpr.py:147
+msgid "Extract Event Description"
+msgstr "释放时间描述"
+
 #: ../gramps/plugins/tool/finddupes.py:66
 msgctxt "manual"
 msgid "Find_Possible_Duplicate_People"
@@ -11177,6 +11187,17 @@ msgstr "合并候选人"
 #: ../gramps/plugins/tool/finddupes.py:587
 msgid "Merge persons"
 msgstr "合并人员"
+
+#: ../gramps/plugins/tool/findloop.py:74
+#: ../gramps/plugins/tool/tools.gpr.py:517
+msgid "Find database loop"
+msgstr "查找数据库循环"
+
+#: ../gramps/plugins/tool/mediamanager.py:91
+#: ../gramps/plugins/tool/mediamanager.py:121
+#: ../gramps/plugins/tool/tools.gpr.py:198
+msgid "Media Manager"
+msgstr "媒体管理器"
 
 #: ../gramps/plugins/tool/mergecitations.py:76
 msgid "Match on Page/Volume, Date and Confidence"
@@ -11267,6 +11288,11 @@ msgstr "他们共同的先辈是 “%(ancestor1)s” 和 “%(ancestor2)s”。"
 msgid "Their common ancestors are: "
 msgstr "共同的先辈是: "
 
+#: ../gramps/plugins/tool/removespaces.py:90
+#: ../gramps/plugins/tool/tools.gpr.py:542
+msgid "Clean input data"
+msgstr "清除输入数据"
+
 #: ../gramps/plugins/tool/removeunused.py:71
 msgid "Unused Objects"
 msgstr "未用的对象"
@@ -11279,6 +11305,163 @@ msgstr "标记"
 #: ../gramps/plugins/tool/removeunused.py:328
 msgid "Remove unused objects"
 msgstr "移除未用对象"
+
+#: ../gramps/plugins/tool/reorderids.py:248
+#: ../gramps/plugins/tool/reorderids.py:476
+#: ../gramps/plugins/tool/reorderids.py:587
+#: ../gramps/plugins/tool/reorderids.py:691
+#: ../gramps/plugins/tool/reorderids.py:697
+#: ../gramps/plugins/tool/tools.gpr.py:418
+msgid "Reorder Gramps IDs"
+msgstr "重新整理 Gramps ID 编号"
+
+#: ../gramps/plugins/tool/tools.gpr.py:40
+msgid "Fix Capitalization of Family Names"
+msgstr "修正家庭名称的大写"
+
+#: ../gramps/plugins/tool/tools.gpr.py:42
+msgid ""
+"Searches the entire database and attempts to fix capitalization of the names."
+msgstr "搜索整个数据库，并尝试修正名字的大写."
+
+#: ../gramps/plugins/tool/tools.gpr.py:67
+msgid "Rename Event Types"
+msgstr "重命名事件类型"
+
+#: ../gramps/plugins/tool/tools.gpr.py:69
+msgid "Allows all the events of a certain name to be renamed to a new name."
+msgstr "允许特定人的所有事件被重命名."
+
+#: ../gramps/plugins/tool/tools.gpr.py:93
+msgid "Check and Repair Database"
+msgstr "检查和修复数据库"
+
+#: ../gramps/plugins/tool/tools.gpr.py:95
+msgid ""
+"Checks the database for integrity problems, fixing the problems that it can"
+msgstr "检查数据库的完整性，尽可能修复问题"
+
+#: ../gramps/plugins/tool/tools.gpr.py:119
+msgid "Compare Individual Events"
+msgstr "对比个人事件"
+
+#: ../gramps/plugins/tool/tools.gpr.py:121
+msgid ""
+"Aids in the analysis of data by allowing the development of custom filters "
+"that can be applied to the database to find similar events"
+msgstr ""
+"在分析数据过程中，通过允许对定制筛选器的开发的辅助程序，可以被应用到数据库中"
+"找到相似的事件"
+
+#: ../gramps/plugins/tool/tools.gpr.py:148
+msgid "Extracts event descriptions from the event data"
+msgstr "从事件数据中释放事件描述"
+
+#: ../gramps/plugins/tool/tools.gpr.py:173
+msgid ""
+"Searches the entire database, looking for individual entries that may "
+"represent the same person."
+msgstr "搜索整个数据库，寻找可能代表同一个人的成员入口."
+
+#: ../gramps/plugins/tool/tools.gpr.py:199
+msgid "Manages batch operations on media files"
+msgstr "管理关于媒体文件的批次操作"
+
+#: ../gramps/plugins/tool/tools.gpr.py:222
+msgid "Not Related"
+msgstr "不相关"
+
+#: ../gramps/plugins/tool/tools.gpr.py:224
+msgid "Find people who are not in any way related to the selected person"
+msgstr "寻找和所选中的人无任何亲属关系的人"
+
+#: ../gramps/plugins/tool/tools.gpr.py:248
+msgid "Edit Database Owner Information"
+msgstr "编辑数据库所有者信息"
+
+#: ../gramps/plugins/tool/tools.gpr.py:249
+msgid "Allow editing database owner information."
+msgstr "允许编辑数据库拥有者信息."
+
+#: ../gramps/plugins/tool/tools.gpr.py:272
+msgid "Extract Information from Names"
+msgstr "从名字中提取信息"
+
+#: ../gramps/plugins/tool/tools.gpr.py:274
+msgid ""
+"Extract titles, prefixes and compound surnames from given name or family "
+"name."
+msgstr "从名和姓中提取头衔、称谓及复姓。"
+
+#: ../gramps/plugins/tool/tools.gpr.py:298
+msgid "Rebuild Secondary Indexes"
+msgstr "重建次级索引"
+
+#: ../gramps/plugins/tool/tools.gpr.py:299
+msgid "Rebuilds secondary indexes"
+msgstr "重建次级索引"
+
+#: ../gramps/plugins/tool/tools.gpr.py:322
+msgid "Rebuild Reference Maps"
+msgstr "重建索引地图"
+
+#: ../gramps/plugins/tool/tools.gpr.py:323
+msgid "Rebuilds reference maps"
+msgstr "重建索引地图"
+
+#: ../gramps/plugins/tool/tools.gpr.py:346
+msgid "Rebuild Gender Statistics"
+msgstr "重建性别统计"
+
+#: ../gramps/plugins/tool/tools.gpr.py:347
+msgid "Rebuilds gender statistics for name gender guessing..."
+msgstr "为人名性别推测重建性别统计数据…"
+
+#: ../gramps/plugins/tool/tools.gpr.py:371
+msgid "Calculates the relationship between two people"
+msgstr "计算两人之间的亲属关系"
+
+#: ../gramps/plugins/tool/tools.gpr.py:394
+msgid "Remove Unused Objects"
+msgstr "移除未用对象"
+
+#: ../gramps/plugins/tool/tools.gpr.py:395
+msgid "Removes unused objects from the database"
+msgstr "从数据库中移除未用对象"
+
+#: ../gramps/plugins/tool/tools.gpr.py:419
+msgid "Reorders the Gramps IDs according to Gramps' default rules."
+msgstr "根据 Gramps 的默认规则，重新整理 Gramps ID 编号。"
+
+#: ../gramps/plugins/tool/tools.gpr.py:442
+#: ../gramps/plugins/tool/tools.gpr.py:443
+msgid "Sort events"
+msgstr "排列事件"
+
+#: ../gramps/plugins/tool/tools.gpr.py:466
+msgid "Verify the Data"
+msgstr "验证数据"
+
+#: ../gramps/plugins/tool/tools.gpr.py:467
+msgid "Verifies the data against user-defined tests"
+msgstr "验证与用户定义不同的数据测试"
+
+#: ../gramps/plugins/tool/tools.gpr.py:492
+msgid ""
+"Searches the entire database, looking for citations that have the same "
+"Volume/Page, Date and Confidence."
+msgstr "搜索整个数据库，查找具有相同卷/页，日期和可信度的引用。"
+
+#: ../gramps/plugins/tool/tools.gpr.py:518
+msgid "Searches the entire database, looking for a possible loop."
+msgstr "搜索整个数据库，查找可能的循环。"
+
+#: ../gramps/plugins/tool/tools.gpr.py:544
+msgid ""
+"Searches the entire database, looking for trailing or leading spaces for "
+"places and people. Search comma in coordinates fields in places."
+msgstr ""
+"搜索整个数据库，查找首尾含有空格的地点和人员。在地点的坐标字段中搜索逗号。"
 
 #: ../gramps/plugins/tool/verify.glade:1030
 #: ../gramps/plugins/tool/verify.py:944

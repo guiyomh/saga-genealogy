@@ -9936,6 +9936,11 @@ msgstr "Id"
 msgid "Origin"
 msgstr "Origem"
 
+#: ../gramps/gui/merge/mergecitation.py:71
+#: ../gramps/plugins/tool/tools.gpr.py:490
+msgid "Merge Citations"
+msgstr "Mesclar citações"
+
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "Aviso"
@@ -11592,6 +11597,11 @@ msgstr "Resultados da verificação de integridade"
 msgid "Check and Repair"
 msgstr "Verificar e reparar"
 
+#: ../gramps/plugins/tool/eventnames.py:85
+#: ../gramps/plugins/tool/tools.gpr.py:147
+msgid "Extract Event Description"
+msgstr "Extrair descrições do eventos"
+
 #: ../gramps/plugins/tool/finddupes.py:66
 msgctxt "manual"
 msgid "Find_Possible_Duplicate_People"
@@ -11659,6 +11669,17 @@ msgstr "Mesclar candidatas"
 #: ../gramps/plugins/tool/finddupes.py:587
 msgid "Merge persons"
 msgstr "Mesclar pessoas"
+
+#: ../gramps/plugins/tool/findloop.py:74
+#: ../gramps/plugins/tool/tools.gpr.py:517
+msgid "Find database loop"
+msgstr "Localizar uma referência circular na base de dados"
+
+#: ../gramps/plugins/tool/mediamanager.py:91
+#: ../gramps/plugins/tool/mediamanager.py:121
+#: ../gramps/plugins/tool/tools.gpr.py:198
+msgid "Media Manager"
+msgstr "Gerenciador de mídia"
 
 #: ../gramps/plugins/tool/mergecitations.py:76
 msgid "Match on Page/Volume, Date and Confidence"
@@ -11752,6 +11773,11 @@ msgstr "Os seus ascendentes comuns são %(ancestor1)s e %(ancestor2)s."
 msgid "Their common ancestors are: "
 msgstr "Os seus ascendentes comuns são: "
 
+#: ../gramps/plugins/tool/removespaces.py:90
+#: ../gramps/plugins/tool/tools.gpr.py:542
+msgid "Clean input data"
+msgstr "Limpar dados entrados"
+
 #: ../gramps/plugins/tool/removeunused.py:71
 msgid "Unused Objects"
 msgstr "Objetos não utilizados"
@@ -11764,6 +11790,184 @@ msgstr "Marca"
 #: ../gramps/plugins/tool/removeunused.py:328
 msgid "Remove unused objects"
 msgstr "Remover objetos não utilizados"
+
+#: ../gramps/plugins/tool/reorderids.py:248
+#: ../gramps/plugins/tool/reorderids.py:476
+#: ../gramps/plugins/tool/reorderids.py:587
+#: ../gramps/plugins/tool/reorderids.py:691
+#: ../gramps/plugins/tool/reorderids.py:697
+#: ../gramps/plugins/tool/tools.gpr.py:418
+msgid "Reorder Gramps IDs"
+msgstr "Reordenar os IDs do Gramps"
+
+#: ../gramps/plugins/tool/tools.gpr.py:40
+msgid "Fix Capitalization of Family Names"
+msgstr "Corrigir maiúsculas/minúsculas dos nomes de família"
+
+#: ../gramps/plugins/tool/tools.gpr.py:42
+msgid ""
+"Searches the entire database and attempts to fix capitalization of the names."
+msgstr ""
+"Verifica na base de dados inteira e tenta corrigir incorreções de maiúsculas "
+"e minúsculas contidas dos nomes."
+
+#: ../gramps/plugins/tool/tools.gpr.py:67
+msgid "Rename Event Types"
+msgstr "Renomear os tipos de evento"
+
+#: ../gramps/plugins/tool/tools.gpr.py:69
+msgid "Allows all the events of a certain name to be renamed to a new name."
+msgstr ""
+"Permite que todos os eventos de um certo nome sejam renomeados para um novo "
+"nome."
+
+#: ../gramps/plugins/tool/tools.gpr.py:93
+msgid "Check and Repair Database"
+msgstr "Verificar e reparar a base de dados"
+
+#: ../gramps/plugins/tool/tools.gpr.py:95
+msgid ""
+"Checks the database for integrity problems, fixing the problems that it can"
+msgstr ""
+"Procura por problemas de integridade na base de dados, corrigindo os "
+"problemas que forem possíveis"
+
+#: ../gramps/plugins/tool/tools.gpr.py:119
+msgid "Compare Individual Events"
+msgstr "Comparar eventos individuais"
+
+#: ../gramps/plugins/tool/tools.gpr.py:121
+msgid ""
+"Aids in the analysis of data by allowing the development of custom filters "
+"that can be applied to the database to find similar events"
+msgstr ""
+"Ajuda na análise dos dados permitindo o desenvolvimento de filtros "
+"personalizados que podem ser aplicados à base de dados, a fim de se "
+"encontrar eventos semelhantes"
+
+#: ../gramps/plugins/tool/tools.gpr.py:148
+msgid "Extracts event descriptions from the event data"
+msgstr "Extrai descrições dos eventos a partir dos seus dados"
+
+#: ../gramps/plugins/tool/tools.gpr.py:173
+msgid ""
+"Searches the entire database, looking for individual entries that may "
+"represent the same person."
+msgstr ""
+"Verifica no base de dados inteiro, procurando por registros que possam "
+"representar a mesma pessoa."
+
+#: ../gramps/plugins/tool/tools.gpr.py:199
+msgid "Manages batch operations on media files"
+msgstr "Gerencia operações em lote nos arquivos de mídia"
+
+#: ../gramps/plugins/tool/tools.gpr.py:222
+msgid "Not Related"
+msgstr "Sem parentesco"
+
+#: ../gramps/plugins/tool/tools.gpr.py:224
+msgid "Find people who are not in any way related to the selected person"
+msgstr ""
+"Encontra pessoas que não têm qualquer parentesco com a pessoa selecionada"
+
+#: ../gramps/plugins/tool/tools.gpr.py:248
+msgid "Edit Database Owner Information"
+msgstr "Editar informações do proprietário da base de dados"
+
+#: ../gramps/plugins/tool/tools.gpr.py:249
+msgid "Allow editing database owner information."
+msgstr "Permite editar as informações do proprietário da base de dados."
+
+#: ../gramps/plugins/tool/tools.gpr.py:272
+msgid "Extract Information from Names"
+msgstr "Extrair informações a partir dos nomes"
+
+#: ../gramps/plugins/tool/tools.gpr.py:274
+msgid ""
+"Extract titles, prefixes and compound surnames from given name or family "
+"name."
+msgstr ""
+"Extrai títulos, prefixos e sobrenomes compostos a partir do nome próprio ou "
+"nome de família."
+
+#: ../gramps/plugins/tool/tools.gpr.py:298
+msgid "Rebuild Secondary Indexes"
+msgstr "Reconstruir índices secundários"
+
+#: ../gramps/plugins/tool/tools.gpr.py:299
+msgid "Rebuilds secondary indexes"
+msgstr "Reconstrói os índices secundários"
+
+#: ../gramps/plugins/tool/tools.gpr.py:322
+msgid "Rebuild Reference Maps"
+msgstr "Reconstruir mapas de referências"
+
+#: ../gramps/plugins/tool/tools.gpr.py:323
+msgid "Rebuilds reference maps"
+msgstr "Reconstrói os mapas de referências"
+
+#: ../gramps/plugins/tool/tools.gpr.py:346
+msgid "Rebuild Gender Statistics"
+msgstr "Reconstruir estatísticas de gênero"
+
+#: ../gramps/plugins/tool/tools.gpr.py:347
+msgid "Rebuilds gender statistics for name gender guessing..."
+msgstr ""
+"Reconstrói as estatísticas de gênero para a dedução do gênero a partir do "
+"nome..."
+
+#: ../gramps/plugins/tool/tools.gpr.py:371
+msgid "Calculates the relationship between two people"
+msgstr "Calcula o parentesco entre duas pessoas"
+
+#: ../gramps/plugins/tool/tools.gpr.py:394
+msgid "Remove Unused Objects"
+msgstr "Remover objetos não utilizados"
+
+#: ../gramps/plugins/tool/tools.gpr.py:395
+msgid "Removes unused objects from the database"
+msgstr "Remove objetos não utilizados da base de dados"
+
+#: ../gramps/plugins/tool/tools.gpr.py:419
+msgid "Reorders the Gramps IDs according to Gramps' default rules."
+msgstr "Reordena os IDs do Gramps de acordo com as regras pré-definidas."
+
+#: ../gramps/plugins/tool/tools.gpr.py:442
+#: ../gramps/plugins/tool/tools.gpr.py:443
+#, fuzzy
+#| msgid "Sorts events"
+msgid "Sort events"
+msgstr "Ordenar os eventos"
+
+#: ../gramps/plugins/tool/tools.gpr.py:466
+msgid "Verify the Data"
+msgstr "Verifique os dados"
+
+#: ../gramps/plugins/tool/tools.gpr.py:467
+msgid "Verifies the data against user-defined tests"
+msgstr "Verifica os dados com os testes definidos pelo usuário"
+
+#: ../gramps/plugins/tool/tools.gpr.py:492
+msgid ""
+"Searches the entire database, looking for citations that have the same "
+"Volume/Page, Date and Confidence."
+msgstr ""
+"Verifica na base de dados inteiro, procurando por citações que possam "
+"representar o mesmo volume/página, data e confiança."
+
+#: ../gramps/plugins/tool/tools.gpr.py:518
+msgid "Searches the entire database, looking for a possible loop."
+msgstr ""
+"Verifica toda a base de dados, procurando por possíveis referências "
+"circulares."
+
+#: ../gramps/plugins/tool/tools.gpr.py:544
+msgid ""
+"Searches the entire database, looking for trailing or leading spaces for "
+"places and people. Search comma in coordinates fields in places."
+msgstr ""
+"Verifica na base de dados inteira, procurando por espaços antes ou após em "
+"lugares e pessoas. Busca por vírgula em campos coordenados em lugares."
 
 #: ../gramps/plugins/tool/verify.glade:1030
 #: ../gramps/plugins/tool/verify.py:944

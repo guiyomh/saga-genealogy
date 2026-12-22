@@ -9787,6 +9787,11 @@ msgstr "ID"
 msgid "Origin"
 msgstr "Oorsprong"
 
+#: ../gramps/gui/merge/mergecitation.py:71
+#: ../gramps/plugins/tool/tools.gpr.py:490
+msgid "Merge Citations"
+msgstr "Citaten samenvoegen"
+
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "Waarschuwing"
@@ -11418,6 +11423,11 @@ msgstr "Resultaten van de integriteitscontrole"
 msgid "Check and Repair"
 msgstr "Controle en reparatie"
 
+#: ../gramps/plugins/tool/eventnames.py:85
+#: ../gramps/plugins/tool/tools.gpr.py:147
+msgid "Extract Event Description"
+msgstr "Gebeurtenisbeschrijving onttrekken"
+
 #: ../gramps/plugins/tool/finddupes.py:66
 msgctxt "manual"
 msgid "Find_Possible_Duplicate_People"
@@ -11485,6 +11495,17 @@ msgstr "Voeg kandidaten samen"
 #: ../gramps/plugins/tool/finddupes.py:587
 msgid "Merge persons"
 msgstr "Voeg personen samen"
+
+#: ../gramps/plugins/tool/findloop.py:74
+#: ../gramps/plugins/tool/tools.gpr.py:517
+msgid "Find database loop"
+msgstr "Lus in database zoeken"
+
+#: ../gramps/plugins/tool/mediamanager.py:91
+#: ../gramps/plugins/tool/mediamanager.py:121
+#: ../gramps/plugins/tool/tools.gpr.py:198
+msgid "Media Manager"
+msgstr "Mediabeheer"
 
 #: ../gramps/plugins/tool/mergecitations.py:76
 msgid "Match on Page/Volume, Date and Confidence"
@@ -11578,6 +11599,11 @@ msgstr "Hun gemeenschappelijke voorouders zijn %(ancestor1)s en %(ancestor2)s."
 msgid "Their common ancestors are: "
 msgstr "Hun gemeenschappelijke voorouders zijn: "
 
+#: ../gramps/plugins/tool/removespaces.py:90
+#: ../gramps/plugins/tool/tools.gpr.py:542
+msgid "Clean input data"
+msgstr "Invoergegevens opschonen"
+
 #: ../gramps/plugins/tool/removeunused.py:71
 msgid "Unused Objects"
 msgstr "Ongebruikte objecten"
@@ -11590,6 +11616,180 @@ msgstr "Markeer"
 #: ../gramps/plugins/tool/removeunused.py:328
 msgid "Remove unused objects"
 msgstr "Verwijder ongebruikte objecten"
+
+#: ../gramps/plugins/tool/reorderids.py:248
+#: ../gramps/plugins/tool/reorderids.py:476
+#: ../gramps/plugins/tool/reorderids.py:587
+#: ../gramps/plugins/tool/reorderids.py:691
+#: ../gramps/plugins/tool/reorderids.py:697
+#: ../gramps/plugins/tool/tools.gpr.py:418
+msgid "Reorder Gramps IDs"
+msgstr "Gramps-ID's opnieuw rangschikken"
+
+#: ../gramps/plugins/tool/tools.gpr.py:40
+msgid "Fix Capitalization of Family Names"
+msgstr "Hoofdlettergebruik van familienamen repareren"
+
+#: ../gramps/plugins/tool/tools.gpr.py:42
+msgid ""
+"Searches the entire database and attempts to fix capitalization of the names."
+msgstr ""
+"Doorzoekt de hele database en probeert het hoofdlettergebruik van de namen "
+"te herstellen."
+
+#: ../gramps/plugins/tool/tools.gpr.py:67
+msgid "Rename Event Types"
+msgstr "Gebeurtenistypen hernoemen"
+
+#: ../gramps/plugins/tool/tools.gpr.py:69
+msgid "Allows all the events of a certain name to be renamed to a new name."
+msgstr ""
+"Staat toe dat alle gebeurtenissen met een bepaalde naam worden hernoemd naar "
+"een nieuwe naam."
+
+#: ../gramps/plugins/tool/tools.gpr.py:93
+msgid "Check and Repair Database"
+msgstr "Database controleren en repareren"
+
+#: ../gramps/plugins/tool/tools.gpr.py:95
+msgid ""
+"Checks the database for integrity problems, fixing the problems that it can"
+msgstr ""
+"Controleert de database op integriteitsproblemen en lost deze zo mogelijk op"
+
+#: ../gramps/plugins/tool/tools.gpr.py:119
+msgid "Compare Individual Events"
+msgstr "Individuele gebeurtenissen vergelijken"
+
+#: ../gramps/plugins/tool/tools.gpr.py:121
+msgid ""
+"Aids in the analysis of data by allowing the development of custom filters "
+"that can be applied to the database to find similar events"
+msgstr ""
+"Helpt bij de analyse van gegevens door de ontwikkeling van aangepaste "
+"filters mogelijk te maken die op de database kunnen worden toegepast om "
+"vergelijkbare gebeurtenissen te vinden"
+
+#: ../gramps/plugins/tool/tools.gpr.py:148
+msgid "Extracts event descriptions from the event data"
+msgstr "Extraheert gebeurtenisbeschrijvingen uit de gebeurtenisgegevens"
+
+#: ../gramps/plugins/tool/tools.gpr.py:173
+msgid ""
+"Searches the entire database, looking for individual entries that may "
+"represent the same person."
+msgstr ""
+"Doorzoekt de hele database en zoekt naar individuele vermeldingen die "
+"mogelijk dezelfde persoon vertegenwoordigen."
+
+#: ../gramps/plugins/tool/tools.gpr.py:199
+msgid "Manages batch operations on media files"
+msgstr "Beheert bewerkingen op mediabestanden"
+
+#: ../gramps/plugins/tool/tools.gpr.py:222
+msgid "Not Related"
+msgstr "Niet gerelateerd"
+
+#: ../gramps/plugins/tool/tools.gpr.py:224
+msgid "Find people who are not in any way related to the selected person"
+msgstr ""
+"Personen vinden die op geen enkele manier verwant zijn aan de geselecteerde "
+"persoon"
+
+#: ../gramps/plugins/tool/tools.gpr.py:248
+msgid "Edit Database Owner Information"
+msgstr "Gegevens van database-eigenaar bewerken"
+
+#: ../gramps/plugins/tool/tools.gpr.py:249
+msgid "Allow editing database owner information."
+msgstr "Bewerking van database-eigenaar toestaan."
+
+#: ../gramps/plugins/tool/tools.gpr.py:272
+msgid "Extract Information from Names"
+msgstr "Extraheer informatie uit namen"
+
+#: ../gramps/plugins/tool/tools.gpr.py:274
+msgid ""
+"Extract titles, prefixes and compound surnames from given name or family "
+"name."
+msgstr ""
+"Haal titels, voorvoegsels en samengestelde achternamen uit de voornaam of "
+"achternaam."
+
+#: ../gramps/plugins/tool/tools.gpr.py:298
+msgid "Rebuild Secondary Indexes"
+msgstr "Secundaire indexen opnieuw opbouwen"
+
+#: ../gramps/plugins/tool/tools.gpr.py:299
+msgid "Rebuilds secondary indexes"
+msgstr "Bouwt secundaire indexen opnieuw op"
+
+#: ../gramps/plugins/tool/tools.gpr.py:322
+msgid "Rebuild Reference Maps"
+msgstr "Referentiekaarten opnieuw opbouwen"
+
+#: ../gramps/plugins/tool/tools.gpr.py:323
+msgid "Rebuilds reference maps"
+msgstr "Bouwt referentiekaarten opnieuw op"
+
+#: ../gramps/plugins/tool/tools.gpr.py:346
+msgid "Rebuild Gender Statistics"
+msgstr "Geslachtsstatistieken opnieuw opbouwen"
+
+#: ../gramps/plugins/tool/tools.gpr.py:347
+msgid "Rebuilds gender statistics for name gender guessing..."
+msgstr ""
+"Bouwt geslachtsstatistieken opnieuw op voor het raden van geslacht op naam…"
+
+#: ../gramps/plugins/tool/tools.gpr.py:371
+msgid "Calculates the relationship between two people"
+msgstr "Berekent de relatie tussen twee personen"
+
+#: ../gramps/plugins/tool/tools.gpr.py:394
+msgid "Remove Unused Objects"
+msgstr "Verwijder ongebruikte objecten"
+
+#: ../gramps/plugins/tool/tools.gpr.py:395
+msgid "Removes unused objects from the database"
+msgstr "Verwijdert ongebruikte objecten uit de database"
+
+#: ../gramps/plugins/tool/tools.gpr.py:419
+msgid "Reorders the Gramps IDs according to Gramps' default rules."
+msgstr "Rangschikt de Gramps-ID's opnieuw volgens de standaardregels."
+
+#: ../gramps/plugins/tool/tools.gpr.py:442
+#: ../gramps/plugins/tool/tools.gpr.py:443
+msgid "Sort events"
+msgstr "Gebeurtenissen sorteren"
+
+#: ../gramps/plugins/tool/tools.gpr.py:466
+msgid "Verify the Data"
+msgstr "Verifieer de gegevens"
+
+#: ../gramps/plugins/tool/tools.gpr.py:467
+msgid "Verifies the data against user-defined tests"
+msgstr ""
+"Controleert de gegevens op basis van door de gebruiker gedefinieerde tests"
+
+#: ../gramps/plugins/tool/tools.gpr.py:492
+msgid ""
+"Searches the entire database, looking for citations that have the same "
+"Volume/Page, Date and Confidence."
+msgstr ""
+"Doorzoekt de hele database, op zoek naar citaten met dezelfde volume/pagina, "
+"datum en betrouwbaarheid."
+
+#: ../gramps/plugins/tool/tools.gpr.py:518
+msgid "Searches the entire database, looking for a possible loop."
+msgstr "Doorzoekt de hele database, op zoek naar een mogelijke lus."
+
+#: ../gramps/plugins/tool/tools.gpr.py:544
+msgid ""
+"Searches the entire database, looking for trailing or leading spaces for "
+"places and people. Search comma in coordinates fields in places."
+msgstr ""
+"Doorzoekt de hele database, op zoek naar volg- of voorloopspaties voor "
+"locaties en personen. Zoek komma's in coördinatenvelden op locaties."
 
 #: ../gramps/plugins/tool/verify.glade:1030
 #: ../gramps/plugins/tool/verify.py:944

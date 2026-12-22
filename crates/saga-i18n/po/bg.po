@@ -9954,6 +9954,12 @@ msgstr "Индекс"
 msgid "Origin"
 msgstr "Оригинално време"
 
+#: ../gramps/gui/merge/mergecitation.py:71
+#: ../gramps/plugins/tool/tools.gpr.py:490
+#, fuzzy
+msgid "Merge Citations"
+msgstr "Цитат"
+
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
 msgstr "Предупреждение"
@@ -11623,6 +11629,11 @@ msgstr "Резултати от проверката на целостта"
 msgid "Check and Repair"
 msgstr "Проверка и Поправка"
 
+#: ../gramps/plugins/tool/eventnames.py:85
+#: ../gramps/plugins/tool/tools.gpr.py:147
+msgid "Extract Event Description"
+msgstr "Извличане на описания на събития от данните на събития"
+
 #: ../gramps/plugins/tool/finddupes.py:66
 #, fuzzy
 msgctxt "manual"
@@ -11692,6 +11703,18 @@ msgstr "Слива кандидатите"
 #, fuzzy
 msgid "Merge persons"
 msgstr "Сливане на лица"
+
+#: ../gramps/plugins/tool/findloop.py:74
+#: ../gramps/plugins/tool/tools.gpr.py:517
+#, fuzzy
+msgid "Find database loop"
+msgstr "Различна база от данни"
+
+#: ../gramps/plugins/tool/mediamanager.py:91
+#: ../gramps/plugins/tool/mediamanager.py:121
+#: ../gramps/plugins/tool/tools.gpr.py:198
+msgid "Media Manager"
+msgstr "Управление на медиите"
 
 #: ../gramps/plugins/tool/mergecitations.py:76
 msgid "Match on Page/Volume, Date and Confidence"
@@ -11790,6 +11813,11 @@ msgstr "Техните общи прародители са %(ancestor1)s и %(a
 msgid "Their common ancestors are: "
 msgstr "Техни общи прародители са: "
 
+#: ../gramps/plugins/tool/removespaces.py:90
+#: ../gramps/plugins/tool/tools.gpr.py:542
+msgid "Clean input data"
+msgstr ""
+
 #: ../gramps/plugins/tool/removeunused.py:71
 msgid "Unused Objects"
 msgstr "Неизползвани обекти"
@@ -11802,6 +11830,183 @@ msgstr "Маркиране"
 #: ../gramps/plugins/tool/removeunused.py:328
 msgid "Remove unused objects"
 msgstr "Премахване на неизползваните обекти"
+
+#: ../gramps/plugins/tool/reorderids.py:248
+#: ../gramps/plugins/tool/reorderids.py:476
+#: ../gramps/plugins/tool/reorderids.py:587
+#: ../gramps/plugins/tool/reorderids.py:691
+#: ../gramps/plugins/tool/reorderids.py:697
+#: ../gramps/plugins/tool/tools.gpr.py:418
+msgid "Reorder Gramps IDs"
+msgstr "Преподреждане на индексите на Gramps"
+
+#: ../gramps/plugins/tool/tools.gpr.py:40
+msgid "Fix Capitalization of Family Names"
+msgstr "Оправяне на имената на семейства, изписани с главни букви"
+
+#: ../gramps/plugins/tool/tools.gpr.py:42
+msgid ""
+"Searches the entire database and attempts to fix capitalization of the names."
+msgstr ""
+"Претърсва цялата база и се опитва да оправи имената изписани с главни букви."
+
+#: ../gramps/plugins/tool/tools.gpr.py:67
+msgid "Rename Event Types"
+msgstr "Преименуване типа на събитието"
+
+#: ../gramps/plugins/tool/tools.gpr.py:69
+msgid "Allows all the events of a certain name to be renamed to a new name."
+msgstr "Позволява да бъдат преименувани всички събития с определено име."
+
+#: ../gramps/plugins/tool/tools.gpr.py:93
+msgid "Check and Repair Database"
+msgstr "Проверка и поправка на базата данни"
+
+#: ../gramps/plugins/tool/tools.gpr.py:95
+msgid ""
+"Checks the database for integrity problems, fixing the problems that it can"
+msgstr ""
+"Проверява базата данни за проблеми с целостта, поправяйки тези, които може"
+
+#: ../gramps/plugins/tool/tools.gpr.py:119
+msgid "Compare Individual Events"
+msgstr "Сравняване на отделни събития"
+
+#: ../gramps/plugins/tool/tools.gpr.py:121
+msgid ""
+"Aids in the analysis of data by allowing the development of custom filters "
+"that can be applied to the database to find similar events"
+msgstr ""
+"Помага в анализа на данните, позволявайки разработването на потребителски "
+"филтри, които могат да бъдат приложени към базата данни, за да се открият "
+"подобни събития"
+
+#: ../gramps/plugins/tool/tools.gpr.py:148
+msgid "Extracts event descriptions from the event data"
+msgstr "Извлича описания на събитията от техните данни"
+
+#: ../gramps/plugins/tool/tools.gpr.py:173
+msgid ""
+"Searches the entire database, looking for individual entries that may "
+"represent the same person."
+msgstr ""
+"Претърсва цялата база данни за отделни записи, които могат да представят "
+"едно и също лице."
+
+#: ../gramps/plugins/tool/tools.gpr.py:199
+msgid "Manages batch operations on media files"
+msgstr "Управлява масово изпълнение на действия върху медийни обекти"
+
+#: ../gramps/plugins/tool/tools.gpr.py:222
+msgid "Not Related"
+msgstr "Без връзка"
+
+#: ../gramps/plugins/tool/tools.gpr.py:224
+msgid "Find people who are not in any way related to the selected person"
+msgstr "Откриване на хора, нямащи никаква връзка с избраното лице"
+
+#: ../gramps/plugins/tool/tools.gpr.py:248
+msgid "Edit Database Owner Information"
+msgstr "Редактиране информацията за собственика на базата данни"
+
+#: ../gramps/plugins/tool/tools.gpr.py:249
+msgid "Allow editing database owner information."
+msgstr ""
+"Позволява редактирането на информацията за собственика на базата данни."
+
+#: ../gramps/plugins/tool/tools.gpr.py:272
+msgid "Extract Information from Names"
+msgstr "Извличане на информация от имената"
+
+#: ../gramps/plugins/tool/tools.gpr.py:274
+msgid ""
+"Extract titles, prefixes and compound surnames from given name or family "
+"name."
+msgstr ""
+
+#: ../gramps/plugins/tool/tools.gpr.py:298
+#, fuzzy
+msgid "Rebuild Secondary Indexes"
+msgstr "Възстановяване на вторични индекси"
+
+#: ../gramps/plugins/tool/tools.gpr.py:299
+#, fuzzy
+msgid "Rebuilds secondary indexes"
+msgstr "Възстановяване вторичните индекси"
+
+#: ../gramps/plugins/tool/tools.gpr.py:322
+msgid "Rebuild Reference Maps"
+msgstr "Възстановяване картата на препратките"
+
+#: ../gramps/plugins/tool/tools.gpr.py:323
+msgid "Rebuilds reference maps"
+msgstr "Възстановяване картите на отпратките"
+
+#: ../gramps/plugins/tool/tools.gpr.py:346
+#, fuzzy
+msgid "Rebuild Gender Statistics"
+msgstr "Възстановяване вторичните индекси"
+
+#: ../gramps/plugins/tool/tools.gpr.py:347
+msgid "Rebuilds gender statistics for name gender guessing..."
+msgstr ""
+
+#: ../gramps/plugins/tool/tools.gpr.py:371
+msgid "Calculates the relationship between two people"
+msgstr "Изчислява връзките между двама души"
+
+#: ../gramps/plugins/tool/tools.gpr.py:394
+msgid "Remove Unused Objects"
+msgstr "Премахване на неизползваните обекти"
+
+#: ../gramps/plugins/tool/tools.gpr.py:395
+msgid "Removes unused objects from the database"
+msgstr "Премахва неизползваните обекти от базата данни"
+
+#: ../gramps/plugins/tool/tools.gpr.py:419
+msgid "Reorders the Gramps IDs according to Gramps' default rules."
+msgstr ""
+"Прeподрежда индексите на gramps съгласно стандартните правила на Gramps."
+
+#: ../gramps/plugins/tool/tools.gpr.py:442
+#: ../gramps/plugins/tool/tools.gpr.py:443
+#, fuzzy
+#| msgid "Sorts events"
+msgid "Sort events"
+msgstr "Сортира събития"
+
+#: ../gramps/plugins/tool/tools.gpr.py:466
+msgid "Verify the Data"
+msgstr "Провери Данните"
+
+#: ../gramps/plugins/tool/tools.gpr.py:467
+msgid "Verifies the data against user-defined tests"
+msgstr "Проверява данните спрямо потребителски определен тест"
+
+#: ../gramps/plugins/tool/tools.gpr.py:492
+#, fuzzy
+msgid ""
+"Searches the entire database, looking for citations that have the same "
+"Volume/Page, Date and Confidence."
+msgstr ""
+"Претърсва цялата база данни за отделни записи, които могат да представят "
+"едно и също лице."
+
+#: ../gramps/plugins/tool/tools.gpr.py:518
+#, fuzzy
+msgid "Searches the entire database, looking for a possible loop."
+msgstr ""
+"Претърсва цялата база данни за отделни записи, които могат да представят "
+"едно и също лице."
+
+#: ../gramps/plugins/tool/tools.gpr.py:544
+#, fuzzy
+msgid ""
+"Searches the entire database, looking for trailing or leading spaces for "
+"places and people. Search comma in coordinates fields in places."
+msgstr ""
+"Претърсва цялата база данни за отделни записи, които могат да представят "
+"едно и също лице."
 
 #: ../gramps/plugins/tool/verify.glade:1030
 #: ../gramps/plugins/tool/verify.py:944

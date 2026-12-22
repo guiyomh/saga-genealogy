@@ -1,9 +1,11 @@
 //! Port of gramps/cli/arghandler.py: carries out a command line session, with `startcli` of gramps/cli/grampscli.py.
 //!
-//! What Saga has today: family trees as `.saga` files (`-O`, `-C`, `-l`, `-L`, `-t`, `-r`, `-u`, through `crate::clidbman` and `crate::grampscli`), imports into the open tree or, without one, into a database in memory (where Gramps creates a temporary family tree), exports, and the formats Saga reads or writes (`ged`, `gw` and `gramps` in, `ged` and `gramps` out). A tree given to `-O` is a `.saga` path or the title of a recent tree; `-C` creates the `.saga` file at the path given (`port/notes.md`, M5). Reports, tools and books come with M8: Saga lists none. See `port/notes.md`, M3 and M5.
+//! What Saga has today: family trees as `.saga` files (`-O`, `-C`, `-l`, `-L`, `-t`, `-r`, `-u`, through `crate::clidbman` and `crate::grampscli`), imports into the open tree or, without one, into a database in memory (where Gramps creates a temporary family tree), exports, and the formats Saga reads or writes (`ged`, `gw` and `gramps` in, `ged` and `gramps` out). A tree given to `-O` is a `.saga` path or the title of a recent tree; `-C` creates the `.saga` file at the path given (`port/notes.md`, M5). Reports and books come with M8: Saga lists none; the tools Saga runs from the command line are in `crate::tool` (M6). See `port/notes.md`, M3 and M5.
 
 use std::io::Write;
 use std::path::Path;
+
+use indexmap::IndexMap;
 
 use saga_db::DbGeneric;
 use saga_db::recentfiles::name_matches;
@@ -389,7 +391,7 @@ impl ArgHandler {
                     tr("Using options string: %s").replacen("%s", &op_string, 1)
                 );
             }
-            self.cl_action(&action, &op_string, err)?;
+            self.cl_action(&action, &op_string, out, err)?;
         }
         for (filename, format) in self.exports.clone() {
             let _ = writeln!(
@@ -549,13 +551,15 @@ impl ArgHandler {
         }
     }
 
-    /// `cl_action`. Saga has no report, tool or book yet (M8): the lists of names are empty.
+    /// `cl_action`. Saga has no report or book yet (M8): their lists of names are empty. The tools are those of `crate::tool`.
     pub fn cl_action(
         &mut self,
         action: &str,
         options_str: &str,
+        out: &mut dyn Write,
         err: &mut dyn Write,
     ) -> Result<(), Exit> {
+        let mut names = String::new();
         let msg = match action {
             "report" | "book" => {
                 let mut dict = split_options(options_str);
@@ -580,17 +584,32 @@ impl ArgHandler {
             "tool" => {
                 let chunks: Vec<&str> = options_str.split(',').collect();
                 let valid = chunks.iter().all(|c| c.split('=').count() == 2);
-                let name = if valid {
-                    chunks
-                        .iter()
-                        .rev()
-                        .find_map(|c| c.strip_prefix("name=").map(str::to_owned))
+                // `dict([tuple(chunk.split("=")) ...])`: the last value of a key, at the place of its first.
+                let mut dict: IndexMap<String, String> = IndexMap::new();
+                if valid {
+                    for chunk in &chunks {
+                        let (key, value) = chunk.split_once('=').unwrap_or_default();
+                        dict.insert(key.to_owned(), value.to_owned());
+                    }
                 } else {
                     let _ = writeln!(err, "{}", tr("Ignoring invalid options string."));
-                    None
-                };
+                }
+                let name = dict.shift_remove("name");
+                names = crate::tool::tool_names();
                 match name.filter(|n| !n.is_empty()) {
-                    Some(_) => tr("Unknown tool name."),
+                    Some(name) => {
+                        if crate::tool::cli_tool(
+                            &mut self.db,
+                            &mut self.user,
+                            &name,
+                            dict,
+                            out,
+                            err,
+                        ) {
+                            return Ok(());
+                        }
+                        tr("Unknown tool name.")
+                    }
                     None => {
                         tr("Tool name not given. Please use one of %(donottranslate)s=toolname.")
                             .replace("%(donottranslate)s", "[-p|--options] name")
@@ -611,6 +630,7 @@ impl ArgHandler {
             "{}",
             tr("%s\n Available names are:").replacen("%s", &msg, 1)
         );
+        let _ = write!(err, "{names}");
         Ok(())
     }
 }
@@ -654,7 +674,7 @@ mod tests {
                 .expect("handler");
         let mut err = Vec::new();
         handler
-            .cl_action(action, options, &mut err)
+            .cl_action(action, options, &mut std::io::sink(), &mut err)
             .expect("action");
         String::from_utf8(err).expect("utf-8")
     }
@@ -674,7 +694,10 @@ mod tests {
     fn tool_without_options_is_ignored() {
         assert_eq!(
             action("tool", ""),
-            "Ignoring invalid options string.\nTool name not given. Please use one of [-p|--options] name=toolname.\n Available names are:\n"
+            format!(
+                "Ignoring invalid options string.\nTool name not given. Please use one of [-p|--options] name=toolname.\n Available names are:\n{}",
+                crate::tool::tool_names()
+            )
         );
     }
 

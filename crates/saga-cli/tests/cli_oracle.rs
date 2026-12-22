@@ -232,72 +232,110 @@ fn files(dir: &Path, paths: &Paths) -> Value {
     Value::Object(files)
 }
 
-#[test]
-fn command_line_matches_gramps() {
+/// A whole session of `cli_fixture.py`, run by Saga, recorded as the fixture records Gramps'.
+fn run_cli_case(case: &Value, kind: &str, ix: usize) -> Value {
+    let dir = fresh_dir(kind, ix);
+    let paths = Paths::new(&dir);
+    // Gramps runs with an empty database path; Saga with an empty list of recent trees, outside the case's directory.
+    let recent = fresh_dir(&format!("{kind}-recent"), ix);
+    saga_db::recentfiles::set_path_override(Some(recent.join("recent-files.json")));
+    id::set_det_id(true);
+    clock::set_fixed(Some(FIXED_TIME));
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let mut ap = ArgParser::new(paths.argv(&case["argv"]), &mut out, &mut err);
+    let code = if let Some(code) = ap.exit {
+        json!(code)
+    } else if ap.need_gui() {
+        json!("gui")
+    } else if let Some(help) = ap.help_text() {
+        out.extend(format!("{help}\n").bytes());
+        json!(0)
+    } else if let Some(usage) = ap.usage_text() {
+        out.extend(format!("{usage}\n").bytes());
+        json!(0)
+    } else {
+        let shared = Shared::default();
+        let user = User::with_io(
+            ap.auto_accept,
+            ap.quiet,
+            Box::new(shared.clone()),
+            Box::new(|| None),
+        );
+        let code = saga_cli::arghandler::startcli(
+            &ap,
+            user,
+            GedcomOptions::gramps(),
+            &mut out,
+            &mut shared.clone(),
+        );
+        err.extend(shared.0.borrow().iter());
+        // Gramps' `startcli` ends with `sys.exit(0)`.
+        json!(code)
+    };
+    let got = json!({
+        "argv": case["argv"],
+        "exit": code,
+        "stdout": paths.normalize(&String::from_utf8(out).expect("utf-8")),
+        "stderr": paths.normalize(&String::from_utf8(err).expect("utf-8")),
+        "files": files(&dir, &paths),
+    });
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(&recent);
+    saga_db::recentfiles::set_path_override(None);
+    clock::set_fixed(None);
+    got
+}
+
+fn assert_cases(kind: &str, expected: impl Fn(&Value) -> Value) {
     let mut failures = Vec::new();
-    for (ix, case) in record()["cli"].as_array().expect("cli").iter().enumerate() {
-        let dir = fresh_dir("cli", ix);
-        let paths = Paths::new(&dir);
-        // Gramps runs with an empty database path; Saga with an empty list of recent trees, outside the case's directory.
-        let recent = fresh_dir("cli-recent", ix);
-        saga_db::recentfiles::set_path_override(Some(recent.join("recent-files.json")));
-        id::set_det_id(true);
-        clock::set_fixed(Some(FIXED_TIME));
-        let (mut out, mut err) = (Vec::new(), Vec::new());
-        let mut ap = ArgParser::new(paths.argv(&case["argv"]), &mut out, &mut err);
-        let code = if let Some(code) = ap.exit {
-            json!(code)
-        } else if ap.need_gui() {
-            json!("gui")
-        } else if let Some(help) = ap.help_text() {
-            out.extend(format!("{help}\n").bytes());
-            json!(0)
-        } else if let Some(usage) = ap.usage_text() {
-            out.extend(format!("{usage}\n").bytes());
-            json!(0)
-        } else {
-            let shared = Shared::default();
-            let user = User::with_io(
-                ap.auto_accept,
-                ap.quiet,
-                Box::new(shared.clone()),
-                Box::new(|| None),
-            );
-            let code = saga_cli::arghandler::startcli(
-                &ap,
-                user,
-                GedcomOptions::gramps(),
-                &mut out,
-                &mut shared.clone(),
-            );
-            err.extend(shared.0.borrow().iter());
-            // Gramps' `startcli` ends with `sys.exit(0)`.
-            json!(code)
-        };
-        let got = json!({
-            "argv": case["argv"],
-            "exit": code,
-            "stdout": paths.normalize(&String::from_utf8(out).expect("utf-8")),
-            "stderr": paths.normalize(&String::from_utf8(err).expect("utf-8")),
-            "files": files(&dir, &paths),
-        });
-        if sorted(&got) != sorted(case) {
+    for (ix, case) in record()[kind].as_array().expect(kind).iter().enumerate() {
+        let case = expected(case);
+        let got = run_cli_case(&case, kind, ix);
+        if sorted(&got) != sorted(&case) {
             failures.push(format!(
                 "{}\n  gramps: {case}\n  saga:   {got}",
                 case["argv"]
             ));
         }
-        let _ = std::fs::remove_dir_all(&dir);
-        let _ = std::fs::remove_dir_all(&recent);
     }
-    saga_db::recentfiles::set_path_override(None);
-    clock::set_fixed(None);
     assert!(
         failures.is_empty(),
         "{} differ:\n{}",
         failures.len(),
         failures.join("\n")
     );
+}
+
+#[test]
+fn command_line_matches_gramps() {
+    assert_cases("cli", Value::clone);
+}
+
+/// The tools Gramps lists for the command line that Saga has not ported (`chtype`, `evname`, `reorder_ids`), or that are Gramps' debugging tools (`dgenstats`, `test_for_date_parser_and_displayer`, `testcasegenerator`, registered when Python runs without `-O`).
+const NOT_PORTED: [&str; 6] = [
+    "   chtype ",
+    "   dgenstats ",
+    "   evname ",
+    "   reorder_ids ",
+    "   test_for_date_parser_and_displayer\t",
+    "   testcasegenerator ",
+];
+
+#[test]
+fn tool_actions_match_gramps() {
+    assert_cases("tool", |case| {
+        let mut case = case.clone();
+        let stderr: String = case["stderr"]
+            .as_str()
+            .expect("stderr")
+            .split_inclusive('\n')
+            .filter(|line| !NOT_PORTED.iter().any(|p| line.starts_with(p)))
+            // What `check.py` writes on Python's log (`logging.warning`), which Saga does not port.
+            .filter(|line| !line.starts_with("WARNING:root:"))
+            .collect();
+        case["stderr"] = json!(stderr);
+        case
+    });
 }
 
 /// The user directories of this test process: a fresh home as `GRAMPSHOME`, where the oracle's GLib directories are too.

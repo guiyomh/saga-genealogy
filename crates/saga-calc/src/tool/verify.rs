@@ -78,6 +78,179 @@ impl Default for VerifyOptions {
     }
 }
 
+/// The values `show=<option>` lists: a text, or a list, numbered or not.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum HelpValues {
+    Text(&'static str),
+    List(&'static [&'static str], bool),
+    /// `oldunm`, whose help Gramps writes as two strings only (a comma is missing): `show=oldunm` stops Gramps with an `IndexError`.
+    Missing,
+}
+
+/// `VerifyOptions.options_help`, in the order of `options_dict`: the option, its form, its description and its values. Untranslated, as in Gramps.
+pub const OPTIONS_HELP: [(&str, &str, &str, HelpValues); 17] = [
+    (
+        "oldage",
+        "=num",
+        "Maximum age",
+        HelpValues::Text("Age in years"),
+    ),
+    (
+        "hwdif",
+        "=num",
+        "Maximum husband-wife age difference",
+        HelpValues::Text("Age difference in years"),
+    ),
+    (
+        "cspace",
+        "=num",
+        "Maximum number of years between children",
+        HelpValues::Text("Number of years"),
+    ),
+    (
+        "cbspan",
+        "=num",
+        "Maximum span of years for all children",
+        HelpValues::Text("Span in years"),
+    ),
+    (
+        "yngmar",
+        "=num",
+        "Minimum age to marry",
+        HelpValues::Text("Age in years"),
+    ),
+    (
+        "oldmar",
+        "=num",
+        "Maximum age to marry",
+        HelpValues::Text("Age in years"),
+    ),
+    (
+        "oldmom",
+        "=num",
+        "Maximum age to bear a child",
+        HelpValues::Text("Age in years"),
+    ),
+    (
+        "yngmom",
+        "=num",
+        "Minimum age to bear a child",
+        HelpValues::Text("Age in years"),
+    ),
+    (
+        "yngdad",
+        "=num",
+        "Minimum age to father a child",
+        HelpValues::Text("Age in years"),
+    ),
+    (
+        "olddad",
+        "=num",
+        "Maximum age to father a child",
+        HelpValues::Text("Age in years"),
+    ),
+    (
+        "wedder",
+        "=num",
+        "Maximum number of spouses for a person",
+        HelpValues::Text("Number of spouses"),
+    ),
+    (
+        "mxchildmom",
+        "=num",
+        "Maximum number of children for a woman",
+        HelpValues::Text("Number of children"),
+    ),
+    (
+        "mxchilddad",
+        "=num",
+        "Maximum  number of children for a man",
+        HelpValues::Text("Number of chidlren"),
+    ),
+    (
+        "lngwdw",
+        "=num",
+        "Maximum number of consecutive years of widowhood before next marriage",
+        HelpValues::Text("Number of years"),
+    ),
+    (
+        "oldunm",
+        "=num",
+        "Maximum age for an unmarried personNumber of years",
+        HelpValues::Missing,
+    ),
+    (
+        "estimate_age",
+        "=0/1",
+        "Whether to estimate missing or inexact dates",
+        HelpValues::List(&["Do not estimate", "Estimate dates"], true),
+    ),
+    (
+        "invdate",
+        "=0/1",
+        "Whether to check for invalid datesDo not identify invalid dates",
+        HelpValues::Text("Identify invalid dates"),
+    ),
+];
+
+impl VerifyOptions {
+    /// `options_dict[key]`, the booleans as 0 or 1.
+    pub fn get(&self, key: &str) -> Option<i64> {
+        Some(match key {
+            "oldage" => self.oldage,
+            "hwdif" => self.hwdif,
+            "cspace" => self.cspace,
+            "cbspan" => self.cbspan,
+            "yngmar" => self.yngmar,
+            "oldmar" => self.oldmar,
+            "oldmom" => self.oldmom,
+            "yngmom" => self.yngmom,
+            "yngdad" => self.yngdad,
+            "olddad" => self.olddad,
+            "wedder" => self.wedder,
+            "mxchildmom" => self.mxchildmom,
+            "mxchilddad" => self.mxchilddad,
+            "lngwdw" => self.lngwdw,
+            "oldunm" => self.oldunm,
+            "estimate_age" => i64::from(self.estimate_age),
+            "invdate" => i64::from(self.invdate),
+            _ => return None,
+        })
+    }
+
+    /// `options_dict[key] = value`; `false` for an unknown option. Gramps indexes the pair of dates with `estimate_age`: any value but 0 estimates.
+    pub fn set(&mut self, key: &str, value: i64) -> bool {
+        let field = match key {
+            "oldage" => &mut self.oldage,
+            "hwdif" => &mut self.hwdif,
+            "cspace" => &mut self.cspace,
+            "cbspan" => &mut self.cbspan,
+            "yngmar" => &mut self.yngmar,
+            "oldmar" => &mut self.oldmar,
+            "oldmom" => &mut self.oldmom,
+            "yngmom" => &mut self.yngmom,
+            "yngdad" => &mut self.yngdad,
+            "olddad" => &mut self.olddad,
+            "wedder" => &mut self.wedder,
+            "mxchildmom" => &mut self.mxchildmom,
+            "mxchilddad" => &mut self.mxchilddad,
+            "lngwdw" => &mut self.lngwdw,
+            "oldunm" => &mut self.oldunm,
+            "estimate_age" => {
+                self.estimate_age = value != 0;
+                return true;
+            }
+            "invdate" => {
+                self.invdate = value != 0;
+                return true;
+            }
+            _ => return false,
+        };
+        *field = value;
+        true
+    }
+}
+
 /// What `Rule.report_itself` returns: the message, the object's Gramps ID, name, type (`"Person"` or `"Family"`), the rule's ID and parameters, the severity and the object's handle.
 #[derive(Debug, Clone, PartialEq)]
 pub struct VerifyResult {

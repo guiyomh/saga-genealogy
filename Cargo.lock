@@ -5513,6 +5513,7 @@ dependencies = [
  "saga-db",
  "saga-gedcom",
  "saga-i18n",
+ "saga-model",
  "saga-xml",
  "serde_json",
 ]

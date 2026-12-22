@@ -41,6 +41,7 @@ SOURCES = (
     "gramps/plugins/tool/relcalc.py",
     "gramps/plugins/tool/removeunused.py",
     "gramps/plugins/tool/verify.py",
+    "gramps/plugins/tool/tools.gpr.py",
     "gramps/cli/",
     "gramps/plugins/db/",
     "gramps/plugins/lib/libgedcom.py",
