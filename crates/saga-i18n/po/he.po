@@ -8146,6 +8146,76 @@ msgstr "חיפוש ברשת"
 msgid "FTP"
 msgstr "FTP"
 
+#: ../gramps/gen/merge/diff.py:109
+msgid "Family Tree Differences"
+msgstr "הבדלי אילן־יוחסין"
+
+#: ../gramps/gen/merge/diff.py:109
+msgid "Searching..."
+msgstr "חיפוש…"
+
+#: ../gramps/gen/merge/mergecitationquery.py:72
+msgid "Merge Citation"
+msgstr "מיזוג מובאה"
+
+#: ../gramps/gen/merge/mergeeventquery.py:61
+msgid "Merge Event Objects"
+msgstr "מיזוג עצמי אירוע"
+
+#: ../gramps/gen/merge/mergefamilyquery.py:93
+msgid "A parent should be a father or mother."
+msgstr "הורה צריך להיות אב או אם."
+
+#: ../gramps/gen/merge/mergefamilyquery.py:111
+#: ../gramps/gen/merge/mergefamilyquery.py:127
+#: ../gramps/gen/merge/mergepersonquery.py:63
+#: ../gramps/gen/merge/test/merge_ref_test.py:2151
+#: ../gramps/gen/merge/test/merge_ref_test.py:2187
+#: ../gramps/gen/merge/test/merge_ref_test.py:2223
+msgid ""
+"A parent and child cannot be merged. To merge these people, you must first "
+"break the relationship between them."
+msgstr "לא ניתן למזג הורה עם צאצא. על מנת למזג אותם יש לבטל את הקשר ביניהם."
+
+#: ../gramps/gen/merge/mergefamilyquery.py:149
+msgid "Merge Family"
+msgstr "מיזוג משפחה"
+
+#: ../gramps/gen/merge/mergemediaquery.py:61
+#: ../gramps/gui/merge/mergemedia.py:69
+msgid "Merge Media Objects"
+msgstr "מיזוג עצמי מדיה"
+
+#: ../gramps/gen/merge/mergenotequery.py:69 ../gramps/gui/merge/mergenote.py:67
+msgid "Merge Notes"
+msgstr "מיזוג הערות"
+
+#: ../gramps/gen/merge/mergepersonquery.py:55
+msgid ""
+"Spouses cannot be merged. To merge these people, you must first break the "
+"relationship between them."
+msgstr ""
+"לא ניתן למזג זוגאים. על מנת לאפשר למזג אותם מדרש לבטל תחילה את קשרי־הקרבה "
+"ביניהם."
+
+#: ../gramps/gen/merge/mergepersonquery.py:135
+msgid "Merge Person"
+msgstr "מיזוג אנשים"
+
+#: ../gramps/gen/merge/mergeplacequery.py:62
+#: ../gramps/gui/merge/mergeplace.py:78
+msgid "Merge Places"
+msgstr "מיזוג מקומות"
+
+#: ../gramps/gen/merge/mergerepositoryquery.py:61
+#: ../gramps/gui/merge/mergerepository.py:70
+msgid "Merge Repositories"
+msgstr "מיזוג מאגרים"
+
+#: ../gramps/gen/merge/mergesourcequery.py:63
+msgid "Merge Source"
+msgstr "מיזוג מקורות"
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832

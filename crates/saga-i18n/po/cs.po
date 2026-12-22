@@ -8249,6 +8249,78 @@ msgstr "Hledání na webu"
 msgid "FTP"
 msgstr "FTP"
 
+#: ../gramps/gen/merge/diff.py:109
+msgid "Family Tree Differences"
+msgstr "Rozdíly rodokmenu"
+
+#: ../gramps/gen/merge/diff.py:109
+msgid "Searching..."
+msgstr "Vyhledává se..."
+
+#: ../gramps/gen/merge/mergecitationquery.py:72
+msgid "Merge Citation"
+msgstr "Sloučit citaci"
+
+#: ../gramps/gen/merge/mergeeventquery.py:61
+msgid "Merge Event Objects"
+msgstr "Sloučit objekty událostí"
+
+#: ../gramps/gen/merge/mergefamilyquery.py:93
+msgid "A parent should be a father or mother."
+msgstr "Rodičem může být otec nebo matka."
+
+#: ../gramps/gen/merge/mergefamilyquery.py:111
+#: ../gramps/gen/merge/mergefamilyquery.py:127
+#: ../gramps/gen/merge/mergepersonquery.py:63
+#: ../gramps/gen/merge/test/merge_ref_test.py:2151
+#: ../gramps/gen/merge/test/merge_ref_test.py:2187
+#: ../gramps/gen/merge/test/merge_ref_test.py:2223
+msgid ""
+"A parent and child cannot be merged. To merge these people, you must first "
+"break the relationship between them."
+msgstr ""
+"Rodič a potomek nemohou být sloučeni. Chcete-li tyto osoby sloučit, musíte "
+"nejdříve zrušit vztah mezi nimi."
+
+#: ../gramps/gen/merge/mergefamilyquery.py:149
+msgid "Merge Family"
+msgstr "Sloučit rodinu"
+
+#: ../gramps/gen/merge/mergemediaquery.py:61
+#: ../gramps/gui/merge/mergemedia.py:69
+msgid "Merge Media Objects"
+msgstr "Sloučit objekty médií"
+
+#: ../gramps/gen/merge/mergenotequery.py:69 ../gramps/gui/merge/mergenote.py:67
+msgid "Merge Notes"
+msgstr "Sloučit poznámky"
+
+#: ../gramps/gen/merge/mergepersonquery.py:55
+msgid ""
+"Spouses cannot be merged. To merge these people, you must first break the "
+"relationship between them."
+msgstr ""
+"Manželé nemohou být sloučeni. Chcete-li tyto osoby sloučit, musíte nejdříve "
+"zrušit vztah mezi nimi."
+
+#: ../gramps/gen/merge/mergepersonquery.py:135
+msgid "Merge Person"
+msgstr "Sloučit osobu"
+
+#: ../gramps/gen/merge/mergeplacequery.py:62
+#: ../gramps/gui/merge/mergeplace.py:78
+msgid "Merge Places"
+msgstr "Sloučit místa"
+
+#: ../gramps/gen/merge/mergerepositoryquery.py:61
+#: ../gramps/gui/merge/mergerepository.py:70
+msgid "Merge Repositories"
+msgstr "Sloučit archivy"
+
+#: ../gramps/gen/merge/mergesourcequery.py:63
+msgid "Merge Source"
+msgstr "Sloučit pramen"
+
 #: ../gramps/gen/plug/docbackend/docbackend.py:159
 #: ../gramps/gen/plug/docbackend/docbackend.py:162
 #: ../gramps/gen/plug/docgen/treedoc.py:832

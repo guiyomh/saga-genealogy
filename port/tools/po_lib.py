@@ -33,6 +33,7 @@ SOURCES = (
     "gramps/plugins/rel/",
     "gramps/gen/filters/",
     "gramps/gen/proxy/",
+    "gramps/gen/merge/",
     "gramps/cli/",
     "gramps/plugins/db/",
     "gramps/plugins/lib/libgedcom.py",

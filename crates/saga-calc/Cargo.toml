@@ -18,6 +18,7 @@ saga-date = { path = "../saga-date" }
 saga-db = { path = "../saga-db" }
 saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
+serde_json = { version = "1", features = ["preserve_order"] }
 
 [dev-dependencies]
 saga-xml = { path = "../saga-xml" }

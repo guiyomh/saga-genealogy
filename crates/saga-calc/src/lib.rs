@@ -16,6 +16,7 @@ pub mod grampslocale;
 pub mod keyword;
 pub mod location;
 pub mod lru;
+pub mod merge;
 pub mod minixml;
 pub mod proxy;
 pub mod pyconv;
