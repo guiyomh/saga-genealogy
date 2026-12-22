@@ -22,7 +22,7 @@ UPSTREAM = ROOT / "upstream"
 UNITS_DIR = ROOT / "port" / "ledger" / "units"
 
 STATUSES = ("todo", "partial", "ported", "verified", "removed", "n/a")
-MILESTONES = tuple(f"M{i}" for i in range(1, 11)) + ("later", "-")
+MILESTONES = tuple(f"M{i}" for i in range(1, 10)) + ("later", "-")
 NONE = "-"
 
 # Folders tracked as a single unit (path under upstream/, trailing slash).

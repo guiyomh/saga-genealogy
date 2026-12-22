@@ -12,7 +12,7 @@ Le constat de départ : les généalogistes doivent aujourd'hui choisir entre un
 
 | | Gramps | Gramps Web | Heredis | Saga Genealogy |
 |---|---|---|---|---|
-| Nature | Application de bureau | Application web (serveur + navigateur) | Application de bureau commerciale | Application de bureau d'abord, version web ensuite, sur le même moteur |
+| Nature | Application de bureau | Application web (serveur + navigateur) | Application de bureau commerciale | Application de bureau |
 | Licence | Libre (GPL v2 ou ultérieure) | Libre (AGPL v3) | Propriétaire, payant | Libre (AGPL v3) |
 | Point fort | Modèle de données très riche, rigueur, outils de vérification, nombreux rapports | Travail à plusieurs, accès depuis n'importe où | Ergonomie soignée, prise en main rapide | Le fond de Gramps avec une interface moderne |
 | Point faible | Interface GTK datée, installation laborieuse sur macOS et Windows | Demande d'héberger un serveur | Code et format fermés, dépendance à un éditeur | Tout est à construire |
@@ -22,7 +22,9 @@ Ce que Saga promet à l'utilisateur : ses données restent chez lui, dans des fo
 
 Geneanet, le grand site de généalogie en ligne, est le point de départ de beaucoup d'utilisateurs, dont le porteur du projet. Saga doit donc importer sans perte un arbre exporté de Geneanet (en GEDCOM) et, si possible, préparer un fichier que Geneanet accepte en retour. Geneanet repose historiquement sur GeneWeb, un logiciel libre dont Gramps sait déjà lire le format : cet import fait partie de ce qui est porté.
 
-Saga commence par le généalogiste seul sur son ordinateur. Mais le moteur (données, formats, calculs) est séparé de l'interface dès le départ, pour qu'une version web puisse s'appuyer plus tard sur le même moteur que la version de bureau. La version web n'est pas l'objectif de la première version ; elle guide en revanche l'architecture et le choix de la licence.
+Saga s'adresse au généalogiste seul sur son ordinateur. Le moteur (données, formats, calculs) est séparé de l'interface, pour être testé sans fenêtre et servir aussi à la ligne de commande.
+
+Décision (2026-12-22) : il n'y aura pas de version web. Saga reste une application de bureau ; l'ancienne étape 10 de la feuille de route est abandonnée. Le moteur reste séparé de l'interface, ce qui laisse la porte ouverte sans rien coûter aujourd'hui.
 
 ## Ce qui est porté 1:1 depuis Gramps
 
@@ -54,11 +56,11 @@ Ce que l'AGPL v3 permet, à tout le monde : utiliser Saga librement, y compris p
 
 Ce que l'AGPL v3 impose, à quiconque distribue Saga (nous compris) : fournir le code source avec le programme, ou le rendre accessible ; garder la même licence pour toute version modifiée ; conserver les mentions de droits d'auteur, dont celles de Gramps. En pratique, personne ne pourra faire une version fermée de Saga, ni nous, ni un concurrent.
 
-Ce que l'AGPL ajoute à la GPL : une seule règle. Quelqu'un qui fait tourner une version modifiée de Saga sur un serveur, pour que des gens l'utilisent en ligne, doit aussi leur donner le code source de sa version. Avec la GPL seule, une entreprise pourrait prendre le moteur de Saga, l'améliorer et le proposer en ligne sans jamais rien publier, puisqu'elle ne « distribue » aucun programme. Pour la version de bureau, l'AGPL ne change presque rien ; elle protège la future version web.
+Ce que l'AGPL ajoute à la GPL : une seule règle. Quelqu'un qui fait tourner une version modifiée de Saga sur un serveur, pour que des gens l'utilisent en ligne, doit aussi leur donner le code source de sa version. Avec la GPL seule, une entreprise pourrait prendre le moteur de Saga, l'améliorer et le proposer en ligne sans jamais rien publier, puisqu'elle ne « distribue » aucun programme. Pour une application de bureau, l'AGPL ne change presque rien ; elle empêche seulement qu'un service en ligne bâti sur le moteur de Saga garde ses modifications fermées. Saga n'a pas de version web prévue, mais cette protection ne coûte rien et reste en place.
 
 Pourquoi la v3 : elle est compatible avec la licence Apache 2.0, très répandue dans l'écosystème Rust (GPUI, par exemple, est sous Apache 2.0), alors que la GPL v2 seule ne l'est pas. Elle protège aussi mieux contre les brevets et le verrouillage matériel.
 
-Conséquences pratiques : chaque dépendance doit avoir une licence compatible avec l'AGPL v3 (MIT, BSD, Apache 2.0, MPL 2.0, LGPL, GPL v3, AGPL v3 : oui ; licences propriétaires ou « non commerciales » : non), et un outil vérifiera la liste. Le dépôt contiendra un fichier `LICENSE` (texte de l'AGPL v3) et un fichier `NOTICE` qui crédite Gramps et ses auteurs et rappelle que les parties issues de Gramps viennent d'un code sous GPL. Toute version en ligne de Saga affichera un lien vers son code source. Les contributeurs publient leur code sous la même licence. Gramps Web étant lui aussi sous AGPL v3, reprendre une partie de son code serait permis par la licence ; ce serait alors une décision écrite dans les notes. On ne reprend rien de Heredis.
+Conséquences pratiques : chaque dépendance doit avoir une licence compatible avec l'AGPL v3 (MIT, BSD, Apache 2.0, MPL 2.0, LGPL, GPL v3, AGPL v3 : oui ; licences propriétaires ou « non commerciales » : non), et un outil vérifiera la liste. Le dépôt contiendra un fichier `LICENSE` (texte de l'AGPL v3) et un fichier `NOTICE` qui crédite Gramps et ses auteurs et rappelle que les parties issues de Gramps viennent d'un code sous GPL. Les contributeurs publient leur code sous la même licence. Gramps Web étant lui aussi sous AGPL v3, reprendre une partie de son code serait permis par la licence ; ce serait alors une décision écrite dans les notes. On ne reprend rien de Heredis.
 
 Ceci est une explication de bonne foi, pas un avis juridique.
 
@@ -71,7 +73,7 @@ Porter un logiciel existant à l'identique demande une discipline stricte : savo
 - Les notes (`port/notes.md`) : les décisions, les pièges et les constats, rangés par jalon. Chaque écart avec Gramps y est justifié, et chaque ligne du ledger qui n'est pas conforme y renvoie.
 - Le test de référence, par aller-retour : Gramps sert d'oracle. Un même fichier (GEDCOM ou XML Gramps) est importé dans Gramps, en ligne de commande et sans interface, puis dans Saga ; les deux exports sont comparés après normalisation. Mêmes personnes, mêmes liens, mêmes dates, mêmes sources : sinon, c'est un écart à corriger ou à justifier. Les rapports texte se comparent de la même manière.
 - Les tests de Gramps portés sous leur nom : un module de Saga reprend les cas de test du module Gramps correspondant, et son en-tête cite le fichier Gramps qu'il porte.
-- Un cœur sans interface : toute la logique (données, formats, calculs) vit dans des crates Rust qui ignorent l'interface. Leurs tests tournent en quelques millisecondes, sans fenêtre, et le cœur pourra servir à une ligne de commande, à une autre interface ou à une version web.
+- Un cœur sans interface : toute la logique (données, formats, calculs) vit dans des crates Rust qui ignorent l'interface. Leurs tests tournent en quelques millisecondes, sans fenêtre, et le cœur sert aussi à la ligne de commande et pourrait servir à une autre interface.
 - Un `CLAUDE.md` court qui fixe les règles pour les agents : ne jamais modifier `upstream/`, porter 1:1 en citant le fichier Gramps, écrire chaque écart dans les notes, pas de correction sans test qui échoue sans elle, Markdown à un paragraphe par ligne.
 
 ## Architecture Rust indicative
@@ -98,7 +100,6 @@ Décision (2026-12-21, étape 5) : un arbre est un fichier `.saga`, ouvert et en
 
 ## Questions ouvertes
 
-- Forme de la future version web : un serveur qui fait tourner le moteur Rust (comme Gramps Web), ou le moteur compilé en WebAssembly et exécuté dans le navigateur, avec les données chez l'utilisateur. La version web viendra beaucoup plus tard, à l'étape 10 ; ce choix sera fait à ce moment-là. Le stockage de l'étape 5 vise donc la version de bureau seule.
 - Plateformes visées : macOS, Windows et Linux dès la première version, ou macOS d'abord. Les deux premiers sont ceux où Gramps est le moins confortable, donc ceux où Saga apporte le plus.
 - GEDCOM 7 : Gramps travaille surtout en GEDCOM 5.5.1. Faut-il viser aussi GEDCOM 7, et si oui, est-ce un écart assumé avec Gramps ?
 - Domaine : `sagagenealogy.org` est le choix recommandé (libre le 2026-12-21), avec éventuellement `sagagenealogy.com` et `saga-genealogy.org` pour se protéger. Rien n'est réservé.
@@ -117,4 +118,3 @@ Chaque étape se termine quand ses tests de conformité passent et que les ligne
 7. Interface v1 : fiche individu, famille, saisie d'événements et de sources, vue d'arbre, recherche, import et export.
 8. Rapports et graphiques : contenu identique à Gramps, mise en page modernisée.
 9. Première version publique : paquets pour les plateformes choisies, site, documentation, traductions.
-10. Version web : une interface web sur le même moteur, selon la forme choisie dans les questions ouvertes.

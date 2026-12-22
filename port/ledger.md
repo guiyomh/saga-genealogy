@@ -14,7 +14,7 @@ The ledger is the only source of truth for the progress of the port of Gramps 6.
 | `n/a` | Has no equivalent in Saga (for example the GTK user interface); the deviations column gives the reason. |
 | `decided` | Work table only: a decision taken and recorded in `port/notes.md`. |
 
-Milestone values are `M1` to `M10` (below), `later` for units with no use in the first public version (never `removed` without a decision of the user), and `-` for `n/a` units.
+Milestone values are `M1` to `M9` (below), `later` for units with no use in the first public version (never `removed` without a decision of the user), and `-` for `n/a` units.
 
 ## Units
 
@@ -62,4 +62,3 @@ A unit is one Gramps Python module or one coherent Gramps folder, identified by 
 | M7 | User interface v1: person sheet, family, events and sources entry, tree view, search, import and export: `saga-app` | The v1 screens are usable end to end on the M3 and M4 test files; every deviation from Gramps behaviour is recorded |
 | M8 | Reports and charts: `saga-reports` | Every M8 unit is `verified`; text reports have the same content as Gramps on the oracle files |
 | M9 | First public release: packages, site, documentation, translations | Packages for the chosen platforms install in one click; translations come from the Gramps `po/` files |
-| M10 | Web version on the same engine | The web version runs the same core crates, in the form chosen in `port/notes.md` |
