@@ -5,7 +5,7 @@
 //! - `CLIDbManager.import_new_db` (gramps/cli/clidbman.py): a new tree, named after the imported file, then the import into it ([`import_new_db`]); `CLIDbManager.rename_database` ([`rename_database`]);
 //! - `WriterOptionBox.get_filtered_database` and `apply_proxy` (gramps/gui/plug/export/_exportoptions.py): the export's proxies, applied in the order of the `export.proxy-order` preference ([`with_proxies`]).
 //!
-//! Deviations (`port/notes.md`, M7): the import report counts the new objects of each type from `ImportInfo` for Gramps XML, and as the difference of the tree's counts for GEDCOM and GeneWeb, whose `ImportInfo` holds only "Results: done"; a new tree whose import fails or is cancelled is deleted (Gramps keeps the empty tree); the exporters take a `DbGeneric`, so an export through proxies copies what the proxies show into a tree in memory first ([`copy_visible`]); the option box offers the privacy, living and person filters of D3 (no note or reference filter, no preview); `icon_values` is `n/a` (Saga has no tree manager).
+//! Deviations (`port/notes.md`, M7): the import report counts the new objects of each type from `ImportInfo` for Gramps XML, and as the difference of the tree's counts for GEDCOM and GeneWeb, whose `ImportInfo` holds only "Results: done"; a new tree whose import fails or is cancelled is deleted (Gramps keeps the empty tree); the exporters take a `DbGeneric`, so an export through proxies copies what the proxies show into a tree in memory first ([`copy_visible`]); the option box offers the privacy, living and person filters of D3 (no note or reference filter, no preview); `icon_values` is `n/a` (Saga has no tree manager). A failed import (D29) is described by [`FailedImport`]: the importer's error, the first lines of the file and what became of the tree.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -186,6 +186,139 @@ impl ImportFailure {
             ImportFailure::Failed(messages) => messages.clone(),
         }
     }
+}
+
+/// The number of lines of the file a failed import shows (D29).
+pub const FIRST_LINES: usize = 3;
+
+/// A failed import, as D29 shows it: the importer's error, as `DbLoader.import_file` (gramps/gui/dbloader.py) shows it in an `ErrorDialog`, the first lines of the file, and what became of the tree: nothing was added, and the new tree an import into a new tree created was removed (`import_new_db`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FailedImport {
+    pub file: PathBuf,
+    /// The title of the new tree that was removed, for an import into a new tree.
+    pub new_tree: Option<String>,
+    /// The importer's errors (or warnings, when it gave no error).
+    pub messages: Vec<Message>,
+    /// The first lines of the file, as text.
+    pub first_lines: Vec<String>,
+}
+
+impl FailedImport {
+    /// The failure of the import of `file`; `into_new_tree` when the import went into a new tree, which `import_new_db` named after the file and removed.
+    pub fn new(file: &Path, into_new_tree: bool, failure: &ImportFailure) -> Self {
+        let new_tree = into_new_tree.then(|| {
+            file.file_stem()
+                .map(|s| s.to_string_lossy().into_owned())
+                .unwrap_or_default()
+        });
+        FailedImport {
+            file: file.to_owned(),
+            new_tree,
+            messages: failure.messages(),
+            first_lines: first_lines(file, FIRST_LINES),
+        }
+    }
+
+    /// "Import of “kervella.ged” failed".
+    pub fn title(&self) -> String {
+        let name = self
+            .file
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        tr("Import of “%s” failed").replace("%s", &name)
+    }
+
+    /// The importer's error: the title and the text of the first error, as Gramps' `ErrorDialog` shows them.
+    pub fn reason(&self) -> String {
+        let message = self
+            .messages
+            .iter()
+            .find(|m| m.kind == MessageKind::Error)
+            .or_else(|| self.messages.first());
+        match message {
+            Some(m) if m.detail.is_empty() => m.title.clone(),
+            Some(m) => format!("{}: {}", m.title.trim_end_matches(['.', ':']), m.detail),
+            None => tr("Import failed"),
+        }
+    }
+
+    /// What became of the tree.
+    pub fn outcome(&self) -> String {
+        match &self.new_tree {
+            Some(name) => {
+                tr("Nothing was added: the new tree “%s” was removed.").replace("%s", name)
+            }
+            None => tr("Nothing was added: the tree is as it was."),
+        }
+    }
+
+    /// What may have happened (a Saga addition): a web page saved in place of the file, or another format.
+    pub fn hints(&self) -> Vec<String> {
+        let mut hints = Vec::new();
+        let first = self
+            .first_lines
+            .first()
+            .map(|l| l.trim_start())
+            .unwrap_or("");
+        if first.starts_with('<') {
+            hints.push(tr(
+                "The download failed and the file holds a web page instead of the tree.",
+            ));
+        }
+        if Format::of(&self.file) == Some(Format::Gedcom) {
+            hints.push(tr(
+                "The file is not a GEDCOM file: try Gramps XML (.gramps).",
+            ));
+        }
+        hints
+    }
+
+    /// Everything above as text, for Copy the details (bug reports).
+    pub fn details(&self) -> String {
+        let mut text = format!(
+            "{}\n{}\n{}\n",
+            self.title(),
+            self.file.display(),
+            self.outcome()
+        );
+        for message in &self.messages {
+            text.push('\n');
+            text.push_str(&message.title);
+            if !message.detail.is_empty() {
+                text.push('\n');
+                text.push_str(&message.detail);
+            }
+        }
+        if !self.first_lines.is_empty() {
+            text.push_str("\n\n");
+            for (i, line) in self.first_lines.iter().enumerate() {
+                text.push_str(&format!("{:>3}  {line}\n", i + 1));
+            }
+        }
+        text
+    }
+}
+
+/// The first `count` lines of `file` as text (the first 4 KB, invalid UTF-8 replaced, a byte order mark dropped, each line cut at 120 characters).
+pub fn first_lines(file: &Path, count: usize) -> Vec<String> {
+    use std::io::Read;
+    let mut bytes = Vec::new();
+    if let Ok(f) = std::fs::File::open(file) {
+        let _ = f.take(4096).read_to_end(&mut bytes);
+    }
+    let text = String::from_utf8_lossy(&bytes);
+    text.trim_start_matches('\u{feff}')
+        .lines()
+        .take(count)
+        .map(|line| {
+            let line = line.trim_end_matches('\r');
+            match line.char_indices().nth(120) {
+                Some((at, _)) => format!("{}…", &line[..at]),
+                None => line.to_owned(),
+            }
+        })
+        .collect()
 }
 
 /// The number of objects of each counted type.

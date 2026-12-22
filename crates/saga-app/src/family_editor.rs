@@ -1,20 +1,32 @@
-//! The family editor: what Gramps' `EditFamily` (gramps/gui/editors/editfamily.py) edits on its main page — the father, the mother, the relationship type, the Gramps ID — with the children (`ChildEmbedList`: add a new or an existing child, remove, move up and down) and the events, opened in the D7 editor.
+//! The family editor (D17): port of gramps/gui/editors/editfamily.py (`EditFamily`): the father, the mother, the relationship type, Private, the tags and the Gramps ID; the children (`ChildEmbedList`: add a new or an existing child, remove, move up and down) with each child's relationship to the father and to the mother (`EditChildRef`, editchildref.py) and the columns of `ChildModel`; the tabs events, citations, attributes (`FamilyAttrEmbedList`), notes, media (`GalleryTab`) and LDS ordinances (`FamilyLdsEmbedList`) as counted sections. The events open in the D7 editor.
 //!
-//! A parent or child is chosen among the tree's people, or made new: the new person goes through the person editor, with the name Gramps guesses (`EditFamily.add_father_clicked`, `add_mother_clicked`, `ChildEmbedList.add_button_clicked`), and comes back here when saved.
+//! A parent or child is chosen among the tree's people, or made new: the new person goes through the person editor, with the name Gramps guesses (`EditFamily.add_father_clicked`, `add_mother_clicked`, `ChildEmbedList.add_button_clicked`), and comes back here when saved. "Sort by birth" of the mockup orders the children by `ChildModel.column_birth_sort` (`crate::edit::children_by_birth`).
 
-use gpui::{Context, Entity, EventEmitter, Role, Window, div, prelude::*, px, rgb};
+use std::collections::{HashMap, HashSet};
+
+use gpui::{Context, Entity, EventEmitter, FontWeight, Role, Window, div, prelude::*, px, rgb};
 use gpui_component::input::{Input, InputState};
+use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
+use saga_model::attribute::Attribute;
+use saga_model::attrtype::AttributeType;
 use saga_model::baseobj::Handle;
 use saga_model::childref::ChildRef;
+use saga_model::childreftype::ChildRefType;
 use saga_model::eventbase::EventBase;
+use saga_model::eventref::EventRef;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
 use saga_model::grampstype::GrampsType;
+use saga_model::ldsord::LdsOrd;
+use saga_model::mediaref::MediaRef;
+use saga_model::notetype::NoteType;
 use saga_model::primaryobj::BasicPrimaryObject;
 
 use crate::editor::{
-    EditorEvent, chip, error_banner, frame, label, link, matches, text_input, value,
+    EditorEvent, FieldRows, RefList, SectionRequest, Sections, TagField, chip, date_text,
+    error_banner, frame, header, label, link, matches, parse_date, ref_section, section_card,
+    summary, text_input, two_columns, value,
 };
 use crate::i18n::{gramps, tr};
 use crate::reorder::move_child;
@@ -37,6 +49,92 @@ pub enum FamilyRequest {
     ParentChosen,
     /// Open the D7 editor on one of the family's events, or on a new one.
     Event(Option<Handle>),
+    /// A child was added: the workspace reads its columns (`refresh_children`).
+    ChildAdded,
+}
+
+/// The columns of a child in `ChildModel`: name, gender, birth and death dates, Gramps ID, and the birth sort key.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ChildRow {
+    pub gender: String,
+    pub birth: String,
+    pub death: String,
+    pub gramps_id: String,
+    pub birth_sort: i64,
+}
+
+/// The columns of a child.
+pub fn child_row(db: &DbGeneric, handle: &str) -> ChildRow {
+    let Ok(person) = db.get_person_from_handle(handle) else {
+        return ChildRow::default();
+    };
+    let date = |found: Option<saga_calc::utils_db::FallbackEvent>| {
+        found
+            .map(|f| date_text(saga_model::datebase::DateBase::get_date_object(&f.event)))
+            .unwrap_or_default()
+    };
+    ChildRow {
+        gender: crate::sheet::gender_name(person.get_gender()),
+        birth: date(
+            saga_calc::utils_db::get_birth_or_fallback(db, &person, None)
+                .ok()
+                .flatten(),
+        ),
+        death: date(
+            saga_calc::utils_db::get_death_or_fallback(db, &person, None)
+                .ok()
+                .flatten(),
+        ),
+        gramps_id: person.get_gramps_id().cloned().unwrap_or_default(),
+        birth_sort: crate::edit::birth_sort_value(db, &person),
+    }
+}
+
+/// The relationships of a child to a parent, in the order a click goes through them (`ChildRefType`).
+pub const CHILD_RELATIONS: [i32; 7] = [
+    ChildRefType::BIRTH,
+    ChildRefType::ADOPTED,
+    ChildRefType::STEPCHILD,
+    ChildRefType::SPONSORED,
+    ChildRefType::FOSTER,
+    ChildRefType::UNKNOWN,
+    ChildRefType::NONE,
+];
+
+/// The relationship after `current` in [`CHILD_RELATIONS`]; a custom one goes to Birth.
+pub fn next_relation(current: &ChildRefType) -> ChildRefType {
+    let next = CHILD_RELATIONS
+        .iter()
+        .position(|v| *v == current.value() && !current.is_custom())
+        .map_or(ChildRefType::BIRTH, |i| {
+            CHILD_RELATIONS[(i + 1) % CHILD_RELATIONS.len()]
+        });
+    ChildRefType::from_value(next)
+}
+
+fn attr_get(a: &Attribute) -> Vec<String> {
+    vec![a.r#type.to_string(), a.value.clone()]
+}
+fn attr_set(a: &mut Attribute, v: &[String]) {
+    a.r#type = AttributeType::from_string(v[0].trim());
+    a.value = v[1].clone();
+}
+fn lds_get(o: &LdsOrd) -> Vec<String> {
+    vec![date_text(&o.date), o.get_temple().to_owned()]
+}
+fn lds_set(o: &mut LdsOrd, v: &[String]) {
+    o.date = parse_date(&v[0]);
+    o.set_temple(v[1].trim());
+}
+fn add_attribute(this: &mut FamilyEditor, window: &mut Window, cx: &mut Context<FamilyEditor>) {
+    this.attributes.push(Attribute::new(), None, window, cx);
+}
+fn add_lds(this: &mut FamilyEditor, window: &mut Window, cx: &mut Context<FamilyEditor>) {
+    // `EditFamilyLdsOrd`: a family has only the sealing to a spouse.
+    let mut ord = LdsOrd::new();
+    ord.set_type(LdsOrd::SEAL_TO_SPOUSE);
+    let label = ord.type2str();
+    this.lds.push(ord, Some(label), window, cx);
 }
 
 /// The family editor.
@@ -49,19 +147,39 @@ pub struct FamilyEditor {
     pub father: Option<(Handle, String)>,
     pub mother: Option<(Handle, String)>,
     pub relationship: i32,
+    pub private: bool,
     /// The children in order: their reference and label.
     pub children: Vec<(ChildRef, String)>,
+    rows: HashMap<Handle, ChildRow>,
     father_query: Entity<InputState>,
     mother_query: Entity<InputState>,
     child_query: Entity<InputState>,
     gramps_id: Entity<InputState>,
     events: Vec<(Handle, String)>,
+    /// The events removed in the editor, kept out when the events are read again.
+    removed_events: HashSet<Handle>,
+    tags: TagField,
+    /// Citations, notes and media.
+    refs: Vec<RefList>,
+    pub attributes: FieldRows<Attribute>,
+    pub lds: FieldRows<LdsOrd>,
+    open: HashSet<&'static str>,
     title: String,
     error: Option<(String, String)>,
 }
 
 impl EventEmitter<EditorEvent> for FamilyEditor {}
 impl EventEmitter<FamilyRequest> for FamilyEditor {}
+impl EventEmitter<SectionRequest> for FamilyEditor {}
+
+impl Sections for FamilyEditor {
+    fn ref_lists(&mut self) -> &mut Vec<RefList> {
+        &mut self.refs
+    }
+    fn tag_field(&mut self) -> &mut TagField {
+        &mut self.tags
+    }
+}
 
 /// The relationship types offered, in `FamilyRelType`'s order.
 pub const RELATIONSHIPS: [i32; 4] = [
@@ -108,11 +226,38 @@ impl FamilyEditor {
             .iter()
             .filter_map(|r| Some((r.clone(), person_label(db, r.r#ref.as_ref()?))))
             .collect();
+        let mut citations = RefList::new(
+            db,
+            ObjKey::Citation,
+            tr("Source Citations"),
+            &family.citation_list,
+            window,
+            cx,
+        );
+        citations.note_type = 0;
+        let mut notes = RefList::new(
+            db,
+            ObjKey::Note,
+            gramps("Notes"),
+            &family.note_list,
+            window,
+            cx,
+        );
+        notes.note_type = NoteType::FAMILY;
+        let media: Vec<Handle> = family
+            .media_list
+            .iter()
+            .filter_map(|r| r.r#ref.clone())
+            .collect();
+        let gallery = RefList::new(db, ObjKey::Media, gramps("Gallery"), &media, window, cx);
+        let lds_labels = family.lds_ord_list.iter().map(LdsOrd::type2str).collect();
         let mut editor = FamilyEditor {
             father: slot(family.get_father_handle()),
             mother: slot(family.get_mother_handle()),
             relationship: family.get_relationship().value(),
+            private: family.private,
             children,
+            rows: HashMap::new(),
             father_query: text_input(window, cx, "", tr("Search a person")),
             mother_query: text_input(window, cx, "", tr("Search a person")),
             child_query: text_input(window, cx, "", tr("Search a person")),
@@ -126,6 +271,28 @@ impl FamilyEditor {
                 gramps("ID"),
             ),
             events: Vec::new(),
+            removed_events: HashSet::new(),
+            tags: TagField::new(db, &family.tag_list, window, cx),
+            refs: vec![citations, notes, gallery],
+            attributes: FieldRows::new(
+                vec![gramps("Attribute"), gramps("Value")],
+                &family.attribute_list,
+                None,
+                attr_get,
+                attr_set,
+                window,
+                cx,
+            ),
+            lds: FieldRows::new(
+                vec![gramps("Date"), gramps("Temple")],
+                &family.lds_ord_list,
+                Some(lds_labels),
+                lds_get,
+                lds_set,
+                window,
+                cx,
+            ),
+            open: HashSet::new(),
             people,
             title,
             error: None,
@@ -133,17 +300,27 @@ impl FamilyEditor {
             added,
         };
         editor.refresh_events(db);
+        editor.refresh_children(db);
         editor
     }
 
-    /// Reload the family's events from the tree, after the D7 editor saved one.
+    /// Reload the family's events from the tree, after the D7 editor saved one; the events removed here stay out.
     pub fn refresh_events(&mut self, db: &DbGeneric) {
         if let Some(handle) = &self.base.handle
             && !self.added
             && let Ok(family) = db.get_family_from_handle(handle)
         {
-            self.base
-                .set_event_ref_list(family.get_event_ref_list().clone());
+            let refs: Vec<EventRef> = family
+                .get_event_ref_list()
+                .iter()
+                .filter(|r| {
+                    r.r#ref
+                        .as_ref()
+                        .is_none_or(|h| !self.removed_events.contains(h))
+                })
+                .cloned()
+                .collect();
+            self.base.set_event_ref_list(refs);
         }
         self.events = self
             .base
@@ -152,15 +329,29 @@ impl FamilyEditor {
             .filter_map(|r| {
                 let handle = r.r#ref.clone()?;
                 let event = db.get_event_from_handle(&handle).ok()?;
-                let date = saga_date::datehandler::display(
-                    saga_model::datebase::DateBase::get_date_object(&event),
-                );
+                let date = date_text(saga_model::datebase::DateBase::get_date_object(&event));
                 Some((
                     handle,
                     format!("{} {date}", event.get_type()).trim().to_owned(),
                 ))
             })
             .collect();
+    }
+
+    /// Read the columns of the children (`ChildModel`).
+    pub fn refresh_children(&mut self, db: &DbGeneric) {
+        for (r, _) in &self.children {
+            if let Some(h) = &r.r#ref
+                && !self.rows.contains_key(h)
+            {
+                self.rows.insert(h.clone(), child_row(db, h));
+            }
+        }
+    }
+
+    /// The columns of a child, once read.
+    pub fn child_row(&self, handle: &str) -> Option<&ChildRow> {
+        self.rows.get(handle)
     }
 
     /// The family's handle, once in the tree.
@@ -203,6 +394,7 @@ impl FamilyEditor {
                     let mut child_ref = ChildRef::new();
                     child_ref.r#ref = Some(handle);
                     self.children.push((child_ref, label));
+                    cx.emit(FamilyRequest::ChildAdded);
                 }
             }
         }
@@ -242,9 +434,63 @@ impl FamilyEditor {
         cx.notify();
     }
 
+    /// "Sort by birth": the children by the birth sort key of `ChildModel`, stable.
+    pub fn sort_by_birth(&mut self, cx: &mut Context<Self>) {
+        let rows = &self.rows;
+        self.children.sort_by_key(|(r, _)| {
+            r.r#ref
+                .as_ref()
+                .and_then(|h| rows.get(h))
+                .map_or(0, |row| row.birth_sort)
+        });
+        cx.notify();
+    }
+
+    /// The next relationship of the child at `index` to its father (`father`) or mother (`EditChildRef`).
+    pub fn cycle_relation(&mut self, index: usize, father: bool, cx: &mut Context<Self>) {
+        if let Some((r, _)) = self.children.get_mut(index) {
+            if father {
+                r.set_father_relation(next_relation(r.get_father_relation()));
+            } else {
+                r.set_mother_relation(next_relation(r.get_mother_relation()));
+            }
+            cx.notify();
+        }
+    }
+
+    /// Set the relationships of the child at `index` (`EditChildRef`).
+    pub fn set_relations(
+        &mut self,
+        index: usize,
+        father: ChildRefType,
+        mother: ChildRefType,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some((r, _)) = self.children.get_mut(index) {
+            r.set_father_relation(father);
+            r.set_mother_relation(mother);
+            cx.notify();
+        }
+    }
+
     /// Choose the relationship type.
     pub fn set_relationship(&mut self, value: i32, cx: &mut Context<Self>) {
         self.relationship = value;
+        cx.notify();
+    }
+
+    /// Remove one of the family's events (`EventEmbedList.del_button_clicked`).
+    pub fn remove_event(&mut self, handle: &Handle, cx: &mut Context<Self>) {
+        self.removed_events.insert(handle.clone());
+        self.events.retain(|(h, _)| h != handle);
+        let refs: Vec<EventRef> = self
+            .base
+            .get_event_ref_list()
+            .iter()
+            .filter(|r| r.r#ref.as_ref() != Some(handle))
+            .cloned()
+            .collect();
+        self.base.set_event_ref_list(refs);
         cx.notify();
     }
 
@@ -255,9 +501,35 @@ impl FamilyEditor {
         family.set_mother_handle(self.mother.as_ref().map(|(h, _)| h.clone()));
         family.set_relationship(FamilyRelType::from_value(self.relationship));
         family.set_child_ref_list(self.children.iter().map(|(r, _)| r.clone()).collect());
+        family.private = self.private;
+        family.tag_list = self.tags.chosen.clone();
+        family.citation_list = self.refs[0].handles();
+        family.note_list = self.refs[1].handles();
+        let old = std::mem::take(&mut family.media_list);
+        family.media_list = self.refs[2]
+            .handles()
+            .into_iter()
+            .map(|h| {
+                old.iter()
+                    .find(|r| r.r#ref.as_ref() == Some(&h))
+                    .cloned()
+                    .unwrap_or_else(|| MediaRef {
+                        r#ref: Some(h),
+                        ..Default::default()
+                    })
+            })
+            .collect();
+        family.attribute_list = self.attributes.items(cx);
+        family.lds_ord_list = self.lds.items(cx);
         let gid = value(&self.gramps_id, cx);
         family.set_gramps_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
         family
+    }
+
+    fn toggle(&mut self, key: &'static str) {
+        if !self.open.remove(key) {
+            self.open.insert(key);
+        }
     }
 
     /// The people a picker leaves out: those already in the family.
@@ -272,9 +544,9 @@ impl FamilyEditor {
 
     fn render_picker(&self, slot: Slot, cx: &mut Context<Self>) -> impl IntoElement {
         let (name, query, key) = match slot {
-            Slot::Father => ("father", &self.father_query, gramps("Father")),
-            Slot::Mother => ("mother", &self.mother_query, gramps("Mother")),
-            Slot::Child => ("child", &self.child_query, gramps("Child")),
+            Slot::Father => ("father", &self.father_query, gramps("Father/partner1")),
+            Slot::Mother => ("mother", &self.mother_query, gramps("Mother/partner2")),
+            Slot::Child => ("child", &self.child_query, tr("Existing child…")),
         };
         let current = match slot {
             Slot::Father => self.father.clone(),
@@ -347,10 +619,234 @@ impl FamilyEditor {
             .child(Input::new(query))
             .child(list)
             .child(
-                link(format!("{name}-new"), tr("New person…")).on_click(
-                    cx.listener(move |_, _, _, cx| cx.emit(FamilyRequest::NewPerson(slot))),
-                ),
+                link(
+                    format!("{name}-new"),
+                    if slot == Slot::Child {
+                        tr("New child…")
+                    } else {
+                        tr("New person…")
+                    },
+                )
+                .on_click(cx.listener(move |_, _, _, cx| cx.emit(FamilyRequest::NewPerson(slot)))),
             )
+    }
+
+    fn render_children(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let count = self.children.len();
+        let cell = |text: String, w: f32| div().w(px(w)).text_sm().child(text);
+        let head = |text: String, w: f32| {
+            div()
+                .w(px(w))
+                .text_size(px(11.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(theme::MUTED))
+                .child(text)
+        };
+        let mut table = div()
+            .id("family-children")
+            .role(Role::List)
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(
+                div()
+                    .flex()
+                    .gap_2()
+                    .px_2()
+                    .child(head("#".into(), 18.))
+                    .child(div().flex_1().child(head(gramps("Name"), 120.)))
+                    .child(head(gramps("Gender"), 50.))
+                    .child(head(gramps("Paternal"), 70.))
+                    .child(head(gramps("Maternal"), 70.))
+                    .child(head(gramps("Birth Date"), 80.))
+                    .child(head(gramps("Death Date"), 80.))
+                    .child(head(gramps("ID"), 50.))
+                    .child(div().w(px(90.))),
+            );
+        for (i, (child_ref, text)) in self.children.iter().enumerate() {
+            let row = child_ref
+                .r#ref
+                .as_ref()
+                .and_then(|h| self.rows.get(h))
+                .cloned()
+                .unwrap_or_default();
+            table =
+                table.child(
+                    div()
+                        .id(("family-child", i))
+                        .role(Role::ListItem)
+                        .aria_label(text.clone())
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .px_2()
+                        .py_1()
+                        .rounded_md()
+                        .bg(rgb(theme::BG))
+                        .child(cell(format!("{}", i + 1), 18.))
+                        .child(div().flex_1().text_sm().child(text.clone()))
+                        .child(cell(row.gender, 50.))
+                        .child(
+                            div().w(px(70.)).child(
+                                link(
+                                    format!("child-frel-{i}"),
+                                    child_ref.get_father_relation().to_string(),
+                                )
+                                .on_click(cx.listener(
+                                    move |this, _, _, cx| this.cycle_relation(i, true, cx),
+                                )),
+                            ),
+                        )
+                        .child(
+                            div().w(px(70.)).child(
+                                link(
+                                    format!("child-mrel-{i}"),
+                                    child_ref.get_mother_relation().to_string(),
+                                )
+                                .on_click(cx.listener(
+                                    move |this, _, _, cx| this.cycle_relation(i, false, cx),
+                                )),
+                            ),
+                        )
+                        .child(cell(row.birth, 80.))
+                        .child(cell(row.death, 80.))
+                        .child(cell(row.gramps_id, 50.))
+                        .child(
+                            div()
+                                .w(px(90.))
+                                .flex()
+                                .gap_2()
+                                .when(i > 0, |d| {
+                                    d.child(link(format!("child-up-{i}"), "↑".into()).on_click(
+                                        cx.listener(move |this, _, _, cx| {
+                                            this.move_child(i, i - 1, cx)
+                                        }),
+                                    ))
+                                })
+                                .when(i + 1 < count, |d| {
+                                    d.child(link(format!("child-down-{i}"), "↓".into()).on_click(
+                                        cx.listener(move |this, _, _, cx| {
+                                            this.move_child(i, i + 1, cx)
+                                        }),
+                                    ))
+                                })
+                                .child(link(format!("child-remove-{i}"), tr("Remove")).on_click(
+                                    cx.listener(move |this, _, _, cx| this.remove_child(i, cx)),
+                                )),
+                        ),
+                );
+        }
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .child(label(format!("{} · {count}", gramps("Children"))))
+                    .child(div().flex_1())
+                    .child(
+                        link("children-sort", tr("Sort by birth"))
+                            .on_click(cx.listener(|this, _, _, cx| this.sort_by_birth(cx))),
+                    ),
+            )
+            .child(table)
+            .child(
+                div()
+                    .text_size(px(12.))
+                    .text_color(rgb(theme::MUTED))
+                    .child(tr(
+                        "Click a relationship to the father or mother to change it: Birth, Adopted, Stepchild, Sponsored, Foster, Unknown…",
+                    )),
+            )
+    }
+
+    fn render_right(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
+        let mut events = div().flex().flex_col().gap_1();
+        if !self.added {
+            for (i, (handle, line)) in self.events.iter().enumerate() {
+                let open = handle.clone();
+                let gone = handle.clone();
+                events = events.child(
+                    div()
+                        .flex()
+                        .gap_2()
+                        .child(div().flex_1().child(
+                            link(format!("family-event-{i}"), line.clone()).on_click(cx.listener(
+                                move |_, _, _, cx| {
+                                    cx.emit(FamilyRequest::Event(Some(open.clone())))
+                                },
+                            )),
+                        ))
+                        .child(
+                            link(format!("family-event-remove-{i}"), tr("Remove")).on_click(
+                                cx.listener(move |this, _, _, cx| this.remove_event(&gone, cx)),
+                            ),
+                        ),
+                );
+            }
+            events = events.child(
+                link("family-event-new", tr("Add an event…"))
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(FamilyRequest::Event(None)))),
+            );
+        } else {
+            events = events.child(
+                div()
+                    .text_sm()
+                    .text_color(rgb(theme::MUTED))
+                    .child(tr("Save the family to add its events.")),
+            );
+        }
+        let attributes = self.attributes.render(
+            "attributes",
+            |this: &mut Self| &mut this.attributes,
+            Some(add_attribute),
+            cx,
+        );
+        let lds = self
+            .lds
+            .render("lds", |this: &mut Self| &mut this.lds, Some(add_lds), cx);
+        div()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(label(tr("Attached to the family")))
+            .child(section_card(
+                "events",
+                gramps("Events"),
+                summary(self.events.iter().map(|(_, l)| l.as_str())),
+                self.events.len(),
+                self.open.contains("events"),
+                |this: &mut Self| this.toggle("events"),
+                Some(events.into_any_element()),
+                cx,
+            ))
+            .child(ref_section(&self.refs[0], 0, cx))
+            .child(section_card(
+                "attributes",
+                gramps("Attributes"),
+                self.attributes.summary(cx),
+                self.attributes.len(),
+                self.open.contains("attributes"),
+                |this: &mut Self| this.toggle("attributes"),
+                Some(attributes),
+                cx,
+            ))
+            .child(ref_section(&self.refs[1], 1, cx))
+            .child(ref_section(&self.refs[2], 2, cx))
+            .child(section_card(
+                "lds",
+                tr("LDS"),
+                self.lds.summary(cx),
+                self.lds.len(),
+                self.open.contains("lds"),
+                |this: &mut Self| this.toggle("lds"),
+                Some(lds),
+                cx,
+            ))
+            .into_any_element()
     }
 }
 
@@ -367,70 +863,7 @@ impl Render for FamilyEditor {
                 .on_click(cx.listener(move |this, _, _, cx| this.set_relationship(value, cx))),
             );
         }
-        let count = self.children.len();
-        let mut children = div()
-            .id("family-children")
-            .role(Role::List)
-            .flex()
-            .flex_col()
-            .gap_1();
-        for (i, (_, text)) in self.children.iter().enumerate() {
-            children = children.child(
-                div()
-                    .id(("family-child", i))
-                    .role(Role::ListItem)
-                    .aria_label(text.clone())
-                    .flex()
-                    .items_center()
-                    .gap_3()
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .bg(rgb(theme::BG))
-                    .child(div().flex_1().text_sm().child(format!("{}. {text}", i + 1)))
-                    .when(i > 0, |d| {
-                        d.child(link(format!("child-up-{i}"), "↑".into()).on_click(
-                            cx.listener(move |this, _, _, cx| this.move_child(i, i - 1, cx)),
-                        ))
-                    })
-                    .when(i + 1 < count, |d| {
-                        d.child(link(format!("child-down-{i}"), "↓".into()).on_click(
-                            cx.listener(move |this, _, _, cx| this.move_child(i, i + 1, cx)),
-                        ))
-                    })
-                    .child(
-                        link(format!("child-remove-{i}"), tr("Remove"))
-                            .on_click(cx.listener(move |this, _, _, cx| this.remove_child(i, cx))),
-                    ),
-            );
-        }
-        let mut events = div().flex().flex_col().gap_1();
-        if !self.added {
-            for (i, (handle, line)) in self.events.iter().enumerate() {
-                let handle = handle.clone();
-                events = events.child(link(format!("family-event-{i}"), line.clone()).on_click(
-                    cx.listener(move |_, _, _, cx| {
-                        cx.emit(FamilyRequest::Event(Some(handle.clone())))
-                    }),
-                ));
-            }
-            events = events.child(
-                link("family-event-new", tr("Add an event…"))
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(FamilyRequest::Event(None)))),
-            );
-        } else {
-            events = events.child(
-                div()
-                    .text_sm()
-                    .text_color(rgb(theme::MUTED))
-                    .child(tr("Save the family to add its events.")),
-            );
-        }
-        let header = div()
-            .w(px(110.))
-            .child(Input::new(&self.gramps_id))
-            .into_any_element();
-        let body = div()
+        let left = div()
             .flex()
             .flex_col()
             .gap_4()
@@ -444,12 +877,23 @@ impl Render for FamilyEditor {
             )
             .child(label(tr("Relationship type")))
             .child(relationships)
-            .child(label(gramps("Children")))
-            .child(children)
+            .child(self.render_children(cx))
             .child(self.render_picker(Slot::Child, cx))
-            .child(label(gramps("Events")))
-            .child(events)
+            .child(self.tags.render(cx))
             .into_any_element();
-        frame(self.title.clone(), header, body, self.added, cx)
+        let right = self.render_right(cx);
+        let head = header(
+            self.private,
+            &self.gramps_id,
+            |this: &mut Self| this.private = !this.private,
+            cx,
+        );
+        frame(
+            self.title.clone(),
+            head,
+            two_columns(left, right),
+            self.added,
+            cx,
+        )
     }
 }

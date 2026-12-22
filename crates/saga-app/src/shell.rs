@@ -23,7 +23,7 @@ use crate::app::{self, error_dialog};
 use crate::document::{self, Document, MediaPaths};
 use crate::document_view::{DocumentEvent, DocumentView};
 use crate::edit::{self, EventTarget};
-use crate::editor::{EditorEvent, EventEditor, EventRequest};
+use crate::editor::{EditorEvent, EventEditor, EventRequest, SectionRequest, Sections};
 use crate::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
 use crate::exchange_view::{ExchangeEvent, ExchangePanel, Job};
 use crate::family::{self, FamilySheet, family_of};
@@ -31,9 +31,11 @@ use crate::family_editor::{FamilyEditor, FamilyRequest, Slot};
 use crate::family_view;
 use crate::i18n::{gramps, tr};
 use crate::list_view::{ListEvent, ListModel, ListView};
+use crate::media_editor::MediaEditor;
+use crate::note_editor::NoteEditor;
 use crate::pedigree::Pedigree;
 use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
-use crate::record_editor::{NewRepository, Record, RecordEditor};
+use crate::record_editor::{NewRepository, PlaceChanged, Record, RecordEditor};
 use crate::reorder_editor::ReorderEditor;
 use crate::search::{self, Kind, SearchIndex, SearchRule};
 use crate::search_view::{Preview, SearchEvent, SearchPanel};
@@ -143,6 +145,56 @@ pub enum OpenEditor {
     Family(Entity<FamilyEditor>),
     Record(Entity<RecordEditor>),
     Reorder(Entity<ReorderEditor>),
+    Media(Entity<MediaEditor>),
+    Note(Entity<NoteEditor>),
+}
+
+/// An editor with sections, to which a nested editor gives back what it saved.
+#[derive(Clone)]
+pub enum SectionOwner {
+    Family(Entity<FamilyEditor>),
+    Record(Entity<RecordEditor>),
+    Media(Entity<MediaEditor>),
+    Note(Entity<NoteEditor>),
+}
+
+impl SectionOwner {
+    /// Run `f` on the owner's sections.
+    fn update(&self, cx: &mut gpui::App, f: impl FnOnce(&mut dyn SectionsDyn)) {
+        match self {
+            SectionOwner::Family(e) => e.update(cx, |e, cx| {
+                f(e);
+                cx.notify();
+            }),
+            SectionOwner::Record(e) => e.update(cx, |e, cx| {
+                f(e);
+                cx.notify();
+            }),
+            SectionOwner::Media(e) => e.update(cx, |e, cx| {
+                f(e);
+                cx.notify();
+            }),
+            SectionOwner::Note(e) => e.update(cx, |e, cx| {
+                f(e);
+                cx.notify();
+            }),
+        }
+    }
+}
+
+/// [`Sections`] without its events, as a trait object.
+trait SectionsDyn {
+    fn lists(&mut self) -> &mut Vec<crate::editor::RefList>;
+    fn tags(&mut self) -> &mut crate::editor::TagField;
+}
+
+impl<T: Sections> SectionsDyn for T {
+    fn lists(&mut self) -> &mut Vec<crate::editor::RefList> {
+        self.ref_lists()
+    }
+    fn tags(&mut self) -> &mut crate::editor::TagField {
+        self.tag_field()
+    }
 }
 
 /// Where what a nested editor saves goes back.
@@ -166,6 +218,8 @@ pub enum Return {
     Repository(Entity<RecordEditor>),
     /// A saved note: the person editor's notes are reloaded.
     Notes(Entity<PersonEditor>),
+    /// A saved citation, note or media: added to the section of its kind, or relabelled there.
+    Refs(SectionOwner, ObjKey),
 }
 
 /// What an editor saved.
@@ -185,6 +239,8 @@ impl OpenEditor {
             OpenEditor::Family(e) => e.clone().into(),
             OpenEditor::Record(e) => e.clone().into(),
             OpenEditor::Reorder(e) => e.clone().into(),
+            OpenEditor::Media(e) => e.clone().into(),
+            OpenEditor::Note(e) => e.clone().into(),
         }
     }
 }
@@ -240,6 +296,8 @@ pub struct Workspace {
     lists: HashMap<Section, Entity<ListView>>,
     /// The civil status filter of the person list (D1): only the people whose vital events are sourced so.
     sourcing_filter: Option<Sourcing>,
+    /// The welcome screen's state and the dialog over the window (D8, D28, D29, D31; `crate::welcome`).
+    pub(crate) welcome: Entity<welcome::Welcome>,
 }
 
 /// Where an import goes.
@@ -301,6 +359,7 @@ impl Workspace {
                 lists.insert(section, view);
             }
         }
+        let welcome = welcome::Welcome::new(window, cx);
         cx.on_app_quit(|this, _| {
             this.close_current();
             async {}
@@ -336,6 +395,7 @@ impl Workspace {
             importing: None,
             lists,
             sourcing_filter: None,
+            welcome,
         }
     }
 
@@ -560,6 +620,21 @@ impl Workspace {
                 report.file.display(),
                 report.took.as_millis()
             );
+        }
+        // D29: a failed import shows its error over the window; a new tree was removed (`import_new_db`).
+        if let (Err(failure @ exchange::ImportFailure::Failed(_)), Some(job)) =
+            (&result, &self.exchange.read(cx).job)
+        {
+            let into_new = match &target {
+                Target::New(path) => {
+                    !path.as_os_str().is_empty()
+                        || self.tree.is_none()
+                        || self.exchange.read(cx).into_new_tree
+                }
+                Target::Open(_) => false,
+            };
+            let failed = exchange::FailedImport::new(&PathBuf::from(&job.file), into_new, failure);
+            self.show_dialog(Some(welcome::Dialog::ImportFailed(failed)), cx);
         }
         let status = match &result {
             Ok((report, _)) => {
@@ -1106,6 +1181,10 @@ impl Workspace {
             .pop()
             .map(|(_, _, b)| b)
             .unwrap_or(Return::None);
+        // D30: the first person of a tree becomes its home person.
+        if let (Saved::Person(handle), Some(tree)) = (&saved, &mut self.tree) {
+            crate::empty_state::first_person_saved(&mut tree.db, handle);
+        }
         let Some(tree) = &self.tree else {
             return back;
         };
@@ -1139,7 +1218,15 @@ impl Workspace {
                 event.update(cx, |e, cx| e.refresh_citations(db, cx));
             }
             (Return::Repository(source), Saved::Record(handle, label)) => {
-                source.update(cx, |e, cx| e.set_link(Some((handle, label)), cx));
+                source.update(cx, |e, cx| e.queue_link((handle, label), cx));
+            }
+            (Return::Refs(owner, key), Saved::Record(handle, label)) => {
+                let key = *key;
+                owner.update(cx, |e| {
+                    if let Some(list) = e.lists().iter_mut().find(|l| l.key == key) {
+                        list.add(handle, label);
+                    }
+                });
             }
             (Return::Notes(person), Saved::Record(..)) => {
                 let db = &tree.db;
@@ -1303,8 +1390,18 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if let Record::Note(note) = record {
+            return self.open_note(note, back, window, cx);
+        }
         let Some(tree) = &self.tree else {
             return;
+        };
+        let handle = match &record {
+            Record::Source(o) => o.handle.clone(),
+            Record::Citation(o) => o.handle.clone(),
+            Record::Place(o) => o.handle.clone(),
+            Record::Repository(o) => o.handle.clone(),
+            Record::Note(o) => o.handle.clone(),
         };
         let new = match &record {
             Record::Source(o) => o.handle.is_none(),
@@ -1321,6 +1418,13 @@ impl Workspace {
             Record::Note(_) => ("Note", tr("New Note"), tr("Edit Note")),
         };
         let title = if new { kind.1 } else { kind.2 };
+        let key = format!("record:{}:{}", kind.0, handle.as_deref().unwrap_or("new"));
+        if handle.is_some()
+            && matches!(back, Return::None)
+            && let Some(draft) = self.drafts.get(&key).cloned()
+        {
+            return self.show_editor(key, draft, cx);
+        }
         let db = &tree.db;
         let entity = cx.new(|cx| RecordEditor::new(db, record, title, window, cx));
         cx.subscribe_in(
@@ -1330,6 +1434,27 @@ impl Workspace {
                 this.record_editor_event(editor, *event, window, cx)
             },
         )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &SectionRequest, window, cx| {
+                let owner = SectionOwner::Record(editor.clone());
+                this.section_request(owner, request.clone(), window, cx)
+            },
+        )
+        .detach();
+        cx.subscribe_in(&entity, window, |this, editor, _: &PlaceChanged, _, cx| {
+            let Some(tree) = &this.tree else {
+                return;
+            };
+            if let Record::Place(place) = editor.read(cx).result(cx) {
+                let title = saga_calc::display_place::displayer()
+                    .display(&tree.db, Some(&place), None, 0)
+                    .unwrap_or_default();
+                editor.update(cx, |e, cx| e.set_title_preview(title, cx));
+            }
+        })
         .detach();
         cx.subscribe_in(
             &entity,
@@ -1345,12 +1470,226 @@ impl Workspace {
             },
         )
         .detach();
-        self.push_editor(
-            format!("record:{}", kind.0),
-            OpenEditor::Record(entity),
-            back,
-            cx,
-        );
+        self.push_editor(key, OpenEditor::Record(entity), back, cx);
+    }
+
+    /// Open the note editor (D22) over the editor shown, or alone.
+    fn open_note(
+        &mut self,
+        note: saga_model::note::Note,
+        back: Return,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let key = format!("note:{}", note.handle.as_deref().unwrap_or("new"));
+        if note.handle.is_some()
+            && matches!(back, Return::None)
+            && let Some(draft) = self.drafts.get(&key).cloned()
+        {
+            return self.show_editor(key, draft, cx);
+        }
+        let title = match note.gramps_id.as_ref() {
+            Some(id) if note.handle.is_some() => tr("Note: %s").replace("%s", id),
+            _ => tr("New Note"),
+        };
+        let db = &tree.db;
+        let entity = cx.new(|cx| NoteEditor::new(db, note, title, window, cx));
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, event: &EditorEvent, window, cx| {
+                this.note_editor_event(editor, *event, window, cx)
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &SectionRequest, window, cx| {
+                let owner = SectionOwner::Note(editor.clone());
+                this.section_request(owner, request.clone(), window, cx)
+            },
+        )
+        .detach();
+        self.push_editor(key, OpenEditor::Note(entity), back, cx);
+    }
+
+    fn note_editor_event(
+        &mut self,
+        editor: &Entity<NoteEditor>,
+        event: EditorEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match event {
+            EditorEvent::Cancel => return self.close_editor(false, cx),
+            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Save { .. } => {}
+        }
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let mut note = editor.read(cx).note(cx);
+        let result = edit::save_note(&mut tree.db, &mut note);
+        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+            return self.refused(&OpenEditor::Note(editor.clone()), error, window, cx);
+        }
+        let Some(handle) = note.handle.clone() else {
+            return;
+        };
+        let label = crate::editor::first_line(&note.get());
+        self.editor_saved(Saved::Record(handle, label), cx);
+        self.saved(result, window, cx);
+    }
+
+    /// Open the media editor (D21) over the editor shown, or alone.
+    fn open_media(
+        &mut self,
+        media: saga_model::media::Media,
+        back: Return,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        let key = format!("media:{}", media.handle.as_deref().unwrap_or("new"));
+        if media.handle.is_some()
+            && matches!(back, Return::None)
+            && let Some(draft) = self.drafts.get(&key).cloned()
+        {
+            return self.show_editor(key, draft, cx);
+        }
+        let title = match media.gramps_id.as_ref() {
+            Some(id) if media.handle.is_some() => tr("Media: %s").replace("%s", id),
+            _ => tr("New Media"),
+        };
+        let db = &tree.db;
+        let entity = cx.new(|cx| MediaEditor::new(db, media, title, window, cx));
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, event: &EditorEvent, window, cx| {
+                this.media_editor_event(editor, *event, window, cx)
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &SectionRequest, window, cx| {
+                let owner = SectionOwner::Media(editor.clone());
+                this.section_request(owner, request.clone(), window, cx)
+            },
+        )
+        .detach();
+        self.push_editor(key, OpenEditor::Media(entity), back, cx);
+    }
+
+    fn media_editor_event(
+        &mut self,
+        editor: &Entity<MediaEditor>,
+        event: EditorEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match event {
+            EditorEvent::Cancel => return self.close_editor(false, cx),
+            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Save { .. } => {}
+        }
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let (mut media, path) = {
+            let e = editor.read(cx);
+            (e.media(cx), e.path_text(cx))
+        };
+        let paths = document::MediaPaths::of(&tree.db);
+        let result = edit::save_media(&mut tree.db, &mut media, &path, &paths);
+        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+            return self.refused(&OpenEditor::Media(editor.clone()), error, window, cx);
+        }
+        let Some(handle) = media.handle.clone() else {
+            return;
+        };
+        let label = media.get_description().clone();
+        self.editor_saved(Saved::Record(handle, label), cx);
+        self.saved(result, window, cx);
+    }
+
+    /// What an editor asks for its sections: open an object of a section in its editor, make a new note or citation, or create a tag.
+    fn section_request(
+        &mut self,
+        owner: SectionOwner,
+        request: SectionRequest,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        match request {
+            SectionRequest::Open(key, handle) => {
+                let back = Return::Refs(owner, key);
+                let db = &tree.db;
+                match key {
+                    ObjKey::Citation => {
+                        if let Ok(o) = db.get_citation_from_handle(&handle) {
+                            self.open_record(Record::Citation(o), back, window, cx);
+                        }
+                    }
+                    ObjKey::Note => {
+                        if let Ok(o) = db.get_note_from_handle(&handle) {
+                            self.open_note(o, back, window, cx);
+                        }
+                    }
+                    ObjKey::Media => {
+                        if let Ok(o) = db.get_media_from_handle(&handle) {
+                            self.open_media(o, back, window, cx);
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            SectionRequest::New(key, note_type) => {
+                let back = Return::Refs(owner, key);
+                match key {
+                    ObjKey::Note => {
+                        let mut note = saga_model::note::Note::new("");
+                        if note_type != 0 {
+                            note.set_type(saga_model::notetype::NoteType::from_value(note_type));
+                        }
+                        self.open_note(note, back, window, cx);
+                    }
+                    ObjKey::Citation => self.open_record(
+                        Record::Citation(saga_model::citation::Citation::new()),
+                        back,
+                        window,
+                        cx,
+                    ),
+                    _ => {}
+                }
+            }
+            SectionRequest::NewTag(name) => {
+                let mut tag = edit::new_tag(&tree.db, &name);
+                let result = edit::save_new_tag(&mut tree.db, &mut tag);
+                if let (Ok(_), Some(handle)) = (&result, tag.handle.clone()) {
+                    let name = tag.get_name().to_owned();
+                    owner.update(cx, |e| e.tags().add(handle, name));
+                }
+                self.saved(result, window, cx);
+            }
+        }
     }
 
     fn record_editor_event(
@@ -1361,7 +1700,8 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         match event {
-            EditorEvent::Cancel | EditorEvent::Dismiss => return self.close_editor(false, cx),
+            EditorEvent::Cancel => return self.close_editor(false, cx),
+            EditorEvent::Dismiss => return self.close_editor(true, cx),
             EditorEvent::Save { .. } => {}
         }
         let Some(tree) = &mut self.tree else {
@@ -1745,6 +2085,8 @@ impl Workspace {
                 OpenEditor::Person(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
                 OpenEditor::Family(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
                 OpenEditor::Record(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
+                OpenEditor::Media(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
+                OpenEditor::Note(e) => e.update(cx, |e, cx| e.set_error(title, text, cx)),
                 OpenEditor::Reorder(_) => {}
             },
             edit::SaveError::Db(error) => self.db_error(&error, window, cx),
@@ -1941,6 +2283,15 @@ impl Workspace {
             },
         )
         .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &SectionRequest, window, cx| {
+                let owner = SectionOwner::Family(editor.clone());
+                this.section_request(owner, request.clone(), window, cx)
+            },
+        )
+        .detach();
         self.show_editor(key, OpenEditor::Family(entity.clone()), cx);
         Some(entity)
     }
@@ -1993,6 +2344,15 @@ impl Workspace {
                         &[gramps("Close").as_str()],
                         cx,
                     ));
+                }
+            }
+            FamilyRequest::ChildAdded => {
+                if let Some(tree) = &self.tree {
+                    let db = &tree.db;
+                    editor.update(cx, |e, cx| {
+                        e.refresh_children(db);
+                        cx.notify();
+                    });
                 }
             }
             FamilyRequest::Event(event) => {
@@ -2078,6 +2438,100 @@ impl Workspace {
             ListEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
             ListEvent::New(key) => self.new_object(*key, window, cx),
             ListEvent::Import => self.import_dialog(window, cx),
+            ListEvent::Reload => self.refresh_section(cx),
+            ListEvent::Delete(..) | ListEvent::AddFiles => self.list_request(event, window, cx),
+        }
+    }
+
+    /// Delete an object from a list, after Gramps' questions (`crate::list_view::delete_question`; an event through [`Self::delete_event`]), or add media files ("+ Add files", `crate::media_list::add_files`); each one transaction.
+    fn list_request(&mut self, event: &ListEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        if tree.readonly {
+            return;
+        }
+        match event {
+            ListEvent::Delete(ObjKey::Event, handle) => self.delete_event(handle, window, cx),
+            ListEvent::Delete(key, handle) => {
+                let key = *key;
+                let handle = handle.clone();
+                match crate::list_view::delete_question(&tree.db, key, &handle) {
+                    None => {}
+                    Some(crate::list_view::DeleteQuestion::Refused { title, text }) => {
+                        drop(window.prompt(
+                            PromptLevel::Critical,
+                            &title,
+                            Some(&text),
+                            &[gramps("Close").as_str()],
+                            cx,
+                        ));
+                    }
+                    Some(crate::list_view::DeleteQuestion::Ask {
+                        title,
+                        text,
+                        button,
+                        in_use: (title2, text2, yes, no),
+                    }) => {
+                        let answer = window.prompt(
+                            PromptLevel::Warning,
+                            &title,
+                            Some(&text),
+                            &[button.as_str(), tr("Cancel").as_str()],
+                            cx,
+                        );
+                        cx.spawn_in(window, async move |this, cx| {
+                            if answer.await != Ok(0) {
+                                return;
+                            }
+                            let Ok(second) = this.update_in(cx, |_, window, cx| {
+                                window.prompt(
+                                    PromptLevel::Warning,
+                                    &title2,
+                                    Some(&text2),
+                                    &[yes.as_str(), no.as_str()],
+                                    cx,
+                                )
+                            }) else {
+                                return;
+                            };
+                            if second.await == Ok(0) {
+                                let _ = this.update_in(cx, |this, window, cx| {
+                                    if let Some(tree) = &mut this.tree {
+                                        let result = crate::list_view::delete_object(
+                                            &mut tree.db,
+                                            key,
+                                            &handle,
+                                        );
+                                        this.saved(result, window, cx);
+                                    }
+                                });
+                            }
+                        })
+                        .detach();
+                    }
+                }
+            }
+            ListEvent::AddFiles => {
+                let paths = cx.prompt_for_paths(PathPromptOptions {
+                    files: true,
+                    directories: false,
+                    multiple: true,
+                    prompt: Some(SharedString::from(tr("Add"))),
+                });
+                cx.spawn_in(window, async move |this, cx| {
+                    if let Ok(Ok(Some(paths))) = paths.await {
+                        let _ = this.update_in(cx, |this, window, cx| {
+                            if let Some(tree) = &mut this.tree {
+                                let result = crate::media_list::add_files(&mut tree.db, &paths);
+                                this.saved(result, window, cx);
+                            }
+                        });
+                    }
+                })
+                .detach();
+            }
+            _ => {}
         }
     }
 
@@ -2096,6 +2550,10 @@ impl Workspace {
         let db = &tree.db;
         let record = match key {
             ObjKey::Person => return self.open_result(Kind::Person, handle, window, cx),
+            // `FamilyView.edit`: the family editor (D17), when the tree can be written.
+            ObjKey::Family if writable => {
+                return self.edit_family(Some(handle.to_owned()), window, cx);
+            }
             ObjKey::Family => return self.open_result(Kind::Family, handle, window, cx),
             ObjKey::Event => return self.open_result(Kind::Event, handle, window, cx),
             ObjKey::Place => db.get_place_from_handle(handle).ok().map(Record::Place),
@@ -2109,8 +2567,13 @@ impl Workspace {
                 .ok()
                 .map(Record::Repository),
             ObjKey::Note => db.get_note_from_handle(handle).ok().map(Record::Note),
-            // The media editor comes with batch 11.
-            ObjKey::Media | ObjKey::Tag => None,
+            ObjKey::Media => {
+                if let Some(media) = db.get_media_from_handle(handle).ok().filter(|_| writable) {
+                    self.open_media(media, Return::None, window, cx);
+                }
+                return;
+            }
+            ObjKey::Tag => None,
         };
         if let Some(record) = record.filter(|_| writable) {
             self.open_record(record, Return::None, window, cx);
@@ -2130,8 +2593,11 @@ impl Workspace {
             ObjKey::Citation => Record::Citation(saga_model::citation::Citation::new()),
             ObjKey::Repository => Record::Repository(saga_model::repo::Repository::new()),
             ObjKey::Note => Record::Note(saga_model::note::Note::new("")),
-            // An event without a person or family, and media files, come with batches 10 and 11.
-            ObjKey::Event | ObjKey::Media | ObjKey::Tag => return,
+            ObjKey::Media => {
+                return self.open_media(saga_model::media::Media::new(), Return::None, window, cx);
+            }
+            // An event without a person or family comes with batch 10.
+            ObjKey::Event | ObjKey::Tag => return,
         };
         self.open_record(record, Return::None, window, cx);
     }
@@ -2782,7 +3248,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Show a tree that has been opened, or the error that kept it closed. A locked tree asks whether to break the lock, as gramps/gui/dbman.py does.
+    /// Show a tree that has been opened, or the error that kept it closed. A locked tree asks whether to break the lock, as gramps/gui/dbman.py does, in the D28 dialog.
     pub fn loaded(
         &mut self,
         path: PathBuf,
@@ -2793,22 +3259,9 @@ impl Workspace {
         self.opening = None;
         match result {
             Ok(tree) => self.set_tree(tree, window, cx),
-            Err(error @ OpenError::Locked(_)) => {
-                let answer = window.prompt(
-                    PromptLevel::Warning,
-                    &error.title(),
-                    Some(&error.message()),
-                    &[tr("Break lock").as_str(), tr("Cancel").as_str()],
-                    cx,
-                );
-                cx.spawn_in(window, async move |this, cx| {
-                    if answer.await == Ok(0) {
-                        let _ = this.update_in(cx, |this, window, cx| {
-                            this.open_path(path, true, window, cx)
-                        });
-                    }
-                })
-                .detach();
+            Err(OpenError::Locked(locked)) => {
+                let question = crate::lock_dialog::LockQuestion::new(&locked);
+                self.show_dialog(Some(welcome::Dialog::Lock(question)), cx);
             }
             Err(error) => {
                 if matches!(error, OpenError::Missing(_)) {
@@ -3442,6 +3895,9 @@ impl Workspace {
                             Some(&media),
                         )
                     }
+                    None if crate::empty_state::is_empty_tree(self) => {
+                        crate::empty_state::render_empty_tree(self, cx)
+                    }
                     None => div()
                         .flex_1()
                         .p_8()
@@ -3535,6 +3991,7 @@ impl Render for Workspace {
             )
             .children(document)
             .children(editor)
+            .children(welcome::render_dialog(self, cx))
     }
 }
 

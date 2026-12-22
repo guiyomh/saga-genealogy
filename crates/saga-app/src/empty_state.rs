@@ -1,4 +1,4 @@
-//! The empty state of a view (D30): one sentence, one main action and an import shortcut, as every view of a tree without these objects shows it. Gramps has no such page: its views of an empty tree are empty lists (gramps/gui/viewmanager.py). A Saga addition, recorded in `port/notes.md`, M7.
+//! The empty state of a view (D30): one sentence, one main action and an import shortcut, as every view of a tree without these objects shows it. Gramps has no such page: its views of an empty tree are empty lists (gramps/gui/viewmanager.py). A Saga addition, recorded in `port/notes.md`, M7. The empty tree (D30, [`empty_tree`]) offers to add the first person, who becomes the home person ([`first_person_saved`]), another Saga addition.
 
 use gpui::{App, ClickEvent, FontWeight, Role, Window, div, prelude::*, px, rgb};
 
@@ -32,6 +32,7 @@ pub fn render(
         buttons = buttons.child(
             div()
                 .id("empty-action")
+                .debug_selector(|| "empty-action".to_owned())
                 .role(Role::Button)
                 .aria_label(label.clone())
                 .px_5()
@@ -126,4 +127,56 @@ pub fn render(
                     })),
             )
         })
+}
+
+/// What the empty tree (D30) says: its title, why to start with one person, the main action and the next steps.
+pub fn empty_tree(title: &str) -> EmptyState {
+    EmptyState {
+        title: tr("“%s” is empty").replace("%s", title),
+        text: tr(
+            "Start with yourself or with the ancestor you know best: Saga will make this person the home person, and the tree will grow from them.",
+        ),
+        action: Some(tr("+ Add the first person")),
+        steps: vec![
+            tr("Add the parents from the person's sheet, then the brothers and sisters."),
+            tr("For each date, note where it comes from: a source and its confidence."),
+            tr("Attach the photographs of records to the events: they show as thumbnails."),
+        ],
+    }
+}
+
+/// The empty tree's page in the workspace: "Add the first person" opens the person editor, "Import a file…" the import into the tree.
+pub fn render_empty_tree(
+    ws: &crate::shell::Workspace,
+    cx: &mut gpui::Context<crate::shell::Workspace>,
+) -> gpui::AnyElement {
+    let title = ws.tree().map(|t| t.title.clone()).unwrap_or_default();
+    let writable = ws.tree().is_some_and(|t| !t.readonly);
+    let add: Option<Action> = writable.then(|| -> Action {
+        Box::new(cx.listener(|this, _, window, cx| this.edit_person(None, window, cx)))
+    });
+    let import: Option<Action> = writable.then(|| -> Action {
+        Box::new(cx.listener(|this, _, window, cx| this.import_dialog(window, cx)))
+    });
+    render(&empty_tree(&title), add, import).into_any_element()
+}
+
+/// The tree has no people: the person view shows the empty tree (D30).
+pub fn is_empty_tree(ws: &crate::shell::Workspace) -> bool {
+    ws.tree().is_some_and(|t| t.people.is_empty())
+}
+
+/// The first person of a tree becomes its home person (D30): after `handle` is saved, a tree without a home person whose only person it is takes it as home person. A Saga addition: Gramps never sets the home person by itself. Like Gramps' Set Home Person (`set_default_person_handle`), it is the tree's metadata, outside the undo history. Returns whether the home person was set.
+pub fn first_person_saved(db: &mut saga_db::DbGeneric, handle: &str) -> bool {
+    let has_home = db
+        .get_default_handle()
+        .is_some_and(|h| !h.is_empty() && db.has_handle(saga_db::dbconst::ObjKey::Person, &h));
+    if has_home || db.get_number_of(saga_db::dbconst::ObjKey::Person) != 1 {
+        return false;
+    }
+    if !db.has_handle(saga_db::dbconst::ObjKey::Person, handle) {
+        return false;
+    }
+    db.set_default_person_handle(Some(handle));
+    true
 }
