@@ -1436,6 +1436,8 @@ impl ListView {
                     .id(("list-row", ix))
                     .role(Role::Row)
                     .aria_label(row.cells.join(", "))
+                    // As wide as the table, so that each cell has its column's width and not its text's.
+                    .w_full()
                     .h(px(ROW_HEIGHT))
                     .px_3()
                     .flex()

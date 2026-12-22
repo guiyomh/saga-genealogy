@@ -6,6 +6,12 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+msgid "%(cited)d/%(total)d sourced"
+msgstr "%(cited)d/%(total)d sourcés"
+
+msgid "%d generations"
+msgstr "%d générations"
+
 msgid "+ Add files"
 msgstr "+ Ajouter des fichiers"
 
@@ -14,6 +20,9 @@ msgstr "+ Citation"
 
 msgid "+ Event"
 msgstr "+ Événement"
+
+msgid "+ Name"
+msgstr "+ Nom"
 
 msgid "+ Note"
 msgstr "+ Note"
@@ -62,6 +71,9 @@ msgstr "1 enfant"
 
 msgid "1 event"
 msgstr "1 événement"
+
+msgid "1 generation"
+msgstr "1 génération"
 
 msgid "1 media"
 msgstr "1 média"
@@ -243,9 +255,18 @@ msgstr "Ajouter l'étiquette(%s)"
 msgid "Add?"
 msgstr "Ajouter ?"
 
+msgid "Add…"
+msgstr "Ajouter…"
+
 #. Gramps: gramps/gui/editors/editdate.py
 msgid "After"
 msgstr "Après"
+
+msgid "aged %d years"
+msgstr "à %d ans"
+
+msgid "aged 1 year"
+msgstr "à 1 an"
 
 #. Gramps: gramps/plugins/drawreport/statisticschart.py
 msgid "All"
@@ -283,6 +304,9 @@ msgstr "Ascendants"
 msgid "Ancestors of %s"
 msgstr "Ascendants de %s"
 
+msgid "and"
+msgstr "et"
+
 msgid "and %d more"
 msgstr "et %d de plus"
 
@@ -308,6 +332,9 @@ msgstr "Sauvegarde faite : %s"
 #. Gramps: gramps/gui/editors/editdate.py
 msgid "Before"
 msgstr "Avant"
+
+msgid "birth, occupation, census…"
+msgstr "naissance, métier, recensement…"
 
 msgid "Births"
 msgstr "Naissances"
@@ -411,16 +438,34 @@ msgstr "Impossible d'enregistrer la source"
 msgid "Cannot save source. ID already exists."
 msgstr "Impossible d'enregistrer la source. L'identifiant existe déjà."
 
+msgid "child of"
+msgstr "enfant de"
+
+msgid "Choose a person in the list to see how they are related to %s."
+msgstr "Choisissez une personne dans la liste pour voir sa parenté avec %s."
+
 #. Gramps: gramps/gui/views/listview.py
 msgid "Columns"
 msgstr "Colonnes"
 
+msgid "Common ancestor"
+msgstr "Ancêtre commun"
+
+msgid "Common ancestors"
+msgstr "Ancêtres communs"
+
 msgid "Coordinates"
 msgstr "Coordonnées"
+
+msgid "Copy the ID"
+msgstr "Copier l'ID"
 
 #. Gramps: gramps/gui/filters/sidebar/_eventsidebarfilter.py
 msgid "Custom filter"
 msgstr "Filtre"
+
+msgid "daughter of"
+msgstr "fille de"
 
 msgid "Deaths"
 msgstr "Décès"
@@ -500,6 +545,9 @@ msgstr "La suppression de l'individu l'enlèvera de la base de données."
 msgid "Demonstration tree"
 msgstr "Arbre de démonstration"
 
+msgid "Direct line"
+msgstr "Ligne directe"
+
 msgid "Displayed title"
 msgstr "Titre affiché"
 
@@ -510,6 +558,9 @@ msgstr "Ne pas inclure les individus vivants"
 #. Gramps: gramps/gui/plug/export/_exportoptions.py (_Do not include records marked private)
 msgid "Do not include records marked private"
 msgstr "Ne pas inclure les données privées"
+
+msgid "downloaded copy"
+msgstr "copie téléchargée"
 
 msgid "Drop a file here to import it into a new tree"
 msgstr "Déposez un fichier ici pour l'importer dans un nouvel arbre"
@@ -588,6 +639,9 @@ msgstr "Éditer la source"
 msgid "Edit Source (%s)"
 msgstr "Éditer la source (%s)"
 
+msgid "Edit the name"
+msgstr "Modifier le nom"
+
 #. Gramps: gramps/gui/filters/sidebar/_placesidebarfilter.py
 msgid "Enclosed By"
 msgstr "Partie de"
@@ -607,6 +661,9 @@ msgstr "Objets vides, identifiants Gramps en double et noms de lieux alternatifs
 msgid "Estimated"
 msgstr "Estimé(e)"
 
+msgid "Event"
+msgstr "Évènement"
+
 msgid "Example"
 msgstr "Exemple"
 
@@ -619,6 +676,9 @@ msgstr "Familles sans parents ni enfants"
 #. Gramps: gramps/gui/editors/editfamily.py
 msgid "family"
 msgstr "famille"
+
+msgid "father, mother, siblings"
+msgstr "père, mère, fratrie"
 
 msgid "File not found"
 msgstr "Fichier introuvable"
@@ -643,6 +703,12 @@ msgstr "Réparation de l'arbre familial"
 
 msgid "Filter"
 msgstr "Filtrer"
+
+msgid "Fold the list"
+msgstr "Replier la liste"
+
+msgid "Fold the menu"
+msgstr "Replier le menu"
 
 msgid "For each date, note where it comes from: a source and its confidence."
 msgstr "Pour chaque date, notez d'où elle vient : une source et sa confiance."
@@ -688,6 +754,9 @@ msgstr "Gramps pense que cette base de données est déjà en cours d'édition. 
 msgid "Hierarchy"
 msgstr "Hiérarchie"
 
+msgid "Home person of the tree"
+msgstr "Souche de l'arbre"
+
 #. Gramps: gramps/plugins/view/repoview.py
 msgid "Home URL"
 msgstr "URL de base"
@@ -712,6 +781,9 @@ msgstr "Importer un fichier…"
 
 msgid "List"
 msgstr "Liste"
+
+msgid "marriage, spouse, children"
+msgstr "mariage, conjoint, enfants"
 
 msgid "Marriages"
 msgstr "Mariages"
@@ -1141,6 +1213,9 @@ msgstr "Réorganiser les relations : %s"
 msgid "Repositories are the archives and libraries that keep the sources."
 msgstr "Les dépôts sont les archives et les bibliothèques qui conservent les sources."
 
+msgid "research note"
+msgstr "note de recherche"
+
 #. Gramps: gramps/plugins/view/repoview.py
 msgid "Search URL"
 msgstr "URL de recherche"
@@ -1200,6 +1275,10 @@ msgstr "Seconds indices reconstruits"
 msgid "Select a person to determine the relationship"
 msgstr "Sélectionner un individu pour déterminer la parenté"
 
+#. Gramps: gramps/plugins/view/pedigreeview.py
+msgid "Set _Home Person"
+msgstr "Définir comme s_ouche"
+
 msgid "Set the limits, then Run: the warnings will be listed here."
 msgstr "Réglez les bornes, puis Exécuter : les avertissements seront listés ici."
 
@@ -1212,6 +1291,30 @@ msgstr "Recherche terminée · {n} personnes comparées en {s} s"
 #. Gramps: gramps/gui/glade/baseselector.glade
 msgid "Show all"
 msgstr "Tout afficher"
+
+msgid "Show the ancestors of %s"
+msgstr "Voir les ascendants de %s"
+
+msgid "Show the descendants of %s"
+msgstr "Voir les descendants de %s"
+
+msgid "Show the family of %s"
+msgstr "Voir la famille de %s"
+
+msgid "Show the list"
+msgstr "Déplier la liste"
+
+msgid "Show the menu"
+msgstr "Déplier le menu"
+
+msgid "Show the parents of %s"
+msgstr "Voir les parents de %s"
+
+msgid "son of"
+msgstr "fils de"
+
+msgid "Source:"
+msgstr "Source :"
 
 #. Gramps: gramps/plugins/view/citationlistview.py
 msgid "Source: Abbreviation"
@@ -1397,6 +1500,9 @@ msgstr "Avertissement sur l'historique d'annulation"
 
 msgid "Undoable with ⌘Z"
 msgstr "Annulable avec ⌘Z"
+
+msgid "Union"
+msgstr "Union"
 
 #. Gramps: gramps/gui/editors/editperson.py
 msgid "Unknown gender specified"

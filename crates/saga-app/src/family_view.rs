@@ -95,12 +95,46 @@ fn spouse_card(
         )
 }
 
+/// A Saga addition: a small arrow on the edge of a card, to the parents' family of a grandparent (up) or to a child's own family (down). The card under it opens the person; the arrow opens the family.
+fn family_arrow(
+    id: SharedString,
+    label: String,
+    up: bool,
+    on_click: Navigate,
+) -> gpui::Stateful<gpui::Div> {
+    let selector = id.to_string();
+    div()
+        .id(id)
+        .debug_selector(move || selector.clone())
+        .role(Role::Button)
+        .aria_label(label)
+        .absolute()
+        .size(px(20.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded_full()
+        .bg(rgb(theme::PANEL))
+        .border_1()
+        .border_color(rgb(theme::LINE))
+        .text_size(px(11.))
+        .text_color(rgb(theme::ACCENT))
+        .cursor_pointer()
+        .hover(|d| d.bg(rgb(theme::ACCENT_TINT)))
+        .on_click(move |event, window, cx| {
+            cx.stop_propagation();
+            on_click(event, window, cx);
+        })
+        .child(if up { "▴" } else { "▾" })
+}
+
 /// One side of the couple: the spouse's parents, then the spouse.
 fn side(
     key: &'static str,
     title: &str,
     spouse: Option<&Spouse>,
     nav: &dyn Fn(Handle) -> Navigate,
+    family_nav: &dyn Fn(Handle) -> Navigate,
 ) -> impl IntoElement {
     let mut column = div().flex_1().min_w_0().flex().flex_col().gap_2();
     let Some(spouse) = spouse else {
@@ -122,15 +156,31 @@ fn side(
         .map_or(spouse.card.name.as_str(), |(_, given)| given);
     column = column.child(caption(tr("Parents of %s").replace("%s", given)));
     let mut parents = div().flex().gap_2();
+    let ups = [&spouse.father_up, &spouse.mother_up];
     for (p, parent) in [&spouse.father, &spouse.mother].into_iter().enumerate() {
         parents = parents.child(match parent {
-            Some(parent) => person_card(
-                SharedString::from(format!("{key}-gp{p}")),
-                parent,
-                true,
-                nav,
-            )
-            .into_any_element(),
+            Some(parent) => div()
+                .relative()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .child(person_card(
+                    SharedString::from(format!("{key}-gp{p}")),
+                    parent,
+                    true,
+                    nav,
+                ))
+                .children(ups[p].clone().map(|up| {
+                    family_arrow(
+                        SharedString::from(format!("{key}-gp{p}-up")),
+                        tr("Show the parents of %s").replace("%s", &parent.name),
+                        true,
+                        family_nav(up),
+                    )
+                    .top(px(-10.))
+                    .right(px(14.))
+                }))
+                .into_any_element(),
             None => div()
                 .flex_1()
                 .px_3()
@@ -186,6 +236,7 @@ fn child_card(
     index: usize,
     child: &ChildLine,
     nav: &dyn Fn(Handle) -> Navigate,
+    family_nav: &dyn Fn(Handle) -> Navigate,
 ) -> impl IntoElement {
     let card: &PersonCard = &child.card;
     let given = card
@@ -198,6 +249,7 @@ fn child_card(
         .role(Role::Link)
         .aria_label(format!("{} {}", card.name, card.years))
         .w(px(150.))
+        .relative()
         .flex()
         .flex_col()
         .gap_0p5()
@@ -224,6 +276,16 @@ fn child_card(
                 .child(card.years.clone()),
         )
         .children(relation_chip(child))
+        .children(child.family.clone().map(|family| {
+            family_arrow(
+                SharedString::from(format!("child-{index}-down")),
+                tr("Show the family of %s").replace("%s", &card.name),
+                false,
+                family_nav(family),
+            )
+            .bottom(px(-10.))
+            .left(px(150. / 2. - 10.))
+        }))
 }
 
 fn marriage_band(sheet: &FamilySheet) -> impl IntoElement {
@@ -324,14 +386,20 @@ fn aside(
     sheet: &FamilySheet,
     nav: &dyn Fn(Handle) -> Navigate,
     media_nav: Option<&MediaNav>,
+    wide: bool,
 ) -> impl IntoElement {
     let rule = || div().h(px(1.)).bg(rgb(0xeceeec));
     let mut panel = div()
         .id("family-aside")
         .role(Role::Complementary)
         .aria_label(tr("Family events and sources"))
-        .w(px(340.))
-        .flex_none()
+        .map(|d| {
+            if wide {
+                d.w(px(340.)).flex_none()
+            } else {
+                d.w_full()
+            }
+        })
         .flex()
         .flex_col()
         .gap_4()
@@ -440,13 +508,18 @@ fn aside(
 }
 
 /// The family view; `nav` opens a person's sheet, `family_nav` another family's view.
+/// The content width from which the family view has two columns, the family's events at the right; under it, they go below.
+pub const TWO_COLUMNS: f32 = 1040.;
+
 pub fn render(
     sheet: &FamilySheet,
     nav: &dyn Fn(Handle) -> Navigate,
     family_nav: &dyn Fn(Handle) -> Navigate,
     edit: Option<(Navigate, Navigate, Navigate)>,
     media: Option<&MediaNav>,
+    width: f32,
 ) -> AnyElement {
+    let wide = width >= TWO_COLUMNS;
     let name = |s: &Option<Spouse>| {
         s.as_ref()
             .map(|s| s.card.name.clone())
@@ -519,7 +592,7 @@ pub fn render(
         }));
     let mut children = div().flex().flex_wrap().gap_3();
     for (k, child) in sheet.children.iter().enumerate() {
-        children = children.child(child_card(k, child, nav));
+        children = children.child(child_card(k, child, nav, family_nav));
     }
     let main = div()
         .flex_1()
@@ -535,8 +608,8 @@ pub fn render(
             div()
                 .flex()
                 .gap_6()
-                .child(side("f", "Father", sheet.father.as_ref(), nav))
-                .child(side("m", "Mother", sheet.mother.as_ref(), nav)),
+                .child(side("f", "Father", sheet.father.as_ref(), nav, family_nav))
+                .child(side("m", "Mother", sheet.mother.as_ref(), nav, family_nav)),
         )
         .child(marriage_band(sheet))
         .child(
@@ -584,9 +657,9 @@ pub fn render(
             div()
                 .flex()
                 .gap_5()
-                .items_start()
+                .map(|d| if wide { d.items_start() } else { d.flex_col() })
                 .child(main)
-                .child(aside(sheet, nav, media)),
+                .child(aside(sheet, nav, media, wide)),
         )
         .into_any_element()
 }

@@ -20,6 +20,7 @@ use crate::list_view::{
     self, Column, Detail, DetailLine, DetailSection, ListModel, Row, ThumbJob, change_key,
     change_text, field_text, private_text, tag_map, tag_names,
 };
+use crate::remote_media;
 use crate::thumbnails::{SIZE_NORMAL, Thumbnails};
 
 /// The tabs: the thumbnail grid and the list.
@@ -191,7 +192,25 @@ impl ListModel for MediaList {
                 self.unattached += usize::from(!attached);
                 self.not_found += usize::from(!found);
                 let mut thumb = None;
-                if let Some(full) = &full
+                if remote_media::wants_image(&media.path, &media.mime) {
+                    // A Saga addition: the image of a URL, from its downloaded copy (`crate::remote_media`).
+                    match remote_media::cached(&self.thumbs.thumb_dir, &media.path) {
+                        Some(local) => {
+                            let local = local.to_string_lossy().into_owned();
+                            thumb = self.thumbs.cached(&local, None, SIZE_NORMAL);
+                            if thumb.is_none() {
+                                self.missing
+                                    .push((handle.clone(), local, "image/".to_owned()));
+                            }
+                        }
+                        None if !remote_media::failed(&media.path) => self.missing.push((
+                            handle.clone(),
+                            media.path.clone(),
+                            "image/".to_owned(),
+                        )),
+                        None => {}
+                    }
+                } else if let Some(full) = &full
                     && image
                     && found
                 {
@@ -243,6 +262,14 @@ impl ListModel for MediaList {
             missing
                 .into_iter()
                 .filter_map(|(handle, full, mime)| {
+                    let full = if remote_media::is_remote(&full) {
+                        remote_media::fetch(&thumbs.thumb_dir, &full)
+                            .ok()?
+                            .to_string_lossy()
+                            .into_owned()
+                    } else {
+                        full
+                    };
                     let thumb = thumbs.get_thumbnail_path(&full, Some(&mime), None, SIZE_NORMAL);
                     thumb.file().map(|p| (handle, p.to_path_buf()))
                 })

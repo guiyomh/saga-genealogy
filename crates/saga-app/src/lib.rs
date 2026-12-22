@@ -6,6 +6,7 @@
 
 pub mod about;
 pub mod app;
+pub mod assets;
 pub mod callman;
 pub mod datefield;
 pub mod document;
@@ -31,12 +32,15 @@ pub mod media_editor;
 pub mod media_list;
 pub mod merge;
 pub mod merge_view;
+pub mod name_form;
 pub mod note_editor;
 pub mod note_list;
 pub mod pedigree;
 pub mod person_editor;
 pub mod place_list;
 pub mod record_editor;
+pub mod relcalc;
+pub mod remote_media;
 pub mod reorder;
 pub mod reorder_editor;
 pub mod search;

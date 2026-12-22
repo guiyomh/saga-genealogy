@@ -36,6 +36,7 @@ actions!(
         EditPerson,
         AddEvent,
         DeletePerson,
+        SetHomePerson,
         Search,
         About,
         GoBack,
@@ -84,12 +85,14 @@ impl Global for SagaApp {}
 
 /// Run the application, opening `tree` if given.
 pub fn run(tree: Option<PathBuf>) {
-    gpui_platform::application().run(move |cx: &mut App| {
-        // The language comes from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
-        crate::i18n::init();
-        init(cx);
-        start(tree, cx);
-    });
+    gpui_platform::application()
+        .with_assets(crate::assets::Assets)
+        .run(move |cx: &mut App| {
+            // The language comes from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
+            crate::i18n::init();
+            init(cx);
+            start(tree, cx);
+        });
 }
 
 /// What every window needs: components, fonts, theme, actions, shortcuts, menus. The translations are chosen before ([`crate::i18n::init`]).
@@ -148,6 +151,13 @@ pub fn init(cx: &mut App) {
     });
     cx.on_action(|_: &GoBack, cx| with_workspace(cx, |ws, _, cx| ws.go_back(cx)));
     cx.on_action(|_: &GoForward, cx| with_workspace(cx, |ws, _, cx| ws.go_forward(cx)));
+    cx.on_action(|_: &SetHomePerson, cx| {
+        with_workspace(cx, |ws, _, cx| {
+            if let Some(handle) = ws.selected().map(str::to_owned) {
+                ws.set_home_person(&handle, cx)
+            }
+        })
+    });
     cx.on_action(|_: &GoHome, cx| with_workspace(cx, |ws, _, cx| ws.go_home(cx)));
     cx.on_action(|_: &ClearRecent, cx| {
         session::clear_recent_trees();
@@ -260,6 +270,8 @@ pub fn set_menus(cx: &mut App) {
             MenuItem::separator(),
             MenuItem::action(tr("Delete Person…"), DeletePerson).disabled(!can_delete),
             MenuItem::separator(),
+            MenuItem::action(menu_label("Set _Home Person"), SetHomePerson).disabled(!can_delete),
+            MenuItem::separator(),
             MenuItem::action(tr("Search…"), Search).disabled(!can_search),
         ]),
         Menu::new(tr("View")),
@@ -357,6 +369,10 @@ fn start(argument: Option<PathBuf>, cx: &mut App) {
     .detach();
 }
 
+/// The main window's minimum size.
+pub const MIN_WIDTH: f32 = 960.;
+pub const MIN_HEIGHT: f32 = 600.;
+
 /// Open the main window, with the tree read at start, if any. The task gives the window once it is open.
 pub fn open_main_window(
     start: Option<(PathBuf, Result<PreparedTree, OpenError>)>,
@@ -366,6 +382,8 @@ pub fn open_main_window(
     let window = cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
+            // Under this size the views no longer fit (a Saga addition): the rail, the people list and a sheet of one column.
+            window_min_size: Some(size(px(MIN_WIDTH), px(MIN_HEIGHT))),
             titlebar: Some(gpui::TitlebarOptions {
                 title: Some(SharedString::from("Saga")),
                 ..Default::default()

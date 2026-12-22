@@ -95,6 +95,15 @@ pub fn init_language(code: &str) {
     let _ = SAGA.set(saga_catalogue(code));
     // The date parser and displayer of the editors speak the user's language, as Gramps' `datehandler` picks them from the locale.
     saga_date::datehandler::set_lang(code);
+    // So do the relationships, as `get_relationship_calculator(glocale)` picks the calculator of the language: the process locale `GRAMPS_LOCALE` comes from the environment only, without the macOS language, so the calculator is chosen here from the language Saga speaks.
+    let vars = BTreeMap::from([
+        ("LANG".to_owned(), code.to_owned()),
+        ("LANGUAGE".to_owned(), code.to_owned()),
+    ]);
+    saga_calc::relationship::get_relationship_calculator(
+        true,
+        Some(&GrampsLocale::from_vars(&vars)),
+    );
 }
 
 /// The Gramps catalogue of a locale code: the one of the language and region (`pt_BR`), else of the language (`fr` for `fr_FR`), as `GrampsLocale.check_available_translations` (gramps/gen/utils/grampslocale.py) chooses it.
