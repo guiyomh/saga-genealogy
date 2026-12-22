@@ -1,6 +1,6 @@
 //! The embedded fonts, shaping and measurement.
 //!
-//! Charts use two families, both under the SIL Open Font License 1.1 (`fonts/*-OFL.txt`): Poppins for names and titles, Inter for dates, places and other details. Inter draws the characters Poppins lacks (Cyrillic, Greek), and Noto Sans Hebrew and Noto Sans Arabic, under the same licence, the characters both lack; Chinese, Japanese and Korean have no fallback yet (`port/notes.md`, M8). Text is shaped once with `rustybuzz`; the same glyphs and advances serve the layout (what is measured) and the writers (what is printed), so a box is never too narrow for its text.
+//! Charts use two families, both under the SIL Open Font License 1.1 (`fonts/*-OFL.txt`): Poppins for names and titles, Inter for dates, places and other details. Inter draws the characters Poppins lacks (Cyrillic, Greek), Noto Sans Hebrew and Noto Sans Arabic, under the same licence, the characters both lack, and Noto Sans Symbols and Symbols 2 the genealogical symbols Gramps writes (all but `⊛`); Chinese, Japanese and Korean have no fallback yet (`port/notes.md`, M8). Text is shaped once with `rustybuzz`; the same glyphs and advances serve the layout (what is measured) and the writers (what is printed), so a box is never too narrow for its text.
 //!
 //! Lengths are in millimetres, font sizes in points.
 
@@ -18,6 +18,8 @@ pub(crate) static POPPINS_MEDIUM: &[u8] = include_bytes!("../fonts/Poppins-Mediu
 pub(crate) static POPPINS_SEMIBOLD: &[u8] = include_bytes!("../fonts/Poppins-SemiBold.ttf");
 pub(crate) static NOTO_HEBREW: &[u8] = include_bytes!("../fonts/NotoSansHebrew.ttf");
 pub(crate) static NOTO_ARABIC: &[u8] = include_bytes!("../fonts/NotoSansArabic.ttf");
+pub(crate) static NOTO_SYMBOLS: &[u8] = include_bytes!("../fonts/NotoSansSymbols.ttf");
+pub(crate) static NOTO_SYMBOLS_2: &[u8] = include_bytes!("../fonts/NotoSansSymbols2.ttf");
 
 /// A font of the charts: a family at one weight.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -34,27 +36,40 @@ pub enum FontId {
     NotoSansHebrew,
     /// Noto Sans Arabic: the fallback for Arabic.
     NotoSansArabic,
+    /// Noto Sans Symbols: the genealogical symbols Gramps writes (`⚭`, `✝`, `♂`…).
+    NotoSansSymbols,
+    /// Noto Sans Symbols 2: the symbols Noto Sans Symbols lacks (`☠`, `⚬`…).
+    NotoSansSymbols2,
 }
 
 impl FontId {
-    pub const ALL: [FontId; 6] = [
+    pub const ALL: [FontId; 8] = [
         FontId::InterRegular,
         FontId::InterSemiBold,
         FontId::PoppinsMedium,
         FontId::PoppinsSemiBold,
         FontId::NotoSansHebrew,
         FontId::NotoSansArabic,
+        FontId::NotoSansSymbols,
+        FontId::NotoSansSymbols2,
     ];
 
-    /// The fonts tried, in order, for a character this font lacks: Inter for Poppins (which has no Cyrillic or Greek), at the nearest weight, then Noto Sans Hebrew and Arabic.
+    /// The fonts tried, in order, for a character this font lacks: Inter for Poppins (which has no Cyrillic or Greek), at the nearest weight, then Noto Sans Hebrew and Arabic, then Noto Sans Symbols and Symbols 2.
     pub fn fallbacks(self) -> &'static [FontId] {
         match self {
             FontId::PoppinsMedium | FontId::PoppinsSemiBold => &[
                 FontId::InterSemiBold,
                 FontId::NotoSansHebrew,
                 FontId::NotoSansArabic,
+                FontId::NotoSansSymbols,
+                FontId::NotoSansSymbols2,
             ],
-            _ => &[FontId::NotoSansHebrew, FontId::NotoSansArabic],
+            _ => &[
+                FontId::NotoSansHebrew,
+                FontId::NotoSansArabic,
+                FontId::NotoSansSymbols,
+                FontId::NotoSansSymbols2,
+            ],
         }
     }
 
@@ -65,13 +80,19 @@ impl FontId {
             FontId::PoppinsMedium | FontId::PoppinsSemiBold => "Poppins",
             FontId::NotoSansHebrew => "Noto Sans Hebrew",
             FontId::NotoSansArabic => "Noto Sans Arabic",
+            FontId::NotoSansSymbols => "Noto Sans Symbols",
+            FontId::NotoSansSymbols2 => "Noto Sans Symbols 2",
         }
     }
 
     /// The CSS weight, for SVG text.
     pub fn weight(self) -> u16 {
         match self {
-            FontId::InterRegular | FontId::NotoSansHebrew | FontId::NotoSansArabic => 400,
+            FontId::InterRegular
+            | FontId::NotoSansHebrew
+            | FontId::NotoSansArabic
+            | FontId::NotoSansSymbols
+            | FontId::NotoSansSymbols2 => 400,
             FontId::PoppinsMedium => 500,
             FontId::InterSemiBold | FontId::PoppinsSemiBold => 600,
         }
@@ -85,18 +106,22 @@ impl FontId {
             FontId::PoppinsSemiBold => POPPINS_SEMIBOLD,
             FontId::NotoSansHebrew => NOTO_HEBREW,
             FontId::NotoSansArabic => NOTO_ARABIC,
+            FontId::NotoSansSymbols => NOTO_SYMBOLS,
+            FontId::NotoSansSymbols2 => NOTO_SYMBOLS_2,
         }
     }
 
-    /// The variation coordinates of a variable font (Inter's weight axis).
+    /// The variation coordinates of a variable font (the weight axis of Inter and Noto Sans Symbols).
     pub(crate) fn variations(self) -> &'static [(&'static [u8; 4], f32)] {
         match self {
             FontId::InterRegular => &[(b"wght", 400.0)],
             FontId::InterSemiBold => &[(b"wght", 600.0)],
+            FontId::NotoSansSymbols => &[(b"wght", 400.0)],
             FontId::PoppinsMedium
             | FontId::PoppinsSemiBold
             | FontId::NotoSansHebrew
-            | FontId::NotoSansArabic => &[],
+            | FontId::NotoSansArabic
+            | FontId::NotoSansSymbols2 => &[],
         }
     }
 
@@ -105,8 +130,8 @@ impl FontId {
     }
 }
 
-fn faces() -> &'static [Face<'static>; 6] {
-    static FACES: OnceLock<[Face<'static>; 6]> = OnceLock::new();
+fn faces() -> &'static [Face<'static>; 8] {
+    static FACES: OnceLock<[Face<'static>; 8]> = OnceLock::new();
     FACES.get_or_init(|| {
         FontId::ALL.map(|id| {
             let mut face = Face::from_slice(id.data(), 0).expect("an embedded font parses");
@@ -475,6 +500,36 @@ mod tests {
                 .iter()
                 .all(|g| g.font == FontId::PoppinsMedium)
         );
+    }
+
+    /// Every symbol of gramps/gen/utils/symbols.py but `⊛` (U+229B), which no embedded font has.
+    #[test]
+    fn genealogical_symbols_have_glyphs() {
+        let symbols = "‡☠☥☦☧☨☩☪♀♂♰♱⚔⚢⚣⚤⚥⚦⚪⚬⚭⚮⚯⚰⚱⚲✚✝✞✠✡";
+        for font in [FontId::PoppinsMedium, FontId::InterRegular] {
+            for c in symbols.chars() {
+                let shaped = shape(&c.to_string(), font, 10.0);
+                assert!(shaped.glyphs.iter().all(|g| g.id != 0), "{c} in {font:?}");
+            }
+        }
+        let anniversary = shape(
+            "Welch, Annabelle ⚭ Brock, Stephen (☠)",
+            FontId::InterRegular,
+            7.0,
+        );
+        assert!(
+            anniversary
+                .glyphs
+                .iter()
+                .any(|g| g.font == FontId::NotoSansSymbols)
+        );
+        assert!(
+            anniversary
+                .glyphs
+                .iter()
+                .any(|g| g.font == FontId::NotoSansSymbols2)
+        );
+        assert!(anniversary.glyphs.iter().all(|g| g.id != 0));
     }
 
     #[test]
