@@ -4,7 +4,9 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::thread::JoinHandle;
 
-use saga_calc::tool::recordimage::{ImageError, ImageRequest, RecordImage};
+use saga_calc::tool::recordimage::{
+    ImageAddress, ImageError, ImageRequest, ManifestRequest, RecordImage,
+};
 use saga_net::{recordimage, remote_media};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -54,11 +56,11 @@ fn lines(head: &str) -> Vec<&str> {
 }
 
 fn request(root: &str) -> ImageRequest {
-    ImageRequest {
+    ImageRequest::Manifest(ManifestRequest {
         manifest: format!("{root}/ark:/1/a/manifest"),
         canvas: None,
         view: Some(1),
-    }
+    })
 }
 
 const MANIFEST: &str = r#"{"sequences": [{"canvases": [{"@id": "$ROOT/canvas/1", "images": [{"resource": {"@id": "$ROOT/images/register_1.jpg"}}]}]}]}"#;
@@ -92,6 +94,38 @@ fn a_record_image_takes_two_requests() {
             ]
         );
     }
+}
+
+/// One request when the link gives the image's address, without cookie or referrer; an answer that is not an image is not kept.
+#[test]
+fn a_direct_record_image_takes_one_request() {
+    let jpeg = b"\xFF\xD8\xFFsynthetic".to_vec();
+    let direct = |root: &str| {
+        ImageRequest::Direct(ImageAddress {
+            url: format!("{root}/images/a.jpg"),
+            file_name: "a.jpg".to_owned(),
+        })
+    };
+    let (root, server) = serve("200 OK", vec![jpeg.clone()]);
+    assert_eq!(
+        recordimage::fetch(&direct(&root)),
+        Ok(RecordImage {
+            bytes: jpeg,
+            file_name: "a.jpg".to_owned(),
+        })
+    );
+    assert_eq!(
+        lines(&server.join().unwrap()[0]),
+        [
+            "get /images/a.jpg http/1.1",
+            "accept-encoding: gzip",
+            "accept: */*",
+            &format!("user-agent: saga/{VERSION} (genealogy software)"),
+        ]
+    );
+    let (root, server) = serve("200 OK", vec![b"<html></html>".to_vec()]);
+    assert_eq!(recordimage::fetch(&direct(&root)), Err(ImageError::NoImage));
+    server.join().unwrap();
 }
 
 #[test]

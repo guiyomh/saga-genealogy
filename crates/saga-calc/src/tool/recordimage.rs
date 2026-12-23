@@ -2,15 +2,32 @@
 //!
 //! A citation whose link is an ARK permalink of an archive that publishes its registers as IIIF manifests (the IIIF Presentation API, versions 2 and 3) can fetch the image of its record: the manifest of the register is `<permalink up to ark:/NAAN/id>/manifest`; its canvas is the one the link names (the `id` parameter of the Ligeo viewers' links), else the canvas of the link's view; its image is the full image of the canvas' IIIF Image API service (`full/full/0/default.jpg`, `full/max/0/default.jpg` in version 3), else the canvas' image itself. One record per request: no register is ever fetched whole.
 //!
-//! [`image_request`] reads a link without the network; [`read_manifest`] and [`canvas_image`] read a manifest; `saga_net::recordimage::fetch` makes both requests.
+//! An archive without manifests, whose permalinks name the image itself, has a line in [`DIRECT_IMAGES`]: the address of the image comes from the link alone.
+//!
+//! [`image_request`] reads a link without the network; [`read_manifest`] and [`canvas_image`] read a manifest; `saga_net::recordimage::fetch` makes the requests.
 
 use serde_json::Value;
 
 use super::normalizesources::{RegisterKind, parse_link};
 
-/// What fetching a record's image asks: the register's manifest, and which canvas.
+/// The archives whose permalinks (`ark:/NAAN/id/uuid`) name the image itself: the key of the site ([`super::normalizesources::SITES`]), and the address of its images, `{uuid}` being the identifier the link names.
+const DIRECT_IMAGES: &[(&str, &str)] = &[(
+    "ad59",
+    "https://archivesdepartementales.lenord.fr/images/{uuid}.jpg",
+)];
+
+/// What fetching a record's image asks.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ImageRequest {
+pub enum ImageRequest {
+    /// The register's manifest, then the image it names.
+    Manifest(ManifestRequest),
+    /// The image, whose address the link gives.
+    Direct(ImageAddress),
+}
+
+/// The register's manifest, and which canvas.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ManifestRequest {
     pub manifest: String,
     /// The canvas the link names.
     pub canvas: Option<String>,
@@ -18,9 +35,9 @@ pub struct ImageRequest {
     pub view: Option<u64>,
 }
 
-/// An image found in a manifest: where to fetch it, and the file name to keep.
+/// Where to fetch an image, and the file name to keep.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CanvasImage {
+pub struct ImageAddress {
     pub url: String,
     pub file_name: String,
 }
@@ -43,7 +60,7 @@ pub enum ImageError {
     Network(String),
 }
 
-/// The manifest and canvas of an ARK permalink, or `None` for another link.
+/// What to fetch for an ARK permalink: its image for an archive of [`DIRECT_IMAGES`], else its manifest and canvas. `None` for another link, and for a permalink of such an archive that names no image.
 pub fn image_request(url: &str) -> Option<ImageRequest> {
     let link = parse_link(url)?;
     if link.kind != RegisterKind::Ark {
@@ -56,6 +73,14 @@ pub fn image_request(url: &str) -> Option<ImageRequest> {
     if base.get(at + "ark:/".len()..end) != Some(id) {
         return None;
     }
+    if let Some((_, address)) = DIRECT_IMAGES.iter().find(|(key, _)| *key == link.site.key) {
+        let uuid = base[end..].split('/').nth(1).filter(|s| is_uuid(s))?;
+        let url = address.replace("{uuid}", uuid);
+        return Some(ImageRequest::Direct(ImageAddress {
+            file_name: file_name(&url),
+            url,
+        }));
+    }
     let canvas = url
         .split_once('?')
         .map(|(_, query)| query.split('#').next().unwrap_or(query))
@@ -67,11 +92,17 @@ pub fn image_request(url: &str) -> Option<ImageRequest> {
                 .map(|(_, v)| percent_decode(v))
         })
         .filter(|c| c.contains("/canvas/"));
-    Some(ImageRequest {
+    Some(ImageRequest::Manifest(ManifestRequest {
         manifest: format!("{}/manifest", &base[..end]),
         canvas,
         view: link.view,
-    })
+    }))
+}
+
+/// Whether the text is a UUID: 8, 4, 4, 4 and 12 hexadecimal digits.
+fn is_uuid(text: &str) -> bool {
+    text.split('-').map(str::len).eq([8, 4, 4, 4, 12])
+        && text.bytes().all(|b| b == b'-' || b.is_ascii_hexdigit())
 }
 
 /// `%xx` decoded.
@@ -146,7 +177,7 @@ pub fn canvas_image(
     manifest: &Value,
     canvas: Option<&str>,
     view: Option<u64>,
-) -> Option<CanvasImage> {
+) -> Option<ImageAddress> {
     let all = canvases(manifest);
     let by_id = canvas.and_then(|c| all.iter().find(|v| id_of(v) == Some(c)));
     let by_view = || {
@@ -179,7 +210,7 @@ pub fn canvas_image(
         if !name.contains('.') {
             name.push_str(".jpg");
         }
-        return Some(CanvasImage {
+        return Some(ImageAddress {
             url: format!("{base}/full/{size}/0/default.jpg"),
             file_name: name,
         });
@@ -189,7 +220,7 @@ pub fn canvas_image(
     if name.is_empty() {
         name = "image.jpg".to_owned();
     }
-    Some(CanvasImage {
+    Some(ImageAddress {
         url: url.to_owned(),
         file_name: name,
     })
@@ -205,7 +236,10 @@ pub fn is_image(bytes: &[u8]) -> bool {
 }
 
 /// The image to fetch for a request, from the bytes of its register's manifest.
-pub fn read_manifest(manifest: &[u8], request: &ImageRequest) -> Result<CanvasImage, ImageError> {
+pub fn read_manifest(
+    manifest: &[u8],
+    request: &ManifestRequest,
+) -> Result<ImageAddress, ImageError> {
     let manifest: Value = serde_json::from_slice(manifest).map_err(|_| ImageError::NotIiif)?;
     if canvases(&manifest).is_empty() {
         return Err(ImageError::NotIiif);
