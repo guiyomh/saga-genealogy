@@ -200,7 +200,7 @@ impl Pedigree {
         let alive = probably_alive(person, db, None, 0, None, None, None)
             .map(|a| a.alive)
             .unwrap_or(false);
-        let (fill, border) = crate::theme::tree_box(alive, person.get_gender());
+        let (fill, border) = crate::graph_colors::tree_box(alive, person.get_gender());
         let (_, sourcing) = sheet::list_extras(db, person.handle.as_deref().unwrap_or_default());
         let parent_family = person
             .get_parent_family_handle_list()

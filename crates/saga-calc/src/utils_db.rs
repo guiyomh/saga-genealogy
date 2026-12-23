@@ -4,7 +4,7 @@
 
 use std::collections::BTreeSet;
 
-use saga_date::date::Date;
+use saga_date::date::{Date, Span};
 use saga_date::gcalendar::Ymd;
 use saga_db::DbError;
 use saga_model::baseobj::Handle;
@@ -340,6 +340,15 @@ fn usable(event: &Event) -> Option<Date> {
 
 /// `get_age`: the age at death, as (years, months, days), when birth and death have usable dates.
 pub fn get_age(db: &dyn ReadDb, person: &Person, fallback: bool) -> Result<Option<Ymd>, DbError> {
+    Ok(get_age_span(db, person, fallback)?.map(|age| age.tuple()))
+}
+
+/// The span `get_age` measures, for the views that write the age at the precision of the preferences (`Span.format`).
+pub fn get_age_span(
+    db: &dyn ReadDb,
+    person: &Person,
+    fallback: bool,
+) -> Result<Option<Span>, DbError> {
     let (birth, death) = if fallback {
         (
             get_birth_or_fallback(db, person, None)?.map(|f| f.event),
@@ -363,7 +372,7 @@ pub fn get_age(db: &dyn ReadDb, person: &Person, fallback: bool) -> Result<Optio
         return Ok(None);
     };
     let age = death_date.span(&birth_date);
-    Ok(age.is_valid().then(|| age.tuple()))
+    Ok(age.is_valid().then_some(age))
 }
 
 /// `get_age` of a person given by handle.

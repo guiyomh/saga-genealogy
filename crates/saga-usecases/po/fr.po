@@ -287,12 +287,6 @@ msgstr "Ajouter…"
 msgid "After"
 msgstr "Après"
 
-msgid "aged %d years"
-msgstr "à %d ans"
-
-msgid "aged 1 year"
-msgstr "à 1 an"
-
 #. Gramps: gramps/plugins/drawreport/statisticschart.py
 msgid "All"
 msgstr "Tous"
@@ -1779,10 +1773,6 @@ msgstr "Rôle"
 msgid "Saga does not read these settings yet: they will come with the screens that use them."
 msgstr "Saga ne lit pas encore ces réglages : ils viendront avec les écrans qui s'en servent."
 
-#. Saga: the Preferences, Colors
-msgid "Saga's tree keeps its own colours for people; the family colours colour the family view."
-msgstr "L'arbre de Saga garde ses propres couleurs pour les individus ; les couleurs des familles colorent la vue famille."
-
 #. Saga's own text (D9)
 msgid "Search a language"
 msgstr "Chercher une langue"
@@ -2316,9 +2306,6 @@ msgstr "%d résultats"
 
 msgid "%s has another union:"
 msgstr "%s a une autre union :"
-
-msgid "(no surname)"
-msgstr "(sans nom)"
 
 msgid "+ Frame %s"
 msgstr "+ Encadrer %s"
@@ -3697,3 +3684,167 @@ msgstr "Rien à modifier."
 #. Saga: the commands of the command line
 msgid "Nothing was saved (--dry-run)."
 msgstr "Rien n'a été enregistré (--dry-run)."
+
+#. Gramps: gramps/gui
+msgid "Years"
+msgstr "Années"
+
+#. Gramps: gramps/gui
+msgid "Years, Months"
+msgstr "Années, Mois"
+
+#. Gramps: gramps/gui
+msgid "Years, Months, Days"
+msgstr "Années, Mois, Jours"
+
+#. Gramps: gramps/gui
+msgid "On the previous day"
+msgstr "La veille"
+
+#. Gramps: gramps/gui
+msgid "On the next day"
+msgstr "Le jour suivant"
+
+#. Gramps: gramps/gui
+msgid "Only on leap years"
+msgstr "Seulement les années bissextiles"
+
+#. Gramps: gramps/gui
+msgid "Active person's name and ID"
+msgstr "Nom et identifiant de l'individu actif"
+
+#. Gramps: gramps/gui
+msgid "Relationship to home person"
+msgstr "Relation avec la souche"
+
+#. Gramps: gramps/gui
+msgid "Never"
+msgstr "Jamais"
+
+#. Gramps: gramps/gui
+msgid "Every 15 minutes"
+msgstr "Toutes les 15 minutes"
+
+#. Gramps: gramps/gui
+msgid "Every 30 minutes"
+msgstr "Toutes les 30 minutes"
+
+#. Gramps: gramps/gui
+msgid "Every hour"
+msgstr "Chaque heure"
+
+#. Gramps: gramps/gui
+msgid "Every 12 hours"
+msgstr "Toutes les 12 heures"
+
+#. Gramps: gramps/gui
+msgid "Every day"
+msgstr "Chaque jour"
+
+#. Gramps: gramps/gui
+msgid "Coordinates format"
+msgstr "Format des coordonnées"
+
+#. Gramps: gramps/gui
+msgid "Calendar on reports"
+msgstr "Calendrier des rapports"
+
+#. Gramps: gramps/gui
+msgid "Calendar on input"
+msgstr "Calendrier lors de la saisie"
+
+#. Gramps: gramps/gui
+msgid "Show leap day anniversaries"
+msgstr "Afficher les anniversaires des jours bissextiles"
+
+#. Gramps: gramps/gui
+msgid "For non leap years, anniversaries are displayed on either February 28, March 1 or not at all in Gregorian calendars"
+msgstr "Pour les années non bissextiles, les anniversaires sont affichés soit le 28 février, soit le 1er mars, soit pas du tout avec les calendriers grégoriens"
+
+#. Gramps: gramps/gui
+msgid "Status bar"
+msgstr "Barre d'état"
+
+#. Gramps: gramps/gui
+msgid "Backup path"
+msgstr "Chemin de sauvegarde"
+
+#. Gramps: gramps/gui
+msgid "Backup on exit"
+msgstr "Sauvegarder à la fermeture"
+
+#. Gramps: gramps/gui
+msgid "Autobackup"
+msgstr "Sauvegarde automatique"
+
+#. Gramps: gramps/gui
+msgid "Any changes are saved immediately"
+msgstr "Toutes les modifications sont enregistrées immédiatement"
+
+#. Gramps: gramps/gui
+msgid "Adding parents to a person"
+msgstr "Ajout des parents à l'individu"
+
+#. Gramps: gramps/gui
+msgid "Do not show this dialog again"
+msgstr "Ne plus afficher ce dialogue"
+
+#. Gramps: gramps/gui
+msgid "Error saving backup data"
+msgstr "Erreur d'enregistrement des données de sauvegarde"
+
+#. Gramps: gramps/gui
+msgid "Save Changes?"
+msgstr "Enregistrer les modifications ?"
+
+#. Gramps: gramps/gui
+msgid "_Save"
+msgstr "_Enregistrer"
+
+#. Gramps: gramps/gui
+msgid "_Cancel"
+msgstr "_Annuler"
+
+#. Gramps: gramps/gui
+msgid "Close _without saving"
+msgstr "Fermer _sans enregistrer"
+
+#. Gramps: gramps/gui
+msgid "If you close without saving, the changes you have made will be lost"
+msgstr "Si vous fermez sans enregistrer, vous perdrez vos modifications"
+
+#. Saga
+msgid "Age display precision"
+msgstr "Précision de l'affichage de l'âge"
+
+#. Saga
+msgid "Backup Management"
+msgstr "Gestion des sauvegardes"
+
+#. Saga
+msgid "Next to the tree"
+msgstr "À côté de l'arbre"
+
+#. Saga
+msgid "For the new dates; a date already entered keeps its calendar."
+msgstr "Pour les nouvelles dates ; une date déjà saisie garde son calendrier."
+
+#. Saga
+msgid "Only when the tree changed since its last automatic backup."
+msgstr "Seulement quand l'arbre a changé depuis sa dernière sauvegarde automatique."
+
+#. Saga
+msgid "aged %s"
+msgstr "à %s"
+
+#. Saga
+msgid "Backup saved: %s"
+msgstr "Sauvegarde enregistrée : %s"
+
+#. Saga
+msgid "It is possible to accidentally create multiple families with the same parents. To help avoid this problem, choose the parents before you fill in the other fields."
+msgstr "Il est possible de créer par erreur plusieurs familles avec les mêmes parents. Pour l'éviter, choisissez les parents avant de remplir les autres champs."
+
+#. Saga
+msgid "Saga's tree has its own colours for people: a colour you change here takes their place; the family colours colour the family view."
+msgstr "L'arbre de Saga a ses propres couleurs pour les individus : une couleur que vous changez ici les remplace ; les couleurs des familles colorent la vue famille."

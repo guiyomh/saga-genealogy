@@ -108,6 +108,8 @@ fn set_language(code: &str, numeric: &str) {
     if let Some(catalogue) = gramps_catalogue(code) {
         saga_i18n::set_glocale(catalogue);
     }
+    // The preferences were read to know the language: their default texts follow it.
+    saga_calc::config::translate_defaults();
     if let Err(error) = saga_usecases::i18n::set_saga_catalogue(code) {
         log::error!("Saga's catalogue for {code} does not parse: {error}");
     }

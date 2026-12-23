@@ -8,7 +8,7 @@
 //!
 //! Progress goes to the user's `callback` through an `UpdateCallback` (`saga_db::updatecallback`), at the start of each person, family, event, place, note, citation and source, and at the end of the database, as Gramps calls `update`; the count is the position in the file in bytes, of its size, where Gramps counts lines (`port/notes.md`, M7). A user who cancels stops the import there, and the transaction rolls back as for a failed import ([`ImportError::Cancelled`]).
 //!
-//! Deviations (`port/notes.md`, M3): Gramps' log warnings are not written; user warnings and errors are returned in [`ImportInfo::messages`]; the default import tag (`preferences.tag-on-import`, off by default) and the database feature `skip-import-additions` are not ported; a note without a `type` attribute is "Unknown" (Gramps stores the integer -1 as a custom string); an old-style reference (`ref`, XML before 1.0) to an object already imported by ID returns its handle (Gramps raises a `TypeError`).
+//! Deviations (`port/notes.md`, M3): Gramps' log warnings are not written; user warnings and errors are returned in [`ImportInfo::messages`]; the database feature `skip-import-additions`, which only Gramps' own tools set, is not ported; a note without a `type` attribute is "Unknown" (Gramps stores the integer -1 as a custom string); an old-style reference (`ref`, XML before 1.0) to an object already imported by ID returns its handle (Gramps raises a `TypeError`).
 
 // The handlers set fields one by one, in the order of Gramps' setter calls, some of which can fail between two assignments.
 #![allow(clippy::field_reassign_with_default)]
@@ -20,6 +20,7 @@ use indexmap::IndexMap;
 use quick_xml::Reader;
 use quick_xml::events::Event as XmlEvent;
 use regex::Regex;
+use saga_calc::config::import_tag_name;
 use saga_date::date::{Calendar, Date, DateVal, Modifier, NewYear, Quality, SetArgs};
 use saga_db::dbconst::ObjKey;
 use saga_db::file::{FileEnv, create_checksum, expand_media_path, isabs, join, media_path};
@@ -570,6 +571,8 @@ struct GrampsParser<'a> {
     home: Option<String>,
     owner: Researcher,
     tag: Option<Tag>,
+    /// `self.default_tag`: the tag the preferences put on every object imported.
+    default_tag: Option<Tag>,
     witness_comment: String,
     import_handles: IndexMap<String, IndexMap<&'static str, HandleEntry>>,
     /// Elements whose start handler raised a `KeyError`: `func_map[tag] = (None, None)`.
@@ -707,8 +710,20 @@ impl<'a> GrampsParser<'a> {
             .iter()
             .filter_map(|f| f.get(0).and_then(serde_json::Value::as_i64))
             .collect();
+        let default_tag = import_tag_name().map(|name| {
+            // A tag Gramps cannot read is made again, as one it does not find.
+            database
+                .get_tag_from_name(&name)
+                .ok()
+                .flatten()
+                .unwrap_or_else(|| Tag {
+                    name,
+                    ..Tag::default()
+                })
+        });
         let trans = database.transaction_begin(&tr("Gramps XML import"), true);
         Self {
+            default_tag,
             db: database,
             progress: UpdateCallback::default(),
             options,
@@ -1023,6 +1038,11 @@ impl<'a> GrampsParser<'a> {
     /// `parse`: read the whole file in one batch transaction, then the database-wide settings and the repairs.
     fn parse(mut self, data: &[u8]) -> Result<ImportInfo, ImportError> {
         self.progress.set_total(data.len() as f64);
+        if let Some(tag) = self.default_tag.as_mut()
+            && tag.handle.is_none()
+        {
+            self.db.add_tag(tag, &mut self.trans);
+        }
         self.run_parser(data)?;
         // `stop_database`.
         self.update(data.len())?;
@@ -1643,6 +1663,13 @@ impl<'a> GrampsParser<'a> {
 
     // ---- tags -----------------------------------------------------------
 
+    /// `if self.default_tag: obj.add_tag(self.default_tag.handle)`.
+    fn add_default_tag<T: TagBase>(&self, obj: &mut T) {
+        if let Some(handle) = self.default_tag.as_ref().and_then(|t| t.handle.clone()) {
+            obj.add_tag(handle);
+        }
+    }
+
     /// `convert_marker`: the old markers (`complete="1"`, `marker="word"`) become tags.
     fn convert_marker(&mut self, attrs: &Attrs) -> Res<Option<String>> {
         let tag_name = if attr_bool(attrs.get("complete")) {
@@ -1744,6 +1771,7 @@ impl<'a> GrampsParser<'a> {
         if let Some(tag) = self.convert_marker(attrs)? {
             person.add_tag(tag);
         }
+        self.add_default_tag(&mut person);
         self.person = Some(person);
         Ok(())
     }
@@ -2135,6 +2163,7 @@ impl<'a> GrampsParser<'a> {
         if let Some(tag) = self.convert_marker(attrs)? {
             family.add_tag(tag);
         }
+        self.add_default_tag(&mut family);
         self.family = Some(family);
         Ok(())
     }
@@ -2225,6 +2254,7 @@ impl<'a> GrampsParser<'a> {
             self.db
                 .commit_event(&mut event, &mut self.trans, Some(self.change));
             self.info.add_new(ObjKey::Event);
+            self.add_default_tag(&mut event);
             self.event = Some(event);
         } else {
             let mut event = Event::default();
@@ -2232,6 +2262,7 @@ impl<'a> GrampsParser<'a> {
             event.private = attr_bool(attrs.get("priv"));
             event.change = change_of(attrs, self.change)?;
             self.info.add_new(ObjKey::Event);
+            self.add_default_tag(&mut event);
             self.event = Some(event);
         }
         Ok(())
@@ -2515,6 +2546,7 @@ impl<'a> GrampsParser<'a> {
         self.place_names = 0;
         place.title = attrs.get("title").unwrap_or("").to_owned();
         self.locations = 0;
+        self.add_default_tag(&mut place);
         self.placeobj = Some(place);
         Ok(())
     }
@@ -2774,6 +2806,7 @@ impl<'a> GrampsParser<'a> {
         if !src.is_empty() {
             media.set_path(src);
         }
+        self.add_default_tag(&mut media);
         self.object = Some(media);
         Ok(())
     }
@@ -2906,6 +2939,7 @@ impl<'a> GrampsParser<'a> {
         repo.private = attr_bool(attrs.get("priv"));
         repo.change = change_of(attrs, self.change)?;
         self.info.add_new(ObjKey::Repository);
+        self.add_default_tag(&mut repo);
         self.repo = Some(repo);
         Ok(())
     }
@@ -2952,6 +2986,7 @@ impl<'a> GrampsParser<'a> {
         source.private = attr_bool(attrs.get("priv"));
         source.change = change_of(attrs, self.change)?;
         self.info.add_new(ObjKey::Source);
+        self.add_default_tag(&mut source);
         self.source = Some(source);
         Ok(())
     }
@@ -2989,6 +3024,7 @@ impl<'a> GrampsParser<'a> {
             0
         };
         self.info.add_new(ObjKey::Citation);
+        self.add_default_tag(&mut citation);
         self.citation = Some(citation);
         Ok(())
     }
@@ -3160,6 +3196,7 @@ impl<'a> GrampsParser<'a> {
             }
             self.note_text = None;
             self.note_tags = Vec::new();
+            self.add_default_tag(&mut note);
             self.note = Some(note);
         } else {
             // Gramps LEGACY: notes written inside other objects become notes of their own.
@@ -3214,6 +3251,7 @@ impl<'a> GrampsParser<'a> {
             self.db
                 .commit_note(&mut note, &mut self.trans, Some(self.change));
             self.info.add_new(ObjKey::Note);
+            self.add_default_tag(&mut note);
             self.note = Some(note);
         }
         Ok(())

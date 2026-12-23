@@ -47,6 +47,7 @@ pub fn init_from_environment() {
     if let Some(catalogue) = gramps_catalogue(code) {
         saga_i18n::set_glocale(catalogue);
     }
+    saga_calc::config::translate_defaults();
     if let Err(error) = set_saga_catalogue(code) {
         log::error!("Saga's catalogue for {code} does not parse: {error}");
     }
