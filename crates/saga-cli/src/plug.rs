@@ -791,6 +791,7 @@ pub fn cl_report(
             doc_options: clr.doc_options.as_ref(),
             css: clr.css_filename.as_deref().unwrap_or(""),
             filename: &filename,
+            mosaic: None,
         },
     );
     if let Err((msg1, msg2)) = result {

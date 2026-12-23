@@ -3363,10 +3363,6 @@ msgstr "Un grand graphe peut être réparti sur un tableau de pages. C'est le no
 msgid "A large graph can be spread across a rectangular array of pages. This is the number of pages down."
 msgstr "Un grand graphe peut être réparti sur un tableau de pages. C'est le nombre de pages en hauteur."
 
-#. Saga: the button that writes the report on screen to a PDF file
-msgid "Export as PDF…"
-msgstr "Exporter en PDF…"
-
 #. Saga: after a report is exported; %s is the file
 msgid "Saved to %s"
 msgstr "Enregistré dans %s"
@@ -3378,3 +3374,83 @@ msgstr "Aucun arbre n'est ouvert."
 #. Saga: Gramps' "Charts 1", the first category of the statistics charts
 msgid "Charts"
 msgstr "Graphiques"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "Print and export"
+msgstr "Impression et export"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "Format"
+msgstr "Format"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "Paper"
+msgstr "Papier"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "Orientation"
+msgstr "Orientation"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "Portrait"
+msgstr "Portrait"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "Landscape"
+msgstr "Paysage"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "Sheets"
+msgstr "Feuilles"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "1 sheet"
+msgstr "1 feuille"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "%d sheets"
+msgstr "%d feuilles"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "portrait"
+msgstr "portrait"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "landscape"
+msgstr "paysage"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "Computing the preview…"
+msgstr "Calcul de l'aperçu…"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "Exporting…"
+msgstr "Export en cours…"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "glue here"
+msgstr "coller ici"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "Assembly plan"
+msgstr "Plan d'assemblage"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "Glue the sheets left to right, then top to bottom."
+msgstr "Collez les feuilles de gauche à droite, puis de haut en bas."
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "blank"
+msgstr "vide"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "By hand"
+msgstr "À la main"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "%d columns"
+msgstr "%d colonnes"
+
+#. Saga: the export of a report and its mosaic of sheets
+msgid "%d rows"
+msgstr "%d lignes"

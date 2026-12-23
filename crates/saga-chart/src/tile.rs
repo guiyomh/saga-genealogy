@@ -108,6 +108,8 @@ pub struct Grid {
     /// The shift of the chart in the grid, in chart units, to centre it.
     pub offset: Point,
     pub tiles: Vec<Tile>,
+    /// The share of the grid's printable area (the sheets' content areas glued along their overlaps) that the chart covers, from 0 to 1.
+    pub fill: f32,
 }
 
 /// A tiled print: its grid and its pages (the plan first, if asked).
@@ -204,6 +206,11 @@ fn grid_for(scene: &Scene, settings: &TileSettings, orientation: Orientation) ->
             });
         }
     }
+    let fill = if grid_w > 0.0 && grid_h > 0.0 {
+        ((scene.width * scale) * (scene.height * scale) / (grid_w * grid_h)).min(1.0)
+    } else {
+        0.0
+    };
     Grid {
         columns,
         rows,
@@ -213,6 +220,90 @@ fn grid_for(scene: &Scene, settings: &TileSettings, orientation: Orientation) ->
         content,
         offset,
         tiles,
+        fill,
+    }
+}
+
+/// A mosaic of sheets for a chart: its grid, the orientation of its sheets, the scale the chart is printed at to fill it, and how much of it the chart fills.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Mosaic {
+    pub columns: usize,
+    pub rows: usize,
+    pub orientation: Orientation,
+    pub scale: f32,
+    pub fill: f32,
+}
+
+/// The mosaics Saga suggests for a chart, one for each number of sheets from 1 to `max_sheets`: of the grids of that many sheets (1×4, 2×2, 4×1), in either orientation, the one the chart, enlarged as much as it allows without distortion, fills best. The paper, margins and overlap are those of `settings`; its scale and orientation are not read.
+pub fn suggestions(scene: &Scene, settings: &TileSettings, max_sheets: usize) -> Vec<Mosaic> {
+    let mut best = Vec::new();
+    for sheets in 1..=max_sheets.max(1) {
+        let mut chosen: Option<Mosaic> = None;
+        for columns in (1..=sheets).filter(|c| sheets % c == 0) {
+            let rows = sheets / columns;
+            for orientation in [Orientation::Portrait, Orientation::Landscape] {
+                let mut s = settings.clone();
+                s.scale = TileScale::Grid { columns, rows };
+                let grid = grid_for(scene, &s, orientation);
+                let mosaic = Mosaic {
+                    columns,
+                    rows,
+                    orientation,
+                    scale: grid.scale,
+                    fill: grid.fill,
+                };
+                if chosen.is_none_or(|c| mosaic.fill > c.fill + 1e-4) {
+                    chosen = Some(mosaic);
+                }
+            }
+        }
+        best.extend(chosen);
+    }
+    best
+}
+
+/// The mosaic seen whole: the sheets of a tiling laid side by side as they are glued, each with its edge, for a preview. The sheets left out because they are blank leave their place empty; the assembly plan is not shown.
+pub fn assembled(tiling: &Tiling, settings: &TileSettings) -> Page {
+    let grid = &tiling.grid;
+    let (w, h) = (grid.paper.width, grid.paper.height);
+    let gap = 4.0;
+    let mut layers = Vec::new();
+    let skip = usize::from(settings.plan && grid.tiles.len() > 1);
+    let mut pages = tiling.pages.iter().skip(skip);
+    for tile in &grid.tiles {
+        if tile.blank && !settings.blank_pages {
+            continue;
+        }
+        let Some(page) = pages.next() else { break };
+        let (x, y) = (tile.column as f32 * (w + gap), tile.row as f32 * (h + gap));
+        layers.push(Layer {
+            transform: Transform::IDENTITY,
+            clip: None,
+            items: Arc::new(vec![Item::Path {
+                path: Path::rect(Rect::new(x, y, w, h)),
+                fill: Some(Fill::solid(crate::scene::Color::WHITE)),
+                stroke: Some(Stroke::solid(crate::scene::Color::hex(0xc8c8c0), 0.8)),
+            }]),
+        });
+        for layer in &page.layers {
+            let t = layer.transform;
+            layers.push(Layer {
+                transform: Transform {
+                    scale: t.scale,
+                    tx: t.tx + x,
+                    ty: t.ty + y,
+                },
+                clip: layer
+                    .clip
+                    .map(|c| Rect::new(c.x + x, c.y + y, c.width, c.height)),
+                items: Arc::clone(&layer.items),
+            });
+        }
+    }
+    Page {
+        width: grid.columns as f32 * (w + gap) - gap,
+        height: grid.rows as f32 * (h + gap) - gap,
+        layers,
     }
 }
 
@@ -714,5 +805,48 @@ mod tests {
         assert!((a.window.right() - b.window.x - settings.overlap).abs() < 1e-3);
         assert_eq!(b.label, "A2");
         assert_eq!(g.tiles[g.columns].label, "B1");
+    }
+
+    /// A wide chart (3:1) is best on two sheets side by side in landscape, filling most of them; each number of sheets has its mosaic, and more sheets print it larger.
+    #[test]
+    fn suggestions_fill_the_mosaic() {
+        let scene = boxes(900.0, 300.0, 40.0, 20.0);
+        let settings = TileSettings::new(Paper::A4);
+        let mosaics = suggestions(&scene, &settings, 9);
+        assert_eq!(mosaics.len(), 9);
+        let two = mosaics[1];
+        assert_eq!((two.columns, two.rows), (2, 1));
+        assert_eq!(two.orientation, Orientation::Landscape);
+        assert!(two.fill > 0.85, "{two:?}");
+        assert!(mosaics.iter().all(|m| m.fill > 0.0 && m.fill <= 1.0));
+        assert!(mosaics[3].scale > mosaics[0].scale);
+        // A tall grid for a wide chart fills less.
+        let mut tall = settings.clone();
+        tall.scale = TileScale::Grid {
+            columns: 1,
+            rows: 2,
+        };
+        tall.orientation = OrientationChoice::Fixed(Orientation::Portrait);
+        assert!(grid(&scene, &tall).fill < two.fill / 2.0);
+    }
+
+    /// The assembled mosaic lays the sheets side by side, each on a white sheet with its edge.
+    #[test]
+    fn the_assembled_mosaic_shows_every_sheet() {
+        let scene = boxes(900.0, 300.0, 40.0, 20.0);
+        let mut settings = TileSettings::new(Paper::A4);
+        settings.scale = TileScale::Grid {
+            columns: 2,
+            rows: 1,
+        };
+        settings.orientation = OrientationChoice::Fixed(Orientation::Landscape);
+        let tiling = tile(&scene, &settings, &Theme::classique_saga());
+        let page = assembled(&tiling, &settings);
+        let paper = Paper::A4.oriented(Orientation::Landscape);
+        assert!((page.width - (2.0 * paper.width + 4.0)).abs() < 1e-3);
+        assert!((page.height - paper.height).abs() < 1e-3);
+        // Per sheet: its edge, then the layers of its page.
+        let per_sheet = 1 + tiling.pages[1].layers.len();
+        assert_eq!(page.layers.len(), 2 * per_sheet);
     }
 }

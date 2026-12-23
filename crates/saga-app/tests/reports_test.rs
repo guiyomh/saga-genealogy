@@ -471,7 +471,9 @@ fn a_report_is_exported_as_pdf() {
         )
         .unwrap();
         let file = dir.file(&format!("{id}.pdf"));
-        form.export(&db, &file.to_string_lossy())
+        let choice = reports::ExportChoice::of(&form);
+        assert_eq!(choice.format, "pdf");
+        form.export(&db, &choice, &file.to_string_lossy())
             .unwrap_or_else(|e| panic!("{id}: {e}"));
         let bytes = std::fs::read(&file).unwrap();
         assert!(bytes.starts_with(b"%PDF"), "{id}");
@@ -507,14 +509,17 @@ async fn the_screen_exports_its_report(cx: &mut TestAppContext) {
     });
     cx.run_until_parked();
     assert!(cx.debug_bounds("reports-export").is_some());
-    let file = dir.file("out.pdf").to_string_lossy().into_owned();
-    let done = view.update(&mut cx, |v, cx| v.export(&file, cx));
-    assert!(done);
+    let file = dir.file("out.pdf");
+    view.update(&mut cx, |v, cx| v.export(file.clone(), false, cx));
+    assert!(view.read_with(&cx, |v, _| v.exporting));
     cx.run_until_parked();
     assert!(std::fs::read(&file).unwrap().starts_with(b"%PDF"));
     view.read_with(&cx, |v, _| {
-        assert_eq!(v.exported, Some(Ok(file.clone())));
+        assert!(!v.exporting);
+        assert_eq!(v.exported, Some(Ok(file.to_string_lossy().into_owned())));
     });
+    // The banner has a link that opens the file in the system's viewer.
+    assert!(cx.debug_bounds("reports-open-exported").is_some());
 }
 
 /// The heading's buttons stay inside the heading: the description wraps, and the buttons go under it when there is no room beside it.
@@ -556,4 +561,145 @@ async fn the_heading_buttons_stay_in_the_heading(cx: &mut TestAppContext) {
         );
         assert!(bounds.right() <= gpui::px(width), "{id}: {bounds:?}");
     }
+}
+
+/// A chart over a mosaic of sheets: Saga suggests a mosaic for each number of sheets, the chart enlarged to fill it; the export prints it over the sheets, with an assembly plan first.
+#[test]
+fn a_chart_fills_its_mosaic() {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("reports-mosaic");
+    let db = example_db();
+    let (handle, _, _) = person_with_family(&db);
+    let active = Active {
+        person: Some(handle),
+        family: None,
+    };
+    let pdata = reports::report("ancestor_chart").unwrap();
+    assert!(reports::takes_mosaic(pdata));
+    assert!(!reports::takes_mosaic(reports::report("calendar").unwrap()));
+    let mut form = ReportForm::open(&db, pdata, &active, &options_file(&dir)).unwrap();
+    let mut choice = reports::ExportChoice::of(&form);
+    let layout = form.layout(&db, &choice).unwrap();
+    assert_eq!(layout.suggestions.len(), reports::MAX_SHEETS);
+    assert!(layout.preview.is_none());
+    // More sheets, a larger chart; each suggestion fills a good part of its mosaic.
+    let one = layout.suggestions[0];
+    let four = layout.suggestions[3];
+    assert_eq!(four.columns * four.rows, 4);
+    assert!(four.scale > one.scale * 1.5, "{one:?} {four:?}");
+    assert!(four.fill > 0.5, "{four:?}");
+    choice.mosaic = Some(reports::mosaic_choice(&four));
+    let layout = form.layout(&db, &choice).unwrap();
+    let svg = layout.preview.expect("a preview");
+    assert!(
+        svg.starts_with("<svg") || svg.starts_with("<?xml"),
+        "{}",
+        &svg[..40]
+    );
+    let file = dir.file("poster.pdf");
+    form.export(&db, &choice, &file.to_string_lossy()).unwrap();
+    assert!(std::fs::read(&file).unwrap().starts_with(b"%PDF"));
+    let paper = form.paper(&choice);
+    let drawing = saga_reports::report::run::drawing(
+        &db,
+        pdata.reportclass,
+        pdata.id,
+        &form.options.menu,
+        &paper,
+    )
+    .unwrap()
+    .unwrap();
+    let pages = saga_reports::report::run::pages(
+        &drawing,
+        &form.options.menu,
+        &paper,
+        choice.mosaic.as_ref(),
+    );
+    // The plan, then the sheets that show part of the chart.
+    assert!((2..=5).contains(&pages.len()), "{}", pages.len());
+    // A3 paper is remembered as the report's.
+    choice.paper = "A3".to_owned();
+    form.export(&db, &choice, &file.to_string_lossy()).unwrap();
+    form.save().unwrap();
+    let form = ReportForm::open(&db, pdata, &active, &options_file(&dir)).unwrap();
+    assert_eq!(reports::ExportChoice::of(&form).paper, "A3");
+}
+
+/// The export card of a chart: the suggested mosaics, the preview of the chosen one, a click on another mosaic.
+#[gpui::test]
+async fn the_export_card_shows_the_mosaics(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("reports-card");
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    cx.simulate_resize(gpui::size(gpui::px(1600.), gpui::px(4000.)));
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Reports, cx));
+    let view = workspace.read_with(&cx, |ws, _| ws.reports_view().clone());
+    let options = options_file(&dir);
+    view.update_in(&mut cx, |v, window, cx| {
+        v.options_file = options.clone();
+        v.open("descend_chart", window, cx);
+    });
+    // The layout waits for a pause, then is made away from the window; then the preview of the first mosaic.
+    for _ in 0..3 {
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(400));
+        cx.run_until_parked();
+    }
+    view.read_with(&cx, |v, _| {
+        let layout = v.layout.as_ref().unwrap().as_ref().unwrap();
+        assert_eq!(layout.suggestions.len(), reports::MAX_SHEETS);
+        assert!(layout.preview.is_some());
+        assert_eq!(
+            v.choice.as_ref().unwrap().mosaic.as_ref().unwrap().columns,
+            1
+        );
+    });
+    assert!(cx.debug_bounds("export-preview").is_some());
+    assert!(cx.debug_bounds("export-format-svg").is_some());
+    // The mosaics are in a drop-down, closed until it is clicked.
+    assert!(cx.debug_bounds("export-mosaic-item-3").is_none());
+    let menu = cx
+        .debug_bounds("export-mosaic")
+        .expect("the drop-down of the mosaics");
+    cx.simulate_click(menu.center(), Modifiers::none());
+    let item = cx
+        .debug_bounds("export-mosaic-item-3")
+        .expect("the 4-sheet mosaic");
+    cx.simulate_click(item.center(), Modifiers::none());
+    for _ in 0..3 {
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(400));
+        cx.run_until_parked();
+    }
+    view.read_with(&cx, |v, _| {
+        let mosaic = v.choice.as_ref().unwrap().mosaic.clone().unwrap();
+        assert_eq!(mosaic.columns * mosaic.rows, 4);
+        assert!(!v.laying_out);
+    });
+    // A column more, by hand.
+    let more = cx
+        .debug_bounds("mosaic-columns-more")
+        .expect("the + of the columns");
+    cx.simulate_click(more.center(), Modifiers::none());
+    view.read_with(&cx, |v, _| {
+        let mosaic = v.choice.as_ref().unwrap().mosaic.clone().unwrap();
+        assert_eq!(mosaic.columns * mosaic.rows, 4 + mosaic.rows);
+    });
+    // A text report has no mosaic, but an orientation.
+    view.update_in(&mut cx, |v, window, cx| v.open("family_group", window, cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("export-mosaic").is_none());
+    assert!(cx.debug_bounds("export-format-txt").is_some());
 }

@@ -233,14 +233,8 @@ pub fn write(pages: &[Page], format: &str, filename: &str) -> Result<(), (String
     }
 }
 
-/// Draw a tree chart on the report's paper and write it: the theme and spacing of the chart style options (`box_Yscale` scales the space between boxes), the placement of [`placement`], the border, the files of [`write`].
-pub fn draw_tree(
-    chart: &saga_chart::tree::TreeChart,
-    menu: &Menu,
-    paper: &PaperChoice,
-    format: &str,
-    filename: &str,
-) -> Result<(), (String, String)> {
+/// The scene of a tree chart: the theme and spacing of the chart style options (`box_Yscale` scales the space between boxes).
+pub fn tree_scene(chart: &saga_chart::tree::TreeChart, menu: &Menu) -> (Scene, Theme) {
     let theme = crate::drawreport::chartstyle::theme_of(menu);
     let factor = menu
         .get_option_by_name("box_Yscale")
@@ -248,86 +242,109 @@ pub fn draw_tree(
         .unwrap_or(1.0) as f32;
     let spacing = saga_chart::tree::Spacing::of(&theme, factor);
     let scene = saga_chart::tree::render(chart, &theme, spacing);
-    let pages = pages(&scene, menu, paper, &theme);
-    write(&pages, format, filename)
+    (scene, theme)
 }
 
-/// Draw a graph as a tree chart into `filename`, laid out by [`graph_layout`].
-pub fn draw_graph(
-    chart: &saga_chart::tree::TreeChart,
-    menu: &Menu,
-    paper: &PaperChoice,
-    format: &str,
-    filename: &str,
-) -> Result<(), (String, String)> {
+/// The scene of a graph drawn as a tree chart (the hourglass graph).
+pub fn graph_scene(chart: &saga_chart::tree::TreeChart, menu: &Menu) -> (Scene, Theme) {
     let theme = crate::drawreport::chartstyle::theme_of(menu);
     let spacing = saga_chart::tree::Spacing::of(&theme, 1.0);
     let scene = saga_chart::tree::render(chart, &theme, spacing);
-    let pages = pages_in(&scene, graph_layout(menu, paper), menu, paper, &theme);
-    write(&pages, format, filename)
+    (scene, theme)
 }
 
-/// Draw a layered graph into `filename`, laid out by [`graph_layout`].
-pub fn draw_layered(
-    chart: &saga_chart::graph::GraphChart,
-    menu: &Menu,
-    paper: &PaperChoice,
-    format: &str,
-    filename: &str,
-) -> Result<(), (String, String)> {
+/// The scene of a layered graph (the relationship graph, family lines).
+pub fn layered_scene(chart: &saga_chart::graph::GraphChart, menu: &Menu) -> (Scene, Theme) {
     let theme = crate::drawreport::chartstyle::theme_of(menu);
     let spacing = saga_chart::tree::Spacing::of(&theme, 1.0);
     let scene = saga_chart::graph::render(chart, &theme, spacing);
-    let pages = pages_in(&scene, graph_layout(menu, paper), menu, paper, &theme);
-    write(&pages, format, filename)
+    (scene, theme)
 }
 
-/// Draw `scenes` one per page, each fitted to the report's paper (never enlarged) and centred, and write them: the pages of a statistics chart, a timeline or a calendar.
-pub fn draw_scenes(
-    scenes: &[Scene],
-    theme: &Theme,
-    menu: &Menu,
-    paper: &PaperChoice,
-    format: &str,
-    filename: &str,
-) -> Result<(), (String, String)> {
+/// The pages of a graph, laid out by [`graph_layout`].
+pub fn graph_pages(scene: &Scene, menu: &Menu, paper: &PaperChoice, theme: &Theme) -> Vec<Page> {
+    pages_in(scene, graph_layout(menu, paper), menu, paper, theme)
+}
+
+/// `scenes` one per page, each fitted to the report's paper (never enlarged) and centred: the pages of a statistics chart, a timeline or a calendar.
+pub fn scene_pages(scenes: &[Scene], theme: &Theme, menu: &Menu, paper: &PaperChoice) -> Vec<Page> {
     let placement = Placement::Fit {
         paper: paper.paper(),
         orientation: page::OrientationChoice::Fixed(paper.orientation()),
         margins: paper.margins(),
     };
-    let pages: Vec<Page> = scenes
+    scenes
         .iter()
         .flat_map(|scene| pages_in(scene, Layout::Placed(placement), menu, paper, theme))
-        .collect();
-    write(&pages, format, filename)
+        .collect()
 }
 
-/// Draw a fan chart into `filename`, on one page: drawn once to find its size, then again at the scale that fits it in the page's usable area, so that its text is sized at the scale it is printed.
-pub fn draw_fan(
+/// The size a fan chart is drawn at before it is scaled: its text is sized for it.
+const FAN_PROBE: f32 = 10.0;
+
+/// A fan chart drawn at the size that fits `width` × `height` millimetres: drawn once to find its size, then again at the scale that fits it, so that its text is sized at the scale it is printed.
+pub fn fan_scene(
+    chart: &saga_chart::fan::FanChart,
+    theme: &Theme,
+    width: f32,
+    height: f32,
+) -> Scene {
+    let first = saga_chart::fan::render(chart, theme, FAN_PROBE);
+    let scale = if first.width > 0.0 && first.height > 0.0 {
+        (width / first.width).min(height / first.height)
+    } else {
+        1.0
+    };
+    saga_chart::fan::render(chart, theme, FAN_PROBE * scale)
+}
+
+/// A fan chart at the size it is first drawn, for its proportions.
+pub fn fan_probe(chart: &saga_chart::fan::FanChart, theme: &Theme) -> Scene {
+    saga_chart::fan::render(chart, theme, FAN_PROBE)
+}
+
+/// The page of a fan chart: fitted to the page's usable area.
+pub fn fan_pages(
     chart: &saga_chart::fan::FanChart,
     theme: &Theme,
     menu: &Menu,
     paper: &PaperChoice,
-    format: &str,
-    filename: &str,
-) -> Result<(), (String, String)> {
+) -> Vec<Page> {
     let (w, h) = paper.usable_cm();
-    let probe = 10.0;
-    let first = saga_chart::fan::render(chart, theme, probe);
-    let scale = if first.width > 0.0 && first.height > 0.0 {
-        ((w * 10.0) as f32 / first.width).min((h * 10.0) as f32 / first.height)
-    } else {
-        1.0
-    };
-    let scene = saga_chart::fan::render(chart, theme, probe * scale);
+    let scene = fan_scene(chart, theme, (w * 10.0) as f32, (h * 10.0) as f32);
     let placement = Placement::Fit {
         paper: paper.paper(),
         orientation: page::OrientationChoice::Fixed(paper.orientation()),
         margins: paper.margins(),
     };
-    let pages = pages_in(&scene, Layout::Placed(placement), menu, paper, theme);
-    write(&pages, format, filename)
+    pages_in(&scene, Layout::Placed(placement), menu, paper, theme)
+}
+
+/// A mosaic of sheets chosen for a chart (Saga's own, `port/plans/report-ui.md`, step 3): its grid, the orientation of its sheets, and the texts printed on them in the interface's language.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MosaicChoice {
+    pub columns: usize,
+    pub rows: usize,
+    pub orientation: Orientation,
+    pub texts: tile::TileTexts,
+}
+
+/// The tiling of a mosaic on the report's paper: the chart enlarged to fill the grid, with the overlaps, marks and assembly plan of a poster when there are several sheets; on one sheet, the chart filling the page's usable area.
+pub fn mosaic_settings(paper: &PaperChoice, mosaic: &MosaicChoice) -> TileSettings {
+    let mut settings = TileSettings::new(paper.paper());
+    settings.orientation = page::OrientationChoice::Fixed(mosaic.orientation);
+    settings.margins = paper.margins();
+    settings.scale = tile::TileScale::Grid {
+        columns: mosaic.columns.max(1),
+        rows: mosaic.rows.max(1),
+    };
+    settings.texts = mosaic.texts.clone();
+    if mosaic.columns * mosaic.rows <= 1 {
+        settings.overlap = 0.0;
+        settings.marks = false;
+        settings.plan = false;
+    }
+    settings
 }
 
 #[cfg(test)]
