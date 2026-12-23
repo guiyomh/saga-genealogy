@@ -15,7 +15,7 @@ One record per click; never a whole register.
 
 ## Where the image goes
 
-`<media base path>/<archive's name>/<file name of the image>`, the media base path expanded as Gramps does (the tree's folder when it is not set). A file already there is kept. The media object is titled "<source title>, <page>", has the citation's date, and the citation refers to it; one transaction, "Add Media Object (title)". A citation that already refers to the file is left as it is.
+`<media base path>/<archive's name>/<file name of the image>`, the media base path expanded as Gramps does (the user's pictures directory when it is not set). A file already there is kept. The media object is titled "<source title>, <page>", has the citation's date, and the citation refers to it; one transaction, "Add Media Object (title)". A citation that already refers to the file is left as it is.
 
 The citation's detail panel then shows the first image among its media as a preview (a click opens the media object), and lists its media in a section "Media".
 
