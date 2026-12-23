@@ -31,6 +31,6 @@ Steps 1 to 3 are done (`port/notes.md`, M8, "Report interface, steps 1 and 2" an
    - Decision (the user, 2026-12-23): Saga suggests the mosaics the chart fills best, each with its fill percentage (the chart enlarged as much as the mosaic allows, never distorted, the sheets turned to portrait or landscape to fit), and the preview shows the chosen one; the user picks among them or sets one by hand.
    - The export runs in the background, the window stays usable.
    - Done: the mosaic applies to the reports drawn as one chart (the trees, the fan chart, the graphs); the calendar, statistics and timeline are already cut into one page per month, chart or period, and choose their paper and orientation.
-4. The preview: the laid-out pages drawn in GPUI, zoom and pan, the click on a person, the sheets of a tiled chart; made again after a pause, step by step.
+4. ~~The preview: the laid-out pages drawn in GPUI, zoom and pan, the click on a person, the sheets of a tiled chart; made again after a pause, step by step.~~ Dropped (the user, 2026-12-23): tried beside the options, the full preview was blurry when zoomed and took room from the options column; the preview of the chosen mosaic in the export card (step 3) stays, and the exported file opens in the system's viewer.
 5. Print through the system's viewer; the entry points from the person sheet and the Tree view.
 6. Tests (`crates/saga-app/tests/`), `port/notes.md` (M8), the ledger lines of `gramps/gui/plug/report/` (D-numbers of the screens), then a check in the app on a copy of the user's tree.

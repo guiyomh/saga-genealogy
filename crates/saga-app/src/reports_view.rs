@@ -36,6 +36,9 @@ use crate::{fonts, theme};
 use saga_chart::page::Orientation;
 use saga_reports::drawreport::output::MosaicChoice;
 
+/// The height of the mosaic's preview in the export card, kept while it is made.
+const PREVIEW_HEIGHT: f32 = 420.0;
+
 /// What a click on an entry of a drop-down does.
 type Pick = std::rc::Rc<dyn Fn(&mut ReportsView, &mut Context<ReportsView>)>;
 
@@ -1012,18 +1015,22 @@ impl ReportsView {
             card = card.child(choice_line(tr("Orientation"), orientations));
             return card.into_any_element();
         }
-        match &self.layout {
-            Some(Ok(layout)) => {
+        // The lines of the sheets are there from the start, empty and dimmed until the suggestions come, so that nothing moves when they do.
+        let no_suggestions = Vec::new();
+        let (suggestions, error) = match &self.layout {
+            Some(Ok(layout)) => (&layout.suggestions, None),
+            Some(Err(message)) => (&no_suggestions, Some(message.clone())),
+            None => (&no_suggestions, None),
+        };
+        {
+            {
                 let chosen = |mosaic: &saga_chart::tile::Mosaic| {
                     choice.mosaic.as_ref().is_some_and(|m| {
                         (m.columns, m.rows, m.orientation)
                             == (mosaic.columns, mosaic.rows, mosaic.orientation)
                     })
                 };
-                let current = match (
-                    &choice.mosaic,
-                    layout.suggestions.iter().find(|m| chosen(m)),
-                ) {
+                let current = match (&choice.mosaic, suggestions.iter().find(|m| chosen(m))) {
                     (_, Some(mosaic)) => mosaic_label(mosaic),
                     (Some(m), None) => mosaic_label(&saga_chart::tile::Mosaic {
                         columns: m.columns,
@@ -1032,10 +1039,9 @@ impl ReportsView {
                         scale: 0.0,
                         fill: -1.0,
                     }),
-                    (None, None) => String::new(),
+                    (None, None) => "…".to_owned(),
                 };
-                let entries = layout
-                    .suggestions
+                let entries = suggestions
                     .iter()
                     .map(|mosaic| {
                         let on = chosen(mosaic);
@@ -1046,43 +1052,82 @@ impl ReportsView {
                         (mosaic_label(&mosaic), on, pick)
                     })
                     .collect();
+                let available = !suggestions.is_empty();
                 card = card.child(choice_line(
                     tr("Sheets"),
-                    vec![self.drop_down("export-mosaic", current, entries, true, cx)],
+                    vec![self.drop_down("export-mosaic", current, entries, available, cx)],
                 ));
-                if let Some(mosaic) = &choice.mosaic {
-                    card = card.child(choice_line(tr("By hand"), self.mosaic_by_hand(mosaic, cx)));
-                }
+                let by_hand = match &choice.mosaic {
+                    Some(mosaic) => self.mosaic_by_hand(mosaic, cx),
+                    None => vec![
+                        div()
+                            .opacity(0.45)
+                            .flex()
+                            .flex_wrap()
+                            .gap_2()
+                            .children(self.mosaic_by_hand(
+                                &MosaicChoice {
+                                    columns: 1,
+                                    rows: 1,
+                                    orientation: Orientation::Portrait,
+                                    texts: Default::default(),
+                                },
+                                cx,
+                            ))
+                            .into_any_element(),
+                    ],
+                };
+                card = card.child(choice_line(tr("By hand"), by_hand));
             }
-            Some(Err(message)) => {
-                card = card.child(muted(message.clone()));
-            }
-            None => {}
         }
-        if self.laying_out {
-            card = card.child(muted(tr("Computing the preview…")));
+        if let Some(message) = error {
+            card = card.child(muted(message));
         }
-        if let Some(image) = &self.preview {
-            card = card.child(
-                div()
-                    .id("export-preview")
-                    .debug_selector(|| "export-preview".to_owned())
-                    .w_full()
-                    .h(px(420.))
-                    .rounded(px(10.))
-                    .bg(rgb(0xeceee9))
-                    .p_3()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .child(
-                        gpui::img(image.clone())
-                            .max_w_full()
-                            .max_h_full()
-                            .object_fit(gpui::ObjectFit::Contain),
-                    ),
-            );
-        }
+        // The preview keeps its room while it is made: the last one, dimmed, under the word that it is being made, so that nothing below moves.
+        let computing = self.laying_out || (self.preview.is_none() && self.layout.is_none());
+        card = card.child(
+            div()
+                .id("export-preview")
+                .debug_selector(|| "export-preview".to_owned())
+                .relative()
+                .w_full()
+                .h(px(PREVIEW_HEIGHT))
+                .rounded(px(10.))
+                .bg(rgb(0xeceee9))
+                .p_3()
+                .flex()
+                .items_center()
+                .justify_center()
+                .children(self.preview.clone().map(|image| {
+                    gpui::img(image)
+                        .max_w_full()
+                        .max_h_full()
+                        .object_fit(gpui::ObjectFit::Contain)
+                        .when(computing, |d| d.opacity(0.35))
+                }))
+                .when(computing, |d| {
+                    d.child(
+                        div()
+                            .id("export-preview-computing")
+                            .debug_selector(|| "export-preview-computing".to_owned())
+                            .absolute()
+                            .inset_0()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .child(
+                                div()
+                                    .px_3()
+                                    .py_1()
+                                    .rounded_full()
+                                    .bg(rgb(theme::PANEL))
+                                    .text_size(px(13.))
+                                    .text_color(rgb(theme::MUTED))
+                                    .child(tr("Computing the preview…")),
+                            ),
+                    )
+                }),
+        );
         card.into_any_element()
     }
 
