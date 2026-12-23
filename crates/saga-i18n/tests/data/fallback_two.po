@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "all"
+msgstr "two all"
+
+msgid "two and three"
+msgstr "two two and three"
+
+msgid "word"
+msgstr "two word"
+
+msgctxt "other"
+msgid "word"
+msgstr "two word in other"
+
+msgid "untranslated in one"
+msgstr "two untranslated"
+
+msgid "a dog"
+msgid_plural "dogs"
+msgstr[0] "two dog 0"
+msgstr[1] "two dog 1"

@@ -34,9 +34,18 @@ def main():
         {"name": name, "changes": changes, **run_text_report(db, NumberOfAncestorsReport, NumberOfAncestorsOptions, "number_of_ancestors", changes)}
         for name, changes in OPTION_SETS
     ]
+    # The same report where the C library's numeric locale is French, the rest staying as above: the percentages of the generations take a comma.
+    import locale  # noqa: PLC0415
+
+    locale.setlocale(locale.LC_NUMERIC, "fr_FR.UTF-8")
+    comma = [
+        {"name": name, "changes": changes, **run_text_report(db, NumberOfAncestorsReport, NumberOfAncestorsOptions, "number_of_ancestors", changes)}
+        for name, changes in OPTION_SETS
+        if name in ("default", "deep", "no_parents", "french")
+    ]
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     out = DATA_DIR / "numberofancestors.json"
-    out.write_text(json.dumps({"runs": runs}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out.write_text(json.dumps({"runs": runs, "numeric_fr": comma}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {out.relative_to(gramps_cli.ROOT)}")
 
 

@@ -6,7 +6,7 @@ use indexmap::IndexMap;
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
 
-use super::{format_3_2f, preferences_name_format, value_of};
+use super::{preferences_name_format, value_of};
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet};
 use crate::drawreport::ancestortree::report_error;
@@ -48,6 +48,15 @@ pub fn write_report(
         stdoptions::run_name_format_option(&mut base, menu);
         let locale = base.locale.as_ref().expect("set above");
 
+        // `"(%s%%)" % self._locale.format_string("%3.2f", …)`. Gramps writes the total line with plain `%`, always with a decimal point; Saga writes every percentage alike (`port/notes.md`, M8).
+        let percentage = |value: f64| {
+            locale
+                .locale
+                .format_string("%3.2f", value, false)
+                .map(|number| format!("({number}%)"))
+                .map_err(|err| ReportError::new(&format!("{err:?}"), ""))
+        };
+
         // `thisgen` and `all_people` are Python dicts: insertion order, which only the sums read.
         let mut thisgen: IndexMap<String, i64> = IndexMap::new();
         let mut all_people: HashMap<String, i64> = HashMap::new();
@@ -74,7 +83,7 @@ pub fn write_report(
                 let theoretical = 2f64.powi(gen_number - 1);
                 total_theoretical += theoretical;
                 let sum: i64 = thisgen.values().sum();
-                let percent = format!("({}%)", format_3_2f(sum as f64 / theoretical * 100.0));
+                let percent = percentage(sum as f64 / theoretical * 100.0)?;
                 let text = locale
                     .translation
                     .ngettext(
@@ -112,10 +121,7 @@ pub fn write_report(
 
         let percent = if total_theoretical != 1.0 {
             let sum: i64 = all_people.values().sum();
-            format!(
-                "({}%)",
-                format_3_2f(sum as f64 / (total_theoretical - 1.0) * 100.0)
-            )
+            percentage(sum as f64 / (total_theoretical - 1.0) * 100.0)?
         } else {
             "0".to_owned()
         };

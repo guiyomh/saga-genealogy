@@ -1,0 +1,291 @@
+chain	kind	context	msgid	msgid_plural	n	expected
+one	g		all			one all
+one	g	ctx	all			all
+one	g	other	all			all
+one	g		word			word
+one	g	ctx	word			one word in ctx
+one	g	other	word			word
+one	g		two and three			two and three
+one	g	ctx	two and three			two and three
+one	g	other	two and three			two and three
+one	g		only three			only three
+one	g	ctx	only three			only three
+one	g	other	only three			only three
+one	g		untranslated in one			untranslated in one
+one	g	ctx	untranslated in one			untranslated in one
+one	g	other	untranslated in one			untranslated in one
+one	g		a cat			one cat 0
+one	g	ctx	a cat			a cat
+one	g	other	a cat			a cat
+one	g		a dog			a dog
+one	g	ctx	a dog			a dog
+one	g	other	a dog			a dog
+one	g		a bird			a bird
+one	g	ctx	a bird			a bird
+one	g	other	a bird			a bird
+one	g		none			none
+one	g	ctx	none			none
+one	g	other	none			none
+one	g					
+one	g	ctx				
+one	g	other				
+one	g		 			 
+one	g	ctx	 			 
+one	g	other	 			 
+one	n		a cat	cats	0	one cat 2
+one	n		a cat	cats	1	one cat 0
+one	n		a cat	cats	2	one cat 1
+one	n		a cat	cats	5	one cat 2
+one	n		a cat	cats	22	one cat 1
+one	n		a dog	dogs	0	dogs
+one	n		a dog	dogs	1	a dog
+one	n		a dog	dogs	2	dogs
+one	n		a dog	dogs	5	dogs
+one	n		a dog	dogs	22	dogs
+one	n		a bird	birds	0	birds
+one	n		a bird	birds	1	a bird
+one	n		a bird	birds	2	birds
+one	n		a bird	birds	5	birds
+one	n		a bird	birds	22	birds
+one	n		none	nones	0	nones
+one	n		none	nones	1	none
+one	n		none	nones	2	nones
+one	n		none	nones	5	nones
+one	n		none	nones	22	nones
+one	n		all	alls	0	alls
+one	n		all	alls	1	all
+one	n		all	alls	2	alls
+one	n		all	alls	5	alls
+one	n		all	alls	22	alls
+one,two	g		all			one all
+one,two	g	ctx	all			all
+one,two	g	other	all			all
+one,two	g		word			two word
+one,two	g	ctx	word			one word in ctx
+one,two	g	other	word			two word in other
+one,two	g		two and three			two two and three
+one,two	g	ctx	two and three			two and three
+one,two	g	other	two and three			two and three
+one,two	g		only three			only three
+one,two	g	ctx	only three			only three
+one,two	g	other	only three			only three
+one,two	g		untranslated in one			two untranslated
+one,two	g	ctx	untranslated in one			untranslated in one
+one,two	g	other	untranslated in one			untranslated in one
+one,two	g		a cat			one cat 0
+one,two	g	ctx	a cat			a cat
+one,two	g	other	a cat			a cat
+one,two	g		a dog			two dog 0
+one,two	g	ctx	a dog			a dog
+one,two	g	other	a dog			a dog
+one,two	g		a bird			a bird
+one,two	g	ctx	a bird			a bird
+one,two	g	other	a bird			a bird
+one,two	g		none			none
+one,two	g	ctx	none			none
+one,two	g	other	none			none
+one,two	g					
+one,two	g	ctx				
+one,two	g	other				
+one,two	g		 			 
+one,two	g	ctx	 			 
+one,two	g	other	 			 
+one,two	n		a cat	cats	0	one cat 2
+one,two	n		a cat	cats	1	one cat 0
+one,two	n		a cat	cats	2	one cat 1
+one,two	n		a cat	cats	5	one cat 2
+one,two	n		a cat	cats	22	one cat 1
+one,two	n		a dog	dogs	0	two dog 0
+one,two	n		a dog	dogs	1	two dog 0
+one,two	n		a dog	dogs	2	two dog 1
+one,two	n		a dog	dogs	5	two dog 1
+one,two	n		a dog	dogs	22	two dog 1
+one,two	n		a bird	birds	0	birds
+one,two	n		a bird	birds	1	a bird
+one,two	n		a bird	birds	2	birds
+one,two	n		a bird	birds	5	birds
+one,two	n		a bird	birds	22	birds
+one,two	n		none	nones	0	nones
+one,two	n		none	nones	1	none
+one,two	n		none	nones	2	nones
+one,two	n		none	nones	5	nones
+one,two	n		none	nones	22	nones
+one,two	n		all	alls	0	alls
+one,two	n		all	alls	1	all
+one,two	n		all	alls	2	alls
+one,two	n		all	alls	5	alls
+one,two	n		all	alls	22	alls
+two,one	g		all			two all
+two,one	g	ctx	all			all
+two,one	g	other	all			all
+two,one	g		word			two word
+two,one	g	ctx	word			one word in ctx
+two,one	g	other	word			two word in other
+two,one	g		two and three			two two and three
+two,one	g	ctx	two and three			two and three
+two,one	g	other	two and three			two and three
+two,one	g		only three			only three
+two,one	g	ctx	only three			only three
+two,one	g	other	only three			only three
+two,one	g		untranslated in one			two untranslated
+two,one	g	ctx	untranslated in one			untranslated in one
+two,one	g	other	untranslated in one			untranslated in one
+two,one	g		a cat			one cat 0
+two,one	g	ctx	a cat			a cat
+two,one	g	other	a cat			a cat
+two,one	g		a dog			two dog 0
+two,one	g	ctx	a dog			a dog
+two,one	g	other	a dog			a dog
+two,one	g		a bird			a bird
+two,one	g	ctx	a bird			a bird
+two,one	g	other	a bird			a bird
+two,one	g		none			none
+two,one	g	ctx	none			none
+two,one	g	other	none			none
+two,one	g					
+two,one	g	ctx				
+two,one	g	other				
+two,one	g		 			 
+two,one	g	ctx	 			 
+two,one	g	other	 			 
+two,one	n		a cat	cats	0	one cat 2
+two,one	n		a cat	cats	1	one cat 0
+two,one	n		a cat	cats	2	one cat 1
+two,one	n		a cat	cats	5	one cat 2
+two,one	n		a cat	cats	22	one cat 1
+two,one	n		a dog	dogs	0	two dog 0
+two,one	n		a dog	dogs	1	two dog 0
+two,one	n		a dog	dogs	2	two dog 1
+two,one	n		a dog	dogs	5	two dog 1
+two,one	n		a dog	dogs	22	two dog 1
+two,one	n		a bird	birds	0	birds
+two,one	n		a bird	birds	1	a bird
+two,one	n		a bird	birds	2	birds
+two,one	n		a bird	birds	5	birds
+two,one	n		a bird	birds	22	birds
+two,one	n		none	nones	0	nones
+two,one	n		none	nones	1	none
+two,one	n		none	nones	2	nones
+two,one	n		none	nones	5	nones
+two,one	n		none	nones	22	nones
+two,one	n		all	alls	0	alls
+two,one	n		all	alls	1	all
+two,one	n		all	alls	2	alls
+two,one	n		all	alls	5	alls
+two,one	n		all	alls	22	alls
+one,two,three	g		all			one all
+one,two,three	g	ctx	all			all
+one,two,three	g	other	all			all
+one,two,three	g		word			two word
+one,two,three	g	ctx	word			one word in ctx
+one,two,three	g	other	word			two word in other
+one,two,three	g		two and three			two two and three
+one,two,three	g	ctx	two and three			two and three
+one,two,three	g	other	two and three			two and three
+one,two,three	g		only three			three only three
+one,two,three	g	ctx	only three			three only three in ctx
+one,two,three	g	other	only three			only three
+one,two,three	g		untranslated in one			two untranslated
+one,two,three	g	ctx	untranslated in one			untranslated in one
+one,two,three	g	other	untranslated in one			untranslated in one
+one,two,three	g		a cat			one cat 0
+one,two,three	g	ctx	a cat			a cat
+one,two,three	g	other	a cat			a cat
+one,two,three	g		a dog			two dog 0
+one,two,three	g	ctx	a dog			a dog
+one,two,three	g	other	a dog			a dog
+one,two,three	g		a bird			three bird 0
+one,two,three	g	ctx	a bird			a bird
+one,two,three	g	other	a bird			a bird
+one,two,three	g		none			none
+one,two,three	g	ctx	none			none
+one,two,three	g	other	none			none
+one,two,three	g					
+one,two,three	g	ctx				
+one,two,three	g	other				
+one,two,three	g		 			 
+one,two,three	g	ctx	 			 
+one,two,three	g	other	 			 
+one,two,three	n		a cat	cats	0	one cat 2
+one,two,three	n		a cat	cats	1	one cat 0
+one,two,three	n		a cat	cats	2	one cat 1
+one,two,three	n		a cat	cats	5	one cat 2
+one,two,three	n		a cat	cats	22	one cat 1
+one,two,three	n		a dog	dogs	0	two dog 0
+one,two,three	n		a dog	dogs	1	two dog 0
+one,two,three	n		a dog	dogs	2	two dog 1
+one,two,three	n		a dog	dogs	5	two dog 1
+one,two,three	n		a dog	dogs	22	two dog 1
+one,two,three	n		a bird	birds	0	three bird 0
+one,two,three	n		a bird	birds	1	three bird 0
+one,two,three	n		a bird	birds	2	three bird 0
+one,two,three	n		a bird	birds	5	three bird 0
+one,two,three	n		a bird	birds	22	three bird 0
+one,two,three	n		none	nones	0	nones
+one,two,three	n		none	nones	1	none
+one,two,three	n		none	nones	2	nones
+one,two,three	n		none	nones	5	nones
+one,two,three	n		none	nones	22	nones
+one,two,three	n		all	alls	0	alls
+one,two,three	n		all	alls	1	all
+one,two,three	n		all	alls	2	alls
+one,two,three	n		all	alls	5	alls
+one,two,three	n		all	alls	22	alls
+three,one,two	g		all			three all
+three,one,two	g	ctx	all			all
+three,one,two	g	other	all			all
+three,one,two	g		word			two word
+three,one,two	g	ctx	word			one word in ctx
+three,one,two	g	other	word			two word in other
+three,one,two	g		two and three			three two and three
+three,one,two	g	ctx	two and three			two and three
+three,one,two	g	other	two and three			two and three
+three,one,two	g		only three			three only three
+three,one,two	g	ctx	only three			three only three in ctx
+three,one,two	g	other	only three			only three
+three,one,two	g		untranslated in one			two untranslated
+three,one,two	g	ctx	untranslated in one			untranslated in one
+three,one,two	g	other	untranslated in one			untranslated in one
+three,one,two	g		a cat			one cat 0
+three,one,two	g	ctx	a cat			a cat
+three,one,two	g	other	a cat			a cat
+three,one,two	g		a dog			three dog 0
+three,one,two	g	ctx	a dog			a dog
+three,one,two	g	other	a dog			a dog
+three,one,two	g		a bird			three bird 0
+three,one,two	g	ctx	a bird			a bird
+three,one,two	g	other	a bird			a bird
+three,one,two	g		none			none
+three,one,two	g	ctx	none			none
+three,one,two	g	other	none			none
+three,one,two	g					
+three,one,two	g	ctx				
+three,one,two	g	other				
+three,one,two	g		 			 
+three,one,two	g	ctx	 			 
+three,one,two	g	other	 			 
+three,one,two	n		a cat	cats	0	one cat 2
+three,one,two	n		a cat	cats	1	one cat 0
+three,one,two	n		a cat	cats	2	one cat 1
+three,one,two	n		a cat	cats	5	one cat 2
+three,one,two	n		a cat	cats	22	one cat 1
+three,one,two	n		a dog	dogs	0	three dog 0
+three,one,two	n		a dog	dogs	1	three dog 0
+three,one,two	n		a dog	dogs	2	three dog 0
+three,one,two	n		a dog	dogs	5	three dog 0
+three,one,two	n		a dog	dogs	22	three dog 0
+three,one,two	n		a bird	birds	0	three bird 0
+three,one,two	n		a bird	birds	1	three bird 0
+three,one,two	n		a bird	birds	2	three bird 0
+three,one,two	n		a bird	birds	5	three bird 0
+three,one,two	n		a bird	birds	22	three bird 0
+three,one,two	n		none	nones	0	nones
+three,one,two	n		none	nones	1	none
+three,one,two	n		none	nones	2	nones
+three,one,two	n		none	nones	5	nones
+three,one,two	n		none	nones	22	nones
+three,one,two	n		all	alls	0	alls
+three,one,two	n		all	alls	1	all
+three,one,two	n		all	alls	2	alls
+three,one,two	n		all	alls	5	alls
+three,one,two	n		all	alls	22	alls

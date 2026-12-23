@@ -5,7 +5,7 @@ use std::fmt;
 use crate::Translation;
 
 /// A word with its inflected forms, such as a month name in each grammatical case. Used as a string, it is its first form.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub struct Lexeme {
     text: String,
     /// (form name, inflected form), in the order the translator gave them; empty for a plain string.
@@ -181,6 +181,114 @@ mod tests {
         let plain = lexgettext(&Ru, "January", "");
         assert!(!plain.has_forms());
         assert_eq!(plain.as_str(), "January");
+    }
+
+    /// The mock of gramps/gen/utils/test/grampslocale_test.py: one translation for `MSGID` in `CONTEXT`.
+    struct Mock(&'static str);
+    impl Translation for Mock {
+        fn gettext(&self, msgid: &str, context: &str) -> String {
+            assert_eq!((msgid, context), (MSGID, CONTEXT));
+            self.0.to_owned()
+        }
+        fn ngettext(&self, _: &str, _: &str, _: i64) -> String {
+            unreachable!("lexgettext asks for no plural")
+        }
+    }
+    const MSGID: &str = "|Inflect-me";
+    const CONTEXT: &str = "how-to-use-lexgettext";
+
+    // `LexGettextTest` of gramps/gen/utils/test/grampslocale_test.py.
+
+    #[test]
+    fn test_src_word_only_if_no_translation() {
+        let result = lexgettext(&Mock("Inflect-me"), MSGID, CONTEXT);
+        assert_eq!(result.as_str(), "Inflect-me");
+        assert!(!result.has_forms());
+    }
+
+    #[test]
+    fn test_3_inflections_extractable_by_name_through_form() {
+        let lex = lexgettext(&Mock("n=TargetNom|g=TargetGen|d=TargetDat"), MSGID, CONTEXT);
+        let formatted = py_format(
+            "{lex.forms[n]},{lex.forms[g]},{lex.forms[d]}",
+            &[("lex", Arg::Lexeme(&lex))],
+        );
+        assert_eq!(formatted.as_deref(), Ok("TargetNom,TargetGen,TargetDat"));
+    }
+
+    #[test]
+    fn test_first_lexeme_form_extractable_as_default_string() {
+        let lex = lexgettext(
+            &Mock("def=Default|v1=Option1|a=AnotherOption"),
+            MSGID,
+            CONTEXT,
+        );
+        assert_eq!(lex.to_string(), "Default");
+        assert_eq!(
+            py_format("{lex}", &[("lex", Arg::Lexeme(&lex))]).as_deref(),
+            Ok("Default")
+        );
+    }
+
+    // `LexemeTest` of the same file. A Python `Lexeme` is a `str`; Saga's gives its string by `as_str` and `Display`.
+
+    fn lexeme(forms: &[(&str, &str)]) -> Lexeme {
+        Lexeme::with_forms(
+            forms
+                .iter()
+                .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+                .collect(),
+        )
+    }
+
+    fn lex() -> Lexeme {
+        lexeme(&[("a", "aaa"), ("b", "bbb"), ("c", "ccc")])
+    }
+
+    #[test]
+    fn test_is_hashable() {
+        let set = std::collections::HashSet::from([lex(), lex(), lexeme(&[("z", "zzz")])]);
+        assert_eq!(set.len(), 2);
+    }
+
+    #[test]
+    fn test_default_string_starts_with_aa() {
+        assert!(lex().as_str().starts_with("aa"));
+    }
+
+    #[test]
+    fn test_can_concatenate_string_and_lexeme() {
+        assert_eq!(format!("moo{}", lex()), "mooaaa");
+    }
+
+    #[test]
+    fn test_can_concatenate_string_and_lexeme_in_place() {
+        let mut moo = "moo".to_owned();
+        moo += lex().as_str();
+        assert_eq!(moo, "mooaaa");
+    }
+
+    #[test]
+    fn test_can_concatenate_lexeme_and_string_in_place() {
+        let mut text = lex().to_string();
+        text += "moo";
+        assert_eq!(text, "aaamoo");
+    }
+
+    #[test]
+    fn test_can_concatenate_two_lexemes() {
+        assert_eq!(format!("{}{}", lex(), lexeme(&[("z", "zzz")])), "aaazzz");
+    }
+
+    #[test]
+    fn test_can_join_two_lexemes() {
+        let (lex, zlex) = (lex(), lexeme(&[("z", "zzz")]));
+        assert_eq!([lex.as_str(), zlex.as_str()].join("_"), "aaa_zzz");
+    }
+
+    #[test]
+    fn test_empty_iterable_like_empty_string() {
+        assert_eq!(lexeme(&[]).as_str(), "");
     }
 
     #[test]

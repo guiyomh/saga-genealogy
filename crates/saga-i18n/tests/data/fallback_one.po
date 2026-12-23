@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "all"
+msgstr "one all"
+
+msgctxt "ctx"
+msgid "word"
+msgstr "one word in ctx"
+
+msgid "a cat"
+msgid_plural "cats"
+msgstr[0] "one cat 0"
+msgstr[1] "one cat 1"
+msgstr[2] "one cat 2"
+
+msgid "untranslated in one"
+msgstr ""

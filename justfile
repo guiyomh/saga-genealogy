@@ -127,6 +127,7 @@ oracle:
     python3 -I port/tools/oracle/dbread_fixture.py
     python3 -I port/tools/oracle/config_fixture.py
     port/tools/oracle/.venv/bin/python -I port/tools/oracle/utils_fixture.py
+    python3 -I port/tools/oracle/grampslocale_fixture.py
     python3 -I port/tools/oracle/display_fixture.py
     port/tools/oracle/.venv/bin/python -I port/tools/oracle/sort_fixture.py
     port/tools/oracle/.venv/bin/python -I port/tools/oracle/dbsort_fixture.py

@@ -18,7 +18,7 @@ pub fn init() {
     }
     let locale = GrampsLocale::from_vars(&vars);
     let code = locale.locale_code().to_owned();
-    init_language(&code);
+    set_language(&code, &locale.numeric);
 }
 
 /// `_mac_get_gramps_defaults("Global", key)`: a value of the macOS global defaults, as `/usr/bin/defaults read -g` prints it.
@@ -97,8 +97,13 @@ pub fn current_language() -> String {
         .clone()
 }
 
-/// [`init`] for a given locale code (`fr_FR`, `pt_BR.UTF-8`, `en_GB`…).
+/// [`init`] for a given locale code (`fr_FR`, `pt_BR.UTF-8`, `en_GB`…), whose numbers follow it too.
 pub fn init_language(code: &str) {
+    set_language(code, code);
+}
+
+/// Speak the language of `code`, and write numbers as the locale `numeric` does: the one of the environment or of the system's region, which may be another than the language's.
+fn set_language(code: &str, numeric: &str) {
     *LANGUAGE
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner) = code.to_owned();
@@ -112,6 +117,7 @@ pub fn init_language(code: &str) {
     let vars = BTreeMap::from([
         ("LANG".to_owned(), code.to_owned()),
         ("LANGUAGE".to_owned(), code.to_owned()),
+        ("LC_NUMERIC".to_owned(), numeric.to_owned()),
     ]);
     saga_calc::relationship::get_relationship_calculator(
         true,
@@ -203,6 +209,7 @@ mod tests {
         let locale = GrampsLocale::from_vars(&vars);
         assert_eq!(locale.locale_code(), "fr_FR");
         assert_eq!(locale.get_language_list()[0], "fr");
+        assert_eq!(locale.numeric, "fr_FR");
 
         // The environment wins, as in Gramps.
         let mut vars = BTreeMap::from([("LANG".to_owned(), "de_DE.UTF-8".to_owned())]);

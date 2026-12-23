@@ -1,0 +1,25 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "all"
+msgstr "three all"
+
+msgid "two and three"
+msgstr "three two and three"
+
+msgid "only three"
+msgstr "three only three"
+
+msgctxt "ctx"
+msgid "only three"
+msgstr "three only three in ctx"
+
+msgid "a dog"
+msgid_plural "dogs"
+msgstr[0] "three dog 0"
+
+msgid "a bird"
+msgid_plural "birds"
+msgstr[0] "three bird 0"
