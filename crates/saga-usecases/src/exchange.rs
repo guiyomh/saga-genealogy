@@ -555,7 +555,7 @@ pub fn import_new_db(
     }
 }
 
-/// `import_file` into the tree at `path`, through a connection of its own: what the background thread of an import into the open tree runs, while the window has closed the tree (`crate::shell`). The tree is closed again after, which writes its metadata and removes the lock.
+/// `import_file` into the tree at `path`, through a connection of its own: what the background thread of an import into the open tree runs, while the window has closed the tree (`saga_app::shell`). That connection takes the ID formats of the preferences, as the open tree has them in Gramps. The tree is closed again after, which writes its metadata and removes the lock.
 pub fn import_into_tree(
     path: &Path,
     file: &Path,
@@ -567,6 +567,7 @@ pub fn import_into_tree(
             error.to_string(),
         )])
     })?;
+    crate::tree::apply_prefixes(&mut db);
     let result = import_file(&mut db, file, Some(path), user);
     if let Err(error) = db.close() {
         log::error!("closing {}: {error}", path.display());
