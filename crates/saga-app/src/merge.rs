@@ -11,7 +11,6 @@ use saga_calc::display_name;
 use saga_calc::merge::{MergeError, MergeFamilyQuery, MergePersonQuery};
 use saga_calc::soundex::soundex;
 use saga_calc::tool::finddupes::{DuplicatePeople, get_surnames};
-use saga_db::DbTxn;
 use saga_db::generic::{DbError, DbGeneric};
 use saga_model::baseobj::{Equivalence, Handle};
 use saga_model::event::Event;
@@ -1135,7 +1134,7 @@ impl FamilyMerge {
         phoenix
     }
 
-    /// `cb_merge`: `MergeFamilyQuery(database, phoenix, titanic, phoenix_fh, phoenix_mh).execute()`, one transaction "Merge Family". With items ignored, `merge_with_ignored` runs the same steps and removes them from the titanic after it is read again.
+    /// `cb_merge`: `MergeFamilyQuery(database, phoenix, titanic, phoenix_fh, phoenix_mh).execute()`, one transaction "Merge Family". With items ignored, `merge_with_ignored` first removes them from the titanic, in the same transaction.
     pub fn execute(&self, db: &mut DbGeneric) -> Result<Merged, SaveError> {
         let (phoenix, titanic, fh, mh) = self.prepared();
         let kept = handle(&phoenix);
@@ -1159,11 +1158,15 @@ impl FamilyMerge {
     }
 }
 
-/// `MergeFamilyQuery.execute`, step by step, with the ignored items removed from the titanic once the parents' merge has read it again from the tree. `MergeFamilyQuery` has no `execute` within a caller's transaction, and reads the titanic again from the tree after merging the parents, so a copy stripped beforehand would be lost: this follows `MergeFamilyQuery::execute_in` of `saga-calc` (`port/notes.md`, M7, batch 12).
+/// `MergeFamilyQuery.execute` with the ignored items left out: they are first removed, in the tree, from the family that goes, in the same transaction, so one undo takes everything back (`port/notes.md`, M7, batch 12).
 fn merge_with_ignored(query: &mut MergeFamilyQuery, items: &[AddItem]) -> Result<(), MergeError> {
     let msg = saga_i18n::glocale().sgettext("Merge Family", "");
     let mut trans = query.database.transaction_begin(&msg, false);
-    match merge_with_ignored_in(query, items, &mut trans) {
+    strip_family(&mut query.titanic, items);
+    query
+        .database
+        .commit_family(&mut query.titanic, &mut trans, None);
+    match query.execute_in(&mut trans) {
         Ok(()) => {
             query.database.transaction_commit(&mut trans)?;
             Ok(())
@@ -1173,105 +1176,6 @@ fn merge_with_ignored(query: &mut MergeFamilyQuery, items: &[AddItem]) -> Result
             Err(err)
         }
     }
-}
-
-fn merge_with_ignored_in(
-    query: &mut MergeFamilyQuery,
-    items: &[AddItem],
-    trans: &mut DbTxn,
-) -> Result<(), MergeError> {
-    use saga_calc::merge::mergefamilyquery::Parent;
-    let new_handle = handle(&query.phoenix);
-    let old_handle = handle(&query.titanic);
-    let person = |db: &DbGeneric, h: Option<&Handle>| -> Result<Option<Person>, MergeError> {
-        match h.filter(|h| !h.is_empty()) {
-            Some(h) => Ok(Some(db.get_person_from_handle(h)?)),
-            None => Ok(None),
-        }
-    };
-
-    query
-        .database
-        .commit_family(&mut query.phoenix, trans, None);
-    if query.phoenix_fh != query.titanic_fh {
-        let p = person(query.database, query.phoenix_fh.as_ref())?;
-        let t = person(query.database, query.titanic_fh.as_ref())?;
-        query.merge_person(p, t, Parent::Father, trans)?;
-    }
-    if query.phoenix_mh != query.titanic_mh {
-        let p = person(query.database, query.phoenix_mh.as_ref())?;
-        let t = person(query.database, query.titanic_mh.as_ref())?;
-        query.merge_person(p, t, Parent::Mother, trans)?;
-    }
-    query.phoenix = query.database.get_family_from_handle(&new_handle)?;
-    query.titanic = query.database.get_family_from_handle(&old_handle)?;
-    // Saga: the items the user ignored stay out of the merge.
-    strip_family(&mut query.titanic, items);
-
-    let phoenix_father = person(query.database, query.phoenix_fh.as_ref())?;
-    let phoenix_mother = person(query.database, query.phoenix_mh.as_ref())?;
-    query.phoenix.merge(&query.titanic);
-    query
-        .database
-        .commit_family(&mut query.phoenix, trans, None);
-    for childref in query.titanic.get_child_ref_list().clone() {
-        let mut child = query
-            .database
-            .get_person_from_handle(childref.r#ref.as_deref().unwrap_or_default())?;
-        if child.parent_family_list.contains(&new_handle) {
-            child.remove_handle_references("Family", std::slice::from_ref(&old_handle));
-        } else {
-            child.replace_handle_reference("Family", &old_handle, &new_handle);
-        }
-        query.database.commit_person(&mut child, trans, None);
-    }
-    if let Some(mut p) = phoenix_father {
-        p.remove_family_handle(&old_handle);
-        query.database.commit_person(&mut p, trans, None);
-    }
-    if let Some(mut p) = phoenix_mother {
-        p.remove_family_handle(&old_handle);
-        query.database.commit_person(&mut p, trans, None);
-    }
-    for (ref_obj, ref_handle) in query
-        .database
-        .find_backlink_handles(&old_handle, Some(&["Person", "Note"]))
-    {
-        if query.titanic_fh.as_ref() == Some(&ref_handle)
-            || query.titanic_mh.as_ref() == Some(&ref_handle)
-        {
-            continue;
-        }
-        let commit = ref_handle != old_handle;
-        match ref_obj.as_str() {
-            "Person" => {
-                let mut obj = query.database.get_person_from_handle(&ref_handle)?;
-                if !obj.has_handle_reference("Family", &old_handle) {
-                    return Err(MergeError::Assertion(format!(
-                        "obj.has_handle_reference(\"Family\", {old_handle:?})"
-                    )));
-                }
-                obj.replace_handle_reference("Family", &old_handle, &new_handle);
-                if commit {
-                    query.database.commit_person(&mut obj, trans, None);
-                }
-            }
-            _ => {
-                let mut obj = query.database.get_note_from_handle(&ref_handle)?;
-                if !obj.has_handle_reference("Family", &old_handle) {
-                    return Err(MergeError::Assertion(format!(
-                        "obj.has_handle_reference(\"Family\", {old_handle:?})"
-                    )));
-                }
-                obj.replace_handle_reference("Family", &old_handle, &new_handle);
-                if commit {
-                    query.database.commit_note(&mut obj, trans, None);
-                }
-            }
-        }
-    }
-    query.database.remove_family(&old_handle, trans);
-    Ok(())
 }
 
 // ---- "Merge with…" -----------------------------------------------------

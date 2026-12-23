@@ -147,7 +147,8 @@ impl<'a> MergeFamilyQuery<'a> {
         }
     }
 
-    fn execute_in(&mut self, trans: &mut DbTxn) -> Result<(), MergeError> {
+    /// The body of `execute`, in the caller's transaction, which the caller commits, or aborts on an error. Gramps has no such method: the interface uses it to change the family that goes, in the tree, in the same undo step. That family is read again from the tree once the parents are merged.
+    pub fn execute_in(&mut self, trans: &mut DbTxn) -> Result<(), MergeError> {
         let new_handle = handle_of(&self.phoenix);
         let old_handle = handle_of(&self.titanic);
 
