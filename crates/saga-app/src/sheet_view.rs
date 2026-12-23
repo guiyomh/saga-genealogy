@@ -1641,6 +1641,8 @@ pub(crate) fn family_link(
 /// What the workspace adds around the sheet: "Show in the tree", the open name form with the index of the name it edits, and the width the sheet has.
 pub struct SheetFrame {
     pub in_tree: Option<Navigate>,
+    /// "Reports": the Reports section, on this person.
+    pub reports: Option<Navigate>,
     pub name_form: Option<(Option<usize>, AnyElement)>,
     /// The open association form, with the index of the association it edits.
     pub association_form: Option<(Option<usize>, AnyElement)>,
@@ -1683,6 +1685,7 @@ fn header_button(id: &'static str, primary: bool) -> Stateful<gpui::Div> {
 fn render_actions(
     sheet: &PersonSheet,
     in_tree: Option<Navigate>,
+    reports: Option<Navigate>,
     edit: Option<&SheetEdit>,
 ) -> impl IntoElement {
     let link = |id: &'static str, text: String, on_click: Navigate| {
@@ -1707,6 +1710,14 @@ fn render_actions(
                 .aria_label(tr("Show in the tree"))
                 .on_click(in_tree)
                 .child(tr("Show in the tree")),
+        );
+    }
+    if let Some(reports) = reports {
+        buttons = buttons.child(
+            header_button("sheet-reports", false)
+                .aria_label(tr("Reports"))
+                .on_click(reports)
+                .child(tr("Reports")),
         );
     }
     let mut links = div().flex().justify_end().gap_1();
@@ -1867,6 +1878,7 @@ pub fn render(
 ) -> AnyElement {
     let SheetFrame {
         in_tree,
+        reports,
         name_form,
         association_form,
         width,
@@ -1898,7 +1910,7 @@ pub fn render(
                         .min_w(px(300.))
                         .child(render_header(sheet, photo(sheet, media))),
                 )
-                .child(render_actions(sheet, in_tree, edit)),
+                .child(render_actions(sheet, in_tree, reports, edit)),
         )
         // Under the photo's width and its gap: aligned with the name.
         .child(div().pl(px(108.)).child(render_badges(sheet, nav)))

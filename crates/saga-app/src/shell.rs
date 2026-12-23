@@ -3522,6 +3522,11 @@ impl Workspace {
         cx.notify();
     }
 
+    /// The generations the Tree view shows.
+    pub fn generations(&self) -> usize {
+        self.generations
+    }
+
     /// The Reports section.
     pub fn reports_view(&self) -> &Entity<ReportsView> {
         &self.reports
@@ -3884,6 +3889,23 @@ impl Workspace {
                     .update(cx, |view, cx| view.set_preview(preview, cx));
             }
             TreeEvent::Activate(handle) => self.select(handle, cx),
+            TreeEvent::Print(generations) => {
+                // The ancestor chart of the tree's centre person, the active one, over the tree's generations.
+                self.set_section(Section::Reports, cx);
+                let generations = *generations as i64;
+                let reports = self.reports.clone();
+                // After this update: the report reads the workspace's tree and active person.
+                window.defer(cx, move |window, cx| {
+                    reports.update(cx, |view, cx| {
+                        view.open("ancestor_chart", window, cx);
+                        view.set_option(
+                            "maxgen",
+                            saga_calc::pyvalue::PyValue::Int(generations),
+                            cx,
+                        );
+                    })
+                });
+            }
             TreeEvent::SetHome(handle) => self.set_home_person(handle, cx),
             TreeEvent::OpenSheet(handle) => {
                 self.section = Section::Person;
@@ -5403,6 +5425,14 @@ impl Workspace {
                                 this.set_section(Section::Tree, cx);
                             }))
                         };
+                        let reports: Navigate = {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
+                                this.select(&person, cx);
+                                this.set_section(Section::Reports, cx);
+                                this.reports.update(cx, |view, cx| view.show_overview(cx));
+                            }))
+                        };
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
                         let open = Self::media_open(sheet.media.clone(), Some(person.clone()), cx);
                         let media = MediaNav {
@@ -5417,6 +5447,7 @@ impl Workspace {
                             Some(&media),
                             sheet_view::SheetFrame {
                                 in_tree: Some(in_tree),
+                                reports: Some(reports),
                                 name_form,
                                 association_form,
                                 width: self.content_width(),

@@ -36,6 +36,8 @@ pub enum TreeEvent {
     Settings(TreeSettings),
     /// An editing action of the menu on this person.
     Edit(Handle, TreeEdit),
+    /// Print the tree: the ancestor chart of the centre person, over as many generations.
+    Print(usize),
 }
 
 /// The editing actions of the box menu.
@@ -415,6 +417,26 @@ impl TreeView {
                     .on_click(cx.listener(|this, _, _, cx| this.reset_view(cx))),
             )
             .child(div().flex_1())
+            .child(
+                div()
+                    .id("tree-print")
+                    .debug_selector(|| "tree-print".to_owned())
+                    .role(Role::Button)
+                    .aria_label(tr("Print this tree…"))
+                    .px_2p5()
+                    .py_0p5()
+                    .rounded(px(8.))
+                    .border_1()
+                    .border_color(rgb(0xd5dadf))
+                    .bg(rgb(theme::PANEL))
+                    .text_color(rgb(theme::INK))
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                    .child(tr("Print this tree…"))
+                    .on_click(
+                        cx.listener(move |_, _, _, cx| cx.emit(TreeEvent::Print(generations))),
+                    ),
+            )
             .child(
                 button("tree-settings", tr("Layout"), "⚙", true)
                     .debug_selector(|| "tree-settings".to_owned())

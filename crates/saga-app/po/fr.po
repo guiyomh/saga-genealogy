@@ -3454,3 +3454,15 @@ msgstr "%d colonnes"
 #. Saga: the export of a report and its mosaic of sheets
 msgid "%d rows"
 msgstr "%d lignes"
+
+#. Saga: printing a report through the system's PDF viewer
+msgid "Print…"
+msgstr "Imprimer…"
+
+#. Saga: printing a report through the system's PDF viewer
+msgid "Opened in the PDF viewer: print it from there."
+msgstr "Ouvert dans le lecteur PDF : imprimez-le depuis sa fenêtre."
+
+#. Saga: printing a report through the system's PDF viewer
+msgid "Print this tree…"
+msgstr "Imprimer cet arbre…"
