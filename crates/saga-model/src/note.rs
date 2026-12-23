@@ -4,10 +4,10 @@ use saga_i18n::glocale;
 use serde_json::{Value, json};
 
 use crate::baseobj::{BaseObject, FromState, Handle, HandleRef, StateError, read};
-use crate::grampstype::GrampsType;
 use crate::notetype::NoteType;
 use crate::primaryobj::BasicPrimaryObject;
 use crate::privacybase::PrivacyBase;
+use crate::sagatype::SagaType;
 use crate::styledtext::StyledText;
 use crate::styledtexttagtype::{StyleValue, StyledTextTagType};
 use crate::tableobj::TableObject;
@@ -20,7 +20,7 @@ pub struct Note {
     pub change: i64,
     pub private: bool,
     pub tag_list: Vec<Handle>,
-    pub gramps_id: Option<String>,
+    pub saga_id: Option<String>,
     pub text: StyledText,
     pub format: i64,
     pub r#type: NoteType,
@@ -63,7 +63,7 @@ impl Note {
             change: 0,
             private: false,
             tag_list: Vec::new(),
-            gramps_id: None,
+            saga_id: None,
             text: StyledText::new(text, Vec::new()),
             format: Self::FLOWED,
             r#type: NoteType::new(),
@@ -112,7 +112,7 @@ impl Note {
         self.format
     }
 
-    /// `set_type`: Gramps calls `self.type.set(the_type)`; the caller builds the value with one of the `GrampsType` constructors.
+    /// `set_type`: Gramps calls `self.type.set(the_type)`; the caller builds the value with one of the `SagaType` constructors.
     pub fn set_type(&mut self, the_type: NoteType) {
         self.r#type = the_type;
     }
@@ -156,10 +156,10 @@ impl BaseObject for Note {
     }
 
     fn serialize(&self) -> Value {
-        let (type_value, type_string) = GrampsType::serialize(&self.r#type);
+        let (type_value, type_string) = SagaType::serialize(&self.r#type);
         json!([
             self.handle,
-            self.gramps_id,
+            self.saga_id,
             self.text.serialize(),
             self.format,
             [type_value, type_string],
@@ -176,10 +176,10 @@ impl BaseObject for Note {
             "change": self.change,
             "private": self.private,
             "tag_list": self.tag_list,
-            "gramps_id": self.gramps_id,
+            "saga_id": self.saga_id,
             "text": self.text.get_object_state(),
             "format": self.format,
-            "type": GrampsType::get_object_state(&self.r#type),
+            "type": SagaType::get_object_state(&self.r#type),
             "_class": "Note",
         })
     }
@@ -188,7 +188,7 @@ impl BaseObject for Note {
     fn get_text_data_list(&self) -> Vec<String> {
         vec![
             self.text.string.clone(),
-            self.gramps_id.clone().unwrap_or_default(),
+            self.saga_id.clone().unwrap_or_default(),
         ]
     }
 
@@ -218,7 +218,7 @@ impl FromState for Note {
             .map_err(|_| StateError(format!("NoteType value out of range: {type_value}")))?;
         let type_string = read::string(&type_items[1], "NoteType string")?;
         self.handle = read::opt_string(&items[0], "Note handle")?;
-        self.gramps_id = read::opt_string(&items[1], "Note gramps_id")?;
+        self.saga_id = read::opt_string(&items[1], "Note saga_id")?;
         self.text = text;
         self.format = read::int(&items[3], "Note format")?;
         self.r#type = NoteType::unserialize((type_value, &type_string));
@@ -241,8 +241,8 @@ impl FromState for Note {
         if let Some(v) = state.get("tag_list") {
             self.tag_list = read::handles(v, "Note tag_list")?;
         }
-        if let Some(v) = state.get("gramps_id") {
-            self.gramps_id = read::opt_string(v, "Note gramps_id")?;
+        if let Some(v) = state.get("saga_id") {
+            self.saga_id = read::opt_string(v, "Note saga_id")?;
         }
         if let Some(v) = state.get("text") {
             let mut text = StyledText::default();
@@ -271,7 +271,7 @@ impl FromState for Note {
                     "maxLength": 50,
                     "title": tr.gettext("Handle", ""),
                 },
-                "gramps_id": {"type": "string", "title": tr.gettext("Gramps ID", "")},
+                "saga_id": {"type": "string", "title": tr.gettext("Gramps ID", "")},
                 "text": StyledText::get_schema(),
                 "format": {"type": "integer", "title": tr.gettext("Format", "")},
                 "type": NoteType::get_schema(),
@@ -321,11 +321,11 @@ impl TagBase for Note {
 }
 
 impl BasicPrimaryObject for Note {
-    fn gramps_id(&self) -> Option<&String> {
-        self.gramps_id.as_ref()
+    fn saga_id(&self) -> Option<&String> {
+        self.saga_id.as_ref()
     }
-    fn gramps_id_mut(&mut self) -> &mut Option<String> {
-        &mut self.gramps_id
+    fn saga_id_mut(&mut self) -> &mut Option<String> {
+        &mut self.saga_id
     }
 
     fn is_primary_object(&self) -> bool {

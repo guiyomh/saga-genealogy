@@ -111,7 +111,7 @@ async fn merge_with_from_the_sheet_and_the_family_view(cx: &mut TestAppContext) 
     let (first, other, other_id) = workspace.read_with(&cx, |ws, _| {
         let db = &ws.tree().unwrap().db;
         let first = ws.selected().unwrap().to_owned();
-        let other = db.get_from_gramps_id::<Person>("I0001").unwrap().unwrap();
+        let other = db.get_from_saga_id::<Person>("I0001").unwrap().unwrap();
         (first, other.handle.clone().unwrap(), "I0001")
     });
     assert_ne!(first, other);

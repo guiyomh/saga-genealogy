@@ -8,13 +8,13 @@ use saga_db::generic::{DbError, DbGeneric};
 use saga_model::baseobj::BaseObject;
 use saga_model::childreftype::ChildRefType;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::sagatype::SagaType;
 use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::{Value, json};
 
-/// `gramps_cli.FIXED_TIME`.
+/// `saga_cli.FIXED_TIME`.
 const FIXED_TIME: f64 = 1775692800.0;
 
 fn oracle() -> Value {
@@ -40,13 +40,13 @@ fn example_db() -> DbGeneric {
 }
 
 fn person(db: &DbGeneric, gid: &str) -> Person {
-    db.get_person_from_gramps_id(gid)
+    db.get_person_from_saga_id(gid)
         .expect("read")
         .expect("person")
 }
 
 fn family(db: &DbGeneric, gid: &str) -> Family {
-    db.get_family_from_gramps_id(gid)
+    db.get_family_from_saga_id(gid)
         .expect("read")
         .expect("family")
 }
@@ -120,8 +120,8 @@ fn write_methods_match_gramps() {
     clock::set_fixed(Some(FIXED_TIME));
     let oracle = oracle();
     let mut db = example_db();
-    let before_people: Vec<String> = db.get_person_gramps_ids();
-    let before_families: Vec<String> = db.get_family_gramps_ids();
+    let before_people: Vec<String> = db.get_person_saga_ids();
+    let before_families: Vec<String> = db.get_family_saga_ids();
     for step in oracle["steps"].as_array().expect("steps") {
         assert_eq!(&run(&mut db, step), step);
     }
@@ -131,14 +131,14 @@ fn write_methods_match_gramps() {
     for (gid, expected) in oracle["families"].as_object().expect("families") {
         assert_eq!(&state(&family(&db, gid)), expected, "family {gid}");
     }
-    let after_people = db.get_person_gramps_ids();
+    let after_people = db.get_person_saga_ids();
     let mut removed: Vec<&String> = before_people
         .iter()
         .filter(|g| !after_people.contains(g))
         .collect();
     removed.sort();
     assert_eq!(json!(removed), oracle["removed_people"]);
-    let after_families = db.get_family_gramps_ids();
+    let after_families = db.get_family_saga_ids();
     let mut removed: Vec<&String> = before_families
         .iter()
         .filter(|g| !after_families.contains(g))

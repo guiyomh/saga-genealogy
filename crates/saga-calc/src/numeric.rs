@@ -1,4 +1,4 @@
-//! Port of the parts of Python's `locale` module that `GrampsLocale.format_string` and `GrampsLocale.float` (gramps/gen/utils/grampslocale.py) call: `localeconv`, `format_string` and `atof`.
+//! Port of the parts of Python's `locale` module that `SagaLocale.format_string` and `SagaLocale.float` (gramps/gen/utils/grampslocale.py) call: `localeconv`, `format_string` and `atof`.
 //!
 //! Python asks the C library for the numeric conventions of the locale; Saga has them in a table, recorded from macOS by `port/tools/oracle/grampslocale_fixture.py`, so numbers read the same on every system. A locale the table does not have takes the conventions of its language's main country, where the C library would refuse it. The monetary conventions, which Gramps never asks for, are not ported; see `port/notes.md`, M6.
 

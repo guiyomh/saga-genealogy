@@ -13,7 +13,7 @@ use saga_calc::sort::Sort;
 use saga_db::DbError;
 use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 
 use super::recordsreport::living_desc;
 use super::{preferences_name_format, value_of};
@@ -101,7 +101,7 @@ impl PlaceReport<'_> {
         let mut place_details = vec![
             saga_i18n::saga_words("Gramps ID: %s ", &t("Gramps ID: %s ")).replacen(
                 "%s",
-                place.gramps_id.as_deref().unwrap_or(""),
+                place.saga_id.as_deref().unwrap_or(""),
                 1,
             ),
         ];
@@ -273,7 +273,7 @@ impl PlaceReport<'_> {
                         .name_display
                         .display(&person)
                         .map_err(report_error)?;
-                    let id = person.gramps_id.as_deref().unwrap_or("");
+                    let id = person.saga_id.as_deref().unwrap_or("");
                     if people.is_empty() {
                         people = format!("{person_name} ({id})");
                     } else {
@@ -307,7 +307,7 @@ impl PlaceReport<'_> {
             .name_display
             .display(&person)
             .map_err(report_error)?;
-        Ok((name, person.gramps_id.clone().unwrap_or_default()))
+        Ok((name, person.saga_id.clone().unwrap_or_default()))
     }
 
     /// `__write_referenced_persons`: each of the people related to the place.
@@ -395,10 +395,7 @@ fn get_place_handles(db: &dyn ReadDb, places: &str) -> Result<Vec<Handle>, Repor
     let mut place_handles = Vec::new();
     for place_gid in places.split_whitespace() {
         // place can be None if option is gid of other fam tree
-        if let Some(place) = db
-            .get_place_from_gramps_id(place_gid)
-            .map_err(report_error)?
-        {
+        if let Some(place) = db.get_place_from_saga_id(place_gid).map_err(report_error)? {
             place_handles.push(place.handle.clone().unwrap_or_default());
         }
     }

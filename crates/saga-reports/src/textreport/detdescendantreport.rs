@@ -19,9 +19,9 @@ use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::notetype::NoteType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 use super::{non_empty, preferences_name_format, value_of};
 use crate::docgen::paragraphstyle::ParaSet;
@@ -458,7 +458,7 @@ impl DetDescendantReport<'_> {
         doc.end_bold();
         if self.want_ids {
             doc.write_text(
-                &format!("({})", person.gramps_id.as_deref().unwrap_or("")),
+                &format!("({})", person.saga_id.as_deref().unwrap_or("")),
                 None,
                 false,
             );
@@ -660,7 +660,7 @@ impl DetDescendantReport<'_> {
                 doc.write_text_citation(&text, spouse_mark.as_ref(), false);
                 if self.want_ids {
                     doc.write_text(
-                        &format!("({})", family.gramps_id.as_deref().unwrap_or("")),
+                        &format!("({})", family.saga_id.as_deref().unwrap_or("")),
                         None,
                         false,
                     );
@@ -707,7 +707,7 @@ impl DetDescendantReport<'_> {
         doc.write_text_citation(&self.endnotes(&mate)?, None, false);
         if self.want_ids {
             doc.write_text(
-                &format!(" ({})", mate.gramps_id.as_deref().unwrap_or("")),
+                &format!(" ({})", mate.saga_id.as_deref().unwrap_or("")),
                 None,
                 false,
             );
@@ -811,7 +811,7 @@ impl DetDescendantReport<'_> {
             doc.write_text(&format!("{child_name}. "), child_mark.as_ref(), false);
             if self.want_ids {
                 doc.write_text(
-                    &format!("({}) ", child.gramps_id.as_deref().unwrap_or("")),
+                    &format!("({}) ", child.saga_id.as_deref().unwrap_or("")),
                     None,
                     false,
                 );
@@ -1217,7 +1217,7 @@ pub fn write_report_with_media(
 
         let pid = get_value("pid").py_str();
         let center_person = db
-            .get_person_from_gramps_id(&pid)
+            .get_person_from_saga_id(&pid)
             .map_err(report_error)?
             .ok_or_else(|| {
                 ReportError::new(
@@ -1397,7 +1397,7 @@ impl OptionsClass for DetDescendantOptions {
         generations.set_help(&tr("The number of generations to include in the report"));
         menu.add_option(&category, "gen", generations);
 
-        stdoptions::add_gramps_id_option(menu, &category, false);
+        stdoptions::add_saga_id_option(menu, &category, false);
 
         add_boolean(
             menu,

@@ -93,7 +93,7 @@ impl Rule for IsAncestorOf {
         let mut selected = HashSet::new();
         // Gramps: `try: ... except: pass`.
         let _ = (|| -> Result<(), Error> {
-            let root_person = db.get_person_from_gramps_id(&self.base.arg(0)?)?;
+            let root_person = db.get_person_from_saga_id(&self.base.arg(0)?)?;
             init_ancestor_list(db, &mut selected, root_person, first, 0)
         })();
         self.selected.set(selected);

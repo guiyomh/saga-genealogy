@@ -3,7 +3,7 @@
 //! Gramps builds its tags and texts as class attributes of `Test1` and copies `B` with `deepcopy` where an operation shifts its tags in place; Saga builds them in each test.
 
 use saga_model::baseobj::BaseObject;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 use saga_model::styledtext::{StyledText, TextItem};
 use saga_model::styledtexttag::StyledTextTag;
 use saga_model::styledtexttagtype::{StyleValue, StyledTextTagType};

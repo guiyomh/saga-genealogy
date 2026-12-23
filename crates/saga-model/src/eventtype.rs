@@ -2,10 +2,10 @@
 
 use saga_i18n::{Translation, glocale};
 
-use crate::gramps_type;
-use crate::grampstype::{GrampsType, is_python_space};
+use crate::saga_type;
+use crate::sagatype::{SagaType, is_python_space};
 
-gramps_type! {
+saga_type! {
     /// Gramps `EventType`: event types.
     pub enum EventType: "EventType" {
         Unknown = UNKNOWN = -1,

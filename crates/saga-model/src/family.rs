@@ -11,7 +11,6 @@ use crate::citationbase::CitationBase;
 use crate::eventbase::EventBase;
 use crate::eventref::EventRef;
 use crate::familyreltype::FamilyRelType;
-use crate::grampstype::GrampsType;
 use crate::ldsord::LdsOrd;
 use crate::ldsordbase::LdsOrdBase;
 use crate::mediabase::MediaBase;
@@ -20,6 +19,7 @@ use crate::notebase::NoteBase;
 use crate::primaryobj::BasicPrimaryObject;
 use crate::privacybase::PrivacyBase;
 use crate::reflist;
+use crate::sagatype::SagaType;
 use crate::tableobj::TableObject;
 use crate::tagbase::TagBase;
 
@@ -30,7 +30,7 @@ pub struct Family {
     pub change: i64,
     pub private: bool,
     pub tag_list: Vec<Handle>,
-    pub gramps_id: Option<String>,
+    pub saga_id: Option<String>,
     pub citation_list: Vec<Handle>,
     pub note_list: Vec<Handle>,
     pub media_list: Vec<MediaRef>,
@@ -59,7 +59,7 @@ impl Family {
             change: 0,
             private: false,
             tag_list: Vec::new(),
-            gramps_id: None,
+            saga_id: None,
             citation_list: Vec::new(),
             note_list: Vec::new(),
             media_list: Vec::new(),
@@ -90,7 +90,7 @@ impl Family {
         self.merge_tag_list(acquisition);
     }
 
-    /// `set_relationship`. Gramps `GrampsType.set` takes a code, a string, a pair or another type; build the type with the matching constructor.
+    /// `set_relationship`. Gramps `SagaType.set` takes a code, a string, a pair or another type; build the type with the matching constructor.
     pub fn set_relationship(&mut self, relationship_type: FamilyRelType) {
         self.r#type = relationship_type;
     }
@@ -169,7 +169,7 @@ impl BaseObject for Family {
     fn serialize(&self) -> Value {
         json!([
             self.handle,
-            self.gramps_id,
+            self.saga_id,
             self.father_handle,
             self.mother_handle,
             self.child_ref_list
@@ -196,7 +196,7 @@ impl BaseObject for Family {
             "change": self.change,
             "private": self.private,
             "tag_list": self.tag_list,
-            "gramps_id": self.gramps_id,
+            "saga_id": self.saga_id,
             "citation_list": self.citation_list,
             "note_list": self.note_list,
             "media_list": self.media_list_state(),
@@ -214,7 +214,7 @@ impl BaseObject for Family {
                 .iter()
                 .map(BaseObject::get_object_state)
                 .collect::<Vec<_>>(),
-            "type": GrampsType::get_object_state(&self.r#type),
+            "type": SagaType::get_object_state(&self.r#type),
             "complete": self.complete,
             "_class": Self::CLASS_NAME,
         })
@@ -222,7 +222,7 @@ impl BaseObject for Family {
 
     /// The Gramps ID; a missing ID (Gramps `None`) is "", as for `Note`.
     fn get_text_data_list(&self) -> Vec<String> {
-        vec![self.gramps_id.clone().unwrap_or_default()]
+        vec![self.saga_id.clone().unwrap_or_default()]
     }
 
     /// Media references, attributes and LDS ordinances (Gramps keeps the true ones, which they all are).
@@ -276,7 +276,7 @@ impl FromState for Family {
     fn unserialize(&mut self, data: &Value) -> Result<(), StateError> {
         let items = read::tuple(data, 15, Self::CLASS_NAME)?;
         self.handle = read::opt_string(&items[0], "Family handle")?;
-        self.gramps_id = read::opt_string(&items[1], "Family gramps_id")?;
+        self.saga_id = read::opt_string(&items[1], "Family saga_id")?;
         self.father_handle = read::opt_string(&items[2], "Family father_handle")?;
         self.mother_handle = read::opt_string(&items[3], "Family mother_handle")?;
         let mut child_ref_list = Vec::new();
@@ -313,8 +313,8 @@ impl FromState for Family {
         if let Some(v) = state.get("tag_list") {
             self.tag_list = read::handles(v, "Family tag_list")?;
         }
-        if let Some(v) = state.get("gramps_id") {
-            self.gramps_id = read::opt_string(v, "Family gramps_id")?;
+        if let Some(v) = state.get("saga_id") {
+            self.saga_id = read::opt_string(v, "Family saga_id")?;
         }
         if let Some(v) = state.get("citation_list") {
             self.citation_list = read::handles(v, "Family citation_list")?;
@@ -363,11 +363,11 @@ impl FromState for Family {
             "properties": {
                 "_class": {"enum": [Self::CLASS_NAME]},
                 "handle": {"type": "string", "maxLength": 50, "title": tr("Handle")},
-                "gramps_id": {"type": "string", "title": tr("Gramps ID")},
+                "saga_id": {"type": "string", "title": tr("Gramps ID")},
                 "father_handle": {"type": ["string", "null"], "maxLength": 50, "title": tr("Father")},
                 "mother_handle": {"type": ["string", "null"], "maxLength": 50, "title": tr("Mother")},
                 "child_ref_list": objects(ChildRef::get_schema(), "Children"),
-                "type": <FamilyRelType as GrampsType>::get_schema(),
+                "type": <FamilyRelType as SagaType>::get_schema(),
                 "event_ref_list": objects(EventRef::get_schema(), "Events"),
                 "media_list": objects(MediaRef::get_schema(), "Media"),
                 "attribute_list": objects(Attribute::get_schema(), "Attributes"),
@@ -542,11 +542,11 @@ impl LdsOrdBase for Family {
 }
 
 impl BasicPrimaryObject for Family {
-    fn gramps_id(&self) -> Option<&String> {
-        self.gramps_id.as_ref()
+    fn saga_id(&self) -> Option<&String> {
+        self.saga_id.as_ref()
     }
-    fn gramps_id_mut(&mut self) -> &mut Option<String> {
-        &mut self.gramps_id
+    fn saga_id_mut(&mut self) -> &mut Option<String> {
+        &mut self.saga_id
     }
 
     fn as_citation_base(&self) -> Option<&dyn CitationBase> {

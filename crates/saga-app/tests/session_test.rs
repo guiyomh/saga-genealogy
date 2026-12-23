@@ -16,7 +16,7 @@ fn open_example_tree() {
     assert_eq!(tree.people.len(), 2157);
     assert!(!tree.readonly);
     let surnames: Vec<&str> = tree.people.iter().map(|r| r.row.surname.as_str()).collect();
-    let locale = saga_calc::grampslocale::gramps_locale();
+    let locale = saga_calc::sagalocale::saga_locale();
     assert!(
         surnames
             .windows(2)
@@ -25,7 +25,7 @@ fn open_example_tree() {
     );
     let first = &tree.people[0];
     assert_eq!(first.search, first.search.to_lowercase());
-    assert!(first.search.contains(&first.row.gramps_id.to_lowercase()));
+    assert!(first.search.contains(&first.row.saga_id.to_lowercase()));
     assert_eq!(session::recent_trees()[0].path, path.to_string_lossy());
     assert!(saga_db::utils::lock_path(&path).is_file());
     tree.close();

@@ -20,7 +20,7 @@ struct TableRead<'a> {
     objects: Vec<Handle>,
     handles: Vec<Handle>,
     by_id: Lookup<'a>,
-    gramps_id: Lookup<'a>,
+    saga_id: Lookup<'a>,
 }
 
 fn by_id<T: TableObject>(found: Result<Option<T>, DbError>) -> Option<Handle> {
@@ -41,7 +41,7 @@ macro_rules! table {
                 .collect(),
             handles: $db.$handles(),
             by_id: Box::new(|gid| by_id($db.$get_id(gid))),
-            gramps_id: Box::new(|h| $db.$get(h).expect("get by handle").gramps_id().cloned()),
+            saga_id: Box::new(|h| $db.$get(h).expect("get by handle").saga_id().cloned()),
         }
     };
 }
@@ -51,7 +51,7 @@ fn read_table<'a>(db: &'a dyn ReadDb, name: &str) -> TableRead<'a> {
         "Person" => table!(
             db,
             get_person_from_handle,
-            get_person_from_gramps_id,
+            get_person_from_saga_id,
             get_person_handles,
             iter_person_handles,
             iter_people,
@@ -60,7 +60,7 @@ fn read_table<'a>(db: &'a dyn ReadDb, name: &str) -> TableRead<'a> {
         "Family" => table!(
             db,
             get_family_from_handle,
-            get_family_from_gramps_id,
+            get_family_from_saga_id,
             get_family_handles,
             iter_family_handles,
             iter_families,
@@ -69,7 +69,7 @@ fn read_table<'a>(db: &'a dyn ReadDb, name: &str) -> TableRead<'a> {
         "Event" => table!(
             db,
             get_event_from_handle,
-            get_event_from_gramps_id,
+            get_event_from_saga_id,
             get_event_handles,
             iter_event_handles,
             iter_events,
@@ -78,7 +78,7 @@ fn read_table<'a>(db: &'a dyn ReadDb, name: &str) -> TableRead<'a> {
         "Place" => table!(
             db,
             get_place_from_handle,
-            get_place_from_gramps_id,
+            get_place_from_saga_id,
             get_place_handles,
             iter_place_handles,
             iter_places,
@@ -87,7 +87,7 @@ fn read_table<'a>(db: &'a dyn ReadDb, name: &str) -> TableRead<'a> {
         "Source" => table!(
             db,
             get_source_from_handle,
-            get_source_from_gramps_id,
+            get_source_from_saga_id,
             get_source_handles,
             iter_source_handles,
             iter_sources,
@@ -96,7 +96,7 @@ fn read_table<'a>(db: &'a dyn ReadDb, name: &str) -> TableRead<'a> {
         "Citation" => table!(
             db,
             get_citation_from_handle,
-            get_citation_from_gramps_id,
+            get_citation_from_saga_id,
             get_citation_handles,
             iter_citation_handles,
             iter_citations,
@@ -105,7 +105,7 @@ fn read_table<'a>(db: &'a dyn ReadDb, name: &str) -> TableRead<'a> {
         "Media" => table!(
             db,
             get_media_from_handle,
-            get_media_from_gramps_id,
+            get_media_from_saga_id,
             get_media_handles,
             iter_media_handles,
             iter_media,
@@ -114,7 +114,7 @@ fn read_table<'a>(db: &'a dyn ReadDb, name: &str) -> TableRead<'a> {
         "Repository" => table!(
             db,
             get_repository_from_handle,
-            get_repository_from_gramps_id,
+            get_repository_from_saga_id,
             get_repository_handles,
             iter_repository_handles,
             iter_repositories,
@@ -123,7 +123,7 @@ fn read_table<'a>(db: &'a dyn ReadDb, name: &str) -> TableRead<'a> {
         "Note" => table!(
             db,
             get_note_from_handle,
-            get_note_from_gramps_id,
+            get_note_from_saga_id,
             get_note_handles,
             iter_note_handles,
             iter_notes,
@@ -139,7 +139,7 @@ fn read_table<'a>(db: &'a dyn ReadDb, name: &str) -> TableRead<'a> {
                 .collect(),
             handles: db.get_tag_handles(),
             by_id: Box::new(|_| None),
-            gramps_id: Box::new(|_| None),
+            saga_id: Box::new(|_| None),
         },
         _ => panic!("unknown table {name}"),
     }
@@ -193,8 +193,8 @@ fn read_interface_matches_gramps() {
             want.sort_by_key(|v| v.to_string());
             assert_eq!(backlinks, want, "{name} {handle}: backlinks");
             if name != "Tag" {
-                let gid = (table.gramps_id)(handle);
-                assert_eq!(json!(gid), entry["gramps_id"], "{name} {handle}: Gramps ID");
+                let gid = (table.saga_id)(handle);
+                assert_eq!(json!(gid), entry["saga_id"], "{name} {handle}: Gramps ID");
                 let found = (table.by_id)(gid.as_deref().unwrap_or_default());
                 assert_eq!(
                     json!(found),
@@ -218,7 +218,7 @@ fn read_interface_matches_gramps() {
     );
     assert_eq!(json!(db.get_name_group_keys()), expected["name_group_keys"]);
     assert_eq!(
-        json!(db.get_person_from_gramps_id("I99999").unwrap().is_some()),
+        json!(db.get_person_from_saga_id("I99999").unwrap().is_some()),
         expected["missing_id_found"]
     );
 }

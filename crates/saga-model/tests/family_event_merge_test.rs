@@ -13,7 +13,7 @@ use saga_model::mediaref::MediaRef;
 use saga_model::notebase::NoteBase;
 use saga_model::privacybase::PrivacyBase;
 use saga_model::refbase::RefBase;
-use saga_model::{AttributeType, GrampsType};
+use saga_model::{AttributeType, SagaType};
 
 /// The `merge` of a primary object, which is inherent and not a trait method.
 trait Merge {

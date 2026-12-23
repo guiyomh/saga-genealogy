@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::{NameDisplay, NameFormat};
-use saga_calc::grampslocale::{GrampsLocale, gramps_locale};
+use saga_calc::sagalocale::{SagaLocale, saga_locale};
 use saga_date::datedisplay::DateDisplay;
 use saga_date::datehandler;
 use saga_i18n::Translation;
@@ -16,7 +16,7 @@ use crate::docgen::Doc;
 
 /// What `set_locale` gives a report: `self._`, `self._ldd` (and `self._get_date`), `self._name_display`, `self._locale`.
 pub struct ReportLocale {
-    pub locale: GrampsLocale,
+    pub locale: SagaLocale,
     pub translation: Arc<dyn Translation>,
     pub ldd: Box<dyn DateDisplay>,
     pub name_display: NameDisplay,
@@ -94,15 +94,15 @@ pub fn report_locale(
     name_formats: &[NameFormat],
     name_format: i64,
 ) -> ReportLocale {
-    let glocale = gramps_locale();
+    let glocale = saga_locale();
     let locale = if language == DEFAULT_TRANSLATION_STR {
         glocale.clone()
     } else if datehandler::display_class(language).is_some() {
         // `LANG_TO_DISPLAY[main_locale[language]]._locale`.
         let main = datehandler::main_locale(language).unwrap_or(language);
-        GrampsLocale::new(Some(&registration_locale(main)), None, glocale)
+        SagaLocale::new(Some(&registration_locale(main)), None, glocale)
     } else {
-        GrampsLocale::new(Some(language), None, glocale)
+        SagaLocale::new(Some(language), None, glocale)
     };
     let translation = locale.translation.clone();
     let date_format = saga_calc::config::config()
@@ -151,7 +151,7 @@ pub(crate) fn registration_locale(key: &str) -> String {
 fn class_displayer(key: &str, format: usize) -> Option<Box<dyn DateDisplay>> {
     let class = datehandler::display_class(key)?;
     let reg = registration_locale(key);
-    let locale = GrampsLocale::new(Some(&reg), None, gramps_locale());
+    let locale = SagaLocale::new(Some(&reg), None, saga_locale());
     let dhformat = datehandler::dhformat_for(&reg);
     Some(class(saga_date::datedisplay::DisplayBase::new(
         dhformat,
@@ -160,12 +160,12 @@ fn class_displayer(key: &str, format: usize) -> Option<Box<dyn DateDisplay>> {
     )))
 }
 
-fn same_locale(a: &GrampsLocale, b: &GrampsLocale) -> bool {
+fn same_locale(a: &SagaLocale, b: &SagaLocale) -> bool {
     a.lang == b.lang && a.calendar == b.calendar && a.language == b.language
 }
 
-/// `GrampsLocale.date_displayer` with the format `preferences.date-format`: the displayer registered for the locale's calendar (or its language), else the first locale's class with this locale's format and translation, else the "C" class.
-pub fn locale_date_displayer(locale: &GrampsLocale, format: usize) -> Box<dyn DateDisplay> {
+/// `SagaLocale.date_displayer` with the format `preferences.date-format`: the displayer registered for the locale's calendar (or its language), else the first locale's class with this locale's format and translation, else the "C" class.
+pub fn locale_date_displayer(locale: &SagaLocale, format: usize) -> Box<dyn DateDisplay> {
     let calendar = locale.calendar.as_str();
     let short: String = calendar.chars().take(2).collect();
     if let Some(dd) = class_displayer(calendar, format) {
@@ -176,7 +176,7 @@ pub fn locale_date_displayer(locale: &GrampsLocale, format: usize) -> Box<dyn Da
             return dd;
         }
     }
-    let first = gramps_locale();
+    let first = saga_locale();
     let with_blocale = |key: &str| {
         datehandler::display_class(key).map(|class| {
             class(saga_date::datedisplay::DisplayBase::new(
@@ -201,7 +201,7 @@ pub fn locale_date_displayer(locale: &GrampsLocale, format: usize) -> Box<dyn Da
 }
 
 /// `get_date_formats(flocale)` of gramps/gen/datehandler/_dateutils.py: the formats of the displayer class of the locale's `lang` (else of "C"), translated with the locale's translation.
-pub fn locale_date_formats(locale: &GrampsLocale) -> Vec<String> {
+pub fn locale_date_formats(locale: &SagaLocale) -> Vec<String> {
     let formats = class_displayer(&locale.lang, 0)
         .or_else(|| class_displayer("C", 0))
         .expect("the C displayer exists")

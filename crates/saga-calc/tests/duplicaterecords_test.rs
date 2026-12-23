@@ -12,10 +12,10 @@ use saga_model::datebase::DateBase;
 use saga_model::event::Event;
 use saga_model::eventref::EventRef;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::name::Name;
 use saga_model::note::Note;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::surname::Surname;
 

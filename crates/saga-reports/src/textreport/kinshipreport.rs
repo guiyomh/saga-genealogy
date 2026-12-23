@@ -45,7 +45,7 @@ pub fn write_report(
         let truth = |name: &str| value_of(menu, name).truth();
         let pid = value_of(menu, "pid").py_str();
         let person = db
-            .get_person_from_gramps_id(&pid)
+            .get_person_from_saga_id(&pid)
             .map_err(report_error)?
             .ok_or_else(|| {
                 ReportError::new(
@@ -315,7 +315,7 @@ impl Kinship<'_> {
             .display(&person)
             .map_err(report_error)?;
         if self.inc_ids {
-            name = format!("{}: {name}", person.gramps_id.as_deref().unwrap_or(""));
+            name = format!("{}: {name}", person.saga_id.as_deref().unwrap_or(""));
         }
         let mark = get_person_mark(self.db, Some(&person)).map_err(report_error)?;
         let mut birth_date = String::new();
@@ -378,8 +378,8 @@ impl OptionsClass for KinshipOptions {
         maxascend.set_help(&tr("The maximum number of ancestor generations"));
         menu.add_option(&category_name, "maxascend", maxascend);
 
-        let mut incids = MenuOption::boolean(&tr("Show Gramps ID"), false);
-        incids.set_help(&tr("Whether to show Gramps ID"));
+        let mut incids = MenuOption::boolean(&saga_i18n::own("Show Gramps ID"), false);
+        incids.set_help(&saga_i18n::own("Whether to show Gramps ID"));
         menu.add_option(&category_name, "incids", incids);
 
         let mut incspouses = MenuOption::boolean(&tr("Include spouses"), true);

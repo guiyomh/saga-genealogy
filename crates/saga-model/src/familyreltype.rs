@@ -1,8 +1,8 @@
 //! Port of gramps/gen/lib/familyreltype.py
 
-use crate::gramps_type;
+use crate::saga_type;
 
-gramps_type! {
+saga_type! {
     /// Gramps `FamilyRelType`: class for type of relationship between two partners forming the family.
     pub enum FamilyRelType: "FamilyRelType" {
         Married = MARRIED = 0,

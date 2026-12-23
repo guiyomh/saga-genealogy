@@ -7,10 +7,10 @@ use std::sync::Arc;
 
 use saga_calc::alive::today;
 use saga_calc::dbread::ReadDb;
-use saga_calc::grampslocale::{GrampsLocale, gramps_locale};
 use saga_calc::proxy::living::LivingProxyDb;
 use saga_calc::proxy::private::PrivateProxyDb;
 use saga_calc::pyvalue::PyValue;
+use saga_calc::sagalocale::{SagaLocale, saga_locale};
 use saga_date::date::Date;
 use saga_date::datehandler;
 use saga_i18n::Translation;
@@ -21,7 +21,7 @@ use super::reportbase::{
 use crate::menu::{Menu, MenuOption, Signal};
 use crate::tr;
 
-/// `GrampsLocale.DEFAULT_TRANSLATION_STR`.
+/// `SagaLocale.DEFAULT_TRANSLATION_STR`.
 pub const DEFAULT_TRANSLATION_STR: &str = "default";
 
 /// `_T_(value, context)`: a deferred translation, with its context before `\x04`.
@@ -35,7 +35,7 @@ fn t_(value: &str, context: &str) -> String {
 
 /// The languages of the translation options: `(code, name)` in the order of the names' sort keys.
 fn languages() -> Vec<(String, String)> {
-    let glocale = gramps_locale();
+    let glocale = saga_locale();
     let mut languages: Vec<(String, String)> = glocale
         .get_language_dict()
         .into_iter()
@@ -195,7 +195,7 @@ pub fn add_living_people_option(
 pub fn with_report_database<R>(
     db: &dyn ReadDb,
     menu: &Menu,
-    llocale: Option<&GrampsLocale>,
+    llocale: Option<&SagaLocale>,
     f: &mut dyn FnMut(&dyn ReadDb) -> R,
 ) -> R {
     let private = menu
@@ -211,7 +211,7 @@ pub fn with_report_database<R>(
 fn with_living<R>(
     db: &dyn ReadDb,
     menu: &Menu,
-    llocale: Option<&GrampsLocale>,
+    llocale: Option<&SagaLocale>,
     f: &mut dyn FnMut(&dyn ReadDb) -> R,
 ) -> R {
     let living_value = menu
@@ -231,17 +231,17 @@ fn with_living<R>(
 }
 
 /// The locale of a translation option's value, as `on_trans_value_changed` chooses it.
-fn locale_of(lang: &str) -> GrampsLocale {
-    let glocale = gramps_locale();
+fn locale_of(lang: &str) -> SagaLocale {
+    let glocale = saga_locale();
     if lang == DEFAULT_TRANSLATION_STR {
         return glocale.clone();
     }
     if datehandler::display_class(lang).is_some() {
         // `LANG_TO_DISPLAY[lang]._locale`.
-        return GrampsLocale::new(Some(&registration_locale(lang)), None, glocale);
+        return SagaLocale::new(Some(&registration_locale(lang)), None, glocale);
     }
     let main = datehandler::main_locale(lang).unwrap_or(lang);
-    GrampsLocale::new(Some(main), None, glocale)
+    SagaLocale::new(Some(main), None, glocale)
 }
 
 /// The items of the date format option for a locale: "Default (format) (example)", then each format with an example of `today`.
@@ -351,17 +351,17 @@ pub fn add_tags_option(menu: &mut Menu, category: &str) {
     menu.add_option(category, "inc_tags", include_tags);
 }
 
-/// `add_gramps_id_option(menu, category, ownline=False)`: the option `inc_id`.
-pub fn add_gramps_id_option(menu: &mut Menu, category: &str, ownline: bool) {
-    let mut include_id = MenuOption::enumerated_list(&tr("Gramps ID"), PyValue::Int(0));
+/// `add_saga_id_option(menu, category, ownline=False)`: the option `inc_id`.
+pub fn add_saga_id_option(menu: &mut Menu, category: &str, ownline: bool) {
+    let mut include_id = MenuOption::enumerated_list(&saga_i18n::own("Gramps ID"), PyValue::Int(0));
     include_id.add_item(PyValue::Int(0), &tr("Do not include"));
     if ownline {
         include_id.add_item(PyValue::Int(1), &tr("Share an existing line"));
         include_id.add_item(PyValue::Int(2), &tr("On a line of its own"));
-        include_id.set_help(&tr("Whether (and where) to include Gramps IDs"));
+        include_id.set_help(&saga_i18n::own("Whether (and where) to include Gramps IDs"));
     } else {
         include_id.add_item(PyValue::Int(1), &tr("Include"));
-        include_id.set_help(&tr("Whether to include Gramps IDs"));
+        include_id.set_help(&saga_i18n::own("Whether to include Gramps IDs"));
     }
     menu.add_option(category, "inc_id", include_id);
 }

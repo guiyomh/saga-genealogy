@@ -15,7 +15,7 @@ use saga_model::privacybase::PrivacyBase;
 use saga_model::refbase::RefBase;
 use saga_model::reporef::RepoRef;
 use saga_model::secondaryobj::SecondaryObject;
-use saga_model::{AttributeType, EventRoleType, GrampsType};
+use saga_model::{AttributeType, EventRoleType, SagaType};
 
 /// `PrivacyBaseTest.test_privacy_merge`.
 fn privacy_base_test<T: SecondaryObject + PrivacyBase>(

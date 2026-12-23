@@ -47,10 +47,10 @@ impl ReportControl {
             .args(args)
             .current_dir(&self.cwd)
             .env("SAGAHOME", &self.home)
-            .env("GRAMPSHOME", &self.home)
+            .env("SAGAHOME", &self.home)
             .env("LANGUAGE", "en")
             // As Gramps' `setup.py test`: the media path of data.gramps, `{GRAMPS_RESOURCES}/example/gramps`, is then relative to the tree's directory, where the media are not.
-            .env("GRAMPS_RESOURCES", ".")
+            .env("SAGA_RESOURCES", ".")
             .stdin(std::process::Stdio::null())
             .output()
             .expect("saga runs")

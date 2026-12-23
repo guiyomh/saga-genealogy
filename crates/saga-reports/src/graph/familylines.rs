@@ -89,7 +89,7 @@ fn optional<T>(result: Result<T, DbError>) -> Result<Option<T>, ReportError> {
     }
 }
 
-fn gramps_id(id: Option<&String>) -> String {
+fn saga_id(id: Option<&String>) -> String {
     id.cloned().unwrap_or_default()
 }
 
@@ -264,7 +264,7 @@ impl OptionsClass for FamilyLinesOptions {
         ));
         menu.add_option(&category_name, "useroundedcorners", roundedcorners);
 
-        stdoptions::add_gramps_id_option(menu, &category_name, true);
+        stdoptions::add_saga_id_option(menu, &category_name, true);
 
         let category_name = tr("Report Options (2)");
         stdoptions::add_name_format_option(menu, &category_name);
@@ -528,7 +528,7 @@ impl FamilyLinesReport<'_> {
         comments.push(format!("# {}", tr("Initial list of people of interest:")));
         for handle in self.interest_set.iter() {
             let person = self.person(handle)?;
-            let gid = gramps_id(person.gramps_id.as_ref());
+            let gid = saga_id(person.saga_id.as_ref());
             let name = person.get_primary_name().get_regular_name();
             // Translators: needed for Arabic, ignore otherwise
             let id_n = tr("%(str1)s, %(str2)s")
@@ -831,7 +831,7 @@ impl FamilyLinesReport<'_> {
                 .name_display
                 .display(&person)
                 .map_err(report_error)?;
-            let p_id = gramps_id(person.gramps_id.as_ref());
+            let p_id = saga_id(person.saga_id.as_ref());
 
             // Figure out what colour to use.
             let gender = person.get_gender();
@@ -987,7 +987,7 @@ impl FamilyLinesReport<'_> {
         handles.sort();
         for family_handle in &handles {
             let family = self.family(family_handle)?;
-            let fgid = gramps_id(family.gramps_id.as_ref());
+            let fgid = saga_id(family.saga_id.as_ref());
 
             // A wedding date or placename.
             let mut wedding_date = String::new();
@@ -1085,7 +1085,7 @@ impl FamilyLinesReport<'_> {
         let families: Vec<String> = self.families.iter().cloned().collect();
         for family_handle in &families {
             let family = self.family(family_handle)?;
-            let fgid = gramps_id(family.gramps_id.as_ref());
+            let fgid = saga_id(family.saga_id.as_ref());
             let father_handle = set_handle(family.get_father_handle());
             let mother_handle = set_handle(family.get_mother_handle());
 
@@ -1104,7 +1104,7 @@ impl FamilyLinesReport<'_> {
                     let rn = parent.get_primary_name().get_regular_name();
                     let comment = self.locale.tr(msgid).replacen("%s", &rn, 1);
                     self.doc.add_link(
-                        &gramps_id(parent.gramps_id.as_ref()),
+                        &saga_id(parent.saga_id.as_ref()),
                         &fgid,
                         "",
                         head,
@@ -1126,7 +1126,7 @@ impl FamilyLinesReport<'_> {
                     let comment = self.locale.tr("child: %s").replacen("%s", &rn, 1);
                     self.doc.add_link(
                         &fgid,
-                        &gramps_id(child.gramps_id.as_ref()),
+                        &saga_id(child.saga_id.as_ref()),
                         "",
                         head,
                         tail,
@@ -1181,7 +1181,7 @@ pub fn write_report(
     for gid in gidlist.split_whitespace() {
         // The option can be from another family tree, so the person can be missing.
         if let Some(person) = database
-            .get_person_from_gramps_id(gid)
+            .get_person_from_saga_id(gid)
             .map_err(report_error)?
         {
             interest_set.add(person.handle.as_deref().unwrap_or(""));

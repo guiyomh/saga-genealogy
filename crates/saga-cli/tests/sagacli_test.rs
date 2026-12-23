@@ -8,7 +8,7 @@ use serde_json::json;
 
 #[test]
 fn post_load_newdb_nongui() {
-    let dir = std::env::temp_dir().join(format!("saga-grampscli-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("saga-sagacli-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     recentfiles::set_path_override(Some(dir.join("recent-files.json")));
@@ -25,7 +25,7 @@ fn post_load_newdb_nongui() {
     db.close().unwrap();
     let path_text = path.to_string_lossy().into_owned();
     let mut err = Vec::new();
-    let mut db = saga_cli::grampscli::open_activate(&path_text, &mut err).unwrap();
+    let mut db = saga_cli::sagacli::open_activate(&path_text, &mut err).unwrap();
     assert_eq!(db.get_researcher().get_name(), "Ann");
     {
         let nd = displayer();
@@ -41,7 +41,7 @@ fn post_load_newdb_nongui() {
         Some(path_text.as_str())
     );
     let recent = recentfiles::RecentFiles::new();
-    assert_eq!(recent.gramps_recent_files[0].get_name(), "Empty");
+    assert_eq!(recent.recent_files[0].get_name(), "Empty");
     db.close().unwrap();
 
     // A tree that is not empty keeps its empty owner.
@@ -52,7 +52,7 @@ fn post_load_newdb_nongui() {
     db.add(&mut note, &mut trans, true).unwrap();
     db.transaction_commit(&mut trans).unwrap();
     db.close().unwrap();
-    let mut db = saga_cli::grampscli::open_activate(&path.to_string_lossy(), &mut err).unwrap();
+    let mut db = saga_cli::sagacli::open_activate(&path.to_string_lossy(), &mut err).unwrap();
     assert!(db.get_researcher().is_empty());
     db.close().unwrap();
     let _ = std::fs::remove_dir_all(&dir);

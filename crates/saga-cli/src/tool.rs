@@ -133,7 +133,7 @@ pub fn cli_tool(
                 let _ = writeln!(
                     out,
                     "      {}\t{name}",
-                    person.gramps_id.clone().unwrap_or_default()
+                    person.saga_id.clone().unwrap_or_default()
                 );
             }
             return true;

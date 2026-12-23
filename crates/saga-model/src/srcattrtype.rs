@@ -1,8 +1,8 @@
 //! Port of gramps/gen/lib/srcattrtype.py
 
-use crate::gramps_type;
+use crate::saga_type;
 
-gramps_type! {
+saga_type! {
     /// Gramps `SrcAttributeType`: class encapsulating the type of source attribute.
     pub enum SrcAttributeType: "SrcAttributeType" {
         Unknown = UNKNOWN = -1,

@@ -13,7 +13,6 @@ use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::name::Name;
 use saga_model::note::Note;
 use saga_model::person::Person;
@@ -21,6 +20,7 @@ use saga_model::place::Place;
 use saga_model::placename::PlaceName;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::repo::Repository;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
@@ -62,7 +62,7 @@ fn surname_guessing_matches_gramps() {
     assert_eq!(families.len(), db.get_number_of_families());
     for (gid, expected) in families {
         let family = db
-            .get_family_from_gramps_id(gid)
+            .get_family_from_saga_id(gid)
             .expect("read")
             .expect("family");
         assert_eq!(
@@ -127,7 +127,7 @@ fn gender_guess_matches_gramps() {
 fn new_relatives_follow_the_preference() {
     let db = example_db();
     let family = db
-        .get_family_from_gramps_id("F0001")
+        .get_family_from_saga_id("F0001")
         .expect("read")
         .expect("F0001");
     let surnames = |p: &Person| -> Vec<String> {
@@ -192,7 +192,7 @@ fn save_person_rules() {
     );
 
     let mut dupe = named("Ada", "Lovelace");
-    dupe.set_gramps_id(Some("I0044".into()));
+    dupe.set_saga_id(Some("I0044".into()));
     assert_eq!(
         dialog_title(edit::save_person(&mut db, &mut dupe)),
         "Cannot save person. ID already exists."
@@ -206,7 +206,7 @@ fn save_person_rules() {
     let stored: Person = db
         .get_from_handle(ada.handle.as_ref().expect("handle"))
         .expect("stored");
-    assert!(!stored.get_gramps_id().expect("gid").is_empty());
+    assert!(!stored.get_saga_id().expect("gid").is_empty());
     assert_eq!(
         stored.primary_name.get_surname_list().len(),
         1,
@@ -264,15 +264,15 @@ fn child_ref(handle: &str) -> ChildRef {
 fn save_family_rules() {
     let mut db = example_db();
     let a = db
-        .get_person_from_gramps_id("I0001")
+        .get_person_from_saga_id("I0001")
         .expect("read")
         .expect("I0001");
     let b = db
-        .get_person_from_gramps_id("I0002")
+        .get_person_from_saga_id("I0002")
         .expect("read")
         .expect("I0002");
     let c = db
-        .get_person_from_gramps_id("I0003")
+        .get_person_from_saga_id("I0003")
         .expect("read")
         .expect("I0003");
     let (ha, hb, hc) = (
@@ -305,7 +305,7 @@ fn save_family_rules() {
     );
     let mut f = new_family();
     f.set_father_handle(Some(ha.clone()));
-    f.set_gramps_id(Some("F0001".into()));
+    f.set_saga_id(Some("F0001".into()));
     assert_eq!(
         dialog_title(edit::save_family(&mut db, &mut f)),
         "Cannot save family. ID already exists."
@@ -326,7 +326,7 @@ fn save_family_rules() {
     let c: Person = db.get_from_handle(&hc).unwrap();
     assert!(a.get_family_handle_list().contains(&fh));
     assert!(c.get_parent_family_handle_list().contains(&fh));
-    assert!(!f.get_gramps_id().unwrap().is_empty());
+    assert!(!f.get_saga_id().unwrap().is_empty());
 
     let mut edited: Family = db.get_from_handle(&fh).unwrap();
     edited.remove_child_handle(&hc);
@@ -368,7 +368,7 @@ fn save_event_rules() {
     );
     let mut dupe = Event::default();
     dupe.set_description("x");
-    dupe.set_gramps_id(Some("E0001".into()));
+    dupe.set_saga_id(Some("E0001".into()));
     assert_eq!(
         dialog_title(edit::save_event(&mut db, &mut dupe)),
         "Cannot save event. ID already exists."
@@ -409,13 +409,13 @@ fn save_event_rules() {
     assert!(db.undo().unwrap());
     assert!(!db.has_handle(ObjKey::Event, event.handle.as_ref().unwrap()));
 
-    let mut existing = db.get_event_from_gramps_id("E0001").unwrap().unwrap();
+    let mut existing = db.get_event_from_saga_id("E0001").unwrap().unwrap();
     assert_eq!(
         edit::save_event(&mut db, &mut existing.clone()).expect("save"),
         None
     );
     existing.set_description("Changed");
-    let gid = existing.get_gramps_id().unwrap().clone();
+    let gid = existing.get_saga_id().unwrap().clone();
     assert_eq!(
         edit::save_event(&mut db, &mut existing).expect("save"),
         Some(format!("Edit Event ({gid})"))
@@ -470,12 +470,12 @@ fn save_other_objects() {
     );
     let mut repo = Repository::new();
     repo.set_name("Archives".into());
-    repo.set_gramps_id(Some("R0002".into()));
+    repo.set_saga_id(Some("R0002".into()));
     assert_eq!(
         dialog_title(edit::save_repository(&mut db, &mut repo)),
         "Cannot save repository. ID already exists."
     );
-    repo.set_gramps_id(None);
+    repo.set_saga_id(None);
     assert_eq!(
         edit::save_repository(&mut db, &mut repo)
             .unwrap()

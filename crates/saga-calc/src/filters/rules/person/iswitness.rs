@@ -11,7 +11,7 @@ use crate::filters::rules::person::person_of;
 use crate::filters::rules::{Msg, Rule, RuleBase, RuleClass};
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 
 /// `rules.person.IsWitness`.
 pub static CLASS: RuleClass = RuleClass {

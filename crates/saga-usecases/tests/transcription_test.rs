@@ -4,7 +4,7 @@ mod common;
 
 use common::example_db;
 use saga_db::generic::DbGeneric;
-use saga_model::GrampsType;
+use saga_model::SagaType;
 use saga_model::citation::Citation;
 use saga_model::datebase::DateBase;
 use saga_model::media::Media;

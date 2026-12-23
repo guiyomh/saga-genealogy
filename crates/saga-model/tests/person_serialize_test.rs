@@ -49,7 +49,7 @@ mod schema_test {
                 for (path, reason) in &errors {
                     let key = path.rsplit('/').next().unwrap();
                     assert!(
-                        ["handle", "gramps_id", "ref", "famc"].contains(&key)
+                        ["handle", "saga_id", "ref", "famc"].contains(&key)
                             && reason.starts_with("null "),
                         "{path}: {reason} in {}",
                         person.serialize()
@@ -66,7 +66,7 @@ mod schema_test {
             let schema = Person::get_schema();
             let mut person = Person::new();
             person.handle = Some("x".repeat(51));
-            person.gramps_id = Some("I0001".to_owned());
+            person.saga_id = Some("I0001".to_owned());
             let mut instance = person.get_object_state();
             instance["gender"] = json!(4);
             instance["_class"] = json!("Family");

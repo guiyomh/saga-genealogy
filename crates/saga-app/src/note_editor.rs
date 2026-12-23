@@ -9,10 +9,10 @@ use gpui::{
 use gpui_component::input::{InputEvent, InputState, Textarea, TextareaState};
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
-use saga_model::grampstype::GrampsType;
 use saga_model::note::Note;
 use saga_model::notetype::NoteType;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::sagatype::SagaType;
 use saga_model::styledtext::StyledText;
 use saga_model::styledtexttag::StyledTextTag;
 use saga_model::styledtexttagtype::{StyleValue, StyledTextTagType};
@@ -237,7 +237,7 @@ pub struct NoteEditor {
     refs: Vec<RefList>,
     backrefs: Vec<(String, Handle, String)>,
     backrefs_open: bool,
-    gramps_id: Entity<InputState>,
+    saga_id: Entity<InputState>,
     title: String,
     error: Option<(String, String)>,
 }
@@ -288,10 +288,10 @@ impl NoteEditor {
             refs: Vec::new(),
             backrefs,
             backrefs_open: false,
-            gramps_id: text_input(
+            saga_id: text_input(
                 window,
                 cx,
-                note.get_gramps_id().map(String::as_str).unwrap_or(""),
+                note.get_saga_id().map(String::as_str).unwrap_or(""),
                 gramps("ID"),
             ),
             title,
@@ -351,8 +351,8 @@ impl NoteEditor {
         });
         note.private = self.private;
         note.tag_list = self.tags.chosen.clone();
-        let gid = value(&self.gramps_id, cx);
-        note.set_gramps_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
+        let gid = value(&self.saga_id, cx);
+        note.set_saga_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
         note
     }
 }
@@ -434,7 +434,7 @@ impl Render for NoteEditor {
             .into_any_element();
         let head = header(
             self.private,
-            &self.gramps_id,
+            &self.saga_id,
             |this: &mut Self| this.private = !this.private,
             cx,
         );

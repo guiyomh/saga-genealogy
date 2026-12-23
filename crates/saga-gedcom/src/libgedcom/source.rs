@@ -6,7 +6,6 @@ use saga_model::attribute::Attribute;
 use saga_model::attrtype::AttributeType;
 use saga_model::citationbase::CitationBase;
 use saga_model::datebase::DateBase;
-use saga_model::grampstype::GrampsType;
 use saga_model::locationbase::LocationBase;
 use saga_model::media::Media;
 use saga_model::note::Note;
@@ -15,6 +14,7 @@ use saga_model::notetype::NoteType;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::refbase::RefBase;
 use saga_model::reporef::RepoRef;
+use saga_model::sagatype::SagaType;
 use saga_model::srcattribute::SrcAttribute;
 use saga_model::srcattrtype::SrcAttributeType;
 use saga_model::styledtext::StyledText;
@@ -76,8 +76,8 @@ impl GedcomParser {
     fn add_text_note(&mut self, text: &str, note_type: NoteType) -> PResult<String> {
         let mut note = Note::new("");
         note.set(text);
-        let gramps_id = self.nid("")?;
-        note.set_gramps_id(Some(gramps_id));
+        let saga_id = self.nid("")?;
+        note.set_saga_id(Some(saga_id));
         note.set_type(note_type);
         self.dbase.add_note(&mut note, &mut self.trans, true)?;
         Ok(note.handle.unwrap_or_default())
@@ -145,8 +145,8 @@ impl GedcomParser {
             vec![(0, data.chars().count() as i64)],
         );
         note.set_styledtext(StyledText::new(data, vec![tag]));
-        let gramps_id = self.nid("")?;
-        note.set_gramps_id(Some(gramps_id));
+        let saga_id = self.nid("")?;
+        note.set_saga_id(Some(saga_id));
         note.set_type(NoteType::from_value(NoteType::CITATION));
         self.dbase.add_note(&mut note, &mut self.trans, true)?;
         Self::citation(state)
@@ -234,7 +234,7 @@ impl GedcomParser {
         let sid = self.sid(name)?;
         let mut source = self.find_or_create_source(&sid)?;
         let title =
-            tr("No title - ID %s").replacen("%s", source.gramps_id.as_deref().unwrap_or(""), 1);
+            tr("No title - ID %s").replacen("%s", source.saga_id.as_deref().unwrap_or(""), 1);
         source.set_title(title);
         let source = shared(source);
         let mut state = CurrentState::new(level);
@@ -242,7 +242,7 @@ impl GedcomParser {
         self.parse_level(&mut state, Tbl::SourceFunc, Self::undefined)?;
         let record = tr("SOUR (source) Gramps ID %s").replacen(
             "%s",
-            source.borrow().gramps_id.as_deref().unwrap_or(""),
+            source.borrow().saga_id.as_deref().unwrap_or(""),
             1,
         );
         self.check_msgs(&record, &state, Some(&Obj::Source(source.clone())))?;
@@ -292,7 +292,7 @@ impl GedcomParser {
             };
             let mut repo = self.find_or_create_repository(&gid)?;
             self.repo2id
-                .insert(data.clone(), repo.gramps_id.clone().unwrap_or_default());
+                .insert(data.clone(), repo.saga_id.clone().unwrap_or_default());
             repo.set_name(data);
             self.dbase
                 .commit_repository(&mut repo, &mut self.trans, None);
@@ -418,7 +418,7 @@ impl GedcomParser {
         self.add_default_tag(&obj);
         let record = tr("OBJE (multi-media object) Gramps ID %s").replacen(
             "%s",
-            media.borrow().gramps_id.as_deref().unwrap_or(""),
+            media.borrow().saga_id.as_deref().unwrap_or(""),
             1,
         );
         self.check_msgs(&record, &state, Some(&obj))?;
@@ -480,7 +480,7 @@ impl GedcomParser {
     pub fn obje_text(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
         let mut new_note = Note::new(&line.data.to_str());
         let nid = self.nid("")?;
-        new_note.set_gramps_id(Some(nid));
+        new_note.set_saga_id(Some(nid));
         new_note.set_handle(Some(saga_db::id::create_id()));
         new_note.set_type(NoteType::from_value(NoteType::MEDIA));
         let change = new_note.change;
@@ -610,7 +610,7 @@ impl GedcomParser {
         self.parse_level(&mut state, Tbl::RepoParseTbl, Self::ignore)?;
         let record = tr("REPO (repository) Gramps ID %s").replacen(
             "%s",
-            repo.borrow().gramps_id.as_deref().unwrap_or(""),
+            repo.borrow().saga_id.as_deref().unwrap_or(""),
             1,
         );
         self.check_msgs(&record, &state, Some(&Obj::Repository(repo.clone())))?;

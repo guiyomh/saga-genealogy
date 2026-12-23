@@ -602,11 +602,7 @@ pub fn rename_database(
     db.set_metadata(NAME_KEY, serde_json::Value::from(new_text));
     let key = path.to_string_lossy();
     let mut recent = saga_db::recentfiles::RecentFiles::new();
-    if let Some(item) = recent
-        .gramps_recent_files
-        .iter_mut()
-        .find(|item| item.path == key)
-    {
+    if let Some(item) = recent.recent_files.iter_mut().find(|item| item.path == key) {
         new_text.clone_into(&mut item.name);
         recent.save();
     }
@@ -636,7 +632,7 @@ impl ExportFormat {
 pub enum Content {
     /// "Include all selected people": no person filter.
     Whole,
-    /// "Ancestors of %s": `IsAncestorOf([gramps_id, 1])`, the active person included.
+    /// "Ancestors of %s": `IsAncestorOf([saga_id, 1])`, the active person included.
     Ancestors(Handle),
     /// A custom person filter, by name (`CustomFilters.get_filters("Person")`).
     Filter(String),
@@ -733,7 +729,7 @@ pub fn person_filter(db: &dyn ReadDb, content: &Content) -> Result<Option<Generi
             let person = db
                 .get_person_from_handle(handle)
                 .map_err(|e| e.to_string())?;
-            let gramps_id = person.gramps_id.clone().unwrap_or_default();
+            let saga_id = person.saga_id.clone().unwrap_or_default();
             let name = saga_calc::display_name::displayer()
                 .display(&person)
                 .unwrap_or_default();
@@ -741,7 +737,7 @@ pub fn person_filter(db: &dyn ReadDb, content: &Content) -> Result<Option<Generi
             filter.set_name(&tr("Ancestors of %s").replace("%s", &name));
             filter.add_rule(
                 saga_calc::filters::rules::person::isancestorof::CLASS.new_rule(
-                    vec![gramps_id, "1".to_owned()],
+                    vec![saga_id, "1".to_owned()],
                     false,
                     false,
                 ),

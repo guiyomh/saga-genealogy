@@ -1,18 +1,18 @@
-//! `GrampsLocale` (gramps/gen/utils/grampslocale.py) against Gramps, on what `port/tools/oracle/grampslocale_fixture.py` recorded: the locale of a set of environments, and the numbers `format_string` writes and `float` reads.
+//! `SagaLocale` (gramps/gen/utils/grampslocale.py) against Gramps, on what `port/tools/oracle/grampslocale_fixture.py` recorded: the locale of a set of environments, and the numbers `format_string` writes and `float` reads.
 
 mod common;
 
 use std::collections::BTreeMap;
 
-use saga_calc::grampslocale::{GrampsLocale, get_available_translations};
 use saga_calc::numeric::localeconv;
+use saga_calc::sagalocale::{SagaLocale, get_available_translations};
 use serde_json::{Value, json};
 
 fn record() -> Value {
     common::fixture("grampslocale.json")
 }
 
-fn describe(loc: &GrampsLocale) -> Value {
+fn describe(loc: &SagaLocale) -> Value {
     json!({
         "lang": loc.lang,
         "language": loc.language,
@@ -33,8 +33,8 @@ fn report(failures: &[String]) {
     );
 }
 
-fn of_numeric(name: &str) -> GrampsLocale {
-    GrampsLocale::from_vars(&BTreeMap::from([(
+fn of_numeric(name: &str) -> SagaLocale {
+    SagaLocale::from_vars(&BTreeMap::from([(
         "LC_NUMERIC".to_owned(),
         name.to_owned(),
     )]))
@@ -52,7 +52,7 @@ fn environments_match_gramps() {
             .iter()
             .map(|(k, v)| (k.clone(), v.as_str().unwrap().to_owned()))
             .collect();
-        let first = GrampsLocale::from_vars(&vars);
+        let first = SagaLocale::from_vars(&vars);
         let mut check = |what: String, got: Value, want: &Value| {
             if got != *want {
                 failures.push(format!("{what}\n  gramps: {want}\n  saga:   {got}"));
@@ -61,7 +61,7 @@ fn environments_match_gramps() {
         check(format!("{vars:?}"), describe(&first), &env["first"]);
         for second in env["secondary"].as_array().unwrap() {
             let args = &second["args"];
-            let got = GrampsLocale::new(args["lang"].as_str(), args["languages"].as_str(), &first);
+            let got = SagaLocale::new(args["lang"].as_str(), args["languages"].as_str(), &first);
             check(
                 format!("{vars:?} then {args}"),
                 describe(&got),

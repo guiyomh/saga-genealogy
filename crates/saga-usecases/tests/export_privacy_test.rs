@@ -21,7 +21,6 @@ use saga_model::event::Event;
 use saga_model::eventref::EventRef;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::ldsord::LdsOrd;
 use saga_model::media::Media;
 use saga_model::mediaref::MediaRef;
@@ -34,6 +33,7 @@ use saga_model::placename::PlaceName;
 use saga_model::placeref::PlaceRef;
 use saga_model::repo::Repository;
 use saga_model::reporef::RepoRef;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::srcattribute::SrcAttribute;
 use saga_model::styledtext::StyledText;
@@ -197,7 +197,7 @@ impl Builder {
     fn event(&mut self, handle: &str, r#type: i32, when: i64, place: &str) {
         self.add(Event {
             handle: some(handle),
-            gramps_id: some(handle),
+            saga_id: some(handle),
             private: handle.starts_with("SECRET"),
             r#type: EventType::from_value(r#type),
             date: year(when),
@@ -227,7 +227,7 @@ impl Builder {
             let event = format!("{who}vital{type}in{when}");
             self.add(Event {
                 handle: some(&event),
-                gramps_id: some(&event),
+                saga_id: some(&event),
                 r#type: EventType::from_value(r#type),
                 date: year(when),
                 ..Event::new()
@@ -240,7 +240,7 @@ impl Builder {
         .collect();
         Person {
             handle: some(handle),
-            gramps_id: some(handle),
+            saga_id: some(handle),
             private: handle.starts_with("SECRET"),
             gender: Person::MALE,
             primary_name: name(&format!("{handle}first"), surname),
@@ -261,17 +261,17 @@ impl Builder {
         let text = |what: &str| format!("{who}{what}text");
         let mut note = Note::new(&text("story"));
         note.handle = id("story");
-        note.gramps_id = id("story");
+        note.saga_id = id("story");
         self.add(note);
         self.add(Repository {
             handle: id("archive"),
-            gramps_id: id("archive"),
+            saga_id: id("archive"),
             name: text("archive"),
             ..Repository::new()
         });
         self.add(Source {
             handle: id("register"),
-            gramps_id: id("register"),
+            saga_id: id("register"),
             title: text("register"),
             reporef_list: vec![RepoRef {
                 r#ref: id("archive"),
@@ -281,14 +281,14 @@ impl Builder {
         });
         self.add(Citation {
             handle: id("entry"),
-            gramps_id: id("entry"),
+            saga_id: id("entry"),
             source_handle: id("register"),
             page: text("entry"),
             ..Citation::new()
         });
         self.add(Media {
             handle: id("portrait"),
-            gramps_id: id("portrait"),
+            saga_id: id("portrait"),
             path: format!("{who}portrait.jpg"),
             mime: "image/jpeg".to_owned(),
             desc: text("portrait"),
@@ -296,7 +296,7 @@ impl Builder {
         });
         self.add(Place {
             handle: id("home"),
-            gramps_id: id("home"),
+            saga_id: id("home"),
             title: text("home"),
             name: PlaceName {
                 value: text("home"),
@@ -310,7 +310,7 @@ impl Builder {
         });
         self.add(Event {
             handle: id("life"),
-            gramps_id: id("life"),
+            saga_id: id("life"),
             r#type: EventType::from_value(EventType::RESIDENCE),
             place: format!("{who}home"),
             description: text("life"),
@@ -320,7 +320,7 @@ impl Builder {
         });
         self.add(Family {
             handle: id("couple"),
-            gramps_id: id("couple"),
+            saga_id: id("couple"),
             father_handle: Some(handle.clone()),
             note_list: vec![format!("{who}story")],
             ..Family::new()
@@ -347,7 +347,7 @@ fn tree(home: &str) -> DbGeneric {
     for (who, private) in BOTH {
         let mut note = Note::new("");
         note.handle = Some(format!("{who}note"));
-        note.gramps_id.clone_from(&note.handle);
+        note.saga_id.clone_from(&note.handle);
         note.private = private;
         let links = [MAIN].into_iter().chain(hidden_people).map(|person| {
             StyledTextTag::new(
@@ -361,7 +361,7 @@ fn tree(home: &str) -> DbGeneric {
 
         b.add(Repository {
             handle: Some(format!("{who}repository")),
-            gramps_id: Some(format!("{who}repository")),
+            saga_id: Some(format!("{who}repository")),
             private,
             name: format!("{who}repositoryname"),
             note_list: notes(),
@@ -371,7 +371,7 @@ fn tree(home: &str) -> DbGeneric {
         });
         b.add(Media {
             handle: Some(format!("{who}media")),
-            gramps_id: Some(format!("{who}media")),
+            saga_id: Some(format!("{who}media")),
             private,
             path: format!("{who}path.jpg"),
             mime: "image/jpeg".to_owned(),
@@ -383,7 +383,7 @@ fn tree(home: &str) -> DbGeneric {
         });
         b.add(Source {
             handle: Some(format!("{who}source")),
-            gramps_id: Some(format!("{who}source")),
+            saga_id: Some(format!("{who}source")),
             private,
             title: format!("{who}title"),
             note_list: notes(),
@@ -406,7 +406,7 @@ fn tree(home: &str) -> DbGeneric {
         });
         b.add(Place {
             handle: Some(format!("{who}place")),
-            gramps_id: Some(format!("{who}place")),
+            saga_id: Some(format!("{who}place")),
             private,
             title: format!("{who}placetitle"),
             name: PlaceName {
@@ -438,7 +438,7 @@ fn tree(home: &str) -> DbGeneric {
     ] {
         b.add(Citation {
             handle: some(handle),
-            gramps_id: some(handle),
+            saga_id: some(handle),
             private,
             source_handle: some(source),
             page: format!("{handle}page"),
@@ -451,7 +451,7 @@ fn tree(home: &str) -> DbGeneric {
 
     b.add(Place {
         handle: some("PUBLICcountry"),
-        gramps_id: some("PUBLICcountry"),
+        saga_id: some("PUBLICcountry"),
         name: PlaceName {
             value: "PUBLICcountryname".to_owned(),
             ..PlaceName::new()
@@ -462,7 +462,7 @@ fn tree(home: &str) -> DbGeneric {
     for (handle, other) in [("PUBLICloose", "PUBLICtwin"), ("PUBLICtwin", "PUBLICloose")] {
         let mut note = Note::new("");
         note.handle = some(handle);
-        note.gramps_id = some(handle);
+        note.saga_id = some(handle);
         let link = StyledTextTag::new(
             StyledTextTagType::from_value(StyledTextTagType::LINK),
             Some(StyleValue::Str(format!("gramps://Note/handle/{other}"))),
@@ -565,7 +565,7 @@ fn tree(home: &str) -> DbGeneric {
     for (handle, private) in [("PUBLICfamily", false), ("SECRETfamily", true)] {
         b.add(Family {
             handle: some(handle),
-            gramps_id: some(handle),
+            saga_id: some(handle),
             private,
             father_handle: some("PUBLICfather"),
             mother_handle: some("PUBLICmother"),
@@ -580,7 +580,7 @@ fn tree(home: &str) -> DbGeneric {
     }
     b.add(Family {
         handle: some("OUTSIDEfamily"),
-        gramps_id: some("OUTSIDEfamily"),
+        saga_id: some("OUTSIDEfamily"),
         father_handle: some("OUTSIDEperson"),
         ..Family::new()
     });

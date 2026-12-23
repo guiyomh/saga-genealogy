@@ -21,7 +21,7 @@ impl<'a> HidePeople<'a> {
         let shown = db
             .iter_people()
             .map(Result::unwrap)
-            .filter(|p| p.gramps_id.as_deref().unwrap_or_default() <= "I0100")
+            .filter(|p| p.saga_id.as_deref().unwrap_or_default() <= "I0100")
             .filter_map(|p| p.handle)
             .collect();
         HidePeople { db, shown }

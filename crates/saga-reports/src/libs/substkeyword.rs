@@ -10,8 +10,8 @@ use saga_calc::config::config;
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::{NameDisplay, NameDisplayError};
 use saga_calc::display_place::PlaceDisplayError;
-use saga_calc::grampslocale::gramps_locale;
 use saga_calc::location::get_main_location;
+use saga_calc::sagalocale::saga_locale;
 use saga_calc::utils_config::get_researcher;
 use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback};
 use saga_date::date::{Date, Modifier};
@@ -23,7 +23,6 @@ use saga_model::event::Event;
 use saga_model::eventref::EventRef;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::locationbase::LocationBase;
 use saga_model::media::Media;
 use saga_model::mediaref::MediaRef;
@@ -32,6 +31,7 @@ use saga_model::nametype::NameType;
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::placetype::PlaceType;
+use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::report::reportbase::{ReportLocale, locale_date_displayer};
@@ -367,7 +367,7 @@ fn get_name<'p>(person: Option<&'p Person>, aka: Option<&str>) -> Option<&'p Nam
     }
 }
 
-/// `GrampsType.__eq__` with a string: the custom string, or the translated string of the code.
+/// `SagaType.__eq__` with a string: the custom string, or the translated string of the code.
 fn name_type_eq(name_type: &NameType, value: &str) -> bool {
     if name_type.is_custom() {
         return name_type.custom_string() == value;
@@ -675,7 +675,7 @@ fn event_parse_format(
                 let place = get_place(db, Some(event))?;
                 place_parse_format(input, db, place.as_ref().map(|p| (p, &event.date)))
             }
-            3 => Ok(Out::Str(event.gramps_id.clone().unwrap_or_default())),
+            3 => Ok(Out::Str(event.saga_id.clone().unwrap_or_default())),
             _ => Ok(format_attrib(input, &event.attribute_list)),
         },
     )
@@ -708,7 +708,7 @@ fn gallery_parse_format(
         &mut |where_, input| match where_ {
             0 => Ok(Out::Str(photo.desc.clone())),
             1 => date_parse_format(input, Some(&photo.date), locale),
-            2 => Ok(Out::Str(photo.gramps_id.clone().unwrap_or_default())),
+            2 => Ok(Out::Str(photo.saga_id.clone().unwrap_or_default())),
             _ => Ok(format_attrib(input, &photo.attribute_list)),
         },
     )
@@ -933,8 +933,8 @@ impl<'a> SubstKeywords<'a> {
         match next_char {
             'n' => self.parse_name(input, person),
             's' => self.parse_name(input, self.spouse.as_ref()),
-            'i' => Ok(person.and_then(|p| p.gramps_id.clone()).into()),
-            'j' => Ok(family.and_then(|f| f.gramps_id.clone()).into()),
+            'i' => Ok(person.and_then(|p| p.saga_id.clone()).into()),
+            'j' => Ok(family.and_then(|f| f.saga_id.clone()).into()),
             'b' | 'd' | 'B' | 'D' => {
                 let Some(person) = person else {
                     input.remove_start_end('(', ')');
@@ -971,7 +971,7 @@ impl<'a> SubstKeywords<'a> {
             }
             'T' => {
                 // Today's date, with the locale of the interface.
-                let glocale = gramps_locale();
+                let glocale = saga_locale();
                 let format = config()
                     .get("preferences.date-format")
                     .ok()

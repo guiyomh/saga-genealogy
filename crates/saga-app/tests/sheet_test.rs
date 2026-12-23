@@ -6,8 +6,8 @@ use common::example_db;
 use saga_app::sheet::{PersonSheet, Sourcing, sourcing_of};
 use saga_db::DbGeneric;
 
-fn sheet(db: &DbGeneric, gramps_id: &str) -> PersonSheet {
-    let person = db.get_person_from_gramps_id(gramps_id).unwrap().unwrap();
+fn sheet(db: &DbGeneric, saga_id: &str) -> PersonSheet {
+    let person = db.get_person_from_saga_id(saga_id).unwrap().unwrap();
     PersonSheet::build(db, person.handle.as_deref().unwrap()).unwrap()
 }
 
@@ -254,7 +254,7 @@ fn sheet_map_holds_the_places_of_the_events() {
     saga_app::i18n::init_language("en_US");
     let db = example_db();
     let s = sheet(&db, "I0044");
-    let person = db.get_person_from_gramps_id("I0044").unwrap().unwrap();
+    let person = db.get_person_from_saga_id("I0044").unwrap().unwrap();
     let mut events: Vec<String> = person
         .get_event_ref_list()
         .iter()

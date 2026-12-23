@@ -46,7 +46,6 @@ use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::ldsord::LdsOrd;
 use saga_model::location::Location;
 use saga_model::media::Media;
@@ -67,6 +66,7 @@ use saga_model::placetype::PlaceType;
 use saga_model::repo::Repository;
 use saga_model::reporef::RepoRef;
 use saga_model::researcher::Researcher;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::srcattribute::SrcAttribute;
 use saga_model::srcattrtype::SrcAttributeType;
@@ -913,15 +913,15 @@ impl<'a> GrampsParser<'a> {
 
     /// `legalize_id`: the ID an object of the file gets, the one of the file when it is free.
     fn legalize_id(&mut self, id: Option<&str>, key: ObjKey) -> Res<String> {
-        let gramps_id = self.id2user_format(key, id)?;
+        let saga_id = self.id2user_format(key, id)?;
         let k = id.map(str::to_owned);
         let known = self.idswap[key_index(key)]
             .get(&k)
             .is_some_and(|v| !v.is_empty());
-        if gramps_id.is_none() || !known {
-            let value = match gramps_id {
-                Some(gid) if !self.db.has_gramps_id(key, &gid) => gid,
-                _ => self.db.find_next_gramps_id(key)?,
+        if saga_id.is_none() || !known {
+            let value = match saga_id {
+                Some(gid) if !self.db.has_saga_id(key, &gid) => gid,
+                _ => self.db.find_next_saga_id(key)?,
             };
             self.idswap[key_index(key)].insert(k.clone(), value);
         }
@@ -938,8 +938,8 @@ impl<'a> GrampsParser<'a> {
             .into());
         };
         let key = T::KEY;
-        let gramps_id = self.legalize_id(Some(id), key)?;
-        if let Some(handle) = self.gid2handle[key_index(key)].get(&gramps_id).cloned() {
+        let saga_id = self.legalize_id(Some(id), key)?;
+        if let Some(handle) = self.gid2handle[key_index(key)].get(&saga_id).cloned() {
             if let Some(obj) = obj {
                 *obj = self.db.get_from_handle::<T>(&handle)?;
             }
@@ -955,9 +955,9 @@ impl<'a> GrampsParser<'a> {
                 None => &mut fresh,
             };
             obj.set_handle(Some(handle.clone()));
-            obj.db_set_gramps_id(gramps_id.clone());
+            obj.db_set_saga_id(saga_id.clone());
             self.db.add(obj, &mut self.trans, true)?;
-            self.gid2handle[key_index(key)].insert(gramps_id, handle.clone());
+            self.gid2handle[key_index(key)].insert(saga_id, handle.clone());
             Ok(handle)
         }
     }
@@ -983,8 +983,8 @@ impl<'a> GrampsParser<'a> {
             let is_merge_candidate =
                 self.replace_import_handle && self.db.has_handle(T::KEY, &orig_handle);
             self.inaugurate(&orig_handle, Some(obj))?;
-            let gramps_id = self.legalize_id(attrs.get("id"), T::KEY)?;
-            obj.db_set_gramps_id(gramps_id);
+            let saga_id = self.legalize_id(attrs.get("id"), T::KEY)?;
+            obj.db_set_saga_id(saga_id);
             if is_merge_candidate {
                 let orig = self.db.get_from_handle::<T>(&orig_handle)?;
                 let text = self.merge_text(T::KEY, &orig, obj);
@@ -999,8 +999,8 @@ impl<'a> GrampsParser<'a> {
 
     /// `_extract_mergeinfo`.
     fn merge_text<T: DbObject>(&self, key: ObjKey, obj: &T, sec_obj: &T) -> Option<String> {
-        let id1 = obj.db_gramps_id().unwrap_or_default();
-        let id2 = sec_obj.db_gramps_id().unwrap_or_default();
+        let id1 = obj.db_saga_id().unwrap_or_default();
+        let id2 = sec_obj.db_saga_id().unwrap_or_default();
         let kind = match key {
             ObjKey::Person => {
                 let name = self
@@ -3008,8 +3008,8 @@ impl<'a> GrampsParser<'a> {
         let is_merge_candidate =
             self.replace_import_handle && self.db.has_citation_handle(&orig_handle);
         self.inaugurate(&orig_handle, Some(&mut citation))?;
-        let gramps_id = self.legalize_id(attrs.get("id"), ObjKey::Citation)?;
-        citation.gramps_id = Some(gramps_id);
+        let saga_id = self.legalize_id(attrs.get("id"), ObjKey::Citation)?;
+        citation.saga_id = Some(saga_id);
         if is_merge_candidate {
             let orig = self.db.get_citation_from_handle(&orig_handle)?;
             let text = self.merge_text(ObjKey::Citation, &orig, &citation);
@@ -3175,8 +3175,8 @@ impl<'a> GrampsParser<'a> {
             let is_merge_candidate =
                 self.replace_import_handle && self.db.has_note_handle(&orig_handle);
             self.inaugurate(&orig_handle, Some(&mut note))?;
-            let gramps_id = self.legalize_id(attrs.get("id"), ObjKey::Note)?;
-            note.gramps_id = Some(gramps_id);
+            let saga_id = self.legalize_id(attrs.get("id"), ObjKey::Note)?;
+            note.saga_id = Some(saga_id);
             if is_merge_candidate {
                 // Gramps files the candidate under a misspelled category, which `ImportInfo.add` ignores.
             }
@@ -3575,7 +3575,7 @@ impl<'a> GrampsParser<'a> {
             &mut self.trans,
             Some(saga_db::clock::time()),
         );
-        self.info.expl_note = expl_note.gramps_id.clone().unwrap_or_default();
+        self.info.expl_note = expl_note.saga_id.clone().unwrap_or_default();
         let expl_handle = expl_note.handle.clone().unwrap_or_default();
         for (orig_handle, target) in uninstantiated {
             let class_arg = Attrs::one("handle", &orig_handle);
@@ -3701,7 +3701,7 @@ impl<'a> GrampsParser<'a> {
             .collect();
         for family_handle in families {
             let family = self.db.get_family_from_handle(&family_handle)?;
-            let fid = family.gramps_id.clone().unwrap_or_default();
+            let fid = family.saga_id.clone().unwrap_or_default();
             for (parent, role) in [
                 (family.father_handle.clone(), "father"),
                 (family.mother_handle.clone(), "mother"),
@@ -3718,7 +3718,7 @@ impl<'a> GrampsParser<'a> {
                     } else {
                         "Error: family '%(family)s' mother '%(mother)s' does not refer back to the family. Reference added."
                     };
-                    let pid = person.gramps_id.clone().unwrap_or_default();
+                    let pid = person.saga_id.clone().unwrap_or_default();
                     // Gramps formats the message before translating it.
                     let txt = tr(&subst(template, &[("family", &fid), (role, &pid)]));
                     self.info.data_families.push_str(&txt);
@@ -3733,7 +3733,7 @@ impl<'a> GrampsParser<'a> {
                 if !child.parent_family_list.contains(&family_handle) {
                     child.add_parent_family_handle(family_handle.clone());
                     self.db.commit_person(&mut child, &mut self.trans, None);
-                    let cid = child.gramps_id.clone().unwrap_or_default();
+                    let cid = child.saga_id.clone().unwrap_or_default();
                     let txt = tr(&subst(
                         "Error: family '%(family)s' child '%(child)s' does not refer back to the family. Reference added.",
                         &[("family", &fid), ("child", &cid)],

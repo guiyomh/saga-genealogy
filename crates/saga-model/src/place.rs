@@ -5,7 +5,6 @@ use serde_json::{Map, Value, json};
 
 use crate::baseobj::{BaseObject, FromState, Handle, HandleRef, StateError, read};
 use crate::citationbase::CitationBase;
-use crate::grampstype::GrampsType;
 use crate::location::Location;
 use crate::locationbase::state_map;
 use crate::mediabase::MediaBase;
@@ -16,6 +15,7 @@ use crate::placeref::PlaceRef;
 use crate::placetype::PlaceType;
 use crate::primaryobj::BasicPrimaryObject;
 use crate::privacybase::PrivacyBase;
+use crate::sagatype::SagaType;
 use crate::secondaryobj::SecondaryObject;
 use crate::tableobj::TableObject;
 use crate::tagbase::TagBase;
@@ -31,7 +31,7 @@ pub struct Place {
     pub change: i64,
     pub private: bool,
     pub tag_list: Vec<Handle>,
-    pub gramps_id: Option<String>,
+    pub saga_id: Option<String>,
     pub citation_list: Vec<Handle>,
     pub note_list: Vec<Handle>,
     pub media_list: Vec<MediaRef>,
@@ -110,7 +110,7 @@ impl Place {
             change: 0,
             private: false,
             tag_list: Vec::new(),
-            gramps_id: None,
+            saga_id: None,
             citation_list: Vec::new(),
             note_list: Vec::new(),
             media_list: Vec::new(),
@@ -178,7 +178,7 @@ impl Place {
         &self.lat
     }
 
-    /// `set_type`: Gramps calls `self.place_type.set(place_type)`; the caller builds the value with one of the `GrampsType` constructors.
+    /// `set_type`: Gramps calls `self.place_type.set(place_type)`; the caller builds the value with one of the `SagaType` constructors.
     pub fn set_type(&mut self, place_type: PlaceType) {
         self.place_type = place_type;
     }
@@ -281,10 +281,10 @@ impl BaseObject for Place {
     }
 
     fn serialize(&self) -> Value {
-        let (type_value, type_string) = GrampsType::serialize(&self.place_type);
+        let (type_value, type_string) = SagaType::serialize(&self.place_type);
         json!([
             self.handle,
-            self.gramps_id,
+            self.saga_id,
             self.title,
             self.long,
             self.lat,
@@ -311,7 +311,7 @@ impl BaseObject for Place {
         state.insert("change".to_owned(), json!(self.change));
         state.insert("private".to_owned(), json!(self.private));
         state.insert("tag_list".to_owned(), json!(self.tag_list));
-        state.insert("gramps_id".to_owned(), json!(self.gramps_id));
+        state.insert("saga_id".to_owned(), json!(self.saga_id));
         state.insert("citation_list".to_owned(), json!(self.citation_list));
         state.insert("note_list".to_owned(), json!(self.note_list));
         state.insert("media_list".to_owned(), self.media_list_state());
@@ -324,7 +324,7 @@ impl BaseObject for Place {
         state.insert("placeref_list".to_owned(), list_state(&self.placeref_list));
         state.insert(
             "place_type".to_owned(),
-            GrampsType::get_object_state(&self.place_type),
+            SagaType::get_object_state(&self.place_type),
         );
         state.insert("code".to_owned(), json!(self.code));
         state.insert("alt_loc".to_owned(), list_state(&self.alt_loc));
@@ -338,7 +338,7 @@ impl BaseObject for Place {
             self.long.clone(),
             self.lat.clone(),
             self.title.clone(),
-            self.gramps_id.clone().unwrap_or_default(),
+            self.saga_id.clone().unwrap_or_default(),
         ]
     }
 
@@ -378,7 +378,7 @@ impl FromState for Place {
         let mut name = PlaceName::new();
         name.unserialize(&items[6])?;
         self.handle = read::opt_string(&items[0], "Place handle")?;
-        self.gramps_id = read::opt_string(&items[1], "Place gramps_id")?;
+        self.saga_id = read::opt_string(&items[1], "Place saga_id")?;
         self.title = read::string(&items[2], "Place title")?;
         self.long = read::string(&items[3], "Place long")?;
         self.lat = read::string(&items[4], "Place lat")?;
@@ -412,8 +412,8 @@ impl FromState for Place {
         if let Some(v) = state.get("tag_list") {
             self.tag_list = read::handles(v, "Place tag_list")?;
         }
-        if let Some(v) = state.get("gramps_id") {
-            self.gramps_id = read::opt_string(v, "Place gramps_id")?;
+        if let Some(v) = state.get("saga_id") {
+            self.saga_id = read::opt_string(v, "Place saga_id")?;
         }
         if let Some(v) = state.get("citation_list") {
             self.citation_list = read::handles(v, "Place citation_list")?;
@@ -472,7 +472,7 @@ impl FromState for Place {
                     "maxLength": 50,
                     "title": tr("Handle"),
                 },
-                "gramps_id": {"type": "string", "title": tr("Gramps ID")},
+                "saga_id": {"type": "string", "title": tr("Gramps ID")},
                 "title": {"type": "string", "title": tr("Title")},
                 "long": {"type": "string", "title": tr("Longitude")},
                 "lat": {"type": "string", "title": tr("Latitude")},
@@ -607,11 +607,11 @@ impl UrlBase for Place {
 }
 
 impl BasicPrimaryObject for Place {
-    fn gramps_id(&self) -> Option<&String> {
-        self.gramps_id.as_ref()
+    fn saga_id(&self) -> Option<&String> {
+        self.saga_id.as_ref()
     }
-    fn gramps_id_mut(&mut self) -> &mut Option<String> {
-        &mut self.gramps_id
+    fn saga_id_mut(&mut self) -> &mut Option<String> {
+        &mut self.saga_id
     }
 
     fn as_citation_base(&self) -> Option<&dyn CitationBase> {

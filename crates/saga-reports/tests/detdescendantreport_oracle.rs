@@ -1,6 +1,6 @@
 //! The Detailed Descendant report (gramps/plugins/textreport/detdescendantreport.py) against Gramps, on what `port/tools/oracle/detdescendantreport_fixture.py` recorded: the menu, and for each option set the calls the report makes and its plain text.
 //!
-//! Gramps' photographs are found under `{GRAMPS_RESOURCES}/example/gramps`, with `GRAMPS_RESOURCES` at upstream/; the fixture writes the repository's root `{ROOT}`, and Saga's calls are compared with that root written the same way.
+//! Gramps' photographs are found under `{GRAMPS_RESOURCES}/example/gramps`, with `SAGA_RESOURCES` at upstream/; the fixture writes the repository's root `{ROOT}`, and Saga's calls are compared with that root written the same way.
 
 mod common;
 
@@ -26,13 +26,10 @@ fn root() -> String {
     )
 }
 
-/// The environment of the oracle: `GRAMPS_RESOURCES` at upstream/.
+/// The environment of the oracle: `SAGA_RESOURCES` at upstream/.
 fn env() -> FileEnv {
     let mut vars = BTreeMap::new();
-    vars.insert(
-        "GRAMPS_RESOURCES".to_owned(),
-        format!("{}/upstream", root()),
-    );
+    vars.insert("SAGA_RESOURCES".to_owned(), format!("{}/upstream", root()));
     FileEnv::from_vars(vars)
 }
 

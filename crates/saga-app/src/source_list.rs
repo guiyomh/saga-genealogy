@@ -13,10 +13,10 @@ use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
-use saga_model::grampstype::GrampsType;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::repo::Repository;
 use saga_model::repotype::RepositoryType;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::urltype::UrlType;
 use saga_usecases::labels::{people_names, record_number, record_title};
@@ -184,13 +184,13 @@ impl SourceList {
             let page = recordnumber::split(&citation.page);
             let mut keys = vec![String::new(); 11];
             // The rows stay in the order of the pages, whatever is shown first.
-            keys[0] = saga_calc::grampslocale::gramps_locale().sort_key(&citation.page);
+            keys[0] = saga_calc::sagalocale::saga_locale().sort_key(&citation.page);
             keys[2] = date_key;
             keys[3] = citation.confidence.to_string();
             keys[6] = change_key(citation.change);
             let mut cells = vec![
                 citation.page.clone(),
-                citation.get_gramps_id().cloned().unwrap_or_default(),
+                citation.get_saga_id().cloned().unwrap_or_default(),
                 date,
                 confidence_text(citation.confidence),
                 private_text(citation.private),
@@ -240,7 +240,7 @@ impl SourceList {
                 label,
                 cells: vec![
                     source.title.clone(),
-                    source.get_gramps_id().cloned().unwrap_or_default(),
+                    source.get_saga_id().cloned().unwrap_or_default(),
                     String::new(),
                     String::new(),
                     private_text(source.private),
@@ -285,7 +285,7 @@ impl SourceList {
                 handle.clone(),
                 [
                     repo.name.clone(),
-                    repo.get_gramps_id().cloned().unwrap_or_default(),
+                    repo.get_saga_id().cloned().unwrap_or_default(),
                     String::new(),
                     String::new(),
                     private_text(repo.private),
@@ -331,16 +331,15 @@ impl SourceList {
                 })
             })
             .collect();
-        sources.sort_by_cached_key(|s| {
-            saga_calc::grampslocale::gramps_locale().sort_key(&title_text(s))
-        });
+        sources
+            .sort_by_cached_key(|s| saga_calc::sagalocale::saga_locale().sort_key(&title_text(s)));
         let lines = sources
             .iter()
             .take(list_view::DETAIL_LINES)
             .map(|s| DetailLine {
                 links: Vec::new(),
                 text: title_text(s),
-                note: s.get_gramps_id().cloned().unwrap_or_default(),
+                note: s.get_saga_id().cloned().unwrap_or_default(),
                 target: s.handle.clone().map(|h| (ObjKey::Source, h)),
             })
             .collect();
@@ -373,7 +372,7 @@ impl SourceList {
                 Some(Row {
                     cells: vec![
                         title_text(&source),
-                        source.get_gramps_id().cloned().unwrap_or_default(),
+                        source.get_saga_id().cloned().unwrap_or_default(),
                         source.author.clone(),
                         source.abbrev.clone(),
                         source.pubinfo.clone(),
@@ -420,14 +419,14 @@ impl SourceList {
                     label: page_label(&citation.page),
                     cells: vec![
                         citation.page.clone(),
-                        citation.get_gramps_id().cloned().unwrap_or_default(),
+                        citation.get_saga_id().cloned().unwrap_or_default(),
                         date,
                         confidence_text(citation.confidence),
                         private_text(citation.private),
                         tag_names(&tags, &citation.tag_list),
                         change_text(citation.change),
                         src(&|s| s.title.clone()),
-                        src(&|s| s.get_gramps_id().cloned().unwrap_or_default()),
+                        src(&|s| s.get_saga_id().cloned().unwrap_or_default()),
                         src(&|s| s.author.clone()),
                         src(&|s| s.abbrev.clone()),
                         src(&|s| s.pubinfo.clone()),
@@ -474,7 +473,7 @@ impl SourceList {
                 Some(Row {
                     cells: vec![
                         repo.name.clone(),
-                        repo.get_gramps_id().cloned().unwrap_or_default(),
+                        repo.get_saga_id().cloned().unwrap_or_default(),
                         repo.r#type.to_string(),
                         url_of(&repo, UrlType::WEB_HOME),
                         addr(&|a| a.street.clone()),
@@ -545,7 +544,7 @@ impl SourceList {
             .map(|c| DetailLine {
                 links: Vec::new(),
                 text: if c.page.is_empty() {
-                    c.get_gramps_id().cloned().unwrap_or_default()
+                    c.get_saga_id().cloned().unwrap_or_default()
                 } else {
                     c.page.clone()
                 },
@@ -563,7 +562,7 @@ impl SourceList {
             record: None,
             map: None,
             kind: gramps("Source"),
-            id: source.get_gramps_id().cloned().unwrap_or_default(),
+            id: source.get_saga_id().cloned().unwrap_or_default(),
             title: title_text(&source),
             subtitle: source.author.clone(),
             fields,
@@ -618,7 +617,7 @@ impl SourceList {
                 } else {
                     m.desc.clone()
                 },
-                note: m.get_gramps_id().cloned().unwrap_or_default(),
+                note: m.get_saga_id().cloned().unwrap_or_default(),
                 target: m.handle.clone().map(|h| (ObjKey::Media, h)),
             })
             .collect();
@@ -642,7 +641,7 @@ impl SourceList {
             image: crate::record_image::preview(db, &citation),
             links,
             kind: gramps("Citation"),
-            id: citation.get_gramps_id().cloned().unwrap_or_default(),
+            id: citation.get_saga_id().cloned().unwrap_or_default(),
             title: record_title(&about)
                 .or_else(|| record_label(&page))
                 .or_else(|| (!page.place.is_empty()).then(|| page.place.clone()))
@@ -689,7 +688,7 @@ impl SourceList {
             download: None,
             image: None,
             kind: gramps("Repository"),
-            id: repo.get_gramps_id().cloned().unwrap_or_default(),
+            id: repo.get_saga_id().cloned().unwrap_or_default(),
             title: repo.name.clone(),
             subtitle: repo.r#type.to_string(),
             fields,

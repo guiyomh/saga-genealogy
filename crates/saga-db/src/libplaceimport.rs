@@ -4,11 +4,11 @@
 
 use indexmap::IndexMap;
 use saga_model::baseobj::Handle;
-use saga_model::grampstype::GrampsType;
 use saga_model::place::Place;
 use saga_model::placename::PlaceName;
 use saga_model::placeref::PlaceRef;
 use saga_model::placetype::PlaceType;
+use saga_model::sagatype::SagaType;
 use saga_model::tableobj::TableObject;
 
 use crate::generic::{DbError, DbGeneric};

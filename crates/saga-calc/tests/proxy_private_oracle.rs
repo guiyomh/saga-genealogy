@@ -12,7 +12,7 @@ use saga_db::txn::DbTxn;
 use saga_model::baseobj::BaseObject;
 use serde_json::{Value, json};
 
-/// `gramps_cli.FIXED_TIME`: the change time of the objects the fixture commits.
+/// `saga_cli.FIXED_TIME`: the change time of the objects the fixture commits.
 const FIXED_TIME: f64 = 1775692800.0;
 
 /// `mark_parts` of the fixture: one `private` flag in three of the parts of a state, in the order of the state.
@@ -117,8 +117,8 @@ fn record(base: &DbGeneric) -> Value {
             let by_id: Vec<bool> = hidden
                 .iter()
                 .map(|h| {
-                    let gramps_id = ReadDb::$get(base, h).unwrap().gramps_id.unwrap_or_default();
-                    db.$get_id(&gramps_id).unwrap().is_none()
+                    let saga_id = ReadDb::$get(base, h).unwrap().saga_id.unwrap_or_default();
+                    db.$get_id(&saga_id).unwrap().is_none()
                 })
                 .collect();
             let has: Vec<bool> = hidden.iter().map(|h| db.$has(h)).collect();
@@ -154,7 +154,7 @@ fn record(base: &DbGeneric) -> Value {
         "person",
         get_person_handles,
         get_person_from_handle,
-        get_person_from_gramps_id,
+        get_person_from_saga_id,
         has_person_handle,
         get_number_of_people,
         iter_people
@@ -163,7 +163,7 @@ fn record(base: &DbGeneric) -> Value {
         "family",
         get_family_handles,
         get_family_from_handle,
-        get_family_from_gramps_id,
+        get_family_from_saga_id,
         has_family_handle,
         get_number_of_families,
         iter_families
@@ -172,7 +172,7 @@ fn record(base: &DbGeneric) -> Value {
         "event",
         get_event_handles,
         get_event_from_handle,
-        get_event_from_gramps_id,
+        get_event_from_saga_id,
         has_event_handle,
         get_number_of_events,
         iter_events
@@ -181,7 +181,7 @@ fn record(base: &DbGeneric) -> Value {
         "place",
         get_place_handles,
         get_place_from_handle,
-        get_place_from_gramps_id,
+        get_place_from_saga_id,
         has_place_handle,
         get_number_of_places,
         iter_places
@@ -190,7 +190,7 @@ fn record(base: &DbGeneric) -> Value {
         "source",
         get_source_handles,
         get_source_from_handle,
-        get_source_from_gramps_id,
+        get_source_from_saga_id,
         has_source_handle,
         get_number_of_sources,
         iter_sources
@@ -199,7 +199,7 @@ fn record(base: &DbGeneric) -> Value {
         "citation",
         get_citation_handles,
         get_citation_from_handle,
-        get_citation_from_gramps_id,
+        get_citation_from_saga_id,
         has_citation_handle,
         get_number_of_citations,
         iter_citations
@@ -208,7 +208,7 @@ fn record(base: &DbGeneric) -> Value {
         "media",
         get_media_handles,
         get_media_from_handle,
-        get_media_from_gramps_id,
+        get_media_from_saga_id,
         has_media_handle,
         get_number_of_media,
         iter_media
@@ -217,7 +217,7 @@ fn record(base: &DbGeneric) -> Value {
         "repository",
         get_repository_handles,
         get_repository_from_handle,
-        get_repository_from_gramps_id,
+        get_repository_from_saga_id,
         has_repository_handle,
         get_number_of_repositories,
         iter_repositories
@@ -226,7 +226,7 @@ fn record(base: &DbGeneric) -> Value {
         "note",
         get_note_handles,
         get_note_from_handle,
-        get_note_from_gramps_id,
+        get_note_from_saga_id,
         has_note_handle,
         get_number_of_notes,
         iter_notes

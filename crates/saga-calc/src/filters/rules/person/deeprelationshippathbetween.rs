@@ -129,7 +129,7 @@ impl Rule for DeepRelationshipPathBetween {
     }
 
     fn prepare(&self, db: &dyn ReadDb) -> Result<(), Error> {
-        let root_person = db.get_person_from_gramps_id(&self.base.arg(0)?)?;
+        let root_person = db.get_person_from_saga_id(&self.base.arg(0)?)?;
         let filter_name = self.base.arg(1)?;
         let filt = self.filt.prepare(vec![filter_name], db)?;
         let target_people = matching_people(db, &filt)?.iter().map(handle).collect();

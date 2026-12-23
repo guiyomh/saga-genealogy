@@ -17,7 +17,6 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::media::Media;
 use saga_model::name::Name;
 use saga_model::note::Note;
@@ -25,6 +24,7 @@ use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::repo::Repository;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
@@ -52,7 +52,7 @@ impl From<DbError> for SaveError {
 
 /// The Gramps ID, empty when there is none.
 pub fn gid<T: BasicPrimaryObject>(obj: &T) -> String {
-    obj.get_gramps_id().cloned().unwrap_or_default()
+    obj.get_saga_id().cloned().unwrap_or_default()
 }
 
 fn dialog(title: String, text: String) -> SaveError {
@@ -115,7 +115,7 @@ pub fn uses_duplicate_id<T: DbObject + BasicPrimaryObject>(
     obj: &T,
 ) -> Result<Option<(String, T)>, DbError> {
     let idval = gid(obj);
-    let Some(existing) = db.get_from_gramps_id::<T>(&idval)? else {
+    let Some(existing) = db.get_from_saga_id::<T>(&idval)? else {
         return Ok(None);
     };
     if existing.get_handle() == obj.get_handle() {
@@ -152,8 +152,8 @@ fn add_or_commit<T: DbObject + BasicPrimaryObject>(
     } else if changed {
         db.with_txn(edit_msg, |db, trans| {
             if gid(obj).is_empty() {
-                let gid = db.find_next_gramps_id(T::KEY)?;
-                obj.db_set_gramps_id(gid);
+                let gid = db.find_next_saga_id(T::KEY)?;
+                obj.db_set_saga_id(gid);
             }
             db.commit(obj, trans, None);
             Ok(Some(edit_msg.to_owned()))
@@ -559,8 +559,8 @@ pub fn save_family(db: &mut DbGeneric, family: &mut Family) -> Saved {
                     db.remove_family_relationships(&handle, trans)?;
                 } else {
                     if gid(family).is_empty() {
-                        let gid = db.find_next_gramps_id(ObjKey::Family)?;
-                        family.db_set_gramps_id(gid);
+                        let gid = db.find_next_saga_id(ObjKey::Family)?;
+                        family.db_set_saga_id(gid);
                     }
                     db.commit(family, trans, None);
                 }
@@ -634,14 +634,14 @@ pub fn check_for_duplicate_id(db: &DbGeneric, key: ObjKey, new_id: &str) -> Resu
         return Ok(());
     }
     let (title, description) = match key {
-        ObjKey::Event => match db.get_from_gramps_id::<Event>(new_id)? {
+        ObjKey::Event => match db.get_from_saga_id::<Event>(new_id)? {
             Some(old) => (
                 tr("Cannot save event. ID already exists."),
                 Some(old.get_description().to_owned()),
             ),
             None => return Ok(()),
         },
-        ObjKey::Repository => match db.get_from_gramps_id::<Repository>(new_id)? {
+        ObjKey::Repository => match db.get_from_saga_id::<Repository>(new_id)? {
             Some(old) => (
                 tr("Cannot save repository. ID already exists."),
                 Some(old.get_name().to_owned()),
@@ -649,7 +649,7 @@ pub fn check_for_duplicate_id(db: &DbGeneric, key: ObjKey, new_id: &str) -> Resu
             None => return Ok(()),
         },
         _ => {
-            if !db.has_gramps_id(key, new_id) {
+            if !db.has_saga_id(key, new_id) {
                 return Ok(());
             }
             (tr("Cannot save item. ID already exists."), None)
@@ -1180,7 +1180,7 @@ pub fn delete_event_question(event: &Event) -> (String, String, String) {
 pub fn in_use_question(
     db: &DbGeneric,
     handle: &str,
-    gramps_id: &str,
+    saga_id: &str,
 ) -> (String, String, String, String) {
     let used = !db.find_backlink_handles(handle, None).is_empty();
     let msg = if used {
@@ -1191,7 +1191,7 @@ pub fn in_use_question(
         tr("Deleting item will remove it from the database.")
     };
     (
-        tr("Delete %s?").replace("%s", gramps_id),
+        tr("Delete %s?").replace("%s", saga_id),
         format!("{msg} {}", data_recover_msg()),
         tr("_Yes").replace('_', ""),
         tr("_No").replace('_', ""),

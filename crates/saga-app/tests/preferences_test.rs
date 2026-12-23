@@ -552,7 +552,7 @@ async fn the_status_bar(cx: &mut TestAppContext) {
     let label = |cx: &VisualTestContext| ws.read_with(cx, |ws, cx| ws.active_label(cx).unwrap());
     let id = ws.read_with(&cx, |ws, _| {
         let person = ws.tree().unwrap().db.get_person_from_handle(&father);
-        person.unwrap().gramps_id.unwrap()
+        person.unwrap().saga_id.unwrap()
     });
     let _kept = Setting::new("interface.statusbar", 0i64);
     let plain = label(&cx);

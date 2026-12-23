@@ -7,13 +7,13 @@ use crate::address::Address;
 use crate::addressbase::AddressBase;
 use crate::baseobj::{BaseObject, FromState, Handle, HandleRef, StateError, read};
 use crate::citationbase::{CitationBase, IndirectCitationBase};
-use crate::grampstype::GrampsType;
 use crate::locationbase::state_map;
 use crate::notebase::NoteBase;
 use crate::place::{handle_list_schema, list_from_state, list_state};
 use crate::primaryobj::BasicPrimaryObject;
 use crate::privacybase::PrivacyBase;
 use crate::repotype::RepositoryType;
+use crate::sagatype::SagaType;
 use crate::tableobj::TableObject;
 use crate::tagbase::TagBase;
 use crate::url::{Url, read_type, read_type_state};
@@ -28,7 +28,7 @@ pub struct Repository {
     pub change: i64,
     pub private: bool,
     pub tag_list: Vec<Handle>,
-    pub gramps_id: Option<String>,
+    pub saga_id: Option<String>,
     pub note_list: Vec<Handle>,
     pub address_list: Vec<Address>,
     pub urls: Vec<Url>,
@@ -50,7 +50,7 @@ impl Repository {
             change: 0,
             private: false,
             tag_list: Vec::new(),
-            gramps_id: None,
+            saga_id: None,
             note_list: Vec::new(),
             address_list: Vec::new(),
             urls: Vec::new(),
@@ -68,7 +68,7 @@ impl Repository {
         self.merge_tag_list(acquisition);
     }
 
-    /// `set_type`: Gramps calls `self.type.set(the_type)`; the caller builds the value with one of the `GrampsType` constructors.
+    /// `set_type`: Gramps calls `self.type.set(the_type)`; the caller builds the value with one of the `SagaType` constructors.
     pub fn set_type(&mut self, the_type: RepositoryType) {
         self.r#type = the_type;
     }
@@ -92,10 +92,10 @@ impl BaseObject for Repository {
     }
 
     fn serialize(&self) -> Value {
-        let (type_value, type_string) = GrampsType::serialize(&self.r#type);
+        let (type_value, type_string) = SagaType::serialize(&self.r#type);
         json!([
             self.handle,
-            self.gramps_id,
+            self.saga_id,
             [type_value, type_string],
             self.name,
             self.note_list,
@@ -114,14 +114,11 @@ impl BaseObject for Repository {
         state.insert("change".to_owned(), json!(self.change));
         state.insert("private".to_owned(), json!(self.private));
         state.insert("tag_list".to_owned(), json!(self.tag_list));
-        state.insert("gramps_id".to_owned(), json!(self.gramps_id));
+        state.insert("saga_id".to_owned(), json!(self.saga_id));
         state.insert("note_list".to_owned(), json!(self.note_list));
         state.insert("address_list".to_owned(), list_state(&self.address_list));
         state.insert("urls".to_owned(), list_state(&self.urls));
-        state.insert(
-            "type".to_owned(),
-            GrampsType::get_object_state(&self.r#type),
-        );
+        state.insert("type".to_owned(), SagaType::get_object_state(&self.r#type));
         state.insert("name".to_owned(), json!(self.name));
         state.insert("_class".to_owned(), json!("Repository"));
         Value::Object(state)
@@ -132,7 +129,7 @@ impl BaseObject for Repository {
         vec![
             self.name.clone(),
             self.r#type.string(),
-            self.gramps_id.clone().unwrap_or_default(),
+            self.saga_id.clone().unwrap_or_default(),
         ]
     }
 
@@ -166,7 +163,7 @@ impl FromState for Repository {
     fn unserialize(&mut self, data: &Value) -> Result<(), StateError> {
         let items = read::tuple(data, 10, "Repository")?;
         self.handle = read::opt_string(&items[0], "Repository handle")?;
-        self.gramps_id = read::opt_string(&items[1], "Repository gramps_id")?;
+        self.saga_id = read::opt_string(&items[1], "Repository saga_id")?;
         self.r#type = read_type(&items[2], "Repository type")?;
         self.name = read::string(&items[3], "Repository name")?;
         self.note_list = read::handles(&items[4], "Repository note_list")?;
@@ -192,8 +189,8 @@ impl FromState for Repository {
         if let Some(v) = state.get("tag_list") {
             self.tag_list = read::handles(v, "Repository tag_list")?;
         }
-        if let Some(v) = state.get("gramps_id") {
-            self.gramps_id = read::opt_string(v, "Repository gramps_id")?;
+        if let Some(v) = state.get("saga_id") {
+            self.saga_id = read::opt_string(v, "Repository saga_id")?;
         }
         if let Some(v) = state.get("note_list") {
             self.note_list = read::handles(v, "Repository note_list")?;
@@ -226,7 +223,7 @@ impl FromState for Repository {
                     "maxLength": 50,
                     "title": tr("Handle"),
                 },
-                "gramps_id": {"type": "string", "title": tr("Gramps ID")},
+                "saga_id": {"type": "string", "title": tr("Gramps ID")},
                 "type": RepositoryType::get_schema(),
                 "name": {"type": "string", "title": tr("Name")},
                 "note_list": handle_list_schema(&tr("Notes")),
@@ -338,11 +335,11 @@ impl IndirectCitationBase for Repository {
 }
 
 impl BasicPrimaryObject for Repository {
-    fn gramps_id(&self) -> Option<&String> {
-        self.gramps_id.as_ref()
+    fn saga_id(&self) -> Option<&String> {
+        self.saga_id.as_ref()
     }
-    fn gramps_id_mut(&mut self) -> &mut Option<String> {
-        &mut self.gramps_id
+    fn saga_id_mut(&mut self) -> &mut Option<String> {
+        &mut self.saga_id
     }
 
     fn as_note_base_mut(&mut self) -> Option<&mut dyn NoteBase> {

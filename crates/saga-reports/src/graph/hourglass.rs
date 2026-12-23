@@ -58,7 +58,7 @@ fn report_error(err: impl std::fmt::Display) -> ReportError {
     ReportError::new(&err.to_string(), "")
 }
 
-fn gramps_id(id: Option<&String>) -> String {
+fn saga_id(id: Option<&String>) -> String {
     id.cloned().unwrap_or_default()
 }
 
@@ -117,7 +117,7 @@ impl OptionsClass for HourGlassOptions {
         ));
         menu.add_option(&category_name, "roundcorners", roundedcorners);
 
-        stdoptions::add_gramps_id_option(menu, &category_name, true);
+        stdoptions::add_saga_id_option(menu, &category_name, true);
 
         let category_name = tr("Report Options (2)");
         stdoptions::add_name_format_option(menu, &category_name);
@@ -234,9 +234,9 @@ impl HourGlassReport<'_> {
                 .get_family_from_handle(family_handle)
                 .map_err(report_error)?;
             self.add_family(&family)?;
-            let family_id = gramps_id(family.gramps_id.as_ref());
+            let family_id = saga_id(family.saga_id.as_ref());
             self.doc.add_link(
-                &gramps_id(person.gramps_id.as_ref()),
+                &saga_id(person.saga_id.as_ref()),
                 &family_id,
                 "",
                 head,
@@ -254,7 +254,7 @@ impl HourGlassReport<'_> {
                     self.add_person(&child, 0)?;
                     self.doc.add_link(
                         &family_id,
-                        &gramps_id(child.gramps_id.as_ref()),
+                        &saga_id(child.saga_id.as_ref()),
                         "",
                         head,
                         tail,
@@ -286,12 +286,12 @@ impl HourGlassReport<'_> {
             return Ok(());
         };
         let (head, tail) = (self.arrowheadstyle, self.arrowtailstyle);
-        let person_id = gramps_id(person.gramps_id.as_ref());
+        let person_id = saga_id(person.saga_id.as_ref());
         let family = self
             .db
             .get_family_from_handle(family_handle)
             .map_err(report_error)?;
-        let family_id = gramps_id(family.gramps_id.as_ref());
+        let family_id = saga_id(family.saga_id.as_ref());
         self.add_family(&family)?;
         self.doc
             .add_link(&family_id, &person_id, "", tail, head, "");
@@ -314,7 +314,7 @@ impl HourGlassReport<'_> {
                 .get_person_from_handle(handle)
                 .map_err(report_error)?;
             self.add_person(&father, fathersosanumber)?;
-            father_id = gramps_id(father.gramps_id.as_ref());
+            father_id = saga_id(father.saga_id.as_ref());
             self.doc
                 .add_link(&father_id, &family_id, "", tail, head, "");
             if let Some(label) = self.node_label.get_mut(&person_id) {
@@ -329,7 +329,7 @@ impl HourGlassReport<'_> {
                 .db
                 .get_person_from_handle(father_handle.as_deref().unwrap_or_default())
                 .map_err(report_error)?;
-            self.rewrite_sosa_number(&gramps_id(father.gramps_id.as_ref()), fathersosanumber);
+            self.rewrite_sosa_number(&saga_id(father.saga_id.as_ref()), fathersosanumber);
         }
 
         // The link from the family to the mother.
@@ -348,7 +348,7 @@ impl HourGlassReport<'_> {
                 .get_person_from_handle(handle)
                 .map_err(report_error)?;
             self.add_person(&mother, mothersosanumber)?;
-            mother_id = gramps_id(mother.gramps_id.as_ref());
+            mother_id = saga_id(mother.saga_id.as_ref());
             self.doc
                 .add_link(&mother_id, &family_id, "", tail, head, "");
             if let Some(label) = self.node_label.get_mut(&person_id) {
@@ -363,7 +363,7 @@ impl HourGlassReport<'_> {
                 .db
                 .get_person_from_handle(mother_handle.as_deref().unwrap_or_default())
                 .map_err(report_error)?;
-            self.rewrite_sosa_number(&gramps_id(mother.gramps_id.as_ref()), mothersosanumber);
+            self.rewrite_sosa_number(&saga_id(mother.saga_id.as_ref()), mothersosanumber);
         }
 
         if self.ahnentafel
@@ -398,7 +398,7 @@ impl HourGlassReport<'_> {
 
     /// `add_person`: the node of a person, whose id is the person's Gramps id.
     fn add_person(&mut self, person: &Person, sosanumber: u128) -> Result<(), ReportError> {
-        let p_id = gramps_id(person.gramps_id.as_ref());
+        let p_id = saga_id(person.saga_id.as_ref());
         let name = html_escape(
             &self
                 .locale
@@ -463,7 +463,7 @@ impl HourGlassReport<'_> {
 
     /// `add_family`: the node of a family, whose id is the family's Gramps id.
     fn add_family(&mut self, family: &Family) -> Result<(), ReportError> {
-        let family_id = gramps_id(family.gramps_id.as_ref());
+        let family_id = saga_id(family.saga_id.as_ref());
         let mut label = String::new();
         if let Some(marriage) = find_marriage(self.db, family).map_err(report_error)? {
             label = self.get_date(&marriage.date);
@@ -544,7 +544,7 @@ pub fn write_report(
     let get_str = |name: &str| value_of(menu, name).py_str();
     let pid = get_str("pid");
     let center_person = database
-        .get_person_from_gramps_id(&pid)
+        .get_person_from_saga_id(&pid)
         .map_err(report_error)?
         .ok_or_else(|| {
             ReportError::new(
@@ -678,7 +678,7 @@ pub fn graph_chart(
                 BoxKind::Family
             } else {
                 let gender = database
-                    .get_person_from_gramps_id(&node.id)
+                    .get_person_from_saga_id(&node.id)
                     .ok()
                     .flatten()
                     .map(|p| p.gender);

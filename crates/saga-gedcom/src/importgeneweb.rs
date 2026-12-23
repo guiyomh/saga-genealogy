@@ -22,7 +22,6 @@ use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::{GrampsType, is_python_space};
 use saga_model::name::Name;
 use saga_model::nametype::NameType;
 use saga_model::note::Note;
@@ -33,6 +32,7 @@ use saga_model::place::Place;
 use saga_model::placename::PlaceName;
 use saga_model::privacybase::PrivacyBase;
 use saga_model::refbase::RefBase;
+use saga_model::sagatype::{SagaType, is_python_space};
 use saga_model::src::Source;
 use saga_model::surnamebase::SurnameBase;
 

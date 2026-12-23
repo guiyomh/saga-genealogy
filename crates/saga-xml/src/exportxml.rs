@@ -22,7 +22,6 @@ use saga_model::citation::Citation;
 use saga_model::event::Event;
 use saga_model::eventref::EventRef;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::ldsord::LdsOrd;
 use saga_model::location::Location;
 use saga_model::media::Media;
@@ -36,6 +35,7 @@ use saga_model::placename::PlaceName;
 use saga_model::placeref::PlaceRef;
 use saga_model::repo::Repository;
 use saga_model::reporef::RepoRef;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::srcattribute::SrcAttribute;
 use saga_model::styledtexttag::StyledTextTag;
@@ -506,7 +506,7 @@ impl<'a> GrampsXmlWriter<'a> {
             "note",
             note.handle.as_deref(),
             note.change,
-            note.gramps_id.as_deref(),
+            note.saga_id.as_deref(),
             note.private,
             index,
             false,
@@ -569,7 +569,7 @@ impl<'a> GrampsXmlWriter<'a> {
             "person",
             person.handle.as_deref(),
             person.change,
-            person.gramps_id.as_deref(),
+            person.saga_id.as_deref(),
             person.private,
             index,
             true,
@@ -644,7 +644,7 @@ impl<'a> GrampsXmlWriter<'a> {
             "citation",
             citation.handle.as_deref(),
             citation.change,
-            citation.gramps_id.as_deref(),
+            citation.saga_id.as_deref(),
             citation.private,
             index,
             true,
@@ -669,7 +669,7 @@ impl<'a> GrampsXmlWriter<'a> {
             "source",
             source.handle.as_deref(),
             source.change,
-            source.gramps_id.as_deref(),
+            source.saga_id.as_deref(),
             source.private,
             index,
             true,
@@ -693,7 +693,7 @@ impl<'a> GrampsXmlWriter<'a> {
             "repository",
             repo.handle.as_deref(),
             repo.change,
-            repo.gramps_id.as_deref(),
+            repo.saga_id.as_deref(),
             repo.private,
             index,
             true,
@@ -840,7 +840,7 @@ impl<'a> GrampsXmlWriter<'a> {
             "event",
             event.handle.as_deref(),
             event.change,
-            event.gramps_id.as_deref(),
+            event.saga_id.as_deref(),
             event.private,
             2,
             true,
@@ -911,12 +911,12 @@ impl<'a> GrampsXmlWriter<'a> {
         tagname: &str,
         handle: Option<&str>,
         change: i64,
-        gramps_id: Option<&str>,
+        saga_id: Option<&str>,
         private: bool,
         index: usize,
         close: bool,
     ) {
-        let id_text = format!(" id=\"{}\"", escxml(gramps_id.unwrap_or("")));
+        let id_text = format!(" id=\"{}\"", escxml(saga_id.unwrap_or("")));
         self.write_table_tag(tagname, handle, change, index, false);
         self.w(&id_text);
         self.w(conf_priv(private));
@@ -951,7 +951,7 @@ impl<'a> GrampsXmlWriter<'a> {
             "family",
             family.handle.as_deref(),
             family.change,
-            family.gramps_id.as_deref(),
+            family.saga_id.as_deref(),
             family.private,
             index,
             true,
@@ -1274,7 +1274,7 @@ impl<'a> GrampsXmlWriter<'a> {
             "placeobj",
             place.handle.as_deref(),
             place.change,
-            place.gramps_id.as_deref(),
+            place.saga_id.as_deref(),
             place.private,
             index,
             false,
@@ -1318,7 +1318,7 @@ impl<'a> GrampsXmlWriter<'a> {
             "object",
             obj.handle.as_deref(),
             obj.change,
-            obj.gramps_id.as_deref(),
+            obj.saga_id.as_deref(),
             obj.private,
             index,
             true,

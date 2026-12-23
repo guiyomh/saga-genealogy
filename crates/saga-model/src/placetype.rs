@@ -1,8 +1,8 @@
 //! Port of gramps/gen/lib/placetype.py
 
-use crate::gramps_type;
+use crate::saga_type;
 
-gramps_type! {
+saga_type! {
     /// Gramps `PlaceType`: class encapsulating the type of a place.
     pub enum PlaceType: "PlaceType" {
         Unknown = UNKNOWN = -1,

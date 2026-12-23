@@ -8,7 +8,7 @@ use serde_json::{Map, Value, json};
 use crate::dbconst::ObjKey;
 use crate::generic::DbGeneric;
 
-/// The tables in the order of `gramps_cli.TABLES`.
+/// The tables in the order of `saga_cli.TABLES`.
 const TABLES: [ObjKey; 10] = [
     ObjKey::Person,
     ObjKey::Family,
@@ -22,7 +22,7 @@ const TABLES: [ObjKey; 10] = [
     ObjKey::Citation,
 ];
 
-/// `gramps_cli.dump`: every object's state by class then handle, and the metadata importers set.
+/// `saga_cli.dump`: every object's state by class then handle, and the metadata importers set.
 pub fn dump(db: &DbGeneric) -> Value {
     let mut tables = Map::new();
     for key in TABLES {

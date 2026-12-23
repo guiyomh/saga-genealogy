@@ -7,8 +7,8 @@ use saga_model::baseobj::Handle;
 use saga_model::childreftype::ChildRefType;
 use saga_model::eventbase::EventBase;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 use crate::graph_colors::{color_graph_family, hex};
 use crate::sheet::{
@@ -55,7 +55,7 @@ pub struct ChildLine {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FamilySheet {
     pub handle: Handle,
-    pub gramps_id: String,
+    pub saga_id: String,
     pub father: Option<Spouse>,
     pub mother: Option<Spouse>,
     pub relationship: String,
@@ -206,7 +206,7 @@ impl FamilySheet {
             .collect();
         Some(FamilySheet {
             handle: handle.to_owned(),
-            gramps_id: family.gramps_id.clone().unwrap_or_default(),
+            saga_id: family.saga_id.clone().unwrap_or_default(),
             father: spouse(db, family.get_father_handle(), handle),
             mother: spouse(db, family.get_mother_handle(), handle),
             relationship: family.get_relationship().to_string(),

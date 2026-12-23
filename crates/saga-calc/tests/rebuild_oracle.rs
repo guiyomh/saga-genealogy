@@ -73,7 +73,7 @@ fn rebuild_keeps_every_object_and_its_id() {
     );
     assert_eq!(saga_db::dump::dump(&db), before);
     let found = KEYS.iter().filter(|key| **key != ObjKey::Tag).all(|key| {
-        db.get_gramps_ids(*key)
+        db.get_saga_ids(*key)
             .iter()
             .all(|id| db.get_raw_from_id_data(*key, id).is_some())
     });
@@ -123,8 +123,8 @@ fn rebuilds_on_a_sqlite_tree() {
     rebuild_ref_map(&mut db).unwrap();
     assert_eq!(references(&db), before);
     rebuild(&mut db).unwrap();
-    assert!(db.get_person_from_gramps_id("I0001").unwrap().is_some());
-    assert!(db.get_place_from_gramps_id("P0001").unwrap().is_some());
+    assert!(db.get_person_from_saga_id("I0001").unwrap().is_some());
+    assert!(db.get_place_from_saga_id("P0001").unwrap().is_some());
     db.close().unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
 }

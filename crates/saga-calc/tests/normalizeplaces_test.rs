@@ -11,10 +11,10 @@ use saga_calc::tool::wikidata::{
 };
 use saga_db::generic::DbGeneric;
 use saga_model::event::Event;
-use saga_model::grampstype::GrampsType;
 use saga_model::place::Place;
 use saga_model::placename::PlaceName;
 use saga_model::placetype::PlaceType;
+use saga_model::sagatype::SagaType;
 
 fn parsed(text: &str) -> Parsed {
     split_title(text).expect("a name")
@@ -262,7 +262,7 @@ fn tree() -> DbGeneric {
 
 fn places(db: &DbGeneric) -> Vec<Place> {
     let mut all: Vec<Place> = db.iter_objects::<Place>().map(Result::unwrap).collect();
-    all.sort_by(|a, b| a.gramps_id.cmp(&b.gramps_id));
+    all.sort_by(|a, b| a.saga_id.cmp(&b.saga_id));
     all
 }
 
@@ -350,7 +350,7 @@ fn build_plan_makes_the_hierarchy_and_merges() {
     let merged: Vec<&str> = villeneuve
         .originals
         .iter()
-        .map(|m| m.original.place.gramps_id.as_str())
+        .map(|m| m.original.place.saga_id.as_str())
         .collect();
     assert_eq!(merged, ["P0000", "P0001"]);
     let dept = node("Q4");
@@ -406,10 +406,10 @@ fn apply_writes_the_hierarchy_and_merges_the_duplicates() {
     // P0001 and P0003 merged into P0000 and P0002; P0004 and P0005, doubtful, untouched; P0006 untouched; four places created.
     assert!(
         all.iter()
-            .all(|p| !matches!(p.gramps_id.as_deref(), Some("P0001" | "P0003")))
+            .all(|p| !matches!(p.saga_id.as_deref(), Some("P0001" | "P0003")))
     );
     let villeneuve = by_name(&all, "Villeneuve");
-    assert_eq!(villeneuve.gramps_id.as_deref(), Some("P0000"));
+    assert_eq!(villeneuve.saga_id.as_deref(), Some("P0000"));
     assert_eq!(villeneuve.place_type.xml_str(), "Commune");
     assert_eq!(villeneuve.code, "99001");
     assert_eq!(villeneuve.urls[0].path, "https://www.wikidata.org/wiki/Q10");
@@ -422,7 +422,7 @@ fn apply_writes_the_hierarchy_and_merges_the_duplicates() {
     assert_eq!(dept.placeref_list.len(), 3);
     assert!(!dept.placeref_list[0].date.is_empty());
     let moulin = by_name(&all, "Le Moulin");
-    assert_eq!(moulin.gramps_id.as_deref(), Some("P0002"));
+    assert_eq!(moulin.saga_id.as_deref(), Some("P0002"));
     assert_eq!(moulin.place_type.value(), PlaceType::LOCALITY);
     assert_eq!(moulin.placeref_list[0].r#ref, villeneuve.handle);
     assert_eq!(

@@ -17,9 +17,9 @@ use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::notetype::NoteType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 use super::{preferences_name_format, value_of};
 use crate::docgen::paragraphstyle::ParaSet;
@@ -44,7 +44,7 @@ use crate::tr;
 pub struct FamilyParents {
     pub father: Option<Person>,
     pub mother: Option<Person>,
-    pub gramps_id: String,
+    pub saga_id: String,
 }
 
 /// What `FamilyGroupOptions` reads of its database: the family of a Gramps ID, `None` when there is none.
@@ -52,7 +52,7 @@ pub type FamilyOfId = Rc<dyn Fn(&str) -> Option<FamilyParents>>;
 
 /// The options the report reads in `__init__`.
 struct Settings {
-    gramps_ids: bool,
+    saga_ids: bool,
     recursive: bool,
     missing_info: bool,
     generations: bool,
@@ -195,8 +195,8 @@ impl FamilyGroup<'_> {
     /// The name of a relative (parent or spouse) with their Gramps ID and, with `incRelDates`, their birth and death dates.
     fn relative_name(&self, relative: &Person) -> Result<String, ReportError> {
         let mut name = self.display(relative)?;
-        if self.s.gramps_ids {
-            if let Some(gid) = relative.gramps_id.as_deref().filter(|g| !g.is_empty()) {
+        if self.s.saga_ids {
+            if let Some(gid) = relative.saga_id.as_deref().filter(|g| !g.is_empty()) {
                 name += &format!(" ({gid})");
             }
         }
@@ -337,8 +337,8 @@ impl FamilyGroup<'_> {
         doc.start_paragraph("FGR-ParentName", None);
         let mark = self.mark(&person)?;
         doc.write_text(&name, mark.as_ref(), false);
-        if self.s.gramps_ids {
-            if let Some(gid) = person.gramps_id.as_deref().filter(|g| !g.is_empty()) {
+        if self.s.saga_ids {
+            if let Some(gid) = person.saga_id.as_deref().filter(|g| !g.is_empty()) {
                 doc.write_text(&format!(" ({gid})"), None, false);
             }
         }
@@ -439,8 +439,8 @@ impl FamilyGroup<'_> {
             let mut header =
                 self.tr("Relationship: %s")
                     .replacen("%s", &self.tr(&relationship_type), 1);
-            if self.s.gramps_ids {
-                header += &format!(" ({})", family.gramps_id.as_deref().unwrap_or(""));
+            if self.s.saga_ids {
+                header += &format!(" ({})", family.saga_id.as_deref().unwrap_or(""));
             }
             doc.write_text(&header, None, false);
             doc.end_paragraph();
@@ -558,9 +558,9 @@ impl FamilyGroup<'_> {
         doc.start_cell("FGR-ChildName", 3);
         doc.start_paragraph("FGR-ChildText", None);
         doc.write_text(&name, mark.as_ref(), false);
-        if self.s.gramps_ids {
+        if self.s.saga_ids {
             doc.write_text(
-                &format!(" ({})", person.gramps_id.as_deref().unwrap_or("")),
+                &format!(" ({})", person.saga_id.as_deref().unwrap_or("")),
                 None,
                 false,
             );
@@ -614,8 +614,8 @@ impl FamilyGroup<'_> {
 
                     let spouse = self.person(spouse_id)?;
                     let mut spouse_name = self.relative_name(&spouse)?;
-                    if self.s.gramps_ids {
-                        if let Some(fid) = family.gramps_id.as_deref().filter(|f| !f.is_empty()) {
+                    if self.s.saga_ids {
+                        if let Some(fid) = family.saga_id.as_deref().filter(|f| !f.is_empty()) {
                             spouse_name += &format!(" ({fid})");
                         }
                     }
@@ -780,8 +780,8 @@ impl FamilyGroup<'_> {
     }
 
     /// A name with its Gramps ID, when the report shows them.
-    fn name_with_id(&self, name: String, gramps_id: Option<&String>) -> String {
-        match gramps_id.filter(|g| self.s.gramps_ids && !g.is_empty()) {
+    fn name_with_id(&self, name: String, saga_id: Option<&String>) -> String {
+        match saga_id.filter(|g| self.s.saga_ids && !g.is_empty()) {
             Some(gid) => format!("{name} ({gid})"),
             None => name,
         }
@@ -918,7 +918,7 @@ impl FamilyGroup<'_> {
         facts: &[[String; 4]],
     ) -> Result<(), ReportError> {
         Self::line(doc, "Saga-Caption", &self.spouse_word(person, family), None);
-        let name = self.name_with_id(self.display(person)?, person.gramps_id.as_ref());
+        let name = self.name_with_id(self.display(person)?, person.saga_id.as_ref());
         Self::line(doc, "Saga-Name", &name, self.mark(person)?.as_ref());
         if !facts.is_empty() {
             doc.start_table("Facts", "Saga-Spouse");
@@ -1030,7 +1030,7 @@ impl FamilyGroup<'_> {
         }
         let relationship = self.tr(&family.get_relationship().xml_str());
         let header = self.tr("Relationship: %s").replacen("%s", &relationship, 1);
-        let header = self.name_with_id(header, family.gramps_id.as_ref());
+        let header = self.name_with_id(header, family.saga_id.as_ref());
         Self::line(doc, "Saga-Section", &header, None);
 
         doc.start_table("Relationship", "Saga-Facts");
@@ -1083,7 +1083,7 @@ impl FamilyGroup<'_> {
         doc.end_cell();
 
         doc.start_cell("Saga-ChildRow", 1);
-        let name = self.name_with_id(self.display(&person)?, person.gramps_id.as_ref());
+        let name = self.name_with_id(self.display(&person)?, person.saga_id.as_ref());
         let name = format!("{} {name}", get_gender_symbol(&person));
         Self::line(
             doc,
@@ -1118,7 +1118,7 @@ impl FamilyGroup<'_> {
                 if let Some(spouse_id) = Self::spouse_of(person_handle, &family) {
                     let spouse = self.person(spouse_id)?;
                     let name = self.relative_name(&spouse)?;
-                    let name = self.name_with_id(name, family.gramps_id.as_ref());
+                    let name = self.name_with_id(name, family.saga_id.as_ref());
                     doc.start_row();
                     Self::lines_cell(doc, 1, &[("Saga-Label", &self.tr("Spouse"))]);
                     doc.start_cell("Saga-Cell", 2);
@@ -1169,7 +1169,7 @@ pub fn write_report(
 
         let flag = |name: &str| value_of(menu, name).truth();
         let s = Settings {
-            gramps_ids: flag("inc_id"),
+            saga_ids: flag("inc_id"),
             recursive: flag("recursive"),
             missing_info: flag("missinginfo"),
             generations: flag("generations"),
@@ -1240,7 +1240,7 @@ impl FamilyGroupOptions {
             let father_name = name(&family.father, "unknown father");
             let mother_name = name(&family.mother, "unknown mother");
             displayer.set_default_format(real_format);
-            (father_name, mother_name, family.gramps_id.clone())
+            (father_name, mother_name, family.saga_id.clone())
         });
         let filter_list = get_family_filters(
             names
@@ -1386,7 +1386,7 @@ impl OptionsClass for FamilyGroupOptions {
         }
 
         let category_name = tr("Include (2)");
-        stdoptions::add_gramps_id_option(menu, &category_name, false);
+        stdoptions::add_saga_id_option(menu, &category_name, false);
         for (name, label, value, help) in [
             (
                 "incFamNotes",

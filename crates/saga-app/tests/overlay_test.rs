@@ -171,7 +171,7 @@ async fn cancel_over_the_search_preview(cx: &mut TestAppContext) {
     // A window in which Cancel lies over Open, as in the report.
     let size = gpui::size(gpui::px(1540.), gpui::px(760.));
     let (workspace, mut cx, _dir, home) = open_sized(cx, "overlay-search", Some(size)).await;
-    let (event, gramps_id) = workspace.read_with(&cx, |ws, _| {
+    let (event, saga_id) = workspace.read_with(&cx, |ws, _| {
         use saga_model::eventbase::EventBase;
         let db = &ws.tree().unwrap().db;
         let event = db
@@ -181,13 +181,13 @@ async fn cancel_over_the_search_preview(cx: &mut TestAppContext) {
             .r#ref
             .clone()
             .unwrap();
-        let gramps_id = db
+        let saga_id = db
             .get_event_from_handle(&event)
             .unwrap()
-            .gramps_id
+            .saga_id
             .clone()
             .unwrap();
-        (event, gramps_id)
+        (event, saga_id)
     });
     workspace.update_in(&mut cx, |ws, window, cx| {
         ws.index_now(cx);
@@ -195,7 +195,7 @@ async fn cancel_over_the_search_preview(cx: &mut TestAppContext) {
     });
     let panel = workspace.read_with(&cx, |ws, _| ws.search_panel().clone());
     panel.update_in(&mut cx, |p, window, cx| {
-        p.set_query(&gramps_id, window, cx);
+        p.set_query(&saga_id, window, cx);
         p.select(Kind::Event, event.clone(), cx);
     });
     cx.run_until_parked();
@@ -619,7 +619,7 @@ async fn the_sheet_name_form(cx: &mut TestAppContext) {
     assert_eq!(names.len(), before + 1);
     let added = names.last().unwrap();
     assert_eq!(added.get_first_name(), "Lew");
-    assert_eq!(saga_model::GrampsType::value(added.get_type()), 1);
+    assert_eq!(saga_model::SagaType::value(added.get_type()), 1);
     assert_eq!(added.date.get_year(), 1870);
 
     // Edit it, then delete it.

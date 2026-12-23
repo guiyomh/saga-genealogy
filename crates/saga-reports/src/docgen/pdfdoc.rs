@@ -14,7 +14,7 @@ use saga_chart::typeset::{
 use std::collections::BTreeMap;
 
 use saga_chart::scene::Item;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 use saga_model::styledtext::StyledText;
 use saga_model::styledtexttag::StyledTextTag;
 use saga_model::styledtexttagtype::StyleValue;

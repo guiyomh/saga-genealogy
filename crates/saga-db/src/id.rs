@@ -41,17 +41,17 @@ pub fn set_det_id(val: bool) {
     DET.with(|d| d.set(val.then_some(0)));
 }
 
-/// `GRAMPS_UUID` (gramps/gen/const.py).
-pub const GRAMPS_UUID: [u8; 16] = [
+/// `SAGA_UUID` (gramps/gen/const.py).
+pub const SAGA_UUID: [u8; 16] = [
     0x51, 0x6c, 0xd0, 0x10, 0x5a, 0x41, 0x47, 0x0f, 0x99, 0xf8, 0xeb, 0x22, 0xf1, 0x09, 0x8a, 0xd6,
 ];
 
-/// `create_uid(handle)`: `uuid.uuid5(GRAMPS_UUID, handle)` for a handle that is not empty, else `uuid.uuid4()`, as 32 upper case hexadecimal digits.
+/// `create_uid(handle)`: `uuid.uuid5(SAGA_UUID, handle)` for a handle that is not empty, else `uuid.uuid4()`, as 32 upper case hexadecimal digits.
 pub fn create_uid(handle: Option<&str>) -> String {
     let mut bytes = [0u8; 16];
     match handle.filter(|h| !h.is_empty()) {
         Some(handle) => {
-            let mut data = GRAMPS_UUID.to_vec();
+            let mut data = SAGA_UUID.to_vec();
             data.extend_from_slice(handle.as_bytes());
             bytes.copy_from_slice(&sha1(&data)[..16]);
             bytes[6] = (bytes[6] & 0x0f) | 0x50;
@@ -143,7 +143,7 @@ mod tests {
         assert!(create_id().len() >= 16);
     }
 
-    /// `uuid.uuid5(GRAMPS_UUID, handle).hex.upper()`, as Python gives it.
+    /// `uuid.uuid5(SAGA_UUID, handle).hex.upper()`, as Python gives it.
     #[test]
     fn create_uid_from_handle() {
         assert_eq!(

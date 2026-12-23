@@ -136,7 +136,7 @@ impl ListModel for Notes {
             .map(|note| Row {
                 handle: note.handle.clone().unwrap(),
                 cells: vec![
-                    note.gramps_id.clone().unwrap_or_default(),
+                    note.saga_id.clone().unwrap_or_default(),
                     note.get().to_owned(),
                 ],
                 ..Row::default()
@@ -151,7 +151,7 @@ impl ListModel for Notes {
             download: None,
             image: None,
             kind: "Note".into(),
-            id: note.gramps_id.clone().unwrap_or_default(),
+            id: note.saga_id.clone().unwrap_or_default(),
             title: note.get().chars().take(20).collect(),
             ..Detail::default()
         })

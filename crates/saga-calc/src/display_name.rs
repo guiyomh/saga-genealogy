@@ -8,16 +8,16 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
-use saga_model::grampstype::GrampsType;
 use saga_model::name::Name;
 use saga_model::nameorigintype::NameOriginType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
 
 use crate::config::config;
 use crate::configmanager::py_strip;
 use crate::dbread::ReadDb;
-use crate::grampslocale::GrampsLocale;
+use crate::sagalocale::SagaLocale;
 
 /// `ARABIC_COMMA` of gramps/gen/const.py.
 const ARABIC_COMMA: &str = "\u{060C}";
@@ -725,10 +725,10 @@ impl Default for NameDisplay {
 
 impl NameDisplay {
     /// `NameDisplay(xlocale)`: the comma of the built-in formats is the one of `xlocale`, the process locale by default.
-    pub fn new(xlocale: Option<&GrampsLocale>) -> Self {
+    pub fn new(xlocale: Option<&SagaLocale>) -> Self {
         let commaglyph = match xlocale {
             Some(locale) => locale.translation.gettext(",", ""),
-            None => crate::grampslocale::gramps_locale()
+            None => crate::sagalocale::saga_locale()
                 .translation
                 .gettext(",", ""),
         };

@@ -6,7 +6,7 @@ use saga_db::DbError;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 use serde_json::Value;
 
 use super::{ToolError, tr};
@@ -41,7 +41,7 @@ fn name_ix(the_type: &str) -> &'static str {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnusedRow {
     pub the_type: &'static str,
-    pub gramps_id: String,
+    pub saga_id: String,
     pub text: String,
     pub handle: Handle,
 }
@@ -91,7 +91,7 @@ fn add_results(
     handle: Handle,
     data: &Value,
 ) -> Result<UnusedRow, ToolError> {
-    let gramps_id = data["gramps_id"].as_str().unwrap_or_default().to_owned();
+    let saga_id = data["saga_id"].as_str().unwrap_or_default().to_owned();
     let text = match the_type {
         "events" => get_event_text(db, &handle)?,
         "notes" => get_note_text(db, &handle)?,
@@ -106,7 +106,7 @@ fn add_results(
     };
     Ok(UnusedRow {
         the_type,
-        gramps_id,
+        saga_id,
         text,
         handle,
     })

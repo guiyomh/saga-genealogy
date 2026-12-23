@@ -64,7 +64,7 @@ impl TimeLineOptions {
         });
         let pid = person
             .as_ref()
-            .map(|p| p.gramps_id.clone().unwrap_or_default());
+            .map(|p| p.saga_id.clone().unwrap_or_default());
         let filter_list = get_person_filters(name.as_deref().zip(pid.as_deref()), false);
         menu.set_filters("filter", filter_list);
     }
@@ -210,7 +210,7 @@ pub fn get_subject(menu: &Menu) -> String {
 #[derive(Debug, Clone, PartialEq)]
 pub struct TimeRow {
     pub handle: String,
-    pub gramps_id: String,
+    pub saga_id: String,
     /// The name, in the report's name format (`TLG-text`).
     pub name: String,
     /// The person's index entry (`get_person_mark`).
@@ -368,7 +368,7 @@ pub fn make_timeline(
         let name = locale.name_display.display(&person).map_err(report_error)?;
         let mark = get_person_mark(database, Some(&person)).map_err(report_error)?;
         rows.push(TimeRow {
-            gramps_id: person.gramps_id.clone().unwrap_or_default(),
+            saga_id: person.saga_id.clone().unwrap_or_default(),
             handle,
             name,
             mark,
@@ -466,12 +466,12 @@ pub fn chart(
             .rows
             .iter()
             .map(|r| saga_chart::timeline::TimelineRow {
-                id: r.gramps_id.clone(),
+                id: r.saga_id.clone(),
                 name: r.name.clone(),
-                accent: crate::graph::gender_accent(database, &r.gramps_id),
+                accent: crate::graph::gender_accent(database, &r.saga_id),
                 start: r.birth.map(|y| y as f32),
                 end: r.death.map(|y| y as f32),
-                light: lights.and_then(|l| l.of_id(&r.gramps_id)),
+                light: lights.and_then(|l| l.of_id(&r.saga_id)),
             })
             .collect(),
         legend: lights.map(|l| l.legend.clone()),

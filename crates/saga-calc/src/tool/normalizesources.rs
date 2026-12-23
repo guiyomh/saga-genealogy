@@ -14,7 +14,6 @@ use saga_model::baseobj::{FromState, Handle};
 use saga_model::citation::Citation;
 use saga_model::event::Event;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::media::Media;
 use saga_model::note::Note;
 use saga_model::notetype::NoteType;
@@ -23,6 +22,7 @@ use saga_model::place::Place;
 use saga_model::repo::Repository;
 use saga_model::reporef::RepoRef;
 use saga_model::repotype::RepositoryType;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::srcattribute::SrcAttribute;
 use saga_model::srcattrtype::SrcAttributeType;
@@ -430,7 +430,7 @@ impl Default for Wording {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Existing {
     pub handle: Handle,
-    pub gramps_id: String,
+    pub saga_id: String,
 }
 
 /// One link of an original Source, and the Citation it becomes.
@@ -526,10 +526,10 @@ pub struct Summary {
     pub unrecognised: usize,
 }
 
-fn existing(handle: &str, gramps_id: &Option<String>) -> Existing {
+fn existing(handle: &str, saga_id: &Option<String>) -> Existing {
     Existing {
         handle: handle.to_owned(),
-        gramps_id: gramps_id.clone().unwrap_or_default(),
+        saga_id: saga_id.clone().unwrap_or_default(),
     }
 }
 
@@ -584,15 +584,15 @@ impl PlannedLink {
 fn cited_by(db: &DbGeneric, citation: &str) -> Vec<(String, String)> {
     let mut found = Vec::new();
     for (class, handle) in db.find_backlink_handles(citation, None) {
-        let gramps_id = ObjKey::from_class_name(&class)
+        let saga_id = ObjKey::from_class_name(&class)
             .and_then(|key| db.get_raw_data(key, &handle))
             .and_then(|data| {
-                data.get("gramps_id")
+                data.get("saga_id")
                     .and_then(Value::as_str)
                     .map(str::to_owned)
             })
             .unwrap_or_default();
-        found.push((class, gramps_id));
+        found.push((class, saga_id));
     }
     found
 }
@@ -653,25 +653,25 @@ pub fn build_plan(db: &DbGeneric, wording: Wording) -> Result<NormalizePlan, DbE
             {
                 plan.repositories
                     .entry(site.key.to_owned())
-                    .or_insert_with(|| existing(&handle, &repo.gramps_id));
+                    .or_insert_with(|| existing(&handle, &repo.saga_id));
             }
         }
     }
     let mut sources: Vec<Source> = db.iter_objects::<Source>().collect::<Result<_, _>>()?;
-    sources.sort_by(|a, b| a.gramps_id.cmp(&b.gramps_id));
+    sources.sort_by(|a, b| a.saga_id.cmp(&b.saga_id));
     for source in &sources {
         if let Some(register) = register_of(source) {
             plan.registers.entry(register).or_insert_with(|| {
                 existing(
                     source.handle.as_deref().unwrap_or_default(),
-                    &source.gramps_id,
+                    &source.saga_id,
                 )
             });
         }
     }
     for source in &sources {
         let handle = source.handle.clone().unwrap_or_default();
-        let me = existing(&handle, &source.gramps_id);
+        let me = existing(&handle, &source.saga_id);
         if register_of(source).is_some() {
             continue;
         }
@@ -724,10 +724,10 @@ pub fn build_plan(db: &DbGeneric, wording: Wording) -> Result<NormalizePlan, DbE
             .find_backlink_handles(&handle, Some(&["Citation"]))
             .into_iter()
             .map(|(_, citation)| {
-                let gramps_id = db
+                let saga_id = db
                     .get_raw_data(ObjKey::Citation, &citation)
                     .and_then(|data| {
-                        data.get("gramps_id")
+                        data.get("saga_id")
                             .and_then(Value::as_str)
                             .map(str::to_owned)
                     })
@@ -736,14 +736,14 @@ pub fn build_plan(db: &DbGeneric, wording: Wording) -> Result<NormalizePlan, DbE
                 (
                     Existing {
                         handle: citation,
-                        gramps_id,
+                        saga_id,
                     },
                     by,
                 )
             })
             .collect();
         let mut citations = citations;
-        citations.sort_by(|a, b| a.0.gramps_id.cmp(&b.0.gramps_id));
+        citations.sort_by(|a, b| a.0.saga_id.cmp(&b.0.saga_id));
         if citations.is_empty() {
             continue;
         }
@@ -976,7 +976,7 @@ impl NormalizePlan {
             format!("Links not recognised: {}", s.unrecognised),
         ];
         let id = |e: &Option<Existing>| match e {
-            Some(e) => format!("reused {}", e.gramps_id),
+            Some(e) => format!("reused {}", e.saga_id),
             None => "new".to_owned(),
         };
         for repo in self.tree() {
@@ -998,9 +998,9 @@ impl NormalizePlan {
                 ));
                 for c in &reg.citations {
                     let what = if c.copy {
-                        format!("new copy of {}", c.citation.gramps_id)
+                        format!("new copy of {}", c.citation.saga_id)
                     } else {
-                        format!("{} changed", c.citation.gramps_id)
+                        format!("{} changed", c.citation.saga_id)
                     };
                     let by = c
                         .cited_by
@@ -1011,7 +1011,7 @@ impl NormalizePlan {
                     lines.push(format!(
                         "    Citation {what}: page \"{}\", from {}, cited by {}",
                         c.page,
-                        c.from.gramps_id,
+                        c.from.saga_id,
                         if by.is_empty() {
                             "nothing".to_owned()
                         } else {
@@ -1031,7 +1031,7 @@ impl NormalizePlan {
             lines.push(String::new());
             lines.push("Sources removed:".to_owned());
             for m in removed {
-                lines.push(format!("  {} \"{}\"", m.source.gramps_id, m.title));
+                lines.push(format!("  {} \"{}\"", m.source.saga_id, m.title));
             }
         }
         let kept: Vec<&SourceMove> = self
@@ -1045,7 +1045,7 @@ impl NormalizePlan {
             for m in kept {
                 lines.push(format!(
                     "  {} \"{}\": {}",
-                    m.source.gramps_id,
+                    m.source.saga_id,
                     m.title,
                     m.kept_because.as_deref().unwrap_or_default()
                 ));
@@ -1054,13 +1054,13 @@ impl NormalizePlan {
         let mut unknown: Vec<(&str, &str)> = self
             .unrecognised
             .iter()
-            .map(|u| (u.source.gramps_id.as_str(), u.url.as_str()))
+            .map(|u| (u.source.saga_id.as_str(), u.url.as_str()))
             .collect();
         for m in &self.moves {
             unknown.extend(
                 m.unrecognised
                     .iter()
-                    .map(|u| (m.source.gramps_id.as_str(), u.as_str())),
+                    .map(|u| (m.source.saga_id.as_str(), u.as_str())),
             );
         }
         if !unknown.is_empty() {
@@ -1270,7 +1270,7 @@ fn write(db: &mut DbGeneric, plan: &NormalizePlan, trans: &mut DbTxn) -> Result<
                 } else {
                     let mut copy = original.clone();
                     copy.handle = None;
-                    copy.gramps_id = None;
+                    copy.saga_id = None;
                     copy.source_handle = Some(target.clone());
                     copy.page = planned.page.clone();
                     copy.note_list.push(note_handle);

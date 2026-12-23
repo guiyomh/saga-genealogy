@@ -13,11 +13,11 @@ use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::media::Media;
 use saga_model::mediaref::MediaRef;
 use saga_model::name::Name;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
 use saga_reports::textreport::{recordsreport, summary};
 use serde_json::json;
@@ -50,7 +50,7 @@ impl Builder {
         date.set_yr_mon_day(year, 1, 1, Some(false)).unwrap();
         self.add(Event {
             handle: some(handle),
-            gramps_id: some(handle),
+            saga_id: some(handle),
             private,
             r#type: EventType::from_value(r#type),
             date,
@@ -94,7 +94,7 @@ fn tree(private: Private, present: bool) -> DbGeneric {
     for (handle, gender, born) in &people {
         let mut person = Person {
             handle: some(handle),
-            gramps_id: some(handle),
+            saga_id: some(handle),
             private: *handle == "hidden",
             gender: *gender,
             primary_name: name(handle, "Kin", false),
@@ -129,7 +129,7 @@ fn tree(private: Private, present: bool) -> DbGeneric {
         if father && has(Private::NameAndMedia) {
             b.add(Media {
                 handle: some("media"),
-                gramps_id: some("media"),
+                saga_id: some("media"),
                 private: true,
                 ..Media::new()
             });
@@ -144,7 +144,7 @@ fn tree(private: Private, present: bool) -> DbGeneric {
 
     let mut family = Family {
         handle: some("family"),
-        gramps_id: some("family"),
+        saga_id: some("family"),
         father_handle: some("father"),
         mother_handle: some("mother"),
         child_ref_list: people
@@ -183,7 +183,7 @@ fn reports(private: Private, present: bool) -> [String; 2] {
     });
     let people = db.clone();
     let records = recordsreport::RecordsReportOptions::new(Rc::new(move |id: &str| {
-        people.get_person_from_gramps_id(id).ok().flatten()
+        people.get_person_from_saga_id(id).ok().flatten()
     }));
     [
         common::run_text_report_on(

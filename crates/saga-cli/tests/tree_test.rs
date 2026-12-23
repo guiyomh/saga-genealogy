@@ -10,7 +10,7 @@ use saga_cli::user::User;
 use saga_db::{clock, id, recentfiles};
 use saga_gedcom::options::GedcomOptions;
 
-/// `gramps_cli.FIXED_TIME`.
+/// `saga_cli.FIXED_TIME`.
 const FIXED_TIME: f64 = 1775692800.0;
 
 /// A directory for one test, with its own list of recent trees; removed when dropped.
@@ -163,7 +163,7 @@ fn recent_trees_are_listed() {
     let (code, out, _) = s.run(&["-L"], &[]);
     assert_eq!(code, 0);
     let expected = format!(
-        "Saga Family Trees:\nFamily Tree \"Smith\":\n   Database: SQLite\n   Database version: {sqlite}\n   Last accessed: {mtime}\n   Locked?: False\n   Number of citations: 0\n   Number of events: 0\n   Number of families: 0\n   Number of media: 0\n   Number of notes: 0\n   Number of people: 1\n   Number of places: 0\n   Number of repositories: 0\n   Number of sources: 0\n   Number of tags: 0\n   Path: $DIR/Smith.saga\n   Schema version: 1\n",
+        "Saga Family Trees:\nFamily Tree \"Smith\":\n   Database: SQLite\n   Database version: {sqlite}\n   Last accessed: {mtime}\n   Locked?: False\n   Number of citations: 0\n   Number of events: 0\n   Number of families: 0\n   Number of media: 0\n   Number of notes: 0\n   Number of people: 1\n   Number of places: 0\n   Number of repositories: 0\n   Number of sources: 0\n   Number of tags: 0\n   Path: $DIR/Smith.saga\n   Schema version: 2\n",
         sqlite = rusqlite_version(),
     );
     assert_eq!(out, expected);
@@ -182,7 +182,7 @@ fn recent_trees_are_listed() {
         lines[2]
     );
     assert!(
-        lines[2].ends_with("\t\"$DIR/Smith.saga\"\t\"1\""),
+        lines[2].ends_with("\t\"$DIR/Smith.saga\"\t\"2\""),
         "{}",
         lines[2]
     );

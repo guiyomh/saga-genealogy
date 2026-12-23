@@ -21,7 +21,7 @@ const USABLE_HEIGHT: f64 = 29.7 - 2.0 * 2.54;
 fn options() -> ReportOptions {
     let db = example_db();
     let class = StatisticsChartOptions::new(Rc::new(move |gid: &str| {
-        db.get_person_from_gramps_id(gid).ok().flatten()
+        db.get_person_from_saga_id(gid).ok().flatten()
     }));
     ReportOptions::menu_report("statistics_chart", "Example", &class)
 }

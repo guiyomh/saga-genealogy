@@ -343,7 +343,7 @@ pub fn make_fan(
     let exclude_title = value_of(menu, "exclude_title").truth();
     let pid = value_of(menu, "pid").py_str();
     let center = database
-        .get_person_from_gramps_id(&pid)
+        .get_person_from_saga_id(&pid)
         .map_err(report_error)?
         .ok_or_else(|| {
             ReportError::new(

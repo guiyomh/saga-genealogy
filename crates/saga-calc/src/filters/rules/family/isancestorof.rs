@@ -52,7 +52,7 @@ impl Rule for IsAncestorOf {
     fn prepare(&self, db: &dyn ReadDb) -> Result<(), Error> {
         let mut selected = HashSet::new();
         let first = py_int(&self.base.arg(1)?)? == 0;
-        let root_family = db.get_family_from_gramps_id(&self.base.arg(0)?)?;
+        let root_family = db.get_family_from_saga_id(&self.base.arg(0)?)?;
         init_list(db, &mut selected, root_family.as_ref(), first, 0)?;
         *self
             .selected_handles

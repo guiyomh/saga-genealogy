@@ -3,8 +3,8 @@
 use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 use crate::dbread::ReadDb;
 use crate::utils_db::{get_birth_or_fallback, get_death_or_fallback};

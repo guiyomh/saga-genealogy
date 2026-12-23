@@ -1,6 +1,6 @@
 //! Port of gramps/gen/proxy/filter.py: a proxy that shows only the people, events and notes that filters match, the families of those people, and removes the references to what it hides.
 //!
-//! Deviations (`port/notes.md`, M6): the matching handles are kept in sorted sets, so `get_person_handles`, `iter_people` and the other lists of people, families, events and notes are in handle order, where Gramps gives the order of a Python `set`; the `user` argument, which only reports progress, is not ported; a filter that fails makes [`FilterProxyDb::new`] return its error, where Gramps raises it from `__init__`; `get_<type>_from_gramps_id` reads the object of that ID in the wrapped database and gives it as `get_<type>_from_handle` does, where Gramps calls `get_raw_<type>_from_id_data`, a method its databases do not have, and raises `AttributeError`.
+//! Deviations (`port/notes.md`, M6): the matching handles are kept in sorted sets, so `get_person_handles`, `iter_people` and the other lists of people, families, events and notes are in handle order, where Gramps gives the order of a Python `set`; the `user` argument, which only reports progress, is not ported; a filter that fails makes [`FilterProxyDb::new`] return its error, where Gramps raises it from `__init__`; `get_<type>_from_saga_id` reads the object of that ID in the wrapped database and gives it as `get_<type>_from_handle` does, where Gramps calls `get_raw_<type>_from_id_data`, a method its databases do not have, and raises `AttributeError`.
 
 use std::collections::BTreeSet;
 
@@ -233,7 +233,7 @@ impl ProxyDbBase for FilterProxyDb<'_> {
     fn get_handles_sorted(
         &self,
         key: saga_db::dbconst::ObjKey,
-        _locale: &crate::grampslocale::GrampsLocale,
+        _locale: &crate::sagalocale::SagaLocale,
     ) -> Vec<Handle> {
         use saga_db::dbconst::ObjKey;
         match key {
@@ -323,8 +323,8 @@ impl ProxyDbBase for FilterProxyDb<'_> {
         Ok(repository)
     }
 
-    fn get_person_from_gramps_id(&self, gramps_id: &str) -> Result<Option<Person>, DbError> {
-        match self.db.get_person_from_gramps_id(gramps_id)? {
+    fn get_person_from_saga_id(&self, saga_id: &str) -> Result<Option<Person>, DbError> {
+        match self.db.get_person_from_saga_id(saga_id)? {
             Some(Person {
                 handle: Some(handle),
                 ..
@@ -333,8 +333,8 @@ impl ProxyDbBase for FilterProxyDb<'_> {
         }
     }
 
-    fn get_family_from_gramps_id(&self, gramps_id: &str) -> Result<Option<Family>, DbError> {
-        match self.db.get_family_from_gramps_id(gramps_id)? {
+    fn get_family_from_saga_id(&self, saga_id: &str) -> Result<Option<Family>, DbError> {
+        match self.db.get_family_from_saga_id(saga_id)? {
             Some(Family {
                 handle: Some(handle),
                 ..
@@ -343,8 +343,8 @@ impl ProxyDbBase for FilterProxyDb<'_> {
         }
     }
 
-    fn get_event_from_gramps_id(&self, gramps_id: &str) -> Result<Option<Event>, DbError> {
-        match self.db.get_event_from_gramps_id(gramps_id)? {
+    fn get_event_from_saga_id(&self, saga_id: &str) -> Result<Option<Event>, DbError> {
+        match self.db.get_event_from_saga_id(saga_id)? {
             Some(Event {
                 handle: Some(handle),
                 ..
@@ -353,8 +353,8 @@ impl ProxyDbBase for FilterProxyDb<'_> {
         }
     }
 
-    fn get_note_from_gramps_id(&self, gramps_id: &str) -> Result<Option<Note>, DbError> {
-        match self.db.get_note_from_gramps_id(gramps_id)? {
+    fn get_note_from_saga_id(&self, saga_id: &str) -> Result<Option<Note>, DbError> {
+        match self.db.get_note_from_saga_id(saga_id)? {
             Some(Note {
                 handle: Some(handle),
                 ..
@@ -363,8 +363,8 @@ impl ProxyDbBase for FilterProxyDb<'_> {
         }
     }
 
-    fn get_place_from_gramps_id(&self, gramps_id: &str) -> Result<Option<Place>, DbError> {
-        match self.db.get_place_from_gramps_id(gramps_id)? {
+    fn get_place_from_saga_id(&self, saga_id: &str) -> Result<Option<Place>, DbError> {
+        match self.db.get_place_from_saga_id(saga_id)? {
             Some(Place {
                 handle: Some(handle),
                 ..
@@ -373,8 +373,8 @@ impl ProxyDbBase for FilterProxyDb<'_> {
         }
     }
 
-    fn get_source_from_gramps_id(&self, gramps_id: &str) -> Result<Option<Source>, DbError> {
-        match self.db.get_source_from_gramps_id(gramps_id)? {
+    fn get_source_from_saga_id(&self, saga_id: &str) -> Result<Option<Source>, DbError> {
+        match self.db.get_source_from_saga_id(saga_id)? {
             Some(Source {
                 handle: Some(handle),
                 ..
@@ -383,8 +383,8 @@ impl ProxyDbBase for FilterProxyDb<'_> {
         }
     }
 
-    fn get_citation_from_gramps_id(&self, gramps_id: &str) -> Result<Option<Citation>, DbError> {
-        match self.db.get_citation_from_gramps_id(gramps_id)? {
+    fn get_citation_from_saga_id(&self, saga_id: &str) -> Result<Option<Citation>, DbError> {
+        match self.db.get_citation_from_saga_id(saga_id)? {
             Some(Citation {
                 handle: Some(handle),
                 ..
@@ -393,8 +393,8 @@ impl ProxyDbBase for FilterProxyDb<'_> {
         }
     }
 
-    fn get_media_from_gramps_id(&self, gramps_id: &str) -> Result<Option<Media>, DbError> {
-        match self.db.get_media_from_gramps_id(gramps_id)? {
+    fn get_media_from_saga_id(&self, saga_id: &str) -> Result<Option<Media>, DbError> {
+        match self.db.get_media_from_saga_id(saga_id)? {
             Some(Media {
                 handle: Some(handle),
                 ..
@@ -403,11 +403,8 @@ impl ProxyDbBase for FilterProxyDb<'_> {
         }
     }
 
-    fn get_repository_from_gramps_id(
-        &self,
-        gramps_id: &str,
-    ) -> Result<Option<Repository>, DbError> {
-        match self.db.get_repository_from_gramps_id(gramps_id)? {
+    fn get_repository_from_saga_id(&self, saga_id: &str) -> Result<Option<Repository>, DbError> {
+        match self.db.get_repository_from_saga_id(saga_id)? {
             Some(Repository {
                 handle: Some(handle),
                 ..

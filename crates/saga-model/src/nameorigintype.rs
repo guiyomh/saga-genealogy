@@ -1,8 +1,8 @@
 //! Port of gramps/gen/lib/nameorigintype.py
 
-use crate::gramps_type;
+use crate::saga_type;
 
-gramps_type! {
+saga_type! {
     /// Gramps `NameOriginType`: name origin types.
     pub enum NameOriginType: "NameOriginType" {
         Unknown = UNKNOWN = -1,

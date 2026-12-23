@@ -14,8 +14,8 @@ use saga_model::baseobj::Handle;
 use saga_model::eventbase::EventBase;
 use saga_model::eventtype::EventType;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark};
 use crate::docgen::{
@@ -196,7 +196,7 @@ impl StatisticsChartOptions {
         });
         let pid = person
             .as_ref()
-            .map(|p| p.gramps_id.clone().unwrap_or_default());
+            .map(|p| p.saga_id.clone().unwrap_or_default());
         let filter_list = get_person_filters(name.as_deref().zip(pid.as_deref()), false);
         menu.set_filters("filter", filter_list);
     }
@@ -327,7 +327,7 @@ impl OptionsClass for StatisticsChartOptions {
         // The available charts, on three tabs, sorted by their translated names.
         let all = extractors();
         let third = (all.len() + 1) / 3;
-        let glocale = saga_calc::grampslocale::gramps_locale();
+        let glocale = saga_calc::sagalocale::saga_locale();
         let mut chart_types: Vec<(String, &str)> = all
             .iter()
             .map(|(opt_name, name, _, _)| (trc(name, ""), *opt_name))

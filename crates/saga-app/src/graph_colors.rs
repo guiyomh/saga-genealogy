@@ -6,8 +6,8 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 /// A colour pair of the preferences, at the current scheme: `config.get(key)[scheme]`.
 fn scheme_color(key: &str) -> String {

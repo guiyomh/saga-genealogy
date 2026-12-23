@@ -128,7 +128,7 @@ impl Rule for IsDescendantFamilyOf {
         self.selected.set(HashSet::new());
         let mut selected = HashSet::new();
         let result = (|| -> Result<(), Error> {
-            let root_person = db.get_person_from_gramps_id(&self.base.arg(0)?)?;
+            let root_person = db.get_person_from_saga_id(&self.base.arg(0)?)?;
             add_matches(db, &mut selected, root_person.clone())?;
             let inclusive = match self.base.arg(1) {
                 Ok(text) => py_int(&text)? != 0,

@@ -298,7 +298,7 @@ fn test_everyone_with_id_list_tupleind_0() {
     let filter = filter("Person", "Everyone");
     let default_person = db.get_default_person().unwrap().unwrap();
     let handle = default_person.handle.clone().unwrap();
-    let id_list = vec![vec![handle, default_person.gramps_id.clone().unwrap()]];
+    let id_list = vec![vec![handle, default_person.saga_id.clone().unwrap()]];
     let results = filter.apply_tuples(db, &id_list, 0).unwrap();
     assert_eq!(results[0], id_list[0]);
     assert_eq!(results.len(), 1);
@@ -312,7 +312,7 @@ fn test_everyone_with_id_list_tupleind_1() {
     let filter = filter("Person", "Everyone");
     let default_person = db.get_default_person().unwrap().unwrap();
     let handle = default_person.handle.clone().unwrap();
-    let id_list = vec![vec![default_person.gramps_id.clone().unwrap(), handle]];
+    let id_list = vec![vec![default_person.saga_id.clone().unwrap(), handle]];
     let results = filter.apply_tuples(db, &id_list, 1).unwrap();
     assert_eq!(results[0], id_list[0]);
     assert_eq!(results.len(), 1);
@@ -326,7 +326,7 @@ fn test_everyone_with_id_list_tupleind_3() {
     let filter = filter("Person", "Everyone");
     let default_person = db.get_default_person().unwrap().unwrap();
     let handle = default_person.handle.clone().unwrap();
-    let id_list = vec![vec![default_person.gramps_id.clone().unwrap(), handle]];
+    let id_list = vec![vec![default_person.saga_id.clone().unwrap(), handle]];
     assert!(matches!(
         filter.apply_tuples(db, &id_list, 3),
         Err(Error::Raise("IndexError", _))

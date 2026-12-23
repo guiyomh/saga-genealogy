@@ -1,6 +1,6 @@
 //! Port of gramps/gen/recentfiles.py
 //!
-//! The list of recently opened family trees: path, title and time of each, most recent first. Gramps keeps it in `recent-files-gramps.xml` of its user data directory, for its menu; Saga keeps it in `recent-files.json` of its own (`port/notes.md`, M5), and it is also what the command line knows of trees, in place of Gramps' directory of trees (`gramps/cli/clidbman.py`). Saga's user data directory is `$SAGAHOME/saga` when `SAGAHOME` is set, as Gramps uses `GRAMPSHOME` (`$GRAMPSHOME/saga` when only that one is), else `saga` in the XDG data directory (`$XDG_DATA_HOME`, or `~/.local/share`), as GLib gives Gramps; on Windows, `saga` in `%APPDATA%`. Saga never writes in Gramps' directory.
+//! The list of recently opened family trees: path, title and time of each, most recent first. Gramps keeps it in `recent-files-gramps.xml` of its user data directory, for its menu; Saga keeps it in `recent-files.json` of its own (`port/notes.md`, M5), and it is also what the command line knows of trees, in place of Gramps' directory of trees (`gramps/cli/clidbman.py`). Saga's user data directory is `$SAGAHOME/saga` when `SAGAHOME` is set, as Gramps uses `GRAMPSHOME`, else `saga` in the XDG data directory (`$XDG_DATA_HOME`, or `~/.local/share`), as GLib gives Gramps; on Windows, `saga` in `%APPDATA%`. Saga never writes in Gramps' directory.
 
 use std::cell::RefCell;
 use std::fs::File;
@@ -88,34 +88,34 @@ impl RecentItem {
 /// `RecentFiles`: the list, read at construction.
 #[derive(Debug, Clone, Default)]
 pub struct RecentFiles {
-    pub gramps_recent_files: Vec<RecentItem>,
+    pub recent_files: Vec<RecentItem>,
 }
 
 impl RecentFiles {
     /// `RecentFiles()`: read the list (`RecentParser`), keeping the trees whose file still exists.
     pub fn new() -> Self {
         Self {
-            gramps_recent_files: parse(&recent_filename()),
+            recent_files: parse(&recent_filename()),
         }
     }
 
     /// `add`: a tree already listed gets the new time and keeps its place; another goes first.
     pub fn add(&mut self, item2add: RecentItem) {
         if let Some(item) = self
-            .gramps_recent_files
+            .recent_files
             .iter_mut()
             .find(|item| item.path == item2add.path)
         {
             item.time = item2add.time;
             return;
         }
-        self.gramps_recent_files.insert(0, item2add);
+        self.recent_files.insert(0, item2add);
     }
 
     /// `rename_filename`: the first tree named `filename` is named `new_filename`.
     pub fn rename_filename(&mut self, filename: &str, new_filename: &str) {
         if let Some(item) = self
-            .gramps_recent_files
+            .recent_files
             .iter_mut()
             .find(|item| item.name == filename)
         {
@@ -126,24 +126,22 @@ impl RecentFiles {
     /// `remove_filename`: the first tree named `filename` leaves the list.
     pub fn remove_filename(&mut self, filename: &str) {
         if let Some(index) = self
-            .gramps_recent_files
+            .recent_files
             .iter()
             .position(|item| item.name == filename)
         {
-            self.gramps_recent_files.remove(index);
+            self.recent_files.remove(index);
         }
     }
 
     /// `remove_path`: the tree at `path` leaves the list. Saga's addition, for `-r`, which knows trees by path.
     pub fn remove_path(&mut self, path: &str) {
-        self.gramps_recent_files.retain(|item| item.path != path);
+        self.recent_files.retain(|item| item.path != path);
     }
 
     /// `check_if_recent`.
     pub fn check_if_recent(&self, filename: &str) -> bool {
-        self.gramps_recent_files
-            .iter()
-            .any(|item| item.name == filename)
+        self.recent_files.iter().any(|item| item.name == filename)
     }
 
     /// `save`: write the list, never failing; a failure is a warning on standard error, as Gramps logs it.
@@ -165,7 +163,7 @@ impl RecentFiles {
             std::fs::create_dir_all(dir)?;
         }
         let items: Vec<Value> = self
-            .gramps_recent_files
+            .recent_files
             .iter()
             .take(MAX_ITEMS + 1)
             .map(|item| json!({"path": item.path, "name": item.name, "time": item.time}))

@@ -13,25 +13,25 @@ use serde_json::{Value, json};
 /// The changes of `diff_fixture.py`'s `change`, in one transaction.
 fn change(db: &mut DbGeneric) {
     let mut trans = db.transaction_begin("diff", false);
-    let mut event = db.get_event_from_gramps_id("E0000").unwrap().unwrap();
+    let mut event = db.get_event_from_saga_id("E0000").unwrap().unwrap();
     event.date.text = "29 Aug 1987, typed again".to_owned();
     db.commit_event(&mut event, &mut trans, None);
-    let mut event = db.get_event_from_gramps_id("E0002").unwrap().unwrap();
+    let mut event = db.get_event_from_saga_id("E0002").unwrap().unwrap();
     event.date.set_yr_mon_day(1928, 7, 10, None).unwrap();
     db.commit_event(&mut event, &mut trans, None);
-    let mut event = db.get_event_from_gramps_id("E0003").unwrap().unwrap();
+    let mut event = db.get_event_from_saga_id("E0003").unwrap().unwrap();
     event.description = "Another description".to_owned();
     db.commit_event(&mut event, &mut trans, None);
-    let mut event = db.get_event_from_gramps_id("E0004").unwrap().unwrap();
+    let mut event = db.get_event_from_saga_id("E0004").unwrap().unwrap();
     db.commit_event(&mut event, &mut trans, Some(1000.0));
-    let mut person = db.get_person_from_gramps_id("I0001").unwrap().unwrap();
+    let mut person = db.get_person_from_saga_id("I0001").unwrap().unwrap();
     person.primary_name.first_name = "Changed".to_owned();
     db.commit_person(&mut person, &mut trans, None);
-    let note = db.get_note_from_gramps_id("N0003").unwrap().unwrap();
+    let note = db.get_note_from_saga_id("N0003").unwrap().unwrap();
     db.remove_note(note.handle.as_deref().unwrap(), &mut trans);
     let mut person = Person {
         handle: Some("SAGADIFF0001".to_owned()),
-        gramps_id: Some("I9999".to_owned()),
+        saga_id: Some("I9999".to_owned()),
         ..Default::default()
     };
     let mut surname = Surname::default();

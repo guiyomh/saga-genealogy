@@ -70,7 +70,7 @@ pub static HAS_ID_OF: RuleClass = RuleClass {
     category: Msg::tr("General filters"),
     allow_regex: false,
     namespace: None,
-    make: crate::filters::rules::hasgrampsid::make,
+    make: crate::filters::rules::hasid::make,
 };
 /// `rules.media.HasNoteMatchingSubstringOf`.
 pub static HAS_NOTE_MATCHING_SUBSTRING_OF: RuleClass = RuleClass {

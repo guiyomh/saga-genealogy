@@ -57,11 +57,11 @@ pub fn class_label(key: ObjKey) -> String {
 }
 
 /// The Gramps ID of any object.
-fn gramps_id(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<String> {
+fn saga_id(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<String> {
     use saga_model::{citation::Citation, event::Event, media::Media, note::Note};
     use saga_model::{place::Place, repo::Repository, src::Source};
     fn id<T: BasicPrimaryObject>(obj: T) -> String {
-        obj.get_gramps_id().cloned().unwrap_or_default()
+        obj.get_saga_id().cloned().unwrap_or_default()
     }
     Some(match key {
         ObjKey::Event => id(db.get_from_handle::<Event>(handle).ok()?),
@@ -77,7 +77,7 @@ fn gramps_id(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<String> {
 
 /// The questions of deleting the object `handle` from its list: `PlaceBaseView.remove` refuses a place that encloses others; every view then asks `remove_selected_objects`' question with its `_message1_format` (the event view names the event's type, the others the class), then `_in_use_prompt`. `None` when the object is gone.
 pub fn delete_question(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<DeleteQuestion> {
-    let gid = gramps_id(db, key, handle)?;
+    let gid = saga_id(db, key, handle)?;
     if key == ObjKey::Place
         && !db
             .find_backlink_handles(handle, Some(&["Place"]))
@@ -123,7 +123,7 @@ pub fn delete_question(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<Dele
 
 /// `delete_object_response`: the object and every reference to it removed in one transaction labelled `_message3_format` ("Delete Place [P0001]"). A source goes with its citations and their references (`LibSourceView.remove_object_from_handle`).
 pub fn delete_object(db: &mut DbGeneric, key: ObjKey, handle: &str) -> Saved {
-    let Some(gid) = gramps_id(db, key, handle) else {
+    let Some(gid) = saga_id(db, key, handle) else {
         return Ok(None);
     };
     if key == ObjKey::Place

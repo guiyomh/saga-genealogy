@@ -48,8 +48,8 @@ fn stdoptions_menus_match_gramps() {
     stdoptions::add_localization_option(&mut menu, category);
     stdoptions::add_date_format_option_at(&mut menu, category, "trans", Date::from_ymd(2026, 4, 9));
     stdoptions::add_tags_option(&mut menu, category);
-    stdoptions::add_gramps_id_option(&mut menu, category, false);
-    stdoptions::add_gramps_id_option(&mut menu, "Other", true);
+    stdoptions::add_saga_id_option(&mut menu, category, false);
+    stdoptions::add_saga_id_option(&mut menu, "Other", true);
     stdoptions::add_place_format_option(&mut menu, category);
     stdoptions::add_coordinates_format_option(&mut menu, category);
     stdoptions::add_living_people_option(
@@ -174,7 +174,7 @@ fn person_marks_match_gramps() {
     let db = example_db();
     let mut failures = Vec::new();
     for (gid, expected) in record["utils"]["person_mark"].as_object().unwrap() {
-        let person = db.get_person_from_gramps_id(gid).unwrap().unwrap();
+        let person = db.get_person_from_saga_id(gid).unwrap().unwrap();
         let mark = utils::get_person_mark(db, Some(&person)).unwrap().unwrap();
         compare(
             gid,
@@ -190,10 +190,10 @@ fn person_marks_match_gramps() {
 fn spouses_and_marriages_match_gramps() {
     let record = record();
     let db = example_db();
-    let gid_of = |handle: &str| db.get_person_from_handle(handle).unwrap().gramps_id;
+    let gid_of = |handle: &str| db.get_person_from_handle(handle).unwrap().saga_id;
     let mut failures = Vec::new();
     for (fid, expected) in record["utils"]["families"].as_object().unwrap() {
-        let family = db.get_family_from_gramps_id(fid).unwrap().unwrap();
+        let family = db.get_family_from_saga_id(fid).unwrap().unwrap();
         let marriage = utils::find_marriage(db, &family).unwrap();
         let mut spouses = serde_json::Map::new();
         for handle in [&family.father_handle, &family.mother_handle]
@@ -206,11 +206,11 @@ fn spouses_and_marriages_match_gramps() {
             let person = db.get_person_from_handle(handle).unwrap();
             let spouse = utils::find_spouse(&person, Some(&family));
             spouses.insert(
-                person.gramps_id.clone().unwrap_or_default(),
+                person.saga_id.clone().unwrap_or_default(),
                 json!(spouse.map(|h| gid_of(&h))),
             );
         }
-        let got = json!({"marriage": marriage.map(|e| e.gramps_id), "spouses": spouses});
+        let got = json!({"marriage": marriage.map(|e| e.saga_id), "spouses": spouses});
         compare(fid, expected, &got, &mut failures);
     }
     report("families", &failures);
@@ -222,7 +222,7 @@ fn place_names_match_gramps() {
     let db = example_db();
     let mut failures = Vec::new();
     for (pid, expected) in record["utils"]["place_name"].as_object().unwrap() {
-        let place = db.get_place_from_gramps_id(pid).unwrap().unwrap();
+        let place = db.get_place_from_saga_id(pid).unwrap().unwrap();
         let got = utils::place_name(db, place.handle.as_deref().unwrap()).unwrap();
         compare(pid, expected, &json!(got), &mut failures);
     }
@@ -237,13 +237,13 @@ fn address_strings_match_gramps() {
     for person in db.iter_people() {
         let person = person.unwrap();
         for addr in &person.address_list {
-            got.push(json!([person.gramps_id, utils::get_address_str(addr)]));
+            got.push(json!([person.saga_id, utils::get_address_str(addr)]));
         }
     }
     for repo in db.iter_repositories() {
         let repo = repo.unwrap();
         for addr in &repo.address_list {
-            got.push(json!([repo.gramps_id, utils::get_address_str(addr)]));
+            got.push(json!([repo.saga_id, utils::get_address_str(addr)]));
         }
     }
     let mut failures = Vec::new();

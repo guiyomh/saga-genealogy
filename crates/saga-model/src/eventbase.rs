@@ -5,8 +5,8 @@ use serde_json::Value;
 use crate::baseobj::{BaseObject, FromState, Handle, StateError, read};
 use crate::eventref::EventRef;
 use crate::eventroletype::EventRoleType;
-use crate::grampstype::GrampsType;
 use crate::reflist;
+use crate::sagatype::SagaType;
 use crate::secondaryobj::SecondaryObject;
 
 /// `EventBase`: the event references of an object (a person or a family).

@@ -18,7 +18,7 @@ use saga_reports::report::endnotes::{add_endnote_styles, cite_source, write_endn
 use saga_reports::report::reportbase::{ReportBase, ReportLocale, tree_name_formats};
 use serde_json::{Value, json};
 
-/// The clock of the oracle: 2026-04-09 00:00:00 UTC (`gramps_cli.FIXED_TIME`).
+/// The clock of the oracle: 2026-04-09 00:00:00 UTC (`saga_cli.FIXED_TIME`).
 const FIXED_TIME: f64 = 1_775_692_800.0;
 
 /// As the oracle: the clock fixed, the preferences the reports read at their defaults (the user's own preferences are not the oracle's), and the tree's name formats given to the name displayer, as Gramps' XML import does.
@@ -82,7 +82,7 @@ fn check(failures: Vec<String>) {
 
 fn citation_of(id: &str) -> Citation {
     example_db()
-        .get_citation_from_gramps_id(id)
+        .get_citation_from_saga_id(id)
         .unwrap()
         .unwrap_or_else(|| panic!("no citation {id}"))
 }
@@ -121,7 +121,7 @@ fn make_step_citation(step: &Value) -> Citation {
             .map(|gid| {
                 let mut r = MediaRef::new();
                 let media = db
-                    .get_media_from_gramps_id(gid.as_str().unwrap())
+                    .get_media_from_saga_id(gid.as_str().unwrap())
                     .unwrap()
                     .unwrap();
                 r.set_reference_handle(media.handle);
@@ -248,9 +248,9 @@ fn with_target<T>(target: &Value, f: impl FnOnce(&dyn CitationBase) -> T) -> T {
         }};
     }
     match kind {
-        "person" => run!(db.get_person_from_gramps_id(gid).unwrap().unwrap()),
-        "family" => run!(db.get_family_from_gramps_id(gid).unwrap().unwrap()),
-        "event" => run!(db.get_event_from_gramps_id(gid).unwrap().unwrap()),
+        "person" => run!(db.get_person_from_saga_id(gid).unwrap().unwrap()),
+        "family" => run!(db.get_family_from_saga_id(gid).unwrap().unwrap()),
+        "event" => run!(db.get_event_from_saga_id(gid).unwrap().unwrap()),
         _ => panic!("unknown kind {kind}"),
     }
 }
@@ -341,10 +341,10 @@ fn legacy_formatter_matches_gramps() {
         let name = case["locale"].as_str().unwrap();
         let locale = report_locale(name);
         let mut sources: Vec<Source> = db.iter_sources().map(|s| s.unwrap()).collect();
-        sources.sort_by(|a, b| a.gramps_id.cmp(&b.gramps_id));
+        sources.sort_by(|a, b| a.saga_id.cmp(&b.saga_id));
         let saga: Vec<Value> = sources
             .iter()
-            .map(|s| json!([s.gramps_id, legacy::format_source_text(Some(s), &locale)]))
+            .map(|s| json!([s.saga_id, legacy::format_source_text(Some(s), &locale)]))
             .collect();
         failures.extend(first_difference(
             &format!("{name}: sources"),
@@ -381,10 +381,10 @@ fn legacy_formatter_matches_gramps() {
             ));
         }
         let mut citations: Vec<Citation> = db.iter_citations().map(|c| c.unwrap()).collect();
-        citations.sort_by(|a, b| a.gramps_id.cmp(&b.gramps_id));
+        citations.sort_by(|a, b| a.saga_id.cmp(&b.saga_id));
         let saga: Vec<Value> = citations
             .iter()
-            .map(|c| json!([c.gramps_id, legacy::format_ref_text(Some(c), "a", &locale)]))
+            .map(|c| json!([c.saga_id, legacy::format_ref_text(Some(c), "a", &locale)]))
             .collect();
         failures.extend(first_difference(
             &format!("{name}: refs"),

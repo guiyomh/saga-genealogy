@@ -4,8 +4,8 @@ use saga_i18n::glocale;
 use serde_json::{Value, json};
 
 use crate::baseobj::{BaseObject, Equivalence, FromState, StateError, read};
-use crate::grampstype::GrampsType;
 use crate::nameorigintype::NameOriginType;
+use crate::sagatype::SagaType;
 use crate::secondaryobj::SecondaryObject;
 
 /// `Surname`: provide surname information of a name. A person may have more than one surname in their name.
@@ -31,8 +31,8 @@ impl Default for Surname {
     }
 }
 
-/// A Gramps type built from a serialized tuple, as `Type(tuple)` does (`GrampsType.__set_tuple`): the empty tuple gives `_DEFAULT`, and the string is kept only with the custom value.
-pub(crate) fn type_from_tuple<T: GrampsType>(value: &Value, what: &str) -> Result<T, StateError> {
+/// A Gramps type built from a serialized tuple, as `Type(tuple)` does (`SagaType.__set_tuple`): the empty tuple gives `_DEFAULT`, and the string is kept only with the custom value.
+pub(crate) fn type_from_tuple<T: SagaType>(value: &Value, what: &str) -> Result<T, StateError> {
     let items = read::array(value, what)?;
     let Some(first) = items.first() else {
         return Ok(T::from_tuple(None));
@@ -47,13 +47,13 @@ pub(crate) fn type_from_tuple<T: GrampsType>(value: &Value, what: &str) -> Resul
 }
 
 /// A Gramps type serialized as its tuple (a JSON array).
-pub(crate) fn type_tuple<T: GrampsType>(value: &T) -> Value {
+pub(crate) fn type_tuple<T: SagaType>(value: &T) -> Value {
     let (code, string) = value.serialize();
     json!([code, string])
 }
 
 /// A Gramps type read from its state, as `json_utils` rebuilds it.
-pub(crate) fn type_from_state<T: GrampsType>(value: &Value, what: &str) -> Result<T, StateError> {
+pub(crate) fn type_from_state<T: SagaType>(value: &Value, what: &str) -> Result<T, StateError> {
     T::from_object_state(value)
         .ok_or_else(|| StateError(format!("{what}: invalid type state {value}")))
 }
@@ -84,7 +84,7 @@ impl Surname {
         self.prefix = val.into();
     }
 
-    /// `set_origintype`: Gramps `origintype.set(the_type)`; build the value with the `GrampsType` constructors.
+    /// `set_origintype`: Gramps `origintype.set(the_type)`; build the value with the `SagaType` constructors.
     pub fn set_origintype(&mut self, the_type: NameOriginType) {
         self.origintype = the_type;
     }

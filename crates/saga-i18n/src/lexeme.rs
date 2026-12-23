@@ -1,4 +1,4 @@
-//! Port of `Lexeme` and `GrampsTranslations.lexgettext` from gramps/gen/utils/grampstranslation.py, and of the subset of Python `str.format` that translated formats use with lexemes.
+//! Port of `Lexeme` and `SagaTranslations.lexgettext` from gramps/gen/utils/grampstranslation.py, and of the subset of Python `str.format` that translated formats use with lexemes.
 
 use std::fmt;
 
@@ -56,7 +56,7 @@ impl fmt::Display for Lexeme {
     }
 }
 
-/// `GrampsTranslations.lexgettext`: the translation split on "|" into `name=form` pairs, or a plain string when there is a single variant.
+/// `SagaTranslations.lexgettext`: the translation split on "|" into `name=form` pairs, or a plain string when there is a single variant.
 ///
 /// Gramps builds an `OrderedDict` from the pairs, which fails on a variant without "="; Saga skips such a variant.
 pub fn lexgettext(translation: &dyn Translation, msgid: &str, context: &str) -> Lexeme {

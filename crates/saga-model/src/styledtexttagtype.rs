@@ -1,8 +1,8 @@
 //! Port of gramps/gen/lib/styledtexttagtype.py
 
-use crate::gramps_type;
+use crate::saga_type;
 
-gramps_type! {
+saga_type! {
     /// Gramps `StyledTextTagType`: text formatting tag type definition.
     pub enum StyledTextTagType: "StyledTextTagType" {
         Bold = BOLD = 0,

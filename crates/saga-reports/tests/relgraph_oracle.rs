@@ -18,7 +18,7 @@ use serde_json::{Value, json};
 fn options() -> ReportOptions {
     let db = example_db();
     let class = RelGraphOptions::new(Rc::new(move |gid: &str| {
-        db.get_person_from_gramps_id(gid).ok().flatten()
+        db.get_person_from_saga_id(gid).ok().flatten()
     }));
     let mut options = ReportOptions::menu_report("rel_graph", "Example", &class);
     GVOptions.add_menu_options(&mut options.menu);

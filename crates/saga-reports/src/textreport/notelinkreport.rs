@@ -4,7 +4,7 @@
 
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
-use saga_model::GrampsType;
+use saga_model::SagaType;
 use saga_model::citation::Citation;
 use saga_model::event::Event;
 use saga_model::family::Family;
@@ -58,25 +58,25 @@ pub fn get_link(
             prop.to_lowercase().as_str(),
         ) {
             ("person", "handle") => Some(L::Person(db.get_person_from_handle(value)?)),
-            ("person", "gramps_id") => db.get_person_from_gramps_id(value)?.map(L::Person),
+            ("person", "gramps_id") => db.get_person_from_saga_id(value)?.map(L::Person),
             ("family", "handle") => Some(L::Family(db.get_family_from_handle(value)?)),
-            ("family", "gramps_id") => db.get_family_from_gramps_id(value)?.map(L::Family),
+            ("family", "gramps_id") => db.get_family_from_saga_id(value)?.map(L::Family),
             ("event", "handle") => Some(L::Event(db.get_event_from_handle(value)?)),
-            ("event", "gramps_id") => db.get_event_from_gramps_id(value)?.map(L::Event),
+            ("event", "gramps_id") => db.get_event_from_saga_id(value)?.map(L::Event),
             ("place", "handle") => Some(L::Place(db.get_place_from_handle(value)?)),
-            ("place", "gramps_id") => db.get_place_from_gramps_id(value)?.map(L::Place),
+            ("place", "gramps_id") => db.get_place_from_saga_id(value)?.map(L::Place),
             ("source", "handle") => Some(L::Source(db.get_source_from_handle(value)?)),
-            ("source", "gramps_id") => db.get_source_from_gramps_id(value)?.map(L::Source),
+            ("source", "gramps_id") => db.get_source_from_saga_id(value)?.map(L::Source),
             ("citation", "handle") => Some(L::Citation(db.get_citation_from_handle(value)?)),
-            ("citation", "gramps_id") => db.get_citation_from_gramps_id(value)?.map(L::Citation),
+            ("citation", "gramps_id") => db.get_citation_from_saga_id(value)?.map(L::Citation),
             ("repository", "handle") => Some(L::Repository(db.get_repository_from_handle(value)?)),
             ("repository", "gramps_id") => {
-                db.get_repository_from_gramps_id(value)?.map(L::Repository)
+                db.get_repository_from_saga_id(value)?.map(L::Repository)
             }
             ("media", "handle") => Some(L::Media(db.get_media_from_handle(value)?)),
-            ("media", "gramps_id") => db.get_media_from_gramps_id(value)?.map(L::Media),
+            ("media", "gramps_id") => db.get_media_from_saga_id(value)?.map(L::Media),
             ("note", "handle") => Some(L::Note(db.get_note_from_handle(value)?)),
-            ("note", "gramps_id") => db.get_note_from_gramps_id(value)?.map(L::Note),
+            ("note", "gramps_id") => db.get_note_from_saga_id(value)?.map(L::Note),
             ("tag", "handle") => Some(L::Tag(db.get_tag_from_handle(value)?)),
             ("tag", "name") => db.get_tag_from_name(value)?.map(L::Tag),
             _ => None,
@@ -108,36 +108,36 @@ pub fn describe(db: &dyn ReadDb, obj: &LinkedObject) -> Result<String, ReportErr
     };
     Ok(match obj {
         LinkedObject::Person(person) => {
-            format!("{} [{}]", name(Some(person))?, gid(&person.gramps_id))
+            format!("{} [{}]", name(Some(person))?, gid(&person.saga_id))
         }
         LinkedObject::Event(event) => {
-            format!("{} [{}]", event.get_type().string(), gid(&event.gramps_id))
+            format!("{} [{}]", event.get_type().string(), gid(&event.saga_id))
         }
         LinkedObject::Family(family) => format!(
             "{}/{} [{}]",
             name(parent(&family.mother_handle)?.as_ref())?,
             name(parent(&family.father_handle)?.as_ref())?,
-            gid(&family.gramps_id)
+            gid(&family.saga_id)
         ),
-        LinkedObject::Media(media) => format!("{} [{}]", media.desc, gid(&media.gramps_id)),
+        LinkedObject::Media(media) => format!("{} [{}]", media.desc, gid(&media.saga_id)),
         LinkedObject::Source(source) => {
-            format!("{} [{}]", source.get_title(), gid(&source.gramps_id))
+            format!("{} [{}]", source.get_title(), gid(&source.saga_id))
         }
-        LinkedObject::Citation(citation) => format!("[{}]", gid(&citation.gramps_id)),
+        LinkedObject::Citation(citation) => format!("[{}]", gid(&citation.saga_id)),
         LinkedObject::Place(place) => {
             let place_title = saga_calc::display_place::displayer()
                 .display(db, Some(place), None, -1)
                 .map_err(report_error)?;
-            format!("{place_title} [{}]", gid(&place.gramps_id))
+            format!("{place_title} [{}]", gid(&place.saga_id))
         }
         LinkedObject::Repository(repository) => {
             format!(
                 "{} [{}]",
                 repository.r#type.string(),
-                gid(&repository.gramps_id)
+                gid(&repository.saga_id)
             )
         }
-        LinkedObject::Note(note) => format!("{} [{}]", note.r#type.string(), gid(&note.gramps_id)),
+        LinkedObject::Note(note) => format!("{} [{}]", note.r#type.string(), gid(&note.saga_id)),
         LinkedObject::Tag(tag) => format!("[{}]", tag.name),
     })
 }
@@ -202,7 +202,7 @@ pub fn write_report(
                 doc,
                 "NoteLink-Normal",
                 [
-                    note.gramps_id.as_deref().unwrap_or(""),
+                    note.saga_id.as_deref().unwrap_or(""),
                     &tagtype,
                     &tagvalue,
                     &tagcheck,

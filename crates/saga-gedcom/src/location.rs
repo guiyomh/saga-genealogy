@@ -7,9 +7,9 @@ use saga_calc::ReadDb;
 use saga_date::date::{Date, Modifier};
 use saga_db::DbError;
 use saga_model::datebase::DateBase;
-use saga_model::grampstype::GrampsType;
 use saga_model::place::Place;
 use saga_model::placetype::PlaceType;
+use saga_model::sagatype::SagaType;
 
 /// `Today()`, read from the database clock ([`saga_db::clock`]) so that a fixed clock fixes it.
 pub fn today() -> Date {

@@ -5,9 +5,9 @@
 use saga_calc::ReadDb;
 use saga_date::date::Date;
 use saga_db::DbError;
-use saga_model::grampstype::GrampsType;
 use saga_model::place::Place;
 use saga_model::placetype::PlaceType;
+use saga_model::sagatype::SagaType;
 
 use crate::location::get_location_list;
 use crate::pyconv::py_int;

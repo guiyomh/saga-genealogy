@@ -51,7 +51,7 @@ impl Rule for IsEnclosedBy {
 
     fn prepare(&self, db: &dyn ReadDb) -> Result<(), Error> {
         *self.handle.lock().unwrap_or_else(|e| e.into_inner()) = Some(None);
-        let place = db.get_place_from_gramps_id(&self.base.arg(0)?)?;
+        let place = db.get_place_from_saga_id(&self.base.arg(0)?)?;
         *self.handle.lock().unwrap_or_else(|e| e.into_inner()) =
             Some(place.map(|p| p.handle.unwrap_or_default()));
         Ok(())

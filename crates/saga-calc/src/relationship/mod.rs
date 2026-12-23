@@ -17,11 +17,11 @@ use saga_model::baseobj::Handle;
 use saga_model::childreftype::ChildRefType;
 use saga_model::eventtype::EventType;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 use crate::dbread::ReadDb;
-use crate::grampslocale::{GrampsLocale, gramps_locale};
+use crate::sagalocale::{SagaLocale, saga_locale};
 pub use relplugins::{RelPlugin, relcalc_plugins};
 use tables::*;
 
@@ -1329,14 +1329,9 @@ impl RelationshipCalculator {
         db: &dyn ReadDb,
         orig_person: Option<&Person>,
         other_person: &Person,
-        olocale: Option<&GrampsLocale>,
+        olocale: Option<&SagaLocale>,
     ) -> Result<(String, i64, i64), RelationshipError> {
-        self.locale = Some(
-            olocale
-                .unwrap_or_else(|| gramps_locale())
-                .translation
-                .clone(),
-        );
+        self.locale = Some(olocale.unwrap_or_else(|| saga_locale()).translation.clone());
         let Some(orig_person) = orig_person else {
             return Ok((tr("undefined"), -1, -1));
         };
@@ -1565,7 +1560,7 @@ static RELCALC_CLASS: Mutex<Option<Option<&'static str>>> = Mutex::new(None);
 /// `get_relationship_calculator`: the calculator of the language of `clocale`, the process locale by default. As in Gramps, the language is chosen at the first call and kept until `reinit`.
 pub fn get_relationship_calculator(
     reinit: bool,
-    clocale: Option<&GrampsLocale>,
+    clocale: Option<&SagaLocale>,
 ) -> RelationshipCalculator {
     let mut class = RELCALC_CLASS
         .lock()
@@ -1577,7 +1572,7 @@ pub fn get_relationship_calculator(
         RelationshipCalculator::new(language)
     };
     if class.is_none() || reinit {
-        let clocale = clocale.unwrap_or_else(|| gramps_locale());
+        let clocale = clocale.unwrap_or_else(|| saga_locale());
         let lang = clocale.language.first().cloned().unwrap_or_default();
         *class = Some(None);
         if lang.starts_with("en") || lang == "C" {

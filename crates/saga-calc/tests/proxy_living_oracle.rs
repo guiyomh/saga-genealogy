@@ -10,7 +10,7 @@ use saga_calc::proxy::{CacheProxyDb, LivingProxyDb};
 use saga_model::baseobj::BaseObject;
 use serde_json::{Value, json};
 
-/// `gramps_cli.FIXED_TIME`: 2026-04-09, Gramps' `Today()` in the oracle.
+/// `saga_cli.FIXED_TIME`: 2026-04-09, Gramps' `Today()` in the oracle.
 const FIXED_TIME: f64 = 1775692800.0;
 
 /// The first and last `SHOWN` of a list, as the fixture records them.
@@ -85,25 +85,25 @@ fn describe(db: &dyn ReadDb, proxy: &dyn ReadDb, expected: &Value) -> Value {
             (h.clone(), json!(links))
         })
         .collect();
-    let by_gramps_id: BTreeMap<String, Value> = expected["by_gramps_id"]
+    let by_saga_id: BTreeMap<String, Value> = expected["by_saga_id"]
         .as_object()
         .unwrap()
         .keys()
         .map(|i| {
             (
                 i.clone(),
-                data_opt(proxy.get_person_from_gramps_id(i).unwrap()),
+                data_opt(proxy.get_person_from_saga_id(i).unwrap()),
             )
         })
         .collect();
-    let family_by_gramps_id: BTreeMap<String, Value> = expected["family_by_gramps_id"]
+    let family_by_saga_id: BTreeMap<String, Value> = expected["family_by_saga_id"]
         .as_object()
         .unwrap()
         .keys()
         .map(|i| {
             (
                 i.clone(),
-                data_opt(proxy.get_family_from_gramps_id(i).unwrap()),
+                data_opt(proxy.get_family_from_saga_id(i).unwrap()),
             )
         })
         .collect();
@@ -126,8 +126,8 @@ fn describe(db: &dyn ReadDb, proxy: &dyn ReadDb, expected: &Value) -> Value {
         "backlinks": backlinks,
         "default_handle": proxy.get_default_handle(),
         "default_person": data_opt(proxy.get_default_person().unwrap()),
-        "by_gramps_id": by_gramps_id,
-        "family_by_gramps_id": family_by_gramps_id,
+        "by_saga_id": by_saga_id,
+        "family_by_saga_id": family_by_saga_id,
     })
 }
 

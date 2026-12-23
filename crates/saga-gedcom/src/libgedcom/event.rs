@@ -12,7 +12,6 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::location::Location;
 use saga_model::locationbase::LocationBase;
 use saga_model::place::Place;
@@ -21,6 +20,7 @@ use saga_model::placeref::PlaceRef;
 use saga_model::placetype::PlaceType;
 use saga_model::privacybase::PrivacyBase;
 use saga_model::refbase::RefBase;
+use saga_model::sagatype::SagaType;
 use saga_model::secondaryobj::SecondaryObject;
 
 use super::dispatch::Tbl;

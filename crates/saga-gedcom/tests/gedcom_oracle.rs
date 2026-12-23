@@ -9,7 +9,7 @@ use saga_gedcom::exportgedcom::export_data_with;
 use saga_gedcom::importgedcom::{GedcomOptions, import_data_with};
 use serde_json::Value;
 
-/// `gramps_cli.FIXED_TIME`.
+/// `saga_cli.FIXED_TIME`.
 const FIXED_TIME: f64 = 1775692800.0;
 
 /// The repository, as Python's `Path.resolve()` gives it.

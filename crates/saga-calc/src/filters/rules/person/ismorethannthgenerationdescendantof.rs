@@ -1,6 +1,6 @@
 //! Port of gramps/gen/filters/rules/person/_ismorethannthgenerationdescendantof.py: the descendants of a person at least N generations away (the person is generation 0).
 //!
-//! As in Gramps, the scan keeps no list of the people it has seen: a descendant met through several lines is visited once per line. Gramps catches every exception of the scan, which then stops with the handles found so far; Saga does the same, and stops at Python's recursion limit with its `RecursionError` (see `kin.rs`). Gramps reads the person with `_get_raw_person_from_id_data`, Saga with `get_person_from_gramps_id`.
+//! As in Gramps, the scan keeps no list of the people it has seen: a descendant met through several lines is visited once per line. Gramps catches every exception of the scan, which then stops with the handles found so far; Saga does the same, and stops at Python's recursion limit with its `RecursionError` (see `kin.rs`). Gramps reads the person with `_get_raw_person_from_id_data`, Saga with `get_person_from_saga_id`.
 
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -89,7 +89,7 @@ impl Rule for IsMoreThanNthGenerationDescendantOf {
         let mut selected = HashSet::new();
         // Gramps: `try: ... except: pass`.
         let _ = (|| -> Result<(), Error> {
-            let root_person = db.get_person_from_gramps_id(&self.base.arg(0)?)?;
+            let root_person = db.get_person_from_saga_id(&self.base.arg(0)?)?;
             self.init_list(db, &mut selected, root_person, 0, 0)
         })();
         self.selected.set(selected);

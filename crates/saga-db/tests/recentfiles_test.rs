@@ -34,10 +34,7 @@ impl Drop for Dir {
 fn add_and_read_back() {
     let dir = Dir::new("add");
     let (a, b) = (dir.tree("a"), dir.tree("b"));
-    assert!(
-        RecentFiles::new().gramps_recent_files.is_empty(),
-        "no file yet"
-    );
+    assert!(RecentFiles::new().recent_files.is_empty(), "no file yet");
     let mut rf = RecentFiles::new();
     rf.add(RecentItem::new(&a, "A", 1));
     rf.add(RecentItem::new(&b, "B", 2));
@@ -48,7 +45,7 @@ fn add_and_read_back() {
         4,
     ));
     rf.save();
-    let read = RecentFiles::new().gramps_recent_files;
+    let read = RecentFiles::new().recent_files;
     assert_eq!(
         read,
         vec![RecentItem::new(&b, "B", 2), RecentItem::new(&a, "A", 3)]
@@ -57,7 +54,7 @@ fn add_and_read_back() {
     recentfiles::rename_filename("A", "Alpha");
     recentfiles::remove_filename("B");
     assert_eq!(
-        RecentFiles::new().gramps_recent_files,
+        RecentFiles::new().recent_files,
         vec![RecentItem::new(&a, "Alpha", 3)]
     );
 }
@@ -76,7 +73,7 @@ fn saves_eleven_trees() {
     }
     rf.save();
     assert_eq!(
-        RecentFiles::new().gramps_recent_files.len(),
+        RecentFiles::new().recent_files.len(),
         recentfiles::MAX_ITEMS + 1
     );
 }

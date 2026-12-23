@@ -166,7 +166,7 @@ impl ListModel for MediaList {
                 Some(Row {
                     cells: vec![
                         media.desc.clone(),
-                        media.get_gramps_id().cloned().unwrap_or_default(),
+                        media.get_saga_id().cloned().unwrap_or_default(),
                         mime_text(&media),
                         media.path.clone(),
                         saga_date::datehandler::display(date),
@@ -294,7 +294,7 @@ impl ListModel for MediaList {
             download: None,
             image: None,
             kind: gramps("Media"),
-            id: media.get_gramps_id().cloned().unwrap_or_default(),
+            id: media.get_saga_id().cloned().unwrap_or_default(),
             title: media.desc.clone(),
             subtitle: media.path.clone(),
             fields,

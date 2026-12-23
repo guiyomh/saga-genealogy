@@ -11,9 +11,9 @@ use saga_date::date::Date;
 use saga_db::DbError;
 use saga_model::datebase::DateBase;
 use saga_model::event::Event;
-use saga_model::grampstype::GrampsType;
 use saga_model::place::Place;
 use saga_model::placetype::PlaceType;
+use saga_model::sagatype::SagaType;
 
 use crate::config::{config, user_dirs};
 use crate::dbread::ReadDb;

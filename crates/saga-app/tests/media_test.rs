@@ -280,16 +280,16 @@ fn document_of_example() {
     let tree = session::open_tree(&path, false).unwrap();
     let paths = MediaPaths::of(&tree.db);
     let doc = Document::build(&tree.db, &paths, EXPEDITION).unwrap();
-    assert_eq!(doc.gramps_id, "O0010");
+    assert_eq!(doc.saga_id, "O0010");
     assert_eq!(doc.mime, "image/jpeg");
     // The example's media path is `{GRAMPS_RESOURCES}/example/gramps`, which Saga does not set.
     assert_eq!(
         doc.file,
         FileState::Unresolved {
-            variable: "GRAMPS_RESOURCES".to_owned()
+            variable: "SAGA_RESOURCES".to_owned()
         }
     );
-    assert!(doc.no_image_reason().unwrap().contains("GRAMPS_RESOURCES"));
+    assert!(doc.no_image_reason().unwrap().contains("SAGA_RESOURCES"));
     assert!(doc.image_path().is_none());
     let mut regions: Vec<_> = doc.people.iter().map(|p| p.rect).collect();
     regions.sort();
@@ -421,7 +421,7 @@ async fn document_view_and_regions(cx: &mut TestAppContext) {
     let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
     view.read_with(&cx, |v, _| {
         assert!(v.has_image(), "{:?}", v.load_error);
-        assert_eq!(v.document.gramps_id, "O0010");
+        assert_eq!(v.document.saga_id, "O0010");
         assert_eq!(v.document.people.len(), 2);
     });
 
@@ -446,7 +446,7 @@ async fn document_view_and_regions(cx: &mut TestAppContext) {
     cx.run_until_parked();
     view.read_with(&cx, |v, _| {
         assert_eq!(v.index, 0);
-        assert_eq!(v.document.gramps_id, "O0008");
+        assert_eq!(v.document.saga_id, "O0008");
         assert!(v.has_image());
     });
     view.update(&mut cx, |v, cx| v.step(false, cx));
@@ -504,7 +504,7 @@ async fn document_view_and_regions(cx: &mut TestAppContext) {
     view.update(&mut cx, |v, cx| v.step(true, cx));
     cx.run_until_parked();
     let first = view.read_with(&cx, |v, _| {
-        assert_eq!(v.document.gramps_id, "O0008");
+        assert_eq!(v.document.saga_id, "O0008");
         v.document
             .people
             .iter()

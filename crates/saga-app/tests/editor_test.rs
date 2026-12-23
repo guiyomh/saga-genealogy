@@ -16,10 +16,10 @@ use saga_date::date::{Modifier, Quality};
 use saga_model::citationbase::CitationBase;
 use saga_model::eventbase::EventBase;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::notebase::NoteBase;
 use saga_model::person::Person;
 use saga_model::placebase::PlaceBase;
+use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 use saga_usecases::edit::EventTarget;
 
@@ -200,12 +200,12 @@ async fn new_event_with_citation(cx: &mut TestAppContext) {
             .next()
             .unwrap()
             .unwrap()
-            .gramps_id
+            .saga_id
             .unwrap()
     });
     editor.update_in(&mut cx, |e, window, cx| {
         e.set_type(EventType::DEATH, cx);
-        e.set_gramps_id(&used, window, cx);
+        e.set_saga_id(&used, window, cx);
     });
     editor.update(&mut cx, |_, cx| {
         cx.emit(EditorEvent::Save { another: false })

@@ -130,18 +130,19 @@ fn format_version_is_checked() {
     db.close().unwrap();
     match SqliteStorage::open(&path, false) {
         Err(DbError::Exception(DbException::Version(found, min, max))) => {
-            assert_eq!((found, min, max), (FORMAT_VERSION + 1, 1, FORMAT_VERSION));
+            assert_eq!((found, min, max), (FORMAT_VERSION + 1, 2, FORMAT_VERSION));
         }
         other => panic!("{other:?}"),
     }
     let mut db = DbGeneric::with_storage(Box::new(
         SqliteStorage::create(&dir.file("old.saga")).unwrap(),
     ));
-    db.set_metadata(FORMAT_KEY, json!(0));
+    // The version that named the ID `gramps_id`.
+    db.set_metadata(FORMAT_KEY, json!(1));
     db.close().unwrap();
     assert!(matches!(
         SqliteStorage::open(&dir.file("old.saga"), false),
-        Err(DbError::Exception(DbException::Version(0, 1, _)))
+        Err(DbError::Exception(DbException::Version(1, 2, _)))
     ));
 }
 
@@ -199,7 +200,7 @@ fn attributes_survive_reopening() {
     assert_eq!(db.get_default_handle(), Some(handle.clone()));
     let person = db.get_person_from_handle(&handle).unwrap();
     assert_eq!(person.handle(), Some(&handle));
-    assert_eq!(db.find_next_person_gramps_id().unwrap(), "I0001");
+    assert_eq!(db.find_next_person_saga_id().unwrap(), "I0001");
     db.close().unwrap();
 }
 
@@ -207,7 +208,7 @@ fn attributes_survive_reopening() {
 #[test]
 fn gender_stats_and_custom_types_survive_reopening() {
     use saga_model::eventtype::EventType;
-    use saga_model::grampstype::GrampsType;
+    use saga_model::sagatype::SagaType;
 
     let dir = TempDir::new("stats");
     let path = dir.file("tree.saga");
@@ -304,7 +305,7 @@ fn person_list_rows_match_the_json() {
         assert_eq!(row(&handles[0]).surname, "Delorme");
         assert_eq!(row(&handles[0]).given_name, "Augustin");
         assert_eq!(row(&handles[0]).gender, 3);
-        assert!(row(&handles[0]).gramps_id.starts_with('I'));
+        assert!(row(&handles[0]).saga_id.starts_with('I'));
         assert_eq!(row(&handles[2]).surname, "");
         assert_eq!(row(&handles[3]).given_name, "Marie-Anne");
     }
@@ -325,7 +326,7 @@ fn query_plan(path: &Path, sql: &str) -> String {
 /// The person list reads Saga's covering index `person_list`, not the `person` table and its JSON (`port/notes.md`, M7); a tree written before the index gets it when it is opened for writing, not when it is read.
 #[test]
 fn person_list_reads_its_covering_index() {
-    const LIST: &str = "SELECT handle, gramps_id, surname, given_name, gender FROM person";
+    const LIST: &str = "SELECT handle, saga_id, surname, given_name, gender FROM person";
     let dir = TempDir::new("listindex");
     let path = dir.file("list.saga");
     drop(SqliteStorage::create(&path).unwrap());

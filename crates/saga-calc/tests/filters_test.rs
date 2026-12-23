@@ -55,7 +55,7 @@ fn a_parameter_filter_sets_the_first_argument() {
     let mut filter = ParamFilter::new(Some(&source));
     filter.set_parameter("I0001");
     let expected = db
-        .get_person_from_gramps_id("I0001")
+        .get_person_from_saga_id("I0001")
         .unwrap()
         .unwrap()
         .handle

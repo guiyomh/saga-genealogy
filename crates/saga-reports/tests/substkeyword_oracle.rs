@@ -9,7 +9,7 @@ use saga_reports::libs::substkeyword::{CalcLines, SubstError, SubstKeywords};
 use saga_reports::report::reportbase::{ReportBase, ReportLocale, tree_name_formats};
 use serde_json::{Value, json};
 
-/// The clock of the oracle: 2026-04-09 00:00:00 UTC (`gramps_cli.FIXED_TIME`).
+/// The clock of the oracle: 2026-04-09 00:00:00 UTC (`saga_cli.FIXED_TIME`).
 const FIXED_TIME: f64 = 1_775_692_800.0;
 
 /// The report locale `Report.set_locale(language)` gives.
@@ -35,11 +35,11 @@ fn handle(id: &Value, person: bool) -> Option<String> {
     let id = id.as_str()?;
     let db = example_db();
     let found = if person {
-        db.get_person_from_gramps_id(id)
+        db.get_person_from_saga_id(id)
             .unwrap()
             .and_then(|p| p.handle)
     } else {
-        db.get_family_from_gramps_id(id)
+        db.get_family_from_saga_id(id)
             .unwrap()
             .and_then(|f| f.handle)
     };

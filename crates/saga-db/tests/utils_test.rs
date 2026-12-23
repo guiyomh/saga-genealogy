@@ -5,8 +5,8 @@ use std::path::Path;
 use saga_db::DbGeneric;
 use saga_db::user::{NoUser, User};
 use saga_db::utils::{Importer, find_surname_name, import_as_dict, import_from_filename};
-use saga_model::grampstype::GrampsType;
 use saga_model::nameorigintype::NameOriginType;
+use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
 use serde_json::json;
 

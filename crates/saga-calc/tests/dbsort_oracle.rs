@@ -5,8 +5,8 @@ mod common;
 use std::collections::BTreeMap;
 
 use saga_calc::ReadDb;
-use saga_calc::grampslocale::GrampsLocale;
 use saga_calc::proxy::LivingProxyDb;
+use saga_calc::sagalocale::SagaLocale;
 use saga_db::dbconst::ObjKey;
 use serde_json::{Value, json};
 
@@ -45,7 +45,7 @@ fn sorted_handles_match_gramps() {
     let record = common::fixture("dbsort_oracle.json");
     let db = common::shared_example_db();
     // The oracle runs Gramps with LANG=C.
-    let locale = GrampsLocale::from_vars(&BTreeMap::from([("LANG".to_owned(), "C".to_owned())]));
+    let locale = SagaLocale::from_vars(&BTreeMap::from([("LANG".to_owned(), "C".to_owned())]));
     for (name, key) in SORTED {
         check(
             name,

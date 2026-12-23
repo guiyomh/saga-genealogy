@@ -10,9 +10,9 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::personref::PersonRef;
 use saga_model::refbase::RefBase;
+use saga_model::sagatype::SagaType;
 
 use super::dispatch::Tbl;
 use super::lexer::GedLine;

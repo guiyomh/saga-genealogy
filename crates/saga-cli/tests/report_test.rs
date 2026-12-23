@@ -1,4 +1,4 @@
-//! `-a report` (gramps/cli/plug/__init__.py) on Gramps' example tree: the ancestor tree written as PDF and as SVG, and the option listings of `show=`. Each run gets its own `SAGAHOME` and `GRAMPSHOME`, so no saved report option of the user is read.
+//! `-a report` (gramps/cli/plug/__init__.py) on Gramps' example tree: the ancestor tree written as PDF and as SVG, and the option listings of `show=`. Each run gets its own `SAGAHOME` and `SAGAHOME`, so no saved report option of the user is read.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -17,7 +17,7 @@ fn scratch(name: &str) -> PathBuf {
 fn report(dir: &Path, options: &str) -> Output {
     Command::new(env!("CARGO_BIN_EXE_saga"))
         .env("SAGAHOME", dir.join("home"))
-        .env("GRAMPSHOME", dir.join("home"))
+        .env("SAGAHOME", dir.join("home"))
         .env("LANGUAGE", "en")
         .arg("-i")
         .arg(example())
@@ -182,8 +182,8 @@ fn family_lines_as_svg() {
     let of = dir.join("lines.svg");
     let upstream = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream");
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_saga"))
-        .env("GRAMPSHOME", dir.join("home"))
-        .env("GRAMPS_RESOURCES", &upstream)
+        .env("SAGAHOME", dir.join("home"))
+        .env("SAGA_RESOURCES", &upstream)
         .arg("-i")
         .arg(upstream.join("example/gramps/example.gramps"))
         .args(["-a", "report", "-p"])
@@ -211,8 +211,8 @@ fn themed_trees_with_portraits_as_svg() {
     for theme in ["medaillons", "arbre-vivant"] {
         let of = dir.join(format!("{theme}.svg"));
         let output = std::process::Command::new(env!("CARGO_BIN_EXE_saga"))
-            .env("GRAMPSHOME", dir.join("home"))
-            .env("GRAMPS_RESOURCES", &upstream)
+            .env("SAGAHOME", dir.join("home"))
+            .env("SAGA_RESOURCES", &upstream)
             .arg("-i")
             .arg(upstream.join("example/gramps/example.gramps"))
             .args(["-a", "report", "-p"])
@@ -479,7 +479,7 @@ fn the_reports_of_the_whole_tree_in_plain_text() {
 fn book(dir: &Path, options: &str) -> Output {
     Command::new(env!("CARGO_BIN_EXE_saga"))
         .env("SAGAHOME", dir.join("home"))
-        .env("GRAMPSHOME", dir.join("home"))
+        .env("SAGAHOME", dir.join("home"))
         .env("LANGUAGE", "en")
         .arg("-i")
         .arg(example())

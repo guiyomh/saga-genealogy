@@ -224,20 +224,20 @@ fn rule(module: &str, name: &str, arg: Vec<String>) -> std::sync::Arc<dyn rules:
         .new_rule(arg, false, false)
 }
 
-/// `get_person_filters(person, include_single, name_format)`: the person alone (named `name`), everyone, their descendants, descendant families, ancestors, people with a common ancestor, then the custom person filters. `person` is `(name, gramps_id)`, `None` for no person.
+/// `get_person_filters(person, include_single, name_format)`: the person alone (named `name`), everyone, their descendants, descendant families, ancestors, people with a common ancestor, then the custom person filters. `person` is `(name, saga_id)`, `None` for no person.
 pub fn get_person_filters(
     person: Option<(&str, &str)>,
     include_single: bool,
 ) -> Vec<GenericFilter> {
-    let (name, gramps_id) = match person {
-        Some((name, gramps_id)) => (name.to_owned(), gramps_id.to_owned()),
+    let (name, saga_id) = match person {
+        Some((name, saga_id)) => (name.to_owned(), saga_id.to_owned()),
         None => (tr("PERSON"), String::new()),
     };
     let mut the_filters = Vec::new();
     if include_single {
         let mut filt_id = GenericFilter::new(Namespace::Person);
         filt_id.set_name(&name);
-        filt_id.add_rule(rule("person", "HasIdOf", vec![gramps_id.clone()]));
+        filt_id.add_rule(rule("person", "HasIdOf", vec![saga_id.clone()]));
         the_filters.push(filt_id);
     }
     let deferred = |message: &str, with_name: bool, rule_name: &str, arg: Vec<String>| {
@@ -254,25 +254,25 @@ pub fn get_person_filters(
         "Descendants of %s",
         true,
         "IsDescendantOf",
-        vec![gramps_id.clone(), "1".to_owned()],
+        vec![saga_id.clone(), "1".to_owned()],
     ));
     the_filters.push(deferred(
         "Descendant Families of %s",
         true,
         "IsDescendantFamilyOf",
-        vec![gramps_id.clone(), "1".to_owned()],
+        vec![saga_id.clone(), "1".to_owned()],
     ));
     the_filters.push(deferred(
         "Ancestors of %s",
         true,
         "IsAncestorOf",
-        vec![gramps_id.clone(), "1".to_owned()],
+        vec![saga_id.clone(), "1".to_owned()],
     ));
     the_filters.push(deferred(
         "People with common ancestor with %s",
         true,
         "HasCommonAncestorWith",
-        vec![gramps_id],
+        vec![saga_id],
     ));
     if let Some(custom) = custom_filters() {
         the_filters.extend(custom.get_filters("Person").iter().map(|f| (**f).clone()));
@@ -280,18 +280,18 @@ pub fn get_person_filters(
     the_filters
 }
 
-/// `get_family_filters(database, family, include_single, name_format)`: the family alone, every family, descendant families, ancestor families, then the custom family filters. `family` is `(father_name, mother_name, gramps_id)` with Gramps' "unknown father" and "unknown mother" for a missing parent, `None` for no family.
+/// `get_family_filters(database, family, include_single, name_format)`: the family alone, every family, descendant families, ancestor families, then the custom family filters. `family` is `(father_name, mother_name, saga_id)` with Gramps' "unknown father" and "unknown mother" for a missing parent, `None` for no family.
 pub fn get_family_filters(
     family: Option<(&str, &str, &str)>,
     include_single: bool,
 ) -> Vec<GenericFilter> {
-    let (name, gramps_id) = match family {
-        Some((father_name, mother_name, gramps_id)) => (
+    let (name, saga_id) = match family {
+        Some((father_name, mother_name, saga_id)) => (
             tr("%(father_name)s and %(mother_name)s (%(family_id)s)")
                 .replace("%(father_name)s", father_name)
                 .replace("%(mother_name)s", mother_name)
-                .replace("%(family_id)s", gramps_id),
-            gramps_id.to_owned(),
+                .replace("%(family_id)s", saga_id),
+            saga_id.to_owned(),
         ),
         None => (tr("FAMILY"), String::new()),
     };
@@ -299,7 +299,7 @@ pub fn get_family_filters(
     if include_single {
         let mut filt_id = GenericFilter::new(Namespace::Family);
         filt_id.set_name(&name);
-        filt_id.add_rule(rule("family", "HasIdOf", vec![gramps_id.clone()]));
+        filt_id.add_rule(rule("family", "HasIdOf", vec![saga_id.clone()]));
         the_filters.push(filt_id);
     }
     let deferred = |message: &str, with_name: bool, rule_name: &str, arg: Vec<String>| {
@@ -316,13 +316,13 @@ pub fn get_family_filters(
         "Descendant Families of %s",
         true,
         "IsDescendantOf",
-        vec![gramps_id.clone(), "1".to_owned()],
+        vec![saga_id.clone(), "1".to_owned()],
     ));
     the_filters.push(deferred(
         "Ancestor Families of %s",
         true,
         "IsAncestorOf",
-        vec![gramps_id, "1".to_owned()],
+        vec![saga_id, "1".to_owned()],
     ));
     if let Some(custom) = custom_filters() {
         the_filters.extend(custom.get_filters("Family").iter().map(|f| (**f).clone()));

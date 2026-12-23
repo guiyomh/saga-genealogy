@@ -10,13 +10,13 @@ use crate::baseobj::{BaseObject, FromState, Handle, HandleRef, StateError, read}
 use crate::citationbase::CitationBase;
 use crate::datebase::DateBase;
 use crate::eventtype::EventType;
-use crate::grampstype::GrampsType;
 use crate::mediabase::MediaBase;
 use crate::mediaref::MediaRef;
 use crate::notebase::NoteBase;
 use crate::placebase::PlaceBase;
 use crate::primaryobj::BasicPrimaryObject;
 use crate::privacybase::PrivacyBase;
+use crate::sagatype::SagaType;
 use crate::tableobj::TableObject;
 use crate::tagbase::TagBase;
 
@@ -29,7 +29,7 @@ pub struct Event {
     pub change: i64,
     pub private: bool,
     pub tag_list: Vec<Handle>,
-    pub gramps_id: Option<String>,
+    pub saga_id: Option<String>,
     pub citation_list: Vec<Handle>,
     pub note_list: Vec<Handle>,
     pub media_list: Vec<MediaRef>,
@@ -54,7 +54,7 @@ impl Event {
             change: 0,
             private: false,
             tag_list: Vec::new(),
-            gramps_id: None,
+            saga_id: None,
             citation_list: Vec::new(),
             note_list: Vec::new(),
             media_list: Vec::new(),
@@ -106,7 +106,7 @@ impl Event {
         self.merge_tag_list(acquisition);
     }
 
-    /// `set_type`. Gramps `GrampsType.set` takes a code, a string, a pair or another type; build the type with the matching constructor.
+    /// `set_type`. Gramps `SagaType.set` takes a code, a string, a pair or another type; build the type with the matching constructor.
     pub fn set_type(&mut self, the_type: EventType) {
         self.r#type = the_type;
     }
@@ -127,7 +127,7 @@ impl Event {
     pub fn serialize_event(&self, no_text_date: bool) -> Value {
         json!([
             self.handle,
-            self.gramps_id,
+            self.saga_id,
             type_to_tuple(&self.r#type),
             self.serialize_date(no_text_date),
             self.description,
@@ -167,7 +167,7 @@ impl BaseObject for Event {
             "change": self.change,
             "private": self.private,
             "tag_list": self.tag_list,
-            "gramps_id": self.gramps_id,
+            "saga_id": self.saga_id,
             "citation_list": self.citation_list,
             "note_list": self.note_list,
             "media_list": self.media_list_state(),
@@ -175,7 +175,7 @@ impl BaseObject for Event {
             "date": self.date.get_object_state(),
             "place": self.place,
             "_class": Self::CLASS_NAME,
-            "type": GrampsType::get_object_state(&self.r#type),
+            "type": SagaType::get_object_state(&self.r#type),
             "description": self.description,
         })
     }
@@ -185,7 +185,7 @@ impl BaseObject for Event {
         vec![
             self.description.clone(),
             self.r#type.string(),
-            self.gramps_id.clone().unwrap_or_default(),
+            self.saga_id.clone().unwrap_or_default(),
         ]
     }
 
@@ -216,7 +216,7 @@ impl FromState for Event {
     fn unserialize(&mut self, data: &Value) -> Result<(), StateError> {
         let items = read::tuple(data, 13, Self::CLASS_NAME)?;
         self.handle = read::opt_string(&items[0], "Event handle")?;
-        self.gramps_id = read::opt_string(&items[1], "Event gramps_id")?;
+        self.saga_id = read::opt_string(&items[1], "Event saga_id")?;
         self.r#type = type_from_tuple(&items[2], "Event type")?;
         self.unserialize_date(&items[3])?;
         self.description = read::string(&items[4], "Event description")?;
@@ -253,8 +253,8 @@ impl FromState for Event {
         if let Some(v) = state.get("tag_list") {
             self.tag_list = read::handles(v, "Event tag_list")?;
         }
-        if let Some(v) = state.get("gramps_id") {
-            self.gramps_id = read::opt_string(v, "Event gramps_id")?;
+        if let Some(v) = state.get("saga_id") {
+            self.saga_id = read::opt_string(v, "Event saga_id")?;
         }
         if let Some(v) = state.get("citation_list") {
             self.citation_list = read::handles(v, "Event citation_list")?;
@@ -289,8 +289,8 @@ impl FromState for Event {
             "properties": {
                 "_class": {"enum": [Self::CLASS_NAME]},
                 "handle": {"type": "string", "maxLength": 50, "title": tr("Handle")},
-                "gramps_id": {"type": "string", "title": tr("Gramps ID")},
-                "type": <EventType as GrampsType>::get_schema(),
+                "saga_id": {"type": "string", "title": tr("Gramps ID")},
+                "type": <EventType as SagaType>::get_schema(),
                 "date": Date::get_schema(),
                 "description": {"type": "string", "title": tr("Description")},
                 "place": {"type": ["string", "null"], "maxLength": 50, "title": tr("Place")},
@@ -438,11 +438,11 @@ impl PlaceBase for Event {
 }
 
 impl BasicPrimaryObject for Event {
-    fn gramps_id(&self) -> Option<&String> {
-        self.gramps_id.as_ref()
+    fn saga_id(&self) -> Option<&String> {
+        self.saga_id.as_ref()
     }
-    fn gramps_id_mut(&mut self) -> &mut Option<String> {
-        &mut self.gramps_id
+    fn saga_id_mut(&mut self) -> &mut Option<String> {
+        &mut self.saga_id
     }
 
     fn as_citation_base(&self) -> Option<&dyn CitationBase> {

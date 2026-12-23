@@ -1,4 +1,4 @@
-//! Compares `saga_i18n::Catalogue` with Gramps on the table that `port/tools/oracle/gettext_fixture.py` produced: each copied `.po` file compiled by GNU `msgfmt` and read by `GrampsTranslations` (gramps/gen/utils/grampstranslation.py), that is Python's `gettext` module. It covers the plural index of every language, `sgettext` of every copied entry and `ngettext` of every plural entry.
+//! Compares `saga_i18n::Catalogue` with Gramps on the table that `port/tools/oracle/gettext_fixture.py` produced: each copied `.po` file compiled by GNU `msgfmt` and read by `SagaTranslations` (gramps/gen/utils/grampstranslation.py), that is Python's `gettext` module. It covers the plural index of every language, `sgettext` of every copied entry and `ngettext` of every plural entry.
 
 use std::sync::Arc;
 

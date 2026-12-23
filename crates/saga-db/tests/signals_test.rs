@@ -172,7 +172,7 @@ fn marriage_from_eventref_list() {
     use saga_model::event::Event;
     use saga_model::eventref::EventRef;
     use saga_model::eventtype::EventType;
-    use saga_model::grampstype::GrampsType;
+    use saga_model::sagatype::SagaType;
 
     let mut db = DbGeneric::new();
     let mut trans: DbTxn = db.transaction_begin("", false);

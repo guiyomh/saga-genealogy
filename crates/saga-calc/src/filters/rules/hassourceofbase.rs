@@ -75,7 +75,7 @@ impl Rule for HasSourceOfBase {
         let source_handle = if nosource {
             None
         } else {
-            db.get_source_from_gramps_id(&source_id)?
+            db.get_source_from_saga_id(&source_id)?
                 .and_then(|s| s.handle)
         };
         *self.prepared.lock().unwrap_or_else(|e| e.into_inner()) = Some(Prepared {

@@ -41,41 +41,41 @@ fn merge(db: &mut DbGeneric, step: &Value) -> Result<(), MergeError> {
     }
     match class {
         "Person" => {
-            let (p, t) = pair!(get_person_from_gramps_id);
+            let (p, t) = pair!(get_person_from_saga_id);
             MergePersonQuery::new(db, p, t)?.execute(true, None)?;
         }
         "Family" => {
-            let (p, t) = pair!(get_family_from_gramps_id);
+            let (p, t) = pair!(get_family_from_saga_id);
             let father = step["father_h"].as_str().map(str::to_owned);
             let mother = step["mother_h"].as_str().map(str::to_owned);
             MergeFamilyQuery::new(db, p, t, father, mother)?.execute()?;
         }
         "Event" => {
-            let (p, t) = pair!(get_event_from_gramps_id);
+            let (p, t) = pair!(get_event_from_saga_id);
             MergeEventQuery::new(db, p, t).execute()?;
         }
         "Place" => {
-            let (p, t) = pair!(get_place_from_gramps_id);
+            let (p, t) = pair!(get_place_from_saga_id);
             MergePlaceQuery::new(db, p, t).execute()?;
         }
         "Source" => {
-            let (p, t) = pair!(get_source_from_gramps_id);
+            let (p, t) = pair!(get_source_from_saga_id);
             MergeSourceQuery::new(db, p, t).execute()?;
         }
         "Citation" => {
-            let (p, t) = pair!(get_citation_from_gramps_id);
+            let (p, t) = pair!(get_citation_from_saga_id);
             MergeCitationQuery::new(db, p, t).execute()?;
         }
         "Repository" => {
-            let (p, t) = pair!(get_repository_from_gramps_id);
+            let (p, t) = pair!(get_repository_from_saga_id);
             MergeRepositoryQuery::new(db, p, t).execute()?;
         }
         "Media" => {
-            let (p, t) = pair!(get_media_from_gramps_id);
+            let (p, t) = pair!(get_media_from_saga_id);
             MergeMediaQuery::new(db, p, t).execute()?;
         }
         "Note" => {
-            let (p, t) = pair!(get_note_from_gramps_id);
+            let (p, t) = pair!(get_note_from_saga_id);
             MergeNoteQuery::new(db, p, t).execute()?;
         }
         other => panic!("class {other}"),

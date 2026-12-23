@@ -12,7 +12,6 @@ use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::ldsord::LdsOrd;
 use saga_model::ldsordbase::LdsOrdBase;
 use saga_model::media::Media;
@@ -22,6 +21,7 @@ use saga_model::notebase::NoteBase;
 use saga_model::notetype::NoteType;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::refbase::RefBase;
+use saga_model::sagatype::SagaType;
 use saga_model::srcmediatype::SourceMediaType;
 use saga_model::tableobj::TableObject;
 use saga_model::url::Url;
@@ -119,7 +119,7 @@ impl GedcomParser {
         self.add_default_tag(&obj);
         let record = tr("FAM (family) Gramps ID %s").replacen(
             "%s",
-            family.borrow().gramps_id.as_deref().unwrap_or(""),
+            family.borrow().saga_id.as_deref().unwrap_or(""),
             1,
         );
         self.check_msgs(&record, &state, Some(&obj))?;
@@ -156,7 +156,7 @@ impl GedcomParser {
             return Ok(());
         };
         let mut event = (**event).clone();
-        event.set_gramps_id(Some(self.emapper.find_next()?));
+        event.set_saga_id(Some(self.emapper.find_next()?));
         let mut event_ref = EventRef::new();
         event_ref.set_role(EventRoleType::from_value(EventRoleType::FAMILY));
         let event_ref = shared(event_ref);
@@ -204,7 +204,7 @@ impl GedcomParser {
         let mut event_ref = EventRef::new();
         event_ref.set_role(EventRoleType::from_value(EventRoleType::FAMILY));
         let event_ref = shared(event_ref);
-        event.set_gramps_id(Some(self.emapper.find_next()?));
+        event.set_saga_id(Some(self.emapper.find_next()?));
         event.set_type(cust_type);
         let data = line.data.to_str();
         if !data.is_empty() && data != "Y" {
@@ -376,8 +376,8 @@ impl GedcomParser {
     pub fn obje(&mut self, line: &GedLine, state: &mut CurrentState, pri_obj: &Obj) -> PResult {
         let data = line.data.to_str();
         if data.starts_with('@') {
-            let gramps_id = self.oid(&data)?;
-            let handle = self.find_media_handle(&gramps_id);
+            let saga_id = self.oid(&data)?;
+            let handle = self.find_media_handle(&saga_id);
             if let Some(sub) = self.chk_subordinate(state.level + 1, state, TOKEN__PRIM)?
                 && sub.data.to_str() == "Y"
             {
@@ -409,7 +409,7 @@ impl GedcomParser {
             if !pri_obj.add_url(url) {
                 let mut new_note = Note::new(&sub_state.filename);
                 let nid = self.nid("")?;
-                new_note.set_gramps_id(Some(nid));
+                new_note.set_saga_id(Some(nid));
                 new_note.set_handle(Some(saga_db::id::create_id()));
                 new_note.set_type(NoteType::from_value(
                     get(OBJ_NOTETYPE, pri_obj.class_name()).unwrap_or(NoteType::GENERAL),

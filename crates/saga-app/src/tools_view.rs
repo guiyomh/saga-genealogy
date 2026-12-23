@@ -37,7 +37,7 @@ use saga_calc::tool::verify::{Verify, VerifyOptions};
 use saga_calc::tool::wikidata::{LookupError, LookupStatus, PlaceLookup};
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 use saga_net::wikidata::WikidataLookup;
 
 use crate::editor::{button, chip, label, text_input};
@@ -1734,7 +1734,7 @@ impl ToolsView {
                         .child(
                             div()
                                 .w(gpui::relative(0.12))
-                                .child(id_text(result.gramps_id.clone())),
+                                .child(id_text(result.saga_id.clone())),
                         )
                         .child(div().w(gpui::relative(0.34)).child(result.name.clone()))
                         .into_any_element()
@@ -2090,7 +2090,7 @@ impl ToolsView {
                     .child(
                         div()
                             .w(gpui::relative(0.12))
-                            .child(id_text(row.gramps_id.clone())),
+                            .child(id_text(row.saga_id.clone())),
                     )
                     .child(
                         div()
@@ -2496,7 +2496,7 @@ impl ToolsView {
                 text.extend(year.map(|y| y.to_string()));
                 text.retain(|t| !t.is_empty());
                 let date = saga_date::datehandler::display(&citation.date);
-                let mut held = vec![citation.gramps_id.clone()];
+                let mut held = vec![citation.saga_id.clone()];
                 if !date.is_empty() {
                     held.push(date);
                 }
@@ -2844,8 +2844,8 @@ impl ToolsView {
                         let node = &plan.nodes[n];
                         let kind = places::place_type(node.kind, &plan.options).string();
                         let state = match (&node.reuse, node.kept()) {
-                            (Some(e), _) => format!("{} {}", tr("reused"), e.gramps_id),
-                            (None, Some(e)) => tr("keeps %s").replace("%s", &e.gramps_id),
+                            (Some(e), _) => format!("{} {}", tr("reused"), e.saga_id),
+                            (None, Some(e)) => tr("keeps %s").replace("%s", &e.saga_id),
                             (None, None) => tr("new"),
                         };
                         let mut details = Vec::new();
@@ -2906,7 +2906,7 @@ impl ToolsView {
                                 div()
                                     .w(px(70.))
                                     .flex_none()
-                                    .child(merged.original.place.gramps_id.clone()),
+                                    .child(merged.original.place.saga_id.clone()),
                             )
                             .child(
                                 div()
@@ -3014,7 +3014,7 @@ impl ToolsView {
                             .child(chip(
                                 format!("normalize-state-{index}"),
                                 match &repo.existing {
-                                    Some(e) => format!("{} {}", state(true), e.gramps_id),
+                                    Some(e) => format!("{} {}", state(true), e.saga_id),
                                     None => state(false),
                                 },
                                 false,
@@ -3050,7 +3050,7 @@ impl ToolsView {
                             .child(chip(
                                 format!("normalize-state-{index}"),
                                 match &register.existing {
-                                    Some(e) => format!("{} {}", state(true), e.gramps_id),
+                                    Some(e) => format!("{} {}", state(true), e.saga_id),
                                     None => state(false),
                                 },
                                 false,
@@ -3061,9 +3061,9 @@ impl ToolsView {
                         let citation = &model.tree[r].registers[g].citations[c];
                         let handle = citation.citation.handle.clone();
                         let what = if citation.copy {
-                            tr("new, copy of %s").replace("%s", &citation.citation.gramps_id)
+                            tr("new, copy of %s").replace("%s", &citation.citation.saga_id)
                         } else {
-                            citation.citation.gramps_id.clone()
+                            citation.citation.saga_id.clone()
                         };
                         let by = citation
                             .cited_by
@@ -3099,7 +3099,7 @@ impl ToolsView {
                                     .flex_none()
                                     .truncate()
                                     .text_color(rgb(theme::MUTED))
-                                    .child(tr("from %s").replace("%s", &citation.from.gramps_id)),
+                                    .child(tr("from %s").replace("%s", &citation.from.saga_id)),
                             )
                             .child(
                                 div()
@@ -3483,7 +3483,7 @@ impl ToolsView {
                             .map(|row| {
                                 (
                                     row.row.handle.clone(),
-                                    format!("{} · {}", row.label, row.row.gramps_id),
+                                    format!("{} · {}", row.label, row.row.saga_id),
                                 )
                             })
                             .collect()

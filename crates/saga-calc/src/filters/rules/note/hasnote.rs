@@ -2,8 +2,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use saga_model::grampstype::GrampsType;
 use saga_model::notetype::NoteType;
+use saga_model::sagatype::SagaType;
 
 use crate::dbread::ReadDb;
 use crate::filters::Error;

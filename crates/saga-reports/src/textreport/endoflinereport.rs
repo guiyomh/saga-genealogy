@@ -44,7 +44,7 @@ pub fn write_report(
         stdoptions::run_date_format_option(&mut base, menu);
         let pid = value_of(menu, "pid").py_str();
         let center_person = db
-            .get_person_from_gramps_id(&pid)
+            .get_person_from_saga_id(&pid)
             .map_err(report_error)?
             .ok_or_else(|| {
                 ReportError::new(

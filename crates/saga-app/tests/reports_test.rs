@@ -62,15 +62,15 @@ fn person_with_family(db: &saga_db::DbGeneric) -> (String, String, String) {
     let person = db
         .iter_people()
         .filter_map(Result::ok)
-        .find(|p| !p.get_family_handle_list().is_empty() && p.gramps_id.is_some())
+        .find(|p| !p.get_family_handle_list().is_empty() && p.saga_id.is_some())
         .unwrap();
     let family = db
         .get_family_from_handle(&person.get_family_handle_list()[0])
         .unwrap();
     (
         person.handle.clone().unwrap(),
-        person.gramps_id.clone().unwrap(),
-        family.get_gramps_id().cloned().unwrap(),
+        person.saga_id.clone().unwrap(),
+        family.get_saga_id().cloned().unwrap(),
     )
 }
 
@@ -99,14 +99,14 @@ fn a_person_option_takes_the_active_person() {
     let home = db.get_default_person().unwrap().unwrap();
     assert_eq!(
         form.option("pid").unwrap().get_value().py_str(),
-        home.get_gramps_id().cloned().unwrap()
+        home.get_saga_id().cloned().unwrap()
     );
     assert_eq!(
         reports::person_label(&db, &gid).unwrap(),
         format!(
             "{} ({gid})",
             saga_calc::display_name::displayer()
-                .display(&db.get_person_from_gramps_id(&gid).unwrap().unwrap())
+                .display(&db.get_person_from_saga_id(&gid).unwrap().unwrap())
                 .unwrap()
         )
     );
@@ -151,7 +151,7 @@ fn a_change_runs_the_menu_handlers() {
     assert!(!form.option("incsrcnotes").unwrap().get_available());
     assert!(form.options.options_dict["cites"].py_eq(&PyValue::Bool(false)));
     let name = saga_calc::display_name::displayer()
-        .display(&db.get_person_from_gramps_id(&gid).unwrap().unwrap())
+        .display(&db.get_person_from_saga_id(&gid).unwrap().unwrap())
         .unwrap();
     let filters = form.option("filter").unwrap().get_items(false).to_vec();
     assert!(
@@ -634,7 +634,7 @@ fn the_charts_show_the_civil_status_lights() {
     saga_app::i18n::init_language("en_US");
     let db = example_db();
     let dir = TempDir::new("reports-lights");
-    let person = db.get_person_from_gramps_id("I0044").unwrap().unwrap();
+    let person = db.get_person_from_saga_id("I0044").unwrap().unwrap();
     let active = Active {
         person: person.handle.clone(),
         family: None,
@@ -933,12 +933,12 @@ async fn the_sheet_opens_the_reports_on_its_person(cx: &mut TestAppContext) {
     view.update_in(&mut cx, |v, window, cx| {
         v.open("ancestor_chart", window, cx)
     });
-    let (handle, gramps_id) = workspace.read_with(&cx, |ws, _| {
+    let (handle, saga_id) = workspace.read_with(&cx, |ws, _| {
         let db = &ws.tree().unwrap().db;
-        let person = db.get_person_from_gramps_id("I0044").unwrap().unwrap();
+        let person = db.get_person_from_saga_id("I0044").unwrap().unwrap();
         (
             person.handle.clone().unwrap(),
-            person.gramps_id.clone().unwrap(),
+            person.saga_id.clone().unwrap(),
         )
     });
     workspace.update(&mut cx, |ws, cx| {
@@ -963,7 +963,7 @@ async fn the_sheet_opens_the_reports_on_its_person(cx: &mut TestAppContext) {
             .unwrap()
             .get_value()
             .py_str();
-        assert_eq!(pid, gramps_id);
+        assert_eq!(pid, saga_id);
     });
 }
 

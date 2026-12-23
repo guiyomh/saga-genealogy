@@ -115,7 +115,7 @@ pub fn validate_options(options: &mut ReportOptions, dbase: &dyn ReadDb, err: &m
         match option.kind {
             OptionKind::Person => {
                 let pid = option.get_value().py_str();
-                let mut person = dbase.get_person_from_gramps_id(&pid).ok().flatten();
+                let mut person = dbase.get_person_from_saga_id(&pid).ok().flatten();
                 if person.is_none() {
                     person = dbase.get_default_person().ok().flatten();
                     if person.is_none() {
@@ -129,18 +129,13 @@ pub fn validate_options(options: &mut ReportOptions, dbase: &dyn ReadDb, err: &m
                 if let Some(person) = person {
                     options.menu.set_value(
                         &name,
-                        PyValue::Str(person.get_gramps_id().cloned().unwrap_or_default()),
+                        PyValue::Str(person.get_saga_id().cloned().unwrap_or_default()),
                     );
                 }
             }
             OptionKind::Family => {
                 let fid = option.get_value().py_str();
-                if dbase
-                    .get_family_from_gramps_id(&fid)
-                    .ok()
-                    .flatten()
-                    .is_none()
-                {
+                if dbase.get_family_from_saga_id(&fid).ok().flatten().is_none() {
                     let person = dbase.get_default_person().ok().flatten();
                     let family_list = person
                         .map(|p| p.get_family_handle_list().to_vec())
@@ -153,7 +148,7 @@ pub fn validate_options(options: &mut ReportOptions, dbase: &dyn ReadDb, err: &m
                         Some(family) => {
                             options.menu.set_value(
                                 &name,
-                                PyValue::Str(family.get_gramps_id().cloned().unwrap_or_default()),
+                                PyValue::Str(family.get_saga_id().cloned().unwrap_or_default()),
                             );
                         }
                         None => {
@@ -441,7 +436,7 @@ impl CommandLineReport {
                                 let person = database.get_person_from_handle(h).ok()?;
                                 Some(format!(
                                     "{}\t{}",
-                                    person.get_gramps_id().map_or("", |s| s.as_str()),
+                                    person.get_saga_id().map_or("", |s| s.as_str()),
                                     display(h)
                                 ))
                             })
@@ -462,10 +457,7 @@ impl CommandLineReport {
                                 .map(|h| display(h))
                                 .unwrap_or_default();
                             tr("%(id)s:\t%(father)s, %(mother)s")
-                                .replace(
-                                    "%(id)s",
-                                    family.get_gramps_id().map_or("", |s| s.as_str()),
-                                )
+                                .replace("%(id)s", family.get_saga_id().map_or("", |s| s.as_str()))
                                 .replace("%(father)s", &fname)
                                 .replace("%(mother)s", &mname)
                         })
@@ -475,14 +467,14 @@ impl CommandLineReport {
                     database
                         .iter_notes()
                         .flatten()
-                        .map(|n| n.get_gramps_id().cloned().unwrap_or_default())
+                        .map(|n| n.get_saga_id().cloned().unwrap_or_default())
                         .collect(),
                 ),
                 OptionKind::Media => HelpValues::List(
                     database
                         .iter_media()
                         .flatten()
-                        .map(|m| m.get_gramps_id().cloned().unwrap_or_default())
+                        .map(|m| m.get_saga_id().cloned().unwrap_or_default())
                         .collect(),
                 ),
                 OptionKind::PersonList => HelpValues::Text(String::new()),

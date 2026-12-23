@@ -5,9 +5,9 @@
 use saga_date::date::{Date, Modifier};
 use saga_db::DbError;
 use saga_model::datebase::DateBase;
-use saga_model::grampstype::GrampsType;
 use saga_model::place::Place;
 use saga_model::placetype::PlaceType;
+use saga_model::sagatype::SagaType;
 
 use crate::alive::today;
 use crate::dbread::ReadDb;

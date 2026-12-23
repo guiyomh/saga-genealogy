@@ -431,7 +431,7 @@ impl SearchPanel {
                     div()
                         .text_size(px(11.))
                         .text_color(rgb(theme::MUTED))
-                        .child(entry.gramps_id.clone()),
+                        .child(entry.saga_id.clone()),
                 )
                 .into_any_element(),
         )
@@ -724,7 +724,7 @@ impl Render for SearchPanel {
                 div()
                     .id("search-go-to-id")
                     .role(Role::Button)
-                    .aria_label(format!("{} {}", tr("Go to"), entry.gramps_id))
+                    .aria_label(format!("{} {}", tr("Go to"), entry.saga_id))
                     .mx_3()
                     .my_2()
                     .px_3()
@@ -739,7 +739,7 @@ impl Render for SearchPanel {
                     .child(format!(
                         "{} {} — {} ↵",
                         tr("Go to"),
-                        entry.gramps_id,
+                        entry.saga_id,
                         entry.label
                     )),
             );

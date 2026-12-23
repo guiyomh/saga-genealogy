@@ -53,7 +53,7 @@ fn default_tag() {
     let tags = db.get_number_of_tags();
     // The example's media path names a variable.
     let options = ImportOptions {
-        env: FileEnv::from_vars([("GRAMPS_RESOURCES".to_owned(), "/tmp".to_owned())].into()),
+        env: FileEnv::from_vars([("SAGA_RESOURCES".to_owned(), "/tmp".to_owned())].into()),
         ..ImportOptions::default()
     };
     import_data(&mut db, &file, &options).unwrap();

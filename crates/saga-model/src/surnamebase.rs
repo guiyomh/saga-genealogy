@@ -44,7 +44,7 @@ fn first_second(first: &str, second: &str) -> String {
 
 /// Python `str.strip()`.
 pub(crate) fn py_strip(s: &str) -> &str {
-    s.trim_matches(crate::grampstype::is_python_space)
+    s.trim_matches(crate::sagatype::is_python_space)
 }
 
 /// `SurnameBase`: an object with a list of surnames.

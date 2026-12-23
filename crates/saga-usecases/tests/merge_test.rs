@@ -13,12 +13,12 @@ use saga_model::person::Person;
 use saga_usecases::edit::SaveError;
 use saga_usecases::merge::{self, FamilyMerge, ItemKind, PersonMerge, Side};
 
-fn person(db: &DbGeneric, gramps_id: &str) -> Person {
-    db.get_from_gramps_id::<Person>(gramps_id).unwrap().unwrap()
+fn person(db: &DbGeneric, saga_id: &str) -> Person {
+    db.get_from_saga_id::<Person>(saga_id).unwrap().unwrap()
 }
 
-fn family(db: &DbGeneric, gramps_id: &str) -> Family {
-    db.get_from_gramps_id::<Family>(gramps_id).unwrap().unwrap()
+fn family(db: &DbGeneric, saga_id: &str) -> Family {
+    db.get_from_saga_id::<Family>(saga_id).unwrap().unwrap()
 }
 
 fn h<T: saga_model::tableobj::TableObject>(obj: &T) -> String {
@@ -84,7 +84,7 @@ fn the_choices_follow_the_base() {
     assert!(lines[0].differ && !lines[1].differ);
     m.set_base(Side::Second);
     assert_eq!(
-        (m.name, m.gender, m.gramps_id),
+        (m.name, m.gender, m.saga_id),
         (Side::Second, Side::Second, Side::Second)
     );
     m.choose(merge::PersonField::Name, Side::First);

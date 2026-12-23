@@ -99,7 +99,7 @@ pub enum FileState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Document {
     pub handle: Handle,
-    pub gramps_id: String,
+    pub saga_id: String,
     pub title: String,
     pub path: String,
     pub mime: String,
@@ -152,8 +152,8 @@ impl Document {
                     });
                 }
             } else {
-                let gramps_id = gramps_id_of(db, &class, &owner).unwrap_or_default();
-                used_by.push(format!("{} {gramps_id}", gramps(&class)).trim().to_owned());
+                let saga_id = saga_id_of(db, &class, &owner).unwrap_or_default();
+                used_by.push(format!("{} {saga_id}", gramps(&class)).trim().to_owned());
             }
         }
         let transcription = saga_usecases::transcription::transcript(db, handle)
@@ -164,7 +164,7 @@ impl Document {
             .and_then(|note| Some((note.handle.clone()?, note.get())));
         Some(Document {
             handle: handle.to_owned(),
-            gramps_id: media.gramps_id.clone().unwrap_or_default(),
+            saga_id: media.saga_id.clone().unwrap_or_default(),
             title: media.get_description().clone(),
             path,
             mime: media.get_mime_type().clone(),
@@ -222,20 +222,20 @@ impl Document {
         if !self.date.is_empty() {
             parts.push(self.date.clone());
         }
-        if !self.gramps_id.is_empty() {
-            parts.push(self.gramps_id.clone());
+        if !self.saga_id.is_empty() {
+            parts.push(self.saga_id.clone());
         }
         parts.join(" · ")
     }
 }
 
-fn gramps_id_of(db: &dyn ReadDb, class: &str, handle: &str) -> Option<String> {
+fn saga_id_of(db: &dyn ReadDb, class: &str, handle: &str) -> Option<String> {
     match class {
-        "Family" => db.get_family_from_handle(handle).ok()?.gramps_id,
-        "Event" => db.get_event_from_handle(handle).ok()?.gramps_id,
-        "Place" => db.get_place_from_handle(handle).ok()?.gramps_id,
-        "Source" => db.get_source_from_handle(handle).ok()?.gramps_id,
-        "Citation" => db.get_citation_from_handle(handle).ok()?.gramps_id,
+        "Family" => db.get_family_from_handle(handle).ok()?.saga_id,
+        "Event" => db.get_event_from_handle(handle).ok()?.saga_id,
+        "Place" => db.get_place_from_handle(handle).ok()?.saga_id,
+        "Source" => db.get_source_from_handle(handle).ok()?.saga_id,
+        "Citation" => db.get_citation_from_handle(handle).ok()?.saga_id,
         _ => None,
     }
 }

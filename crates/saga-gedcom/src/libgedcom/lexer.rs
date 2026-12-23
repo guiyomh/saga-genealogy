@@ -9,8 +9,8 @@ use saga_model::attribute::Attribute;
 use saga_model::attrtype::AttributeType;
 use saga_model::event::Event;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 use super::readers::{MsgSink, Reader, ljust_cut};
 use super::tables::*;

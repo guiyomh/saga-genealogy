@@ -12,10 +12,10 @@ use saga_calc::pyvalue::PyValue;
 use saga_calc::relationship::get_relationship_calculator;
 use saga_date::date::{Date, gregorian};
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::name::Name;
 use saga_model::nametype::NameType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
 use super::{non_empty, preferences_name_format, value_of};
@@ -111,7 +111,7 @@ impl BirthdayReport<'_> {
             .display_name(Some(&name))
             .map_err(report_error)?;
         Ok(if self.inc_gid {
-            format!("{display} ({})", person.gramps_id.as_deref().unwrap_or(""))
+            format!("{display} ({})", person.saga_id.as_deref().unwrap_or(""))
         } else {
             display
         })
@@ -521,7 +521,7 @@ pub fn write_report(
         };
         stdoptions::run_name_format_option(&mut base, menu);
         let center_person = db
-            .get_person_from_gramps_id(&pid)
+            .get_person_from_saga_id(&pid)
             .map_err(report_error)?
             .ok_or_else(|| {
                 ReportError::new(
@@ -590,7 +590,7 @@ impl BirthdayOptions {
         });
         let pid = person
             .as_ref()
-            .map(|p| p.gramps_id.clone().unwrap_or_default());
+            .map(|p| p.saga_id.clone().unwrap_or_default());
         let filter_list = get_person_filters(name.as_deref().zip(pid.as_deref()), false);
         menu.set_filters("filter", filter_list);
     }
@@ -712,7 +712,7 @@ impl OptionsClass for BirthdayOptions {
         alive.set_help(&tr("Include only living people in the report"));
         menu.add_option(&category_name, "alive", alive);
 
-        stdoptions::add_gramps_id_option(menu, &category_name, false);
+        stdoptions::add_saga_id_option(menu, &category_name, false);
 
         let mut deadtxt = MenuOption::string(&tr("Dead Symbol"), &tr(DEADTXT));
         deadtxt.set_help(&tr(

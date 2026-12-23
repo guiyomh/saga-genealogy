@@ -14,7 +14,7 @@ use saga_model::privacybase::PrivacyBase;
 use saga_model::refbase::RefBase;
 use saga_model::repo::Repository;
 use saga_model::urlbase::UrlBase;
-use saga_model::{BaseObject, GrampsType, LocationBase, PlaceName, PlaceType, RepositoryType, Url};
+use saga_model::{BaseObject, LocationBase, PlaceName, PlaceType, RepositoryType, SagaType, Url};
 
 /// `Citation()` with a reference and a page, as the Gramps tests build it; its handle is `None` in Gramps, the empty handle here (handle lists hold strings), as in `sources_merge_test.rs`.
 fn citation_handle(source: &str, page: &str) -> String {

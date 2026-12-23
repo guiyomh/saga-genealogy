@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use saga_calc::grampslocale::gramps_locale;
+use saga_calc::sagalocale::saga_locale;
 use saga_db::DbGeneric;
 use saga_db::recentfiles::{RecentFiles, RecentItem};
 use saga_db::storage::PersonListRow;
@@ -60,7 +60,7 @@ impl Tree {
 /// The person list of `db`, sorted.
 pub fn person_list(db: &DbGeneric) -> Vec<ListRow> {
     let started = std::time::Instant::now();
-    let locale = gramps_locale();
+    let locale = saga_locale();
     let read = db.get_person_list_rows();
     log::debug!(
         "person list: {} rows read in {} ms",
@@ -81,13 +81,13 @@ pub fn person_list(db: &DbGeneric) -> Vec<ListRow> {
                 locale.sort_key(&row.surname),
                 locale.sort_key(&row.given_name)
             );
-            let search = format!("{} {}", label, row.gramps_id).to_lowercase();
+            let search = format!("{} {}", label, row.saga_id).to_lowercase();
             (key, ListRow { row, label, search })
         })
         .collect();
     rows.sort_by(|a, b| {
         a.0.cmp(&b.0)
-            .then_with(|| a.1.row.gramps_id.cmp(&b.1.row.gramps_id))
+            .then_with(|| a.1.row.saga_id.cmp(&b.1.row.saga_id))
     });
     log::debug!(
         "person list: keyed and sorted at {} ms",
@@ -154,13 +154,13 @@ pub fn create_tree(path: &Path) -> Result<Tree, OpenError> {
 
 /// The recent trees that still exist, most recent first.
 pub fn recent_trees() -> Vec<RecentItem> {
-    RecentFiles::new().gramps_recent_files
+    RecentFiles::new().recent_files
 }
 
 /// Forget the recent trees (File > Open Recent > Clear Menu).
 pub fn clear_recent_trees() {
     let mut recent = RecentFiles::new();
-    recent.gramps_recent_files.clear();
+    recent.recent_files.clear();
     recent.save();
 }
 

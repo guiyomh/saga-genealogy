@@ -8,7 +8,7 @@ use crate::dbread::ReadDb;
 use crate::filters::Error;
 use crate::filters::rules::person::make_person_rule;
 use crate::filters::rules::{Msg, Rule, RuleBase, RuleClass};
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 
 /// `rules.person.HasFamilyAttribute`.
 pub static CLASS: RuleClass = RuleClass {

@@ -79,7 +79,7 @@ impl Rule for WithinArea {
     }
 
     fn prepare(&self, db: &dyn ReadDb) -> Result<(), Error> {
-        let ref_place = db.get_place_from_gramps_id(&self.base.arg(0)?)?;
+        let ref_place = db.get_place_from_saga_id(&self.base.arg(0)?)?;
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         state.handle = None;
         state.latitude = None;

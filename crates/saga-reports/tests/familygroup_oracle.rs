@@ -16,7 +16,7 @@ use serde_json::Value;
 fn options_class() -> FamilyGroupOptions {
     let db = example_db();
     FamilyGroupOptions::new(Rc::new(move |gid: &str| {
-        let family = db.get_family_from_gramps_id(gid).ok().flatten()?;
+        let family = db.get_family_from_saga_id(gid).ok().flatten()?;
         let person = |handle: Option<&String>| {
             handle
                 .filter(|h| !h.is_empty())
@@ -25,7 +25,7 @@ fn options_class() -> FamilyGroupOptions {
         Some(FamilyParents {
             father: person(family.get_father_handle()),
             mother: person(family.get_mother_handle()),
-            gramps_id: family.gramps_id.clone().unwrap_or_default(),
+            saga_id: family.saga_id.clone().unwrap_or_default(),
         })
     }))
 }

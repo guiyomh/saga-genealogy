@@ -22,7 +22,7 @@ fn some(text: &str) -> Option<String> {
 fn person(handle: &str, families: &[&str]) -> Person {
     Person {
         handle: some(handle),
-        gramps_id: some(handle),
+        saga_id: some(handle),
         family_list: families.iter().map(|&f| f.to_owned()).collect(),
         ..Person::new()
     }
@@ -41,7 +41,7 @@ fn tree(mut db: DbGeneric) -> DbGeneric {
     db.commit(
         &mut Family {
             handle: some("family"),
-            gramps_id: some("family"),
+            saga_id: some("family"),
             father_handle: some("father"),
             mother_handle: some("mother"),
             ..Family::new()

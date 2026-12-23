@@ -1,9 +1,9 @@
 //! Port of gramps/gen/lib/attrtype.py
 
-use crate::gramps_type;
-use crate::grampstype::GrampsType;
+use crate::saga_type;
+use crate::sagatype::SagaType;
 
-gramps_type! {
+saga_type! {
     /// Gramps `AttributeType`: class describing the type of an attribute.
     pub enum AttributeType: "AttributeType" {
         Unknown = UNKNOWN = -1,

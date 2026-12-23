@@ -19,9 +19,9 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::mediaref::Rect;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 use crate::docgen::graphdoc::GVDoc;
 use crate::menu::{Menu, MenuOption, Signal};
@@ -70,7 +70,7 @@ fn report_error(err: impl std::fmt::Display) -> ReportError {
     ReportError::new(&err.to_string(), "")
 }
 
-fn gramps_id(id: Option<&String>) -> String {
+fn saga_id(id: Option<&String>) -> String {
     id.cloned().unwrap_or_default()
 }
 
@@ -106,7 +106,7 @@ impl RelGraphOptions {
             displayer.set_default_format(real_format);
             name
         });
-        let pid = person.as_ref().map(|p| gramps_id(p.gramps_id.as_ref()));
+        let pid = person.as_ref().map(|p| saga_id(p.saga_id.as_ref()));
         let filter_list = get_person_filters(name.as_deref().zip(pid.as_deref()), false);
         menu.set_filters("filter", filter_list);
     }
@@ -198,7 +198,7 @@ impl OptionsClass for RelGraphOptions {
         ));
         menu.add_option(&category_name, "usehexagons", hexagons);
 
-        stdoptions::add_gramps_id_option(menu, &category_name, true);
+        stdoptions::add_saga_id_option(menu, &category_name, true);
 
         let category_name = tr("Report Options (2)");
 
@@ -566,7 +566,7 @@ impl RelGraphReport<'_> {
                 .db
                 .get_person_from_handle(person_handle)
                 .map_err(report_error)?;
-            let p_id = gramps_id(person.gramps_id.as_ref());
+            let p_id = saga_id(person.saga_id.as_ref());
             for fam_handle in person.get_parent_family_handle_list() {
                 let family = self
                     .db
@@ -640,7 +640,7 @@ impl RelGraphReport<'_> {
             style = "dotted";
         }
         self.doc.add_link(
-            &gramps_id(family.gramps_id.as_ref()),
+            &saga_id(family.saga_id.as_ref()),
             p_id,
             style,
             self.arrowheadstyle,
@@ -665,7 +665,7 @@ impl RelGraphReport<'_> {
             .get_person_from_handle(parent_handle)
             .map_err(report_error)?;
         self.doc.add_link(
-            &gramps_id(parent.gramps_id.as_ref()),
+            &saga_id(parent.saga_id.as_ref()),
             p_id,
             style,
             self.arrowheadstyle,
@@ -691,7 +691,7 @@ impl RelGraphReport<'_> {
                 .db
                 .get_person_from_handle(person_handle)
                 .map_err(report_error)?;
-            let p_id = gramps_id(person.gramps_id.as_ref());
+            let p_id = saga_id(person.saga_id.as_ref());
             // The person's node.
             let label = self.get_person_label(&person)?;
             let (shape, style, color, fill) = self.get_gender_style(&person);
@@ -742,7 +742,7 @@ impl RelGraphReport<'_> {
                     if self.use_subgraphs == 0 && families_done.contains(fam_handle) {
                         self.doc.add_link(
                             &p_id,
-                            &gramps_id(family.gramps_id.as_ref()),
+                            &saga_id(family.saga_id.as_ref()),
                             "",
                             self.arrowheadstyle,
                             self.arrowtailstyle,
@@ -778,7 +778,7 @@ impl RelGraphReport<'_> {
         let Ok(fam) = self.db.get_family_from_handle(fam_handle) else {
             return Ok(());
         };
-        let fam_id = gramps_id(fam.gramps_id.as_ref());
+        let fam_id = saga_id(fam.saga_id.as_ref());
 
         let (mut m_type, mut m_date, mut m_place) =
             (None::<EventType>, String::new(), String::new());
@@ -896,8 +896,8 @@ impl RelGraphReport<'_> {
                     (&father, &mother)
                 };
                 self.doc.add_link(
-                    &gramps_id(first.gramps_id.as_ref()),
-                    &gramps_id(second.gramps_id.as_ref()),
+                    &saga_id(first.saga_id.as_ref()),
+                    &saga_id(second.saga_id.as_ref()),
                     "invis",
                     "none",
                     "none",
@@ -910,7 +910,7 @@ impl RelGraphReport<'_> {
                     .get_person_from_handle(&f_handle)
                     .map_err(report_error)?;
                 self.doc.add_link(
-                    &gramps_id(father.gramps_id.as_ref()),
+                    &saga_id(father.saga_id.as_ref()),
                     &fam_id,
                     "",
                     head,
@@ -924,7 +924,7 @@ impl RelGraphReport<'_> {
                     .get_person_from_handle(&m_handle)
                     .map_err(report_error)?;
                 self.doc.add_link(
-                    &gramps_id(mother.gramps_id.as_ref()),
+                    &saga_id(mother.saga_id.as_ref()),
                     &fam_id,
                     "",
                     head,
@@ -1014,7 +1014,7 @@ impl RelGraphReport<'_> {
             .display(person)
             .map_err(report_error)?;
         label += &html_escape(&p_name);
-        let p_id = gramps_id(person.gramps_id.as_ref());
+        let p_id = saga_id(person.saga_id.as_ref());
         if self.includeid == 1 {
             // On the same line.
             label += &format!(" ({p_id})");
@@ -1211,7 +1211,7 @@ pub fn write_report(
 
     let pid = get_str("pid");
     let center_person = database
-        .get_person_from_gramps_id(&pid)
+        .get_person_from_saga_id(&pid)
         .map_err(report_error)?
         .ok_or_else(|| {
             ReportError::new(

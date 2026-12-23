@@ -1,6 +1,6 @@
 //! Port of gramps/gen/sort.py
 //!
-//! The sort keys Gramps' lists and reports use: people by surname, by displayed name or by birth date; events by date, place, description, ID or type; places by displayed title; media by title. The string keys are the collation keys of the locale ([`GrampsLocale::sort_key`]), whose bytes differ from Gramps' (`port/notes.md`, M6): only the order they give is Gramps'.
+//! The sort keys Gramps' lists and reports use: people by surname, by displayed name or by birth date; events by date, place, description, ID or type; places by displayed title; media by title. The string keys are the collation keys of the locale ([`SagaLocale::sort_key`]), whose bytes differ from Gramps' (`port/notes.md`, M6): only the order they give is Gramps'.
 //!
 //! Where Gramps returns `0` (or `False`) for an empty handle, a key Python cannot compare with the strings of the other handles, Saga returns `None`. The commented-out `cmp` functions of Gramps are not ported.
 
@@ -12,24 +12,24 @@ use saga_model::surnamebase::SurnameBase;
 use crate::dbread::ReadDb;
 use crate::display_name::{self, NameDisplayError};
 use crate::display_place::{self, PlaceDisplayError};
-use crate::grampslocale::{GrampsLocale, gramps_locale};
+use crate::sagalocale::{SagaLocale, saga_locale};
 use crate::utils_db::{DisplayError, get_birth_or_fallback};
 
 /// `Sort`.
 pub struct Sort<'a> {
     pub database: &'a dyn ReadDb,
     /// `glocale`, the locale whose collation the keys follow.
-    locale: &'a GrampsLocale,
+    locale: &'a SagaLocale,
 }
 
 impl<'a> Sort<'a> {
     /// `Sort(database)`, with the locale of the process.
     pub fn new(database: &'a dyn ReadDb) -> Self {
-        Self::with_locale(database, gramps_locale())
+        Self::with_locale(database, saga_locale())
     }
 
     /// `Sort(database)` with another locale than the process one.
-    pub fn with_locale(database: &'a dyn ReadDb, locale: &'a GrampsLocale) -> Self {
+    pub fn with_locale(database: &'a dyn ReadDb, locale: &'a SagaLocale) -> Self {
         Sort { database, locale }
     }
 
@@ -113,7 +113,7 @@ impl<'a> Sort<'a> {
         let evt_a = self.database.get_event_from_handle(a_id)?;
         Ok(Some(
             self.locale
-                .sort_key(evt_a.gramps_id.as_deref().unwrap_or_default()),
+                .sort_key(evt_a.saga_id.as_deref().unwrap_or_default()),
         ))
     }
 

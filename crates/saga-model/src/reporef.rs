@@ -6,10 +6,10 @@ use saga_i18n::glocale;
 
 use crate::attribute::{handle_list_schema, type_from_state, type_from_tuple, type_to_tuple};
 use crate::baseobj::{BaseObject, Equivalence, FromState, Handle, HandleRef, StateError, read};
-use crate::grampstype::GrampsType;
 use crate::notebase::NoteBase;
 use crate::privacybase::PrivacyBase;
 use crate::refbase::RefBase;
+use crate::sagatype::SagaType;
 use crate::secondaryobj::SecondaryObject;
 use crate::srcmediatype::SourceMediaType;
 
@@ -40,7 +40,7 @@ impl RepoRef {
         &self.media_type
     }
 
-    /// `set_media_type`. Gramps `GrampsType.set` takes a code, a string, a pair or another type; build the type with the matching constructor.
+    /// `set_media_type`. Gramps `SagaType.set` takes a code, a string, a pair or another type; build the type with the matching constructor.
     pub fn set_media_type(&mut self, media_type: SourceMediaType) {
         self.media_type = media_type;
     }
@@ -94,7 +94,7 @@ impl BaseObject for RepoRef {
             "note_list": self.note_list,
             "ref": self.r#ref,
             "call_number": self.call_number,
-            "media_type": GrampsType::get_object_state(&self.media_type),
+            "media_type": SagaType::get_object_state(&self.media_type),
             "_class": Self::CLASS_NAME,
         })
     }
@@ -155,7 +155,7 @@ impl FromState for RepoRef {
                 "note_list": handle_list_schema("Notes", true),
                 "ref": {"type": "string", "title": tr.gettext("Handle", ""), "maxLength": 50},
                 "call_number": {"type": "string", "title": tr.gettext("Call Number", "")},
-                "media_type": <SourceMediaType as GrampsType>::get_schema(),
+                "media_type": <SourceMediaType as SagaType>::get_schema(),
                 "private": {"type": "boolean", "title": tr.gettext("Private", "")},
             },
         })

@@ -84,10 +84,10 @@ pub trait DbObject: TableObject + FromState + CommitExtras + Clone + 'static {
     const KEY: ObjKey;
 
     /// The Gramps ID; `None` for `Tag`, which has none.
-    fn db_gramps_id(&self) -> Option<&str>;
+    fn db_saga_id(&self) -> Option<&str>;
 
     /// Set the Gramps ID; ignored by `Tag`.
-    fn db_set_gramps_id(&mut self, gramps_id: String);
+    fn db_set_saga_id(&mut self, saga_id: String);
 }
 
 macro_rules! primary_db_object {
@@ -95,12 +95,12 @@ macro_rules! primary_db_object {
         impl DbObject for $ty {
             const KEY: ObjKey = ObjKey::$key;
 
-            fn db_gramps_id(&self) -> Option<&str> {
-                self.gramps_id().map(String::as_str)
+            fn db_saga_id(&self) -> Option<&str> {
+                self.saga_id().map(String::as_str)
             }
 
-            fn db_set_gramps_id(&mut self, gramps_id: String) {
-                self.set_gramps_id(Some(gramps_id));
+            fn db_set_saga_id(&mut self, saga_id: String) {
+                self.set_saga_id(Some(saga_id));
             }
         }
     )*};
@@ -121,11 +121,11 @@ primary_db_object!(
 impl DbObject for Tag {
     const KEY: ObjKey = ObjKey::Tag;
 
-    fn db_gramps_id(&self) -> Option<&str> {
+    fn db_saga_id(&self) -> Option<&str> {
         None
     }
 
-    fn db_set_gramps_id(&mut self, _gramps_id: String) {}
+    fn db_set_saga_id(&mut self, _saga_id: String) {}
 }
 
 /// An ID template and the method `__id2user_format` makes from it.
@@ -625,11 +625,11 @@ impl DbGeneric {
     }
 
     /// `id2user_format`, `fid2user_format`…: rewrite an ID that starts with the template's text and continues with digits in the template's format.
-    pub fn id2user_format(&self, key: ObjKey, gramps_id: &str) -> Result<String, DbError> {
+    pub fn id2user_format(&self, key: ObjKey, saga_id: &str) -> Result<String, DbError> {
         let template = &self.templates[key.index()];
         if let Some(prefix) = &template.user_format_prefix
-            && !gramps_id.is_empty()
-            && let Some(number) = gramps_id.strip_prefix(prefix.as_str())
+            && !saga_id.is_empty()
+            && let Some(number) = saga_id.strip_prefix(prefix.as_str())
             && isdigit(number)
         {
             let value = int_of_digits(number).ok_or_else(|| {
@@ -639,15 +639,15 @@ impl DbGeneric {
             })?;
             return percent_int(&template.prefix, value).map_err(DbError::Format);
         }
-        Ok(gramps_id.to_owned())
+        Ok(saga_id.to_owned())
     }
 
-    /// `_find_next_gramps_id` and `find_next_<class>_gramps_id`.
-    pub fn find_next_gramps_id(&mut self, key: ObjKey) -> Result<String, DbError> {
+    /// `_find_next_saga_id` and `find_next_<class>_saga_id`.
+    pub fn find_next_saga_id(&mut self, key: ObjKey) -> Result<String, DbError> {
         let prefix = self.templates[key.index()].prefix.clone();
         let mut map_index = self.templates[key.index()].map_index;
         let mut index = percent_int(&prefix, map_index).map_err(DbError::Format)?;
-        while self.has_gramps_id(key, &index) {
+        while self.has_saga_id(key, &index) {
             map_index += 1;
             index = percent_int(&prefix, map_index).map_err(DbError::Format)?;
         }
@@ -662,9 +662,9 @@ impl DbGeneric {
         self.storage.has_handle(key, handle)
     }
 
-    /// `_has_gramps_id`.
-    pub fn has_gramps_id(&self, key: ObjKey, gramps_id: &str) -> bool {
-        key != ObjKey::Tag && self.storage.has_secondary(key, gramps_id)
+    /// `_has_saga_id`.
+    pub fn has_saga_id(&self, key: ObjKey, saga_id: &str) -> bool {
+        key != ObjKey::Tag && self.storage.has_secondary(key, saga_id)
     }
 
     /// `_get_raw_data`: the stored state.
@@ -673,11 +673,11 @@ impl DbGeneric {
     }
 
     /// `_get_raw_from_id_data`.
-    pub fn get_raw_from_id_data(&self, key: ObjKey, gramps_id: &str) -> Option<Value> {
+    pub fn get_raw_from_id_data(&self, key: ObjKey, saga_id: &str) -> Option<Value> {
         if key == ObjKey::Tag {
             return None;
         }
-        self.storage.get_raw_from_secondary(key, gramps_id)
+        self.storage.get_raw_from_secondary(key, saga_id)
     }
 
     /// `_get_from_handle`: a `HandleError` for an empty or unknown handle.
@@ -691,9 +691,9 @@ impl DbGeneric {
         }
     }
 
-    /// `get_<class>_from_gramps_id`: `None` when no object has that ID.
-    pub fn get_from_gramps_id<T: DbObject>(&self, gramps_id: &str) -> Result<Option<T>, DbError> {
-        match self.get_raw_from_id_data(T::KEY, gramps_id) {
+    /// `get_<class>_from_saga_id`: `None` when no object has that ID.
+    pub fn get_from_saga_id<T: DbObject>(&self, saga_id: &str) -> Result<Option<T>, DbError> {
+        match self.get_raw_from_id_data(T::KEY, saga_id) {
             Some(data) => from_state(&data).map(Some),
             None => Ok(None),
         }
@@ -763,9 +763,9 @@ impl DbGeneric {
         rows.into_iter().map(|(_, handle)| handle).collect()
     }
 
-    /// `_get_gramps_ids`: in ID order, as SQLite reads the `gramps_id` index.
-    pub fn get_gramps_ids(&self, key: ObjKey) -> Vec<String> {
-        self.storage.get_gramps_ids(key)
+    /// `_get_saga_ids`: in ID order, as SQLite reads the `saga_id` index.
+    pub fn get_saga_ids(&self, key: ObjKey) -> Vec<String> {
+        self.storage.get_saga_ids(key)
     }
 
     /// `_get_number_of`.
@@ -1116,12 +1116,12 @@ impl DbGeneric {
             obj.set_handle(Some(create_id()));
         }
         if T::KEY != ObjKey::Tag {
-            if obj.db_gramps_id().is_none_or(str::is_empty) && set_gid {
-                let gid = self.find_next_gramps_id(T::KEY)?;
-                obj.db_set_gramps_id(gid);
+            if obj.db_saga_id().is_none_or(str::is_empty) && set_gid {
+                let gid = self.find_next_saga_id(T::KEY)?;
+                obj.db_set_saga_id(gid);
             }
-            if obj.db_gramps_id().is_none_or(str::is_empty) {
-                obj.db_set_gramps_id(random_float_string());
+            if obj.db_saga_id().is_none_or(str::is_empty) {
+                obj.db_set_saga_id(random_float_string());
             }
         }
         self.commit(obj, trans, None);
@@ -1583,8 +1583,8 @@ macro_rules! class_methods {
             }
 
             #[doc = concat!("`", stringify!($get_id), "`.")]
-            pub fn $get_id(&self, gramps_id: &str) -> Result<Option<$ty>, DbError> {
-                self.get_from_gramps_id(gramps_id)
+            pub fn $get_id(&self, saga_id: &str) -> Result<Option<$ty>, DbError> {
+                self.get_from_saga_id(saga_id)
             }
 
             #[doc = concat!("`", stringify!($has), "`.")]
@@ -1593,13 +1593,13 @@ macro_rules! class_methods {
             }
 
             #[doc = concat!("`", stringify!($has_id), "`.")]
-            pub fn $has_id(&self, gramps_id: &str) -> bool {
-                self.has_gramps_id(ObjKey::$key, gramps_id)
+            pub fn $has_id(&self, saga_id: &str) -> bool {
+                self.has_saga_id(ObjKey::$key, saga_id)
             }
 
             #[doc = concat!("`", stringify!($next), "`.")]
             pub fn $next(&mut self) -> Result<String, DbError> {
-                self.find_next_gramps_id(ObjKey::$key)
+                self.find_next_saga_id(ObjKey::$key)
             }
 
             #[doc = concat!("`", stringify!($handles), "`, in handle order.")]
@@ -1609,7 +1609,7 @@ macro_rules! class_methods {
 
             #[doc = concat!("`", stringify!($ids), "`.")]
             pub fn $ids(&self) -> Vec<String> {
-                self.get_gramps_ids(ObjKey::$key)
+                self.get_saga_ids(ObjKey::$key)
             }
 
             #[doc = concat!("`", stringify!($count), "`.")]
@@ -1641,12 +1641,12 @@ class_methods!(
     add_person,
     commit_person,
     get_person_from_handle,
-    get_person_from_gramps_id,
+    get_person_from_saga_id,
     has_person_handle,
-    has_person_gramps_id,
-    find_next_person_gramps_id,
+    has_person_saga_id,
+    find_next_person_saga_id,
     get_person_handles,
-    get_person_gramps_ids,
+    get_person_saga_ids,
     get_number_of_people,
     get_raw_person_data,
     remove_person,
@@ -1658,12 +1658,12 @@ class_methods!(
     add_family,
     commit_family,
     get_family_from_handle,
-    get_family_from_gramps_id,
+    get_family_from_saga_id,
     has_family_handle,
-    has_family_gramps_id,
-    find_next_family_gramps_id,
+    has_family_saga_id,
+    find_next_family_saga_id,
     get_family_handles,
-    get_family_gramps_ids,
+    get_family_saga_ids,
     get_number_of_families,
     get_raw_family_data,
     remove_family,
@@ -1675,12 +1675,12 @@ class_methods!(
     add_source,
     commit_source,
     get_source_from_handle,
-    get_source_from_gramps_id,
+    get_source_from_saga_id,
     has_source_handle,
-    has_source_gramps_id,
-    find_next_source_gramps_id,
+    has_source_saga_id,
+    find_next_source_saga_id,
     get_source_handles,
-    get_source_gramps_ids,
+    get_source_saga_ids,
     get_number_of_sources,
     get_raw_source_data,
     remove_source,
@@ -1692,12 +1692,12 @@ class_methods!(
     add_citation,
     commit_citation,
     get_citation_from_handle,
-    get_citation_from_gramps_id,
+    get_citation_from_saga_id,
     has_citation_handle,
-    has_citation_gramps_id,
-    find_next_citation_gramps_id,
+    has_citation_saga_id,
+    find_next_citation_saga_id,
     get_citation_handles,
-    get_citation_gramps_ids,
+    get_citation_saga_ids,
     get_number_of_citations,
     get_raw_citation_data,
     remove_citation,
@@ -1709,12 +1709,12 @@ class_methods!(
     add_event,
     commit_event,
     get_event_from_handle,
-    get_event_from_gramps_id,
+    get_event_from_saga_id,
     has_event_handle,
-    has_event_gramps_id,
-    find_next_event_gramps_id,
+    has_event_saga_id,
+    find_next_event_saga_id,
     get_event_handles,
-    get_event_gramps_ids,
+    get_event_saga_ids,
     get_number_of_events,
     get_raw_event_data,
     remove_event,
@@ -1726,12 +1726,12 @@ class_methods!(
     add_media,
     commit_media,
     get_media_from_handle,
-    get_media_from_gramps_id,
+    get_media_from_saga_id,
     has_media_handle,
-    has_media_gramps_id,
-    find_next_media_gramps_id,
+    has_media_saga_id,
+    find_next_media_saga_id,
     get_media_handles,
-    get_media_gramps_ids,
+    get_media_saga_ids,
     get_number_of_media,
     get_raw_media_data,
     remove_media,
@@ -1743,12 +1743,12 @@ class_methods!(
     add_place,
     commit_place,
     get_place_from_handle,
-    get_place_from_gramps_id,
+    get_place_from_saga_id,
     has_place_handle,
-    has_place_gramps_id,
-    find_next_place_gramps_id,
+    has_place_saga_id,
+    find_next_place_saga_id,
     get_place_handles,
-    get_place_gramps_ids,
+    get_place_saga_ids,
     get_number_of_places,
     get_raw_place_data,
     remove_place,
@@ -1760,12 +1760,12 @@ class_methods!(
     add_repository,
     commit_repository,
     get_repository_from_handle,
-    get_repository_from_gramps_id,
+    get_repository_from_saga_id,
     has_repository_handle,
-    has_repository_gramps_id,
-    find_next_repository_gramps_id,
+    has_repository_saga_id,
+    find_next_repository_saga_id,
     get_repository_handles,
-    get_repository_gramps_ids,
+    get_repository_saga_ids,
     get_number_of_repositories,
     get_raw_repository_data,
     remove_repository,
@@ -1777,12 +1777,12 @@ class_methods!(
     add_note,
     commit_note,
     get_note_from_handle,
-    get_note_from_gramps_id,
+    get_note_from_saga_id,
     has_note_handle,
-    has_note_gramps_id,
-    find_next_note_gramps_id,
+    has_note_saga_id,
+    find_next_note_saga_id,
     get_note_handles,
-    get_note_gramps_ids,
+    get_note_saga_ids,
     get_number_of_notes,
     get_raw_note_data,
     remove_note,

@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use saga_calc::grampslocale::{GrampsLocale, check_available_translations};
+use saga_calc::sagalocale::{SagaLocale, check_available_translations};
 use saga_i18n::Translation;
 
 pub use saga_usecases::i18n::{gramps, gramps_catalogue, tr};
@@ -14,7 +14,7 @@ pub fn init() {
     if cfg!(target_os = "macos") {
         mac_locale_vars(&mut vars, read_global_default);
     }
-    let locale = GrampsLocale::from_vars(&vars);
+    let locale = SagaLocale::from_vars(&vars);
     let code = locale.locale_code().to_owned();
     set_language(&code, &locale.numeric);
 }
@@ -31,7 +31,7 @@ fn read_global_default(key: &str) -> Option<String> {
     (!answer.trim().is_empty()).then_some(answer)
 }
 
-/// What `mac_setup_localization` (gramps/gen/utils/maclocale.py) takes from the macOS defaults, written into the environment variables `vars` that [`GrampsLocale::from_vars`] reads: the languages of `AppleLanguages` as `LANGUAGE` (`_mac_language_list`), when neither `LANGUAGE` nor the locale of `LC_ALL`, `LC_MESSAGES` or `LANG` names a translation, and the region of `AppleLocale` as `LANG` (`_mac_get_locale`), when `LC_ALL` and `LANG` are not set. `read` gives a global default by key. Saga has no defaults domain of its own: Gramps first reads `org.gramps-project.gramps`, then the global defaults; Saga reads the global ones. `AppleCollationOrder` is not read (see `port/notes.md`, M7).
+/// What `mac_setup_localization` (gramps/gen/utils/maclocale.py) takes from the macOS defaults, written into the environment variables `vars` that [`SagaLocale::from_vars`] reads: the languages of `AppleLanguages` as `LANGUAGE` (`_mac_language_list`), when neither `LANGUAGE` nor the locale of `LC_ALL`, `LC_MESSAGES` or `LANG` names a translation, and the region of `AppleLocale` as `LANG` (`_mac_get_locale`), when `LC_ALL` and `LANG` are not set. `read` gives a global default by key. Saga has no defaults domain of its own: Gramps first reads `org.gramps-project.gramps`, then the global defaults; Saga reads the global ones. `AppleCollationOrder` is not read (see `port/notes.md`, M7).
 pub fn mac_locale_vars(vars: &mut BTreeMap<String, String>, read: impl Fn(&str) -> Option<String>) {
     let set = |name: &str| {
         vars.get(name)
@@ -121,12 +121,9 @@ fn set_language(code: &str, numeric: &str) {
         ("LANGUAGE".to_owned(), code.to_owned()),
         ("LC_NUMERIC".to_owned(), numeric.to_owned()),
     ]);
-    saga_calc::relationship::get_relationship_calculator(
-        true,
-        Some(&GrampsLocale::from_vars(&vars)),
-    );
+    saga_calc::relationship::get_relationship_calculator(true, Some(&SagaLocale::from_vars(&vars)));
     // The reports' "Default" translation is the process locale (`GRAMPS_LOCALE`): the language Saga speaks too.
-    saga_calc::grampslocale::set_gramps_locale(GrampsLocale::from_vars(&vars));
+    saga_calc::sagalocale::set_saga_locale(SagaLocale::from_vars(&vars));
 }
 
 /// The process-wide Gramps translation.
@@ -159,7 +156,7 @@ mod tests {
         mac_locale_vars(&mut vars, defaults);
         assert_eq!(vars.get("LANGUAGE").map(String::as_str), Some("fr:en_GB"));
         assert_eq!(vars.get("LANG").map(String::as_str), Some("fr_FR.UTF-8"));
-        let locale = GrampsLocale::from_vars(&vars);
+        let locale = SagaLocale::from_vars(&vars);
         assert_eq!(locale.locale_code(), "fr_FR");
         assert_eq!(locale.get_language_list()[0], "fr");
         assert_eq!(locale.numeric, "fr_FR");

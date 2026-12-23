@@ -10,7 +10,6 @@ use saga_model::citation::Citation;
 use saga_model::event::Event;
 use saga_model::eventref::EventRef;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::MediaRef;
 use saga_model::name::Name;
@@ -19,6 +18,7 @@ use saga_model::notebase::NoteBase;
 use saga_model::notetype::NoteType;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::refbase::RefBase;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
@@ -137,7 +137,7 @@ impl GedcomParser {
             src = Source::new();
             src.set_handle(Some(handle.clone()));
             let sid = self.sid("")?;
-            src.set_gramps_id(Some(sid));
+            src.set_saga_id(Some(sid));
             self.inline_srcs.insert(title, handle);
         } else {
             let sid = self.sid(&data)?;
@@ -222,7 +222,7 @@ impl GedcomParser {
         if let Some(sub) = self.chk_subordinate(state.level + 1, state, TOKEN_TYPE)? {
             let mut new_note = Note::new(&sub.data.to_str());
             let nid = self.nid("")?;
-            new_note.set_gramps_id(Some(nid));
+            new_note.set_saga_id(Some(nid));
             new_note.set_handle(Some(saga_db::id::create_id()));
             new_note.set_type(NoteType::from_string("REFN-TYPE"));
             let change = new_note.change;
@@ -244,7 +244,7 @@ impl GedcomParser {
     ) -> PResult<EventRef> {
         let mut event = Event::new();
         let event_ref = shared(EventRef::new());
-        event.set_gramps_id(Some(self.emapper.find_next()?));
+        event.set_saga_id(Some(self.emapper.find_next()?));
         event.set_type(event_type);
         if !description.is_empty() && description != "Y" {
             event.set_description(description.to_owned());
@@ -286,7 +286,7 @@ impl GedcomParser {
     ) -> PResult<EventRef> {
         let mut event = Event::new();
         let event_ref = shared(EventRef::new());
-        event.set_gramps_id(Some(self.emapper.find_next()?));
+        event.set_saga_id(Some(self.emapper.find_next()?));
         event.set_type(event_type);
         if !description.is_empty() && description != "Y" {
             event.set_description(description.to_owned());
@@ -311,8 +311,8 @@ impl GedcomParser {
     /// `__do_photo`: move the primary photo first in the person's media.
     pub fn do_photo(&mut self, state: &CurrentState) -> PResult {
         let handle = if state.photo.starts_with('@') {
-            let gramps_id = self.oid(&state.photo.clone())?;
-            self.find_media_handle(&gramps_id)
+            let saga_id = self.oid(&state.photo.clone())?;
+            self.find_media_handle(&saga_id)
         } else if !state.photo.is_empty() {
             state.photo.clone()
         } else {
@@ -392,7 +392,7 @@ impl GedcomParser {
         } else {
             let mut new_note = Note::new(&line.data.to_str());
             let nid = self.nid("")?;
-            new_note.set_gramps_id(Some(nid));
+            new_note.set_saga_id(Some(nid));
             new_note.set_handle(Some(saga_db::id::create_id()));
             let new_note = shared(new_note);
             let mut sub_state = CurrentState::new(state.level + 1);
@@ -428,7 +428,7 @@ impl GedcomParser {
             let handle = self.find_note_handle(&gid);
             let mut new_note = Note::new(&data);
             new_note.set_handle(Some(handle.clone()));
-            new_note.set_gramps_id(Some(gid));
+            new_note.set_saga_id(Some(gid));
             if let Some(t) = self.note_type_map.get(&handle) {
                 new_note.set_type(NoteType::from_value(*t));
             }
@@ -443,7 +443,7 @@ impl GedcomParser {
                 .commit_note(&mut new_note, &mut self.trans, Some(change as f64));
             let record = tr("NOTE Gramps ID %s").replacen(
                 "%s",
-                new_note.gramps_id.as_deref().unwrap_or(""),
+                new_note.saga_id.as_deref().unwrap_or(""),
                 1,
             );
             self.check_msgs(&record, &state, None)?;

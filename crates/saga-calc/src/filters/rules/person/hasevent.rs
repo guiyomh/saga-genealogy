@@ -10,7 +10,7 @@ use crate::filters::genericfilter::Obj;
 use crate::filters::rules::person::person_of;
 use crate::filters::rules::{Msg, Rule, RuleBase, RuleClass};
 use saga_model::eventroletype::EventRoleType;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 
 use crate::filters::rules::{haseventbase, py_int};
 

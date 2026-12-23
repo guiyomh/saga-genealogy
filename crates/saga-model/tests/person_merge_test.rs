@@ -24,7 +24,7 @@ mod person_check {
     use saga_model::primaryobj::BasicPrimaryObject;
     use saga_model::privacybase::PrivacyBase;
     use saga_model::refbase::RefBase;
-    use saga_model::{AttributeType, GrampsType};
+    use saga_model::{AttributeType, SagaType};
 
     /// `Citation()` with a reference and a page, as the Gramps tests build it; its handle is `None` in Gramps, the empty handle here (handle lists hold strings), as in `sources_merge_test.rs`.
     fn citation_handle(source: &str, page: &str) -> String {

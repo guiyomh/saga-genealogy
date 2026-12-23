@@ -20,12 +20,12 @@ use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::MediaRef;
 use saga_model::notebase::NoteBase;
 use saga_model::notetype::NoteType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 use super::{preferences_name_format, value_of};
 use crate::docgen::paragraphstyle::ParaSet;
@@ -379,7 +379,7 @@ impl DetAncestorReport<'_> {
         doc.end_bold();
         if self.s.want_ids {
             doc.write_text(
-                &format!("({}) ", person.gramps_id.as_deref().unwrap_or("")),
+                &format!("({}) ", person.saga_id.as_deref().unwrap_or("")),
                 None,
                 false,
             );
@@ -722,7 +722,7 @@ impl DetAncestorReport<'_> {
                 doc.write_text_citation(&text, spouse_mark.as_ref(), false);
                 if self.s.want_ids {
                     doc.write_text(
-                        &format!(" ({})", family.gramps_id.as_deref().unwrap_or("")),
+                        &format!(" ({})", family.saga_id.as_deref().unwrap_or("")),
                         None,
                         false,
                     );
@@ -795,7 +795,7 @@ impl DetAncestorReport<'_> {
                 doc.write_text(&format!("{child_name}. "), child_mark.as_ref(), false);
                 if self.s.want_ids {
                     doc.write_text(
-                        &format!("({}) ", child.gramps_id.as_deref().unwrap_or("")),
+                        &format!("({}) ", child.saga_id.as_deref().unwrap_or("")),
                         None,
                         false,
                     );
@@ -965,7 +965,7 @@ impl DetAncestorReport<'_> {
                 }
                 if self.s.want_ids {
                     doc.write_text(
-                        &format!(" ({})", ind.gramps_id.as_deref().unwrap_or("")),
+                        &format!(" ({})", ind.saga_id.as_deref().unwrap_or("")),
                         None,
                         false,
                     );
@@ -1083,7 +1083,7 @@ pub fn write_report_with_media(
         let pid = value_of(menu, "pid").py_str();
 
         let center_person = db
-            .get_person_from_gramps_id(&pid)
+            .get_person_from_saga_id(&pid)
             .map_err(report_error)?
             .ok_or_else(|| {
                 ReportError::new(
@@ -1187,7 +1187,7 @@ impl OptionsClass for DetAncestorOptions {
         generations.set_help(&tr("The number of generations to include in the report"));
         menu.add_option(&category, "gen", generations);
 
-        stdoptions::add_gramps_id_option(menu, &category, false);
+        stdoptions::add_saga_id_option(menu, &category, false);
 
         add_bool(
             menu,

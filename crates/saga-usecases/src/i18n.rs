@@ -30,7 +30,7 @@ pub fn set_saga_catalogue(code: &str) -> Result<(), String> {
     result
 }
 
-/// The Gramps catalogue of a locale code: the one of the language and region (`pt_BR`), else of the language (`fr` for `fr_FR`), as `GrampsLocale.check_available_translations` (gramps/gen/utils/grampslocale.py) chooses it.
+/// The Gramps catalogue of a locale code: the one of the language and region (`pt_BR`), else of the language (`fr` for `fr_FR`), as `SagaLocale.check_available_translations` (gramps/gen/utils/grampslocale.py) chooses it.
 pub fn gramps_catalogue(code: &str) -> Option<Arc<Catalogue>> {
     let code = code.split(['.', '@']).next().unwrap_or_default();
     Catalogue::for_language(code).or_else(|| {
@@ -42,7 +42,7 @@ pub fn gramps_catalogue(code: &str) -> Option<Arc<Catalogue>> {
 /// Speak the language of the environment (`LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG`) from now on, for the commands Saga adds to the command line. The dates follow it, their parser being made with this catalogue at the first date read.
 pub fn init_from_environment() {
     let vars: BTreeMap<String, String> = std::env::vars().collect();
-    let locale = saga_calc::grampslocale::GrampsLocale::from_vars(&vars);
+    let locale = saga_calc::sagalocale::SagaLocale::from_vars(&vars);
     let code = locale.locale_code();
     if let Some(catalogue) = gramps_catalogue(code) {
         saga_i18n::set_glocale(catalogue);

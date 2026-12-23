@@ -8,7 +8,7 @@ pub mod hasattributebase;
 pub mod hascitationbase;
 pub mod haseventbase;
 pub mod hasgallerybase;
-pub mod hasgrampsid;
+pub mod hasid;
 pub mod hasldsbase;
 pub mod hasnotebase;
 pub mod hasnoteregexbase;
@@ -50,7 +50,7 @@ use crate::filters::Error;
 static BASE: &[&RuleClass] = &[
     &rule::RULE,
     &everything::CLASS,
-    &hasgrampsid::CLASS,
+    &hasid::CLASS,
     &regexpidbase::CLASS,
     &isprivate::CLASS,
     &ispublic::CLASS,

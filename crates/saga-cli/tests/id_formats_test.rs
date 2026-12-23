@@ -75,6 +75,6 @@ fn every_tree_takes_the_id_formats_of_the_preferences() {
 
     // The imported event has an ID in the format of the preferences.
     let db = DbGeneric::load(&dir.join("tree.saga"), true).unwrap();
-    assert!(db.has_gramps_id(ObjKey::Event, "Ev000"));
+    assert!(db.has_saga_id(ObjKey::Event, "Ev000"));
     let _ = std::fs::remove_dir_all(&dir);
 }

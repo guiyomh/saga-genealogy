@@ -1,8 +1,8 @@
 //! Port of gramps/gen/lib/markertype.py
 
-use crate::gramps_type;
+use crate::saga_type;
 
-gramps_type! {
+saga_type! {
     /// Gramps `MarkerType`: class for handling data markers.
     pub enum MarkerType: "MarkerType" {
         None = NONE = -1,

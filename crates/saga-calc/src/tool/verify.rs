@@ -13,9 +13,9 @@ use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::nametype::NameType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
 use super::{ToolError, tr};
@@ -255,7 +255,7 @@ impl VerifyOptions {
 #[derive(Debug, Clone, PartialEq)]
 pub struct VerifyResult {
     pub msg: String,
-    pub gramps_id: String,
+    pub saga_id: String,
     pub name: String,
     pub the_type: &'static str,
     pub rule_id: (i64, Vec<i64>),
@@ -275,7 +275,7 @@ impl VerifyResult {
             .replace("%(severity)s", severity)
             .replace("%(msg)s", &self.msg)
             .replace("%(type)s", self.the_type)
-            .replace("%(gid)s", &self.gramps_id)
+            .replace("%(gid)s", &self.saga_id)
             .replace("%(name)s", &self.name)
     }
 }
@@ -296,7 +296,7 @@ pub struct VerifyPerson {
     name: String,
     surname: String,
     name_type: i32,
-    gramps_id: String,
+    saga_id: String,
     gender: i64,
     family_handle_list: Vec<Handle>,
     parent_family_handle_list: Vec<Handle>,
@@ -318,7 +318,7 @@ impl Default for VerifyPerson {
             name: String::new(),
             surname: String::new(),
             name_type: NameType::UNKNOWN,
-            gramps_id: String::new(),
+            saga_id: String::new(),
             gender: Person::UNKNOWN,
             family_handle_list: Vec::new(),
             parent_family_handle_list: Vec::new(),
@@ -352,7 +352,7 @@ impl VerifyPerson {
             handle: person.handle.clone().unwrap_or_default(),
             name: primary_name.get_name(),
             surname: primary_name.get_surname(),
-            gramps_id: person.gramps_id.clone().unwrap_or_default(),
+            saga_id: person.saga_id.clone().unwrap_or_default(),
             gender: person.gender,
             family_handle_list: person.family_list.clone(),
             parent_family_handle_list: person.parent_family_list.clone(),
@@ -430,7 +430,7 @@ pub struct VerifyFamily {
     name: String,
     mother_handle: Option<Handle>,
     father_handle: Option<Handle>,
-    gramps_id: String,
+    saga_id: String,
     child_ref_list: Vec<saga_model::childref::ChildRef>,
     relationship: i32,
 }
@@ -443,7 +443,7 @@ impl VerifyFamily {
             name: family_name(family, db, None)?,
             mother_handle: family.mother_handle.clone(),
             father_handle: family.father_handle.clone(),
-            gramps_id: family.gramps_id.clone().unwrap_or_default(),
+            saga_id: family.saga_id.clone().unwrap_or_default(),
             child_ref_list: family.child_ref_list.clone(),
             relationship: family.get_relationship().value(),
             ..VerifyFamily::default()
@@ -605,11 +605,11 @@ impl Verify {
         the_type: &'static str,
         object: (&str, &str, &str),
     ) {
-        let (handle, gramps_id, name) = object;
+        let (handle, saga_id, name) = object;
         for (msg, id, params, severity) in broken {
             self.results.push(VerifyResult {
                 msg: tr(msg),
-                gramps_id: gramps_id.to_owned(),
+                saga_id: saga_id.to_owned(),
                 name: name.to_owned(),
                 the_type,
                 rule_id: (id, params),
@@ -833,7 +833,7 @@ impl Verify {
                 ERROR,
             ));
         }
-        self.report(broken, "Family", (&f.handle, &f.gramps_id, &f.name));
+        self.report(broken, "Family", (&f.handle, &f.saga_id, &f.name));
         Ok(())
     }
 
@@ -958,7 +958,7 @@ impl Verify {
                 ERROR,
             ));
         }
-        self.report(broken, "Person", (&p.handle, &p.gramps_id, &p.name));
+        self.report(broken, "Person", (&p.handle, &p.saga_id, &p.name));
         Ok(())
     }
 
@@ -980,7 +980,7 @@ impl Verify {
         for child_ref in &family.child_ref_list {
             if child_ref.mrel.value() == ChildRefType::BIRTH {
                 let child = self.child(child_ref)?;
-                if p.gramps_id == child.gramps_id {
+                if p.saga_id == child.saga_id {
                     continue;
                 }
                 let (birth, bapt) = (child.get_birth_date(false), child.get_bapt_date(false));

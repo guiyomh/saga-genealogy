@@ -17,9 +17,9 @@ use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
 use saga_model::eventbase::EventBase;
 use saga_model::eventroletype::EventRoleType;
-use saga_model::grampstype::GrampsType;
 use saga_model::placebase::PlaceBase;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::sagatype::SagaType;
 
 use crate::i18n::{gramps, tr};
 
@@ -62,7 +62,7 @@ impl Kind {
 pub struct Entry {
     pub kind: Kind,
     pub handle: Handle,
-    pub gramps_id: String,
+    pub saga_id: String,
     /// What the result shows first: a name, an event type, a title.
     pub label: String,
     /// The second line: years, date, who, place.
@@ -160,14 +160,14 @@ impl SearchIndex {
                 .display(db, Some(&place), None, 0)
                 .unwrap_or_default();
             places.insert(handle.clone(), title.clone());
-            let id = place.get_gramps_id().cloned().unwrap_or_default();
+            let id = place.get_saga_id().cloned().unwrap_or_default();
             entries.push(Entry {
                 kind: Kind::Place,
                 handle,
                 text: fold(&format!("{title} {id} {}", place.get_type())),
                 detail: place.get_type().to_string(),
                 label: title,
-                gramps_id: id,
+                saga_id: id,
                 events: Vec::new(),
                 soundex: Vec::new(),
             });
@@ -208,7 +208,7 @@ impl SearchIndex {
                     line.push_str(part);
                 }
             }
-            let id = event.get_gramps_id().cloned().unwrap_or_default();
+            let id = event.get_saga_id().cloned().unwrap_or_default();
             let text = fold(&format!(
                 "{kind} {year} {place} {}",
                 event.get_description()
@@ -259,7 +259,7 @@ impl SearchIndex {
                 }
                 own.push((info.line.clone(), info.text.clone()));
             }
-            let id = person.get_gramps_id().cloned().unwrap_or_default();
+            let id = person.get_saga_id().cloned().unwrap_or_default();
             let words = names_of(&person);
             let mut text = fold(&format!("{name} {} {id}", words.join(" ")));
             for (_, t) in &own {
@@ -269,7 +269,7 @@ impl SearchIndex {
             entries.push(Entry {
                 kind: Kind::Person,
                 handle,
-                gramps_id: id,
+                saga_id: id,
                 label: name,
                 detail,
                 text,
@@ -302,13 +302,13 @@ impl SearchIndex {
                 text.push(' ');
                 text.push_str(&info.text);
             }
-            let id = family.get_gramps_id().cloned().unwrap_or_default();
+            let id = family.get_saga_id().cloned().unwrap_or_default();
             text.push(' ');
             text.push_str(&fold(&id));
             entries.push(Entry {
                 kind: Kind::Family,
                 handle,
-                gramps_id: id,
+                saga_id: id,
                 label,
                 detail: family.get_relationship().to_string(),
                 text,
@@ -334,7 +334,7 @@ impl SearchIndex {
                 handle,
                 text: format!("{} {} {}", info.text, fold(&who), fold(&info.id)),
                 label: info.line.split(',').next().unwrap_or_default().to_owned(),
-                gramps_id: info.id,
+                saga_id: info.id,
                 detail,
                 events: Vec::new(),
                 soundex: Vec::new(),
@@ -345,7 +345,7 @@ impl SearchIndex {
             let Some(handle) = source.handle.clone() else {
                 continue;
             };
-            let id = source.get_gramps_id().cloned().unwrap_or_default();
+            let id = source.get_saga_id().cloned().unwrap_or_default();
             entries.push(Entry {
                 kind: Kind::Source,
                 handle,
@@ -358,7 +358,7 @@ impl SearchIndex {
                 )),
                 label: source.get_title().clone(),
                 detail: source.get_author().clone(),
-                gramps_id: id,
+                saga_id: id,
                 events: Vec::new(),
                 soundex: Vec::new(),
             });
@@ -368,7 +368,7 @@ impl SearchIndex {
             let Some(handle) = note.handle.clone() else {
                 continue;
             };
-            let id = note.get_gramps_id().cloned().unwrap_or_default();
+            let id = note.get_saga_id().cloned().unwrap_or_default();
             let body = note.get();
             let first: String = body
                 .lines()
@@ -383,7 +383,7 @@ impl SearchIndex {
                 text: fold(&format!("{body} {id}")),
                 label: first,
                 detail: note.get_type().to_string(),
-                gramps_id: id,
+                saga_id: id,
                 events: Vec::new(),
                 soundex: Vec::new(),
             });
@@ -393,8 +393,8 @@ impl SearchIndex {
         let by_id = entries
             .iter()
             .enumerate()
-            .filter(|(_, e)| !e.gramps_id.is_empty())
-            .map(|(i, e)| (e.gramps_id.to_uppercase(), i))
+            .filter(|(_, e)| !e.saga_id.is_empty())
+            .map(|(i, e)| (e.saga_id.to_uppercase(), i))
             .collect();
         SearchIndex {
             entries,
@@ -404,7 +404,7 @@ impl SearchIndex {
     }
 
     /// The entry of a Gramps ID, any case.
-    pub fn by_gramps_id(&self, id: &str) -> Option<&Entry> {
+    pub fn by_saga_id(&self, id: &str) -> Option<&Entry> {
         self.by_id
             .get(&id.trim().to_uppercase())
             .map(|&i| &self.entries[i])
@@ -500,7 +500,7 @@ fn why(entry: &Entry, words: &[String]) -> String {
     if entry.kind != Kind::Person {
         return String::new();
     }
-    let name = fold(&format!("{} {}", entry.label, entry.gramps_id));
+    let name = fold(&format!("{} {}", entry.label, entry.saga_id));
     let others: Vec<&String> = words.iter().filter(|w| !matches_word(&name, w)).collect();
     if others.is_empty() {
         return String::new();

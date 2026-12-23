@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 fn class() -> CalendarOptions {
     let db = example_db();
     CalendarOptions::new(Rc::new(move |gid: &str| {
-        db.get_person_from_gramps_id(gid).ok().flatten()
+        db.get_person_from_saga_id(gid).ok().flatten()
     }))
 }
 

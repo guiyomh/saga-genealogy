@@ -19,7 +19,7 @@ fn home_person_family() {
         .unwrap();
     let handle = family_of(&home).unwrap();
     let family = FamilySheet::build(&db, &handle).unwrap();
-    assert_eq!(family.gramps_id, "F0017");
+    assert_eq!(family.saga_id, "F0017");
     let father = family.father.as_ref().unwrap();
     assert_eq!(father.card.name, "Garner von Zieliński, Lewis Anderson Sr");
     assert_eq!(father.father.as_ref().unwrap().name, "Garner, Robert W.");
@@ -83,7 +83,7 @@ fn other_unions_and_family_of() {
         }
     }
     assert!(found);
-    let child = db.get_person_from_gramps_id("I0147").unwrap().unwrap();
+    let child = db.get_person_from_saga_id("I0147").unwrap().unwrap();
     assert_eq!(
         family_of(&child),
         child.get_family_handle_list().first().cloned()

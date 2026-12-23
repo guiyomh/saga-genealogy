@@ -8,7 +8,7 @@ use saga_calc::filters::{Error, GenericFilter, Namespace};
 use saga_db::DbError;
 use serde_json::json;
 
-/// `gramps_cli.FIXED_TIME`: 2026-04-09, Gramps' `Today()` in the oracle.
+/// `saga_cli.FIXED_TIME`: 2026-04-09, Gramps' `Today()` in the oracle.
 const FIXED_TIME: f64 = 1775692800.0;
 
 /// The Python name of the exception of an error.

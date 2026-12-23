@@ -107,7 +107,7 @@ impl MergeView {
                 let field = match line {
                     0 => PersonField::Name,
                     1 => PersonField::Gender,
-                    _ => PersonField::GrampsId,
+                    _ => PersonField::SagaId,
                 };
                 m.choose(field, side);
             }
@@ -116,7 +116,7 @@ impl MergeView {
                     0 => FamilyField::Father,
                     1 => FamilyField::Mother,
                     2 => FamilyField::Relationship,
-                    _ => FamilyField::GrampsId,
+                    _ => FamilyField::SagaId,
                 };
                 m.choose(field, side);
             }
@@ -179,7 +179,7 @@ impl MergeView {
                         saga_calc::display_name::displayer()
                             .display(&p)
                             .unwrap_or_default(),
-                        p.gramps_id.clone().unwrap_or_default()
+                        p.saga_id.clone().unwrap_or_default()
                     ),
                     count(p.event_ref_list.len(), "1 event", "{n} events"),
                     count(p.citation_list.len(), "1 source", "{n} sources"),
@@ -204,7 +204,7 @@ impl MergeView {
                             .next()
                             .unwrap_or_default()
                             .to_owned(),
-                        f.gramps_id.clone().unwrap_or_default()
+                        f.saga_id.clone().unwrap_or_default()
                     ),
                     f.r#type.to_string(),
                     count(f.event_ref_list.len(), "1 event", "{n} events"),

@@ -2,7 +2,7 @@
 //!
 //! What `DBAPI` adds to `DbGeneric` (`gramps/gen/db/generic.py`): rows of JSON states, the secondary columns and indexes that give them their orders, the `reference`, `name_group`, `metadata` and `gender_stats` tables, and transactions. [`Storage`] is that interface; [`MemoryStorage`] keeps it in memory, emulating the orders SQLite gives for Gramps' queries, and `crate::sqlite::SqliteStorage` keeps it in a `.saga` file.
 //!
-//! The orders every backend gives, and the oracle checks: handle lists sorted (the primary key index), Gramps ID lists sorted with equal IDs in insertion order (the `gramps_id` index), iterations in insertion order (table scan, rowid order, which an update keeps), the first row by insertion for an ID or a tag name several rows share, backlinks in insertion order of the reference rows.
+//! The orders every backend gives, and the oracle checks: handle lists sorted (the primary key index), Gramps ID lists sorted with equal IDs in insertion order (the `saga_id` index), iterations in insertion order (table scan, rowid order, which an update keeps), the first row by insertion for an ID or a tag name several rows share, backlinks in insertion order of the reference rows.
 //!
 //! Errors: Gramps raises at the failing call. A backend here records its first error and reads return nothing meanwhile; [`Storage::take_error`] returns it, and `DbGeneric::transaction_commit` and `DbGeneric::close` report it, rolling a transaction back (`port/notes.md`, M5).
 
@@ -23,7 +23,7 @@ pub type ReferenceRow = (Handle, String, Handle, String);
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PersonListRow {
     pub handle: Handle,
-    pub gramps_id: String,
+    pub saga_id: String,
     /// The first surname of the primary name, as the `surname` column.
     pub surname: String,
     /// The given name of the primary name, as the `given_name` column.
@@ -38,7 +38,7 @@ impl PersonListRow {
         let (given_name, surname) = person_names(data);
         PersonListRow {
             handle: handle.to_owned(),
-            gramps_id: data["gramps_id"].as_str().unwrap_or("").to_owned(),
+            saga_id: data["saga_id"].as_str().unwrap_or("").to_owned(),
             surname,
             given_name,
             gender: data["gender"].as_i64().unwrap_or(2),
@@ -53,20 +53,20 @@ pub trait Storage: fmt::Debug {
     /// `_get_raw_data`: the stored state.
     fn get_raw_data(&self, key: ObjKey, handle: &str) -> Option<Value>;
 
-    /// `_get_raw_from_id_data`, and `get_tag_from_name` for the `tag` table: the first row, by insertion, whose `gramps_id` (for `tag`, `name`) is `value`.
+    /// `_get_raw_from_id_data`, and `get_tag_from_name` for the `tag` table: the first row, by insertion, whose `saga_id` (for `tag`, `name`) is `value`.
     fn get_raw_from_secondary(&self, key: ObjKey, value: &str) -> Option<Value>;
 
     /// `_has_handle`.
     fn has_handle(&self, key: ObjKey, handle: &str) -> bool;
 
-    /// `_has_gramps_id` (for `tag`, a row with that name).
+    /// `_has_saga_id` (for `tag`, a row with that name).
     fn has_secondary(&self, key: ObjKey, value: &str) -> bool;
 
     /// `SELECT handle FROM <table>`: sorted.
     fn get_handles(&self, key: ObjKey) -> Vec<Handle>;
 
-    /// `_get_gramps_ids`: sorted, equal IDs in insertion order. Empty for `tag`, which has no Gramps ID.
-    fn get_gramps_ids(&self, key: ObjKey) -> Vec<String>;
+    /// `_get_saga_ids`: sorted, equal IDs in insertion order. Empty for `tag`, which has no Gramps ID.
+    fn get_saga_ids(&self, key: ObjKey) -> Vec<String>;
 
     /// `_get_number_of`.
     fn get_number_of(&self, key: ObjKey) -> usize;
@@ -171,12 +171,12 @@ pub fn person_names(data: &Value) -> (String, String) {
     (given, surname)
 }
 
-/// The secondary column of a table that `get_raw_from_secondary` searches: `name` for `tag`, else `gramps_id`.
+/// The secondary column of a table that `get_raw_from_secondary` searches: `name` for `tag`, else `saga_id`.
 pub fn secondary_column(key: ObjKey) -> &'static str {
     if key == ObjKey::Tag {
         "name"
     } else {
-        "gramps_id"
+        "saga_id"
     }
 }
 
@@ -458,7 +458,7 @@ impl Storage for MemoryStorage {
         handles
     }
 
-    fn get_gramps_ids(&self, key: ObjKey) -> Vec<String> {
+    fn get_saga_ids(&self, key: ObjKey) -> Vec<String> {
         if key == ObjKey::Tag {
             return Vec::new();
         }
@@ -466,11 +466,7 @@ impl Storage for MemoryStorage {
             .table(key)
             .rows
             .values()
-            .filter_map(|d| {
-                d.get("gramps_id")
-                    .and_then(Value::as_str)
-                    .map(str::to_owned)
-            })
+            .filter_map(|d| d.get("saga_id").and_then(Value::as_str).map(str::to_owned))
             .collect();
         ids.sort();
         ids
@@ -707,7 +703,7 @@ mod tests {
     use serde_json::json;
 
     fn person(handle: &str, id: &str) -> Value {
-        json!({"handle": handle, "gramps_id": id, "primary_name": {"first_name": "A", "surname_list": [{"surname": "B"}]}})
+        json!({"handle": handle, "saga_id": id, "primary_name": {"first_name": "A", "surname_list": [{"surname": "B"}]}})
     }
 
     /// A transaction copies only what it changes, not the whole database: thousands of small transactions on a large tree (the merge tools) stay linear.

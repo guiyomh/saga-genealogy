@@ -1,11 +1,11 @@
 //! Port of the HEAD and SUBN records of `GedcomParser` in gramps/plugins/lib/libgedcom.py: `__parse_header_head`, `__parse_header`, the `__header_*` handlers and `__parse_submission`. Most of them only fill the default source.
 
 use saga_model::attrbase::AttributeRootBase;
-use saga_model::grampstype::GrampsType;
 use saga_model::refbase::RefBase;
 use saga_model::repo::Repository;
 use saga_model::reporef::RepoRef;
 use saga_model::repotype::RepositoryType;
+use saga_model::sagatype::SagaType;
 use saga_model::srcmediatype::SourceMediaType;
 
 use super::dispatch::Tbl;

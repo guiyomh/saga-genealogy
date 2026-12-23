@@ -318,6 +318,6 @@ fn rename_as_the_tree_manager() {
         Some(("Old".to_owned(), "a_b_c_".to_owned()))
     );
     assert_eq!(db.get_dbname().as_deref(), Some("a_b_c_"));
-    assert_eq!(RecentFiles::new().gramps_recent_files[0].name, "a_b_c_");
+    assert_eq!(RecentFiles::new().recent_files[0].name, "a_b_c_");
     db.close().unwrap();
 }

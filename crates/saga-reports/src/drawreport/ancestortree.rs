@@ -757,7 +757,7 @@ pub fn make_canvas(
     };
     // `MakeAncestorTree.start(person_id)`.
     let center = database
-        .get_person_from_gramps_id(&pid)
+        .get_person_from_saga_id(&pid)
         .map_err(report_error)?
         .ok_or_else(|| {
             ReportError::new(

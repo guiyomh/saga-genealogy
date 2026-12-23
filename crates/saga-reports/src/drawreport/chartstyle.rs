@@ -211,7 +211,7 @@ impl<'a> CivilLights<'a> {
 
     /// The light of the person whose Gramps ID is `id`.
     pub fn of_id(&self, id: &str) -> Option<Light> {
-        let person = self.database.get_person_from_gramps_id(id).ok()??;
+        let person = self.database.get_person_from_saga_id(id).ok()??;
         Some(light_of(sourcing::sourcing(self.database, &person)))
     }
 }
