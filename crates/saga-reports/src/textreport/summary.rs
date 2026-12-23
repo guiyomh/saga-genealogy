@@ -1,6 +1,6 @@
 //! Port of gramps/plugins/textreport/summary.py: the Database Summary report, counts of the objects of the tree, of the people by gender, with incomplete names, without birth dates or families, and the size of the media files.
 //!
-//! The media files are found through [`MediaFiles`] as in the Detailed Ancestral report (`port/notes.md`, M8). Gramps' `CacheProxyDb` changes nothing the report reads and is left out.
+//! The media files are found through [`MediaFiles`] as in the Detailed Ancestral report (`port/notes.md`, M8). Gramps' `CacheProxyDb` changes nothing the report reads and is left out. The people are read by handle, so that excluded private data is not counted: a deviation (`port/notes.md`, M9).
 
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
@@ -130,8 +130,9 @@ fn summarize_people(
     paragraph(doc, "SR-Heading", &locale.tr("Individuals"));
 
     let mut num_people = 0;
-    for person in db.iter_people() {
-        let person = person.map_err(report_error)?;
+    // By handle, where Gramps uses `iter_people`, whose people keep their private parts (`port/notes.md`, M9).
+    for handle in db.iter_person_handles() {
+        let person = db.get_person_from_handle(&handle).map_err(report_error)?;
         num_people += 1;
         let names: Vec<_> = std::iter::once(person.get_primary_name())
             .chain(person.get_alternate_names())

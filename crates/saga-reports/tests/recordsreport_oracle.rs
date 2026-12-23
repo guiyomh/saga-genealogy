@@ -5,7 +5,9 @@ mod common;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use common::{compare_text_runs, example_db, fixture, menu_json, numbers, report};
+use common::{
+    compare_text_runs_on, example_db, fixture, menu_json, numbers, report, run_text_report,
+};
 use saga_calc::filters::{self, FilterList};
 use saga_reports::docgen::StyleSheet;
 use saga_reports::report::options::{OptionsClass, ReportOptions};
@@ -34,13 +36,47 @@ fn setup(record: &Value) {
 fn recordsreport_writes_what_gramps_writes() {
     let record = fixture("recordsreport.json");
     setup(&record);
-    let failures = compare_text_runs(
-        "recordsreport.json",
+    let runs: Vec<_> = record["runs"]
+        .as_array()
+        .expect("runs")
+        .iter()
+        .filter(|run| run["name"] != PRIVATE_EXCLUDED)
+        .cloned()
+        .collect();
+    let failures = compare_text_runs_on(
+        example_db(),
+        &Value::Array(runs),
         &options_class(),
         "records",
         &write_report,
     );
     report("recordsreport", &failures);
+}
+
+/// The run Saga answers differently (`port/notes.md`, M9): without private data, Gramps reads a family with its hidden parent and fails; Saga does not see that parent, and writes the report.
+const PRIVATE_EXCLUDED: &str = "private_excluded";
+
+#[test]
+fn recordsreport_without_private_data_does_not_fail_as_gramps_does() {
+    let record = fixture("recordsreport.json");
+    setup(&record);
+    let run = record["runs"]
+        .as_array()
+        .expect("runs")
+        .iter()
+        .find(|run| run["name"] == PRIVATE_EXCLUDED)
+        .expect("the run");
+    assert_eq!(
+        run["error"][0],
+        "'NoneType' object has no attribute 'handle'"
+    );
+    let saga = run_text_report(&options_class(), "records", &run["changes"], &write_report);
+    assert_eq!(saga.error, None);
+    let text = saga.txt.unwrap();
+    assert!(
+        text.contains("Couple with most children"),
+        "the family records: {text}"
+    );
 }
 
 #[test]

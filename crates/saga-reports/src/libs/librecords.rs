@@ -477,16 +477,12 @@ pub fn find_records(
     }
 
     // Family records
-    let families: Vec<_> = db.iter_families().collect();
-    for family in families {
-        let mut family = family.map_err(db_error)?;
-        if living_mode != LivingProxyDb::MODE_INCLUDE_ALL {
-            // FIXME no iter_families method in LivingProxyDb so do it this way
-            family = db
-                .get_family_from_handle(family.handle.as_deref().unwrap_or(""))
-                .map_err(db_error)?;
-        }
-        let family_handle = family.handle.clone().unwrap_or_default();
+    // By handle in every mode, where Gramps does so only when living people are restricted: the families of `iter_families` keep their private parts (`port/notes.md`, M9).
+    let family_handles: Vec<Handle> = db.iter_family_handles().collect();
+    for family_handle in family_handles {
+        let family = db
+            .get_family_from_handle(&family_handle)
+            .map_err(db_error)?;
 
         let Some(father_handle) = family.get_father_handle().filter(|h| !h.is_empty()) else {
             continue;
