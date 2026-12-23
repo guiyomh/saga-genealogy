@@ -4733,6 +4733,8 @@ impl Workspace {
     /// Replace the open tree.
     pub fn set_tree(&mut self, tree: Tree, window: &mut Window, cx: &mut Context<Self>) {
         self.close_current();
+        // The lists hold the rows, the selection and the rules of the tree just closed.
+        self.refresh_section(cx);
         window.set_window_title(&format!("{} — Saga", tree.title));
         self.status =
             SharedString::from(tr("People: %d").replace("%d", &tree.people.len().to_string()));
@@ -4757,6 +4759,7 @@ impl Workspace {
         if let Some(start) = start {
             self.select(&start, cx);
         }
+        self.refresh_section(cx);
         self.search.update(cx, |panel, cx| {
             panel.set_index(None, cx);
             if !panel.rules.is_empty() {

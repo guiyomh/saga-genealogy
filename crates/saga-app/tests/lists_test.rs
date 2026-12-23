@@ -1151,3 +1151,61 @@ fn a_citation_shows_its_record() {
     saga_usecases::edit::save_record_number(&mut db, &handles[1], "").unwrap();
     assert_eq!(page(&db, &handles[1]), "view 122");
 }
+
+/// Opening another tree while a list is shown shows that tree's rows, in the list shown and in the others; the selection of the first tree is gone.
+#[gpui::test]
+async fn another_tree_replaces_the_lists(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("lists-other-tree");
+    let path = example_saga(&dir.file("example.saga"));
+    let other = dir.file("other.saga");
+    std::fs::copy(&path, &other).unwrap();
+    let mut db = DbGeneric::load(&other, false).unwrap();
+    let mut source = Source::new();
+    source.title = "Only in the other tree".into();
+    saga_usecases::edit::save_source(&mut db, &mut source).unwrap();
+    db.close().unwrap();
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    workspace.update(&mut cx, |ws, _| ws.set_thumbnail_dir(dir.file("thumbs")));
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    for section in [Section::Events, Section::Sources] {
+        workspace.update(&mut cx, |ws, cx| ws.set_section(section, cx));
+        cx.run_until_parked();
+    }
+    let list = |cx: &VisualTestContext, section| {
+        workspace.read_with(cx, |ws, _| ws.list(section).unwrap().clone())
+    };
+    let sources = list(&cx, Section::Sources);
+    let has_new = |cx: &VisualTestContext| {
+        sources.read_with(cx, |v, _| {
+            v.state
+                .rows
+                .iter()
+                .any(|r| r.text(0) == "Only in the other tree")
+        })
+    };
+    assert!(!has_new(&cx));
+    let row = sources.read_with(&cx, |v, _| v.state.rows[0].handle.clone());
+    sources.update(&mut cx, |v, cx| v.select(&row, cx));
+
+    let tree = session::open_tree(&other, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    cx.run_until_parked();
+    assert!(has_new(&cx));
+    assert!(sources.read_with(&cx, |v, _| v.selected().is_none() && v.detail().is_none()));
+    // A list not shown is emptied, and loaded when it is opened.
+    let events = list(&cx, Section::Events);
+    assert!(events.read_with(&cx, |v, _| v.state.rows.is_empty()));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Events, cx));
+    assert!(events.read_with(&cx, |v, _| !v.state.rows.is_empty()));
+}
