@@ -248,8 +248,10 @@ impl ListModel for MediaList {
                         people.push(DetailLine {
                             links: Vec::new(),
                             text: displayer.display(&person).unwrap_or_default(),
-                            note: if crate::selection::valid_rectangle(media_ref.get_rectangle())
-                                .is_some()
+                            note: if saga_usecases::media::valid_rectangle(
+                                media_ref.get_rectangle(),
+                            )
+                            .is_some()
                             {
                                 tr("region")
                             } else {

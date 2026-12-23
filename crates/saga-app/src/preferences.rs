@@ -1413,16 +1413,6 @@ pub fn levels_valid(text: &str) -> bool {
 /// The first of the formats `__new_name` picks from (Gramps picks one at random): "Surname, Given Suffix (Common)".
 pub const NEW_NAME_FORMAT: &str = "Surname, Given Suffix (Common)";
 
-/// The custom formats as the tree keeps them: `[number, name, format, active]` lists.
-pub fn name_formats_value(
-    formats: &[saga_calc::display_name::NameFormat],
-) -> Vec<serde_json::Value> {
-    formats
-        .iter()
-        .map(|(num, name, fmt, act)| serde_json::json!([num, name, fmt, act]))
-        .collect()
-}
-
 /// Take the custom name formats of the tree out of the displayer, when it closes; opening a tree gives it those of the tree (`saga_usecases::tree::apply_preferences`).
 pub fn clear_name_formats() {
     let mut nd = saga_calc::display_name::displayer();

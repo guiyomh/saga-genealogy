@@ -23,6 +23,7 @@ use saga_model::grampstype::GrampsType;
 use saga_usecases::edit::{self, EventTarget};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::merge::{self, FamilyMerge, PersonMerge};
+use saga_usecases::settings;
 use saga_usecases::tree::OpenError;
 
 use crate::app::{self, error_dialog};
@@ -56,9 +57,6 @@ use crate::tools_view::{ToolRequest, ToolsEvent, ToolsView};
 use crate::tree_view::{TreeEdit, TreeEvent, TreeView};
 use crate::{fonts, theme, welcome};
 use saga_usecases::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
-
-/// The metadata key of the tree where Saga keeps the active person.
-pub const ACTIVE_PERSON_KEY: &str = "saga-active-person";
 
 /// A row of the person list: a surname group's header, or a person (an index into `tree.people`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1335,7 +1333,7 @@ impl Workspace {
             .unwrap_or(Return::None);
         // D30: the first person of a tree becomes its home person.
         if let (Saved::Person(handle), Some(tree)) = (&saved, &mut self.tree) {
-            crate::empty_state::first_person_saved(&mut tree.db, handle);
+            settings::first_person_saved(&mut tree.db, handle);
         }
         let Some(tree) = &self.tree else {
             return back;
@@ -3832,8 +3830,13 @@ impl Workspace {
                     Some(view) => view.read(cx).document.handle.clone(),
                     None => return,
                 };
-                let result =
-                    document::save_region(&mut tree.db, person, &media, *ref_index, Some(*rect));
+                let result = saga_usecases::media::save_region(
+                    &mut tree.db,
+                    person,
+                    &media,
+                    *ref_index,
+                    Some(*rect),
+                );
                 self.saved(result, window, cx);
             }
             DocumentEvent::EditNote(handle) => {
@@ -4045,8 +4048,6 @@ impl Workspace {
         }
     }
 
-    /// Go > Home: the home person's sheet.
-    /// `set_default_person` of gramps/gui/views/navigationview.py and `cb_set_home` of gramps/plugins/view/pedigreeview.py: make this person the tree's home person ("Set Home Person"), then go to them. Like Gramps, it is the tree's metadata, outside the undo history. Only on a writable tree.
     /// Saga > Preferences… (D9): the window, over the workspace.
     pub fn open_preferences(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.preferences.is_some() {
@@ -4125,15 +4126,13 @@ impl Workspace {
             PreferencesEvent::SetHome(handle) => self.set_home_person(&handle, cx),
             PreferencesEvent::NameFormats(formats) => {
                 if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
-                    tree.db.name_formats = crate::preferences::name_formats_value(&formats);
-                    let value = serde_json::Value::Array(tree.db.name_formats.clone());
-                    tree.db.set_metadata("name_formats", value);
+                    settings::set_name_formats(&mut tree.db, &formats);
                 }
                 return;
             }
             PreferencesEvent::MediaPath(path) => {
                 if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
-                    tree.db.set_mediapath(path.as_deref());
+                    settings::set_media_path(&mut tree.db, path.as_deref());
                     let photos = MediaPaths::of(&tree.db);
                     let thumbs = self.thumbs.clone();
                     self.tree_view
@@ -4172,20 +4171,21 @@ impl Workspace {
         }
     }
 
+    /// "Set Home Person" (`settings::set_home_person`), then go to them. Only on a writable tree.
     pub fn set_home_person(&mut self, handle: &str, cx: &mut Context<Self>) {
         let Some(tree) = &mut self.tree else {
             return;
         };
-        if tree.readonly || !tree.db.has_handle(saga_db::dbconst::ObjKey::Person, handle) {
+        if tree.readonly || !settings::set_home_person(&mut tree.db, handle) {
             return;
         }
-        tree.db.set_default_person_handle(Some(handle));
         self.extras.clear();
         self.select(handle, cx);
         self.refresh_section(cx);
         cx.notify();
     }
 
+    /// Go > Home: the home person's sheet.
     pub fn go_home(&mut self, cx: &mut Context<Self>) {
         let home = self
             .tree
@@ -4497,12 +4497,7 @@ impl Workspace {
         window.set_window_title(&format!("{} — Saga", tree.title));
         self.status =
             SharedString::from(tr("People: %d").replace("%d", &tree.people.len().to_string()));
-        let remembered = tree
-            .db
-            .get_metadata(ACTIVE_PERSON_KEY, serde_json::Value::Null)
-            .as_str()
-            .map(str::to_owned);
-        let start = remembered
+        let start = settings::active_person(&tree.db)
             .filter(|h| tree.db.has_handle(saga_db::dbconst::ObjKey::Person, h))
             .or_else(|| tree.db.get_default_handle().filter(|h| !h.is_empty()))
             .or_else(|| tree.people.first().map(|row| row.row.handle.clone()));
@@ -4546,8 +4541,7 @@ impl Workspace {
             if let Some(active) = &self.selected
                 && !tree.readonly
             {
-                tree.db
-                    .set_metadata(ACTIVE_PERSON_KEY, serde_json::Value::from(active.as_str()));
+                settings::set_active_person(&mut tree.db, active);
             }
             tree.close();
         }

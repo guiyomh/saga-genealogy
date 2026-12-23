@@ -48,3 +48,44 @@ fn add_media_files() {
     let message = media::add_files(&mut db, &files[..1]).unwrap();
     assert_eq!(message.as_deref(), Some("Add Media Object (O0)"));
 }
+
+/// An empty rectangle or the whole image is no region.
+#[test]
+fn regions() {
+    use media::valid_rectangle;
+    assert_eq!(valid_rectangle(Some([0, 0, 100, 100])), None);
+    assert_eq!(valid_rectangle(Some([20, 30, 20, 30])), None);
+    assert_eq!(valid_rectangle(None), None);
+    assert_eq!(valid_rectangle(Some([1, 2, 3, 4])), Some([1, 2, 3, 4]));
+}
+
+/// The region of a person's reference is changed, cleared by a rectangle that is no region, and a reference is added with one; each is one "Edit Person" to undo.
+#[test]
+fn save_a_region() {
+    let mut db = example_db();
+    let person = db
+        .iter_people()
+        .filter_map(Result::ok)
+        .find(|p| !p.media_list.is_empty())
+        .unwrap();
+    let handle = person.handle.clone().unwrap();
+    let media = person.media_list[0].r#ref.clone().unwrap();
+    let count = person.media_list.len();
+    let list = |db: &DbGeneric| db.get_person_from_handle(&handle).unwrap().media_list;
+
+    let region = Some([10, 20, 30, 40]);
+    let message = media::save_region(&mut db, &handle, &media, Some(0), region).unwrap();
+    assert!(message.unwrap().starts_with("Edit Person"));
+    assert_eq!(list(&db)[0].rect, region);
+    media::save_region(&mut db, &handle, &media, Some(0), Some([0, 0, 100, 100])).unwrap();
+    assert_eq!(list(&db)[0].rect, None);
+    // Another media at that index: nothing is saved.
+    let other = media::save_region(&mut db, &handle, "other", Some(0), region).unwrap();
+    assert_eq!(other, None);
+
+    media::save_region(&mut db, &handle, &media, None, region).unwrap();
+    assert_eq!(list(&db).len(), count + 1);
+    assert_eq!(list(&db)[count].rect, region);
+    assert!(db.undo().unwrap());
+    assert_eq!(list(&db).len(), count);
+}
