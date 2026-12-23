@@ -97,12 +97,12 @@ pub fn add_files(db: &mut DbGeneric, files: &[PathBuf]) -> Saved {
     } else {
         tr("Add %d media objects").replace("%d", &media.len().to_string())
     };
-    let mut trans = db.transaction_begin(&msg, false);
-    for m in &mut media {
-        db.add_media(m, &mut trans, true)?;
-    }
-    db.transaction_commit(&mut trans)?;
-    Ok(Some(msg))
+    db.with_txn(&msg, |db, trans| {
+        for m in &mut media {
+            db.add_media(m, trans, true)?;
+        }
+        Ok(Some(msg.clone()))
+    })
 }
 
 /// Add files to a person's gallery: one media object per file, as `AddMedia` makes it, and a reference to each on the person (the person editor's gallery tab, `GalleryTab.add_button_clicked` of gramps/gui/editors/displaytabs/gallerytab.py), all in one transaction, "Add Media Object (title)" for one file.
@@ -124,14 +124,14 @@ pub fn add_person_files(db: &mut DbGeneric, person: &str, files: &[PathBuf]) -> 
     } else {
         tr("Add %d media objects").replace("%d", &media.len().to_string())
     };
-    let mut trans = db.transaction_begin(&msg, false);
-    for m in &mut media {
-        db.add_media(m, &mut trans, true)?;
-        let mut media_ref = saga_model::mediaref::MediaRef::new();
-        media_ref.r#ref = m.handle.clone();
-        owner.add_media_reference(media_ref);
-    }
-    db.commit_person(&mut owner, &mut trans, None);
-    db.transaction_commit(&mut trans)?;
-    Ok(Some(msg))
+    db.with_txn(&msg, |db, trans| {
+        for m in &mut media {
+            db.add_media(m, trans, true)?;
+            let mut media_ref = saga_model::mediaref::MediaRef::new();
+            media_ref.r#ref = m.handle.clone();
+            owner.add_media_reference(media_ref);
+        }
+        db.commit_person(&mut owner, trans, None);
+        Ok(Some(msg.clone()))
+    })
 }

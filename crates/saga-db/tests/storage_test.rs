@@ -98,6 +98,24 @@ fn failed_write_fails_the_commit() {
     db.close().unwrap();
 }
 
+/// The error of an aborted transaction is gone with it: the next transaction is not refused for it.
+#[test]
+fn an_aborted_write_error_does_not_fail_the_next_transaction() {
+    let dir = TempDir::new("aborted-error");
+    let path = dir.file("tree.saga");
+    DbGeneric::with_storage(Box::new(SqliteStorage::create(&path).unwrap()))
+        .close()
+        .unwrap();
+    let mut db = DbGeneric::with_storage(Box::new(SqliteStorage::open(&path, true).unwrap()));
+    let mut trans = db.transaction_begin("write", false);
+    add_person(&mut db, &mut trans);
+    db.transaction_abort(&mut trans);
+    let mut trans = db.transaction_begin("nothing", false);
+    db.transaction_commit(&mut trans).unwrap();
+    db.readonly = true;
+    db.close().unwrap();
+}
+
 /// A new file carries the format version; a newer one is refused with `DbVersionError`, an older one too while no upgrade exists.
 #[test]
 fn format_version_is_checked() {

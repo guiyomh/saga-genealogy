@@ -104,12 +104,12 @@ pub fn attach(db: &mut DbGeneric, citation: &str, link: &str, image: &RecordImag
     }
     media.set_date_object(owner.get_date_object().clone());
     let msg = tr("Add Media Object (%s)").replace("%s", &media.desc);
-    let mut trans = db.transaction_begin(&msg, false);
-    db.add_media(&mut media, &mut trans, true)?;
-    let mut media_ref = saga_model::mediaref::MediaRef::new();
-    media_ref.r#ref = media.handle.clone();
-    owner.add_media_reference(media_ref);
-    db.commit_citation(&mut owner, &mut trans, None);
-    db.transaction_commit(&mut trans)?;
-    Ok(Some(msg))
+    db.with_txn(&msg, |db, trans| {
+        db.add_media(&mut media, trans, true)?;
+        let mut media_ref = saga_model::mediaref::MediaRef::new();
+        media_ref.r#ref = media.handle.clone();
+        owner.add_media_reference(media_ref);
+        db.commit_citation(&mut owner, trans, None);
+        Ok(Some(msg.clone()))
+    })
 }

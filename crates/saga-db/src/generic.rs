@@ -884,11 +884,31 @@ impl DbGeneric {
         Ok(())
     }
 
-    /// `transaction_abort`: `ROLLBACK`; the transaction forgets its records.
+    /// `transaction_abort`: `ROLLBACK`; the transaction forgets its records, and the storage its error, which the next transaction would else fail on.
     pub fn transaction_abort(&mut self, transaction: &mut DbTxn) {
+        self.storage.take_error();
         self.storage.rollback();
         self.in_transaction = false;
         transaction.forget();
+    }
+
+    /// `with DbTxn(msg, db) as trans:` around `body`: committed when `body` succeeds, aborted when it fails (`DbTxn.__exit__`). Prefer it to `transaction_begin`, whose caller must abort by itself.
+    pub fn with_txn<R, E: From<DbError>>(
+        &mut self,
+        msg: &str,
+        body: impl FnOnce(&mut Self, &mut DbTxn) -> Result<R, E>,
+    ) -> Result<R, E> {
+        let mut trans = self.transaction_begin(msg, false);
+        match body(self, &mut trans) {
+            Ok(result) => {
+                self.transaction_commit(&mut trans)?;
+                Ok(result)
+            }
+            Err(err) => {
+                self.transaction_abort(&mut trans);
+                Err(err)
+            }
+        }
     }
 
     // ---- signals ------------------------------------------------------

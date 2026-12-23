@@ -145,19 +145,19 @@ fn add_or_commit<T: DbObject + BasicPrimaryObject>(
     edit_msg: &str,
 ) -> Saved {
     if obj.get_handle().is_none_or(String::is_empty) {
-        let mut trans = db.transaction_begin(add_msg, false);
-        db.add(obj, &mut trans, true)?;
-        db.transaction_commit(&mut trans)?;
-        Ok(Some(add_msg.to_owned()))
+        db.with_txn(add_msg, |db, trans| {
+            db.add(obj, trans, true)?;
+            Ok(Some(add_msg.to_owned()))
+        })
     } else if changed {
-        let mut trans = db.transaction_begin(edit_msg, false);
-        if gid(obj).is_empty() {
-            let gid = db.find_next_gramps_id(T::KEY)?;
-            obj.db_set_gramps_id(gid);
-        }
-        db.commit(obj, &mut trans, None);
-        db.transaction_commit(&mut trans)?;
-        Ok(Some(edit_msg.to_owned()))
+        db.with_txn(edit_msg, |db, trans| {
+            if gid(obj).is_empty() {
+                let gid = db.find_next_gramps_id(T::KEY)?;
+                obj.db_set_gramps_id(gid);
+            }
+            db.commit(obj, trans, None);
+            Ok(Some(edit_msg.to_owned()))
+        })
     } else {
         Ok(None)
     }
@@ -505,68 +505,68 @@ pub fn save_family(db: &mut DbGeneric, family: &mut Family) -> Saved {
     match original {
         None => {
             let msg = tr("Add Family");
-            let mut trans = db.transaction_begin(&msg, false);
-            for parent in [
-                family.get_father_handle().cloned(),
-                family.get_mother_handle().cloned(),
-            ] {
-                if let Some(mut person) = person_of(db, parent.as_ref()) {
-                    person.add_family_handle(handle.clone());
-                    db.commit(&mut person, &mut trans, None);
+            db.with_txn(&msg, |db, trans| {
+                for parent in [
+                    family.get_father_handle().cloned(),
+                    family.get_mother_handle().cloned(),
+                ] {
+                    if let Some(mut person) = person_of(db, parent.as_ref()) {
+                        person.add_family_handle(handle.clone());
+                        db.commit(&mut person, trans, None);
+                    }
                 }
-            }
-            for child_ref in family.get_child_ref_list().clone() {
-                if let Some(mut child) = person_of(db, child_ref.r#ref.as_ref()) {
-                    child.add_parent_family_handle(handle.clone());
-                    db.commit(&mut child, &mut trans, None);
+                for child_ref in family.get_child_ref_list().clone() {
+                    if let Some(mut child) = person_of(db, child_ref.r#ref.as_ref()) {
+                        child.add_parent_family_handle(handle.clone());
+                        db.commit(&mut child, trans, None);
+                    }
                 }
-            }
-            db.add(family, &mut trans, true)?;
-            db.transaction_commit(&mut trans)?;
-            Ok(Some(msg))
+                db.add(family, trans, true)?;
+                Ok(Some(msg.clone()))
+            })
         }
         Some(original) if data_has_changed(db, family, Some(&original), &empty) => {
-            let mut trans = db.transaction_begin(&tr("Edit Family"), false);
-            fix_parent_handles(
-                db,
-                &handle,
-                original.get_father_handle(),
-                family.get_father_handle(),
-                &mut trans,
-            )?;
-            fix_parent_handles(
-                db,
-                &handle,
-                original.get_mother_handle(),
-                family.get_mother_handle(),
-                &mut trans,
-            )?;
-            // Gramps compares the child references by identity: every child of the original is removed, then every child of the edited family added (`port/notes.md`, M7).
-            let removed: Vec<ChildRef> = original.get_child_ref_list().clone();
-            for child_ref in &removed {
-                if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
-                    person.remove_parent_family_handle(&handle);
-                    db.commit(&mut person, &mut trans, None);
+            db.with_txn(&tr("Edit Family"), |db, trans| {
+                fix_parent_handles(
+                    db,
+                    &handle,
+                    original.get_father_handle(),
+                    family.get_father_handle(),
+                    trans,
+                )?;
+                fix_parent_handles(
+                    db,
+                    &handle,
+                    original.get_mother_handle(),
+                    family.get_mother_handle(),
+                    trans,
+                )?;
+                // Gramps compares the child references by identity: every child of the original is removed, then every child of the edited family added (`port/notes.md`, M7).
+                let removed: Vec<ChildRef> = original.get_child_ref_list().clone();
+                for child_ref in &removed {
+                    if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
+                        person.remove_parent_family_handle(&handle);
+                        db.commit(&mut person, trans, None);
+                    }
                 }
-            }
-            for child_ref in family.get_child_ref_list().clone() {
-                if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
-                    person.add_parent_family_handle(handle.clone());
-                    db.commit(&mut person, &mut trans, None);
+                for child_ref in family.get_child_ref_list().clone() {
+                    if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
+                        person.add_parent_family_handle(handle.clone());
+                        db.commit(&mut person, trans, None);
+                    }
                 }
-            }
-            if object_is_empty(family, &empty) {
-                db.remove_family_relationships(&handle, &mut trans)?;
-            } else {
-                if gid(family).is_empty() {
-                    let gid = db.find_next_gramps_id(ObjKey::Family)?;
-                    family.db_set_gramps_id(gid);
+                if object_is_empty(family, &empty) {
+                    db.remove_family_relationships(&handle, trans)?;
+                } else {
+                    if gid(family).is_empty() {
+                        let gid = db.find_next_gramps_id(ObjKey::Family)?;
+                        family.db_set_gramps_id(gid);
+                    }
+                    db.commit(family, trans, None);
                 }
-                db.commit(family, &mut trans, None);
-            }
-            let msg = trans.get_description().to_owned();
-            db.transaction_commit(&mut trans)?;
-            Ok(Some(msg))
+                let msg = trans.get_description().to_owned();
+                Ok(Some(msg))
+            })
         }
         Some(_) => Ok(None),
     }
@@ -676,22 +676,22 @@ pub fn save_event_ref(
         let changed =
             original.as_ref().map(|o| o.get_object_state()) != Some(event.get_object_state());
         let msg = tr("Modify Event");
-        let mut trans = db.transaction_begin(&msg, false);
-        if changed {
-            db.commit(event, &mut trans, None);
-        }
-        with_referrer(db, event, &mut trans)?;
-        let touched = !trans.records.is_empty();
-        db.transaction_commit(&mut trans)?;
-        Ok(touched.then_some(msg))
+        db.with_txn(&msg, |db, trans| {
+            if changed {
+                db.commit(event, trans, None);
+            }
+            with_referrer(db, event, trans)?;
+            let touched = !trans.records.is_empty();
+            Ok(touched.then_some(msg.clone()))
+        })
     } else {
         check_for_duplicate_id(db, ObjKey::Event, &gid(event))?;
         let msg = tr("Add Event");
-        let mut trans = db.transaction_begin(&msg, false);
-        db.add(event, &mut trans, true)?;
-        with_referrer(db, event, &mut trans)?;
-        db.transaction_commit(&mut trans)?;
-        Ok(Some(msg))
+        db.with_txn(&msg, |db, trans| {
+            db.add(event, trans, true)?;
+            with_referrer(db, event, trans)?;
+            Ok(Some(msg.clone()))
+        })
     }
 }
 
@@ -1019,10 +1019,10 @@ pub fn save_new_tag(db: &mut DbGeneric, tag: &mut Tag) -> Saved {
         ));
     }
     let msg = tr("Add Tag (%s)").replace("%s", tag.get_name());
-    let mut trans = db.transaction_begin(&msg, false);
-    db.add(tag, &mut trans, true)?;
-    db.transaction_commit(&mut trans)?;
-    Ok(Some(msg))
+    db.with_txn(&msg, |db, trans| {
+        db.add(tag, trans, true)?;
+        Ok(Some(msg.clone()))
+    })
 }
 
 // ---- EditPlace -----------------------------------------------------------
@@ -1146,11 +1146,11 @@ pub fn delete_family_question(family: &Family) -> (String, String, String) {
 pub fn delete_family(db: &mut DbGeneric, handle: &str) -> Saved {
     let family: Family = db.get_from_handle(handle)?;
     let msg = format!("{} {} [{}]", tr("Delete"), tr("Family"), gid(&family));
-    let mut trans = db.transaction_begin(&msg, false);
-    db.remove_family_relationships(handle, &mut trans)?;
-    let msg = trans.get_description().to_owned();
-    db.transaction_commit(&mut trans)?;
-    Ok(Some(msg))
+    db.with_txn(&msg, |db, trans| {
+        db.remove_family_relationships(handle, trans)?;
+        let msg = trans.get_description().to_owned();
+        Ok(Some(msg))
+    })
 }
 
 /// The first question of `ListView.remove_selected_objects` for an event: `EventView._message1_format`.
@@ -1194,29 +1194,29 @@ pub fn in_use_question(
 pub fn delete_event(db: &mut DbGeneric, handle: &str) -> Saved {
     let event: Event = db.get_from_handle(handle)?;
     let msg = format!("{} {} [{}]", tr("Delete"), tr("Event"), gid(&event));
-    let mut trans = db.transaction_begin(&msg, false);
-    db.remove_backlinks("Event", handle, &mut trans)?;
-    db.remove_event(handle, &mut trans);
-    db.transaction_commit(&mut trans)?;
-    Ok(Some(msg))
+    db.with_txn(&msg, |db, trans| {
+        db.remove_backlinks("Event", handle, trans)?;
+        db.remove_event(handle, trans);
+        Ok(Some(msg.clone()))
+    })
 }
 
 /// `Reorder.ok_clicked` (gramps/gui/widgets/reorderfam.py): the person with its families in the new order.
 pub fn save_reorder(db: &mut DbGeneric, person: &mut Person) -> Saved {
     let msg = tr("Reorder Relationships: %s").replace("%s", &person_name(person));
-    let mut trans = db.transaction_begin(&msg, false);
-    db.commit(person, &mut trans, None);
-    db.transaction_commit(&mut trans)?;
-    Ok(Some(msg))
+    db.with_txn(&msg, |db, trans| {
+        db.commit(person, trans, None);
+        Ok(Some(msg.clone()))
+    })
 }
 
 /// `ListView.delete_object_response` of the person view: `delete_person_from_database` in a transaction labelled `_message3_format`. The description is the one Gramps leaves: "Remove Family" when a family left empty is removed with the person.
 pub fn delete_person(db: &mut DbGeneric, handle: &str) -> Saved {
     let person: Person = db.get_from_handle(handle)?;
     let msg = tr("Delete Person (%s)").replace("%s", &person_name(&person));
-    let mut trans = db.transaction_begin(&msg, false);
-    db.delete_person_from_database(&person, &mut trans)?;
-    let msg = trans.get_description().to_owned();
-    db.transaction_commit(&mut trans)?;
-    Ok(Some(msg))
+    db.with_txn(&msg, |db, trans| {
+        db.delete_person_from_database(&person, trans)?;
+        let msg = trans.get_description().to_owned();
+        Ok(Some(msg))
+    })
 }

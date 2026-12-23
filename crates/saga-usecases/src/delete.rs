@@ -140,20 +140,20 @@ pub fn delete_object(db: &mut DbGeneric, key: ObjKey, handle: &str) -> Saved {
     }
     let class = class_name(key);
     let msg = format!("{} {} [{gid}]", tr("Delete"), class_label(key));
-    let mut trans = db.transaction_begin(&msg, false);
-    if key == ObjKey::Source {
-        let citations: Vec<Handle> = db
-            .find_backlink_handles(handle, Some(&["Citation"]))
-            .into_iter()
-            .map(|(_, h)| h)
-            .collect();
-        for citation in citations {
-            db.remove_backlinks("Citation", &citation, &mut trans)?;
-            db.remove_citation(&citation, &mut trans);
+    db.with_txn(&msg, |db, trans| {
+        if key == ObjKey::Source {
+            let citations: Vec<Handle> = db
+                .find_backlink_handles(handle, Some(&["Citation"]))
+                .into_iter()
+                .map(|(_, h)| h)
+                .collect();
+            for citation in citations {
+                db.remove_backlinks("Citation", &citation, trans)?;
+                db.remove_citation(&citation, trans);
+            }
         }
-    }
-    db.remove_backlinks(class, handle, &mut trans)?;
-    db.remove(key, handle, &mut trans);
-    db.transaction_commit(&mut trans)?;
-    Ok(Some(msg))
+        db.remove_backlinks(class, handle, trans)?;
+        db.remove(key, handle, trans);
+        Ok(Some(msg.clone()))
+    })
 }

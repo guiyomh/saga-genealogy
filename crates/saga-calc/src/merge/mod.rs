@@ -71,25 +71,6 @@ pub(crate) fn check(condition: bool, what: impl FnOnce() -> String) -> Result<()
     }
 }
 
-/// `with DbTxn(msg, database) as trans:` around `body`: committed when `body` succeeds, rolled back when it fails.
-pub(crate) fn with_txn<R>(
-    database: &mut DbGeneric,
-    msg: &str,
-    body: impl FnOnce(&mut DbGeneric, &mut DbTxn) -> Result<R, MergeError>,
-) -> Result<R, MergeError> {
-    let mut trans = database.transaction_begin(msg, false);
-    match body(database, &mut trans) {
-        Ok(result) => {
-            database.transaction_commit(&mut trans)?;
-            Ok(result)
-        }
-        Err(err) => {
-            database.transaction_abort(&mut trans);
-            Err(err)
-        }
-    }
-}
-
 /// `obj = database.get_<class>_from_handle(handle)`, `edit(obj)`, `database.commit_<class>(obj, trans)`.
 pub(crate) fn update<T: DbObject>(
     database: &mut DbGeneric,
@@ -297,7 +278,7 @@ pub(crate) fn execute_simple<T: DbObject>(
     old_handle: &str,
     mut each: impl FnMut(&mut DbGeneric, &str, &str, &mut DbTxn) -> Result<(), MergeError>,
 ) -> Result<(), MergeError> {
-    with_txn(database, msg, |database, trans| {
+    database.with_txn(msg, |database, trans| {
         database.commit(phoenix, trans, None);
         for (class_name, handle) in database.find_backlink_handles(old_handle, None) {
             each(database, &class_name, &handle, trans)?;
