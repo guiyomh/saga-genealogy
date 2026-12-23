@@ -13,12 +13,12 @@ use gpui_component::input::{Input, InputState};
 use saga_model::baseobj::Handle;
 
 use crate::editor::{button, chip, label, link, text_input};
-use crate::exchange::{
+use crate::i18n::{gramps, tr};
+use crate::{fonts, theme};
+use saga_usecases::exchange::{
     COUNTED, Content, ExportChoice, ExportFormat, ExportReport, Format, ImportReport, Message,
     MessageKind, Progress, type_name,
 };
-use crate::i18n::{gramps, tr};
-use crate::{fonts, theme};
 
 /// What the screen asks of the workspace.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -111,7 +111,7 @@ impl ExchangePanel {
         {
             self.choice.content = Content::Whole;
         }
-        self.filters = crate::exchange::person_filters();
+        self.filters = saga_usecases::exchange::person_filters();
         cx.notify();
     }
 
@@ -753,7 +753,7 @@ impl Render for ExchangePanel {
 
 /// The failed import of D29, as a dialog over the window: the importer's error and what became of the tree (`DbLoader.import_file` shows the error in an `ErrorDialog`), the first lines of the file, what may have happened, then Copy the details, Close and Choose another file….
 pub fn render_failed(
-    failed: &crate::exchange::FailedImport,
+    failed: &saga_usecases::exchange::FailedImport,
     copy: crate::lock_dialog::Action,
     close: crate::lock_dialog::Action,
     choose: crate::lock_dialog::Action,

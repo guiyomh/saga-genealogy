@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Run every check that CI runs
-check: fmt-check lint test licenses ledger-check po-check
+check: fmt-check lint test licenses ledger-check po-check layers-check
 
 # Format the Rust code
 fmt:
@@ -46,6 +46,10 @@ po-extract:
 # Check the copied .po entries against upstream/
 po-check:
     python3 port/tools/po-check.py
+
+# Check that the interfaces open no transaction: changing a tree is a use case
+layers-check:
+    python3 port/tools/layers-check.py
 
 # Write every chart specimen in every theme to target/chart-gallery/, as SVG and PDF, and ancestor trees (in the themes, with portraits), descendant trees, an hourglass graph, family lines, relationship graphs, fan charts, statistics charts, timelines and calendars of Gramps' example tree, for review by eye
 chart-gallery:

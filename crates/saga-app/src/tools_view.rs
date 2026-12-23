@@ -39,7 +39,6 @@ use saga_model::grampstype::GrampsType;
 use saga_net::wikidata::WikidataLookup;
 
 use crate::editor::{button, chip, label, text_input};
-use crate::exchange::type_name;
 use crate::i18n::{gramps, tr};
 use crate::session::Tree;
 use crate::shell::{Workspace, menu_label};
@@ -49,6 +48,7 @@ use crate::tools::{
     normalize_wording, places_options, unused_key, verify_key,
 };
 use crate::{fonts, theme};
+use saga_usecases::exchange::type_name;
 
 /// A step of a tool's run, done by [`run`].
 #[derive(Debug, Clone, PartialEq)]

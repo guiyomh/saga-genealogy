@@ -12,8 +12,10 @@ workspace = true
 
 # No user interface and no network here (`docs/architecture.md`).
 [dependencies]
+log = "0.4"
 saga-calc = { path = "../saga-calc" }
 saga-db = { path = "../saga-db" }
+saga-gedcom = { path = "../saga-gedcom" }
 saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
 # The MIME types of the media files (`saga_xml::mime`).

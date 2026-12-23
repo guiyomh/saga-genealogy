@@ -6,7 +6,6 @@ use std::path::Path;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::exchange;
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_app::tools::{
@@ -25,6 +24,7 @@ use saga_db::user::NoUser;
 use saga_model::event::Event;
 use saga_model::family::Family;
 use saga_model::note::Note;
+use saga_usecases::exchange;
 
 /// The file environment of Gramps' launcher: `GRAMPS_RESOURCES` is the Gramps checkout, where the examples' media are.
 fn file_env() -> FileEnv {

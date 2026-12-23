@@ -30,7 +30,6 @@ use crate::document::{self, Document};
 use crate::document_view::{DocumentEvent, DocumentView};
 use crate::dupes_view::{DupesEvent, DupesView};
 use crate::editor::{EditorEvent, EventEditor, EventRequest, SectionRequest, Sections};
-use crate::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
 use crate::exchange_view::{ExchangeEvent, ExchangePanel, Job};
 use crate::family::{self, FamilySheet, family_of};
 use crate::family_editor::{FamilyEditor, FamilyRequest, Slot};
@@ -56,6 +55,7 @@ use crate::thumbnails::Thumbnails;
 use crate::tools_view::{ToolRequest, ToolsEvent, ToolsView};
 use crate::tree_view::{TreeEdit, TreeEvent, TreeView};
 use crate::{fonts, theme, welcome};
+use saga_usecases::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
 
 /// The metadata key of the tree where Saga keeps the active person.
 pub const ACTIVE_PERSON_KEY: &str = "saga-active-person";

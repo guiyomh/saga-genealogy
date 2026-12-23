@@ -17,7 +17,6 @@ pub mod dupes_view;
 pub mod editor;
 pub mod empty_state;
 pub mod event_list;
-pub mod exchange;
 pub mod exchange_view;
 pub mod family;
 pub mod family_editor;

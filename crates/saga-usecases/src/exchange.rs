@@ -493,7 +493,7 @@ pub fn import_new_db(
     if Format::of(file).is_none() {
         return Err(ImportFailure::UnknownFormat(file.to_owned()));
     }
-    let path = saga_usecases::tree::saga_path(new_path);
+    let path = crate::tree::saga_path(new_path);
     if path.exists() {
         return Err(ImportFailure::Failed(vec![Message::error(
             tr("A file with this name exists already"),

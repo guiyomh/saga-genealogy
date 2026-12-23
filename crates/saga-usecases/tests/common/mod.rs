@@ -12,7 +12,11 @@ pub struct TempDir(pub PathBuf);
 
 impl TempDir {
     pub fn new(tag: &str) -> Self {
-        let path = std::env::temp_dir().join(format!("saga-usecases-{tag}-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "saga-usecases-{tag}-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
         let _ = std::fs::remove_dir_all(&path);
         std::fs::create_dir_all(&path).unwrap();
         saga_db::recentfiles::set_path_override(Some(path.join("recent-files.json")));
@@ -42,6 +46,21 @@ pub fn example_db() -> DbGeneric {
     )
     .expect("import example.gramps");
     db
+}
+
+/// Gramps' `example.gramps` (2,157 people), imported into a closed `.saga` file at `path`.
+pub fn example_saga(path: &Path) -> PathBuf {
+    let example =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/example/gramps/example.gramps");
+    let mut db = DbGeneric::create(path, "Example").unwrap();
+    import_data(
+        &mut db,
+        &example.to_string_lossy(),
+        &ImportOptions::default(),
+    )
+    .expect("import example.gramps");
+    db.close().unwrap();
+    path.to_owned()
 }
 
 /// A fixture of `crates/saga-usecases/tests/data/`.

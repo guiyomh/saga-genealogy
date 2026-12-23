@@ -1,6 +1,6 @@
 //! Port of gramps/plugins/export/exportgedcom.py.
 //!
-//! The writer has no option box here: Gramps' command line exports the whole database without filters, as `export_data(database, filename, user)` does without one; the GUI applies the option box's proxies before (`saga_app::exchange`). Progress goes to the user's `callback` through an `UpdateCallback` ([`export_data_with_user`]), as in Gramps.
+//! The writer has no option box here: Gramps' command line exports the whole database without filters, as `export_data(database, filename, user)` does without one; the GUI applies the option box's proxies before (`saga_usecases::exchange`). Progress goes to the user's `callback` through an `UpdateCallback` ([`export_data_with_user`]), as in Gramps.
 
 use std::fmt::Write as _;
 
