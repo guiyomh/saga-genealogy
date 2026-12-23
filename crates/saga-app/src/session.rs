@@ -1,68 +1,16 @@
 //! An open family tree and the data the views show, without GPUI.
 //!
-//! Opening a tree ports the GUI side of `gramps/cli/grampscli.py` (`CLIDbLoader.read_file`, `CLIManager.open_activate` and `_post_load_newdb`) and of `gramps/cli/arghandler.py` (`ArgHandler.handle_args_gui`, which opens the tree given on the command line, or the last tree when the `behavior.autoload` preference is set). Gramps' dialogs become [`OpenError`] values that the window shows. Creating a tree ports `make_database` and `CLIDbManager.create_new_db_cli` for a `.saga` file (`port/notes.md`, M5). The welcome screen's list of trees (D8) follows `DbManager` of gramps/gui/dbman.py over `CLIDbManager` of gramps/cli/clidbman.py: [`recent_tree_rows`] (`current_names`), [`is_locked`], [`lock_holder`] (`find_locker_name`), [`break_lock`], [`tree_summary`] (`get_dbdir_summary`), [`remove_tree`] (`__really_delete_db`), and the demonstration tree ([`prepare_demo`]).
+//! Opening and creating a tree are `saga_usecases::tree`; here are the person list the window shows with it, read first on a background thread, and the tree to open at start, from gramps/cli/arghandler.py (`ArgHandler.handle_args_gui`, which opens the tree given on the command line, or the last tree when the `behavior.autoload` preference is set). The welcome screen's list of trees (D8) follows `DbManager` of gramps/gui/dbman.py over `CLIDbManager` of gramps/cli/clidbman.py: [`recent_tree_rows`] (`current_names`), [`is_locked`], [`lock_holder`] (`find_locker_name`), [`break_lock`], [`tree_summary`] (`get_dbdir_summary`), [`remove_tree`] (`__really_delete_db`), and the demonstration tree ([`prepare_demo`]).
 
 use std::path::{Path, PathBuf};
 
 use saga_calc::grampslocale::gramps_locale;
-use saga_db::exceptions::DbException;
-use saga_db::recentfiles::{RecentFiles, RecentItem, recent_files};
+use saga_db::DbGeneric;
+use saga_db::recentfiles::{RecentFiles, RecentItem};
 use saga_db::storage::PersonListRow;
-use saga_db::{DbError, DbGeneric};
+use saga_usecases::tree::{self, OpenError, OpenedTree, load_error};
 
 use crate::i18n::{gramps, tr};
-
-/// Why a tree did not open: the title and message of Gramps' error dialog.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum OpenError {
-    /// The file does not exist (any more).
-    Missing(PathBuf),
-    /// The tree is locked by another session; it can be opened by breaking the lock, as the question of `DbManager.__ask_to_break_lock` in gramps/gui/dbman.py offers.
-    Locked(PathBuf),
-    /// The file exists already (New…).
-    Exists(PathBuf),
-    /// The database refused to open or to be created.
-    Database(String),
-}
-
-impl OpenError {
-    /// The dialog's title.
-    pub fn title(&self) -> String {
-        match self {
-            OpenError::Locked(path) => {
-                tr("Break the lock on the '%s' database?").replace("%s", &tree_title(path))
-            }
-            OpenError::Exists(_) => tr("A file with this name exists already"),
-            _ => gramps("Cannot open database"),
-        }
-    }
-
-    /// The dialog's message.
-    pub fn message(&self) -> String {
-        match self {
-            OpenError::Missing(_) => gramps("Family Tree does not exist, as it has been deleted."),
-            OpenError::Locked(_) => tr(
-                "Gramps believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database.",
-            ),
-            OpenError::Exists(path) => path.display().to_string(),
-            OpenError::Database(message) => message.clone(),
-        }
-    }
-}
-
-/// The title of the tree at `path` for a dialog: its recent-list title, else its file name.
-pub fn tree_title(path: &Path) -> String {
-    let key = path.to_string_lossy();
-    recent_trees()
-        .into_iter()
-        .find(|item| item.path == key)
-        .map(|item| item.name)
-        .unwrap_or_else(|| {
-            path.file_stem()
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default()
-        })
-}
 
 /// One row of the person list: the light row of `saga-db` and its sort key.
 #[derive(Debug, Clone)]
@@ -152,21 +100,14 @@ pub fn person_list(db: &DbGeneric) -> Vec<ListRow> {
 #[derive(Debug)]
 pub struct PreparedTree {
     pub path: PathBuf,
-    pub title: String,
     pub people: Vec<ListRow>,
     force_unlock: bool,
 }
 
-/// The first half of `CLIManager.open_activate`, for any thread: refuse a missing or locked tree, read its title and person list.
+/// The first half of the opening, for any thread: refuse a missing or locked tree, read its person list.
 pub fn read_tree(path: &Path, force_unlock: bool) -> Result<PreparedTree, OpenError> {
-    if !path.is_file() {
-        return Err(OpenError::Missing(path.to_owned()));
-    }
-    if saga_db::utils::lock_path(path).is_file() && !force_unlock {
-        return Err(OpenError::Locked(path.to_owned()));
-    }
     let started = std::time::Instant::now();
-    let db = DbGeneric::load(path, true).map_err(load_error)?;
+    let db = tree::read(path, force_unlock)?;
     log::debug!(
         "{} loaded read-only in {} ms",
         path.display(),
@@ -174,28 +115,23 @@ pub fn read_tree(path: &Path, force_unlock: bool) -> Result<PreparedTree, OpenEr
     );
     Ok(PreparedTree {
         path: path.to_owned(),
-        title: title_of(path, &db),
         people: person_list(&db),
         force_unlock,
     })
 }
 
-/// The second half, on the thread that keeps the tree: open it for writing (read-only if the file is not writable), break the lock if asked, put it first in the recent list.
+/// The second half, on the thread that keeps the tree: open it ([`tree::open`]), breaking its lock if asked.
 pub fn open_prepared(prepared: PreparedTree) -> Result<Tree, OpenError> {
     let PreparedTree {
         path,
-        title,
         people,
         force_unlock,
     } = prepared;
-    if force_unlock {
-        saga_db::utils::clear_lock_file(&path);
-    } else if saga_db::utils::lock_path(&path).is_file() {
-        return Err(OpenError::Locked(path));
-    }
-    let readonly = std::fs::metadata(&path).is_ok_and(|m| m.permissions().readonly());
-    let db = DbGeneric::load(&path, readonly).map_err(load_error)?;
-    recent_files(&path.to_string_lossy(), &title);
+    let OpenedTree {
+        db,
+        title,
+        readonly,
+    } = tree::open(&path, force_unlock)?;
     Ok(Tree {
         path,
         title,
@@ -205,72 +141,15 @@ pub fn open_prepared(prepared: PreparedTree) -> Result<Tree, OpenError> {
     })
 }
 
-/// `CLIManager.open_activate` for the GUI: open the tree at `path`, breaking its lock if `force_unlock`, then put it first in the recent list.
+/// Both halves at once.
 pub fn open_tree(path: &Path, force_unlock: bool) -> Result<Tree, OpenError> {
     open_prepared(read_tree(path, force_unlock)?)
 }
 
-/// New…: create the `.saga` file at `path` (the extension is added if missing), titled by the file name.
+/// New…: create the tree named `path` ([`tree::create`]), then open it.
 pub fn create_tree(path: &Path) -> Result<Tree, OpenError> {
-    let path = if path.extension().is_some_and(|e| e == "saga") {
-        path.to_owned()
-    } else {
-        path.with_extension("saga")
-    };
-    if path.exists() {
-        return Err(OpenError::Exists(path));
-    }
-    let title = path
-        .file_stem()
-        .map(|s| s.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    let db = saga_db::utils::create_database(&path, &title).map_err(load_error)?;
-    Ok(post_load(&path, db, false))
-}
-
-/// The title of a tree: its metadata, else its file name.
-fn title_of(path: &Path, db: &DbGeneric) -> String {
-    db.get_dbname().unwrap_or_else(|| {
-        path.file_stem()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default()
-    })
-}
-
-/// `_post_load_newdb`: the title, the recent list, the person list.
-fn post_load(path: &Path, db: DbGeneric, readonly: bool) -> Tree {
-    let title = title_of(path, &db);
-    recent_files(&path.to_string_lossy(), &title);
-    let people = person_list(&db);
-    Tree {
-        path: path.to_owned(),
-        title,
-        db,
-        people,
-        readonly,
-    }
-}
-
-/// The messages of `CLIDbLoader.read_file` for a database that does not open.
-fn load_error(error: DbError) -> OpenError {
-    match error {
-        DbError::Exception(
-            DbException::Version(..)
-            | DbException::UpgradeRequired(..)
-            | DbException::Python(..)
-            | DbException::Connection(..)
-            | DbException::Supported(..),
-        )
-        | DbError::NotSagaTree(_) => OpenError::Database(error.to_string()),
-        DbError::Storage(message) => OpenError::Database(message),
-        other => OpenError::Database(format!(
-            "{}\n{}\n\n{other}",
-            gramps("Low level database corruption detected"),
-            gramps(
-                "Gramps has detected a problem in the underlying database. This can sometimes be repaired from the Family Tree Manager. Select the database and click on the Repair button"
-            )
-        )),
-    }
+    let (path, _) = tree::create(path)?;
+    open_tree(&path, false)
 }
 
 /// The recent trees that still exist, most recent first.

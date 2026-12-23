@@ -21,6 +21,7 @@ saga-gedcom = { path = "../saga-gedcom" }
 saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
 saga-reports = { path = "../saga-reports" }
+saga-usecases = { path = "../saga-usecases" }
 saga-xml = { path = "../saga-xml" }
 
 [dev-dependencies]

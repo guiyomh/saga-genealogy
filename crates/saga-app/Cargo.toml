@@ -31,6 +31,7 @@ saga-model = { path = "../saga-model" }
 saga-reports = { path = "../saga-reports" }
 saga-date = { path = "../saga-date" }
 saga-gedcom = { path = "../saga-gedcom" }
+saga-usecases = { path = "../saga-usecases" }
 saga-xml = { path = "../saga-xml" }
 serde_json = { version = "1", features = ["preserve_order"] }
 # Downloads the images of media whose path is an http(s) URL, to show them (a Saga addition, `port/notes.md` M7): the system's TLS and root certificates (Security framework, SChannel, OpenSSL), not rustls nor a bundled root list.

@@ -300,7 +300,7 @@ impl Workspace {
         let title = crate::editor::value(&field, cx);
         match session::rename_closed_tree(&path, &title) {
             Ok(()) => self.welcome.update(cx, |w, _| w.error = None),
-            Err(error @ session::OpenError::Locked(_)) => {
+            Err(error @ saga_usecases::tree::OpenError::Locked(_)) => {
                 self.show_dialog(Some(Dialog::Lock(LockQuestion::new(&path))), cx);
                 drop(error);
             }

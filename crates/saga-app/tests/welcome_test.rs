@@ -11,10 +11,11 @@ use saga_app::about::{self, AboutInfo};
 use saga_app::editor::EditorEvent;
 use saga_app::exchange::{self, FailedImport, ImportFailure};
 use saga_app::lock_dialog::LockQuestion;
-use saga_app::session::{self, OpenError, TreeState};
+use saga_app::session::{self, TreeState};
 use saga_app::shell::{OpenEditor, Workspace};
 use saga_app::welcome::Dialog;
 use saga_db::dbconst::ObjKey;
+use saga_usecases::tree::OpenError;
 
 fn init(cx: &mut TestAppContext) {
     cx.update(|cx| {
