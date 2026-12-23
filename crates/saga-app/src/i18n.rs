@@ -4,9 +4,9 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use saga_calc::grampslocale::{GrampsLocale, check_available_translations};
-use saga_i18n::{Catalogue, Translation};
+use saga_i18n::Translation;
 
-pub use saga_usecases::i18n::{gramps, tr};
+pub use saga_usecases::i18n::{gramps, gramps_catalogue, tr};
 
 /// Choose the language from the environment, as Gramps does at start: the Gramps catalogue becomes the process-wide translation, and Saga's own catalogue is loaded when there is one for that language. On macOS, an application started from the Finder or the Dock has no `LANG`: the language and region then come from the system settings, as `mac_setup_localization` (gramps/gen/utils/maclocale.py) reads them.
 pub fn init() {
@@ -127,15 +127,6 @@ fn set_language(code: &str, numeric: &str) {
     );
     // The reports' "Default" translation is the process locale (`GRAMPS_LOCALE`): the language Saga speaks too.
     saga_calc::grampslocale::set_gramps_locale(GrampsLocale::from_vars(&vars));
-}
-
-/// The Gramps catalogue of a locale code: the one of the language and region (`pt_BR`), else of the language (`fr` for `fr_FR`), as `GrampsLocale.check_available_translations` (gramps/gen/utils/grampslocale.py) chooses it.
-pub fn gramps_catalogue(code: &str) -> Option<Arc<Catalogue>> {
-    let code = code.split(['.', '@']).next().unwrap_or_default();
-    Catalogue::for_language(code).or_else(|| {
-        let language = code.split('_').next().unwrap_or_default();
-        Catalogue::for_language(language)
-    })
 }
 
 /// The process-wide Gramps translation.

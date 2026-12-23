@@ -47,7 +47,7 @@ The diagram is the target and leaves out the dependencies that skip a layer.
 | `saga-gedcom`, `saga-xml` | Import and export of GEDCOM, GeneWeb and Gramps XML |
 | `saga-chart` | Layout and drawing; knows nothing of genealogy |
 | `saga-reports` | The content of the reports, and their documents |
-| `saga-usecases` | One function per action of the user on a tree. Today: opening and creating one (`tree`), saving and deleting its objects (`edit`, `delete`), adding files (`media`, `record_image`), merging (`merge`), importing into one and exporting it (`exchange`, and `visible` for what a filtered export shows), what a tree keeps beside its objects (`settings`: home person, media path, name formats), the short texts these share with the interface (`labels`) and the translation of the strings (`i18n`) |
+| `saga-usecases` | One function per action of the user on a tree. Today: opening and creating one (`tree`), saving and deleting its objects (`edit`, `delete`), adding or changing a person in one go (`person`), adding files (`media`, `record_image`), merging (`merge`), importing into one and exporting it (`exchange`, and `visible` for what a filtered export shows), what a tree keeps beside its objects (`settings`: home person, media path, name formats), the short texts these share with the interface (`labels`) and the translation of the strings (`i18n`) |
 | `saga-net` | Everything that goes to the Internet: the Wikidata lookup (`wikidata`), the image of a record (`recordimage`), the images of media at a URL (`remote_media`), OpenStreetMap's tiles (`osm_tiles`). The only crate that depends on `ureq` |
 | `saga-cli` | The command line |
 | `saga-app` | The desktop application, the only crate that knows GPUI |
