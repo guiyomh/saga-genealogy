@@ -35,6 +35,30 @@ pub fn fixture(name: &str) -> Value {
     saga_footer(serde_json::from_str(&text).expect("fixture is JSON"))
 }
 
+/// Give the display formats of a tree's menu Gramps' letters, "b.", "d." and "m.", where Saga's defaults have symbols (`port/notes.md`, M8).
+pub fn gramps_letters(menu: &mut Menu) {
+    let letters = |text: &str| {
+        let text = text.replace("° $b", "b. $b").replace("† $d", "d. $d");
+        PyValue::Str(text.replace("× $m", "m. $m"))
+    };
+    for name in menu.get_all_option_names() {
+        let value = menu.get_option_by_name(&name).unwrap().get_value().clone();
+        let new = match &value {
+            PyValue::Str(text) => letters(text),
+            PyValue::List(items) => PyValue::List(
+                items
+                    .iter()
+                    .map(|item| item.as_str().map_or_else(|| item.clone(), letters))
+                    .collect(),
+            ),
+            _ => continue,
+        };
+        if new.repr() != value.repr() {
+            menu.set_value(&name, new);
+        }
+    }
+}
+
 /// Gramps' record as Saga writes it (`port/notes.md`, M8, the footer of the birthday report and the calendar): the default footer "Produced with Gramps" is "Produced with Saga", and Gramps' homepage, the default third line, is empty, so the birthday report writes no paragraph for it.
 pub fn saga_footer(value: Value) -> Value {
     match value {

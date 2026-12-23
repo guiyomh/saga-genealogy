@@ -15,7 +15,9 @@ fn options() -> ReportOptions {
     let class = AncestorTreeOptions {
         name: "ancestor_chart".to_owned(),
     };
-    ReportOptions::menu_report("ancestor_chart", "Example", &class)
+    let mut options = ReportOptions::menu_report("ancestor_chart", "Example", &class);
+    common::gramps_letters(&mut options.menu);
+    options
 }
 
 /// The menu without Saga's chart style options, which Gramps does not have.

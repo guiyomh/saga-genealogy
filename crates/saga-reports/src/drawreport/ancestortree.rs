@@ -23,23 +23,17 @@ use crate::report::options::OptionsClass;
 use crate::report::reportbase::{ReportBase, ReportLocale, report_locale};
 use crate::report::stdoptions;
 use crate::report::utils::{get_person_mark, pt2cm};
-use crate::{tr, trc};
+use crate::tr;
 
 /// `LVL_GEN, LVL_INDX, LVL_Y`.
 const LVL_GEN: usize = 0;
 const LVL_INDX: usize = 1;
 const LVL_Y: usize = 2;
 
-/// `_BORN`, `_DIED`, `_MARR`: the abbreviations of the default display formats, in the language of the interface.
-pub(crate) fn born() -> String {
-    trc("b.", "birth abbreviation")
-}
-pub(crate) fn died() -> String {
-    trc("d.", "death abbreviation")
-}
-pub(crate) fn marr() -> String {
-    trc("m.", "marriage abbreviation")
-}
+/// `_BORN`, `_DIED`, `_MARR` of the default display formats: the genealogists' symbols, the same in every language, where Gramps has "b.", "d." and "m." in the language of the interface (the user's choice, `port/notes.md`, M8).
+pub(crate) const BORN: &str = "°";
+pub(crate) const DIED: &str = "†";
+pub(crate) const MARR: &str = "×";
 
 /// `NoteType._DATAMAP`: the places of the note.
 pub(crate) fn note_locals() -> Vec<(i64, String)> {
@@ -230,13 +224,10 @@ impl OptionsClass for AncestorTreeOptions {
         stdoptions::add_date_format_option(menu, &category_name, "trans");
 
         let category_name = tr("Display");
-        let born = born();
-        let died = died();
-        let marr = marr();
         let father = [
             "$n".to_owned(),
-            format!("{born} $b"),
-            format!("-{{{died} $d}}"),
+            format!("{BORN} $b"),
+            format!("-{{{DIED} $d}}"),
         ];
         let mut disp = MenuOption::text(
             &tr("Father\nDisplay Format"),
@@ -246,9 +237,9 @@ impl OptionsClass for AncestorTreeOptions {
         menu.add_option(&category_name, "father_disp", disp);
         let mother = [
             "$n".to_owned(),
-            format!("{born} $b"),
-            format!("{marr} $m"),
-            format!("-{{{died} $d}}"),
+            format!("{BORN} $b"),
+            format!("{MARR} $m"),
+            format!("-{{{DIED} $d}}"),
         ];
         let mut disp_mom = MenuOption::text(
             &tr("Mother\nDisplay Format"),
@@ -270,7 +261,7 @@ impl OptionsClass for AncestorTreeOptions {
         ));
         menu.add_option(&category_name, "inc_marr", incmarr);
         let mut marrdisp =
-            MenuOption::string(&tr("Marriage\nDisplay Format"), &format!("{marr} $m"));
+            MenuOption::string(&tr("Marriage\nDisplay Format"), &format!("{MARR} $m"));
         marrdisp.set_help(&tr("Display format for the marital box."));
         menu.add_option(&category_name, "marr_disp", marrdisp);
         follow(menu, "inc_marr", "marr_disp");

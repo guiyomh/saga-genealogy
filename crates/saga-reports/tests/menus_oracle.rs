@@ -188,7 +188,8 @@ fn every_report_menu_is_gramps_menu() {
     let mut failures = Vec::new();
     for pdata in PLUGINS.iter().filter(|p| p.implemented()) {
         let class = options_class(pdata);
-        let options = ReportOptions::menu_report(pdata.id, "Example", class.as_ref());
+        let mut options = ReportOptions::menu_report(pdata.id, "Example", class.as_ref());
+        common::gramps_letters(&mut options.menu);
         let mut saga = menu_json(&options.menu);
         // Saga's own chart style options (`port/notes.md`, M8, batch 3).
         saga.as_array_mut()
@@ -204,6 +205,28 @@ fn every_report_menu_is_gramps_menu() {
         }
     }
     report("menus", &failures);
+}
+
+/// The user's choice, in every language (`port/notes.md`, M8).
+#[test]
+fn trees_mark_births_deaths_and_marriages_with_symbols() {
+    setup();
+    let person = "['$n', '° $b', '-{† $d}']";
+    let mother = "['$n', '° $b', '× $m', '-{† $d}']";
+    for (id, option, format) in [
+        ("ancestor_chart", "father_disp", person),
+        ("ancestor_chart", "mother_disp", mother),
+        ("ancestor_chart", "marr_disp", "'× $m'"),
+        ("descend_chart", "descend_disp", person),
+        ("descend_chart", "spouse_disp", person),
+        ("descend_chart", "marr_disp", "'× $m'"),
+        ("family_descend_chart", "descend_disp", person),
+    ] {
+        let pdata = PLUGINS.iter().find(|p| p.id == id).unwrap();
+        let options = ReportOptions::menu_report(id, "Example", options_class(pdata).as_ref());
+        let value = options.menu.get_option_by_name(option).unwrap().get_value();
+        assert_eq!(value.repr(), format, "{id} {option}");
+    }
 }
 
 /// The menu `kinds` of the oracle.
