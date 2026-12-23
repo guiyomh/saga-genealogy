@@ -1,4 +1,4 @@
-//! Reading the handwriting of a record, beside its image in the document view: the part to read, what is known of the record, the wait, and the text to correct before it is kept. A Saga addition (`port/plans/transcribe.md`): Gramps has nothing like it.
+//! Reading the handwriting of a record, beside its image in the document view and in the media editor: the part to read, what is known of the record, the wait, and the text to correct before it is kept. A Saga addition (`port/plans/transcribe.md`): Gramps has nothing like it. A record may spread over several images: they are read one after the other, and the text of each is corrected, and kept, apart.
 //!
 //! The model is `saga_transcribe`'s, installed from the Preferences (`crate::reading_model`); what the tree knows and the note are `saga_usecases::transcription`'s. When people are named to the model, the image is read a second time without them, and the words that differ are shown: a name may have been copied rather than read.
 
@@ -13,7 +13,7 @@ use gpui::{
 use gpui_component::input::{Input, InputState, Textarea, TextareaState};
 use saga_model::mediaref::Rect;
 use saga_transcribe::compare::{Difference, differences};
-use saga_transcribe::{Model, TranscribeError, Transcription};
+use saga_transcribe::{TranscribeError, Transcription};
 use saga_usecases::transcription::Known;
 
 use crate::editor::{button, error_banner, label, link, text_input, value};
@@ -24,13 +24,13 @@ use crate::{imageutil, theme};
 /// The most differences shown: two readings that have more are two texts.
 const MOST_DIFFERENCES: usize = 40;
 
-/// What the reading asks of the document view.
+/// What the reading asks of the view that shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReadingEvent {
-    /// Frame the record on the image.
-    Frame,
-    /// Keep this text as the transcription.
-    Keep(String),
+    /// Frame the record on the image of this index.
+    Frame(usize),
+    /// Keep these texts as the transcriptions, one for each image; empty where nothing was read.
+    Keep(Vec<String>),
     /// Open the Preferences, to install the model.
     Preferences,
     Close,
@@ -46,16 +46,25 @@ pub enum Check {
     Failed,
 }
 
-/// The reading of one image.
-pub struct Reading {
-    image: PathBuf,
+/// One image of the record.
+struct Image {
+    file: PathBuf,
+    /// Its name among the images: "vue 13".
+    name: String,
     /// The part to read, in percent of the image; the whole image when `None`.
-    pub area: Option<Rect>,
-    record: Entity<InputState>,
-    people: Entity<InputState>,
+    area: Option<Rect>,
     text: Entity<TextareaState>,
     /// The text of the first reading, once there is one.
     read: Option<Transcription>,
+}
+
+/// The reading of the images of a record.
+pub struct Reading {
+    images: Vec<Image>,
+    record: Entity<InputState>,
+    people: Entity<InputState>,
+    /// The image being read.
+    at: usize,
     pub check: Check,
     /// Set while the first reading runs, and to stop either.
     running: bool,
@@ -118,19 +127,51 @@ impl Drop for Part {
 }
 
 impl Reading {
-    pub fn new(image: PathBuf, known: &Known, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    /// The reading of the images in `files`, each with its name among them.
+    pub fn new(
+        files: Vec<(PathBuf, String)>,
+        known: &Known,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let rows = if files.len() > 1 { 12 } else { 18 };
         Reading {
-            image,
-            area: None,
+            images: files
+                .into_iter()
+                .map(|(file, name)| Image {
+                    file,
+                    name,
+                    area: None,
+                    text: cx.new(|cx| TextareaState::new(window, cx).rows(rows)),
+                    read: None,
+                })
+                .collect(),
             record: text_input(window, cx, &known.record, tr("Kind of record, place, year")),
             people: text_input(window, cx, &known.people, tr("Names of the people")),
-            text: cx.new(|cx| TextareaState::new(window, cx).rows(18)),
-            read: None,
+            at: 0,
             check: Check::None,
             running: false,
             cancel: Arc::default(),
             error: None,
             leaving: false,
+        }
+    }
+
+    /// The part to read of the image at `index`.
+    pub fn area(&self, index: usize) -> Option<Rect> {
+        self.images.get(index)?.area
+    }
+
+    /// The parts to read, one for each image.
+    pub fn areas(&self) -> Vec<Option<Rect>> {
+        self.images.iter().map(|image| image.area).collect()
+    }
+
+    /// Read a part only of the image at `index`, or all of it.
+    pub fn set_area(&mut self, index: usize, area: Option<Rect>, cx: &mut Context<Self>) {
+        if let Some(image) = self.images.get_mut(index) {
+            image.area = area;
+            cx.notify();
         }
     }
 
@@ -142,14 +183,21 @@ impl Reading {
         self.error.as_ref()
     }
 
-    /// The text as the user corrected it.
-    pub fn text(&self, cx: &App) -> String {
-        self.text.read(cx).value().to_string()
+    /// The text of each image as the user corrected it.
+    pub fn texts(&self, cx: &App) -> Vec<String> {
+        self.images
+            .iter()
+            .map(|image| image.text.read(cx).value().to_string())
+            .collect()
+    }
+
+    fn is_read(&self) -> bool {
+        self.images.iter().any(|image| image.read.is_some())
     }
 
     /// Whether leaving would lose a text.
     pub fn has_text(&self, cx: &App) -> bool {
-        self.read.is_some() && !self.text(cx).trim().is_empty()
+        self.is_read() && self.texts(cx).iter().any(|text| !text.trim().is_empty())
     }
 
     /// Ask before a text that is not kept is lost.
@@ -162,7 +210,7 @@ impl Reading {
         self.leaving
     }
 
-    /// Read the image, then a second time without the people when some are named. Both in the background.
+    /// Read the images in their order, then a second time without the people when some are named. All in the background; an image that cannot be read stops the reading, and the texts read before it stay.
     pub fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.running {
             return;
@@ -187,55 +235,83 @@ impl Reading {
             .filter(|part| !part.is_empty())
             .collect::<Vec<_>>()
             .join(". ");
-        let (image, area) = (self.image.clone(), self.area);
+        self.at = 0;
+        let parts: Vec<_> = self
+            .images
+            .iter()
+            .map(|image| (image.file.clone(), image.area))
+            .collect();
         let cancel = self.cancel.clone();
         let executor = cx.background_executor().clone();
         cx.spawn_in(window, async move |this, cx| {
-            let read = |model: Model, context: String, cancel: Arc<AtomicBool>| {
-                let image = image.clone();
+            let read = |index: usize, context: &str| {
+                let (image, area): (PathBuf, Option<Rect>) = parts[index].clone();
+                let (model, context, cancel) = (model.clone(), context.to_owned(), cancel.clone());
                 executor.spawn(async move {
                     let part = Part::of(&image, area).map_err(TranscribeError::Failed)?;
                     model.read(&part.path, &context, &cancel)
                 })
             };
-            let first = read(model.clone(), context, cancel.clone()).await;
-            let first_text = first.as_ref().ok().map(|t| t.text.clone());
-            let second = first_text.is_some() && !people.is_empty();
-            let current = this.update_in(cx, |this, window, cx| {
-                // Another reading was started since.
-                if !Arc::ptr_eq(&this.cancel, &cancel) {
-                    return false;
-                }
-                this.running = false;
-                match first {
-                    Ok(transcription) => {
-                        this.text.update(cx, |state, cx| {
-                            state.set_value(transcription.text.clone(), window, cx)
-                        });
-                        this.read = Some(transcription);
-                        if second {
-                            this.check = Check::Running;
+            let mut texts = Vec::new();
+            for index in 0..parts.len() {
+                let result = read(index, &context).await;
+                let text = result.as_ref().ok().map(|t| t.text.clone());
+                let last = index + 1 == parts.len();
+                let second = last && text.is_some() && !people.is_empty();
+                let current = this.update_in(cx, |this, window, cx| {
+                    // Another reading was started since.
+                    if !Arc::ptr_eq(&this.cancel, &cancel) {
+                        return false;
+                    }
+                    this.running = !last && result.is_ok();
+                    match result {
+                        Ok(transcription) => {
+                            let image = &mut this.images[index];
+                            image.text.update(cx, |state, cx| {
+                                state.set_value(transcription.text.clone(), window, cx)
+                            });
+                            image.read = Some(transcription);
+                            this.at = index + 1;
+                            if second {
+                                this.check = Check::Running;
+                            }
+                        }
+                        Err(error) => this.fail(&error, cx),
+                    }
+                    cx.notify();
+                    true
+                });
+                let (Ok(true), Some(text)) = (current, text) else {
+                    return;
+                };
+                texts.push(text);
+            }
+            if people.is_empty() {
+                return;
+            }
+            let mut check = Check::Done(Vec::new());
+            for (index, text) in texts.iter().enumerate() {
+                match read(index, &record).await {
+                    Ok(without) => {
+                        if let Check::Done(found) = &mut check {
+                            found.extend(differences(text, &without.text));
                         }
                     }
-                    Err(error) => this.fail(&error, cx),
+                    Err(TranscribeError::Cancelled) => {
+                        check = Check::None;
+                        break;
+                    }
+                    Err(_) => {
+                        check = Check::Failed;
+                        break;
+                    }
                 }
-                cx.notify();
-                true
-            });
-            let (Ok(true), true, Some(first_text)) = (current, second, first_text) else {
-                return;
-            };
-            let without = read(model, record, cancel.clone()).await;
+            }
             let _ = this.update(cx, |this, cx| {
-                if !Arc::ptr_eq(&this.cancel, &cancel) {
-                    return;
+                if Arc::ptr_eq(&this.cancel, &cancel) {
+                    this.check = check;
+                    cx.notify();
                 }
-                this.check = match without {
-                    Ok(without) => Check::Done(differences(&first_text, &without.text)),
-                    Err(TranscribeError::Cancelled) => Check::None,
-                    Err(_) => Check::Failed,
-                };
-                cx.notify();
             });
         })
         .detach();
@@ -260,8 +336,56 @@ impl Reading {
             TranscribeError::NoText => tr("The model read no text on this image."),
             TranscribeError::Failed(message) => message.clone(),
         };
+        let text = match self.images.get(self.at) {
+            Some(image) if self.images.len() > 1 => format!("{}: {text}", image.name),
+            _ => text,
+        };
         self.error = Some((tr("The image could not be read."), text));
         cx.notify();
+    }
+
+    /// The part to read of one image, with its links.
+    fn render_part(&self, index: usize, cx: &mut Context<Self>) -> AnyElement {
+        let image = &self.images[index];
+        let framed = image.area.is_some();
+        let id = |name: &str| {
+            if index == 0 {
+                name.to_owned()
+            } else {
+                format!("{name}-{index}")
+            }
+        };
+        let part = if framed {
+            tr("The framed record")
+        } else {
+            tr("The whole image")
+        };
+        div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap_x_3()
+            .text_size(px(14.))
+            .when(self.images.len() > 1, |d| {
+                d.child(
+                    div()
+                        .font_weight(FontWeight::MEDIUM)
+                        .child(image.name.clone()),
+                )
+            })
+            .child(part)
+            .child(
+                link(id("reading-frame"), tr("Frame a record"))
+                    .on_click(cx.listener(move |_, _, _, cx| cx.emit(ReadingEvent::Frame(index)))),
+            )
+            .when(framed, |d| {
+                d.child(
+                    link(id("reading-whole"), tr("Whole image")).on_click(
+                        cx.listener(move |this, _, _, cx| this.set_area(index, None, cx)),
+                    ),
+                )
+            })
+            .into_any_element()
     }
 
     fn render_check(&self) -> Option<AnyElement> {
@@ -438,31 +562,7 @@ impl Render for Reading {
                         .flex_col()
                         .gap_1()
                         .child(label(tr("Part to read")))
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap_3()
-                                .text_size(px(14.))
-                                .child(if self.area.is_some() {
-                                    tr("The framed record")
-                                } else {
-                                    tr("The whole image")
-                                })
-                                .child(
-                                    link("reading-frame", tr("Frame a record")).on_click(
-                                        cx.listener(|_, _, _, cx| cx.emit(ReadingEvent::Frame)),
-                                    ),
-                                )
-                                .when(self.area.is_some(), |d| {
-                                    d.child(link("reading-whole", tr("Whole image")).on_click(
-                                        cx.listener(|this, _, _, cx| {
-                                            this.area = None;
-                                            cx.notify();
-                                        }),
-                                    ))
-                                }),
-                        )
+                        .children((0..self.images.len()).map(|i| self.render_part(i, cx)))
                         .child(hint(tr(
                             "Frame one record: on a double page, the model may leave a side out.",
                         ))),
@@ -489,7 +589,7 @@ impl Render for Reading {
                         .items_center()
                         .gap_3()
                         .when(!self.running, |d| {
-                            let again = self.read.is_some();
+                            let again = self.is_read();
                             let text = if again { tr("Read again") } else { tr("Read") };
                             d.child(button("reading-start", text, !again).on_click(
                                 cx.listener(|this, _, window, cx| this.start(window, cx)),
@@ -504,11 +604,17 @@ impl Render for Reading {
                         .when(self.running, |d| {
                             let text = if stopping {
                                 tr("Stopping…")
+                            } else if self.images.len() > 1 {
+                                tr("Reading image %1$d of %2$d… It takes about half a minute for a page.")
+                                    .replace("%1$d", &(self.at + 1).to_string())
+                                    .replace("%2$d", &self.images.len().to_string())
                             } else {
                                 tr("Reading… It takes about half a minute for a page.")
                             };
                             d.child(
                                 hint(text.clone())
+                                    .flex_1()
+                                    .min_w_0()
                                     .id("reading-status")
                                     .role(Role::Status)
                                     .aria_label(text),
@@ -518,23 +624,45 @@ impl Render for Reading {
         }
         // Above the text, which fills the window: what to check comes first.
         body = body.children(self.render_check());
-        if let Some(read) = &self.read {
+        if self.is_read() {
             body = body.child(
-                field(
-                    tr("Text to correct"),
-                    Textarea::new(&self.text).into_any_element(),
-                )
-                .when(!read.complete, |d| {
-                    d.child(hint(tr(
-                        "The model stopped before the end: frame a smaller part.",
-                    )))
-                })
-                .child(hint(tr(
-                    "Check the names, the dates and the ages: the model misreads them most.",
-                ))),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(label(tr("Text to correct")))
+                    .child(hint(tr(
+                        "Check the names, the dates and the ages: the model misreads them most.",
+                    ))),
             );
         }
-        let has_text = self.has_text(cx);
+        for image in &self.images {
+            let Some(read) = &image.read else {
+                continue;
+            };
+            body = body.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .when(self.images.len() > 1, |d| {
+                        d.child(
+                            div()
+                                .text_sm()
+                                .font_weight(FontWeight::MEDIUM)
+                                .child(image.name.clone()),
+                        )
+                    })
+                    .child(Textarea::new(&image.text))
+                    .when(!read.complete, |d| {
+                        d.child(hint(tr(
+                            "The model stopped before the end: frame a smaller part.",
+                        )))
+                    }),
+            );
+        }
+        // Kept once every image is read, or the reading is stopped: a part of the record would pass for all of it.
+        let keep = !self.running && self.has_text(cx);
         div()
             .size_full()
             .flex()
@@ -560,12 +688,12 @@ impl Render for Reading {
                     .border_color(rgb(theme::LINE))
                     .flex()
                     .gap_2()
-                    .when(has_text, |d| {
+                    .when(keep, |d| {
                         d.child(
                             button("reading-keep", tr("Keep the transcription"), true).on_click(
                                 cx.listener(|this, _, _, cx| {
-                                    let text = this.text(cx);
-                                    cx.emit(ReadingEvent::Keep(text));
+                                    let texts = this.texts(cx);
+                                    cx.emit(ReadingEvent::Keep(texts));
                                 }),
                             ),
                         )

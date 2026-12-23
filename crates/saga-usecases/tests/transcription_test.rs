@@ -13,7 +13,7 @@ use saga_model::mediaref::MediaRef;
 use saga_model::note::Note;
 use saga_model::notebase::NoteBase;
 use saga_model::notetype::NoteType;
-use saga_usecases::transcription::{Known, keep, known, transcript};
+use saga_usecases::transcription::{Known, keep, keep_all, known, known_of_citation, transcript};
 
 /// A media object of the example without notes.
 fn bare_media(db: &DbGeneric) -> String {
@@ -134,6 +134,10 @@ fn what_the_tree_knows_of_a_record() {
         Ok(())
     })
     .unwrap();
+    assert_eq!(
+        known_of_citation(&db, citation.handle.as_deref().unwrap()),
+        known(&db, &media)
+    );
     let Known { record, people } = known(&db, &media);
     assert!(record.starts_with("Birth, "), "{record}");
     let year = birth.date().get_year().to_string();
@@ -143,4 +147,40 @@ fn what_the_tree_knows_of_a_record() {
     assert!(people.contains(&format!("{given} ")), "{people}");
     assert!(people.contains(", child of "), "{people}");
     assert!(people.contains(" and "), "{people}");
+}
+
+/// A record over two images: each keeps its text in its own note, in one transaction; an image without a text keeps the note it has.
+#[test]
+fn the_text_of_each_image_goes_in_its_own_note() {
+    let mut db = example_db();
+    let first = bare_media(&db);
+    let second = db
+        .iter_media()
+        .filter_map(Result::ok)
+        .find(|m| m.get_note_list().is_empty() && m.handle.as_deref() != Some(&first))
+        .and_then(|m| m.handle)
+        .expect("a second media object");
+    let notes = db.get_number_of_notes();
+    let undos = db.get_undodb().undo_count();
+    let texts = |a: &str, b: &str| {
+        [
+            (first.clone(), a.to_owned()),
+            (second.clone(), b.to_owned()),
+        ]
+    };
+    keep_all(&mut db, &texts("L'an mil", "a comparu")).unwrap();
+    assert_eq!(transcript(&db, &first).unwrap().get(), "L'an mil");
+    assert_eq!(transcript(&db, &second).unwrap().get(), "a comparu");
+    assert_eq!(db.get_number_of_notes(), notes + 2);
+    assert_eq!(db.get_undodb().undo_count(), undos + 1);
+
+    keep_all(&mut db, &texts("L'an mil huit cent", " ")).unwrap();
+    assert_eq!(transcript(&db, &first).unwrap().get(), "L'an mil huit cent");
+    assert_eq!(transcript(&db, &second).unwrap().get(), "a comparu");
+    assert_eq!(db.get_number_of_notes(), notes + 2);
+    assert!(keep_all(&mut db, &texts("", " ")).is_err());
+
+    db.undo().unwrap();
+    db.undo().unwrap();
+    assert!(transcript(&db, &first).is_none() && transcript(&db, &second).is_none());
 }

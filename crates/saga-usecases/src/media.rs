@@ -136,6 +136,52 @@ pub fn add_person_files(db: &mut DbGeneric, person: &str, files: &[PathBuf]) -> 
     })
 }
 
+/// Add files to a citation's gallery, after its images: the other pages of a record (a Saga addition). A file the tree has already is not added twice: the citation refers to its media object. One transaction; `None` when the citation has them all.
+pub fn add_citation_files(db: &mut DbGeneric, citation: &str, files: &[PathBuf]) -> Saved {
+    let paths = MediaPaths::of(db);
+    let Ok(mut owner) = db.get_citation_from_handle(citation) else {
+        return Ok(None);
+    };
+    let mut known = Vec::new();
+    let mut new: Vec<Media> = Vec::new();
+    for media in files.iter().filter_map(|f| media_for_file(&paths, f)) {
+        let there = db
+            .iter_media()
+            .filter_map(Result::ok)
+            .find(|m| m.get_path() == media.get_path())
+            .and_then(|m| m.handle);
+        match there {
+            Some(handle) => {
+                let has = |r: &MediaRef| r.r#ref.as_ref() == Some(&handle);
+                if !owner.get_media_list().iter().any(has) && !known.contains(&handle) {
+                    known.push(handle);
+                }
+            }
+            None if new.iter().any(|m| m.get_path() == media.get_path()) => {}
+            None => new.push(media),
+        }
+    }
+    let msg = match new.as_slice() {
+        [] if known.is_empty() => return Ok(None),
+        [] => tr("Edit Citation (%s)").replace("%s", owner.get_page()),
+        [one] => tr("Add Media Object (%s)").replace("%s", &one.desc),
+        _ => tr("Add %d media objects").replace("%d", &new.len().to_string()),
+    };
+    db.with_txn(&msg, |db, trans| {
+        for m in &mut new {
+            db.add_media(m, trans, true)?;
+            known.extend(m.handle.clone());
+        }
+        for handle in &known {
+            let mut media_ref = MediaRef::new();
+            media_ref.r#ref = Some(handle.clone());
+            owner.add_media_reference(media_ref);
+        }
+        db.commit_citation(&mut owner, trans, None);
+        Ok(Some(msg.clone()))
+    })
+}
+
 /// The rule of `EditMediaRef` (its constructor and `save`): no rectangle, an empty one or the whole image is no region.
 pub fn valid_rectangle(coord: Option<[i32; 4]>) -> Option<[i32; 4]> {
     let coord = coord?;

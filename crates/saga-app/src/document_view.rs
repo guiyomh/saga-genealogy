@@ -40,10 +40,10 @@ const MARGIN: Size<f32> = Size {
 const MAX_TEXTURE: u32 = 6000;
 
 /// The dark ground of the mockup.
-const GROUND: u32 = 0x16201f;
-const GROUND_LINE: u32 = 0x26312f;
-const GROUND_TEXT: u32 = 0xe7ecea;
-const GROUND_MUTED: u32 = 0x9fb0ab;
+pub(crate) const GROUND: u32 = 0x16201f;
+pub(crate) const GROUND_LINE: u32 = 0x26312f;
+pub(crate) const GROUND_TEXT: u32 = 0xe7ecea;
+pub(crate) const GROUND_MUTED: u32 = 0x9fb0ab;
 
 /// What the document view asks of the workspace.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -193,10 +193,9 @@ impl DocumentView {
         self.index = index;
         // The text asked to be kept is in the tree: the reading is over.
         let kept = self.reading.as_ref().is_some_and(|reading| {
-            document
-                .transcription
-                .as_ref()
-                .is_some_and(|(_, text)| *text == reading.read(cx).text(cx).trim())
+            document.transcription.as_ref().is_some_and(|(_, text)| {
+                reading.read(cx).texts(cx).iter().any(|t| t.trim() == text)
+            })
         });
         if kept || !same {
             self.reading = None;
@@ -279,9 +278,10 @@ impl DocumentView {
         if !self.writable || self.reading.is_some() {
             return;
         }
-        let reading = cx.new(|cx| Reading::new(image, &self.known, window, cx));
+        let reading =
+            cx.new(|cx| Reading::new(vec![(image, String::new())], &self.known, window, cx));
         cx.subscribe(&reading, |this, _, event: &ReadingEvent, cx| match event {
-            ReadingEvent::Frame => this.start_drawing(DrawTarget::Record, cx),
+            ReadingEvent::Frame(_) => this.start_drawing(DrawTarget::Record, cx),
             ReadingEvent::Close => {
                 this.reading = None;
                 this.drawing = None;
@@ -468,10 +468,7 @@ impl DocumentView {
                 let (person, ref_index) = match target {
                     DrawTarget::Record => {
                         if let Some(reading) = &self.reading {
-                            reading.update(cx, |reading, cx| {
-                                reading.area = Some(rect);
-                                cx.notify();
-                            });
+                            reading.update(cx, |reading, cx| reading.set_area(0, Some(rect), cx));
                         }
                         cx.notify();
                         return;
@@ -750,7 +747,7 @@ impl DocumentView {
                             .child(person.person.name.clone()),
                     );
             }
-            if let Some(r) = self.reading.as_ref().and_then(|r| r.read(cx).area) {
+            if let Some(r) = self.reading.as_ref().and_then(|r| r.read(cx).area(0)) {
                 picture = picture.child(
                     div()
                         .id("document-record")

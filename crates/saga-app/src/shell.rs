@@ -38,7 +38,7 @@ use crate::family_view;
 use crate::i18n::{gramps, tr};
 use crate::image_batch::{self, ImageBatch, Problem, Report, Wanted};
 use crate::list_view::{ListEvent, ListModel, ListView};
-use crate::media_editor::MediaEditor;
+use crate::media_editor::{MediaEditor, MediaRequest};
 use crate::merge_view::{
     MergeEvent, MergeModel, MergePicker, MergeView, Merges, PairPos, PickerEvent, PickerKind,
 };
@@ -1946,7 +1946,77 @@ impl Workspace {
             },
         )
         .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &MediaRequest, window, cx| {
+                this.media_request(editor, request, window, cx)
+            },
+        )
+        .detach();
         self.push_editor(key, OpenEditor::Media(entity), back, cx);
+    }
+
+    /// What the media editor asks: keep the transcriptions, add images to the record, or install the model that reads.
+    fn media_request(
+        &mut self,
+        editor: &Entity<MediaEditor>,
+        request: &MediaRequest,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
+            return;
+        };
+        match request {
+            MediaRequest::Keep(texts) => {
+                let result = transcription::keep_all(&mut tree.db, texts);
+                if self.saved(result, window, cx) {
+                    editor.update(cx, |e, cx| e.close_reading(cx));
+                }
+            }
+            MediaRequest::AddImages(citation, files) => {
+                let result =
+                    saga_usecases::media::add_citation_files(&mut tree.db, citation, files);
+                if self.saved(result, window, cx) {
+                    self.refresh_citation_editors(citation, cx);
+                }
+            }
+            // Over the editor, which stays as it is.
+            MediaRequest::Preferences => {
+                self.open_preferences(window, cx);
+                if let Some(preferences) = &self.preferences {
+                    preferences.update(cx, |p, cx| {
+                        p.set_panel(crate::preferences::Panel::Reading, cx)
+                    });
+                }
+            }
+        }
+    }
+
+    /// The media editors, shown or kept as drafts, take what the tree has now of their record and their notes ([`MediaEditor::refresh`]).
+    fn refresh_media_editors(&mut self, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let editors: Vec<OpenEditor> = self
+            .editors
+            .iter()
+            .map(|(_, editor, _)| editor)
+            .chain(self.drafts.values())
+            .filter(|editor| matches!(editor, OpenEditor::Media(_)))
+            .cloned()
+            .collect();
+        for editor in editors {
+            let OpenEditor::Media(media) = &editor else {
+                continue;
+            };
+            let changed = self.data_has_changed(&editor, cx);
+            media.update(cx, |e, cx| e.refresh(&tree.db, cx));
+            if !changed {
+                self.opened.insert(editor.id(), editor.state(cx));
+            }
+        }
     }
 
     fn media_editor_event(
@@ -1956,6 +2026,10 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let escape = matches!(event, EditorEvent::Dismiss);
+        if editor.update(cx, |e, cx| e.step_back(escape, cx)) {
+            return;
+        }
         match event {
             EditorEvent::Cancel | EditorEvent::Dismiss => {
                 return self.leave_editor(event, window, cx);
@@ -4424,7 +4498,7 @@ impl Workspace {
     /// What the reading of the handwriting asks: keep the text as the transcription, or open the Preferences to install the model.
     fn reading_event(&mut self, event: &ReadingEvent, window: &mut Window, cx: &mut Context<Self>) {
         match event {
-            ReadingEvent::Keep(text) => {
+            ReadingEvent::Keep(texts) => {
                 let (Some(tree), Some(view)) = (&mut self.tree, &self.document) else {
                     return;
                 };
@@ -4432,7 +4506,7 @@ impl Workspace {
                     return;
                 }
                 let media = view.read(cx).document.handle.clone();
-                let result = transcription::keep(&mut tree.db, &media, text);
+                let result = transcription::keep(&mut tree.db, &media, &texts.concat());
                 self.saved(result, window, cx);
             }
             ReadingEvent::Preferences => {
@@ -4445,7 +4519,7 @@ impl Workspace {
                 }
             }
             // The document view's own.
-            ReadingEvent::Frame | ReadingEvent::Close => {}
+            ReadingEvent::Frame(_) | ReadingEvent::Close => {}
         }
     }
 
@@ -4868,6 +4942,7 @@ impl Workspace {
             self.family_handle = family;
         }
         self.refresh_section(cx);
+        self.refresh_media_editors(cx);
         if let Some(view) = &self.document {
             let index = view.read(cx).index;
             self.show_document(index, cx);

@@ -135,7 +135,34 @@ pub fn frame<T: EventEmitter<EditorEvent>>(
     another: bool,
     cx: &mut Context<T>,
 ) -> impl IntoElement {
-    let footer = div()
+    let body = div()
+        .id("editor-body")
+        .flex_1()
+        .overflow_y_scroll()
+        .px_6()
+        .py_4()
+        .child(body)
+        .into_any_element();
+    let footer = footer(another, cx);
+    dialog_frame(title, header_extra, body, Some(footer), false, cx)
+}
+
+/// The frame of an editor that takes most of the window, whose `body` fills the height between the header and the footer and scrolls by itself: the media editor, with its image. Without `actions`, the body has its own.
+pub fn wide_frame<T: EventEmitter<EditorEvent>>(
+    title: String,
+    header_extra: gpui::AnyElement,
+    body: gpui::AnyElement,
+    actions: bool,
+    cx: &mut Context<T>,
+) -> impl IntoElement {
+    let body = div().flex_1().min_h_0().child(body).into_any_element();
+    let footer = actions.then(|| footer(false, cx));
+    dialog_frame(title, header_extra, body, footer, true, cx)
+}
+
+/// Save, Cancel and, with `another`, "Save and add another".
+fn footer<T: EventEmitter<EditorEvent>>(another: bool, cx: &mut Context<T>) -> gpui::AnyElement {
+    div()
         .flex()
         .items_center()
         .gap_2()
@@ -164,7 +191,18 @@ pub fn frame<T: EventEmitter<EditorEvent>>(
         .child(
             button("editor-save", tr("Save"), true)
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(EditorEvent::Save { another: false }))),
-        );
+        )
+        .into_any_element()
+}
+
+fn dialog_frame<T: EventEmitter<EditorEvent>>(
+    title: String,
+    header_extra: gpui::AnyElement,
+    body: gpui::AnyElement,
+    footer: Option<gpui::AnyElement>,
+    wide: bool,
+    cx: &mut Context<T>,
+) -> impl IntoElement {
     div()
         .id("editor-scrim")
         .absolute()
@@ -182,10 +220,18 @@ pub fn frame<T: EventEmitter<EditorEvent>>(
                 .role(Role::Dialog)
                 .aria_label(title.clone())
                 // The editor follows the window: wider and taller as the window grows, within bounds.
-                .w(gpui::relative(0.9))
                 .min_w(px(720.))
-                .max_w(px(1240.))
-                .max_h(gpui::relative(0.92))
+                .map(|d| {
+                    if wide {
+                        d.w(gpui::relative(0.96))
+                            .h(gpui::relative(0.95))
+                            .overflow_hidden()
+                    } else {
+                        d.w(gpui::relative(0.9))
+                            .max_w(px(1240.))
+                            .max_h(gpui::relative(0.92))
+                    }
+                })
                 .flex()
                 .flex_col()
                 .rounded(px(14.))
@@ -221,16 +267,8 @@ pub fn frame<T: EventEmitter<EditorEvent>>(
                         )
                         .child(header_extra),
                 )
-                .child(
-                    div()
-                        .id("editor-body")
-                        .flex_1()
-                        .overflow_y_scroll()
-                        .px_6()
-                        .py_4()
-                        .child(body),
-                )
-                .child(footer),
+                .child(body)
+                .children(footer),
         )
 }
 
@@ -1194,6 +1232,8 @@ pub fn section_card<T: 'static>(
                 .child(
                     div()
                         .flex_1()
+                        // A long summary wraps in the card instead of running out of it.
+                        .min_w_0()
                         .flex()
                         .flex_col()
                         .child(
@@ -1330,7 +1370,7 @@ pub fn backref_section<T: 'static>(
                         .text_color(rgb(theme::MUTED))
                         .child(class_label(class)),
                 )
-                .child(div().flex_1().child(text.clone())),
+                .child(div().flex_1().min_w_0().child(text.clone())),
         );
     }
     if lines.len() > 50 {

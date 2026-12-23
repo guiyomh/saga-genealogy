@@ -9,14 +9,24 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use common::TempDir;
-use gpui::{Entity, TestAppContext, VisualTestContext};
+use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};
 use image::{Rgb, RgbImage};
 use saga_app::document::{Document, FileState};
 use saga_app::document_view::{DocumentEvent, DocumentView, DrawTarget};
+use saga_app::editor::EditorEvent;
+use saga_app::media_editor::MediaRequest;
 use saga_app::reading::{Check, Reading, ReadingEvent};
 use saga_app::reading_model::Installation;
+use saga_app::record_picture::PictureEvent;
+use saga_app::session;
+use saga_app::shell::{OpenEditor, Workspace};
+use saga_db::dbconst::ObjKey;
+use saga_db::generic::DbGeneric;
+use saga_model::citation::Citation;
 use saga_transcribe::install::{InstallError, Offer};
-use saga_usecases::transcription::Known;
+use saga_usecases::edit;
+use saga_usecases::media::add_citation_files;
+use saga_usecases::transcription::{Known, transcript};
 
 /// The script answers with the last line of its instructions, and with the size of the image in `sizes`.
 fn install(dir: &TempDir, body: &str, cx: &mut TestAppContext) {
@@ -135,7 +145,7 @@ fn a_record_is_read_with_and_without_the_names(cx: &mut TestAppContext) {
     let (view, reading, asked, mut cx) = open(cx, &dir);
     start(&reading, &mut cx);
     wait(&reading, &mut cx, |r| matches!(r.check, Check::Done(_)));
-    let (text, check) = reading.read_with(&cx, |r, cx| (r.text(cx), r.check.clone()));
+    let (text, check) = reading.read_with(&cx, |r, cx| (r.texts(cx).concat(), r.check.clone()));
     assert_eq!(text, "Context: Birth, Villeneuve, 1850. Jean Martin");
     let Check::Done(found) = check else {
         unreachable!()
@@ -169,7 +179,7 @@ fn only_the_framed_record_is_read(cx: &mut TestAppContext) {
     });
     cx.run_until_parked();
     assert_eq!(
-        reading.read_with(&cx, |r, _| r.area),
+        reading.read_with(&cx, |r, _| r.area(0)),
         Some([10, 20, 60, 80])
     );
     // It is no person's region: nothing is saved in the tree.
@@ -209,4 +219,140 @@ fn a_failure_and_a_missing_model_say_so(cx: &mut TestAppContext) {
     vcx.run_until_parked();
     let (_, text) = reading.read_with(&vcx, |r, _| r.error().cloned().unwrap());
     assert_eq!(text, "The model that reads records is not installed.");
+}
+
+/// The media editor on a record over two images: both are shown and read, each text goes to the note of its own image, and the editor, which had a change of its own, keeps both when it is saved.
+#[gpui::test]
+async fn a_record_over_two_images_is_read_in_the_media_editor(cx: &mut TestAppContext) {
+    let dir = TempDir::new("reading-two-images");
+    install(
+        &dir,
+        r#"printf '<output>%s</output>' "$(cksum < "$image")""#,
+        cx,
+    );
+    let path = common::example_saga(&dir.file("example.saga"));
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let mut citation = Citation {
+        page: "views 12 and 13".into(),
+        source_handle: db.iter_sources().next().unwrap().unwrap().handle,
+        ..Default::default()
+    };
+    edit::save_citation(&mut db, &mut citation).unwrap();
+    let citation = citation.handle.unwrap();
+    let files: Vec<_> = [("Register, view 12", 200), ("Register, view 13", 220)]
+        .into_iter()
+        .map(|(name, width)| {
+            let file = dir.file(&format!("{name}.png"));
+            RgbImage::from_pixel(width, 100, Rgb([250, 245, 230]))
+                .save(&file)
+                .unwrap();
+            file
+        })
+        .collect();
+    add_citation_files(&mut db, &citation, &files[..1]).unwrap();
+    let images = |db: &DbGeneric| -> Vec<String> {
+        db.get_citation_from_handle(&citation)
+            .unwrap()
+            .media_list
+            .into_iter()
+            .filter_map(|r| r.r#ref)
+            .collect()
+    };
+    let first = images(&db)[0].clone();
+    db.close().unwrap();
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.set_tree(tree, window, cx);
+        ws.open_object(ObjKey::Media, &first, window, cx)
+    });
+    let editor = workspace.read_with(&cx, |ws, _| match ws.editor() {
+        Some(OpenEditor::Media(e)) => e.clone(),
+        _ => panic!("no media editor"),
+    });
+    let picture = editor.read_with(&cx, |e, _| e.picture.clone());
+    assert_eq!(picture.read_with(&cx, |p, _| p.files().len()), 1);
+
+    // "Add an image" attaches the rest of the record, and the editor shows it.
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_description("Register, view 12, corrected", window, cx);
+        cx.emit(MediaRequest::AddImages(
+            citation.clone(),
+            files[1..].to_vec(),
+        ));
+    });
+    cx.run_until_parked();
+    let handles = workspace.read_with(&cx, |ws, _| images(&ws.tree().unwrap().db));
+    assert_eq!(handles.len(), 2);
+    assert_eq!(
+        editor.read_with(&cx, |e, _| e.page_handles()),
+        handles.iter().cloned().map(Some).collect::<Vec<_>>()
+    );
+    assert_eq!(
+        picture.read_with(&cx, |p, _| (p.files().len(), p.index())),
+        (2, 0)
+    );
+
+    // A part is framed on the second image, which is shown for it; Escape gives the framing up, not the reading.
+    editor.update_in(&mut cx, |e, window, cx| e.open_reading(window, cx));
+    cx.run_until_parked();
+    let reading = editor.read_with(&cx, |e, _| e.reading.clone().unwrap());
+    reading.update(&mut cx, |_, cx| cx.emit(ReadingEvent::Frame(1)));
+    cx.run_until_parked();
+    assert_eq!(picture.read_with(&cx, |p, _| p.index()), 1);
+    editor.update(&mut cx, |_, cx| cx.emit(EditorEvent::Dismiss));
+    cx.run_until_parked();
+    assert!(editor.read_with(&cx, |e, _| e.reading.is_some()));
+    picture.update(&mut cx, |_, cx| {
+        cx.emit(PictureEvent::Framed(1, [10, 20, 60, 80]))
+    });
+    cx.run_until_parked();
+    assert_eq!(
+        reading.read_with(&cx, |r, _| r.areas()),
+        [None, Some([10, 20, 60, 80])]
+    );
+
+    start(&reading, &mut cx);
+    wait(&reading, &mut cx, |r| !r.is_running());
+    let texts = reading.read_with(&cx, |r, cx| r.texts(cx));
+    assert_eq!(texts.len(), 2);
+    assert!(texts.iter().all(|t| !t.is_empty()));
+    assert_ne!(texts[0], texts[1]);
+
+    // Escape asks first, and saving waits: the texts are not kept yet.
+    for event in [EditorEvent::Dismiss, EditorEvent::Save { another: false }] {
+        editor.update(&mut cx, |_, cx| cx.emit(event));
+        cx.run_until_parked();
+        assert!(reading.read_with(&cx, |r, _| r.is_asking()));
+        assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_some()));
+    }
+    reading.update(&mut cx, |_, cx| cx.emit(ReadingEvent::Keep(texts.clone())));
+    cx.run_until_parked();
+    assert!(editor.read_with(&cx, |e, _| e.reading.is_none()));
+    // The enlarged image is no obstacle to the Save button.
+    picture.update(&mut cx, |_, cx| cx.emit(PictureEvent::Expand));
+    cx.run_until_parked();
+    editor.update(&mut cx, |_, cx| {
+        cx.emit(EditorEvent::Save { another: false })
+    });
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert!(ws.editor().is_none());
+        let db = &ws.tree().unwrap().db;
+        let media = db.get_media_from_handle(&first).unwrap();
+        assert_eq!(media.get_description(), "Register, view 12, corrected");
+        for (handle, text) in handles.iter().zip(&texts) {
+            assert_eq!(&transcript(db, handle).unwrap().get(), text);
+        }
+    });
 }

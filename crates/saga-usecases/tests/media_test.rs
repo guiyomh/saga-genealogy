@@ -49,6 +49,46 @@ fn add_media_files() {
     assert_eq!(message.as_deref(), Some("Add Media Object (O0)"));
 }
 
+/// The other pages of a record: after the images of the citation, in one transaction; a file the tree has is not added twice.
+#[test]
+fn add_the_images_of_a_record() {
+    use saga_model::mediabase::MediaBase;
+    let mut db = example_with_media();
+    let base = PathBuf::from(db.get_mediapath().unwrap());
+    let citation = db
+        .iter_citations()
+        .filter_map(Result::ok)
+        .find(|c| c.get_media_list().is_empty())
+        .and_then(|c| c.handle)
+        .expect("a citation without images");
+    let count = |db: &DbGeneric| {
+        let citation = db.get_citation_from_handle(&citation).unwrap();
+        (citation.get_media_list().len(), db.get_number_of_media())
+    };
+    let (_, before) = count(&db);
+    let copy = std::env::temp_dir().join(format!("saga-record-{}.png", std::process::id()));
+    std::fs::copy(base.join("AntoineClaudet.png"), &copy).unwrap();
+    let message = media::add_citation_files(&mut db, &citation, &[copy.clone(), copy.clone()]);
+    assert!(message.unwrap().unwrap().starts_with("Add Media Object ("));
+    assert_eq!(count(&db), (1, before + 1));
+    // The same file again changes nothing.
+    let again = media::add_citation_files(&mut db, &citation, std::slice::from_ref(&copy));
+    assert_eq!(again.unwrap(), None);
+    // A file the tree has: the citation refers to its media object.
+    let known = db
+        .iter_media()
+        .filter_map(Result::ok)
+        .find(|m| Path::new(&m.path).is_relative() && base.join(&m.path).is_file())
+        .expect("a media object of the example");
+    let file = base.join(&known.path);
+    media::add_citation_files(&mut db, &citation, &[file]).unwrap();
+    assert_eq!(count(&db), (2, before + 1));
+    db.undo().unwrap();
+    db.undo().unwrap();
+    assert_eq!(count(&db), (0, before));
+    std::fs::remove_file(copy).unwrap();
+}
+
 /// An empty rectangle or the whole image is no region.
 #[test]
 fn regions() {

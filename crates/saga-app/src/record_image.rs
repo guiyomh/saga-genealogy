@@ -49,6 +49,57 @@ pub fn images(db: &DbGeneric, citation: &saga_model::citation::Citation) -> Vec<
     citation.media_list.iter().filter_map(image).collect()
 }
 
+/// The images of one record: those of a citation, in its order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordImages {
+    pub citation: String,
+    /// The page of the citation, else its whole label: the images are few, and the source is in the citation.
+    pub label: String,
+    /// The files, each with its media object and its name among them.
+    pub images: Vec<(PathBuf, String, String)>,
+}
+
+/// The records a media object shows: the citations that refer to it, those with the most images first. An image may show the end of one record and the start of the next.
+pub fn records_of(db: &DbGeneric, media: &str) -> Vec<RecordImages> {
+    let mut records: Vec<RecordImages> = crate::editor::back_references(db, media)
+        .into_iter()
+        .filter(|(class, _, _)| class == "Citation")
+        .filter_map(|(_, citation, label)| {
+            let stored = db.get_citation_from_handle(&citation).ok()?;
+            let label = Some(stored.page.trim().to_owned())
+                .filter(|page| !page.is_empty())
+                .unwrap_or(label);
+            let images = images(db, &stored)
+                .into_iter()
+                .enumerate()
+                .map(|(i, (file, handle))| {
+                    let title = db
+                        .get_media_from_handle(&handle)
+                        .map(|m| m.desc)
+                        .unwrap_or_default();
+                    let name = image_name(&title, i);
+                    (file, handle, name)
+                })
+                .collect();
+            Some(RecordImages {
+                citation,
+                label,
+                images,
+            })
+        })
+        .collect();
+    records.sort_by_key(|record| std::cmp::Reverse(record.images.len()));
+    records
+}
+
+/// The short name of an image among those of its record: the end of its title when it is short, "vue 13" of "Archives, Valbrune, 1904, vue 13", else its number.
+pub fn image_name(title: &str, index: usize) -> String {
+    match title.rsplit_once(", ") {
+        Some((_, end)) if (1..=16).contains(&end.trim().chars().count()) => end.trim().to_owned(),
+        _ => tr("Image %d").replace("%d", &(index + 1).to_string()),
+    }
+}
+
 /// What the user is told when the image could not be fetched.
 pub fn error_dialog(error: &ImageError) -> SaveError {
     SaveError::Dialog {
