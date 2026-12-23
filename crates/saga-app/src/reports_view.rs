@@ -186,6 +186,14 @@ impl ReportsView {
         Some(workspace.tree()?.path.clone())
     }
 
+    /// Whether the report can be written: not while an export runs, nor, for a chart, before its mosaic is chosen (the first suggestion, once the suggestions come): without one, a chart is laid out as Gramps lays it, which for a large tree is a hundred pages.
+    pub fn ready(&self) -> bool {
+        let (Some(form), Some(choice)) = (&self.form, &self.choice) else {
+            return false;
+        };
+        !self.exporting && (!reports::takes_mosaic(form.pdata) || choice.mosaic.is_some())
+    }
+
     /// Back to the list of reports, no report open: the next one opens on the active person.
     pub fn show_overview(&mut self, cx: &mut Context<Self>) {
         self.close_form();
@@ -289,12 +297,12 @@ impl ReportsView {
 
     /// "Export…": the file asked for, in the chosen format, then the report written to it away from the window (`ReportDialog.on_ok_clicked`) and opened in the system's viewer.
     pub fn ask_export(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.ready() {
+            return;
+        }
         let (Some(form), Some(choice)) = (&self.form, &self.choice) else {
             return;
         };
-        if self.exporting {
-            return;
-        }
         let name = reports::wording(&form.pdata.name()).replace('/', "-");
         let directory = std::env::var_os("HOME")
             .map(std::path::PathBuf::from)
@@ -317,12 +325,12 @@ impl ReportsView {
 
     /// "Print…": GPUI cannot print, so the report is written as a PDF in the temporary folder and opened in the system's viewer (Preview on macOS), from which it is printed.
     pub fn print(&mut self, cx: &mut Context<Self>) {
+        if !self.ready() {
+            return;
+        }
         let (Some(form), Some(choice)) = (&self.form, &self.choice) else {
             return;
         };
-        if self.exporting {
-            return;
-        }
         let name = reports::wording(&form.pdata.name()).replace('/', "-");
         let folder = std::env::temp_dir().join("saga-print");
         if let Err(error) = std::fs::create_dir_all(&folder) {
@@ -778,11 +786,16 @@ impl ReportsView {
                             ))
                             .child(
                                 button("reports-print", tr("Print…"), false)
+                                    .when(!self.ready(), |d| d.opacity(0.45).cursor_default())
                                     .on_click(cx.listener(|this, _, _, cx| this.print(cx))),
                             )
-                            .child(button("reports-export", tr("Export…"), true).on_click(
-                                cx.listener(|this, _, window, cx| this.ask_export(window, cx)),
-                            )),
+                            .child(
+                                button("reports-export", tr("Export…"), true)
+                                    .when(!self.ready(), |d| d.opacity(0.45).cursor_default())
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        this.ask_export(window, cx)
+                                    })),
+                            ),
                     ),
             );
         if self.exporting {
