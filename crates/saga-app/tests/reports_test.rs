@@ -651,6 +651,12 @@ async fn the_export_card_shows_the_mosaics(cx: &mut TestAppContext) {
         v.options_file = options.clone();
         v.open("descend_chart", window, cx);
     });
+    // While the first preview is made, its room is already kept, with the word that it is being made.
+    cx.run_until_parked();
+    let room = cx
+        .debug_bounds("export-preview")
+        .expect("the preview's room");
+    assert!(cx.debug_bounds("export-preview-computing").is_some());
     // The layout waits for a pause, then is made away from the window; then the preview of the first mosaic.
     for _ in 0..3 {
         cx.executor()
@@ -666,7 +672,10 @@ async fn the_export_card_shows_the_mosaics(cx: &mut TestAppContext) {
             1
         );
     });
-    assert!(cx.debug_bounds("export-preview").is_some());
+    // Made: the same room, without the word.
+    let made = cx.debug_bounds("export-preview").unwrap();
+    assert_eq!((made.origin, made.size), (room.origin, room.size));
+    assert!(cx.debug_bounds("export-preview-computing").is_none());
     assert!(cx.debug_bounds("export-format-svg").is_some());
     // The mosaics are in a drop-down, closed until it is clicked.
     assert!(cx.debug_bounds("export-mosaic-item-3").is_none());
