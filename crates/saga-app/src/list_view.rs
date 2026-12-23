@@ -1481,7 +1481,6 @@ impl ListView {
                             .child(count),
                     )
                     .child(div().flex_1())
-                    .children(self.render_download_images(cx))
                     .when(!self.model.grid(), |d| {
                         d.child(
                             div()
@@ -1591,6 +1590,8 @@ impl ListView {
                             }),
                     )
                     .children(self.render_rules(cx))
+                    // Among the filters, which wrap: the first line has no room beside the detail panel.
+                    .children(self.render_download_images(cx))
                     .child(div().flex_1())
                     .child(
                         div().w(px(240.)).child(

@@ -23,6 +23,8 @@ At the user's request (2026-12-23), the sources screen has a box to tick on each
 - **An archive that asks to slow down** (429, 503) is asked again after the time it gives (`Retry-After`), else after 30, 60 then 120 s; asked for more than 10 minutes, or a fourth time, the batch leaves it. An archive that refuses (401, 403) or fails 3 times in a row is not asked again in the batch.
 - **Limit per archive and per batch**: 10 images for the Nord, whose terms forbid mass downloads without giving a number (10 is Saga's choice; the user chose to include the Nord), 50 for the others. The terms of the Aisne, the Morbihan and the Seine-Maritime could not be read by a program: their pages are behind a bot check.
 
+Tried on 2026-12-23 with four records of an example tree: the Nord and the Aisne gave their images; Loire-Atlantique refused its first request (403), though the same record's other view had been downloaded earlier that day, and the batch asked it nothing more, as it should. Why it refused is not known, and it was not asked again.
+
 ## Where the image goes
 
 `<media base path>/<archive's name>/<file name of the image>`, the media base path expanded as Gramps does (the user's pictures directory when it is not set). A file already there is kept. The media object is titled "<source title>, <page>", has the citation's date, and the citation refers to it; one transaction, "Add Media Object (title)". A citation that already refers to the file is left as it is.
