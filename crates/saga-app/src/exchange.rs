@@ -5,9 +5,9 @@
 //! - `CLIDbManager.import_new_db` (gramps/cli/clidbman.py): a new tree, named after the imported file, then the import into it ([`import_new_db`]); `CLIDbManager.rename_database` ([`rename_database`]);
 //! - `WriterOptionBox.get_filtered_database` and `apply_proxy` (gramps/gui/plug/export/_exportoptions.py): the export's proxies, applied in the order of the `export.proxy-order` preference ([`with_proxies`]).
 //!
-//! Deviations (`port/notes.md`, M7): the import report counts the new objects of each type from `ImportInfo` for Gramps XML, and as the difference of the tree's counts for GEDCOM and GeneWeb, whose `ImportInfo` holds only "Results: done"; a new tree whose import fails or is cancelled is deleted (Gramps keeps the empty tree); the exporters take a `DbGeneric`, so an export through proxies copies what the proxies show into a tree in memory first ([`copy_visible`]), without the references to what they hide, which Gramps writes (`port/notes.md`, M9); the option box offers the privacy, living and person filters of D3 (no note or reference filter, no preview); `icon_values` is `n/a` (Saga has no tree manager). A failed import (D29) is described by [`FailedImport`]: the importer's error, the first lines of the file and what became of the tree.
+//! Deviations (`port/notes.md`, M7): the import report counts the new objects of each type from `ImportInfo` for Gramps XML, and as the difference of the tree's counts for GEDCOM and GeneWeb, whose `ImportInfo` holds only "Results: done"; a new tree whose import fails or is cancelled is deleted (Gramps keeps the empty tree); the exporters take a `DbGeneric`, so an export through proxies copies what the proxies show into a tree in memory first ([`copy_visible`]), without the references to what they hide nor what only that led to, which Gramps writes (`port/notes.md`, M9); the option box offers the privacy, living and person filters of D3 (no note or reference filter, no preview); `icon_values` is `n/a` (Saga has no tree manager). A failed import (D29) is described by [`FailedImport`]: the importer's error, the first lines of the file and what became of the tree.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -19,7 +19,17 @@ use saga_db::generic::NAME_KEY;
 use saga_db::user::User;
 use saga_db::{DbError, DbGeneric, DbObject, DbTxn};
 use saga_model::baseobj::{Handle, HandleRef};
+use saga_model::citation::Citation;
+use saga_model::event::Event;
+use saga_model::family::Family;
+use saga_model::media::Media;
+use saga_model::note::Note;
+use saga_model::person::Person;
+use saga_model::place::Place;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::repo::Repository;
+use saga_model::src::Source;
+use saga_model::tag::Tag;
 
 use crate::i18n::{gramps, tr};
 
@@ -809,9 +819,73 @@ fn remove_hidden_references<T: BasicPrimaryObject>(object: &mut T, shown: &Shown
     }
 }
 
-/// What the proxies show of `base`, as a tree in memory, for the exporters, which take a `DbGeneric`: every object, the researcher, the home person, the media path, the name formats, the bookmarks and the surname groups, as Gramps' proxies pass them on (`ProxyDbBase.__init__`, `get_researcher`, `get_default_handle`…), without the references and bookmarks to what the proxies hide.
+/// Each object of a tree, with those it refers to.
+type References = HashMap<HandleRef, Vec<HandleRef>>;
+
+fn references(db: &DbGeneric) -> Result<References, DbError> {
+    fn add<T: DbObject>(db: &DbGeneric, to: &mut References) -> Result<(), DbError> {
+        for object in db.iter_objects::<T>() {
+            let object = object?;
+            let handle = object.handle().cloned().unwrap_or_default();
+            to.insert(
+                (T::KEY.class_name().to_owned(), handle),
+                object.get_referenced_handles_recursively(),
+            );
+        }
+        Ok(())
+    }
+    let mut references = References::new();
+    add::<Person>(db, &mut references)?;
+    add::<Family>(db, &mut references)?;
+    add::<Event>(db, &mut references)?;
+    add::<Place>(db, &mut references)?;
+    add::<Source>(db, &mut references)?;
+    add::<Citation>(db, &mut references)?;
+    add::<Media>(db, &mut references)?;
+    add::<Repository>(db, &mut references)?;
+    add::<Note>(db, &mut references)?;
+    add::<Tag>(db, &mut references)?;
+    Ok(references)
+}
+
+/// The objects `roots` lead to, themselves included.
+fn reached<'a>(
+    references: &'a References,
+    roots: impl Iterator<Item = &'a HandleRef>,
+) -> HashSet<&'a HandleRef> {
+    let mut reached = HashSet::new();
+    let mut next: Vec<_> = roots.collect();
+    while let Some(object) = next.pop() {
+        if reached.insert(object) {
+            next.extend(references.get(object).into_iter().flatten());
+        }
+    }
+    reached
+}
+
+/// The objects of `copy` that only hidden records of `base` led to: the event of a living person, its place, its source… They are reached in `base` from a person or from an object nothing refers to, and no longer in `copy`. What nothing led to in `base` is not among them. A deviation (`port/notes.md`, M9).
+fn left_alone(base: &DbGeneric, copy: &DbGeneric) -> Result<Vec<HandleRef>, DbError> {
+    let before = references(base)?;
+    let referred: HashSet<_> = before.values().flatten().collect();
+    let is_root = |object: &&HandleRef| object.0 == "Person" || !referred.contains(*object);
+    let led_to = reached(&before, before.keys().filter(is_root));
+    let after = references(copy)?;
+    let kept = reached(
+        &after,
+        after
+            .keys()
+            .filter(|object| is_root(object) || !led_to.contains(*object)),
+    );
+    Ok(after
+        .keys()
+        .filter(|object| !kept.contains(*object))
+        .cloned()
+        .collect())
+}
+
+/// What the proxies show of `base`, as a tree in memory, for the exporters, which take a `DbGeneric`: every object, the researcher, the home person, the media path, the name formats, the bookmarks and the surname groups, as Gramps' proxies pass them on (`ProxyDbBase.__init__`, `get_researcher`, `get_default_handle`…), without the references and bookmarks to what the proxies hide, nor what only that led to.
 pub fn copy_visible(src: &dyn ReadDb, base: &DbGeneric) -> Result<DbGeneric, DbError> {
-    let shown = shown_objects(src)?;
+    let mut shown = shown_objects(src)?;
     let is_shown =
         |class: &str, handle: &str| shown.contains(&(class.to_owned(), handle.to_owned()));
     let mut dst = DbGeneric::new();
@@ -857,6 +931,12 @@ pub fn copy_visible(src: &dyn ReadDb, base: &DbGeneric) -> Result<DbGeneric, DbE
     copy!(iter_event_handles, get_event_from_handle);
     copy!(iter_family_handles, get_family_from_handle);
     copy!(iter_person_handles, get_person_from_handle);
+    for object in left_alone(base, &dst)? {
+        if let Some(key) = ObjKey::from_class_name(&object.0) {
+            dst.remove(key, &object.1, &mut txn);
+        }
+        shown.remove(&object);
+    }
     dst.transaction_commit(&mut txn)?;
     dst.set_researcher(&src.get_researcher());
     dst.set_mediapath(src.get_mediapath().as_deref());
@@ -882,7 +962,9 @@ pub fn copy_visible(src: &dyn ReadDb, base: &DbGeneric) -> Result<DbGeneric, DbE
         (&mut dst.note_bookmarks, &base.note_bookmarks, "Note"),
     ] {
         marks.clone_from(all);
-        marks.bookmarks.retain(|handle| is_shown(class, handle));
+        marks
+            .bookmarks
+            .retain(|handle| shown.contains(&(class.to_owned(), handle.clone())));
     }
     Ok(dst)
 }

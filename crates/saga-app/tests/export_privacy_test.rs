@@ -1,6 +1,6 @@
-//! What a filtered export writes (`saga_app::exchange::export_tree`): nothing the filters hide, no reference to it, and everything else.
+//! What a filtered export writes (`saga_app::exchange::export_tree`): nothing the filters hide, no reference to it, nothing that only it led to, and everything else.
 //!
-//! The tree is synthetic. Every text, Gramps ID and handle of it says who may read it: `PUBLIC…` is always written, `SECRET…` belongs to a record or a part marked private, `LIVING…` to a living person, `OUTSIDE…` to a person who is no ancestor of the home person.
+//! The tree is synthetic. Every text, Gramps ID and handle of it says who may read it: `PUBLIC…` is always written, `SECRET…` belongs to a record or a part marked private, `LIVING…` to a living person or to what only they lead to, `OUTSIDE…` to a person who is no ancestor of the home person.
 
 mod common;
 
@@ -177,6 +177,12 @@ fn event_refs(of: &str, event: &str) -> Vec<EventRef> {
     .to_vec()
 }
 
+/// The word a handle starts with.
+fn who_of(handle: &str) -> &str {
+    let end = handle.find(|c: char| c.is_ascii_lowercase());
+    &handle[..end.unwrap_or(handle.len())]
+}
+
 struct Builder {
     db: DbGeneric,
     txn: DbTxn,
@@ -205,8 +211,9 @@ impl Builder {
         });
     }
 
-    /// A person with a birth and, unless they are living, a death. The events keep a neutral handle: Gramps leaves the events of a hidden person in the tree.
+    /// A person with a birth and, unless they are living, a death. The events are not private: a filter that hides the person leaves them out because no one else has them.
     fn person(&mut self, handle: &str, born: i64, surname: &str) -> Person {
+        let who = who_of(handle);
         let events: Vec<EventRef> = [
             (EventType::BIRTH, Some(born)),
             (
@@ -217,7 +224,7 @@ impl Builder {
         .into_iter()
         .filter_map(|(r#type, when)| Some((r#type, when?)))
         .map(|(r#type, when)| {
-            let event = format!("E{type}{when}");
+            let event = format!("{who}vital{type}in{when}");
             self.add(Event {
                 handle: some(&event),
                 gramps_id: some(&event),
@@ -242,6 +249,91 @@ impl Builder {
             event_ref_list: events,
             ..Person::new()
         }
+    }
+}
+
+impl Builder {
+    /// What only `person` leads to, none of it private: an event, with its place and its citation, the citation's source and repository, a media object, a note and a family; and what they share with everyone.
+    fn belongings(&mut self, person: &mut Person) {
+        let handle = person.handle.clone().unwrap_or_default();
+        let who = who_of(&handle);
+        let id = |what: &str| Some(format!("{who}{what}"));
+        let text = |what: &str| format!("{who}{what}text");
+        let mut note = Note::new(&text("story"));
+        note.handle = id("story");
+        note.gramps_id = id("story");
+        self.add(note);
+        self.add(Repository {
+            handle: id("archive"),
+            gramps_id: id("archive"),
+            name: text("archive"),
+            ..Repository::new()
+        });
+        self.add(Source {
+            handle: id("register"),
+            gramps_id: id("register"),
+            title: text("register"),
+            reporef_list: vec![RepoRef {
+                r#ref: id("archive"),
+                ..RepoRef::default()
+            }],
+            ..Source::default()
+        });
+        self.add(Citation {
+            handle: id("entry"),
+            gramps_id: id("entry"),
+            source_handle: id("register"),
+            page: text("entry"),
+            ..Citation::new()
+        });
+        self.add(Media {
+            handle: id("portrait"),
+            gramps_id: id("portrait"),
+            path: format!("{who}portrait.jpg"),
+            mime: "image/jpeg".to_owned(),
+            desc: text("portrait"),
+            ..Media::new()
+        });
+        self.add(Place {
+            handle: id("home"),
+            gramps_id: id("home"),
+            title: text("home"),
+            name: PlaceName {
+                value: text("home"),
+                ..PlaceName::new()
+            },
+            placeref_list: vec![PlaceRef {
+                r#ref: some("PUBLICcountry"),
+                ..PlaceRef::default()
+            }],
+            ..Place::new()
+        });
+        self.add(Event {
+            handle: id("life"),
+            gramps_id: id("life"),
+            r#type: EventType::from_value(EventType::RESIDENCE),
+            place: format!("{who}home"),
+            description: text("life"),
+            note_list: vec!["PUBLICnote".to_owned()],
+            citation_list: vec![format!("{who}entry"), "PUBLICcitation".to_owned()],
+            ..Event::new()
+        });
+        self.add(Family {
+            handle: id("couple"),
+            gramps_id: id("couple"),
+            father_handle: Some(handle.clone()),
+            note_list: vec![format!("{who}story")],
+            ..Family::new()
+        });
+        person.family_list.push(format!("{who}couple"));
+        person.event_ref_list.push(EventRef {
+            r#ref: id("life"),
+            ..EventRef::default()
+        });
+        person.media_list.push(MediaRef {
+            r#ref: id("portrait"),
+            ..MediaRef::default()
+        });
     }
 }
 
@@ -329,10 +421,12 @@ fn tree(home: &str) -> DbGeneric {
             placeref_list: if private {
                 Vec::new()
             } else {
-                vec![PlaceRef {
-                    r#ref: some("SECRETplace"),
-                    ..PlaceRef::default()
-                }]
+                ["PUBLICcountry", "SECRETplace"]
+                    .map(|place| PlaceRef {
+                        r#ref: some(place),
+                        ..PlaceRef::default()
+                    })
+                    .to_vec()
             },
             ..Place::new()
         });
@@ -353,6 +447,29 @@ fn tree(home: &str) -> DbGeneric {
             attribute_list: src_attributes(handle),
             ..Citation::new()
         });
+    }
+
+    b.add(Place {
+        handle: some("PUBLICcountry"),
+        gramps_id: some("PUBLICcountry"),
+        name: PlaceName {
+            value: "PUBLICcountryname".to_owned(),
+            ..PlaceName::new()
+        },
+        ..Place::new()
+    });
+    // Two notes no one refers to but each other: no filter hides anything that led to them.
+    for (handle, other) in [("PUBLICloose", "PUBLICtwin"), ("PUBLICtwin", "PUBLICloose")] {
+        let mut note = Note::new("");
+        note.handle = some(handle);
+        note.gramps_id = some(handle);
+        let link = StyledTextTag::new(
+            StyledTextTagType::from_value(StyledTextTagType::LINK),
+            Some(StyleValue::Str(format!("gramps://Note/handle/{other}"))),
+            vec![(0, 4)],
+        );
+        note.text = StyledText::new(format!("{handle}text"), vec![link]);
+        b.add(note);
     }
 
     b.event("PUBLICevent", EventType::OCCUPATION, 1830, "PUBLICplace");
@@ -435,6 +552,7 @@ fn tree(home: &str) -> DbGeneric {
         if who == "OUTSIDE" {
             person.family_list = vec!["OUTSIDEfamily".to_owned()];
         }
+        b.belongings(&mut person);
         b.add(person);
     }
 
