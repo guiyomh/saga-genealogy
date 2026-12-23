@@ -24,8 +24,11 @@ Written for a session that picks the work up from `main`. Details and deviations
 - **Batch 12b, done:** books (`saga_reports::report::book`, port of `_book.py`, compared with Gramps on synthetic `books.xml` files, their style sheet and two books made as `cl_book` makes them), `-a book` in PDF (`saga_cli::plug::cl_book`), the book items `simplebooktitle`, `custombooktext`, `tableofcontents` and `alphabeticalindex` with their oracles, the table of contents and alphabetical index of the PDF document (cairodoc's two passes, page numbers derived from Gramps' code: the oracle has no cairo), and `reports_test.py` as `crates/saga-cli/tests/reports_test.rs`.
   - Books hold text reports only: a drawn report stops the book, as Saga's charts are not a `DrawDoc`. Books are written in PDF only.
   - Not ported until Saga makes them: the web reports and the GeneWeb, Gramps package, vCalendar and vCard exports of `reports_test.py`.
-- **Batch 13, in progress:** the base classes `basedoc`, `drawdoc`, `_reportbase` and `_constants` verified (`crates/saga-reports/tests/report_base.rs`; `string_multiline_width` now cuts lines as Python's `splitlines`); the menus of every report compared with Gramps' (`port/tools/oracle/menus_fixture.py`, `crates/saga-reports/tests/menus_oracle.rs`), which brings the 11 menu option units to `verified`; the Detailed Descendant report reads its media through `MediaFiles` and warns of a missing photograph; `detdescendantreport.json` down to 3.2 MB. Italic in the PDF documents, with Inter Italic embedded (user's OK, 2026-12-23); the three cairo units stay `partial` for the font face tag, clickable links and PostScript.
-- **Then the report UI** in `saga-app`, coordinated with the stage 7 screens.
+- **Batch 13, done:** the base classes `basedoc`, `drawdoc`, `_reportbase` and `_constants` verified (`crates/saga-reports/tests/report_base.rs`; `string_multiline_width` now cuts lines as Python's `splitlines`); the menus of every report compared with Gramps' (`port/tools/oracle/menus_fixture.py`, `crates/saga-reports/tests/menus_oracle.rs`), which brings the 11 menu option units to `verified`; the Detailed Descendant report reads its media through `MediaFiles` and warns of a missing photograph; `detdescendantreport.json` down to 3.2 MB. Italic in the PDF documents, with Inter Italic embedded (user's OK, 2026-12-23); the three cairo units stay `partial` for the font face tag, clickable links and PostScript.
+- **The report interface, done** (`port/plans/report-ui.md`, `port/notes.md`, M8, "Report interface"): the Reports section of the rail, the options of each report, the export card (format, A4 or A3, the mosaic of sheets of a chart with its preview), printing through the system's PDF viewer, the ways in from the person sheet and the Tree view, and a check of every report on a copy of a real tree. Step 4, a full preview beside the options, was tried and dropped (the user, 2026-12-23).
+- **What remains of M8:**
+  - the book editor in `saga-app` (`_bookdialog.py`): books are made from the command line only (`-a book`);
+  - the three `partial` cairo units (`libcairodoc.py`, `cairodoc.py`, `cairobackend.py`): the font face tag, clickable links and PostScript.
 
 ### The plan to finish M8 (approved by the user, 2026-12-22)
 
@@ -38,18 +41,15 @@ Written for a session that picks the work up from `main`. Details and deviations
 ### Open points
 
 - **PDF text documents** (`docgen::pdfdoc`):
-  - no italic: Saga embeds no italic face, so italic text is upright;
-  - no font face tag, no clickable links;
-  - no table of contents and no alphabetical index: `insert_toc` and `insert_index` write nothing;
+  - no font face tag, no clickable links (italic since batch 13, the table of contents and alphabetical index since batch 12b);
   - a right-to-left word followed by punctuation shows the punctuation on the wrong side.
 - **Missing glyphs:** the chart and PDF fonts have no CJK glyphs (Chinese, Japanese and Korean), so such names still show missing glyphs; adding a font needs the user's OK and a licence check.
 - **The `css` option:** Gramps' `parse_options` reads `css` before it applies the command line's options, so `css=` given on the command line links no style sheet; Saga keeps this.
 - **Not compared with Gramps:** private citations, sources and notes, which the example tree lacks. The menus of every report's options class are compared since batch 13 (`crates/saga-reports/tests/menus_oracle.rs`).
-- **`saga-app`'s tests run alone** (`cargo test -p saga-app`) still read the user's preferences until `saga-app` takes the `test-home` dev-dependency of `saga-calc`; a workspace `cargo test` is covered.
 
 Work plan of milestone M8 (`port/ledger.md`): Gramps' text reports, drawn reports and graphs. Text reports keep Gramps' content and get a modern layout. Charts are Saga's own (user's decision, 2026-12-22, to be recorded in `docs/cadrage.md`, "Les rapports", and `port/notes.md`, M8, "Charts are Saga's own"; until the main session commits it, this plan is the reference): Saga lays out and draws its trees and graphs itself, in the app's style (Poppins and Inter, fir green `#0f6a62`), with no Graphviz, no `.dot` and no `.dot` export. From Gramps comes only what a chart shows: which people, which links, which information in each box, and the options that choose them (`gramps/plugins/drawreport/`, `gramps/plugins/graph/`). The user chooses the shape of the branches and of the person boxes, and can print a large chart over many A4 or A3 sheets, with an overlap and assembly marks, to paste into one big tree.
 
-Done when every M8 unit is `verified`, `n/a` with its reason, or moved with a recorded decision; every deviation is in `port/notes.md`, M8; `saga-cli -a report` produces every report and chart as Gramps names them; and `just check` passes. The interface for reports (choosing a report, its options, a preview, printing) is not in this plan: it comes in a later batch of `saga-app`, coordinated with the main session, once the stage 7 screens are merged.
+Done when every M8 unit is `verified`, `n/a` with its reason, or moved with a recorded decision; every deviation is in `port/notes.md`, M8; `saga-cli -a report` produces every report and chart as Gramps names them; and `just check` passes. The interface for reports (choosing a report, its options, a preview, printing) is not in this plan: it comes in a later batch of `saga-app`, coordinated with the main session, once the stage 7 screens are merged. It has since been made: `port/plans/report-ui.md`.
 
 ## Constraints
 

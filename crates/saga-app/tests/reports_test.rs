@@ -844,3 +844,30 @@ async fn the_tree_prints_as_an_ancestor_chart(cx: &mut TestAppContext) {
         assert!(maxgen.py_eq(&PyValue::Int(generations)), "{maxgen:?}");
     });
 }
+
+/// A chart is not written before its mosaic is chosen: Print does nothing until the suggestions come, then writes the chart on its mosaic.
+#[gpui::test]
+async fn a_chart_waits_for_its_mosaic(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, view) = workspace_on_example(cx, "reports-wait").await;
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Reports, cx));
+    view.update_in(&mut cx, |v, window, cx| {
+        v.open("ancestor_chart", window, cx)
+    });
+    view.update(&mut cx, |v, cx| {
+        assert!(!v.ready());
+        v.print(cx);
+        assert!(!v.exporting && v.exported.is_none());
+    });
+    for _ in 0..3 {
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(400));
+        cx.run_until_parked();
+    }
+    view.update(&mut cx, |v, cx| {
+        assert!(v.ready());
+        v.print(cx);
+        assert!(v.exporting);
+    });
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| assert!(matches!(v.exported, Some(Ok(_)))));
+}
