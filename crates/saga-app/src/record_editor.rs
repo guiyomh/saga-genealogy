@@ -3,7 +3,7 @@
 //! - Place: `EditPlace` (gramps/gui/editors/editplace.py): name, language, "Suggest with Wikidata" (a Saga addition, `saga_calc::tool::normalizeplaces::suggest`: the places Wikidata suggests for the name, one click fills the name, language, type, code, coordinates, other names, the Wikidata link and the enclosing place when the tree has it), type (a custom type such as "Commune" kept), code, latitude and longitude checked as `_validate_coordinate` checks them, "Paste coordinates" (`set_latlongitude`), the title `display_place` gives (`update_title`), enclosed by with dates (`PlaceRefEmbedList`, editplaceref.py), the other names with language and date (`PlaceNameEmbedList`, editplacename.py), and the tabs citations, notes, media, internet links (`WebEmbedList`, editurl.py) and references (`PlaceBackRefList`), the places it encloses shown apart. "Choose on the map" is not built.
 //! - Source: `EditSource` (editsource.py): title, author, abbreviation, publication; the repositories with call number and media type (`RepoEmbedList`, editreporef.py); the tabs data (`SrcAttrEmbedList`), notes, media and the citations that use it (`CitedInTab`).
 //! - Repository: `EditRepository` (editrepository.py): name, type, addresses (`AddrEmbedList`, editaddress.py), internet links, notes, and the sources it holds (`SourceBackRefList`).
-//! - Citation: `EditCitation` (editcitation.py), its main fields and its source.
+//! - Citation: `EditCitation` (editcitation.py), its main fields and its source. The number of the record, which Gramps' page holds with the rest, has a field of its own (a Saga addition, `saga_calc::recordnumber`).
 //!
 //! Every one has the tags (`MonitoredTagList`), Private and the Gramps ID. The save rules are those of `saga_usecases::edit`. The note of a source or citation is edited in `crate::note_editor`; `Record::Note` stays for the callers that open a note by record, and the workspace opens the note editor for it.
 
@@ -396,7 +396,15 @@ impl RecordEditor {
                 private = o.private;
             }
             Record::Citation(o) => {
-                field("page", gramps("Volume/Page"), o.get_page(), window, cx);
+                let page = saga_calc::recordnumber::split(o.get_page());
+                field("page", gramps("Volume/Page"), &page.place, window, cx);
+                field(
+                    "number",
+                    tr("Record number"),
+                    &page.number.unwrap_or_default(),
+                    window,
+                    cx,
+                );
                 let input = cx.new(|cx| {
                     crate::date_input::DateInput::new(
                         o.get_date_object(),
@@ -524,6 +532,17 @@ impl RecordEditor {
             },
         )
         .detach();
+        for (name, _, state) in &fields {
+            // The text shown under them follows what is typed.
+            if matches!(*name, "number" | "page") {
+                cx.subscribe(state, |_, _, event: &InputEvent, cx| {
+                    if let InputEvent::Change = event {
+                        cx.notify();
+                    }
+                })
+                .detach();
+            }
+        }
         let backrefs = match &record {
             Record::Place(Place {
                 handle: Some(h), ..
@@ -762,6 +781,18 @@ impl RecordEditor {
         &self.backrefs
     }
 
+    /// The page of the citation, from the place and the number typed.
+    pub fn record_page(&self, cx: &gpui::App) -> String {
+        let Record::Citation(citation) = &self.base else {
+            return String::new();
+        };
+        saga_usecases::labels::record_page(
+            citation.get_page(),
+            &self.field("page", cx),
+            &self.field("number", cx),
+        )
+    }
+
     fn field(&self, name: &str, cx: &gpui::App) -> String {
         self.fields
             .iter()
@@ -830,7 +861,7 @@ impl RecordEditor {
             }
             Record::Citation(o) => {
                 let mut o = o.clone();
-                o.set_page(self.field("page", cx));
+                o.set_page(self.record_page(cx));
                 if let Some(date) = &self.date {
                     o.set_date_object(date.read(cx).date(cx));
                 }
@@ -1113,7 +1144,50 @@ impl RecordEditor {
 
     fn render_fields(&self, cx: &mut Context<Self>) -> gpui::Div {
         let mut body = div().flex().flex_col().gap_3();
-        for (name, caption, state) in &self.fields {
+        for (index, (name, caption, state)) in self.fields.iter().enumerate() {
+            // The page of a citation and the number of its record are on one line.
+            if *name == "number" {
+                continue;
+            }
+            if *name == "page"
+                && let Some((_, number_caption, number)) = self.fields.get(index + 1)
+            {
+                body = body.child(
+                    div()
+                        .flex()
+                        .gap_3()
+                        .child(
+                            div()
+                                .flex()
+                                .flex_col()
+                                .gap_3()
+                                .flex_1()
+                                .min_w_0()
+                                .child(label(caption.clone()))
+                                .child(Input::new(state)),
+                        )
+                        .child(
+                            div()
+                                .flex()
+                                .flex_col()
+                                .gap_3()
+                                .w(px(180.))
+                                .flex_none()
+                                .child(label(number_caption.clone()))
+                                .child(Input::new(number)),
+                        ),
+                );
+                // With a number, what Gramps shows as the page is not what is typed in the first field.
+                if !value(number, cx).trim().is_empty() {
+                    body = body.child(
+                        div()
+                            .text_size(px(12.))
+                            .text_color(rgb(theme::MUTED))
+                            .child(tr("Saved as: %s").replace("%s", &self.record_page(cx))),
+                    );
+                }
+                continue;
+            }
             body = body.child(label(caption.clone())).child(Input::new(state));
             if *name == "name" && matches!(self.base, Record::Place(_)) {
                 body = body.child(self.render_suggest(cx));

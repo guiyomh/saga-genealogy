@@ -725,3 +725,37 @@ async fn new_citation_and_source_from_the_hierarchy(cx: &mut TestAppContext) {
     });
     undo(&workspace, &mut cx, "Add Source (Synthetic register, 1843)");
 }
+
+/// The number of a record has a field of its own beside the page (a Saga addition): both are saved in the page, where Gramps reads them, and an edited citation shows them apart again.
+#[gpui::test]
+async fn a_citation_has_a_record_number(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir) = open(cx, "editors-record-number").await;
+    let source = first(&workspace, &cx, ObjKey::Source);
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.new_object_in(ObjKey::Citation, &(ObjKey::Source, source), window, cx)
+    });
+    let editor = record(&workspace, &cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_field("page", "view 122", window, cx);
+        e.set_field("number", "3", window, cx);
+        assert_eq!(e.record_page(cx), "view 122, record no. 3");
+    });
+    save(&editor, &mut cx);
+    let handle = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        db.iter_citations()
+            .filter_map(Result::ok)
+            .find(|c| c.get_page() == "view 122, record no. 3")
+            .and_then(|c| c.handle)
+            .unwrap()
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_object(ObjKey::Citation, &handle, window, cx)
+    });
+    let editor = record(&workspace, &cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        assert_eq!(e.record_page(cx), "view 122, record no. 3");
+        e.set_field("number", "", window, cx);
+        assert_eq!(e.record_page(cx), "view 122");
+    });
+}

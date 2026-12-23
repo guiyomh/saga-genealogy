@@ -59,6 +59,7 @@ fn tools_are_grouped_as_gramps_groups_them() {
                 Category::Processing,
                 vec![
                     "Find Possible Duplicate People".to_owned(),
+                    "Find duplicate records".to_owned(),
                     "Merge Citations".to_owned(),
                     "Normalise places".to_owned(),
                     "Normalise sources from web links".to_owned(),
@@ -322,6 +323,7 @@ async fn tools_entry_opens_each_screen(cx: &mut TestAppContext) {
         ToolId::MergeCitations,
         ToolId::RelCalc,
         ToolId::NormalizeSources,
+        ToolId::DuplicateRecords,
     ] {
         let button = cx
             .debug_bounds(Box::leak(format!("tool-{tool:?}").into_boxed_str()))
@@ -829,4 +831,74 @@ fn the_lookup_says_where_it_stands_and_why_it_waits() {
         tools::lookup_progress(&state, now).title,
         "Looking up the INSEE, NIS and postal codes on Wikidata"
     );
+}
+
+/// "Find duplicate records" from the window: the search writes nothing and ticks only the citations that are surely one record; a number given in the hierarchy's panel makes the search again; Merge merges the ticked ones in one change that Edit > Undo takes back.
+#[gpui::test]
+async fn duplicate_records_are_merged_after_a_choice(cx: &mut TestAppContext) {
+    use saga_app::tools::RecordsRow;
+    use saga_calc::tool::duplicaterecords::GroupKind;
+    use saga_model::citation::Citation;
+    let dir = TempDir::new("tools-records");
+    let path = example_saga(&dir.file("example.saga"));
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    let source = db.iter_sources().next().unwrap().unwrap().handle;
+    let birth = db
+        .get_from_gramps_id::<saga_model::person::Person>("I0044")
+        .unwrap()
+        .unwrap()
+        .get_birth_ref()
+        .unwrap()
+        .r#ref
+        .clone()
+        .unwrap();
+    let mut event = db.get_event_from_handle(&birth).unwrap();
+    let mut handles = Vec::new();
+    for page in ["view 1, record no. 3", "view 1, record no. 3", "view 1"] {
+        let mut citation = Citation {
+            page: page.into(),
+            source_handle: source.clone(),
+            ..Citation::default()
+        };
+        saga_usecases::edit::save_citation(&mut db, &mut citation).unwrap();
+        let handle = citation.handle.unwrap();
+        saga_model::citationbase::CitationBase::add_citation(&mut event, handle.clone());
+        handles.push(handle);
+    }
+    saga_usecases::edit::save_event(&mut db, &mut event).unwrap();
+    db.close().unwrap();
+
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let count = |ws: &Workspace| ws.tree().unwrap().db.get_number_of_citations();
+    let before = workspace.read_with(&cx, |ws, _| count(ws));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::DuplicateRecords, cx));
+    workspace.update(&mut cx, |ws, cx| {
+        ws.run_tool_step(ToolRequest::RecordsSearch, cx)
+    });
+    cx.run_until_parked();
+    assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
+    let model = tools.read_with(&cx, |v, _| v.records.clone().unwrap());
+    assert_eq!(model.count(GroupKind::Same), 1);
+    assert_eq!(model.count(GroupKind::NoNumber), 1);
+    assert_eq!(model.lists().len(), 1);
+    assert_eq!(model.lists()[0].len(), 2);
+
+    // The user ticks the three citations of the view: they are the same record.
+    let group = model.rows(GroupKind::NoNumber)[0];
+    assert!(matches!(group, RecordsRow::Group(_)));
+    tools.update(&mut cx, |v, _| v.records.as_mut().unwrap().toggle(group));
+    let lists = tools.read_with(&cx, |v, _| v.records.as_ref().unwrap().lists());
+    assert_eq!(lists.len(), 2);
+    workspace.update(&mut cx, |ws, cx| {
+        ws.run_tool_step(ToolRequest::RecordsMerge(lists), cx)
+    });
+    assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before - 2);
+    // The search was made again: nothing is left.
+    assert!(
+        tools.read_with(&cx, |v, _| v.records.as_ref().unwrap().groups.is_empty()
+            && v.messages.contains_key(&ToolId::DuplicateRecords))
+    );
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
 }

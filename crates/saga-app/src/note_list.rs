@@ -115,6 +115,7 @@ impl ListModel for NoteList {
             None,
         )];
         Some(Detail {
+            record: None,
             map: None,
             links: Vec::new(),
             download: None,

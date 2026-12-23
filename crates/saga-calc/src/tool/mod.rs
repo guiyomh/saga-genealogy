@@ -3,6 +3,7 @@
 //! Gramps runs a tool through its plugin framework (`gramps/gui/plug/tool.py`), with a window in the GUI or printing to the terminal from the command line. Here a tool is a function or a struct that takes the database and the tool's options and returns what Gramps shows: for the command line tools, the lines Gramps prints.
 
 pub mod check;
+pub mod duplicaterecords;
 pub mod finddupes;
 pub mod findloop;
 pub mod mergecitations;

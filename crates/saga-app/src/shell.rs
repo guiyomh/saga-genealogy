@@ -3253,6 +3253,12 @@ impl Workspace {
             ListEvent::Import => self.import_dialog(window, cx),
             ListEvent::Reload => self.refresh_section(cx),
             ListEvent::Delete(..) | ListEvent::AddFiles => self.list_request(event, window, cx),
+            ListEvent::SetRecordNumber(citation, number) => {
+                if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
+                    let result = edit::save_record_number(&mut tree.db, citation, number);
+                    self.saved(result, window, cx);
+                }
+            }
             ListEvent::DownloadImage(citation, link) => {
                 self.download_record_image(citation.clone(), link.clone(), window, cx)
             }
@@ -4433,6 +4439,8 @@ impl Workspace {
             return;
         };
         tree.reload_people();
+        self.tools
+            .update(cx, |view, cx| view.refresh_records(&tree.db, cx));
         self.extras.clear();
         for view in self.lists.values() {
             view.update(cx, |view, _| view.invalidate());

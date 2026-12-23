@@ -276,14 +276,25 @@ pub(crate) fn execute_simple<T: DbObject>(
     msg: &str,
     phoenix: &mut T,
     old_handle: &str,
-    mut each: impl FnMut(&mut DbGeneric, &str, &str, &mut DbTxn) -> Result<(), MergeError>,
+    each: impl FnMut(&mut DbGeneric, &str, &str, &mut DbTxn) -> Result<(), MergeError>,
 ) -> Result<(), MergeError> {
     database.with_txn(msg, |database, trans| {
-        database.commit(phoenix, trans, None);
-        for (class_name, handle) in database.find_backlink_handles(old_handle, None) {
-            each(database, &class_name, &handle, trans)?;
-        }
-        database.remove(T::KEY, old_handle, trans);
-        Ok(())
+        execute_simple_in(database, trans, phoenix, old_handle, each)
     })
+}
+
+/// The body of [`execute_simple`], in the caller's transaction.
+pub(crate) fn execute_simple_in<T: DbObject>(
+    database: &mut DbGeneric,
+    trans: &mut DbTxn,
+    phoenix: &mut T,
+    old_handle: &str,
+    mut each: impl FnMut(&mut DbGeneric, &str, &str, &mut DbTxn) -> Result<(), MergeError>,
+) -> Result<(), MergeError> {
+    database.commit(phoenix, trans, None);
+    for (class_name, handle) in database.find_backlink_handles(old_handle, None) {
+        each(database, &class_name, &handle, trans)?;
+    }
+    database.remove(T::KEY, old_handle, trans);
+    Ok(())
 }

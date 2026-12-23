@@ -3880,3 +3880,107 @@ msgstr "Le texte est coupé : lisez une partie plus petite de l'image."
 #. Saga: the commands of the command line
 msgid "This text is a draft: check the names, the dates and the ages."
 msgstr "Ce texte est un brouillon : vérifiez les noms, les dates et les âges."
+
+#. Saga
+msgid "record no. {n}"
+msgstr "acte n° {n}"
+
+#. Saga
+msgid "Record number"
+msgstr "N° d'acte"
+
+#. Saga
+msgid "+ record no."
+msgstr "+ n° d'acte"
+
+#. Saga
+msgid "%(event)s of %(people)s"
+msgstr "%(event)s de %(people)s"
+
+#. Saga
+msgid "%(event)s of %(people)s (before a vowel)"
+msgstr "%(event)s d'%(people)s"
+
+#. Saga
+msgid "Confidence: %s"
+msgstr "Confiance : %s"
+
+#. Saga
+msgid "See at the archives"
+msgstr "Voir aux archives"
+
+#. Saga
+msgid "Details"
+msgstr "Détails"
+
+#. Saga
+msgid "Find duplicate records"
+msgstr "Chercher les actes en double"
+
+#. Saga
+msgid "Finds the citations that name the same record, by its number, year and kind, and merges those you choose."
+msgstr "Trouve les citations qui désignent le même acte, d'après son numéro, son année et son type, et fusionne celles que vous choisissez."
+
+#. Saga
+msgid "Merge duplicate records"
+msgstr "Fusionner les actes en double"
+
+#. Saga
+msgid "Looking for duplicate records"
+msgstr "Recherche des actes en double"
+
+#. Saga
+msgid "Nothing is written until you merge. The notes, images and links of the citations ticked in a group go to the first one ticked, and the others are removed."
+msgstr "Rien n'est écrit tant que vous ne fusionnez pas. Les notes, images et liens des citations cochées d'un groupe vont à la première cochée, et les autres sont supprimées."
+
+#. Saga
+msgid "Same record"
+msgstr "Même acte"
+
+#. Saga
+msgid "Number missing"
+msgstr "Numéro manquant"
+
+#. Saga
+msgid "The same source, view, number, year and kind of record."
+msgstr "Même source, même vue, même numéro, même année et même type d'acte."
+
+#. Saga
+msgid "The same number, but the view, the year, the date or the kind of record differs or is not known."
+msgstr "Même numéro, mais la vue, l'année, la date ou le type d'acte diffère ou n'est pas connu."
+
+#. Saga
+msgid "The same view, which can hold several records: give each its number, or tick those that are the same record."
+msgstr "Même vue, qui peut contenir plusieurs actes : donnez à chacun son numéro, ou cochez ceux qui sont le même acte."
+
+#. Saga
+msgid "%d citations will be merged into another."
+msgstr "Citations à fusionner dans une autre : %d."
+
+#. Saga
+msgid "Merging is one change, which Edit > Undo takes back."
+msgstr "La fusion est une seule modification, qu'Édition > Annuler défait."
+
+#. Saga
+msgid "No person"
+msgstr "Aucune personne"
+
+#. Saga
+msgid "%d notes"
+msgstr "Notes : %d"
+
+#. Saga
+msgid "%d images"
+msgstr "Images : %d"
+
+#. Saga
+msgid "Duplicate records merged"
+msgstr "Actes en double fusionnés"
+
+#. Saga
+msgid "%d citations merged into another. Edit > Undo takes it all back."
+msgstr "Citations fusionnées dans une autre : %d. Édition > Annuler défait tout."
+
+#. Saga
+msgid "Saved as: %s"
+msgstr "Enregistré : %s"

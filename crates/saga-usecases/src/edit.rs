@@ -804,6 +804,14 @@ pub fn save_citation(db: &mut DbGeneric, citation: &mut Citation) -> Saved {
     )
 }
 
+/// Give a citation the number of its record, or take it away when `number` is empty (a Saga addition, `saga_calc::recordnumber`): the rest of the page stays.
+pub fn save_record_number(db: &mut DbGeneric, handle: &str, number: &str) -> Saved {
+    let mut citation = db.get_citation_from_handle(handle)?;
+    let place = saga_calc::recordnumber::split(&citation.page).place;
+    citation.page = crate::labels::record_page(&citation.page, &place, number);
+    save_citation(db, &mut citation)
+}
+
 fn place_title(db: &DbGeneric, place: &Place) -> String {
     display_place::displayer()
         .display(db, Some(place), None, 0)

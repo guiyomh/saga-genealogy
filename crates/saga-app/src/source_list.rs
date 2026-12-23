@@ -2,11 +2,13 @@
 //!
 //! Saga additions (`port/notes.md`, M7, batch 10): citations and repositories are tabs of the sources screen rather than views of their own; the quick filter "Without citation"; the detail panels (a source's repositories, citations and notes; a citation's source and what cites it; a repository's sources).
 //!
-//! The first tab, the hierarchy, ports gramps/gui/views/treemodels/citationtreemodel.py (`CitationTreeModel`: each source at the top, `add_row`, each citation under its source, `add_row2`) and the columns of gramps/plugins/view/citationtreeview.py (`CitationTreeView`, with its "Add citation", `share`, and its rules, the citation sidebar filter). Saga additions (`port/notes.md`, M7, sources hierarchy): a level of repositories above the sources, each source under the repository of its first reference, those without one under a last group "No repository"; the title of a source shown without the repository's name it starts with; a count of citations; the contextual "+ New" buttons; the web links of a citation and a repository in the detail panel.
+//! The first tab, the hierarchy, ports gramps/gui/views/treemodels/citationtreemodel.py (`CitationTreeModel`: each source at the top, `add_row`, each citation under its source, `add_row2`) and the columns of gramps/plugins/view/citationtreeview.py (`CitationTreeView`, with its "Add citation", `share`, and its rules, the citation sidebar filter). Saga additions (`port/notes.md`, M7, sources hierarchy): a level of repositories above the sources, each source under the repository of its first reference, those without one under a last group "No repository"; the title of a source shown without the repository's name it starts with; a count of citations; the contextual "+ New" buttons; the web links of a citation and a repository in the detail panel. A citation shows the number of its record, taken from its page, and who the record is about (`saga_calc::recordnumber`, `saga_calc::tool::duplicaterecords::subjects`).
 
 use std::collections::{HashMap, HashSet};
 
 use saga_calc::filters::{GenericFilter, Namespace};
+use saga_calc::recordnumber::{self, Page};
+use saga_calc::tool::duplicaterecords::{Subject, subjects};
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
@@ -17,12 +19,13 @@ use saga_model::repo::Repository;
 use saga_model::repotype::RepositoryType;
 use saga_model::src::Source;
 use saga_model::urltype::UrlType;
+use saga_usecases::labels::{people_names, record_number, record_title};
 
 use crate::empty_state::EmptyState;
 use crate::i18n::{gramps, tr};
 use crate::list_view::{
-    self, Column, Detail, DetailLine, DetailSection, ListModel, NewAction, Row, change_key,
-    change_text, date_cells, field_text, private_text, tag_map, tag_names,
+    self, Column, Detail, DetailLine, DetailSection, ListModel, NewAction, RecordCard, RecordLink,
+    Row, change_key, change_text, date_cells, field_text, private_text, tag_map, tag_names,
 };
 use crate::note_list::type_xml;
 
@@ -54,6 +57,34 @@ fn title_text(source: &Source) -> String {
 /// What the page column shows for a citation that has no volume or page, so that its row can be read; the page stays empty.
 fn page_label(page: &str) -> Option<String> {
     page.trim().is_empty().then(|| tr("Without volume/page"))
+}
+
+/// The number of the record first, then where it is: "Acte n° 3 · vue 122"; `None` without a number.
+fn record_label(page: &Page) -> Option<String> {
+    let number = record_number(page.number.as_deref()?);
+    Some(if page.place.is_empty() {
+        number
+    } else {
+        format!("{number} · {}", page.place)
+    })
+}
+
+/// Offer to number the records of a source that share a view with another and have no number: nothing else tells them apart.
+fn hint_same_view(rows: &mut [Row]) {
+    let pages: Vec<Page> = rows
+        .iter()
+        .map(|r| recordnumber::split(&r.cells[0]))
+        .collect();
+    let mut views: HashMap<String, usize> = HashMap::new();
+    for page in &pages {
+        *views.entry(page.place.to_lowercase()).or_default() += 1;
+    }
+    for (row, page) in rows.iter_mut().zip(&pages) {
+        if page.number.is_none() && !page.place.is_empty() && views[&page.place.to_lowercase()] > 1
+        {
+            row.hint = Some(tr("+ record no."));
+        }
+    }
 }
 
 /// The title of a source without the name of the repository it starts with, for a row under that repository: "Archives du Nord — Lille, 1845" and "Archives du Nord, register 12" give "Lille, 1845" and "register 12". `None` when the title does not start with the name and a separator, or when nothing readable would be left.
@@ -99,6 +130,31 @@ fn count_key(count: usize) -> String {
     format!("{count:010}")
 }
 
+/// The card of an event, a person or a family that uses a citation: it opens the person when there is only one. The other objects are in "Used by".
+fn subject_card(subject: &Subject) -> Option<RecordLink> {
+    let own = ObjKey::from_class_name(&subject.class)?;
+    let target = match subject.people.as_slice() {
+        [] => return None,
+        [(person, _)] => (ObjKey::Person, person.clone()),
+        _ => (own, subject.handle.clone()),
+    };
+    let note = match &subject.event {
+        Some((_, event, 0)) => event.clone(),
+        Some((_, event, year)) => format!("{event} · {year}"),
+        None => saga_usecases::delete::class_label(own),
+    };
+    Some(RecordLink {
+        icon: if target.0 == ObjKey::Person {
+            "person"
+        } else {
+            "family"
+        },
+        title: people_names(&subject.people),
+        note,
+        target,
+    })
+}
+
 /// The row of a repository or of the group at the top of the hierarchy, from its first cells.
 fn top_row(handle: Handle, cells: [String; 7], keys: Vec<String>) -> Row {
     let mut cells = cells.to_vec();
@@ -125,7 +181,10 @@ impl SourceList {
                 continue;
             };
             let (date, date_key) = date_cells(citation.get_date_object());
+            let page = recordnumber::split(&citation.page);
             let mut keys = vec![String::new(); 11];
+            // The rows stay in the order of the pages, whatever is shown first.
+            keys[0] = saga_calc::grampslocale::gramps_locale().sort_key(&citation.page);
             keys[2] = date_key;
             keys[3] = citation.confidence.to_string();
             keys[6] = change_key(citation.change);
@@ -140,7 +199,8 @@ impl SourceList {
             ];
             cells.resize(11, String::new());
             citations.entry(source.clone()).or_default().push(Row {
-                label: page_label(&citation.page),
+                label: page_label(&citation.page).or_else(|| record_label(&page)),
+                note: record_title(&subjects(db, &handle)).unwrap_or_default(),
                 cells,
                 keys,
                 flags: 1,
@@ -167,7 +227,8 @@ impl SourceList {
                 .iter()
                 .filter_map(|r| r.r#ref.clone())
                 .find(|h| repositories.contains_key(h));
-            let kids = citations.remove(&handle).unwrap_or_default();
+            let mut kids = citations.remove(&handle).unwrap_or_default();
+            hint_same_view(&mut kids);
             let mut keys = vec![String::new(); 11];
             keys[6] = change_key(source.change);
             keys[10] = count_key(kids.len());
@@ -499,6 +560,7 @@ impl SourceList {
         });
         sections.extend(list_view::note_section(db, &source.note_list));
         Some(Detail {
+            record: None,
             map: None,
             kind: gramps("Source"),
             id: source.get_gramps_id().cloned().unwrap_or_default(),
@@ -518,25 +580,32 @@ impl SourceList {
             .source_handle
             .as_deref()
             .and_then(|h| db.get_source_from_handle(h).ok());
-        let mut fields = Vec::new();
-        let date = saga_date::datehandler::display(citation.get_date_object());
-        if !date.is_empty() {
-            fields.push((gramps("Date"), date));
-        }
-        fields.push((tr("Confidence"), confidence_text(citation.confidence)));
-        let mut sections = Vec::new();
-        if let Some(source) = &source {
-            sections.push(DetailSection {
-                title: gramps("Source"),
-                count: None,
-                lines: vec![DetailLine {
-                    links: Vec::new(),
-                    text: title_text(source),
-                    note: source.get_gramps_id().cloned().unwrap_or_default(),
-                    target: source.handle.clone().map(|h| (ObjKey::Source, h)),
-                }],
+        let page = recordnumber::split(&citation.page);
+        let about = subjects(db, handle);
+        let tags = [
+            page.place.clone(),
+            saga_date::datehandler::display(citation.get_date_object()),
+            tr("Confidence: %s").replace("%s", &confidence_text(citation.confidence)),
+        ];
+        let mut cards: Vec<RecordLink> = about.iter().filter_map(subject_card).collect();
+        if let Some(source) = &source
+            && let Some(source_handle) = source.handle.clone()
+        {
+            let repository = source
+                .reporef_list
+                .iter()
+                .find_map(|r| db.get_repository_from_handle(r.r#ref.as_deref()?).ok())
+                .map(|r| r.name)
+                .unwrap_or_default();
+            let title = title_text(source);
+            cards.push(RecordLink {
+                icon: "source",
+                title: title_under(&title, &repository).unwrap_or(title),
+                note: repository,
+                target: (ObjKey::Source, source_handle),
             });
         }
+        let mut sections = Vec::new();
         sections.push(list_view::backlink_section(db, tr("Used by"), handle, None));
         let media: Vec<DetailLine> = citation
             .media_list
@@ -568,19 +637,24 @@ impl SourceList {
             .flat_map(|note| crate::sheet::note_links(&note))
             .collect();
         Some(Detail {
+            record: Some(RecordCard {
+                number: page.number.clone(),
+                tags: tags.into_iter().filter(|t| !t.is_empty()).collect(),
+                cards,
+            }),
             map: None,
             download: crate::record_image::download_link(&links),
             image: crate::record_image::preview(db, &citation),
             links,
             kind: gramps("Citation"),
             id: citation.get_gramps_id().cloned().unwrap_or_default(),
-            title: if citation.page.is_empty() {
-                source.as_ref().map(title_text).unwrap_or_default()
-            } else {
-                citation.page.clone()
-            },
-            subtitle: source.as_ref().map(title_text).unwrap_or_default(),
-            fields,
+            title: record_title(&about)
+                .or_else(|| record_label(&page))
+                .or_else(|| (!page.place.is_empty()).then(|| page.place.clone()))
+                .or_else(|| source.as_ref().map(title_text))
+                .unwrap_or_default(),
+            subtitle: String::new(),
+            fields: Vec::new(),
             sections,
         })
     }
@@ -614,6 +688,7 @@ impl SourceList {
         )];
         sections.extend(list_view::note_section(db, &repo.note_list));
         Some(Detail {
+            record: None,
             map: None,
             links,
             download: None,
