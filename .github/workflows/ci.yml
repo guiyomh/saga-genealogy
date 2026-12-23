@@ -10,6 +10,8 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  # The debug information of the many test programs fills the disk of the Linux runner.
+  CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
   rust:
