@@ -1198,7 +1198,7 @@ impl ListView {
     }
 
     /// The kind of object of the row `handle`: its own, else the model's.
-    fn row_key(&self, handle: &str) -> ObjKey {
+    pub fn row_key(&self, handle: &str) -> ObjKey {
         self.state
             .rows
             .iter()
@@ -1606,6 +1606,7 @@ impl ListView {
                 };
                 cell(col.width)
                     .id(("list-head", i))
+                    .debug_selector(move || format!("list-head-{i}"))
                     .role(Role::ColumnHeader)
                     .aria_label(col.title.clone())
                     .cursor_pointer()
@@ -1692,10 +1693,7 @@ impl ListView {
                     }))
                     .children(shown.iter().enumerate().map(|(pos, &i)| {
                         let text = row.text(i).to_owned();
-                        let mut c = cell(columns[i].width)
-                            .whitespace_nowrap()
-                            .overflow_hidden()
-                            .text_ellipsis();
+                        let mut c = cell(columns[i].width);
                         if pos == 0 && tree {
                             let toggle_handle = toggle_handle.clone();
                             c = c
@@ -2114,12 +2112,19 @@ impl ListView {
     }
 }
 
-/// A table cell of the given width, or sharing the room left.
+/// The least width of a column that shares the room left: when the table is too narrow (the detail panel is open), the columns of a set width give some of theirs, each in proportion.
+const SHARED_MIN_WIDTH: f32 = 180.;
+
+/// A table cell of the given width, or sharing the room left; its text stays on one line.
 fn cell(width: Option<f32>) -> gpui::Div {
-    let c = div().pr_3().min_w_0();
+    let c = div()
+        .pr_3()
+        .whitespace_nowrap()
+        .overflow_hidden()
+        .text_ellipsis();
     match width {
-        Some(w) => c.w(px(w)).flex_none(),
-        None => c.flex_1(),
+        Some(w) => c.min_w_0().w(px(w)).flex_shrink(1.),
+        None => c.flex_1().min_w(px(SHARED_MIN_WIDTH)),
     }
 }
 

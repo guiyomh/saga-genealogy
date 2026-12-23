@@ -993,3 +993,68 @@ async fn sheet_map_opens_larger_over_the_sheet(cx: &mut TestAppContext) {
     cx.run_until_parked();
     workspace.read_with(&cx, |ws, _| assert!(ws.person_map_large.is_none()));
 }
+
+/// `EditPrimary.close`: Cancel asks before losing changes (`SaveDialog`), and only then; the preference "Suppress warning when canceling with changed data" silences it.
+#[gpui::test]
+async fn cancel_asks_before_losing_changes(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, home) = open(cx, "editor-cancel").await;
+    let start = |cx: &mut VisualTestContext| {
+        workspace.update_in(cx, |ws, window, cx| {
+            ws.edit_event(EventTarget::Person(home.clone()), None, window, cx)
+        });
+        event_editor(&workspace, cx)
+    };
+    let change = |editor: &Entity<EventEditor>, cx: &mut VisualTestContext| {
+        editor.update_in(cx, |e, window, cx| {
+            e.set_type(EventType::BURIAL, cx);
+            e.set_date_text("12 June 1901", window, cx);
+        });
+    };
+    let cancel = |editor: &Entity<EventEditor>, cx: &mut VisualTestContext| {
+        editor.update(cx, |_, cx| cx.emit(EditorEvent::Cancel));
+        cx.run_until_parked();
+    };
+    let closed = |cx: &VisualTestContext| workspace.read_with(cx, |ws, _| ws.editor().is_none());
+    let events = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| ws.tree().unwrap().db.get_number_of_events())
+    };
+    let before = events(&cx);
+
+    // Nothing changed: no question.
+    let editor = start(&mut cx);
+    cancel(&editor, &mut cx);
+    assert!(!cx.has_pending_prompt());
+    assert!(closed(&cx));
+
+    // Cancel keeps the editor and what was typed; Close without saving loses it.
+    let editor = start(&mut cx);
+    change(&editor, &mut cx);
+    cancel(&editor, &mut cx);
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Cancel");
+    cx.run_until_parked();
+    assert!(!closed(&cx));
+    cancel(&editor, &mut cx);
+    cx.simulate_prompt_answer("Close without saving");
+    cx.run_until_parked();
+    assert!(closed(&cx));
+    assert_eq!(events(&cx), before);
+
+    // Save saves, as the editor's button.
+    let editor = start(&mut cx);
+    change(&editor, &mut cx);
+    cancel(&editor, &mut cx);
+    cx.simulate_prompt_answer("Save");
+    cx.run_until_parked();
+    assert!(closed(&cx));
+    assert_eq!(events(&cx), before + 1);
+
+    // The preference silences the question..
+    let editor = start(&mut cx);
+    change(&editor, &mut cx);
+    saga_app::preferences::set("interface.dont-ask", true);
+    cancel(&editor, &mut cx);
+    saga_app::preferences::set("interface.dont-ask", false);
+    assert!(!cx.has_pending_prompt());
+    assert!(closed(&cx));
+}

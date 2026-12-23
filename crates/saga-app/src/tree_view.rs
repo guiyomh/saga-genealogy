@@ -1064,7 +1064,7 @@ impl TreeView {
                 .split_once(", ")
                 .map_or(child.name.as_str(), |(_, g)| g)
                 .to_owned();
-            let year = child.years.split('–').next().unwrap_or_default().to_owned();
+            let year = child.birth_year.clone();
             column = column.child(
                 div()
                     .id(SharedString::from(format!("tree-child-{c}")))

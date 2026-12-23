@@ -2,6 +2,7 @@
 //!
 //! Progress goes to the user's `callback` ([`import_data_with_user`]). Gramps reports through its `User`: `user.info` gets the import report, `user.notify_error` the errors that stop the import. Saga returns them in an [`ImportOutcome`].
 
+use saga_calc::config::{config, import_tag_name};
 use saga_db::DbGeneric;
 use saga_db::user::{NoUser, User};
 
@@ -74,7 +75,18 @@ pub fn import_data_with_user(
     // Gramps parses in one batch transaction, which a `GedcomError` rolls back.
     let mut txn = database.transaction_begin(&tr("GEDCOM import"), true);
     let db = std::mem::take(database);
-    let mut gedparse = match GedcomParser::new(db, &data, filename, &stage_one, false, None) {
+    let default_source = config()
+        .get("preferences.default-source")
+        .is_ok_and(|v| v.truth());
+    let default_tag = import_tag_name();
+    let mut gedparse = match GedcomParser::new(
+        db,
+        &data,
+        filename,
+        &stage_one,
+        default_source,
+        default_tag.as_deref(),
+    ) {
         Ok(parser) => parser,
         Err(ParseError::Gedcom(msg)) => {
             database.transaction_abort(&mut txn);

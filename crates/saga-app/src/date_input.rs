@@ -371,7 +371,17 @@ fn parse_number(text: &str) -> i64 {
 
 impl DateInput {
     pub fn new(date: &Date, id: &'static str, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let fields = Fields::of(date);
+        let mut fields = Fields::of(date);
+        // `EditDate`: the calendar of the preferences, for new dates only.
+        if date.is_empty() {
+            let wanted = crate::preferences::get_int("preferences.calendar-format-input");
+            if let Some(calendar) = usize::try_from(wanted)
+                .ok()
+                .and_then(|i| Calendar::ALL.get(i))
+            {
+                fields.calendar = *calendar;
+            }
+        }
         DateInput {
             id,
             kind: fields.kind,

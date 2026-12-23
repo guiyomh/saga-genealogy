@@ -11,6 +11,7 @@ workspace = true
 
 [dependencies]
 indexmap = "2"
+jiff = "1.1"
 saga-date = { path = "../saga-date" }
 saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }

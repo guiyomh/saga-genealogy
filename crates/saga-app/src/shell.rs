@@ -292,6 +292,67 @@ enum Saved {
 }
 
 impl OpenEditor {
+    fn id(&self) -> gpui::EntityId {
+        match self {
+            OpenEditor::Event(e) => e.entity_id(),
+            OpenEditor::Person(e) => e.entity_id(),
+            OpenEditor::Family(e) => e.entity_id(),
+            OpenEditor::Record(e) => e.entity_id(),
+            OpenEditor::Reorder(e) => e.entity_id(),
+            OpenEditor::Media(e) => e.entity_id(),
+            OpenEditor::Note(e) => e.entity_id(),
+        }
+    }
+
+    /// What the editor would save, as text to compare (`self.obj.serialize()`).
+    fn state(&self, cx: &gpui::App) -> String {
+        match self {
+            OpenEditor::Event(e) => {
+                let e = e.read(cx);
+                // The new citation takes a new handle each time it is built.
+                let citation = e.citation(cx).map(|mut c| {
+                    c.handle = None;
+                    c
+                });
+                format!("{:?} {:?} {:?}", e.event(cx), e.role, citation)
+            }
+            OpenEditor::Person(e) => {
+                let e = e.read(cx);
+                let vitals: Vec<_> = e
+                    .vital_events(cx)
+                    .into_iter()
+                    .map(|v| (v.event, v.new_place))
+                    .collect();
+                format!("{:?} {:?} {vitals:?}", e.person(cx), e.new_note(cx))
+            }
+            OpenEditor::Family(e) => format!("{:?}", e.read(cx).family(cx)),
+            OpenEditor::Record(e) => {
+                let e = e.read(cx);
+                format!("{:?} {:?}", e.result(cx), e.note_text(cx))
+            }
+            OpenEditor::Reorder(e) => format!("{:?}", e.read(cx).reorder.result()),
+            OpenEditor::Media(e) => {
+                let e = e.read(cx);
+                format!("{:?} {:?}", e.media(cx), e.path_text(cx))
+            }
+            OpenEditor::Note(e) => format!("{:?}", e.read(cx).note(cx)),
+        }
+    }
+
+    /// Save, as the editor's own button does.
+    fn save(&self, cx: &mut gpui::App) {
+        let event = EditorEvent::Save { another: false };
+        match self {
+            OpenEditor::Event(e) => e.update(cx, |_, cx| cx.emit(event)),
+            OpenEditor::Person(e) => e.update(cx, |_, cx| cx.emit(event)),
+            OpenEditor::Family(e) => e.update(cx, |_, cx| cx.emit(event)),
+            OpenEditor::Record(e) => e.update(cx, |_, cx| cx.emit(event)),
+            OpenEditor::Reorder(e) => e.update(cx, |_, cx| cx.emit(event)),
+            OpenEditor::Media(e) => e.update(cx, |_, cx| cx.emit(event)),
+            OpenEditor::Note(e) => e.update(cx, |_, cx| cx.emit(event)),
+        }
+    }
+
     fn view(&self) -> gpui::AnyView {
         match self {
             OpenEditor::Event(e) => e.clone().into(),
@@ -355,6 +416,10 @@ pub struct Workspace {
     editors: Vec<(String, OpenEditor, Return)>,
     /// The editors closed without Cancel or Save, by key: kept in memory for the session.
     drafts: HashMap<String, OpenEditor>,
+    /// What each editor open or kept as a draft showed when it opened, for `EditPrimary.data_has_changed`.
+    opened: HashMap<gpui::EntityId, String>,
+    /// The time of the last automatic backup, and the number of transactions of the open tree then (`autobackup_time`, `prev_has_changed`).
+    backed_up: (Instant, u64),
     /// The search screen of D2.
     search: Entity<SearchPanel>,
     /// The number of the last index build started: a build that finishes after a newer one started is dropped.
@@ -489,7 +554,25 @@ impl Workspace {
             this.tools_event(event, window, cx);
         })
         .detach();
+        // `UiState.set_backup_timer`: looked at each minute, so that a change of the setting needs no new timer.
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor()
+                    .timer(Duration::from_secs(60))
+                    .await;
+                if this
+                    .update(cx, |this: &mut Self, cx| this.backup_tick(cx))
+                    .is_err()
+                {
+                    break;
+                }
+            }
+        })
+        .detach();
         cx.on_app_quit(|this, _| {
+            if crate::preferences::get_bool("database.backup-on-exit") {
+                this.autobackup();
+            }
             this.close_current();
             async {}
         })
@@ -527,6 +610,8 @@ impl Workspace {
             status: SharedString::default(),
             editors: Vec::new(),
             drafts: HashMap::new(),
+            opened: HashMap::new(),
+            backed_up: (Instant::now(), 0),
             search,
             index_generation: 0,
             document: None,
@@ -1294,6 +1379,7 @@ impl Workspace {
             self.editors.clear();
         }
         self.drafts.remove(&key);
+        self.note_opened(&editor, cx);
         self.editors.push((key, editor, Return::None));
         cx.notify();
     }
@@ -1309,8 +1395,69 @@ impl Workspace {
         if matches!(back, Return::None) {
             return self.show_editor(key, editor, cx);
         }
+        self.note_opened(&editor, cx);
         self.editors.push((key, editor, back));
         cx.notify();
+    }
+
+    /// Keep what an editor shows as it opens; a draft that comes back keeps what it showed the first time.
+    fn note_opened(&mut self, editor: &OpenEditor, cx: &gpui::App) {
+        let state = editor.state(cx);
+        self.opened.entry(editor.id()).or_insert(state);
+    }
+
+    /// `EditPrimary.data_has_changed`: whether an editor shows something else than when it opened.
+    fn data_has_changed(&self, editor: &OpenEditor, cx: &gpui::App) -> bool {
+        self.opened
+            .get(&editor.id())
+            .is_some_and(|opened| *opened != editor.state(cx))
+    }
+
+    /// `EditPrimary.close`: Cancel, or Escape in a nested editor, which keeps no draft, asks before losing changes (`SaveDialog`), unless the preferences say not to. Its "Do not ask again" is in the preferences only.
+    fn leave_editor(&mut self, event: EditorEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((_, editor, back)) = self.editors.last() else {
+            return;
+        };
+        let keep = matches!(event, EditorEvent::Dismiss);
+        let draft = keep && matches!(back, Return::None);
+        if draft
+            || crate::preferences::get_bool("interface.dont-ask")
+            || !self.data_has_changed(editor, cx)
+        {
+            return self.close_editor(keep, cx);
+        }
+        let editor = editor.clone();
+        let label = |text: &str| tr(text).replace('_', "");
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &tr("Save Changes?"),
+            Some(&tr(
+                "If you close without saving, the changes you have made will be lost",
+            )),
+            &[
+                label("_Save").as_str(),
+                label("_Cancel").as_str(),
+                label("Close _without saving").as_str(),
+            ],
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            let Ok(answer) = answer.await else {
+                return;
+            };
+            let _ = this.update(cx, |this, cx| {
+                // The editor may have been closed, or covered, while the question was shown.
+                if this.editor().map(OpenEditor::id) != Some(editor.id()) {
+                    return;
+                }
+                match answer {
+                    0 => editor.save(cx),
+                    2 => this.close_editor(false, cx),
+                    _ => {}
+                }
+            });
+        })
+        .detach();
     }
 
     /// Close the editor shown: kept as a draft when it is not nested, or forgotten.
@@ -1321,7 +1468,19 @@ impl Workspace {
         {
             self.drafts.insert(key, editor);
         }
+        self.forget_opened();
         cx.notify();
+    }
+
+    /// Forget what the editors closed for good showed.
+    fn forget_opened(&mut self) {
+        let kept: std::collections::HashSet<gpui::EntityId> = self
+            .editors
+            .iter()
+            .map(|(_, e, _)| e.id())
+            .chain(self.drafts.values().map(OpenEditor::id))
+            .collect();
+        self.opened.retain(|id, _| kept.contains(id));
     }
 
     /// Close the editor shown after a save, and give what it saved back to the editor under it.
@@ -1331,6 +1490,20 @@ impl Workspace {
             .pop()
             .map(|(_, _, b)| b)
             .unwrap_or(Return::None);
+        self.forget_opened();
+        // What was saved to the tree itself, then reloaded in the editor under, is not a change of that editor.
+        let unchanged = self
+            .editor()
+            .filter(|under| {
+                matches!(
+                    back,
+                    Return::PersonEvents(_)
+                        | Return::FamilyEvents(_)
+                        | Return::Citations(_)
+                        | Return::Notes(_)
+                ) && !self.data_has_changed(under, cx)
+            })
+            .cloned();
         // D30: the first person of a tree becomes its home person.
         if let (Saved::Person(handle), Some(tree)) = (&saved, &mut self.tree) {
             settings::first_person_saved(&mut tree.db, handle);
@@ -1383,6 +1556,10 @@ impl Workspace {
                 person.update(cx, |e, cx| e.refresh_notes(db, cx));
             }
             _ => {}
+        }
+        if let Some(under) = unchanged {
+            let state = under.state(cx);
+            self.opened.insert(under.id(), state);
         }
         cx.notify();
         back
@@ -1678,8 +1855,9 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         match event {
-            EditorEvent::Cancel => return self.close_editor(false, cx),
-            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Cancel | EditorEvent::Dismiss => {
+                return self.leave_editor(event, window, cx);
+            }
             EditorEvent::Save { .. } => {}
         }
         let Some(tree) = &mut self.tree else {
@@ -1753,8 +1931,9 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         match event {
-            EditorEvent::Cancel => return self.close_editor(false, cx),
-            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Cancel | EditorEvent::Dismiss => {
+                return self.leave_editor(event, window, cx);
+            }
             EditorEvent::Save { .. } => {}
         }
         let Some(tree) = &mut self.tree else {
@@ -1850,8 +2029,9 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         match event {
-            EditorEvent::Cancel => return self.close_editor(false, cx),
-            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Cancel | EditorEvent::Dismiss => {
+                return self.leave_editor(event, window, cx);
+            }
             EditorEvent::Save { .. } => {}
         }
         let Some(tree) = &mut self.tree else {
@@ -2136,8 +2316,9 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let another = match event {
-            EditorEvent::Cancel => return self.close_editor(false, cx),
-            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Cancel | EditorEvent::Dismiss => {
+                return self.leave_editor(event, window, cx);
+            }
             EditorEvent::Save { another } => another,
         };
         let Some(tree) = &self.tree else {
@@ -2668,8 +2849,9 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let another = match event {
-            EditorEvent::Cancel => return self.close_editor(false, cx),
-            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Cancel | EditorEvent::Dismiss => {
+                return self.leave_editor(event, window, cx);
+            }
             EditorEvent::Save { another } => another,
         };
         let Some(tree) = &mut self.tree else {
@@ -2714,11 +2896,46 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<Entity<FamilyEditor>> {
+        let editor = self.new_parents(person, window, cx);
+        if editor.is_some() && !crate::preferences::get_bool("preferences.family-warn") {
+            self.warn_about_parents(window, cx);
+        }
+        editor
+    }
+
+    fn new_parents(
+        &mut self,
+        person: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<Entity<FamilyEditor>> {
         let mut family = saga_model::family::Family::default();
         let mut child_ref = saga_model::childref::ChildRef::new();
         child_ref.r#ref = Some(person.to_owned());
         family.add_child_ref(child_ref);
         self.open_family(family, window, cx)
+    }
+
+    /// `EditFamily.build_interface`'s message on a new family with a child and no parents, with `MessageHideDialog`'s "Do not show this dialog again" as a button. Gramps also greys the other fields until a parent is chosen; Saga does not, and says to choose the parents first.
+    fn warn_about_parents(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let answer = window.prompt(
+            PromptLevel::Info,
+            &tr("Adding parents to a person"),
+            Some(&tr(
+                "It is possible to accidentally create multiple families with the same parents. To help avoid this problem, choose the parents before you fill in the other fields.",
+            )),
+            &[
+                tr("Close").as_str(),
+                tr("Do not show this dialog again").as_str(),
+            ],
+            cx,
+        );
+        cx.spawn(async move |_, _| {
+            if let Ok(1) = answer.await {
+                crate::preferences::set("preferences.family-warn", true);
+            }
+        })
+        .detach();
     }
 
     /// `RelationshipView.add_spouse`: a new family with the person as father, or as mother when not a man.
@@ -2765,7 +2982,8 @@ impl Workspace {
                     _ => None,
                 }
             }
-            None => self.add_parents(person, window, cx),
+            // The new parent's editor opens at once: no message.
+            None => self.new_parents(person, window, cx),
         };
         if let Some(editor) = editor {
             self.new_family_member(&editor, slot, window, cx);
@@ -2964,8 +3182,9 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let another = match event {
-            EditorEvent::Cancel => return self.close_editor(false, cx),
-            EditorEvent::Dismiss => return self.close_editor(true, cx),
+            EditorEvent::Cancel | EditorEvent::Dismiss => {
+                return self.leave_editor(event, window, cx);
+            }
             EditorEvent::Save { another } => another,
         };
         let Some(tree) = &mut self.tree else {
@@ -4104,6 +4323,30 @@ impl Workspace {
         })
     }
 
+    /// The system's folder panel, then `then` with the folder chosen.
+    fn choose_folder(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        then: impl FnOnce(&mut Self, String, &mut Window, &mut Context<Self>) + 'static,
+    ) {
+        let paths = cx.prompt_for_paths(PathPromptOptions {
+            files: false,
+            directories: true,
+            multiple: false,
+            prompt: Some(SharedString::from(tr("Choose…"))),
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(Ok(Some(paths))) = paths.await
+                && let Some(path) = paths.into_iter().next()
+            {
+                let path = path.display().to_string();
+                let _ = this.update_in(cx, |this, window, cx| then(this, path, window, cx));
+            }
+        })
+        .detach();
+    }
+
     fn preferences_event(
         &mut self,
         event: crate::preferences::PreferencesEvent,
@@ -4141,28 +4384,16 @@ impl Workspace {
                 }
             }
             PreferencesEvent::ChooseMediaPath => {
-                let paths = cx.prompt_for_paths(PathPromptOptions {
-                    files: false,
-                    directories: true,
-                    multiple: false,
-                    prompt: Some(SharedString::from(tr("Choose…"))),
+                return self.choose_folder(window, cx, |this, path, window, cx| {
+                    this.preferences_event(PreferencesEvent::MediaPath(Some(path)), window, cx)
                 });
-                cx.spawn_in(window, async move |this, cx| {
-                    if let Ok(Ok(Some(paths))) = paths.await
-                        && let Some(path) = paths.into_iter().next()
-                    {
-                        let path = path.display().to_string();
-                        let _ = this.update_in(cx, |this, window, cx| {
-                            this.preferences_event(
-                                crate::preferences::PreferencesEvent::MediaPath(Some(path)),
-                                window,
-                                cx,
-                            )
-                        });
+            }
+            PreferencesEvent::ChooseBackupPath => {
+                return self.choose_folder(window, cx, |this, path, window, cx| {
+                    if let Some(view) = &this.preferences {
+                        view.update(cx, |view, cx| view.set_backup_path(&path, window, cx));
                     }
-                })
-                .detach();
-                return;
+                });
             }
         }
         let info = self.preferences_tree();
@@ -4510,6 +4741,8 @@ impl Workspace {
         });
         self.editors.clear();
         self.drafts.clear();
+        self.opened.clear();
+        self.backed_up = (Instant::now(), tree.db.has_changed);
         self.tree = Some(tree);
         let text = self.filter.read(cx).value().to_lowercase();
         self.apply_filter(&text);
@@ -4535,6 +4768,67 @@ impl Workspace {
         cx.notify();
     }
 
+    /// An automatic backup when its time has come (`preferences`, "Autobackup").
+    fn backup_tick(&mut self, cx: &mut Context<Self>) {
+        if crate::preferences::autobackup_interval()
+            .is_some_and(|interval| self.backed_up.0.elapsed() >= interval)
+        {
+            self.autobackup();
+            cx.notify();
+        }
+    }
+
+    /// `ViewManager.autobackup`: a backup of the open tree, only when it changed since the last one. The time asleep does not count, so Gramps' delay after a wake-up is not needed.
+    pub fn autobackup(&mut self) -> Option<PathBuf> {
+        self.backed_up.0 = Instant::now();
+        let tree = self.tree.as_ref()?;
+        if tree.db.has_changed <= self.backed_up.1 {
+            return None;
+        }
+        self.backed_up.1 = tree.db.has_changed;
+        match crate::tools::backup(&tree.db, &tree.path, &tree.title) {
+            Ok(path) => {
+                self.status = SharedString::from(
+                    tr("Backup saved: %s").replace("%s", &path.display().to_string()),
+                );
+                Some(path)
+            }
+            Err(errors) => {
+                log::error!("automatic backup: {}", errors.join("; "));
+                self.status = SharedString::from(tr("Error saving backup data"));
+                None
+            }
+        }
+    }
+
+    /// `UiState.modify_statusbar`: the active object's ID and name and, for a person, the relationship to the home person when the preferences ask for it.
+    pub fn active_label(&self, cx: &gpui::App) -> Option<String> {
+        let tree = self.tree.as_ref()?;
+        let (kind, handle) = match self.section {
+            Section::Person | Section::Tree => (ObjKey::Person, self.selected.clone()?),
+            Section::Family => (ObjKey::Family, self.family_handle.clone()?),
+            section => {
+                let view = self.lists.get(&section)?.read(cx);
+                let handle = view.selected()?;
+                (view.row_key(handle), handle.to_owned())
+            }
+        };
+        let label = saga_calc::utils_db::navigation_label(&tree.db, kind.class_name(), &handle)
+            .ok()
+            .flatten()?;
+        let wanted =
+            kind == ObjKey::Person && crate::preferences::get_int("interface.statusbar") > 1;
+        let relation = self
+            .sheet
+            .as_ref()
+            .filter(|sheet| wanted && sheet.card.handle == handle)
+            .and_then(|sheet| sheet.relationship.as_ref());
+        Some(match relation {
+            Some((text, _)) => format!("{label} ({})", text.trim()),
+            None => label,
+        })
+    }
+
     /// Remember the active person in the tree's metadata, then close the tree.
     fn close_current(&mut self) {
         if let Some(mut tree) = self.tree.take() {
@@ -4547,6 +4841,7 @@ impl Workspace {
         }
         self.editors.clear();
         self.drafts.clear();
+        self.opened.clear();
         self.items.clear();
         self.filtered.clear();
         self.selected = None;
@@ -5005,7 +5300,7 @@ impl Workspace {
             let row = match &self.items[ix] {
                 ListItem::Group { surname, count } => {
                     let surname = if surname.is_empty() {
-                        tr("(no surname)")
+                        crate::preferences::get_text("preferences.no-surname-text")
                     } else {
                         surname.clone()
                     };
@@ -5562,7 +5857,22 @@ impl Render for Workspace {
                     .bg(rgb(theme::PANEL))
                     .text_xs()
                     .text_color(rgb(theme::MUTED))
-                    .child(self.status.clone()),
+                    .gap_4()
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .child(self.status.clone()),
+                    )
+                    .children(self.active_label(cx).map(|text| {
+                        div()
+                            .min_w_0()
+                            .whitespace_nowrap()
+                            .text_ellipsis()
+                            .child(text)
+                    })),
             )
             .children(document)
             .children(editor)
