@@ -19,9 +19,16 @@ One record per click; never a whole register.
 
 The citation's detail panel then shows the first image among its media as a preview (a click opens the media object), and lists its media in a section "Media".
 
+## In the citation's editor
+
+At the user's request (2026-12-23), the editor of a citation shows the images of its record to the left of its fields, to read the number and the names while typing them. The image is fitted to its frame; the buttons, a double click, or the wheel with Cmd or Ctrl zoom, a drag or the wheel moves it, and arrows go from one image to the other when there are several. Without an image, the editor keeps its layout. In both cases it has "See at the archives" when a note of the citation has a link; "Download the record's image" is there too when the citation is in the tree, has no image, and the archive allows it.
+
+An image kept while the citation's editor is open, or kept as a draft, is given to that editor: saving it afterwards does not take the image away, and the image alone is not a change to save or to ask about.
+
 ## Code
 
 - `saga_calc::tool::recordimage`: `image_request` (a link's manifest and canvas, or its image's address, `DIRECT_IMAGES` and `ARKOTHEQUE`), `canvas_image` and `read_manifest` (a manifest's image); tests in `crates/saga-calc/tests/recordimage_test.rs`.
 - `saga_net::recordimage`: `fetch` (the requests); tests in `crates/saga-net/tests/requests_test.rs`.
 - `saga_usecases::record_image`: `attach`; test in `crates/saga-usecases/tests/record_image_test.rs`.
 - `saga_app::record_image`: `download_link`, `preview`, the error texts; the button in `list_view`'s detail panel, `ListEvent::DownloadImage`, `Workspace::download_record_image`; test in `crates/saga-app/tests/record_image_test.rs`.
+- `saga_app::record_picture`: `RecordPicture`, the images beside the fields; `record_editor::DownloadImage`, `RecordEditor::image_kept`, `Workspace::keep_record_image` and `Workspace::refresh_citation_editors`; test `a_citation_shows_the_images_of_its_record` in `crates/saga-app/tests/editors_test.rs`.

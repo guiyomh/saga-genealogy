@@ -759,3 +759,90 @@ async fn a_citation_has_a_record_number(cx: &mut TestAppContext) {
         assert_eq!(e.record_page(cx), "view 122");
     });
 }
+
+/// The images of a citation's record are shown beside the fields (a Saga addition). An image kept while the editor is open is shown too, is not a change of the editor, and saving the editor keeps it.
+#[gpui::test]
+async fn a_citation_shows_the_images_of_its_record(cx: &mut TestAppContext) {
+    use saga_calc::tool::recordimage::RecordImage;
+    setup();
+    let dir = TempDir::new("editors-record-picture");
+    let path = example_saga(&dir.file("example.saga"));
+    let link = "https://archives.aisne.fr/ark:/63271/vtsynthetic01/daogrp/0/12";
+    // A citation without an image, in a tree whose media are in the test's folder.
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let mut citation = saga_model::citation::Citation {
+        page: "view 122".into(),
+        source_handle: db.iter_sources().next().unwrap().unwrap().handle,
+        ..Default::default()
+    };
+    edit::save_citation(&mut db, &mut citation).unwrap();
+    let citation = citation.handle.unwrap();
+    db.close().unwrap();
+    let window = cx
+        .update(|cx| {
+            gpui_component::init(cx);
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.set_tree(tree, window, cx);
+        ws.open_object(ObjKey::Citation, &citation, window, cx)
+    });
+    let keep = |cx: &mut VisualTestContext, name: &str| {
+        let mut bytes = std::io::Cursor::new(Vec::new());
+        image::DynamicImage::new_rgb8(40, 20)
+            .write_to(&mut bytes, image::ImageFormat::Png)
+            .unwrap();
+        let image = RecordImage {
+            bytes: bytes.into_inner(),
+            file_name: name.into(),
+        };
+        workspace.update_in(cx, |ws, window, cx| {
+            ws.keep_record_image(&citation, link, Ok(image), window, cx)
+        });
+        cx.run_until_parked();
+    };
+    let editor = record(&workspace, &cx);
+    assert!(editor.read_with(&cx, |e, _| e.picture.is_none()));
+
+    keep(&mut cx, "one.png");
+    keep(&mut cx, "other.png");
+    let picture = editor.read_with(&cx, |e, _| e.picture.clone().unwrap());
+    picture.update(&mut cx, |p, cx| {
+        assert_eq!((p.files().len(), p.index()), (2, 0));
+        assert!(p.is_shown());
+        let fitted = p.current_scale();
+        p.zoom(true, cx);
+        assert!(p.current_scale() > fitted);
+        p.fit(cx);
+        assert_eq!(p.current_scale(), fitted);
+        p.step(true, cx);
+        p.step(true, cx);
+        assert_eq!(p.index(), 0);
+        p.step(false, cx);
+        assert_eq!(p.index(), 1);
+    });
+    cx.run_until_parked();
+    assert!(picture.read_with(&cx, |p, _| p.is_shown()));
+
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_field("number", "3", window, cx)
+    });
+    save(&editor, &mut cx);
+    let saved = workspace.read_with(&cx, |ws, _| {
+        ws.tree()
+            .unwrap()
+            .db
+            .get_citation_from_handle(&citation)
+            .unwrap()
+    });
+    assert_eq!(saved.page, "view 122, record no. 3");
+    assert_eq!(saved.media_list.len(), 2);
+}

@@ -630,12 +630,7 @@ impl SourceList {
             });
         }
         sections.extend(list_view::note_section(db, &citation.note_list));
-        let links: Vec<String> = citation
-            .note_list
-            .iter()
-            .filter_map(|h| db.get_note_from_handle(h).ok())
-            .flat_map(|note| crate::sheet::note_links(&note))
-            .collect();
+        let links = crate::record_image::links(db, &citation);
         Some(Detail {
             record: Some(RecordCard {
                 number: page.number.clone(),

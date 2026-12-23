@@ -42,10 +42,11 @@ use saga_model::urltype::UrlType;
 
 use crate::editor::{
     EditorEvent, FieldRows, Picker, RefList, SectionRequest, Sections, TagField, back_references,
-    backref_section, chip, confidence_labels, date_text, error_banner, frame, header, label, link,
-    matches, parse_date, ref_section, section_card, text_input, two_columns, value,
+    backref_section, button, chip, confidence_labels, date_text, error_banner, frame, header,
+    label, link, matches, parse_date, ref_section, section_card, text_input, two_columns, value,
 };
 use crate::i18n::{gramps, tr};
+use crate::record_picture::RecordPicture;
 use crate::theme;
 
 /// A record of one of the kinds.
@@ -63,6 +64,10 @@ pub enum Record {
 /// What a record editor asks besides saving: a new repository for the source, in the repository editor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NewRepository;
+
+/// Fetch the image of the citation's record from this link: the workspace does it (`crate::record_image`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DownloadImage(pub String);
 
 /// The place editor's name or enclosing places changed: the workspace computes the title again (`EditPlace.update_title`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -121,6 +126,12 @@ pub struct RecordEditor {
     base: Record,
     /// The text fields, by name: the source's title, author, pubinfo and abbreviation; the citation's page and date; the place's name, language, code, latitude and longitude; the repository's name.
     fields: Vec<(&'static str, String, Entity<InputState>)>,
+    /// The images of the citation's record, beside the fields.
+    pub picture: Option<Entity<RecordPicture>>,
+    /// The web links of the citation's notes.
+    links: Vec<String>,
+    /// The image is being fetched.
+    pub downloading: bool,
     /// The citation's date.
     pub date: Option<Entity<crate::date_input::DateInput>>,
     /// The type chosen among the chips (place, repository, note).
@@ -172,6 +183,7 @@ pub struct RecordEditor {
 
 impl EventEmitter<EditorEvent> for RecordEditor {}
 impl EventEmitter<NewRepository> for RecordEditor {}
+impl EventEmitter<DownloadImage> for RecordEditor {}
 impl EventEmitter<SectionRequest> for RecordEditor {}
 impl EventEmitter<PlaceChanged> for RecordEditor {}
 
@@ -306,6 +318,22 @@ fn add_data(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<Recor
 }
 fn add_address(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<RecordEditor>) {
     this.addresses.push(Address::new(), None, window, cx);
+}
+
+/// The images of a citation's record, when it has some.
+fn picture_of(
+    db: &DbGeneric,
+    record: &Record,
+    cx: &mut Context<RecordEditor>,
+) -> Option<Entity<RecordPicture>> {
+    let Record::Citation(citation) = record else {
+        return None;
+    };
+    let files: Vec<_> = crate::record_image::images(db, citation)
+        .into_iter()
+        .map(|(file, _)| file)
+        .collect();
+    (!files.is_empty()).then(|| cx.new(|cx| RecordPicture::new(files, cx)))
 }
 
 impl RecordEditor {
@@ -560,7 +588,15 @@ impl RecordEditor {
             Record::Place(_) => places::places_by_item(db),
             _ => BTreeMap::new(),
         };
+        let links = match &record {
+            Record::Citation(o) => crate::record_image::links(db, o),
+            _ => Vec::new(),
+        };
+        let picture = picture_of(db, &record, cx);
         RecordEditor {
+            picture,
+            links,
+            downloading: false,
             fields,
             date,
             kind,
@@ -779,6 +815,61 @@ impl RecordEditor {
     /// The objects that use the record: for a repository, the sources it holds.
     pub fn back_references(&self) -> &[(String, Handle, String)] {
         &self.backrefs
+    }
+
+    /// The citation this editor changes, once it is in the tree.
+    pub fn citation(&self) -> Option<&Handle> {
+        match &self.base {
+            Record::Citation(o) => o.handle.as_ref(),
+            _ => None,
+        }
+    }
+
+    /// An image was kept in the tree for the citation: it is shown, and saving the editor does not take it away.
+    pub fn image_kept(&mut self, db: &DbGeneric, cx: &mut Context<Self>) {
+        self.downloading = false;
+        if let Record::Citation(o) = &mut self.base
+            && let Some(stored) = o
+                .handle
+                .as_deref()
+                .and_then(|h| db.get_citation_from_handle(h).ok())
+        {
+            o.media_list = stored.media_list;
+            self.picture = picture_of(db, &self.base, cx);
+        }
+        cx.notify();
+    }
+
+    /// "See at the archives", and "Download the record's image" when the archive allows it: what the editor offers when the citation has no image.
+    fn render_links(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        let url = self.links.first()?.clone();
+        let mut row = div().flex().flex_wrap().gap_2().child(
+            button(
+                "record-open",
+                format!("{} ↗", tr("See at the archives")),
+                false,
+            )
+            .on_click(move |_, _, cx| cx.open_url(&url)),
+        );
+        if self.picture.is_none()
+            && self.citation().is_some()
+            && let Some(link) = crate::record_image::download_link(&self.links)
+        {
+            let busy = self.downloading;
+            let text = if busy {
+                tr("Downloading…")
+            } else {
+                tr("Download the record's image")
+            };
+            row = row.child(button("record-download", text, false).when(!busy, |b| {
+                b.on_click(cx.listener(move |this, _, _, cx| {
+                    this.downloading = true;
+                    cx.emit(DownloadImage(link.clone()));
+                    cx.notify();
+                }))
+            }));
+        }
+        Some(row)
     }
 
     /// The page of the citation, from the place and the number typed.
@@ -1493,7 +1584,9 @@ impl RecordEditor {
                     .child(text.clone()),
             );
         }
-        self.render_fields(cx)
+        let fields = self
+            .render_fields(cx)
+            .children(self.render_links(cx))
             .child(label(gramps("Confidence")))
             .child(row)
             .child(label(gramps("Source")))
@@ -1507,7 +1600,16 @@ impl RecordEditor {
             .child(Input::new(&self.link_query))
             .child(list)
             .child(label(tr("Add a note")))
-            .child(Textarea::new(&self.text))
+            .child(Textarea::new(&self.text));
+        let Some(picture) = &self.picture else {
+            return fields.into_any_element();
+        };
+        div()
+            .flex()
+            .gap_6()
+            .items_start()
+            .child(div().flex_1().min_w_0().child(picture.clone()))
+            .child(div().w(px(420.)).flex_none().child(fields))
             .into_any_element()
     }
 }

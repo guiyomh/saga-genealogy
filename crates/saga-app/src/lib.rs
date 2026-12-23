@@ -47,6 +47,7 @@ pub mod reading;
 pub mod reading_model;
 pub mod record_editor;
 pub mod record_image;
+pub mod record_picture;
 pub mod relcalc;
 pub mod remote_media;
 pub mod reorder;
