@@ -93,10 +93,14 @@ Un seul espace de travail Cargo, découpé en crates dont les dépendances vont 
 | `saga-tools` | Doublons, fusion, vérification, contrôle et réparation | `gramps/gen/merge`, `gramps/plugins/tool` |
 | `saga-reports` | Contenu des rapports, indépendant de leur rendu | `gramps/plugins/textreport`, `gramps/plugins/drawreport` |
 | `saga-i18n` | Traductions, à partir des fichiers de Gramps | `po/` |
+| `saga-usecases` (à créer) | Les actions qui modifient un arbre : ouvrir, enregistrer, fusionner, importer, exporter | aucun : couche propre à Saga, avec les règles des éditeurs de Gramps |
+| `saga-net` (à créer) | Les accès à Internet | aucun |
 | `saga-cli` | Ligne de commande : conversion, vérification, comparaison avec Gramps | `gramps/cli` |
 | `saga-app` | L'application et son interface, avec GPUI | aucun : interface nouvelle |
 
 Deux règles tiennent partout. Seule `saga-app` dépend du framework d'interface. Le code `unsafe` est interdit dans les crates du cœur.
+
+Décision (2026-12-23) : une couche de cas d'usage, `saga-usecases`, se place entre les interfaces (application et ligne de commande) et le cœur, pour que chaque règle n'existe qu'une fois. À terme, Saga se différencie de Gramps : une partie dont le portage est terminé peut s'en détacher, sur décision écrite, et les erreurs de Gramps sont corrigées au lieu d'être reprises. L'échange sans perte avec Gramps reste garanti. Le plan est dans `port/plans/usecases.md`.
 
 Décision (2026-12-21, étape 5) : un arbre est un fichier `.saga`, ouvert et enregistré là où l'utilisateur le choisit. Ce fichier est directement une base SQLite, avec un schéma propre à Saga, dérivé de celui de Gramps et versionné. Il contient toutes les données et tous les réglages de l'arbre, sauf les médias, rangés dans un dossier choisi pour chaque arbre. Une liste de fichiers récents remplace le dossier des arbres de Gramps. Saga n'ouvre pas les bases de Gramps : pour passer de Gramps à Saga, on exporte en XML Gramps, et un export XML Gramps depuis Saga reste toujours fidèle.
 
