@@ -1,6 +1,6 @@
 # The use case layer
 
-A core that starts from Gramps, surrounded by an application layer that is Saga's own; the core then leaves Gramps one part at a time ("Leaving Gramps" below). The user chose this direction on 2026-12-23, after a review of the architecture. Status: **approved by the user on 2026-12-23**; no step is started.
+A core that starts from Gramps, surrounded by an application layer that is Saga's own; the core then leaves Gramps one part at a time ("Leaving Gramps" below). The user chose this direction on 2026-12-23, after a review of the architecture. Status: **approved by the user on 2026-12-23**; step 0 is done.
 
 ## Why
 
@@ -35,11 +35,9 @@ saga-app, saga-cli  →  saga-usecases  →  saga-reports, saga-gedcom, saga-xml
 
 ## Before the first public release
 
-### Step 0: private data in a filtered export
+### Step 0: private data in a filtered export (done, 2026-12-23)
 
-An export with "Do not include records marked private" writes the private parts of the objects it keeps. Confirmed on 2026-12-23 with a temporary test, since removed: the value of a private attribute of a public person is in both the Gramps XML and the GEDCOM file. The cause: `saga_app::exchange::copy_visible` reads the objects with `iter_people` and the other iterators, which Gramps' proxies leave unsanitized (`port/notes.md`, M6, `private.py`: "Kept from Gramps"); Gramps' own exporters read people by handle, and `get_person_from_handle` sanitizes. The living and person filters go through the same copy and must be checked too.
-
-Fix: `copy_visible` lists the handles and reads each object by handle. Tests that fail without it: a private attribute, name, event reference, note and citation, for each format and each filter. It does not wait for step 1, and step 3 removes the copy.
+An export with "Do not include records marked private" wrote the private parts of the objects it keeps, because `saga_app::exchange::copy_visible` read them with `iter_people` and the other iterators, which Gramps' proxies leave unsanitized (`port/notes.md`, M6, `private.py`: "Kept from Gramps"). It now reads each object by handle, as Gramps' exporters do, and leaves out the references to what the filters hide, which Gramps writes. What was fixed, the deviation and what stays as in Gramps are in `port/notes.md`, M9; the tests, `crates/saga-app/tests/export_privacy_test.rs`, cover each filter in both formats. Step 3 removes the copy and must keep these tests passing.
 
 ### Step 1: opening and creating a tree
 
@@ -60,7 +58,7 @@ Move `saga_app::edit`, the model part of `merge`, and the transactions of `media
 
 ### Step 3: import and export
 
-Move `saga_app::exchange`; `saga_cli::arghandler`'s `cl_import` and `cl_export` call it and keep their own messages and exit codes, which the oracle tests compare. The exporters take a `&dyn ReadDb`: `saga-xml` then depends on `saga-calc`, as `saga-gedcom` does, and `ReadDb` gains what they read and it lacks (the name formats, the bookmarks of the other objects). `copy_visible` goes. Proof: the round-trip oracles, and a filtered export identical before and after.
+Move `saga_app::exchange`; `saga_cli::arghandler`'s `cl_import` and `cl_export` call it and keep their own messages and exit codes, which the oracle tests compare. The exporters take a `&dyn ReadDb`: `saga-xml` then depends on `saga-calc`, as `saga-gedcom` does, and `ReadDb` gains what they read and it lacks (the name formats, the bookmarks of the other objects). `copy_visible` goes, but not its removal of the references to hidden records (step 0). Proof: the round-trip oracles, and a filtered export identical before and after.
 
 ### Step 4: the network
 
@@ -106,6 +104,6 @@ First step: sort the behaviours listed as "Kept from Gramps" in `port/notes.md` 
 ## Decided by the user, 2026-12-23
 
 1. The crate is named `saga-usecases`.
-2. Steps 0 and 1 come before the first public release, the rest after. Step 0 is put off for now.
+2. Steps 0 and 1 come before the first public release, the rest after. Step 0, put off at first, was done the same day.
 3. A new tree named `family.v2` is the file `family.v2.saga`.
 4. A part leaves Gramps as "Leaving Gramps" says, each time by a decision of the user.
