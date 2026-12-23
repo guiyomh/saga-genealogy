@@ -2,7 +2,7 @@
 //!
 //! The short texts of a person and of a family that Gramps' views put in their cells and boxes: the name, then the birth and death dates and places, or the marriage date, type and place; a place title is cut to 25 characters. Each text is kept in a cache, by handle and line count, until `clear_cache`.
 //!
-//! `ImportInfo`, the other class of the file, is in `crates/saga-gedcom/src/libformatting.rs`. Deviations (`port/notes.md`, M7): it lives in `saga-app`, the only user of it, while `saga-calc` is extended by another session; there is no `uistate`, so the symbols are always the fallback ones (Gramps uses those too when the preference `utf8.in-use` is off); `use_markup`, the Pango markup of Gramps' GTK views, is not ported: Saga's views style their text themselves.
+//! `ImportInfo`, the other class of the file, is in `crates/saga-gedcom/src/libformatting.rs`. Deviations (`port/notes.md`, M7): it lives in `saga-app`, the only user of it, while `saga-calc` is extended by another session; there is no `uistate`, so the symbols follow the preferences `utf8.in-use` and `utf8.death-symbol` directly, which Gramps' `uistate` copies; `use_markup`, the Pango markup of Gramps' GTK views, is not ported: Saga's views style their text themselves.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -15,6 +15,12 @@ use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marr
 use saga_model::datebase::get_date;
 use saga_model::family::Family;
 use saga_model::person::Person;
+
+/// The death symbol the preferences choose (`uistate.death_symbol`).
+pub fn death_symbol(symbols: &Symbols) -> &str {
+    let index = usize::try_from(crate::preferences::get_int("utf8.death-symbol")).unwrap_or(0);
+    symbols.get_death_symbol_for_char(index.min(symbols.get_death_symbols().len() - 1))
+}
 
 /// `FormattingHelper`.
 pub struct FormattingHelper {
@@ -47,23 +53,29 @@ impl FormattingHelper {
         helper
     }
 
-    /// `reload_symbols`, without `uistate`: the fallback symbols and the Latin cross.
+    /// `reload_symbols`: the symbols when the preferences say to use them, else their replacements and the Latin cross's.
     pub fn reload_symbols(&mut self) {
         let symbols = Symbols::new();
         self.clear_cache();
-        self.male = symbols.get_symbol_fallback(Symbols::SYMBOL_MALE).to_owned();
-        self.female = symbols
-            .get_symbol_fallback(Symbols::SYMBOL_FEMALE)
-            .to_owned();
-        self.marr = symbols
-            .get_symbol_fallback(Symbols::SYMBOL_MARRIAGE)
-            .to_owned();
-        self.bth = symbols
-            .get_symbol_fallback(Symbols::SYMBOL_BIRTH)
-            .to_owned();
-        self.dth = symbols
-            .get_death_symbol_fallback(Symbols::DEATH_SYMBOL_LATIN_CROSS)
-            .to_owned();
+        let in_use = crate::preferences::get_bool("utf8.in-use");
+        let get = |symbol: usize| {
+            if in_use {
+                symbols.get_symbol_for_string(symbol).to_owned()
+            } else {
+                symbols.get_symbol_fallback(symbol).to_owned()
+            }
+        };
+        self.male = get(Symbols::SYMBOL_MALE);
+        self.female = get(Symbols::SYMBOL_FEMALE);
+        self.marr = get(Symbols::SYMBOL_MARRIAGE);
+        self.bth = get(Symbols::SYMBOL_BIRTH);
+        self.dth = if in_use {
+            death_symbol(&symbols).to_owned()
+        } else {
+            symbols
+                .get_death_symbol_fallback(Symbols::DEATH_SYMBOL_LATIN_CROSS)
+                .to_owned()
+        };
     }
 
     /// The symbols of male and female, which Gramps keeps for its views.

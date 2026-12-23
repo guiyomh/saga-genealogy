@@ -25,6 +25,8 @@ pub struct PersonCard {
     pub handle: Handle,
     pub name: String,
     pub years: String,
+    /// The year of birth alone, "?" when only the death is known; empty when neither is.
+    pub birth_year: String,
     pub gender: i64,
 }
 
@@ -67,7 +69,7 @@ pub struct VitalLine {
     pub event: EventLine,
     /// The icon of the kind (`crate::assets`): birth, baptism, death or burial.
     pub icon: &'static str,
-    /// For the death, the age at death (`get_age` of gramps/gen/utils/db.py), in years.
+    /// For the death, the age at death (`get_age` of gramps/gen/utils/db.py), at the precision of the preferences.
     pub age: Option<String>,
 }
 
@@ -175,14 +177,39 @@ pub struct PersonSheet {
     pub places: Vec<crate::place_map::MapPlace>,
 }
 
+/// The years with the birth and death symbols, "* 1842  ✝ 1911", when the preferences say to use them (`utf8.in-use`); as they are otherwise.
+fn with_symbols(years: String) -> String {
+    use saga_calc::symbols::Symbols;
+    if !crate::preferences::get_bool("utf8.in-use") {
+        return years;
+    }
+    let Some((birth, death)) = years.split_once('–') else {
+        return years;
+    };
+    let symbols = Symbols::new();
+    let part = |symbol: &str, year: &str| {
+        (year != "?").then(|| format!("{symbol} {year}").trim().to_owned())
+    };
+    [
+        part(symbols.get_symbol_for_string(Symbols::SYMBOL_BIRTH), birth),
+        part(crate::libformatting::death_symbol(&symbols), death),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join("  ")
+}
+
 /// The card of a person.
 pub fn card(db: &dyn ReadDb, person: &Person) -> PersonCard {
+    let years = years(db, person);
     PersonCard {
         handle: person.handle.clone().unwrap_or_default(),
         name: display_name::displayer()
             .display(person)
             .unwrap_or_default(),
-        years: years(db, person),
+        birth_year: years.split('–').next().unwrap_or_default().to_owned(),
+        years: with_symbols(years),
         gender: person.get_gender(),
     }
 }
@@ -422,21 +449,21 @@ pub fn list_extras(db: &dyn ReadDb, handle: &str) -> (String, Sourcing) {
         return (String::new(), Sourcing::None);
     };
     let sourcing = saga_calc::sourcing::sourcing(db, &person);
-    (years(db, &person), sourcing)
+    (with_symbols(years(db, &person)), sourcing)
+}
+
+/// The age at death in words, at the precision of the preferences (`preferences.age-display-precision`), as `RelationshipView.write_person_event` writes it.
+fn age_at_death(db: &dyn ReadDb, person: &Person) -> Option<String> {
+    let mut span = saga_calc::utils_db::get_age_span(db, person, true)
+        .ok()
+        .flatten()?;
+    let precision = crate::preferences::get_int("preferences.age-display-precision").clamp(1, 3);
+    let age = span.format(precision, true, saga_i18n::glocale().as_ref());
+    (!age.is_empty()).then(|| tr("aged %s").replace("%s", &age))
 }
 
 fn vitals(db: &dyn ReadDb, person: &Person, handle: &str) -> Vec<VitalLine> {
-    let age = saga_calc::utils_db::get_age(db, person, true)
-        .ok()
-        .flatten()
-        .filter(|(years, _, _)| *years > 0)
-        .map(|(years, _, _)| {
-            if years == 1 {
-                tr("aged 1 year")
-            } else {
-                tr("aged %d years").replace("%d", &years.to_string())
-            }
-        });
+    let age = age_at_death(db, person);
     vital_events(db, person)
         .into_iter()
         .map(|(kind, event)| {

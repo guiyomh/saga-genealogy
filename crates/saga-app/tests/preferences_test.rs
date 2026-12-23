@@ -444,3 +444,286 @@ async fn the_symbols_panel(cx: &mut TestAppContext) {
         put(key, value);
     }
 }
+
+/// Sets `key` for the time of the test.
+struct Setting(&'static str, saga_calc::pyvalue::PyValue);
+
+impl Setting {
+    fn new(key: &'static str, value: impl Into<saga_calc::pyvalue::PyValue>) -> Self {
+        let before = get(key);
+        put(key, value.into());
+        Setting(key, before)
+    }
+}
+
+impl Drop for Setting {
+    fn drop(&mut self) {
+        put(self.0, self.1.clone());
+    }
+}
+
+/// Data: the settings Saga had not, each written by its choice.
+#[gpui::test]
+async fn the_display_and_input_settings(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-display");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    open_panel(&mut cx, &ws, Panel::Data);
+    let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
+    for (key, value) in [
+        ("preferences.coord-format", 2),
+        ("preferences.age-display-precision", 3),
+        ("preferences.calendar-format-report", 3),
+        ("preferences.calendar-format-input", 3),
+        ("preferences.february-29", 1),
+        ("interface.statusbar", 2),
+    ] {
+        let _kept = Setting::new(key, get(key));
+        prefs.update(&mut cx, |p, cx| p.set_number(key, value, cx));
+        cx.run_until_parked();
+        assert_eq!(get(key).as_int(), Some(value), "{key}");
+    }
+    // The first of them, by its button.
+    let _kept = Setting::new("preferences.coord-format", 1i64);
+    let bounds = cx.debug_bounds("pref-coord-format-0");
+    assert!(bounds.is_some());
+}
+
+/// The age at death is written at the precision chosen (`Span.format`).
+#[gpui::test]
+async fn the_age_precision(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-age");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    let age = |cx: &VisualTestContext| {
+        ws.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            let handle = ws.selected().unwrap().to_owned();
+            saga_app::sheet::PersonSheet::build(db, &handle)
+                .unwrap()
+                .vitals
+                .iter()
+                .find_map(|v| v.age.clone())
+                .unwrap()
+        })
+    };
+    let years = age(&cx);
+    assert!(!years.contains(", "), "{years}");
+    let _kept = Setting::new("preferences.age-display-precision", 2i64);
+    let months = age(&cx);
+    assert!(months.contains(", "), "{months}");
+}
+
+/// A new date starts in the calendar for input; a date already entered keeps its own (`EditDate`).
+#[gpui::test]
+async fn the_calendar_on_input(cx: &mut TestAppContext) {
+    use saga_date::date::{Calendar, Date};
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-calendar");
+    let mut cx = main_window(cx, &dir).await;
+    let _kept = Setting::new("preferences.calendar-format-input", 3i64);
+    let mut calendar = |date: Date| {
+        let input = cx.update(|window, cx| {
+            cx.new(|cx| saga_app::date_input::DateInput::new(&date, "test-date", window, cx))
+        });
+        input.read_with(&cx, |input, cx| input.fields(cx).calendar)
+    };
+    assert_eq!(calendar(Date::new()), Calendar::French);
+    assert_eq!(calendar(Date::from_ymd(1867, 4, 22)), Calendar::Gregorian);
+}
+
+/// The status bar names the active person, with the relationship to the home person when asked (`modify_statusbar`).
+#[gpui::test]
+async fn the_status_bar(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-status");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    let father = ws.update(&mut cx, |ws, cx| {
+        let db = &ws.tree().unwrap().db;
+        let home = db.get_default_handle().unwrap();
+        let sheet = saga_app::sheet::PersonSheet::build(db, &home).unwrap();
+        let father = sheet.parents[0].father.clone().unwrap().handle;
+        ws.select(&father, cx);
+        father
+    });
+    let label = |cx: &VisualTestContext| ws.read_with(cx, |ws, cx| ws.active_label(cx).unwrap());
+    let id = ws.read_with(&cx, |ws, _| {
+        let person = ws.tree().unwrap().db.get_person_from_handle(&father);
+        person.unwrap().gramps_id.unwrap()
+    });
+    let _kept = Setting::new("interface.statusbar", 0i64);
+    let plain = label(&cx);
+    assert!(plain.starts_with(&format!("[{id}] ")), "{plain}");
+    put("interface.statusbar", 2i64.into());
+    assert_eq!(label(&cx), format!("{plain} (stepfather)"));
+}
+
+/// `ViewManager.autobackup`: nothing without a change; then a backup in the folder chosen, once.
+#[gpui::test]
+async fn the_automatic_backup(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-backup");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    let folder = dir.file("backups");
+    std::fs::create_dir(&folder).unwrap();
+    let _kept = Setting::new("database.backup-path", get("database.backup-path"));
+    let _timer = Setting::new("database.autobackup", 1i64);
+    ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));
+    let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
+    prefs.update_in(&mut cx, |p, window, cx| {
+        p.set_backup_path(&folder.display().to_string(), window, cx)
+    });
+    assert_eq!(preferences::backup_path(), Some(folder.clone()));
+    assert_eq!(
+        preferences::autobackup_interval(),
+        Some(std::time::Duration::from_secs(900))
+    );
+    assert_eq!(ws.update(&mut cx, |ws, _| ws.autobackup()), None);
+    let home = ws.read_with(&cx, |ws, _| ws.selected().unwrap().to_owned());
+    ws.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_event(
+            saga_usecases::edit::EventTarget::Person(home),
+            None,
+            window,
+            cx,
+        )
+    });
+    ws.update(&mut cx, |ws, cx| {
+        if let Some(saga_app::shell::OpenEditor::Event(e)) = ws.editor().cloned() {
+            e.update(cx, |e, cx| {
+                e.set_type(saga_model::eventtype::EventType::BURIAL, cx);
+                cx.emit(saga_app::editor::EditorEvent::Save { another: false })
+            });
+        }
+    });
+    cx.run_until_parked();
+    let backup = ws
+        .update(&mut cx, |ws, _| ws.autobackup())
+        .expect("a backup");
+    assert_eq!(backup.parent(), Some(folder.as_path()));
+    assert!(backup.exists());
+    assert_eq!(ws.update(&mut cx, |ws, _| ws.autobackup()), None);
+}
+
+/// "Use symbols": the birth and death symbols beside the years of the cards.
+#[gpui::test]
+async fn the_symbols_of_the_cards(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-card-symbols");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    let years = |cx: &VisualTestContext| {
+        ws.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            let person = db.get_person_from_handle(ws.selected().unwrap()).unwrap();
+            saga_app::sheet::card(db, &person)
+        })
+    };
+    assert_eq!(years(&cx).years, "1855–1911");
+    let _in_use = Setting::new("utf8.in-use", true);
+    let _death = Setting::new("utf8.death-symbol", 12i64);
+    assert_eq!(years(&cx).years, "* 1855  \u{271d} 1911");
+    assert_eq!(years(&cx).birth_year, "1855");
+    let helper = saga_app::libformatting::FormattingHelper::new();
+    assert_eq!(helper.gender_symbols(), ("\u{2642}", "\u{2640}"));
+}
+
+/// The boxes of the tree: Saga's palette, except for a colour the user changed.
+#[test]
+fn the_colours_of_the_tree() {
+    use saga_app::{graph_colors, theme};
+    let _global = one_at_a_time();
+    let own = theme::tree_box(true, 1);
+    assert_eq!(graph_colors::tree_box(true, 1), own);
+    let _kept = Setting::new("colors.male-alive", get("colors.male-alive"));
+    let _scheme = Setting::new("colors.scheme", 0i64);
+    preferences::set_scheme_color("colors.male-alive", "#123456");
+    assert_eq!(graph_colors::tree_box(true, 1), (0x123456, own.1));
+    assert_eq!(graph_colors::tree_box(false, 1), theme::tree_box(false, 1));
+}
+
+/// "Any changes are saved immediately", unless the preferences hide it.
+#[gpui::test]
+async fn the_immediate_notice(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-immediate");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    let _kept = Setting::new("behavior.immediate-warn", false);
+    open_panel(&mut cx, &ws, Panel::Warnings);
+    assert!(cx.debug_bounds("pref-immediate").is_some());
+    click(&mut cx, "pref-behavior-immediate-warn");
+    assert!(cx.debug_bounds("pref-immediate").is_none());
+}
+
+/// `EditFamily`'s message on a new family with one child, and its "Do not show this dialog again".
+#[gpui::test]
+async fn the_message_on_new_parents(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-parents");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    let _kept = Setting::new("preferences.family-warn", false);
+    let person = ws.read_with(&cx, |ws, _| ws.selected().unwrap().to_owned());
+    ws.update_in(&mut cx, |ws, window, cx| {
+        ws.add_parents(&person, window, cx);
+    });
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Do not show this dialog again");
+    cx.run_until_parked();
+    assert!(get("preferences.family-warn").truth());
+    ws.update_in(&mut cx, |ws, window, cx| {
+        ws.close_editor(false, cx);
+        ws.add_parents(&person, window, cx);
+    });
+    assert!(!cx.has_pending_prompt());
+}
+
+/// The event list with its detail panel open: the column that shares the room keeps a readable width, inside the list.
+#[gpui::test]
+async fn the_event_columns_keep_a_width(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-columns");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    cx.simulate_resize(gpui::size(gpui::px(1280.), gpui::px(800.)));
+    ws.update(&mut cx, |ws, cx| {
+        ws.set_section(saga_app::shell::Section::Events, cx)
+    });
+    cx.run_until_parked();
+    let participants = cx.debug_bounds("list-head-1").expect("the header");
+    assert!(
+        participants.size.width >= gpui::px(180.),
+        "{participants:?}"
+    );
+}
+
+/// A panel opens at its top, wherever the one before was scrolled.
+#[gpui::test]
+async fn a_panel_opens_at_its_top(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-scroll");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    open_panel(&mut cx, &ws, Panel::Colors);
+    let top = cx.debug_bounds("pref-scheme-0").unwrap();
+    let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
+    prefs.update(&mut cx, |p, cx| p.set_panel(Panel::Data, cx));
+    cx.run_until_parked();
+    let position = cx.debug_bounds("pref-date-format-0").unwrap().center();
+    cx.simulate_event(gpui::ScrollWheelEvent {
+        position,
+        delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-300.))),
+        ..Default::default()
+    });
+    cx.run_until_parked();
+    let scrolled = cx.debug_bounds("pref-date-format-0").unwrap().center();
+    assert!(scrolled.y < position.y, "the panel scrolls");
+    prefs.update(&mut cx, |p, cx| p.set_panel(Panel::Colors, cx));
+    cx.run_until_parked();
+    assert_eq!(cx.debug_bounds("pref-scheme-0").unwrap(), top);
+}
