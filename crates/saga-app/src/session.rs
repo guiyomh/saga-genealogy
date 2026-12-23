@@ -5,9 +5,11 @@
 use std::path::{Path, PathBuf};
 
 use saga_calc::sagalocale::saga_locale;
-use saga_db::DbGeneric;
+use saga_db::exceptions::DbException;
 use saga_db::recentfiles::{RecentFiles, RecentItem};
+use saga_db::sqlite::SqliteStorage;
 use saga_db::storage::PersonListRow;
+use saga_db::{DbError, DbGeneric};
 use saga_usecases::tree::{self, OpenError, OpenedTree, load_error};
 
 use crate::i18n::{gramps, tr};
@@ -460,11 +462,35 @@ pub fn demo_source() -> Option<PathBuf> {
     beside.into_iter().chain([built]).find(|p| p.is_file())
 }
 
-/// Make the demonstration tree, if it is not there yet: import `example.gramps` into a new tree at [`demo_path`] (`import_new_db`), titled "Demonstration tree". Returns its path.
+/// Whether the tree at `path` is of a format older than this version of Saga reads.
+fn is_outdated(path: &Path) -> bool {
+    matches!(
+        SqliteStorage::open(path, true),
+        Err(DbError::Exception(DbException::Version(version, min, _))) if version < min
+    )
+}
+
+/// Keep a tree this version no longer reads beside its place, under a free name: `Example.old.saga`, then `Example.old2.saga`…
+fn set_aside(path: &Path) -> std::io::Result<()> {
+    let free = (1..)
+        .map(|n| match n {
+            1 => path.with_extension("old.saga"),
+            n => path.with_extension(format!("old{n}.saga")),
+        })
+        .find(|p| !p.exists())
+        .expect("a free name");
+    std::fs::rename(path, free)
+}
+
+/// Make the demonstration tree, if it is not there yet: import `example.gramps` into a new tree at [`demo_path`] (`import_new_db`), titled "Demonstration tree". One of a format this version no longer reads is set aside, not deleted: the user may have changed it. Returns its path.
 pub fn prepare_demo(source: &Path) -> Result<PathBuf, String> {
     let path = demo_path();
     if path.is_file() {
-        return Ok(path);
+        // A locked tree is open in another Saga: opening it says so.
+        if is_locked(&path) || !is_outdated(&path) {
+            return Ok(path);
+        }
+        set_aside(&path).map_err(|e| e.to_string())?;
     }
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
