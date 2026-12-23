@@ -1,4 +1,4 @@
-//! What a filtered export writes (`saga_app::exchange::export_tree`): nothing the filters hide, no reference to it, nothing that only it led to, and everything else.
+//! What a filtered export writes (`saga_usecases::exchange::export_tree`): nothing the filters hide, no reference to it, nothing that only it led to, and everything else.
 //!
 //! The tree is synthetic. Every text, Gramps ID and handle of it says who may read it: `PUBLIC…` is always written, `SECRET…` belongs to a record or a part marked private, `LIVING…` to a living person or to what only they lead to, `OUTSIDE…` to a person who is no ancestor of the home person.
 
@@ -8,7 +8,6 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use common::TempDir;
-use saga_app::exchange::{self, Content, ExportChoice, ExportFormat};
 use saga_calc::filters::{FilterList, GenericFilter, Namespace};
 use saga_date::Date;
 use saga_db::user::NoUser;
@@ -42,6 +41,7 @@ use saga_model::styledtexttag::StyledTextTag;
 use saga_model::styledtexttagtype::{StyleValue, StyledTextTagType};
 use saga_model::surname::Surname;
 use saga_model::url::Url;
+use saga_usecases::exchange::{self, Content, ExportChoice, ExportFormat};
 
 const MAIN: &str = "PUBLICmain";
 

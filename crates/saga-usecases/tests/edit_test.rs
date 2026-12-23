@@ -1,12 +1,8 @@
-//! The rules of Gramps' editors (`saga_app::edit`): the surname guessing, `check_for_existing_family` and the gender guess against what Gramps gives on example.gramps (`port/tools/oracle/edit_fixture.py`), then the checks and transactions of each editor's `save`, and the Undo and Redo labels.
+//! The rules of Gramps' editors (`saga_usecases::edit`): the surname guessing, `check_for_existing_family` and the gender guess against what Gramps gives on example.gramps (`port/tools/oracle/edit_fixture.py`), then the checks and transactions of each editor's `save`, and the Undo and Redo labels.
 
 mod common;
 
 use common::{example_db, fixture};
-use saga_app::edit::{
-    self, Parent, SaveError, check_for_existing_family, guess_gender, latin_american,
-    latin_american_child, north_american, north_american_child,
-};
 use saga_calc::config::config;
 use saga_calc::pyvalue::PyValue;
 use saga_db::dbconst::ObjKey;
@@ -28,11 +24,11 @@ use saga_model::repo::Repository;
 use saga_model::src::Source;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
+use saga_usecases::edit::{
+    self, Parent, SaveError, check_for_existing_family, guess_gender, latin_american,
+    latin_american_child, north_american, north_american_child,
+};
 use serde_json::{Value, json};
-
-fn setup() {
-    saga_app::i18n::init_language("en_US");
-}
 
 /// `compact` of the fixture.
 fn compact(name: &Name) -> Value {
@@ -60,7 +56,6 @@ fn compact(name: &Name) -> Value {
 /// The names `ChildEmbedList` and `EditFamily` guess for a new child or parent, and the duplicate family warning, for every family.
 #[test]
 fn surname_guessing_matches_gramps() {
-    setup();
     let oracle = fixture("edit_oracle.json");
     let db = example_db();
     let families = oracle["families"].as_object().expect("families");
@@ -130,7 +125,6 @@ fn gender_guess_matches_gramps() {
 /// `behavior.surname-guessing` picks the guess: the father's surname (0), none (1), both (2).
 #[test]
 fn new_relatives_follow_the_preference() {
-    setup();
     let db = example_db();
     let family = db
         .get_family_from_gramps_id("F0001")
@@ -191,7 +185,6 @@ fn named(first: &str, surname: &str) -> Person {
 /// `EditPerson.save`: an empty person and a used ID are refused; a new person is added with the next ID and its surnames fixed, an unchanged one commits nothing, an edited one is committed; each is one transaction.
 #[test]
 fn save_person_rules() {
-    setup();
     let mut db = example_db();
     assert_eq!(
         dialog_title(edit::save_person(&mut db, &mut edit::empty_person())),
@@ -269,7 +262,6 @@ fn child_ref(handle: &str) -> ChildRef {
 /// `EditFamily.save`: a parent who is a child, an empty family and a used ID are refused; a new family links its parents and children in one transaction; removing a child unlinks them.
 #[test]
 fn save_family_rules() {
-    setup();
     let mut db = example_db();
     let a = db
         .get_person_from_gramps_id("I0001")
@@ -369,7 +361,6 @@ fn save_family_rules() {
 /// `EditEvent.save` and `EditEventRef.ok_clicked`: an empty event, a used ID and an empty custom type are refused; a new event from a person's sheet is added with the person's reference in one transaction.
 #[test]
 fn save_event_rules() {
-    setup();
     let mut db = example_db();
     assert_eq!(
         dialog_title(edit::save_event(&mut db, &mut Event::default())),
@@ -434,7 +425,6 @@ fn save_event_rules() {
 /// The other primary editors: their emptiness rule, their duplicate ID dialog and their transaction descriptions.
 #[test]
 fn save_other_objects() {
-    setup();
     let mut db: DbGeneric = example_db();
     assert_eq!(
         dialog_title(edit::save_source(&mut db, &mut Source::new())),

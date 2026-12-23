@@ -11,12 +11,12 @@ use gpui::{
 use gpui_component::input::{Input, InputEvent, InputState};
 
 use crate::about::{self, AboutInfo};
-use crate::exchange::FailedImport;
 use crate::i18n::{gramps, tr};
 use crate::lock_dialog::{self, Action, LockQuestion};
 use crate::session::{self, RecentTree, TreeState};
 use crate::shell::{Section, Workspace};
 use crate::{fonts, splash, theme};
+use saga_usecases::exchange::FailedImport;
 
 /// Width of the last column of the recent trees: the Open button and the ⋯ menu, kept on every row so that the columns line up.
 const ACTIONS_WIDTH: f32 = 120.;

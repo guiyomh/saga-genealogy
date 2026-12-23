@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write crates/saga-app/tests/data/edit_oracle.json: what the rules of Gramps' editors give on example.gramps.
+"""Write crates/saga-usecases/tests/data/edit_oracle.json: what the rules of Gramps' editors give on example.gramps.
 
 The methods live in GTK modules that do not import headless (gramps/gui/editors/editfamily.py and its `ChildEmbedList`), so their source is taken from upstream/ and run as is, with the names they use (as tree_fixture.py does). For every family, keyed by Gramps ID:
 Each name is recorded as `compact` gives it.
@@ -20,7 +20,7 @@ from calc_oracle import example_db  # noqa: E402
 from tree_fixture import load  # noqa: E402
 import gramps_cli  # noqa: E402
 
-OUT = gramps_cli.ROOT / "crates" / "saga-app" / "tests" / "data" / "edit_oracle.json"
+OUT = gramps_cli.ROOT / "crates" / "saga-usecases" / "tests" / "data" / "edit_oracle.json"
 EDITORS = gramps_cli.UPSTREAM / "gramps" / "gui" / "editors"
 
 

@@ -1,6 +1,6 @@
 //! The editors' frame and the event editor of the D7 mockup.
 //!
-//! An editor is a view over a copy of the object; it does not touch the database. Its buttons emit an [`EditorEvent`], and the workspace, which owns the tree, saves through `crate::edit` and shows the refusal in the editor ([`EditorEvent`], `set_error`). An editor closed without Cancel stays in the workspace as a draft, in memory only, and comes back when the same object is edited again (`port/plans/etape-7.md`).
+//! An editor is a view over a copy of the object; it does not touch the database. Its buttons emit an [`EditorEvent`], and the workspace, which owns the tree, saves through `saga_usecases::edit` and shows the refusal in the editor ([`EditorEvent`], `set_error`). An editor closed without Cancel stays in the workspace as a draft, in memory only, and comes back when the same object is edited again (`port/plans/etape-7.md`).
 //!
 //! The event editor stands for Gramps' `EditEventRef` (gramps/gui/editors/editeventref.py): the event and the reference that ties it to a person or a family, with its role, and, as in the mockup, one citation of a source.
 
@@ -279,7 +279,7 @@ pub fn matches<'a>(
 
 // ---- The event editor -------------------------------------------------
 
-pub use crate::edit::EventTarget;
+use saga_usecases::edit::EventTarget;
 
 /// The types offered as chips, as in the D7 mockup; others go through "Other type…".
 pub fn type_choices(target: &EventTarget) -> Vec<i32> {

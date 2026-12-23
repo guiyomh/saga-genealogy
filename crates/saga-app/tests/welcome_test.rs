@@ -9,12 +9,12 @@ use common::{TempDir, example_saga};
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::about::{self, AboutInfo};
 use saga_app::editor::EditorEvent;
-use saga_app::exchange::{self, FailedImport, ImportFailure};
 use saga_app::lock_dialog::LockQuestion;
 use saga_app::session::{self, TreeState};
 use saga_app::shell::{OpenEditor, Workspace};
 use saga_app::welcome::Dialog;
 use saga_db::dbconst::ObjKey;
+use saga_usecases::exchange::{self, FailedImport, ImportFailure};
 use saga_usecases::tree::OpenError;
 
 fn init(cx: &mut TestAppContext) {
@@ -219,9 +219,9 @@ fn failed_import_model() {
 fn first_person_is_home_person() {
     let dir = TempDir::new("welcome-home");
     let mut tree = session::create_tree(&dir.file("Riou")).unwrap();
-    let mut person = saga_app::edit::empty_person();
+    let mut person = saga_usecases::edit::empty_person();
     person.primary_name.set_first_name("Anne");
-    saga_app::edit::save_person(&mut tree.db, &mut person).unwrap();
+    saga_usecases::edit::save_person(&mut tree.db, &mut person).unwrap();
     let handle = person.handle.clone().unwrap();
     assert!(saga_app::empty_state::first_person_saved(
         &mut tree.db,
@@ -232,9 +232,9 @@ fn first_person_is_home_person() {
         Some(handle.as_str())
     );
     // A second person does not replace it.
-    let mut other = saga_app::edit::empty_person();
+    let mut other = saga_usecases::edit::empty_person();
     other.primary_name.set_first_name("Yves");
-    saga_app::edit::save_person(&mut tree.db, &mut other).unwrap();
+    saga_usecases::edit::save_person(&mut tree.db, &mut other).unwrap();
     let second = other.handle.clone().unwrap();
     assert!(!saga_app::empty_state::first_person_saved(
         &mut tree.db,

@@ -301,7 +301,7 @@ fn normalize_places(
     err: &mut dyn Write,
 ) {
     use saga_calc::tool::normalizeplaces as places;
-    use saga_calc::tool::wikidata::WikidataLookup;
+    use saga_net::wikidata::WikidataLookup;
     const HELP: [(&str, &str); 4] = [
         (
             "apply",

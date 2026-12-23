@@ -21,7 +21,7 @@ use saga_model::secondaryobj::SecondaryObject;
 
 use crate::edit::{SaveError, Warning};
 use crate::i18n::{gramps, tr};
-use crate::sheet::{gender_name, place_of, years};
+use crate::labels::{gender_name, place_of, years};
 
 /// One of the two objects of a merge: the first or the second, as Gramps' `handle_btn1` and `handle_btn2`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

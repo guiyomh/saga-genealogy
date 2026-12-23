@@ -1,4 +1,4 @@
-//! The merge screens of two people (D11) and two families (D11 bis): the dialogs of gramps/gui/merge/mergeperson.py (`MergePerson`) and gramps/gui/merge/mergefamily.py (`MergeFamily`) over `crate::merge`, and the "Merge with…" search that picks the other person or family, as Gramps' person and family views merge two selected rows.
+//! The merge screens of two people (D11) and two families (D11 bis): the dialogs of gramps/gui/merge/mergeperson.py (`MergePerson`) and gramps/gui/merge/mergefamily.py (`MergeFamily`) over `saga_usecases::merge`, and the "Merge with…" search that picks the other person or family, as Gramps' person and family views merge two selected rows.
 //!
 //! Saga additions (`port/notes.md`, M7, batch 12): the lines that differ coloured, the "Add?" rows where each item of the object that goes is added or ignored, the warning when two different fathers or mothers are merged, and the "After the merge" line.
 
@@ -10,13 +10,13 @@ use gpui::{
 };
 use gpui_component::input::{Input, InputState};
 use saga_model::baseobj::Handle;
+use saga_usecases::merge::{
+    AddItem, FamilyField, FamilyMerge, Group, Line, PersonField, PersonMerge, Side,
+};
 
 use crate::dupes_view::DupesView;
 use crate::editor::{button, error_banner, link, matches, text_input, value};
 use crate::i18n::tr;
-use crate::merge::{
-    AddItem, FamilyField, FamilyMerge, Group, Line, PersonField, PersonMerge, Side,
-};
 use crate::sheet_view::colors;
 use crate::{fonts, theme};
 

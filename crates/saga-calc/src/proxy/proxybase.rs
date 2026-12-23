@@ -7,6 +7,7 @@
 use std::collections::HashSet;
 
 use saga_db::DbError;
+use saga_db::DbObject;
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
@@ -20,6 +21,7 @@ use saga_model::repo::Repository;
 use saga_model::researcher::Researcher;
 use saga_model::src::Source;
 use saga_model::tag::Tag;
+use serde_json::Value;
 
 use crate::dbread::{DbIter, ReadDb};
 use crate::grampslocale::GrampsLocale;
@@ -343,6 +345,27 @@ pub trait ProxyDbBase {
         self.get_tag_handles().len()
     }
 
+    /// The Gramps ID of the object the proxy gives.
+    fn get_gramps_id(&self, key: ObjKey, handle: &str) -> Option<String> {
+        fn id<T: DbObject>(object: Result<T, DbError>) -> Option<String> {
+            object
+                .ok()
+                .map(|object| object.db_gramps_id().unwrap_or_default().to_owned())
+        }
+        match key {
+            ObjKey::Person => id(self.get_person_from_handle(handle)),
+            ObjKey::Family => id(self.get_family_from_handle(handle)),
+            ObjKey::Event => id(self.get_event_from_handle(handle)),
+            ObjKey::Place => id(self.get_place_from_handle(handle)),
+            ObjKey::Source => id(self.get_source_from_handle(handle)),
+            ObjKey::Citation => id(self.get_citation_from_handle(handle)),
+            ObjKey::Media => id(self.get_media_from_handle(handle)),
+            ObjKey::Repository => id(self.get_repository_from_handle(handle)),
+            ObjKey::Note => id(self.get_note_from_handle(handle)),
+            ObjKey::Tag => id(self.get_tag_from_handle(handle)),
+        }
+    }
+
     /// `find_backlink_handles`: sent to the wrapped database; in Gramps, `DbReadBase` defines it and raises `NotImplementedError`, and every proxy overrides it.
     fn find_backlink_handles(
         &self,
@@ -377,6 +400,46 @@ pub trait ProxyDbBase {
     /// `get_family_bookmarks`.
     fn get_family_bookmarks(&self) -> Vec<Handle> {
         self.db().get_family_bookmarks()
+    }
+
+    /// `get_event_bookmarks`.
+    fn get_event_bookmarks(&self) -> Vec<Handle> {
+        self.db().get_event_bookmarks()
+    }
+
+    /// `get_place_bookmarks`.
+    fn get_place_bookmarks(&self) -> Vec<Handle> {
+        self.db().get_place_bookmarks()
+    }
+
+    /// `get_source_bookmarks`.
+    fn get_source_bookmarks(&self) -> Vec<Handle> {
+        self.db().get_source_bookmarks()
+    }
+
+    /// `get_citation_bookmarks`.
+    fn get_citation_bookmarks(&self) -> Vec<Handle> {
+        self.db().get_citation_bookmarks()
+    }
+
+    /// `get_media_bookmarks`.
+    fn get_media_bookmarks(&self) -> Vec<Handle> {
+        self.db().get_media_bookmarks()
+    }
+
+    /// `get_repo_bookmarks`.
+    fn get_repo_bookmarks(&self) -> Vec<Handle> {
+        self.db().get_repo_bookmarks()
+    }
+
+    /// `get_note_bookmarks`.
+    fn get_note_bookmarks(&self) -> Vec<Handle> {
+        self.db().get_note_bookmarks()
+    }
+
+    /// `name_formats`: the wrapped database's, which `__init__` copies.
+    fn name_formats(&self) -> Vec<Value> {
+        self.db().name_formats()
     }
 
     /// `get_researcher`.
@@ -574,6 +637,10 @@ impl<T: ProxyDbBase> ReadDb for T {
         ProxyDbBase::get_number_of_tags(self)
     }
 
+    fn get_gramps_id(&self, key: ObjKey, handle: &str) -> Option<String> {
+        ProxyDbBase::get_gramps_id(self, key, handle)
+    }
+
     fn find_backlink_handles(
         &self,
         handle: &str,
@@ -592,6 +659,38 @@ impl<T: ProxyDbBase> ReadDb for T {
 
     fn get_family_bookmarks(&self) -> Vec<Handle> {
         ProxyDbBase::get_family_bookmarks(self)
+    }
+
+    fn get_event_bookmarks(&self) -> Vec<Handle> {
+        ProxyDbBase::get_event_bookmarks(self)
+    }
+
+    fn get_place_bookmarks(&self) -> Vec<Handle> {
+        ProxyDbBase::get_place_bookmarks(self)
+    }
+
+    fn get_source_bookmarks(&self) -> Vec<Handle> {
+        ProxyDbBase::get_source_bookmarks(self)
+    }
+
+    fn get_citation_bookmarks(&self) -> Vec<Handle> {
+        ProxyDbBase::get_citation_bookmarks(self)
+    }
+
+    fn get_media_bookmarks(&self) -> Vec<Handle> {
+        ProxyDbBase::get_media_bookmarks(self)
+    }
+
+    fn get_repo_bookmarks(&self) -> Vec<Handle> {
+        ProxyDbBase::get_repo_bookmarks(self)
+    }
+
+    fn get_note_bookmarks(&self) -> Vec<Handle> {
+        ProxyDbBase::get_note_bookmarks(self)
+    }
+
+    fn name_formats(&self) -> Vec<Value> {
+        ProxyDbBase::name_formats(self)
     }
 
     fn get_default_person(&self) -> Result<Option<Person>, DbError> {

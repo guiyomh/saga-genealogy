@@ -5681,11 +5681,11 @@ dependencies = [
  "saga-gedcom",
  "saga-i18n",
  "saga-model",
+ "saga-net",
  "saga-reports",
  "saga-usecases",
  "saga-xml",
  "serde_json",
- "ureq",
 ]
 
 [[package]]
@@ -5704,7 +5704,6 @@ dependencies = [
  "saga-model",
  "saga-xml",
  "serde_json",
- "ureq",
 ]
 
 [[package]]
@@ -5726,9 +5725,9 @@ dependencies = [
  "saga-gedcom",
  "saga-i18n",
  "saga-model",
+ "saga-net",
  "saga-reports",
  "saga-usecases",
- "saga-xml",
  "serde_json",
 ]
 
@@ -5785,6 +5784,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "saga-net"
+version = "0.0.0"
+dependencies = [
+ "saga-calc",
+ "saga-db",
+ "serde_json",
+ "ureq",
+]
+
+[[package]]
 name = "saga-reports"
 version = "0.0.0"
 dependencies = [
@@ -5793,7 +5802,6 @@ dependencies = [
  "saga-chart",
  "saga-date",
  "saga-db",
- "saga-gedcom",
  "saga-i18n",
  "saga-model",
  "saga-xml",
@@ -5804,9 +5812,15 @@ dependencies = [
 name = "saga-usecases"
 version = "0.0.0"
 dependencies = [
+ "log",
  "saga-calc",
+ "saga-date",
  "saga-db",
+ "saga-gedcom",
  "saga-i18n",
+ "saga-model",
+ "saga-xml",
+ "serde_json",
 ]
 
 [[package]]
@@ -5817,6 +5831,7 @@ dependencies = [
  "indexmap",
  "quick-xml 0.38.4",
  "regex",
+ "saga-calc",
  "saga-date",
  "saga-db",
  "saga-i18n",

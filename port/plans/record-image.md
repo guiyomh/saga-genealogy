@@ -19,5 +19,7 @@ The citation's detail panel then shows the first image among its media as a prev
 
 ## Code
 
-- `saga_calc::tool::recordimage`: `image_request` (a link's manifest and canvas), `canvas_image` (a manifest's image), `fetch` (the two requests); tests in `crates/saga-calc/tests/recordimage_test.rs`.
-- `saga_app::record_image`: `download_link`, `attach`, `preview`, the error texts; the button in `list_view`'s detail panel, `ListEvent::DownloadImage`, `Workspace::download_record_image`; test in `crates/saga-app/tests/record_image_test.rs`.
+- `saga_calc::tool::recordimage`: `image_request` (a link's manifest and canvas), `canvas_image` and `read_manifest` (a manifest's image); tests in `crates/saga-calc/tests/recordimage_test.rs`.
+- `saga_net::recordimage`: `fetch` (the two requests); tests in `crates/saga-net/tests/requests_test.rs`.
+- `saga_usecases::record_image`: `attach`; test in `crates/saga-usecases/tests/record_image_test.rs`.
+- `saga_app::record_image`: `download_link`, `preview`, the error texts; the button in `list_view`'s detail panel, `ListEvent::DownloadImage`, `Workspace::download_record_image`; test in `crates/saga-app/tests/record_image_test.rs`.

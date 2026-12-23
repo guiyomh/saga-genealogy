@@ -150,7 +150,12 @@ pub fn init(cx: &mut App) {
     cx.on_action(|_: &AddEvent, cx| {
         with_workspace(cx, |ws, window, cx| {
             if let Some(handle) = ws.selected().map(str::to_owned) {
-                ws.edit_event(crate::edit::EventTarget::Person(handle), None, window, cx)
+                ws.edit_event(
+                    saga_usecases::edit::EventTarget::Person(handle),
+                    None,
+                    window,
+                    cx,
+                )
             }
         })
     });

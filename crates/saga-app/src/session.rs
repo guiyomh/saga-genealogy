@@ -470,18 +470,17 @@ pub fn prepare_demo(source: &Path) -> Result<PathBuf, String> {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
     let (path, _, _) =
-        crate::exchange::import_new_db(source, &path, Box::new(saga_db::user::NoUser)).map_err(
-            |failure| {
+        saga_usecases::exchange::import_new_db(source, &path, Box::new(saga_db::user::NoUser))
+            .map_err(|failure| {
                 failure
                     .messages()
                     .into_iter()
                     .map(|m| format!("{} {}", m.title, m.detail).trim().to_owned())
                     .collect::<Vec<_>>()
                     .join("\n")
-            },
-        )?;
+            })?;
     let mut db = DbGeneric::load(&path, false).map_err(|e| e.to_string())?;
-    crate::exchange::rename_database(&mut db, &path, &tr("Demonstration tree"));
+    saga_usecases::exchange::rename_database(&mut db, &path, &tr("Demonstration tree"));
     db.close().map_err(|e| e.to_string())?;
     Ok(path)
 }
@@ -492,6 +491,6 @@ pub fn rename_closed_tree(path: &Path, title: &str) -> Result<(), OpenError> {
         return Err(OpenError::Locked(path.to_owned()));
     }
     let mut db = DbGeneric::load(path, false).map_err(load_error)?;
-    crate::exchange::rename_database(&mut db, path, title);
+    saga_usecases::exchange::rename_database(&mut db, path, title);
     db.close().map_err(load_error)
 }

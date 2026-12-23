@@ -1,18 +1,19 @@
-//! "Download the record's image" (`saga_app::record_image`, a Saga addition): a citation whose note links to an ARK permalink offers the download; the image fetched is kept under the media base path, in the archive's folder, as a media object the citation refers to, in one undoable transaction; a second time changes nothing. No request is made: the image is synthetic.
+//! "Download the record's image" (`saga_app::record_image`, a Saga addition) in the detail panel of a citation whose note links to an ARK permalink: the download is offered, then the image kept is listed and shown. Keeping it is tested in `crates/saga-usecases/tests/record_image_test.rs`. No request is made: the image is synthetic.
 
 mod common;
 
 use common::{TempDir, example_db};
 use saga_app::list_view::ListModel;
-use saga_app::record_image;
+use saga_app::record_image::download_link;
 use saga_app::source_list::{self, SourceList};
 use saga_calc::tool::recordimage::RecordImage;
 use saga_db::dbconst::ObjKey;
+use saga_usecases::record_image::attach;
 
 const LINK: &str = "https://archives.aisne.fr/ark:/63271/vtsynthetic01/daogrp/0/12";
 
 #[test]
-fn download_and_attach_a_record_image() {
+fn detail_of_a_citation_with_a_record_image() {
     saga_app::i18n::init_language("en_US");
     let dir = TempDir::new("record-image");
     let mut db = example_db();
@@ -33,33 +34,19 @@ fn download_and_attach_a_record_image() {
     model.set_tab(source_list::CITATIONS);
     let detail = model.detail(&db, &handle).unwrap();
     assert_eq!(detail.download.as_deref(), Some(LINK));
-    assert_eq!(
-        record_image::download_link(&["https://example.org/x".into()]),
-        None
-    );
+    assert_eq!(download_link(&["https://example.org/x".into()]), None);
 
-    let media_before = db.get_number_of_media();
     let image = RecordImage {
         bytes: vec![0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, b'J', b'F', b'I', b'F'],
         file_name: "FRAD002_SYNTH_0012.jpg".into(),
     };
-    let message = record_image::attach(&mut db, &handle, LINK, &image).unwrap();
-    assert!(message.unwrap().starts_with("Add Media Object ("));
+    attach(&mut db, &handle, LINK, &image).unwrap();
     let file = dir
         .0
         .join("Archives départementales de l'Aisne")
         .join("FRAD002_SYNTH_0012.jpg");
-    assert_eq!(std::fs::read(&file).unwrap(), image.bytes);
-    assert_eq!(db.get_number_of_media(), media_before + 1);
     let owner = db.get_citation_from_handle(&handle).unwrap();
     let media_handle = owner.media_list.last().unwrap().r#ref.clone().unwrap();
-    let media = db.get_media_from_handle(&media_handle).unwrap();
-    assert_eq!(
-        media.path,
-        "Archives départementales de l'Aisne/FRAD002_SYNTH_0012.jpg"
-    );
-    assert_eq!(media.mime, "image/jpeg");
-    assert!(db.has_handle(ObjKey::Media, &media_handle));
     // The citation's detail lists its media.
     let detail = model.detail(&db, &handle).unwrap();
     let section = detail.sections.iter().find(|s| s.title == "Media").unwrap();
@@ -70,18 +57,4 @@ fn download_and_attach_a_record_image() {
 
     // The panel shows the image, and a click opens its media object.
     assert_eq!(detail.image, Some((file.clone(), media_handle.clone())));
-    // A second time: refused, nothing added.
-    assert!(record_image::attach(&mut db, &handle, LINK, &image).is_err());
-    assert_eq!(db.get_number_of_media(), media_before + 1);
-
-    // One transaction: undone at once.
-    db.undo().unwrap();
-    assert_eq!(db.get_number_of_media(), media_before);
-    assert!(
-        db.get_citation_from_handle(&handle)
-            .unwrap()
-            .media_list
-            .iter()
-            .all(|r| r.r#ref.as_deref() != Some(media_handle.as_str()))
-    );
 }

@@ -1,16 +1,12 @@
 //! The images of media whose path is an http(s) URL.
 //!
-//! A Saga addition (`port/notes.md`, M7): Gramps draws the `gramps-url.png` icon for such a media (`get_thumbnail_path` of gramps/gen/utils/thumbnails.py) and never fetches it. Saga downloads the image once, on the thumbnail thread, into `remote/` under its thumbnail cache, named after the MD5 of the URL with the extension of the format found in the bytes; the thumbnails and previews are then made from that copy. A URL whose download fails is not tried again until Saga restarts.
+//! A Saga addition (`port/notes.md`, M7): Gramps draws the `gramps-url.png` icon for such a media (`get_thumbnail_path` of gramps/gen/utils/thumbnails.py) and never fetches it. Saga downloads the image once (`saga_net::remote_media`), on the thumbnail thread, into `remote/` under its thumbnail cache, named after the MD5 of the URL with the extension of the format found in the bytes; the thumbnails and previews are then made from that copy. A URL whose download fails is not tried again until Saga restarts.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::time::Duration;
 
 use saga_db::file::md5_hex;
-
-/// The largest image downloaded, in bytes.
-pub const MAX_BYTES: u64 = 20_000_000;
 
 /// The URLs whose download failed in this run.
 static FAILED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
@@ -72,26 +68,7 @@ pub fn fetch(thumb_dir: &Path, url: &str) -> Result<PathBuf, String> {
 }
 
 fn download(thumb_dir: &Path, url: &str) -> Result<PathBuf, String> {
-    use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
-    let agent = ureq::Agent::config_builder()
-        .tls_config(
-            TlsConfig::builder()
-                .provider(TlsProvider::NativeTls)
-                .root_certs(RootCerts::PlatformVerifier)
-                .build(),
-        )
-        .timeout_connect(Some(Duration::from_secs(15)))
-        .timeout_global(Some(Duration::from_secs(60)))
-        .user_agent(concat!("Saga/", env!("CARGO_PKG_VERSION")))
-        .build()
-        .new_agent();
-    let mut response = agent.get(url).call().map_err(|e| e.to_string())?;
-    let bytes = response
-        .body_mut()
-        .with_config()
-        .limit(MAX_BYTES)
-        .read_to_vec()
-        .map_err(|e| e.to_string())?;
+    let bytes = saga_net::remote_media::download(url)?;
     let format = image::guess_format(&bytes).map_err(|_| "not an image".to_owned())?;
     let ext = format
         .extensions_str()

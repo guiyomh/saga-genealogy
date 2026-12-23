@@ -12,10 +12,18 @@ workspace = true
 
 # No user interface and no network here (`docs/architecture.md`).
 [dependencies]
+log = "0.4"
 saga-calc = { path = "../saga-calc" }
 saga-db = { path = "../saga-db" }
+saga-gedcom = { path = "../saga-gedcom" }
 saga-i18n = { path = "../saga-i18n" }
+saga-model = { path = "../saga-model" }
+# The MIME types of the media files (`saga_xml::mime`).
+saga-xml = { path = "../saga-xml" }
+serde_json = { version = "1", features = ["preserve_order"] }
 
 [dev-dependencies]
 # Tests read their own empty preferences, never the user's (`config::user_dirs`).
 saga-calc = { path = "../saga-calc", features = ["test-home"] }
+# The dates the tests write in the objects they save.
+saga-date = { path = "../saga-date" }

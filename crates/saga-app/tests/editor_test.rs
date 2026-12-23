@@ -5,7 +5,6 @@ mod common;
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};
 use saga_app::datefield::{self, Qualifier};
-use saga_app::edit::EventTarget;
 use saga_app::editor::{EditorEvent, EventEditor, EventRequest};
 use saga_app::family_editor::{FamilyEditor, FamilyRequest, Slot};
 use saga_app::person_editor::{OpenNote, PersonEditor};
@@ -22,6 +21,7 @@ use saga_model::notebase::NoteBase;
 use saga_model::person::Person;
 use saga_model::placebase::PlaceBase;
 use saga_model::surnamebase::SurnameBase;
+use saga_usecases::edit::EventTarget;
 
 fn init(cx: &mut TestAppContext) {
     cx.update(|cx| {

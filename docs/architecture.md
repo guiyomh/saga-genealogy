@@ -10,7 +10,7 @@ A layer uses the layers below it, never those above.
 |---|---|---|
 | Show | What does the user see? | `saga-app`, `saga-cli` |
 | Act | What happens when they ask for it? | `saga-usecases` |
-| Know how | How is it computed, read or written? | `saga-calc`, `saga-reports`, `saga-chart`, `saga-gedcom`, `saga-xml`, `saga-net` (to create) |
+| Know how | How is it computed, read or written? | `saga-calc`, `saga-reports`, `saga-chart`, `saga-gedcom`, `saga-xml`, `saga-net` |
 | Keep | Where is it stored? | `saga-db` |
 | Name | What are we talking about? | `saga-model`, `saga-date`, `saga-i18n` |
 
@@ -21,7 +21,7 @@ flowchart TD
     app --> net
     cli --> net
     usecases[saga-usecases] --> gedcom & xml & calc
-    net[saga-net, to create] --> calc
+    net[saga-net] --> calc
     reports[saga-reports] --> calc & chart[saga-chart]
     app --> reports
     cli --> reports
@@ -47,8 +47,8 @@ The diagram is the target and leaves out the dependencies that skip a layer.
 | `saga-gedcom`, `saga-xml` | Import and export of GEDCOM, GeneWeb and Gramps XML |
 | `saga-chart` | Layout and drawing; knows nothing of genealogy |
 | `saga-reports` | The content of the reports, and their documents |
-| `saga-usecases` | One function per action of the user on a tree. Today: opening and creating one (`tree`), and the translation of the strings (`i18n`). Saving, merging, importing and exporting come later (`port/plans/usecases.md`) |
-| `saga-net` (to create) | Everything that goes to the Internet |
+| `saga-usecases` | One function per action of the user on a tree. Today: opening and creating one (`tree`), saving and deleting its objects (`edit`, `delete`), adding files (`media`, `record_image`), merging (`merge`), importing into one and exporting it (`exchange`, and `visible` for what a filtered export shows), the short texts these share with the interface (`labels`) and the translation of the strings (`i18n`) |
+| `saga-net` | Everything that goes to the Internet: the Wikidata lookup (`wikidata`), the image of a record (`recordimage`), the images of media at a URL (`remote_media`), OpenStreetMap's tiles (`osm_tiles`). The only crate that depends on `ureq` |
 | `saga-cli` | The command line |
 | `saga-app` | The desktop application, the only crate that knows GPUI |
 
@@ -59,10 +59,10 @@ A port is a trait that lets one side ignore the other.
 | Port | Hides | Implementations |
 |---|---|---|
 | `saga_db::storage::Storage` | Where a tree is kept | `SqliteStorage`, `MemoryStorage` |
-| `saga_calc::dbread::ReadDb` | Whether a tree is whole or filtered | `DbGeneric`, the proxies (private, living, filter…) |
+| `saga_calc::dbread::ReadDb` | Whether a tree is whole or filtered, from the calculations, the reports and the exporters | `DbGeneric`, the proxies (private, living, filter…), the view of a filtered export (`saga_usecases::visible::VisibleDb`) |
 | `saga_reports::docgen::TextDoc` | The format of a text report | `PdfDoc`, `HtmlDoc`, `AsciiDoc` |
 | `saga_db::user::User` | Who is told about the progress | The window, nobody |
-| `saga_calc::tool::wikidata::PlaceLookup` | Where places are looked up | Wikidata, the tests' own |
+| `saga_calc::tool::wikidata::PlaceLookup` | Where places are looked up | `saga_net::wikidata::WikidataLookup`, the tests' own |
 
 A new port needs two implementations, one of which may be a test's. Otherwise call the code directly.
 
@@ -71,11 +71,9 @@ A new port needs two implementations, one of which may be a test's. Otherwise ca
 The user corrects a name and saves:
 
 1. `saga-app` turns the fields into a `Person` and asks to save it.
-2. The use case checks the rules, opens a transaction and saves.
+2. The use case (`saga_usecases::edit::save_person`) checks the rules, opens a transaction and saves.
 3. `saga-db` writes the file, keeps what undoing needs, and signals the change.
 4. `saga-app` shows the result or the error.
-
-Until saving moves to `saga-usecases`, point 2 is `saga_app::edit`.
 
 Reading for display needs no use case: a screen asks `saga-calc` or `saga-reports` directly.
 
@@ -85,16 +83,16 @@ Reading for display needs no use case: a screen asks `saga-calc` or `saga-report
 |---|---|
 | draws, or reacts to a click | `saga-app` |
 | reads arguments or prints to the terminal | `saga-cli` |
-| opens, creates or changes a tree | `saga-usecases`; next to the code it extends when that is still in a module of `saga-app` without GPUI (`edit`, `merge`, `exchange`) |
+| opens, creates or changes a tree | `saga-usecases` |
 | computes something from a tree | `saga-calc` |
 | reads or writes a file format | the crate of that format |
-| goes to the Internet | `saga-net`; until it exists, beside the code it serves, behind a trait or a function of its own |
+| goes to the Internet | `saga-net`; reading the answers stays in `saga-calc`, and keeping the files with the caller |
 | decides what a report says | `saga-reports` |
 | decides how a drawing looks | `saga-chart` |
 
 ## What keeps a tree consistent
 
-Gramps' objects are records: a family names its children and each child names the family, so neither can keep the other right. The use case does, inside one transaction. That is why only one layer may open transactions for the user's actions, besides the importers, the merges and the tools of `saga-calc`, which open their own as in Gramps.
+Gramps' objects are records: a family names its children and each child names the family, so neither can keep the other right. The use case does, inside one transaction. That is why only one layer may open transactions for the user's actions, besides the importers, the merges and the tools of `saga-calc`, which open their own as in Gramps. `just layers-check` fails when a source of `saga-app` or `saga-cli` opens one.
 
 ## Saga and Gramps
 

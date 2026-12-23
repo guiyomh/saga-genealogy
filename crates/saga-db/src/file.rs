@@ -305,10 +305,23 @@ pub fn media_path_full(
     save_path: Option<&str>,
     env: &FileEnv,
 ) -> Result<String, String> {
+    expand_media_path_full(db.get_mediapath().as_deref(), filename, save_path, env)
+}
+
+/// [`media_path_full`] for a database that is not a `DbGeneric`, with its `get_mediapath`.
+pub fn expand_media_path_full(
+    mpath: Option<&str>,
+    filename: &str,
+    save_path: Option<&str>,
+    env: &FileEnv,
+) -> Result<String, String> {
     if filename.starts_with("http://") || filename.starts_with("https://") || isabs(filename) {
         return Ok(filename.to_owned());
     }
-    Ok(join(&[&media_path(db, save_path, env)?, filename]))
+    Ok(join(&[
+        &expand_media_path(mpath, save_path, env)?,
+        filename,
+    ]))
 }
 
 fn is_executable(path: &str) -> bool {

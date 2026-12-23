@@ -1,0 +1,50 @@
+//! Adding media files to a tree (`saga_usecases::media`), on Gramps' example.
+
+mod common;
+
+use std::path::{Path, PathBuf};
+
+use common::example_db;
+use saga_db::generic::DbGeneric;
+use saga_model::primaryobj::BasicPrimaryObject;
+use saga_usecases::media;
+
+/// A database of Gramps' example with its media directory set to the example's pictures.
+fn example_with_media() -> DbGeneric {
+    let mut db = example_db();
+    let pictures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/example/gramps");
+    let pictures = std::fs::canonicalize(pictures).unwrap();
+    db.set_mediapath(Some(&pictures.to_string_lossy()));
+    db
+}
+
+/// "+ Add files": one media object per file, the path relative to the media directory, the title from the file name, the MIME type and checksum; all in one transaction.
+#[test]
+fn add_media_files() {
+    let mut db = example_with_media();
+    let base = PathBuf::from(db.get_mediapath().unwrap());
+    let before = db.get_number_of_media();
+    let files = [base.join("O0.jpg"), base.join("AntoineClaudet.png")];
+    let message = media::add_files(&mut db, &files).unwrap();
+    assert_eq!(message.as_deref(), Some("Add 2 media objects"));
+    assert_eq!(db.get_number_of_media(), before + 2);
+    let added: Vec<_> = db
+        .iter_media()
+        .filter_map(Result::ok)
+        .filter(|m| {
+            m.path == "O0.jpg"
+                || (m.path == "AntoineClaudet.png"
+                    && m.desc == "AntoineClaudet"
+                    && m.get_gramps_id().is_some_and(|id| id != "O0011"))
+        })
+        .collect();
+    assert_eq!(added.len(), 2);
+    let o0 = added.iter().find(|m| m.path == "O0.jpg").unwrap();
+    assert_eq!((o0.desc.as_str(), o0.mime.as_str()), ("O0", "image/jpeg"));
+    assert_eq!(o0.checksum.len(), 32);
+    assert!(db.undo().unwrap());
+    assert_eq!(db.get_number_of_media(), before);
+
+    let message = media::add_files(&mut db, &files[..1]).unwrap();
+    assert_eq!(message.as_deref(), Some("Add Media Object (O0)"));
+}

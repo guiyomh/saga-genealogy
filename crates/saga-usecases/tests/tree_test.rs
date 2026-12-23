@@ -1,34 +1,14 @@
 //! Opening and creating a tree (`saga_usecases::tree`), as the command line and the window both do.
 
-use std::path::{Path, PathBuf};
+mod common;
 
+use std::path::Path;
+
+use common::TempDir;
 use saga_db::dbconst::ObjKey;
-use saga_db::recentfiles::{self, RecentFiles};
+use saga_db::recentfiles::RecentFiles;
 use saga_db::utils::{clear_lock_file, create_database, lock_path, write_lock_file};
 use saga_usecases::tree::{self, OpenError};
-
-/// A directory removed when dropped, which holds the recent list of the test: the user's is never touched.
-struct TempDir(PathBuf);
-
-impl TempDir {
-    fn new(tag: &str) -> Self {
-        let path = std::env::temp_dir().join(format!("saga-usecases-{tag}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&path);
-        std::fs::create_dir_all(&path).unwrap();
-        recentfiles::set_path_override(Some(path.join("recent-files.json")));
-        TempDir(path)
-    }
-
-    fn file(&self, name: &str) -> PathBuf {
-        self.0.join(name)
-    }
-}
-
-impl Drop for TempDir {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
 
 fn recent() -> Vec<(String, String)> {
     RecentFiles::new()

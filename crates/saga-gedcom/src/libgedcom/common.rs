@@ -3,6 +3,7 @@
 use std::sync::LazyLock;
 
 use regex::Regex;
+use saga_calc::lds::TEMPLES;
 use saga_model::attribute::Attribute;
 use saga_model::attrtype::AttributeType;
 use saga_model::citation::Citation;
@@ -28,7 +29,6 @@ use super::lexer::{GedData, GedLine, NAME_RE, SURNAME_RE, get};
 use super::parser::{GedcomParser, PResult};
 use super::state::{CurrentState, LocObj, Obj, shared};
 use super::tables::*;
-use crate::lds::TEMPLES;
 use crate::pyconv::py_strip;
 use crate::tr;
 

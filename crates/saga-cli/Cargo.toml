@@ -20,9 +20,9 @@ saga-db = { path = "../saga-db" }
 saga-gedcom = { path = "../saga-gedcom" }
 saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
+saga-net = { path = "../saga-net" }
 saga-reports = { path = "../saga-reports" }
 saga-usecases = { path = "../saga-usecases" }
-saga-xml = { path = "../saga-xml" }
 
 [dev-dependencies]
 saga-calc = { path = "../saga-calc", features = ["test-home"] }

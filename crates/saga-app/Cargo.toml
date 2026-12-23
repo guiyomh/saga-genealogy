@@ -28,14 +28,13 @@ saga-chart = { path = "../saga-chart" }
 saga-db = { path = "../saga-db" }
 saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
+saga-net = { path = "../saga-net" }
 saga-reports = { path = "../saga-reports" }
 saga-date = { path = "../saga-date" }
 saga-gedcom = { path = "../saga-gedcom" }
 saga-usecases = { path = "../saga-usecases" }
 saga-xml = { path = "../saga-xml" }
 serde_json = { version = "1", features = ["preserve_order"] }
-# Downloads the images of media whose path is an http(s) URL, to show them (a Saga addition, `port/notes.md` M7): the system's TLS and root certificates (Security framework, SChannel, OpenSSL), not rustls nor a bundled root list.
-ureq = { version = "3", default-features = false, features = ["native-tls-no-default"] }
 
 # GPUI draws through Wayland or X11 on Linux; `gpui_platform` enables neither by default.
 [target.'cfg(target_os = "linux")'.dependencies]

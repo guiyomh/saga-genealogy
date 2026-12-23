@@ -1,6 +1,6 @@
 # The use case layer
 
-A core that starts from Gramps, surrounded by an application layer that is Saga's own; the core then leaves Gramps one part at a time ("Leaving Gramps" below). The user chose this direction on 2026-12-23, after a review of the architecture. Status: **approved by the user on 2026-12-23**; steps 0 and 1 are done.
+A core that starts from Gramps, surrounded by an application layer that is Saga's own; the core then leaves Gramps one part at a time ("Leaving Gramps" below). The user chose this direction on 2026-12-23, after a review of the architecture. Status: **approved by the user on 2026-12-23**; steps 0 to 5 are done.
 
 ## Why
 
@@ -9,8 +9,8 @@ A core that starts from Gramps, surrounded by an application layer that is Saga'
   1. Gramps copies the preferred researcher into an empty tree without owner, from the command line and the window alike (`CLIManager._post_load_newdb_nongui`, which `ViewManager._post_load_newdb` calls). `saga_cli::grampscli` did it; `saga-app` did not, and `port/notes.md` did not say so.
   2. Gramps gives the ID formats of the preferences to every tree it opens (`DbState.change_database_noclose`, `gramps/gen/dbstate.py`). `saga_app::shell::Workspace::set_tree` did it; `saga-cli` did not.
   3. A new tree named `family.v2` became `family.v2.saga` from the command line and `family.saga` from the window.
-- **The exporters need the concrete database**, so a filtered export first copies what the proxies show into memory (`saga_app::exchange::copy_visible`).
-- **The calculations reach the network** (`ureq` in `saga_calc::tool::wikidata` and `recordimage`), and the reports depend on `saga-gedcom` for the LDS temples alone.
+- **The exporters need the concrete database**, so a filtered export first copied what the proxies show into memory (`saga_app::exchange::copy_visible`); step 3 removed it.
+- **The calculations reached the network** (`ureq` in `saga_calc::tool::wikidata` and `recordimage`; step 4, done), and the reports depended on `saga-gedcom` for the LDS temples alone (step 5, done).
 
 ## What does not change in these steps
 
@@ -37,7 +37,7 @@ saga-app, saga-cli  →  saga-usecases  →  saga-reports, saga-gedcom, saga-xml
 
 ### Step 0: private data in a filtered export (done, 2026-12-23)
 
-An export with "Do not include records marked private" wrote the private parts of the objects it keeps, because `saga_app::exchange::copy_visible` read them with `iter_people` and the other iterators, which Gramps' proxies leave unsanitized (`port/notes.md`, M6, `private.py`: "Kept from Gramps"). It now reads each object by handle, as Gramps' exporters do, and leaves out the references to what the filters hide, and what only that led to, which Gramps writes. What was fixed, the deviation and what stays as in Gramps are in `port/notes.md`, M9; the tests, `crates/saga-app/tests/export_privacy_test.rs`, cover each filter in both formats. Step 3 removes the copy and must keep these tests passing.
+An export with "Do not include records marked private" wrote the private parts of the objects it keeps, because `saga_app::exchange::copy_visible` read them with `iter_people` and the other iterators, which Gramps' proxies leave unsanitized (`port/notes.md`, M6, `private.py`: "Kept from Gramps"). It now reads each object by handle, as Gramps' exporters do, and leaves out the references to what the filters hide, and what only that led to, which Gramps writes. What was fixed, the deviation and what stays as in Gramps are in `port/notes.md`, M9; the tests, `crates/saga-usecases/tests/export_privacy_test.rs`, cover each filter in both formats. Step 3 removed the copy and kept these tests passing.
 
 ### Step 1: opening and creating a tree (done, 2026-12-23)
 
@@ -54,21 +54,25 @@ Done when the three tests pass, `saga-cli`'s oracle tests are unchanged, and the
 
 Each step is useful alone and can be the last.
 
-### Step 2: saving
+### Step 2: saving (done, 2026-12-23)
+
+What was done, and what stayed in `saga-app`, is in `port/notes.md`, M9.
 
 Move `saga_app::edit`, the model part of `merge`, and the transactions of `media_list` (`add_files`, `add_person_files`), `list_view` (`delete_object`) and `record_image` (`attach`). To untangle first: `MediaPaths` (in `document`), `VitalEvent` (in `person_editor`), and `gender_name`, `place_of` and `years` (in `sheet`). Then add a check to `just check` that fails when `saga-app` opens a transaction.
 
-### Step 3: import and export
+### Step 3: import and export (done, 2026-12-23)
+
+What was done is in `port/notes.md`, M9.
 
 Move `saga_app::exchange`; `saga_cli::arghandler`'s `cl_import` and `cl_export` call it and keep their own messages and exit codes, which the oracle tests compare. The exporters take a `&dyn ReadDb`: `saga-xml` then depends on `saga-calc`, as `saga-gedcom` does, and `ReadDb` gains what they read and it lacks (the name formats, the bookmarks of the other objects). `copy_visible` goes, but not its removal of the references to hidden records and of what only they led to (step 0). Proof: the round-trip oracles, and a filtered export identical before and after.
 
-### Step 4: the network
+### Step 4: the network (done, 2026-12-23)
 
-A crate `saga-net` takes `WikidataLookup` and `recordimage`'s `fetch`, the code that uses `ureq`; the port `PlaceLookup` and the reading of the answers stay in `saga-calc`, which loses `ureq`. The other downloads of `saga-app` (`remote_media`, `osm_map`) can follow. No new external dependency.
+The crate `saga-net` has `WikidataLookup`, `recordimage`'s `fetch` and the downloads of `saga_app::remote_media` and `osm_map`; it alone depends on `ureq`. The port `PlaceLookup` and the reading of the answers (`Entity`, `read_manifest`) stay in `saga-calc`; the caches of the images and tiles stay in `saga-app`. No new external dependency. What was done is in `port/notes.md`, M9.
 
-### Step 5: the LDS temples
+### Step 5: the LDS temples (done, 2026-12-23)
 
-Move `lds` and `ldsdata` from `saga-gedcom` to `saga-calc`, where the rest of `gramps/gen/utils` is; `saga-reports` no longer depends on `saga-gedcom`. Small: it can go with any other step.
+`lds` and `ldsdata` moved from `saga-gedcom` to `saga-calc`, where the rest of `gramps/gen/utils` is; `saga-reports` no longer depends on `saga-gedcom` (`port/notes.md`, M9).
 
 ## Leaving Gramps
 

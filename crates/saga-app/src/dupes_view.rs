@@ -1,4 +1,4 @@
-//! The find duplicates screen (D10): the windows of gramps/plugins/tool/finddupes.py, `DuplicatePeopleTool` (the threshold, "Use soundex codes", Run) and `DuplicatePeopleToolMatches` (the pairs, "Compare" opening the merge of D11), on one screen, over `crate::merge::find_duplicates`.
+//! The find duplicates screen (D10): the windows of gramps/plugins/tool/finddupes.py, `DuplicatePeopleTool` (the threshold, "Use soundex codes", Run) and `DuplicatePeopleToolMatches` (the pairs, "Compare" opening the merge of D11), on one screen, over `saga_usecases::merge::find_duplicates`.
 //!
 //! Saga additions (`port/notes.md`, M7, batch 12): the pairs sorted by score, highest first, with a summary of each person, and the "why this pair" panel that shows the two people side by side on what the score compares.
 
@@ -8,10 +8,10 @@ use gpui::{
     Context, EventEmitter, FontWeight, Role, SharedString, Window, div, prelude::*, px, rgb,
 };
 use saga_model::baseobj::Handle;
+use saga_usecases::merge::{self, DuplicatePair};
 
 use crate::editor::{button, chip};
 use crate::i18n::tr;
-use crate::merge::{self, DuplicatePair};
 use crate::sheet_view::colors;
 use crate::{fonts, theme};
 

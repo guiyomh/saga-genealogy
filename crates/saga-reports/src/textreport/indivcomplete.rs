@@ -7,9 +7,9 @@ use std::rc::Rc;
 
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
+use saga_calc::lds::TEMPLES;
 use saga_calc::relationship::{RelationshipCalculator, get_relationship_calculator};
 use saga_db::dbconst::ObjKey;
-use saga_gedcom::lds::TEMPLES;
 use saga_model::attribute::Attribute;
 use saga_model::citationbase::CitationBase;
 use saga_model::datebase::DateBase;

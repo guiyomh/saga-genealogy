@@ -6,7 +6,7 @@
 
 use saga_db::DbError;
 use saga_db::dbconst::ObjKey;
-use saga_db::generic::DbGeneric;
+use saga_db::generic::{DbGeneric, DbObject};
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::event::Event;
@@ -19,6 +19,7 @@ use saga_model::repo::Repository;
 use saga_model::researcher::Researcher;
 use saga_model::src::Source;
 use saga_model::tag::Tag;
+use serde_json::Value;
 
 use crate::grampslocale::GrampsLocale;
 
@@ -179,6 +180,9 @@ pub trait ReadDb {
     /// `get_number_of_tags`.
     fn get_number_of_tags(&self) -> usize;
 
+    /// The Gramps ID of an object, empty when it has none (a tag has none), `None` for an unknown handle: the `gramps_id` of `get_raw_<class>_data`, for the code that needs no more of the object.
+    fn get_gramps_id(&self, key: ObjKey, handle: &str) -> Option<String>;
+
     /// `find_backlink_handles`: the `(class name, handle)` of the objects that reference `handle`, optionally only of some classes.
     fn find_backlink_handles(
         &self,
@@ -204,6 +208,30 @@ pub trait ReadDb {
 
     /// `get_family_bookmarks().get()`: the bookmarked families.
     fn get_family_bookmarks(&self) -> Vec<Handle>;
+
+    /// `get_event_bookmarks().get()`: the bookmarked events.
+    fn get_event_bookmarks(&self) -> Vec<Handle>;
+
+    /// `get_place_bookmarks().get()`: the bookmarked places.
+    fn get_place_bookmarks(&self) -> Vec<Handle>;
+
+    /// `get_source_bookmarks().get()`: the bookmarked sources.
+    fn get_source_bookmarks(&self) -> Vec<Handle>;
+
+    /// `get_citation_bookmarks().get()`: the bookmarked citations.
+    fn get_citation_bookmarks(&self) -> Vec<Handle>;
+
+    /// `get_media_bookmarks().get()`: the bookmarked media.
+    fn get_media_bookmarks(&self) -> Vec<Handle>;
+
+    /// `get_repo_bookmarks().get()`: the bookmarked repositories.
+    fn get_repo_bookmarks(&self) -> Vec<Handle>;
+
+    /// `get_note_bookmarks().get()`: the bookmarked notes.
+    fn get_note_bookmarks(&self) -> Vec<Handle>;
+
+    /// `name_formats`: the tree's own name formats, each `[number, name, format, active]`.
+    fn name_formats(&self) -> Vec<Value>;
 
     /// `get_default_person`: the home person.
     fn get_default_person(&self) -> Result<Option<Person>, DbError>;
@@ -397,6 +425,11 @@ impl ReadDb for DbGeneric {
         DbGeneric::get_number_of_tags(self)
     }
 
+    fn get_gramps_id(&self, key: ObjKey, handle: &str) -> Option<String> {
+        let data = DbGeneric::get_raw_data(self, key, handle)?;
+        Some(data["gramps_id"].as_str().unwrap_or_default().to_owned())
+    }
+
     fn find_backlink_handles(
         &self,
         handle: &str,
@@ -415,6 +448,38 @@ impl ReadDb for DbGeneric {
 
     fn get_family_bookmarks(&self) -> Vec<Handle> {
         self.family_bookmarks.get().to_vec()
+    }
+
+    fn get_event_bookmarks(&self) -> Vec<Handle> {
+        self.event_bookmarks.get().to_vec()
+    }
+
+    fn get_place_bookmarks(&self) -> Vec<Handle> {
+        self.place_bookmarks.get().to_vec()
+    }
+
+    fn get_source_bookmarks(&self) -> Vec<Handle> {
+        self.source_bookmarks.get().to_vec()
+    }
+
+    fn get_citation_bookmarks(&self) -> Vec<Handle> {
+        self.citation_bookmarks.get().to_vec()
+    }
+
+    fn get_media_bookmarks(&self) -> Vec<Handle> {
+        self.media_bookmarks.get().to_vec()
+    }
+
+    fn get_repo_bookmarks(&self) -> Vec<Handle> {
+        self.repo_bookmarks.get().to_vec()
+    }
+
+    fn get_note_bookmarks(&self) -> Vec<Handle> {
+        self.note_bookmarks.get().to_vec()
+    }
+
+    fn name_formats(&self) -> Vec<Value> {
+        self.name_formats.clone()
     }
 
     fn get_default_person(&self) -> Result<Option<Person>, DbError> {
@@ -455,4 +520,47 @@ impl ReadDb for DbGeneric {
     fn has_name_group_key(&self, name: &str) -> bool {
         DbGeneric::has_name_group_key(self, name)
     }
+}
+
+/// The methods of [`ReadDb`] of one class, chosen by the type of the object, for the code that treats every class alike.
+pub trait ReadObject: DbObject {
+    /// `get_<class>_from_handle`.
+    fn from_handle(db: &dyn ReadDb, handle: &str) -> Result<Self, DbError>;
+
+    /// `get_<class>_handles` with `sort_handles=False`.
+    fn handles(db: &dyn ReadDb) -> Vec<Handle>;
+
+    /// `iter_<class>`.
+    fn iter(db: &dyn ReadDb) -> DbIter<'_, Result<Self, DbError>>;
+}
+
+macro_rules! read_object {
+    ($($ty:ty: $get:ident, $handles:ident, $iter:ident;)*) => {$(
+        impl ReadObject for $ty {
+            fn from_handle(db: &dyn ReadDb, handle: &str) -> Result<Self, DbError> {
+                db.$get(handle)
+            }
+
+            fn handles(db: &dyn ReadDb) -> Vec<Handle> {
+                db.$handles()
+            }
+
+            fn iter(db: &dyn ReadDb) -> DbIter<'_, Result<Self, DbError>> {
+                db.$iter()
+            }
+        }
+    )*};
+}
+
+read_object! {
+    Person: get_person_from_handle, get_person_handles, iter_people;
+    Family: get_family_from_handle, get_family_handles, iter_families;
+    Event: get_event_from_handle, get_event_handles, iter_events;
+    Place: get_place_from_handle, get_place_handles, iter_places;
+    Source: get_source_from_handle, get_source_handles, iter_sources;
+    Citation: get_citation_from_handle, get_citation_handles, iter_citations;
+    Media: get_media_from_handle, get_media_handles, iter_media;
+    Repository: get_repository_from_handle, get_repository_handles, iter_repositories;
+    Note: get_note_from_handle, get_note_handles, iter_notes;
+    Tag: get_tag_from_handle, get_tag_handles, iter_tags;
 }

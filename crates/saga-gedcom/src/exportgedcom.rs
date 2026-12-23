@@ -1,15 +1,14 @@
 //! Port of gramps/plugins/export/exportgedcom.py.
 //!
-//! The writer has no option box here: Gramps' command line exports the whole database without filters, as `export_data(database, filename, user)` does without one; the GUI applies the option box's proxies before (`saga_app::exchange`). Progress goes to the user's `callback` through an `UpdateCallback` ([`export_data_with_user`]), as in Gramps.
+//! The writer has no option box here: Gramps' command line exports the whole database without filters, as `export_data(database, filename, user)` does without one; the GUI applies the option box's proxies before (`saga_usecases::exchange`). Progress goes to the user's `callback` through an `UpdateCallback` ([`export_data_with_user`]), as in Gramps.
 
 use std::fmt::Write as _;
 
+use saga_calc::dbread::{ReadDb, ReadObject};
 use saga_date::date::{Date, Modifier};
-use saga_db::dbconst::ObjKey;
-use saga_db::generic::DbObject;
 use saga_db::updatecallback::UpdateCallback;
 use saga_db::user::{NoUser, User};
-use saga_db::{DbError, DbGeneric, clock};
+use saga_db::{DbError, clock};
 use saga_model::attribute::Attribute;
 use saga_model::attrtype::AttributeType;
 use saga_model::childreftype::ChildRefType;
@@ -46,7 +45,7 @@ use crate::mimetypes::splitext;
 use crate::options::GedcomOptions;
 use crate::place::conv_lat_lon;
 use crate::tr;
-use saga_db::file::{FileEnv, media_path_full};
+use saga_db::file::{FileEnv, expand_media_path_full};
 
 /// `gramps.version.VERSION`.
 pub const VERSION: &str = "6.0.8";
@@ -164,15 +163,10 @@ pub fn localtime(secs: i64) -> (i64, i64, i64, i64, i64, i64) {
 }
 
 /// `sort_handles_by_id`: (ID, handle) pairs, sorted.
-fn sort_handles_by_id(db: &DbGeneric, key: ObjKey) -> Vec<(String, String)> {
-    let mut list: Vec<(String, String)> = db
-        .get_handles(key)
+fn sort_handles_by_id<T: ReadObject>(db: &dyn ReadDb) -> Vec<(String, String)> {
+    let mut list: Vec<(String, String)> = T::handles(db)
         .into_iter()
-        .filter_map(|handle| {
-            let data = db.get_raw_data(key, &handle)?;
-            let gid = data["gramps_id"].as_str().unwrap_or("").to_owned();
-            Some((gid, handle))
-        })
+        .filter_map(|handle| Some((db.get_gramps_id(T::KEY, &handle)?, handle)))
         .collect();
     list.sort();
     list
@@ -220,7 +214,7 @@ const NOTES_PER_PERSON: usize = 104;
 
 /// `GedcomWriter`.
 pub struct GedcomWriter<'a> {
-    dbase: &'a DbGeneric,
+    dbase: &'a dyn ReadDb,
     /// `UpdateCallback.__init__(self, user.callback)`.
     progress: UpdateCallback<'a>,
     out: String,
@@ -234,7 +228,7 @@ pub struct GedcomWriter<'a> {
 }
 
 impl<'a> GedcomWriter<'a> {
-    pub fn new(database: &'a DbGeneric) -> Self {
+    pub fn new(database: &'a dyn ReadDb) -> Self {
         GedcomWriter {
             dbase: database,
             progress: UpdateCallback::default(),
@@ -247,17 +241,12 @@ impl<'a> GedcomWriter<'a> {
         }
     }
 
-    fn get<T: DbObject>(&self, handle: &str) -> Option<T> {
-        self.dbase.get_from_handle::<T>(handle).ok()
+    fn get<T: ReadObject>(&self, handle: &str) -> Option<T> {
+        T::from_handle(self.dbase, handle).ok()
     }
 
-    fn gid<T: DbObject + BasicPrimaryObject>(&self, handle: &str) -> Option<String> {
-        self.get::<T>(handle).map(|o| {
-            o.get_gramps_id()
-                .map(String::as_str)
-                .unwrap_or_default()
-                .to_owned()
-        })
+    fn gid<T: ReadObject>(&self, handle: &str) -> Option<String> {
+        self.dbase.get_gramps_id(T::KEY, handle)
     }
 
     /// The `user` of `GedcomWriter(database, user, option_box)`, who gets the progress.
@@ -267,11 +256,11 @@ impl<'a> GedcomWriter<'a> {
 
     /// `write_gedcom_file`: the GEDCOM text, which the caller writes to `filename`.
     pub fn write_gedcom_file(&mut self, filename: &str) -> Result<String, DbError> {
-        let person_len = self.dbase.get_number_of(ObjKey::Person);
-        let family_len = self.dbase.get_number_of(ObjKey::Family);
-        let source_len = self.dbase.get_number_of(ObjKey::Source);
-        let repo_len = self.dbase.get_number_of(ObjKey::Repository);
-        let note_len = self.dbase.get_number_of(ObjKey::Note) as f64 / NOTES_PER_PERSON as f64;
+        let person_len = self.dbase.get_number_of_people();
+        let family_len = self.dbase.get_number_of_families();
+        let source_len = self.dbase.get_number_of_sources();
+        let repo_len = self.dbase.get_number_of_repositories();
+        let note_len = self.dbase.get_number_of_notes() as f64 / NOTES_PER_PERSON as f64;
         self.progress
             .set_total((person_len + family_len + source_len + repo_len) as f64 + note_len);
         self.header(filename);
@@ -345,7 +334,7 @@ impl<'a> GedcomWriter<'a> {
 
     /// `_submitter`. Gramps sets the street of the database's own researcher to its address; Saga changes a copy.
     fn submitter(&mut self) {
-        let mut owner = self.dbase.get_researcher().clone();
+        let mut owner = self.dbase.get_researcher();
         let name = owner.get_name().to_owned();
         let phon = owner.get_phone().to_owned();
         let mail = owner.get_email().to_owned();
@@ -365,7 +354,7 @@ impl<'a> GedcomWriter<'a> {
     /// `_individuals`.
     fn individuals(&mut self) -> Result<(), DbError> {
         self.progress.set_text(&tr("Writing individuals"));
-        for (_, handle) in sort_handles_by_id(self.dbase, ObjKey::Person) {
+        for (_, handle) in sort_handles_by_id::<Person>(self.dbase) {
             self.progress.update(None);
             if let Some(person) = self.get::<Person>(&handle) {
                 self.person(&person)?;
@@ -700,7 +689,7 @@ impl<'a> GedcomWriter<'a> {
     /// `_families`.
     fn families(&mut self) -> Result<(), DbError> {
         self.progress.set_text(&tr("Writing families"));
-        for (_, handle) in sort_handles_by_id(self.dbase, ObjKey::Family) {
+        for (_, handle) in sort_handles_by_id::<Family>(self.dbase) {
             self.progress.update(None);
             if let Some(family) = self.get::<Family>(&handle) {
                 self.family(&family)?;
@@ -818,7 +807,7 @@ impl<'a> GedcomWriter<'a> {
     /// `_sources`.
     fn sources(&mut self) -> Result<(), DbError> {
         self.progress.set_text(&tr("Writing sources"));
-        for (source_id, handle) in sort_handles_by_id(self.dbase, ObjKey::Source) {
+        for (source_id, handle) in sort_handles_by_id::<Source>(self.dbase) {
             self.progress.update(None);
             let Some(source) = self.get::<Source>(&handle) else {
                 continue;
@@ -856,7 +845,7 @@ impl<'a> GedcomWriter<'a> {
     /// `_notes`.
     fn notes(&mut self) -> Result<(), DbError> {
         self.progress.set_text(&tr("Writing notes"));
-        for (note_cnt, (_, handle)) in sort_handles_by_id(self.dbase, ObjKey::Note)
+        for (note_cnt, (_, handle)) in sort_handles_by_id::<Note>(self.dbase)
             .into_iter()
             .enumerate()
         {
@@ -879,7 +868,7 @@ impl<'a> GedcomWriter<'a> {
     /// `_repos`.
     fn repos(&mut self) -> Result<(), DbError> {
         self.progress.set_text(&tr("Writing repositories"));
-        for (repo_id, handle) in sort_handles_by_id(self.dbase, ObjKey::Repository) {
+        for (repo_id, handle) in sort_handles_by_id::<Repository>(self.dbase) {
             self.progress.update(None);
             let Some(repo) = self.get::<Repository>(&handle) else {
                 continue;
@@ -1248,7 +1237,7 @@ impl<'a> GedcomWriter<'a> {
     /// `_all_media`.
     fn all_media(&mut self) -> Result<(), DbError> {
         self.progress.set_text(&tr("Writing media"));
-        for (_, handle) in sort_handles_by_id(self.dbase, ObjKey::Media) {
+        for (_, handle) in sort_handles_by_id::<Media>(self.dbase) {
             self.progress.update(None);
             if let Some(media) = self.get::<Media>(&handle) {
                 self.media(&media);
@@ -1268,8 +1257,13 @@ impl<'a> GedcomWriter<'a> {
         let ext = splitext(&media.path).1;
         let form: String = ext.chars().skip(1).collect();
         // An invalid variable in the media path raises in Gramps; Saga writes the path as stored.
-        let path = media_path_full(self.dbase, &media.path, None, &FileEnv::from_process())
-            .unwrap_or_else(|_| media.path.clone());
+        let path = expand_media_path_full(
+            self.dbase.get_mediapath().as_deref(),
+            &media.path,
+            None,
+            &FileEnv::from_process(),
+        )
+        .unwrap_or_else(|_| media.path.clone());
         self.writeln(1, "FILE", &path, 255);
         if !form.is_empty() {
             self.w(2, "FORM", &form);
@@ -1359,13 +1353,13 @@ pub struct ExportOutcome {
 }
 
 /// [`export_data_with`] with the default options, which write the witnesses Gramps leaves out.
-pub fn export_data(database: &DbGeneric, filename: &str) -> ExportOutcome {
+pub fn export_data(database: &dyn ReadDb, filename: &str) -> ExportOutcome {
     export_data_with(database, filename, GedcomOptions::default())
 }
 
 /// `export_data(database, filename, user, option_box)`.
 pub fn export_data_with(
-    database: &DbGeneric,
+    database: &dyn ReadDb,
     filename: &str,
     options: GedcomOptions,
 ) -> ExportOutcome {
@@ -1374,7 +1368,7 @@ pub fn export_data_with(
 
 /// [`export_data_with`], reporting progress to `user`.
 pub fn export_data_with_user(
-    database: &DbGeneric,
+    database: &dyn ReadDb,
     filename: &str,
     options: GedcomOptions,
     user: &mut dyn User,

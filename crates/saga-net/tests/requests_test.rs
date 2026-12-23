@@ -1,0 +1,137 @@
+//! What the downloads send and what they make of the answers, against a server of the test's own on the loopback address.
+
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::thread::JoinHandle;
+
+use saga_calc::tool::recordimage::{ImageError, ImageRequest, RecordImage};
+use saga_net::{recordimage, remote_media};
+
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// Answer one request per body, in order, `$ROOT` in a body being the server's address; gives that address, and the heads of the requests once all are answered.
+fn serve(status: &'static str, bodies: Vec<Vec<u8>>) -> (String, JoinHandle<Vec<String>>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let root = format!("http://{}", listener.local_addr().unwrap());
+    let address = root.clone();
+    let server = std::thread::spawn(move || {
+        let mut heads = Vec::new();
+        for body in bodies {
+            let body = match String::from_utf8(body) {
+                Ok(text) => text.replace("$ROOT", &address).into_bytes(),
+                Err(bytes) => bytes.into_bytes(),
+            };
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut head = Vec::new();
+            let mut buf = [0u8; 4096];
+            while !head.ends_with(b"\r\n\r\n") {
+                let n = stream.read(&mut buf).unwrap();
+                assert!(n > 0, "the request stops before its end");
+                head.extend_from_slice(&buf[..n]);
+            }
+            heads.push(String::from_utf8(head).unwrap().to_lowercase());
+            let answer = format!(
+                "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                body.len()
+            );
+            stream.write_all(answer.as_bytes()).unwrap();
+            stream.write_all(&body).unwrap();
+        }
+        heads
+    });
+    (root, server)
+}
+
+/// The request line and headers, less the host.
+fn lines(head: &str) -> Vec<&str> {
+    let mut lines: Vec<&str> = head
+        .trim_end()
+        .lines()
+        .filter(|l| !l.starts_with("host: "))
+        .collect();
+    lines[1..].sort_unstable();
+    lines
+}
+
+fn request(root: &str) -> ImageRequest {
+    ImageRequest {
+        manifest: format!("{root}/ark:/1/a/manifest"),
+        canvas: None,
+        view: Some(1),
+    }
+}
+
+const MANIFEST: &str = r#"{"sequences": [{"canvases": [{"@id": "$ROOT/canvas/1", "images": [{"resource": {"@id": "$ROOT/images/register_1.jpg"}}]}]}]}"#;
+
+/// Two requests, the manifest then the image, which name Saga and nothing of the user.
+#[test]
+fn a_record_image_takes_two_requests() {
+    let jpeg = b"\xFF\xD8\xFFsynthetic".to_vec();
+    let (root, server) = serve("200 OK", vec![MANIFEST.into(), jpeg.clone()]);
+    assert_eq!(
+        recordimage::fetch(&request(&root)),
+        Ok(RecordImage {
+            bytes: jpeg,
+            file_name: "register_1.jpg".to_owned(),
+        })
+    );
+    let agent = format!("user-agent: saga/{VERSION} (genealogy software)");
+    let heads = server.join().unwrap();
+    assert_eq!(heads.len(), 2);
+    for (head, path) in heads
+        .iter()
+        .zip(["/ark:/1/a/manifest", "/images/register_1.jpg"])
+    {
+        assert_eq!(
+            lines(head),
+            [
+                &format!("get {path} http/1.1"),
+                "accept-encoding: gzip",
+                "accept: */*",
+                &agent,
+            ]
+        );
+    }
+}
+
+#[test]
+fn a_record_image_that_cannot_be_had_says_why() {
+    for (bodies, error) in [
+        (vec![b"<html></html>".to_vec()], ImageError::NotIiif),
+        (vec![b"{}".to_vec()], ImageError::NotIiif),
+        (
+            vec![MANIFEST.into(), b"<html></html>".to_vec()],
+            ImageError::NoImage,
+        ),
+    ] {
+        let (root, server) = serve("200 OK", bodies);
+        assert_eq!(recordimage::fetch(&request(&root)), Err(error));
+        server.join().unwrap();
+    }
+    let (root, server) = serve("404 Not Found", vec![Vec::new()]);
+    assert_eq!(
+        recordimage::fetch(&request(&root)),
+        Err(ImageError::Network("http status: 404".to_owned()))
+    );
+    server.join().unwrap();
+}
+
+/// The request for a media's image says no more than Saga's name and version.
+#[test]
+fn a_media_image_is_asked_with_the_name_of_saga_only() {
+    let (root, server) = serve("200 OK", vec![b"bytes".to_vec()]);
+    assert_eq!(
+        remote_media::download(&format!("{root}/medium.jpg?t=1")),
+        Ok(b"bytes".to_vec())
+    );
+    let heads = server.join().unwrap();
+    assert_eq!(
+        lines(&heads[0]),
+        [
+            "get /medium.jpg?t=1 http/1.1",
+            "accept-encoding: gzip",
+            "accept: */*",
+            &format!("user-agent: saga/{VERSION}"),
+        ]
+    );
+}

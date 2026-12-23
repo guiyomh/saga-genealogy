@@ -3,13 +3,13 @@
 mod common;
 
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, TestAppContext, VisualTestContext};
 use saga_app::event_list::EventList;
-use saga_app::list_view::{self, DeleteQuestion, ListEvent, ListModel, ListState, Row};
-use saga_app::media_list::{self, MediaList};
+use saga_app::list_view::{ListEvent, ListModel, ListState, Row};
+use saga_app::media_list::MediaList;
 use saga_app::note_list::{self, NoteList};
 use saga_app::place_list::PlaceList;
 use saga_app::session;
@@ -18,7 +18,6 @@ use saga_app::source_list::{self, SourceList};
 use saga_app::thumbnails::Thumbnails;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
-use saga_model::primaryobj::BasicPrimaryObject;
 
 fn english() {
     saga_app::i18n::init_language("en_US");
@@ -350,55 +349,11 @@ fn places_filters_and_rules() {
     }
 }
 
-/// A place that encloses others is not deleted (`PlaceBaseView.remove`); one that does not is, with every reference to it, in one transaction that undo takes back.
-#[test]
-fn delete_place() {
-    english();
-    let mut db = example_db();
-    let usa = db
-        .iter_places()
-        .filter_map(Result::ok)
-        .find(|p| p.name.get_value() == "USA" && p.placeref_list.is_empty())
-        .unwrap();
-    let usa_handle = usa.handle.clone().unwrap();
-    assert!(matches!(
-        list_view::delete_question(&db, ObjKey::Place, &usa_handle),
-        Some(DeleteQuestion::Refused { .. })
-    ));
-    let gainesville = db.get_place_from_gramps_id("P0860").unwrap().unwrap();
-    let handle = gainesville.handle.clone().unwrap();
-    let Some(DeleteQuestion::Ask {
-        title,
-        text,
-        button,
-        in_use,
-    }) = list_view::delete_question(&db, ObjKey::Place, &handle)
-    else {
-        panic!("no question");
-    };
-    assert_eq!(title, "Delete Place [P0860]?");
-    assert!(text.starts_with("Deleting item will remove it from the database."));
-    assert_eq!(button, "Delete");
-    assert_eq!(in_use.0, "Delete P0860?");
-    assert!(in_use.1.starts_with("This item is currently being used."));
-    let users = db.find_backlink_handles(&handle, None);
-    assert_eq!(users.len(), 4);
-    let message = list_view::delete_object(&mut db, ObjKey::Place, &handle).unwrap();
-    assert_eq!(message.as_deref(), Some("Delete Place [P0860]"));
-    assert!(!db.has_handle(ObjKey::Place, &handle));
-    for (_, event) in &users {
-        assert!(db.get_event_from_handle(event).unwrap().place.is_empty());
-    }
-    assert!(db.undo().unwrap());
-    assert!(db.has_handle(ObjKey::Place, &handle));
-    assert_eq!(db.get_event_from_handle(&users[0].1).unwrap().place, handle);
-}
-
-/// The sources screen: the hierarchy, then three tabs, each Gramps' view's columns; the texts of S0000, of its citation C0000 (`CitationListModel`) and of R0003 (`RepositoryModel`); a source is deleted with its citations (`LibSourceView.remove_object_from_handle`), undone as one.
+/// The sources screen: the hierarchy, then three tabs, each Gramps' view's columns; the texts of S0000, of its citation C0000 (`CitationListModel`) and of R0003 (`RepositoryModel`).
 #[test]
 fn sources_citations_repositories() {
     english();
-    let mut db = example_db();
+    let db = example_db();
     let mut model = SourceList::default();
     assert_eq!(
         model.tabs(),
@@ -479,32 +434,6 @@ fn sources_citations_repositories() {
             "USA"
         ]
     );
-
-    let citations: Vec<String> = db
-        .find_backlink_handles(&source, Some(&["Citation"]))
-        .into_iter()
-        .map(|(_, h)| h)
-        .collect();
-    assert_eq!(citations.len(), 2);
-    let cited_by = db.find_backlink_handles(&citations[0], None);
-    let message = list_view::delete_object(&mut db, ObjKey::Source, &source).unwrap();
-    assert_eq!(message.as_deref(), Some("Delete Source [S0000]"));
-    assert!(!db.has_handle(ObjKey::Source, &source));
-    assert!(
-        citations
-            .iter()
-            .all(|c| !db.has_handle(ObjKey::Citation, c))
-    );
-    for (class, h) in &cited_by {
-        assert!(
-            db.find_backlink_handles(&citations[0], None).is_empty(),
-            "{class} {h}"
-        );
-    }
-    assert!(db.undo().unwrap());
-    assert!(db.has_handle(ObjKey::Source, &source));
-    assert!(citations.iter().all(|c| db.has_handle(ObjKey::Citation, c)));
-    assert_eq!(db.find_backlink_handles(&citations[0], None), cited_by);
 }
 
 /// A database of Gramps' example with its media directory set to the example's pictures.
@@ -595,38 +524,6 @@ fn media_remote_unknown_is_an_image() {
             .iter()
             .any(|&i| st.rows[i].handle == media.handle.clone().unwrap())
     );
-}
-
-/// "+ Add files": one media object per file, the path relative to the media directory, the title from the file name, the MIME type and checksum; all in one transaction.
-#[test]
-fn add_media_files() {
-    english();
-    let mut db = example_with_media();
-    let base = PathBuf::from(db.get_mediapath().unwrap());
-    let before = db.get_number_of_media();
-    let files = [base.join("O0.jpg"), base.join("AntoineClaudet.png")];
-    let message = media_list::add_files(&mut db, &files).unwrap();
-    assert_eq!(message.as_deref(), Some("Add 2 media objects"));
-    assert_eq!(db.get_number_of_media(), before + 2);
-    let added: Vec<_> = db
-        .iter_media()
-        .filter_map(Result::ok)
-        .filter(|m| {
-            m.path == "O0.jpg"
-                || (m.path == "AntoineClaudet.png"
-                    && m.desc == "AntoineClaudet"
-                    && m.get_gramps_id().is_some_and(|id| id != "O0011"))
-        })
-        .collect();
-    assert_eq!(added.len(), 2);
-    let o0 = added.iter().find(|m| m.path == "O0.jpg").unwrap();
-    assert_eq!((o0.desc.as_str(), o0.mime.as_str()), ("O0", "image/jpeg"));
-    assert_eq!(o0.checksum.len(), 32);
-    assert!(db.undo().unwrap());
-    assert_eq!(db.get_number_of_media(), before);
-
-    let message = media_list::add_files(&mut db, &files[..1]).unwrap();
-    assert_eq!(message.as_deref(), Some("Add Media Object (O0)"));
 }
 
 /// The notes: `NoteView`'s columns; the preview is `NoteModel.column_preview` (blanks collapsed, 80 characters and "..."); the detail says what the note is attached to.

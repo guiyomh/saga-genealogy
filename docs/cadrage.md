@@ -93,8 +93,8 @@ Un seul espace de travail Cargo, découpé en crates dont les dépendances vont 
 | `saga-tools` | Doublons, fusion, vérification, contrôle et réparation | `gramps/gen/merge`, `gramps/plugins/tool` |
 | `saga-reports` | Contenu des rapports, indépendant de leur rendu | `gramps/plugins/textreport`, `gramps/plugins/drawreport` |
 | `saga-i18n` | Traductions, à partir des fichiers de Gramps | `po/` |
-| `saga-usecases` | Les actions de l'utilisateur sur un arbre : ouvrir et créer aujourd'hui ; enregistrer, fusionner, importer et exporter ensuite | aucun : couche propre à Saga, avec les règles des éditeurs de Gramps |
-| `saga-net` (à créer) | Les accès à Internet | aucun |
+| `saga-usecases` | Les actions de l'utilisateur sur un arbre : ouvrir, créer, enregistrer, supprimer, fusionner, importer et exporter | aucun : couche propre à Saga, avec les règles des éditeurs de Gramps |
+| `saga-net` | Les accès à Internet : Wikidata, images des actes et des médias, tuiles d'OpenStreetMap | aucun |
 | `saga-cli` | Ligne de commande : conversion, vérification, comparaison avec Gramps | `gramps/cli` |
 | `saga-app` | L'application et son interface, avec GPUI | aucun : interface nouvelle |
 

@@ -3,8 +3,9 @@
 //! The names of a place and of the places that enclose it, at a date.
 
 use indexmap::IndexMap;
+use saga_calc::ReadDb;
 use saga_date::date::{Date, Modifier};
-use saga_db::{DbError, DbGeneric};
+use saga_db::DbError;
 use saga_model::datebase::DateBase;
 use saga_model::grampstype::GrampsType;
 use saga_model::place::Place;
@@ -19,7 +20,7 @@ pub fn today() -> Date {
 
 /// `get_location_list`: `(name, type)` of the place and of each enclosing place, following the first reference valid at the date.
 pub fn get_location_list(
-    db: &DbGeneric,
+    db: &dyn ReadDb,
     place: &Place,
     date: Option<&Date>,
     lang: &str,
@@ -93,7 +94,7 @@ fn get_latest_date(place: &Place) -> Date {
 
 /// `get_main_location`: the names by place type, for the types that are not custom.
 pub fn get_main_location(
-    db: &DbGeneric,
+    db: &dyn ReadDb,
     place: &Place,
     date: Option<&Date>,
 ) -> Result<IndexMap<i32, String>, DbError> {
@@ -108,7 +109,7 @@ pub fn get_main_location(
 
 /// `get_locations`: every route up the hierarchy, each as the names by place type.
 pub fn get_locations(
-    db: &DbGeneric,
+    db: &dyn ReadDb,
     place: &Place,
 ) -> Result<Vec<IndexMap<i32, Vec<String>>>, DbError> {
     let mut locations = Vec::new();
@@ -149,7 +150,7 @@ fn get_all_names(place: &Place) -> Vec<String> {
 }
 
 /// `located_in`: whether the place `handle1` is inside the place `handle2`, at any level.
-pub fn located_in(db: &DbGeneric, handle1: &str, handle2: &str) -> Result<bool, DbError> {
+pub fn located_in(db: &dyn ReadDb, handle1: &str, handle2: &str) -> Result<bool, DbError> {
     let place = db.get_place_from_handle(handle1)?;
     let mut todo = vec![(place, vec![handle1.to_owned()])];
     while let Some((place, visited)) = todo.pop() {
@@ -173,7 +174,7 @@ pub fn located_in(db: &DbGeneric, handle1: &str, handle2: &str) -> Result<bool, 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use saga_db::DbTxn;
+    use saga_db::{DbGeneric, DbTxn};
     use saga_model::placename::PlaceName;
     use saga_model::placeref::PlaceRef;
 

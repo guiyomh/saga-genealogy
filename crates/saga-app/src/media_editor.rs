@@ -1,4 +1,4 @@
-//! The media editor (D21): port of gramps/gui/editors/editmedia.py (`EditMedia`): the title (description), the path relative to the media base path, "Choose another file…" (`select_file` with `AddMedia`, then `update_checksum`), the date, the MIME type (`determine_mime`), the tags, Private, the Gramps ID; the tabs citations, attributes (`MediaAttrEmbedList`), notes and references (`MediaBackRefList`). The save rules are `crate::edit::save_media`.
+//! The media editor (D21): port of gramps/gui/editors/editmedia.py (`EditMedia`): the title (description), the path relative to the media base path, "Choose another file…" (`select_file` with `AddMedia`, then `update_checksum`), the date, the MIME type (`determine_mime`), the tags, Private, the Gramps ID; the tabs citations, attributes (`MediaAttrEmbedList`), notes and references (`MediaBackRefList`). The save rules are `saga_usecases::edit::save_media`.
 //!
 //! The people and objects framed in the media are the references that point to it with a region (`MediaRef.get_rectangle`, which `EditMediaRef` edits, gramps/gui/editors/editmediaref.py), listed with the region in percent of the image; the region is drawn in the document view (D5, `crate::document`).
 
@@ -21,8 +21,8 @@ use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::Rect;
 use saga_model::notetype::NoteType;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_usecases::media::MediaPaths;
 
-use crate::document::MediaPaths;
 use crate::editor::{
     EditorEvent, FieldRows, RefList, SectionRequest, Sections, TagField, back_references,
     backref_section, class_label, error_banner, frame, header, label, link, ref_section,
@@ -282,7 +282,7 @@ impl MediaEditor {
         self.checksum = Some(saga_db::file::create_checksum(&saga_db::file::normpath(
             &full,
         )));
-        let path = crate::edit::media_file_path(&self.paths, &full);
+        let path = saga_usecases::edit::media_file_path(&self.paths, &full);
         self.set_path(&path, window, cx);
         if value(&self.description, cx).trim().is_empty() {
             // `AddMedia`: a new media is titled by its file name.
