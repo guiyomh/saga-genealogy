@@ -1,8 +1,8 @@
 /*
  * Saga's style sheet for text reports in HTML.
  *
- * Written beside the report as grampshtml.css, the name Gramps gives the style sheet chosen with the `css` option, so that the report's link to it resolves.
- * The report's own styles (font sizes, alignments, margins, borders of its paragraph and cell styles) are in grampstextdoc.css, linked before this file.
+ * Written beside the report as sagahtml.css (`grampshtml.css` in Gramps) when a style sheet is chosen with the `css` option, so that the report's link to it resolves.
+ * The report's own styles (font sizes, alignments, margins, borders of its paragraph and cell styles) are in sagatextdoc.css, linked before this file.
  */
 
 :root {
@@ -28,7 +28,7 @@ body {
 	-webkit-font-smoothing: antialiased;
 }
 
-#grampstextdoc {
+#sagatextdoc {
 	max-width: 46rem;
 	margin: 0 auto;
 	padding: 2.5rem 3rem;
@@ -37,17 +37,17 @@ body {
 	border-radius: 10px;
 }
 
-#grampstextdoc p {
+#sagatextdoc p {
 	margin: 0 0 0.75em;
 }
 
-#grampstextdoc h1,
-#grampstextdoc h2,
-#grampstextdoc h3,
-#grampstextdoc h4,
-#grampstextdoc h5,
-#grampstextdoc h6,
-#grampsheading {
+#sagatextdoc h1,
+#sagatextdoc h2,
+#sagatextdoc h3,
+#sagatextdoc h4,
+#sagatextdoc h5,
+#sagatextdoc h6,
+#sagaheading {
 	color: var(--saga-fir);
 	font-family: Poppins, Inter, sans-serif;
 	font-weight: 600;
@@ -66,49 +66,49 @@ body {
 	letter-spacing: -0.01em;
 }
 
-#grampsheading {
+#sagaheading {
 	margin: 1.2em 0 0.4em;
 }
 
-#grampsstylednote {
+#sagastylednote {
 	margin: 0.5em 0 1em;
 }
 
-#grampstextdoc a {
+#sagatextdoc a {
 	color: var(--saga-fir);
 	text-decoration: underline;
 	text-decoration-color: var(--saga-rule);
 	text-underline-offset: 2px;
 }
 
-#grampstextdoc a:hover {
+#sagatextdoc a:hover {
 	text-decoration-color: var(--saga-fir);
 }
 
-#grampstextdoc table {
+#sagatextdoc table {
 	border-collapse: collapse;
 	margin: 1em 0 1.5em;
 }
 
-#grampstextdoc th,
-#grampstextdoc td {
+#sagatextdoc th,
+#sagatextdoc td {
 	vertical-align: top;
 	text-align: left;
 	border-bottom: 1px solid var(--saga-rule);
 	padding: 0.4em 0.6em;
 }
 
-#grampstextdoc th {
+#sagatextdoc th {
 	color: var(--saga-muted);
 	font-weight: 600;
 }
 
-#grampstextdoc td p,
-#grampstextdoc th p {
+#sagatextdoc td p,
+#sagatextdoc th p {
 	margin: 0;
 }
 
-#grampstextdoc img {
+#sagatextdoc img {
 	max-width: 100%;
 	height: auto;
 	border-radius: 6px;
@@ -132,7 +132,7 @@ sup {
 	body {
 		padding: 0;
 	}
-	#grampstextdoc {
+	#sagatextdoc {
 		max-width: none;
 		padding: 0;
 		border: 0;

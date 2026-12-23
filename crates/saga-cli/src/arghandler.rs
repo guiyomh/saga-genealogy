@@ -186,7 +186,7 @@ impl ArgHandler {
         }
         Self::error(
             err,
-            &tr("Error: Input Family Tree \"%s\" does not exist.\nIf GEDCOM, Gramps-xml or grdb, use the -i option to import into a Family Tree instead.")
+            &saga_i18n::own("Error: Input Family Tree \"%s\" does not exist.\nIf GEDCOM, Gramps-xml or grdb, use the -i option to import into a Family Tree instead.")
                 .replacen("%s", value, 1),
         );
         Err(1)
@@ -349,7 +349,7 @@ impl ArgHandler {
             return Ok(());
         }
         if self.list_table {
-            let _ = writeln!(out, "{}", tr("Gramps Family Trees:"));
+            let _ = writeln!(out, "{}", saga_i18n::own("Gramps Family Trees:"));
             let mut summary_list = self
                 .dbman
                 .family_tree_summary(self.database_names.as_deref());

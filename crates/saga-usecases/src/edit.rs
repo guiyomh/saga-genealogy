@@ -128,10 +128,10 @@ pub fn uses_duplicate_id<T: DbObject + BasicPrimaryObject>(
 /// The second message of the duplicate ID dialogs, with or without the object that holds the ID.
 fn duplicate_text(id: &str, prim_object: Option<&str>) -> String {
     match prim_object {
-        Some(name) => tr("You have attempted to use the existing Gramps ID with value %(id)s. This value is already used by '%(prim_object)s'. Please enter a different ID or leave blank to get the next available ID value.")
+        Some(name) => tr("You have attempted to use the existing ID with value %(id)s. This value is already used by '%(prim_object)s'. Please enter a different ID or leave blank to get the next available ID value.")
             .replace("%(id)s", id)
             .replace("%(prim_object)s", name),
-        None => tr("You have attempted to use the existing Gramps ID with value %(id)s. This value is already used. Please enter a different ID or leave blank to get the next available ID value.")
+        None => tr("You have attempted to use the existing ID with value %(id)s. This value is already used. Please enter a different ID or leave blank to get the next available ID value.")
             .replace("%(id)s", id),
     }
 }

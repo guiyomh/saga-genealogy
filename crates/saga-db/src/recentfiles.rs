@@ -1,6 +1,6 @@
 //! Port of gramps/gen/recentfiles.py
 //!
-//! The list of recently opened family trees: path, title and time of each, most recent first. Gramps keeps it in `recent-files-gramps.xml` of its user data directory, for its menu; Saga keeps it in `recent-files.json` of its own (`port/notes.md`, M5), and it is also what the command line knows of trees, in place of Gramps' directory of trees (`gramps/cli/clidbman.py`). Saga's user data directory is `$SAGAHOME/saga` when `SAGAHOME` is set, as Gramps uses `GRAMPSHOME`, else `saga` in the XDG data directory (`$XDG_DATA_HOME`, or `~/.local/share`), as GLib gives Gramps; on Windows, `saga` in `%APPDATA%`. Saga never writes in Gramps' directory.
+//! The list of recently opened family trees: path, title and time of each, most recent first. Gramps keeps it in `recent-files-gramps.xml` of its user data directory, for its menu; Saga keeps it in `recent-files.json` of its own (`port/notes.md`, M5), and it is also what the command line knows of trees, in place of Gramps' directory of trees (`gramps/cli/clidbman.py`). Saga's user data directory is `$SAGAHOME/saga` when `SAGAHOME` is set, as Gramps uses `GRAMPSHOME` (`$GRAMPSHOME/saga` when only that one is), else `saga` in the XDG data directory (`$XDG_DATA_HOME`, or `~/.local/share`), as GLib gives Gramps; on Windows, `saga` in `%APPDATA%`. Saga never writes in Gramps' directory.
 
 use std::cell::RefCell;
 use std::fs::File;
@@ -24,7 +24,7 @@ thread_local! {
 /// Saga's user data directory (`USER_DATA`), from the process environment.
 pub fn user_data_dir() -> PathBuf {
     let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
-    if let Some(home) = var("SAGAHOME") {
+    if let Some(home) = crate::file::home_var(&std::env::vars().collect()) {
         return Path::new(&home).join("saga");
     }
     if cfg!(windows)
@@ -213,7 +213,7 @@ fn parse(fname: &Path) -> Vec<RecentItem> {
                 .map_or_else(|| "not a list".to_owned(), |e| e.to_string());
             eprintln!(
                 "{}",
-                tr("Error parsing list of recent DBs from file {fname}: {error}.\nThis might indicate a damage to your files.\nIf you're sure there is no problem with other files, delete it, and restart Gramps.")
+                saga_i18n::own("Error parsing list of recent DBs from file {fname}: {error}.\nThis might indicate a damage to your files.\nIf you're sure there is no problem with other files, delete it, and restart Gramps.")
                     .replace("{fname}", &fname.display().to_string())
                     .replace("{error}", &error)
             );

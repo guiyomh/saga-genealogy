@@ -95,7 +95,7 @@ impl SearchPanel {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let query = cx.new(|cx| {
             InputState::new(window, cx).placeholder(tr(
-                "Search people, events, places, sources, notes, or a Gramps ID",
+                "Search people, events, places, sources, notes, or an ID",
             ))
         });
         cx.subscribe(

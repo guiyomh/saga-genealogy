@@ -41,7 +41,7 @@ impl OpenError {
         match self {
             OpenError::Missing(_) => gramps("Family Tree does not exist, as it has been deleted."),
             OpenError::Locked(_) => tr(
-                "Gramps believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database.",
+                "Saga believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database.",
             ),
             OpenError::Exists(path) => path.display().to_string(),
             OpenError::Database(message) => message.clone(),
@@ -221,7 +221,7 @@ pub fn load_error(error: DbError) -> OpenError {
         other => OpenError::Database(format!(
             "{}\n{}\n\n{other}",
             gramps("Low level database corruption detected"),
-            gramps(
+            saga_i18n::own(
                 "Gramps has detected a problem in the underlying database. This can sometimes be repaired from the Family Tree Manager. Select the database and click on the Repair button"
             )
         )),

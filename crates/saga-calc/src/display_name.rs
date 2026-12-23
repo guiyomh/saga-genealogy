@@ -735,7 +735,7 @@ impl NameDisplay {
         let standard_formats = vec![
             (
                 Name::DEF,
-                tr("Default format (defined by Gramps preferences)", ""),
+                saga_i18n::own("Default format (defined by Gramps preferences)"),
                 String::new(),
                 ACT,
             ),

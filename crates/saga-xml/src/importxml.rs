@@ -1601,7 +1601,7 @@ impl<'a> GrampsParser<'a> {
                 let present = self.db.get_name_group_mapping(&key);
                 if value != present {
                     self.info.messages.push((
-                        tr("Gramps ignored a name grouping"),
+                        saga_i18n::own("Gramps ignored a name grouping"),
                         subst(
                             &tr("Your Family Tree groups name \"%(key)s\" together with \"%(parent)s\", did not change this grouping to \"%(value)s\"."),
                             &[("key", &key), ("parent", &present), ("value", &value)],

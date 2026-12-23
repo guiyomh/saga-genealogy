@@ -59,7 +59,7 @@ pub fn gramps_letters(menu: &mut Menu) {
     }
 }
 
-/// Gramps' record as Saga writes it (`port/notes.md`, M8, the footer of the birthday report and the calendar): the default footer "Produced with Gramps" is "Produced with Saga", and Gramps' homepage, the default third line, is empty, so the birthday report writes no paragraph for it.
+/// Gramps' record as Saga writes it (`port/notes.md`, M8, the footer of the birthday report and the calendar): the default footer "Produced with Gramps" is "Produced with Saga", and Gramps' homepage, the default third line, is empty, so the birthday report writes no paragraph for it; "Gramps ID" of the Place report is "ID".
 pub fn saga_footer(value: Value) -> Value {
     match value {
         Value::String(text) if text == "http://gramps-project.org/" => Value::String(String::new()),
@@ -85,6 +85,12 @@ pub fn saga_footer(value: Value) -> Value {
                             " ".repeat(pad),
                             line.replace("Gramps", "Saga")
                         ));
+                    }
+                    // The Place report's (`port/notes.md`, M9).
+                    line if line.starts_with("Gramps ID: ")
+                        || line.starts_with("Identifiant Gramps") =>
+                    {
+                        rows.push(saga_i18n::saga_words("Gramps ID: %s ", row));
                     }
                     _ => rows.push(row.to_owned()),
                 }

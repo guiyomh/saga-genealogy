@@ -1170,7 +1170,7 @@ impl ToolsView {
             ),
             tr("Invalid birth and death event names"),
             tr("Media whose file is missing"),
-            tr("Empty objects, duplicated Gramps IDs and bad alternate place names"),
+            tr("Empty objects, duplicated IDs and bad alternate place names"),
         ];
         let mut list = div().flex().flex_col().gap_1().text_size(px(14.));
         for bullet in bullets {
@@ -1727,9 +1727,9 @@ impl ToolsView {
         ));
         let columns = [
             (String::new(), 0.06),
-            (gramps("Gramps ID"), 0.1),
+            (saga_i18n::own("Gramps ID"), 0.1),
             (gramps("Parent"), 0.27),
-            (gramps("Gramps ID"), 0.1),
+            (saga_i18n::own("Gramps ID"), 0.1),
             (gramps("Child"), 0.27),
             (tr("Family ID"), 0.2),
         ];

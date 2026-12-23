@@ -98,8 +98,13 @@ impl PlaceReport<'_> {
             .get_place_from_handle(handle)
             .map_err(report_error)?;
 
-        let mut place_details =
-            vec![t("Gramps ID: %s ").replacen("%s", place.gramps_id.as_deref().unwrap_or(""), 1)];
+        let mut place_details = vec![
+            saga_i18n::saga_words("Gramps ID: %s ", &t("Gramps ID: %s ")).replacen(
+                "%s",
+                place.gramps_id.as_deref().unwrap_or(""),
+                1,
+            ),
+        ];
         for (name, place_type) in saga_calc::location::get_location_list(self.db, &place, None, "")
             .map_err(report_error)?
         {

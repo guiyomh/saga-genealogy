@@ -1,6 +1,6 @@
 //! The HTML text document (gramps/plugins/docgen/htmldoc.py, gramps/plugins/lib/libhtml.py, gramps/plugins/lib/libhtmlbackend.py, gramps/gen/plug/docbackend/docbackend.py) against Gramps, on what `port/tools/oracle/htmldoc_fixture.py` recorded.
 //!
-//! Each call script is replayed into Saga's `HtmlDoc`, with Gramps' style sheet read from the XML Gramps saved; the HTML file and `grampstextdoc.css` must be Gramps' byte for byte, except the generator meta, which names Saga (`port/notes.md`, M8). The files beside them are Gramps' without its `favicon.ico`, with Saga's style sheet as `grampshtml.css` when a `css` is chosen.
+//! Each call script is replayed into Saga's `HtmlDoc`, with Gramps' style sheet read from the XML Gramps saved; the HTML file and its style sheet must be Gramps' byte for byte, except the generator meta, which names Saga, and the names made of "gramps" (`port/notes.md`, M8). The files beside them are Gramps' without its `favicon.ico`, with Saga's style sheet as `sagahtml.css` when a `css` is chosen.
 
 mod common;
 
@@ -18,6 +18,15 @@ use saga_reports::libs::libhtmlbackend::{HtmlBackend, process_spaces};
 use serde_json::{Value, json};
 
 const GRAMPS_GENERATOR: &str = "content=\"Gramps 6.0.8 http://gramps-project.org/\"";
+
+/// The files and ids Gramps names after itself, named after Saga (`port/notes.md`, M9).
+fn named_after_saga(text: &str) -> String {
+    ["textdoc", "html.css", "heading", "stylednote"]
+        .iter()
+        .fold(text.to_owned(), |text, name| {
+            text.replace(&format!("gramps{name}"), &format!("saga{name}"))
+        })
+}
 
 fn temp_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("saga-htmldoc-{}-{name}", std::process::id()));
@@ -117,29 +126,27 @@ fn htmldoc_writes_what_gramps_writes() {
         let html = std::fs::read_to_string(&written)
             .unwrap()
             .replace(&dir_str, "@DIR@");
-        let expected = case["html"]
-            .as_str()
-            .unwrap()
+        let expected = named_after_saga(case["html"].as_str().unwrap())
             .replace(GRAMPS_GENERATOR, &format!("content=\"Saga {VERSION}\""));
         assert_eq!(html, expected, "{name}: HTML");
 
         let datadir = PathBuf::from(doc.backend().unwrap().datadirfull());
         assert_eq!(
-            std::fs::read_to_string(datadir.join("grampstextdoc.css")).unwrap(),
-            case["textdoc_css"].as_str().unwrap(),
-            "{name}: grampstextdoc.css"
+            std::fs::read_to_string(datadir.join("sagatextdoc.css")).unwrap(),
+            named_after_saga(case["textdoc_css"].as_str().unwrap()),
+            "{name}: sagatextdoc.css"
         );
         let mut expected_files: Vec<String> = case["files"]
             .as_array()
             .unwrap()
             .iter()
-            .map(|f| f.as_str().unwrap().to_owned())
+            .map(|f| named_after_saga(f.as_str().unwrap()))
             .filter(|f| f != "favicon.ico")
             .collect();
         if settings["css"].is_string() {
-            expected_files.push("grampshtml.css".to_owned());
+            expected_files.push("sagahtml.css".to_owned());
             assert_eq!(
-                std::fs::read_to_string(datadir.join("grampshtml.css")).unwrap(),
+                std::fs::read_to_string(datadir.join("sagahtml.css")).unwrap(),
                 SAGA_CSS
             );
         }

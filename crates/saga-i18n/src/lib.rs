@@ -6,11 +6,13 @@
 
 mod catalogue;
 pub mod lexeme;
+mod own;
 pub mod plural;
 
 use std::sync::{Arc, RwLock};
 
 pub use catalogue::{Catalogue, LANGUAGES, PoError};
+pub use own::{own, saga_words};
 
 /// A message catalogue, with the gettext calls Gramps makes.
 pub trait Translation: Send + Sync {

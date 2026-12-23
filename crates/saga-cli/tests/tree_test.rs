@@ -163,7 +163,7 @@ fn recent_trees_are_listed() {
     let (code, out, _) = s.run(&["-L"], &[]);
     assert_eq!(code, 0);
     let expected = format!(
-        "Gramps Family Trees:\nFamily Tree \"Smith\":\n   Database: SQLite\n   Database version: {sqlite}\n   Last accessed: {mtime}\n   Locked?: False\n   Number of citations: 0\n   Number of events: 0\n   Number of families: 0\n   Number of media: 0\n   Number of notes: 0\n   Number of people: 1\n   Number of places: 0\n   Number of repositories: 0\n   Number of sources: 0\n   Number of tags: 0\n   Path: $DIR/Smith.saga\n   Schema version: 1\n",
+        "Saga Family Trees:\nFamily Tree \"Smith\":\n   Database: SQLite\n   Database version: {sqlite}\n   Last accessed: {mtime}\n   Locked?: False\n   Number of citations: 0\n   Number of events: 0\n   Number of families: 0\n   Number of media: 0\n   Number of notes: 0\n   Number of people: 1\n   Number of places: 0\n   Number of repositories: 0\n   Number of sources: 0\n   Number of tags: 0\n   Path: $DIR/Smith.saga\n   Schema version: 1\n",
         sqlite = rusqlite_version(),
     );
     assert_eq!(out, expected);
@@ -171,7 +171,7 @@ fn recent_trees_are_listed() {
     let (code, out, _) = s.run(&["-t"], &[]);
     assert_eq!(code, 0);
     let lines: Vec<&str> = out.lines().collect();
-    assert_eq!(lines[0], "Gramps Family Trees:");
+    assert_eq!(lines[0], "Saga Family Trees:");
     assert_eq!(
         lines[1],
         "Family Tree\tDatabase\tDatabase version\tLast accessed\tLocked?\tNumber of citations\tNumber of events\tNumber of families\tNumber of media\tNumber of notes\tNumber of people\tNumber of places\tNumber of repositories\tNumber of sources\tNumber of tags\tPath\tSchema version"

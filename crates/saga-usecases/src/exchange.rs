@@ -881,6 +881,7 @@ pub fn export_tree(
     let filename = path.to_string_lossy().into_owned();
     let gedcom = GedcomOptions {
         witnesses: choice.witnesses,
+        ..GedcomOptions::default()
     };
     let mut write = |db: &dyn ReadDb| -> Result<(usize, usize), Vec<String>> {
         write_file(db, &filename, choice.format, choice.compress, gedcom, user).map_err(
