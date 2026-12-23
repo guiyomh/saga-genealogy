@@ -9,21 +9,22 @@ use std::sync::Arc;
 
 use gpui::{
     AnyElement, Bounds, Context, ImageSource, MouseButton, MouseDownEvent, MouseMoveEvent,
-    MouseUpEvent, ObjectFit, Pixels, Point, RenderImage, Role, ScrollEvent, Size, Window, canvas,
-    div, img, point, prelude::*, px, rgb, size,
+    MouseUpEvent, ObjectFit, PinchEvent, Pixels, Point, RenderImage, Role, ScrollEvent, Size,
+    Window, canvas, div, img, point, prelude::*, px, rgb, size,
 };
 
 use crate::document_view::render_image;
 use crate::editor::button;
 use crate::i18n::tr;
+use crate::selection;
 use crate::theme;
 
 /// The height of the frame.
 const HEIGHT: f32 = 520.;
 /// What one zoom step multiplies the scale by.
-const STEP: f32 = 1.4;
+const STEP: f64 = 1.4;
 /// The largest zoom, in screen pixels for one pixel of the image.
-const MAX_SCALE: f32 = 4.;
+const MAX_SCALE: f32 = selection::MAX_SCALE as f32;
 
 /// The images of a record.
 pub struct RecordPicture {
@@ -154,14 +155,28 @@ impl RecordPicture {
 
     /// One zoom step, about the centre of the frame.
     pub fn zoom(&mut self, closer: bool, cx: &mut Context<Self>) {
+        let ratio = if closer { STEP } else { 1. / STEP };
+        self.zoom_about(ratio, self.frame.get().center(), cx);
+    }
+
+    /// Multiply the scale by `ratio`, the point of the image at `anchor` (a window position) staying in its place.
+    pub fn zoom_about(&mut self, ratio: f64, anchor: Point<Pixels>, cx: &mut Context<Self>) {
         let (now, fit) = (self.current_scale(), self.fit_scale());
-        let scale = if closer { now * STEP } else { now / STEP }.min(MAX_SCALE);
+        let scale = (now * ratio as f32).min(MAX_SCALE);
         if scale <= fit {
             self.scale = None;
             self.pan = Point::default();
         } else {
             self.scale = Some(scale);
-            self.pan = point(self.pan.x * (scale / now), self.pan.y * (scale / now));
+            let anchor = anchor - self.frame.get().center();
+            let pan = |pan: Pixels, anchor: Pixels| {
+                px(selection::pan_about(
+                    pan.into(),
+                    anchor.into(),
+                    f64::from(scale / now),
+                ))
+            };
+            self.pan = point(pan(self.pan.x, anchor.x), pan(self.pan.y, anchor.y));
             self.keep_pan();
         }
         cx.notify();
@@ -247,7 +262,7 @@ impl RecordPicture {
                     MouseButton::Left,
                     cx.listener(|this, event: &MouseDownEvent, _, cx| {
                         if event.click_count == 2 {
-                            this.zoom(true, cx);
+                            this.zoom_about(STEP, event.position, cx);
                         } else {
                             this.drag = Some((event.position, this.pan));
                         }
@@ -272,7 +287,8 @@ impl RecordPicture {
                     let delta = event.delta.pixel_delta(px(20.));
                     if event.modifiers.platform || event.modifiers.control {
                         if delta.y != px(0.) {
-                            this.zoom(delta.y > px(0.), cx);
+                            let ratio = selection::wheel_ratio(delta.y.into());
+                            this.zoom_about(ratio, event.position, cx);
                         }
                     } else if this.scale.is_some() {
                         this.pan += delta;
@@ -281,6 +297,13 @@ impl RecordPicture {
                     } else {
                         // Nothing to move: the editor scrolls.
                         return;
+                    }
+                    cx.stop_propagation();
+                }))
+                .on_pinch(cx.listener(|this, event: &PinchEvent, _, cx| {
+                    if event.delta != 0. {
+                        let ratio = selection::pinch_ratio(event.delta);
+                        this.zoom_about(ratio, event.position, cx);
                     }
                     cx.stop_propagation();
                 }));

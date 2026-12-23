@@ -27,6 +27,7 @@ pub mod family_view;
 pub mod fonts;
 pub mod graph_colors;
 pub mod i18n;
+pub mod image_batch;
 pub mod imageutil;
 pub mod libformatting;
 pub mod list_view;

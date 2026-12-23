@@ -148,6 +148,19 @@ fn a_record_image_that_cannot_be_had_says_why() {
         Err(ImageError::Network("http status: 404".to_owned()))
     );
     server.join().unwrap();
+    // A refusal, and a request to slow down, with or without the time.
+    for (status, error) in [
+        ("403 Forbidden", ImageError::Refused(403)),
+        ("429 Too Many Requests", ImageError::SlowDown(None)),
+        (
+            "503 Service Unavailable\r\nRetry-After: 40",
+            ImageError::SlowDown(Some(40)),
+        ),
+    ] {
+        let (root, server) = serve(status, vec![b"no".to_vec()]);
+        assert_eq!(recordimage::fetch(&request(&root)), Err(error));
+        server.join().unwrap();
+    }
 }
 
 /// The request for a media's image says no more than Saga's name and version.

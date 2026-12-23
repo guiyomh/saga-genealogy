@@ -8,7 +8,10 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use common::{TempDir, example_saga};
-use gpui::{AppContext, TestAppContext, VisualTestContext};
+use gpui::{
+    AppContext, Modifiers, PinchEvent, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase,
+    VisualTestContext, point, px,
+};
 use image::codecs::jpeg::{JpegEncoder, PixelDensity};
 use image::{DynamicImage, ImageFormat, Rgb, RgbImage};
 use saga_app::document::{Document, FileState};
@@ -17,8 +20,8 @@ use saga_app::imageutil::{
     image_dpi, image_size, resize_to_buffer, resize_to_jpeg, resize_to_jpeg_buffer,
 };
 use saga_app::selection::{
-    can_zoom_in, can_zoom_out, drag_region, find_region, minimum_region, order_coordinates,
-    real_to_proportional, scale_to_fit,
+    MAX_SCALE, can_zoom_in, can_zoom_out, drag_region, find_region, minimum_region,
+    order_coordinates, real_to_proportional, scale_to_fit,
 };
 use saga_app::session;
 use saga_app::shell::Workspace;
@@ -241,9 +244,9 @@ fn selection_rules() {
     assert_eq!(find_region(&regions, 25, 25), Some(2));
     assert_eq!(find_region(&regions, 15, 15), Some(1));
     assert_eq!(find_region(&regions[1..], 80, 80), None);
-    // Zoom limits: under 2000 pixels one step larger, over 50.
-    assert!(can_zoom_in((1000, 500), 1.0));
-    assert!(!can_zoom_in((1400, 500), 1.0));
+    // Zoom limits: up to eight screen pixels for one of the image (Saga's, not Gramps' 2000 pixels), and over 50 pixels.
+    assert!(can_zoom_in(7.9));
+    assert!(!can_zoom_in(MAX_SCALE));
     assert!(can_zoom_out((100, 100), 1.0));
     assert!(!can_zoom_out((100, 30), 0.5));
     // A drag: ordered, kept in the image, in percent; too short on screen is no region.
@@ -430,10 +433,54 @@ async fn document_view_and_regions(cx: &mut TestAppContext) {
     view.update(&mut cx, |v, cx| v.zoom_in(cx));
     let zoomed = view.read_with(&cx, |v, _| v.current_scale());
     assert!((zoomed / fit - 1.5).abs() < 1e-9);
+    // Far past 2000 pixels on screen, where Gramps stops, up to eight screen pixels for one of the image.
     view.update(&mut cx, |v, cx| {
+        for _ in 0..12 {
+            v.zoom_in(cx);
+        }
+        assert_eq!(v.current_scale(), MAX_SCALE);
+        assert!(f32::from(v.image_frame().size.width) > 3900.);
         v.zoom_out(cx);
         v.fit(cx);
     });
+    cx.run_until_parked();
+    // ⌘ with the wheel, then a pinch: the point of the picture under the pointer stays there.
+    let pointer = view.read_with(&cx, |v, _| {
+        let frame = v.image_frame();
+        frame.origin + point(frame.size.width * 0.25, frame.size.height * 0.75)
+    });
+    let under = |cx: &VisualTestContext| {
+        view.read_with(cx, |v, _| {
+            let frame = v.image_frame();
+            let at = pointer - frame.origin;
+            (at.x / frame.size.width, at.y / frame.size.height)
+        })
+    };
+    cx.simulate_event(ScrollEvent {
+        position: pointer,
+        delta: ScrollDelta::Pixels(point(px(0.), px(50.))),
+        modifiers: Modifiers {
+            platform: true,
+            ..Modifiers::default()
+        },
+        ..ScrollEvent::default()
+    });
+    let wheeled = view.read_with(&cx, |v, _| v.current_scale());
+    assert!(wheeled > fit * 1.5, "{fit} then {wheeled}");
+    cx.simulate_event(PinchEvent {
+        position: pointer,
+        delta: 0.5,
+        modifiers: Modifiers::default(),
+        phase: TouchPhase::Moved,
+    });
+    let pinched = view.read_with(&cx, |v, _| v.current_scale());
+    assert!((pinched / wheeled - 1.5).abs() < 1e-6);
+    let (x, y) = under(&cx);
+    assert!(
+        (x - 0.25).abs() < 1e-3 && (y - 0.75).abs() < 1e-3,
+        "{x} {y}"
+    );
+    view.update(&mut cx, |v, cx| v.fit(cx));
     assert_eq!(view.read_with(&cx, |v, _| v.scale), None);
 
     // Black and white decodes the picture again.

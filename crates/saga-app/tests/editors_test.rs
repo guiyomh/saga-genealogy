@@ -821,6 +821,10 @@ async fn a_citation_shows_the_images_of_its_record(cx: &mut TestAppContext) {
         let fitted = p.current_scale();
         p.zoom(true, cx);
         assert!(p.current_scale() > fitted);
+        for _ in 0..12 {
+            p.zoom(true, cx);
+        }
+        assert_eq!(p.current_scale(), 8.);
         p.fit(cx);
         assert_eq!(p.current_scale(), fitted);
         p.step(true, cx);

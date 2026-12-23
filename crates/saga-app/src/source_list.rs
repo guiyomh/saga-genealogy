@@ -732,6 +732,11 @@ impl ListModel for SourceList {
         self.tab == HIERARCHY
     }
 
+    /// The hierarchy, the sources and the citations: a repository of the flat list has no citation of its own.
+    fn checkable(&self) -> bool {
+        self.tab != REPOSITORIES
+    }
+
     /// The hierarchy: "+ Citation" in the selected source or in the source of the selected citation (`CitationTreeView.share`), "+ Source" in the selected repository, and "+ Source" and "+ Repository" at hand. The flat lists: their one button.
     fn new_actions(&self, selected: Option<&Row>) -> Vec<NewAction> {
         let action = |label: String, key, parent| NewAction { label, key, parent };

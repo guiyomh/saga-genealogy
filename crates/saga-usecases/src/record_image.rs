@@ -1,6 +1,6 @@
 //! Keeping the image of a citation's record: a Saga addition (`port/plans/record-image.md`, `port/notes.md`, M7).
 //!
-//! [`attach`] keeps an image already fetched (`saga_calc::tool::recordimage`) under the media base path, in a folder named after the archive, as a media object referenced by the citation (`GalleryTab.add_button_clicked` of gramps/gui/editors/displaytabs/gallerytab.py, as the person's gallery does), in one transaction.
+//! [`attach`] and [`keep`] keep an image already fetched, or already on the disk, (`saga_calc::tool::recordimage`) under the media base path, in a folder named after the archive, as a media object referenced by the citation (`GalleryTab.add_button_clicked` of gramps/gui/editors/displaytabs/gallerytab.py, as the person's gallery does), in one transaction.
 
 use std::path::{Path, PathBuf};
 
@@ -52,17 +52,47 @@ pub fn image_path(paths: &MediaPaths, link: &str, file_name: &str) -> PathBuf {
         .join(safe_name(file_name))
 }
 
-/// Keep the image of the citation `citation`'s record: the file (left as it is when one of that name is there), a media object titled after the source and the page, with the citation's date, and a reference from the citation; one transaction, "Add Media Object (title)". Nothing changes when the citation already refers to a media object of that file.
+/// What keeping an image did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Kept {
+    /// A media object was added, by the transaction of this name.
+    Added(String),
+    /// The citation already refers to a media object of that file.
+    Already,
+    /// There is no such citation any more.
+    Gone,
+}
+
+/// Keep the image of the citation `citation`'s record, as [`keep`] does. An image the citation already has is an error to show.
 pub fn attach(db: &mut DbGeneric, citation: &str, link: &str, image: &RecordImage) -> Saved {
+    match keep(db, citation, link, &image.file_name, Some(&image.bytes))? {
+        Kept::Added(message) => Ok(Some(message)),
+        Kept::Already => Err(SaveError::Dialog {
+            title: tr("Image already attached"),
+            text: tr("The citation already has this image."),
+        }),
+        Kept::Gone => Ok(None),
+    }
+}
+
+/// Keep the image of the citation `citation`'s record: the file (left as it is when one of that name is there; `bytes` may be `None` then), a media object titled after the source and the page, with the citation's date, and a reference from the citation; one transaction, "Add Media Object (title)". No media object is added when the citation already refers to one of that file.
+pub fn keep(
+    db: &mut DbGeneric,
+    citation: &str,
+    link: &str,
+    file_name: &str,
+    bytes: Option<&[u8]>,
+) -> Result<Kept, SaveError> {
     let paths = MediaPaths::of(db);
-    let file = image_path(&paths, link, &image.file_name);
+    let file = image_path(&paths, link, file_name);
     if !file.exists() {
         let write = || -> std::io::Result<()> {
+            let bytes = bytes.ok_or(std::io::ErrorKind::NotFound)?;
             if let Some(dir) = file.parent() {
                 std::fs::create_dir_all(dir)?;
             }
             let part = file.with_extension("part");
-            std::fs::write(&part, &image.bytes)?;
+            std::fs::write(&part, bytes)?;
             std::fs::rename(&part, &file)
         };
         write().map_err(|error| SaveError::Dialog {
@@ -71,10 +101,10 @@ pub fn attach(db: &mut DbGeneric, citation: &str, link: &str, image: &RecordImag
         })?;
     }
     let Ok(mut owner) = db.get_citation_from_handle(citation) else {
-        return Ok(None);
+        return Ok(Kept::Gone);
     };
     let Some(mut media) = crate::media::media_for_file(&paths, &file) else {
-        return Ok(None);
+        return Ok(Kept::Gone);
     };
     let already = owner.media_list.iter().any(|r| {
         r.r#ref
@@ -83,10 +113,7 @@ pub fn attach(db: &mut DbGeneric, citation: &str, link: &str, image: &RecordImag
             .is_some_and(|m| m.path == media.path)
     });
     if already {
-        return Err(SaveError::Dialog {
-            title: tr("Image already attached"),
-            text: tr("The citation already has this image."),
-        });
+        return Ok(Kept::Already);
     }
     let source = owner
         .source_handle
@@ -100,7 +127,7 @@ pub fn attach(db: &mut DbGeneric, citation: &str, link: &str, image: &RecordImag
         .collect::<Vec<_>>()
         .join(", ");
     if media.desc.is_empty() {
-        media.desc = image.file_name.clone();
+        media.desc = file_name.to_owned();
     }
     media.set_date_object(owner.get_date_object().clone());
     let msg = tr("Add Media Object (%s)").replace("%s", &media.desc);
@@ -110,6 +137,7 @@ pub fn attach(db: &mut DbGeneric, citation: &str, link: &str, image: &RecordImag
         media_ref.r#ref = media.handle.clone();
         owner.add_media_reference(media_ref);
         db.commit_citation(&mut owner, trans, None);
-        Ok(Some(msg.clone()))
-    })
+        Ok::<(), SaveError>(())
+    })?;
+    Ok(Kept::Added(msg))
 }

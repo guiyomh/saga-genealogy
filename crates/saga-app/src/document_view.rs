@@ -9,8 +9,8 @@ use std::sync::Arc;
 use gpui::{
     AnyElement, Bounds, Context, Entity, EventEmitter, FocusHandle, Focusable, FontWeight,
     ImageSource, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
-    ObjectFit, Pixels, Point, RenderImage, Role, ScrollEvent, SharedString, Size, Window, div, img,
-    point, prelude::*, px, rgb, rgba, size,
+    ObjectFit, PinchEvent, Pixels, Point, RenderImage, Role, ScrollEvent, SharedString, Size,
+    Window, div, img, point, prelude::*, px, rgb, rgba, size,
 };
 use image::{DynamicImage, Frame};
 use saga_model::baseobj::Handle;
@@ -349,22 +349,40 @@ impl DocumentView {
         self.scale.unwrap_or_else(|| self.fit_scale())
     }
 
-    /// `zoom_in` of the selection widget: one step, while the picture stays under `MAX_SIZE`.
+    /// `zoom_in` of the selection widget: one step about the centre, up to `selection::MAX_SCALE`.
     pub fn zoom_in(&mut self, cx: &mut Context<Self>) {
-        let scale = self.current_scale();
-        if selection::can_zoom_in(self.document.size(), scale) {
-            self.scale = Some(scale * RESIZE_RATIO);
-            cx.notify();
-        }
+        self.zoom_about(RESIZE_RATIO, self.area().center(), cx);
     }
 
     /// `zoom_out`.
     pub fn zoom_out(&mut self, cx: &mut Context<Self>) {
-        let scale = self.current_scale();
-        if selection::can_zoom_out(self.document.size(), scale) {
-            self.scale = Some(scale / RESIZE_RATIO);
-            cx.notify();
+        self.zoom_about(1. / RESIZE_RATIO, self.area().center(), cx);
+    }
+
+    /// Multiply the scale by `ratio`, the point of the picture at `anchor` (a window position) staying in its place.
+    pub fn zoom_about(&mut self, ratio: f64, anchor: Point<Pixels>, cx: &mut Context<Self>) {
+        let now = self.current_scale();
+        let allowed = if ratio > 1. {
+            selection::can_zoom_in(now)
+        } else {
+            selection::can_zoom_out(self.document.size(), now)
+        };
+        if !allowed {
+            return;
         }
+        // A tiny picture may be fitted at more than the limit.
+        let scale = (now * ratio).min(selection::MAX_SCALE.max(now));
+        self.pan = if scale <= self.fit_scale() {
+            Point::default()
+        } else {
+            let anchor = anchor - self.area().center();
+            let pan = |pan: Pixels, anchor: Pixels| {
+                px(selection::pan_about(pan.into(), anchor.into(), scale / now))
+            };
+            point(pan(self.pan.x, anchor.x), pan(self.pan.y, anchor.y))
+        };
+        self.scale = Some(scale);
+        cx.notify();
     }
 
     /// Fit the picture to the window again.
@@ -890,14 +908,19 @@ impl DocumentView {
             .on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| {
                 let delta = event.delta.pixel_delta(px(20.));
                 if event.modifiers.platform || event.modifiers.control {
-                    if delta.y > px(0.) {
-                        this.zoom_in(cx);
-                    } else if delta.y < px(0.) {
-                        this.zoom_out(cx);
+                    if delta.y != px(0.) {
+                        let ratio = selection::wheel_ratio(delta.y.into());
+                        this.zoom_about(ratio, event.position, cx);
                     }
                 } else {
                     this.pan += delta;
                     cx.notify();
+                }
+            }))
+            .on_pinch(cx.listener(|this, event: &PinchEvent, _, cx| {
+                if event.delta != 0. {
+                    let ratio = selection::pinch_ratio(event.delta);
+                    this.zoom_about(ratio, event.position, cx);
                 }
             }))
             .into_any_element()

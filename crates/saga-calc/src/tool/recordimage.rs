@@ -59,6 +59,10 @@ pub enum ImageError {
     NotIiif,
     /// The manifest has no image for the record.
     NoImage,
+    /// The site refuses the request, with this HTTP status.
+    Refused(u16),
+    /// The site asks to slow down, or is unavailable for a moment; for this many seconds, if it says so.
+    SlowDown(Option<u64>),
     /// The request failed.
     Network(String),
 }
