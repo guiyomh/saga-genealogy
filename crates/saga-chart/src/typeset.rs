@@ -343,16 +343,20 @@ struct Filling {
 }
 
 /// The lines of a paragraph's runs in `width`, the first line `first` narrower (or wider).
-fn break_lines(p: &Paragraph, width: f32, first: f32) -> Vec<Filling> {
+/// The lines of a paragraph in `width`, the first one indented by `first`, and the first `beside.0` narrower by `beside.1`.
+fn break_lines(p: &Paragraph, width: f32, first: f32, beside: (usize, f32)) -> Vec<Filling> {
     let mut lines: Vec<Filling> = Vec::new();
     let mut line = Filling::default();
     let mut space = 0.0;
     let avail = |lines: &Vec<Filling>| {
+        let mut avail = width;
         if lines.is_empty() {
-            (width - first).max(1.0)
-        } else {
-            width.max(1.0)
+            avail -= first;
         }
+        if lines.len() < beside.0 {
+            avail -= beside.1;
+        }
+        avail.max(1.0)
     };
     for (offset, atom) in atoms(&p.runs) {
         match atom {
@@ -458,15 +462,34 @@ fn draw_part(items: &mut Vec<Item>, shaped: &ShapedText, style: &RunStyle, x: f3
 
 /// A paragraph's lines in `width` (its margins inside it), each with its items placed from the paragraph's left edge.
 fn lay_paragraph(p: &Paragraph, width: f32) -> Vec<Line> {
+    lay_narrowed(p, width, (0, 0.0))
+}
+
+/// A paragraph whose text runs on the left of something `reserve` wide that goes on for `height` more, then takes the whole width.
+fn lay_beside(p: &Paragraph, width: f32, reserve: f32, height: f32) -> Vec<Line> {
+    let mut narrow = 0;
+    loop {
+        let lines = lay_narrowed(p, width, (narrow, reserve));
+        let covered: f32 = lines.iter().take(narrow).map(|l| l.height).sum();
+        if covered >= height || narrow >= lines.len() {
+            return lines;
+        }
+        narrow += 1;
+    }
+}
+
+/// [`lay_paragraph`], with the first `beside.0` lines narrower by `beside.1`.
+fn lay_narrowed(p: &Paragraph, width: f32, beside: (usize, f32)) -> Vec<Line> {
     let inner = (width - p.left - p.right - 2.0 * p.padding).max(1.0);
     let first = if p.leader.is_some() { 0.0 } else { p.first };
-    let fillings = break_lines(p, inner, first);
+    let fillings = break_lines(p, inner, first, beside);
     let count = fillings.len();
     let mut lines = Vec::with_capacity(count);
     for (k, line) in fillings.iter().enumerate() {
         let (height, ascent) = line_metrics(line, &p.base);
         let indent = if k == 0 { first } else { 0.0 };
-        let avail = inner - indent;
+        let taken = if k < beside.0 { beside.1 } else { 0.0 };
+        let avail = inner - indent - taken;
         let spaces: f32 = line.words.iter().skip(1).map(|(s, _)| *s).sum();
         let slack = (avail - line.width).max(0.0);
         let gaps = line.words.len().saturating_sub(1);
@@ -829,7 +852,26 @@ struct Pager<'a> {
     /// The running header of the page being filled, and of the ones after it.
     header: Option<Running>,
     next_header: Option<Running>,
+    /// The picture on the right of the page being filled, beside which the text runs.
+    float: Option<Float>,
 }
+
+/// A picture on the right, with text on its left.
+#[derive(Debug, Clone, Copy)]
+struct Float {
+    /// Where the text may take the whole width again.
+    bottom: f32,
+    /// The width the text leaves it, their gap included.
+    reserve: f32,
+    /// Whether no paragraph is beside it yet.
+    fresh: bool,
+}
+
+/// Between a picture and the text on its left, and under the picture.
+const FLOAT_GAP: f32 = 5.0;
+const FLOAT_BELOW: f32 = 1.5;
+/// The least width of text beside a picture.
+const FLOAT_TEXT: f32 = 45.0;
 
 impl Pager<'_> {
     fn top(&self) -> f32 {
@@ -853,6 +895,13 @@ impl Pager<'_> {
         self.pages.push(items);
         self.y = self.top();
         self.anchored = false;
+        self.float = None;
+    }
+    /// Go under the picture on the right, if there is one.
+    fn clear(&mut self) {
+        if let Some(float) = self.float.take() {
+            self.y = self.y.max(float.bottom);
+        }
     }
     /// The index of the page being filled.
     fn page(&self) -> usize {
@@ -908,6 +957,7 @@ pub fn paginate(blocks: &[Block], setup: &PageSetup) -> Pagination {
         anchors: Vec::new(),
         header: None,
         next_header: None,
+        float: None,
     };
     flow(&mut pager, blocks, width);
     if !pager.items.is_empty() || pager.anchored || pager.pages.is_empty() {
@@ -933,6 +983,7 @@ fn flow(pager: &mut Pager, blocks: &[Block], width: f32) {
                 pager.next_header = Some(running.clone());
             }
             Block::Bar(bar) => {
+                pager.clear();
                 pager.need(bar_height(bar));
                 pager.place(vec![bar_item(bar)], bar_height(bar));
             }
@@ -941,7 +992,12 @@ fn flow(pager: &mut Pager, blocks: &[Block], width: f32) {
                 pager.anchor(*a, page);
             }
             Block::Paragraph(p) => {
-                let lines = lay_paragraph(p, width);
+                // A box, and an entry with its number that the picture does not start, are not beside it.
+                let boxed = p.borders.any() || p.background.is_some();
+                if boxed || (p.leader.is_some() && pager.float.is_some_and(|f| !f.fresh)) {
+                    pager.clear();
+                }
+                let mut lines = lay_paragraph(p, width);
                 let first = lines.first().map_or(0.0, |l| l.height);
                 let mut keep = p.space_before + p.padding + first;
                 if p.keep_with_next {
@@ -957,6 +1013,15 @@ fn flow(pager: &mut Pager, blocks: &[Block], width: f32) {
                 pager.need(keep);
                 if !pager.at_top() {
                     pager.y += p.space_before;
+                }
+                if let Some(float) = &mut pager.float {
+                    float.fresh = false;
+                    let height = float.bottom - pager.y - p.padding;
+                    if height > 0.0 {
+                        lines = lay_beside(p, width, float.reserve, height);
+                    } else {
+                        pager.float = None;
+                    }
                 }
                 // The paragraph's box on each page it runs over: its background and borders around its lines there.
                 let mut part_top = pager.y;
@@ -993,6 +1058,7 @@ fn flow(pager: &mut Pager, blocks: &[Block], width: f32) {
                 pager.y = part_top + ly + p.padding + p.space_after;
             }
             Block::Table(t) => {
+                pager.clear();
                 for (row, cells) in lay_rows(t, width, setup.rule).into_iter().zip(&t.rows) {
                     if row.height > pager.bottom() - pager.top() {
                         // No page holds the row: what its cells hold follows, one cell under the other, rather than run out of the page.
@@ -1014,9 +1080,26 @@ fn flow(pager: &mut Pager, blocks: &[Block], width: f32) {
                 }
             }
             Block::Picture(pic) => {
+                pager.clear();
                 let (items, h) = lay_picture(pic, width);
                 pager.need(h);
-                pager.place(items, h);
+                let reserve = pic.width + FLOAT_GAP;
+                if pic.align == TextAlign::Right && width - reserve >= FLOAT_TEXT {
+                    // Level with the text that comes beside it.
+                    let before = match blocks.get(i + 1) {
+                        Some(Block::Paragraph(p)) if !pager.at_top() => p.space_before,
+                        _ => 0.0,
+                    };
+                    let before = before.min(pager.room() - h).max(0.0);
+                    pager.place(moved(items, 0.0, before), 0.0);
+                    pager.float = Some(Float {
+                        bottom: pager.y + before + h + FLOAT_BELOW,
+                        reserve,
+                        fresh: true,
+                    });
+                } else {
+                    pager.place(items, h);
+                }
             }
         }
     }
@@ -1366,6 +1449,79 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// A picture of 40 by 40 mm.
+    fn photo(align: TextAlign) -> Block {
+        Block::Picture(Picture {
+            image: Image::new(b"\x89PNG not really".to_vec()).unwrap(),
+            width: 40.0,
+            height: 40.0,
+            align,
+        })
+    }
+
+    /// The text starts level with a picture on the right, on its left, and takes the whole width again under it.
+    #[test]
+    fn text_runs_beside_a_picture_on_the_right() {
+        let text = || Block::Paragraph(para(&"genealogy ".repeat(200)));
+        let pages = typeset(&[photo(TextAlign::Right), text()], &setup());
+        let words = texts(&pages[0]);
+        assert_eq!(words.len(), 200);
+        assert!((words[0].1.y - 20.0).abs() < 2.0, "{:?}", words[0]);
+        // The picture is from 150 to 190 mm across, and from 20 to 60 mm down.
+        let right = |under: bool| {
+            let lines = words.iter().filter(|(_, r)| (r.y > 60.0) == under);
+            lines.map(|(_, r)| r.right()).fold(0.0, f32::max)
+        };
+        assert!(right(false) <= 146.0, "{}", right(false));
+        assert!(right(true) > 160.0, "{}", right(true));
+        // A centred picture stays alone.
+        let pages = typeset(&[photo(TextAlign::Center), text()], &setup());
+        assert!(texts(&pages[0])[0].1.y >= 59.0);
+    }
+
+    /// The next entry of a list, a box or a table is not taken for the text of the picture.
+    #[test]
+    fn what_follows_the_text_of_a_picture_starts_under_it() {
+        let entry = |text: &str| {
+            let mut p = para(text);
+            p.leader = Some(Run {
+                text: "1.".to_owned(),
+                style: style(),
+            });
+            p.left = 10.0;
+            p.first = -10.0;
+            p
+        };
+        let mut boxed = para("next");
+        boxed.borders.bottom = true;
+        for next in [entry("next"), boxed] {
+            let blocks = [
+                photo(TextAlign::Right),
+                Block::Paragraph(entry("short")),
+                Block::Paragraph(next),
+            ];
+            let pages = typeset(&blocks, &setup());
+            let y = |word: &str| {
+                let words = texts(&pages[0]);
+                words.iter().find(|(t, _)| t == word).unwrap().1.y
+            };
+            assert!(y("short") < 25.0, "{}", y("short"));
+            assert!(y("next") >= 59.0, "{}", y("next"));
+        }
+    }
+
+    #[test]
+    fn a_picture_leaves_no_room_taken_on_the_next_page() {
+        let text = Block::Paragraph(para(&"genealogy ".repeat(60)));
+        let blocks = [photo(TextAlign::Right), Block::PageBreak, text];
+        let pages = typeset(&blocks, &setup());
+        let widest = texts(&pages[1])
+            .iter()
+            .map(|(_, r)| r.right())
+            .fold(0.0, f32::max);
+        assert!(widest > 160.0, "{widest}");
     }
 
     /// A frame is a row: it is not cut, unless no page holds it.
