@@ -279,7 +279,9 @@ impl CommandLineReport {
     /// `init_standard_options`.
     fn init_standard_options(&mut self) {
         let handler = self.handler().clone();
-        let margin = |i: usize| PyValue::Float(handler.margins.get(i).copied().unwrap_or(0.0));
+        let margins =
+            saga_reports::drawreport::output::report_margins(self.category, &handler.margins);
+        let margin = |i: usize| PyValue::Float(margins.get(i).copied().unwrap_or(0.0));
         self.options_dict = IndexMap::from([
             ("of".to_owned(), PyValue::Str(handler.module_name.clone())),
             ("off".to_owned(), PyValue::Str(handler.format_name.clone())),

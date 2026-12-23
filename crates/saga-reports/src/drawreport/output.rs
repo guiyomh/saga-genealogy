@@ -12,6 +12,7 @@ use saga_chart::tile::{self, TileSettings};
 
 use crate::docgen::{PAPER_LANDSCAPE, PaperSize};
 use crate::menu::Menu;
+use crate::report::constants::{CATEGORY_DRAW, CATEGORY_GRAPHVIZ};
 
 /// The file formats of the drawn reports, as gramps/plugins/docgen/docgen.gpr.py registers them: `(extension, description)`, untranslated; the first is the default.
 pub const DRAW_FORMATS: [(&str, &str); 2] = [
@@ -71,6 +72,18 @@ impl PaperChoice {
             bottom,
         }
     }
+}
+
+/// The margins of a drawn report or a graph, in centimetres, in place of Gramps' 2.54, so that the chart fills its sheet; printers print up to there.
+pub const CHART_MARGIN: f64 = 1.0;
+
+/// The margins of a report of `category` whose options hold `margins` (left, right, top, bottom): a chart with Gramps' default ones, which `report_options.xml` holds for every report saved, gets [`CHART_MARGIN`]; margins set otherwise, and a text report's, are kept.
+pub fn report_margins(category: i64, margins: &[f64]) -> Vec<f64> {
+    let chart = matches!(category, CATEGORY_DRAW | CATEGORY_GRAPHVIZ);
+    if chart && margins.len() == 4 && margins.iter().all(|m| *m == 2.54) {
+        return vec![CHART_MARGIN; 4];
+    }
+    margins.to_vec()
 }
 
 fn int(menu: &Menu, name: &str) -> i64 {
@@ -353,6 +366,45 @@ pub fn mosaic_settings(paper: &PaperChoice, mosaic: &MosaicChoice) -> TileSettin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn charts_have_thin_margins_unless_set() {
+        use crate::report::constants::CATEGORY_TEXT;
+        for chart in [CATEGORY_DRAW, CATEGORY_GRAPHVIZ] {
+            assert_eq!(report_margins(chart, &[2.54; 4]), [1.0; 4]);
+            assert_eq!(
+                report_margins(chart, &[2.54, 2.54, 2.0, 2.54]),
+                [2.54, 2.54, 2.0, 2.54]
+            );
+        }
+        assert_eq!(report_margins(CATEGORY_TEXT, &[2.54; 4]), [2.54; 4]);
+    }
+
+    /// A chart as wide as the sheet's usable area reaches both margins: no band is kept for marks a single sheet does not have.
+    #[test]
+    fn a_single_sheet_is_filled_up_to_its_margins() {
+        let paper = PaperChoice {
+            size: crate::report::paper::paper_sizes()
+                .iter()
+                .find(|p| p.get_name() == "A4")
+                .unwrap()
+                .clone(),
+            orientation: PAPER_LANDSCAPE,
+            margins: [1.0; 4],
+        };
+        let mosaic = |columns| MosaicChoice {
+            columns,
+            rows: 1,
+            orientation: Orientation::Landscape,
+            texts: Default::default(),
+        };
+        let scene = Scene::new(277.0, 100.0);
+        let one = tile::grid(&scene, &mosaic_settings(&paper, &mosaic(1)));
+        assert!((one.scale - 1.0).abs() < 1e-3, "{}", one.scale);
+        // Two sheets keep the band of their marks: each shows 265 mm, 15 of them twice.
+        let two = tile::grid(&scene, &mosaic_settings(&paper, &mosaic(2)));
+        assert!((two.content.width - 265.0).abs() < 0.1);
+    }
 
     #[test]
     fn file_names_follow_gramps() {

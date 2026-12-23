@@ -132,12 +132,26 @@ pub fn row_label(row: usize) -> String {
     String::from_utf8(s).expect("ASCII")
 }
 
-fn content_rect(paper: Paper, margins: Margins) -> Rect {
+/// The content area of a sheet: the paper less the margins, and less the band of the marks, except on a single sheet without marks.
+fn content_rect(paper: Paper, settings: &TileSettings) -> Rect {
+    let margins = settings.margins;
+    let single = matches!(
+        settings.scale,
+        TileScale::Grid {
+            columns: 0..=1,
+            rows: 0..=1
+        }
+    );
+    let band = if single && !settings.marks {
+        0.0
+    } else {
+        MARK_BAND
+    };
     Rect::new(
-        margins.left + MARK_BAND,
-        margins.top + MARK_BAND,
-        (paper.width - margins.left - margins.right - 2.0 * MARK_BAND).max(1.0),
-        (paper.height - margins.top - margins.bottom - 2.0 * MARK_BAND).max(1.0),
+        margins.left + band,
+        margins.top + band,
+        (paper.width - margins.left - margins.right - 2.0 * band).max(1.0),
+        (paper.height - margins.top - margins.bottom - 2.0 * band).max(1.0),
     )
 }
 
@@ -154,7 +168,7 @@ fn count(length: f32, size: f32, overlap: f32) -> usize {
 /// The grid for one orientation.
 fn grid_for(scene: &Scene, settings: &TileSettings, orientation: Orientation) -> Grid {
     let paper = settings.paper.oriented(orientation);
-    let content = content_rect(paper, settings.margins);
+    let content = content_rect(paper, settings);
     let overlap = settings
         .overlap
         .min(content.width.min(content.height) / 2.0);
@@ -528,7 +542,7 @@ fn plan_page(
     items: &Arc<Vec<Item>>,
 ) -> Page {
     let paper = grid.paper;
-    let c = content_rect(paper, settings.margins);
+    let c = content_rect(paper, settings);
     let title_h = 12.0;
     let area = Rect::new(c.x, c.y + title_h, c.width, c.height - title_h - 8.0);
     // The grid in chart units.

@@ -172,10 +172,10 @@ fn report_in(report_name: &str, off: &str, files: &[String]) {
     );
 }
 
-/// Gramps prints this tree over 6 pages; Saga tiles it over sheets with an assembly plan first, 4 files (`port/notes.md`, M8, "Batch 4: tiling").
+/// Gramps prints this tree over 6 pages; Saga tiles it over sheets with an assembly plan first, 3 files (`port/notes.md`, M8, "Batch 4: tiling" and "Thin margins for the charts").
 #[test]
 fn test_ancestor_chart() {
-    report_in("ancestor_chart", "svg", &numbered("ancestor_chart", 4));
+    report_in("ancestor_chart", "svg", &numbered("ancestor_chart", 3));
 }
 
 #[test]
