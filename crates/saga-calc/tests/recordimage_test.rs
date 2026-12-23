@@ -1,7 +1,7 @@
 //! The image of a record (`saga_calc::tool::recordimage`, a Saga addition): the manifest and canvas of a link, and the image of a canvas in synthetic IIIF manifests of versions 2 and 3. No request is made.
 
 use saga_calc::tool::recordimage::{
-    CanvasImage, ImageRequest, canvas_image, image_request, is_image,
+    ImageAddress, ImageRequest, ManifestRequest, canvas_image, image_request, is_image,
 };
 use serde_json::json;
 
@@ -11,15 +11,87 @@ fn image_request_of_an_ark_link() {
     let url = "https://archives.aisne.fr/ark:/63271/vtsynthetic01/daogrp/0/12?id=https%3A%2F%2Farchives.aisne.fr%2Fark%3A%2F63271%2Fvtsynthetic01%2Fcanvas%2F0%2F12";
     assert_eq!(
         image_request(url),
-        Some(ImageRequest {
+        Some(ImageRequest::Manifest(ManifestRequest {
             manifest: "https://archives.aisne.fr/ark:/63271/vtsynthetic01/manifest".into(),
             canvas: Some("https://archives.aisne.fr/ark:/63271/vtsynthetic01/canvas/0/12".into()),
             view: Some(12),
-        })
+        }))
     );
     let bare = "https://archives.aisne.fr/ark:/63271/vtsynthetic01/daogrp/0/7";
-    let request = image_request(bare).unwrap();
+    let Some(ImageRequest::Manifest(request)) = image_request(bare) else {
+        panic!("a manifest");
+    };
     assert_eq!((request.canvas, request.view), (None, Some(7)));
+}
+
+/// The Nord publishes no manifest: its permalinks name the image, whose address they give, whatever follows the identifier. A permalink of the register alone, or whose last part is not an image's identifier, has no image to fetch.
+#[test]
+fn image_request_of_a_link_that_names_its_image() {
+    let ark = "https://archivesdepartementales.lenord.fr/ark:/33518/zsynthetic01";
+    let uuid = "01234567-89ab-4cde-8f01-23456789abcd";
+    let direct = Some(ImageRequest::Direct(ImageAddress {
+        url: format!("https://archivesdepartementales.lenord.fr/images/{uuid}.jpg"),
+        file_name: format!("{uuid}.jpg"),
+    }));
+    for end in ["", "/", "?x=1", "#zoom"] {
+        assert_eq!(image_request(&format!("{ark}/{uuid}{end}")), direct);
+    }
+    for link in [
+        ark.to_owned(),
+        format!("{ark}/"),
+        format!("{ark}/12"),
+        format!("{ark}/{uuid}0"),
+        format!("{ark}/0123456789ab-4cde-8f01-23456789abcd-"),
+        format!("{ark}/..%2F4567-89ab-4cde-8f01-23456789abcd"),
+    ] {
+        assert_eq!(image_request(&link), None, "{link}");
+    }
+}
+
+/// Loire-Atlantique's viewer (Arkothèque) writes the view it shows at the end of the link, counted from 0; the view it was opened at, in the path, may be another.
+#[test]
+fn image_request_of_an_arkotheque_viewer_link() {
+    let page = "https://archives-numerisees.loire-atlantique.fr/chercher/etat-civil";
+    let path =
+        "/_recherche-api/visionneuse-infos/arko_default_1/arko_fiche_2/arko_default_3/image/456";
+    let direct = |n: u32, name: &str| {
+        Some(ImageRequest::Direct(ImageAddress {
+            url: format!(
+                "https://archives-numerisees.loire-atlantique.fr/_recherche-images/download/123/image/456/{n}"
+            ),
+            file_name: name.into(),
+        }))
+    };
+    let link = |fragment: &str| image_request(&format!("{page}?detail=123&x--y=z#{fragment}"));
+    assert_eq!(
+        link(&format!("visionneuse-manual|{path}/1|0|1")),
+        direct(1, "456_0002.jpg")
+    );
+    assert_eq!(
+        link(&format!("visionneuse-manual|{path}/1|0|11")),
+        direct(11, "456_0012.jpg")
+    );
+    assert_eq!(
+        link(&format!("visionneuse-manual%7C{path}%7C0%7C0")),
+        direct(0, "456_0001.jpg")
+    );
+    for fragment in [
+        "",
+        "visionneuse-manual",
+        &format!("visionneuse-manual|{path}/1"),
+        &format!("visionneuse-manual|{path}/1|1|0"),
+        &format!("visionneuse-manual|{path}/1|0|x"),
+        &format!("visionneuse-manual|{path}x|0|1"),
+        "visionneuse-manual|/elsewhere/image/456|0|1",
+    ] {
+        assert_eq!(link(fragment), None, "{fragment}");
+    }
+    let fragment = format!("visionneuse-manual|{path}/1|0|1");
+    assert_eq!(image_request(&format!("{page}?x=1#{fragment}")), None);
+    assert_eq!(
+        image_request(&format!("https://example.org/a?detail=123#{fragment}")),
+        None
+    );
 }
 
 /// A link that is not an ARK permalink of a known archive has no manifest.
@@ -62,7 +134,7 @@ fn manifest_v2() -> serde_json::Value {
 #[test]
 fn canvas_image_of_a_v2_manifest() {
     let manifest = manifest_v2();
-    let second = CanvasImage {
+    let second = ImageAddress {
         url: "https://archives.example/iiif/R/R_0002.jpg/full/full/0/default.jpg".into(),
         file_name: "R_0002.jpg".into(),
     };
@@ -98,14 +170,14 @@ fn canvas_image_of_a_v3_manifest() {
     });
     assert_eq!(
         canvas_image(&manifest, None, Some(1)),
-        Some(CanvasImage {
+        Some(ImageAddress {
             url: "https://museum.example/iiif/a/full/max/0/default.jpg".into(),
             file_name: "a.jpg".into(),
         })
     );
     assert_eq!(
         canvas_image(&manifest, Some("https://museum.example/c/b"), None),
-        Some(CanvasImage {
+        Some(ImageAddress {
             url: "https://museum.example/img/b.png?size=full".into(),
             file_name: "b.png".into(),
         })

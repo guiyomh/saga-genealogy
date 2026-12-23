@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use saga_db::file::{FileEnv, expand_media_path, isabs, join};
+use saga_db::file::{FileEnv, expand_media_path_full};
 use saga_db::generic::DbGeneric;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
@@ -38,15 +38,12 @@ impl MediaPaths {
 
     /// `media_path_full`: a URL or an absolute path as it is, else the path under the expanded media base path; `Err` with the variable when the base path names one that is not set.
     pub fn full_path(&self, filename: &str) -> Result<String, String> {
-        if filename.starts_with("http://") || filename.starts_with("https://") || isabs(filename) {
-            return Ok(filename.to_owned());
-        }
-        let base = expand_media_path(
+        expand_media_path_full(
             self.mediapath.as_deref(),
+            filename,
             self.save_path.as_deref(),
             &self.env,
-        )?;
-        Ok(join(&[&base, filename]))
+        )
     }
 }
 

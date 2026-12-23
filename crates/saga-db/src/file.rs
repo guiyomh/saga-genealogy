@@ -26,12 +26,24 @@ pub struct FileEnv {
 }
 
 impl FileEnv {
-    /// The environment of this process, as gramps/gen/const.py reads it on Linux and macOS: `USER_HOME` from `GRAMPSHOME`, else `HOME` with the XDG directories GLib gives (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` or their defaults); `USER_PICTURES` is `USER_DATA`, Saga having no desktop pictures directory. `vars` holds the variables of `os.environ` and the directories of `const.ENV` that do not depend on the installation (`ROOT_DIR`, `GLADE_DIR`, `PLUGINS_DIR`, `DATA_DIR` and `IMAGE_DIR` are left out).
+    /// The environment of this process, as gramps/gen/const.py reads it on Linux and macOS: `USER_HOME` from `GRAMPSHOME`, else `HOME` with the XDG directories GLib gives (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` or their defaults); `USER_PICTURES` is the user's pictures directory, as GLib gives it: `XDG_PICTURES_DIR` of `user-dirs.dirs` in the configuration directory, else `Pictures` in `HOME`. `vars` holds the variables of `os.environ` and the directories of `const.ENV` that do not depend on the installation (`ROOT_DIR`, `GLADE_DIR`, `PLUGINS_DIR`, `DATA_DIR` and `IMAGE_DIR` are left out).
     pub fn from_process() -> Self {
-        Self::from_vars(std::env::vars().collect())
+        let vars: BTreeMap<String, String> = std::env::vars().collect();
+        let home = vars.get("HOME").cloned().unwrap_or_default();
+        let config = match vars.get("XDG_CONFIG_HOME") {
+            Some(dir) if !dir.is_empty() => dir.clone(),
+            _ => join(&[&home, ".config"]),
+        };
+        let mut env = Self::from_vars(vars);
+        if let Ok(dirs) = std::fs::read_to_string(join(&[&config, "user-dirs.dirs"]))
+            && let Some(pictures) = xdg_pictures(&dirs, &home)
+        {
+            env.user_pictures = pictures;
+        }
+        env
     }
 
-    /// [`FileEnv::from_process`] on the given environment variables.
+    /// [`FileEnv::from_process`] on the given environment variables, without reading `user-dirs.dirs`.
     pub fn from_vars(vars: BTreeMap<String, String>) -> Self {
         let home = vars.get("HOME").cloned().unwrap_or_default();
         let xdg = |name: &str, default: &str| match vars.get(name) {
@@ -76,7 +88,7 @@ impl FileEnv {
         }
         Self {
             user_home,
-            user_pictures: user_data,
+            user_pictures: join(&[&home, "Pictures"]),
             vars,
         }
     }
@@ -88,6 +100,19 @@ pub fn home_var(vars: &BTreeMap<String, String>) -> Option<String> {
         .into_iter()
         .find_map(|name| vars.get(name).filter(|dir| !dir.is_empty()))
         .cloned()
+}
+
+/// `XDG_PICTURES_DIR` of a `user-dirs.dirs` file: an absolute path, or one under `$HOME`.
+fn xdg_pictures(dirs: &str, home: &str) -> Option<String> {
+    let value = dirs
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("XDG_PICTURES_DIR="))?
+        .trim()
+        .trim_matches('"');
+    match value.strip_prefix("$HOME/") {
+        Some(rest) => Some(join(&[home, rest])),
+        None => isabs(value).then(|| value.to_owned()),
+    }
 }
 
 /// `os.path.isabs` (POSIX).
@@ -317,6 +342,8 @@ pub fn media_path_full(
 }
 
 /// [`media_path_full`] for a database that is not a `DbGeneric`, with its `get_mediapath`.
+///
+/// A deviation: Saga first kept the files of a tree without a media path in `USER_DATA`. A file missing where Gramps looks, but there, is read there, whatever the tree's media path is now.
 pub fn expand_media_path_full(
     mpath: Option<&str>,
     filename: &str,
@@ -326,10 +353,16 @@ pub fn expand_media_path_full(
     if filename.starts_with("http://") || filename.starts_with("https://") || isabs(filename) {
         return Ok(filename.to_owned());
     }
-    Ok(join(&[
-        &expand_media_path(mpath, save_path, env)?,
-        filename,
-    ]))
+    let full = join(&[&expand_media_path(mpath, save_path, env)?, filename]);
+    if !Path::new(&full).exists()
+        && let Some(user_data) = env.vars.get("USER_DATA")
+    {
+        let former = join(&[user_data, filename]);
+        if Path::new(&former).is_file() {
+            return Ok(former);
+        }
+    }
+    Ok(full)
 }
 
 fn is_executable(path: &str) -> bool {
@@ -540,6 +573,66 @@ mod tests {
             home(&[("SAGAHOME", "/s"), ("GRAMPSHOME", "/g")]).as_deref(),
             Some("/s")
         );
+    }
+
+    #[test]
+    fn the_pictures_directory_is_the_users() {
+        let vars = |pairs: &[(&str, &str)]| -> BTreeMap<String, String> {
+            pairs
+                .iter()
+                .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+                .collect()
+        };
+        let env = FileEnv::from_vars(vars(&[("HOME", "/home/u")]));
+        assert_eq!(
+            expand_media_path(None, Some("/db/tree"), &env),
+            Ok("/home/u/Pictures".to_owned())
+        );
+        // `GRAMPSHOME` moves Gramps' own directories, not the user's pictures.
+        let env = FileEnv::from_vars(vars(&[("HOME", "/home/u"), ("GRAMPSHOME", "/g")]));
+        assert_eq!(env.user_pictures, "/home/u/Pictures");
+        for (dirs, expected) in [
+            (
+                "# comment\nXDG_MUSIC_DIR=\"$HOME/M\"\nXDG_PICTURES_DIR=\"$HOME/Images\"\n",
+                Some("/home/u/Images"),
+            ),
+            ("XDG_PICTURES_DIR=\"/data/photos\"", Some("/data/photos")),
+            ("XDG_PICTURES_DIR=\"photos\"", None),
+            ("XDG_MUSIC_DIR=\"$HOME/M\"", None),
+        ] {
+            assert_eq!(xdg_pictures(dirs, "/home/u").as_deref(), expected);
+        }
+    }
+
+    /// The files kept in `USER_DATA` before the pictures directory was read are still found there, with or without a media path; a file at its place comes first, and one that is nowhere is expected at its place.
+    #[test]
+    fn media_of_the_former_default_directory_are_found() {
+        let dir = std::env::temp_dir().join(format!("saga-former-media-{}", std::process::id()));
+        let at = |rest: &str| dir.join(rest).to_string_lossy().into_owned();
+        let write = |rest: &str| {
+            let file = dir.join(rest);
+            std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+            std::fs::write(file, b"x").unwrap();
+        };
+        write(".local/share/gramps/Archives/old.jpg");
+        let env = FileEnv::from_vars([("HOME".to_owned(), at(""))].into());
+        let full = |mpath: Option<&str>, name: &str| {
+            expand_media_path_full(mpath, name, None, &env).unwrap()
+        };
+        let media = at("media");
+        let former = at(".local/share/gramps/Archives/old.jpg");
+        assert_eq!(full(None, "Archives/old.jpg"), former);
+        assert_eq!(full(Some(&media), "Archives/old.jpg"), former);
+        assert_eq!(
+            full(None, "Archives/new.jpg"),
+            at("Pictures/Archives/new.jpg")
+        );
+        write("media/Archives/old.jpg");
+        assert_eq!(
+            full(Some(&media), "Archives/old.jpg"),
+            at("media/Archives/old.jpg")
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// Port of gramps/gen/utils/test/file_test.py, `FileTest.test_mediapath`; the database directory is a fixed path (`save_path`), not a temporary one.

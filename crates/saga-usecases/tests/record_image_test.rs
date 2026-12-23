@@ -5,6 +5,7 @@ mod common;
 use common::{TempDir, example_db};
 use saga_calc::tool::recordimage::RecordImage;
 use saga_db::dbconst::ObjKey;
+use saga_usecases::media::MediaPaths;
 use saga_usecases::record_image;
 
 const LINK: &str = "https://archives.aisne.fr/ark:/63271/vtsynthetic01/daogrp/0/12";
@@ -52,5 +53,19 @@ fn attach_a_record_image() {
             .media_list
             .iter()
             .all(|r| r.r#ref.as_deref() != Some(media_handle.as_str()))
+    );
+}
+
+/// The image goes to its archive's folder, also when only the host of the link names the archive.
+#[test]
+fn the_folder_of_a_viewer_link_is_its_archives() {
+    let db = example_db();
+    let paths = MediaPaths::of(&db);
+    let link = "https://archives-numerisees.loire-atlantique.fr/chercher/etat-civil?detail=1";
+    let file = record_image::image_path(&paths, link, "456_0002.jpg");
+    assert!(
+        file.ends_with("Archives départementales de Loire-Atlantique/456_0002.jpg"),
+        "{}",
+        file.display()
     );
 }
