@@ -2,18 +2,11 @@
 //!
 //! A citation whose link is an ARK permalink of an archive that publishes its registers as IIIF manifests (the IIIF Presentation API, versions 2 and 3) can fetch the image of its record: the manifest of the register is `<permalink up to ark:/NAAN/id>/manifest`; its canvas is the one the link names (the `id` parameter of the Ligeo viewers' links), else the canvas of the link's view; its image is the full image of the canvas' IIIF Image API service (`full/full/0/default.jpg`, `full/max/0/default.jpg` in version 3), else the canvas' image itself. One record per request: no register is ever fetched whole.
 //!
-//! [`image_request`] reads a link without the network; [`canvas_image`] reads a manifest; [`fetch`] does both requests.
-
-use std::time::Duration;
+//! [`image_request`] reads a link without the network; [`read_manifest`] and [`canvas_image`] read a manifest; `saga_net::recordimage::fetch` makes both requests.
 
 use serde_json::Value;
 
 use super::normalizesources::{RegisterKind, parse_link};
-
-/// The largest manifest read, in bytes.
-pub const MAX_MANIFEST: u64 = 20_000_000;
-/// The largest image read, in bytes.
-pub const MAX_IMAGE: u64 = 60_000_000;
 
 /// What fetching a record's image asks: the register's manifest, and which canvas.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -211,55 +204,11 @@ pub fn is_image(bytes: &[u8]) -> bool {
         || bytes.starts_with(&[0, 0, 0, 0x0C, b'j', b'P'])
 }
 
-fn agent() -> ureq::Agent {
-    use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
-    ureq::Agent::config_builder()
-        .tls_config(
-            TlsConfig::builder()
-                .provider(TlsProvider::NativeTls)
-                .root_certs(RootCerts::PlatformVerifier)
-                .build(),
-        )
-        .timeout_connect(Some(Duration::from_secs(15)))
-        .timeout_global(Some(Duration::from_secs(120)))
-        .user_agent(concat!(
-            "Saga/",
-            env!("CARGO_PKG_VERSION"),
-            " (genealogy software)"
-        ))
-        .build()
-        .new_agent()
-}
-
-fn get(agent: &ureq::Agent, url: &str, limit: u64) -> Result<Vec<u8>, ImageError> {
-    let mut response = agent
-        .get(url)
-        .call()
-        .map_err(|e| ImageError::Network(e.to_string()))?;
-    response
-        .body_mut()
-        .with_config()
-        .limit(limit)
-        .read_to_vec()
-        .map_err(|e| ImageError::Network(e.to_string()))
-}
-
-/// Fetch the image of the record a link shows: its register's manifest, then the image. Blocking: run it on a background thread.
-pub fn fetch(request: &ImageRequest) -> Result<RecordImage, ImageError> {
-    let agent = agent();
-    let manifest = get(&agent, &request.manifest, MAX_MANIFEST)?;
-    let manifest: Value = serde_json::from_slice(&manifest).map_err(|_| ImageError::NotIiif)?;
+/// The image to fetch for a request, from the bytes of its register's manifest.
+pub fn read_manifest(manifest: &[u8], request: &ImageRequest) -> Result<CanvasImage, ImageError> {
+    let manifest: Value = serde_json::from_slice(manifest).map_err(|_| ImageError::NotIiif)?;
     if canvases(&manifest).is_empty() {
         return Err(ImageError::NotIiif);
     }
-    let image = canvas_image(&manifest, request.canvas.as_deref(), request.view)
-        .ok_or(ImageError::NoImage)?;
-    let bytes = get(&agent, &image.url, MAX_IMAGE)?;
-    if !is_image(&bytes) {
-        return Err(ImageError::NoImage);
-    }
-    Ok(RecordImage {
-        bytes,
-        file_name: image.file_name,
-    })
+    canvas_image(&manifest, request.canvas.as_deref(), request.view).ok_or(ImageError::NoImage)
 }

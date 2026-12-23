@@ -1,6 +1,6 @@
 //! The map of a place in the detail panel, from OpenStreetMap's tiles.
 //!
-//! A Saga addition (`port/notes.md`, M7): Gramps shows a place on a map only in the Geography view (gramps/plugins/view/geoplaces.py, over osm-gps-map). Saga draws a small map with a marker in the place's detail panel when the place has coordinates. The tiles come from OpenStreetMap's standard tile server and follow its tile usage policy (<https://operations.osmfoundation.org/policies/tiles/>): a User-Agent that names Saga, one download at a time, a disk cache kept 30 days (the policy asks for 7 at least) and shared by every tree, a stale tile used when the server cannot be reached, a tile that failed not asked again in the same run, and the attribution "© OpenStreetMap contributors" on the map.
+//! A Saga addition (`port/notes.md`, M7): Gramps shows a place on a map only in the Geography view (gramps/plugins/view/geoplaces.py, over osm-gps-map). Saga draws a small map with a marker in the place's detail panel when the place has coordinates. The tiles come from OpenStreetMap's standard tile server (`saga_net::osm_tiles`) and follow its tile usage policy (<https://operations.osmfoundation.org/policies/tiles/>): a User-Agent that names Saga, one download at a time, a disk cache kept 30 days (the policy asks for 7 at least) and shared by every tree, a stale tile used when the server cannot be reached, a tile that failed not asked again in the same run, and the attribution "© OpenStreetMap contributors" on the map.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -108,10 +108,7 @@ pub fn osm_url(lat: f64, long: f64, zoom: u8) -> String {
 
 /// The URL of a tile on OpenStreetMap's standard tile server.
 pub fn tile_url(id: TileId) -> String {
-    format!(
-        "https://tile.openstreetmap.org/{}/{}/{}.png",
-        id.z, id.x, id.y
-    )
+    saga_net::osm_tiles::tile_url(id.z, id.x, id.y)
 }
 
 /// The cache of the tiles, under Saga's user cache directory: `<USER_CACHE>/osm-tiles`.
@@ -183,30 +180,7 @@ pub fn fetch_with(cache: &Path, id: TileId, download: bool) -> Option<PathBuf> {
 }
 
 fn get(path: &Path, id: TileId) -> Result<(), String> {
-    use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
-    let agent = ureq::Agent::config_builder()
-        .tls_config(
-            TlsConfig::builder()
-                .provider(TlsProvider::NativeTls)
-                .root_certs(RootCerts::PlatformVerifier)
-                .build(),
-        )
-        .timeout_connect(Some(Duration::from_secs(10)))
-        .timeout_global(Some(Duration::from_secs(30)))
-        .user_agent(concat!(
-            "Saga/",
-            env!("CARGO_PKG_VERSION"),
-            " (genealogy software; place map)"
-        ))
-        .build()
-        .new_agent();
-    let mut response = agent.get(&tile_url(id)).call().map_err(|e| e.to_string())?;
-    let bytes = response
-        .body_mut()
-        .with_config()
-        .limit(1_000_000)
-        .read_to_vec()
-        .map_err(|e| e.to_string())?;
+    let bytes = saga_net::osm_tiles::download(id.z, id.x, id.y)?;
     if image::guess_format(&bytes).ok() != Some(image::ImageFormat::Png) {
         return Err("not a PNG".to_owned());
     }

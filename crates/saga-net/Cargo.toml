@@ -1,0 +1,23 @@
+[package]
+name = "saga-net"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Everything Saga asks of the Internet"
+
+[lints]
+workspace = true
+
+# The only crate that reaches the network, and it knows no interface (`docs/architecture.md`).
+[dependencies]
+saga-calc = { path = "../saga-calc" }
+saga-db = { path = "../saga-db" }
+serde_json = { version = "1", features = ["preserve_order"] }
+# The system's TLS and root certificates (Security framework, SChannel, OpenSSL), not rustls nor a bundled root list (`port/notes.md`, M7).
+ureq = { version = "3", default-features = false, features = ["native-tls-no-default", "gzip"] }
+
+[dev-dependencies]
+# Tests read their own empty preferences, never the user's (`config::user_dirs`).
+saga-calc = { path = "../saga-calc", features = ["test-home"] }

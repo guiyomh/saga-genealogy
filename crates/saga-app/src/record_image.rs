@@ -1,6 +1,6 @@
 //! "Download the record's image" of a citation's detail panel: a Saga addition (`port/plans/record-image.md`, `port/notes.md`, M7).
 //!
-//! The image is fetched on a background thread (`saga_calc::tool::recordimage::fetch`), then `saga_usecases::record_image::attach` keeps it. Here: whether the panel offers the download, the preview, and what the user is told when it fails.
+//! The image is fetched on a background thread (`saga_net::recordimage::fetch`), then `saga_usecases::record_image::attach` keeps it. Here: whether the panel offers the download, the preview, and what the user is told when it fails.
 
 use std::path::PathBuf;
 

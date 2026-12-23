@@ -32,10 +32,11 @@ use saga_calc::tool::rebuildgenderstat::rebuild_gender_stat;
 use saga_calc::tool::rebuildrefmap::rebuild_ref_map;
 use saga_calc::tool::removeunused::{UnusedRow, collect_unused, do_remove};
 use saga_calc::tool::verify::{Verify, VerifyOptions};
-use saga_calc::tool::wikidata::{LookupError, LookupStatus, PlaceLookup, WikidataLookup};
+use saga_calc::tool::wikidata::{LookupError, LookupStatus, PlaceLookup};
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
 use saga_model::grampstype::GrampsType;
+use saga_net::wikidata::WikidataLookup;
 
 use crate::editor::{button, chip, label, text_input};
 use crate::exchange::type_name;

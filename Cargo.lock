@@ -5681,11 +5681,11 @@ dependencies = [
  "saga-gedcom",
  "saga-i18n",
  "saga-model",
+ "saga-net",
  "saga-reports",
  "saga-usecases",
  "saga-xml",
  "serde_json",
- "ureq",
 ]
 
 [[package]]
@@ -5704,7 +5704,6 @@ dependencies = [
  "saga-model",
  "saga-xml",
  "serde_json",
- "ureq",
 ]
 
 [[package]]
@@ -5726,6 +5725,7 @@ dependencies = [
  "saga-gedcom",
  "saga-i18n",
  "saga-model",
+ "saga-net",
  "saga-reports",
  "saga-usecases",
  "saga-xml",
@@ -5785,6 +5785,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "saga-net"
+version = "0.0.0"
+dependencies = [
+ "saga-calc",
+ "saga-db",
+ "serde_json",
+ "ureq",
+]
+
+[[package]]
 name = "saga-reports"
 version = "0.0.0"
 dependencies = [
@@ -5793,7 +5803,6 @@ dependencies = [
  "saga-chart",
  "saga-date",
  "saga-db",
- "saga-gedcom",
  "saga-i18n",
  "saga-model",
  "saga-xml",

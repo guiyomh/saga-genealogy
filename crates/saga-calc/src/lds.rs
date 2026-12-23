@@ -7,6 +7,11 @@ use std::sync::LazyLock;
 
 use crate::ldsdata::TEMPLE_CODES;
 
+/// `_(msgid)`.
+fn tr(msgid: &str) -> String {
+    saga_i18n::glocale().gettext(msgid, "")
+}
+
 /// `LdsTemples`.
 #[derive(Debug, Clone, Default)]
 pub struct LdsTemples {
@@ -47,7 +52,7 @@ impl LdsTemples {
         self.temple_codes
             .get(name)
             .cloned()
-            .unwrap_or_else(|| crate::tr("Unknown"))
+            .unwrap_or_else(|| tr("Unknown"))
     }
 
     /// `name`: the temple name of a code, else the translated "Unknown".
@@ -55,7 +60,7 @@ impl LdsTemples {
         self.temple_to_abrev
             .get(code)
             .cloned()
-            .unwrap_or_else(|| crate::tr("Unknown"))
+            .unwrap_or_else(|| tr("Unknown"))
     }
 
     /// `name_code_data`: `(code, name)` pairs sorted by name.

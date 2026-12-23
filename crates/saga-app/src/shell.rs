@@ -3217,7 +3217,7 @@ impl Workspace {
         };
         let task = cx
             .background_executor()
-            .spawn(async move { saga_calc::tool::recordimage::fetch(&request) });
+            .spawn(async move { saga_net::recordimage::fetch(&request) });
         cx.spawn_in(window, async move |this, cx| {
             let fetched = task.await;
             let _ = this.update_in(cx, |this, window, cx| {
