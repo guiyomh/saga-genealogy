@@ -11,7 +11,17 @@ A Saga addition: Gramps 6.0.8 has no such feature. A citation whose link opens a
 - **The Oise** publishes no manifest. Its print form (`/v2/ad60/visualiseur/impression.pdf`) gave a one-page PDF holding the record's JPEG at first, but it needs the image's exact size, which the permalink page does not give, and after a few requests it answered "Erreur génération image" whatever was asked: left out until it can be done reliably. Its viewer's download is protected by a one-time token "to avoid being scraped", and is not used.
 - Other sites (Geneanet, Agatha, Archinoe) are not handled: the button tells the user to save the image from the browser.
 
-One record per click; never a whole register.
+One record per click, or the records of the citations chosen ("Several records at once"); never a whole register.
+
+## Several records at once
+
+At the user's request (2026-12-23), the sources screen has a box to tick on each row of the hierarchy, of the sources and of the citations; a tick on a source or a repository takes the citations under it, and the box of the header takes what the filters keep. "Download the images (n)" appears when the citations ticked have n images to download. The images come one at a time, each kept by its own transaction as with the button of one record; the window stays usable. A line shows the progress and the wait, with "Stop", which keeps what is done; then the summary, with the citations that failed, a click opening each.
+
+- **Left out**: a citation that has an image whose file is there, and a link whose archive a batch does not ask (`BATCH_SITES` of `saga_calc::tool::recordimagebatch`: the Aisne, Loire-Atlantique, the Morbihan, the Nord and the Seine-Maritime).
+- **An image already on the disk** is attached to the citation without being downloaded. For an IIIF archive its name comes from the register's manifest, read once per register and per batch.
+- **Pace**: the archives take turns; at least 5 s between two requests to one archive, the `Crawl-delay` that the robots.txt of the Aisne, the Morbihan and the Seine-Maritime give (read on 2026-12-23); 30 s of rest every 10 images.
+- **An archive that asks to slow down** (429, 503) is asked again after the time it gives (`Retry-After`), else after 30, 60 then 120 s; asked for more than 10 minutes, or a fourth time, the batch leaves it. An archive that refuses (401, 403) or fails 3 times in a row is not asked again in the batch.
+- **Limit per archive and per batch**: 10 images for the Nord, whose terms forbid mass downloads without giving a number (10 is Saga's choice; the user chose to include the Nord), 50 for the others. The terms of the Aisne, the Morbihan and the Seine-Maritime could not be read by a program: their pages are behind a bot check.
 
 ## Where the image goes
 
@@ -27,8 +37,10 @@ An image kept while the citation's editor is open, or kept as a draft, is given 
 
 ## Code
 
+- `saga_calc::tool::recordimagebatch`: `Batch` (what to fetch next, and when), `Pace`, `batch_site`; tests in `crates/saga-calc/tests/recordimagebatch_test.rs`.
+- `saga_app::image_batch`: `selection`, `ImageBatch` and its summary, `Requests`; `Workspace::download_images` (the loop), the boxes in `list_view` (`ListState::toggle_check`); tests in `crates/saga-app/tests/image_batch_test.rs`.
 - `saga_calc::tool::recordimage`: `image_request` (a link's manifest and canvas, or its image's address, `DIRECT_IMAGES` and `ARKOTHEQUE`), `canvas_image` and `read_manifest` (a manifest's image); tests in `crates/saga-calc/tests/recordimage_test.rs`.
-- `saga_net::recordimage`: `fetch` (the requests); tests in `crates/saga-net/tests/requests_test.rs`.
-- `saga_usecases::record_image`: `attach`; test in `crates/saga-usecases/tests/record_image_test.rs`.
+- `saga_net::recordimage`: `fetch`, `manifest` and `image` (the requests); tests in `crates/saga-net/tests/requests_test.rs`.
+- `saga_usecases::record_image`: `attach` and `keep`; test in `crates/saga-usecases/tests/record_image_test.rs`.
 - `saga_app::record_image`: `download_link`, `preview`, the error texts; the button in `list_view`'s detail panel, `ListEvent::DownloadImage`, `Workspace::download_record_image`; test in `crates/saga-app/tests/record_image_test.rs`.
 - `saga_app::record_picture`: `RecordPicture`, the images beside the fields; `record_editor::DownloadImage`, `RecordEditor::image_kept`, `Workspace::keep_record_image` and `Workspace::refresh_citation_editors`; test `a_citation_shows_the_images_of_its_record` in `crates/saga-app/tests/editors_test.rs`.

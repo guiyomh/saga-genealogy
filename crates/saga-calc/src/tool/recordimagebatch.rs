@@ -1,0 +1,252 @@
+//! The order and the pace of a batch of record images: a Saga addition, Gramps has no such feature (`port/plans/record-image.md`, "Several records at once"; `port/notes.md`, M7).
+//!
+//! The images are fetched one at a time. [`Batch`] says what to do next, and is told what came of it; it knows neither the network nor the clock, which its caller gives. The sites take turns; a site is left alone for [`Pace::site`] after each request, and every [`Pace::every`] images the whole batch rests for [`Pace::rest`]. A site that asks to slow down is asked again after the time it gives, else after the times of [`Pace::retries`]; a site that refuses, or fails [`Pace::failures`] times in a row, is not asked anything more.
+
+use std::collections::VecDeque;
+use std::time::{Duration, Instant};
+
+use super::normalizesources::site_of;
+
+/// The archives a batch asks, by the key of their site ([`super::normalizesources::SITES`]), with the most images it takes from each. The terms of the Nord forbid mass downloads without a number: 10 is Saga's choice. The Vendée, which refuses Saga, and the Oise, which publishes no manifest, are not there.
+const BATCH_SITES: &[(&str, usize)] = &[
+    ("ad02", 50),
+    ("ad44", 50),
+    ("ad56", 50),
+    ("ad59", 10),
+    ("ad76", 50),
+];
+
+/// The site of a link that a batch may ask, and the most images to take from it.
+pub fn batch_site(link: &str) -> Option<(&'static str, usize)> {
+    let key = site_of(link)?.key;
+    BATCH_SITES.iter().copied().find(|(k, _)| *k == key)
+}
+
+/// The times of a batch.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pace {
+    /// Between two requests to the same site: the `Crawl-delay` the archives on Ligeo give in their robots.txt.
+    pub site: Duration,
+    /// Rest after this many images…
+    pub every: usize,
+    /// …for this long.
+    pub rest: Duration,
+    /// How long to wait, at each attempt, for a site that asks to slow down without saying for how long.
+    pub retries: Vec<Duration>,
+    /// The longest wait a site may ask for; beyond, the batch leaves it.
+    pub longest: Duration,
+    /// Leave a site after this many failures in a row.
+    pub failures: usize,
+}
+
+impl Default for Pace {
+    fn default() -> Self {
+        Pace {
+            site: Duration::from_secs(5),
+            every: 10,
+            rest: Duration::from_secs(30),
+            retries: [30, 60, 120].map(Duration::from_secs).to_vec(),
+            longest: Duration::from_secs(600),
+            failures: 3,
+        }
+    }
+}
+
+/// Why the batch waits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Why {
+    /// The time between two requests to a site.
+    Site,
+    /// The rest after some images.
+    Rest,
+    /// The site asked to slow down.
+    SlowDown,
+}
+
+/// What to do next.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Step {
+    /// Fetch this item, then call [`Batch::done`].
+    Fetch(usize),
+    /// Ask again after this time.
+    Wait(Duration, Why),
+    Done,
+}
+
+/// What came of an item.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Outcome {
+    /// Its image was downloaded.
+    Downloaded,
+    /// Its image was already on the disk.
+    Present,
+    /// It has no image, or the request failed.
+    Failed,
+    /// The site asks to slow down, for this long if it says so.
+    SlowDown(Option<Duration>),
+    /// The site refuses the request.
+    Refused,
+}
+
+/// Why an item was never fetched.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Left {
+    /// Its site gave as many images as a batch takes.
+    Limit,
+    /// The batch left its site.
+    Stopped,
+}
+
+struct Site {
+    key: String,
+    limit: usize,
+    items: VecDeque<usize>,
+    ready: Instant,
+    downloaded: usize,
+    attempt: usize,
+    failures: usize,
+}
+
+/// A batch of items, fetched one at a time.
+pub struct Batch {
+    pace: Pace,
+    sites: Vec<Site>,
+    /// The site to ask next, if it is ready.
+    turn: usize,
+    since_rest: usize,
+    resting: Option<Instant>,
+    current: Option<(usize, usize)>,
+    left: Vec<(usize, Left)>,
+}
+
+impl Batch {
+    /// A batch of items numbered from 0, each given by its site and the most images to take from that site.
+    pub fn new<'a>(
+        items: impl IntoIterator<Item = (&'a str, usize)>,
+        pace: Pace,
+        now: Instant,
+    ) -> Self {
+        let mut sites: Vec<Site> = Vec::new();
+        for (item, (key, limit)) in items.into_iter().enumerate() {
+            match sites.iter_mut().find(|s| s.key == key) {
+                Some(site) => site.items.push_back(item),
+                None => sites.push(Site {
+                    key: key.to_owned(),
+                    limit,
+                    items: [item].into(),
+                    ready: now,
+                    downloaded: 0,
+                    attempt: 0,
+                    failures: 0,
+                }),
+            }
+        }
+        Batch {
+            pace,
+            sites,
+            turn: 0,
+            since_rest: 0,
+            resting: None,
+            current: None,
+            left: Vec::new(),
+        }
+    }
+
+    pub fn next(&mut self, now: Instant) -> Step {
+        if self.sites.iter().all(|s| s.items.is_empty()) {
+            return Step::Done;
+        }
+        if let Some(until) = self.resting {
+            if until > now {
+                return Step::Wait(until - now, Why::Rest);
+            }
+            self.resting = None;
+        }
+        let count = self.sites.len();
+        for k in (0..count).map(|k| (self.turn + k) % count) {
+            let site = &mut self.sites[k];
+            if site.ready <= now
+                && let Some(item) = site.items.pop_front()
+            {
+                self.turn = (k + 1) % count;
+                self.current = Some((k, item));
+                return Step::Fetch(item);
+            }
+        }
+        let next = self
+            .sites
+            .iter()
+            .filter(|s| !s.items.is_empty())
+            .min_by_key(|s| s.ready);
+        match next {
+            Some(site) => {
+                let why = if site.attempt > 0 {
+                    Why::SlowDown
+                } else {
+                    Why::Site
+                };
+                Step::Wait(site.ready.saturating_duration_since(now), why)
+            }
+            None => Step::Done,
+        }
+    }
+
+    /// Tell what came of the item [`Batch::next`] gave. Whether it is finished: an item whose site asks to slow down is fetched again later.
+    pub fn done(&mut self, outcome: Outcome, now: Instant) -> bool {
+        let Some((k, item)) = self.current.take() else {
+            return true;
+        };
+        let site = &mut self.sites[k];
+        site.ready = now + self.pace.site;
+        let attempt = site.attempt;
+        site.attempt = 0;
+        match outcome {
+            Outcome::Downloaded => {
+                site.failures = 0;
+                site.downloaded += 1;
+                if site.downloaded >= site.limit {
+                    self.leave(k, Left::Limit);
+                }
+                self.since_rest += 1;
+                if self.since_rest >= self.pace.every {
+                    self.since_rest = 0;
+                    self.resting = Some(now + self.pace.rest);
+                }
+            }
+            Outcome::Present => site.failures = 0,
+            Outcome::Failed => {
+                site.failures += 1;
+                if site.failures >= self.pace.failures {
+                    self.leave(k, Left::Stopped);
+                }
+            }
+            Outcome::SlowDown(asked) => {
+                let wait = self
+                    .pace
+                    .retries
+                    .get(attempt)
+                    .map(|&wait| asked.unwrap_or(wait).max(self.pace.site))
+                    .filter(|&wait| wait <= self.pace.longest);
+                if let Some(wait) = wait {
+                    site.attempt = attempt + 1;
+                    site.ready = now + wait;
+                    site.items.push_front(item);
+                    return false;
+                }
+                self.leave(k, Left::Stopped);
+            }
+            Outcome::Refused => self.leave(k, Left::Stopped),
+        }
+        true
+    }
+
+    fn leave(&mut self, k: usize, why: Left) {
+        let items = std::mem::take(&mut self.sites[k].items);
+        self.left.extend(items.into_iter().map(|i| (i, why)));
+    }
+
+    /// The items never fetched.
+    pub fn left(&self) -> &[(usize, Left)] {
+        &self.left
+    }
+}

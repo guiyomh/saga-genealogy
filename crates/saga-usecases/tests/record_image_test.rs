@@ -6,7 +6,7 @@ use common::{TempDir, example_db};
 use saga_calc::tool::recordimage::RecordImage;
 use saga_db::dbconst::ObjKey;
 use saga_usecases::media::MediaPaths;
-use saga_usecases::record_image;
+use saga_usecases::record_image::{self, Kept};
 
 const LINK: &str = "https://archives.aisne.fr/ark:/63271/vtsynthetic01/daogrp/0/12";
 
@@ -67,5 +67,27 @@ fn the_folder_of_a_viewer_link_is_its_archives() {
         file.ends_with("Archives départementales de Loire-Atlantique/456_0002.jpg"),
         "{}",
         file.display()
+    );
+}
+
+/// An image already on the disk is attached without its bytes; the file missing, nothing is attached.
+#[test]
+fn an_image_on_the_disk_is_attached_as_it_is() {
+    let dir = TempDir::new("record-image-present");
+    let mut db = example_db();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let handle = db.iter_citations().find_map(|c| c.ok()?.handle).unwrap();
+    let before = db.get_number_of_media();
+    assert!(record_image::keep(&mut db, &handle, LINK, "a.jpg", None).is_err());
+    assert_eq!(db.get_number_of_media(), before);
+    let file = record_image::image_path(&MediaPaths::of(&db), LINK, "a.jpg");
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, b"\xFF\xD8\xFFkept").unwrap();
+    let kept = record_image::keep(&mut db, &handle, LINK, "a.jpg", None).unwrap();
+    assert!(matches!(kept, Kept::Added(_)));
+    assert_eq!(std::fs::read(&file).unwrap(), b"\xFF\xD8\xFFkept");
+    assert_eq!(
+        record_image::keep(&mut db, &handle, LINK, "a.jpg", None).unwrap(),
+        Kept::Already
     );
 }

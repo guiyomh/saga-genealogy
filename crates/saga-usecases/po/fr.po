@@ -4244,3 +4244,71 @@ msgstr "Image précédente"
 #. Saga
 msgid "Next image"
 msgstr "Image suivante"
+
+#. Saga
+msgid "Download the images (%d)"
+msgstr "Télécharger les images (%d)"
+
+#. Saga
+msgid "Tick all"
+msgstr "Tout cocher"
+
+#. Saga
+msgid "Downloading the images: %(done)d of %(total)d"
+msgstr "Téléchargement des images : %(done)d sur %(total)d"
+
+#. Saga
+msgid "Next request in %d s, to spare the archive"
+msgstr "Prochaine demande dans %d s, pour ménager le site"
+
+#. Saga
+msgid "Pause: %d s"
+msgstr "Pause : %d s"
+
+#. Saga
+msgid "The archive asks to slow down: %d s"
+msgstr "Le site demande de ralentir : %d s"
+
+#. Saga
+msgid "Images downloaded: %d"
+msgstr "Images téléchargées : %d"
+
+#. Saga
+msgid "already on the disk: %d"
+msgstr "déjà sur le disque : %d"
+
+#. Saga
+msgid "failed: %d"
+msgstr "en échec : %d"
+
+#. Saga
+msgid "left for another batch, to spare the archive: %d"
+msgstr "laissées pour un autre lot, pour ménager le site : %d"
+
+#. Saga
+msgid "not asked for, the archive refusing or failing: %d"
+msgstr "non demandées, le site refusant ou ne répondant plus : %d"
+
+#. Saga
+msgid "not asked for, the batch being stopped: %d"
+msgstr "non demandées, le lot étant arrêté : %d"
+
+#. Saga
+msgid "with an image already: %d"
+msgstr "avec déjà une image : %d"
+
+#. Saga
+msgid "without a link Saga can download: %d"
+msgstr "sans lien que Saga puisse télécharger : %d"
+
+#. Saga
+msgid "The citation is not in the tree any more."
+msgstr "La citation n'est plus dans l'arbre."
+
+#. Saga
+msgid "The archive refuses the request (HTTP %d)."
+msgstr "Le site refuse la demande (HTTP %d)."
+
+#. Saga
+msgid "The archive asks to slow down, or is unavailable for a moment. Try again later."
+msgstr "Le site demande de ralentir, ou est indisponible pour le moment. Réessayez plus tard."

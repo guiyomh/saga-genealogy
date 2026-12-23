@@ -13,6 +13,7 @@ pub mod rebuild;
 pub mod rebuildgenderstat;
 pub mod rebuildrefmap;
 pub mod recordimage;
+pub mod recordimagebatch;
 pub mod relcalc;
 pub mod removeunused;
 pub mod verify;

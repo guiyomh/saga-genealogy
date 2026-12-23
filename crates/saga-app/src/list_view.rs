@@ -21,6 +21,7 @@ use saga_usecases::delete::class_label;
 
 use crate::empty_state::{self, EmptyState};
 use crate::i18n::{gramps, tr};
+use crate::image_batch::BatchLine;
 use crate::osm_map::{self, TileId};
 use crate::{fonts, theme};
 
@@ -231,6 +232,10 @@ pub trait ListModel {
     fn summary(&self, _rows: &[Row]) -> Option<String> {
         None
     }
+    /// The rows of the tab shown can be ticked, to download the images of their citations (`crate::image_batch`).
+    fn checkable(&self) -> bool {
+        false
+    }
     /// The rows form a hierarchy (places).
     fn hierarchy(&self) -> bool {
         false
@@ -290,6 +295,10 @@ pub struct ListState {
     /// Indexes into `rows` of the rows shown, in order.
     pub visible: Vec<usize>,
     pub hierarchy: bool,
+    /// The rows ticked; in a hierarchy, only those without children.
+    pub checked: HashSet<Handle>,
+    /// In a hierarchy: how many of the rows without children under a row are ticked, and how many there are.
+    marks: HashMap<Handle, (usize, usize)>,
 }
 
 impl ListState {
@@ -423,6 +432,97 @@ impl ListState {
         }
         self.visible = visible;
         self.opened = opened;
+    }
+
+    /// The rows a tick on the row `i` takes: itself, or in a hierarchy the rows without children under it.
+    fn leaves(&self, i: usize) -> Vec<usize> {
+        let row = &self.rows[i];
+        if !self.hierarchy || !row.has_children {
+            return vec![i];
+        }
+        (i + 1..self.rows.len())
+            .take_while(|&k| self.rows[k].depth > row.depth)
+            .filter(|&k| !self.rows[k].has_children)
+            .collect()
+    }
+
+    /// The ticks after the rows or the ticks changed: those of rows gone are dropped, and the rows with children are counted.
+    pub fn sync_checks(&mut self) {
+        let leaves: HashSet<&str> = self
+            .rows
+            .iter()
+            .filter(|r| !self.hierarchy || !r.has_children)
+            .map(|r| r.handle.as_str())
+            .collect();
+        self.checked.retain(|h| leaves.contains(h.as_str()));
+        self.marks.clear();
+        if !self.hierarchy {
+            return;
+        }
+        // The rows are in depth-first order: the rows above the current one.
+        let mut above: Vec<&Row> = Vec::new();
+        for row in &self.rows {
+            above.truncate(row.depth);
+            if row.has_children {
+                above.push(row);
+                continue;
+            }
+            let on = usize::from(self.checked.contains(&row.handle));
+            for parent in &above {
+                let mark = self.marks.entry(parent.handle.clone()).or_default();
+                mark.0 += on;
+                mark.1 += 1;
+            }
+        }
+    }
+
+    /// Whether a row is ticked; `None` for a row with only some of its rows ticked.
+    pub fn check_mark(&self, row: &Row) -> Option<bool> {
+        match self.marks.get(&row.handle) {
+            Some((0, _)) => Some(false),
+            Some((on, all)) if on == all => Some(true),
+            Some(_) => None,
+            None => Some(self.checked.contains(&row.handle)),
+        }
+    }
+
+    /// Tick these rows, or untick them when they all are.
+    fn toggle_rows(&mut self, rows: Vec<usize>) {
+        let all = rows
+            .iter()
+            .all(|&i| self.checked.contains(&self.rows[i].handle));
+        for i in rows {
+            let handle = &self.rows[i].handle;
+            if all {
+                self.checked.remove(handle);
+            } else {
+                self.checked.insert(handle.clone());
+            }
+        }
+        self.sync_checks();
+    }
+
+    /// Tick or untick a row, with every row under it.
+    pub fn toggle_check(&mut self, handle: &str) {
+        if let Some(i) = self.rows.iter().position(|r| r.handle == handle) {
+            self.toggle_rows(self.leaves(i));
+        }
+    }
+
+    /// The rows a tick on the header takes: those the filters keep, with the rows under them.
+    fn all_leaves(&self) -> Vec<usize> {
+        let mut out: Vec<usize> = (0..self.rows.len())
+            .filter(|&i| self.kept(&self.rows[i]))
+            .flat_map(|i| self.leaves(i))
+            .collect();
+        out.sort_unstable();
+        out.dedup();
+        out
+    }
+
+    /// Tick every row the filters keep, or untick them when they all are.
+    pub fn toggle_all_checks(&mut self) {
+        self.toggle_rows(self.all_leaves());
     }
 
     /// Whether the children of the row `handle` are shown: opened by hand, or by a filter that keeps a descendant.
@@ -666,6 +766,14 @@ pub enum ListEvent {
     Delete(ObjKey, Handle),
     /// Download the image of the record of a link and attach it to the citation `0` (`crate::record_image`).
     DownloadImage(Handle, String),
+    /// The rows ticked changed: the workspace counts their images (`ListView::count_images`).
+    Checked,
+    /// Download the images of the citations ticked (`crate::image_batch`).
+    DownloadImages,
+    /// Stop the batch of images after the one under way.
+    StopImages,
+    /// Take off the summary of the batch.
+    CloseImages,
     /// Read the handwriting of this media object's image (`crate::reading`).
     ReadImage(Handle),
     /// Give the citation this record number (`saga_usecases::edit::save_record_number`).
@@ -684,6 +792,10 @@ pub struct ListView {
     selected: Option<Handle>,
     /// A record image being downloaded for the selected citation.
     pub downloading: bool,
+    /// The images a batch would download for the rows ticked.
+    pub images_ready: usize,
+    /// The batch of images running, or its summary.
+    pub batch: Option<BatchLine>,
     detail: Option<Detail>,
     /// The record number being typed in a citation's panel, and whether its field is shown.
     pub number_input: Entity<InputState>,
@@ -772,6 +884,8 @@ impl ListView {
             scroll: UniformListScrollHandle::new(),
             selected: None,
             downloading: false,
+            images_ready: 0,
+            batch: None,
             detail: None,
             writable: false,
             loaded: false,
@@ -829,6 +943,10 @@ impl ListView {
             self.state.keep = self.apply_rules(db);
             self.state.update();
         }
+        if reloaded && self.model.checkable() {
+            self.state.sync_checks();
+            self.count_images(db);
+        }
         if self
             .selected
             .as_ref()
@@ -845,6 +963,28 @@ impl ListView {
             self.downloading = false;
         }
         cx.notify();
+    }
+
+    /// The objects of the rows ticked.
+    pub fn checked_objects(&self) -> Vec<(ObjKey, Handle)> {
+        let key = self.model.key();
+        self.state
+            .rows
+            .iter()
+            .filter(|r| self.state.checked.contains(&r.handle))
+            .map(|r| (r.kind.unwrap_or(key), r.handle.clone()))
+            .collect()
+    }
+
+    /// Count the images a batch would download for the rows ticked.
+    pub fn count_images(&mut self, db: &DbGeneric) {
+        self.images_ready = if self.state.checked.is_empty() {
+            0
+        } else {
+            crate::image_batch::selection(db, &self.checked_objects())
+                .wanted
+                .len()
+        };
     }
 
     /// The rows the rules keep: Gramps' sidebar filter of the fields given, applied to the tree.
@@ -1094,6 +1234,8 @@ impl ListView {
     /// Forget the rows: the tree was closed.
     pub fn clear(&mut self, cx: &mut Context<Self>) {
         self.state.set_rows(Vec::new(), self.model.hierarchy());
+        self.state.sync_checks();
+        self.images_ready = 0;
         self.selected = None;
         self.detail = None;
         self.loaded = false;
@@ -1157,6 +1299,7 @@ impl ListView {
     pub fn set_tab(&mut self, tab: usize, cx: &mut Context<Self>) {
         self.model.set_tab(tab);
         self.state = ListState::default();
+        self.images_ready = 0;
         self.selected = None;
         self.detail = None;
         self.loaded = false;
@@ -1338,6 +1481,7 @@ impl ListView {
                             .child(count),
                     )
                     .child(div().flex_1())
+                    .children(self.render_download_images(cx))
                     .when(!self.model.grid(), |d| {
                         d.child(
                             div()
@@ -1455,6 +1599,136 @@ impl ListView {
                         ),
                     ),
             )
+    }
+
+    /// "Download the images (12)", when rows ticked have images to download and no batch runs.
+    fn render_download_images(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let running = self.batch.as_ref().is_some_and(|b| b.running);
+        if !self.writable || running || self.images_ready == 0 {
+            return None;
+        }
+        let text = tr("Download the images (%d)").replace("%d", &self.images_ready.to_string());
+        Some(
+            crate::editor::button("list-download-images", text, false)
+                .on_click(cx.listener(|_, _, _, cx| cx.emit(ListEvent::DownloadImages)))
+                .into_any_element(),
+        )
+    }
+
+    /// The batch of images: its progress with "Stop", then its summary with the citations that failed, a click opening each.
+    fn render_batch(&self, batch: &BatchLine, cx: &mut Context<Self>) -> impl IntoElement {
+        let action = if batch.stopping {
+            None
+        } else if batch.running {
+            Some(("list-batch-stop", tr("Stop"), ListEvent::StopImages))
+        } else {
+            Some(("list-batch-close", tr("Close"), ListEvent::CloseImages))
+        };
+        div()
+            .id("list-batch")
+            .mx_6()
+            .mb_3()
+            .p_3()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .rounded(px(10.))
+            .border_1()
+            .border_color(rgb(theme::LINE))
+            .bg(rgb(theme::PANEL))
+            .text_size(px(13.))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .child(
+                        div()
+                            .flex_none()
+                            .font_weight(FontWeight::MEDIUM)
+                            .child(batch.title.clone()),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .text_color(rgb(theme::MUTED))
+                            .child(batch.note.clone()),
+                    )
+                    .children(action.map(|(id, text, event)| {
+                        crate::editor::button(id, text, false)
+                            .on_click(cx.listener(move |_, _, _, cx| cx.emit(event.clone())))
+                    })),
+            )
+            .when(batch.running, |d| {
+                d.child(
+                    div()
+                        .id("list-batch-progress")
+                        .role(Role::ProgressIndicator)
+                        .aria_label(batch.title.clone())
+                        .h(px(4.))
+                        .rounded_full()
+                        .bg(rgb(theme::LINE))
+                        .child(
+                            div()
+                                .h_full()
+                                .rounded_full()
+                                .bg(rgb(theme::ACCENT))
+                                .w(gpui::relative(batch.share)),
+                        ),
+                )
+            })
+            .when(!batch.problems.is_empty(), |d| {
+                d.child(
+                    div()
+                        .id("list-batch-problems")
+                        .max_h(px(120.))
+                        .overflow_y_scroll()
+                        .flex()
+                        .flex_col()
+                        .children(batch.problems.iter().enumerate().map(|(i, problem)| {
+                            let citation = problem.citation.clone();
+                            div()
+                                .id(("list-batch-problem", i))
+                                .role(Role::Link)
+                                .aria_label(problem.label.clone())
+                                .cursor_pointer()
+                                .hover(|d| d.bg(rgb(theme::HOVER)))
+                                .on_click(cx.listener(move |_, _, _, cx| {
+                                    cx.emit(ListEvent::Open(ObjKey::Citation, citation.clone()))
+                                }))
+                                .child(format!("{} · {}", problem.label, problem.reason))
+                        })),
+                )
+            })
+    }
+
+    /// A box to tick rows: "☑", "☐", or "▣" for some of the rows under it.
+    fn check_box(
+        id: (&'static str, usize),
+        mark: Option<bool>,
+        label: String,
+    ) -> gpui::Stateful<gpui::Div> {
+        div()
+            .id(id)
+            .debug_selector(move || format!("{}-{}", id.0, id.1))
+            .role(Role::CheckBox)
+            .aria_label(label)
+            .flex_none()
+            .w(px(24.))
+            .text_size(px(14.))
+            .text_color(rgb(theme::MUTED))
+            .cursor_pointer()
+            .child(match mark {
+                Some(true) => "☑",
+                Some(false) => "☐",
+                None => "▣",
+            })
+    }
+
+    /// Whether the rows have a box to tick.
+    fn has_checks(&self) -> bool {
+        self.writable && self.model.checkable()
     }
 
     /// The rules as chips ("Place: Lanvézec ×") and "+ Rule".
@@ -1675,6 +1949,27 @@ impl ListView {
             .text_size(px(12.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(rgb(theme::MUTED))
+            .when(self.has_checks(), |d| {
+                let all = self.state.all_leaves();
+                let on = all
+                    .iter()
+                    .filter(|&&i| self.state.checked.contains(&self.state.rows[i].handle))
+                    .count();
+                let mark = match on {
+                    0 => Some(false),
+                    on if on == all.len() => Some(true),
+                    _ => None,
+                };
+                d.child(
+                    Self::check_box(("list-check-all", 0), mark, tr("Tick all")).on_click(
+                        cx.listener(|this, _, _, cx| {
+                            this.state.toggle_all_checks();
+                            cx.emit(ListEvent::Checked);
+                            cx.notify();
+                        }),
+                    ),
+                )
+            })
             .children(shown.iter().map(|&i| {
                 let col = &columns[i];
                 let arrow = match sort {
@@ -1771,6 +2066,19 @@ impl ListView {
                             this.select(&handle, cx);
                         }
                     }))
+                    .when(self.has_checks(), |d| {
+                        let handle = row.handle.clone();
+                        let mark = self.state.check_mark(row);
+                        d.child(
+                            Self::check_box(("list-check", ix), mark, row.text(0).to_owned())
+                                .on_click(cx.listener(move |this, _, _, cx| {
+                                    cx.stop_propagation();
+                                    this.state.toggle_check(&handle);
+                                    cx.emit(ListEvent::Checked);
+                                    cx.notify();
+                                })),
+                        )
+                    })
                     .children(shown.iter().enumerate().map(|(pos, &i)| {
                         let text = row.text(i).to_owned();
                         let mut c = cell(columns[i].width);
@@ -2541,6 +2849,7 @@ impl Render for ListView {
                 .flex()
                 .flex_col()
                 .child(self.render_header(cx))
+                .children(self.batch.as_ref().map(|b| self.render_batch(b, cx)))
                 .child(content)
                 .when(self.chooser && !grid, |d| d.child(self.render_chooser(cx)))
                 .when_some(self.rule_form, |d, field| {

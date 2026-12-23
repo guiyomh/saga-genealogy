@@ -36,6 +36,7 @@ use crate::family::{self, FamilySheet, family_of};
 use crate::family_editor::{FamilyEditor, FamilyRequest, Slot};
 use crate::family_view;
 use crate::i18n::{gramps, tr};
+use crate::image_batch::{self, ImageBatch, Problem, Report, Wanted};
 use crate::list_view::{ListEvent, ListModel, ListView};
 use crate::media_editor::MediaEditor;
 use crate::merge_view::{
@@ -57,7 +58,10 @@ use crate::thumbnails::Thumbnails;
 use crate::tools_view::{ToolRequest, ToolsEvent, ToolsView};
 use crate::tree_view::{TreeEdit, TreeEvent, TreeView};
 use crate::{build_label, fonts, theme, welcome};
+use saga_calc::tool::recordimage::{ImageError, ImageRequest, image_request, read_manifest};
+use saga_calc::tool::recordimagebatch::{Batch, Outcome, Pace, Step, batch_site};
 use saga_usecases::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
+use saga_usecases::record_image::Kept;
 use saga_usecases::transcription;
 
 /// A row of the person list: a surname group's header, or a person (an index into `tree.people`).
@@ -434,6 +438,12 @@ pub struct Workspace {
     thumb_generation: u64,
     /// The import and export screen of D3.
     exchange: Entity<ExchangePanel>,
+    /// The batch of record images running, or the last one until its summary is closed.
+    image_batch: Option<ImageBatch>,
+    image_batches: usize,
+    /// What makes its requests, and its pace; a test gives its own.
+    pub image_requests: image_batch::Requests,
+    pub image_pace: Pace,
     /// The progress of the import or export running on a background thread.
     job: Option<Arc<Progress>>,
     /// The tree an import is writing into: the window closed it for the time of the import, and opens it again after.
@@ -620,6 +630,10 @@ impl Workspace {
             thumbs: Thumbnails::from_config(),
             thumb_generation: 0,
             exchange,
+            image_batch: None,
+            image_batches: 0,
+            image_requests: image_batch::Requests::default(),
+            image_pace: Pace::default(),
             job: None,
             importing: None,
             lists,
@@ -3275,6 +3289,22 @@ impl Workspace {
             ListEvent::DownloadImage(citation, link) => {
                 self.download_record_image(citation.clone(), link.clone(), window, cx)
             }
+            ListEvent::Checked => {
+                if let (Some(tree), Some(view)) = (&self.tree, self.lists.get(&self.section)) {
+                    view.update(cx, |view, _| view.count_images(&tree.db));
+                }
+            }
+            ListEvent::DownloadImages => self.download_images(window, cx),
+            ListEvent::StopImages => {
+                if let Some(batch) = &mut self.image_batch {
+                    batch.stopping = true;
+                }
+                self.show_image_batch(cx);
+            }
+            ListEvent::CloseImages => {
+                self.image_batch.take_if(|batch| batch.ended);
+                self.show_image_batch(cx);
+            }
         }
     }
 
@@ -3488,6 +3518,246 @@ impl Workspace {
             });
         })
         .detach();
+    }
+
+    /// The batch of record images running, or the last one.
+    pub fn image_batch(&self) -> Option<&ImageBatch> {
+        self.image_batch.as_ref()
+    }
+
+    /// Show the batch of images, or nothing, in the sources screen.
+    fn show_image_batch(&self, cx: &mut Context<Self>) {
+        let line = self.image_batch.as_ref().map(ImageBatch::line);
+        if let Some(view) = self.lists.get(&Section::Sources) {
+            view.update(cx, |view, cx| {
+                view.batch = line;
+                cx.notify();
+            });
+        }
+    }
+
+    /// Whether the batch `id` goes on: its tree is still open and nobody stopped it.
+    fn image_batch_goes_on(&self, id: usize) -> bool {
+        self.image_batch
+            .as_ref()
+            .is_some_and(|b| b.id == id && !b.stopping)
+    }
+
+    /// Change the batch `id`, if it is still there, and show it.
+    fn update_image_batch(
+        &mut self,
+        id: usize,
+        cx: &mut Context<Self>,
+        change: impl FnOnce(&mut ImageBatch),
+    ) {
+        if let Some(batch) = self.image_batch.as_mut().filter(|b| b.id == id) {
+            change(batch);
+            self.show_image_batch(cx);
+        }
+    }
+
+    /// "Download the images": those of the citations ticked in the sources screen, one at a time, at the pace of `saga_calc::tool::recordimagebatch`. An image already on the disk is attached without a download.
+    pub fn download_images(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.image_batch.as_ref().is_some_and(ImageBatch::running) {
+            return;
+        }
+        let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
+            return;
+        };
+        let Some(view) = self.lists.get(&Section::Sources) else {
+            return;
+        };
+        let selection = image_batch::selection(&tree.db, &view.read(cx).checked_objects());
+        if selection.wanted.is_empty() {
+            return;
+        }
+        self.image_batches += 1;
+        let id = self.image_batches;
+        let wanted = selection.wanted.clone();
+        self.image_batch = Some(ImageBatch::new(id, selection));
+        self.show_image_batch(cx);
+        let (requests, pace) = (self.image_requests.clone(), self.image_pace.clone());
+        let executor = cx.background_executor().clone();
+        cx.spawn_in(window, async move |this, cx| {
+            let sites = wanted.iter().filter_map(|w| batch_site(&w.link));
+            let mut batch = Batch::new(sites, pace.clone(), executor.now());
+            // The manifests read: the records of one register ask for it once.
+            let mut manifests: HashMap<String, Vec<u8>> = HashMap::new();
+            while this
+                .read_with(cx, |ws, _| ws.image_batch_goes_on(id))
+                .unwrap_or(false)
+            {
+                let item = match batch.next(executor.now()) {
+                    Step::Done => break,
+                    Step::Wait(wait, why) => {
+                        let _ = this.update(cx, |ws, cx| {
+                            ws.update_image_batch(id, cx, |b| b.wait = Some((wait, why)))
+                        });
+                        executor.timer(wait.min(Duration::from_millis(500))).await;
+                        continue;
+                    }
+                    Step::Fetch(item) => item,
+                };
+                let _ = this.update(cx, |ws, cx| {
+                    ws.update_image_batch(id, cx, |b| b.wait = None)
+                });
+                let Wanted { citation, link } = &wanted[item];
+                // The image's address, from the link or from its register's manifest.
+                let mut asked = false;
+                let address = match image_request(link) {
+                    None => Err(ImageError::NoImage),
+                    Some(ImageRequest::Direct(address)) => Ok(address),
+                    Some(ImageRequest::Manifest(request)) => {
+                        let url = request.manifest.clone();
+                        let manifest = match manifests.get(&url) {
+                            Some(manifest) => Ok(manifest),
+                            None => {
+                                asked = true;
+                                let fetch = requests.manifest.clone();
+                                let address = url.clone();
+                                executor
+                                    .spawn(async move { fetch(&address) })
+                                    .await
+                                    .map(|manifest| &*manifests.entry(url).or_insert(manifest))
+                            }
+                        };
+                        manifest.and_then(|manifest| read_manifest(manifest, &request))
+                    }
+                };
+                let on_disk = address.as_ref().is_ok_and(|address| {
+                    this.read_with(cx, |ws, _| ws.record_image_exists(link, &address.file_name))
+                        .unwrap_or(false)
+                });
+                let fetched = match address {
+                    Ok(address) if on_disk => Ok((address.file_name, None)),
+                    Ok(address) => {
+                        if asked {
+                            // The manifest and the image are two requests to the same site.
+                            executor.timer(pace.site).await;
+                            let goes_on = this.read_with(cx, |ws, _| ws.image_batch_goes_on(id));
+                            if !goes_on.unwrap_or(false) {
+                                break;
+                            }
+                        }
+                        let fetch = requests.image.clone();
+                        executor
+                            .spawn(async move { fetch(&address) })
+                            .await
+                            .map(|image| (image.file_name, Some(image.bytes)))
+                    }
+                    Err(error) => Err(error),
+                };
+                let kept = this.update(cx, |ws, cx| {
+                    ws.keep_batch_image(id, citation, link, fetched, cx)
+                });
+                let Ok((outcome, report)) = kept else {
+                    return;
+                };
+                if batch.done(outcome, executor.now()) {
+                    let _ =
+                        this.update(cx, |ws, cx| ws.report_batch_image(id, citation, report, cx));
+                }
+            }
+            let _ = this.update(cx, |ws, cx| {
+                ws.update_image_batch(id, cx, |b| {
+                    let left = batch.left().iter().map(|&(_, why)| Report::Left(why));
+                    b.reports.extend(left);
+                    b.ended = true;
+                    b.stopping = false;
+                })
+            });
+        })
+        .detach();
+    }
+
+    /// Whether the image of this name, of the record of `link`, is on the disk.
+    fn record_image_exists(&self, link: &str, file_name: &str) -> bool {
+        self.tree.as_ref().is_some_and(|tree| {
+            saga_usecases::record_image::image_path(&MediaPaths::of(&tree.db), link, file_name)
+                .is_file()
+        })
+    }
+
+    /// Keep an image of the batch `id`, given by its name and its bytes (`None` when it is on the disk): what the batch does next, and what its summary says.
+    fn keep_batch_image(
+        &mut self,
+        id: usize,
+        citation: &str,
+        link: &str,
+        fetched: Result<(String, Option<Vec<u8>>), ImageError>,
+        cx: &mut Context<Self>,
+    ) -> (Outcome, Report) {
+        let (name, bytes) = match fetched {
+            Ok(image) => image,
+            Err(error) => {
+                log::warn!("record image of {link}: {error:?}");
+                let outcome = match error {
+                    ImageError::Refused(_) => Outcome::Refused,
+                    ImageError::SlowDown(after) => {
+                        Outcome::SlowDown(after.map(Duration::from_secs))
+                    }
+                    _ => Outcome::Failed,
+                };
+                return (
+                    outcome,
+                    Report::Failed(crate::record_image::error_text(&error)),
+                );
+            }
+        };
+        let (outcome, report) = match bytes {
+            Some(_) => (Outcome::Downloaded, Report::Added),
+            None => (Outcome::Present, Report::OnDisk),
+        };
+        // The tree was closed, or another opened, while the image came.
+        let same = self.image_batch.as_ref().is_some_and(|b| b.id == id);
+        let Some(tree) = self.tree.as_mut().filter(|_| same) else {
+            return (outcome, report);
+        };
+        let kept = saga_usecases::record_image::keep(
+            &mut tree.db,
+            citation,
+            link,
+            &name,
+            bytes.as_deref(),
+        );
+        match kept {
+            Ok(Kept::Added(message)) => {
+                self.changed(Some(message), cx);
+                self.refresh_citation_editors(citation, cx);
+                (outcome, report)
+            }
+            Ok(Kept::Already) => (outcome, report),
+            Ok(Kept::Gone) => (
+                outcome,
+                Report::Failed(tr("The citation is not in the tree any more.")),
+            ),
+            Err(edit::SaveError::Dialog { text, .. }) => (Outcome::Failed, Report::Failed(text)),
+            Err(edit::SaveError::Db(error)) => (Outcome::Failed, Report::Failed(error.to_string())),
+        }
+    }
+
+    /// Add what came of a citation to the batch `id`.
+    fn report_batch_image(
+        &mut self,
+        id: usize,
+        citation: &str,
+        report: Report,
+        cx: &mut Context<Self>,
+    ) {
+        let label = match (&report, &self.tree) {
+            (Report::Failed(_), Some(tree)) => image_batch::label(&tree.db, citation),
+            _ => String::new(),
+        };
+        self.update_image_batch(id, cx, |batch| {
+            if let Report::Failed(reason) = &report {
+                batch.problems.push(Problem {
+                    citation: citation.to_owned(),
+                    label,
+                    reason: reason.clone(),
+                });
+            }
+            batch.reports.push(report);
+        });
     }
 
     /// Keep the image fetched for a citation, or tell why there is none.
@@ -4843,6 +5113,7 @@ impl Workspace {
     /// Replace the open tree.
     pub fn set_tree(&mut self, tree: Tree, window: &mut Window, cx: &mut Context<Self>) {
         self.close_current();
+        self.show_image_batch(cx);
         // The lists hold the rows, the selection and the rules of the tree just closed.
         self.refresh_section(cx);
         window.set_window_title(&format!("{} — Saga", tree.title));
@@ -4960,6 +5231,8 @@ impl Workspace {
             }
             tree.close();
         }
+        // A batch of images stops with its tree.
+        self.image_batch = None;
         self.editors.clear();
         self.drafts.clear();
         self.opened.clear();
@@ -4979,6 +5252,7 @@ impl Workspace {
     /// File > Close.
     pub fn close_tree(&mut self, cx: &mut Context<Self>) {
         self.close_current();
+        self.show_image_batch(cx);
         crate::preferences::clear_name_formats();
         self.search
             .update(cx, |panel, cx| panel.set_index(None, cx));
