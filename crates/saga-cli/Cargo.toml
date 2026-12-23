@@ -14,6 +14,10 @@ name = "saga"
 path = "src/main.rs"
 
 [dependencies]
+# Reads Saga's own commands (`src/commands.rs`); Gramps' options keep the port of `getopt`.
+clap = { version = "4.6", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions"] }
+# Writes the completion scripts of these commands (`saga completions`).
+clap_complete = "4.6"
 indexmap = "2"
 saga-calc = { path = "../saga-calc" }
 saga-db = { path = "../saga-db" }

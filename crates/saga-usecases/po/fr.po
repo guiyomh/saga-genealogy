@@ -3593,6 +3593,98 @@ msgstr "Repères et plan d'assemblage"
 msgid "When the chart is printed over several sheets, crop marks, glue strips and labels on each sheet, and a first page with the assembly plan"
 msgstr "Quand le graphique est imprimé sur plusieurs feuilles, des traits de coupe, des bandes de collage et des repères sur chaque feuille, et une première page avec le plan d'assemblage"
 
+#. Saga: the commands of the command line
+msgid "No person has the ID “%s”."
+msgstr "Aucun individu n'a l'identifiant « %s »."
+
+#. Saga: the commands of the command line
+msgid "No place has the ID “%s”."
+msgstr "Aucun lieu n'a l'identifiant « %s »."
+
+#. Saga: the commands of the command line
+msgid "The date “%s” is not understood."
+msgstr "La date « %s » n'est pas comprise."
+
+#. Saga: the commands of the command line
+msgid "Given name"
+msgstr "Prénom"
+
+#. Saga: the commands of the command line
+msgid "Surname"
+msgstr "Nom"
+
+#. Saga: the commands of the command line
+msgid "Gender"
+msgstr "Genre"
+
+#. Saga: the commands of the command line
+msgid "Birth date"
+msgstr "Date de naissance"
+
+#. Saga: the commands of the command line
+msgid "Birth place"
+msgstr "Lieu de naissance"
+
+#. Saga: the commands of the command line
+msgid "Death date"
+msgstr "Date de décès"
+
+#. Saga: the commands of the command line
+msgid "Death place"
+msgstr "Lieu de décès"
+
+#. Saga: the commands of the command line
+msgid "Error: %s"
+msgstr "Erreur : %s"
+
+#. Saga: the commands of the command line
+msgid "The family tree “%s” does not exist."
+msgstr "L'arbre familial « %s » n'existe pas."
+
+#. Saga: the commands of the command line
+msgid "The family tree is open elsewhere: close it in Saga, then try again."
+msgstr "L'arbre familial est ouvert ailleurs : fermez-le dans Saga, puis réessayez."
+
+#. Saga: the commands of the command line
+msgid "The file to write must end with .ged or .gramps: “%s”."
+msgstr "Le fichier à écrire doit se terminer par .ged ou .gramps : « %s »."
+
+#. Saga: the commands of the command line
+msgid "The file “%s” exists already; --force overwrites it."
+msgstr "Le fichier « %s » existe déjà ; --force l'écrase."
+
+#. Saga: the commands of the command line
+msgid "%(file)s: %(people)s people, %(families)s families"
+msgstr "%(file)s : %(people)s individus, %(families)s familles"
+
+#. Saga: the commands of the command line
+msgid "Without the records marked private"
+msgstr "Sans les enregistrements marqués privés"
+
+#. Saga: the commands of the command line
+msgid "Without the living people"
+msgstr "Sans les personnes vivantes"
+
+#. Saga: the commands of the command line
+msgid "No person found."
+msgstr "Aucun individu trouvé."
+
+#. Saga: the commands of the command line
+msgid "Give at least --given or --surname."
+msgstr "Donnez au moins --given ou --surname."
+
+#. Saga: the commands of the command line
+msgid "Give at least one field to change."
+msgstr "Donnez au moins un champ à modifier."
+
+#. Saga: the commands of the command line
+msgid "Nothing to change."
+msgstr "Rien à modifier."
+
+#. Saga: the commands of the command line
+msgid "Nothing was saved (--dry-run)."
+msgstr "Rien n'a été enregistré (--dry-run)."
+
 #. Gramps: gramps/gui
 msgid "Years"
 msgstr "Années"

@@ -1,12 +1,13 @@
 //! Saga's command line: a port of gramps/cli.
 //!
-//! `saga -i FILE -e FILE` imports and exports as `gramps -i FILE -e FILE` does; `saga -i FILE -C family.saga` imports into a new family tree, and `saga -O family.saga -e FILE` exports it. The entry point Gramps has in gramps/grampsapp.py (`run`), which chooses between the graphical and the command line session, is [`run`] here, reduced to the command line.
+//! `saga -i FILE -e FILE` imports and exports as `gramps -i FILE -e FILE` does; `saga -i FILE -C family.saga` imports into a new family tree, and `saga -O family.saga -e FILE` exports it. The entry point Gramps has in gramps/grampsapp.py (`run`), which chooses between the graphical and the command line session, is [`run`] here, reduced to the command line. Saga adds commands of its own (`saga export`, `saga person`…), in [`commands`].
 
 #![forbid(unsafe_code)]
 
 pub mod arghandler;
 pub mod argparser;
 pub mod clidbman;
+pub mod commands;
 pub mod getopt;
 pub mod grampscli;
 pub mod plug;
@@ -27,6 +28,11 @@ pub fn tr(msgid: &str) -> String {
 
 /// The command line `args` (`args[0]` is the program), run with Saga's options; the code to exit with.
 pub fn run(args: Vec<String>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    if commands::is_command(&args) {
+        // Gramps' command line stays in English; Saga's commands speak the user's language, which also reads the dates.
+        saga_usecases::i18n::init_from_environment();
+        return commands::run(&args, out, err);
+    }
     run_with(args, GedcomOptions::default(), User::new, out, err)
 }
 
@@ -56,6 +62,10 @@ pub fn run_with(
     }
     if let Some(help) = parser.help_text() {
         let _ = writeln!(out, "{help}");
+        let _ = writeln!(
+            out,
+            "Saga's own commands\n  saga export --help                     Export a family tree, whole or filtered\n  saga person --help                     Find, add or edit people\n  saga completions bash|zsh|fish         Print the completion script of these commands for a shell"
+        );
         return 0;
     }
     if let Some(usage) = parser.usage_text() {
