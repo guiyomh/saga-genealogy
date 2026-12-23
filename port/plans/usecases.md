@@ -37,7 +37,7 @@ saga-app, saga-cli  →  saga-usecases  →  saga-reports, saga-gedcom, saga-xml
 
 ### Step 0: private data in a filtered export (done, 2026-12-23)
 
-An export with "Do not include records marked private" wrote the private parts of the objects it keeps, because `saga_app::exchange::copy_visible` read them with `iter_people` and the other iterators, which Gramps' proxies leave unsanitized (`port/notes.md`, M6, `private.py`: "Kept from Gramps"). It now reads each object by handle, as Gramps' exporters do, and leaves out the references to what the filters hide, which Gramps writes. What was fixed, the deviation and what stays as in Gramps are in `port/notes.md`, M9; the tests, `crates/saga-app/tests/export_privacy_test.rs`, cover each filter in both formats. Step 3 removes the copy and must keep these tests passing.
+An export with "Do not include records marked private" wrote the private parts of the objects it keeps, because `saga_app::exchange::copy_visible` read them with `iter_people` and the other iterators, which Gramps' proxies leave unsanitized (`port/notes.md`, M6, `private.py`: "Kept from Gramps"). It now reads each object by handle, as Gramps' exporters do, and leaves out the references to what the filters hide, and what only that led to, which Gramps writes. What was fixed, the deviation and what stays as in Gramps are in `port/notes.md`, M9; the tests, `crates/saga-app/tests/export_privacy_test.rs`, cover each filter in both formats. Step 3 removes the copy and must keep these tests passing.
 
 ### Step 1: opening and creating a tree (done, 2026-12-23)
 
@@ -60,7 +60,7 @@ Move `saga_app::edit`, the model part of `merge`, and the transactions of `media
 
 ### Step 3: import and export
 
-Move `saga_app::exchange`; `saga_cli::arghandler`'s `cl_import` and `cl_export` call it and keep their own messages and exit codes, which the oracle tests compare. The exporters take a `&dyn ReadDb`: `saga-xml` then depends on `saga-calc`, as `saga-gedcom` does, and `ReadDb` gains what they read and it lacks (the name formats, the bookmarks of the other objects). `copy_visible` goes, but not its removal of the references to hidden records (step 0). Proof: the round-trip oracles, and a filtered export identical before and after.
+Move `saga_app::exchange`; `saga_cli::arghandler`'s `cl_import` and `cl_export` call it and keep their own messages and exit codes, which the oracle tests compare. The exporters take a `&dyn ReadDb`: `saga-xml` then depends on `saga-calc`, as `saga-gedcom` does, and `ReadDb` gains what they read and it lacks (the name formats, the bookmarks of the other objects). `copy_visible` goes, but not its removal of the references to hidden records and of what only they led to (step 0). Proof: the round-trip oracles, and a filtered export identical before and after.
 
 ### Step 4: the network
 
