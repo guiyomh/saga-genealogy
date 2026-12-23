@@ -414,6 +414,8 @@ impl OptionsClass for FamilyLinesOptions {
 
         limit_changed(menu);
         images_changed(menu);
+        // Saga's own.
+        crate::drawreport::chartstyle::add_civil_lights(menu);
     }
 }
 

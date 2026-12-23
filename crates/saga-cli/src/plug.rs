@@ -792,6 +792,7 @@ pub fn cl_report(
             css: clr.css_filename.as_deref().unwrap_or(""),
             filename: &filename,
             mosaic: None,
+            texts: &Default::default(),
         },
     );
     if let Err((msg1, msg2)) = result {

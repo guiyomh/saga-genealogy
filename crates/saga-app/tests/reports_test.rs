@@ -563,6 +563,146 @@ async fn the_heading_buttons_stay_in_the_heading(cx: &mut TestAppContext) {
     }
 }
 
+/// The texts of Saga's own options have their French translation; the names of the themes are the same in every language.
+#[test]
+fn the_chart_style_speaks_french() {
+    use saga_reports::drawreport::chartstyle::CATEGORY;
+    let po = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/po/fr.po")).unwrap();
+    saga_app::i18n::init_language("en_US");
+    let db = example_db();
+    let dir = TempDir::new("reports-chart-style");
+    let mut texts = vec![CATEGORY.to_owned()];
+    for pdata in reports::grouped().into_iter().flat_map(|g| g.reports) {
+        let form = ReportForm::open(&db, pdata, &Active::default(), &options_file(&dir)).unwrap();
+        for name in form.options.menu.get_option_names(CATEGORY) {
+            let option = form.option(&name).unwrap();
+            texts.push(option.get_label().to_owned());
+            texts.push(option.get_help().to_owned());
+            if name != "theme" && matches!(option.kind, OptionKind::EnumeratedList(_)) {
+                texts.extend(option.get_items(false).iter().map(|(_, text)| text.clone()));
+            }
+        }
+    }
+    texts.sort();
+    texts.dedup();
+    let missing: Vec<&String> = texts
+        .iter()
+        .filter(|text| !po.contains(&format!("msgid \"{text}\"\nmsgstr \"")))
+        .collect();
+    assert!(missing.is_empty(), "{missing:#?}");
+}
+
+/// The green, yellow and red lights of a drawing, its legend's included.
+fn lights(drawing: &saga_reports::report::run::Drawing) -> [usize; 3] {
+    use saga_chart::light::Light;
+    use saga_chart::scene::Item;
+    fn count(items: &[Item], found: &mut [usize; 3]) {
+        for item in items {
+            match item {
+                Item::Path { fill: Some(f), .. } => {
+                    for (n, light) in [Light::Green, Light::Yellow, Light::Red].iter().enumerate() {
+                        found[n] += usize::from(f.color == light.color());
+                    }
+                }
+                Item::Group { items, .. } => count(items, found),
+                _ => {}
+            }
+        }
+    }
+    let scenes = match drawing {
+        saga_reports::report::run::Drawing::Pages { scenes, .. } => scenes.clone(),
+        chart => vec![chart.chart().unwrap()],
+    };
+    let mut found = [0; 3];
+    for scene in &scenes {
+        count(&scene.items, &mut found);
+    }
+    found
+}
+
+/// The civil status lights: an option of every drawn report that shows people, off by default, and of no text report; asked for, each person has the light the person list gives them.
+#[test]
+fn the_charts_show_the_civil_status_lights() {
+    saga_app::i18n::init_language("en_US");
+    let db = example_db();
+    let dir = TempDir::new("reports-lights");
+    let person = db.get_person_from_gramps_id("I0044").unwrap().unwrap();
+    let active = Active {
+        person: person.handle.clone(),
+        family: None,
+    };
+    let mut with_lights = Vec::new();
+    for pdata in reports::grouped().into_iter().flat_map(|g| g.reports) {
+        let mut form = ReportForm::open(&db, pdata, &active, &options_file(&dir)).unwrap();
+        if form.option("civil_lights").is_none() {
+            continue;
+        }
+        with_lights.push(pdata.id);
+        let menu = &mut form.options.menu;
+        match pdata.id {
+            "familylines_graph" => {
+                menu.set_value("gidlist", PyValue::Str("I0044".into()));
+            }
+            // The descendants of the person rather than the whole tree.
+            "rel_graph" | "timeline" => {
+                menu.set_value("filter", PyValue::Int(1));
+            }
+            _ => {}
+        }
+        let paper = form.paper(&reports::ExportChoice::of(&form));
+        let draw = |form: &ReportForm| {
+            saga_reports::report::run::drawing(
+                &db,
+                pdata.reportclass,
+                pdata.id,
+                &form.options.menu,
+                &paper,
+                &reports::chart_texts(),
+            )
+            .unwrap()
+            .unwrap()
+        };
+        assert_eq!(lights(&draw(&form)), [0; 3], "{}", pdata.id);
+        form.options
+            .menu
+            .set_value("civil_lights", PyValue::Bool(true));
+        let drawing = draw(&form);
+        let found = lights(&drawing);
+        // The legend's three lights, and someone's.
+        assert!(
+            found.iter().all(|n| *n >= 1) && found.iter().sum::<usize>() > 3,
+            "{}: {found:?}",
+            pdata.id
+        );
+        if let saga_reports::report::run::Drawing::Fan { chart, .. } = &drawing {
+            let mut expected = [1; 3];
+            for w in chart.wedges.iter().filter(|w| !w.id.is_empty()) {
+                let (_, sourcing) = saga_app::sheet::list_extras(&db, &w.id);
+                expected[match sourcing {
+                    saga_app::sheet::Sourcing::Complete => 0,
+                    saga_app::sheet::Sourcing::Partial => 1,
+                    saga_app::sheet::Sourcing::None => 2,
+                }] += 1;
+            }
+            assert_eq!(found, expected);
+        }
+    }
+    with_lights.sort_unstable();
+    assert_eq!(
+        with_lights,
+        [
+            "ancestor_chart",
+            "descend_chart",
+            "family_descend_chart",
+            "familylines_graph",
+            "fan_chart",
+            "hourglass_graph",
+            "rel_graph",
+            "timeline",
+        ]
+    );
+}
+
 /// A chart over a mosaic of sheets: Saga suggests a mosaic for each number of sheets, the chart enlarged to fill it; the export prints it over the sheets, with an assembly plan first.
 #[test]
 fn a_chart_fills_its_mosaic() {
@@ -606,6 +746,7 @@ fn a_chart_fills_its_mosaic() {
         pdata.id,
         &form.options.menu,
         &paper,
+        &reports::chart_texts(),
     )
     .unwrap()
     .unwrap();

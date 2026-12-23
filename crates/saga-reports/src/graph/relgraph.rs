@@ -370,6 +370,8 @@ impl OptionsClass for RelGraphOptions {
         use_subgraphs.add_item(PyValue::Int(2), &tr("Parents offset"));
         use_subgraphs.set_help(&tr("In the 'Normal' setting parents will be located to keep most lines short.\nThe 'Parents together' setting can help position spouses next to each other, but with non-trivial graphs will result in longer lines and larger graphs.\nThe Parents offset setting will also try to put spouses near each other, however they will be offset from each other.  This will tend to make graphs with many people in a generation more square."));
         menu.add_option(&category_name, "usesubgraphs", use_subgraphs);
+        // Saga's own.
+        crate::drawreport::chartstyle::add_civil_lights(menu);
     }
 }
 

@@ -1,6 +1,10 @@
 //! Saga's chart style options, which Gramps does not have: the theme, the shapes of boxes and branches, the direction of growth, black and white, and the overlap and assembly marks of a chart printed over several sheets. They are added to the menu of each chart in their own category, so a Gramps command line still works and may also choose them (`port/notes.md`, M8). Their texts are Saga's, in English until Saga has its own catalogue.
 
+use saga_calc::dbread::ReadDb;
 use saga_calc::pyvalue::PyValue;
+use saga_calc::sourcing::{self, Sourcing};
+use saga_chart::fan::FanStyle;
+use saga_chart::light::{Legend, Light};
 use saga_chart::style::{BoxShape, BranchShape, Direction, Theme};
 
 use crate::menu::{Menu, MenuOption};
@@ -17,7 +21,7 @@ fn choice(label: &str, help: &str, value: &str, items: &[(&str, &str)]) -> MenuO
     option
 }
 
-/// Add `theme`, `box_shape`, `branch_shape`, `growth`, `monochrome`, `portraits`, and the tiling options `overlap` and `assembly`, to `menu`; `growth` defaults to the theme's, which is `direction` unless the theme has its own.
+/// Add `theme`, `box_shape`, `branch_shape`, `growth`, `monochrome`, `civil_lights`, `portraits`, and the tiling options `overlap` and `assembly`, to `menu`; `growth` defaults to the theme's, which is `direction` unless the theme has its own.
 pub fn add_chart_style_options(menu: &mut Menu, direction: Direction) {
     menu.add_option(
         CATEGORY,
@@ -96,6 +100,7 @@ pub fn add_chart_style_options(menu: &mut Menu, direction: Direction) {
     let mut mono = MenuOption::boolean("Black and white", false);
     mono.set_help("Draw without colours, for a black and white printer");
     menu.add_option(CATEGORY, "monochrome", mono);
+    add_civil_lights(menu);
     let mut portraits = MenuOption::boolean("Portraits", false);
     portraits.set_help("Show each person's first image, or the part of it their media reference marks, in their box");
     menu.add_option(CATEGORY, "portraits", portraits);
@@ -113,7 +118,14 @@ pub fn add_chart_style_options(menu: &mut Menu, direction: Direction) {
     menu.add_option(CATEGORY, "assembly", assembly);
 }
 
-/// The style options of the fan chart, which has no boxes or branches: `theme` (Éventail by default) and `monochrome`.
+/// Add `civil_lights`, the light of each person's civil status, which every drawn report that shows people has.
+pub fn add_civil_lights(menu: &mut Menu) {
+    let mut lights = MenuOption::boolean("Civil status lights", false);
+    lights.set_help("On each person, a green light when every event of their civil status (birth, baptism, death, burial) has a source, a yellow one when only some have, a red one when none has");
+    menu.add_option(CATEGORY, "civil_lights", lights);
+}
+
+/// The style options of the fan chart, which has no boxes or branches: `theme` (its own styles, Lignées by default), `monochrome`, and `civil_lights`, the light of each person's civil status.
 pub fn add_fan_style_options(menu: &mut Menu) {
     menu.add_option(
         CATEGORY,
@@ -121,17 +133,100 @@ pub fn add_fan_style_options(menu: &mut Menu) {
         choice(
             "Theme",
             "The look of the chart",
-            "eventail",
+            "lignees",
             &[
-                ("eventail", "Éventail"),
-                ("classique", "Classique Saga"),
-                ("moderne", "Moderne"),
+                ("lignees", "Lignées"),
+                ("parchemin", "Parchemin"),
+                ("degrade", "Dégradé"),
+                ("epure", "Épuré"),
             ],
         ),
     );
+    add_civil_lights(menu);
     let mut mono = MenuOption::boolean("Black and white", false);
     mono.set_help("Draw without colours, for a black and white printer");
     menu.add_option(CATEGORY, "monochrome", mono);
+}
+
+/// The style of the fan chart the options choose.
+pub fn fan_style_of(menu: &Menu) -> FanStyle {
+    match str_value(menu, "theme").as_str() {
+        "parchemin" => FanStyle::Parchemin,
+        "degrade" => FanStyle::Degrade,
+        "epure" => FanStyle::Epure,
+        _ => FanStyle::Lignees,
+    }
+}
+
+/// The theme a fan chart starts from, in black and white when the options say so; its colours are its style's.
+pub fn fan_theme_of(menu: &Menu) -> Theme {
+    if truth(menu, "monochrome") {
+        Theme::eventail().monochrome()
+    } else {
+        Theme::eventail()
+    }
+}
+
+/// Saga's own words printed on a chart, translated by the caller (Gramps' catalogue does not have them).
+#[derive(Debug, Clone, PartialEq)]
+pub struct ChartTexts {
+    /// The legend of the civil status lights.
+    pub lights: Legend,
+}
+
+impl Default for ChartTexts {
+    fn default() -> Self {
+        ChartTexts {
+            lights: Legend {
+                title: "Civil status".to_owned(),
+                green: "Complete".to_owned(),
+                yellow: "Partial".to_owned(),
+                red: "Without source".to_owned(),
+            },
+        }
+    }
+}
+
+/// The lights of the people of a chart, when the `civil_lights` option asks for them.
+///
+/// They tell the state of the tree itself, as the person list of the interface does: the rule reads `database` as it is, not behind the report's privacy and living proxies, which would show red someone whose events are only hidden.
+pub struct CivilLights<'a> {
+    database: &'a dyn ReadDb,
+    pub legend: Legend,
+}
+
+impl<'a> CivilLights<'a> {
+    pub fn of(database: &'a dyn ReadDb, menu: &Menu, texts: &ChartTexts) -> Option<Self> {
+        truth(menu, "civil_lights").then(|| CivilLights {
+            database,
+            legend: texts.lights.clone(),
+        })
+    }
+
+    /// The light of the person of `handle`.
+    pub fn of_handle(&self, handle: &str) -> Option<Light> {
+        let person = self.database.get_person_from_handle(handle).ok()?;
+        Some(light_of(sourcing::sourcing(self.database, &person)))
+    }
+
+    /// The light of the person whose Gramps ID is `id`.
+    pub fn of_id(&self, id: &str) -> Option<Light> {
+        let person = self.database.get_person_from_gramps_id(id).ok()??;
+        Some(light_of(sourcing::sourcing(self.database, &person)))
+    }
+}
+
+fn light_of(sourcing: Sourcing) -> Light {
+    match sourcing {
+        Sourcing::Complete => Light::Green,
+        Sourcing::Partial => Light::Yellow,
+        Sourcing::None => Light::Red,
+    }
+}
+
+fn truth(menu: &Menu, name: &str) -> bool {
+    menu.get_option_by_name(name)
+        .is_some_and(|o| o.get_value().truth())
 }
 
 fn str_value(menu: &Menu, name: &str) -> String {
@@ -144,7 +239,6 @@ fn str_value(menu: &Menu, name: &str) -> String {
 pub fn theme_of(menu: &Menu) -> Theme {
     let mut theme = match str_value(menu, "theme").as_str() {
         "moderne" => Theme::moderne(),
-        "eventail" => Theme::eventail(),
         "medaillons" => Theme::medaillons(),
         "arbre-vivant" => Theme::arbre_vivant(),
         "registre" => Theme::registre(),
@@ -168,10 +262,11 @@ pub fn theme_of(menu: &Menu) -> Theme {
         "organic" => theme.branch_shape = BranchShape::Organic,
         _ => {}
     }
-    let mono = menu
-        .get_option_by_name("monochrome")
-        .is_some_and(|o| o.get_value().truth());
-    if mono { theme.monochrome() } else { theme }
+    if truth(menu, "monochrome") {
+        theme.monochrome()
+    } else {
+        theme
+    }
 }
 
 /// The direction of growth the options choose: the theme's own, or `default`, for "The theme's".
@@ -266,5 +361,21 @@ mod tests {
         assert_eq!(direction_of(&menu, Direction::Right), Direction::Up);
         menu.set_value("growth", PyValue::Str("left".to_owned()));
         assert_eq!(direction_of(&menu, Direction::Right), Direction::Left);
+    }
+
+    #[test]
+    fn a_fan_of_an_older_version_gets_the_default_style() {
+        let mut menu = Menu::new();
+        add_fan_style_options(&mut menu);
+        assert_eq!(fan_style_of(&menu), FanStyle::Lignees);
+        menu.set_value("theme", PyValue::Str("epure".to_owned()));
+        assert_eq!(fan_style_of(&menu), FanStyle::Epure);
+        // The themes before the fan had its own styles, saved in `report_options.xml` or typed on a command line: not taken, without an error.
+        for old in ["eventail", "classique", "moderne"] {
+            let mut menu = Menu::new();
+            add_fan_style_options(&mut menu);
+            menu.set_value("theme", PyValue::Str(old.to_owned()));
+            assert_eq!(fan_style_of(&menu), FanStyle::Lignees);
+        }
     }
 }

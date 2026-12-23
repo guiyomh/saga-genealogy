@@ -1,14 +1,14 @@
 //! Port of gramps/plugins/drawreport/fanchart.py: the fan chart (`fan_chart`).
 //!
-//! The selection and content are Gramps': the ancestors (`apply_filter`), the text of each wedge (`get_info`), the title, which wedges are drawn (`draw_empty`), and the angles of the wedges and of their text (`write_report`, `draw_circular`, `draw_radial`, with `flip_text` and `radial`), recorded as [`Fan`]. The drawing is Saga's (`port/notes.md`, M8): [`chart`] turns the fan into a `saga_chart` fan chart, whose text is sized with the real fonts rather than by `get_optimized_style_sheet`, and whose colours come from Saga's theme.
+//! The selection and content are Gramps': the ancestors (`apply_filter`), the text of each wedge (`get_info`), the title, which wedges are drawn (`draw_empty`), and the angles of the wedges and of their text (`write_report`, `draw_circular`, `draw_radial`, with `flip_text` and `radial`), recorded as [`Fan`]. The drawing is Saga's (`port/notes.md`, M8): [`chart`] turns the fan into a `saga_chart` fan chart, whose text is sized with the real fonts rather than by `get_optimized_style_sheet`, whose rings have Saga's widths, and whose colours come from the style chosen (`saga_chart::fan::FanStyle`). The light of each person's civil status is Saga's addition.
 
 use saga_calc::dbread::ReadDb;
 use saga_calc::pyvalue::PyValue;
 use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback};
-use saga_chart::fan::{self, FanChart, TextFlow, Wedge};
-use saga_chart::scene::Color;
-use saga_chart::style::Theme;
+use saga_chart::fan::{FanChart, LineRole, TextFlow, Wedge};
+use saga_chart::style::Accent;
 use saga_date::date::{Calendar, Date};
+use saga_model::person::Person;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark};
@@ -16,6 +16,7 @@ use crate::docgen::{
     FONT_SANS_SERIF, FontStyle, GraphicsStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet,
 };
 use crate::drawreport::ancestortree::{report_error, value_of};
+use crate::drawreport::chartstyle::{CivilLights, fan_style_of};
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
 use crate::report::options::OptionsClass;
@@ -218,6 +219,8 @@ pub struct FanWedge {
     pub style: String,
     /// The person, `None` for an empty wedge.
     pub handle: Option<String>,
+    /// The person's gender, for the colours.
+    pub accent: Accent,
     /// The lines of text (`self.text[index]`), empty for an empty wedge.
     pub text: Vec<String>,
     pub mark: Option<IndexMark>,
@@ -427,13 +430,16 @@ pub fn make_fan(
                      circular: bool|
      -> Result<(), ReportError> {
         let handle = map[index].clone();
-        let mark = match &handle {
-            Some(h) => {
-                let person = database.get_person_from_handle(h).map_err(report_error)?;
-                get_person_mark(database, Some(&person)).map_err(report_error)?
-            }
-            None => None,
-        };
+        let (mut mark, mut accent) = (None, Accent::Unknown);
+        if let Some(h) = &handle {
+            let person = database.get_person_from_handle(h).map_err(report_error)?;
+            mark = get_person_mark(database, Some(&person)).map_err(report_error)?;
+            accent = match person.gender {
+                Person::MALE => Accent::Male,
+                Person::FEMALE => Accent::Female,
+                _ => Accent::Unknown,
+            };
+        }
         wedges.push(FanWedge {
             generation,
             index,
@@ -445,6 +451,7 @@ pub fn make_fan(
                 Vec::new()
             },
             handle,
+            accent,
             mark,
             start,
             end,
@@ -502,29 +509,54 @@ pub fn make_fan(
     })
 }
 
-/// The chart Saga draws: the wedges in tints of the theme's accent by generation (Gramps' "generation dependent" background) or white, the text as Gramps turns it.
-pub fn chart(fan: &Fan, menu: &Menu, theme: &Theme) -> FanChart {
-    let background = value_of(menu, "background")
-        .as_int()
-        .unwrap_or(BACKGROUND_GEN);
-    let n = fan.max_generations;
-    let wedges = fan
+/// The widths of the rings Saga draws, in place of Gramps' radii, which give every ring of radial text twice the width of the inner rings and leave these too small for their names: a little wider for text along the radius, more where a person's text is on one line.
+fn ring_edges(fan: &Fan) -> Vec<f32> {
+    let mut edges = vec![0.0; fan.max_generations + 1];
+    for generation in 0..fan.max_generations {
+        let mut wedges = fan
+            .wedges
+            .iter()
+            .filter(|w| w.generation == generation)
+            .peekable();
+        let radial = wedges.peek().is_some_and(|w| !w.circular);
+        let one_line = generation > 5 && !wedges.any(|w| w.text.len() > 1);
+        edges[generation + 1] = edges[generation]
+            + match (radial, one_line) {
+                (false, _) => 1.0,
+                (true, false) => 1.3,
+                (true, true) => 1.7,
+            };
+    }
+    edges
+}
+
+/// What each line of a wedge says: `get_info` writes a given name, a surname and the years, then on the outer rings the full name and the years, then all on one line.
+fn roles(lines: &[String]) -> Vec<(String, LineRole)> {
+    let roles: &[LineRole] = match lines.len() {
+        1 => &[LineRole::Name],
+        2 => &[LineRole::Surname, LineRole::Dates],
+        _ => &[LineRole::Name, LineRole::Surname, LineRole::Dates],
+    };
+    lines.iter().cloned().zip(roles.iter().copied()).collect()
+}
+
+/// The chart Saga draws, in the style the options choose: its wedges coloured, or white with coloured outlines (Gramps' "Background color"), the text as Gramps turns it, and the lights with their legend when they are asked for.
+pub fn chart(fan: &Fan, menu: &Menu, lights: Option<&CivilLights>) -> FanChart {
+    let edges = ring_edges(fan);
+    let wedges: Vec<Wedge> = fan
         .wedges
         .iter()
         .map(|w| Wedge {
             id: w.handle.clone().unwrap_or_default(),
             ring: w.generation,
-            inner: w.inner as f32,
-            outer: w.outer as f32,
+            place: w.index + 1 - (1 << w.generation),
+            inner: edges[w.generation],
+            outer: edges[w.generation + 1],
             start: w.start as f32,
             end: w.end as f32,
             drawn: w.drawn,
-            fill: if background == BACKGROUND_WHITE {
-                Color::WHITE
-            } else {
-                fan::generation_fill(theme, w.generation, n)
-            },
-            lines: w.text.clone(),
+            accent: w.accent,
+            lines: roles(&w.text),
             flow: if w.centred {
                 TextFlow::Centre
             } else if w.circular {
@@ -533,11 +565,17 @@ pub fn chart(fan: &Fan, menu: &Menu, theme: &Theme) -> FanChart {
                 TextFlow::Radial
             },
             rotation: w.text_angle as f32,
+            light: lights
+                .zip(w.handle.as_deref())
+                .and_then(|(l, h)| l.of_handle(h)),
         })
         .collect();
     FanChart {
         wedges,
         title: fan.title.as_ref().map(|(t, _)| t.clone()),
+        style: fan_style_of(menu),
+        white: value_of(menu, "background").as_int() == Some(BACKGROUND_WHITE),
+        legend: lights.map(|l| l.legend.clone()),
     }
 }
 

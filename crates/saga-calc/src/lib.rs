@@ -25,6 +25,7 @@ pub mod pyvalue;
 pub mod relationship;
 pub mod sort;
 pub mod soundex;
+pub mod sourcing;
 pub mod string;
 pub mod symbols;
 pub mod tool;

@@ -18,6 +18,7 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use saga_reports::docgen::PAPER_PORTRAIT;
 use saga_reports::docgen::graphdoc::GVOptions;
 use saga_reports::docgen::stylesheet::{StyleSheet, StyleSheetList};
+use saga_reports::drawreport::chartstyle::ChartTexts;
 use saga_reports::drawreport::output::MosaicChoice;
 use saga_reports::drawreport::output::PaperChoice;
 use saga_reports::menu::{MenuOption, OptionKind};
@@ -85,7 +86,11 @@ pub fn wording(text: &str) -> String {
             return tr(saga);
         }
     }
-    text.to_owned()
+    // Saga's own texts, such as those of the chart style, are in Saga's catalogue; a text already translated is in none.
+    if text.is_empty() {
+        return String::new();
+    }
+    tr(text)
 }
 
 /// Saga's words of [`WORDING`], for the check of their translations.
@@ -261,6 +266,18 @@ pub fn mosaic_texts() -> tile::TileTexts {
         plan_title: tr("Assembly plan"),
         plan_order: tr("Glue the sheets left to right, then top to bottom."),
         blank: tr("blank"),
+    }
+}
+
+/// Saga's own words printed on a chart, in the interface's language.
+pub fn chart_texts() -> ChartTexts {
+    ChartTexts {
+        lights: saga_chart::light::Legend {
+            title: tr("Civil status"),
+            green: tr("Complete"),
+            yellow: tr("Partial"),
+            red: tr("Without source"),
+        },
     }
 }
 
@@ -464,6 +481,7 @@ impl ReportForm {
                 css: "",
                 filename,
                 mosaic,
+                texts: &chart_texts(),
             },
         )
         .map_err(joined)
@@ -477,8 +495,14 @@ impl ReportForm {
         self.options.parse_user_options();
         let paper = self.paper(choice);
         let menu = &self.options.menu;
-        let Some(drawing) = run::drawing(db, self.pdata.reportclass, self.pdata.id, menu, &paper)
-        else {
+        let Some(drawing) = run::drawing(
+            db,
+            self.pdata.reportclass,
+            self.pdata.id,
+            menu,
+            &paper,
+            &chart_texts(),
+        ) else {
             return Ok(Layout::default());
         };
         let drawing = drawing.map_err(joined)?;

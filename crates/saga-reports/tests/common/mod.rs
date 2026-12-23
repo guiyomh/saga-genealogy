@@ -181,6 +181,8 @@ pub fn menu_json(menu: &Menu) -> Value {
     Value::Array(
         menu.get_categories()
             .iter()
+            // Saga's own options, which Gramps does not have.
+            .filter(|category| *category != saga_reports::drawreport::chartstyle::CATEGORY)
             .map(|category| {
                 json!({
                     "category": category,
