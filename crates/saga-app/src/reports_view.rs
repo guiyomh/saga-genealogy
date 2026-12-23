@@ -36,6 +36,9 @@ use crate::{fonts, theme};
 use saga_chart::page::Orientation;
 use saga_reports::drawreport::output::MosaicChoice;
 
+/// What a click on an entry of a drop-down does.
+type Pick = std::rc::Rc<dyn Fn(&mut ReportsView, &mut Context<ReportsView>)>;
+
 /// What a search of the report screen adds to.
 #[derive(Debug, Clone, PartialEq)]
 enum Picking {
@@ -736,7 +739,24 @@ impl ReportsView {
                         .rounded(px(12.))
                         .text_size(px(13.))
                         .bg(rgb(0xe3f1ea))
-                        .child(tr("Saved to %s").replace("%s", file)),
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .gap_3()
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .child(tr("Saved to %s").replace("%s", file)),
+                        )
+                        .child({
+                            let path = PathBuf::from(file);
+                            link("reports-open-exported", tr("Open"))
+                                .debug_selector(|| "reports-open-exported".to_owned())
+                                .flex_none()
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .on_click(move |_, _, cx| cx.open_with_system(&path))
+                        }),
                 );
             }
             Some(Err(message)) => {
@@ -994,29 +1014,42 @@ impl ReportsView {
         }
         match &self.layout {
             Some(Ok(layout)) => {
-                let mosaics = layout
+                let chosen = |mosaic: &saga_chart::tile::Mosaic| {
+                    choice.mosaic.as_ref().is_some_and(|m| {
+                        (m.columns, m.rows, m.orientation)
+                            == (mosaic.columns, mosaic.rows, mosaic.orientation)
+                    })
+                };
+                let current = match (
+                    &choice.mosaic,
+                    layout.suggestions.iter().find(|m| chosen(m)),
+                ) {
+                    (_, Some(mosaic)) => mosaic_label(mosaic),
+                    (Some(m), None) => mosaic_label(&saga_chart::tile::Mosaic {
+                        columns: m.columns,
+                        rows: m.rows,
+                        orientation: m.orientation,
+                        scale: 0.0,
+                        fill: -1.0,
+                    }),
+                    (None, None) => String::new(),
+                };
+                let entries = layout
                     .suggestions
                     .iter()
-                    .enumerate()
-                    .map(|(i, mosaic)| {
-                        let chosen = choice.mosaic.as_ref().is_some_and(|m| {
-                            (m.columns, m.rows, m.orientation)
-                                == (mosaic.columns, mosaic.rows, mosaic.orientation)
-                        });
+                    .map(|mosaic| {
+                        let on = chosen(mosaic);
                         let mosaic = *mosaic;
-                        chip(format!("export-mosaic-{i}"), mosaic_label(&mosaic), chosen)
-                            .debug_selector(move || format!("export-mosaic-{i}"))
-                            .when(mosaic.fill < 0.6, |d| d.opacity(0.6))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                this.choose(
-                                    |c| c.mosaic = Some(reports::mosaic_choice(&mosaic)),
-                                    cx,
-                                )
-                            }))
-                            .into_any_element()
+                        let pick: Pick = std::rc::Rc::new(move |this, cx| {
+                            this.choose(|c| c.mosaic = Some(reports::mosaic_choice(&mosaic)), cx)
+                        });
+                        (mosaic_label(&mosaic), on, pick)
                     })
                     .collect();
-                card = card.child(choice_line(tr("Sheets"), mosaics));
+                card = card.child(choice_line(
+                    tr("Sheets"),
+                    vec![self.drop_down("export-mosaic", current, entries, true, cx)],
+                ));
                 if let Some(mosaic) = &choice.mosaic {
                     card = card.child(choice_line(tr("By hand"), self.mosaic_by_hand(mosaic, cx)));
                 }
@@ -1169,12 +1202,34 @@ impl ReportsView {
             .find(|(item, _)| item.py_eq(value))
             .map(|(_, text)| text.clone())
             .unwrap_or_else(|| value.py_str());
+        let entries = items
+            .into_iter()
+            .map(|(item, text)| {
+                let on = item.py_eq(value);
+                let key = name.to_owned();
+                let pick: Pick =
+                    std::rc::Rc::new(move |this, cx| this.apply(&key, item.clone(), cx));
+                (text, on, pick)
+            })
+            .collect();
+        self.drop_down(&format!("option-{name}"), current, entries, available, cx)
+    }
+
+    /// A drop-down: a button showing `current`, which opens the list of `entries` (their text, whether it is the current one, what a click does); `id` names the button, its list (`{id}-menu`) and its entries (`{id}-item-{i}`).
+    fn drop_down(
+        &self,
+        id: &str,
+        current: String,
+        entries: Vec<(String, bool, Pick)>,
+        available: bool,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let name = id;
         let open = self.open_menu.as_deref() == Some(name);
         let key = name.to_owned();
-        let id = format!("option-{name}");
-        let selector = id.clone();
+        let selector = name.to_owned();
         let button = div()
-            .id(SharedString::from(id))
+            .id(SharedString::from(name.to_owned()))
             .debug_selector(move || selector.clone())
             .role(Role::ComboBox)
             .aria_label(current.clone())
@@ -1213,7 +1268,7 @@ impl ReportsView {
         let mut anchor = div().relative().child(button);
         if open {
             let mut list = div()
-                .id(SharedString::from(format!("option-{name}-menu")))
+                .id(SharedString::from(format!("{name}-menu")))
                 .occlude()
                 .min_w(px(320.))
                 .max_h(px(360.))
@@ -1230,10 +1285,8 @@ impl ReportsView {
                     this.open_menu = None;
                     cx.notify();
                 }));
-            for (i, (item, text)) in items.into_iter().enumerate() {
-                let on = item.py_eq(value);
-                let key = name.to_owned();
-                let id = format!("option-{name}-item-{i}");
+            for (i, (text, on, pick)) in entries.into_iter().enumerate() {
+                let id = format!("{name}-item-{i}");
                 let selector = id.clone();
                 list = list.child(
                     div()
@@ -1252,7 +1305,7 @@ impl ReportsView {
                         .hover(|d| d.bg(rgb(theme::HOVER)))
                         .on_click(cx.listener(move |this, _, _, cx| {
                             this.open_menu = None;
-                            this.apply(&key, item.clone(), cx)
+                            pick(this, cx)
                         }))
                         .child(
                             div()
@@ -1592,7 +1645,7 @@ fn choice_line(label: String, choices: Vec<AnyElement>) -> AnyElement {
         .into_any_element()
 }
 
-/// The label of a suggested mosaic: "2 sheets · 2 × 1, landscape · 95 %".
+/// The label of a mosaic: "2 sheets · 2 × 1, landscape · 95 %"; without the fill for a mosaic set by hand.
 pub fn mosaic_label(mosaic: &saga_chart::tile::Mosaic) -> String {
     let sheets = mosaic.columns * mosaic.rows;
     let count = if sheets == 1 {
@@ -1604,15 +1657,19 @@ pub fn mosaic_label(mosaic: &saga_chart::tile::Mosaic) -> String {
         saga_chart::page::Orientation::Portrait => tr("portrait"),
         saga_chart::page::Orientation::Landscape => tr("landscape"),
     };
-    let fill = (mosaic.fill * 100.0).round() as i64;
-    if sheets == 1 {
-        format!("{count} · {orientation} · {fill} %")
+    let mut label = if sheets == 1 {
+        format!("{count} · {orientation}")
     } else {
         format!(
-            "{count} · {} × {}, {orientation} · {fill} %",
+            "{count} · {} × {}, {orientation}",
             mosaic.columns, mosaic.rows
         )
+    };
+    // A mosaic set by hand has no fill yet.
+    if mosaic.fill >= 0.0 {
+        label += &format!(" · {} %", (mosaic.fill * 100.0).round() as i64);
     }
+    label
 }
 
 /// An option's line: its label on the left (none for a tick box), its widget, its help under it; dimmed when unavailable.

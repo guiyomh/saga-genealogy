@@ -518,6 +518,8 @@ async fn the_screen_exports_its_report(cx: &mut TestAppContext) {
         assert!(!v.exporting);
         assert_eq!(v.exported, Some(Ok(file.to_string_lossy().into_owned())));
     });
+    // The banner has a link that opens the file in the system's viewer.
+    assert!(cx.debug_bounds("reports-open-exported").is_some());
 }
 
 /// The heading's buttons stay inside the heading: the description wraps, and the buttons go under it when there is no room beside it.
@@ -666,10 +668,16 @@ async fn the_export_card_shows_the_mosaics(cx: &mut TestAppContext) {
     });
     assert!(cx.debug_bounds("export-preview").is_some());
     assert!(cx.debug_bounds("export-format-svg").is_some());
-    let chip = cx
-        .debug_bounds("export-mosaic-3")
+    // The mosaics are in a drop-down, closed until it is clicked.
+    assert!(cx.debug_bounds("export-mosaic-item-3").is_none());
+    let menu = cx
+        .debug_bounds("export-mosaic")
+        .expect("the drop-down of the mosaics");
+    cx.simulate_click(menu.center(), Modifiers::none());
+    let item = cx
+        .debug_bounds("export-mosaic-item-3")
         .expect("the 4-sheet mosaic");
-    cx.simulate_click(chip.center(), Modifiers::none());
+    cx.simulate_click(item.center(), Modifiers::none());
     for _ in 0..3 {
         cx.executor()
             .advance_clock(std::time::Duration::from_millis(400));
@@ -692,6 +700,6 @@ async fn the_export_card_shows_the_mosaics(cx: &mut TestAppContext) {
     // A text report has no mosaic, but an orientation.
     view.update_in(&mut cx, |v, window, cx| v.open("family_group", window, cx));
     cx.run_until_parked();
-    assert!(cx.debug_bounds("export-mosaic-0").is_none());
+    assert!(cx.debug_bounds("export-mosaic").is_none());
     assert!(cx.debug_bounds("export-format-txt").is_some());
 }
