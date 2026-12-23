@@ -105,6 +105,9 @@ SOURCES = (
 
 Key = tuple[str | None, str]
 
+# Words of Gramps' other modules that Saga's own layouts use: the spouses of the family sheet (`gramps/plugins/webreport/basepage.py`).
+WORDS: tuple[Key, ...] = ((None, "Husband"), (None, "Wife"), (None, "Partner"))
+
 
 @dataclass
 class Entry:
@@ -161,7 +164,7 @@ def parse_entries(text: str) -> list[Entry]:
 
 def date_keys_of_pot() -> set[Key]:
     pot = parse_entries((UPSTREAM_PO / "gramps.pot").read_text(encoding="utf-8"))
-    return {e.key for e in pot if not e.obsolete and e.is_date}
+    return {e.key for e in pot if not e.obsolete and (e.is_date or e.key in WORDS)}
 
 
 def extract(lang: str, pot_keys: set[Key]) -> tuple[str, list[Entry], set[Key]]:

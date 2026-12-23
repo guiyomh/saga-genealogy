@@ -10559,6 +10559,16 @@ msgstr "与家主的关系"
 msgid "_Cancel"
 msgstr "取消(_C)"
 
+#: ../gramps/gui/configure.py:2801
+#: ../gramps/plugins/quickview/all_relations.py:345
+#: ../gramps/plugins/view/relview.py:496
+#: ../gramps/plugins/webreport/basepage.py:3168
+#: ../gramps/plugins/webreport/basepage.py:3170
+#: ../gramps/plugins/webreport/person.py:437
+#: ../gramps/plugins/webreport/surname.py:162
+msgid "Partner"
+msgstr "伴侣"
+
 #: ../gramps/gui/dbman.py:122 ../gramps/gui/editors/edittaglist.py:123
 #: ../gramps/gui/glade/addmedia.glade:37
 #: ../gramps/gui/glade/baseselector.glade:40 ../gramps/gui/glade/book.glade:54
@@ -12494,6 +12504,18 @@ msgstr "包括子女"
 #: ../gramps/plugins/graph/gvfamilylines.py:285
 msgid "Include places"
 msgstr "包括地点"
+
+#: ../gramps/plugins/export/exportcsv.py:581
+#: ../gramps/plugins/importer/importcsv.py:377
+#: ../gramps/plugins/webreport/basepage.py:3166
+msgid "Husband"
+msgstr "丈夫"
+
+#: ../gramps/plugins/export/exportcsv.py:582
+#: ../gramps/plugins/importer/importcsv.py:367
+#: ../gramps/plugins/webreport/basepage.py:3164
+msgid "Wife"
+msgstr "妻子"
 
 #: ../gramps/plugins/export/exportgedcom.py:438
 msgid "Writing individuals"

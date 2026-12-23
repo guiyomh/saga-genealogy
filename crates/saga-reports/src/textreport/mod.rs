@@ -39,8 +39,13 @@ pub(crate) fn heading(
     name: &str,
     subject: &str,
 ) {
+    doc.set_heading(&tr(name), subject, &foot(tr));
+}
+
+/// The foot of the pages: "Produced with Saga".
+pub(crate) fn foot(tr: &dyn Fn(&str) -> String) -> String {
     use crate::drawreport::calendarreport::{TITLE2, saga_title};
-    doc.set_heading(&tr(name), subject, &saga_title(tr(TITLE2)));
+    saga_title(tr(TITLE2))
 }
 
 /// A handle as Python tests it: `None` and the empty string are false.
