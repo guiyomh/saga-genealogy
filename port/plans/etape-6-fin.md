@@ -52,7 +52,7 @@ New Gramps sources go into `SOURCES` of `port/tools/po_lib.py` (`gramps/gen/merg
 
 ## `grampslocale.py` and `grampstranslation.py`
 
-Both stay `partial`. What is missing is not reached by merges or tools: `get_addon_translator` serves third-party plugins, `format_string` and `float` format numbers for reports (M8), and translation fallbacks (a second language when a message is missing) belong with the interface's language settings (M7). Each is finished with the milestone that needs it.
+Finished by `port/plans/etape-6-locale.md`. At the time of this plan: both stay `partial`. What is missing is not reached by merges or tools: `get_addon_translator` serves third-party plugins, `format_string` and `float` format numbers for reports (M8), and translation fallbacks (a second language when a message is missing) belong with the interface's language settings (M7). Each is finished with the milestone that needs it.
 
 ## Questions for the user
 

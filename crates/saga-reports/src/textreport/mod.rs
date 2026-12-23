@@ -46,11 +46,6 @@ pub(crate) fn preferences_name_format() -> i64 {
         .unwrap_or(0)
 }
 
-/// Python's `"%3.2f" % value`, as `locale.format_string` writes it in the C numeric locale (`port/notes.md`, M8).
-pub(crate) fn format_3_2f(value: f64) -> String {
-    format!("{value:3.2}")
-}
-
 /// The text formats Saga writes, by extension, with the description of their registration (gramps/plugins/docgen/docgen.gpr.py), in Gramps' order. ODF, RTF and LaTeX stay `later` (`port/plans/etape-8.md`).
 pub const TEXT_FORMATS: [(&str, &str); 3] = [
     ("txt", "Generates documents in plain text format (.txt)."),

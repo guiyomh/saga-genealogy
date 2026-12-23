@@ -18,6 +18,7 @@ pub mod location;
 pub mod lru;
 pub mod merge;
 pub mod minixml;
+pub mod numeric;
 pub mod proxy;
 pub mod pyconv;
 pub mod pyvalue;

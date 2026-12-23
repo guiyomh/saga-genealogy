@@ -1,6 +1,6 @@
-//! Port of gramps/gen/utils/grampslocale.py, its language and sorting parts: which translation a locale gets, the names of the languages, and the collation (`sort_key`, `strcoll`).
+//! Port of gramps/gen/utils/grampslocale.py: which translation a locale gets, the names of the languages, the collation (`sort_key`, `strcoll`) and the numbers (`format_string`, `float`).
 //!
-//! Gramps sorts with ICU (PyICU) when it is installed, as it is for its users, else with the C library's `strxfrm`; Saga always sorts with ICU, through ICU4X (`icu_collator`). ICU4X's sort keys are not ICU4C's bytes, so `sort_key` gives other strings than Gramps but in the same order, which is what the tests check. Gramps reads the locale through Python's `locale` module; Saga reads the same environment variables. The available translations are the catalogues Saga embeds (`saga_i18n::LANGUAGES`) and English. Not ported: `get_addon_translator` (addons), `format_string` and `float` (the C library's numeric locale), the date handler properties (`saga_date::datehandler`); see `port/notes.md`, M6.
+//! Gramps sorts with ICU (PyICU) when it is installed, as it is for its users, else with the C library's `strxfrm`; Saga always sorts with ICU, through ICU4X (`icu_collator`). ICU4X's sort keys are not ICU4C's bytes, so `sort_key` gives other strings than Gramps but in the same order, which is what the tests check. Gramps reads the locale through Python's `locale` module; Saga reads the same environment variables. The available translations are English and the catalogues Saga embeds (`saga_i18n::LANGUAGES`) that Gramps installs. `date_displayer`, and so `get_date`, is `locale_date_displayer` of `saga-reports`; `date_parser` is in `saga_date::datehandler`; `get_type` is the `xml_str` of each type. Not ported: `get_addon_translator`, which waits for plugins; see `port/notes.md`, M6.
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
@@ -8,7 +8,10 @@ use std::sync::{Arc, OnceLock};
 use icu_collator::options::CollatorOptions;
 use icu_collator::{CollatorBorrowed, CollatorPreferences};
 use icu_locale_core::Locale;
+use saga_db::pyformat::PyFormatError;
 use saga_i18n::{Catalogue, English, LANGUAGES, Translation};
+
+use crate::numeric::{self, NumericConv};
 
 /// `_RTL_LOCALES`: the languages written right to left.
 const RTL_LOCALES: [&str; 2] = ["ar", "he"];
@@ -80,6 +83,8 @@ pub struct GrampsLocale {
     pub collation: String,
     /// `calendar`: the locale of the dates.
     pub calendar: String,
+    /// The C library's numeric locale (`LC_NUMERIC`), which `format_string` and `float` read: the one of the process, whatever `lang` is.
+    pub numeric: String,
     /// `rtl_locale`: whether the first language is written right to left.
     pub rtl_locale: bool,
     /// `translation`.
@@ -94,15 +99,17 @@ impl std::fmt::Debug for GrampsLocale {
             .field("language", &self.language)
             .field("collation", &self.collation)
             .field("calendar", &self.calendar)
+            .field("numeric", &self.numeric)
             .field("rtl_locale", &self.rtl_locale)
             .finish_non_exhaustive()
     }
 }
 
-/// `get_available_translations`: English and the catalogues Saga embeds, sorted.
+/// `get_available_translations`: English and the catalogues Saga embeds, sorted. Without `sr_Latn`, which `po/LINGUAS` leaves out: Gramps does not install it, and its name would hide `sr`'s in `get_language_dict`.
 pub fn get_available_translations() -> Vec<String> {
     let mut languages: Vec<String> = std::iter::once("en")
         .chain(LANGUAGES)
+        .filter(|code| *code != "sr_Latn")
         .map(str::to_owned)
         .collect();
     languages.sort();
@@ -129,10 +136,10 @@ pub fn check_available_translations(loc: &str) -> Option<String> {
     None
 }
 
-/// Python's `locale.getlocale()` of a locale setting: the name before the encoding, `None` for `C` and `POSIX`.
+/// Python's `locale.getlocale()` of a locale setting: the name and the encoding, `None` for `C` and `POSIX`, but not for `C.UTF-8`.
 fn getlocale(value: &str) -> Option<(String, String)> {
     let value = value.split('@').next().unwrap_or_default();
-    if value.is_empty() || value == "C" || value == "POSIX" || value.starts_with("C.") {
+    if value.is_empty() || value == "C" || value == "POSIX" {
         return None;
     }
     let (name, encoding) = value.split_once('.').unwrap_or((value, ""));
@@ -160,19 +167,27 @@ fn make_collator(name: &str) -> CollatorBorrowed<'static> {
         .expect("the root collation is compiled in")
 }
 
-/// The catalogue of the first language, English when there is none.
+/// `_get_translation`: the catalogue of the first language that has one; English when an English code comes before it (`en`, or `en_GB`, whose catalogue Saga does not embed), or when there is none.
 fn translation_for(language: &[String]) -> Arc<dyn Translation> {
-    language
-        .iter()
-        .find_map(|code| Catalogue::for_language(code))
-        .map_or_else(
-            || Arc::new(English) as Arc<dyn Translation>,
-            |c| c as Arc<dyn Translation>,
-        )
+    for code in language {
+        if let Some(catalogue) = Catalogue::for_language(code) {
+            return catalogue;
+        }
+        if code.starts_with("en") || code.starts_with('C') {
+            break;
+        }
+    }
+    Arc::new(English)
 }
 
 impl GrampsLocale {
-    fn build(lang: String, language: Vec<String>, collation: String, calendar: String) -> Self {
+    fn build(
+        lang: String,
+        language: Vec<String>,
+        collation: String,
+        calendar: String,
+        numeric: String,
+    ) -> Self {
         let rtl_locale = language
             .first()
             .is_some_and(|l| RTL_LOCALES.contains(&l.as_str()));
@@ -183,6 +198,7 @@ impl GrampsLocale {
             language,
             collation,
             calendar,
+            numeric,
             rtl_locale,
             translation,
             collator,
@@ -228,7 +244,12 @@ impl GrampsLocale {
                 }
             }
         }
-        Self::build(lang, language, collation, calendar)
+        // "if 'en' is in self.language it's the last entry" (`__init_first_instance`).
+        if let Some(english) = language.iter().position(|l| l == "en") {
+            language.truncate(english + 1);
+        }
+        let numeric = category(vars, "LC_NUMERIC").map_or_else(|| "C".to_owned(), |(n, _)| n);
+        Self::build(lang, language, collation, calendar, numeric)
     }
 
     /// The first instance, from this process' environment.
@@ -238,6 +259,10 @@ impl GrampsLocale {
 
     /// `GrampsLocale(lang=..., languages=...)`, a secondary locale (`_init_secondary_locale`): what `first` does not give comes from it.
     pub fn new(lang: Option<&str>, languages: Option<&str>, first: &GrampsLocale) -> Self {
+        // `_matches`: no other parameters than the first instance's give the first instance.
+        if lang.is_none_or(|l| l == first.lang) && languages.is_none_or(str::is_empty) {
+            return first.clone();
+        }
         let mut language: Vec<String> = languages
             .map(|l| {
                 l.split(':')
@@ -256,7 +281,8 @@ impl GrampsLocale {
         if language.is_empty() {
             language = first.language.clone();
         }
-        Self::build(lang.clone(), language, lang.clone(), lang)
+        let numeric = first.numeric.clone();
+        Self::build(lang.clone(), language, lang.clone(), lang, numeric)
     }
 
     /// `_get_language_string`: the translated name of a language, from its code or the code's first two letters.
@@ -314,6 +340,35 @@ impl GrampsLocale {
         let mut key: Vec<u8> = Vec::new();
         let Ok(()) = self.collator.write_sort_key_to(string, &mut key);
         key.iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    /// `locale.localeconv()`, its numeric part.
+    fn localeconv(&self) -> NumericConv {
+        numeric::localeconv(&self.numeric)
+    }
+
+    /// `format_string`: `fmt % val` with the decimal mark of the process' numeric locale, and its groups of digits when `grouping`. As in Gramps, a locale made for a report's language writes numbers as the process does.
+    pub fn format_string(
+        &self,
+        fmt: &str,
+        val: f64,
+        grouping: bool,
+    ) -> Result<String, PyFormatError> {
+        numeric::format_string(&self.localeconv(), fmt, val, grouping)
+    }
+
+    /// `float`: the number `val` writes in the process' numeric locale; when it is none, a space or the other mark (`.` for `,`) is tried as the thousands separator.
+    pub fn float(&self, val: &str) -> Option<f64> {
+        let conv = self.localeconv();
+        let other = match conv.decimal_point {
+            "," => ".",
+            "." => ",",
+            _ => return numeric::atof(&conv, val),
+        };
+        numeric::atof(&conv, val).or_else(|| {
+            let val = val.replace(' ', conv.thousands_sep);
+            numeric::atof(&conv, &val.replace(other, conv.thousands_sep))
+        })
     }
 
     /// `get_collation`: the collation without its encoding.

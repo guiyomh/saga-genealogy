@@ -84,7 +84,7 @@
       "value": "default",
       "help": "The translation to be used for the report.",
       "available": true,
-      "items": [["default", "Default"], ["ar", "Arabic"], ["bg", "Bulgarian"], ["ca", "Catalan"], ["zh_HK", "Chinese (Hong Kong)"], ["zh_CN", "Chinese (Simplified)"], ["zh_TW", "Chinese (Traditional)"], ["hr", "Croatian"], ["cs", "Czech"], ["da", "Danish"], ["nl", "Dutch"], ["en", "English (USA)"], ["fi", "Finnish"], ["fr", "French"], ["de", "German"], ["de_AT", "German (Austria)"], ["el", "Greek"], ["he", "Hebrew"], ["hu", "Hungarian"], ["is", "Icelandic"], ["it", "Italian"], ["ja", "Japanese"], ["lt", "Lithuanian"], ["nb", "Norwegian Bokmal"], ["nn", "Norwegian Nynorsk"], ["pl", "Polish"], ["pt_BR", "Portuguese (Brazil)"], ["pt_PT", "Portuguese (Portugal)"], ["ru", "Russian"], ["sr_Latn", "Serbian"], ["sk", "Slovak"], ["sl", "Slovenian"], ["es", "Spanish"], ["sv", "Swedish"], ["uk", "Ukrainian"]],
+      "items": [["default", "Default"], ["ar", "Arabic"], ["bg", "Bulgarian"], ["ca", "Catalan"], ["zh_HK", "Chinese (Hong Kong)"], ["zh_CN", "Chinese (Simplified)"], ["zh_TW", "Chinese (Traditional)"], ["hr", "Croatian"], ["cs", "Czech"], ["da", "Danish"], ["nl", "Dutch"], ["en", "English (USA)"], ["fi", "Finnish"], ["fr", "French"], ["de", "German"], ["de_AT", "German (Austria)"], ["el", "Greek"], ["he", "Hebrew"], ["hu", "Hungarian"], ["is", "Icelandic"], ["it", "Italian"], ["ja", "Japanese"], ["lt", "Lithuanian"], ["nb", "Norwegian Bokmal"], ["nn", "Norwegian Nynorsk"], ["pl", "Polish"], ["pt_BR", "Portuguese (Brazil)"], ["pt_PT", "Portuguese (Portugal)"], ["ru", "Russian"], ["sr", "Serbian"], ["sk", "Slovak"], ["sl", "Slovenian"], ["es", "Spanish"], ["sv", "Swedish"], ["uk", "Ukrainian"]],
       "xml_items": []
      }
     ]

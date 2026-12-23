@@ -1,4 +1,4 @@
-//! Python's `format % number` for one integer argument, as Gramps applies its ID templates (`"I%04d" % 12`).
+//! Python's `format % number` for one argument: an integer, as Gramps applies its ID templates (`"I%04d" % 12`), or a floating point number, as `GrampsLocale.format_string` writes percentages (`percent_float`).
 //!
 //! Not a Gramps module: the part of Python's printf-style formatting (`Objects/unicodeobject.c`, `PyUnicode_Format`) that `DbGeneric._validated_id_prefix` and `_find_next_gramps_id` rely on, with the same errors. Conversions `d i u x X o c s r a f F e E g G` and `%%` are supported, with flags, width and precision.
 
@@ -23,11 +23,32 @@ struct Spec {
 
 /// `fmt % n`.
 pub fn percent_int(fmt: &str, n: i64) -> Result<String, PyFormatError> {
+    percent(fmt, Some(n), |conv, spec| convert(conv, spec, n))
+}
+
+/// `fmt % x` for a floating point number. `localize` is given the number of each conversion Python's `locale.format_string` localizes (`e f g d i u`) and returns what to write. Of the other conversions, `x X o c` raise `TypeError` as in Python; `s r a`, Python's own text of a float, are not ported.
+pub fn percent_float(
+    fmt: &str,
+    x: f64,
+    localize: impl Fn(String) -> String,
+) -> Result<String, PyFormatError> {
+    percent(fmt, None, |conv, spec| {
+        convert_float(conv, spec, x).map(&localize)
+    })
+}
+
+/// The format parser. `star` is the argument a `*` width or precision takes; a float cannot be one.
+fn percent(
+    fmt: &str,
+    star: Option<i64>,
+    convert: impl Fn(char, &Spec) -> Result<String, PyFormatError>,
+) -> Result<String, PyFormatError> {
     let chars: Vec<char> = fmt.chars().collect();
     let mut out = String::new();
     let mut used = false;
     let mut i = 0;
     let incomplete = || PyFormatError::Value("incomplete format".to_owned());
+    let star = || star.ok_or_else(|| PyFormatError::Type("* wants int".to_owned()));
     let not_enough = || PyFormatError::Type("not enough arguments for format string".to_owned());
     while i < chars.len() {
         let c = chars[i];
@@ -68,6 +89,7 @@ pub fn percent_int(fmt: &str, n: i64) -> Result<String, PyFormatError> {
                 return Err(not_enough());
             }
             used = true;
+            let n = star()?;
             spec.width = n.unsigned_abs() as usize;
             if n < 0 {
                 spec.left = true;
@@ -86,7 +108,7 @@ pub fn percent_int(fmt: &str, n: i64) -> Result<String, PyFormatError> {
                     return Err(not_enough());
                 }
                 used = true;
-                spec.precision = Some(n.max(0) as usize);
+                spec.precision = Some(star()?.max(0) as usize);
                 i += 1;
             } else {
                 let mut p = 0;
@@ -120,7 +142,7 @@ pub fn percent_int(fmt: &str, n: i64) -> Result<String, PyFormatError> {
             return Err(not_enough());
         }
         used = true;
-        out.push_str(&convert(conv, &spec, n)?);
+        out.push_str(&convert(conv, &spec)?);
     }
     if !used {
         return Err(PyFormatError::Type(
@@ -202,48 +224,84 @@ fn convert(conv: char, spec: &Spec, n: i64) -> Result<String, PyFormatError> {
             };
             pad(text, "", "", spec, false)
         }
+        _ => float_body(conv, spec, abs as f64, sign),
+    })
+}
+
+/// A conversion of a float: `d i u` cut it to a whole number, as `int()` does.
+fn convert_float(conv: char, spec: &Spec, x: f64) -> Result<String, PyFormatError> {
+    let sign = sign_of(x.is_sign_negative() && !x.is_nan(), spec);
+    match conv {
+        'f' | 'F' | 'e' | 'E' | 'g' | 'G' => {
+            if x.is_finite() {
+                return Ok(float_body(conv, spec, x.abs(), sign));
+            }
+            let body = if x.is_nan() { "nan" } else { "inf" };
+            let body = if conv.is_ascii_uppercase() {
+                body.to_uppercase()
+            } else {
+                body.to_owned()
+            };
+            Ok(pad(body, sign, "", spec, true))
+        }
+        'd' | 'i' | 'u' if x.is_finite() => {
+            let whole = x.trunc();
+            let digits = format!("{:.0}", whole.abs());
+            let zeros = spec.precision.unwrap_or(0).saturating_sub(digits.len());
+            let sign = sign_of(whole < 0.0, spec);
+            let body = format!("{}{digits}", "0".repeat(zeros));
+            Ok(pad(body, sign, "", spec, true))
+        }
+        'd' | 'i' | 'u' => Err(PyFormatError::Value(
+            "cannot convert float NaN or infinity to integer".to_owned(),
+        )),
+        's' | 'r' | 'a' => Err(PyFormatError::Value(format!(
+            "%{conv} of a float is not ported"
+        ))),
+        _ => Err(PyFormatError::Type(format!(
+            "%{conv} format: an integer is required, not float"
+        ))),
+    }
+}
+
+/// The conversions `f F e E g G` of a finite number, given without its sign.
+fn float_body(conv: char, spec: &Spec, x: f64, sign: &str) -> String {
+    let p = spec.precision.unwrap_or(6);
+    let body = match conv {
         'f' | 'F' => {
-            let p = spec.precision.unwrap_or(6);
-            let mut body = format!("{:.*}", p, abs as f64);
+            let mut body = format!("{x:.p$}");
             if spec.alt && p == 0 {
                 body.push('.');
             }
-            pad(body, sign, "", spec, true)
+            body
         }
-        'e' | 'E' => {
-            let body = exp_format(abs as f64, spec.precision.unwrap_or(6), spec.alt);
-            let body = if conv == 'E' {
-                body.to_uppercase()
-            } else {
-                body
-            };
-            pad(body, sign, "", spec, true)
-        }
+        'e' | 'E' => exp_format(x, p, spec.alt),
         _ => {
-            // 'g' | 'G'
-            let p = spec.precision.unwrap_or(6).max(1);
-            let x = abs as f64;
-            let exp = if x == 0.0 {
-                0
-            } else {
-                x.log10().floor() as i64
-            };
-            let mut body = if exp < -4 || exp >= p as i64 {
+            let p = p.max(1);
+            // The exponent once rounded to the precision: 9.9999999 is 10 with six digits.
+            let rounded = format!("{:.*e}", p - 1, x);
+            let exp: i64 = rounded
+                .split_once('e')
+                .and_then(|(_, e)| e.parse().ok())
+                .unwrap_or(0);
+            let body = if exp < -4 || exp >= p as i64 {
                 exp_format(x, p - 1, spec.alt)
             } else {
                 format!("{:.*}", (p as i64 - 1 - exp).max(0) as usize, x)
             };
-            if !spec.alt {
-                body = strip_fraction_zeros(&body);
-            }
-            let body = if conv == 'G' {
-                body.to_uppercase()
-            } else {
+            if spec.alt {
                 body
-            };
-            pad(body, sign, "", spec, true)
+            } else {
+                strip_fraction_zeros(&body)
+            }
         }
-    })
+    };
+    let body = if conv.is_ascii_uppercase() {
+        body.to_uppercase()
+    } else {
+        body
+    };
+    pad(body, sign, "", spec, true)
 }
 
 /// `%e`: mantissa with `p` decimals, exponent with a sign and at least two digits.

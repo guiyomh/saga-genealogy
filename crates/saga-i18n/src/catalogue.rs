@@ -19,6 +19,8 @@ pub struct Catalogue {
     singular: HashMap<String, String>,
     plural: HashMap<String, Vec<String>>,
     plural_forms: PluralExpr,
+    /// `NullTranslations._fallback`, the chain flattened: each is asked in turn for a message this catalogue lacks.
+    fallbacks: Vec<Arc<Catalogue>>,
 }
 
 /// A `.po` file Saga cannot read, where `msgfmt` or Python's `gettext` would refuse it.
@@ -292,6 +294,7 @@ impl Catalogue {
             singular,
             plural,
             plural_forms,
+            fallbacks: Vec::new(),
         })
     }
 
@@ -307,21 +310,39 @@ impl Catalogue {
 
     /// Gramps `GrampsTranslations.pgettext`.
     pub fn pgettext(&self, context: &str, message: &str) -> String {
-        self.singular
-            .get(&format!("{context}\x04{message}"))
+        self.find(&|c| c.singular.get(&format!("{context}\x04{message}")))
             .cloned()
             .unwrap_or_else(|| message.to_owned())
     }
 
+    /// Python `NullTranslations.add_fallback`: a catalogue asked for the messages this one and its earlier fallbacks lack.
+    pub fn add_fallback(&mut self, fallback: Arc<Catalogue>) {
+        self.fallbacks.push(fallback);
+    }
+
+    /// What `get` finds in this catalogue, else in its fallbacks, in order.
+    fn find<'a>(
+        &'a self,
+        get: &impl Fn(&'a Catalogue) -> Option<&'a String>,
+    ) -> Option<&'a String> {
+        get(self).or_else(|| self.fallbacks.iter().find_map(|f| f.find(get)))
+    }
+
     /// The catalogue embedded for a language code: one of [`LANGUAGES`], which are the names of the Gramps `.po` files (`fr`, `pt_BR`, `zh_TW`). Choosing a catalogue from a locale (`GrampsLocale.check_available_translations`) is left to the port of gramps/gen/utils/grampslocale.py.
+    ///
+    /// The catalogue of a region falls back to the one of its language, as Python's `gettext.translation` chains the files `gettext.find` gives: `de_AT`, then `de`. No other language Gramps ships has both.
     pub fn for_language(code: &str) -> Option<Arc<Catalogue>> {
         let index = LANGUAGES.iter().position(|l| *l == code)?;
         let cell = &CACHE[index];
         Some(Arc::clone(cell.get_or_init(|| {
-            Arc::new(
-                Catalogue::parse(code, EMBEDDED[index])
-                    .unwrap_or_else(|e| panic!("embedded po/{code}.po: {e}")),
-            )
+            let mut catalogue = Catalogue::parse(code, EMBEDDED[index])
+                .unwrap_or_else(|e| panic!("embedded po/{code}.po: {e}"));
+            if code == "de_AT"
+                && let Some(german) = Catalogue::for_language("de")
+            {
+                catalogue.add_fallback(german);
+            }
+            Arc::new(catalogue)
         })))
     }
 }
@@ -337,25 +358,21 @@ impl Translation for Catalogue {
             return self.pgettext(context, msgid);
         }
         // `GNUTranslations.gettext` falls back to the plural entry, in its form for 1.
-        self.singular
-            .get(msgid)
-            .or_else(|| {
-                let one = self.plural_index(1)?;
-                self.plural.get(msgid)?.get(one)
+        self.find(&|c| {
+            c.singular.get(msgid).or_else(|| {
+                let one = c.plural_index(1)?;
+                c.plural.get(msgid)?.get(one)
             })
-            .cloned()
-            .unwrap_or_else(|| msgid.to_owned())
+        })
+        .cloned()
+        .unwrap_or_else(|| msgid.to_owned())
     }
 
     /// Gramps `GrampsTranslations.ngettext`, which is `GNUTranslations.ngettext`.
     fn ngettext(&self, singular: &str, plural: &str, n: i64) -> String {
-        let found = self.plural_index(n).and_then(|i| {
-            self.plural
-                .get(singular)
-                .and_then(|forms| forms.get(i))
-                .cloned()
-        });
-        found.unwrap_or_else(|| if n == 1 { singular } else { plural }.to_owned())
+        self.find(&|c| c.plural.get(singular)?.get(c.plural_index(n)?))
+            .cloned()
+            .unwrap_or_else(|| if n == 1 { singular } else { plural }.to_owned())
     }
 }
 

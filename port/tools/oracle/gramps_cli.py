@@ -35,7 +35,7 @@ _with_catalogues = False
 
 
 def use_saga_catalogues():
-    """Before `load`: give Gramps the translations Saga embeds (crates/saga-i18n/po), compiled with GNU `msgfmt` into a temporary locale directory, so that the languages Gramps offers are Saga's."""
+    """Before `load`: give Gramps the translations Saga embeds (crates/saga-i18n/po), compiled with GNU `msgfmt` into a temporary locale directory, so that the languages Gramps offers are Saga's. `sr_Latn` is left out: `po/LINGUAS` does not name it, so Gramps does not offer it."""
     global _with_catalogues
     _with_catalogues = True
 
@@ -45,6 +45,8 @@ def _compile_catalogues():
 
     localedir = Path(tempfile.mkdtemp(prefix="saga-gramps-locale-"))
     for po in sorted((ROOT / "crates" / "saga-i18n" / "po").glob("*.po")):
+        if po.stem == "sr_Latn":
+            continue  # not in po/LINGUAS: Gramps does not install it
         target = localedir / po.stem / "LC_MESSAGES"
         target.mkdir(parents=True)
         subprocess.run(["msgfmt", "-o", str(target / "gramps.mo"), str(po)], check=True)
