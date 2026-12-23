@@ -22,7 +22,7 @@ The errors often fall on names, dates and ages, so the text is always a draft to
 
 ## Decisions
 
-- **A program apart, not a library** (user's decision, 2026-12-23): Saga starts llama.cpp's compiled program for one image. The library (`llama-cpp-2`) would compile C++ with Saga and need `cmake`. The program must be supplied for each system.
+- **A program apart, not a library** (user's decision, 2026-12-23): Saga starts llama.cpp's compiled program for one image. The library (`llama-cpp-2`) would compile C++ with Saga and need `cmake`. The program must be supplied for each system: Saga knows llama.cpp's archives for macOS (Apple processors), Linux and Windows (Intel and ARM, on the processor alone). Only the one for macOS was tried; llama.cpp's archive for Macs with an Intel processor is missing from this build, so reading is not offered there.
 - **What the tree knows of the record is given to the model, names included** (user's idea, 2026-12-23): the place, the year, the type of the record, the person and the parents, when they are known. The names correct the reading, but the model can copy one that looks like what is written, so the screen says which names were given and shows where the reading without them differs. Tried on one birth record, whose surname is misread without help:
 
 | Given | Read |
@@ -38,6 +38,6 @@ The errors often fall on names, dates and ages, so the text is always a draft to
 ## Steps
 
 1. **The engine** (done): the crate `saga-transcribe` and the command `saga transcribe IMAGE --model FOLDER --context TEXT`.
-2. **The model's installation**: the download in `saga-net`, written to the disk as it comes, resumed after a break, checked by its SHA-256; a panel of the Preferences with the size, the licence and a button to remove it. The engine already looks in the folder `transcribe` of Saga's data.
-3. **The screen**: a button in the document view and in the citation's panel, the choice of a record on the image, the wait with a way to stop, the names given to the model and a second reading without them to compare, the correction beside the image, the transcription note. The document view shows the first note of a media object, whatever its type: it must show the one of type Transcript. It comes after the record number of a citation and the new citation panel, which are made in another piece of work: the number and the type of the record then join the context.
+2. **The model's installation** (done): `saga_transcribe::install` knows the files, their sizes and their sums; `saga_net::large_file` downloads them, written to the disk as they come, resumed after a break, checked by their SHA-256; the panel "Reading records" of the Preferences (`saga_app::reading_model`) shows the size, the licence and the room on the disk, and installs, stops, resumes and removes, in the folder `transcribe` of Saga's data.
+3. **The screen** (done): "Read the handwriting" in the document view (`saga_app::reading`), which the citation's panel opens with its image. The user frames a record; what the tree knows fills two fields, the record and the people (`saga_usecases::transcription::known`); the reading can be stopped; a second reading without the people shows which words they changed (`saga_transcribe::compare`); the text is corrected beside the image and kept as a note of type Transcript.
 4. **The comparison**: 5 to 10 records of different periods, with CHURRO and a model with a free licence, to choose the one Saga offers.

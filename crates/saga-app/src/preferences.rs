@@ -1,6 +1,6 @@
 //! The Preferences window (D9): after gramps/gui/configure.py, `GrampsPreferences`, as a dialog over the main window.
 //!
-//! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date, place and coordinates formats, the age precision, the calendars, the leap day anniversaries, the status bar, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`), where the tree is stored and the backups; the tagging of imports (`add_import_panel`), the calculation limits (`add_limits_panel`), the colours of the graphical views (`add_color_panel`), the genealogical symbols (`add_symbols_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does), the replacement texts (`add_text_panel`), the warnings (`add_warnings_panel`) and the researcher (`add_researcher_panel`). Deviations: `port/notes.md`, M7. Every change is written at once, as Gramps' `config.set` callbacks do.
+//! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date, place and coordinates formats, the age precision, the calendars, the leap day anniversaries, the status bar, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`), where the tree is stored and the backups; the tagging of imports (`add_import_panel`), the calculation limits (`add_limits_panel`), the colours of the graphical views (`add_color_panel`), the genealogical symbols (`add_symbols_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does), the replacement texts (`add_text_panel`), the warnings (`add_warnings_panel`) and the researcher (`add_researcher_panel`). A twelfth panel, a Saga addition, installs the model that reads records (`crate::reading_model`). Deviations: `port/notes.md`, M7. Every change is written at once, as Gramps' `config.set` callbacks do.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -17,7 +17,7 @@ use crate::editor::{chip, matches, text_input, value};
 use crate::i18n::tr;
 use crate::{fonts, theme};
 
-/// The panels, in Gramps' order.
+/// The panels, in Gramps' order, then Saga's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Panel {
     Data,
@@ -31,10 +31,12 @@ pub enum Panel {
     Text,
     Warnings,
     Researcher,
+    /// Saga: the model that reads the handwriting of records.
+    Reading,
 }
 
 impl Panel {
-    pub const ALL: [Panel; 11] = [
+    pub const ALL: [Panel; 12] = [
         Panel::Data,
         Panel::General,
         Panel::FamilyTree,
@@ -46,6 +48,7 @@ impl Panel {
         Panel::Text,
         Panel::Warnings,
         Panel::Researcher,
+        Panel::Reading,
     ];
 
     /// The panel's title, as each `add_*_panel` returns it.
@@ -62,6 +65,7 @@ impl Panel {
             Panel::Text => "Text",
             Panel::Warnings => "Warnings",
             Panel::Researcher => "Researcher",
+            Panel::Reading => "Reading records",
         })
     }
 
@@ -79,6 +83,7 @@ impl Panel {
             Panel::Text => "text",
             Panel::Warnings => "warnings",
             Panel::Researcher => "researcher",
+            Panel::Reading => "reading",
         }
     }
 
@@ -95,6 +100,7 @@ impl Panel {
             Panel::Text => "pref-text",
             Panel::Warnings => "pref-warnings",
             Panel::Researcher => "pref-researcher",
+            Panel::Reading => "pref-reading",
         }
     }
 
@@ -513,6 +519,8 @@ pub struct Preferences {
     pub place_editor: Option<PlaceEditor>,
     /// The colour fields, by key, in the order of `COLORS`.
     pub colors: Vec<(&'static str, Entity<InputState>)>,
+    /// The model that reads records, shared by the application.
+    reading: Entity<crate::reading_model::Installation>,
 }
 
 impl EventEmitter<PreferencesEvent> for Preferences {}
@@ -644,6 +652,8 @@ impl Preferences {
         );
         let language_query = text_input(window, cx, "", tr("Search a language"));
         cx.observe(&language_query, |_, _, cx| cx.notify()).detach();
+        let reading = crate::reading_model::Installation::shared(cx);
+        cx.observe(&reading, |_, _, cx| cx.notify()).detach();
         Preferences {
             panel: Panel::Data,
             tree,
@@ -654,6 +664,7 @@ impl Preferences {
             name_editor: None,
             place_editor: None,
             colors,
+            reading,
         }
     }
 
@@ -787,7 +798,7 @@ impl Preferences {
 // ---- Drawing ------------------------------------------------------------
 
 /// A row: the label on the left, the setting on the right, as D9 draws it.
-fn row(label: String, body: impl IntoElement) -> impl IntoElement {
+pub(crate) fn row(label: String, body: impl IntoElement) -> impl IntoElement {
     div()
         .flex()
         .items_start()
@@ -815,7 +826,7 @@ fn row(label: String, body: impl IntoElement) -> impl IntoElement {
         )
 }
 
-fn hint(text: String) -> impl IntoElement {
+pub(crate) fn hint(text: String) -> impl IntoElement {
     div()
         .text_size(px(12.))
         .line_height(px(18.))
@@ -823,7 +834,7 @@ fn hint(text: String) -> impl IntoElement {
         .child(text)
 }
 
-fn heading(text: String) -> impl IntoElement {
+pub(crate) fn heading(text: String) -> impl IntoElement {
     div()
         .font_family(fonts::TITLE)
         .text_size(px(22.))
@@ -1517,6 +1528,7 @@ impl Render for Preferences {
             Panel::Colors => self.render_colors(cx),
             Panel::Symbols => self.render_symbols(cx),
             Panel::Warnings => self.render_warnings(cx),
+            Panel::Reading => crate::reading_model::panel(&self.reading, cx),
         };
         div()
             .id("preferences-scrim")

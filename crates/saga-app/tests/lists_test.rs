@@ -1084,3 +1084,128 @@ async fn long_title_keeps_to_its_column(cx: &mut TestAppContext) {
     let short = right(&mut cx, &handles[0]);
     assert_eq!(right(&mut cx, &handles[1]), short);
 }
+
+/// The number of a record and who it is about in the hierarchy and the panel of a citation (Saga additions): the rows, the shortcut where two citations share a view and one has no number, the search by the person's name, and the use case that writes the number.
+#[test]
+fn a_citation_shows_its_record() {
+    english();
+    let mut db = example_db();
+    let source = db
+        .get_from_gramps_id::<saga_model::src::Source>("S0000")
+        .unwrap()
+        .unwrap()
+        .handle
+        .unwrap();
+    let mut handles = Vec::new();
+    for page in ["view 122, record no. 3", "view 122", "view 130"] {
+        let mut citation = Citation {
+            page: page.into(),
+            source_handle: Some(source.clone()),
+            ..Citation::default()
+        };
+        saga_usecases::edit::save_citation(&mut db, &mut citation).unwrap();
+        handles.push(citation.handle.unwrap());
+    }
+    // The first one proves the birth of a person.
+    let person = db
+        .get_from_gramps_id::<saga_model::person::Person>("I0044")
+        .unwrap()
+        .unwrap();
+    let birth = person.get_birth_ref().unwrap().r#ref.clone().unwrap();
+    let mut event = db.get_event_from_handle(&birth).unwrap();
+    saga_model::citationbase::CitationBase::add_citation(&mut event, handles[0].clone());
+    saga_usecases::edit::save_event(&mut db, &mut event).unwrap();
+
+    let mut model = SourceList::default();
+    let rows = model.load(&db);
+    let row = |h: &str| rows.iter().find(|r| r.handle == h).unwrap();
+    assert_eq!(row(&handles[0]).text(0), "Record no. 3 · view 122");
+    assert_eq!(
+        row(&handles[0]).note,
+        "Birth of Lewis Anderson Garner von Zieliński Sr"
+    );
+    assert_eq!(row(&handles[0]).hint, None);
+    assert_eq!(row(&handles[1]).hint.as_deref(), Some("+ record no."));
+    assert_eq!(row(&handles[2]).hint, None);
+    let mut st = state(rows.clone(), true);
+    st.set_text("birth of lewis");
+    assert!(st.visible.iter().any(|&i| st.rows[i].handle == handles[0]));
+
+    let detail = model.detail(&db, &handles[0]).unwrap();
+    assert_eq!(
+        detail.title,
+        "Birth of Lewis Anderson Garner von Zieliński Sr"
+    );
+    let record = detail.record.unwrap();
+    assert_eq!(record.number.as_deref(), Some("3"));
+    assert_eq!(record.tags[0], "view 122");
+    assert_eq!(
+        record.cards[0].target,
+        (ObjKey::Person, person.handle.unwrap())
+    );
+    assert_eq!(record.cards[1].target, (ObjKey::Source, source));
+
+    saga_usecases::edit::save_record_number(&mut db, &handles[1], "4 bis").unwrap();
+    let page = |db: &DbGeneric, h: &str| db.get_citation_from_handle(h).unwrap().page;
+    assert_eq!(page(&db, &handles[1]), "view 122, record no. 4 bis");
+    saga_usecases::edit::save_record_number(&mut db, &handles[1], "").unwrap();
+    assert_eq!(page(&db, &handles[1]), "view 122");
+}
+
+/// Opening another tree while a list is shown shows that tree's rows, in the list shown and in the others; the selection of the first tree is gone.
+#[gpui::test]
+async fn another_tree_replaces_the_lists(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("lists-other-tree");
+    let path = example_saga(&dir.file("example.saga"));
+    let other = dir.file("other.saga");
+    std::fs::copy(&path, &other).unwrap();
+    let mut db = DbGeneric::load(&other, false).unwrap();
+    let mut source = Source::new();
+    source.title = "Only in the other tree".into();
+    saga_usecases::edit::save_source(&mut db, &mut source).unwrap();
+    db.close().unwrap();
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    workspace.update(&mut cx, |ws, _| ws.set_thumbnail_dir(dir.file("thumbs")));
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    for section in [Section::Events, Section::Sources] {
+        workspace.update(&mut cx, |ws, cx| ws.set_section(section, cx));
+        cx.run_until_parked();
+    }
+    let list = |cx: &VisualTestContext, section| {
+        workspace.read_with(cx, |ws, _| ws.list(section).unwrap().clone())
+    };
+    let sources = list(&cx, Section::Sources);
+    let has_new = |cx: &VisualTestContext| {
+        sources.read_with(cx, |v, _| {
+            v.state
+                .rows
+                .iter()
+                .any(|r| r.text(0) == "Only in the other tree")
+        })
+    };
+    assert!(!has_new(&cx));
+    let row = sources.read_with(&cx, |v, _| v.state.rows[0].handle.clone());
+    sources.update(&mut cx, |v, cx| v.select(&row, cx));
+
+    let tree = session::open_tree(&other, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    cx.run_until_parked();
+    assert!(has_new(&cx));
+    assert!(sources.read_with(&cx, |v, _| v.selected().is_none() && v.detail().is_none()));
+    // A list not shown is emptied, and loaded when it is opened.
+    let events = list(&cx, Section::Events);
+    assert!(events.read_with(&cx, |v, _| v.state.rows.is_empty()));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Events, cx));
+    assert!(events.read_with(&cx, |v, _| !v.state.rows.is_empty()));
+}

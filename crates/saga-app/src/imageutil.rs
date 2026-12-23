@@ -49,7 +49,7 @@ pub fn open(source: &Path) -> ImageResult<DynamicImage> {
 }
 
 /// The crop of `resize_to_jpeg` and `resize_to_buffer`: the sub-image of the rectangle, when it has an area (`new_subpixbuf`).
-fn crop_image(img: DynamicImage, crop: Option<[i32; 4]>) -> DynamicImage {
+pub(crate) fn crop_image(img: DynamicImage, crop: Option<[i32; 4]>) -> DynamicImage {
     let Some(crop) = crop else {
         return img;
     };

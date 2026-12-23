@@ -5709,6 +5709,7 @@ dependencies = [
  "saga-model",
  "saga-net",
  "saga-reports",
+ "saga-transcribe",
  "saga-usecases",
  "saga-xml",
  "serde_json",
@@ -5820,6 +5821,7 @@ dependencies = [
  "saga-calc",
  "saga-db",
  "serde_json",
+ "sha2",
  "ureq",
 ]
 
@@ -5841,6 +5843,9 @@ dependencies = [
 [[package]]
 name = "saga-transcribe"
 version = "0.0.0"
+dependencies = [
+ "rustix",
+]
 
 [[package]]
 name = "saga-usecases"

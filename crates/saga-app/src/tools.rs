@@ -6,17 +6,19 @@
 //! - `ViewManager.__backup` of gramps/gui/viewmanager.py, the Gramps XML backup, which Saga writes before a repair ([`backup`]);
 //! - `VerifyResults` of gramps/plugins/tool/verify.py: the warnings grouped by message, the marks, Mark all, Unmark all, Invert, Hide marked, and `load_ignored` and `save_ignored` ([`VerifyModel`], [`load_ignored`], [`save_ignored`]);
 //! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`UnusedModel`]);
+//! - the groups of "Find duplicate records", a Saga addition ([`RecordsModel`] over `saga_calc::tool::duplicaterecords`);
 //! - the preview of "Normalise sources from web links", a Saga addition ([`NormalizeModel`] over `saga_calc::tool::normalizesources`);
 //! - the preview of "Normalise places", a Saga addition ([`PlacesModel`] over `saga_calc::tool::normalizeplaces`).
 //!
 //! Deviations are recorded in `port/notes.md`, M7, batch 12.
 
 use std::cell::RefCell;
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use saga_calc::tool::ToolError;
 use saga_calc::tool::check::check;
+use saga_calc::tool::duplicaterecords::{GroupKind, RecordGroup};
 use saga_calc::tool::normalizeplaces::{self, Options as PlacesOptions};
 use saga_calc::tool::normalizesources::{NormalizePlan, RepositoryView, Summary, Wording};
 use saga_calc::tool::removeunused::{TABLES, UnusedRow};
@@ -87,6 +89,8 @@ pub enum ToolId {
     NormalizeSources,
     /// "Normalise places", a Saga addition.
     NormalizePlaces,
+    /// "Find duplicate records", a Saga addition.
+    DuplicateRecords,
 }
 
 /// A tool's registration in gramps/plugins/tool/tools.gpr.py: its id, name, description (msgids) and category.
@@ -100,7 +104,7 @@ pub struct ToolInfo {
 }
 
 /// The registrations of the tools Saga ports, as tools.gpr.py writes them.
-pub const TOOLS: [ToolInfo; 12] = [
+pub const TOOLS: [ToolInfo; 13] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         gramps_id: "dupfind",
@@ -113,6 +117,13 @@ pub const TOOLS: [ToolInfo; 12] = [
         gramps_id: "mergecitations",
         name: "Merge Citations",
         description: "Searches the entire database, looking for citations that have the same Volume/Page, Date and Confidence.",
+        category: Category::Processing,
+    },
+    ToolInfo {
+        id: ToolId::DuplicateRecords,
+        gramps_id: "duplicaterecords",
+        name: "Find duplicate records",
+        description: "Finds the citations that name the same record, by its number, year and kind, and merges those you choose.",
         category: Category::Processing,
     },
     ToolInfo {
@@ -210,7 +221,7 @@ impl ToolId {
     pub fn icon(self) -> &'static str {
         match self {
             ToolId::FindDuplicates => "tool-duplicates",
-            ToolId::MergeCitations => "tool-merge",
+            ToolId::MergeCitations | ToolId::DuplicateRecords => "tool-merge",
             ToolId::NormalizeSources => "tool-links",
             ToolId::NormalizePlaces => "tool-places",
             ToolId::Check => "tool-check",
@@ -834,6 +845,129 @@ impl NormalizeModel {
             }
         }
         rows
+    }
+}
+
+// ---- Find duplicate records --------------------------------------------
+
+/// The name of the transaction of "Find duplicate records".
+pub const RECORDS_TRANSACTION: &str = "Merge duplicate records";
+
+/// A row of the screen: a group, or one of its citations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RecordsRow {
+    Group(usize),
+    Citation(usize, usize),
+}
+
+/// The groups of citations that may be one record, and the citations ticked: those of a group are merged together. Only the groups that are surely one record are ticked at first.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RecordsModel {
+    pub groups: Vec<RecordGroup>,
+    ticked: HashSet<(usize, Handle)>,
+}
+
+impl RecordsModel {
+    pub fn new(groups: Vec<RecordGroup>) -> Self {
+        RecordsModel {
+            groups: Vec::new(),
+            ticked: HashSet::new(),
+        }
+        .refreshed(groups)
+    }
+
+    /// The groups found again after a change of the tree, with the ticks the user gave or took away.
+    pub fn refreshed(&self, groups: Vec<RecordGroup>) -> Self {
+        let mut before: HashMap<(GroupKind, &Handle), bool> = HashMap::new();
+        for (g, group) in self.groups.iter().enumerate() {
+            for citation in &group.citations {
+                before.insert(
+                    (group.kind, &citation.handle),
+                    self.ticked(g, &citation.handle),
+                );
+            }
+        }
+        let mut ticked = HashSet::new();
+        for (g, group) in groups.iter().enumerate() {
+            for citation in &group.citations {
+                if before
+                    .get(&(group.kind, &citation.handle))
+                    .copied()
+                    .unwrap_or(group.kind == GroupKind::Same)
+                {
+                    ticked.insert((g, citation.handle.clone()));
+                }
+            }
+        }
+        RecordsModel { groups, ticked }
+    }
+
+    pub fn ticked(&self, group: usize, citation: &str) -> bool {
+        self.ticked.contains(&(group, citation.to_owned()))
+    }
+
+    /// Whether the whole group is ticked.
+    pub fn group_ticked(&self, group: usize) -> bool {
+        self.groups[group]
+            .citations
+            .iter()
+            .all(|c| self.ticked(group, &c.handle))
+    }
+
+    pub fn toggle(&mut self, row: RecordsRow) {
+        match row {
+            RecordsRow::Group(g) => {
+                let on = !self.group_ticked(g);
+                for citation in &self.groups[g].citations {
+                    let key = (g, citation.handle.clone());
+                    if on {
+                        self.ticked.insert(key);
+                    } else {
+                        self.ticked.remove(&key);
+                    }
+                }
+            }
+            RecordsRow::Citation(g, c) => {
+                let key = (g, self.groups[g].citations[c].handle.clone());
+                if !self.ticked.remove(&key) {
+                    self.ticked.insert(key);
+                }
+            }
+        }
+    }
+
+    /// The groups of a kind.
+    pub fn count(&self, kind: GroupKind) -> usize {
+        self.groups.iter().filter(|g| g.kind == kind).count()
+    }
+
+    /// The rows of the groups of a kind.
+    pub fn rows(&self, kind: GroupKind) -> Vec<RecordsRow> {
+        let mut rows = Vec::new();
+        for (g, group) in self.groups.iter().enumerate() {
+            if group.kind == kind {
+                rows.push(RecordsRow::Group(g));
+                rows.extend((0..group.citations.len()).map(|c| RecordsRow::Citation(g, c)));
+            }
+        }
+        rows
+    }
+
+    /// What Merge does: the citations ticked of each group, the first one kept.
+    pub fn lists(&self) -> Vec<Vec<Handle>> {
+        self.groups
+            .iter()
+            .enumerate()
+            .map(|(g, group)| {
+                group
+                    .citations
+                    .iter()
+                    .map(|c| c.handle.clone())
+                    .filter(|h| self.ticked(g, h))
+                    .collect::<Vec<_>>()
+            })
+            .filter(|list| list.len() > 1)
+            .collect()
     }
 }
 

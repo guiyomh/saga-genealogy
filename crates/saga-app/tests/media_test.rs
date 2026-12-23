@@ -558,3 +558,42 @@ async fn document_view_and_regions(cx: &mut TestAppContext) {
         assert!(v.document.people.iter().any(|p| p.person.handle == other));
     });
 }
+
+/// From a media object to its transcription, in the tree: the reading opens with what the tree knows, and the text kept is a note of type Transcript, shown in place of the reading.
+#[gpui::test]
+async fn a_text_read_is_kept_in_the_tree(cx: &mut TestAppContext) {
+    use saga_app::reading::ReadingEvent;
+    init(cx);
+    let dir = TempDir::new("media-read");
+    let path = example_tree(&dir, true);
+    let (workspace, mut cx) = workspace(cx, &path, dir.file("thumb")).await;
+    let media = workspace.read_with(&cx, |ws, _| ws.sheet().unwrap().media[0].handle.clone());
+    workspace.update_in(&mut cx, |ws, window, cx| ws.read_image(&media, window, cx));
+    cx.run_until_parked();
+    let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
+    view.read_with(&cx, |v, _| {
+        assert!(v.reading.is_some());
+        assert!(v.known.people.contains("Garner"), "{:?}", v.known);
+    });
+    let kept = "L'an mil huit cent cinquante".to_owned();
+    view.update(&mut cx, |_, cx| cx.emit(ReadingEvent::Keep(kept.clone())));
+    cx.run_until_parked();
+    let shown = view.read_with(&cx, |v, _| v.document.transcription.clone().unwrap());
+    assert_eq!(shown.1, kept);
+    workspace.read_with(&cx, |ws, _| {
+        let note = ws
+            .tree()
+            .unwrap()
+            .db
+            .get_note_from_handle(&shown.0)
+            .unwrap();
+        assert_eq!(note.get_type().to_string(), "Transcript");
+    });
+    // Without the model, the reading leads to the Preferences.
+    view.update(&mut cx, |_, cx| cx.emit(ReadingEvent::Preferences));
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert!(ws.document().is_none());
+        assert!(ws.preferences().is_some());
+    });
+}

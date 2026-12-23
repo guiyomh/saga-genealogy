@@ -47,6 +47,7 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "pref-ids",
     "pref-warnings",
     "pref-researcher",
+    "pref-reading",
     "tool-duplicates",
     "tool-merge",
     "tool-links",

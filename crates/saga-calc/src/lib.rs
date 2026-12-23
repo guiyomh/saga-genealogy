@@ -24,6 +24,7 @@ pub mod numeric;
 pub mod proxy;
 pub mod pyconv;
 pub mod pyvalue;
+pub mod recordnumber;
 pub mod relationship;
 pub mod sort;
 pub mod soundex;

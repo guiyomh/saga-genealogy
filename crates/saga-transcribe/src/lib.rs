@@ -4,6 +4,9 @@
 
 #![forbid(unsafe_code)]
 
+pub mod compare;
+pub mod install;
+
 use std::fmt;
 use std::io::Read;
 use std::path::{Path, PathBuf};

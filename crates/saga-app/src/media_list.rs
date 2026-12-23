@@ -288,6 +288,7 @@ impl ListModel for MediaList {
         sections.extend(list_view::citation_section(db, &media.citation_list));
         sections.extend(list_view::note_section(db, &media.note_list));
         Some(Detail {
+            record: None,
             map: None,
             links: Vec::new(),
             download: None,

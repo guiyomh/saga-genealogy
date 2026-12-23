@@ -3850,8 +3850,8 @@ msgid "Saga's tree has its own colours for people: a colour you change here take
 msgstr "L'arbre de Saga a ses propres couleurs pour les individus : une couleur que vous changez ici les remplace ; les couleurs des familles colorent la vue famille."
 
 #. Saga: the commands of the command line
-msgid "The folder “%s” has no llama-mtmd-cli, the program that runs the model."
-msgstr "Le dossier « %s » ne contient pas llama-mtmd-cli, le programme qui fait tourner le modèle."
+msgid "The folder “%s” has no llama-mtmd-cli, the program that runs the model. The Preferences of Saga install it, under “Reading records”."
+msgstr "Le dossier « %s » ne contient pas llama-mtmd-cli, le programme qui fait tourner le modèle. Les Préférences de Saga l'installent, dans « Lecture des actes »."
 
 #. Saga: the commands of the command line
 msgid "The folder “%s” must have one model (.gguf) and its mmproj file."
@@ -3880,3 +3880,355 @@ msgstr "Le texte est coupé : lisez une partie plus petite de l'image."
 #. Saga: the commands of the command line
 msgid "This text is a draft: check the names, the dates and the ages."
 msgstr "Ce texte est un brouillon : vérifiez les noms, les dates et les âges."
+
+#. Saga
+msgid "record no. {n}"
+msgstr "acte n° {n}"
+
+#. Saga
+msgid "Record number"
+msgstr "N° d'acte"
+
+#. Saga
+msgid "+ record no."
+msgstr "+ n° d'acte"
+
+#. Saga
+msgid "%(event)s of %(people)s"
+msgstr "%(event)s de %(people)s"
+
+#. Saga
+msgid "%(event)s of %(people)s (before a vowel)"
+msgstr "%(event)s d'%(people)s"
+
+#. Saga
+msgid "Confidence: %s"
+msgstr "Confiance : %s"
+
+#. Saga
+msgid "See at the archives"
+msgstr "Voir aux archives"
+
+#. Saga
+msgid "Details"
+msgstr "Détails"
+
+#. Saga
+msgid "Find duplicate records"
+msgstr "Chercher les actes en double"
+
+#. Saga
+msgid "Finds the citations that name the same record, by its number, year and kind, and merges those you choose."
+msgstr "Trouve les citations qui désignent le même acte, d'après son numéro, son année et son type, et fusionne celles que vous choisissez."
+
+#. Saga
+msgid "Merge duplicate records"
+msgstr "Fusionner les actes en double"
+
+#. Saga
+msgid "Looking for duplicate records"
+msgstr "Recherche des actes en double"
+
+#. Saga
+msgid "Nothing is written until you merge. The notes, images and links of the citations ticked in a group go to the first one ticked, and the others are removed."
+msgstr "Rien n'est écrit tant que vous ne fusionnez pas. Les notes, images et liens des citations cochées d'un groupe vont à la première cochée, et les autres sont supprimées."
+
+#. Saga
+msgid "Same record"
+msgstr "Même acte"
+
+#. Saga
+msgid "Number missing"
+msgstr "Numéro manquant"
+
+#. Saga
+msgid "The same source, view, number, year and kind of record."
+msgstr "Même source, même vue, même numéro, même année et même type d'acte."
+
+#. Saga
+msgid "The same number, but the view, the year, the date or the kind of record differs or is not known."
+msgstr "Même numéro, mais la vue, l'année, la date ou le type d'acte diffère ou n'est pas connu."
+
+#. Saga
+msgid "The same view, which can hold several records: give each its number, or tick those that are the same record."
+msgstr "Même vue, qui peut contenir plusieurs actes : donnez à chacun son numéro, ou cochez ceux qui sont le même acte."
+
+#. Saga
+msgid "%d citations will be merged into another."
+msgstr "Citations à fusionner dans une autre : %d."
+
+#. Saga
+msgid "Merging is one change, which Edit > Undo takes back."
+msgstr "La fusion est une seule modification, qu'Édition > Annuler défait."
+
+#. Saga
+msgid "No person"
+msgstr "Aucune personne"
+
+#. Saga
+msgid "%d notes"
+msgstr "Notes : %d"
+
+#. Saga
+msgid "%d images"
+msgstr "Images : %d"
+
+#. Saga
+msgid "Duplicate records merged"
+msgstr "Actes en double fusionnés"
+
+#. Saga
+msgid "%d citations merged into another. Edit > Undo takes it all back."
+msgstr "Citations fusionnées dans une autre : %d. Édition > Annuler défait tout."
+
+#. Saga
+msgid "Saved as: %s"
+msgstr "Enregistré : %s"
+
+#. Saga: the model that reads records
+msgid "Reading records"
+msgstr "Lecture des actes"
+
+#. Saga: the model that reads records
+msgid "A model reads the handwriting of a record on this computer and gives a draft to correct. No image is sent over the Internet."
+msgstr "Un modèle lit l'écriture d'un acte sur cet ordinateur et donne un brouillon à corriger. Aucune image n'est envoyée sur Internet."
+
+#. Saga: the model that reads records
+msgid "Model"
+msgstr "Modèle"
+
+#. Saga: the model that reads records
+msgid "License"
+msgstr "Licence"
+
+#. Saga: the model that reads records
+msgid "It allows research and evaluation only, and no commercial use."
+msgstr "Elle n'autorise que la recherche et l'évaluation, sans usage commercial."
+
+#. Saga: the model that reads records
+msgid "Space"
+msgstr "Place"
+
+#. Saga: the model that reads records
+msgid "%s to download"
+msgstr "%s à télécharger"
+
+#. Saga: the model that reads records
+msgid "%s free on this disk"
+msgstr "%s libres sur ce disque"
+
+#. Saga: the model that reads records
+msgid "Installation"
+msgstr "Installation"
+
+#. Saga: the model that reads records
+msgid "Installed"
+msgstr "Installé"
+
+#. Saga: the model that reads records
+msgid "Not installed"
+msgstr "Non installé"
+
+#. Saga: the model that reads records
+msgid "Install (%s)"
+msgstr "Installer (%s)"
+
+#. Saga: the model that reads records
+msgid "Resume"
+msgstr "Reprendre"
+
+#. Saga: the model that reads records
+msgid "Stop"
+msgstr "Arrêter"
+
+#. Saga: the model that reads records
+msgid "Stopping…"
+msgstr "Arrêt en cours…"
+
+#. Saga: the model that reads records
+msgid "Checking the files…"
+msgstr "Contrôle des fichiers…"
+
+#. Saga: the model that reads records
+msgid "Downloading: %(held)s of %(total)s"
+msgstr "Téléchargement : %(held)s sur %(total)s"
+
+#. Saga: the model that reads records
+msgid "Stopped at %(held)s of %(total)s"
+msgstr "Arrêté à %(held)s sur %(total)s"
+
+#. Saga: the model that reads records
+msgid "%(units)s.%(tenths)s GB"
+msgstr "%(units)s,%(tenths)s Go"
+
+#. Saga: the model that reads records
+msgid "You can close this window and go on working. If you quit Saga, the download resumes from here when you ask for it."
+msgstr "Vous pouvez fermer cette fenêtre et continuer à travailler. Si vous quittez Saga, le téléchargement reprendra d'ici quand vous le demanderez."
+
+#. Saga: the model that reads records
+msgid "Remove the model? To read a record again, it will have to be downloaded again."
+msgstr "Enlever le modèle ? Pour lire à nouveau un acte, il faudra le télécharger de nouveau."
+
+#. Saga: the model that reads records
+msgid "Reading is not available on this computer."
+msgstr "La lecture n'est pas disponible sur cet ordinateur."
+
+#. Saga: the model that reads records
+msgid "The disk needs %(needed)s free, and has %(free)s."
+msgstr "Il faut %(needed)s libres sur le disque, et il en a %(free)s."
+
+#. Saga: the model that reads records
+msgid "The download stopped. What has arrived is kept: resume when you like."
+msgstr "Le téléchargement s'est arrêté. Ce qui est arrivé est gardé : reprenez quand vous voulez."
+
+#. Saga: the model that reads records
+msgid "A file received is not the one expected. It was removed: try again."
+msgstr "Un fichier reçu n'est pas celui attendu. Il a été enlevé : réessayez."
+
+#. Saga: the model that reads records
+msgid "The model is not installed"
+msgstr "Le modèle n'est pas installé"
+
+#. Saga: the model that reads records
+msgid "The model could not be removed"
+msgstr "Le modèle n'a pas pu être enlevé"
+
+#. Saga: reading the handwriting of a record
+msgid "Kind of record, place, year"
+msgstr "Type d'acte, lieu, année"
+
+#. Saga: reading the handwriting of a record
+msgid "Names of the people"
+msgstr "Noms des personnes"
+
+#. Saga: reading the handwriting of a record
+msgid "The model that reads records is not installed."
+msgstr "Le modèle qui lit les actes n'est pas installé."
+
+#. Saga: reading the handwriting of a record
+msgid "Reading again without the names, to see what they changed…"
+msgstr "Nouvelle lecture sans les noms, pour voir ce qu'ils ont changé…"
+
+#. Saga: reading the handwriting of a record
+msgid "The second reading, without the names, did not succeed: check the names on the image."
+msgstr "La seconde lecture, sans les noms, n'a pas abouti : vérifiez les noms sur l'image."
+
+#. Saga: reading the handwriting of a record
+msgid "The names given changed nothing in the reading."
+msgstr "Les noms donnés n'ont rien changé à la lecture."
+
+#. Saga: reading the handwriting of a record
+msgid "What the names changed"
+msgstr "Ce que les noms ont changé"
+
+#. Saga: reading the handwriting of a record
+msgid "The model may copy a name it was given. Check these words on the image."
+msgstr "Le modèle peut recopier un nom qu'on lui a donné. Vérifiez ces mots sur l'image."
+
+#. Saga: reading the handwriting of a record
+msgid "With the names"
+msgstr "Avec les noms"
+
+#. Saga: reading the handwriting of a record
+msgid "Without"
+msgstr "Sans"
+
+#. Saga: reading the handwriting of a record
+msgid "This text is not kept yet."
+msgstr "Ce texte n'est pas encore gardé."
+
+#. Saga: reading the handwriting of a record
+msgid "Go on correcting"
+msgstr "Continuer à corriger"
+
+#. Saga: reading the handwriting of a record
+msgid "Discard the text"
+msgstr "Abandonner le texte"
+
+#. Saga: reading the handwriting of a record
+msgid "A model reads the handwriting on this computer, and no image is sent over the Internet. It must be installed first, from the Preferences."
+msgstr "Un modèle lit l'écriture sur cet ordinateur, et aucune image n'est envoyée sur Internet. Il faut d'abord l'installer, depuis les Préférences."
+
+#. Saga: reading the handwriting of a record
+msgid "Open the Preferences"
+msgstr "Ouvrir les Préférences"
+
+#. Saga: reading the handwriting of a record
+msgid "Part to read"
+msgstr "Partie à lire"
+
+#. Saga: reading the handwriting of a record
+msgid "The framed record"
+msgstr "L'acte encadré"
+
+#. Saga: reading the handwriting of a record
+msgid "The whole image"
+msgstr "Toute l'image"
+
+#. Saga: reading the handwriting of a record
+msgid "Frame a record"
+msgstr "Encadrer un acte"
+
+#. Saga: reading the handwriting of a record
+msgid "Whole image"
+msgstr "Toute l'image"
+
+#. Saga: reading the handwriting of a record
+msgid "Frame one record: on a double page, the model may leave a side out."
+msgstr "Encadrez un seul acte : sur une double page, le modèle peut oublier un côté."
+
+#. Saga: reading the handwriting of a record
+msgid "Known of the record"
+msgstr "Ce qu'on sait de l'acte"
+
+#. Saga: reading the handwriting of a record
+msgid "People named"
+msgstr "Personnes citées"
+
+#. Saga: reading the handwriting of a record
+msgid "The names help the model, which may also copy them: the record is then read a second time without them."
+msgstr "Les noms aident le modèle, qui peut aussi les recopier : l'acte est alors lu une seconde fois sans eux."
+
+#. Saga: reading the handwriting of a record
+msgid "Read again"
+msgstr "Relire"
+
+#. Saga: reading the handwriting of a record
+msgid "Read"
+msgstr "Lire"
+
+#. Saga: reading the handwriting of a record
+msgid "Reading… It takes about half a minute for a page."
+msgstr "Lecture… Il faut environ une demi-minute pour une page."
+
+#. Saga: reading the handwriting of a record
+msgid "Text to correct"
+msgstr "Texte à corriger"
+
+#. Saga: reading the handwriting of a record
+msgid "The model stopped before the end: frame a smaller part."
+msgstr "Le modèle s'est arrêté avant la fin : encadrez une partie plus petite."
+
+#. Saga: reading the handwriting of a record
+msgid "Check the names, the dates and the ages: the model misreads them most."
+msgstr "Vérifiez les noms, les dates et les âges : c'est là que le modèle se trompe le plus."
+
+#. Saga: reading the handwriting of a record
+msgid "Read the handwriting"
+msgstr "Lire l'écriture"
+
+#. Saga: reading the handwriting of a record
+msgid "Keep the transcription"
+msgstr "Garder la transcription"
+
+#. Saga: reading the handwriting of a record
+msgid "Drag over the picture to frame the record · Esc cancels"
+msgstr "Glissez sur l'image pour encadrer l'acte · Échap annule"
+
+#. Saga: reading the handwriting of a record
+msgid "%(person)s, child of %(parent)s"
+msgstr "%(person)s, enfant de %(parent)s"
+
+#. Saga: reading the handwriting of a record
+msgid "%(person)s, child of %(father)s and %(mother)s"
+msgstr "%(person)s, enfant de %(father)s et de %(mother)s"

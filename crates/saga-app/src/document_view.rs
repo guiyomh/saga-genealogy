@@ -7,17 +7,19 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, Bounds, Context, EventEmitter, FocusHandle, Focusable, FontWeight, ImageSource,
-    KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ObjectFit, Pixels,
-    Point, RenderImage, Role, ScrollEvent, SharedString, Size, Window, div, img, point, prelude::*,
-    px, rgb, rgba, size,
+    AnyElement, Bounds, Context, Entity, EventEmitter, FocusHandle, Focusable, FontWeight,
+    ImageSource, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
+    ObjectFit, Pixels, Point, RenderImage, Role, ScrollEvent, SharedString, Size, Window, div, img,
+    point, prelude::*, px, rgb, rgba, size,
 };
 use image::{DynamicImage, Frame};
 use saga_model::baseobj::Handle;
 use saga_model::mediaref::Rect;
+use saga_usecases::transcription::Known;
 
 use crate::document::Document;
 use crate::i18n::{gramps, tr};
+use crate::reading::{Reading, ReadingEvent};
 use crate::selection::{self, RESIZE_RATIO};
 use crate::sheet::MediaLine;
 use crate::sheet_view::thumbnail;
@@ -27,6 +29,8 @@ use crate::{fonts, imageutil, theme};
 pub const HEADER: f32 = 60.;
 /// The width of the information panel.
 pub const ASIDE: f32 = 360.;
+/// The width of the panel that reads the handwriting.
+pub const READING: f32 = 500.;
 /// The free margin around the fitted image, for the arrows and the strip.
 const MARGIN: Size<f32> = Size {
     width: 90.,
@@ -65,6 +69,8 @@ pub enum DrawTarget {
     Person(usize),
     /// A new reference for this person: "Frame a person".
     New(Handle),
+    /// The record to read.
+    Record,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -101,6 +107,12 @@ pub struct DocumentView {
     pub black_and_white: bool,
     pub drawing: Option<DrawTarget>,
     drag: Option<Drag>,
+    /// The reading of the handwriting, in place of the information panel.
+    pub reading: Option<Entity<Reading>>,
+    /// What the tree knows of the record shown, for the reading.
+    pub known: Known,
+    /// What the user asked before the question about a text that is not kept.
+    leaving: Option<DocumentEvent>,
     /// The person whose region is highlighted.
     pub selected: Option<usize>,
     /// The window size at the last frame, for the mouse.
@@ -108,6 +120,9 @@ pub struct DocumentView {
 }
 
 impl EventEmitter<DocumentEvent> for DocumentView {}
+
+/// The reading asks the workspace to keep a text and to open the Preferences.
+impl EventEmitter<ReadingEvent> for DocumentView {}
 
 impl Focusable for DocumentView {
     fn focus_handle(&self, _: &gpui::App) -> FocusHandle {
@@ -161,6 +176,9 @@ impl DocumentView {
             black_and_white: false,
             drawing: None,
             drag: None,
+            reading: None,
+            known: Known::default(),
+            leaving: None,
             selected: None,
             viewport: Cell::new(size(px(1280.), px(800.))),
         };
@@ -173,6 +191,16 @@ impl DocumentView {
         let same = document.handle == self.document.handle
             && document.image_path() == self.document.image_path();
         self.index = index;
+        // The text asked to be kept is in the tree: the reading is over.
+        let kept = self.reading.as_ref().is_some_and(|reading| {
+            document
+                .transcription
+                .as_ref()
+                .is_some_and(|(_, text)| *text == reading.read(cx).text(cx).trim())
+        });
+        if kept || !same {
+            self.reading = None;
+        }
         self.document = document;
         self.drawing = None;
         self.drag = None;
@@ -234,13 +262,69 @@ impl DocumentView {
         cx.notify();
     }
 
+    /// The width of the panel on the right.
+    fn aside_width(&self) -> f32 {
+        if self.reading.is_some() {
+            READING
+        } else {
+            ASIDE
+        }
+    }
+
+    /// Open the reading of the handwriting.
+    pub fn open_reading(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(image) = self.document.image_path().map(PathBuf::from) else {
+            return;
+        };
+        if !self.writable || self.reading.is_some() {
+            return;
+        }
+        let reading = cx.new(|cx| Reading::new(image, &self.known, window, cx));
+        cx.subscribe(&reading, |this, _, event: &ReadingEvent, cx| match event {
+            ReadingEvent::Frame => this.start_drawing(DrawTarget::Record, cx),
+            ReadingEvent::Close => {
+                this.reading = None;
+                this.drawing = None;
+                if let Some(event) = this.leaving.take() {
+                    cx.emit(event);
+                }
+                cx.notify();
+            }
+            ReadingEvent::Keep(_) | ReadingEvent::Preferences => cx.emit(event.clone()),
+        })
+        .detach();
+        cx.observe(&reading, |this, reading, cx| {
+            // "Go on correcting".
+            if !reading.read(cx).is_asking() {
+                this.leaving = None;
+            }
+            cx.notify();
+        })
+        .detach();
+        self.reading = Some(reading);
+        cx.notify();
+    }
+
+    /// Close the view or show another document, after a question when a text that was read is not kept.
+    pub fn leave(&mut self, event: DocumentEvent, cx: &mut Context<Self>) {
+        match &self.reading {
+            Some(reading) if reading.read(cx).has_text(cx) => {
+                self.leaving = Some(event);
+                reading
+                    .clone()
+                    .update(cx, |reading, cx| reading.ask_to_leave(cx));
+            }
+            _ => cx.emit(event),
+        }
+    }
+
     /// The area of the picture: the window under the header, left of the panel.
     fn area(&self) -> Bounds<Pixels> {
         let viewport = self.viewport.get();
         Bounds::new(
             point(px(0.), px(HEADER)),
             size(
-                (viewport.width - px(ASIDE)).max(px(100.)),
+                (viewport.width - px(self.aside_width())).max(px(100.)),
                 (viewport.height - px(HEADER)).max(px(100.)),
             ),
         )
@@ -331,7 +415,7 @@ impl DocumentView {
         } else {
             (self.index + len - 1) % len
         };
-        cx.emit(DocumentEvent::Show(index));
+        self.leave(DocumentEvent::Show(index), cx);
     }
 
     /// Start drawing a region.
@@ -364,6 +448,16 @@ impl DocumentView {
         match (region, self.drawing.take()) {
             (Some(rect), Some(target)) => {
                 let (person, ref_index) = match target {
+                    DrawTarget::Record => {
+                        if let Some(reading) = &self.reading {
+                            reading.update(cx, |reading, cx| {
+                                reading.area = Some(rect);
+                                cx.notify();
+                            });
+                        }
+                        cx.notify();
+                        return;
+                    }
                     DrawTarget::Person(i) => {
                         let Some(p) = self.document.people.get(i) else {
                             return;
@@ -418,13 +512,17 @@ impl DocumentView {
         self.finish_drag(start, end, cx);
     }
 
-    fn on_key(&mut self, event: &KeyDownEvent, cx: &mut Context<Self>) {
+    fn on_key(&mut self, event: &KeyDownEvent, window: &Window, cx: &mut Context<Self>) {
+        // The keys of the picture are letters in a field of the reading.
+        if !self.focus.is_focused(window) && event.keystroke.key != "escape" {
+            return;
+        }
         match event.keystroke.key.as_str() {
             "escape" if self.drawing.is_some() => {
                 self.drawing = None;
                 cx.notify();
             }
-            "escape" => cx.emit(DocumentEvent::Close),
+            "escape" => self.leave(DocumentEvent::Close, cx),
             "left" => self.step(false, cx),
             "right" => self.step(true, cx),
             "+" | "=" => self.zoom_in(cx),
@@ -475,7 +573,7 @@ impl DocumentView {
             .child(
                 Self::tool("document-close", tr("Close"), "×", false)
                     .text_size(px(20.))
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(DocumentEvent::Close))),
+                    .on_click(cx.listener(|this, _, _, cx| this.leave(DocumentEvent::Close, cx))),
             )
             .child(
                 div()
@@ -634,6 +732,19 @@ impl DocumentView {
                             .child(person.person.name.clone()),
                     );
             }
+            if let Some(r) = self.reading.as_ref().and_then(|r| r.read(cx).area) {
+                picture = picture.child(
+                    div()
+                        .id("document-record")
+                        .absolute()
+                        .left(frame.size.width * (r[0] as f32 / 100.))
+                        .top(frame.size.height * (r[1] as f32 / 100.))
+                        .w(frame.size.width * ((r[2] - r[0]) as f32 / 100.))
+                        .h(frame.size.height * ((r[3] - r[1]) as f32 / 100.))
+                        .border_2()
+                        .border_color(rgb(theme::ACCENT)),
+                );
+            }
             if let Some(Drag::Region { start, current }) = self.drag {
                 let rect = selection::order_coordinates(
                     (start.x - frame.origin.x, start.y - frame.origin.y),
@@ -680,9 +791,11 @@ impl DocumentView {
                             .bg(rgb(theme::ACCENT))
                             .text_color(rgb(0xffffff))
                             .text_size(px(13.))
-                            .child(tr(
-                                "Drag over the picture to frame the person · Esc cancels",
-                            )),
+                            .child(if self.drawing == Some(DrawTarget::Record) {
+                                tr("Drag over the picture to frame the record · Esc cancels")
+                            } else {
+                                tr("Drag over the picture to frame the person · Esc cancels")
+                            }),
                     ),
             );
         }
@@ -818,7 +931,9 @@ impl DocumentView {
                     .border_color(rgb(if current { 0x7fd1c4 } else { GROUND }))
                     .when(!current, |d| d.opacity(0.6))
                     .cursor_pointer()
-                    .on_click(cx.listener(move |_, _, _, cx| cx.emit(DocumentEvent::Show(i))))
+                    .on_click(
+                        cx.listener(move |this, _, _, cx| this.leave(DocumentEvent::Show(i), cx)),
+                    )
                     .child(thumbnail(
                         self.strip_thumbs.get(i).cloned().flatten(),
                         64.,
@@ -1017,9 +1132,19 @@ impl DocumentView {
                 .child(
                     div()
                         .flex()
-                        .justify_between()
+                        .gap_3()
                         .items_baseline()
                         .child(cap(tr("Transcription")))
+                        .child(div().flex_1())
+                        .when(self.writable && doc.image_path().is_some(), |d| {
+                            d.child(
+                                small_link("document-read".into(), tr("Read the handwriting"))
+                                    .debug_selector(|| "document-read".to_owned())
+                                    .on_click(cx.listener(|this, _, window, cx| {
+                                        this.open_reading(window, cx)
+                                    })),
+                            )
+                        })
                         .when_some(note.clone().filter(|_| self.writable), |d, (handle, _)| {
                             d.child(
                                 small_link("document-edit-note".into(), tr("Edit")).on_click(
@@ -1134,7 +1259,11 @@ impl Render for DocumentView {
             .flex()
             .bg(rgb(GROUND))
             .font_family(fonts::TEXT)
-            .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| this.on_key(event, cx)))
+            .on_key_down(
+                cx.listener(|this, event: &KeyDownEvent, window, cx| {
+                    this.on_key(event, window, cx)
+                }),
+            )
             .child(
                 div()
                     .flex_1()
@@ -1144,6 +1273,19 @@ impl Render for DocumentView {
                     .child(self.render_header(cx))
                     .child(self.render_stage(cx)),
             )
-            .child(self.render_aside(cx))
+            .child(match &self.reading {
+                Some(reading) => div()
+                    .id("document-reading")
+                    .role(Role::Complementary)
+                    .aria_label(tr("Read the handwriting"))
+                    .w(px(READING))
+                    .flex_none()
+                    .h_full()
+                    .bg(rgb(0xfbfbf9))
+                    .text_color(rgb(theme::INK))
+                    .child(reading.clone())
+                    .into_any_element(),
+                None => self.render_aside(cx).into_any_element(),
+            })
     }
 }

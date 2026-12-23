@@ -32,6 +32,7 @@ saga-net = { path = "../saga-net" }
 saga-reports = { path = "../saga-reports" }
 saga-date = { path = "../saga-date" }
 saga-gedcom = { path = "../saga-gedcom" }
+saga-transcribe = { path = "../saga-transcribe" }
 saga-usecases = { path = "../saga-usecases" }
 saga-xml = { path = "../saga-xml" }
 serde_json = { version = "1", features = ["preserve_order"] }

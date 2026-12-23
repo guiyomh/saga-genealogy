@@ -88,6 +88,10 @@ pub struct Row {
     pub flags: u64,
     /// A thumbnail to draw, for the media grid.
     pub thumb: Option<PathBuf>,
+    /// What follows the first column's text, muted: who a citation's record is about.
+    pub note: String,
+    /// The label of a shortcut that opens the row's editor: "+ record no." where several citations have the same view.
+    pub hint: Option<String>,
 }
 
 impl Row {
@@ -146,6 +150,28 @@ pub struct Detail {
     pub download: Option<String>,
     /// An image to show in the panel, and the media object a click opens: a citation's record.
     pub image: Option<(PathBuf, Handle)>,
+    /// The citation of a record: the panel puts the record first, and the rest under "Details".
+    pub record: Option<RecordCard>,
+}
+
+/// What the panel of a citation shows of its record (a Saga addition).
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct RecordCard {
+    /// The number of the record, `None` when the citation does not say it.
+    pub number: Option<String>,
+    /// Short facts: the view, the date, the confidence.
+    pub tags: Vec<String>,
+    /// Who the record is about, then its source.
+    pub cards: Vec<RecordLink>,
+}
+
+/// A card of the panel: an icon, two lines, and the object a click opens.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RecordLink {
+    pub icon: &'static str,
+    pub title: String,
+    pub note: String,
+    pub target: (ObjKey, Handle),
 }
 
 /// A "+ New" button: its label, the kind of object it adds, and the object the new one goes in (a citation in its source).
@@ -318,6 +344,7 @@ impl ListState {
                 || row
                     .cells
                     .iter()
+                    .chain([&row.note])
                     .any(|c| c.to_lowercase().contains(&self.text)))
     }
 
@@ -642,6 +669,10 @@ pub enum ListEvent {
     Delete(ObjKey, Handle),
     /// Download the image of the record of a link and attach it to the citation `0` (`crate::record_image`).
     DownloadImage(Handle, String),
+    /// Read the handwriting of this media object's image (`crate::reading`).
+    ReadImage(Handle),
+    /// Give the citation this record number (`saga_usecases::edit::save_record_number`).
+    SetRecordNumber(Handle, String),
     /// "+ Add files" of the media list: choose files, one media object each (`saga_usecases::media::add_files`).
     AddFiles,
 }
@@ -657,6 +688,11 @@ pub struct ListView {
     /// A record image being downloaded for the selected citation.
     pub downloading: bool,
     detail: Option<Detail>,
+    /// The record number being typed in a citation's panel, and whether its field is shown.
+    pub number_input: Entity<InputState>,
+    pub number_open: bool,
+    /// "Details" of a citation's panel is open; it stays so from one citation to the next.
+    pub details_open: bool,
     /// The tree can be written: "+ New", Edit and Delete are shown.
     writable: bool,
     /// The rows were loaded since the tree last changed.
@@ -716,8 +752,23 @@ impl ListView {
             },
         )
         .detach();
+        let number_input =
+            cx.new(|cx| InputState::new(window, cx).placeholder(tr("Record number")));
+        cx.subscribe_in(
+            &number_input,
+            window,
+            |this, _, event: &InputEvent, _, cx| {
+                if let InputEvent::PressEnter { .. } = event {
+                    this.save_number(cx);
+                }
+            },
+        )
+        .detach();
         ListView {
             model,
+            number_input,
+            number_open: false,
+            details_open: false,
             state: ListState::default(),
             filter,
             rule_input,
@@ -1065,7 +1116,37 @@ impl ListView {
     /// Select a row; the workspace answers with its detail.
     pub fn select(&mut self, handle: &str, cx: &mut Context<Self>) {
         self.selected = Some(handle.to_owned());
+        self.number_open = false;
         cx.emit(ListEvent::Selected(self.row_key(handle), handle.to_owned()));
+        cx.notify();
+    }
+
+    /// Show the field of the record's number, with the number it has.
+    pub fn edit_number(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let number = self
+            .detail
+            .as_ref()
+            .and_then(|d| d.record.as_ref())
+            .and_then(|r| r.number.clone())
+            .unwrap_or_default();
+        self.number_input.update(cx, |state, cx| {
+            state.set_value(number, window, cx);
+            state.focus(window, cx);
+        });
+        self.number_open = true;
+        cx.notify();
+    }
+
+    /// Ask to save the number typed.
+    pub fn save_number(&mut self, cx: &mut Context<Self>) {
+        if !self.number_open {
+            return;
+        }
+        self.number_open = false;
+        if let Some(handle) = self.selected.clone() {
+            let number = self.number_input.read(cx).value().trim().to_owned();
+            cx.emit(ListEvent::SetRecordNumber(handle, number));
+        }
         cx.notify();
     }
 
@@ -1659,12 +1740,14 @@ impl ListView {
                 let selected = self.selected.as_deref() == Some(handle.as_str());
                 let open = self.state.is_open(&handle);
                 let toggle_handle = handle.clone();
+                let hint_handle = handle.clone();
                 div()
                     .id(("list-row", ix))
                     .role(Role::Row)
                     .aria_label(
                         (0..row.cells.len())
                             .map(|i| row.text(i))
+                            .chain((!row.note.is_empty()).then_some(row.note.as_str()))
                             .collect::<Vec<_>>()
                             .join(", "),
                     )
@@ -1717,15 +1800,57 @@ impl ListView {
                                         }),
                                 );
                             // In a flex cell the text needs a box that can shrink, or it is cut without an ellipsis.
-                            return c.child(
-                                div()
-                                    .debug_selector(|| format!("list-tree-text-{ix}"))
-                                    .flex_1()
-                                    .min_w_0()
-                                    .overflow_hidden()
-                                    .text_ellipsis()
-                                    .child(text),
-                            );
+                            return c
+                                .child(
+                                    div()
+                                        .debug_selector(|| format!("list-tree-text-{ix}"))
+                                        .flex_1()
+                                        .min_w_0()
+                                        .overflow_hidden()
+                                        .text_ellipsis()
+                                        .when(row.note.is_empty(), |d| d.child(text.clone()))
+                                        .when(!row.note.is_empty(), |d| {
+                                            d.child(
+                                                gpui::StyledText::new(format!(
+                                                    "{text}  {}",
+                                                    row.note
+                                                ))
+                                                .with_highlights([(
+                                                    text.len()..text.len() + 2 + row.note.len(),
+                                                    gpui::HighlightStyle::color(
+                                                        rgb(theme::MUTED).into(),
+                                                    ),
+                                                )]),
+                                            )
+                                        }),
+                                )
+                                .when_some(
+                                    row.hint.clone().filter(|_| self.writable),
+                                    |d, hint| {
+                                        let handle = hint_handle.clone();
+                                        d.child(
+                                            div()
+                                                .id(("list-hint", ix))
+                                                .debug_selector(move || format!("list-hint-{ix}"))
+                                                .role(Role::Button)
+                                                .aria_label(hint.clone())
+                                                .flex_none()
+                                                .ml_2()
+                                                .px_2()
+                                                .rounded_full()
+                                                .border_1()
+                                                .border_color(rgb(theme::LINE))
+                                                .text_size(px(12.))
+                                                .text_color(rgb(theme::ACCENT))
+                                                .hover(|d| d.bg(rgb(theme::PANEL)))
+                                                .child(hint)
+                                                .on_click(cx.listener(move |_, _, _, cx| {
+                                                    cx.stop_propagation();
+                                                    cx.emit(ListEvent::Open(key, handle.clone()));
+                                                })),
+                                        )
+                                    },
+                                );
                         }
                         c.child(text)
                     }))
@@ -1861,8 +1986,9 @@ impl ListView {
             return div().into_any_element();
         };
         let handle = self.selected.clone().unwrap_or_default();
-        let key = self.row_key(&handle);
-        let group = self.selected_row().is_some_and(|r| r.group);
+        if let Some(record) = &detail.record {
+            return self.render_record(detail, record, &handle, cx);
+        }
         let mut panel = div()
             .id("list-detail")
             .role(Role::Complementary)
@@ -1930,8 +2056,21 @@ impl ListView {
                     ),
             );
         }
+        panel = panel.children(self.render_image(detail, cx));
+        panel = panel.children(self.render_download(detail, cx));
+        panel = panel.children(self.render_links(detail));
+        if let Some((lat, long)) = detail.map {
+            panel = panel.child(self.render_map(lat, long, &detail.title, cx));
+        }
+        panel = panel.children(self.render_sections(detail, cx));
+        panel = panel.children(self.render_actions(&handle, cx));
+        panel.into_any_element()
+    }
+
+    /// The image of the detail, which opens its media object.
+    fn render_image(&self, detail: &Detail, cx: &mut Context<Self>) -> Option<AnyElement> {
         if let Some((path, media)) = detail.image.clone() {
-            panel = panel.child(
+            return Some(
                 div()
                     .id("detail-image")
                     .debug_selector(|| "detail-image".to_owned())
@@ -1949,13 +2088,19 @@ impl ListView {
                     .child(img(path).size_full().object_fit(ObjectFit::Contain))
                     .on_click(cx.listener(move |_, _, _, cx| {
                         cx.emit(ListEvent::Open(ObjKey::Media, media.clone()))
-                    })),
+                    }))
+                    .into_any_element(),
             );
         }
+        None
+    }
+
+    /// "Download the record's image".
+    fn render_download(&self, detail: &Detail, cx: &mut Context<Self>) -> Option<AnyElement> {
         if let Some(link) = detail.download.clone().filter(|_| self.writable) {
             let citation = self.selected.clone().unwrap_or_default();
             let busy = self.downloading;
-            panel = panel.child(
+            return Some(
                 crate::editor::button(
                     "detail-download",
                     if busy {
@@ -1971,13 +2116,20 @@ impl ListView {
                         cx.emit(ListEvent::DownloadImage(citation.clone(), link.clone()));
                         cx.notify();
                     }))
-                }),
+                })
+                .into_any_element(),
             );
         }
+        None
+    }
+
+    /// The web links of the detail.
+    fn render_links(&self, detail: &Detail) -> Vec<AnyElement> {
+        let mut found = Vec::new();
         for (k, link) in detail.links.iter().enumerate() {
             let url = link.clone();
             let selector = format!("detail-link-{k}");
-            panel = panel.child(
+            found.push(
                 div()
                     .id(SharedString::from(selector.clone()))
                     .debug_selector(move || selector.clone())
@@ -1991,18 +2143,22 @@ impl ListView {
                     .cursor_pointer()
                     .hover(|d| d.underline())
                     .child(format!("↗ {link}"))
-                    .on_click(move |_, _, cx| cx.open_url(&url)),
+                    .on_click(move |_, _, cx| cx.open_url(&url))
+                    .into_any_element(),
             );
         }
-        if let Some((lat, long)) = detail.map {
-            panel = panel.child(self.render_map(lat, long, &detail.title, cx));
-        }
+        found
+    }
+
+    /// The sections of the detail, each with its lines.
+    fn render_sections(&self, detail: &Detail, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let mut found = Vec::new();
         for (s, section) in detail.sections.iter().enumerate() {
             let title = match section.count {
                 Some(n) => format!("{} · {n}", section.title),
                 None => section.title.clone(),
             };
-            panel = panel.child(
+            found.push(
                 div()
                     .flex()
                     .flex_col()
@@ -2083,12 +2239,21 @@ impl ListView {
                                         }))
                                 }),
                         )
-                    })),
+                    }))
+                    .into_any_element(),
             );
         }
+        found
+    }
+
+    /// Edit and Delete.
+    fn render_actions(&self, handle: &str, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let handle = handle.to_owned();
+        let key = self.row_key(&handle);
+        let group = self.selected_row().is_some_and(|r| r.group);
         if self.writable && !handle.is_empty() && !group {
             let delete = handle.clone();
-            panel = panel.child(
+            return Some(
                 div()
                     .flex()
                     .gap_2()
@@ -2105,10 +2270,212 @@ impl ListView {
                                 cx.emit(ListEvent::Delete(key, delete.clone()))
                             }),
                         ),
+                    )
+                    .into_any_element(),
+            );
+        }
+        None
+    }
+
+    /// The panel of a citation: the image of the record, what it is about, its number and view, the archive's page, who it concerns and its source; the rest is folded under "Details" (a Saga addition).
+    fn render_record(
+        &self,
+        detail: &Detail,
+        record: &RecordCard,
+        handle: &str,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let tag = |text: String| {
+            div()
+                .px_3()
+                .py_1()
+                .rounded_full()
+                .border_1()
+                .border_color(rgb(theme::LINE))
+                .text_size(px(12.))
+                .text_color(rgb(theme::INK))
+                .child(text)
+        };
+        let writable = self.writable;
+        let number_text = match &record.number {
+            Some(number) => saga_usecases::labels::record_number(number),
+            None => tr("+ record no."),
+        };
+        let number = tag(number_text.clone())
+            .id("record-number")
+            .debug_selector(|| "record-number".to_owned())
+            .role(Role::Button)
+            .aria_label(number_text)
+            .border_color(rgb(theme::ACCENT))
+            .text_color(rgb(theme::ACCENT))
+            .when(record.number.is_some(), |d| {
+                d.bg(rgb(theme::ACCENT_TINT))
+                    .font_weight(FontWeight::SEMIBOLD)
+            })
+            .when(record.number.is_none(), |d| d.border_dashed())
+            .when(writable, |d| {
+                d.cursor_pointer()
+                    .on_click(cx.listener(|this, _, window, cx| this.edit_number(window, cx)))
+            });
+        let mut tags = div().flex().flex_wrap().gap_2();
+        if record.number.is_some() || writable {
+            tags = tags.child(number);
+        }
+        tags = tags.children(record.tags.iter().cloned().map(tag));
+        let mut panel = div()
+            .id("list-detail")
+            .role(Role::Complementary)
+            .aria_label(detail.title.clone())
+            .w(px(340.))
+            .h_full()
+            .flex_none()
+            .flex()
+            .flex_col()
+            .gap_3()
+            .p_5()
+            .overflow_y_scroll()
+            .bg(rgb(theme::PANEL))
+            .border_l_1()
+            .border_color(rgb(theme::LINE))
+            .children(self.render_image(detail, cx))
+            .child(
+                div()
+                    .font_family(fonts::TITLE)
+                    .text_size(px(18.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(rgb(theme::INK))
+                    .child(detail.title.clone()),
+            )
+            .child(tags);
+        if self.number_open {
+            panel = panel.child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .child(Input::new(&self.number_input)),
+                    )
+                    .child(
+                        crate::editor::button("record-number-save", tr("Save"), true)
+                            .flex_none()
+                            .on_click(cx.listener(|this, _, _, cx| this.save_number(cx))),
                     ),
             );
         }
-        panel.into_any_element()
+        if let Some(link) = detail.links.first() {
+            let url = link.clone();
+            panel = panel.child(
+                crate::editor::button(
+                    "record-open",
+                    format!("{} ↗", tr("See at the archives")),
+                    false,
+                )
+                .on_click(move |_, _, cx| cx.open_url(&url)),
+            );
+        }
+        match detail.image.clone().filter(|_| self.writable) {
+            Some((_, media)) => {
+                panel = panel.child(
+                    div().flex().child(
+                        crate::editor::button("detail-read", tr("Read the handwriting"), false)
+                            .on_click(cx.listener(move |_, _, _, cx| {
+                                cx.emit(ListEvent::ReadImage(media.clone()))
+                            })),
+                    ),
+                );
+            }
+            None if detail.image.is_none() => {
+                panel = panel.children(self.render_download(detail, cx));
+            }
+            None => {}
+        }
+        for (index, card) in record.cards.iter().enumerate() {
+            let (key, target) = card.target.clone();
+            panel = panel.child(
+                div()
+                    .id(("record-card", index))
+                    .debug_selector(move || format!("record-card-{index}"))
+                    .role(Role::Link)
+                    .aria_label(format!("{}, {}", card.title, card.note))
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .px_3()
+                    .py_2()
+                    .rounded(px(10.))
+                    .bg(rgb(theme::BG))
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::ACCENT_TINT)))
+                    .child(
+                        svg()
+                            .path(crate::assets::icon(card.icon))
+                            .size(px(18.))
+                            .flex_none()
+                            .text_color(rgb(theme::ACCENT)),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .min_w_0()
+                            .child(
+                                div()
+                                    .text_size(px(13.))
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .text_color(rgb(theme::INK))
+                                    .child(card.title.clone()),
+                            )
+                            .when(!card.note.is_empty(), |d| {
+                                d.child(
+                                    div()
+                                        .text_size(px(12.))
+                                        .text_color(rgb(theme::MUTED))
+                                        .child(card.note.clone()),
+                                )
+                            }),
+                    )
+                    .on_click(cx.listener(move |_, _, _, cx| {
+                        cx.emit(ListEvent::Open(key, target.clone()))
+                    })),
+            );
+        }
+        let open = self.details_open;
+        panel = panel.child(
+            div()
+                .id("record-details")
+                .debug_selector(|| "record-details".to_owned())
+                .role(Role::Button)
+                .aria_label(tr("Details"))
+                .flex()
+                .justify_between()
+                .pt_3()
+                .border_t_1()
+                .border_color(rgb(theme::LINE))
+                .text_size(px(13.))
+                .text_color(rgb(theme::MUTED))
+                .cursor_pointer()
+                .child(format!("{} · {}", tr("Details"), detail.id))
+                .child(if open { "▾" } else { "▸" })
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.details_open = !this.details_open;
+                    cx.notify();
+                })),
+        );
+        if open {
+            panel = panel
+                .children(self.render_sections(detail, cx))
+                .children(self.render_links(detail));
+            if detail.image.is_some() {
+                panel = panel.children(self.render_download(detail, cx));
+            }
+        }
+        panel
+            .children(self.render_actions(handle, cx))
+            .into_any_element()
     }
 }
 

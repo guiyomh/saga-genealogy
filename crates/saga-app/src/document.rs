@@ -1,4 +1,4 @@
-//! The full-screen document view of the D5 mockup, as data: a media object with its file, the sources and citations, the people who refer to it with their region, its transcription (the first note) and what else uses it. `saga_usecases::media::save_region` saves a region.
+//! The full-screen document view of the D5 mockup, as data: a media object with its file, the sources and citations, the people who refer to it with their region, its transcription (the first note of type Transcript, else the first note) and what else uses it. `saga_usecases::media::save_region` saves a region.
 //!
 //! It shows what Gramps' media editor (gramps/gui/editors/editmedia.py) and media reference editor (gramps/gui/editors/editmediaref.py) show of a media object and its references. A region is drawn as in `EditMediaRef`'s selection widget and saved as Gramps saves it: the media reference of the person gets the rectangle (`MediaRef.set_rectangle`), and the person is committed in one transaction, "Edit Person (…)", as `EditPerson.save` does after the reference editor closes (`port/notes.md`, M7).
 //!
@@ -108,7 +108,7 @@ pub struct Document {
     /// The media's citations, then those of the references.
     pub citations: Vec<CitationLine>,
     pub people: Vec<DocPerson>,
-    /// The first note of the media: its handle and text.
+    /// The transcription: the media's first note of type Transcript, else its first note; its handle and text.
     pub transcription: Option<(Handle, String)>,
     /// The other objects that refer to it: kind and Gramps ID.
     pub used_by: Vec<String>,
@@ -156,11 +156,12 @@ impl Document {
                 used_by.push(format!("{} {gramps_id}", gramps(&class)).trim().to_owned());
             }
         }
-        let transcription = media.get_note_list().first().and_then(|h| {
-            db.get_note_from_handle(h)
-                .ok()
-                .map(|note| (h.clone(), note.get()))
-        });
+        let transcription = saga_usecases::transcription::transcript(db, handle)
+            .or_else(|| {
+                let first = media.get_note_list().first()?;
+                db.get_note_from_handle(first).ok()
+            })
+            .and_then(|note| Some((note.handle.clone()?, note.get())));
         Some(Document {
             handle: handle.to_owned(),
             gramps_id: media.gramps_id.clone().unwrap_or_default(),

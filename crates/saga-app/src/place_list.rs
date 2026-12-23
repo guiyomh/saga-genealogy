@@ -363,6 +363,7 @@ impl ListModel for PlaceList {
         sections.extend(list_view::citation_section(db, &place.citation_list));
         sections.extend(list_view::note_section(db, &place.note_list));
         Some(Detail {
+            record: None,
             map,
             links: Vec::new(),
             download: None,
