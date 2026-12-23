@@ -35,6 +35,11 @@ fn detail_of_a_citation_with_a_record_image() {
     let detail = model.detail(&db, &handle).unwrap();
     assert_eq!(detail.download.as_deref(), Some(LINK));
     assert_eq!(download_link(&["https://example.org/x".into()]), None);
+    // The Nord's permalinks name their image: offered for a view, not for a register.
+    let register = "https://archivesdepartementales.lenord.fr/ark:/33518/zsynthetic01";
+    let view = format!("{register}/01234567-89ab-4cde-8f01-23456789abcd");
+    assert_eq!(download_link(&[register.into()]), None);
+    assert_eq!(download_link(&[register.into(), view.clone()]), Some(view));
 
     let image = RecordImage {
         bytes: vec![0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, b'J', b'F', b'I', b'F'],

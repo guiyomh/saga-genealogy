@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use saga_calc::tool::normalizesources::parse_link;
+use saga_calc::tool::normalizesources::site_of;
 use saga_calc::tool::recordimage::RecordImage;
 use saga_db::generic::DbGeneric;
 use saga_model::datebase::DateBase;
@@ -44,8 +44,8 @@ pub fn image_path(paths: &MediaPaths, link: &str, file_name: &str) -> PathBuf {
     .ok()
     .or_else(|| paths.save_path.clone())
     .unwrap_or_else(|| ".".to_owned());
-    let folder = parse_link(link)
-        .map(|l| l.site.name.to_owned())
+    let folder = site_of(link)
+        .map(|site| site.name.to_owned())
         .unwrap_or_else(|| tr("Records"));
     Path::new(&base)
         .join(safe_name(&folder))

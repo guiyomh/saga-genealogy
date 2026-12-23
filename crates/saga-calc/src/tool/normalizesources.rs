@@ -137,6 +137,14 @@ pub fn site(key: &str) -> Option<&'static Site> {
     SITES.iter().find(|site| site.key == key)
 }
 
+/// The site a link belongs to: the one [`parse_link`] recognises, else the one of its host, whatever the link shows.
+pub fn site_of(url: &str) -> Option<&'static Site> {
+    parse_link(url).map(|link| link.site).or_else(|| {
+        let host = split_url(url)?.host;
+        SITES.iter().find(|site| site.hosts.contains(&host))
+    })
+}
+
 /// What a register is, for its provisional title and its attribute.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RegisterKind {
@@ -201,7 +209,7 @@ fn split_url(url: &str) -> Option<UrlParts<'_>> {
     Some(UrlParts { host, path, query })
 }
 
-fn query_value<'a>(query: &'a str, key: &str) -> Option<&'a str> {
+pub(super) fn query_value<'a>(query: &'a str, key: &str) -> Option<&'a str> {
     query
         .split('&')
         .filter_map(|pair| pair.split_once('='))
@@ -268,7 +276,7 @@ fn last_number(name: &str) -> Option<u64> {
         .and_then(|part| part.parse().ok())
 }
 
-fn number(segment: &str) -> Option<u64> {
+pub(super) fn number(segment: &str) -> Option<u64> {
     (!segment.is_empty() && segment.bytes().all(|b| b.is_ascii_digit()))
         .then(|| segment.parse().ok())
         .flatten()
