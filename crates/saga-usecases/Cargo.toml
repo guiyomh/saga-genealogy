@@ -1,0 +1,21 @@
+[package]
+name = "saga-usecases"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "What the user asks of a family tree, for every interface of Saga"
+
+[lints]
+workspace = true
+
+# No user interface and no network here (`docs/architecture.md`).
+[dependencies]
+saga-calc = { path = "../saga-calc" }
+saga-db = { path = "../saga-db" }
+saga-i18n = { path = "../saga-i18n" }
+
+[dev-dependencies]
+# Tests read their own empty preferences, never the user's (`config::user_dirs`).
+saga-calc = { path = "../saga-calc", features = ["test-home"] }

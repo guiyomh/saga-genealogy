@@ -5,64 +5,12 @@
 use std::path::{Path, PathBuf};
 
 use saga_calc::grampslocale::gramps_locale;
-use saga_db::exceptions::DbException;
+use saga_db::DbGeneric;
 use saga_db::recentfiles::{RecentFiles, RecentItem, recent_files};
 use saga_db::storage::PersonListRow;
-use saga_db::{DbError, DbGeneric};
+use saga_usecases::tree::{OpenError, load_error};
 
 use crate::i18n::{gramps, tr};
-
-/// Why a tree did not open: the title and message of Gramps' error dialog.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum OpenError {
-    /// The file does not exist (any more).
-    Missing(PathBuf),
-    /// The tree is locked by another session; it can be opened by breaking the lock, as the question of `DbManager.__ask_to_break_lock` in gramps/gui/dbman.py offers.
-    Locked(PathBuf),
-    /// The file exists already (New…).
-    Exists(PathBuf),
-    /// The database refused to open or to be created.
-    Database(String),
-}
-
-impl OpenError {
-    /// The dialog's title.
-    pub fn title(&self) -> String {
-        match self {
-            OpenError::Locked(path) => {
-                tr("Break the lock on the '%s' database?").replace("%s", &tree_title(path))
-            }
-            OpenError::Exists(_) => tr("A file with this name exists already"),
-            _ => gramps("Cannot open database"),
-        }
-    }
-
-    /// The dialog's message.
-    pub fn message(&self) -> String {
-        match self {
-            OpenError::Missing(_) => gramps("Family Tree does not exist, as it has been deleted."),
-            OpenError::Locked(_) => tr(
-                "Gramps believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database.",
-            ),
-            OpenError::Exists(path) => path.display().to_string(),
-            OpenError::Database(message) => message.clone(),
-        }
-    }
-}
-
-/// The title of the tree at `path` for a dialog: its recent-list title, else its file name.
-pub fn tree_title(path: &Path) -> String {
-    let key = path.to_string_lossy();
-    recent_trees()
-        .into_iter()
-        .find(|item| item.path == key)
-        .map(|item| item.name)
-        .unwrap_or_else(|| {
-            path.file_stem()
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default()
-        })
-}
 
 /// One row of the person list: the light row of `saga-db` and its sort key.
 #[derive(Debug, Clone)]
@@ -248,28 +196,6 @@ fn post_load(path: &Path, db: DbGeneric, readonly: bool) -> Tree {
         db,
         people,
         readonly,
-    }
-}
-
-/// The messages of `CLIDbLoader.read_file` for a database that does not open.
-fn load_error(error: DbError) -> OpenError {
-    match error {
-        DbError::Exception(
-            DbException::Version(..)
-            | DbException::UpgradeRequired(..)
-            | DbException::Python(..)
-            | DbException::Connection(..)
-            | DbException::Supported(..),
-        )
-        | DbError::NotSagaTree(_) => OpenError::Database(error.to_string()),
-        DbError::Storage(message) => OpenError::Database(message),
-        other => OpenError::Database(format!(
-            "{}\n{}\n\n{other}",
-            gramps("Low level database corruption detected"),
-            gramps(
-                "Gramps has detected a problem in the underlying database. This can sometimes be repaired from the Family Tree Manager. Select the database and click on the Repair button"
-            )
-        )),
     }
 }
 

@@ -15,7 +15,7 @@ use std::path::Path;
 use indexmap::IndexMap;
 use saga_db::DbGeneric;
 use saga_db::recentfiles::{RecentFiles, name_matches};
-use saga_db::utils::{SAGA_EXTENSION, clear_lock_file, lock_path};
+use saga_db::utils::{clear_lock_file, lock_path};
 
 use crate::tr;
 use crate::user::User;
@@ -222,18 +222,6 @@ impl CliDbManager {
     /// `break_lock`.
     pub fn break_lock(&self, dbpath: &Path) {
         clear_lock_file(dbpath);
-    }
-}
-
-/// The path `-C` creates: `.saga` added when the name has another extension or none.
-pub fn saga_path(path: &str) -> String {
-    let has_extension = Path::new(path)
-        .extension()
-        .is_some_and(|ext| ext.eq_ignore_ascii_case(SAGA_EXTENSION));
-    if has_extension {
-        path.to_owned()
-    } else {
-        format!("{path}.{SAGA_EXTENSION}")
     }
 }
 

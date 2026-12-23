@@ -28,7 +28,7 @@ impl LockQuestion {
     pub fn new(path: &Path) -> Self {
         LockQuestion {
             path: path.to_owned(),
-            name: session::tree_title(path),
+            name: saga_usecases::tree::tree_title(path),
             holder: session::lock_holder(path),
         }
     }
@@ -40,7 +40,7 @@ impl LockQuestion {
 
     /// Gramps' message.
     pub fn message(&self) -> String {
-        session::OpenError::Locked(self.path.clone()).message()
+        saga_usecases::tree::OpenError::Locked(self.path.clone()).message()
     }
 
     /// The lines under the message: who holds the lock, since when, the file.

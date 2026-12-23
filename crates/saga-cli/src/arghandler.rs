@@ -10,9 +10,10 @@ use indexmap::IndexMap;
 use saga_db::DbGeneric;
 use saga_db::recentfiles::name_matches;
 use saga_gedcom::options::GedcomOptions;
+use saga_usecases::tree::saga_path;
 
 use crate::argparser::{ArgParser, abs_user_path};
-use crate::clidbman::{CliDbManager, find_locker_name, saga_path};
+use crate::clidbman::{CliDbManager, find_locker_name};
 use crate::tr;
 use crate::user::User;
 

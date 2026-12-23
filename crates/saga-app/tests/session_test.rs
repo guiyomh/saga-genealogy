@@ -3,7 +3,8 @@
 mod common;
 
 use common::{TempDir, example_saga};
-use saga_app::session::{self, OpenError};
+use saga_app::session;
+use saga_usecases::tree::OpenError;
 
 /// A tree opens with its title and its people, sorted by surname then given name; it joins the recent list; closing it removes its lock.
 #[test]

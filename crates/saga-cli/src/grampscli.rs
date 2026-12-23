@@ -7,6 +7,7 @@ use std::path::Path;
 
 use saga_db::exceptions::DbException;
 use saga_db::{DbError, DbGeneric};
+use saga_usecases::tree::post_load_newdb_nongui;
 
 use crate::arghandler::Exit;
 use crate::tr;
@@ -71,44 +72,4 @@ fn read_file(file: &Path, err: &mut dyn Write) -> Result<DbGeneric, Exit> {
             ),
         ),
     })
-}
-
-/// `_post_load_newdb_nongui`: what follows the opening of a tree.
-pub fn post_load_newdb_nongui(db: &mut DbGeneric, filename: &str, title: &str) {
-    if filename.is_empty() {
-        return;
-    }
-    let filename = filename
-        .strip_suffix(std::path::MAIN_SEPARATOR)
-        .unwrap_or(filename);
-    let name = if title.is_empty() {
-        Path::new(filename)
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default()
-    } else {
-        title.to_owned()
-    };
-    // The preferred researcher, when the tree has no owner and is empty.
-    let res = db.get_researcher();
-    let owner = saga_calc::utils_config::get_researcher();
-    if res.is_empty() && !owner.is_empty() && db.get_total() == 0 {
-        db.set_researcher(&owner);
-    }
-    let fmt_default = saga_calc::config::config()
-        .get("preferences.name-format")
-        .ok()
-        .and_then(|value| value.as_int())
-        .unwrap_or(1);
-    {
-        let mut name_displayer = saga_calc::display_name::displayer();
-        name_displayer.clear_custom_formats();
-        name_displayer.set_name_format(&saga_calc::display_name::name_formats_of_db(
-            &db.name_formats,
-        ));
-        name_displayer.set_default_format(fmt_default);
-    }
-    db.signals().enable_signals();
-    let _ = saga_calc::config::config().set("paths.recent-file", filename);
-    saga_db::recentfiles::recent_files(filename, &name);
 }

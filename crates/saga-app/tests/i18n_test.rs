@@ -1,4 +1,4 @@
-//! Every interface string of `saga-app` has a French translation: Saga's own strings in Saga's catalogue (`po/fr.po`), Gramps' strings in Gramps' (`upstream/po/fr.po`, through `saga-i18n`).
+//! Every string of `saga-app` and of the use cases (`saga-usecases`) has a French translation: Saga's own strings in Saga's catalogue (`crates/saga-usecases/po/fr.po`), Gramps' strings in Gramps' (`upstream/po/fr.po`, through `saga-i18n`).
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -27,9 +27,9 @@ fn same_in_french(path: &Path) -> HashSet<String> {
         .collect()
 }
 
-/// The strings `src/` passes to `tr`, `gramps` and `menu_label`, with the function.
-fn interface_strings() -> Vec<(String, String)> {
-    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+/// The strings the sources of a crate pass to `tr`, `gramps` and `menu_label`, with the function.
+fn interface_strings(krate: &Path) -> Vec<(String, String)> {
+    let src = krate.join("src");
     let mut found = Vec::new();
     for entry in std::fs::read_dir(src).unwrap() {
         let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
@@ -53,11 +53,20 @@ fn interface_strings() -> Vec<(String, String)> {
 fn every_string_is_translated_into_french() {
     saga_app::i18n::init_language("fr_FR");
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let saga = msgids(&root.join("po/fr.po"));
+    let usecases = root.join("../saga-usecases");
+    let saga = msgids(&usecases.join("po/fr.po"));
     // `gramps` translates only with the entries `saga-i18n` keeps of Gramps' catalogue (dates and model objects): another Gramps string goes through `tr` and Saga's catalogue.
     let same = same_in_french(&root.join("../../upstream/po/fr.po"));
-    let strings = interface_strings();
+    let mut strings = interface_strings(root);
     assert!(strings.len() > 50);
+    let shared = interface_strings(&usecases);
+    assert!(
+        shared
+            .iter()
+            .any(|(_, msgid)| msgid == "A file with this name exists already"),
+        "the strings of the use cases are read too"
+    );
+    strings.extend(shared);
     let mut missing = Vec::new();
     for (function, msgid) in strings {
         let translated = match function.as_str() {

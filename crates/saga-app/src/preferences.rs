@@ -379,36 +379,6 @@ fn set_language(code: Option<&str>) {
     }
 }
 
-/// `set_prefixes` from the ID formats of the preferences.
-pub fn apply_prefixes(db: &mut saga_db::DbGeneric) {
-    let p = |key: &str| get_text(key);
-    let (i, o, f, s, c, pl, e, r, n) = (
-        p("preferences.iprefix"),
-        p("preferences.oprefix"),
-        p("preferences.fprefix"),
-        p("preferences.sprefix"),
-        p("preferences.cprefix"),
-        p("preferences.pprefix"),
-        p("preferences.eprefix"),
-        p("preferences.rprefix"),
-        p("preferences.nprefix"),
-    );
-    fn some(v: &str) -> Option<&str> {
-        (!v.is_empty()).then_some(v)
-    }
-    db.set_prefixes(
-        some(&i),
-        some(&o),
-        some(&f),
-        some(&s),
-        some(&c),
-        some(&pl),
-        some(&e),
-        some(&r),
-        some(&n),
-    );
-}
-
 /// `config.set(key, value)`, then the file written.
 pub fn set(key: &str, value: impl Into<saga_calc::pyvalue::PyValue>) {
     let mut cm = config();

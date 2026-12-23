@@ -12,9 +12,10 @@ use gpui::{
     prelude::*, px, size,
 };
 use gpui_component::Root;
+use saga_usecases::tree::OpenError;
 
 use crate::i18n::tr;
-use crate::session::{self, OpenError, PreparedTree};
+use crate::session::{self, PreparedTree};
 use crate::shell::{Workspace, menu_label};
 use crate::splash::{self, Splash};
 use crate::{fonts, theme};

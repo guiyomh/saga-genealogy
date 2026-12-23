@@ -377,7 +377,11 @@ fn texts_say_it_in_saga_words() {
         "Produces relationship graphs."
     );
     assert_eq!(reports::wording("Center Person"), "Center Person");
-    let po = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/po/fr.po")).unwrap();
+    let po = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../saga-usecases/po/fr.po"
+    ))
+    .unwrap();
     for saga in reports::saga_wording() {
         let entry = format!("msgid \"{saga}\"\nmsgstr \"");
         let at = po.find(&entry).unwrap_or_else(|| panic!("{saga}"));
@@ -567,7 +571,11 @@ async fn the_heading_buttons_stay_in_the_heading(cx: &mut TestAppContext) {
 #[test]
 fn the_chart_style_speaks_french() {
     use saga_reports::drawreport::chartstyle::CATEGORY;
-    let po = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/po/fr.po")).unwrap();
+    let po = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../saga-usecases/po/fr.po"
+    ))
+    .unwrap();
     saga_app::i18n::init_language("en_US");
     let db = example_db();
     let dir = TempDir::new("reports-chart-style");
