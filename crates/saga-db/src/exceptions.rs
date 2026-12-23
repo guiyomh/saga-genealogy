@@ -4,36 +4,9 @@
 
 use std::fmt;
 
-/// `URL_WIKISTRING` of gramps/gen/const.py.
-const URL_WIKISTRING: &str = "http://gramps-project.org/wiki/index.php?title=";
-/// `URL_MANUAL_PAGE` of gramps/gen/const.py, for Gramps 6.0.
-const URL_MANUAL_PAGE: &str = "Gramps_6.0_Wiki_Manual";
-
-fn url_wiki_start() -> String {
-    format!("<a href=\"{URL_WIKISTRING}")
-}
-
-fn url_manual_start() -> String {
-    format!(
-        "{}{URL_MANUAL_PAGE}_-_Manage_Family_Trees",
-        url_wiki_start()
-    )
-}
-
-fn url_backup1_start() -> String {
-    format!("{}How_to_make_a_backup\">", url_wiki_start())
-}
-
-fn url_backup2_start() -> String {
-    format!("{}#Backing_up_a_Family_Tree\">", url_manual_start())
-}
-
-fn url_export_start() -> String {
-    format!("{}#Export_into_Gramps_formats\">", url_manual_start())
-}
-
+/// The message in Saga's words, without the links to Gramps' manual, which describes Gramps.
 fn tr(msgid: &str) -> String {
-    saga_i18n::glocale().gettext(msgid, "")
+    saga_i18n::own(msgid)
 }
 
 /// Python's `%` with a mapping: every `%(name)s` replaced.
@@ -107,10 +80,10 @@ impl fmt::Display for DbException {
                     "The Family Tree you are trying to load is in the schema version %(oldschema)s format. This version of Gramps uses schema version %(newschema)s. Therefore you cannot load this Family Tree without upgrading the schema version of the Family Tree.\n\nIf you upgrade then you won't be able to use the previous version of Gramps, even if you subsequently %(wiki_manual_backup_html_start)sbackup%(html_end)s or %(wiki_manual_export_html_start)sexport%(html_end)s your upgraded Family Tree.\n\nUpgrading is a difficult task which could irretrievably corrupt your Family Tree if it is interrupted or fails.\n\nIf you have not already made a backup of your Family Tree, then you should start your %(bold_start)sold%(bold_end)s version of Gramps and %(wiki_backup_html_start)smake a backup%(html_end)s of your Family Tree.",
                 ),
                 &[
-                    ("wiki_backup_html_start", &url_backup1_start()),
-                    ("wiki_manual_backup_html_start", &url_backup2_start()),
-                    ("wiki_manual_export_html_start", &url_export_start()),
-                    ("html_end", "</a>"),
+                    ("wiki_backup_html_start", ""),
+                    ("wiki_manual_backup_html_start", ""),
+                    ("wiki_manual_export_html_start", ""),
+                    ("html_end", ""),
                     ("bold_start", "<b>"),
                     ("bold_end", "</b>"),
                     ("oldschema", &old.to_string()),
@@ -129,10 +102,10 @@ impl fmt::Display for DbException {
                 ),
                 &[
                     ("dbtype", msg),
-                    ("wiki_manual_backup_html_start", &url_backup2_start()),
-                    ("wiki_manual_export_html_start", &url_export_start()),
-                    ("wiki_backup_html_start", &url_backup1_start()),
-                    ("html_end", "</a>"),
+                    ("wiki_manual_backup_html_start", ""),
+                    ("wiki_manual_export_html_start", ""),
+                    ("wiki_backup_html_start", ""),
+                    ("html_end", ""),
                 ],
             ),
         };
@@ -154,10 +127,8 @@ mod tests {
         assert!(text.contains("supports versions 1 to 1"));
         let text = DbException::UpgradeRequired(1, 2).to_string();
         assert!(text.contains("schema version 1 format"));
-        assert!(text.contains("<a href=\"http://gramps-project.org/wiki/index.php?title=How_to_make_a_backup\">make a backup</a>"));
-        assert!(text.contains(
-            "Gramps_6.0_Wiki_Manual_-_Manage_Family_Trees#Export_into_Gramps_formats\">export</a>"
-        ));
+        assert!(text.contains("This version of Saga uses"), "{text}");
+        assert!(!text.contains("href") && !text.contains("Gramps"), "{text}");
         assert_eq!(
             DbException::WriteFailure("a".into(), "b".into()).messages(),
             Some(("a", "b"))

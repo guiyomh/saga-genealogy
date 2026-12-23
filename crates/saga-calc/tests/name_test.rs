@@ -142,12 +142,7 @@ fn test_get_name_format_for_all() {
     let actual_name_format = t.name_display.get_name_format(true, false, false);
 
     let expected_name_format = vec![
-        f(
-            0,
-            "Default format (defined by Gramps preferences)",
-            "",
-            true,
-        ),
+        f(0, "Default format (defined by Saga preferences)", "", true),
         f(1, "Surname, Given Suffix", "%l, %f %s", true),
         f(2, "Given Surname Suffix", "%f %l %s", true),
         f(3, "Patronymic, Given", "%y, %s %f", false),
@@ -183,12 +178,7 @@ fn test_get_name_format_for_all_active() {
     let actual_name_format = t.name_display.get_name_format(true, false, true);
 
     let expected_name_format = vec![
-        f(
-            0,
-            "Default format (defined by Gramps preferences)",
-            "",
-            true,
-        ),
+        f(0, "Default format (defined by Saga preferences)", "", true),
         f(1, "Surname, Given Suffix", "%l, %f %s", true),
         f(2, "Given Surname Suffix", "%f %l %s", true),
         f(4, "Given", "%f", true),
@@ -274,12 +264,7 @@ fn test_do_not_clear_default_formats() {
     let actual_name_format = t.name_display.get_name_format(true, false, false);
 
     let expected_name_format = vec![
-        f(
-            0,
-            "Default format (defined by Gramps preferences)",
-            "",
-            true,
-        ),
+        f(0, "Default format (defined by Saga preferences)", "", true),
         f(1, "Surname, Given Suffix", "%l, %f %s", true),
         f(2, "Given Surname Suffix", "%f %l %s", true),
         f(3, "Patronymic, Given", "%y, %s %f", false),

@@ -82,7 +82,9 @@ fn check_repairs_the_broken_tree_as_gramps() {
     db.name_formats = tree["name_formats"].as_array().unwrap().clone();
 
     let printed = run(&mut db);
-    assert_eq!(printed, tree["printed"].as_str().unwrap());
+    // Saga's words for "Gramps ID" (`port/notes.md`, M9).
+    let expected = tree["printed"].as_str().unwrap();
+    assert_eq!(printed, expected.replace("Gramps ID", "ID"));
     let after = &tree["after"];
     compare_tables(
         &saga_db::dump::dump(&db)["tables"],

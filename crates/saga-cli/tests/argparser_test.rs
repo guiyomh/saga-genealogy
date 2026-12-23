@@ -73,7 +73,7 @@ fn test_exception() {
     let argument_parser = create_parser(&["-O"]);
     let expected_errors = vec![(
         "Error parsing the arguments".to_owned(),
-        "option -O requires argument\nError parsing the arguments: [ -O ] \nType gramps --help for an overview of commands, or read the manual pages.".to_owned(),
+        "option -O requires argument\nError parsing the arguments: [ -O ] \nType saga --help for an overview of commands, or read the manual pages.".to_owned(),
     )];
     assert_eq!(expected_errors, argument_parser.errors);
 }

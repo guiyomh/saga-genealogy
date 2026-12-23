@@ -4,13 +4,13 @@
 //!
 //! The directories are those of gramps/gen/const.py (`USER_HOME`, `USER_DATA`, `USER_CONFIG`, `USER_CACHE`, `VERSION_DIR`…), computed the same way from `GRAMPSHOME`, `USERPROFILE`, `APPDATA`, `HOME`, the XDG variables and `SAFEMODE`.
 //!
-//! Deviations (`port/notes.md`, M6): Saga's directories are named `saga` where Gramps' are named `gramps`, its version directory `saga<major><minor>` where Gramps' is `gramps60`, and its file `saga.ini` where Gramps' is `gramps.ini`, so that Saga never reads nor changes Gramps' preferences; the copy of an old `~/.gramps` directory and the move of an old Windows directory that gramps/gen/const.py makes are not ported; the addons URLs keep Gramps' version directory, being Gramps' addons repository.
+//! Deviations (`port/notes.md`, M6): Saga's directories are named `saga` where Gramps' are named `gramps`, its version directory `saga<major><minor>` where Gramps' is `gramps60`, and its file `saga.ini` where Gramps' is `gramps.ini`, so that Saga never reads nor changes Gramps' preferences; the copy of an old `~/.gramps` directory and the move of an old Windows directory that gramps/gen/const.py makes are not ported; the addons settings are empty, since Saga reads none of Gramps' addons. `SAGAHOME` plays the part of `GRAMPSHOME`, which is still read when `SAGAHOME` is not set ([`saga_db::file::home_var`]).
 
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
-use saga_db::file::join;
+use saga_db::file::{home_var, join};
 use saga_i18n::glocale;
 
 use crate::configmanager::ConfigManager;
@@ -24,9 +24,6 @@ pub fn version_dir_name() -> String {
         env!("CARGO_PKG_VERSION_MINOR")
     )
 }
-
-/// Gramps' version directory, in the URLs of its addons repository.
-const GRAMPS_VERSION_DIR_NAME: &str = "gramps60";
 
 /// The name of Saga's directories where Gramps' are named `gramps`.
 const APP_DIR: &str = "saga";
@@ -73,7 +70,7 @@ impl UserDirs {
             Some(dir) if !dir.is_empty() => dir.clone(),
             _ => join(&[&home, default]),
         };
-        let (user_home, user_data, mut user_config) = if let Some(gramps_home) = var("GRAMPSHOME") {
+        let (user_home, user_data, mut user_config) = if let Some(gramps_home) = home_var(vars) {
             let data = join(&[&gramps_home, APP_DIR]);
             (gramps_home, data.clone(), data)
         } else if let Some(profile) = var("USERPROFILE") {
@@ -121,7 +118,7 @@ pub fn init(dirs: UserDirs) -> bool {
 
 /// The directories of the process, as gramps/gen/const.py computes them on import.
 ///
-/// In tests (`cfg(test)`, or the `test-home` feature the crates' tests enable), a process without `GRAMPSHOME` gets an empty one of its own, so that no test reads the user's preferences, saved report options or custom filters (`port/notes.md`, M8). A test that gives `GRAMPSHOME` keeps it.
+/// In tests (`cfg(test)`, or the `test-home` feature the crates' tests enable), a process without `SAGAHOME` nor `GRAMPSHOME` gets an empty `SAGAHOME` of its own, so that no test reads the user's preferences, saved report options or custom filters (`port/notes.md`, M8). A test that gives one keeps it.
 pub fn user_dirs() -> &'static UserDirs {
     DIRS.get_or_init(|| {
         #[cfg(any(test, feature = "test-home"))]
@@ -135,15 +132,15 @@ pub fn user_dirs() -> &'static UserDirs {
     })
 }
 
-/// The variables of a test process: `GRAMPSHOME`, when not given, an empty directory of the process.
+/// The variables of a test process: `SAGAHOME`, when neither it nor `GRAMPSHOME` is given, an empty directory of the process.
 #[cfg(any(test, feature = "test-home"))]
 fn test_vars(mut vars: BTreeMap<String, String>) -> BTreeMap<String, String> {
-    vars.entry("GRAMPSHOME".to_owned()).or_insert_with(|| {
+    if home_var(&vars).is_none() {
         let home = std::env::temp_dir().join(format!("saga-test-home-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&home);
         let _ = std::fs::create_dir_all(&home);
-        home.to_string_lossy().into_owned()
-    });
+        vars.insert("SAGAHOME".to_owned(), home.to_string_lossy().into_owned());
+    }
     vars.remove("SAFEMODE");
     vars
 }
@@ -264,22 +261,6 @@ pub fn configman(dirs: &UserDirs) -> ConfigManager {
     {
         let _ = cm.set("database.backend", "sqlite");
     }
-    let addons_url = format!(
-        "https://raw.githubusercontent.com/gramps-project/addons/master/{GRAMPS_VERSION_DIR_NAME}"
-    );
-    let _ = cm.set("behavior.addons-url", addons_url.as_str());
-    if let Ok(PyValue::List(mut projects)) = cm.get("behavior.addons-projects") {
-        for proj in projects.iter_mut() {
-            if let PyValue::List(fields) = proj
-                && fields.get(1).and_then(PyValue::as_str).is_some_and(|url| {
-                    url.contains("raw.githubusercontent.com/gramps-project/addons/master")
-                })
-            {
-                fields[1] = PyValue::from(addons_url.as_str());
-            }
-        }
-        let _ = cm.set("behavior.addons-projects", PyValue::List(projects));
-    }
     cm
 }
 
@@ -341,9 +322,6 @@ pub fn translate_defaults() {
 /// The `register` calls of gramps/gen/config.py, in order.
 fn register_all(cm: &mut ConfigManager, dirs: &UserDirs) {
     let tr = glocale();
-    let addons_url = format!(
-        "https://raw.githubusercontent.com/gramps-project/addons/master/{GRAMPS_VERSION_DIR_NAME}"
-    );
     let home = dirs.user_home.as_str();
     let mut reg = |key: &str, value: PyValue| {
         cm.register(key, value).expect("registered keys are valid");
@@ -390,15 +368,8 @@ fn register_all(cm: &mut ConfigManager, dirs: &UserDirs) {
         "behavior.web-search-url",
         s("https://google.com/search?q=%(text)s"),
     );
-    reg("behavior.addons-url", s(&addons_url));
-    reg(
-        "behavior.addons-projects",
-        PyValue::List(vec![PyValue::List(vec![
-            s("Gramps"),
-            s(&addons_url),
-            b(true),
-        ])]),
-    );
+    reg("behavior.addons-url", s(""));
+    reg("behavior.addons-projects", empty());
     reg("behavior.addons-allow-install", b(false));
 
     reg("csv.dialect", s("excel"));
@@ -409,7 +380,7 @@ fn register_all(cm: &mut ConfigManager, dirs: &UserDirs) {
     reg("database.backup-path", s(home));
     reg("database.backup-on-exit", b(true));
     reg("database.autobackup", i(0));
-    reg("database.path", s(&join(&[&dirs.user_data, "grampsdb"])));
+    reg("database.path", s(&join(&[&dirs.user_data, "sagadb"])));
     reg("database.host", s(""));
     reg("database.port", s(""));
 

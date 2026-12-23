@@ -95,7 +95,7 @@ fn lock_question() {
     assert!(
         question
             .message()
-            .starts_with("Gramps believes that someone else")
+            .starts_with("Saga believes that someone else")
     );
     let details = question.details();
     assert_eq!(details[0], ("Locked by".to_owned(), "atelier".to_owned()));

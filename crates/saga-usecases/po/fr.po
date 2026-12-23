@@ -914,8 +914,8 @@ msgstr "Paramètres de l'environnement"
 msgid "Error in format"
 msgstr "Erreur dans le format"
 
-msgid "Empty objects, duplicated Gramps IDs and bad alternate place names"
-msgstr "Objets vides, identifiants Gramps en double et noms de lieux alternatifs erronés"
+msgid "Empty objects, duplicated IDs and bad alternate place names"
+msgstr "Objets vides, identifiants en double et noms de lieux alternatifs erronés"
 
 #. Gramps: gramps/gui/editors/editdate.py
 msgid "Estimated"
@@ -1051,8 +1051,8 @@ msgid "Goes through the whole tree looking for broken links, references to missi
 msgstr "Parcourt tout l'arbre à la recherche de liens cassés, de références vers des objets absents, de familles vides, de noms d'événements invalides et de médias dont le fichier manque, puis corrige ce qui peut l'être. Le rapport liste chaque correction."
 
 #. Gramps: gramps/gui/dbman.py
-msgid "Gramps believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database."
-msgstr "Gramps pense que cette base de données est déjà en cours d'édition. Vous ne pouvez pas l'éditer tant qu'elle est verrouillée. Si personne ne l'édite vous pouvez enlever le verrou en toute sécurité. Par contre, si quelqu'un d'autre que vous édite effectivement cette base de données et que vous enlevez le verrou, vous allez probablement la corrompre."
+msgid "Saga believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database."
+msgstr "Saga pense que cette base de données est déjà en cours d'édition. Vous ne pouvez pas l'éditer tant qu'elle est verrouillée. Si personne ne l'édite vous pouvez enlever le verrou en toute sécurité. Par contre, si quelqu'un d'autre que vous édite effectivement cette base de données et que vous enlevez le verrou, vous allez probablement la corrompre."
 
 msgid "Hierarchy"
 msgstr "Hiérarchie"
@@ -2268,12 +2268,12 @@ msgid "year %s"
 msgstr "an %s"
 
 #. Gramps: gramps/gui/editors/editcitation.py
-msgid "You have attempted to use the existing Gramps ID with value %(id)s. This value is already used by '%(prim_object)s'. Please enter a different ID or leave blank to get the next available ID value."
-msgstr "Vous avez essayé d'utiliser l'identifiant Gramps existant %(id)s. Cette valeur est déjà utilisée par « %(prim_object)s ». Veuillez entrer un identifiant différent ou laissez vide pour obtenir la valeur du prochain identifiant disponible."
+msgid "You have attempted to use the existing ID with value %(id)s. This value is already used by '%(prim_object)s'. Please enter a different ID or leave blank to get the next available ID value."
+msgstr "Vous avez essayé d'utiliser l'identifiant existant %(id)s. Cette valeur est déjà utilisée par « %(prim_object)s ». Veuillez entrer un identifiant différent ou laissez vide pour obtenir la valeur du prochain identifiant disponible."
 
 #. Gramps: gramps/gui/editors/editfamily.py
-msgid "You have attempted to use the existing Gramps ID with value %(id)s. This value is already used. Please enter a different ID or leave blank to get the next available ID value."
-msgstr "Vous tentez d'utiliser la valeur de l'identifiant Gramps %(id)s. Cette valeur est déjà utilisée. Veuillez entrer un identifiant différent ou ne mettez rien pour obtenir la valeur du prochain identifiant disponible."
+msgid "You have attempted to use the existing ID with value %(id)s. This value is already used. Please enter a different ID or leave blank to get the next available ID value."
+msgstr "Vous tentez d'utiliser la valeur de l'identifiant %(id)s. Cette valeur est déjà utilisée. Veuillez entrer un identifiant différent ou ne mettez rien pour obtenir la valeur du prochain identifiant disponible."
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "You have attempted to use the path with value '%(path)s'. This path does not exist! Please enter a different path"
@@ -2841,8 +2841,8 @@ msgstr "Chercher un lieu"
 msgid "Search a source"
 msgstr "Chercher une source"
 
-msgid "Search people, events, places, sources, notes, or a Gramps ID"
-msgstr "Rechercher des personnes, événements, lieux, sources, notes, ou un identifiant Gramps"
+msgid "Search people, events, places, sources, notes, or an ID"
+msgstr "Rechercher des personnes, événements, lieux, sources, notes, ou un identifiant"
 
 msgid "Search…"
 msgstr "Rechercher…"

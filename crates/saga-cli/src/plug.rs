@@ -514,12 +514,12 @@ impl CommandLineReport {
                 // `Option`, the base class: its help.
                 _ => {
                     let _ = err;
-                    HelpValues::Text(option.get_help().to_owned())
+                    HelpValues::Text(saga_words(option.get_help()))
                 }
             };
             self.options_help.insert(
                 name.clone(),
-                (String::new(), option.get_help().to_owned(), values),
+                (String::new(), saga_words(option.get_help()), values),
             );
         }
     }
@@ -901,6 +901,15 @@ pub fn cl_book(
         if !msg2.is_empty() {
             let _ = writeln!(err, "{msg2}");
         }
+    }
+}
+
+/// The help of an option in Saga's words; it is already translated.
+fn saga_words(help: &str) -> String {
+    if help.contains("Gramps") {
+        saga_i18n::saga_words(help, help)
+    } else {
+        help.to_owned()
     }
 }
 

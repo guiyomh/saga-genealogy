@@ -5,17 +5,25 @@
 pub struct GedcomOptions {
     /// The witnesses written as associations: read (`ASSO` under an event, `ASSO` with `TYPE FAM`), which Gramps drops, see `libgedcom/witnesses.rs`; and written as `ASSO` under the event, where Gramps writes nothing, see `exportgedcom::GedcomWriter::witnesses`.
     pub witnesses: bool,
+    /// The header of an export names Saga and its version (`HEAD.SOUR`, `VERS`, `NAME`), where Gramps names itself.
+    pub names_saga: bool,
 }
 
 impl Default for GedcomOptions {
     fn default() -> Self {
-        GedcomOptions { witnesses: true }
+        GedcomOptions {
+            witnesses: true,
+            names_saga: true,
+        }
     }
 }
 
 impl GedcomOptions {
     /// Exactly what Gramps does, for the oracle tests.
     pub fn gramps() -> Self {
-        GedcomOptions { witnesses: false }
+        GedcomOptions {
+            witnesses: false,
+            names_saga: false,
+        }
     }
 }

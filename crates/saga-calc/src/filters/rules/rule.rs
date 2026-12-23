@@ -51,12 +51,17 @@ impl Msg {
         }
     }
 
-    /// The message as Gramps holds it.
+    /// The message as Gramps holds it, in Saga's words where it names Gramps ("Gramps ID").
     pub fn text(&self) -> String {
-        if self.translated {
+        let text = if self.translated {
             saga_i18n::glocale().sgettext(self.msgid, self.context)
         } else {
             self.msgid.to_owned()
+        };
+        if self.msgid.contains("Gramps") {
+            saga_i18n::saga_words(self.msgid, &text)
+        } else {
+            text
         }
     }
 }

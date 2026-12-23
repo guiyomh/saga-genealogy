@@ -50,10 +50,10 @@ impl FileEnv {
             Some(dir) if !dir.is_empty() => dir.clone(),
             _ => join(&[&home, default]),
         };
-        let (user_home, user_data, mut user_config) = match vars.get("GRAMPSHOME") {
+        let (user_home, user_data, mut user_config) = match home_var(&vars) {
             Some(gramps_home) => {
-                let data = join(&[gramps_home, "gramps"]);
-                (gramps_home.clone(), data.clone(), data)
+                let data = join(&[&gramps_home, "gramps"]);
+                (gramps_home, data.clone(), data)
             }
             None => (
                 home.clone(),
@@ -92,6 +92,14 @@ impl FileEnv {
             vars,
         }
     }
+}
+
+/// The directory that holds Saga's own in place of the user's home: `SAGAHOME`, else `GRAMPSHOME`, which Gramps reads and Saga read before (`port/notes.md`, M9).
+pub fn home_var(vars: &BTreeMap<String, String>) -> Option<String> {
+    ["SAGAHOME", "GRAMPSHOME"]
+        .into_iter()
+        .find_map(|name| vars.get(name).filter(|dir| !dir.is_empty()))
+        .cloned()
 }
 
 /// `XDG_PICTURES_DIR` of a `user-dirs.dirs` file: an absolute path, or one under `$HOME`.
@@ -542,6 +550,28 @@ mod tests {
         assert_eq!(
             expand_media_path(Some("media"), None, &env),
             Ok("/home/u/media".to_owned())
+        );
+    }
+
+    #[test]
+    fn sagahome_comes_before_grampshome() {
+        let home = |pairs: &[(&str, &str)]| {
+            home_var(
+                &pairs
+                    .iter()
+                    .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+                    .collect(),
+            )
+        };
+        assert_eq!(home(&[("HOME", "/home/u")]), None);
+        assert_eq!(home(&[("GRAMPSHOME", "/g")]).as_deref(), Some("/g"));
+        assert_eq!(
+            home(&[("SAGAHOME", ""), ("GRAMPSHOME", "/g")]).as_deref(),
+            Some("/g")
+        );
+        assert_eq!(
+            home(&[("SAGAHOME", "/s"), ("GRAMPSHOME", "/g")]).as_deref(),
+            Some("/s")
         );
     }
 

@@ -225,6 +225,8 @@ pub struct GedcomWriter<'a> {
     pub language: String,
     /// Saga: write the witnesses of each event (`GedcomOptions::witnesses`). `false` behaves as Gramps.
     pub witnesses: bool,
+    /// Saga: name Saga in the header (`GedcomOptions::names_saga`). `false` behaves as Gramps.
+    pub names_saga: bool,
 }
 
 impl<'a> GedcomWriter<'a> {
@@ -238,6 +240,7 @@ impl<'a> GedcomWriter<'a> {
             pd: PlaceDisplay::default(),
             language: "en".to_owned(),
             witnesses: false,
+            names_saga: false,
         }
     }
 
@@ -311,9 +314,14 @@ impl<'a> GedcomWriter<'a> {
         let time_str = format!("{hour:02}:{minutes:02}:{sec:02}");
         let rname = self.dbase.get_researcher().get_name().to_owned();
         self.w(0, "HEAD", "");
-        self.w(1, "SOUR", "Gramps");
-        self.w(2, "VERS", VERSION);
-        self.w(2, "NAME", "Gramps");
+        let (name, version) = if self.names_saga {
+            ("Saga", env!("CARGO_PKG_VERSION"))
+        } else {
+            ("Gramps", VERSION)
+        };
+        self.w(1, "SOUR", name);
+        self.w(2, "VERS", version);
+        self.w(2, "NAME", name);
         self.w(1, "DATE", &date_str);
         self.w(2, "TIME", &time_str);
         self.w(1, "SUBM", "@SUBM@");
@@ -1352,7 +1360,7 @@ pub struct ExportOutcome {
     pub errors: Vec<String>,
 }
 
-/// [`export_data_with`] with the default options, which write the witnesses Gramps leaves out.
+/// [`export_data_with`] with the default options, which write the witnesses Gramps leaves out and name Saga in the header.
 pub fn export_data(database: &dyn ReadDb, filename: &str) -> ExportOutcome {
     export_data_with(database, filename, GedcomOptions::default())
 }
@@ -1376,6 +1384,7 @@ pub fn export_data_with_user(
     let mut writer = GedcomWriter::new(database);
     writer.set_user(Box::new(user));
     writer.witnesses = options.witnesses;
+    writer.names_saga = options.names_saga;
     match writer.write_gedcom_file(filename) {
         Ok(text) => match std::fs::write(filename, text) {
             Ok(()) => ExportOutcome {

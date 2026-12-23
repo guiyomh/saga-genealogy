@@ -36,9 +36,14 @@ use crate::display_name::displayer;
 use crate::utils_db::family_name;
 
 fn ngettext(singular: &str, plural: &str, n: usize) -> String {
-    saga_i18n::glocale()
-        .ngettext(singular, plural, n as i64)
-        .replace("{quantity}", &n.to_string())
+    let text = saga_i18n::glocale().ngettext(singular, plural, n as i64);
+    let msgid = if n == 1 { singular } else { plural };
+    let text = if msgid.contains("Gramps") {
+        saga_i18n::saga_words(msgid, &text)
+    } else {
+        text
+    };
+    text.replace("{quantity}", &n.to_string())
 }
 
 /// `strip_dict`: the control characters `fix_ctrlchars_in_notes` turns into spaces (all below 32 except tab, line feed and carriage return).

@@ -126,7 +126,7 @@ impl CliDbManager {
         database_names: Option<&[String]>,
         out: &mut dyn Write,
     ) {
-        let _ = writeln!(out, "{}", tr("Gramps Family Trees:"));
+        let _ = writeln!(out, "{}", saga_i18n::own("Gramps Family Trees:"));
         for (name, dirpath) in self.selected(database_names) {
             let summary = self.get_dbdir_summary(dirpath, name);
             let _ = writeln!(

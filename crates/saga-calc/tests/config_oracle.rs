@@ -114,7 +114,19 @@ fn registry_matches_gramps() {
             }));
         }
     }
-    assert_eq!(Value::Array(got), expected["registry"]);
+    // Saga reads none of Gramps' addons and names its own directory (`port/notes.md`, M9).
+    let mut registry = expected["registry"].clone();
+    for setting in registry.as_array_mut().unwrap() {
+        let own = match setting["key"].as_str().unwrap() {
+            "behavior.addons-url" => "''",
+            "behavior.addons-projects" => "[]",
+            "database.path" => "'$USER_DATA/sagadb'",
+            _ => continue,
+        };
+        setting["value"] = json!(own);
+        setting["default"] = json!(own);
+    }
+    assert_eq!(Value::Array(got), registry);
     let _ = std::fs::remove_dir_all(&home);
 }
 
@@ -129,7 +141,8 @@ fn save_matches_gramps() {
         .unwrap();
     saga_db::clock::set_fixed(None);
     let saved = std::fs::read_to_string(&path).unwrap();
-    assert_eq!(saved, expected["save"].as_str().unwrap());
+    let save = expected["save"].as_str().unwrap();
+    assert_eq!(saved, save.replacen("Gramps key", "Saga key", 1));
     let _ = std::fs::remove_dir_all(&dir);
 }
 

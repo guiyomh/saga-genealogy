@@ -137,3 +137,26 @@ fn gramps_mode_writes_no_witness() {
     let _ = std::fs::remove_dir_all(target.parent().expect("dir"));
     assert!(!text.contains("ASSO"), "{text}");
 }
+
+/// A Saga export says so in its header; as Gramps, it names Gramps (`port/notes.md`, M9).
+#[test]
+fn the_header_names_saga() {
+    let (db, _) = import(GedcomOptions::default());
+    let version = env!("CARGO_PKG_VERSION");
+    for (options, name, expected) in [
+        (
+            GedcomOptions::default(),
+            "header-saga",
+            format!("1 SOUR Saga\n2 VERS {version}\n2 NAME Saga\n"),
+        ),
+        (
+            GedcomOptions::gramps(),
+            "header-gramps",
+            "1 SOUR Gramps\n2 VERS 6.0.8\n2 NAME Gramps\n".to_owned(),
+        ),
+    ] {
+        let (target, text) = export(&db, options, name);
+        let _ = std::fs::remove_dir_all(target.parent().expect("dir"));
+        assert!(text.contains(&expected), "{text}");
+    }
+}

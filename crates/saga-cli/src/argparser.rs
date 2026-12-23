@@ -135,7 +135,7 @@ impl ArgParser {
             Ok(parsed) => parsed,
             Err(getopt_error) => {
                 let error = self.construct_error(
-                    "Type gramps --help for an overview of commands, or read the manual pages.",
+                    "Type saga --help for an overview of commands, or read the manual pages.",
                     Some(&getopt_error),
                 );
                 self.errors.push(error);
@@ -236,7 +236,11 @@ impl ArgParser {
                     let _ = writeln!(
                         out,
                         "{}",
-                        tr("Gramps config settings from %s:").replacen("%s", &cfg.filename, 1)
+                        saga_i18n::own("Gramps config settings from %s:").replacen(
+                            "%s",
+                            &cfg.filename,
+                            1
+                        )
                     );
                     // Gramps prints the option's value, not the setting's.
                     let shown = PyValue::from(value.as_str()).repr();
@@ -342,12 +346,12 @@ impl ArgParser {
 
     /// `print_help`: the text Gramps prints before `sys.exit(0)`, if `--help` was given.
     pub fn help_text(&self) -> Option<String> {
-        self.help.then(|| tr(HELP))
+        self.help.then(|| saga_i18n::own(HELP))
     }
 
     /// `print_usage`: the text Gramps prints before `sys.exit(0)`, if `--usage` was given.
     pub fn usage_text(&self) -> Option<String> {
-        self.usage.then(|| tr(USAGE))
+        self.usage.then(|| saga_i18n::own(USAGE))
     }
 }
 
@@ -365,7 +369,7 @@ fn config_option(value: &str, err: &mut dyn Write) -> Result<bool, String> {
         let _ = writeln!(
             err,
             "{}",
-            tr("Gramps: no such config setting: '%s'").replacen("%s", cfg_name, 1)
+            saga_i18n::own("Gramps: no such config setting: '%s'").replacen("%s", cfg_name, 1)
         );
         return Ok(true);
     }
@@ -375,7 +379,7 @@ fn config_option(value: &str, err: &mut dyn Write) -> Result<bool, String> {
     let _ = writeln!(
         err,
         "{}",
-        tr("Current Gramps config setting: %(name)s:%(value)s")
+        saga_i18n::own("Current Gramps config setting: %(name)s:%(value)s")
             .replacen("%(name)s", cfg_name, 1)
             .replacen("%(value)s", &setting_value.repr(), 1)
     );
@@ -399,7 +403,7 @@ fn config_option(value: &str, err: &mut dyn Write) -> Result<bool, String> {
     let _ = writeln!(
         err,
         "{}",
-        tr("    New Gramps config setting: %(name)s:%(value)s")
+        saga_i18n::own("    New Gramps config setting: %(name)s:%(value)s")
             .replacen("%(name)s", cfg_name, 1)
             .replacen("%(value)s", &current.repr(), 1)
     );

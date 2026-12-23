@@ -7,8 +7,8 @@ use crate::tr;
 /// `_SPINNER`.
 pub const SPINNER: [&str; 4] = ["|", "/", "-", "\\"];
 
-/// `URL_BUGHOME` (gramps/gen/const.py).
-pub const URL_BUGHOME: &str = "http://gramps-project.org/bugs";
+/// `URL_BUGHOME` (gramps/gen/const.py): where Saga's bugs are reported.
+pub const URL_BUGHOME: &str = "https://github.com/guiyomh/saga-genealogy/issues";
 
 /// `error_function(title, message)`.
 pub type ErrorFn = Box<dyn FnMut(&str, &str)>;
@@ -208,7 +208,7 @@ impl User {
     /// `notify_db_error`.
     pub fn notify_db_error(&mut self, error: &str) {
         let title = tr("Low level database corruption detected");
-        let text = tr(
+        let text = saga_i18n::own(
             "Gramps has detected a problem in the underlying database. This can sometimes be repaired from the Family Tree Manager. Select the database and click on the Repair button",
         );
         self.notify_error(&title, &format!("{text}\n\n{error}"));
@@ -217,7 +217,7 @@ impl User {
     /// `notify_db_repair`.
     pub fn notify_db_repair(&mut self, error: &str) {
         let title = tr("Error detected in database");
-        let text = tr("Gramps has detected an error in the database. This can usually be resolved by running the \"Check and Repair Database\" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n")
+        let text = saga_i18n::own("Gramps has detected an error in the database. This can usually be resolved by running the \"Check and Repair Database\" tool.\n\nIf this problem continues to exist after running this tool, please file a bug report at %(gramps_bugtracker_url)s\n\n")
             .replace("%(gramps_bugtracker_url)s", URL_BUGHOME);
         self.notify_error(&title, &format!("{text}{error}\n\n"));
     }

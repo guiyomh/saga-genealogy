@@ -125,7 +125,7 @@ pub fn cli_tool(
             return true;
         }
         Some("id") => {
-            let _ = writeln!(out, "   id=ID\tGramps ID of a central person.");
+            let _ = writeln!(out, "   id=ID\tID of a central person.");
             let _ = writeln!(out, "   Available values are:");
             let nd = displayer();
             for person in db.iter_objects::<Person>().flatten() {
@@ -292,7 +292,7 @@ fn normalize_sources(
     }
 }
 
-/// "Normalise places", a Saga addition (`saga_calc::tool::normalizeplaces`): the preview of the run, and with `apply=1` the run. The communes are looked up on Wikidata, through the cache of earlier runs; `offline=1` uses the cache only. `doubtful=1` includes the doubtful merges; `exclude=<key or ID>[;…]` leaves out Wikidata items (`Q…`) or places (Gramps IDs).
+/// "Normalise places", a Saga addition (`saga_calc::tool::normalizeplaces`): the preview of the run, and with `apply=1` the run. The communes are looked up on Wikidata, through the cache of earlier runs; `offline=1` uses the cache only. `doubtful=1` includes the doubtful merges; `exclude=<key or ID>[;…]` leaves out Wikidata items (`Q…`) or places (their IDs).
 fn normalize_places(
     db: &mut DbGeneric,
     options: IndexMap<String, String>,
@@ -317,7 +317,7 @@ fn normalize_places(
         ),
         (
             "exclude",
-            "=KEY;KEY…\tLeave out these Wikidata items (Q…) or places (Gramps IDs).",
+            "=KEY;KEY…\tLeave out these Wikidata items (Q…) or places (their IDs).",
         ),
     ];
     match show {

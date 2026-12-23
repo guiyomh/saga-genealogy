@@ -18,7 +18,10 @@ fn french_names_match_gramps() {
     let fr = GrampsLocale::from_vars(&vars);
     saga_i18n::set_glocale(fr.translation.clone());
     let nd = NameDisplay::new(Some(&fr));
-    let french = &record["french"];
+    // Saga's words for "Gramps preferences" (`port/notes.md`, M9).
+    let mut french = record["french"].clone();
+    let default = &mut french["standard"][0][1];
+    *default = json!(default.as_str().unwrap().replace("Gramps", "Saga"));
     assert_eq!(
         json!(nd.get_name_format(true, false, false)),
         french["standard"]

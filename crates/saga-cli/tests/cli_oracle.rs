@@ -171,6 +171,8 @@ fn argparser_matches_gramps() {
         .as_array()
         .expect("parse")
         .iter()
+        .cloned()
+        .map(in_sagas_words)
         .enumerate()
     {
         let dir = fresh_dir("parse", ix);
@@ -186,7 +188,7 @@ fn argparser_matches_gramps() {
         }
         got["stdout"] = json!(paths.normalize(&String::from_utf8(out).expect("utf-8")));
         got["stderr"] = json!(paths.normalize(&String::from_utf8(err).expect("utf-8")));
-        if sorted(&got) != sorted(case) {
+        if sorted(&got) != sorted(&case) {
             failures.push(format!(
                 "{}\n  gramps: {case}\n  saga:   {got}",
                 case["argv"]
@@ -286,10 +288,33 @@ fn run_cli_case(case: &Value, kind: &str, ix: usize) -> Value {
     got
 }
 
+/// Gramps' output as Saga writes it: where it names Gramps, Saga does (`port/notes.md`, M9).
+fn in_sagas_words(mut case: Value) -> Value {
+    for stream in ["stdout", "stderr"] {
+        if let Some(text) = case[stream].as_str() {
+            let text: String = text
+                .split_inclusive('\n')
+                .map(|line| saga_i18n::saga_words(line, line))
+                .collect();
+            case[stream] = json!(text);
+        }
+    }
+    if let Some(errors) = case
+        .pointer_mut("/parser/errors")
+        .and_then(Value::as_array_mut)
+    {
+        for error in errors {
+            let text = error[1].as_str().expect("message");
+            error[1] = json!(text.replace("Type gramps --help", "Type saga --help"));
+        }
+    }
+    case
+}
+
 fn assert_cases(kind: &str, expected: impl Fn(&Value) -> Value) {
     let mut failures = Vec::new();
     for (ix, case) in record()[kind].as_array().expect(kind).iter().enumerate() {
-        let case = expected(case);
+        let case = in_sagas_words(expected(case));
         let got = run_cli_case(&case, kind, ix);
         if sorted(&got) != sorted(&case) {
             failures.push(format!(
@@ -411,6 +436,7 @@ fn config_options_match_gramps() {
     let inifile = saga_calc::config::user_dirs().inifile.clone();
     let mut failures = Vec::new();
     for case in record["config"].as_array().expect("config") {
+        let case = &in_sagas_words(case.clone());
         let argv: Vec<String> = std::iter::once("gramps".to_owned())
             .chain(
                 case["argv"]

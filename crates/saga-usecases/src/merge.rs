@@ -776,7 +776,7 @@ impl PersonMerge {
                 choice(PersonField::Gender, self.gender),
             ),
             line(
-                tr("Gramps ID"),
+                saga_i18n::own("Gramps ID"),
                 &gid(a),
                 &gid(b),
                 choice(PersonField::GrampsId, self.gramps_id),
@@ -1051,7 +1051,7 @@ impl FamilyMerge {
                 choice(FamilyField::Relationship, self.relationship),
             ),
             line(
-                tr("Gramps ID"),
+                saga_i18n::own("Gramps ID"),
                 &gid(&self.families[0]),
                 &gid(&self.families[1]),
                 choice(FamilyField::GrampsId, self.gramps_id),

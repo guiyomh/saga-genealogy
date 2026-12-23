@@ -391,11 +391,11 @@ fn a_text_report_in_plain_text_html_and_pdf() {
     let page = std::fs::read_to_string(&html).expect("noa.html written");
     assert!(page.contains("Generation 2 has 2 individuals."), "{page}");
     assert!(
-        dir.join("noa").join("grampstextdoc.css").exists(),
+        dir.join("noa").join("sagatextdoc.css").exists(),
         "the report's styles in the page's folder, as Gramps writes them"
     );
     // As in Gramps, `css` is read before the options of the command line are applied: only a saved value links a style sheet.
-    assert!(!dir.join("noa").join("grampshtml.css").exists());
+    assert!(!dir.join("noa").join("sagahtml.css").exists());
 
     let output = report(
         &dir,

@@ -1,9 +1,9 @@
 //! Port of gramps/plugins/docgen/htmldoc.py.
 //!
-//! The HTML file is Gramps' own: the same head, the same elements, classes and ids for paragraphs, headings, tables, cells, notes, links and images, and the same `grampstextdoc.css` built from the report's style sheet. Saga differs in what it writes beside it and in what names the program (`port/notes.md`, M8):
-//! - the style sheet chosen with the `css` option is Saga's own ([`SAGA_CSS`], `data/saga-report.css`), written as `grampshtml.css` for any non-empty value (Gramps copies the chosen file of its data directory, when it exists); an empty value links no style sheet, as in Gramps;
+//! The HTML file is Gramps' own: the same head, the same elements, classes and ids for paragraphs, headings, tables, cells, notes, links and images, and the same style sheet built from the report's (`sagatextdoc.css`, Gramps' `grampstextdoc.css`). Saga differs in what it writes beside it and in what names the program (`port/notes.md`, M8):
+//! - the style sheet chosen with the `css` option is Saga's own ([`SAGA_CSS`], `data/saga-report.css`), written as `sagahtml.css` for any non-empty value (Gramps copies the chosen file of its data directory, when it exists); an empty value links no style sheet, as in Gramps;
 //! - no `favicon.ico` is written (Gramps copies its own icon); the link to it stays;
-//! - the generator meta names Saga and its version;
+//! - the generator meta names Saga and its version, and the files and ids Gramps names after itself are named after Saga (`grampstextdoc`, `grampshtml.css`, `grampsheading`, `grampsstylednote`);
 //! - an image is copied as is under the name Gramps gives it, unless the caller gives an image writer ([`HtmlDoc::set_image_writer`]) that resizes it to JPEG as Gramps' `resize_to_jpeg` does.
 
 use std::path::Path;
@@ -23,9 +23,9 @@ use crate::libs::libhtmlbackend::{HtmlBackend, basename, join, process_spaces};
 use crate::tr;
 
 /// `_TEXTDOCSCREEN`: the style sheet built from the report's styles.
-pub const TEXTDOCSCREEN: &str = "grampstextdoc.css";
+pub const TEXTDOCSCREEN: &str = "sagatextdoc.css";
 /// `_HTMLSCREEN`: the style sheet chosen with the `css` option.
-pub const HTMLSCREEN: &str = "grampshtml.css";
+pub const HTMLSCREEN: &str = "sagahtml.css";
 
 /// Saga's style sheet for HTML reports, written as [`HTMLSCREEN`].
 pub const SAGA_CSS: &str = include_str!("../../data/saga-report.css");
@@ -89,7 +89,7 @@ pub fn make_clickable(text: &str) -> String {
 
 /// `HtmlDoc`: the text document written in HTML, on an [`HtmlBackend`].
 ///
-/// The ids of the `div`s it writes: `grampstextdoc` (the whole report), `grampsheading` (a heading of low level), `grampsstylednote` (a styled note, in paragraphs). The report's styles become CSS classes, without their colour and font face.
+/// The ids of the `div`s it writes: `sagatextdoc` (the whole report), `sagaheading` (a heading of low level), `sagastylednote` (a styled note, in paragraphs). The report's styles become CSS classes, without their colour and font face.
 pub struct HtmlDoc {
     base: BaseDoc,
     pub style_declaration: String,
@@ -195,7 +195,7 @@ impl HtmlDoc {
     fn build_header(&mut self) {
         let meta1 = format!("name=\"generator\" content=\"{PROGRAM_NAME} {VERSION}\"");
         let meta = Html::new("meta", Vec::new(), &[("attr", meta1.into())]);
-        self.build_style_declaration("grampstextdoc");
+        self.build_style_declaration("sagatextdoc");
         let datadir = self.backend_mut().datadir();
         let fname1 = format!("{datadir}/favicon.ico");
         let fname2 = format!("{datadir}/{TEXTDOCSCREEN}");
@@ -400,7 +400,7 @@ impl Doc for HtmlDoc {
         self.backend = Some(backend);
         self.htmllist = vec![body];
         self.htmllist
-            .push(Html::el("div", &[("id", "grampstextdoc")]));
+            .push(Html::el("div", &[("id", "sagatextdoc")]));
         self.build_header();
         Ok(())
     }
@@ -459,7 +459,7 @@ impl TextDoc for HtmlDoc {
         } else {
             self.htmllist.push(Html::el(
                 "div",
-                &[("id", "grampsheading"), ("class_", style_name)],
+                &[("id", "sagaheading"), ("class_", style_name)],
             ));
         }
         if let Some(leader) = leader {
@@ -571,7 +571,7 @@ impl TextDoc for HtmlDoc {
     ) {
         let text = styledtext.get_string().to_owned();
         self.htmllist
-            .push(Html::el("div", &[("id", "grampsstylednote")]));
+            .push(Html::el("div", &[("id", "sagastylednote")]));
         if contains_html {
             self.start_paragraph(style_name, None);
             self.write_text_inner(&text, true, links);

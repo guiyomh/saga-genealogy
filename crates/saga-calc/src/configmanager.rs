@@ -419,7 +419,7 @@ impl ConfigManager {
         {
             return Err(ConfigError::Os(err.to_string()));
         }
-        let mut text = String::from(";; Gramps key file\n");
+        let mut text = String::from(";; Saga key file\n");
         text.push_str(&format!(
             ";; Automatically created at {}\n\n",
             strftime_now()
@@ -862,7 +862,7 @@ mod tests {
 
     #[test]
     fn parser_reads_gramps_files() {
-        let text = ";; Gramps key file\n\n[section]\n;;setting1=1\nsetting2=8.6\nlong=[1,\n  2]\n[DEFAULT]\nshared = 'x'\n";
+        let text = ";; Saga key file\n\n[section]\n;;setting1=1\nsetting2=8.6\nlong=[1,\n  2]\n[DEFAULT]\nshared = 'x'\n";
         let parser = RawConfigParser::read(text).unwrap();
         assert_eq!(parser.options("section"), ["setting2", "long", "shared"]);
         assert_eq!(parser.get("section", "long").unwrap(), "[1,\n2]");
