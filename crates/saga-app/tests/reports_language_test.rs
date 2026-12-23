@@ -26,7 +26,9 @@ fn a_default_report_speaks_the_interface_language() {
         "default"
     );
     let file = dir.file("birthday.txt");
-    form.export(&db, &file.to_string_lossy()).unwrap();
+    let mut choice = reports::ExportChoice::of(&form);
+    choice.format = "txt".to_owned();
+    form.export(&db, &choice, &file.to_string_lossy()).unwrap();
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(!text.contains("Birthday and Anniversary Report"), "{text}");
     assert!(text.contains("Saga"), "{text}");

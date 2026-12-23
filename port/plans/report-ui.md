@@ -22,11 +22,15 @@ Books (`_bookdialog.py`: an editor to compose, reorder and set each item) come i
 
 ## Steps
 
-Steps 1 and 2 are done (`port/notes.md`, M8, "Report interface, steps 1 and 2").
+Steps 1 to 3 are done (`port/notes.md`, M8, "Report interface, steps 1 and 2" and "step 3").
 
 1. `saga-app` depends on `saga-reports` and `saga-chart`, and switches its fonts to `saga-chart`'s copy (`port/plans/etape-8.md`, question 3). The Reports section and its list (`reports.rs`, the model without GPUI; `reports_view.rs`).
 2. The options column: a widget per option type, read from and saved to `report_options.xml`, Reset.
 3. Export: format, paper, file; the report run as `saga-cli` runs it, with its warnings shown.
+   - The user's requirements (2026-12-23): for every chart (trees, graphs, fan chart, timeline, statistics, calendar), choose the paper (A4 or A3) and a mosaic of sheets (1×2, 2×2, 2×3, 3×3…), the sheets glued into one poster; the chart fills the whole mosaic, never small in the middle of the sheets; a preview shows the mosaic before the export.
+   - Decision (the user, 2026-12-23): Saga suggests the mosaics the chart fills best, each with its fill percentage (the chart enlarged as much as the mosaic allows, never distorted, the sheets turned to portrait or landscape to fit), and the preview shows the chosen one; the user picks among them or sets one by hand.
+   - The export runs in the background, the window stays usable.
+   - Done: the mosaic applies to the reports drawn as one chart (the trees, the fan chart, the graphs); the calendar, statistics and timeline are already cut into one page per month, chart or period, and choose their paper and orientation.
 4. The preview: the laid-out pages drawn in GPUI, zoom and pan, the click on a person, the sheets of a tiled chart; made again after a pause, step by step.
 5. Print through the system's viewer; the entry points from the person sheet and the Tree view.
 6. Tests (`crates/saga-app/tests/`), `port/notes.md` (M8), the ledger lines of `gramps/gui/plug/report/` (D-numbers of the screens), then a check in the app on a copy of the user's tree.

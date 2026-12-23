@@ -11,12 +11,14 @@
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::displayer;
 use saga_calc::pyvalue::PyValue;
+use saga_chart::tile;
 use saga_db::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_reports::docgen::PAPER_PORTRAIT;
 use saga_reports::docgen::graphdoc::GVOptions;
 use saga_reports::docgen::stylesheet::{StyleSheet, StyleSheetList};
+use saga_reports::drawreport::output::MosaicChoice;
 use saga_reports::drawreport::output::PaperChoice;
 use saga_reports::menu::{MenuOption, OptionKind};
 use saga_reports::registry::{self, PluginData};
@@ -142,6 +144,136 @@ pub fn group_icon(category: i64) -> &'static str {
     }
 }
 
+/// The most columns, or rows, of a mosaic set by hand.
+pub const MAX_SIDE: usize = 6;
+
+/// The most sheets of a mosaic Saga suggests.
+pub const MAX_SHEETS: usize = 12;
+
+/// The reports drawn as one chart, which a mosaic of sheets can take: the trees, the fan chart, the graphs (the calendar, statistics and timeline are already cut into pages).
+pub fn takes_mosaic(pdata: &PluginData) -> bool {
+    matches!(
+        pdata.reportclass,
+        "AncestorTree"
+            | "DescendTree"
+            | "FanChart"
+            | "FamilyLinesReport"
+            | "RelGraphReport"
+            | "HourGlassReport"
+    )
+}
+
+/// The formats a report can be written in, `(extension, description)`: those of the drawn reports, or of the text reports.
+pub fn formats(pdata: &PluginData) -> &'static [(&'static str, &'static str)] {
+    if pdata.category == saga_reports::report::constants::CATEGORY_TEXT {
+        &saga_reports::textreport::TEXT_FORMATS
+    } else {
+        &saga_reports::drawreport::output::DRAW_FORMATS
+    }
+}
+
+/// The paper sizes the export offers.
+pub const PAPERS: [&str; 2] = ["A4", "A3"];
+
+/// What an export writes besides the report's options: its format (an extension of [`formats`]), its paper (a name of [`PAPERS`]) and orientation, and for a chart the mosaic of sheets it fills.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ExportChoice {
+    pub format: String,
+    pub paper: String,
+    pub orientation: i64,
+    pub mosaic: Option<MosaicChoice>,
+}
+
+impl ExportChoice {
+    /// PDF, the report's last paper when it is one of [`PAPERS`] (else A4) and its last orientation, no mosaic yet.
+    pub fn of(form: &ReportForm) -> ExportChoice {
+        let handler = form.options.handler.as_ref();
+        let paper = handler
+            .map(|h| h.paper_name.clone())
+            .filter(|p| PAPERS.contains(&p.as_str()))
+            .unwrap_or_else(|| PAPERS[0].to_owned());
+        ExportChoice {
+            format: "pdf".to_owned(),
+            paper,
+            orientation: handler.map_or(PAPER_PORTRAIT, |h| h.orientation),
+            mosaic: None,
+        }
+    }
+}
+
+/// The mosaics suggested for a chart and the preview of the one chosen.
+#[derive(Debug, Clone, Default)]
+pub struct Layout {
+    pub suggestions: Vec<tile::Mosaic>,
+    /// An SVG document.
+    pub preview: Option<String>,
+}
+
+/// The report's two messages, joined.
+fn joined((first, second): (String, String)) -> String {
+    if second.is_empty() {
+        first
+    } else {
+        format!("{first}\n{second}")
+    }
+}
+
+/// The options of a report: its menu, and for a graph the options of the graph document, as `_GraphvizReportDialog` adds them (Saga: as `CommandLineReport` does).
+fn new_options(pdata: &PluginData, db_name: &str, class: &dyn OptionsClass) -> ReportOptions {
+    let mut options = ReportOptions::menu_report(pdata.id, db_name, class);
+    if pdata.category == CATEGORY_GRAPHVIZ {
+        GVOptions.add_menu_options(&mut options.menu);
+        for name in options.menu.get_all_option_names() {
+            if !options.options_dict.contains_key(&name) {
+                if let Some(option) = options.menu.get_option_by_name(&name) {
+                    let value = option.get_value().clone();
+                    options.options_dict.insert(name, value);
+                }
+            }
+        }
+    }
+    options
+}
+
+/// For the work done away from the window: the tree read again from `tree_path`, read only, and the report opened on it with `values`, the values of the options on screen.
+pub fn reopen(
+    tree_path: &std::path::Path,
+    pdata: &'static PluginData,
+    values: &[(String, PyValue)],
+    options_file: &str,
+) -> Result<(DbGeneric, ReportForm), String> {
+    let db = DbGeneric::load(tree_path, true).map_err(|e| e.to_string())?;
+    let mut form = ReportForm::open(&db, pdata, &Active::default(), options_file)
+        .ok_or_else(|| tr("This report cannot be made on this tree."))?;
+    for (name, value) in values {
+        if form.option(name).is_some() {
+            form.options.menu.set_value(name, value.clone());
+        }
+    }
+    form.options.parse_user_options();
+    Ok((db, form))
+}
+
+/// The texts printed on the sheets of a mosaic, in the interface's language.
+pub fn mosaic_texts() -> tile::TileTexts {
+    tile::TileTexts {
+        glue_here: tr("glue here"),
+        plan_title: tr("Assembly plan"),
+        plan_order: tr("Glue the sheets left to right, then top to bottom."),
+        blank: tr("blank"),
+    }
+}
+
+/// A suggested mosaic, chosen.
+pub fn mosaic_choice(mosaic: &tile::Mosaic) -> MosaicChoice {
+    MosaicChoice {
+        columns: mosaic.columns,
+        rows: mosaic.rows,
+        orientation: mosaic.orientation,
+        texts: mosaic_texts(),
+    }
+}
+
 /// The registration of a report by its id.
 pub fn report(id: &str) -> Option<&'static PluginData> {
     registry::get_reg_reports(true)
@@ -175,19 +307,7 @@ impl ReportForm {
     ) -> Option<ReportForm> {
         let class = registry::options_class(db, pdata)?;
         let db_name = db.get_dbname().unwrap_or_default();
-        let mut options = ReportOptions::menu_report(pdata.id, &db_name, class.as_ref());
-        if pdata.category == CATEGORY_GRAPHVIZ {
-            // `_GraphvizReportDialog` adds the options of the graph document to the report's (Saga: as `CommandLineReport` does).
-            GVOptions.add_menu_options(&mut options.menu);
-            for name in options.menu.get_all_option_names() {
-                if !options.options_dict.contains_key(&name) {
-                    if let Some(option) = options.menu.get_option_by_name(&name) {
-                        let value = option.get_value().clone();
-                        options.options_dict.insert(name, value);
-                    }
-                }
-            }
-        }
+        let mut options = new_options(pdata, &db_name, class.as_ref());
         let collection = report_collection(file)
             .or_else(|_| report_collection(""))
             .ok()?;
@@ -265,67 +385,151 @@ impl ReportForm {
     pub fn reset(&mut self, db: &DbGeneric, active: &Active) {
         let handler = self.options.handler.take();
         let db_name = db.get_dbname().unwrap_or_default();
-        self.options = ReportOptions::menu_report(self.pdata.id, &db_name, self.class.as_ref());
+        self.options = new_options(self.pdata, &db_name, self.class.as_ref());
         self.options.handler = handler;
         self.set_people(db, active);
     }
 
-    /// `handler.save_options`: write the values to `report_options.xml`.
-    /// `ReportDialog.on_ok_clicked` then `report`: the report made from the options on screen and written to `filename`, in the format of its extension, on the report's last paper (Gramps' default: the first paper size, portrait, margins of 2.54 cm), with its last style sheet. The error is the report's two messages, joined.
-    pub fn export(&mut self, db: &DbGeneric, filename: &str) -> Result<(), String> {
+    /// The values of the options, as the report reads them.
+    pub fn values(&mut self) -> Vec<(String, PyValue)> {
         self.options.parse_user_options();
-        let format = std::path::Path::new(filename)
-            .extension()
-            .map(|e| e.to_string_lossy().to_lowercase())
-            .unwrap_or_default();
+        self.options
+            .options_dict
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect()
+    }
+
+    /// The paper of an export: the size chosen, the report's last orientation and margins (Gramps' defaults: portrait, margins of 2.54 cm).
+    pub fn paper(&self, choice: &ExportChoice) -> PaperChoice {
         let handler = self.options.handler.as_ref();
         let sizes = paper_sizes();
-        let paper_name = handler.map(|h| h.paper_name.clone()).unwrap_or_default();
         let margins = handler
             .map(|h| h.margins.clone())
             .filter(|m| m.len() == 4)
             .unwrap_or_else(|| vec![2.54; 4]);
-        let paper = PaperChoice {
+        PaperChoice {
             size: sizes
                 .iter()
-                .find(|p| p.get_name() == paper_name)
+                .find(|p| p.get_name() == choice.paper)
                 .unwrap_or(&sizes[0])
                 .clone(),
-            orientation: handler.map_or(PAPER_PORTRAIT, |h| h.orientation),
+            orientation: choice.orientation,
             margins: [margins[0], margins[1], margins[2], margins[3]],
-        };
+        }
+    }
+
+    /// The report's last style sheet, else its default one.
+    fn style(&self) -> StyleSheet {
         let mut default_style = StyleSheet::new();
         self.class.make_default_style(&mut default_style);
-        let style = handler
+        self.options
+            .handler
+            .as_ref()
             .and_then(|h| {
                 let file = h.get_stylesheet_savefile(&saga_calc::config::user_dirs().user_data);
-                let name = h.style_name.clone();
                 StyleSheetList::new(&file, &default_style)
                     .ok()?
-                    .get_style_sheet(&name)
+                    .get_style_sheet(&h.style_name)
                     .cloned()
             })
-            .unwrap_or(default_style);
+            .unwrap_or(default_style)
+    }
+
+    /// `ReportDialog.on_ok_clicked` then `report`: the report made from the options on screen and written to `filename` as `choice` says, with the report's last style sheet; the paper chosen is remembered as the report's. The error is the report's two messages, joined.
+    pub fn export(
+        &mut self,
+        db: &DbGeneric,
+        choice: &ExportChoice,
+        filename: &str,
+    ) -> Result<(), String> {
+        self.options.parse_user_options();
+        let paper = self.paper(choice);
+        let style = self.style();
+        if let Some(handler) = self.options.handler.as_mut() {
+            handler.paper_name = choice.paper.clone();
+            handler.orientation = choice.orientation;
+        }
+        let mosaic = choice.mosaic.as_ref().filter(|_| takes_mosaic(self.pdata));
         run::write_report(
             db,
             self.pdata.reportclass,
             self.pdata.id,
             &self.options.menu,
             &Output {
-                format: &format,
+                format: &choice.format,
                 paper: &paper,
                 style: &style,
                 doc_options: None,
                 css: "",
                 filename,
+                mosaic,
             },
         )
-        .map_err(|(first, second)| {
-            if second.is_empty() {
-                first
-            } else {
-                format!("{first}\n{second}")
+        .map_err(joined)
+    }
+
+    /// The mosaics Saga suggests for the chart on `choice`'s paper, one for each number of sheets up to [`MAX_SHEETS`], and the preview of the mosaic chosen (an SVG document); for a report that takes no mosaic, nothing.
+    pub fn layout(&mut self, db: &DbGeneric, choice: &ExportChoice) -> Result<Layout, String> {
+        if !takes_mosaic(self.pdata) {
+            return Ok(Layout::default());
+        }
+        self.options.parse_user_options();
+        let paper = self.paper(choice);
+        let menu = &self.options.menu;
+        let Some(drawing) = run::drawing(db, self.pdata.reportclass, self.pdata.id, menu, &paper)
+        else {
+            return Ok(Layout::default());
+        };
+        let drawing = drawing.map_err(joined)?;
+        let Some(chart) = drawing.chart() else {
+            return Ok(Layout::default());
+        };
+        let poster = MosaicChoice {
+            columns: 2,
+            rows: 1,
+            orientation: saga_chart::page::Orientation::Portrait,
+            texts: Default::default(),
+        };
+        let mut suggestions = tile::suggestions(
+            &chart,
+            &saga_reports::drawreport::output::mosaic_settings(&paper, &poster),
+            MAX_SHEETS,
+        );
+        // One sheet has no overlap or marks: its own fill.
+        if let Some(first) = suggestions.first_mut() {
+            for orientation in [
+                saga_chart::page::Orientation::Portrait,
+                saga_chart::page::Orientation::Landscape,
+            ] {
+                let one = MosaicChoice {
+                    columns: 1,
+                    rows: 1,
+                    orientation,
+                    texts: Default::default(),
+                };
+                let mut settings = saga_reports::drawreport::output::mosaic_settings(&paper, &one);
+                settings.orientation = saga_chart::page::OrientationChoice::Fixed(orientation);
+                let grid = tile::grid(&chart, &settings);
+                if orientation == saga_chart::page::Orientation::Portrait || grid.fill > first.fill
+                {
+                    *first = tile::Mosaic {
+                        columns: 1,
+                        rows: 1,
+                        orientation,
+                        scale: grid.scale,
+                        fill: grid.fill,
+                    };
+                }
             }
+        }
+        let preview = choice
+            .mosaic
+            .as_ref()
+            .and_then(|mosaic| run::mosaic_preview(&drawing, menu, &paper, mosaic));
+        Ok(Layout {
+            suggestions,
+            preview,
         })
     }
 

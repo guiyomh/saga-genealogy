@@ -33,6 +33,8 @@ use crate::i18n::tr;
 use crate::reports::{self, Active, ReportForm};
 use crate::shell::Workspace;
 use crate::{fonts, theme};
+use saga_chart::page::Orientation;
+use saga_reports::drawreport::output::MosaicChoice;
 
 /// What a search of the report screen adds to.
 #[derive(Debug, Clone, PartialEq)]
@@ -74,6 +76,18 @@ pub struct ReportsView {
     pub save_error: Option<String>,
     /// The file of the last export, or the error that stopped it.
     pub exported: Option<Result<String, String>>,
+    /// The format, paper and mosaic of the export.
+    pub choice: Option<reports::ExportChoice>,
+    /// The mosaics suggested for the chart and the preview of the chosen one, or why they could not be made.
+    pub layout: Option<Result<reports::Layout, String>>,
+    /// The preview, as an image.
+    preview: Option<std::sync::Arc<gpui::Image>>,
+    /// The number of the latest layout asked for: an older one that comes back late is dropped.
+    layout_asked: u64,
+    /// A layout is being made.
+    pub laying_out: bool,
+    /// An export is being written.
+    pub exporting: bool,
     /// The file of the saved options (`report_options.xml`).
     pub options_file: String,
     /// The tree the screen belongs to: another tree closes it.
@@ -94,6 +108,12 @@ impl ReportsView {
             folded: HashSet::new(),
             save_error: None,
             exported: None,
+            choice: None,
+            layout: None,
+            preview: None,
+            layout_asked: 0,
+            laying_out: false,
+            exporting: false,
             options_file: report_options_file(),
             for_tree: None,
         }
@@ -126,6 +146,10 @@ impl ReportsView {
         self.open_menu = None;
         self.picking = None;
         self.save_error = None;
+        self.choice = None;
+        self.layout = None;
+        self.preview = None;
+        self.laying_out = false;
     }
 
     /// Open a report's screen: its options, with their last values and the active person.
@@ -140,45 +164,165 @@ impl ReportsView {
             .with_tree(cx, |db, active| ReportForm::open(db, pdata, active, &file))
             .flatten();
         self.screen = Some(pdata.id);
+        self.choice = self.form.as_ref().map(reports::ExportChoice::of);
         self.make_fields(window, cx);
+        self.refresh_layout(cx);
         cx.notify();
     }
 
-    /// "Export as PDF…": the file asked for, then the report written to it (`ReportDialog.on_ok_clicked`) and opened in the system's viewer.
-    pub fn ask_export(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(form) = &self.form else {
+    /// The path of the tree on screen.
+    fn tree_path(&self, cx: &App) -> Option<PathBuf> {
+        let workspace = self.workspace.upgrade()?;
+        let workspace = workspace.read(cx);
+        Some(workspace.tree()?.path.clone())
+    }
+
+    /// Choose the export's format, paper, orientation or mosaic; the preview follows.
+    pub fn choose(
+        &mut self,
+        change: impl FnOnce(&mut reports::ExportChoice),
+        cx: &mut Context<Self>,
+    ) {
+        let Some(choice) = self.choice.as_mut() else {
             return;
         };
+        let before = choice.clone();
+        change(choice);
+        if *choice != before {
+            self.refresh_layout(cx);
+            cx.notify();
+        }
+    }
+
+    /// Make the suggestions and the preview again, away from the window, from the options on screen: after a pause, so that a run of changes makes one layout.
+    pub fn refresh_layout(&mut self, cx: &mut Context<Self>) {
+        let tree_path = self.tree_path(cx);
+        let (Some(form), Some(choice), Some(tree_path)) =
+            (self.form.as_mut(), self.choice.clone(), tree_path)
+        else {
+            return;
+        };
+        if !reports::takes_mosaic(form.pdata) {
+            return;
+        }
+        self.layout_asked += 1;
+        let asked = self.layout_asked;
+        self.laying_out = true;
+        let pdata = form.pdata;
+        let values = form.values();
+        let options_file = self.options_file.clone();
+        cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .timer(std::time::Duration::from_millis(300))
+                .await;
+            if this
+                .update(cx, |this, _| this.layout_asked != asked)
+                .unwrap_or(true)
+            {
+                return;
+            }
+            let result = cx
+                .background_spawn(async move {
+                    let (db, mut form) =
+                        reports::reopen(&tree_path, pdata, &values, &options_file)?;
+                    form.layout(&db, &choice)
+                })
+                .await;
+            let _ = this.update(cx, |this, cx| {
+                if this.layout_asked == asked {
+                    this.laid_out(result, cx);
+                }
+            });
+        })
+        .detach();
+    }
+
+    /// A layout made: with no mosaic chosen yet, the one sheet suggested, whose preview is made next.
+    fn laid_out(&mut self, result: Result<reports::Layout, String>, cx: &mut Context<Self>) {
+        self.laying_out = false;
+        self.preview = result
+            .as_ref()
+            .ok()
+            .and_then(|l| l.preview.as_ref())
+            .map(|svg| {
+                std::sync::Arc::new(gpui::Image::from_bytes(
+                    gpui::ImageFormat::Svg,
+                    svg.clone().into_bytes(),
+                ))
+            });
+        let first = result
+            .as_ref()
+            .ok()
+            .and_then(|l| l.suggestions.first().copied());
+        self.layout = Some(result);
+        if let (Some(choice), Some(first)) = (self.choice.as_ref(), first) {
+            if choice.mosaic.is_none() {
+                self.choose(|c| c.mosaic = Some(reports::mosaic_choice(&first)), cx);
+            }
+        }
+        cx.notify();
+    }
+
+    /// "Export…": the file asked for, in the chosen format, then the report written to it away from the window (`ReportDialog.on_ok_clicked`) and opened in the system's viewer.
+    pub fn ask_export(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (Some(form), Some(choice)) = (&self.form, &self.choice) else {
+            return;
+        };
+        if self.exporting {
+            return;
+        }
         let name = reports::wording(&form.pdata.name()).replace('/', "-");
         let directory = std::env::var_os("HOME")
             .map(std::path::PathBuf::from)
             .unwrap_or_else(|| std::path::PathBuf::from("."));
-        let path = cx.prompt_for_new_path(&directory, Some(&format!("{name}.pdf")));
+        let path = cx.prompt_for_new_path(&directory, Some(&format!("{name}.{}", choice.format)));
         cx.spawn_in(window, async move |this, cx| {
             if let Ok(Ok(Some(path))) = path.await {
-                let _ = this.update(cx, |this, cx| {
-                    if this.export(&path.to_string_lossy(), cx) {
-                        cx.open_with_system(&path);
-                    }
-                });
+                let _ = this.update(cx, |this, cx| this.export(path, true, cx));
             }
         })
         .detach();
     }
 
-    /// The report written to `filename`; whether it was.
-    pub fn export(&mut self, filename: &str, cx: &mut Context<Self>) -> bool {
-        let Some(mut form) = self.form.take() else {
-            return false;
+    /// Write the report to `path` away from the window, with the options on screen and the export's choice; then open it in the system's viewer if `open`.
+    pub fn export(&mut self, path: PathBuf, open: bool, cx: &mut Context<Self>) {
+        let tree_path = self.tree_path(cx);
+        let (Some(form), Some(choice), Some(tree_path)) =
+            (self.form.as_mut(), self.choice.clone(), tree_path)
+        else {
+            self.exported = Some(Err(tr("No tree is open.")));
+            cx.notify();
+            return;
         };
-        let result = self
-            .with_tree(cx, |db, _| form.export(db, filename))
-            .unwrap_or_else(|| Err(tr("No tree is open.")));
-        self.form = Some(form);
-        let done = result.is_ok();
-        self.exported = Some(result.map(|()| filename.to_owned()));
+        self.exporting = true;
+        self.exported = None;
+        let pdata = form.pdata;
+        let values = form.values();
+        let options_file = self.options_file.clone();
+        let filename = path.to_string_lossy().into_owned();
         cx.notify();
-        done
+        cx.spawn(async move |this, cx| {
+            let file = filename.clone();
+            let result = cx
+                .background_spawn(async move {
+                    let (db, mut form) =
+                        reports::reopen(&tree_path, pdata, &values, &options_file)?;
+                    form.export(&db, &choice, &file)?;
+                    // Gramps saves the options, the paper with them, when the report is made.
+                    let _ = form.save();
+                    Ok(())
+                })
+                .await;
+            let _ = this.update(cx, |this, cx| {
+                this.exporting = false;
+                if result.is_ok() && open {
+                    cx.open_with_system(&path);
+                }
+                this.exported = Some(result.map(|()| filename));
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// "Reset": the defaults again, then saved.
@@ -314,13 +458,14 @@ impl ReportsView {
         cx.notify();
     }
 
-    fn save(&mut self, _cx: &mut Context<Self>) {
+    fn save(&mut self, cx: &mut Context<Self>) {
         if let Some(form) = self.form.as_mut() {
             self.save_error = form
                 .save()
                 .err()
                 .map(|e| format!("{}: {e}", self.options_file));
         }
+        self.refresh_layout(cx);
     }
 
     fn set_surname_color(
@@ -574,13 +719,14 @@ impl ReportsView {
                             .child(button("reports-reset", tr("Reset"), false).on_click(
                                 cx.listener(|this, _, window, cx| this.reset(window, cx)),
                             ))
-                            .child(
-                                button("reports-export", tr("Export as PDF…"), true).on_click(
-                                    cx.listener(|this, _, window, cx| this.ask_export(window, cx)),
-                                ),
-                            ),
+                            .child(button("reports-export", tr("Export…"), true).on_click(
+                                cx.listener(|this, _, window, cx| this.ask_export(window, cx)),
+                            )),
                     ),
             );
+        if self.exporting {
+            body = body.child(muted(tr("Exporting…")));
+        }
         match &self.exported {
             Some(Ok(file)) => {
                 body = body.child(
@@ -616,6 +762,7 @@ impl ReportsView {
                     .child(message.clone()),
             );
         }
+        body = body.child(self.render_export(cx));
         for (category, names) in form.categories() {
             let folded = self.folded.contains(&category);
             let key = category.clone();
@@ -780,6 +927,208 @@ impl ReportsView {
             &reports::wording(option.get_help()),
             available,
         )
+    }
+
+    /// The export card: the format, the paper, and for a chart the mosaics Saga suggests and the preview of the chosen one; for another report, the orientation.
+    fn render_export(&self, cx: &mut Context<Self>) -> AnyElement {
+        let (Some(form), Some(choice)) = (&self.form, &self.choice) else {
+            return div().into_any_element();
+        };
+        let mut card =
+            card("reports-export-card").child(crate::editor::label(tr("Print and export")));
+        let formats =
+            reports::formats(form.pdata)
+                .iter()
+                .map(|(ext, _)| {
+                    let ext = *ext;
+                    chip(
+                        format!("export-format-{ext}"),
+                        ext.to_uppercase(),
+                        choice.format == ext,
+                    )
+                    .debug_selector(move || format!("export-format-{ext}"))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.choose(|c| c.format = ext.to_owned(), cx)
+                    }))
+                    .into_any_element()
+                })
+                .collect();
+        card = card.child(choice_line(tr("Format"), formats));
+        let papers = reports::PAPERS
+            .iter()
+            .map(|paper| {
+                let paper = *paper;
+                chip(
+                    format!("export-paper-{paper}"),
+                    paper.to_owned(),
+                    choice.paper == paper,
+                )
+                .debug_selector(move || format!("export-paper-{paper}"))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.choose(|c| c.paper = paper.to_owned(), cx)
+                }))
+                .into_any_element()
+            })
+            .collect();
+        card = card.child(choice_line(tr("Paper"), papers));
+        if !reports::takes_mosaic(form.pdata) {
+            let orientations = [
+                (saga_reports::docgen::PAPER_PORTRAIT, tr("Portrait")),
+                (saga_reports::docgen::PAPER_LANDSCAPE, tr("Landscape")),
+            ]
+            .into_iter()
+            .map(|(value, text)| {
+                chip(
+                    format!("export-orientation-{value}"),
+                    text,
+                    choice.orientation == value,
+                )
+                .on_click(
+                    cx.listener(move |this, _, _, cx| this.choose(|c| c.orientation = value, cx)),
+                )
+                .into_any_element()
+            })
+            .collect();
+            card = card.child(choice_line(tr("Orientation"), orientations));
+            return card.into_any_element();
+        }
+        match &self.layout {
+            Some(Ok(layout)) => {
+                let mosaics = layout
+                    .suggestions
+                    .iter()
+                    .enumerate()
+                    .map(|(i, mosaic)| {
+                        let chosen = choice.mosaic.as_ref().is_some_and(|m| {
+                            (m.columns, m.rows, m.orientation)
+                                == (mosaic.columns, mosaic.rows, mosaic.orientation)
+                        });
+                        let mosaic = *mosaic;
+                        chip(format!("export-mosaic-{i}"), mosaic_label(&mosaic), chosen)
+                            .debug_selector(move || format!("export-mosaic-{i}"))
+                            .when(mosaic.fill < 0.6, |d| d.opacity(0.6))
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.choose(
+                                    |c| c.mosaic = Some(reports::mosaic_choice(&mosaic)),
+                                    cx,
+                                )
+                            }))
+                            .into_any_element()
+                    })
+                    .collect();
+                card = card.child(choice_line(tr("Sheets"), mosaics));
+                if let Some(mosaic) = &choice.mosaic {
+                    card = card.child(choice_line(tr("By hand"), self.mosaic_by_hand(mosaic, cx)));
+                }
+            }
+            Some(Err(message)) => {
+                card = card.child(muted(message.clone()));
+            }
+            None => {}
+        }
+        if self.laying_out {
+            card = card.child(muted(tr("Computing the preview…")));
+        }
+        if let Some(image) = &self.preview {
+            card = card.child(
+                div()
+                    .id("export-preview")
+                    .debug_selector(|| "export-preview".to_owned())
+                    .w_full()
+                    .h(px(420.))
+                    .rounded(px(10.))
+                    .bg(rgb(0xeceee9))
+                    .p_3()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(
+                        gpui::img(image.clone())
+                            .max_w_full()
+                            .max_h_full()
+                            .object_fit(gpui::ObjectFit::Contain),
+                    ),
+            );
+        }
+        card.into_any_element()
+    }
+
+    /// The mosaic set by hand: its columns and rows, each with − and +, and the orientation of its sheets.
+    fn mosaic_by_hand(&self, mosaic: &MosaicChoice, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let step = |id: &'static str,
+                    text: &'static str,
+                    change: fn(&mut MosaicChoice),
+                    cx: &mut Context<Self>| {
+            chip(id, text.to_owned(), false)
+                .debug_selector(move || id.to_owned())
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.choose(
+                        |c| {
+                            if let Some(m) = c.mosaic.as_mut() {
+                                change(m);
+                            }
+                        },
+                        cx,
+                    )
+                }))
+                .into_any_element()
+        };
+        let count = |text: String| {
+            div()
+                .pt_1()
+                .text_size(px(13.))
+                .child(text)
+                .into_any_element()
+        };
+        let mut items = vec![
+            step(
+                "mosaic-columns-less",
+                "−",
+                |m| m.columns = m.columns.saturating_sub(1).max(1),
+                cx,
+            ),
+            count(tr("%d columns").replace("%d", &mosaic.columns.to_string())),
+            step(
+                "mosaic-columns-more",
+                "+",
+                |m| m.columns = (m.columns + 1).min(reports::MAX_SIDE),
+                cx,
+            ),
+            step(
+                "mosaic-rows-less",
+                "−",
+                |m| m.rows = m.rows.saturating_sub(1).max(1),
+                cx,
+            ),
+            count(tr("%d rows").replace("%d", &mosaic.rows.to_string())),
+            step(
+                "mosaic-rows-more",
+                "+",
+                |m| m.rows = (m.rows + 1).min(reports::MAX_SIDE),
+                cx,
+            ),
+        ];
+        for (orientation, text) in [
+            (Orientation::Portrait, tr("portrait")),
+            (Orientation::Landscape, tr("landscape")),
+        ] {
+            let on = mosaic.orientation == orientation;
+            items.push(
+                chip(format!("mosaic-{orientation:?}"), text, on)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.choose(
+                            |c| {
+                                if let Some(m) = c.mosaic.as_mut() {
+                                    m.orientation = orientation;
+                                }
+                            },
+                            cx,
+                        )
+                    }))
+                    .into_any_element(),
+            );
+        }
+        items
     }
 
     fn render_field(&self, name: &str) -> AnyElement {
@@ -1222,6 +1571,48 @@ fn muted(text: String) -> gpui::Div {
         .text_size(px(13.))
         .text_color(rgb(theme::MUTED))
         .child(text)
+}
+
+/// A line of choices of the export card: its label on the left, its choices.
+fn choice_line(label: String, choices: Vec<AnyElement>) -> AnyElement {
+    div()
+        .flex()
+        .items_start()
+        .gap(px(18.))
+        .child(
+            div()
+                .w(px(110.))
+                .flex_none()
+                .pt_1()
+                .text_size(px(13.))
+                .text_color(rgb(theme::MUTED))
+                .child(label),
+        )
+        .child(div().flex().flex_wrap().gap_2().children(choices))
+        .into_any_element()
+}
+
+/// The label of a suggested mosaic: "2 sheets · 2 × 1, landscape · 95 %".
+pub fn mosaic_label(mosaic: &saga_chart::tile::Mosaic) -> String {
+    let sheets = mosaic.columns * mosaic.rows;
+    let count = if sheets == 1 {
+        tr("1 sheet")
+    } else {
+        tr("%d sheets").replace("%d", &sheets.to_string())
+    };
+    let orientation = match mosaic.orientation {
+        saga_chart::page::Orientation::Portrait => tr("portrait"),
+        saga_chart::page::Orientation::Landscape => tr("landscape"),
+    };
+    let fill = (mosaic.fill * 100.0).round() as i64;
+    if sheets == 1 {
+        format!("{count} · {orientation} · {fill} %")
+    } else {
+        format!(
+            "{count} · {} × {}, {orientation} · {fill} %",
+            mosaic.columns, mosaic.rows
+        )
+    }
 }
 
 /// An option's line: its label on the left (none for a tick box), its widget, its help under it; dimmed when unavailable.

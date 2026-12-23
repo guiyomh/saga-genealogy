@@ -3,7 +3,13 @@
 use saga_db::DbGeneric;
 
 use crate::docgen::{PaperStyle, StyleSheet};
-use crate::drawreport::output::{self, PaperChoice};
+use saga_chart::fan::FanChart;
+use saga_chart::page::Page;
+use saga_chart::scene::Scene;
+use saga_chart::style::Theme;
+use saga_chart::tile::{self, TileSettings, Tiling};
+
+use crate::drawreport::output::{self, MosaicChoice, PaperChoice};
 use crate::drawreport::{
     ancestortree, calendarreport, descendtree, fanchart, statisticschart, timeline,
 };
@@ -30,6 +36,8 @@ pub struct Output<'a> {
     /// The `css` option of a text report in HTML.
     pub css: &'a str,
     pub filename: &'a str,
+    /// The mosaic of sheets of a chart, when one is chosen.
+    pub mosaic: Option<&'a MosaicChoice>,
 }
 
 /// Make the report of `reportclass` (`id` tells the two descendant trees apart) from `menu`, and write it as `out` says. The error is Gramps' two messages.
@@ -40,10 +48,59 @@ pub fn write_report(
     menu: &Menu,
     out: &Output,
 ) -> Result<(), (String, String)> {
-    match reportclass {
+    match drawing(database, reportclass, id, menu, out.paper) {
+        Some(drawing) => {
+            let pages = pages(&drawing?, menu, out.paper, out.mosaic);
+            output::write(&pages, out.format, out.filename)
+        }
+        None => match text_writer(reportclass) {
+            Some(write) => write_text_report(database, menu, out, write),
+            None => Ok(()),
+        },
+    }
+}
+
+/// A drawn report before it is laid out on paper.
+pub enum Drawing {
+    /// One chart, laid out on one page, tiled over sheets, or over a mosaic: a tree chart.
+    Tree { scene: Scene, theme: Theme },
+    /// A graph: laid out by its pages options, or over a mosaic.
+    Graph { scene: Scene, theme: Theme },
+    /// A fan chart, drawn at the size it is printed.
+    Fan { chart: FanChart, theme: Theme },
+    /// Pages already cut to the paper: a calendar, statistics charts, a timeline.
+    Pages { scenes: Vec<Scene>, theme: Theme },
+}
+
+impl Drawing {
+    /// The chart whose proportions choose a mosaic; none for the reports already cut into pages.
+    pub fn chart(&self) -> Option<Scene> {
+        match self {
+            Drawing::Tree { scene, .. } | Drawing::Graph { scene, .. } => Some(scene.clone()),
+            Drawing::Fan { chart, theme } => Some(output::fan_probe(chart, theme)),
+            Drawing::Pages { .. } => None,
+        }
+    }
+}
+
+fn messages(e: crate::report::ReportError) -> (String, String) {
+    let (m1, m2) = e.messages();
+    (m1.to_owned(), m2.to_owned())
+}
+
+/// The drawing of a drawn report (a chart, a graph, a calendar…) from `menu`, on `paper` for the reports cut into pages; `None` for a text report.
+pub fn drawing(
+    database: &DbGeneric,
+    reportclass: &str,
+    id: &str,
+    menu: &Menu,
+    paper: &PaperChoice,
+) -> Option<Result<Drawing, (String, String)>> {
+    let name_formats = tree_name_formats(&database.name_formats);
+    let env = saga_db::file::FileEnv::from_process();
+    let theme = || crate::drawreport::chartstyle::theme_of(menu);
+    Some(match reportclass {
         "AncestorTree" | "DescendTree" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let env = saga_db::file::FileEnv::from_process();
             let image_of = |path: &str| {
                 let full = saga_db::file::media_path_full(database, path, None, &env)
                     .unwrap_or_else(|_| path.to_owned());
@@ -55,138 +112,153 @@ pub fn write_report(
                 descendtree::run(id, database, menu, &name_formats, &image_of)
                     .map(|(_, chart)| chart)
             };
-            chart
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|chart| {
-                    output::draw_tree(&chart, menu, out.paper, out.format, out.filename)
-                })
+            chart.map_err(messages).map(|chart| {
+                let (scene, theme) = output::tree_scene(&chart, menu);
+                Drawing::Tree { scene, theme }
+            })
         }
-        "Calendar" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let theme = crate::drawreport::chartstyle::theme_of(menu);
-            calendarreport::run(database, menu, &name_formats)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|calendar| {
-                    let pages = calendarreport::pages(&calendar, &theme, out.paper.usable_cm());
-                    output::draw_scenes(&pages, &theme, menu, out.paper, out.format, out.filename)
-                })
-        }
-        "StatisticsChart" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let theme = crate::drawreport::chartstyle::theme_of(menu);
-            statisticschart::run(database, menu, &name_formats)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|stats| {
-                    let pages = statisticschart::pages(&stats, &theme, out.paper.usable_cm().1);
-                    output::draw_scenes(&pages, &theme, menu, out.paper, out.format, out.filename)
-                })
-        }
-        "TimeLine" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let theme = crate::drawreport::chartstyle::theme_of(menu);
-            let paper = out.paper;
-            timeline::run(database, menu, &name_formats)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|tl| {
-                    let pages = timeline::pages(&tl, database, &theme, paper.usable_cm());
-                    output::draw_scenes(&pages, &theme, menu, paper, out.format, out.filename)
-                })
-        }
+        "Calendar" => calendarreport::run(database, menu, &name_formats)
+            .map_err(messages)
+            .map(|calendar| {
+                let theme = theme();
+                let scenes = calendarreport::pages(&calendar, &theme, paper.usable_cm());
+                Drawing::Pages { scenes, theme }
+            }),
+        "StatisticsChart" => statisticschart::run(database, menu, &name_formats)
+            .map_err(messages)
+            .map(|stats| {
+                let theme = theme();
+                let scenes = statisticschart::pages(&stats, &theme, paper.usable_cm().1);
+                Drawing::Pages { scenes, theme }
+            }),
+        "TimeLine" => timeline::run(database, menu, &name_formats)
+            .map_err(messages)
+            .map(|tl| {
+                let theme = theme();
+                let scenes = timeline::pages(&tl, database, &theme, paper.usable_cm());
+                Drawing::Pages { scenes, theme }
+            }),
         "FanChart" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let theme = crate::drawreport::chartstyle::theme_of(menu);
-            let paper = out.paper;
+            let theme = theme();
             fanchart::run(database, menu, &name_formats, paper.usable_cm(), &|title| {
                 paper.title_too_wide(title, &theme)
             })
-            .map_err(|e| {
-                let (m1, m2) = e.messages();
-                (m1.to_owned(), m2.to_owned())
-            })
-            .and_then(|fan| {
-                let chart = fanchart::chart(&fan, menu, &theme);
-                output::draw_fan(&chart, &theme, menu, paper, out.format, out.filename)
+            .map_err(messages)
+            .map(|fan| Drawing::Fan {
+                chart: fanchart::chart(&fan, menu, &theme),
+                theme,
             })
         }
-        "FamilyLinesReport" => {
-            let name_formats = tree_name_formats(&database.name_formats);
+        "FamilyLinesReport" | "RelGraphReport" => {
             let mut graph = crate::graph::GraphCollector::default();
-            let env = saga_db::file::FileEnv::from_process();
             // Saga's thumbnail of a media file is the file itself, read when the graph is drawn.
-            let thumbnail = |path: &str, _rectangle: Option<_>, _size: i64| {
+            let full = |path: &str| {
                 saga_db::file::media_path_full(database, path, None, &env)
                     .unwrap_or_else(|_| path.to_owned())
             };
-            familylines::run(database, menu, &name_formats, &thumbnail, &mut graph)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|()| {
-                    let mut chart = crate::graph::layered(
-                        &graph,
-                        crate::graph::direction_of(menu),
-                        false,
-                        &|id| crate::graph::gender_accent(database, id),
-                        &crate::graph::image_file,
-                    );
-                    chart.note = crate::graph::note_of(menu);
-                    output::draw_layered(&chart, menu, out.paper, out.format, out.filename)
-                })
-        }
-        "RelGraphReport" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let mut graph = crate::graph::GraphCollector::default();
-            let env = saga_db::file::FileEnv::from_process();
-            // Saga's thumbnail of a media file is the file itself, read when the graph is drawn.
-            let thumbnail = |path: &str, _rectangle: Option<_>| {
-                saga_db::file::media_path_full(database, path, None, &env).unwrap_or_default()
+            let run = if reportclass == "FamilyLinesReport" {
+                familylines::run(
+                    database,
+                    menu,
+                    &name_formats,
+                    &|path: &str, _rectangle: Option<_>, _size: i64| full(path),
+                    &mut graph,
+                )
+                .map_err(messages)
+            } else {
+                relgraph::run(
+                    database,
+                    menu,
+                    &name_formats,
+                    &|path: &str, _rectangle: Option<_>| {
+                        saga_db::file::media_path_full(database, path, None, &env)
+                            .unwrap_or_default()
+                    },
+                    &mut graph,
+                )
+                .map_err(messages)
             };
-            relgraph::run(database, menu, &name_formats, &thumbnail, &mut graph)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|()| {
-                    let mut chart = crate::graph::layered(
-                        &graph,
-                        crate::graph::direction_of(menu),
-                        false,
-                        &|id| crate::graph::gender_accent(database, id),
-                        &crate::graph::image_file,
-                    );
-                    chart.note = crate::graph::note_of(menu);
-                    output::draw_layered(&chart, menu, out.paper, out.format, out.filename)
-                })
+            run.map(|()| {
+                let mut chart = crate::graph::layered(
+                    &graph,
+                    crate::graph::direction_of(menu),
+                    false,
+                    &|id| crate::graph::gender_accent(database, id),
+                    &crate::graph::image_file,
+                );
+                chart.note = crate::graph::note_of(menu);
+                let (scene, theme) = output::layered_scene(&chart, menu);
+                Drawing::Graph { scene, theme }
+            })
         }
-        "HourGlassReport" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            hourglass::chart(database, menu, &name_formats)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|chart| {
-                    output::draw_graph(&chart, menu, out.paper, out.format, out.filename)
-                })
+        "HourGlassReport" => hourglass::chart(database, menu, &name_formats)
+            .map_err(messages)
+            .map(|chart| {
+                let (scene, theme) = output::graph_scene(&chart, menu);
+                Drawing::Graph { scene, theme }
+            }),
+        _ => return None,
+    })
+}
+
+/// The pages of a drawing on `paper`: over the mosaic when one is chosen (not for the reports already cut into pages), else as the report's options lay it out.
+pub fn pages(
+    drawing: &Drawing,
+    menu: &Menu,
+    paper: &PaperChoice,
+    mosaic: Option<&MosaicChoice>,
+) -> Vec<Page> {
+    tiling(drawing, menu, paper, mosaic)
+        .map(|(tiling, _)| tiling.pages)
+        .unwrap_or_else(|| match drawing {
+            Drawing::Tree { scene, theme } => output::pages(scene, menu, paper, theme),
+            Drawing::Graph { scene, theme } => output::graph_pages(scene, menu, paper, theme),
+            Drawing::Fan { chart, theme } => output::fan_pages(chart, theme, menu, paper),
+            Drawing::Pages { scenes, theme } => output::scene_pages(scenes, theme, menu, paper),
+        })
+}
+
+/// The tiling of a chart over a mosaic, and its settings; `None` without a mosaic or for the reports already cut into pages. A fan chart is drawn again at the size of the mosaic, so that its text is sized as it is printed.
+pub fn tiling(
+    drawing: &Drawing,
+    _menu: &Menu,
+    paper: &PaperChoice,
+    mosaic: Option<&MosaicChoice>,
+) -> Option<(Tiling, TileSettings)> {
+    let settings = output::mosaic_settings(paper, mosaic?);
+    let tiling = match drawing {
+        Drawing::Tree { scene, theme } | Drawing::Graph { scene, theme } => {
+            tile::tile(scene, &settings, theme)
         }
-        reportclass => match text_writer(reportclass) {
-            Some(write) => write_text_report(database, menu, out, write),
-            None => Ok(()),
-        },
-    }
+        Drawing::Fan { chart, theme } => {
+            let probe = output::fan_probe(chart, theme);
+            let grid = tile::grid(&probe, &settings);
+            let scene = output::fan_scene(
+                chart,
+                theme,
+                probe.width * grid.scale,
+                probe.height * grid.scale,
+            );
+            tile::tile(&scene, &settings, theme)
+        }
+        Drawing::Pages { .. } => return None,
+    };
+    Some((tiling, settings))
+}
+
+/// The mosaic seen whole, for a preview: the sheets side by side, as an SVG document.
+pub fn mosaic_preview(
+    drawing: &Drawing,
+    menu: &Menu,
+    paper: &PaperChoice,
+    mosaic: &MosaicChoice,
+) -> Option<String> {
+    let (tiling, settings) = tiling(drawing, menu, paper, Some(mosaic))?;
+    let page = tile::assembled(&tiling, &settings);
+    Some(saga_chart::svg::write(
+        &page,
+        saga_chart::svg::SvgOptions::default(),
+    ))
 }
 
 /// A text report's `write_report`, as the reports of `crate::textreport` take it.
