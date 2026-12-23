@@ -22,7 +22,7 @@ Books (`_bookdialog.py`: an editor to compose, reorder and set each item) come i
 
 ## Steps
 
-Steps 1 to 3 are done (`port/notes.md`, M8, "Report interface, steps 1 and 2" and "step 3").
+Steps 1 to 3 and 5 are done (`port/notes.md`, M8, "Report interface, steps 1 and 2", "step 3" and "step 5").
 
 1. `saga-app` depends on `saga-reports` and `saga-chart`, and switches its fonts to `saga-chart`'s copy (`port/plans/etape-8.md`, question 3). The Reports section and its list (`reports.rs`, the model without GPUI; `reports_view.rs`).
 2. The options column: a widget per option type, read from and saved to `report_options.xml`, Reset.

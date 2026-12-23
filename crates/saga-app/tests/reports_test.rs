@@ -712,3 +712,135 @@ async fn the_export_card_shows_the_mosaics(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("export-mosaic").is_none());
     assert!(cx.debug_bounds("export-format-txt").is_some());
 }
+
+/// A workspace on the example tree, in a large window.
+async fn workspace_on_example(
+    cx: &mut TestAppContext,
+    name: &str,
+) -> (
+    gpui::Entity<Workspace>,
+    VisualTestContext,
+    TempDir,
+    gpui::Entity<saga_app::reports_view::ReportsView>,
+) {
+    init(cx);
+    let dir = TempDir::new(name);
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    cx.simulate_resize(gpui::size(gpui::px(1600.), gpui::px(2000.)));
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    let view = workspace.read_with(&cx, |ws, _| ws.reports_view().clone());
+    let options = options_file(&dir);
+    view.update(&mut cx, |v, _| v.options_file = options);
+    (workspace, cx, dir, view)
+}
+
+/// "Print…": the report written as a PDF in the temporary folder, to open in the system's viewer, and said so.
+#[gpui::test]
+async fn print_writes_a_pdf_to_open(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, view) = workspace_on_example(cx, "reports-print").await;
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Reports, cx));
+    view.update_in(&mut cx, |v, window, cx| v.open("family_group", window, cx));
+    cx.run_until_parked();
+    let print = cx.debug_bounds("reports-print").expect("Print…");
+    cx.simulate_click(print.center(), Modifiers::none());
+    cx.run_until_parked();
+    let file = view.read_with(&cx, |v, _| {
+        assert!(v.printed);
+        v.exported.clone().unwrap().unwrap()
+    });
+    let file = std::path::PathBuf::from(file);
+    assert!(
+        file.starts_with(std::env::temp_dir().join("saga-print")),
+        "{file:?}"
+    );
+    assert!(std::fs::read(&file).unwrap().starts_with(b"%PDF"));
+    // Its text is a PDF even when the export's format is another.
+    view.update(&mut cx, |v, cx| {
+        v.choose(|c| c.format = "txt".to_owned(), cx)
+    });
+    let _ = std::fs::remove_file(&file);
+    cx.simulate_click(print.center(), Modifiers::none());
+    cx.run_until_parked();
+    assert!(std::fs::read(&file).unwrap().starts_with(b"%PDF"));
+}
+
+/// "Reports" on a person's sheet: the list of reports, the next report opening on that person.
+#[gpui::test]
+async fn the_sheet_opens_the_reports_on_its_person(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, view) = workspace_on_example(cx, "reports-sheet").await;
+    // A report left open on someone else.
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Reports, cx));
+    view.update_in(&mut cx, |v, window, cx| {
+        v.open("ancestor_chart", window, cx)
+    });
+    let (handle, gramps_id) = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let person = db.get_person_from_gramps_id("I0044").unwrap().unwrap();
+        (
+            person.handle.clone().unwrap(),
+            person.gramps_id.clone().unwrap(),
+        )
+    });
+    workspace.update(&mut cx, |ws, cx| {
+        ws.select(&handle, cx);
+        ws.set_section(Section::Person, cx);
+    });
+    cx.run_until_parked();
+    let reports = cx.debug_bounds("sheet-reports").expect("Reports");
+    cx.simulate_click(reports.center(), Modifiers::none());
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| assert_eq!(ws.section(), Section::Reports));
+    view.read_with(&cx, |v, _| assert_eq!(v.screen, None));
+    view.update_in(&mut cx, |v, window, cx| {
+        v.open("ancestor_chart", window, cx)
+    });
+    view.read_with(&cx, |v, _| {
+        let pid = v
+            .form
+            .as_ref()
+            .unwrap()
+            .option("pid")
+            .unwrap()
+            .get_value()
+            .py_str();
+        assert_eq!(pid, gramps_id);
+    });
+}
+
+/// "Print this tree…" in the Tree view: the ancestor chart of the tree's centre person, over the tree's generations.
+#[gpui::test]
+async fn the_tree_prints_as_an_ancestor_chart(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, view) = workspace_on_example(cx, "reports-tree").await;
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tree, cx));
+    cx.run_until_parked();
+    let print = cx.debug_bounds("tree-print").expect("Print this tree…");
+    cx.simulate_click(print.center(), Modifiers::none());
+    cx.run_until_parked();
+    let generations = workspace.read_with(&cx, |ws, _| {
+        assert_eq!(ws.section(), Section::Reports);
+        ws.generations() as i64
+    });
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.screen, Some("ancestor_chart"));
+        let maxgen = v
+            .form
+            .as_ref()
+            .unwrap()
+            .option("maxgen")
+            .unwrap()
+            .get_value()
+            .clone();
+        assert!(maxgen.py_eq(&PyValue::Int(generations)), "{maxgen:?}");
+    });
+}

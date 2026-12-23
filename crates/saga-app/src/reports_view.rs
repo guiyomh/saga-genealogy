@@ -94,6 +94,8 @@ pub struct ReportsView {
     pub laying_out: bool,
     /// An export is being written.
     pub exporting: bool,
+    /// The last export was for printing: a PDF in the temporary folder, opened in the system's viewer.
+    pub printed: bool,
     /// The file of the saved options (`report_options.xml`).
     pub options_file: String,
     /// The tree the screen belongs to: another tree closes it.
@@ -120,6 +122,7 @@ impl ReportsView {
             layout_asked: 0,
             laying_out: false,
             exporting: false,
+            printed: false,
             options_file: report_options_file(),
             for_tree: None,
         }
@@ -181,6 +184,21 @@ impl ReportsView {
         let workspace = self.workspace.upgrade()?;
         let workspace = workspace.read(cx);
         Some(workspace.tree()?.path.clone())
+    }
+
+    /// Back to the list of reports, no report open: the next one opens on the active person.
+    pub fn show_overview(&mut self, cx: &mut Context<Self>) {
+        self.close_form();
+        self.screen = None;
+        self.exported = None;
+        cx.notify();
+    }
+
+    /// Set an option of the report on screen, as its widget does.
+    pub fn set_option(&mut self, name: &str, value: PyValue, cx: &mut Context<Self>) {
+        if self.form.as_ref().is_some_and(|f| f.option(name).is_some()) {
+            self.apply(name, value, cx);
+        }
     }
 
     /// Choose the export's format, paper, orientation or mosaic; the preview follows.
@@ -292,9 +310,42 @@ impl ReportsView {
 
     /// Write the report to `path` away from the window, with the options on screen and the export's choice; then open it in the system's viewer if `open`.
     pub fn export(&mut self, path: PathBuf, open: bool, cx: &mut Context<Self>) {
+        let choice = self.choice.clone();
+        self.printed = false;
+        self.write(path, choice, open, cx);
+    }
+
+    /// "Print…": GPUI cannot print, so the report is written as a PDF in the temporary folder and opened in the system's viewer (Preview on macOS), from which it is printed.
+    pub fn print(&mut self, cx: &mut Context<Self>) {
+        let (Some(form), Some(choice)) = (&self.form, &self.choice) else {
+            return;
+        };
+        if self.exporting {
+            return;
+        }
+        let name = reports::wording(&form.pdata.name()).replace('/', "-");
+        let folder = std::env::temp_dir().join("saga-print");
+        if let Err(error) = std::fs::create_dir_all(&folder) {
+            self.exported = Some(Err(format!("{}: {error}", folder.display())));
+            cx.notify();
+            return;
+        }
+        let mut choice = choice.clone();
+        choice.format = "pdf".to_owned();
+        self.printed = true;
+        self.write(folder.join(format!("{name}.pdf")), Some(choice), true, cx);
+    }
+
+    /// Write the report to `path` as `choice` says, away from the window.
+    fn write(
+        &mut self,
+        path: PathBuf,
+        choice: Option<reports::ExportChoice>,
+        open: bool,
+        cx: &mut Context<Self>,
+    ) {
         let tree_path = self.tree_path(cx);
-        let (Some(form), Some(choice), Some(tree_path)) =
-            (self.form.as_mut(), self.choice.clone(), tree_path)
+        let (Some(form), Some(choice), Some(tree_path)) = (self.form.as_mut(), choice, tree_path)
         else {
             self.exported = Some(Err(tr("No tree is open.")));
             cx.notify();
@@ -725,6 +776,10 @@ impl ReportsView {
                             .child(button("reports-reset", tr("Reset"), false).on_click(
                                 cx.listener(|this, _, window, cx| this.reset(window, cx)),
                             ))
+                            .child(
+                                button("reports-print", tr("Print…"), false)
+                                    .on_click(cx.listener(|this, _, _, cx| this.print(cx))),
+                            )
                             .child(button("reports-export", tr("Export…"), true).on_click(
                                 cx.listener(|this, _, window, cx| this.ask_export(window, cx)),
                             )),
@@ -746,12 +801,11 @@ impl ReportsView {
                         .items_center()
                         .justify_between()
                         .gap_3()
-                        .child(
-                            div()
-                                .flex_1()
-                                .min_w_0()
-                                .child(tr("Saved to %s").replace("%s", file)),
-                        )
+                        .child(div().flex_1().min_w_0().child(if self.printed {
+                            tr("Opened in the PDF viewer: print it from there.")
+                        } else {
+                            tr("Saved to %s").replace("%s", file)
+                        }))
                         .child({
                             let path = PathBuf::from(file);
                             link("reports-open-exported", tr("Open"))
