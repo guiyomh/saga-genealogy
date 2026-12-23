@@ -1,0 +1,218 @@
+{
+ "menu": [
+  {
+   "category": "Text",
+   "options": [
+    {
+     "name": "top",
+     "class": "TextOption",
+     "label": "Initial Text",
+     "value": [""],
+     "help": "Text to display at the top",
+     "available": true
+    },
+    {
+     "name": "mid",
+     "class": "TextOption",
+     "label": "Middle Text",
+     "value": [""],
+     "help": "Text to display in the middle",
+     "available": true
+    },
+    {
+     "name": "bot",
+     "class": "TextOption",
+     "label": "Final Text",
+     "value": [""],
+     "help": "Text to display at the bottom",
+     "available": true
+    }
+   ]
+  }
+ ],
+ "styles": {
+  "para": {
+   "CBT-Initial": [
+    [
+     0,
+     12,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    0,
+    [0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    0.5,
+    [255, 255, 255],
+    "Text to display at the top"
+   ],
+   "CBT-Middle": [
+    [
+     0,
+     12,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    0,
+    [0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    0.5,
+    [255, 255, 255],
+    "Text to display in the middle"
+   ],
+   "CBT-Final": [
+    [
+     0,
+     12,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    0,
+    [0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    0.5,
+    [255, 255, 255],
+    "Text to display at the bottom"
+   ]
+  },
+  "table": {},
+  "cell": {}
+ },
+ "runs": [
+  {
+   "name": "default",
+   "changes": {},
+   "calls": [
+    ["start_paragraph", "CBT-Initial", null],
+    [
+     "write_text",
+     "",
+     ["Custom Text", 1, 1],
+     false
+    ],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "CBT-Middle", null],
+    ["write_text", "", null, false],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "CBT-Final", null],
+    ["write_text", "", null, false],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"]
+   ],
+   "txt": "\n\n\n\n\n\n\n\n\n",
+   "error": null
+  },
+  {
+   "name": "top",
+   "changes": {
+    "top": ["Préface", "Avant-propos de l'auteur"],
+    "mid": ["Milieu"],
+    "bot": ["Fin", "", "Ende"]
+   },
+   "calls": [
+    ["start_paragraph", "CBT-Initial", null],
+    [
+     "write_text",
+     "Préface",
+     ["Custom Text (Préface)", 1, 1],
+     false
+    ],
+    ["write_text", "\n", null, false],
+    [
+     "write_text",
+     "Avant-propos de l'auteur",
+     ["Custom Text (Préface)", 1, 1],
+     false
+    ],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "CBT-Middle", null],
+    ["write_text", "Milieu", null, false],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "CBT-Final", null],
+    ["write_text", "Fin", null, false],
+    ["write_text", "\n", null, false],
+    ["write_text", "", null, false],
+    ["write_text", "\n", null, false],
+    ["write_text", "Ende", null, false],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"]
+   ],
+   "txt": "                                Préface\n                        Avant-propos de l'auteur\n\n\n                                 Milieu\n\n\n                                  Fin\n\n                                  Ende\n\n\n",
+   "error": null
+  },
+  {
+   "name": "middle_first",
+   "changes": {
+    "mid": ["Über diese Chronik", "Zweite Zeile"],
+    "bot": ["Schluss"]
+   },
+   "calls": [
+    ["start_paragraph", "CBT-Initial", null],
+    [
+     "write_text",
+     "",
+     ["Custom Text (Über diese Chronik)", 1, 1],
+     false
+    ],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "CBT-Middle", null],
+    ["write_text", "Über diese Chronik", null, false],
+    ["write_text", "\n", null, false],
+    ["write_text", "Zweite Zeile", null, false],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "CBT-Final", null],
+    ["write_text", "Schluss", null, false],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"]
+   ],
+   "txt": "\n\n\n                           Über diese Chronik\n                              Zweite Zeile\n\n\n                                Schluss\n\n\n",
+   "error": null
+  },
+  {
+   "name": "bottom_first",
+   "changes": {
+    "top": [""],
+    "mid": ["", "second line"],
+    "bot": ["Remerciements"]
+   },
+   "calls": [
+    ["start_paragraph", "CBT-Initial", null],
+    [
+     "write_text",
+     "",
+     ["Custom Text (Remerciements)", 1, 1],
+     false
+    ],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "CBT-Middle", null],
+    ["write_text", "", null, false],
+    ["write_text", "\n", null, false],
+    ["write_text", "second line", null, false],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "CBT-Final", null],
+    ["write_text", "Remerciements", null, false],
+    ["write_text", "\n", null, false],
+    ["end_paragraph"]
+   ],
+   "txt": "\n\n\n\n                              second line\n\n\n                             Remerciements\n\n\n",
+   "error": null
+  }
+ ]
+}

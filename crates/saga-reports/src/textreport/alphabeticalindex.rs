@@ -1,0 +1,80 @@
+//! Port of gramps/plugins/textreport/alphabeticalindex.py: the Alphabetical Index of a book, a title marked in the table of contents, then the index itself, which the document writes (`TextDoc::insert_index`) with the `IDX-*` styles defined here.
+//!
+//! `get_subject` serves Gramps' book dialog only and is not ported.
+
+use saga_calc::dbread::ReadDb;
+use saga_calc::display_name::NameFormat;
+
+use super::{preferences_name_format, value_of};
+use crate::docgen::tablestyle::{TableCellStyle, TableStyle};
+use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
+use crate::docgen::{FONT_SANS_SERIF, FontStyle, ParagraphStyle, StyleSheet};
+use crate::menu::Menu;
+use crate::report::ReportError;
+use crate::report::options::OptionsClass;
+use crate::report::reportbase::report_locale;
+use crate::report::stdoptions;
+use crate::tr;
+
+/// `AlphabeticalIndex(database, options, user)` then `write_report`, into `doc`.
+pub fn write_report(
+    _database: &dyn ReadDb,
+    menu: &Menu,
+    name_formats: &[NameFormat],
+    doc: &mut dyn TextDoc,
+) -> Result<(), ReportError> {
+    // `set_locale`.
+    let trans = value_of(menu, "trans").py_str();
+    let locale = report_locale(&trans, name_formats, preferences_name_format());
+    doc.set_rtl_doc(locale.locale.rtl_locale);
+
+    let mark = IndexMark::new(&locale.tr("Alphabetical Index"), INDEX_TYPE_TOC, 1);
+    doc.start_paragraph("IDX-Title", None);
+    doc.write_text("", Some(&mark), false);
+    doc.end_paragraph();
+    doc.set_index_title(&locale.tr("Index"));
+    doc.insert_index();
+    Ok(())
+}
+
+/// `AlphabeticalIndexOptions`.
+#[derive(Debug, Clone, Default)]
+pub struct AlphabeticalIndexOptions;
+
+impl OptionsClass for AlphabeticalIndexOptions {
+    /// Add the options for this report.
+    fn add_menu_options(&self, menu: &mut Menu) {
+        let category_name = tr("Report Options");
+        stdoptions::add_localization_option(menu, &category_name);
+    }
+
+    /// Make the default output style for the AlphabeticalIndex report.
+    fn make_default_style(&self, default_style: &mut StyleSheet) {
+        let mut font = FontStyle::new();
+        font.set_type_face(FONT_SANS_SERIF);
+        font.set_size(14.0);
+        let mut para = ParagraphStyle::new();
+        para.set_font(&font);
+        para.set_bottom_margin(0.25);
+        para.set_description(&tr("The style used for the title."));
+        default_style.add_paragraph_style("IDX-Title", &para);
+
+        let mut table = TableStyle::new();
+        table.set_width(100);
+        table.set_columns(2);
+        table.set_column_width(0, 80);
+        table.set_column_width(1, 20);
+        default_style.add_table_style("IDX-Table", &table);
+
+        let cell = TableCellStyle::new();
+        default_style.add_cell_style("IDX-Cell", &cell);
+
+        let mut font = FontStyle::new();
+        font.set_type_face(FONT_SANS_SERIF);
+        font.set_size(10.0);
+        let mut para = ParagraphStyle::new();
+        para.set_font(&font);
+        para.set_description(&tr("The basic style used for the text display."));
+        default_style.add_paragraph_style("IDX-Entry", &para);
+    }
+}

@@ -11057,6 +11057,14 @@ msgstr "مكان الميلاد"
 msgid "Death place"
 msgstr "مكان الممات"
 
+#: ../gramps/gui/glade/addmedia.glade:125
+#: ../gramps/gui/glade/editperson.glade:290
+#: ../gramps/gui/glade/editperson.glade:298
+#: ../gramps/plugins/textreport/simplebooktitle.py:162
+#, fuzzy
+msgid "Image"
+msgstr "الصورة"
+
 #: ../gramps/gui/glade/mergeperson.glade:192
 #: ../gramps/plugins/textreport/recordsreport.py:292
 msgid "Person 1"
@@ -11174,6 +11182,12 @@ msgstr "معلومات مفقودة"
 #: ../gramps/gui/plug/tool.py:158 ../gramps/plugins/tool/relcalc.py:162
 msgid "You must select an active person for this tool to work properly."
 msgstr "يجب عليك تحديد شخص نشط لكي تعمل هذه الأداة بشكل صحيح."
+
+#: ../gramps/gui/utils.py:501
+#: ../gramps/plugins/textreport/simplebooktitle.py:114
+#, python-format
+msgid "File %s does not exist"
+msgstr "الملف %s غير موجود"
 
 #: ../gramps/plugins/cite/cite.gpr.py:34
 msgid "Legacy"
@@ -17844,6 +17858,16 @@ msgstr "حاسبة القرابات الكرواتية"
 msgid "Alphabetical Index"
 msgstr "فهرس أبجدي"
 
+#: ../gramps/plugins/textreport/alphabeticalindex.py:77
+msgid "Index"
+msgstr "فهرس‎"
+
+#: ../gramps/plugins/textreport/alphabeticalindex.py:97
+#: ../gramps/plugins/textreport/tableofcontents.py:96
+#, fuzzy
+msgid "Entire Book"
+msgstr "أنشئ بواسطة"
+
 #: ../gramps/plugins/textreport/ancestorreport.py:212
 #, python-format
 msgid "Ahnentafel Report for %s"
@@ -18035,6 +18059,36 @@ msgstr "قالب نص الشهر"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:84
 msgid "Custom Text"
 msgstr "نص مخصّص"
+
+#: ../gramps/plugins/textreport/custombooktext.py:139
+msgid "Initial Text"
+msgstr "نص إستهلالي"
+
+#: ../gramps/plugins/textreport/custombooktext.py:140
+#: ../gramps/plugins/textreport/custombooktext.py:169
+#, fuzzy
+msgid "Text to display at the top"
+msgstr "نص ليتم عرضه بالأعلى."
+
+#: ../gramps/plugins/textreport/custombooktext.py:143
+msgid "Middle Text"
+msgstr "نص بالوسط"
+
+#: ../gramps/plugins/textreport/custombooktext.py:144
+#: ../gramps/plugins/textreport/custombooktext.py:178
+msgid "Text to display in the middle"
+msgstr "نص ليتم عرضه بالوسط"
+
+# شك
+#: ../gramps/plugins/textreport/custombooktext.py:147
+msgid "Final Text"
+msgstr "نص نهائي"
+
+#: ../gramps/plugins/textreport/custombooktext.py:148
+#: ../gramps/plugins/textreport/custombooktext.py:187
+#, fuzzy
+msgid "Text to display at the bottom"
+msgstr "نص ليتم عرضه بالأعلى."
 
 #: ../gramps/plugins/textreport/descendreport.py:344
 #: ../gramps/plugins/textreport/descendreport.py:352
@@ -19079,6 +19133,56 @@ msgstr "نص التذييل"
 msgid "The style used for the footer."
 msgstr "القالب المستعمل بالتذييل."
 
+#: ../gramps/plugins/textreport/simplebooktitle.py:144
+#, fuzzy
+msgctxt "book"
+msgid "Title of the Book"
+msgstr "عنوان الكتاب"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:145
+msgid "Title string for the book."
+msgstr "نص عنوان الكتاب."
+
+# شك
+#: ../gramps/plugins/textreport/simplebooktitle.py:148
+msgid "Subtitle"
+msgstr "عنوان فرعي"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:148
+msgid "Subtitle of the Book"
+msgstr "العنوان الفرعي للكتاب"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:149
+msgid "Subtitle string for the book."
+msgstr "نص العنوان الفرعي للكتاب."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:154
+#, python-format
+msgid "Copyright %(year)d %(name)s"
+msgstr "حقوق النشر %(year)d %(name)s"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:158
+msgid "Footer"
+msgstr "تذييل"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:159
+msgid "Footer string for the page."
+msgstr "نص تذييل الصفحة."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:163
+msgid "Gramps ID of the media object to use as an image."
+msgstr ""
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:166
+msgid "Image Size"
+msgstr "قياس الصورة"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:169
+msgid ""
+"Size of the image in cm. A value of 0 indicates that the image should be fit "
+"to the page."
+msgstr ""
+
 #: ../gramps/plugins/textreport/summary.py:97
 #: ../gramps/plugins/textreport/textplugins.gpr.py:365
 msgid "Database Summary Report"
@@ -19222,6 +19326,14 @@ msgstr "ترشيح البيانات الخاصة"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:389
 msgid "Table Of Contents"
 msgstr "جدول المحتويات"
+
+#: ../gramps/plugins/textreport/tableofcontents.py:76
+msgid "Contents"
+msgstr "محتويات"
+
+#: ../gramps/plugins/textreport/tableofcontents.py:137
+msgid "The style used for third level headings."
+msgstr "القالب المستعمل بترويسة المستوى الثالث."
 
 #: ../gramps/plugins/textreport/tagreport.py:113
 #: ../gramps/plugins/textreport/textplugins.gpr.py:271

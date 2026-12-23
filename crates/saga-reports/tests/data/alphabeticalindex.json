@@ -1,0 +1,167 @@
+{
+ "menu": [
+  {
+   "category": "Report Options",
+   "options": [
+    {
+     "name": "trans",
+     "class": "EnumeratedListOption",
+     "label": "Translation",
+     "value": "default",
+     "help": "The translation to be used for the report.",
+     "available": true,
+     "items": [
+      ["default", "Default"],
+      ["ar", "Arabic"],
+      ["bg", "Bulgarian"],
+      ["ca", "Catalan"],
+      ["zh_HK", "Chinese (Hong Kong)"],
+      ["zh_CN", "Chinese (Simplified)"],
+      ["zh_TW", "Chinese (Traditional)"],
+      ["hr", "Croatian"],
+      ["cs", "Czech"],
+      ["da", "Danish"],
+      ["nl", "Dutch"],
+      ["en", "English (USA)"],
+      ["fi", "Finnish"],
+      ["fr", "French"],
+      ["de", "German"],
+      ["de_AT", "German (Austria)"],
+      ["el", "Greek"],
+      ["he", "Hebrew"],
+      ["hu", "Hungarian"],
+      ["is", "Icelandic"],
+      ["it", "Italian"],
+      ["ja", "Japanese"],
+      ["lt", "Lithuanian"],
+      ["nb", "Norwegian Bokmal"],
+      ["nn", "Norwegian Nynorsk"],
+      ["pl", "Polish"],
+      ["pt_BR", "Portuguese (Brazil)"],
+      ["pt_PT", "Portuguese (Portugal)"],
+      ["ru", "Russian"],
+      ["sr_Latn", "Serbian"],
+      ["sk", "Slovak"],
+      ["sl", "Slovenian"],
+      ["es", "Spanish"],
+      ["sv", "Swedish"],
+      ["uk", "Ukrainian"]
+     ],
+     "xml_items": []
+    }
+   ]
+  }
+ ],
+ "styles": {
+  "para": {
+   "IDX-Title": [
+    [
+     0,
+     14,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [0, 0, 0, 0.25, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the title."
+   ],
+   "IDX-Entry": [
+    [
+     0,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    0,
+    [255, 255, 255],
+    "The basic style used for the text display."
+   ]
+  },
+  "table": {
+   "IDX-Table": [
+    100,
+    2,
+    [80, 20]
+   ]
+  },
+  "cell": {
+   "IDX-Cell": [
+    0,
+    [0, 0, 0, 0],
+    0
+   ]
+  }
+ },
+ "runs": [
+  {
+   "name": "default",
+   "changes": {},
+   "calls": [
+    ["start_paragraph", "IDX-Title", null],
+    [
+     "write_text",
+     "",
+     ["Alphabetical Index", 1, 1],
+     false
+    ],
+    ["end_paragraph"],
+    ["index_title", "Index"],
+    ["insert_index"]
+   ],
+   "txt": "\n\n\n",
+   "error": null
+  },
+  {
+   "name": "french",
+   "changes": {
+    "trans": "fr"
+   },
+   "calls": [
+    ["start_paragraph", "IDX-Title", null],
+    [
+     "write_text",
+     "",
+     ["Index alphabétique", 1, 1],
+     false
+    ],
+    ["end_paragraph"],
+    ["index_title", "Index"],
+    ["insert_index"]
+   ],
+   "txt": "\n\n\n",
+   "error": null
+  },
+  {
+   "name": "german",
+   "changes": {
+    "trans": "de"
+   },
+   "calls": [
+    ["start_paragraph", "IDX-Title", null],
+    [
+     "write_text",
+     "",
+     ["Alphabetischer Index", 1, 1],
+     false
+    ],
+    ["end_paragraph"],
+    ["index_title", "Index"],
+    ["insert_index"]
+   ],
+   "txt": "\n\n\n",
+   "error": null
+  }
+ ]
+}

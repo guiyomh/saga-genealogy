@@ -10985,6 +10985,13 @@ msgstr "Geburtsort"
 msgid "Death place"
 msgstr "Sterbeort"
 
+#: ../gramps/gui/glade/addmedia.glade:125
+#: ../gramps/gui/glade/editperson.glade:290
+#: ../gramps/gui/glade/editperson.glade:298
+#: ../gramps/plugins/textreport/simplebooktitle.py:162
+msgid "Image"
+msgstr "Bild"
+
 #: ../gramps/gui/glade/mergeperson.glade:192
 #: ../gramps/plugins/textreport/recordsreport.py:292
 msgid "Person 1"
@@ -11103,6 +11110,12 @@ msgid "You must select an active person for this tool to work properly."
 msgstr ""
 "Du musst eine aktive Person für dieses Werkzeug wählen, um weiter arbeiten "
 "zu können."
+
+#: ../gramps/gui/utils.py:501
+#: ../gramps/plugins/textreport/simplebooktitle.py:114
+#, python-format
+msgid "File %s does not exist"
+msgstr "Datei %s existiert nicht"
 
 #: ../gramps/plugins/cite/cite.gpr.py:34
 msgid "Legacy"
@@ -17986,6 +17999,15 @@ msgstr "Ukrainischer Beziehungsrechner"
 msgid "Alphabetical Index"
 msgstr "Alphabetisches Register"
 
+#: ../gramps/plugins/textreport/alphabeticalindex.py:77
+msgid "Index"
+msgstr "Register"
+
+#: ../gramps/plugins/textreport/alphabeticalindex.py:97
+#: ../gramps/plugins/textreport/tableofcontents.py:96
+msgid "Entire Book"
+msgstr "Gesamte Buch"
+
 #: ../gramps/plugins/textreport/ancestorreport.py:212
 #, python-format
 msgid "Ahnentafel Report for %s"
@@ -18168,6 +18190,33 @@ msgstr "Monatstext-Stil"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:84
 msgid "Custom Text"
 msgstr "Benutzerdefinierter Text"
+
+#: ../gramps/plugins/textreport/custombooktext.py:139
+msgid "Initial Text"
+msgstr "Eingangstext"
+
+#: ../gramps/plugins/textreport/custombooktext.py:140
+#: ../gramps/plugins/textreport/custombooktext.py:169
+msgid "Text to display at the top"
+msgstr "Text, der oben angezeigt werden soll"
+
+#: ../gramps/plugins/textreport/custombooktext.py:143
+msgid "Middle Text"
+msgstr "Mitteltext"
+
+#: ../gramps/plugins/textreport/custombooktext.py:144
+#: ../gramps/plugins/textreport/custombooktext.py:178
+msgid "Text to display in the middle"
+msgstr "Text, der in der Mitte angezeigt werden soll"
+
+#: ../gramps/plugins/textreport/custombooktext.py:147
+msgid "Final Text"
+msgstr "Schlusstext"
+
+#: ../gramps/plugins/textreport/custombooktext.py:148
+#: ../gramps/plugins/textreport/custombooktext.py:187
+msgid "Text to display at the bottom"
+msgstr "Text, der unten angezeigt werden soll"
 
 #: ../gramps/plugins/textreport/descendreport.py:344
 #: ../gramps/plugins/textreport/descendreport.py:352
@@ -19163,6 +19212,56 @@ msgstr "Fußzeilentext"
 msgid "The style used for the footer."
 msgstr "Der Stil, der für Fußzeilen verwendet wird."
 
+#: ../gramps/plugins/textreport/simplebooktitle.py:144
+msgctxt "book"
+msgid "Title of the Book"
+msgstr "Buchtitel"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:145
+msgid "Title string for the book."
+msgstr "Titelzeichenfolge für das Buch."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:148
+msgid "Subtitle"
+msgstr "Untertitel"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:148
+msgid "Subtitle of the Book"
+msgstr "Untertitel des Buches"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:149
+msgid "Subtitle string for the book."
+msgstr "Untertitelzeichenfolge für das Buch."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:154
+#, python-format
+msgid "Copyright %(year)d %(name)s"
+msgstr "Copyright %(year)d %(name)s"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:158
+msgid "Footer"
+msgstr "Fußzeile"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:159
+msgid "Footer string for the page."
+msgstr "Fußzeilenzeichenfolge für die Seite."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:163
+msgid "Gramps ID of the media object to use as an image."
+msgstr "Gramps-ID des Medienobjekts, das als Bild verwendet wird."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:166
+msgid "Image Size"
+msgstr "Bildgröße"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:169
+msgid ""
+"Size of the image in cm. A value of 0 indicates that the image should be fit "
+"to the page."
+msgstr ""
+"Größe des Bildes in cm. Ein Wert von 0 bedeutet, dass das Bild in die Seite "
+"eingepasst werden soll."
+
 #: ../gramps/plugins/textreport/summary.py:97
 #: ../gramps/plugins/textreport/textplugins.gpr.py:365
 msgid "Database Summary Report"
@@ -19295,6 +19394,14 @@ msgstr "Ob vertrauliche Daten gezählt werden"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:389
 msgid "Table Of Contents"
 msgstr "Inhaltsverzeichnis"
+
+#: ../gramps/plugins/textreport/tableofcontents.py:76
+msgid "Contents"
+msgstr "Inhalt"
+
+#: ../gramps/plugins/textreport/tableofcontents.py:137
+msgid "The style used for third level headings."
+msgstr "Der Stil, der für Überschriften der 3. Ebene verwendet wird."
 
 #: ../gramps/plugins/textreport/tagreport.py:113
 #: ../gramps/plugins/textreport/textplugins.gpr.py:271

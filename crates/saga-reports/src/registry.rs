@@ -68,6 +68,10 @@ impl PluginData {
                 | "place_report"
                 | "records"
                 | "summary"
+                | "simple_book_title"
+                | "custom_text"
+                | "table_of_contents"
+                | "alphabetical_index"
                 | "tag_report"
                 | "birthday_report"
         )
@@ -430,6 +434,14 @@ pub const PLUGINS: &[PluginData] = &[
         true,
     ),
 ];
+
+/// `get_reg_bookitems`: the reports registered as book items.
+pub fn get_reg_bookitems() -> Vec<&'static PluginData> {
+    PLUGINS
+        .iter()
+        .filter(|p| p.report_modes & REPORT_MODE_BKI != 0)
+        .collect()
+}
 
 /// `get_reg_reports(gui)`: the reports of the command line (`gui=False`) or of the interface.
 pub fn get_reg_reports(gui: bool) -> Vec<&'static PluginData> {

@@ -1,0 +1,236 @@
+{
+ "menu": [
+  {
+   "category": "Report Options",
+   "options": [
+    {
+     "name": "title",
+     "class": "StringOption",
+     "label": "Title",
+     "value": "Title of the Book",
+     "help": "Title string for the book.",
+     "available": true
+    },
+    {
+     "name": "subtitle",
+     "class": "StringOption",
+     "label": "Subtitle",
+     "value": "Subtitle of the Book",
+     "help": "Subtitle string for the book.",
+     "available": true
+    },
+    {
+     "name": "footer",
+     "class": "StringOption",
+     "label": "Footer",
+     "value": "Copyright 2026 Alex Roitman,,,",
+     "help": "Footer string for the page.",
+     "available": true
+    },
+    {
+     "name": "imgid",
+     "class": "MediaOption",
+     "label": "Image",
+     "value": "",
+     "help": "Gramps ID of the media object to use as an image.",
+     "available": true
+    },
+    {
+     "name": "imgsize",
+     "class": "NumberOption",
+     "label": "Image Size",
+     "value": 0,
+     "help": "Size of the image in cm. A value of 0 indicates that the image should be fit to the page.",
+     "available": true,
+     "bounds": [0, 20, 0.1]
+    }
+   ]
+  }
+ ],
+ "styles": {
+  "para": {
+   "SBT-Title": [
+    [
+     0,
+     16,
+     1,
+     1,
+     0,
+     [0, 0, 0]
+    ],
+    1,
+    0,
+    [0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    0.5,
+    [255, 255, 255],
+    "The style used for the title."
+   ],
+   "SBT-Subtitle": [
+    [
+     0,
+     14,
+     0,
+     1,
+     0,
+     [0, 0, 0]
+    ],
+    2,
+    0,
+    [0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    0.5,
+    [255, 255, 255],
+    "The style used for the subtitle."
+   ],
+   "SBT-Footer": [
+    [
+     0,
+     10,
+     0,
+     1,
+     0,
+     [0, 0, 0]
+    ],
+    2,
+    0,
+    [0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    0.5,
+    [255, 255, 255],
+    "The style used for the footer."
+   ]
+  },
+  "table": {},
+  "cell": {}
+ },
+ "runs": [
+  {
+   "name": "default",
+   "changes": {},
+   "calls": [
+    ["start_paragraph", "SBT-Title", null],
+    ["write_text", "Title of the Book", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "SBT-Subtitle", null],
+    ["write_text", "Subtitle of the Book", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "SBT-Footer", null],
+    ["write_text", "Copyright 2026 Alex Roitman,,,", null, false],
+    ["end_paragraph"]
+   ],
+   "txt": "                           Title of the Book\n\n                          Subtitle of the Book\n\n                     Copyright 2026 Alex Roitman,,,\n\n",
+   "error": null
+  },
+  {
+   "name": "texts",
+   "changes": {
+    "title": "Généalogie de la famille Garner",
+    "subtitle": "Stammbaum der Familie Garner — 1600–2000",
+    "footer": ""
+   },
+   "calls": [
+    ["start_paragraph", "SBT-Title", null],
+    ["write_text", "Généalogie de la famille Garner", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "SBT-Subtitle", null],
+    ["write_text", "Stammbaum der Familie Garner — 1600–2000", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "SBT-Footer", null],
+    ["write_text", "", null, false],
+    ["end_paragraph"]
+   ],
+   "txt": "                    Généalogie de la famille Garner\n\n                Stammbaum der Familie Garner — 1600–2000\n\n\n\n\n",
+   "error": null
+  },
+  {
+   "name": "image",
+   "changes": {
+    "imgid": "O0010",
+    "imgsize": 5.5
+   },
+   "calls": [
+    ["start_paragraph", "SBT-Title", null],
+    ["write_text", "Title of the Book", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "SBT-Subtitle", null],
+    ["write_text", "Subtitle of the Book", null, false],
+    ["end_paragraph"],
+    ["add_media", "../../upstream/example/gramps/1897_expeditionsmannschaft_rio_a.jpg", "center", 5.5, 5.5, "", null, null],
+    ["start_paragraph", "SBT-Footer", null],
+    ["write_text", "Copyright 2026 Alex Roitman,,,", null, false],
+    ["end_paragraph"]
+   ],
+   "txt": "                           Title of the Book\n\n                          Subtitle of the Book\n\n(photo)                     Copyright 2026 Alex Roitman,,,\n\n",
+   "error": null
+  },
+  {
+   "name": "image_small",
+   "changes": {
+    "imgid": "O0008",
+    "imgsize": 0.1
+   },
+   "calls": [
+    ["start_paragraph", "SBT-Title", null],
+    ["write_text", "Title of the Book", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "SBT-Subtitle", null],
+    ["write_text", "Subtitle of the Book", null, false],
+    ["end_paragraph"],
+    ["add_media", "../../upstream/example/gramps/654px-Aksel_Andersson.jpg", "center", 0.1, 0.1, "", null, null],
+    ["start_paragraph", "SBT-Footer", null],
+    ["write_text", "Copyright 2026 Alex Roitman,,,", null, false],
+    ["end_paragraph"]
+   ],
+   "txt": "                           Title of the Book\n\n                          Subtitle of the Book\n\n(photo)                     Copyright 2026 Alex Roitman,,,\n\n",
+   "error": null
+  }
+ ],
+ "runs_fit": [
+  {
+   "name": "image_fit",
+   "changes": {
+    "imgid": "O0010"
+   },
+   "calls": [
+    ["start_paragraph", "SBT-Title", null],
+    ["write_text", "Title of the Book", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "SBT-Subtitle", null],
+    ["write_text", "Subtitle of the Book", null, false],
+    ["end_paragraph"],
+    ["add_media", "../../upstream/example/gramps/1897_expeditionsmannschaft_rio_a.jpg", "center", 12.736, 12.736, "", null, null],
+    ["start_paragraph", "SBT-Footer", null],
+    ["write_text", "Copyright 2026 Alex Roitman,,,", null, false],
+    ["end_paragraph"]
+   ],
+   "error": null
+  }
+ ],
+ "runs_missing": [
+  {
+   "name": "image_missing",
+   "changes": {
+    "imgid": "O0010",
+    "imgsize": 3
+   },
+   "calls": [
+    ["start_paragraph", "SBT-Title", null],
+    ["write_text", "Title of the Book", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "SBT-Subtitle", null],
+    ["write_text", "Subtitle of the Book", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "SBT-Footer", null],
+    ["write_text", "Copyright 2026 Alex Roitman,,,", null, false],
+    ["end_paragraph"]
+   ],
+   "txt": "                           Title of the Book\n\n                          Subtitle of the Book\n\n                     Copyright 2026 Alex Roitman,,,\n\n",
+   "error": null,
+   "warnings": [
+    ["Could not add photo to page", "File /nonexistent-saga-media/1897_expeditionsmannschaft_rio_a.jpg does not exist"],
+    ["Could not add photo to page", "File /nonexistent-saga-media/1897_expeditionsmannschaft_rio_a.jpg does not exist"]
+   ]
+  }
+ ]
+}

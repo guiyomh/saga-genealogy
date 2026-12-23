@@ -1,6 +1,6 @@
-//! Port of gramps/cli/plug/__init__.py: the reports of the command line (`-a report`).
+//! Port of gramps/cli/plug/__init__.py: the reports (`-a report`) and the books (`-a book`) of the command line.
 //!
-//! Deviations (`port/notes.md`, M8): Saga makes the reports it has ported (`saga_reports::registry`): the drawn reports in PDF or SVG (`saga_reports::drawreport::output`), the text reports in plain text, HTML or PDF (`saga_reports::textreport::write_document`); of Gramps' document generators' options (`do_doc_options`) only plain text has one, its characters per line. The books (`cl_book`, `write_book_item`) and `run_report` come with the books (batch 12). The people of `show=pid` are sorted by surname with the collation key of the locale, Gramps' database orders by its SQL collation. A report Saga cannot make yet is an unknown report.
+//! Deviations (`port/notes.md`, M8): Saga makes the reports it has ported (`saga_reports::registry`): the drawn reports in PDF or SVG (`saga_reports::drawreport::output`), the text reports in plain text, HTML or PDF (`saga_reports::textreport::write_document`); of Gramps' document generators' options (`do_doc_options`) only plain text has one, its characters per line. Books (`cl_book`) are written in PDF only (Gramps: OpenDocument, PDF, PostScript, OpenDocument by default), with text reports only; an item that cannot be made, or a drawn report, stops the book (`saga_reports::report::book`). `run_report` comes with the report interface. The people of `show=pid` are sorted by surname with the collation key of the locale, Gramps' database orders by its SQL collation. A report Saga cannot make yet is an unknown report.
 
 use std::io::Write;
 
@@ -25,14 +25,19 @@ use saga_reports::graph::hourglass::{self, HourGlassOptions};
 use saga_reports::graph::relgraph::{self, RelGraphOptions};
 use saga_reports::menu::OptionKind;
 use saga_reports::registry::PluginData;
-use saga_reports::report::constants::{CATEGORY_DRAW, CATEGORY_GRAPHVIZ, CATEGORY_TEXT};
+use saga_reports::report::book::{BOOK_FORMATS, Book, BookItem};
+use saga_reports::report::constants::{
+    CATEGORY_BOOK, CATEGORY_DRAW, CATEGORY_GRAPHVIZ, CATEGORY_TEXT,
+};
 use saga_reports::report::options::{
     DocOptions, OptionsClass, ReportOptions, report_collection, report_options_file,
 };
 use saga_reports::report::paper::paper_sizes;
 use saga_reports::report::reportbase::tree_name_formats;
+use saga_reports::textreport::alphabeticalindex::{self, AlphabeticalIndexOptions};
 use saga_reports::textreport::ancestorreport::{self, AncestorOptions};
 use saga_reports::textreport::birthdayreport::{self, BirthdayOptions};
+use saga_reports::textreport::custombooktext::{self, CustomTextOptions};
 use saga_reports::textreport::descendreport::{self, DescendantOptions};
 use saga_reports::textreport::detancestralreport::{self, DetAncestorOptions};
 use saga_reports::textreport::detdescendantreport::{self, DetDescendantOptions};
@@ -44,7 +49,9 @@ use saga_reports::textreport::notelinkreport::{self, NoteLinkOptions};
 use saga_reports::textreport::numberofancestorsreport::{self, NumberOfAncestorsOptions};
 use saga_reports::textreport::placereport::{self, PlaceOptions};
 use saga_reports::textreport::recordsreport::{self, RecordsReportOptions};
+use saga_reports::textreport::simplebooktitle::{self, SimpleBookTitleOptions};
 use saga_reports::textreport::summary::{self, SummaryOptions};
+use saga_reports::textreport::tableofcontents::{self, TableOfContentsOptions};
 use saga_reports::textreport::tagreport::{self, TagOptions};
 use saga_reports::textreport::{self, TEXT_FORMATS};
 
@@ -258,6 +265,10 @@ fn options_class(database: &DbGeneric, pdata: &PluginData) -> Option<Box<dyn Opt
             Some(Box::new(RecordsReportOptions::new(person_lookup(database))))
         }
         "SummaryOptions" => Some(Box::new(SummaryOptions)),
+        "SimpleBookTitleOptions" => Some(Box::new(SimpleBookTitleOptions::new(database))),
+        "CustomTextOptions" => Some(Box::new(CustomTextOptions)),
+        "TableOfContentsOptions" => Some(Box::new(TableOfContentsOptions)),
+        "AlphabeticalIndexOptions" => Some(Box::new(AlphabeticalIndexOptions)),
         "TagOptions" => Some(Box::new(TagOptions::new(database))),
         "BirthdayOptions" => Some(Box::new(BirthdayOptions::new(person_lookup(database)))),
         "NumberOfAncestorsOptions" => Some(Box::new(NumberOfAncestorsOptions)),
@@ -298,7 +309,12 @@ impl CommandLineReport {
         err: &mut dyn Write,
     ) -> Self {
         let db_name = database.get_dbname().unwrap_or_default();
-        let mut option_class = ReportOptions::menu_report(name, &db_name, class);
+        // A book's options are `ReportOptions(name, dbase)`, without a menu.
+        let mut option_class = if category == CATEGORY_BOOK {
+            ReportOptions::new(name)
+        } else {
+            ReportOptions::menu_report(name, &db_name, class)
+        };
         if category == CATEGORY_GRAPHVIZ {
             // The Graphviz options, which Saga maps onto its own layout and pages.
             saga_reports::docgen::graphdoc::GVOptions.add_menu_options(&mut option_class.menu);
@@ -399,6 +415,10 @@ impl CommandLineReport {
             for (ext, description) in TEXT_FORMATS {
                 off.push(format!("{ext}\t{}", tr(description)));
             }
+        } else if self.category == CATEGORY_BOOK {
+            for (ext, description) in BOOK_FORMATS {
+                off.push(format!("{ext}\t{}", tr(description)));
+            }
         }
         let papers = paper_sizes()
             .iter()
@@ -483,6 +503,13 @@ impl CommandLineReport {
 
     /// `init_report_options`.
     fn init_report_options(&mut self) {
+        if self.category == CATEGORY_BOOK {
+            // A book has no menu; its options are those of `ReportOptions`, and it cannot be written in HTML, so "css" is meaningless.
+            for (key, value) in &self.option_class.options_dict {
+                self.options_dict.insert(key.clone(), value.clone());
+            }
+            self.options_dict.shift_remove("css");
+        }
         let menu = &self.option_class.menu;
         for name in menu.get_all_option_names() {
             if let Some(option) = menu.get_option_by_name(&name) {
@@ -637,6 +664,15 @@ impl CommandLineReport {
                 None => {
                     self.format = TEXT_FORMATS[0].0.to_owned();
                     chosen_format = Some(TEXT_FORMATS[0].0);
+                }
+            }
+        } else if self.category == CATEGORY_BOOK {
+            let off = self.options_dict["off"].py_str();
+            match BOOK_FORMATS.iter().find(|(ext, _)| *ext == off) {
+                Some((ext, _)) => self.format = (*ext).to_owned(),
+                None => {
+                    self.format = BOOK_FORMATS[0].0.to_owned();
+                    chosen_format = Some(BOOK_FORMATS[0].0);
                 }
             }
         } else if self.category == CATEGORY_DRAW || self.category == CATEGORY_GRAPHVIZ {
@@ -825,12 +861,33 @@ impl CommandLineReport {
 }
 
 /// A text report's `write_report`, as the reports of `saga_reports::textreport` take it.
-type WriteTextReport = dyn Fn(
-    &dyn ReadDb,
-    &saga_reports::menu::Menu,
-    &[saga_calc::display_name::NameFormat],
-    &mut dyn saga_reports::docgen::TextDoc,
-) -> Result<(), saga_reports::report::ReportError>;
+type WriteTextReport = saga_reports::report::book::WriteItem;
+
+/// The `write_report` of a text report Saga makes, by its report class.
+fn text_writer(reportclass: &str) -> Option<&'static WriteTextReport> {
+    Some(match reportclass {
+        "AncestorReport" => &ancestorreport::write_report,
+        "DescendantReport" => &descendreport::write_report,
+        "DetAncestorReport" => &detancestralreport::write_report,
+        "DetDescendantReport" => &detdescendantreport::write_report,
+        "EndOfLineReport" => &endoflinereport::write_report,
+        "PlaceReport" => &placereport::write_report,
+        "RecordsReport" => &recordsreport::write_report,
+        "NoteLinkReport" => &notelinkreport::write_report,
+        "TagReport" => &tagreport::write_report,
+        "BirthdayReport" => &birthdayreport::write_report,
+        "SummaryReport" => &summary::write_report,
+        "FamilyGroup" => &familygroup::write_report,
+        "IndivCompleteReport" => &indivcomplete::write_report,
+        "KinshipReport" => &kinshipreport::write_report,
+        "NumberOfAncestorsReport" => &numberofancestorsreport::write_report,
+        "SimpleBookTitle" => &simplebooktitle::write_report,
+        "CustomText" => &custombooktext::write_report,
+        "TableOfContents" => &tableofcontents::write_report,
+        "AlphabeticalIndex" => &alphabeticalindex::write_report,
+        _ => return None,
+    })
+}
 
 /// The text part of `cl_report`: the document of the chosen format, with the chosen style sheet (the report's default one when the name is not found), the paper and the document options, written by the report.
 fn write_text_report(
@@ -1028,49 +1085,6 @@ pub fn cl_report(
                     output::draw_layered(&chart, menu, &clr.paper, &clr.format, &filename)
                 })
         }
-        "AncestorReport" => {
-            write_text_report(&clr, database, &filename, &ancestorreport::write_report)
-        }
-        "DescendantReport" => {
-            write_text_report(&clr, database, &filename, &descendreport::write_report)
-        }
-        "DetAncestorReport" => {
-            write_text_report(&clr, database, &filename, &detancestralreport::write_report)
-        }
-        "DetDescendantReport" => write_text_report(
-            &clr,
-            database,
-            &filename,
-            &detdescendantreport::write_report,
-        ),
-        "EndOfLineReport" => {
-            write_text_report(&clr, database, &filename, &endoflinereport::write_report)
-        }
-        "PlaceReport" => write_text_report(&clr, database, &filename, &placereport::write_report),
-        "RecordsReport" => {
-            write_text_report(&clr, database, &filename, &recordsreport::write_report)
-        }
-        "NoteLinkReport" => {
-            write_text_report(&clr, database, &filename, &notelinkreport::write_report)
-        }
-        "TagReport" => write_text_report(&clr, database, &filename, &tagreport::write_report),
-        "BirthdayReport" => {
-            write_text_report(&clr, database, &filename, &birthdayreport::write_report)
-        }
-        "SummaryReport" => write_text_report(&clr, database, &filename, &summary::write_report),
-        "FamilyGroup" => write_text_report(&clr, database, &filename, &familygroup::write_report),
-        "IndivCompleteReport" => {
-            write_text_report(&clr, database, &filename, &indivcomplete::write_report)
-        }
-        "KinshipReport" => {
-            write_text_report(&clr, database, &filename, &kinshipreport::write_report)
-        }
-        "NumberOfAncestorsReport" => write_text_report(
-            &clr,
-            database,
-            &filename,
-            &numberofancestorsreport::write_report,
-        ),
         "HourGlassReport" => {
             let name_formats = tree_name_formats(&database.name_formats);
             let menu = &clr.option_class.menu;
@@ -1083,10 +1097,111 @@ pub fn cl_report(
                     output::draw_graph(&chart, menu, &clr.paper, &clr.format, &filename)
                 })
         }
-        _ => Ok(()),
+        reportclass => match text_writer(reportclass) {
+            Some(write) => write_text_report(&clr, database, &filename, write),
+            None => Ok(()),
+        },
     };
     if let Err((msg1, msg2)) = result {
         let _ = writeln!(err, "{}", tr("Failed to write report. "));
+        let _ = writeln!(err, "{msg1}");
+        if !msg2.is_empty() {
+            let _ = writeln!(err, "{msg2}");
+        }
+    }
+}
+
+/// The options class of a book: `ReportOptions` has no menu and no styles.
+struct BookOptions;
+
+impl OptionsClass for BookOptions {
+    fn add_menu_options(&self, _menu: &mut saga_reports::menu::Menu) {}
+}
+
+/// `BookItem(dbase, name)` for the book items Saga makes: the report registered as a book item under `name`, with its options and their saved values. `None` for a report Saga does not make, which stops the reading of the book list as an unknown item stops Gramps'.
+pub fn book_item(database: &DbGeneric, name: &str) -> Option<BookItem> {
+    let pdata = saga_reports::registry::get_reg_bookitems()
+        .into_iter()
+        .find(|p| p.id == name && p.implemented())?;
+    let class = options_class(database, pdata)?;
+    let db_name = database.get_dbname().unwrap_or_default();
+    let collection = report_collection(&report_options_file()).ok()?;
+    BookItem::new(&db_name, pdata, class, collection).map(|(item, _)| item)
+}
+
+/// `cl_book(database, name, book, options_str_dict)`: make the book, or show its options. Each item's options are given to its menu, the style sheets of the items make the book's, and the reports are written one after the other in one document, with a page break between two. A report that fails prints Gramps' "Failed to make '%s' report." and its messages, and the document is not written. Saga writes books in PDF and puts text reports in them; a drawn report stops the book (`port/notes.md`, M8).
+pub fn cl_book(
+    database: &DbGeneric,
+    name: &str,
+    mut book: Book,
+    options_str_dict: IndexMap<String, String>,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) {
+    let clr = CommandLineReport::new(
+        database,
+        name,
+        CATEGORY_BOOK,
+        &BookOptions,
+        options_str_dict,
+        out,
+        err,
+    );
+    if clr.show.is_some() {
+        return;
+    }
+    let user_data = saga_calc::config::user_dirs().user_data.clone();
+    let style = match saga_reports::report::book::prepare_book(&mut book, &user_data) {
+        Ok(style) => style,
+        Err(message) => {
+            let _ = writeln!(err, "{message}");
+            return;
+        }
+    };
+    let name_formats = tree_name_formats(&database.name_formats);
+    let [left, right, top, bottom] = clr.paper.margins;
+    let paper = PaperStyle::new(
+        &clr.paper.size,
+        clr.paper.orientation,
+        left,
+        right,
+        top,
+        bottom,
+    );
+    let creator = database.get_researcher().get_name().to_owned();
+    let filename = clr.option_class.get_output().unwrap_or_default().to_owned();
+    let write_of = |item: &BookItem| {
+        if item.report_category == CATEGORY_TEXT {
+            text_writer(item.reportclass)
+        } else {
+            None
+        }
+    };
+    let mut failed = String::new();
+    let result = textreport::write_document(
+        &clr.format,
+        &style,
+        &paper,
+        None,
+        "",
+        &creator,
+        &filename,
+        &mut |doc| {
+            saga_reports::report::book::write_book(database, &book, &name_formats, &write_of, doc)
+                .map_err(|e| {
+                    failed = e.item;
+                    e.error
+                })
+        },
+    );
+    if let Err((msg1, msg2)) = result {
+        if !failed.is_empty() {
+            let _ = writeln!(
+                err,
+                "{}",
+                tr("Failed to make '%s' report.").replacen("%s", &failed, 1)
+            );
+        }
         let _ = writeln!(err, "{msg1}");
         if !msg2.is_empty() {
             let _ = writeln!(err, "{msg2}");

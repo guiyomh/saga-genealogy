@@ -1,6 +1,6 @@
 //! Typesetting: a text document laid out on pages.
 //!
-//! A document is a list of blocks: paragraphs of styled runs, tables, pictures and page breaks. Paragraphs are broken into lines at spaces (a word longer than the line is cut between characters), aligned, justified or not, with a hanging leader (a number before a paragraph); tables take their columns as fractions of their width, a cell may span several columns, and a row is never split between pages. Pages get their number at the foot. The text reports of `saga-reports` describe their document in these terms (`port/notes.md`, M8); this module knows nothing of Gramps.
+//! A document is a list of blocks: paragraphs of styled runs, tables, pictures and page breaks. Paragraphs are broken into lines at spaces (a word longer than the line is cut between characters), aligned, justified or not, with a hanging leader (a number before a paragraph); tables take their columns as fractions of their width, a cell may span several columns, and a row is never split between pages. Pages get their number at the foot. Anchors tell on which page a point of the document lands: a place between blocks, a character of a paragraph, a table cell (the page of its row); the text documents find there the pages of their table of contents and index. The text reports of `saga-reports` describe their document in these terms (`port/notes.md`, M8); this module knows nothing of Gramps.
 //!
 //! Lengths are in millimetres, font sizes in points.
 
@@ -117,6 +117,8 @@ pub struct Paragraph {
     pub background: Option<Color>,
     /// Keep on the page of the next block (a heading).
     pub keep_with_next: bool,
+    /// Anchors at character offsets of the text of the runs (the leader not counted): `(offset, anchor)`, in the order of the offsets.
+    pub anchors: Vec<(usize, Anchor)>,
 }
 
 impl Paragraph {
@@ -135,6 +137,7 @@ impl Paragraph {
             borders: Borders::default(),
             background: None,
             keep_with_next: false,
+            anchors: Vec::new(),
         }
     }
 }
@@ -173,6 +176,20 @@ pub enum Block {
     Table(Table),
     Picture(Picture),
     PageBreak,
+    /// A place of no height between blocks.
+    Anchor(Anchor),
+}
+
+/// A point of a document whose page is wanted, named by its user.
+pub type Anchor = usize;
+
+/// A document laid out on pages, before the pages get their numbers.
+#[derive(Debug, Clone, Default)]
+pub struct Pagination {
+    /// The items of each page.
+    pub pages: Vec<Vec<Item>>,
+    /// Each anchor with the index of its page, in the order of the document.
+    pub anchors: Vec<(Anchor, usize)>,
 }
 
 /// The pages of a document.
@@ -191,6 +208,8 @@ pub struct PageSetup {
 struct Line {
     items: Vec<Item>,
     height: f32,
+    /// The character offset of the paragraph's text where the line starts.
+    start: usize,
 }
 
 /// A word or a space of a paragraph, its parts shaped.
@@ -200,21 +219,28 @@ enum Atom {
     Break,
 }
 
+/// The number of characters of a word's parts.
+fn chars_of(parts: &[(ShapedText, RunStyle)]) -> usize {
+    parts.iter().map(|(s, _)| s.text.chars().count()).sum()
+}
+
 fn shaped_width(parts: &[(ShapedText, RunStyle)]) -> f32 {
     parts.iter().map(|(s, _)| s.width()).sum()
 }
 
-/// The atoms of runs: words (which may change style inside), spaces and line breaks.
-fn atoms(runs: &[Run]) -> Vec<Atom> {
+/// The atoms of runs: words (which may change style inside), spaces and line breaks, each with the character offset where it starts.
+fn atoms(runs: &[Run]) -> Vec<(usize, Atom)> {
     let mut out = Vec::new();
     let mut word: Vec<(String, RunStyle)> = Vec::new();
-    let flush = |word: &mut Vec<(String, RunStyle)>, out: &mut Vec<Atom>| {
+    let mut word_start = 0;
+    let mut offset = 0;
+    let flush = |word: &mut Vec<(String, RunStyle)>, start: usize, out: &mut Vec<(usize, Atom)>| {
         if !word.is_empty() {
             let parts = word
                 .drain(..)
                 .map(|(t, s)| (text::shape(&t, s.font, s.drawn_size()), s))
                 .collect();
-            out.push(Atom::Word(parts));
+            out.push((start, Atom::Word(parts)));
         }
     };
     for run in runs {
@@ -224,25 +250,26 @@ fn atoms(runs: &[Run]) -> Vec<Atom> {
                 if !piece.is_empty() {
                     word.push((std::mem::take(&mut piece), run.style));
                 }
-                flush(&mut word, &mut out);
+                flush(&mut word, word_start, &mut out);
                 if c == '\n' {
-                    out.push(Atom::Break);
+                    out.push((offset, Atom::Break));
                 } else {
-                    out.push(Atom::Space(text::width(
-                        " ",
-                        run.style.font,
-                        run.style.size,
-                    )));
+                    out.push((
+                        offset,
+                        Atom::Space(text::width(" ", run.style.font, run.style.size)),
+                    ));
                 }
+                word_start = offset + 1;
             } else {
                 piece.push(c);
             }
+            offset += 1;
         }
         if !piece.is_empty() {
             word.push((piece, run.style));
         }
     }
-    flush(&mut word, &mut out);
+    flush(&mut word, word_start, &mut out);
     out
 }
 
@@ -286,6 +313,8 @@ struct Filling {
     words: Vec<(f32, Vec<(ShapedText, RunStyle)>)>,
     width: f32,
     hard_end: bool,
+    /// The character offset where the line starts: its first word, or after the line break that opens it.
+    start: usize,
 }
 
 /// The lines of a paragraph's runs in `width`, the first line `first` narrower (or wider).
@@ -300,7 +329,7 @@ fn break_lines(p: &Paragraph, width: f32, first: f32) -> Vec<Filling> {
             width.max(1.0)
         }
     };
-    for atom in atoms(&p.runs) {
+    for (offset, atom) in atoms(&p.runs) {
         match atom {
             Atom::Space(w) => {
                 if !line.words.is_empty() {
@@ -310,6 +339,7 @@ fn break_lines(p: &Paragraph, width: f32, first: f32) -> Vec<Filling> {
             Atom::Break => {
                 line.hard_end = true;
                 lines.push(std::mem::take(&mut line));
+                line.start = offset + 1;
                 space = 0.0;
             }
             Atom::Word(parts) => {
@@ -318,15 +348,22 @@ fn break_lines(p: &Paragraph, width: f32, first: f32) -> Vec<Filling> {
                     lines.push(std::mem::take(&mut line));
                     space = 0.0;
                 }
+                if line.words.is_empty() {
+                    line.start = offset;
+                }
                 if line.words.is_empty() && w > avail(&lines) {
                     let pieces = cut_word(&parts, avail(&lines));
                     let n = pieces.len();
+                    let mut piece_start = offset;
                     for (k, piece) in pieces.into_iter().enumerate() {
                         let pw = shaped_width(&piece);
+                        let count = chars_of(&piece);
                         line.words.push((0.0, piece));
                         line.width = pw;
+                        piece_start += count;
                         if k + 1 < n {
                             lines.push(std::mem::take(&mut line));
+                            line.start = piece_start;
                         }
                     }
                 } else {
@@ -441,7 +478,11 @@ fn lay_paragraph(p: &Paragraph, width: f32) -> Vec<Line> {
                 x += shaped.width();
             }
         }
-        lines.push(Line { items, height });
+        lines.push(Line {
+            items,
+            height,
+            start: line.start,
+        });
     }
     lines
 }
@@ -543,7 +584,7 @@ fn lay_flat(blocks: &[Block], width: f32, rule: Color) -> (Vec<Item>, f32) {
                     y += row.height;
                 }
             }
-            Block::PageBreak => {}
+            Block::PageBreak | Block::Anchor(_) => {}
         }
     }
     (items, y)
@@ -584,9 +625,37 @@ fn lay_rows(t: &Table, width: f32, rule: Color) -> Vec<Line> {
             items.extend(moved(content, x + cell.padding, cell.padding));
             items.extend(rules(Rect::new(x, 0.0, w, height), cell.borders, rule));
         }
-        rows.push(Line { items, height });
+        rows.push(Line {
+            items,
+            height,
+            start: 0,
+        });
     }
     rows
+}
+
+/// The anchors of blocks, in order, those of tables' cells too.
+fn anchors_in(blocks: &[Block], out: &mut Vec<Anchor>) {
+    for block in blocks {
+        match block {
+            Block::Paragraph(p) => out.extend(p.anchors.iter().map(|&(_, a)| a)),
+            Block::Table(t) => {
+                for cell in t.rows.iter().flatten() {
+                    anchors_in(&cell.content, out);
+                }
+            }
+            Block::Anchor(a) => out.push(*a),
+            Block::Picture(_) | Block::PageBreak => {}
+        }
+    }
+}
+
+/// The index of the line of `lines` an offset falls in: the last one starting at or before it.
+fn line_of(lines: &[usize], offset: usize) -> usize {
+    lines
+        .iter()
+        .rposition(|&start| start <= offset)
+        .unwrap_or(0)
 }
 
 /// Pages being filled.
@@ -595,6 +664,9 @@ struct Pager<'a> {
     pages: Vec<Vec<Item>>,
     items: Vec<Item>,
     y: f32,
+    /// Whether an anchor is on the page being filled, which makes it a page even with no items.
+    anchored: bool,
+    anchors: Vec<(Anchor, usize)>,
 }
 
 impl Pager<'_> {
@@ -613,6 +685,17 @@ impl Pager<'_> {
     fn new_page(&mut self) {
         self.pages.push(std::mem::take(&mut self.items));
         self.y = self.top();
+        self.anchored = false;
+    }
+    /// The index of the page being filled.
+    fn page(&self) -> usize {
+        self.pages.len()
+    }
+    fn anchor(&mut self, anchor: Anchor, page: usize) {
+        self.anchors.push((anchor, page));
+        if page == self.page() {
+            self.anchored = true;
+        }
     }
     /// Make room for `height`, on a new page if this one has not enough (and is not empty).
     fn need(&mut self, height: f32) {
@@ -636,22 +719,33 @@ fn first_height(block: &Block, width: f32, rule: Color) -> f32 {
         }
         Block::Table(t) => lay_rows(t, width, rule).first().map_or(0.0, |r| r.height),
         Block::Picture(pic) => lay_picture(pic, width).1,
-        Block::PageBreak => 0.0,
+        Block::PageBreak | Block::Anchor(_) => 0.0,
     }
 }
 
-/// Lay `blocks` out on pages.
+/// Lay `blocks` out on pages, with their page numbers.
 pub fn typeset(blocks: &[Block], setup: &PageSetup) -> Vec<Page> {
+    number(paginate(blocks, setup).pages, setup)
+}
+
+/// Lay `blocks` out on pages, and find the page of each anchor; the pages get no numbers yet.
+pub fn paginate(blocks: &[Block], setup: &PageSetup) -> Pagination {
     let width = setup.width - setup.margins.left - setup.margins.right;
     let mut pager = Pager {
         setup,
         pages: Vec::new(),
         items: Vec::new(),
         y: setup.margins.top,
+        anchored: false,
+        anchors: Vec::new(),
     };
     for (i, block) in blocks.iter().enumerate() {
         match block {
             Block::PageBreak => pager.new_page(),
+            Block::Anchor(a) => {
+                let page = pager.page();
+                pager.anchor(*a, page);
+            }
             Block::Paragraph(p) => {
                 let lines = lay_paragraph(p, width);
                 let first = lines.first().map_or(0.0, |l| l.height);
@@ -682,6 +776,8 @@ pub fn typeset(blocks: &[Block], setup: &PageSetup) -> Vec<Page> {
                     pager.place(items, 0.0);
                     pager.y = y;
                 };
+                let starts: Vec<usize> = lines.iter().map(|l| l.start).collect();
+                let mut line_pages = Vec::with_capacity(lines.len());
                 for line in lines {
                     if part_top + ly + line.height > pager.bottom() + 1e-3
                         && !(part.is_empty() && pager.at_top())
@@ -691,15 +787,28 @@ pub fn typeset(blocks: &[Block], setup: &PageSetup) -> Vec<Page> {
                         part_top = pager.y;
                         ly = p.padding;
                     }
+                    line_pages.push(pager.page());
                     part.extend(moved(line.items, 0.0, ly));
                     ly += line.height;
+                }
+                for &(offset, a) in &p.anchors {
+                    let page = line_pages[line_of(&starts, offset)];
+                    pager.anchor(a, page);
                 }
                 close(&mut pager, &mut part, part_top, ly + p.padding);
                 pager.y = part_top + ly + p.padding + p.space_after;
             }
             Block::Table(t) => {
-                for row in lay_rows(t, width, setup.rule) {
+                for (row, cells) in lay_rows(t, width, setup.rule).into_iter().zip(&t.rows) {
                     pager.need(row.height);
+                    let mut anchors = Vec::new();
+                    for cell in cells {
+                        anchors_in(&cell.content, &mut anchors);
+                    }
+                    let page = pager.page();
+                    for a in anchors {
+                        pager.anchor(a, page);
+                    }
                     pager.place(row.items, row.height);
                 }
             }
@@ -710,12 +819,19 @@ pub fn typeset(blocks: &[Block], setup: &PageSetup) -> Vec<Page> {
             }
         }
     }
-    if !pager.items.is_empty() || pager.pages.is_empty() {
+    if !pager.items.is_empty() || pager.anchored || pager.pages.is_empty() {
         pager.new_page();
     }
-    let total = pager.pages.len();
-    pager
-        .pages
+    Pagination {
+        pages: pager.pages,
+        anchors: pager.anchors,
+    }
+}
+
+/// Pages from the items of each: numbered "n / total" at the foot when there are several and the setup asks for numbers.
+pub fn number(pages: Vec<Vec<Item>>, setup: &PageSetup) -> Vec<Page> {
+    let total = pages.len();
+    pages
         .into_iter()
         .enumerate()
         .map(|(n, mut items)| {
@@ -959,5 +1075,72 @@ mod tests {
         assert_eq!(pages.len(), 3);
         assert_eq!(texts(&pages[1])[0].0, "Heading");
         assert_eq!(texts(&pages[2])[0].0, "after");
+    }
+
+    #[test]
+    fn anchors_land_on_the_page_of_their_place() {
+        // A paragraph over pages: an anchor on its first word, one on its last word, one past its end.
+        let text = "word ".repeat(3000);
+        let mut long = para(&text);
+        long.anchors = vec![(0, 1), (text.len() - 5, 2), (text.len(), 3)];
+        let mut in_cell = para("cell");
+        in_cell.anchors = vec![(0, 5)];
+        let table = Table {
+            width: 1.0,
+            columns: vec![1.0],
+            rows: vec![vec![Cell {
+                content: vec![Block::Paragraph(in_cell)],
+                span: 1,
+                padding: 0.0,
+                borders: Borders::default(),
+            }]],
+        };
+        let blocks = vec![
+            Block::Anchor(0),
+            Block::Paragraph(long),
+            Block::Anchor(4),
+            Block::Table(table),
+            Block::PageBreak,
+            Block::Anchor(6),
+        ];
+        let laid = paginate(&blocks, &setup());
+        let last_text = laid.pages.len() - 2;
+        assert!(last_text > 0);
+        assert_eq!(
+            laid.anchors,
+            vec![
+                (0, 0),
+                (1, 0),
+                (2, last_text),
+                (3, last_text),
+                (4, last_text),
+                (5, last_text),
+                (6, last_text + 1)
+            ]
+        );
+        // The page that holds only an anchor is a page.
+        assert!(laid.pages.last().unwrap().is_empty());
+        assert_eq!(typeset(&blocks, &setup()).len(), laid.pages.len());
+    }
+
+    #[test]
+    fn lines_know_the_offset_they_start_at() {
+        let mut p = para("one\ntwo three");
+        p.runs.push(Run {
+            text: " ".to_owned() + &"x".repeat(200),
+            style: style(),
+        });
+        let lines = lay_paragraph(&p, 50.0);
+        let starts: Vec<usize> = lines.iter().map(|l| l.start).collect();
+        assert_eq!(&starts[..2], &[0, 4]);
+        // The long word starts a line of its own at its first character, and its pieces follow on.
+        assert_eq!(starts[2], 14);
+        assert!(
+            starts[3] > 14 && starts.windows(2).all(|w| w[0] < w[1]),
+            "{starts:?}"
+        );
+        assert_eq!(line_of(&starts, 3), 0);
+        assert_eq!(line_of(&starts, 4), 1);
+        assert_eq!(line_of(&starts, 13), 1);
     }
 }

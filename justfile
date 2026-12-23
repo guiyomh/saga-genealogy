@@ -183,6 +183,11 @@ oracle:
     python3 -I port/tools/oracle/placereport_fixture.py
     port/tools/oracle/.venv/bin/python -I port/tools/oracle/tagreport_fixture.py
     port/tools/oracle/.venv/bin/python -I port/tools/oracle/birthdayreport_fixture.py
+    python3 -I port/tools/oracle/book_fixture.py
+    port/tools/oracle/.venv/bin/python -I port/tools/oracle/simplebooktitle_fixture.py
+    port/tools/oracle/.venv/bin/python -I port/tools/oracle/custombooktext_fixture.py
+    port/tools/oracle/.venv/bin/python -I port/tools/oracle/tableofcontents_fixture.py
+    port/tools/oracle/.venv/bin/python -I port/tools/oracle/alphabeticalindex_fixture.py
     python3 -I port/tools/oracle/libnarrate_fixture.py
     port/tools/oracle/.venv/bin/python -I port/tools/oracle/timeline_fixture.py
     python3 -I port/tools/oracle/check_fixture.py

@@ -1,6 +1,8 @@
 //! The PDF text document: Saga's own typesetting of a [`TextDoc`], in place of Gramps' `PdfDoc` (`gramps/plugins/docgen/cairodoc.py`, on `gramps/plugins/lib/libcairodoc.py`).
 //!
 //! The calls of a report build the blocks of [`saga_chart::typeset`] from the report's style sheet, as `libcairodoc` builds its `GtkDocParagraph`s and `GtkDocTable`s: paragraph styles give the alignment, the margins, the first indent, the space above and below, the padding, the borders and the background; table styles the width and the columns; cell styles the padding and the borders. `close` lays the blocks out on the paper and writes the PDF. The look is Saga's: Gramps' sans-serif, serif and monospace faces are all set in Inter, headings (paragraphs with a header level) in Poppins in fir green, and pages are numbered at the foot (`port/notes.md`, M8).
+//!
+//! The table of contents and the alphabetical index are made as `cairodoc`'s `CairoDocgen.run` makes them: the body is laid out on pages, the index marks of the text found on theirs, then the table of contents and the index are written (`write_toc`, `write_index`) and laid out on pages of their own, which take the place of the page where `insert_toc` and `insert_index` put them; when they take more than one page, the page numbers after them move on and they are written again.
 
 use saga_chart::page::Margins;
 use saga_chart::scene::{Color, Image};
@@ -9,6 +11,9 @@ use saga_chart::typeset::{
     self, Block, Borders, Cell, PageSetup, Paragraph, Picture, Run, RunStyle, Script, Table,
     TextAlign,
 };
+use std::collections::BTreeMap;
+
+use saga_chart::scene::Item;
 use saga_model::grampstype::GrampsType;
 use saga_model::styledtext::StyledText;
 use saga_model::styledtexttag::StyledTextTag;
@@ -21,7 +26,7 @@ use super::paragraphstyle::{
     PARA_ALIGN_CENTER, PARA_ALIGN_JUSTIFY, PARA_ALIGN_RIGHT, ParagraphStyle,
 };
 use super::stylesheet::StyleSheet;
-use super::textdoc::{Crop, IndexMark, TextDoc};
+use super::textdoc::{Crop, INDEX_TYPE_ALP, INDEX_TYPE_TOC, IndexMark, TextDoc};
 
 /// Fir green, the colour of headings.
 const FIR: Color = Color::hex(0x0f6a62);
@@ -103,6 +108,19 @@ fn paragraph(style: &ParagraphStyle) -> Paragraph {
     p
 }
 
+/// What an anchor of the document stands for: an index mark of the text, the place of the table of contents or of the index (`libcairodoc`'s `GtkDocTableOfContents`, `GtkDocAlphabeticalIndex`).
+#[derive(Debug, Clone, PartialEq)]
+enum Anchored {
+    Mark(IndexMark),
+    Toc,
+    Index,
+}
+
+/// The table of contents: each mark with its page number (from 1).
+pub type Toc = Vec<(IndexMark, usize)>;
+/// The alphabetical index: each key with its page numbers (from 1).
+pub type Index = BTreeMap<String, Vec<usize>>;
+
 /// A table being filled.
 struct OpenTable {
     table: Table,
@@ -120,6 +138,12 @@ pub struct PdfDoc {
     bold: usize,
     superscript: usize,
     underline: usize,
+    /// What each anchor of the blocks stands for, by its number.
+    anchors: Vec<Anchored>,
+    /// `toc_title`, which the table of contents report sets.
+    pub toc_title: String,
+    /// `index_title`, which the alphabetical index report sets.
+    pub index_title: String,
 }
 
 impl PdfDoc {
@@ -133,6 +157,9 @@ impl PdfDoc {
             bold: 0,
             superscript: 0,
             underline: 0,
+            anchors: Vec::new(),
+            toc_title: String::new(),
+            index_title: String::new(),
         }
     }
 
@@ -169,9 +196,124 @@ impl PdfDoc {
         }
     }
 
-    /// The pages of the document as it stands.
+    /// The pages of the document as it stands, with its table of contents and index: `CairoDocgen.run` without the drawing.
     pub fn pages(&self) -> Vec<saga_chart::page::Page> {
-        typeset::typeset(&self.blocks, &self.setup())
+        let setup = self.setup();
+        // paginate the document
+        let laid = typeset::paginate(&self.blocks, &setup);
+        let mut body_pages = laid.pages;
+
+        // build the table of contents and alphabetical index
+        let mut toc_page: Option<usize> = None;
+        let mut index_page: Option<usize> = None;
+        let mut toc: Toc = Vec::new();
+        let mut index: Index = BTreeMap::new();
+        for &(anchor, page_nr) in &laid.anchors {
+            match &self.anchors[anchor] {
+                Anchored::Toc => toc_page = Some(page_nr),
+                Anchored::Index => index_page = Some(page_nr),
+                Anchored::Mark(mark) if mark.r#type == INDEX_TYPE_ALP => {
+                    let pages = index.entry(mark.key.clone()).or_default();
+                    if !pages.contains(&(page_nr + 1)) {
+                        pages.push(page_nr + 1);
+                    }
+                }
+                Anchored::Mark(mark) if mark.r#type == INDEX_TYPE_TOC => {
+                    toc.push((mark.clone(), page_nr + 1));
+                }
+                Anchored::Mark(_) => {}
+            }
+        }
+
+        // paginate the table of contents
+        let mut rebuild_required = false;
+        let mut toc_pages = Vec::new();
+        if let Some(tp) = toc_page {
+            toc_pages = self.generate(|doc| write_toc(&toc, doc));
+            let offset = toc_pages.len() - 1;
+            if offset > 0 {
+                increment_pages(&mut toc, &mut index, tp, offset);
+                rebuild_required = true;
+            }
+            if let Some(ip) = index_page.as_mut()
+                && tp < *ip
+            {
+                *ip += offset;
+            }
+        }
+
+        // paginate the index
+        let mut index_pages = Vec::new();
+        if let Some(ip) = index_page {
+            index_pages = self.generate(|doc| write_index(&index, doc));
+            let offset = index_pages.len() - 1;
+            if offset > 0 {
+                increment_pages(&mut toc, &mut index, ip, offset);
+                rebuild_required = true;
+            }
+            if let Some(tp) = toc_page.as_mut()
+                && *tp > ip
+            {
+                *tp += offset;
+            }
+        }
+
+        // rebuild the table of contents and index if required
+        if rebuild_required {
+            if toc_page.is_some() {
+                toc_pages = self.generate(|doc| write_toc(&toc, doc));
+            }
+            if index_page.is_some() {
+                index_pages = self.generate(|doc| write_index(&index, doc));
+            }
+        }
+
+        // put them in the place of their pages; an index before the table of contents goes in first, as its page is not moved by the table of contents (`port/notes.md`, M8)
+        let index_first = matches!((toc_page, index_page), (Some(tp), Some(ip)) if tp > ip);
+        let splice = |pages: &mut Vec<Vec<Item>>, at: Option<usize>, with: Vec<Vec<Item>>| {
+            if let Some(at) = at {
+                let at = at.min(pages.len());
+                let end = (at + 1).min(pages.len());
+                pages.splice(at..end, with);
+            }
+        };
+        if index_first {
+            splice(&mut body_pages, index_page, index_pages);
+            splice(&mut body_pages, toc_page, toc_pages);
+        } else {
+            splice(&mut body_pages, toc_page, toc_pages);
+            splice(&mut body_pages, index_page, index_pages);
+        }
+        typeset::number(body_pages, &setup)
+    }
+
+    /// The pages of what `write` writes in a new document of the same styles and paper: `__generate_toc`, `__generate_index`.
+    fn generate(&self, write: impl FnOnce(&mut PdfDoc)) -> Vec<Vec<Item>> {
+        let mut doc = PdfDoc::new(&self.base.get_style_sheet(), self.base.paper.clone());
+        doc.toc_title = self.toc_title.clone();
+        doc.index_title = self.index_title.clone();
+        write(&mut doc);
+        typeset::paginate(&doc.blocks, &self.setup()).pages
+    }
+
+    /// An index mark at the place text is written now, in the open paragraph (`GtkDocParagraph.add_mark`).
+    fn add_mark(&mut self, mark: Option<&IndexMark>) {
+        let Some(mark) = mark else {
+            return;
+        };
+        let anchor = self.anchors.len();
+        if let Some(p) = self.paragraph.as_mut() {
+            let offset = p.runs.iter().map(|r| r.text.chars().count()).sum();
+            p.anchors.push((offset, anchor));
+            self.anchors.push(Anchored::Mark(mark.clone()));
+        }
+    }
+
+    /// An anchor between blocks for the table of contents or the index, at the top level of the document as `libcairodoc` adds them.
+    fn insert_anchor(&mut self, what: Anchored) {
+        let anchor = self.anchors.len();
+        self.anchors.push(what);
+        self.blocks.push(Block::Anchor(anchor));
     }
 
     /// The blocks written so far.
@@ -404,12 +546,14 @@ impl TextDoc for PdfDoc {
             t.row.push(cell);
         }
     }
-    fn write_text(&mut self, text: &str, _mark: Option<&IndexMark>, _links: bool) {
+    fn write_text(&mut self, text: &str, mark: Option<&IndexMark>, _links: bool) {
+        self.add_mark(mark);
         if let Some(style) = self.current_style() {
             self.push_run(text, style);
         }
     }
-    fn write_markup(&mut self, text: &str, s_tags: &[StyledTextTag], _mark: Option<&IndexMark>) {
+    fn write_markup(&mut self, text: &str, s_tags: &[StyledTextTag], mark: Option<&IndexMark>) {
+        self.add_mark(mark);
         self.write_tagged(text, s_tags);
     }
     /// As `libcairodoc`: a paragraph for each part between blank lines; flowed text has its runs of spaces made one, its line breaks kept.
@@ -518,6 +662,99 @@ impl TextDoc for PdfDoc {
     fn stop_underline(&mut self) {
         self.underline = self.underline.saturating_sub(1);
     }
+    fn insert_toc(&mut self) {
+        self.insert_anchor(Anchored::Toc);
+    }
+    fn insert_index(&mut self) {
+        self.insert_anchor(Anchored::Index);
+    }
+    fn set_toc_title(&mut self, title: &str) {
+        self.toc_title = title.to_owned();
+    }
+    fn set_index_title(&mut self, title: &str) {
+        self.index_title = title.to_owned();
+    }
+}
+
+/// `CairoDocgen.__increment_pages`: the page numbers after `start_page` (an index from 0) moved on by `offset`.
+fn increment_pages(toc: &mut Toc, index: &mut Index, start_page: usize, offset: usize) {
+    let start_page = start_page + 1; // toc/index numbers start at 1
+    for entry in toc.iter_mut() {
+        if entry.1 > start_page {
+            entry.1 += offset;
+        }
+    }
+    for pages in index.values_mut() {
+        for page_nr in pages.iter_mut() {
+            if *page_nr > start_page {
+                *page_nr += offset;
+            }
+        }
+    }
+}
+
+/// `write_toc`: the table of contents.
+pub fn write_toc(toc: &Toc, doc: &mut PdfDoc) {
+    if toc.is_empty() {
+        return;
+    }
+
+    doc.start_paragraph("TOC-Title", None);
+    let title = doc.toc_title.clone();
+    doc.write_text(&title, None, false);
+    doc.end_paragraph();
+
+    doc.start_table("toc", "TOC-Table");
+    for (mark, page_nr) in toc {
+        doc.start_row();
+        doc.start_cell("TOC-Cell", 1);
+        let style_name = match mark.level {
+            1 => "TOC-Heading1",
+            2 => "TOC-Heading2",
+            _ => "TOC-Heading3",
+        };
+        doc.start_paragraph(style_name, None);
+        doc.write_text(&mark.key, None, false);
+        doc.end_paragraph();
+        doc.end_cell();
+        doc.start_cell("TOC-Cell", 1);
+        doc.start_paragraph(style_name, None);
+        doc.write_text(&page_nr.to_string(), None, false);
+        doc.end_paragraph();
+        doc.end_cell();
+        doc.end_row();
+    }
+    doc.end_table();
+}
+
+/// `write_index`: the alphabetical index, its keys sorted.
+pub fn write_index(index: &Index, doc: &mut PdfDoc) {
+    if index.is_empty() {
+        return;
+    }
+
+    doc.start_paragraph("IDX-Title", None);
+    let title = doc.index_title.clone();
+    doc.write_text(&title, None, false);
+    doc.end_paragraph();
+
+    doc.start_table("index", "IDX-Table");
+    for (key, pages) in index {
+        doc.start_row();
+        doc.start_cell("IDX-Cell", 1);
+        doc.start_paragraph("IDX-Entry", None);
+        doc.write_text(key, None, false);
+        doc.end_paragraph();
+        doc.end_cell();
+        doc.start_cell("IDX-Cell", 1);
+        doc.start_paragraph("IDX-Entry", None);
+        let pages: Vec<String> = pages.iter().map(|p| p.to_string()).collect();
+        doc.write_text(&pages.join(", "), None, false);
+        doc.end_paragraph();
+        doc.end_cell();
+        doc.end_row();
+    }
+    doc.end_table();
 }
 
 /// The text of a flowed note part, and for each character offset of the part (and its end) the offset in the result.
@@ -561,6 +798,7 @@ mod tests {
     use crate::docgen::fontstyle::FONT_SANS_SERIF;
     use crate::docgen::replay::replay;
     use crate::docgen::tablestyle::{TableCellStyle, TableStyle};
+    use crate::docgen::textdoc::{INDEX_TYPE_ALP, INDEX_TYPE_TOC};
     use serde_json::json;
 
     fn sheet() -> StyleSheet {
@@ -709,5 +947,274 @@ mod tests {
         let bytes = std::fs::read(dir.join("report.pdf")).unwrap();
         assert!(bytes.starts_with(b"%PDF"));
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// The style sheet with the styles of the table of contents and the index, the headings of each level further in.
+    fn toc_sheet() -> StyleSheet {
+        let mut sheet = sheet();
+        let mut font = FontStyle::new();
+        font.set_size(10.0);
+        let para = |left: f64| {
+            let mut p = ParagraphStyle::new();
+            p.set_font(&font);
+            p.set_left_margin(left);
+            p
+        };
+        sheet.add_paragraph_style("TOC-Title", &para(0.0));
+        sheet.add_paragraph_style("TOC-Heading1", &para(0.0));
+        sheet.add_paragraph_style("TOC-Heading2", &para(1.0));
+        sheet.add_paragraph_style("TOC-Heading3", &para(2.0));
+        sheet.add_paragraph_style("IDX-Title", &para(0.0));
+        sheet.add_paragraph_style("IDX-Entry", &para(0.0));
+        let mut table = TableStyle::new();
+        table.set_width(100);
+        table.set_columns(2);
+        table.set_column_width(0, 80);
+        table.set_column_width(1, 20);
+        sheet.add_table_style("TOC-Table", &table);
+        sheet.add_table_style("IDX-Table", &table);
+        sheet.add_cell_style("TOC-Cell", &TableCellStyle::new());
+        sheet.add_cell_style("IDX-Cell", &TableCellStyle::new());
+        sheet
+    }
+
+    /// The lines of text of each page, top to bottom, their words joined by a space, with the left of each line.
+    fn page_lines(doc: &PdfDoc) -> Vec<Vec<(String, f32)>> {
+        doc.pages()
+            .iter()
+            .map(|page| {
+                let mut words: Vec<(f32, f32, String)> = page.layers[0]
+                    .items
+                    .iter()
+                    .filter_map(|item| match item {
+                        saga_chart::scene::Item::Text(run) => {
+                            Some((run.origin.y, run.bounds().x, run.shaped.text.clone()))
+                        }
+                        _ => None,
+                    })
+                    .collect();
+                words.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+                let mut lines: Vec<(f32, String, f32)> = Vec::new();
+                for (y, x, w) in words {
+                    match lines.last_mut() {
+                        Some(line) if (line.0 - y).abs() < 0.5 => {
+                            line.1.push(' ');
+                            line.1.push_str(&w);
+                        }
+                        _ => lines.push((y, w, x)),
+                    }
+                }
+                lines.into_iter().map(|(_, t, x)| (t, x)).collect()
+            })
+            .collect()
+    }
+
+    fn texts_of(lines: &[Vec<(String, f32)>]) -> Vec<Vec<String>> {
+        lines
+            .iter()
+            .map(|page| page.iter().map(|(t, _)| t.clone()).collect())
+            .collect()
+    }
+
+    fn marked(doc: &mut PdfDoc, text: &str, itype: i64, level: i64) {
+        doc.start_paragraph("Normal", None);
+        doc.write_text(text, Some(&IndexMark::new(text, itype, level)), false);
+        doc.end_paragraph();
+    }
+
+    #[test]
+    fn the_table_of_contents_gives_each_mark_its_level_and_page() {
+        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        doc.set_toc_title("Contents");
+        doc.insert_toc();
+        for (key, level) in [("Alpha", 1), ("Beta", 2), ("Gamma", 3), ("Delta", 4)] {
+            doc.page_break();
+            marked(&mut doc, key, INDEX_TYPE_TOC, level);
+            // An index mark is not in the table of contents.
+            marked(&mut doc, "Other", INDEX_TYPE_ALP, 1);
+        }
+        let lines = page_lines(&doc);
+        let texts = texts_of(&lines);
+        assert_eq!(texts.len(), 5);
+        assert_eq!(
+            texts[0],
+            vec![
+                "Contents", "Alpha 2", "Beta 3", "Gamma 4", "Delta 5", "1 / 5"
+            ]
+        );
+        assert_eq!(texts[2][0], "Beta");
+        // Levels 1, 2 and 3 have their heading styles; deeper levels take the third.
+        let x: Vec<f32> = lines[0][1..5].iter().map(|(_, x)| *x).collect();
+        assert!((x[1] - x[0] - 10.0).abs() < 1e-3, "{x:?}");
+        assert!((x[2] - x[0] - 20.0).abs() < 1e-3, "{x:?}");
+        assert!((x[3] - x[2]).abs() < 1e-3, "{x:?}");
+    }
+
+    #[test]
+    fn the_index_sorts_its_keys_and_joins_their_pages() {
+        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        doc.set_index_title("Index");
+        marked(&mut doc, "Smith", INDEX_TYPE_ALP, 1);
+        marked(&mut doc, "Émile", INDEX_TYPE_ALP, 1);
+        marked(&mut doc, "Adams", INDEX_TYPE_ALP, 1);
+        doc.page_break();
+        // Twice on a page, once in the index; a mark inside a paragraph and in a table cell.
+        doc.start_paragraph("Normal", None);
+        doc.write_text("Then ", None, false);
+        doc.write_text(
+            "Smith",
+            Some(&IndexMark::new("Smith", INDEX_TYPE_ALP, 1)),
+            false,
+        );
+        doc.write_markup(
+            " and Smith",
+            &[],
+            Some(&IndexMark::new("Smith", INDEX_TYPE_ALP, 1)),
+        );
+        doc.end_paragraph();
+        doc.page_break();
+        doc.start_table("t", "Table");
+        doc.start_row();
+        doc.start_cell("Cell", 1);
+        marked(&mut doc, "Brown", INDEX_TYPE_ALP, 1);
+        doc.end_cell();
+        doc.end_row();
+        doc.end_table();
+        doc.page_break();
+        doc.insert_index();
+        let texts = texts_of(&page_lines(&doc));
+        assert_eq!(texts.len(), 4);
+        // Keys sort by code point, as Python's `sorted`: "Émile" after "Smith".
+        assert_eq!(
+            texts[3],
+            vec![
+                "Index",
+                "Adams 1",
+                "Brown 3",
+                "Smith 1, 2",
+                "Émile 1",
+                "4 / 4"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_mark_counts_on_the_page_its_text_is_on() {
+        // A mark at the end of a paragraph that runs over pages is on its last page.
+        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        doc.set_index_title("Index");
+        doc.start_paragraph("Normal", None);
+        doc.write_text(
+            "Early",
+            Some(&IndexMark::new("Early", INDEX_TYPE_ALP, 1)),
+            false,
+        );
+        doc.write_text(&" word".repeat(3000), None, false);
+        doc.write_text(
+            " Late",
+            Some(&IndexMark::new("Late", INDEX_TYPE_ALP, 1)),
+            false,
+        );
+        doc.end_paragraph();
+        doc.page_break();
+        doc.insert_index();
+        let texts = texts_of(&page_lines(&doc));
+        let late = texts
+            .iter()
+            .position(|page| page.iter().any(|l| l.ends_with("Late")))
+            .unwrap();
+        assert!(late > 0);
+        let index = texts.last().unwrap();
+        assert_eq!(index[1], "Early 1");
+        assert_eq!(index[2], format!("Late {}", late + 1));
+    }
+
+    #[test]
+    fn nothing_is_written_without_marks() {
+        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        doc.set_toc_title("Contents");
+        doc.set_index_title("Index");
+        doc.insert_toc();
+        doc.page_break();
+        doc.start_paragraph("Normal", None);
+        doc.write_text("Body", None, false);
+        doc.end_paragraph();
+        doc.page_break();
+        doc.insert_index();
+        // Their pages stay, empty, as the empty documents Gramps paginates in their place.
+        let texts = texts_of(&page_lines(&doc));
+        assert_eq!(
+            texts,
+            vec![vec!["1 / 3"], vec!["Body", "2 / 3"], vec!["3 / 3"]]
+        );
+        // Marks without a table of contents or an index change nothing.
+        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        marked(&mut doc, "Alpha", INDEX_TYPE_TOC, 1);
+        marked(&mut doc, "Beta", INDEX_TYPE_ALP, 1);
+        assert_eq!(texts_of(&page_lines(&doc)), vec![vec!["Alpha", "Beta"]]);
+    }
+
+    #[test]
+    fn a_table_of_contents_over_two_pages_moves_the_pages_after_it() {
+        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        doc.set_toc_title("Contents");
+        doc.set_index_title("Index");
+        doc.insert_toc();
+        for k in 1..=60 {
+            doc.page_break();
+            marked(&mut doc, &format!("S{k}"), INDEX_TYPE_TOC, 1);
+        }
+        marked(&mut doc, "Last", INDEX_TYPE_ALP, 1);
+        doc.page_break();
+        doc.insert_index();
+        let texts = texts_of(&page_lines(&doc));
+        // Body pages: the table of contents, 60 sections, the index. The table of contents takes two pages: every page after it moves on by one, the index's numbers too.
+        assert_eq!(texts.len(), 63);
+        assert_eq!(texts[0][0], "Contents");
+        assert_eq!(texts[0][1], "S1 3");
+        assert!(texts[1][0].starts_with('S'), "{:?}", texts[1]);
+        for page in &texts[..2] {
+            for line in page.iter().filter(|l| l.starts_with('S')) {
+                let (key, nr) = line.split_once(' ').unwrap();
+                let nr: usize = nr.parse().unwrap();
+                assert_eq!(texts[nr - 1][0], key, "{line}");
+            }
+        }
+        assert_eq!(texts[61][..2], ["S60", "Last"]);
+        assert_eq!(texts[62][..2], ["Index", "Last 62"]);
+    }
+
+    #[test]
+    fn an_index_before_the_table_of_contents_leaves_it_in_its_place() {
+        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        doc.set_toc_title("Contents");
+        doc.set_index_title("Index");
+        doc.insert_index();
+        doc.page_break();
+        doc.insert_toc();
+        doc.page_break();
+        marked(&mut doc, "Start", INDEX_TYPE_TOC, 1);
+        doc.start_paragraph("Normal", None);
+        for k in 0..150 {
+            let key = format!("K{k:03}");
+            doc.write_text(
+                &format!("{key} "),
+                Some(&IndexMark::new(&key, INDEX_TYPE_ALP, 1)),
+                false,
+            );
+        }
+        doc.end_paragraph();
+        let texts = texts_of(&page_lines(&doc));
+        let n = texts.iter().position(|page| page[0] == "Contents").unwrap();
+        assert!(n >= 2, "the index takes several pages");
+        assert!(
+            texts[..n]
+                .iter()
+                .all(|page| page[0] == "Index" || page[0].starts_with('K'))
+        );
+        assert_eq!(texts[n][1], format!("Start {}", n + 2));
+        assert_eq!(texts[n + 1][0], "Start");
+        assert_eq!(texts[0][1], format!("K000 {}", n + 2));
+        assert_eq!(texts.len(), n + 2);
     }
 }
