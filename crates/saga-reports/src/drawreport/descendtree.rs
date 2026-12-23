@@ -14,7 +14,7 @@ use saga_chart::tree::{BoxKind, ChartBox, Corner, Layout, Link, TreeChart};
 use saga_model::person::Person;
 
 use super::ancestortree::{
-    Title, accent, born, check_blank, died, follow, lines_value, marr, note_locals, report_error,
+    BORN, DIED, MARR, Title, accent, check_blank, follow, lines_value, note_locals, report_error,
     value_of,
 };
 use crate::docgen::textdoc::IndexMark;
@@ -201,13 +201,10 @@ impl OptionsClass for DescendTreeOptions {
         stdoptions::add_date_format_option(menu, &category_name, "trans");
 
         let category_name = tr("Display");
-        let born = born();
-        let died = died();
-        let marr = marr();
         let person = [
             "$n".to_owned(),
-            format!("{born} $b"),
-            format!("-{{{died} $d}}"),
+            format!("{BORN} $b"),
+            format!("-{{{DIED} $d}}"),
         ];
         let person: Vec<&str> = person.iter().map(String::as_str).collect();
         let mut disp = MenuOption::text(&tr("Descendant\nDisplay Format"), &person);
@@ -223,7 +220,7 @@ impl OptionsClass for DescendTreeOptions {
         ));
         menu.add_option(&category_name, "inc_marr", incmarr);
         let mut marrdisp =
-            MenuOption::string(&tr("Marriage\nDisplay Format"), &format!("{marr} $m"));
+            MenuOption::string(&tr("Marriage\nDisplay Format"), &format!("{MARR} $m"));
         marrdisp.set_help(&tr("Display format for the marital box."));
         menu.add_option(&category_name, "marr_disp", marrdisp);
         follow(menu, "inc_marr", "marr_disp");
