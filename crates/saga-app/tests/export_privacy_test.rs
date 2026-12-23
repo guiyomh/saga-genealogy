@@ -588,6 +588,17 @@ fn tree(home: &str) -> DbGeneric {
     let Builder { mut db, mut txn } = b;
     db.transaction_commit(&mut txn).unwrap();
     db.set_default_person_handle(Some(home));
+    // The groups of the surnames: of the kin, of an alternate name of each reader, and of each hidden person.
+    for surname in [
+        "PUBLICkin",
+        "PUBLICaliasname",
+        "SECRETaliasname",
+        "SECRETsurname",
+        "LIVINGsurname",
+        "OUTSIDEsurname",
+    ] {
+        db.set_name_group_mapping(surname, Some(&format!("{surname}group")));
+    }
     let marks = |names: &[&str]| names.iter().map(|n| (*n).to_owned()).collect::<Vec<_>>();
     db.bookmarks.bookmarks = marks(&[&[MAIN], &hidden_people[..]].concat());
     db.family_bookmarks.bookmarks = marks(&["PUBLICfamily", "SECRETfamily", "OUTSIDEfamily"]);

@@ -883,7 +883,24 @@ fn left_alone(base: &DbGeneric, copy: &DbGeneric) -> Result<Vec<HandleRef>, DbEr
         .collect())
 }
 
-/// What the proxies show of `base`, as a tree in memory, for the exporters, which take a `DbGeneric`: every object, the researcher, the home person, the media path, the name formats, the bookmarks and the surname groups, as Gramps' proxies pass them on (`ProxyDbBase.__init__`, `get_researcher`, `get_default_handle`…), without the references and bookmarks to what the proxies hide, nor what only that led to.
+/// `text` with single spaces, as `name_grouping_data` looks up a pa/matronymic.
+fn spaced(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// The surnames the people of `db` bear, in their primary and alternate names: the keys of the surname groups an export writes. Gramps writes every group, so the surnames of hidden people too: a deviation (`port/notes.md`, M9).
+fn surnames(db: &DbGeneric) -> Result<HashSet<String>, DbError> {
+    let mut surnames = HashSet::new();
+    for person in db.iter_objects::<Person>() {
+        let person = person?;
+        for name in std::iter::once(&person.primary_name).chain(&person.alternate_names) {
+            surnames.extend(name.surname_list.iter().map(|s| spaced(&s.surname)));
+        }
+    }
+    Ok(surnames)
+}
+
+/// What the proxies show of `base`, as a tree in memory, for the exporters, which take a `DbGeneric`: every object, the researcher, the home person, the media path, the name formats, the bookmarks and the surname groups, as Gramps' proxies pass them on (`ProxyDbBase.__init__`, `get_researcher`, `get_default_handle`…), without the references and bookmarks to what the proxies hide, nor what only that led to, nor the groups of surnames no one shown bears.
 pub fn copy_visible(src: &dyn ReadDb, base: &DbGeneric) -> Result<DbGeneric, DbError> {
     let mut shown = shown_objects(src)?;
     let is_shown =
@@ -941,7 +958,11 @@ pub fn copy_visible(src: &dyn ReadDb, base: &DbGeneric) -> Result<DbGeneric, DbE
     dst.set_researcher(&src.get_researcher());
     dst.set_mediapath(src.get_mediapath().as_deref());
     dst.set_default_person_handle(src.get_default_handle().as_deref());
+    let surnames = surnames(&dst)?;
     for key in src.get_name_group_keys() {
+        if !surnames.contains(&spaced(&key)) {
+            continue;
+        }
         let group = src.get_name_group_mapping(&key);
         dst.set_name_group_mapping(&key, Some(&group));
     }
