@@ -68,6 +68,14 @@ impl CliDbManager {
             .map(|(_, path)| path.clone())
     }
 
+    /// `ArgHandler.__deduce_db_path` (gramps/cli/arghandler.py): the path of the recent tree titled `db_name_or_path`, else that path itself when it is a file.
+    pub fn deduce_db_path(&self, db_name_or_path: &str) -> Option<String> {
+        self.get_family_tree_path(db_name_or_path).or_else(|| {
+            let fullpath = crate::argparser::abs_user_path(db_name_or_path);
+            Path::new(&fullpath).is_file().then_some(fullpath)
+        })
+    }
+
     /// `family_tree_list`: the title and path of each tree.
     pub fn family_tree_list(&self) -> Vec<(String, String)> {
         self.current_names.clone()

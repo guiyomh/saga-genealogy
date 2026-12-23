@@ -1,6 +1,7 @@
 //! The translation of the strings of the use cases and of the interface: Saga's strings are English msgids; where the wording is Gramps' own, the msgid is Gramps' and the Gramps catalogue of `saga-i18n` translates it, otherwise Saga's catalogue in `po/` does. The interface chooses the language (`saga_app::i18n`); until it does, the strings are Gramps' (the command line). See `port/notes.md`, M7.
 
-use std::sync::OnceLock;
+use std::collections::BTreeMap;
+use std::sync::{Arc, OnceLock};
 
 use saga_i18n::{Catalogue, Translation};
 
@@ -27,6 +28,28 @@ pub fn set_saga_catalogue(code: &str) -> Result<(), String> {
     };
     let _ = SAGA.set(catalogue);
     result
+}
+
+/// The Gramps catalogue of a locale code: the one of the language and region (`pt_BR`), else of the language (`fr` for `fr_FR`), as `GrampsLocale.check_available_translations` (gramps/gen/utils/grampslocale.py) chooses it.
+pub fn gramps_catalogue(code: &str) -> Option<Arc<Catalogue>> {
+    let code = code.split(['.', '@']).next().unwrap_or_default();
+    Catalogue::for_language(code).or_else(|| {
+        let language = code.split('_').next().unwrap_or_default();
+        Catalogue::for_language(language)
+    })
+}
+
+/// Speak the language of the environment (`LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG`) from now on, for the commands Saga adds to the command line. The dates follow it, their parser being made with this catalogue at the first date read.
+pub fn init_from_environment() {
+    let vars: BTreeMap<String, String> = std::env::vars().collect();
+    let locale = saga_calc::grampslocale::GrampsLocale::from_vars(&vars);
+    let code = locale.locale_code();
+    if let Some(catalogue) = gramps_catalogue(code) {
+        saga_i18n::set_glocale(catalogue);
+    }
+    if let Err(error) = set_saga_catalogue(code) {
+        log::error!("Saga's catalogue for {code} does not parse: {error}");
+    }
 }
 
 /// `_()`: the translation of an interface string.

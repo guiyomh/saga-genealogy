@@ -152,7 +152,7 @@ impl ArgHandler {
                 .to_string_lossy()
                 .into_owned()
         });
-        let db_path = self.deduce_db_path(value).or_else(|| {
+        let db_path = self.dbman.deduce_db_path(value).or_else(|| {
             created_path
                 .clone()
                 .filter(|path| Path::new(path).is_file())
@@ -195,16 +195,6 @@ impl ArgHandler {
     /// `__error`, without an error function: on standard error.
     fn error(err: &mut dyn Write, msg: &str) {
         let _ = writeln!(err, "{msg}");
-    }
-
-    /// `__deduce_db_path`: the path of the recent tree titled `value`, else `value` itself when it is a file.
-    fn deduce_db_path(&self, db_name_or_path: &str) -> Option<String> {
-        self.dbman
-            .get_family_tree_path(db_name_or_path)
-            .or_else(|| {
-                let fullpath = abs_user_path(db_name_or_path);
-                Path::new(&fullpath).is_file().then_some(fullpath)
-            })
     }
 
     /// `check_db`: break the lock with `-u`; refuse a locked tree.
