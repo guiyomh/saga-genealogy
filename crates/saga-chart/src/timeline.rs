@@ -1,5 +1,6 @@
 //! Saga's own timeline: a year axis and a lane per person, for the timeline chart (gramps/plugins/drawreport/timeline.py chooses the people, their years and the axis; Saga draws them, as `port/plans/etape-8.md` decides).
 
+use crate::light::{Legend, Light, legend, light};
 use crate::scene::{Align, Fill, Item, Path, Point, Rect, Scene, Stroke, TextRun};
 use crate::style::{Accent, TextRole, Theme};
 use crate::text;
@@ -16,6 +17,8 @@ pub struct Timeline {
     /// A heading in place of the year labels when no one has a year (Gramps' "No Date Information").
     pub heading: Option<String>,
     pub rows: Vec<TimelineRow>,
+    /// The legend of the lights, on every page, when they are shown.
+    pub legend: Option<Legend>,
 }
 
 /// A person's lane: an id (for the preview), the name, the accent, and the years of birth and death when known.
@@ -26,12 +29,17 @@ pub struct TimelineRow {
     pub accent: Accent,
     pub start: Option<f32>,
     pub end: Option<f32>,
+    /// The person's light, before their name.
+    pub light: Option<Light>,
 }
 
 /// The width of the axis, in millimetres, in [`render`].
 const AXIS: f32 = 200.0;
 /// The height of a lane.
 const LANE: f32 = 6.0;
+/// The width the lights take before the names, and their radius.
+const LIGHTS: f32 = 4.0;
+const LIGHT: f32 = 1.2;
 /// The radius of a birth or death mark.
 const MARK: f32 = 1.1;
 
@@ -43,12 +51,17 @@ pub fn render(chart: &Timeline, theme: &Theme) -> Scene {
 /// The width of the names' column.
 fn names_width(chart: &Timeline, theme: &Theme) -> f32 {
     let (nfont, nsize) = theme.typography.of(TextRole::Detail);
-    chart
+    let names = chart
         .rows
         .iter()
         .map(|r| text::width(&r.name, nfont, nsize))
         .fold(20.0, f32::max)
-        .min(70.0)
+        .min(70.0);
+    if chart.legend.is_some() {
+        names + LIGHTS
+    } else {
+        names
+    }
 }
 
 /// The timeline over pages of `width` by `height` millimetres, as Gramps prints it: the axis fills the width beside the names, each page holds as many lanes as fit under the year labels, the title is on the first page only.
@@ -115,6 +128,12 @@ fn render_with(chart: &Timeline, theme: &Theme, axis: f32, names_w: f32) -> Scen
         )));
         y += m.descent + theme.typography.line_gap + 1.0;
     }
+    if let Some(words) = &chart.legend {
+        for item in legend(words, theme, x0 + axis / 2.0, y, axis, nsize) {
+            scene.push(item);
+        }
+        y += nm.line_height;
+    }
     y += 3.0;
     // Year labels above the grid.
     y += nm.ascent;
@@ -162,6 +181,18 @@ fn render_with(chart: &Timeline, theme: &Theme, axis: f32, names_w: f32) -> Scen
             p.text,
             Align::End,
         ))];
+        if let Some(which) = row.light {
+            light(
+                &mut items,
+                which,
+                Point::new(
+                    names_w - text::width(&row.name, nfont, nsize) - LIGHTS / 2.0,
+                    mid,
+                ),
+                LIGHT,
+                theme.mono,
+            );
+        }
         let color = p.accent_color(row.accent);
         if let (Some(a), Some(b)) = (row.start, row.end) {
             let r = Rect::new(x_of(a), mid - 1.2, (x_of(b) - x_of(a)).max(0.0), 2.4);
@@ -204,9 +235,11 @@ mod tests {
                 accent: Accent::Female,
                 start: Some(1800.0 + k as f32),
                 end: Some(1850.0 + k as f32),
+                light: None,
             })
             .collect();
         let chart = Timeline {
+            legend: None,
             title: vec!["Timeline".into()],
             low: 1800.0,
             high: 1950.0,
@@ -241,8 +274,10 @@ mod tests {
             accent: Accent::Male,
             start: s,
             end: e,
+            light: None,
         };
         let chart = Timeline {
+            legend: None,
             title: vec!["Timeline".into()],
             low: 1800.0,
             high: 1900.0,

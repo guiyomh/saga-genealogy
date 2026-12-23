@@ -7,6 +7,7 @@
 pub mod calendar;
 pub mod fan;
 pub mod graph;
+pub mod light;
 pub mod page;
 pub mod pdf;
 pub mod plot;

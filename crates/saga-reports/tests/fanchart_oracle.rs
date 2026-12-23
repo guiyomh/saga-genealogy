@@ -123,7 +123,7 @@ fn fanchart_drawing_matches_gramps() {
             ));
         }
         // Saga's drawing: one size per generation, at most the theme's.
-        let chart = fanchart::chart(&fan, &opts.menu, &theme);
+        let chart = fanchart::chart(&fan, &opts.menu, None);
         let sizes = saga_chart::fan::ring_sizes(&chart, &theme, 20.0);
         if sizes.len() != fan.max_generations || sizes.iter().any(|s| *s > theme.typography.name.1)
         {

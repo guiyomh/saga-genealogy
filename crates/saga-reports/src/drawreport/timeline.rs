@@ -19,6 +19,7 @@ use crate::docgen::{
     StyleSheet,
 };
 use crate::drawreport::ancestortree::{report_error, value_of};
+use crate::drawreport::chartstyle::CivilLights;
 pub use crate::graph::relgraph::PersonOfId;
 use crate::menu::{Menu, MenuOption, Signal};
 use crate::report::ReportError;
@@ -127,6 +128,8 @@ impl OptionsClass for TimeLineOptions {
             true,
         );
         stdoptions::add_localization_option(menu, &category_name);
+        // Saga's own.
+        crate::drawreport::chartstyle::add_civil_lights(menu);
     }
 
     fn make_default_style(&self, default_style: &mut StyleSheet) {
@@ -436,8 +439,12 @@ pub fn run(
     })
 }
 
-/// The timeline as Saga draws it (`saga_chart::timeline`): the three title lines, the axis over Gramps' range with its six columns (or the "No Date Information" heading), and a lane per person in Gramps' order, with the accent of the person's gender.
-pub fn chart(timeline: &TimeLine, database: &dyn ReadDb) -> saga_chart::timeline::Timeline {
+/// The timeline as Saga draws it (`saga_chart::timeline`): the three title lines, the axis over Gramps' range with its six columns (or the "No Date Information" heading), and a lane per person in Gramps' order, with the accent of the person's gender and the light of their civil status.
+pub fn chart(
+    timeline: &TimeLine,
+    database: &dyn ReadDb,
+    lights: Option<&CivilLights>,
+) -> saga_chart::timeline::Timeline {
     let title = timeline
         .title_lines()
         .iter()
@@ -464,8 +471,10 @@ pub fn chart(timeline: &TimeLine, database: &dyn ReadDb) -> saga_chart::timeline
                 accent: crate::graph::gender_accent(database, &r.gramps_id),
                 start: r.birth.map(|y| y as f32),
                 end: r.death.map(|y| y as f32),
+                light: lights.and_then(|l| l.of_id(&r.gramps_id)),
             })
             .collect(),
+        legend: lights.map(|l| l.legend.clone()),
     }
 }
 
@@ -475,9 +484,10 @@ pub fn pages(
     database: &dyn ReadDb,
     theme: &saga_chart::style::Theme,
     usable_cm: (f64, f64),
+    lights: Option<&CivilLights>,
 ) -> Vec<saga_chart::scene::Scene> {
     saga_chart::timeline::render_pages(
-        &chart(timeline, database),
+        &chart(timeline, database, lights),
         theme,
         (usable_cm.0 * 10.0) as f32,
         (usable_cm.1 * 10.0) as f32,

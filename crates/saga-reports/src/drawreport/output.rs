@@ -279,28 +279,28 @@ pub fn scene_pages(scenes: &[Scene], theme: &Theme, menu: &Menu, paper: &PaperCh
         .collect()
 }
 
-/// The size a fan chart is drawn at before it is scaled: its text is sized for it.
-const FAN_PROBE: f32 = 10.0;
-
-/// A fan chart drawn at the size that fits `width` × `height` millimetres: drawn once to find its size, then again at the scale that fits it, so that its text is sized at the scale it is printed.
+/// A fan chart drawn at the size it is printed: `scale_of` gives the scale at which a drawing fills its sheets. The title and the smallest texts do not grow as the rings do, so the proportions change with the size: the fan is drawn again until its scale is one.
 pub fn fan_scene(
     chart: &saga_chart::fan::FanChart,
     theme: &Theme,
-    width: f32,
-    height: f32,
+    scale_of: &dyn Fn(&Scene) -> f32,
 ) -> Scene {
-    let first = saga_chart::fan::render(chart, theme, FAN_PROBE);
-    let scale = if first.width > 0.0 && first.height > 0.0 {
-        (width / first.width).min(height / first.height)
-    } else {
-        1.0
-    };
-    saga_chart::fan::render(chart, theme, FAN_PROBE * scale)
+    let mut unit = saga_chart::fan::SHEET_UNIT;
+    let mut scene = saga_chart::fan::render(chart, theme, unit);
+    for _ in 0..6 {
+        let scale = scale_of(&scene);
+        if !scale.is_finite() || scale <= 0.0 || (scale - 1.0).abs() < 0.002 {
+            break;
+        }
+        unit *= scale;
+        scene = saga_chart::fan::render(chart, theme, unit);
+    }
+    scene
 }
 
-/// A fan chart at the size it is first drawn, for its proportions.
+/// A fan chart at about the size of a sheet, for its proportions.
 pub fn fan_probe(chart: &saga_chart::fan::FanChart, theme: &Theme) -> Scene {
-    saga_chart::fan::render(chart, theme, FAN_PROBE)
+    saga_chart::fan::render(chart, theme, saga_chart::fan::SHEET_UNIT)
 }
 
 /// The page of a fan chart: fitted to the page's usable area.
@@ -311,7 +311,10 @@ pub fn fan_pages(
     paper: &PaperChoice,
 ) -> Vec<Page> {
     let (w, h) = paper.usable_cm();
-    let scene = fan_scene(chart, theme, (w * 10.0) as f32, (h * 10.0) as f32);
+    let (w, h) = ((w * 10.0) as f32, (h * 10.0) as f32);
+    let scene = fan_scene(chart, theme, &|scene| {
+        (w / scene.width).min(h / scene.height)
+    });
     let placement = Placement::Fit {
         paper: paper.paper(),
         orientation: page::OrientationChoice::Fixed(paper.orientation()),

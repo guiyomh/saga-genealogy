@@ -250,14 +250,11 @@ impl Theme {
         }
     }
 
-    /// Éventail, for the fan chart: wedges in tints of fir green, lighter outwards, parted by white lines, Poppins names.
+    /// The theme the fan chart starts from: Saga's title and text sizes. The colours of its wedges come from its [`crate::fan::FanStyle`].
     pub fn eventail() -> Theme {
         let mut theme = Theme::classique_saga();
         theme.id = "eventail";
-        theme.box_shape = BoxShape::Rectangle;
-        theme.accent_edge = 0.0;
-        theme.line_width = 0.5;
-        theme.typography.name = (FontId::PoppinsMedium, 10.0);
+        theme.typography.name = (FontId::PoppinsMedium, 12.0);
         theme
     }
 

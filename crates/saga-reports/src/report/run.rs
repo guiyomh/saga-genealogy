@@ -1,14 +1,20 @@
 //! Saga's own, from `gramps/cli/plug/__init__.py` (`cl_report`) and `gramps/gui/plug/report/_reportdialog.py` (`report`): a report made from its menu and written to a file, the part the command line and the interface share. Gramps calls the report class's `write_report` on the document its dialog or command line built; Saga's reports are functions, chosen here by their report class.
 
+use std::collections::HashMap;
+
 use saga_db::DbGeneric;
 
 use crate::docgen::{PaperStyle, StyleSheet};
 use saga_chart::fan::FanChart;
+use saga_chart::graph::NodeKind;
+use saga_chart::light::{self, Light};
 use saga_chart::page::Page;
 use saga_chart::scene::Scene;
 use saga_chart::style::Theme;
 use saga_chart::tile::{self, TileSettings, Tiling};
+use saga_chart::tree::BoxKind;
 
+use crate::drawreport::chartstyle::{self, ChartTexts, CivilLights};
 use crate::drawreport::output::{self, MosaicChoice, PaperChoice};
 use crate::drawreport::{
     ancestortree, calendarreport, descendtree, fanchart, statisticschart, timeline,
@@ -38,6 +44,8 @@ pub struct Output<'a> {
     pub filename: &'a str,
     /// The mosaic of sheets of a chart, when one is chosen.
     pub mosaic: Option<&'a MosaicChoice>,
+    /// Saga's own words on a chart.
+    pub texts: &'a ChartTexts,
 }
 
 /// Make the report of `reportclass` (`id` tells the two descendant trees apart) from `menu`, and write it as `out` says. The error is Gramps' two messages.
@@ -48,7 +56,7 @@ pub fn write_report(
     menu: &Menu,
     out: &Output,
 ) -> Result<(), (String, String)> {
-    match drawing(database, reportclass, id, menu, out.paper) {
+    match drawing(database, reportclass, id, menu, out.paper, out.texts) {
         Some(drawing) => {
             let pages = pages(&drawing?, menu, out.paper, out.mosaic);
             output::write(&pages, out.format, out.filename)
@@ -88,17 +96,26 @@ fn messages(e: crate::report::ReportError) -> (String, String) {
     (m1.to_owned(), m2.to_owned())
 }
 
-/// The drawing of a drawn report (a chart, a graph, a calendar…) from `menu`, on `paper` for the reports cut into pages; `None` for a text report.
+/// The drawing of a drawn report (a chart, a graph, a calendar…) from `menu`, on `paper` for the reports cut into pages, with Saga's own words `texts`; `None` for a text report.
 pub fn drawing(
     database: &DbGeneric,
     reportclass: &str,
     id: &str,
     menu: &Menu,
     paper: &PaperChoice,
+    texts: &ChartTexts,
 ) -> Option<Result<Drawing, (String, String)>> {
     let name_formats = tree_name_formats(&database.name_formats);
     let env = saga_db::file::FileEnv::from_process();
-    let theme = || crate::drawreport::chartstyle::theme_of(menu);
+    let theme = || chartstyle::theme_of(menu);
+    let lights = CivilLights::of(database, menu, texts);
+    let lights = lights.as_ref();
+    // The lights of a chart of boxes: `people` are its boxes that show a person, by their id, with the person's light.
+    let with_lights = |scene: &mut Scene, theme: &Theme, people: HashMap<String, Light>| {
+        if let Some(lights) = lights {
+            light::add_to_boxes(scene, theme, &people, &lights.legend);
+        }
+    };
     Some(match reportclass {
         "AncestorTree" | "DescendTree" => {
             let image_of = |path: &str| {
@@ -107,13 +124,30 @@ pub fn drawing(
                 crate::graph::image_file(&full)
             };
             let chart = if reportclass == "AncestorTree" {
-                ancestortree::run(database, menu, &name_formats, &image_of).map(|(_, chart)| chart)
+                ancestortree::run(database, menu, &name_formats, &image_of).map(
+                    |(canvas, chart)| {
+                        let handles = canvas.boxes.into_iter().map(|b| b.handle).collect();
+                        (handles, chart)
+                    },
+                )
             } else {
-                descendtree::run(id, database, menu, &name_formats, &image_of)
-                    .map(|(_, chart)| chart)
+                descendtree::run(id, database, menu, &name_formats, &image_of).map(
+                    |(canvas, chart)| {
+                        let handles = canvas.boxes.into_iter().map(|b| b.handle).collect();
+                        (handles, chart)
+                    },
+                )
             };
-            chart.map_err(messages).map(|chart| {
-                let (scene, theme) = output::tree_scene(&chart, menu);
+            chart.map_err(messages).map(|(handles, chart)| {
+                let handles: Vec<Option<String>> = handles;
+                let (mut scene, theme) = output::tree_scene(&chart, menu);
+                let people = chart
+                    .boxes
+                    .iter()
+                    .zip(&handles)
+                    .filter(|(b, _)| matches!(b.kind, BoxKind::Person(_)))
+                    .filter_map(|(b, h)| Some((b.id.clone(), lights?.of_handle(h.as_deref()?)?)));
+                with_lights(&mut scene, &theme, people.collect());
                 Drawing::Tree { scene, theme }
             })
         }
@@ -135,17 +169,17 @@ pub fn drawing(
             .map_err(messages)
             .map(|tl| {
                 let theme = theme();
-                let scenes = timeline::pages(&tl, database, &theme, paper.usable_cm());
+                let scenes = timeline::pages(&tl, database, &theme, paper.usable_cm(), lights);
                 Drawing::Pages { scenes, theme }
             }),
         "FanChart" => {
-            let theme = theme();
+            let theme = chartstyle::fan_theme_of(menu);
             fanchart::run(database, menu, &name_formats, paper.usable_cm(), &|title| {
                 paper.title_too_wide(title, &theme)
             })
             .map_err(messages)
             .map(|fan| Drawing::Fan {
-                chart: fanchart::chart(&fan, menu, &theme),
+                chart: fanchart::chart(&fan, menu, lights),
                 theme,
             })
         }
@@ -187,14 +221,26 @@ pub fn drawing(
                     &crate::graph::image_file,
                 );
                 chart.note = crate::graph::note_of(menu);
-                let (scene, theme) = output::layered_scene(&chart, menu);
+                let (mut scene, theme) = output::layered_scene(&chart, menu);
+                let people = chart
+                    .nodes
+                    .iter()
+                    .filter(|n| matches!(n.kind, NodeKind::Person(_)))
+                    .filter_map(|n| Some((n.id.clone(), lights?.of_id(&n.id)?)));
+                with_lights(&mut scene, &theme, people.collect());
                 Drawing::Graph { scene, theme }
             })
         }
         "HourGlassReport" => hourglass::chart(database, menu, &name_formats)
             .map_err(messages)
             .map(|chart| {
-                let (scene, theme) = output::graph_scene(&chart, menu);
+                let (mut scene, theme) = output::graph_scene(&chart, menu);
+                let people = chart
+                    .boxes
+                    .iter()
+                    .filter(|b| matches!(b.kind, BoxKind::Person(_)))
+                    .filter_map(|b| Some((b.id.clone(), lights?.of_id(&b.id)?)));
+                with_lights(&mut scene, &theme, people.collect());
                 Drawing::Graph { scene, theme }
             }),
         _ => return None,
@@ -231,14 +277,8 @@ pub fn tiling(
             tile::tile(scene, &settings, theme)
         }
         Drawing::Fan { chart, theme } => {
-            let probe = output::fan_probe(chart, theme);
-            let grid = tile::grid(&probe, &settings);
-            let scene = output::fan_scene(
-                chart,
-                theme,
-                probe.width * grid.scale,
-                probe.height * grid.scale,
-            );
+            let scene =
+                output::fan_scene(chart, theme, &|scene| tile::grid(scene, &settings).scale);
             tile::tile(&scene, &settings, theme)
         }
         Drawing::Pages { .. } => return None,
@@ -257,7 +297,10 @@ pub fn mosaic_preview(
     let page = tile::assembled(&tiling, &settings);
     Some(saga_chart::svg::write(
         &page,
-        saga_chart::svg::SvgOptions::default(),
+        // Outlines, as the viewer of the preview does not have Saga's fonts.
+        saga_chart::svg::SvgOptions {
+            text_as_outlines: true,
+        },
     ))
 }
 

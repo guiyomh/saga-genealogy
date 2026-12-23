@@ -58,15 +58,7 @@ pub struct EventLine {
 }
 
 /// How well the vital events are sourced: the dots of the list and the civil status badge of the sheet (Saga's addition).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Sourcing {
-    /// Every vital event the tree holds has a citation.
-    Complete,
-    /// Some have one.
-    Partial,
-    /// None has one, or there is no vital event.
-    None,
-}
+pub use saga_calc::sourcing::Sourcing;
 
 /// A vital event: birth, baptism or christening, death, burial or cremation, with the fallbacks of gramps/gen/utils/db.py for birth and death.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -438,44 +430,24 @@ pub fn sourcing_of<'a>(vitals: impl IntoIterator<Item = &'a EventLine>) -> Sourc
             cited += 1;
         }
     }
-    match (cited, total) {
-        (0, _) => Sourcing::None,
-        (c, t) if c == t => Sourcing::Complete,
-        _ => Sourcing::Partial,
-    }
+    Sourcing::of_counts(cited, total)
 }
 
 /// The vital events of a person, with their kind: birth (or its fallback), baptism or christening, death (or its fallback), burial or cremation.
 pub fn vital_events(db: &dyn ReadDb, person: &Person) -> Vec<(String, Event)> {
-    use saga_model::eventtype::EventType;
-    let mut found: Vec<(String, Event)> = Vec::new();
-    let mut push = |kind: String, event: Event| {
-        if !found.iter().any(|(_, e)| e.handle == event.handle) {
-            found.push((kind, event));
-        }
-    };
-    let primary_of = |types: &[i32]| -> Option<Event> {
-        person
-            .get_event_ref_list()
-            .iter()
-            .filter(|r| r.get_role().is_primary())
-            .filter_map(|r| r.r#ref.as_ref())
-            .filter_map(|h| db.get_event_from_handle(h).ok())
-            .find(|event| types.iter().any(|t| event.get_type().value() == *t))
-    };
-    if let Some(birth) = get_birth_or_fallback(db, person, None).ok().flatten() {
-        push(tr("Birth"), birth.event);
-    }
-    if let Some(event) = primary_of(&[EventType::BAPTISM, EventType::CHRISTEN]) {
-        push(tr("Baptism"), event);
-    }
-    if let Some(death) = get_death_or_fallback(db, person, None).ok().flatten() {
-        push(tr("Death"), death.event);
-    }
-    if let Some(event) = primary_of(&[EventType::BURIAL, EventType::CREMATION]) {
-        push(tr("Burial"), event);
-    }
-    found
+    use saga_calc::sourcing::{self, Vital};
+    sourcing::vital_events(db, person)
+        .into_iter()
+        .map(|(kind, event)| {
+            let kind = match kind {
+                Vital::Birth => tr("Birth"),
+                Vital::Baptism => tr("Baptism"),
+                Vital::Death => tr("Death"),
+                Vital::Burial => tr("Burial"),
+            };
+            (kind, event)
+        })
+        .collect()
 }
 
 /// What the person list shows of a person besides the name: the years and the civil status sourcing. Computed for the visible rows only.
@@ -483,17 +455,7 @@ pub fn list_extras(db: &dyn ReadDb, handle: &str) -> (String, Sourcing) {
     let Ok(person) = db.get_person_from_handle(handle) else {
         return (String::new(), Sourcing::None);
     };
-    let vitals = vital_events(db, &person);
-    let total = vitals.len();
-    let cited = vitals
-        .iter()
-        .filter(|(_, e)| !e.citation_list.is_empty())
-        .count();
-    let sourcing = match cited {
-        0 => Sourcing::None,
-        c if c == total => Sourcing::Complete,
-        _ => Sourcing::Partial,
-    };
+    let sourcing = saga_calc::sourcing::sourcing(db, &person);
     (years(db, &person), sourcing)
 }
 

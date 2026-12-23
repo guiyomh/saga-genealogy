@@ -3466,3 +3466,139 @@ msgstr "Ouvert dans le lecteur PDF : imprimez-le depuis sa fenêtre."
 #. Saga: printing a report through the system's PDF viewer
 msgid "Print this tree…"
 msgstr "Imprimer cet arbre…"
+
+#. Saga: the chart style options of a report
+msgid "Chart style"
+msgstr "Style du graphique"
+
+#. Saga: the chart style options of a report
+msgid "Theme"
+msgstr "Thème"
+
+#. Saga: the chart style options of a report
+msgid "The look of the chart"
+msgstr "L'allure du graphique"
+
+#. Saga: the chart style options of a report
+msgid "Civil status lights"
+msgstr "Feux de l'état civil"
+
+#. Saga: the chart style options of a report
+msgid "On each person, a green light when every event of their civil status (birth, baptism, death, burial) has a source, a yellow one when only some have, a red one when none has"
+msgstr "Sur chaque personne, un feu vert quand chaque événement de son état civil (naissance, baptême, décès, inhumation) a une source, jaune quand seuls certains en ont une, rouge quand aucun n'en a"
+
+#. Saga: the chart style options of a report
+msgid "Draw without colours, for a black and white printer"
+msgstr "Dessiner sans couleurs, pour une imprimante en noir et blanc"
+
+#. Saga: the chart style options of a report
+msgid "Box shape"
+msgstr "Forme des cases"
+
+#. Saga: the chart style options of a report
+msgid "The outline of the boxes"
+msgstr "Le contour des cases"
+
+#. Saga: the chart style options of a report
+msgid "The theme's"
+msgstr "Celle du thème"
+
+#. Saga: the chart style options of a report
+msgid "Rectangle"
+msgstr "Rectangle"
+
+#. Saga: the chart style options of a report
+msgid "Rounded rectangle"
+msgstr "Rectangle arrondi"
+
+#. Saga: the chart style options of a report
+msgid "Pill"
+msgstr "Pilule"
+
+#. Saga: the chart style options of a report
+msgid "Medallion"
+msgstr "Médaillon"
+
+#. Saga: the chart style options of a report
+msgid "Leaf"
+msgstr "Feuille"
+
+#. Saga: the chart style options of a report
+msgid "Double rule"
+msgstr "Double filet"
+
+#. Saga: the chart style options of a report
+msgid "Branch shape"
+msgstr "Forme des branches"
+
+#. Saga: the chart style options of a report
+msgid "The lines between generations"
+msgstr "Les traits entre les générations"
+
+#. Saga: the chart style options of a report
+msgid "Straight"
+msgstr "Droite"
+
+#. Saga: the chart style options of a report
+msgid "Elbow"
+msgstr "Coudée"
+
+#. Saga: the chart style options of a report
+msgid "Rounded elbow"
+msgstr "Coudée arrondie"
+
+#. Saga: the chart style options of a report
+msgid "Curved"
+msgstr "Courbe"
+
+#. Saga: the chart style options of a report
+msgid "Organic"
+msgstr "Organique"
+
+#. Saga: the chart style options of a report
+msgid "Growth"
+msgstr "Direction"
+
+#. Saga: the chart style options of a report
+msgid "The direction in which generations follow each other; the theme's is left to right unless the theme has its own (Arbre vivant grows from bottom to top)"
+msgstr "La direction dans laquelle les générations se suivent ; celle du thème va de gauche à droite, sauf si le thème a la sienne (Arbre vivant pousse de bas en haut)"
+
+#. Saga: the chart style options of a report
+msgid "Left to right"
+msgstr "De gauche à droite"
+
+#. Saga: the chart style options of a report
+msgid "Right to left"
+msgstr "De droite à gauche"
+
+#. Saga: the chart style options of a report
+msgid "Bottom to top"
+msgstr "De bas en haut"
+
+#. Saga: the chart style options of a report
+msgid "Top to bottom"
+msgstr "De haut en bas"
+
+#. Saga: the chart style options of a report
+msgid "Portraits"
+msgstr "Portraits"
+
+#. Saga: the chart style options of a report
+msgid "Show each person's first image, or the part of it their media reference marks, in their box"
+msgstr "Montrer dans sa case la première image de chaque personne, ou la partie que sa référence délimite"
+
+#. Saga: the chart style options of a report
+msgid "Overlap of sheets (mm)"
+msgstr "Recouvrement des feuilles (mm)"
+
+#. Saga: the chart style options of a report
+msgid "When the chart is printed over several sheets, the strip two neighbouring sheets both print, to glue them"
+msgstr "Quand le graphique est imprimé sur plusieurs feuilles, la bande que deux feuilles voisines impriment toutes les deux, pour les coller"
+
+#. Saga: the chart style options of a report
+msgid "Assembly marks and plan"
+msgstr "Repères et plan d'assemblage"
+
+#. Saga: the chart style options of a report
+msgid "When the chart is printed over several sheets, crop marks, glue strips and labels on each sheet, and a first page with the assembly plan"
+msgstr "Quand le graphique est imprimé sur plusieurs feuilles, des traits de coupe, des bandes de collage et des repères sur chaque feuille, et une première page avec le plan d'assemblage"

@@ -1291,7 +1291,11 @@ impl ReportsView {
         available: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let items: Vec<(PyValue, String)> = option.get_items(false).to_vec();
+        let items: Vec<(PyValue, String)> = option
+            .get_items(false)
+            .iter()
+            .map(|(value, text)| (value.clone(), reports::wording(text)))
+            .collect();
         let value = option.get_value();
         if items.len() <= 4 {
             let mut line = div().flex().flex_wrap().gap_2();

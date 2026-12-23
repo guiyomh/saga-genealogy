@@ -182,6 +182,8 @@ impl OptionsClass for HourGlassOptions {
             "Show genealogical symbols for birth, marriage and death events.",
         ));
         menu.add_option(&category_name, "datesymbol", datesymbol);
+        // Saga's own.
+        crate::drawreport::chartstyle::add_civil_lights(menu);
     }
 }
 

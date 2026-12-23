@@ -99,15 +99,37 @@ impl Color {
         format!("#{:02x}{:02x}{:02x}", self.r, self.g, self.b)
     }
 
+    /// The colour mixed with `other`: `amount` 0 keeps it, 1 gives `other`.
+    pub fn mix(self, other: Color, amount: f32) -> Color {
+        let t = amount.clamp(0.0, 1.0);
+        let mix = |a: u8, b: u8| (f32::from(a) + (f32::from(b) - f32::from(a)) * t).round() as u8;
+        Color {
+            r: mix(self.r, other.r),
+            g: mix(self.g, other.g),
+            b: mix(self.b, other.b),
+        }
+    }
+
     /// The colour mixed with white: `amount` 0 keeps it, 1 gives white.
     pub fn tint(self, amount: f32) -> Color {
-        let mix =
-            |c: u8| (f32::from(c) + (255.0 - f32::from(c)) * amount.clamp(0.0, 1.0)).round() as u8;
-        Color {
-            r: mix(self.r),
-            g: mix(self.g),
-            b: mix(self.b),
-        }
+        self.mix(Color::WHITE, amount)
+    }
+
+    /// The contrast ratio with `other`, from 1 to 21, as WCAG defines it.
+    pub fn contrast(self, other: Color) -> f32 {
+        let luminance = |c: Color| {
+            let linear = |v: u8| {
+                let v = f32::from(v) / 255.0;
+                if v <= 0.04045 {
+                    v / 12.92
+                } else {
+                    ((v + 0.055) / 1.055).powf(2.4)
+                }
+            };
+            0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b)
+        };
+        let (a, b) = (luminance(self), luminance(other));
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
     }
 
     /// The grey of the same luminance (for black and white prints).
