@@ -26,7 +26,7 @@ use crate::docgen::{
 };
 use crate::drawreport::ancestortree::report_error;
 use crate::drawreport::calendarreport::{
-    URL_HOMEPAGE, capitalize, countries, days_in_month, format_named,
+    URL_HOMEPAGE, capitalize, countries, days_in_month, footer_line, format_named, saga_title,
 };
 use crate::graph::relgraph::PersonOfId;
 use crate::libs::libholiday::HolidayTable;
@@ -431,14 +431,11 @@ impl BirthdayReport<'_> {
             (&self.text2, "BIR-Text2style", Some(TITLE2)),
             (&self.text3, "BIR-Text3style", None),
         ] {
+            let text = footer_line(text, title, &|t: &str| locale.tr(t));
             if text.trim().is_empty() {
                 continue;
             }
             doc.start_paragraph(style, None);
-            let text = match title {
-                Some(title) if *text == tr(title) => locale.tr(title),
-                _ => text.clone(),
-            };
             doc.write_text(&text, None, false);
             doc.end_paragraph();
         }
@@ -682,7 +679,7 @@ impl OptionsClass for BirthdayOptions {
             (
                 "text2",
                 "Text Area 2",
-                tr(TITLE2),
+                saga_title(tr(TITLE2)),
                 "Second line of text at bottom of report",
             ),
             (

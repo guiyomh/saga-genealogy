@@ -3270,3 +3270,111 @@ msgstr "Image déjà jointe"
 
 msgid "The citation already has this image."
 msgstr "La citation a déjà cette image."
+
+#. Gramps: gramps/gui/plug/_guioptions.py
+msgid "%(father_name)s and %(mother_name)s (%(family_id)s)"
+msgstr "%(father_name)s et %(mother_name)s (%(family_id)s)"
+
+#. Gramps: gramps/gui/displaystate.py
+msgid "Reports"
+msgstr "Rapports"
+
+#. Saga: the button that gives a report its default options
+msgid "Reset"
+msgstr "Réinitialiser"
+
+#. Saga: choose another person, family or media object for a report option
+msgid "Change"
+msgstr "Changer"
+
+#. Saga: a report whose options cannot be read on this tree
+msgid "This report cannot be made on this tree."
+msgstr "Ce rapport ne peut pas être fait sur cet arbre."
+
+#. Gramps: gramps/gui/plug/_guioptions.py
+msgid "unknown father"
+msgstr "père inconnu"
+
+#. Gramps: gramps/gui/plug/_guioptions.py
+msgid "unknown mother"
+msgstr "mère inconnue"
+
+#. Saga: the second "Report Options" category of a report (Gramps: "Report Options (2)")
+msgid "Display and privacy"
+msgstr "Affichage et vie privée"
+
+#. Saga: Gramps' "Include (2)"
+msgid "Include, continued"
+msgstr "Inclure (suite)"
+
+#. Saga: Gramps' "Charts 2"
+msgid "Charts, continued"
+msgstr "Graphiques (suite)"
+
+#. Saga: Gramps' "Person 2"
+msgid "Person, continued"
+msgstr "Individu (suite)"
+
+#. Saga: Gramps' "Graphviz Layout"
+msgid "Graph layout"
+msgstr "Mise en page du graphe"
+
+#. Saga: Gramps' "Gramps ID"
+msgid "ID"
+msgstr "Identifiant"
+
+#. Saga: Gramps' "Show Gramps ID"
+msgid "Show the IDs"
+msgstr "Afficher les identifiants"
+
+#. Saga: Gramps' "Whether to show Gramps ID"
+msgid "Whether to show the IDs"
+msgstr "Afficher ou non les identifiants"
+
+#. Saga: Gramps' "Whether to include Gramps IDs"
+msgid "Whether to include the IDs"
+msgstr "Inclure ou non les identifiants"
+
+#. Saga: Gramps' "Whether (and where) to include Gramps IDs"
+msgid "Whether (and where) to include the IDs"
+msgstr "Inclure ou non les identifiants, et où"
+
+#. Saga: the description of the family lines graph, which Saga draws without Graphviz
+msgid "Produces family line graphs."
+msgstr "Génère des graphiques de lignées familiales."
+
+#. Saga: the description of the hourglass graph, which Saga draws without Graphviz
+msgid "Produces an hourglass graph."
+msgstr "Génère un graphique en sablier."
+
+#. Saga: the description of the relationship graph, which Saga draws without Graphviz
+msgid "Produces relationship graphs."
+msgstr "Génère des graphiques relationnels."
+
+#. Saga: Gramps' help of "Use subgraphs", without Graphviz
+msgid "Subgraphs help to place spouses together, but with non-trivial graphs give longer lines and larger graphs."
+msgstr "Les sous-graphes aident à placer les conjoints côte à côte, mais sur des graphes complexes ils allongent les traits et agrandissent le graphe."
+
+#. Saga: Gramps' help of "Number of Horizontal Pages", without Graphviz
+msgid "A large graph can be spread across a rectangular array of pages. This is the number of pages across."
+msgstr "Un grand graphe peut être réparti sur un tableau de pages. C'est le nombre de pages en largeur."
+
+#. Saga: Gramps' help of "Number of Vertical Pages", without Graphviz
+msgid "A large graph can be spread across a rectangular array of pages. This is the number of pages down."
+msgstr "Un grand graphe peut être réparti sur un tableau de pages. C'est le nombre de pages en hauteur."
+
+#. Saga: the button that writes the report on screen to a PDF file
+msgid "Export as PDF…"
+msgstr "Exporter en PDF…"
+
+#. Saga: after a report is exported; %s is the file
+msgid "Saved to %s"
+msgstr "Enregistré dans %s"
+
+#. Saga: a report exported with no tree open
+msgid "No tree is open."
+msgstr "Aucun arbre n'est ouvert."
+
+#. Saga: Gramps' "Charts 1", the first category of the statistics charts
+msgid "Charts"
+msgstr "Graphiques"

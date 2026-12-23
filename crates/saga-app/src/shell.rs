@@ -44,6 +44,7 @@ use crate::pedigree::Pedigree;
 use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
 use crate::record_editor::{NewRepository, PlaceChanged, Record, RecordEditor};
 use crate::reorder_editor::ReorderEditor;
+use crate::reports_view::ReportsView;
 use crate::search::{self, Kind, SearchIndex, SearchRule};
 use crate::search_view::{Preview, SearchEvent, SearchPanel};
 use crate::session::{self, OpenError, Tree};
@@ -110,11 +111,12 @@ pub enum Section {
     Notes,
     Search,
     Exchange,
+    Reports,
     Tools,
 }
 
 impl Section {
-    pub const ALL: [Section; 11] = [
+    pub const ALL: [Section; 12] = [
         Section::Person,
         Section::Family,
         Section::Tree,
@@ -125,6 +127,7 @@ impl Section {
         Section::Notes,
         Section::Search,
         Section::Exchange,
+        Section::Reports,
         Section::Tools,
     ];
 
@@ -140,6 +143,7 @@ impl Section {
             Section::Notes => gramps("Notes"),
             Section::Search => tr("Search"),
             Section::Exchange => tr("Import and export"),
+            Section::Reports => tr("Reports"),
             Section::Tools => tr("Tools"),
         }
     }
@@ -157,6 +161,7 @@ impl Section {
             Section::Notes => "notes",
             Section::Search => "search",
             Section::Exchange => "exchange",
+            Section::Reports => "reports",
             Section::Tools => "tools",
         })
     }
@@ -374,6 +379,8 @@ pub struct Workspace {
     pub(crate) welcome: Entity<welcome::Welcome>,
     /// The Tools section (D23 to D27).
     tools: Entity<ToolsView>,
+    /// The Reports section (`crate::reports_view`).
+    reports: Entity<ReportsView>,
     /// The find duplicates screen (D10), the merge dialog (D11, D11 bis) and the "Merge with…" search.
     merges: Merges,
 }
@@ -476,6 +483,7 @@ impl Workspace {
         }
         let welcome = welcome::Welcome::new(window, cx);
         let workspace = cx.weak_entity();
+        let reports = cx.new(|_| ReportsView::new(workspace.clone()));
         let tools = cx.new(|cx| ToolsView::new(workspace, window, cx));
         cx.subscribe_in(&tools, window, |this, _, event: &ToolsEvent, window, cx| {
             this.tools_event(event, window, cx);
@@ -531,6 +539,7 @@ impl Workspace {
             sourcing_filter: None,
             welcome,
             tools,
+            reports,
             merges: Merges::default(),
         }
     }
@@ -3513,6 +3522,11 @@ impl Workspace {
         cx.notify();
     }
 
+    /// The Reports section.
+    pub fn reports_view(&self) -> &Entity<ReportsView> {
+        &self.reports
+    }
+
     /// The Tools section (D23 to D27).
     pub fn tools_view(&self) -> &Entity<ToolsView> {
         &self.tools
@@ -5471,9 +5485,13 @@ impl Render for Workspace {
                 .when(self.section == Section::Tools, |d| {
                     d.child(self.tools.clone())
                 })
+                .when(self.section == Section::Reports, |d| {
+                    d.child(self.reports.clone())
+                })
                 .when(
                     self.section != Section::Search
                         && self.section != Section::Tools
+                        && self.section != Section::Reports
                         && !self.section.is_list(),
                     |d| d.child(self.render_person(cx)),
                 )

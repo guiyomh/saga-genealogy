@@ -332,10 +332,17 @@ impl GrampsLocale {
     }
 }
 
-/// `GRAMPS_LOCALE`: the locale of this process.
+/// The locale of this process, once known.
+static FIRST: OnceLock<GrampsLocale> = OnceLock::new();
+
+/// `GRAMPS_LOCALE`: the locale of this process, from its environment unless [`set_gramps_locale`] gave it first.
 pub fn gramps_locale() -> &'static GrampsLocale {
-    static FIRST: OnceLock<GrampsLocale> = OnceLock::new();
     FIRST.get_or_init(GrampsLocale::from_process)
+}
+
+/// Give the process its locale before anything reads it: the interface's language, which on macOS Gramps reads from the system's preferences and Saga's interface from its own setting, where the environment of an application has no `LANG`. Whether it was taken (it is not once the locale was read).
+pub fn set_gramps_locale(locale: GrampsLocale) -> bool {
+    FIRST.set(locale).is_ok()
 }
 
 #[cfg(test)]

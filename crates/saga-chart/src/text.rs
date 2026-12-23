@@ -22,6 +22,11 @@ pub(crate) static NOTO_ARABIC: &[u8] = include_bytes!("../fonts/NotoSansArabic.t
 pub(crate) static NOTO_SYMBOLS: &[u8] = include_bytes!("../fonts/NotoSansSymbols.ttf");
 pub(crate) static NOTO_SYMBOLS_2: &[u8] = include_bytes!("../fonts/NotoSansSymbols2.ttf");
 
+/// The font files the interface embeds, so that they exist once: Inter, Inter Italic, Poppins Medium and Poppins SemiBold.
+pub fn interface_font_files() -> [&'static [u8]; 4] {
+    [INTER, INTER_ITALIC, POPPINS_MEDIUM, POPPINS_SEMIBOLD]
+}
+
 /// A font of the charts: a family at one weight.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum FontId {

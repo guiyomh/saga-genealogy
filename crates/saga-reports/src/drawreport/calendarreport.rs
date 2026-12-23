@@ -44,8 +44,26 @@ use crate::tr;
 pub const TITLE1: &str = "My Calendar";
 /// `_TITLE2`.
 pub const TITLE2: &str = "Produced with Gramps";
-/// `URL_HOMEPAGE` of gramps/gen/const.py.
-pub const URL_HOMEPAGE: &str = "http://gramps-project.org/";
+/// `URL_HOMEPAGE` of gramps/gen/const.py, the default third line of the footer.
+pub const GRAMPS_HOMEPAGE: &str = "http://gramps-project.org/";
+/// Saga's default third line of the footer: empty, Saga has no web site yet (Gramps: its homepage).
+pub const URL_HOMEPAGE: &str = "";
+
+/// Saga's words for a default line of the footer: Gramps' text, translated, with "Saga" for "Gramps" ("Produced with Saga"; `port/notes.md`, M8).
+pub fn saga_title(text: String) -> String {
+    text.replace("Gramps", "Saga")
+}
+
+/// A line of the footer as written: a default line (Gramps' or Saga's, as an older `report_options.xml` may hold Gramps') in the report's language, Gramps' homepage as Saga's empty line, any other text as typed.
+pub fn footer_line(text: &str, title: Option<&str>, report_tr: &dyn Fn(&str) -> String) -> String {
+    match title {
+        Some(title) if text == tr(title) || text == saga_title(tr(title)) => {
+            saga_title(report_tr(title))
+        }
+        _ if text == GRAMPS_HOMEPAGE => URL_HOMEPAGE.to_owned(),
+        _ => text.to_owned(),
+    }
+}
 
 /// Python's `str.capitalize`: the first character in upper case, the others in lower case.
 pub(crate) fn capitalize(text: &str) -> String {
@@ -226,7 +244,7 @@ impl OptionsClass for CalendarOptions {
             (
                 "text2",
                 "Text Area 2",
-                tr(TITLE2),
+                saga_title(tr(TITLE2)),
                 "Second line of text at bottom of calendar",
             ),
             (
@@ -968,22 +986,17 @@ pub fn make_calendar(
         });
     }
 
-    let footer_text = |name: &str, title: &str| {
-        let text = get_str(name);
-        if text == tr(title) {
-            locale.tr(title)
-        } else {
-            text
-        }
+    let footer_text = |name: &str, title: Option<&str>| {
+        footer_line(&get_str(name), title, &|t: &str| locale.tr(t))
     };
     Ok(Calendar {
         year,
         report_mark: IndexMark::new(&locale.tr("Calendar Report"), INDEX_TYPE_TOC, 1),
         months,
         footer: [
-            footer_text("text1", TITLE1),
-            footer_text("text2", TITLE2),
-            get_str("text3"),
+            footer_text("text1", Some(TITLE1)),
+            footer_text("text2", Some(TITLE2)),
+            footer_text("text3", None),
         ],
     })
 }

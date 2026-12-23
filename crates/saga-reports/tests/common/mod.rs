@@ -32,7 +32,74 @@ pub fn fixture(name: &str) -> Value {
         .join(name);
     let text = std::fs::read_to_string(&path)
         .unwrap_or_else(|err| panic!("read {}: {err}", path.display()));
-    serde_json::from_str(&text).expect("fixture is JSON")
+    saga_footer(serde_json::from_str(&text).expect("fixture is JSON"))
+}
+
+/// Gramps' record as Saga writes it (`port/notes.md`, M8, the footer of the birthday report and the calendar): the default footer "Produced with Gramps" is "Produced with Saga", and Gramps' homepage, the default third line, is empty, so the birthday report writes no paragraph for it.
+pub fn saga_footer(value: Value) -> Value {
+    match value {
+        Value::String(text) if text == "http://gramps-project.org/" => Value::String(String::new()),
+        // Gramps' footer and its translations, alone or as a line of a plain text document, where the shorter line, centred, has one more space before it.
+        Value::String(text) => {
+            let mut rows = Vec::new();
+            let mut lines = text.split('\n').peekable();
+            while let Some(row) = lines.next() {
+                match row.trim_start() {
+                    // The homepage's paragraph and the blank line after it, which Saga does not write.
+                    "http://gramps-project.org/" => {
+                        if lines.peek() == Some(&"") {
+                            lines.next();
+                        }
+                    }
+                    line @ ("Produced with Gramps"
+                    | "Généré avec Gramps"
+                    | "Erstellt mit Gramps") => {
+                        let indent = row.len() - line.len();
+                        let pad = if indent > 0 { indent + 1 } else { 0 };
+                        rows.push(format!(
+                            "{}{}",
+                            " ".repeat(pad),
+                            line.replace("Gramps", "Saga")
+                        ));
+                    }
+                    _ => rows.push(row.to_owned()),
+                }
+            }
+            Value::String(rows.join("\n"))
+        }
+        Value::Array(items) => {
+            let items: Vec<Value> = items.into_iter().map(saga_footer).collect();
+            let mut kept = Vec::with_capacity(items.len());
+            let mut i = 0;
+            while i < items.len() {
+                let empty_footer = items[i].get(0).and_then(Value::as_str)
+                    == Some("start_paragraph")
+                    && items[i].get(1).and_then(Value::as_str) == Some("BIR-Text3style")
+                    && items
+                        .get(i + 1)
+                        .and_then(|c| c.get(0))
+                        .and_then(Value::as_str)
+                        == Some("write_text")
+                    && items
+                        .get(i + 1)
+                        .and_then(|c| c.get(1))
+                        .and_then(Value::as_str)
+                        == Some("");
+                if empty_footer {
+                    // start_paragraph, write_text, end_paragraph.
+                    i += 3;
+                } else {
+                    kept.push(items[i].clone());
+                    i += 1;
+                }
+            }
+            Value::Array(kept)
+        }
+        Value::Object(map) => {
+            Value::Object(map.into_iter().map(|(k, v)| (k, saga_footer(v))).collect())
+        }
+        other => other,
+    }
 }
 
 /// A Python value as `json.dumps` writes it.
