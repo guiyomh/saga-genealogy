@@ -1,14 +1,15 @@
 # Saga Genealogy
 
-Saga ports Gramps 6.0.8 to Rust, 1:1, and gives it a new user interface. The Gramps Python code in `upstream/gramps/` is the specification: when in doubt about a behaviour, the answer is in Gramps.
+Saga ports Gramps 6.0.8 to Rust, 1:1, and gives it a new user interface. The Gramps Python code in `upstream/gramps/` is the specification: when in doubt about a behaviour, the answer is in Gramps, except in the parts the user has decided to detach from it (`port/notes.md`).
 
-The rules live in `.claude/rules/`, one file per topic: `porting.md`, `ledger.md`, `rust.md`, `data.md`, `writing.md` and `subagents.md`. They apply to humans and agents alike.
+The rules live in `.claude/rules/`, one file per topic: `architecture.md`, `porting.md`, `ledger.md`, `rust.md`, `data.md`, `writing.md` and `subagents.md`. They apply to humans and agents alike.
 
 ## Where things are
 
 | Path | What it is |
 |---|---|
 | `docs/cadrage.md` | Project framing: vision, method, architecture, roadmap (in French) |
+| `docs/architecture.md` | The layers, the crates and where new code goes |
 | `upstream/` | Gramps 6.0.8, the specification. Read only; recreate with `just fetch-upstream` |
 | `port/upstream.md` | The pinned Gramps version and commit |
 | `port/ledger.md`, `port/ledger/units/` | The ledger: one line per Gramps unit, with milestone, status, deviations and proof |
