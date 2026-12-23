@@ -178,6 +178,7 @@ pub fn write_report(
             .tr("Ahnentafel Report for %s")
             .replacen("%s", &name, 1);
         let mark = IndexMark::new(&title, INDEX_TYPE_TOC, 1);
+        super::heading(doc, &|s: &str| locale.tr(s), "Ahnentafel Report", &name);
         doc.start_paragraph("AHN-Title", None);
         doc.write_text(&title, Some(&mark), false);
         doc.end_paragraph();

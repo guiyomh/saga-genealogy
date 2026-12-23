@@ -63,8 +63,14 @@ pub fn write_report(
         let mut total_theoretical = 0.0_f64;
         thisgen.insert(person.handle.clone().unwrap_or_default(), 1);
 
-        doc.start_paragraph("NOA-Title", None);
         let name = locale.name_display.display(&person).map_err(report_error)?;
+        super::heading(
+            doc,
+            &|s: &str| locale.tr(s),
+            "Number of Ancestors Report",
+            &name,
+        );
+        doc.start_paragraph("NOA-Title", None);
         // feature request 2356: avoid genitive form
         let title = locale
             .tr("Number of Ancestors for %s")

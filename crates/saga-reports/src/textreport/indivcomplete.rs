@@ -891,6 +891,13 @@ impl IndivCompleteReport<'_> {
             (self.tr("Complete Individual Report"), Some((text2, mark2)))
         };
         let mark1 = IndexMark::new(&title1, INDEX_TYPE_TOC, 1);
+        let subject = self.display(&person)?;
+        super::heading(
+            doc,
+            &|s: &str| self.tr(s),
+            "Complete Individual Report",
+            &subject,
+        );
         doc.start_paragraph("IDS-Title", None);
         doc.write_text(&title1, Some(&mark1), false);
         doc.end_paragraph();

@@ -141,6 +141,8 @@ pub trait TextDoc: Doc {
     }
     fn start_underline(&mut self) {}
     fn stop_underline(&mut self) {}
+    /// What the report about to be written is (its name) and is about (a person, or nothing), and the line for the foot of its pages; the reports say it before their title. Saga's own, for the PDF, which sets them apart in the title and recalls them on the next pages; the other formats ignore it.
+    fn set_heading(&mut self, _kind: &str, _subject: &str, _footer: &str) {}
     fn insert_toc(&mut self) {}
     fn insert_index(&mut self) {}
     /// `doc.toc_title = title`: the title the table of contents is written under. Gramps sets it as an attribute, which only the documents that write a table of contents read (`cairodoc.write_toc`, `odfdoc.insert_toc`).

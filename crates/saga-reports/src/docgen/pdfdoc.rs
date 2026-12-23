@@ -8,8 +8,8 @@ use saga_chart::page::Margins;
 use saga_chart::scene::{Color, Image};
 use saga_chart::text::FontId;
 use saga_chart::typeset::{
-    self, Block, Borders, Cell, PageSetup, Paragraph, Picture, Run, RunStyle, Script, Table,
-    TextAlign,
+    self, Bar, Block, Borders, Cell, PageSetup, Paragraph, Picture, Run, RunStyle, Running, Script,
+    Table, TextAlign,
 };
 use std::collections::BTreeMap;
 
@@ -34,6 +34,114 @@ const FIR: Color = Color::hex(0x0f6a62);
 const INK: Color = Color::hex(0x1d2521);
 /// The colour of rules and page numbers.
 const MUTED: Color = Color::hex(0x6b7570);
+
+/// The colour of rules in Saga's look.
+const LIGHT: Color = Color::hex(0xd5dbd7);
+
+/// What a paragraph of a report is in Saga's look, common to the text reports.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Role {
+    /// The title of a report.
+    Title,
+    /// A line under the title: the filter, the people included.
+    Subtitle,
+    /// The title of a part: a generation, "Life events".
+    Section,
+    /// The text of a report.
+    Body,
+    /// Not Saga's to change: the cover page and the free text of books.
+    Own,
+}
+
+/// The role of a style, by the name its report gives it.
+fn role(style_name: &str) -> Role {
+    if ["SBT-", "CBT-"].iter().any(|p| style_name.starts_with(p)) {
+        return Role::Own;
+    }
+    match style_name {
+        "PLC-ReportTitle" => Role::Title,
+        "BIR-Text1style" | "BIR-Text2style" | "BIR-Text3style" | "EOL-Subtitle"
+        | "REC-Subtitle" | "TR-ReportSubtitle" | "PLC-ReportSubtitle" => Role::Subtitle,
+        "DDR-Generation" | "DAR-Generation" | "AHN-Generation" | "EOL-Generation"
+        | "IDS-SectionTitle" | "KIN-Subtitle" | "REC-Heading" | "SR-Heading" | "TR-Heading"
+        | "BIR-Monthstyle" | "PLC-PlaceTitle" | "Endnotes-Header" => Role::Section,
+        name if name.ends_with("-Title") => Role::Title,
+        _ => Role::Body,
+    }
+}
+
+/// Saga's look on a paragraph set from its style.
+fn dress(p: &mut Paragraph, style_name: &str) {
+    match role(style_name) {
+        Role::Own => {}
+        Role::Title => {
+            p.base = RunStyle::new(FontId::PoppinsSemiBold, 20.0, FIR);
+            p.align = TextAlign::Left;
+            p.borders = Borders::default();
+            p.space_before = 0.0;
+            p.space_after = 0.0;
+            p.keep_with_next = true;
+        }
+        Role::Subtitle => {
+            p.base = RunStyle::new(FontId::InterRegular, 9.5, MUTED);
+            p.align = TextAlign::Left;
+        }
+        Role::Section => {
+            p.base = RunStyle::new(FontId::PoppinsSemiBold, 12.0, FIR);
+            p.align = TextAlign::Left;
+            p.borders = Borders {
+                bottom: true,
+                ..Borders::default()
+            };
+            p.space_before = 4.0;
+            p.space_after = 2.0;
+            p.keep_with_next = true;
+        }
+        Role::Body => {
+            if p.base.size >= 12.0 {
+                p.base.size = 10.5;
+            } else if p.base.size >= 10.0 {
+                p.base.size = 9.5;
+            }
+        }
+    }
+    match style_name {
+        // The name, then the text about the person, in a paragraph of its own.
+        "DDR-First-Entry" => p.space_after = 0.5,
+        "DDR-Entry" => p.space_before = 0.0,
+        "BIR-Daystyle" => p.keep_with_next = true,
+        // The cells of a table: no hanging indent, and room before the next column.
+        "TR-Normal" | "TR-Note" => {
+            (p.left, p.first, p.right) = (0.0, 0.0, 2.0);
+        }
+        "TR-Normal-Bold" => {
+            (p.left, p.first) = (0.0, 0.0);
+            p.base.size = 8.5;
+            p.base.color = MUTED;
+        }
+        _ => {}
+    }
+}
+
+/// The style of the number before a paragraph in Saga's look.
+fn leader_style(style_name: &str, base: RunStyle) -> RunStyle {
+    match style_name {
+        "DDR-First-Entry" | "DAR-First-Entry" | "AHN-Entry" => {
+            RunStyle::new(FontId::PoppinsSemiBold, base.size, FIR)
+        }
+        _ => RunStyle {
+            color: MUTED,
+            ..base
+        },
+    }
+}
+
+/// What the report being written is, and is about (`TextDoc::set_heading`).
+#[derive(Debug, Clone, Default)]
+struct Heading {
+    kind: String,
+    subject: String,
+}
 
 fn mm(cm: f64) -> f32 {
     (cm * 10.0) as f32
@@ -141,6 +249,8 @@ struct OpenTable {
     table: Table,
     row: Vec<Cell>,
     cell: Option<Cell>,
+    /// Whether the first cell of its rows names what the others hold.
+    labels: bool,
 }
 
 /// `PdfDoc`: a text document written as PDF.
@@ -150,6 +260,12 @@ pub struct PdfDoc {
     blocks: Vec<Block>,
     tables: Vec<OpenTable>,
     paragraph: Option<Paragraph>,
+    /// Saga's look, on the reports' default styles; a style sheet the user chose is followed as it is.
+    look: bool,
+    /// The name of the open paragraph's style.
+    style_name: String,
+    heading: Heading,
+    footer: String,
     bold: usize,
     superscript: usize,
     underline: usize,
@@ -169,6 +285,10 @@ impl PdfDoc {
             blocks: Vec::new(),
             tables: Vec::new(),
             paragraph: None,
+            look: matches!(styles.get_name(), "" | "default"),
+            style_name: String::new(),
+            heading: Heading::default(),
+            footer: String::new(),
             bold: 0,
             superscript: 0,
             underline: 0,
@@ -206,8 +326,9 @@ impl PdfDoc {
             width,
             height,
             margins,
-            rule: MUTED,
+            rule: if self.look { LIGHT } else { MUTED },
             page_numbers: Some(RunStyle::new(FontId::InterRegular, 8.0, MUTED)),
+            footer: self.footer.clone(),
         }
     }
 
@@ -343,6 +464,41 @@ impl PdfDoc {
         } else {
             self.blocks.push(block);
         }
+    }
+
+    /// The title of a report in Saga's look: what the report is, small, over who it is about, then a bar. The complete individual report writes them as two titles, the others as one sentence, which the two replace; a report about nobody keeps its title.
+    fn push_title(&mut self, mut p: Paragraph) {
+        let Heading { kind, subject } = self.heading.clone();
+        let small = RunStyle::new(FontId::PoppinsMedium, 9.5, MUTED);
+        let written: String = p.runs.iter().map(|r| r.text.as_str()).collect();
+        let set = |p: &mut Paragraph, text: &str, style: RunStyle| {
+            p.runs = vec![Run {
+                text: text.to_owned(),
+                style,
+            }];
+        };
+        if !subject.is_empty() && written != subject {
+            let mut line = p.clone();
+            line.base = small;
+            set(&mut line, &kind, small);
+            // The marks of the table of contents go with the first line.
+            line.anchors.iter_mut().for_each(|a| a.0 = 0);
+            p.anchors.clear();
+            self.push_block(Block::Paragraph(line));
+            if written == kind {
+                return;
+            }
+            let base = p.base;
+            set(&mut p, &subject, base);
+        }
+        self.push_block(Block::Paragraph(p));
+        self.push_block(Block::Bar(Bar {
+            width: 14.0,
+            thickness: 0.6,
+            color: FIR,
+            space_before: 2.5,
+            space_after: 4.0,
+        }));
     }
 
     /// The style of text written now in the open paragraph.
@@ -487,17 +643,29 @@ impl TextDoc for PdfDoc {
             .get_paragraph_style(style_name)
             .unwrap_or_default();
         let mut p = paragraph(&style);
+        if self.look {
+            dress(&mut p, style_name);
+        }
         if let Some(leader) = leader {
             p.leader = Some(Run {
                 text: leader.to_owned(),
-                style: p.base,
+                style: if self.look {
+                    leader_style(style_name, p.base)
+                } else {
+                    p.base
+                },
             });
         }
+        self.style_name = style_name.to_owned();
         self.paragraph = Some(p);
     }
     fn end_paragraph(&mut self) {
         if let Some(p) = self.paragraph.take() {
-            self.push_block(Block::Paragraph(p));
+            if self.look && role(&self.style_name) == Role::Title {
+                self.push_title(p);
+            } else {
+                self.push_block(Block::Paragraph(p));
+            }
         }
     }
     fn start_table(&mut self, _name: &str, style_name: &str) {
@@ -509,6 +677,12 @@ impl TextDoc for PdfDoc {
         let columns = (0..style.get_columns())
             .map(|i| style.get_column_width(i) as f32)
             .collect();
+        // Gramps' first column is too narrow for its title in French ("Identifiant").
+        let columns = if self.look && style_name == "TR-Table" {
+            vec![13.0, 29.0, 29.0, 29.0]
+        } else {
+            columns
+        };
         self.tables.push(OpenTable {
             table: Table {
                 width: style.get_width() as f32 / 100.0,
@@ -517,6 +691,11 @@ impl TextDoc for PdfDoc {
             },
             row: Vec::new(),
             cell: None,
+            labels: self.look
+                && matches!(
+                    style_name,
+                    "IDS-IndTable" | "IDS-PersonTable" | "IDS-PersonTable2"
+                ),
         });
     }
     fn end_table(&mut self) {
@@ -531,7 +710,16 @@ impl TextDoc for PdfDoc {
     }
     fn end_row(&mut self) {
         if let Some(t) = self.tables.last_mut() {
-            let row = std::mem::take(&mut t.row);
+            let mut row = std::mem::take(&mut t.row);
+            if t.labels && row.len() > 1 {
+                for block in &mut row[0].content {
+                    if let Block::Paragraph(p) = block {
+                        for run in p.runs.iter_mut().filter(|r| r.style.color == INK) {
+                            run.style.color = MUTED;
+                        }
+                    }
+                }
+            }
             t.table.rows.push(row);
         }
     }
@@ -541,15 +729,17 @@ impl TextDoc for PdfDoc {
             .get_style_sheet()
             .get_cell_style(style_name)
             .unwrap_or_default();
+        // The parts' titles have their own rule.
+        let bare = self.look && matches!(style_name, "IDS-TableHead" | "EOL_GenerationCell");
         if let Some(t) = self.tables.last_mut() {
             t.cell = Some(Cell {
                 content: Vec::new(),
                 span: span.max(1),
                 padding: mm(style.get_padding()),
                 borders: Borders {
-                    top: style.get_top_border() != 0,
+                    top: style.get_top_border() != 0 && !bare,
                     right: style.get_right_border() != 0,
-                    bottom: style.get_bottom_border() != 0,
+                    bottom: style.get_bottom_border() != 0 && !bare,
                     left: style.get_left_border() != 0,
                 },
             });
@@ -677,6 +867,19 @@ impl TextDoc for PdfDoc {
     }
     fn stop_underline(&mut self) {
         self.underline = self.underline.saturating_sub(1);
+    }
+    fn set_heading(&mut self, kind: &str, subject: &str, footer: &str) {
+        self.heading = Heading {
+            kind: kind.to_owned(),
+            subject: subject.to_owned(),
+        };
+        if self.look {
+            self.footer = footer.to_owned();
+            self.push_block(Block::Running(Running {
+                left: kind.to_owned(),
+                right: subject.to_owned(),
+            }));
+        }
     }
     fn insert_toc(&mut self) {
         self.insert_anchor(Anchored::Toc);
@@ -856,6 +1059,79 @@ mod tests {
             }
         }
         out
+    }
+
+    /// A report about a person in the document of `sheet`: its title, a part and a page more.
+    fn person_report(sheet: &StyleSheet) -> PdfDoc {
+        let mut doc = PdfDoc::new(sheet, None);
+        doc.set_heading("Descendant Report", "Garner", "Produced with Saga");
+        for (style, text) in [
+            ("DR-Title", "Descendants of Garner"),
+            ("DDR-Generation", "Generation1"),
+        ] {
+            doc.start_paragraph(style, None);
+            doc.write_text(text, None, false);
+            doc.end_paragraph();
+        }
+        doc.page_break();
+        doc.start_paragraph("Normal", None);
+        doc.write_text("Text", None, false);
+        doc.end_paragraph();
+        doc
+    }
+
+    #[test]
+    fn a_title_sets_the_report_apart_from_the_person() {
+        let t = texts(&person_report(&sheet()));
+        let words: Vec<&str> = t.iter().map(|(w, _, _)| w.as_str()).collect();
+        assert_eq!(
+            words,
+            [
+                "Descendant",
+                "Report",
+                "Garner",
+                "Generation1",
+                "Produced with Saga",
+                "1 / 2",
+                "Text",
+                "Descendant Report",
+                "Garner",
+                "Produced with Saga",
+                "2 / 2"
+            ]
+        );
+        assert_eq!((t[0].1, t[0].2), (FontId::PoppinsMedium, MUTED));
+        assert_eq!((t[2].1, t[2].2), (FontId::PoppinsSemiBold, FIR));
+        assert_eq!((t[3].1, t[3].2), (FontId::PoppinsSemiBold, FIR));
+    }
+
+    /// The complete individual report writes the report and the person as two titles, a report about nobody a single one.
+    #[test]
+    fn titles_are_not_written_twice() {
+        let words = |subject: &str, titles: &[&str]| {
+            let mut doc = PdfDoc::new(&sheet(), None);
+            doc.set_heading("Report", subject, "");
+            for title in titles {
+                doc.start_paragraph("IDS-Title", None);
+                doc.write_text(title, None, false);
+                doc.end_paragraph();
+            }
+            let t = texts(&doc);
+            t.into_iter().map(|(w, _, _)| w).collect::<Vec<_>>()
+        };
+        assert_eq!(words("Garner", &["Report", "Garner"]), ["Report", "Garner"]);
+        assert_eq!(words("Garner", &["Garner"]), ["Garner"]);
+        assert_eq!(words("", &["Records"]), ["Records"]);
+    }
+
+    #[test]
+    fn a_chosen_style_sheet_is_followed() {
+        let mut own = sheet();
+        own.set_name("mine");
+        let t = texts(&person_report(&own));
+        let words: Vec<&str> = t.iter().map(|(w, _, _)| w.as_str()).collect();
+        assert_eq!(&words[..4], ["Descendants", "of", "Garner", "Generation1"]);
+        assert!(!words.contains(&"Produced with Saga"));
     }
 
     #[test]

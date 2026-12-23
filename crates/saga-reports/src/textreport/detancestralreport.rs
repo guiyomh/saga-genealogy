@@ -230,6 +230,12 @@ impl DetAncestorReport<'_> {
         if name.is_empty() {
             name = self.tr("Unknown");
         }
+        super::heading(
+            doc,
+            &|s: &str| self.tr(s),
+            "Detailed Ancestral Report",
+            &name,
+        );
         doc.start_paragraph("DAR-Title", None);
         // feature request 2356: avoid genitive form
         let title = self.tr("Ancestral Report for %s").replacen("%s", &name, 1);

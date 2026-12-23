@@ -169,6 +169,23 @@ pub struct Picture {
     pub align: TextAlign,
 }
 
+/// A short thick line, in the text's left margin.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Bar {
+    pub width: f32,
+    pub thickness: f32,
+    pub color: Color,
+    pub space_before: f32,
+    pub space_after: f32,
+}
+
+/// What the head of a page recalls, on its left and on its right.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Running {
+    pub left: String,
+    pub right: String,
+}
+
 /// A block of a document.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Block {
@@ -178,6 +195,10 @@ pub enum Block {
     PageBreak,
     /// A place of no height between blocks.
     Anchor(Anchor),
+    /// A short thick line under a title.
+    Bar(Bar),
+    /// The running header of the pages after this one (and of this one if nothing is on it yet: none, the title is there).
+    Running(Running),
 }
 
 /// A point of a document whose page is wanted, named by its user.
@@ -202,6 +223,8 @@ pub struct PageSetup {
     pub rule: Color,
     /// The style of the page numbers at the foot of each page; none without one.
     pub page_numbers: Option<RunStyle>,
+    /// A text at the left of the foot of every page, the page numbers being then at its right; none when empty.
+    pub footer: String,
 }
 
 /// A line laid out: its items relative to its top left, its height.
@@ -643,10 +666,71 @@ fn lay_flat(blocks: &[Block], width: f32, rule: Color) -> (Vec<Item>, f32) {
                     y += row.height;
                 }
             }
-            Block::PageBreak | Block::Anchor(_) => {}
+            Block::Bar(bar) => {
+                items.extend(moved(vec![bar_item(bar)], 0.0, y));
+                y += bar_height(bar);
+            }
+            Block::PageBreak | Block::Anchor(_) | Block::Running(_) => {}
         }
     }
     (items, y)
+}
+
+fn bar_height(bar: &Bar) -> f32 {
+    bar.space_before + bar.thickness + bar.space_after
+}
+
+fn bar_item(bar: &Bar) -> Item {
+    let r = Rect::new(0.0, bar.space_before, bar.width, bar.thickness);
+    Item::fill(Path::rect(r), Fill::solid(bar.color))
+}
+
+/// `text`, cut with an ellipsis if it is wider than `width`.
+fn shortened(text: &str, style: &RunStyle, width: f32) -> ShapedText {
+    let whole = text::shape(text, style.font, style.size);
+    if whole.width() <= width {
+        return whole;
+    }
+    let mut chars: Vec<char> = text.chars().collect();
+    while chars.pop().is_some() {
+        let cut = chars.iter().collect::<String>().trim_end().to_owned() + "…";
+        let shaped = text::shape(&cut, style.font, style.size);
+        if shaped.width() <= width {
+            return shaped;
+        }
+    }
+    text::shape("", style.font, style.size)
+}
+
+/// The running header, in the top margin; nothing when the margin is too thin for it.
+fn running_items(running: &Running, setup: &PageSetup) -> Vec<Item> {
+    let Some(style) = &setup.page_numbers else {
+        return Vec::new();
+    };
+    if setup.margins.top < 12.0 {
+        return Vec::new();
+    }
+    let (left, right) = (setup.margins.left, setup.width - setup.margins.right);
+    let baseline = setup.margins.top * 0.55;
+    let half = (right - left) / 2.0 - 3.0;
+    let mut items = Vec::new();
+    for (label, x, align) in [
+        (&running.left, left, Align::Start),
+        (&running.right, right, Align::End),
+    ] {
+        if !label.is_empty() {
+            let shaped = shortened(label, style, half);
+            let at = Point::new(x, baseline);
+            items.push(Item::Text(TextRun::at(at, shaped, style.color, align)));
+        }
+    }
+    if !items.is_empty() {
+        let mut line = Path::new();
+        line.move_to(Point::new(left, baseline + 2.0))
+            .line_to(Point::new(right, baseline + 2.0));
+        items.push(Item::stroke(line, Stroke::solid(setup.rule, 0.25)));
+    }
+    items
 }
 
 /// The background and borders of a paragraph whose box is `height` tall at `top`.
@@ -714,7 +798,7 @@ fn anchors_in(blocks: &[Block], out: &mut Vec<Anchor>) {
                 }
             }
             Block::Anchor(a) => out.push(*a),
-            Block::Picture(_) | Block::PageBreak => {}
+            Block::Picture(_) | Block::PageBreak | Block::Bar(_) | Block::Running(_) => {}
         }
     }
 }
@@ -736,6 +820,9 @@ struct Pager<'a> {
     /// Whether an anchor is on the page being filled, which makes it a page even with no items.
     anchored: bool,
     anchors: Vec<(Anchor, usize)>,
+    /// The running header of the page being filled, and of the ones after it.
+    header: Option<Running>,
+    next_header: Option<Running>,
 }
 
 impl Pager<'_> {
@@ -752,7 +839,12 @@ impl Pager<'_> {
         self.bottom() - self.y
     }
     fn new_page(&mut self) {
-        self.pages.push(std::mem::take(&mut self.items));
+        let mut items = std::mem::take(&mut self.items);
+        if let Some(running) = &self.header {
+            items.extend(running_items(running, self.setup));
+        }
+        self.header = self.next_header.clone();
+        self.pages.push(items);
         self.y = self.top();
         self.anchored = false;
     }
@@ -788,7 +880,8 @@ fn first_height(block: &Block, width: f32, rule: Color) -> f32 {
         }
         Block::Table(t) => lay_rows(t, width, rule).first().map_or(0.0, |r| r.height),
         Block::Picture(pic) => lay_picture(pic, width).1,
-        Block::PageBreak | Block::Anchor(_) => 0.0,
+        Block::Bar(bar) => bar_height(bar),
+        Block::PageBreak | Block::Anchor(_) | Block::Running(_) => 0.0,
     }
 }
 
@@ -807,11 +900,23 @@ pub fn paginate(blocks: &[Block], setup: &PageSetup) -> Pagination {
         y: setup.margins.top,
         anchored: false,
         anchors: Vec::new(),
+        header: None,
+        next_header: None,
     };
     let blocks = &hang(blocks);
     for (i, block) in blocks.iter().enumerate() {
         match block {
             Block::PageBreak => pager.new_page(),
+            Block::Running(running) => {
+                if pager.items.is_empty() {
+                    pager.header = None;
+                }
+                pager.next_header = Some(running.clone());
+            }
+            Block::Bar(bar) => {
+                pager.need(bar_height(bar));
+                pager.place(vec![bar_item(bar)], bar_height(bar));
+            }
             Block::Anchor(a) => {
                 let page = pager.page();
                 pager.anchor(*a, page);
@@ -911,13 +1016,25 @@ pub fn number(pages: Vec<Vec<Item>>, setup: &PageSetup) -> Vec<Page> {
                 } else {
                     String::new()
                 };
-                if !label.is_empty() {
-                    items.push(Item::Text(TextRun::at(
-                        Point::new(setup.width / 2.0, setup.height - setup.margins.bottom / 2.0),
-                        text::shape(&label, style.font, style.size),
-                        style.color,
-                        Align::Center,
-                    )));
+                let y = setup.height - setup.margins.bottom / 2.0;
+                let right = setup.width - setup.margins.right;
+                let (x, align) = if setup.footer.is_empty() {
+                    (setup.width / 2.0, Align::Center)
+                } else {
+                    (right, Align::End)
+                };
+                for (text, x, align) in [
+                    (&setup.footer, setup.margins.left, Align::Start),
+                    (&label, x, align),
+                ] {
+                    if !text.is_empty() {
+                        items.push(Item::Text(TextRun::at(
+                            Point::new(x, y),
+                            text::shape(text, style.font, style.size),
+                            style.color,
+                            align,
+                        )));
+                    }
                 }
             }
             Page {
@@ -962,6 +1079,7 @@ mod tests {
             },
             rule: Color::BLACK,
             page_numbers: Some(style()),
+            footer: String::new(),
         }
     }
 
@@ -1099,6 +1217,49 @@ mod tests {
         assert!((widest.x - 22.0).abs() < 1e-3, "the leaders do not move");
         // A list whose leaders fit keeps its indent.
         assert!((place(page, "Carl").x - 30.0).abs() < 0.5);
+    }
+
+    #[test]
+    fn pages_recall_the_report_after_its_first_one() {
+        let running = |right: &str| {
+            Block::Running(Running {
+                left: "Report".to_owned(),
+                right: right.to_owned(),
+            })
+        };
+        let blocks = [
+            running("Anna"),
+            Block::Paragraph(para("one")),
+            Block::PageBreak,
+            Block::Paragraph(para("two")),
+            Block::PageBreak,
+            running("Betty"),
+            Block::Paragraph(para("three")),
+            Block::PageBreak,
+            Block::Paragraph(para("four")),
+        ];
+        let mut setup = setup();
+        setup.footer = "Saga".to_owned();
+        let heads: Vec<Vec<String>> = typeset(&blocks, &setup)
+            .iter()
+            .map(|p| {
+                let above = texts(p).into_iter().filter(|(_, r)| r.bottom() < 20.0);
+                above.map(|(t, _)| t).collect()
+            })
+            .collect();
+        assert_eq!(heads[0], Vec::<String>::new());
+        assert_eq!(heads[1], ["Report", "Anna"]);
+        assert_eq!(heads[2], Vec::<String>::new(), "a new report starts there");
+        assert_eq!(heads[3], ["Report", "Betty"]);
+        let page = &typeset(&blocks, &setup)[1];
+        assert!((place(page, "Saga").x - 20.0).abs() < 0.5);
+        assert!((place(page, "2 / 4").right() - 190.0).abs() < 0.5);
+    }
+
+    #[test]
+    fn a_long_running_header_is_cut() {
+        let shaped = shortened(&"Garner ".repeat(60), &style(), 60.0);
+        assert!(shaped.text.ends_with('…') && shaped.width() <= 60.0);
     }
 
     #[test]

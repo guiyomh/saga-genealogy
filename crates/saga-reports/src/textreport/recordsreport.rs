@@ -111,6 +111,7 @@ pub fn write_report(
             lv,
         )?;
 
+        super::heading(doc, &|s: &str| locale.tr(s), "Records Report", "");
         doc.start_paragraph("REC-Title", None);
         let title = locale.tr("Records");
         let mark = IndexMark::new(&title, INDEX_TYPE_TOC, 1);

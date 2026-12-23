@@ -32,6 +32,17 @@ pub(crate) fn value_of(menu: &Menu, name: &str) -> PyValue {
         .unwrap_or(PyValue::None)
 }
 
+/// Tell the document which report comes and who it is about ([`TextDoc::set_heading`](crate::docgen::TextDoc::set_heading)): the report's registered name and the foot of the pages, translated by `tr`, the report's own language.
+pub(crate) fn heading(
+    doc: &mut dyn crate::docgen::TextDoc,
+    tr: &dyn Fn(&str) -> String,
+    name: &str,
+    subject: &str,
+) {
+    use crate::drawreport::calendarreport::{TITLE2, saga_title};
+    doc.set_heading(&tr(name), subject, &saga_title(tr(TITLE2)));
+}
+
 /// A handle as Python tests it: `None` and the empty string are false.
 pub(crate) fn non_empty(handle: &Option<String>) -> Option<&String> {
     handle.as_ref().filter(|h| !h.is_empty())

@@ -162,6 +162,7 @@ pub fn write_report(
     _name_formats: &[NameFormat],
     doc: &mut dyn TextDoc,
 ) -> Result<(), ReportError> {
+    super::heading(doc, &tr, "Note Link Report", "");
     doc.start_paragraph("NoteLink-Title", None);
     let title = tr("Note Link Check Report");
     let mark = IndexMark::new(&title, INDEX_TYPE_TOC, 1);

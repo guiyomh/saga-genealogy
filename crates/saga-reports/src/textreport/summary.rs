@@ -57,6 +57,7 @@ pub fn write_report_with_media(
     // `set_locale`, then the proxies (the living one takes the report's locale).
     let locale = report_locale(&trans, name_formats, name_format);
     stdoptions::with_report_database(database, menu, Some(&locale.locale), &mut |db| {
+        super::heading(doc, &|s: &str| locale.tr(s), "Database Summary Report", "");
         doc.start_paragraph("SR-Title", None);
         let title = locale.tr("Database Summary Report");
         let mark = IndexMark::new(&title, INDEX_TYPE_TOC, 1);

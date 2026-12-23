@@ -640,6 +640,7 @@ impl FamilyGroup<'_> {
         let family_toc_name =
             saga_calc::utils_db::family_name(&family, self.db, None).map_err(report_error)?;
 
+        super::heading(doc, &|s: &str| self.tr(s), "Family Group Report", "");
         doc.start_paragraph("FGR-Title", None);
         let title = if self.s.recursive && self.s.generations {
             self.tr("Family Group Report - Generation %d").replacen(
