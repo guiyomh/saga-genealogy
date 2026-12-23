@@ -2,19 +2,22 @@
 //!
 //! A citation whose link is an ARK permalink of an archive that publishes its registers as IIIF manifests (the IIIF Presentation API, versions 2 and 3) can fetch the image of its record: the manifest of the register is `<permalink up to ark:/NAAN/id>/manifest`; its canvas is the one the link names (the `id` parameter of the Ligeo viewers' links), else the canvas of the link's view; its image is the full image of the canvas' IIIF Image API service (`full/full/0/default.jpg`, `full/max/0/default.jpg` in version 3), else the canvas' image itself. One record per request: no register is ever fetched whole.
 //!
-//! An archive without manifests, whose permalinks name the image itself, has a line in [`DIRECT_IMAGES`]: the address of the image comes from the link alone.
+//! An archive without manifests, whose permalinks name the image itself, has a line in [`DIRECT_IMAGES`]: the address of the image comes from the link alone. So does it for the archives on Arkothèque ([`ARKOTHEQUE`]), whose viewer writes in the link the view it shows.
 //!
 //! [`image_request`] reads a link without the network; [`read_manifest`] and [`canvas_image`] read a manifest; `saga_net::recordimage::fetch` makes the requests.
 
 use serde_json::Value;
 
-use super::normalizesources::{RegisterKind, parse_link};
+use super::normalizesources::{RegisterKind, number, parse_link, query_value, site_of};
 
 /// The archives whose permalinks (`ark:/NAAN/id/uuid`) name the image itself: the key of the site ([`super::normalizesources::SITES`]), and the address of its images, `{uuid}` being the identifier the link names.
 const DIRECT_IMAGES: &[(&str, &str)] = &[(
     "ad59",
     "https://archivesdepartementales.lenord.fr/images/{uuid}.jpg",
 )];
+
+/// The archives whose viewer is Arkothèque's, by the key of their site: the address of the page the viewer is opened from tells which image it shows ([`arkotheque_image`]).
+const ARKOTHEQUE: &[&str] = &["ad44"];
 
 /// What fetching a record's image asks.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -60,8 +63,11 @@ pub enum ImageError {
     Network(String),
 }
 
-/// What to fetch for an ARK permalink: its image for an archive of [`DIRECT_IMAGES`], else its manifest and canvas. `None` for another link, and for a permalink of such an archive that names no image.
+/// What to fetch for a link: the image an Arkothèque viewer shows, or, for an ARK permalink, its image for an archive of [`DIRECT_IMAGES`], else its manifest and canvas. `None` for another link, and for a permalink of such an archive that names no image.
 pub fn image_request(url: &str) -> Option<ImageRequest> {
+    if let Some(image) = arkotheque_image(url) {
+        return Some(ImageRequest::Direct(image));
+    }
     let link = parse_link(url)?;
     if link.kind != RegisterKind::Ark {
         return None;
@@ -97,6 +103,33 @@ pub fn image_request(url: &str) -> Option<ImageRequest> {
         canvas,
         view: link.view,
     }))
+}
+
+/// The image an Arkothèque viewer shows, at the address its "Save" link gives: `/_recherche-images/download/<record>/image/<images>/<n>`.
+///
+/// The link is `<page>?detail=<record>#visionneuse-manual|<path>|<group>|<n>`, its `|` encoded or not, where the path ends in `/image/<images>`, then maybe the view the viewer was opened at; `n`, counted from 0, is the view it shows now. Only the first group (0) is read: the path names the images of no other.
+fn arkotheque_image(url: &str) -> Option<ImageAddress> {
+    let site = site_of(url).filter(|site| ARKOTHEQUE.contains(&site.key))?;
+    let (page, fragment) = url.split_once('#')?;
+    let (_, query) = page.split_once('?')?;
+    let record = number(query_value(query, "detail")?)?;
+    let fragment = percent_decode(fragment);
+    let parts: Vec<&str> = fragment.split('|').collect();
+    let ["visionneuse-manual", path, "0", shown] = parts.as_slice() else {
+        return None;
+    };
+    let (_, images) = path
+        .strip_prefix("/_recherche-api/visionneuse-infos/")?
+        .split_once("/image/")?;
+    let images = number(images.split('/').next()?)?;
+    let shown = number(shown)?;
+    Some(ImageAddress {
+        url: format!(
+            "{}_recherche-images/download/{record}/image/{images}/{shown}",
+            site.home
+        ),
+        file_name: format!("{images}_{:04}.jpg", shown.checked_add(1)?),
+    })
 }
 
 /// Whether the text is a UUID: 8, 4, 4, 4 and 12 hexadecimal digits.

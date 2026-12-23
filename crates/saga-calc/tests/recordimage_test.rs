@@ -48,6 +48,52 @@ fn image_request_of_a_link_that_names_its_image() {
     }
 }
 
+/// Loire-Atlantique's viewer (Arkothèque) writes the view it shows at the end of the link, counted from 0; the view it was opened at, in the path, may be another.
+#[test]
+fn image_request_of_an_arkotheque_viewer_link() {
+    let page = "https://archives-numerisees.loire-atlantique.fr/chercher/etat-civil";
+    let path =
+        "/_recherche-api/visionneuse-infos/arko_default_1/arko_fiche_2/arko_default_3/image/456";
+    let direct = |n: u32, name: &str| {
+        Some(ImageRequest::Direct(ImageAddress {
+            url: format!(
+                "https://archives-numerisees.loire-atlantique.fr/_recherche-images/download/123/image/456/{n}"
+            ),
+            file_name: name.into(),
+        }))
+    };
+    let link = |fragment: &str| image_request(&format!("{page}?detail=123&x--y=z#{fragment}"));
+    assert_eq!(
+        link(&format!("visionneuse-manual|{path}/1|0|1")),
+        direct(1, "456_0002.jpg")
+    );
+    assert_eq!(
+        link(&format!("visionneuse-manual|{path}/1|0|11")),
+        direct(11, "456_0012.jpg")
+    );
+    assert_eq!(
+        link(&format!("visionneuse-manual%7C{path}%7C0%7C0")),
+        direct(0, "456_0001.jpg")
+    );
+    for fragment in [
+        "",
+        "visionneuse-manual",
+        &format!("visionneuse-manual|{path}/1"),
+        &format!("visionneuse-manual|{path}/1|1|0"),
+        &format!("visionneuse-manual|{path}/1|0|x"),
+        &format!("visionneuse-manual|{path}x|0|1"),
+        "visionneuse-manual|/elsewhere/image/456|0|1",
+    ] {
+        assert_eq!(link(fragment), None, "{fragment}");
+    }
+    let fragment = format!("visionneuse-manual|{path}/1|0|1");
+    assert_eq!(image_request(&format!("{page}?x=1#{fragment}")), None);
+    assert_eq!(
+        image_request(&format!("https://example.org/a?detail=123#{fragment}")),
+        None
+    );
+}
+
 /// A link that is not an ARK permalink of a known archive has no manifest.
 #[test]
 fn image_request_of_other_links() {
