@@ -47,7 +47,7 @@ The diagram is the target and leaves out the dependencies that skip a layer.
 | `saga-gedcom`, `saga-xml` | Import and export of GEDCOM, GeneWeb and Gramps XML |
 | `saga-chart` | Layout and drawing; knows nothing of genealogy |
 | `saga-reports` | The content of the reports, and their documents |
-| `saga-usecases` | One function per action of the user on a tree. Today: opening and creating one (`tree`), saving and deleting its objects (`edit`, `delete`), adding files (`media`, `record_image`), merging (`merge`), importing into one and exporting it (`exchange`), the short texts these share with the interface (`labels`) and the translation of the strings (`i18n`) |
+| `saga-usecases` | One function per action of the user on a tree. Today: opening and creating one (`tree`), saving and deleting its objects (`edit`, `delete`), adding files (`media`, `record_image`), merging (`merge`), importing into one and exporting it (`exchange`, and `visible` for what a filtered export shows), the short texts these share with the interface (`labels`) and the translation of the strings (`i18n`) |
 | `saga-net` | Everything that goes to the Internet: the Wikidata lookup (`wikidata`), the image of a record (`recordimage`), the images of media at a URL (`remote_media`), OpenStreetMap's tiles (`osm_tiles`). The only crate that depends on `ureq` |
 | `saga-cli` | The command line |
 | `saga-app` | The desktop application, the only crate that knows GPUI |
@@ -59,7 +59,7 @@ A port is a trait that lets one side ignore the other.
 | Port | Hides | Implementations |
 |---|---|---|
 | `saga_db::storage::Storage` | Where a tree is kept | `SqliteStorage`, `MemoryStorage` |
-| `saga_calc::dbread::ReadDb` | Whether a tree is whole or filtered | `DbGeneric`, the proxies (private, living, filter…) |
+| `saga_calc::dbread::ReadDb` | Whether a tree is whole or filtered, from the calculations, the reports and the exporters | `DbGeneric`, the proxies (private, living, filter…), the view of a filtered export (`saga_usecases::visible::VisibleDb`) |
 | `saga_reports::docgen::TextDoc` | The format of a text report | `PdfDoc`, `HtmlDoc`, `AsciiDoc` |
 | `saga_db::user::User` | Who is told about the progress | The window, nobody |
 | `saga_calc::tool::wikidata::PlaceLookup` | Where places are looked up | `saga_net::wikidata::WikidataLookup`, the tests' own |

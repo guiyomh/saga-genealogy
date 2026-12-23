@@ -5728,7 +5728,6 @@ dependencies = [
  "saga-net",
  "saga-reports",
  "saga-usecases",
- "saga-xml",
  "serde_json",
 ]
 
@@ -5832,6 +5831,7 @@ dependencies = [
  "indexmap",
  "quick-xml 0.38.4",
  "regex",
+ "saga-calc",
  "saga-date",
  "saga-db",
  "saga-i18n",

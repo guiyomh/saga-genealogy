@@ -14,8 +14,13 @@ flate2 = "1"
 indexmap = "2"
 quick-xml = "0.38"
 regex = "1"
+saga-calc = { path = "../saga-calc" }
 saga-date = { path = "../saga-date" }
 saga-db = { path = "../saga-db" }
 saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
 serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+# Tests read their own empty preferences, never the user's (`config::user_dirs`).
+saga-calc = { path = "../saga-calc", features = ["test-home"] }

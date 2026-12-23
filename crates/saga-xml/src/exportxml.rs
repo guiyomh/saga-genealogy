@@ -8,10 +8,10 @@
 
 use std::io::Write as _;
 
+use saga_calc::ReadDb;
 use saga_date::date::{Calendar, Date, Dmy, Modifier, Quality};
 use saga_db::clock;
-use saga_db::dbconst::ObjKey;
-use saga_db::generic::{DbError, DbGeneric};
+use saga_db::generic::DbError;
 use saga_db::updatecallback::UpdateCallback;
 use saga_db::user::User;
 use saga_model::address::Address;
@@ -132,7 +132,7 @@ fn today() -> (i64, i64, i64) {
 
 /// `GrampsXmlWriter`: writes a database as Gramps XML.
 pub struct GrampsXmlWriter<'a> {
-    db: &'a DbGeneric,
+    db: &'a dyn ReadDb,
     /// `UpdateCallback.__init__(self, user.callback)`.
     progress: UpdateCallback<'a>,
     /// `strip_photos`: 0 keeps media paths, 1 keeps their file names, 2 removes the leading slash of absolute paths.
@@ -161,7 +161,7 @@ impl From<DbError> for ExportError {
 
 impl<'a> GrampsXmlWriter<'a> {
     /// `GrampsXmlWriter(db, strip_photos, compress, version)`.
-    pub fn new(db: &'a DbGeneric, strip_photos: i32, compress: bool, version: &str) -> Self {
+    pub fn new(db: &'a dyn ReadDb, strip_photos: i32, compress: bool, version: &str) -> Self {
         Self {
             db,
             progress: UpdateCallback::default(),
@@ -237,17 +237,17 @@ impl<'a> GrampsXmlWriter<'a> {
         self.g.clear();
         let (year, month, day) = today();
         let db = self.db;
-        let owner = db.get_researcher().clone();
-        let person_len = db.get_number_of(ObjKey::Person);
-        let family_len = db.get_number_of(ObjKey::Family);
-        let event_len = db.get_number_of(ObjKey::Event);
-        let citation_len = db.get_number_of(ObjKey::Citation);
-        let source_len = db.get_number_of(ObjKey::Source);
-        let place_len = db.get_number_of(ObjKey::Place);
-        let repo_len = db.get_number_of(ObjKey::Repository);
-        let obj_len = db.get_number_of(ObjKey::Media);
-        let note_len = db.get_number_of(ObjKey::Note);
-        let tag_len = db.get_number_of(ObjKey::Tag);
+        let owner = db.get_researcher();
+        let person_len = db.get_number_of_people();
+        let family_len = db.get_number_of_families();
+        let event_len = db.get_number_of_events();
+        let citation_len = db.get_number_of_citations();
+        let source_len = db.get_number_of_sources();
+        let place_len = db.get_number_of_places();
+        let repo_len = db.get_number_of_repositories();
+        let obj_len = db.get_number_of_media();
+        let note_len = db.get_number_of_notes();
+        let tag_len = db.get_number_of_tags();
         self.progress.set_total(
             (person_len
                 + family_len
@@ -293,8 +293,8 @@ impl<'a> GrampsXmlWriter<'a> {
 
         if tag_len > 0 {
             self.w("  <tags>\n");
-            for handle in db.get_handles(ObjKey::Tag) {
-                let tag: Tag = db.get_from_handle(&handle)?;
+            for handle in db.get_tag_handles() {
+                let tag = db.get_tag_from_handle(&handle)?;
                 self.write_tag(&tag, 2);
                 self.progress.update(None);
             }
@@ -302,8 +302,8 @@ impl<'a> GrampsXmlWriter<'a> {
         }
         if event_len > 0 {
             self.w("  <events>\n");
-            for handle in db.get_handles(ObjKey::Event) {
-                let event: Event = db.get_from_handle(&handle)?;
+            for handle in db.get_event_handles() {
+                let event = db.get_event_from_handle(&handle)?;
                 self.write_event(&event, 2);
                 self.progress.update(None);
             }
@@ -315,8 +315,8 @@ impl<'a> GrampsXmlWriter<'a> {
                 self.w(&format!(" home=\"_{}\"", person.handle.unwrap_or_default()));
             }
             self.w(">\n");
-            for handle in db.get_handles(ObjKey::Person) {
-                let person: Person = db.get_from_handle(&handle)?;
+            for handle in db.get_person_handles() {
+                let person = db.get_person_from_handle(&handle)?;
                 self.write_person(&person, 2);
                 self.progress.update(None);
             }
@@ -324,8 +324,8 @@ impl<'a> GrampsXmlWriter<'a> {
         }
         if family_len > 0 {
             self.w("  <families>\n");
-            for handle in db.get_handles(ObjKey::Family) {
-                let family: Family = db.get_from_handle(&handle)?;
+            for handle in db.get_family_handles() {
+                let family = db.get_family_from_handle(&handle)?;
                 self.write_family(&family, 2);
                 self.progress.update(None);
             }
@@ -333,8 +333,8 @@ impl<'a> GrampsXmlWriter<'a> {
         }
         if citation_len > 0 {
             self.w("  <citations>\n");
-            for handle in db.get_handles(ObjKey::Citation) {
-                let citation: Citation = db.get_from_handle(&handle)?;
+            for handle in db.get_citation_handles() {
+                let citation = db.get_citation_from_handle(&handle)?;
                 self.write_citation(&citation, 2);
                 self.progress.update(None);
             }
@@ -342,8 +342,8 @@ impl<'a> GrampsXmlWriter<'a> {
         }
         if source_len > 0 {
             self.w("  <sources>\n");
-            for handle in db.get_handles(ObjKey::Source) {
-                let source: Source = db.get_from_handle(&handle)?;
+            for handle in db.get_source_handles() {
+                let source = db.get_source_from_handle(&handle)?;
                 self.write_source(&source, 2);
                 self.progress.update(None);
             }
@@ -351,8 +351,8 @@ impl<'a> GrampsXmlWriter<'a> {
         }
         if place_len > 0 {
             self.w("  <places>\n");
-            for handle in db.get_handles(ObjKey::Place) {
-                let place: Place = db.get_from_handle(&handle)?;
+            for handle in db.get_place_handles() {
+                let place = db.get_place_from_handle(&handle)?;
                 self.write_place_obj(&place, 2);
                 self.progress.update(None);
             }
@@ -360,8 +360,8 @@ impl<'a> GrampsXmlWriter<'a> {
         }
         if obj_len > 0 {
             self.w("  <objects>\n");
-            for handle in db.get_handles(ObjKey::Media) {
-                let obj: Media = db.get_from_handle(&handle)?;
+            for handle in db.get_media_handles() {
+                let obj = db.get_media_from_handle(&handle)?;
                 self.write_object(&obj, 2);
                 self.progress.update(None);
             }
@@ -369,8 +369,8 @@ impl<'a> GrampsXmlWriter<'a> {
         }
         if repo_len > 0 {
             self.w("  <repositories>\n");
-            for handle in db.get_handles(ObjKey::Repository) {
-                let repo: Repository = db.get_from_handle(&handle)?;
+            for handle in db.get_repository_handles() {
+                let repo = db.get_repository_from_handle(&handle)?;
                 self.write_repository(&repo, 2);
                 self.progress.update(None);
             }
@@ -378,8 +378,8 @@ impl<'a> GrampsXmlWriter<'a> {
         }
         if note_len > 0 {
             self.w("  <notes>\n");
-            for handle in db.get_handles(ObjKey::Note) {
-                let note: Note = db.get_from_handle(&handle)?;
+            for handle in db.get_note_handles() {
+                let note = db.get_note_from_handle(&handle)?;
                 self.write_note(&note, 2);
                 self.progress.update(None);
             }
@@ -425,20 +425,20 @@ impl<'a> GrampsXmlWriter<'a> {
     fn write_bookmarks(&mut self) {
         let db = self.db;
         let kinds = [
-            ("person", &db.bookmarks),
-            ("family", &db.family_bookmarks),
-            ("event", &db.event_bookmarks),
-            ("source", &db.source_bookmarks),
-            ("citation", &db.citation_bookmarks),
-            ("place", &db.place_bookmarks),
-            ("media", &db.media_bookmarks),
-            ("repository", &db.repo_bookmarks),
-            ("note", &db.note_bookmarks),
+            ("person", db.get_bookmarks()),
+            ("family", db.get_family_bookmarks()),
+            ("event", db.get_event_bookmarks()),
+            ("source", db.get_source_bookmarks()),
+            ("citation", db.get_citation_bookmarks()),
+            ("place", db.get_place_bookmarks()),
+            ("media", db.get_media_bookmarks()),
+            ("repository", db.get_repo_bookmarks()),
+            ("note", db.get_note_bookmarks()),
         ];
-        if kinds.iter().map(|(_, b)| b.bookmarks.len()).sum::<usize>() > 0 {
+        if kinds.iter().any(|(_, marks)| !marks.is_empty()) {
             self.w("  <bookmarks>\n");
             for (target, marks) in kinds {
-                for handle in &marks.bookmarks {
+                for handle in marks {
                     self.w(&format!(
                         "    <bookmark target=\"{target}\" hlink=\"_{handle}\"/>\n"
                     ));
@@ -450,9 +450,10 @@ impl<'a> GrampsXmlWriter<'a> {
 
     /// `write_name_formats`.
     fn write_name_formats(&mut self) {
-        if !self.db.name_formats.is_empty() {
+        let name_formats = self.db.name_formats();
+        if !name_formats.is_empty() {
             self.w("  <name-formats>\n");
-            for fmt in &self.db.name_formats {
+            for fmt in &name_formats {
                 let number = fmt.get(0).and_then(serde_json::Value::as_i64).unwrap_or(0);
                 let name = fmt.get(1).and_then(serde_json::Value::as_str).unwrap_or("");
                 let fmt_str = fmt.get(2).and_then(serde_json::Value::as_str).unwrap_or("");
@@ -1360,7 +1361,7 @@ pub struct XmlWriter<'a>(pub GrampsXmlWriter<'a>);
 
 impl<'a> XmlWriter<'a> {
     /// `XmlWriter(dbase, user, strip_photos, compress)`.
-    pub fn new(db: &'a DbGeneric, strip_photos: i32, compress: bool) -> Self {
+    pub fn new(db: &'a dyn ReadDb, strip_photos: i32, compress: bool) -> Self {
         Self(GrampsXmlWriter::new(db, strip_photos, compress, VERSION))
     }
 
@@ -1372,7 +1373,7 @@ impl<'a> XmlWriter<'a> {
 
 /// [`export_data`], reporting progress to `user`.
 pub fn export_data_with_user(
-    database: &DbGeneric,
+    database: &dyn ReadDb,
     filename: &str,
     compress: bool,
     user: &mut dyn User,
@@ -1387,7 +1388,7 @@ pub fn export_data_with_user(
 
 /// `export_data`: back up an existing file to `FILENAME.bak`, then write the database to it, compressed or not.
 pub fn export_data(
-    database: &DbGeneric,
+    database: &dyn ReadDb,
     filename: &str,
     compress: bool,
 ) -> Result<(), ExportError> {

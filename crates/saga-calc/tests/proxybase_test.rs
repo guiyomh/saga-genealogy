@@ -78,3 +78,33 @@ fn basedb_goes_through_every_proxy() {
     assert_eq!(base.get_number_of_people(), db.get_number_of_people());
     assert!(basedb(db).proxied_db().is_none());
 }
+
+/// `ProxyDbBase.__init__` takes the name formats and every list of bookmarks of the database it wraps.
+#[test]
+fn a_proxy_passes_on_the_name_formats_and_bookmarks() {
+    let mut db = saga_db::DbGeneric::new();
+    let mark = |name: &str| vec![name.to_owned()];
+    db.name_formats = vec![serde_json::json!([-1, "Mine", "SURNAME", true])];
+    db.bookmarks.load(mark("person"));
+    db.family_bookmarks.load(mark("family"));
+    db.event_bookmarks.load(mark("event"));
+    db.place_bookmarks.load(mark("place"));
+    db.source_bookmarks.load(mark("source"));
+    db.citation_bookmarks.load(mark("citation"));
+    db.media_bookmarks.load(mark("media"));
+    db.repo_bookmarks.load(mark("repository"));
+    db.note_bookmarks.load(mark("note"));
+    let inner = NoZero { db: &db };
+    let outer = NoZero { db: &inner };
+    let proxy: &dyn ReadDb = &outer;
+    assert_eq!(proxy.name_formats(), db.name_formats);
+    assert_eq!(proxy.get_bookmarks(), ["person"]);
+    assert_eq!(proxy.get_family_bookmarks(), ["family"]);
+    assert_eq!(proxy.get_event_bookmarks(), ["event"]);
+    assert_eq!(proxy.get_place_bookmarks(), ["place"]);
+    assert_eq!(proxy.get_source_bookmarks(), ["source"]);
+    assert_eq!(proxy.get_citation_bookmarks(), ["citation"]);
+    assert_eq!(proxy.get_media_bookmarks(), ["media"]);
+    assert_eq!(proxy.get_repo_bookmarks(), ["repository"]);
+    assert_eq!(proxy.get_note_bookmarks(), ["note"]);
+}

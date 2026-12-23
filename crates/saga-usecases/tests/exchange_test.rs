@@ -14,6 +14,7 @@ use saga_db::user::NoUser;
 use saga_usecases::exchange::{
     self, Content, ExportChoice, ExportFormat, ImportFailure, Progress, ProgressUser,
 };
+use saga_usecases::visible::VisibleDb;
 
 fn upstream(path: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -278,18 +279,29 @@ fn export_through_proxies() {
     assert!(exchange::person_filter(&db, &Content::Filter("None such".to_owned())).is_err());
 }
 
-// `copy_visible` keeps what the exporters read besides the objects.
+// The view of a filtered export gives the exporters what they read besides the objects.
 #[test]
-fn a_copy_keeps_the_header() {
+fn a_view_keeps_the_header() {
+    use saga_calc::dbread::ReadDb;
     let db = reimport(&data_gramps());
-    let copy = exchange::copy_visible(&db, &db).unwrap();
-    for key in exchange::COUNTED {
-        assert_eq!(copy.get_number_of(key), db.get_number_of(key), "{key:?}");
-    }
-    assert_eq!(copy.get_researcher(), db.get_researcher());
-    assert_eq!(copy.get_default_handle(), db.get_default_handle());
-    assert_eq!(copy.get_mediapath(), db.get_mediapath());
-    assert_eq!(copy.name_formats, db.name_formats);
+    let view = VisibleDb::new(&db).unwrap();
+    assert_eq!(view.get_number_of_people(), db.get_number_of_people());
+    assert_eq!(view.get_number_of_families(), db.get_number_of_families());
+    assert_eq!(view.get_number_of_events(), db.get_number_of_events());
+    assert_eq!(view.get_number_of_places(), db.get_number_of_places());
+    assert_eq!(view.get_number_of_sources(), db.get_number_of_sources());
+    assert_eq!(view.get_number_of_citations(), db.get_number_of_citations());
+    assert_eq!(view.get_number_of_media(), db.get_number_of_media());
+    assert_eq!(
+        view.get_number_of_repositories(),
+        db.get_number_of_repositories()
+    );
+    assert_eq!(view.get_number_of_notes(), db.get_number_of_notes());
+    assert_eq!(view.get_number_of_tags(), db.get_number_of_tags());
+    assert_eq!(&view.get_researcher(), db.get_researcher());
+    assert_eq!(view.get_default_handle(), db.get_default_handle());
+    assert_eq!(view.get_mediapath(), db.get_mediapath());
+    assert_eq!(view.name_formats(), db.name_formats);
 }
 
 // `rename_database` with the tree manager's rules.

@@ -13,3 +13,4 @@ pub mod media;
 pub mod merge;
 pub mod record_image;
 pub mod tree;
+pub mod visible;

@@ -2,8 +2,9 @@
 //!
 //! `PlaceDisplay.display` with Gramps' built-in "Full" format (`PlaceFormat(_("Full"), ":", "", 0, False)`) and the default preferences (`place-auto` on, `place-format` 0). Not ported: the `place_formats.xml` file of user formats, `display_event`, and the preferences themselves (M6).
 
+use saga_calc::ReadDb;
 use saga_date::date::Date;
-use saga_db::{DbError, DbGeneric};
+use saga_db::DbError;
 use saga_model::grampstype::GrampsType;
 use saga_model::place::Place;
 use saga_model::placetype::PlaceType;
@@ -68,7 +69,7 @@ impl PlaceDisplay {
     /// `display`: the place's name, per the format `fmt` (`None` for the preferred one).
     pub fn display(
         &self,
-        db: &DbGeneric,
+        db: &dyn ReadDb,
         place: Option<&Place>,
         date: Option<&Date>,
         fmt: Option<usize>,

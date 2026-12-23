@@ -9,7 +9,9 @@ use indexmap::IndexMap;
 
 use saga_db::DbGeneric;
 use saga_db::recentfiles::name_matches;
+use saga_db::user::NoUser;
 use saga_gedcom::options::GedcomOptions;
+use saga_usecases::exchange::{self, ExportFormat, Format, WriteError};
 use saga_usecases::tree::{OpenError, apply_preferences, saga_path};
 
 use crate::argparser::{ArgParser, abs_user_path};
@@ -468,97 +470,51 @@ impl ArgHandler {
         Ok(())
     }
 
-    /// `cl_import`.
+    /// `cl_import`: the importer of the format (`exchange::import_data`), and what it says as the command line's user shows it.
     pub fn cl_import(
         &mut self,
         filename: &str,
         format: &str,
         err: &mut dyn Write,
     ) -> Result<(), Exit> {
-        match format {
-            "ged" => {
-                let outcome = saga_gedcom::importgedcom::import_data_with(
-                    &mut self.db,
-                    filename,
-                    self.gedcom,
-                );
-                for (title, text) in &outcome.warnings {
-                    self.user.warn(title, text);
-                }
-                for (title, text) in &outcome.notify_error {
-                    self.user.notify_error(title, text);
-                }
-                if let Some(report) = &outcome.report {
-                    self.user.info(&report.message, &report.errors);
-                }
-            }
-            "gw" => {
-                let outcome = saga_gedcom::importgeneweb::import_data(&mut self.db, filename);
-                for (title, text) in &outcome.notify_error {
-                    self.user.notify_error(title, text);
-                }
-                if let Some(exception) = outcome.exception {
-                    // Gramps lets the exception out, and Python ends with its traceback.
-                    let _ = writeln!(err, "{exception}");
-                    return Err(1);
-                }
-            }
-            "gramps" => {
-                let options = saga_xml::importxml::ImportOptions::default();
-                match saga_xml::importxml::import_data(&mut self.db, filename, &options) {
-                    Ok(info) => {
-                        for (title, text) in &info.messages {
-                            self.user.warn(title, text);
-                        }
-                    }
-                    Err(
-                        saga_xml::importxml::ImportError::Open(a, b)
-                        | saga_xml::importxml::ImportError::Gramps(a, b)
-                        | saga_xml::importxml::ImportError::Read(a, b),
-                    ) => {
-                        self.user.notify_error(&a, &b);
-                    }
-                    Err(error @ saga_xml::importxml::ImportError::Cancelled) => {
-                        // The command line's user never cancels.
-                        let _ = writeln!(err, "{error}");
-                        return Err(1);
-                    }
-                    Err(saga_xml::importxml::ImportError::Uncaught(msg)) => {
-                        let _ = writeln!(err, "{msg}");
-                        return Err(1);
-                    }
-                }
-            }
-            _ => {}
+        let Some(format) = Format::from_extension(format) else {
+            return Ok(());
+        };
+        let user = Box::new(NoUser);
+        let imported =
+            exchange::import_data(&mut self.db, filename, format, None, self.gedcom, user);
+        for (title, text) in &imported.warnings {
+            self.user.warn(title, text);
+        }
+        for (title, text) in &imported.errors {
+            self.user.notify_error(title, text);
+        }
+        if let Some((message, errors)) = &imported.report {
+            self.user.info(message, errors);
+        }
+        if let Some(exception) = imported.exception {
+            // Gramps lets the exception out, and Python ends with its traceback.
+            let _ = writeln!(err, "{exception}");
+            return Err(1);
         }
         Ok(())
     }
 
-    /// `cl_export`.
+    /// `cl_export`: the writer of the format (`exchange::write_file`), on the whole tree, and its error as the command line's user shows it.
     pub fn cl_export(&mut self, filename: &str, format: &str) {
-        match format {
-            "ged" => {
-                let outcome =
-                    saga_gedcom::exportgedcom::export_data_with(&self.db, filename, self.gedcom);
-                for error in &outcome.errors {
-                    // `notify_error(title, message)`, which Saga's outcome keeps as one text.
-                    let (title, text) = error.split_once('\n').unwrap_or((error, ""));
-                    self.user.notify_error(title, text);
-                }
+        let Some(format) = ExportFormat::from_extension(format) else {
+            return;
+        };
+        let result =
+            exchange::write_file(&self.db, filename, format, true, self.gedcom, &mut NoUser);
+        match result {
+            Ok(()) => {}
+            // `exportxml.py` gives the two messages as one, `exportgedcom.py` as a title and a text.
+            Err(WriteError::File(title, text)) if format == ExportFormat::GrampsXml => {
+                self.user.notify_error(&format!("{title}\n{text}"), "");
             }
-            "gramps" => {
-                if let Err(error) = saga_xml::exportxml::export_data(&self.db, filename, true) {
-                    match error {
-                        saga_xml::exportxml::ExportError::Write(m1, m2) => {
-                            self.user.notify_error(&format!("{m1}\n{m2}"), "");
-                        }
-                        saga_xml::exportxml::ExportError::Db(msg) => {
-                            self.user.notify_db_error(&msg)
-                        }
-                    }
-                }
-            }
-            _ => {}
+            Err(WriteError::File(title, text)) => self.user.notify_error(&title, &text),
+            Err(WriteError::Database(message)) => self.user.notify_db_error(&message),
         }
     }
 

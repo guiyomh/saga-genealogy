@@ -5,33 +5,26 @@
 //! - `CLIDbManager.import_new_db` (gramps/cli/clidbman.py): a new tree, named after the imported file, then the import into it ([`import_new_db`]); `CLIDbManager.rename_database` ([`rename_database`]);
 //! - `WriterOptionBox.get_filtered_database` and `apply_proxy` (gramps/gui/plug/export/_exportoptions.py): the export's proxies, applied in the order of the `export.proxy-order` preference ([`with_proxies`]).
 //!
-//! Deviations (`port/notes.md`, M7): the import report counts the new objects of each type from `ImportInfo` for Gramps XML, and as the difference of the tree's counts for GEDCOM and GeneWeb, whose `ImportInfo` holds only "Results: done"; a new tree whose import fails or is cancelled is deleted (Gramps keeps the empty tree); the exporters take a `DbGeneric`, so an export through proxies copies what the proxies show into a tree in memory first ([`copy_visible`]), without the references to what they hide nor what only that led to, which Gramps writes (`port/notes.md`, M9); the option box offers the privacy, living and person filters of D3 (no note or reference filter, no preview); `icon_values` is `n/a` (Saga has no tree manager). A failed import (D29) is described by [`FailedImport`]: the importer's error, the first lines of the file and what became of the tree.
+//! The command line, which has neither option box nor report of its own, calls the part it shares: [`import_data`] and [`write_file`], the importer and the writer of a format with what they tell the user.
+//!
+//! Deviations (`port/notes.md`, M7): the import report counts the new objects of each type from `ImportInfo` for Gramps XML, and as the difference of the tree's counts for GEDCOM and GeneWeb, whose `ImportInfo` holds only "Results: done"; a new tree whose import fails or is cancelled is deleted (Gramps keeps the empty tree); an export through proxies leaves out the references to what they hide and what only that led to, which Gramps writes ([`VisibleDb`], `port/notes.md`, M9); the option box offers the privacy, living and person filters of D3 (no note or reference filter, no preview); `icon_values` is `n/a` (Saga has no tree manager). A failed import (D29) is described by [`FailedImport`]: the importer's error, the first lines of the file and what became of the tree.
 
-use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use saga_calc::dbread::{DbIter, ReadDb};
+use saga_calc::dbread::ReadDb;
 use saga_calc::filters::{GenericFilter, Namespace};
-use saga_calc::proxy::{FilterProxyDb, LivingProxyDb, PrivateProxyDb};
+use saga_calc::proxy::{CacheProxyDb, FilterProxyDb, LivingProxyDb, PrivateProxyDb};
+use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::NAME_KEY;
 use saga_db::user::User;
-use saga_db::{DbError, DbGeneric, DbObject, DbTxn};
-use saga_model::baseobj::{Handle, HandleRef};
-use saga_model::citation::Citation;
-use saga_model::event::Event;
-use saga_model::family::Family;
-use saga_model::media::Media;
-use saga_model::note::Note;
-use saga_model::person::Person;
-use saga_model::place::Place;
-use saga_model::primaryobj::BasicPrimaryObject;
-use saga_model::repo::Repository;
-use saga_model::src::Source;
-use saga_model::tag::Tag;
+use saga_gedcom::options::GedcomOptions;
+use saga_model::baseobj::Handle;
+use saga_xml::importxml::{ImportError, ImportInfo, ImportOptions};
 
 use crate::i18n::{gramps, tr};
+use crate::visible::VisibleDb;
 
 /// A file format of D3.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,8 +43,12 @@ impl Format {
 
     /// The importer of a file, by its extension, as `import_new_db` and `DbLoader` choose the plugin (`plugin.get_extension()`).
     pub fn of(path: &Path) -> Option<Format> {
-        let ext = path.extension()?.to_string_lossy().to_lowercase();
-        match ext.as_str() {
+        Format::from_extension(&path.extension()?.to_string_lossy().to_lowercase())
+    }
+
+    /// The importer of an extension without its dot, in lower case: the name of the format on the command line.
+    pub fn from_extension(ext: &str) -> Option<Format> {
+        match ext {
             "gramps" => Some(Format::GrampsXml),
             "ged" => Some(Format::Gedcom),
             "gw" => Some(Format::GeneWeb),
@@ -340,120 +337,131 @@ fn counts_of(db: &DbGeneric) -> Vec<(ObjKey, usize)> {
         .collect()
 }
 
+/// What an importer did and what it told Gramps' `User`, whatever the format.
+#[derive(Debug, Clone, Default)]
+pub struct Imported {
+    /// The import is done; if not, the importer has rolled its transaction back.
+    pub done: bool,
+    /// The user cancelled it.
+    pub cancelled: bool,
+    /// `user.warn`: title, then text.
+    pub warnings: Vec<(String, String)>,
+    /// `user.notify_error`: title, then text.
+    pub errors: Vec<(String, String)>,
+    /// `user.info`: the message of the GEDCOM import report, then its lines.
+    pub report: Option<(String, String)>,
+    /// The exception Gramps lets out.
+    pub exception: Option<String>,
+    /// The `ImportInfo` of Gramps XML; that of the other formats says only "Results: done".
+    pub info: Option<ImportInfo>,
+}
+
+/// `import_function(dbase, filename, user)`, for the importer of `format`: import the file into `db`, reporting progress to `user`, who may cancel. `save_path` is the tree's file, for relative media paths; `gedcom` is what Saga reads beyond Gramps.
+pub fn import_data(
+    db: &mut DbGeneric,
+    filename: &str,
+    format: Format,
+    save_path: Option<&Path>,
+    gedcom: GedcomOptions,
+    mut user: Box<dyn User>,
+) -> Imported {
+    match format {
+        Format::GrampsXml => {
+            let options = ImportOptions {
+                save_path: save_path.map(|p| p.to_string_lossy().into_owned()),
+                ..Default::default()
+            };
+            let mut imported = Imported::default();
+            match saga_xml::importxml::import_data_with_user(db, filename, &options, &mut *user) {
+                Ok(info) => {
+                    imported.done = true;
+                    imported.warnings.clone_from(&info.messages);
+                    imported.info = Some(info);
+                }
+                Err(ImportError::Cancelled) => imported.cancelled = true,
+                Err(
+                    ImportError::Open(title, text)
+                    | ImportError::Gramps(title, text)
+                    | ImportError::Read(title, text),
+                ) => imported.errors.push((title, text)),
+                Err(ImportError::Uncaught(exception)) => imported.exception = Some(exception),
+            }
+            imported
+        }
+        Format::Gedcom => {
+            let outcome =
+                saga_gedcom::importgedcom::import_data_with_user(db, filename, gedcom, user);
+            Imported {
+                done: outcome.info.is_some(),
+                cancelled: outcome.cancelled,
+                warnings: outcome.warnings,
+                errors: outcome.notify_error,
+                report: outcome.report.map(|report| (report.message, report.errors)),
+                ..Imported::default()
+            }
+        }
+        Format::GeneWeb => {
+            // Gramps' GeneWeb importer reports no progress.
+            drop(user);
+            let outcome = saga_gedcom::importgeneweb::import_data(db, filename);
+            Imported {
+                done: outcome.info.is_some(),
+                errors: outcome.notify_error,
+                exception: outcome.exception,
+                ..Imported::default()
+            }
+        }
+    }
+}
+
 /// `DbLoader.import_file`, once the file is chosen: run the importer of `file` on `db`, reporting progress to `user`, who may cancel. `save_path` is the tree's file, for relative media paths. On failure or cancel the importer has rolled the transaction back.
 pub fn import_file(
     db: &mut DbGeneric,
     file: &Path,
     save_path: Option<&Path>,
-    mut user: Box<dyn User>,
+    user: Box<dyn User>,
 ) -> Result<ImportReport, ImportFailure> {
     let format = Format::of(file).ok_or_else(|| ImportFailure::UnknownFormat(file.to_owned()))?;
     let started = Instant::now();
     let before = counts_of(db);
-    let name = file.to_string_lossy().into_owned();
-    let delta = |db: &DbGeneric| -> Vec<(ObjKey, usize)> {
+    let name = file.to_string_lossy();
+    let imported = import_data(db, &name, format, save_path, GedcomOptions::default(), user);
+    if imported.cancelled {
+        return Err(ImportFailure::Cancelled);
+    }
+    let mut errors: Vec<Message> = imported
+        .errors
+        .iter()
+        .map(|(title, text)| Message::error(title, text))
+        .collect();
+    if let Some(exception) = imported.exception {
+        errors.push(Message::error(tr("Import error"), exception));
+    }
+    if !imported.done {
+        return Err(ImportFailure::Failed(errors));
+    }
+    let mut messages: Vec<Message> = imported
+        .warnings
+        .iter()
+        .map(|(title, text)| Message::warning(title, text))
+        .collect();
+    let counts = if let Some(info) = &imported.info {
+        messages.extend(info_lines(info));
+        COUNTED
+            .iter()
+            .map(|key| (*key, info.data_newobject[key.number() as usize]))
+            .collect()
+    } else {
         counts_of(db)
             .into_iter()
             .zip(&before)
             .map(|((key, after), (_, before))| (key, after.saturating_sub(*before)))
             .collect()
     };
-    let (counts, messages) = match format {
-        Format::GrampsXml => {
-            let options = saga_xml::importxml::ImportOptions {
-                save_path: save_path.map(|p| p.to_string_lossy().into_owned()),
-                ..Default::default()
-            };
-            match saga_xml::importxml::import_data_with_user(db, &name, &options, &mut *user) {
-                Ok(info) => {
-                    let counts = COUNTED
-                        .iter()
-                        .map(|key| (*key, info.data_newobject[key.number() as usize]))
-                        .collect();
-                    let mut messages: Vec<Message> = info
-                        .messages
-                        .iter()
-                        .map(|(title, text)| Message::warning(title, text))
-                        .collect();
-                    let unknown: usize = info.data_unknownobject.iter().sum();
-                    if unknown > 0 {
-                        messages.push(Message::warning(
-                            tr("The imported file was not self-contained"),
-                            tr("%d objects were created with the type 'Unknown'.")
-                                .replace("%d", &unknown.to_string()),
-                        ));
-                    }
-                    if !info.data_families.is_empty() {
-                        messages.push(Message::warning(
-                            gramps("Families"),
-                            info.data_families.trim().to_owned(),
-                        ));
-                    }
-                    (counts, messages)
-                }
-                Err(saga_xml::importxml::ImportError::Cancelled) => {
-                    return Err(ImportFailure::Cancelled);
-                }
-                Err(
-                    saga_xml::importxml::ImportError::Open(a, b)
-                    | saga_xml::importxml::ImportError::Gramps(a, b)
-                    | saga_xml::importxml::ImportError::Read(a, b),
-                ) => return Err(ImportFailure::Failed(vec![Message::error(a, b)])),
-                Err(saga_xml::importxml::ImportError::Uncaught(msg)) => {
-                    return Err(ImportFailure::Failed(vec![Message::error(
-                        tr("Import error"),
-                        msg,
-                    )]));
-                }
-            }
-        }
-        Format::Gedcom => {
-            let outcome = saga_gedcom::importgedcom::import_data_with_user(
-                db,
-                &name,
-                saga_gedcom::importgedcom::GedcomOptions::default(),
-                user,
-            );
-            if outcome.cancelled {
-                return Err(ImportFailure::Cancelled);
-            }
-            let errors: Vec<Message> = outcome
-                .notify_error
-                .iter()
-                .map(|(title, text)| Message::error(title, text))
-                .collect();
-            if outcome.info.is_none() {
-                return Err(ImportFailure::Failed(errors));
-            }
-            let mut messages: Vec<Message> = outcome
-                .warnings
-                .iter()
-                .map(|(title, text)| Message::warning(title, text))
-                .collect();
-            if let Some(report) = &outcome.report {
-                messages.extend(report_lines(&report.errors));
-            }
-            messages.extend(errors);
-            (delta(db), messages)
-        }
-        Format::GeneWeb => {
-            // Gramps' GeneWeb importer reports no progress.
-            drop(user);
-            let outcome = saga_gedcom::importgeneweb::import_data(db, &name);
-            let mut errors: Vec<Message> = outcome
-                .notify_error
-                .iter()
-                .map(|(title, text)| Message::error(title, text))
-                .collect();
-            if let Some(exception) = &outcome.exception {
-                errors.push(Message::error(tr("Import error"), exception.clone()));
-            }
-            if outcome.info.is_none() {
-                return Err(ImportFailure::Failed(errors));
-            }
-            (delta(db), errors)
-        }
-    };
+    if let Some((_, lines)) = &imported.report {
+        messages.extend(report_lines(lines));
+    }
+    messages.extend(errors);
     Ok(ImportReport {
         file: file.to_owned(),
         format,
@@ -461,6 +469,26 @@ pub fn import_file(
         messages,
         took: started.elapsed(),
     })
+}
+
+/// What `ImportInfo` of Gramps XML says besides the counts: the "Unknown" objects made, the family links added.
+fn info_lines(info: &ImportInfo) -> Vec<Message> {
+    let mut messages = Vec::new();
+    let unknown: usize = info.data_unknownobject.iter().sum();
+    if unknown > 0 {
+        messages.push(Message::warning(
+            tr("The imported file was not self-contained"),
+            tr("%d objects were created with the type 'Unknown'.")
+                .replace("%d", &unknown.to_string()),
+        ));
+    }
+    if !info.data_families.is_empty() {
+        messages.push(Message::warning(
+            gramps("Families"),
+            info.data_families.trim().to_owned(),
+        ));
+    }
+    messages
 }
 
 /// The lines of the GEDCOM import report (`GedcomParser.errors`): each problem, with the lines of the file that follow it, one message.
@@ -589,6 +617,17 @@ pub fn rename_database(
 pub enum ExportFormat {
     GrampsXml,
     Gedcom,
+}
+
+impl ExportFormat {
+    /// The writer of an extension without its dot: the name of the format on the command line.
+    pub fn from_extension(ext: &str) -> Option<ExportFormat> {
+        match ext {
+            "gramps" => Some(ExportFormat::GrampsXml),
+            "ged" => Some(ExportFormat::Gedcom),
+            _ => None,
+        }
+    }
 }
 
 /// The people the export keeps: the person filter of `WriterOptionBox`.
@@ -764,232 +803,6 @@ fn apply<R>(
     }
 }
 
-/// The objects a filtered export writes, as `get_referenced_handles` names them.
-type Shown = HashSet<HandleRef>;
-
-/// Copy the objects of one type into `dst`, with their change time: each is read by handle, as Gramps' exporters do, since the proxies' iterators give objects that are not sanitized; `clean` removes what is left of the hidden objects.
-fn copy_objects<T: DbObject>(
-    dst: &mut DbGeneric,
-    txn: &mut DbTxn,
-    handles: DbIter<'_, Handle>,
-    get: impl Fn(&str) -> Result<T, DbError>,
-    clean: impl Fn(&mut T),
-) -> Result<(), DbError> {
-    for handle in handles {
-        let mut object = get(&handle)?;
-        clean(&mut object);
-        let change = object.get_change_time() as f64;
-        dst.commit(&mut object, txn, Some(change));
-    }
-    Ok(())
-}
-
-/// What the proxies of `src` show. A citation whose source is hidden is left out: `PrivateProxyDb` keeps it but removes every reference to it.
-fn shown_objects(src: &dyn ReadDb) -> Result<Shown, DbError> {
-    let mut shown = Shown::new();
-    for (class, handles) in [
-        ("Person", src.iter_person_handles()),
-        ("Family", src.iter_family_handles()),
-        ("Event", src.iter_event_handles()),
-        ("Place", src.iter_place_handles()),
-        ("Source", src.iter_source_handles()),
-        ("Media", src.iter_media_handles()),
-        ("Repository", src.iter_repository_handles()),
-        ("Note", src.iter_note_handles()),
-        ("Tag", src.iter_tag_handles()),
-    ] {
-        shown.extend(handles.map(|handle| (class.to_owned(), handle)));
-    }
-    for handle in src.iter_citation_handles() {
-        let source = src.get_citation_from_handle(&handle)?.source_handle;
-        if source.is_none_or(|source| shown.contains(&("Source".to_owned(), source))) {
-            shown.insert(("Citation".to_owned(), handle));
-        }
-    }
-    Ok(shown)
-}
-
-/// Remove the references of an object to those that are not `shown`: the proxies leave some (an association with a living person, a link in a note…), which Gramps writes. A deviation (`port/notes.md`, M9).
-fn remove_hidden_references<T: BasicPrimaryObject>(object: &mut T, shown: &Shown) {
-    for reference in object.get_referenced_handles_recursively() {
-        if !shown.contains(&reference) {
-            let (class, handle) = reference;
-            object.remove_handle_references(&class, &[handle]);
-        }
-    }
-}
-
-/// Each object of a tree, with those it refers to.
-type References = HashMap<HandleRef, Vec<HandleRef>>;
-
-fn references(db: &DbGeneric) -> Result<References, DbError> {
-    fn add<T: DbObject>(db: &DbGeneric, to: &mut References) -> Result<(), DbError> {
-        for object in db.iter_objects::<T>() {
-            let object = object?;
-            let handle = object.handle().cloned().unwrap_or_default();
-            to.insert(
-                (T::KEY.class_name().to_owned(), handle),
-                object.get_referenced_handles_recursively(),
-            );
-        }
-        Ok(())
-    }
-    let mut references = References::new();
-    add::<Person>(db, &mut references)?;
-    add::<Family>(db, &mut references)?;
-    add::<Event>(db, &mut references)?;
-    add::<Place>(db, &mut references)?;
-    add::<Source>(db, &mut references)?;
-    add::<Citation>(db, &mut references)?;
-    add::<Media>(db, &mut references)?;
-    add::<Repository>(db, &mut references)?;
-    add::<Note>(db, &mut references)?;
-    add::<Tag>(db, &mut references)?;
-    Ok(references)
-}
-
-/// The objects `roots` lead to, themselves included.
-fn reached<'a>(
-    references: &'a References,
-    roots: impl Iterator<Item = &'a HandleRef>,
-) -> HashSet<&'a HandleRef> {
-    let mut reached = HashSet::new();
-    let mut next: Vec<_> = roots.collect();
-    while let Some(object) = next.pop() {
-        if reached.insert(object) {
-            next.extend(references.get(object).into_iter().flatten());
-        }
-    }
-    reached
-}
-
-/// The objects of `copy` that only hidden records of `base` led to: the event of a living person, its place, its source… They are reached in `base` from a person or from an object nothing refers to, and no longer in `copy`. What nothing led to in `base` is not among them. A deviation (`port/notes.md`, M9).
-fn left_alone(base: &DbGeneric, copy: &DbGeneric) -> Result<Vec<HandleRef>, DbError> {
-    let before = references(base)?;
-    let referred: HashSet<_> = before.values().flatten().collect();
-    let is_root = |object: &&HandleRef| object.0 == "Person" || !referred.contains(*object);
-    let led_to = reached(&before, before.keys().filter(is_root));
-    let after = references(copy)?;
-    let kept = reached(
-        &after,
-        after
-            .keys()
-            .filter(|object| is_root(object) || !led_to.contains(*object)),
-    );
-    Ok(after
-        .keys()
-        .filter(|object| !kept.contains(*object))
-        .cloned()
-        .collect())
-}
-
-/// `text` with single spaces, as `name_grouping_data` looks up a pa/matronymic.
-fn spaced(text: &str) -> String {
-    text.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
-/// The surnames the people of `db` bear, in their primary and alternate names: the keys of the surname groups an export writes. Gramps writes every group, so the surnames of hidden people too: a deviation (`port/notes.md`, M9).
-fn surnames(db: &DbGeneric) -> Result<HashSet<String>, DbError> {
-    let mut surnames = HashSet::new();
-    for person in db.iter_objects::<Person>() {
-        let person = person?;
-        for name in std::iter::once(&person.primary_name).chain(&person.alternate_names) {
-            surnames.extend(name.surname_list.iter().map(|s| spaced(&s.surname)));
-        }
-    }
-    Ok(surnames)
-}
-
-/// What the proxies show of `base`, as a tree in memory, for the exporters, which take a `DbGeneric`: every object, the researcher, the home person, the media path, the name formats, the bookmarks and the surname groups, as Gramps' proxies pass them on (`ProxyDbBase.__init__`, `get_researcher`, `get_default_handle`…), without the references and bookmarks to what the proxies hide, nor what only that led to, nor the groups of surnames no one shown bears.
-pub fn copy_visible(src: &dyn ReadDb, base: &DbGeneric) -> Result<DbGeneric, DbError> {
-    let mut shown = shown_objects(src)?;
-    let is_shown =
-        |class: &str, handle: &str| shown.contains(&(class.to_owned(), handle.to_owned()));
-    let mut dst = DbGeneric::new();
-    let mut txn = dst.transaction_begin("", true);
-    macro_rules! copy {
-        ($handles:ident, $get:ident, $clean:expr) => {
-            copy_objects(&mut dst, &mut txn, src.$handles(), |h| src.$get(h), $clean)?
-        };
-        ($handles:ident, $get:ident) => {
-            copy!($handles, $get, |object| remove_hidden_references(
-                object, &shown
-            ))
-        };
-    }
-    copy!(iter_tag_handles, get_tag_from_handle, |_| ());
-    copy!(iter_note_handles, get_note_from_handle);
-    copy!(iter_repository_handles, get_repository_from_handle);
-    copy!(iter_media_handles, get_media_from_handle);
-    // `PrimaryObject.remove_handle_references` does not reach the notes of a repository reference, nor the enclosing places.
-    copy!(iter_source_handles, get_source_from_handle, |source| {
-        for reference in &mut source.reporef_list {
-            reference.note_list.retain(|note| is_shown("Note", note));
-        }
-        remove_hidden_references(source, &shown);
-    });
-    let citations = src
-        .iter_citation_handles()
-        .filter(|handle| is_shown("Citation", handle));
-    copy_objects(
-        &mut dst,
-        &mut txn,
-        Box::new(citations),
-        |h| src.get_citation_from_handle(h),
-        |citation| remove_hidden_references(citation, &shown),
-    )?;
-    copy!(iter_place_handles, get_place_from_handle, |place| {
-        place.placeref_list.retain(|reference| {
-            let place = reference.r#ref.as_deref();
-            place.is_some_and(|place| is_shown("Place", place))
-        });
-        remove_hidden_references(place, &shown);
-    });
-    copy!(iter_event_handles, get_event_from_handle);
-    copy!(iter_family_handles, get_family_from_handle);
-    copy!(iter_person_handles, get_person_from_handle);
-    for object in left_alone(base, &dst)? {
-        if let Some(key) = ObjKey::from_class_name(&object.0) {
-            dst.remove(key, &object.1, &mut txn);
-        }
-        shown.remove(&object);
-    }
-    dst.transaction_commit(&mut txn)?;
-    dst.set_researcher(&src.get_researcher());
-    dst.set_mediapath(src.get_mediapath().as_deref());
-    dst.set_default_person_handle(src.get_default_handle().as_deref());
-    let surnames = surnames(&dst)?;
-    for key in src.get_name_group_keys() {
-        if !surnames.contains(&spaced(&key)) {
-            continue;
-        }
-        let group = src.get_name_group_mapping(&key);
-        dst.set_name_group_mapping(&key, Some(&group));
-    }
-    dst.name_formats = base.name_formats.clone();
-    for (marks, all, class) in [
-        (&mut dst.bookmarks, &base.bookmarks, "Person"),
-        (&mut dst.family_bookmarks, &base.family_bookmarks, "Family"),
-        (&mut dst.event_bookmarks, &base.event_bookmarks, "Event"),
-        (&mut dst.place_bookmarks, &base.place_bookmarks, "Place"),
-        (
-            &mut dst.citation_bookmarks,
-            &base.citation_bookmarks,
-            "Citation",
-        ),
-        (&mut dst.source_bookmarks, &base.source_bookmarks, "Source"),
-        (&mut dst.repo_bookmarks, &base.repo_bookmarks, "Repository"),
-        (&mut dst.media_bookmarks, &base.media_bookmarks, "Media"),
-        (&mut dst.note_bookmarks, &base.note_bookmarks, "Note"),
-    ] {
-        marks.clone_from(all);
-        marks
-            .bookmarks
-            .retain(|handle| shown.contains(&(class.to_owned(), handle.clone())));
-    }
-    Ok(dst)
-}
-
 /// What an export wrote.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExportReport {
@@ -1015,6 +828,46 @@ pub fn export_path(path: &Path, format: ExportFormat) -> PathBuf {
     }
 }
 
+/// Why a file was not written.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WriteError {
+    /// `user.notify_error`: title, then text.
+    File(String, String),
+    /// `user.notify_db_error`: an object of the tree does not load.
+    Database(String),
+}
+
+/// `export_data(database, filename, user)`, for the writer of `format`: write the whole of `db`, a tree or what filters show of it, to `filename` as it is given, reporting progress to `user`. `compress` is for Gramps XML; `gedcom` is what Saga writes beyond Gramps.
+pub fn write_file(
+    db: &dyn ReadDb,
+    filename: &str,
+    format: ExportFormat,
+    compress: bool,
+    gedcom: GedcomOptions,
+    user: &mut dyn User,
+) -> Result<(), WriteError> {
+    match format {
+        ExportFormat::GrampsXml => {
+            use saga_xml::exportxml::{ExportError, export_data_with_user};
+            export_data_with_user(db, filename, compress, user).map_err(|error| match error {
+                ExportError::Write(title, text) => WriteError::File(title, text),
+                ExportError::Db(message) => WriteError::Database(message),
+            })
+        }
+        ExportFormat::Gedcom => {
+            let outcome =
+                saga_gedcom::exportgedcom::export_data_with_user(db, filename, gedcom, user);
+            if outcome.ok {
+                return Ok(());
+            }
+            // `notify_error(title, message)`, which the outcome keeps as one text.
+            let error = outcome.errors.join("\n");
+            let (title, text) = error.split_once('\n').unwrap_or((&error, ""));
+            Err(WriteError::File(title.to_owned(), text.to_owned()))
+        }
+    }
+}
+
 /// `export_data(database, filename, user, option_box)` of the chosen format: the proxies of the choice, then the writer, reporting progress to `user`. Returns the errors Gramps would show (`notify_error`) on failure.
 pub fn export_tree(
     db: &DbGeneric,
@@ -1025,36 +878,26 @@ pub fn export_tree(
     let started = Instant::now();
     let path = export_path(path, choice.format);
     let filename = path.to_string_lossy().into_owned();
-    let mut write = |db: &DbGeneric| -> Result<(usize, usize), Vec<String>> {
-        match choice.format {
-            ExportFormat::GrampsXml => {
-                saga_xml::exportxml::export_data_with_user(db, &filename, choice.compress, user)
-                    .map_err(|error| match error {
-                        saga_xml::exportxml::ExportError::Write(a, b) => vec![format!("{a}\n{b}")],
-                        saga_xml::exportxml::ExportError::Db(msg) => vec![msg],
-                    })?;
-            }
-            ExportFormat::Gedcom => {
-                let options = saga_gedcom::importgedcom::GedcomOptions {
-                    witnesses: choice.witnesses,
-                };
-                let outcome =
-                    saga_gedcom::exportgedcom::export_data_with_user(db, &filename, options, user);
-                if !outcome.ok {
-                    return Err(outcome.errors);
-                }
-            }
-        }
-        Ok((
-            db.get_number_of(ObjKey::Person),
-            db.get_number_of(ObjKey::Family),
-        ))
+    let gedcom = GedcomOptions {
+        witnesses: choice.witnesses,
+    };
+    let mut write = |db: &dyn ReadDb| -> Result<(usize, usize), Vec<String>> {
+        write_file(db, &filename, choice.format, choice.compress, gedcom, user).map_err(
+            |error| match error {
+                WriteError::File(title, text) => vec![format!("{title}\n{text}")],
+                WriteError::Database(message) => vec![message],
+            },
+        )?;
+        Ok((db.get_number_of_people(), db.get_number_of_families()))
     };
     let (people, families) = if choice.filtered() {
-        let copy = with_proxies(db, choice, &mut |proxy| copy_visible(proxy, db))
-            .map_err(|e| vec![e])?
-            .map_err(|e| vec![e.to_string()])?;
-        write(&copy)?
+        with_proxies(db, choice, &mut |proxy| {
+            // The view and the writers read each object several times, and the proxies compute it each time.
+            let cache = CacheProxyDb::new(proxy);
+            let view = VisibleDb::new(&cache).map_err(|error| vec![error.to_string()])?;
+            write(&view)
+        })
+        .map_err(|error| vec![error])??
     } else {
         write(db)?
     };
