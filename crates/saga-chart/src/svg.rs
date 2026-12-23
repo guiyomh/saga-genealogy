@@ -162,6 +162,11 @@ fn write_text(out: &mut String, run: &TextRun, options: SvgOptions, indent: &str
                 families.push_str(f.family());
             }
         }
+        let italic = if s.font.italic() {
+            " font-style=\"italic\""
+        } else {
+            ""
+        };
         let (x, dir) = if s.rtl {
             (run.origin.x + s.width(), " direction=\"rtl\"")
         } else {
@@ -169,7 +174,7 @@ fn write_text(out: &mut String, run: &TextRun, options: SvgOptions, indent: &str
         };
         let _ = writeln!(
             out,
-            "{indent}<text x=\"{}\" y=\"{}\" font-family=\"{}\" font-weight=\"{}\" font-size=\"{}\" fill=\"{}\"{dir}>{}</text>",
+            "{indent}<text x=\"{}\" y=\"{}\" font-family=\"{}\" font-weight=\"{}\"{italic} font-size=\"{}\" fill=\"{}\"{dir}>{}</text>",
             num(x),
             num(run.origin.y),
             families,
@@ -337,6 +342,28 @@ mod tests {
         assert_eq!(num(1.23456), "1.235");
         assert_eq!(num(-0.0001), "0");
         assert_eq!(num(100.0), "100");
+    }
+
+    #[test]
+    fn italic_text_says_so() {
+        use crate::scene::{Color, Point, TextRun};
+        use crate::text::{FontId, shape};
+        let mut out = String::new();
+        for font in [FontId::InterRegular, FontId::InterItalic] {
+            let run = TextRun {
+                origin: Point::new(0.0, 0.0),
+                shaped: shape("Lewis", font, 10.0),
+                color: Color::BLACK,
+            };
+            write_text(&mut out, &run, SvgOptions::default(), "");
+        }
+        let lines: Vec<&str> = out.lines().collect();
+        assert!(!lines[0].contains("font-style"), "{}", lines[0]);
+        assert!(
+            lines[1].contains("font-weight=\"400\" font-style=\"italic\""),
+            "{}",
+            lines[1]
+        );
     }
 
     #[test]

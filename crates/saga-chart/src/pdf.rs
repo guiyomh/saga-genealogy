@@ -98,7 +98,7 @@ fn kstroke(s: &Stroke) -> KStroke {
     }
 }
 
-struct Fonts([Font; 8]);
+struct Fonts([Font; 10]);
 
 impl Fonts {
     fn new() -> Self {

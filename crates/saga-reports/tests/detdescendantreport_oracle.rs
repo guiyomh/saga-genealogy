@@ -11,7 +11,10 @@ use common::{example_db, fixture, menu_json, report, run_text_report};
 use saga_db::file::{FileEnv, abspath};
 use saga_reports::report::options::ReportOptions;
 use saga_reports::report::reportbase::tree_name_formats;
-use saga_reports::textreport::detdescendantreport::{DetDescendantOptions, write_report_in};
+use saga_reports::report::utils::media_path_full_in;
+use saga_reports::textreport::detdescendantreport::{
+    DetDescendantOptions, MediaFiles, write_report_with_media,
+};
 use serde_json::Value;
 
 /// The repository's root, as the fixture's `{ROOT}` stands for it.
@@ -31,6 +34,10 @@ fn env() -> FileEnv {
         format!("{}/upstream", root()),
     );
     FileEnv::from_vars(vars)
+}
+
+fn no_warning(title: &str, warning: &str) {
+    panic!("unexpected warning: {title}: {warning}");
 }
 
 #[test]
@@ -85,13 +92,19 @@ fn detdescendantreport_menu_matches_gramps() {
 #[test]
 fn detdescendantreport_writes_what_gramps_writes() {
     let record = fixture("detdescendantreport.json");
-    let env: &'static FileEnv = Box::leak(Box::new(env()));
     let root = root();
     let write = move |db: &dyn saga_calc::dbread::ReadDb,
                       menu: &saga_reports::menu::Menu,
                       formats: &[saga_calc::display_name::NameFormat],
                       doc: &mut dyn saga_reports::docgen::TextDoc| {
-        write_report_in(db, menu, formats, doc, env)
+        let env = env();
+        let path_full =
+            |db: &dyn saga_calc::dbread::ReadDb, path: &str| media_path_full_in(db, path, &env);
+        let media = MediaFiles {
+            path_full: &path_full,
+            warn: &no_warning,
+        };
+        write_report_with_media(db, menu, formats, doc, &media)
     };
     let mut failures = Vec::new();
     for run in record["runs"].as_array().expect("runs") {
@@ -137,7 +150,10 @@ fn detdescendantreport_writes_what_gramps_writes() {
             ));
             continue;
         }
-        let gramps_txt = run["txt"].as_str().unwrap_or("");
+        // The fixture keeps the plain text of a few runs only.
+        let Some(gramps_txt) = run["txt"].as_str() else {
+            continue;
+        };
         let saga_txt = saga.txt.unwrap_or_default();
         if gramps_txt != saga_txt {
             let (g, s): (Vec<&str>, Vec<&str>) =
@@ -154,4 +170,47 @@ fn detdescendantreport_writes_what_gramps_writes() {
         }
     }
     report("detdescendantreport", &failures);
+}
+
+/// `utils.insert_image` warns the user (`user.warn`) of a photograph whose file does not exist, and leaves it out.
+#[test]
+fn detdescendantreport_warns_of_a_missing_photograph() {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+    let warnings: Rc<RefCell<Vec<(String, String)>>> = Rc::default();
+    let seen = warnings.clone();
+    let write = move |db: &dyn saga_calc::dbread::ReadDb,
+                      menu: &saga_reports::menu::Menu,
+                      formats: &[saga_calc::display_name::NameFormat],
+                      doc: &mut dyn saga_reports::docgen::TextDoc| {
+        let path_full = |_: &dyn saga_calc::dbread::ReadDb, path: &str| format!("/nowhere/{path}");
+        let warn = |title: &str, warning: &str| {
+            seen.borrow_mut()
+                .push((title.to_owned(), warning.to_owned()))
+        };
+        let media = MediaFiles {
+            path_full: &path_full,
+            warn: &warn,
+        };
+        write_report_with_media(db, menu, formats, doc, &media)
+    };
+    let changes =
+        serde_json::json!({"pid": "I0106", "incphotos": true, "incmates": true, "gen": 4});
+    let saga = run_text_report(
+        &DetDescendantOptions,
+        "det_descendant_report",
+        &changes,
+        &write,
+    );
+    assert_eq!(saga.error, None);
+    let warnings = warnings.borrow();
+    assert!(!warnings.is_empty());
+    for (title, warning) in warnings.iter() {
+        assert_eq!(title, "Could not add photo to page");
+        assert!(
+            warning.starts_with("/nowhere/") && warning.ends_with(": File does not exist"),
+            "{warning}"
+        );
+    }
+    assert!(!saga.calls.to_string().contains("/nowhere/"));
 }

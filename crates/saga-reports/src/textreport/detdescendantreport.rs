@@ -1,6 +1,6 @@
 //! Port of gramps/plugins/textreport/detdescendantreport.py: the Detailed Descendant Report, the descendants of a person told in sentences, by generation or by lineage, numbered by the Henry, Modified Henry, d'Aboville or Record (Modified Register) system, with their spouses, children, events, notes, attributes, addresses and endnotes.
 //!
-//! Deviations (`port/notes.md`, M8): `CacheProxyDb` is left out (a cache that changes nothing a report sees); the warning of a photograph whose file does not exist (`user.warn`) is dropped, the photograph being left out as in Gramps; where Gramps raises (`AttributeError` for an unknown numbering or structure, `IndexError` past the 35th child in Henry numbering), Saga returns a `ReportError`.
+//! Deviations (`port/notes.md`, M8): `CacheProxyDb` is left out (a cache that changes nothing a report sees); media files and warnings come from the caller ([`MediaFiles`]), as in the Detailed Ancestral report; where Gramps raises (`AttributeError` for an unknown numbering or structure, `IndexError` past the 35th child in Henry numbering), Saga returns a `ReportError`.
 
 use std::cell::RefCell;
 use std::collections::hash_map::Entry;
@@ -11,7 +11,6 @@ use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
 use saga_calc::display_place::displayer as place_displayer;
 use saga_calc::pyvalue::PyValue;
-use saga_db::file::{FileEnv, expand_media_path, isabs, join};
 use saga_model::citationbase::CitationBase;
 use saga_model::datebase::DateBase;
 use saga_model::event::Event;
@@ -39,6 +38,7 @@ use crate::report::endnotes;
 use crate::report::options::OptionsClass;
 use crate::report::reportbase::{ReportBase, ReportLocale, report_locale};
 use crate::report::stdoptions;
+pub use crate::report::utils::MediaFiles;
 use crate::report::utils::{
     find_spouse, get_address_str, get_gender_symbol, get_person_mark, insert_image, roman,
 };
@@ -51,16 +51,6 @@ const HENRY: &str = "123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /// The report's `endnotes(obj)`: the citation numbers of an object as `<super>` text, "" without an object or when sources are not included.
 type Endnotes<'a> = &'a dyn Fn(Option<&dyn CitationBase>) -> Result<String, ReportError>;
-
-/// `media_path_full(database, filename)` of gramps/gen/utils/file.py on the report's database: the full name of a media file, unchanged when it is a URL or absolute, else under the tree's media path expanded in `env`.
-fn media_path_full(database: &dyn ReadDb, filename: &str, env: &FileEnv) -> String {
-    if filename.starts_with("http://") || filename.starts_with("https://") || isabs(filename) {
-        return filename.to_owned();
-    }
-    let base =
-        expand_media_path(database.get_mediapath().as_deref(), None, env).unwrap_or_default();
-    join(&[&base, filename])
-}
 
 /// A date of the report: the full date, or the year (Python's `0` is false, here "").
 fn date_text(locale: &ReportLocale, fulldate: bool, date: &saga_date::date::Date) -> String {
@@ -80,7 +70,7 @@ struct DetDescendantReport<'a> {
     locale: &'a ReportLocale,
     narrator: Narrator<'a>,
     endnotes: Endnotes<'a>,
-    env: &'a FileEnv,
+    media: &'a MediaFiles<'a>,
 
     max_generations: i64,
     pgbrk: bool,
@@ -1027,10 +1017,13 @@ impl DetDescendantReport<'_> {
                 .db
                 .get_media_from_handle(photo.r#ref.as_deref().unwrap_or(""))
                 .map_err(report_error)?;
-            let filename = media_path_full(self.db, media.get_path(), self.env);
-            // Gramps warns the user when the file does not exist (`user.warn`); Saga leaves the photograph out silently.
-            insert_image(self.db, doc, photo, &filename, 4.0, 4.0, "", None, "right")
-                .map_err(report_error)?;
+            let filename = (self.media.path_full)(self.db, media.get_path());
+            if let Some((title, warning)) =
+                insert_image(self.db, doc, photo, &filename, 4.0, 4.0, "", None, "right")
+                    .map_err(report_error)?
+            {
+                (self.media.warn)(&title, &warning);
+            }
         }
 
         doc.start_paragraph("DDR-Entry", None);
@@ -1174,23 +1167,23 @@ impl DetDescendantReport<'_> {
     }
 }
 
-/// `DetDescendantReport(database, options, user)` then `write_report`, into `doc`. `name_formats` are the tree's name formats. Photographs are found under the tree's media path as this process' environment expands it.
+/// `DetDescendantReport(database, options, user)` then `write_report`, into `doc`. `name_formats` are the tree's name formats. Photographs are read from the tree's media path in the process's environment; see [`write_report_with_media`].
 pub fn write_report(
     database: &dyn ReadDb,
     menu: &Menu,
     name_formats: &[NameFormat],
     doc: &mut dyn TextDoc,
 ) -> Result<(), ReportError> {
-    write_report_in(database, menu, name_formats, doc, &FileEnv::from_process())
+    write_report_with_media(database, menu, name_formats, doc, &MediaFiles::process())
 }
 
-/// [`write_report`] with the photographs' media path expanded in `env`.
-pub fn write_report_in(
+/// [`write_report`], with the media files and the warnings of `media`.
+pub fn write_report_with_media(
     database: &dyn ReadDb,
     menu: &Menu,
     name_formats: &[NameFormat],
     doc: &mut dyn TextDoc,
-    env: &FileEnv,
+    media: &MediaFiles,
 ) -> Result<(), ReportError> {
     let get_value = |name: &str| value_of(menu, name);
     let trans = get_value("trans").py_str();
@@ -1281,7 +1274,7 @@ pub fn write_report_in(
             locale,
             narrator,
             endnotes: &endnotes,
-            env,
+            media,
             max_generations,
             pgbrk,
             fulldate,

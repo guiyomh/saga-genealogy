@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gramps_cli  # noqa: E402
-from textreport_lib import open_example, run_text_report  # noqa: E402
+from textreport_lib import compact_dumps, open_example, run_text_report  # noqa: E402
 
 DATA_DIR = gramps_cli.ROOT / "crates" / "saga-reports" / "tests" / "data"
 
@@ -91,6 +91,10 @@ def anonymise(value, root):
     return value
 
 
+# The runs whose plain text is kept: the calls are compared for every run, the text AsciiDoc writes from them for a few, to keep the fixture small.
+TEXT_RUNS = {"default", "henry_lineage", "record", "everything", "french", "german"}
+
+
 def main():
     db = open_example()
     from gramps.plugins.textreport.detdescendantreport import (  # noqa: PLC0415
@@ -100,14 +104,16 @@ def main():
     from report_fixture import menu_json  # noqa: PLC0415
 
     menu = menu_json(DetDescendantOptions("det_descendant_report", db).menu)
-    runs = [
-        {"name": name, "changes": changes, **run_text_report(db, DetDescendantReport, DetDescendantOptions, "det_descendant_report", changes)}
-        for name, changes in OPTION_SETS
-    ]
+    runs = []
+    for name, changes in OPTION_SETS:
+        run = {"name": name, "changes": changes, **run_text_report(db, DetDescendantReport, DetDescendantOptions, "det_descendant_report", changes)}
+        if name not in TEXT_RUNS:
+            del run["txt"]
+        runs.append(run)
     record = anonymise({"menu": menu, "runs": runs}, str(gramps_cli.ROOT))
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     out = DATA_DIR / "detdescendantreport.json"
-    out.write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out.write_text(compact_dumps(record), encoding="utf-8")
     print(f"wrote {out.relative_to(gramps_cli.ROOT)}")
 
 

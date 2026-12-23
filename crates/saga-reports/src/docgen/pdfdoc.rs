@@ -1,6 +1,6 @@
 //! The PDF text document: Saga's own typesetting of a [`TextDoc`], in place of Gramps' `PdfDoc` (`gramps/plugins/docgen/cairodoc.py`, on `gramps/plugins/lib/libcairodoc.py`).
 //!
-//! The calls of a report build the blocks of [`saga_chart::typeset`] from the report's style sheet, as `libcairodoc` builds its `GtkDocParagraph`s and `GtkDocTable`s: paragraph styles give the alignment, the margins, the first indent, the space above and below, the padding, the borders and the background; table styles the width and the columns; cell styles the padding and the borders. `close` lays the blocks out on the paper and writes the PDF. The look is Saga's: Gramps' sans-serif, serif and monospace faces are all set in Inter, headings (paragraphs with a header level) in Poppins in fir green, and pages are numbered at the foot (`port/notes.md`, M8).
+//! The calls of a report build the blocks of [`saga_chart::typeset`] from the report's style sheet, as `libcairodoc` builds its `GtkDocParagraph`s and `GtkDocTable`s: paragraph styles give the alignment, the margins, the first indent, the space above and below, the padding, the borders and the background; table styles the width and the columns; cell styles the padding and the borders. `close` lays the blocks out on the paper and writes the PDF. The look is Saga's: Gramps' sans-serif, serif and monospace faces are all set in Inter, italic in Inter Italic, headings (paragraphs with a header level) in Poppins in fir green, and pages are numbered at the foot (`port/notes.md`, M8).
 //!
 //! The table of contents and the alphabetical index are made as `cairodoc`'s `CairoDocgen.run` makes them: the body is laid out on pages, the index marks of the text found on theirs, then the table of contents and the index are written (`write_toc`, `write_index`) and laid out on pages of their own, which take the place of the page where `insert_toc` and `insert_index` put them; when they take more than one page, the page numbers after them move on and they are written again.
 
@@ -54,6 +54,11 @@ fn run_style(font: &FontStyle, heading: bool) -> RunStyle {
         (false, true) => FontId::InterSemiBold,
         (false, false) => FontId::InterRegular,
     };
+    let face = if font.get_italic() != 0 {
+        italic(face)
+    } else {
+        face
+    };
     let mut style = RunStyle::new(face, font.get_size() as f32, color);
     style.underline = font.get_underline() != 0;
     style
@@ -62,7 +67,17 @@ fn run_style(font: &FontStyle, heading: bool) -> RunStyle {
 fn bolder(font: FontId) -> FontId {
     match font {
         FontId::InterRegular => FontId::InterSemiBold,
+        FontId::InterItalic => FontId::InterSemiBoldItalic,
         FontId::PoppinsMedium => FontId::PoppinsSemiBold,
+        other => other,
+    }
+}
+
+/// The italic of a font. Poppins has no italic embedded: an italic heading is Inter Italic at Poppins' weight.
+fn italic(font: FontId) -> FontId {
+    match font {
+        FontId::InterRegular | FontId::PoppinsMedium => FontId::InterItalic,
+        FontId::InterSemiBold | FontId::PoppinsSemiBold => FontId::InterSemiBoldItalic,
         other => other,
     }
 }
@@ -393,6 +408,7 @@ impl PdfDoc {
                 let value = tag.value.as_ref();
                 match tag.name.value() {
                     0 => style.font = bolder(style.font),
+                    1 => style.font = italic(style.font),
                     2 => style.underline = true,
                     4 => {
                         if let Some(StyleValue::Int(size)) = value {
@@ -919,6 +935,70 @@ mod tests {
             vec![
                 ("first part ", FontId::InterRegular),
                 ("bold", FontId::InterSemiBold)
+            ]
+        );
+    }
+
+    #[test]
+    fn italic_styles_and_tags_are_inter_italic() {
+        let mut sheet = sheet();
+        let mut font = FontStyle::new();
+        font.set_size(10.0);
+        font.set_italic(1);
+        let mut quote = ParagraphStyle::new();
+        quote.set_font(&font);
+        sheet.add_paragraph_style("Quote", &quote);
+        let mut heading = ParagraphStyle::new();
+        font.set_bold(1);
+        heading.set_font(&font);
+        heading.set_header_level(2);
+        sheet.add_paragraph_style("Heading", &heading);
+        let mut doc = PdfDoc::new(&sheet, None);
+        let tag = |value: i64, s: i64, e: i64| json!({"_class": "StyledTextTag", "name": {"_class": "StyledTextTagType", "value": value, "string": ""}, "value": null, "ranges": [[s, e]]});
+        let note = json!({
+            "_class": "StyledText",
+            "string": "plain slanted both",
+            "tags": [tag(1, 6, 18), tag(0, 14, 18)]
+        });
+        let calls = vec![
+            json!(["start_paragraph", "Heading", null]),
+            json!(["write_text", "Sources", null, false]),
+            json!(["end_paragraph"]),
+            json!(["start_paragraph", "Quote", null]),
+            json!(["write_text", "Quoted ", null, false]),
+            json!(["start_bold"]),
+            json!(["write_text", "loud", null, false]),
+            json!(["end_bold"]),
+            json!(["end_paragraph"]),
+            json!(["write_styled_note", note, 0, "Normal", false, false]),
+        ];
+        replay(&mut doc, &calls).unwrap();
+        let fonts: Vec<Vec<(&str, FontId)>> = doc
+            .blocks()
+            .iter()
+            .map(|b| {
+                let Block::Paragraph(p) = b else {
+                    panic!("a paragraph");
+                };
+                p.runs
+                    .iter()
+                    .map(|r| (r.text.as_str(), r.style.font))
+                    .collect()
+            })
+            .collect();
+        assert_eq!(
+            fonts,
+            vec![
+                vec![("Sources", FontId::InterSemiBoldItalic)],
+                vec![
+                    ("Quoted ", FontId::InterItalic),
+                    ("loud", FontId::InterSemiBoldItalic)
+                ],
+                vec![
+                    ("plain ", FontId::InterRegular),
+                    ("slanted ", FontId::InterItalic),
+                    ("both", FontId::InterSemiBoldItalic)
+                ],
             ]
         );
     }

@@ -1,0 +1,3231 @@
+{
+ "reports": ["ancestor_chart", "ancestor_chart,BKI", "descend_chart", "descend_chart,BKI", "family_descend_chart", "family_descend_chart,BKI", "fan_chart", "hourglass_graph", "familylines_graph", "rel_graph", "timeline", "statistics_chart", "calendar", "ancestor_report", "descend_report", "det_ancestor_report", "det_descendant_report", "endofline_report", "family_group", "indiv_complete", "kinship_report", "notelinkreport", "number_of_ancestors", "place_report", "records", "summary", "simple_book_title", "custom_text", "table_of_contents", "alphabetical_index", "tag_report", "birthday_report"],
+ "menus": {
+  "ancestor_chart": [
+   {
+    "category": "Tree Options",
+    "options": [0, 1, 2, 3, 4, 5, 6]
+   },
+   {
+    "category": "Report Options",
+    "options": [7, 8, 9, 10, 11, 12]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 14, 15, 16, 17, 18]
+   },
+   {
+    "category": "Display",
+    "options": [19, 20, 21, 22, 23]
+   },
+   {
+    "category": "Advanced",
+    "options": [24, 25, 26, 27, 28, 29]
+   }
+  ],
+  "ancestor_chart,BKI": [
+   {
+    "category": "Tree Options",
+    "options": [0, 1, 2, 3, 4, 5, 6]
+   },
+   {
+    "category": "Report Options",
+    "options": [7, 8, 9, 10, 12]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 14, 15, 16, 17, 18]
+   },
+   {
+    "category": "Display",
+    "options": [19, 20, 21, 22, 23]
+   },
+   {
+    "category": "Advanced",
+    "options": [24, 25, 26, 27, 28, 29]
+   }
+  ],
+  "descend_chart": [
+   {
+    "category": "Tree Options",
+    "options": [30, 2, 31, 32, 33, 34, 35]
+   },
+   {
+    "category": "Report Options",
+    "options": [36, 8, 37, 10, 11, 12]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 14, 15, 17, 18]
+   },
+   {
+    "category": "Display",
+    "options": [38, 39, 40, 41]
+   },
+   {
+    "category": "Advanced",
+    "options": [24, 25, 26, 42, 43, 29]
+   }
+  ],
+  "descend_chart,BKI": [
+   {
+    "category": "Tree Options",
+    "options": [30, 2, 31, 32, 33, 34, 35]
+   },
+   {
+    "category": "Report Options",
+    "options": [36, 8, 37, 10, 12]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 14, 15, 17, 18]
+   },
+   {
+    "category": "Display",
+    "options": [38, 39, 40, 41]
+   },
+   {
+    "category": "Advanced",
+    "options": [24, 25, 26, 42, 43, 29]
+   }
+  ],
+  "family_descend_chart": [
+   {
+    "category": "Tree Options",
+    "options": [44, 2, 31, 32, 33, 34, 35]
+   },
+   {
+    "category": "Report Options",
+    "options": [45, 8, 37, 10, 11, 12]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 14, 15, 17, 18]
+   },
+   {
+    "category": "Display",
+    "options": [38, 39, 40, 41]
+   },
+   {
+    "category": "Advanced",
+    "options": [24, 25, 26, 42, 43, 29]
+   }
+  ],
+  "family_descend_chart,BKI": [
+   {
+    "category": "Tree Options",
+    "options": [44, 2, 31, 32, 33, 34, 35]
+   },
+   {
+    "category": "Report Options",
+    "options": [45, 8, 37, 10, 12]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 14, 15, 17, 18]
+   },
+   {
+    "category": "Display",
+    "options": [38, 39, 40, 41]
+   },
+   {
+    "category": "Advanced",
+    "options": [24, 25, 26, 42, 43, 29]
+   }
+  ],
+  "fan_chart": [
+   {
+    "category": "Report Options",
+    "options": [46, 47, 48, 49, 50, 51, 52, 53, 54]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [16, 14, 15, 17]
+   }
+  ],
+  "hourglass_graph": [
+   {
+    "category": "Report Options",
+    "options": [55, 56, 57, 58, 59, 60, 61]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 14, 15, 17, 18]
+   },
+   {
+    "category": "Graph Style",
+    "options": [62, 63, 64, 65, 66, 67, 68, 69]
+   }
+  ],
+  "familylines_graph": [
+   {
+    "category": "Report Options",
+    "options": [70, 71, 72, 73, 74, 75, 61]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 76, 14, 15, 17, 18, 77]
+   },
+   {
+    "category": "People of Interest",
+    "options": [78, 79, 80, 81, 82]
+   },
+   {
+    "category": "Include",
+    "options": [83, 84, 85, 86, 87, 88, 89]
+   },
+   {
+    "category": "Family Colors",
+    "options": [90]
+   },
+   {
+    "category": "Individuals",
+    "options": [62, 63, 64, 65, 66]
+   }
+  ],
+  "rel_graph": [
+   {
+    "category": "Report Options",
+    "options": [91, 92, 73, 93, 94, 95, 61]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 14, 15, 17, 18]
+   },
+   {
+    "category": "Include",
+    "options": [96, 97, 98, 99, 100, 101, 102, 103]
+   },
+   {
+    "category": "Graph Style",
+    "options": [62, 63, 64, 65, 66, 104, 105, 106]
+   }
+  ],
+  "timeline": [
+   {
+    "category": "Report Options",
+    "options": [107, 108, 109]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 14, 15, 17]
+   }
+  ],
+  "statistics_chart": [
+   {
+    "category": "Report Options",
+    "options": [110, 111, 112, 113, 114, 115, 116, 117, 118, 119]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 14, 15, 17]
+   },
+   {
+    "category": "Charts 1",
+    "options": [120, 121, 122, 123, 124, 125]
+   },
+   {
+    "category": "Charts 2",
+    "options": [126, 127, 128, 129, 130, 131]
+   },
+   {
+    "category": "Charts 3",
+    "options": [132, 133, 134, 135, 136, 137, 138]
+   }
+  ],
+  "calendar": [
+   {
+    "category": "Report Options",
+    "options": [139, 92, 140, 141, 142]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 143, 17]
+   },
+   {
+    "category": "Content",
+    "options": [144, 145, 146, 147, 148, 149, 150]
+   }
+  ],
+  "ancestor_report": [
+   {
+    "category": "Report Options",
+    "options": [46, 151, 152, 153, 154]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 14, 15, 17, 18]
+   }
+  ],
+  "descend_report": [
+   {
+    "category": "Report Options",
+    "options": [46, 155, 156, 152, 157, 158, 159, 160, 161]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 162, 16, 14, 15, 17, 18]
+   }
+  ],
+  "det_ancestor_report": [
+   {
+    "category": "Report Options",
+    "options": [46, 163, 164, 152, 153, 165]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 162, 16, 14, 15, 17, 18]
+   },
+   {
+    "category": "Content",
+    "options": [166, 167, 168, 169, 170]
+   },
+   {
+    "category": "Include",
+    "options": [171, 172, 173, 174, 175, 176, 177]
+   },
+   {
+    "category": "Include (2)",
+    "options": [178, 179, 180, 181, 182, 183]
+   },
+   {
+    "category": "Missing information",
+    "options": [184, 185]
+   }
+  ],
+  "det_descendant_report": [
+   {
+    "category": "Report Options",
+    "options": [46, 186, 187, 164, 152, 153, 165]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 162, 16, 14, 15, 17, 18]
+   },
+   {
+    "category": "Content",
+    "options": [166, 167, 168, 170]
+   },
+   {
+    "category": "Include",
+    "options": [171, 172, 173, 188, 189, 174, 176, 177]
+   },
+   {
+    "category": "Include (2)",
+    "options": [178, 179, 180, 181, 182, 183, 190, 191]
+   },
+   {
+    "category": "Missing information",
+    "options": [184, 185]
+   }
+  ],
+  "endofline_report": [
+   {
+    "category": "Report Options",
+    "options": [46, 13, 16, 14, 15, 17, 18]
+   }
+  ],
+  "family_group": [
+   {
+    "category": "Report Options",
+    "options": [192, 193, 194]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 162, 16, 14, 15, 17, 18]
+   },
+   {
+    "category": "Include",
+    "options": [195, 196, 197, 198, 199, 200]
+   },
+   {
+    "category": "Include (2)",
+    "options": [152, 201, 202, 203, 204, 205]
+   }
+  ],
+  "indiv_complete": [
+   {
+    "category": "Report Options",
+    "options": [206, 207, 208, 165, 209]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 162, 16, 14, 15, 17, 18]
+   },
+   {
+    "category": "Include",
+    "options": [210, 211, 180, 212]
+   },
+   {
+    "category": "Include (2)",
+    "options": [152, 213, 214, 215, 216]
+   },
+   {
+    "category": "Sections",
+    "options": [217]
+   }
+  ],
+  "kinship_report": [
+   {
+    "category": "Report Options",
+    "options": [46, 218, 219, 220, 221, 222, 223]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 14, 15, 17, 18]
+   }
+  ],
+  "notelinkreport": [],
+  "number_of_ancestors": [
+   {
+    "category": "Report Options",
+    "options": [46, 13, 16, 17]
+   }
+  ],
+  "place_report": [
+   {
+    "category": "Report Options",
+    "options": [224, 225, 226]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 162, 16, 14, 15, 17, 18]
+   }
+  ],
+  "records": [
+   {
+    "category": "Report Options",
+    "options": [110, 108, 227, 228, 229]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 14, 15, 17]
+   },
+   {
+    "category": "Person 1",
+    "options": [230, 231, 232, 233, 234, 235, 236, 237]
+   },
+   {
+    "category": "Person 2",
+    "options": [238, 239, 240, 241, 242, 243, 244, 245]
+   },
+   {
+    "category": "Family",
+    "options": [246, 247, 248, 249, 250, 251, 252]
+   }
+  ],
+  "summary": [
+   {
+    "category": "Report Options",
+    "options": [253, 254, 15, 17]
+   }
+  ],
+  "simple_book_title": [
+   {
+    "category": "Report Options",
+    "options": [255, 256, 257, 258, 259]
+   }
+  ],
+  "custom_text": [
+   {
+    "category": "Text",
+    "options": [260, 261, 262]
+   }
+  ],
+  "table_of_contents": [
+   {
+    "category": "Report Options",
+    "options": [17]
+   }
+  ],
+  "alphabetical_index": [
+   {
+    "category": "Report Options",
+    "options": [17]
+   }
+  ],
+  "tag_report": [
+   {
+    "category": "Report Options",
+    "options": [263, 13, 162, 16, 14, 15, 17, 18]
+   }
+  ],
+  "birthday_report": [
+   {
+    "category": "Report Options",
+    "options": [264, 111, 265, 266, 267, 268]
+   },
+   {
+    "category": "Report Options (2)",
+    "options": [13, 16, 269, 152, 270, 17, 271]
+   },
+   {
+    "category": "Content",
+    "options": [272, 145, 147, 148, 149, 273, 274]
+   }
+  ]
+ },
+ "options": [
+  {
+   "name": "pid",
+   "class": "PersonOption",
+   "label": "Center Person",
+   "value": "",
+   "help": "The center person for the tree",
+   "available": true
+  },
+  {
+   "name": "inc_siblings",
+   "class": "BooleanOption",
+   "label": "Include siblings of the center person",
+   "value": false,
+   "help": "Whether to only display the center person or all of his/her siblings too",
+   "available": true
+  },
+  {
+   "name": "maxgen",
+   "class": "NumberOption",
+   "label": "Generations",
+   "value": 10,
+   "help": "The number of generations to include in the tree",
+   "available": true,
+   "bounds": [1, 50, 1]
+  },
+  {
+   "name": "fill_out",
+   "class": "EnumeratedListOption",
+   "label": "Display unknown\ngenerations",
+   "value": 0,
+   "help": "The number of generations of empty boxes that will be displayed",
+   "available": true,
+   "items": [
+    [0, "No generations of empty boxes for unknown ancestors"],
+    [1, "One Generation of empty boxes for unknown ancestors"],
+    [2, "2 Generations of empty boxes for unknown ancestors"],
+    [3, "3 Generations of empty boxes for unknown ancestors"],
+    [4, "4 Generations of empty boxes for unknown ancestors"],
+    [5, "5 Generations of empty boxes for unknown ancestors"],
+    [6, "6 Generations of empty boxes for unknown ancestors"],
+    [7, "7 Generations of empty boxes for unknown ancestors"],
+    [8, "8 Generations of empty boxes for unknown ancestors"],
+    [9, "9 Generations of empty boxes for unknown ancestors"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "compress_tree",
+   "class": "BooleanOption",
+   "label": "Compress tree",
+   "value": true,
+   "help": "Whether to remove any extra blank spaces set aside for people that are unknown",
+   "available": true
+  },
+  {
+   "name": "show_idx",
+   "class": "BooleanOption",
+   "label": "Show Index",
+   "value": false,
+   "help": "Display index of each person",
+   "available": true
+  },
+  {
+   "name": "start_idx",
+   "class": "NumberOption",
+   "label": "Start Index",
+   "value": 1,
+   "help": "The start index",
+   "available": true,
+   "bounds": [1, 50, 1]
+  },
+  {
+   "name": "report_title",
+   "class": "EnumeratedListOption",
+   "label": "Report Title",
+   "value": 0,
+   "help": "Choose a title for the report",
+   "available": true,
+   "items": [
+    [0, "Do not include a title"],
+    [1, "Include Report Title"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "inc_border",
+   "class": "BooleanOption",
+   "label": "Include a border",
+   "value": false,
+   "help": "Whether to make a border around the report.",
+   "available": true
+  },
+  {
+   "name": "inc_pagenum",
+   "class": "BooleanOption",
+   "label": "Include Page Numbers",
+   "value": false,
+   "help": "Whether to print page numbers on each page.",
+   "available": true
+  },
+  {
+   "name": "scale_tree",
+   "class": "EnumeratedListOption",
+   "label": "Scale tree to fit",
+   "value": 0,
+   "help": "Whether to scale the tree to fit a specific paper size",
+   "available": true,
+   "items": [
+    [0, "Do not scale tree"],
+    [1, "Scale tree to fit page width only"],
+    [2, "Scale tree to fit the size of the page"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "resize_page",
+   "class": "BooleanOption",
+   "label": "Resize Page to Fit Tree size\n\nNote: Overrides options in the 'Paper Option' tab",
+   "value": false,
+   "help": "Whether to resize the page to fit the size \nof the tree.  Note:  the page will have a \nnon standard size.\n\nWith this option selected, the following will happen:\n\nWith the 'Do not scale tree' option the page\n  is resized to the height/width of the tree\n\nWith 'Scale tree to fit page width only' the height of\n  the page is resized to the height of the tree\n\nWith 'Scale tree to fit the size of the page' the page\n  is resized to remove any gap in either height or width",
+   "available": true
+  },
+  {
+   "name": "inc_blank",
+   "class": "BooleanOption",
+   "label": "Include Blank Pages",
+   "value": true,
+   "help": "Whether to include pages that are blank.",
+   "available": true
+  },
+  {
+   "name": "name_format",
+   "class": "EnumeratedListOption",
+   "label": "Name format",
+   "value": 1,
+   "help": "Select the format to display names",
+   "available": true,
+   "items": [
+    [0, "Default"],
+    [1, "Surname, Given Suffix"],
+    [2, "Given Surname Suffix"],
+    [4, "Given"],
+    [5, "Main Surnames, Given Patronymic Suffix Prefix"],
+    [-1, "SURNAME, Given (Common)"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "living_people",
+   "class": "EnumeratedListOption",
+   "label": "Living People",
+   "value": 99,
+   "help": "How to handle living people",
+   "available": true,
+   "items": [
+    [99, "Included, and all data"],
+    [2, "Full names, but data removed"],
+    [1, "Given names replaced, and data removed"],
+    [3, "Complete names replaced, and data removed"],
+    [0, "Not included"]
+   ],
+   "xml_items": [
+    [99, "'living people'\u0004Included, and all data"],
+    [2, "'living people'\u0004Full names, but data removed"],
+    [1, "'living people'\u0004Given names replaced, and data removed"],
+    [3, "'living people'\u0004Complete names replaced, and data removed"],
+    [0, "'living people'\u0004Not included"]
+   ]
+  },
+  {
+   "name": "years_past_death",
+   "class": "NumberOption",
+   "label": "Years from death to consider living",
+   "value": 0,
+   "help": "Whether to restrict data on recently-dead people",
+   "available": false,
+   "bounds": [0, 100, 1]
+  },
+  {
+   "name": "incl_private",
+   "class": "BooleanOption",
+   "label": "Include data marked private",
+   "value": true,
+   "help": "Whether to include private data",
+   "available": true
+  },
+  {
+   "name": "trans",
+   "class": "EnumeratedListOption",
+   "label": "Translation",
+   "value": "default",
+   "help": "The translation to be used for the report.",
+   "available": true,
+   "items": [
+    ["default", "Default"],
+    ["ar", "Arabic"],
+    ["bg", "Bulgarian"],
+    ["ca", "Catalan"],
+    ["zh_HK", "Chinese (Hong Kong)"],
+    ["zh_CN", "Chinese (Simplified)"],
+    ["zh_TW", "Chinese (Traditional)"],
+    ["hr", "Croatian"],
+    ["cs", "Czech"],
+    ["da", "Danish"],
+    ["nl", "Dutch"],
+    ["en", "English (USA)"],
+    ["fi", "Finnish"],
+    ["fr", "French"],
+    ["de", "German"],
+    ["de_AT", "German (Austria)"],
+    ["el", "Greek"],
+    ["he", "Hebrew"],
+    ["hu", "Hungarian"],
+    ["is", "Icelandic"],
+    ["it", "Italian"],
+    ["ja", "Japanese"],
+    ["lt", "Lithuanian"],
+    ["nb", "Norwegian Bokmal"],
+    ["nn", "Norwegian Nynorsk"],
+    ["pl", "Polish"],
+    ["pt_BR", "Portuguese (Brazil)"],
+    ["pt_PT", "Portuguese (Portugal)"],
+    ["ru", "Russian"],
+    ["sr_Latn", "Serbian"],
+    ["sk", "Slovak"],
+    ["sl", "Slovenian"],
+    ["es", "Spanish"],
+    ["sv", "Swedish"],
+    ["uk", "Ukrainian"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "date_format",
+   "class": "EnumeratedListOption",
+   "label": "Date format",
+   "value": 1,
+   "help": "The format and language for dates, with examples",
+   "available": true,
+   "items": [
+    [0, "Default (YYYY-MM-DD (ISO)) (2026-04-09)"],
+    [1, "YYYY-MM-DD (ISO) (2026-04-09)"],
+    [2, "Numerical (4/9/2026)"],
+    [3, "Month Day, Year (April 9, 2026)"],
+    [4, "Mon Day, Year (Apr 9, 2026)"],
+    [5, "Day Month Year (9 April 2026)"],
+    [6, "Day Mon Year (9 Apr 2026)"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "father_disp",
+   "class": "TextOption",
+   "label": "Father\nDisplay Format",
+   "value": [
+    "$n",
+    "b. $b",
+    "-{d. $d}"
+   ],
+   "help": "Display format for the fathers box.",
+   "available": true
+  },
+  {
+   "name": "mother_disp",
+   "class": "TextOption",
+   "label": "Mother\nDisplay Format",
+   "value": [
+    "$n",
+    "b. $b",
+    "m. $m",
+    "-{d. $d}"
+   ],
+   "help": "Display format for the mothers box.",
+   "available": true
+  },
+  {
+   "name": "center_uses",
+   "class": "EnumeratedListOption",
+   "label": "Center person uses\nwhich format",
+   "value": 0,
+   "help": "The display format for the center person",
+   "available": true,
+   "items": [
+    [0, "Use Fathers Display format"],
+    [1, "Use Mothers display format"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "inc_marr",
+   "class": "BooleanOption",
+   "label": "Include Marriage box",
+   "value": false,
+   "help": "Whether to include a separate marital box in the report",
+   "available": true
+  },
+  {
+   "name": "marr_disp",
+   "class": "StringOption",
+   "label": "Marriage\nDisplay Format",
+   "value": "m. $m",
+   "help": "Display format for the marital box.",
+   "available": false
+  },
+  {
+   "name": "replace_list",
+   "class": "TextOption",
+   "label": "Replace Display Format:\n'Replace this'/' with this'",
+   "value": [],
+   "help": "i.e.\nUnited States of America/U.S.A.",
+   "available": true
+  },
+  {
+   "name": "inc_note",
+   "class": "BooleanOption",
+   "label": "Include a note",
+   "value": false,
+   "help": "Whether to include a note on the report.",
+   "available": true
+  },
+  {
+   "name": "note_disp",
+   "class": "TextOption",
+   "label": "Note",
+   "value": [],
+   "help": "Add a note\n\n$T inserts today's date",
+   "available": true
+  },
+  {
+   "name": "note_place",
+   "class": "EnumeratedListOption",
+   "label": "Note Location",
+   "value": 0,
+   "help": "Where to place the note.",
+   "available": false,
+   "items": [
+    [0, "Top Left"],
+    [2, "Bottom Left"],
+    [3, "Bottom Right"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "box_Yscale",
+   "class": "NumberOption",
+   "label": "inter-box scale factor",
+   "value": 1.0,
+   "help": "Make the inter-box spacing bigger or smaller",
+   "available": true,
+   "bounds": [0.1, 2.0, 0.01]
+  },
+  {
+   "name": "shadowscale",
+   "class": "NumberOption",
+   "label": "box shadow scale factor",
+   "value": 1.0,
+   "help": "Make the box shadow bigger or smaller",
+   "available": true,
+   "bounds": [0.0, 2.0, 0.01]
+  },
+  {
+   "name": "pid",
+   "class": "PersonOption",
+   "label": "Report for",
+   "value": "",
+   "help": "The main person for the report",
+   "available": true
+  },
+  {
+   "name": "maxspouse",
+   "class": "NumberOption",
+   "label": "Level of Spouses",
+   "value": 1,
+   "help": "0=no Spouses, 1=include Spouses, 2=include Spouses of the spouse, etc",
+   "available": true,
+   "bounds": [0, 10, 1]
+  },
+  {
+   "name": "show_parents",
+   "class": "BooleanOption",
+   "label": "Start with the parent(s) of the selected first",
+   "value": false,
+   "help": "Will show the parents, brother and sisters of the selected person.",
+   "available": true
+  },
+  {
+   "name": "compress_tree",
+   "class": "BooleanOption",
+   "label": "Compress tree",
+   "value": false,
+   "help": "Whether to move people up, where possible, resulting in a smaller tree",
+   "available": true
+  },
+  {
+   "name": "bolddirect",
+   "class": "BooleanOption",
+   "label": "Bold direct descendants",
+   "value": true,
+   "help": "Whether to bold those people that are direct (not step or half) descendants.",
+   "available": true
+  },
+  {
+   "name": "ind_spouse",
+   "class": "BooleanOption",
+   "label": "Indent Spouses",
+   "value": true,
+   "help": "Whether to indent the spouses in the tree.",
+   "available": true
+  },
+  {
+   "name": "report_title",
+   "class": "EnumeratedListOption",
+   "label": "Report Title",
+   "value": 0,
+   "help": "Choose a title for the report",
+   "available": true,
+   "items": [
+    [0, "Do not include a title"],
+    [
+     1,
+     "Descendant Chart for [selected person(s)]"
+    ]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "inc_pagenum",
+   "class": "BooleanOption",
+   "label": "Include Page Numbers",
+   "value": false,
+   "help": "Whether to include page numbers on each page.",
+   "available": true
+  },
+  {
+   "name": "descend_disp",
+   "class": "TextOption",
+   "label": "Descendant\nDisplay Format",
+   "value": [
+    "$n",
+    "b. $b",
+    "-{d. $d}"
+   ],
+   "help": "Display format for a descendant.",
+   "available": true
+  },
+  {
+   "name": "spouse_disp",
+   "class": "TextOption",
+   "label": "Spousal\nDisplay Format",
+   "value": [
+    "$n",
+    "b. $b",
+    "-{d. $d}"
+   ],
+   "help": "Display format for a spouse.",
+   "available": true
+  },
+  {
+   "name": "inc_marr",
+   "class": "BooleanOption",
+   "label": "Include Marriage box",
+   "value": true,
+   "help": "Whether to include a separate marital box in the report",
+   "available": true
+  },
+  {
+   "name": "marr_disp",
+   "class": "StringOption",
+   "label": "Marriage\nDisplay Format",
+   "value": "m. $m",
+   "help": "Display format for the marital box.",
+   "available": true
+  },
+  {
+   "name": "note_place",
+   "class": "EnumeratedListOption",
+   "label": "Note Location",
+   "value": 2,
+   "help": "Where to place the note.",
+   "available": false,
+   "items": [
+    [0, "Top Left"],
+    [1, "Top Right"],
+    [2, "Bottom Left"],
+    [3, "Bottom Right"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "box_Yscale",
+   "class": "NumberOption",
+   "label": "inter-box Y scale factor",
+   "value": 1.0,
+   "help": "Make the inter-box Y bigger or smaller",
+   "available": true,
+   "bounds": [0.1, 2.0, 0.01]
+  },
+  {
+   "name": "pid",
+   "class": "FamilyOption",
+   "label": "Report for",
+   "value": "",
+   "help": "The main family for the report",
+   "available": true
+  },
+  {
+   "name": "report_title",
+   "class": "EnumeratedListOption",
+   "label": "Report Title",
+   "value": 0,
+   "help": "Choose a title for the report",
+   "available": true,
+   "items": [
+    [0, "Do not include a title"],
+    [
+     1,
+     "Descendant Chart for [selected person(s)]"
+    ],
+    [
+     2,
+     "Family Chart for [names of chosen family]"
+    ]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "pid",
+   "class": "PersonOption",
+   "label": "Center Person",
+   "value": "",
+   "help": "The center person for the report",
+   "available": true
+  },
+  {
+   "name": "maxgen",
+   "class": "NumberOption",
+   "label": "Generations",
+   "value": 5,
+   "help": "The number of generations to include in the report",
+   "available": true,
+   "bounds": [1, 11, 1]
+  },
+  {
+   "name": "circle",
+   "class": "EnumeratedListOption",
+   "label": "Type of graph",
+   "value": 1,
+   "help": "The form of the graph: full circle, half circle, half circle with overhang or quarter circle.",
+   "available": true,
+   "items": [
+    [0, "full circle"],
+    [1, "half circle"],
+    [3, "overhang"],
+    [2, "quarter circle"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "background",
+   "class": "EnumeratedListOption",
+   "label": "Background color",
+   "value": 1,
+   "help": "Background color is either white or generation dependent",
+   "available": true,
+   "items": [
+    [0, "white"],
+    [1, "generation dependent"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "radial",
+   "class": "EnumeratedListOption",
+   "label": "Orientation of radial texts",
+   "value": 0,
+   "help": "Print radial texts upright or roundabout",
+   "available": true,
+   "items": [
+    [0, "upright"],
+    [1, "roundabout"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "draw_empty",
+   "class": "BooleanOption",
+   "label": "Draw empty boxes",
+   "value": true,
+   "help": "Draw the background although there is no information",
+   "available": true
+  },
+  {
+   "name": "same_style",
+   "class": "BooleanOption",
+   "label": "Use one font style for all generations",
+   "value": true,
+   "help": "You can customize font and color for each generation in the style editor",
+   "available": true
+  },
+  {
+   "name": "flip_text",
+   "class": "BooleanOption",
+   "label": "Flip names that are on the bottom half of the fan",
+   "value": true,
+   "help": "Flip names for generations 2, 3 and 4 i.e. those found in circles",
+   "available": true
+  },
+  {
+   "name": "exclude_title",
+   "class": "BooleanOption",
+   "label": "Exclude the title of the chart",
+   "value": false,
+   "help": "Exclude the title to make more room for the chart",
+   "available": true
+  },
+  {
+   "name": "pid",
+   "class": "PersonOption",
+   "label": "Center Person",
+   "value": "",
+   "help": "The Center person for the graph",
+   "available": true
+  },
+  {
+   "name": "maxdescend",
+   "class": "NumberOption",
+   "label": "Max Descendant Generations",
+   "value": 10,
+   "help": "The number of generations of descendants to include in the graph",
+   "available": true,
+   "bounds": [0, 15, 1]
+  },
+  {
+   "name": "maxascend",
+   "class": "NumberOption",
+   "label": "Max Ancestor Generations",
+   "value": 10,
+   "help": "The number of generations of ancestors to include in the graph",
+   "available": true,
+   "bounds": [0, 15, 1]
+  },
+  {
+   "name": "arrow",
+   "class": "EnumeratedListOption",
+   "label": "Arrowhead direction",
+   "value": "o",
+   "help": "Choose the direction that the arrows point.",
+   "available": true,
+   "items": [
+    ["o", "Center -> Others"],
+    ["c", "Center <- Others"],
+    ["co", "Center <-> Other"],
+    ["", "Center - Other"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "color",
+   "class": "EnumeratedListOption",
+   "label": "Graph coloring",
+   "value": "filled",
+   "help": "Males will be shown with blue, females with red.  If the sex of an individual is unknown it will be shown with gray.",
+   "available": true,
+   "items": [
+    ["outline", "B&W outline"],
+    ["colored", "Colored outline"],
+    ["filled", "Color fill"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "roundcorners",
+   "class": "BooleanOption",
+   "label": "Use rounded corners",
+   "value": false,
+   "help": "Use rounded corners to differentiate between women and men.",
+   "available": true
+  },
+  {
+   "name": "inc_id",
+   "class": "EnumeratedListOption",
+   "label": "Gramps ID",
+   "value": 0,
+   "help": "Whether (and where) to include Gramps IDs",
+   "available": true,
+   "items": [
+    [0, "Do not include"],
+    [1, "Share an existing line"],
+    [2, "On a line of its own"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "colormales",
+   "class": "ColorOption",
+   "label": "Males",
+   "value": "#e0e0ff",
+   "help": "The color to use to display men.",
+   "available": true
+  },
+  {
+   "name": "colorfemales",
+   "class": "ColorOption",
+   "label": "Females",
+   "value": "#ffe0e0",
+   "help": "The color to use to display women.",
+   "available": true
+  },
+  {
+   "name": "colorother",
+   "class": "ColorOption",
+   "label": "Other",
+   "value": "#94ef9e",
+   "help": "The color to use to display people who are neither men nor women.",
+   "available": true
+  },
+  {
+   "name": "colorunknown",
+   "class": "ColorOption",
+   "label": "Unknown",
+   "value": "#e0e0e0",
+   "help": "The color to use when the gender is unknown.",
+   "available": true
+  },
+  {
+   "name": "colorfamilies",
+   "class": "ColorOption",
+   "label": "Families",
+   "value": "#ffffe0",
+   "help": "The color to use to display families.",
+   "available": true
+  },
+  {
+   "name": "ahnentafel",
+   "class": "BooleanOption",
+   "label": "Force Ahnentafel order",
+   "value": false,
+   "help": "Force Sosa / Sosa-Stradonitz / Ahnentafel layout order for all ancestors, so that fathers are always on the left branch and mothers are on the right branch.",
+   "available": true
+  },
+  {
+   "name": "ahnentafelnum",
+   "class": "BooleanOption",
+   "label": "Ahnentafel number visible",
+   "value": false,
+   "help": "Show Sosa / Sosa-Stradonitz / Ahnentafel number.",
+   "available": true
+  },
+  {
+   "name": "datesymbol",
+   "class": "BooleanOption",
+   "label": "Show symbols for events",
+   "value": false,
+   "help": "Show genealogical symbols for birth, marriage and death events.",
+   "available": true
+  },
+  {
+   "name": "followpar",
+   "class": "BooleanOption",
+   "label": "Follow parents to determine \"family lines\"",
+   "value": true,
+   "help": "Parents and their ancestors will be considered when determining \"family lines\".",
+   "available": true
+  },
+  {
+   "name": "followchild",
+   "class": "BooleanOption",
+   "label": "Follow children to determine \"family lines\"",
+   "value": true,
+   "help": "Children will be considered when determining \"family lines\".",
+   "available": true
+  },
+  {
+   "name": "removeextra",
+   "class": "BooleanOption",
+   "label": "Try to remove extra people and families",
+   "value": true,
+   "help": "People and families not directly related to people of interest will be removed when determining \"family lines\".",
+   "available": true
+  },
+  {
+   "name": "arrow",
+   "class": "EnumeratedListOption",
+   "label": "Arrowhead direction",
+   "value": "d",
+   "help": "Choose the direction that the arrows point.",
+   "available": true,
+   "items": [
+    ["d", "Descendants <- Ancestors"],
+    ["a", "Descendants -> Ancestors"],
+    ["da", "Descendants <-> Ancestors"],
+    ["", "Descendants - Ancestors"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "color",
+   "class": "EnumeratedListOption",
+   "label": "Graph coloring",
+   "value": "filled",
+   "help": "Males will be shown with blue, females with red, unless otherwise set above for filled. If the sex of an individual is unknown it will be shown with gray.",
+   "available": true,
+   "items": [
+    ["outline", "B&W outline"],
+    ["colored", "Colored outline"],
+    ["filled", "Color fill"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "useroundedcorners",
+   "class": "EnumeratedListOption",
+   "label": "Rounded corners",
+   "value": "",
+   "help": "Use rounded corners e.g. to differentiate between women and men.",
+   "available": true,
+   "items": [
+    ["", "None"],
+    ["f", "Female"],
+    ["m", "Male"],
+    ["fm", "Both"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "incl_private",
+   "class": "BooleanOption",
+   "label": "Include data marked private",
+   "value": false,
+   "help": "Whether to include private data",
+   "available": true
+  },
+  {
+   "name": "usesubgraphs",
+   "class": "BooleanOption",
+   "label": "Use subgraphs",
+   "value": true,
+   "help": "Subgraphs can help Graphviz position spouses together, but with non-trivial graphs will result in longer lines and larger graphs.",
+   "available": true
+  },
+  {
+   "name": "gidlist",
+   "class": "PersonListOption",
+   "label": "People of interest",
+   "value": "",
+   "help": "People of interest are used as a starting point when determining \"family lines\".",
+   "available": true
+  },
+  {
+   "name": "limitparents",
+   "class": "BooleanOption",
+   "label": "Limit the number of ancestors",
+   "value": false,
+   "help": "Whether to limit the number of ancestors.",
+   "available": true
+  },
+  {
+   "name": "maxparents",
+   "class": "NumberOption",
+   "label": "",
+   "value": 50,
+   "help": "The maximum number of ancestors to include.",
+   "available": false,
+   "bounds": [10, 9999, 1]
+  },
+  {
+   "name": "limitchildren",
+   "class": "BooleanOption",
+   "label": "Limit the number of descendants",
+   "value": false,
+   "help": "Whether to limit the number of descendants.",
+   "available": true
+  },
+  {
+   "name": "maxchildren",
+   "class": "NumberOption",
+   "label": "",
+   "value": 50,
+   "help": "The maximum number of descendants to include.",
+   "available": false,
+   "bounds": [10, 9999, 1]
+  },
+  {
+   "name": "incdates",
+   "class": "BooleanOption",
+   "label": "Include dates",
+   "value": true,
+   "help": "Whether to include dates for people and families.",
+   "available": true
+  },
+  {
+   "name": "justyears",
+   "class": "BooleanOption",
+   "label": "Limit dates to years only",
+   "value": false,
+   "help": "Prints just dates' year, neither month or day nor date approximation or interval are shown.",
+   "available": true
+  },
+  {
+   "name": "incplaces",
+   "class": "BooleanOption",
+   "label": "Include places",
+   "value": true,
+   "help": "Whether to include placenames for people and families.",
+   "available": true
+  },
+  {
+   "name": "incchildcnt",
+   "class": "BooleanOption",
+   "label": "Include the number of children",
+   "value": true,
+   "help": "Whether to include the number of children for families with more than 1 child.",
+   "available": true
+  },
+  {
+   "name": "incimages",
+   "class": "BooleanOption",
+   "label": "Include thumbnail images of people",
+   "value": true,
+   "help": "Whether to include thumbnail images of people.",
+   "available": true
+  },
+  {
+   "name": "imageonside",
+   "class": "EnumeratedListOption",
+   "label": "Thumbnail location",
+   "value": 0,
+   "help": "Where the thumbnail image should appear relative to the name",
+   "available": true,
+   "items": [
+    [0, "Above the name"],
+    [1, "Beside the name"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "imagesize",
+   "class": "EnumeratedListOption",
+   "label": "Thumbnail size",
+   "value": 0,
+   "help": "Size of the thumbnail image",
+   "available": true,
+   "items": [
+    [0, "Normal"],
+    [1, "Large"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "surnamecolors",
+   "class": "SurnameColorOption",
+   "label": "Family colors",
+   "value": "",
+   "help": "Colors to use for various family lines.",
+   "available": true
+  },
+  {
+   "name": "filter",
+   "class": "FilterOption",
+   "label": "Filter",
+   "value": 0,
+   "help": "Determines what people are included in the graph",
+   "available": true,
+   "items": [
+    [0, "Entire Database"],
+    [1, "Descendants of PERSON"],
+    [2, "Descendant Families of PERSON"],
+    [3, "Ancestors of PERSON"],
+    [4, "People with common ancestor with PERSON"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "pid",
+   "class": "PersonOption",
+   "label": "Center Person",
+   "value": "",
+   "help": "The center person for the report",
+   "available": false
+  },
+  {
+   "name": "color",
+   "class": "EnumeratedListOption",
+   "label": "Graph coloring",
+   "value": "filled",
+   "help": "Males will be shown with blue, females with red.  If the sex of an individual is unknown it will be shown with gray.",
+   "available": true,
+   "items": [
+    ["outlined", "B&W outline"],
+    ["colored", "Colored outline"],
+    ["filled", "Color fill"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "useroundedcorners",
+   "class": "BooleanOption",
+   "label": "Use rounded corners",
+   "value": false,
+   "help": "Use rounded corners to differentiate between women and men.",
+   "available": true
+  },
+  {
+   "name": "usehexagons",
+   "class": "BooleanOption",
+   "label": "Use hexagons",
+   "value": false,
+   "help": "Use hexagons to differentiate those of unknown gender.",
+   "available": true
+  },
+  {
+   "name": "event_choice",
+   "class": "EnumeratedListOption",
+   "label": "Dates and/or Places",
+   "value": 0,
+   "help": "Whether to include dates and/or places",
+   "available": true,
+   "items": [
+    [0, "Do not include any dates or places"],
+    [1, "Include (birth, marriage, death) dates, but no places"],
+    [2, "Include (birth, marriage, death) dates, and places"],
+    [3, "Include (birth, marriage, death) dates, and places if no dates"],
+    [4, "Include (birth, marriage, death) years, but no places"],
+    [5, "Include (birth, marriage, death) years, and places"],
+    [6, "Include (birth, marriage, death) places, but no dates"],
+    [7, "Include (birth, marriage, death) dates and places on same line"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "show_family_leaves",
+   "class": "BooleanOption",
+   "label": "Show all family nodes",
+   "value": true,
+   "help": "Show family nodes even if the output contains only one member of the family.",
+   "available": true
+  },
+  {
+   "name": "url",
+   "class": "BooleanOption",
+   "label": "Include URLs",
+   "value": false,
+   "help": "Include a URL in each graph node so that PDF and imagemap files can be generated that contain active links to the files generated by the 'Narrated Web Site' report.",
+   "available": true
+  },
+  {
+   "name": "increlname",
+   "class": "BooleanOption",
+   "label": "Include relationship to center person",
+   "value": false,
+   "help": "Whether to show every person's relationship to the center person",
+   "available": true
+  },
+  {
+   "name": "includeImages",
+   "class": "BooleanOption",
+   "label": "Include thumbnail images of people",
+   "value": false,
+   "help": "Whether to include thumbnails of people.",
+   "available": true
+  },
+  {
+   "name": "imageOnTheSide",
+   "class": "EnumeratedListOption",
+   "label": "Thumbnail Location",
+   "value": 0,
+   "help": "Where the thumbnail image should appear relative to the name",
+   "available": true,
+   "items": [
+    [0, "Above the name"],
+    [1, "Beside the name"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "occupation",
+   "class": "EnumeratedListOption",
+   "label": "Include occupation",
+   "value": 0,
+   "help": "Whether to include the last occupation",
+   "available": true,
+   "items": [
+    [0, "Do not include any occupation"],
+    [1, "Include description of most recent occupation"],
+    [2, "Include date, description and place of all occupations"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "advrelinfo",
+   "class": "BooleanOption",
+   "label": "Include relationship debugging numbers also",
+   "value": false,
+   "help": "Whether to include 'Ga' and 'Gb' also, to debug the relationship calculator",
+   "available": true
+  },
+  {
+   "name": "dashed",
+   "class": "BooleanOption",
+   "label": "Indicate non-birth relationships with dotted lines",
+   "value": true,
+   "help": "Non-birth relationships will show up as dotted lines in the graph.",
+   "available": true
+  },
+  {
+   "name": "showfamily",
+   "class": "BooleanOption",
+   "label": "Show family nodes",
+   "value": true,
+   "help": "Families will show up as ellipses, linked to parents and children.",
+   "available": true
+  },
+  {
+   "name": "usesubgraphs",
+   "class": "EnumeratedListOption",
+   "label": "Parent grouping",
+   "value": 0,
+   "help": "In the 'Normal' setting parents will be located to keep most lines short.\nThe 'Parents together' setting can help position spouses next to each other, but with non-trivial graphs will result in longer lines and larger graphs.\nThe Parents offset setting will also try to put spouses near each other, however they will be offset from each other.  This will tend to make graphs with many people in a generation more square.",
+   "available": true,
+   "items": [
+    [0, "Normal"],
+    [1, "Parents together"],
+    [2, "Parents offset"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "filter",
+   "class": "FilterOption",
+   "label": "Filter",
+   "value": 0,
+   "help": "Determines what people are included in the report",
+   "available": true,
+   "items": [
+    [0, "Entire Database"],
+    [1, "Descendants of PERSON"],
+    [2, "Descendant Families of PERSON"],
+    [3, "Ancestors of PERSON"],
+    [4, "People with common ancestor with PERSON"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "pid",
+   "class": "PersonOption",
+   "label": "Filter Person",
+   "value": "",
+   "help": "The center person for the filter",
+   "available": false
+  },
+  {
+   "name": "sortby",
+   "class": "EnumeratedListOption",
+   "label": "Sort by",
+   "value": 0,
+   "help": "Sorting method to use",
+   "available": true,
+   "items": [
+    [0, "Birth Date"],
+    [1, "Name"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "filter",
+   "class": "FilterOption",
+   "label": "Filter",
+   "value": 0,
+   "help": "Determines what people are included in the report.",
+   "available": true,
+   "items": [
+    [0, "Entire Database"],
+    [1, "Descendants of PERSON"],
+    [2, "Descendant Families of PERSON"],
+    [3, "Ancestors of PERSON"],
+    [4, "People with common ancestor with PERSON"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "pid",
+   "class": "PersonOption",
+   "label": "Filter Person",
+   "value": "",
+   "help": "The center person for the filter.",
+   "available": false
+  },
+  {
+   "name": "sortby",
+   "class": "EnumeratedListOption",
+   "label": "Sort chart items by",
+   "value": 0,
+   "help": "Select how the statistical data is sorted.",
+   "available": true,
+   "items": [
+    [0, "Item count"],
+    [1, "Item name"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "reverse",
+   "class": "BooleanOption",
+   "label": "Sort in reverse order",
+   "value": false,
+   "help": "Check to reverse the sorting order.",
+   "available": true
+  },
+  {
+   "name": "year_from",
+   "class": "NumberOption",
+   "label": "People Born After",
+   "value": 1700,
+   "help": "Birth year from which to include people.",
+   "available": true,
+   "bounds": [1, 2026, 1]
+  },
+  {
+   "name": "year_to",
+   "class": "NumberOption",
+   "label": "People Born Before",
+   "value": 2026,
+   "help": "Birth year until which to include people",
+   "available": true,
+   "bounds": [1, 2026, 1]
+  },
+  {
+   "name": "no_years",
+   "class": "BooleanOption",
+   "label": "Include people without known birth years",
+   "value": false,
+   "help": "Whether to include people without known birth years.",
+   "available": true
+  },
+  {
+   "name": "gender",
+   "class": "EnumeratedListOption",
+   "label": "Genders included",
+   "value": 2,
+   "help": "Select which genders are included into statistics.",
+   "available": true,
+   "items": [
+    [2, "All"],
+    [1, "Men"],
+    [0, "Women"],
+    [3, "Other"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "bar_items",
+   "class": "NumberOption",
+   "label": "Max. items for a pie",
+   "value": 8,
+   "help": "With fewer items pie chart and legend will be used instead of a bar chart.",
+   "available": true,
+   "bounds": [0, 20, 1]
+  },
+  {
+   "name": "show_empty_information",
+   "class": "BooleanOption",
+   "label": "Include counts of missing information",
+   "value": false,
+   "help": "Whether to include counts of the number of people who lack the given information.",
+   "available": true
+  },
+  {
+   "name": "data_age",
+   "class": "BooleanOption",
+   "label": "Age",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_dage",
+   "class": "BooleanOption",
+   "label": "Age at death",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_mage",
+   "class": "BooleanOption",
+   "label": "Age at marriage",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_fchild",
+   "class": "BooleanOption",
+   "label": "Age when first child born",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_lchild",
+   "class": "BooleanOption",
+   "label": "Age when last child born",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_bmonth",
+   "class": "BooleanOption",
+   "label": "Birth month",
+   "value": true,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_bplace",
+   "class": "BooleanOption",
+   "label": "Birth place",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_byear",
+   "class": "BooleanOption",
+   "label": "Birth year",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_dmonth",
+   "class": "BooleanOption",
+   "label": "Death month",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_dplace",
+   "class": "BooleanOption",
+   "label": "Death place",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_dyear",
+   "class": "BooleanOption",
+   "label": "Death year",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_etypes",
+   "class": "BooleanOption",
+   "label": "Event type",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_fname",
+   "class": "BooleanOption",
+   "label": "Forename",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_gender",
+   "class": "BooleanOption",
+   "label": "Gender",
+   "value": true,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_mplace",
+   "class": "BooleanOption",
+   "label": "Marriage place",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_ccount",
+   "class": "BooleanOption",
+   "label": "Number of children",
+   "value": true,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_mcount",
+   "class": "BooleanOption",
+   "label": "Number of relationships",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_sname",
+   "class": "BooleanOption",
+   "label": "Surname",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "data_title",
+   "class": "BooleanOption",
+   "label": "Title",
+   "value": false,
+   "help": "Include charts with indicated data.",
+   "available": true
+  },
+  {
+   "name": "filter",
+   "class": "FilterOption",
+   "label": "Filter",
+   "value": 0,
+   "help": "Select filter to restrict people that appear on calendar",
+   "available": true,
+   "items": [
+    [0, "Entire Database"],
+    [1, "Descendants of PERSON"],
+    [2, "Descendant Families of PERSON"],
+    [3, "Ancestors of PERSON"],
+    [4, "People with common ancestor with PERSON"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "text1",
+   "class": "StringOption",
+   "label": "Text Area 1",
+   "value": "My Calendar",
+   "help": "First line of text at bottom of calendar",
+   "available": true
+  },
+  {
+   "name": "text2",
+   "class": "StringOption",
+   "label": "Text Area 2",
+   "value": "Produced with Gramps",
+   "help": "Second line of text at bottom of calendar",
+   "available": true
+  },
+  {
+   "name": "text3",
+   "class": "StringOption",
+   "label": "Text Area 3",
+   "value": "http://gramps-project.org/",
+   "help": "Third line of text at bottom of calendar",
+   "available": true
+  },
+  {
+   "name": "alive",
+   "class": "BooleanOption",
+   "label": "Include only living people",
+   "value": true,
+   "help": "Include only living people in the calendar",
+   "available": true
+  },
+  {
+   "name": "year",
+   "class": "NumberOption",
+   "label": "Year of calendar",
+   "value": 2026,
+   "help": "Year of calendar",
+   "available": true,
+   "bounds": [1000, 3000, 1]
+  },
+  {
+   "name": "country",
+   "class": "EnumeratedListOption",
+   "label": "Country for holidays",
+   "value": 0,
+   "help": "Select the country to see associated holidays",
+   "available": true,
+   "items": [
+    [0, ""],
+    [1, "Bulgaria"],
+    [2, "Canada"],
+    [3, "Catalonia"],
+    [4, "Chile"],
+    [5, "China"],
+    [6, "Croatia"],
+    [7, "Czech Republic"],
+    [8, "England"],
+    [9, "Finland"],
+    [10, "France"],
+    [11, "Germany"],
+    [12, "Italy"],
+    [13, "Japan"],
+    [14, "Jewish Holidays"],
+    [15, "New Zealand"],
+    [16, "Russia"],
+    [17, "Serbia"],
+    [18, "Serbia (Latin)"],
+    [19, "Slovakia"],
+    [20, "Sweden"],
+    [21, "Turkey"],
+    [22, "Ukraine"],
+    [23, "United States of America"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "start_dow",
+   "class": "EnumeratedListOption",
+   "label": "First day of week",
+   "value": 1,
+   "help": "Select the first day of the week for the calendar",
+   "available": true,
+   "items": [
+    [7, "Sunday"],
+    [1, "Monday"],
+    [2, "Tuesday"],
+    [3, "Wednesday"],
+    [4, "Thursday"],
+    [5, "Friday"],
+    [6, "Saturday"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "maiden_name",
+   "class": "EnumeratedListOption",
+   "label": "Birthday surname",
+   "value": "own",
+   "help": "Select married women's displayed surname",
+   "available": true,
+   "items": [
+    ["spouse_first", "Wives use husband's surname (from first family listed)"],
+    ["spouse_last", "Wives use husband's surname (from last family listed)"],
+    ["own", "Wives use their own surname"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "birthdays",
+   "class": "BooleanOption",
+   "label": "Include birthdays",
+   "value": true,
+   "help": "Whether to include birthdays",
+   "available": true
+  },
+  {
+   "name": "anniversaries",
+   "class": "BooleanOption",
+   "label": "Include anniversaries",
+   "value": true,
+   "help": "Whether to include anniversaries",
+   "available": true
+  },
+  {
+   "name": "include_death_date",
+   "class": "BooleanOption",
+   "label": "Include death dates",
+   "value": false,
+   "help": "Include death anniversaries in the calendar",
+   "available": true
+  },
+  {
+   "name": "maxgen",
+   "class": "NumberOption",
+   "label": "Generations",
+   "value": 10,
+   "help": "The number of generations to include in the report",
+   "available": true,
+   "bounds": [1, 100, 1]
+  },
+  {
+   "name": "inc_id",
+   "class": "EnumeratedListOption",
+   "label": "Gramps ID",
+   "value": 0,
+   "help": "Whether to include Gramps IDs",
+   "available": true,
+   "items": [
+    [0, "Do not include"],
+    [1, "Include"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "pagebbg",
+   "class": "BooleanOption",
+   "label": "Page break between generations",
+   "value": false,
+   "help": "Whether to start a new page after each generation.",
+   "available": true
+  },
+  {
+   "name": "namebrk",
+   "class": "BooleanOption",
+   "label": "Add linebreak after each name",
+   "value": false,
+   "help": "Whether a line break should follow the name.",
+   "available": true
+  },
+  {
+   "name": "numbering",
+   "class": "EnumeratedListOption",
+   "label": "Numbering system",
+   "value": "Simple",
+   "help": "The numbering system to be used",
+   "available": true,
+   "items": [
+    ["Simple", "Simple numbering"],
+    ["d'Aboville", "d'Aboville numbering"],
+    ["Henry", "Henry numbering"],
+    ["Modified Henry", "Modified Henry numbering"],
+    ["de Villiers/Pama", "de Villiers/Pama numbering"],
+    ["Meurgey de Tupigny", "Meurgey de Tupigny numbering"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "gen",
+   "class": "NumberOption",
+   "label": "Generations",
+   "value": 10,
+   "help": "The number of generations to include in the report",
+   "available": true,
+   "bounds": [1, 15, 1]
+  },
+  {
+   "name": "showgender",
+   "class": "BooleanOption",
+   "label": "Show gender symbol in front of name",
+   "value": true,
+   "help": "Whether to show gender symbol in front of name in the report.",
+   "available": true
+  },
+  {
+   "name": "marrs",
+   "class": "BooleanOption",
+   "label": "Show marriage info",
+   "value": false,
+   "help": "Whether to show marriage information in the report.",
+   "available": true
+  },
+  {
+   "name": "divs",
+   "class": "BooleanOption",
+   "label": "Show divorce info",
+   "value": false,
+   "help": "Whether to show divorce information in the report.",
+   "available": true
+  },
+  {
+   "name": "lifespan",
+   "class": "BooleanOption",
+   "label": "Show birth and death info",
+   "value": true,
+   "help": "Whether to show birth and death information in the report.",
+   "available": true
+  },
+  {
+   "name": "dups",
+   "class": "BooleanOption",
+   "label": "Show duplicate trees",
+   "value": true,
+   "help": "Whether to show duplicate Family Trees in the report.",
+   "available": true
+  },
+  {
+   "name": "place_format",
+   "class": "EnumeratedListOption",
+   "label": "Place format",
+   "value": -1,
+   "help": "Select the format to display places",
+   "available": true,
+   "items": [
+    [-1, "Default"],
+    [0, "Full"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "initial_sosa",
+   "class": "NumberOption",
+   "label": "Sosa-Stradonitz number",
+   "value": 1,
+   "help": "The Sosa-Stradonitz number of the central person.",
+   "available": true,
+   "bounds": [1, 16384, 1]
+  },
+  {
+   "name": "gen",
+   "class": "NumberOption",
+   "label": "Generations",
+   "value": 10,
+   "help": "The number of generations to include in the report",
+   "available": true,
+   "bounds": [1, 100, 1]
+  },
+  {
+   "name": "pageben",
+   "class": "BooleanOption",
+   "label": "Page break before end notes",
+   "value": false,
+   "help": "Whether to start a new page before the end notes.",
+   "available": true
+  },
+  {
+   "name": "verbose",
+   "class": "BooleanOption",
+   "label": "Use complete sentences",
+   "value": true,
+   "help": "Whether to use complete sentences or succinct language.",
+   "available": true
+  },
+  {
+   "name": "fulldates",
+   "class": "BooleanOption",
+   "label": "Use full dates instead of only the year",
+   "value": true,
+   "help": "Whether to use full dates instead of just year.",
+   "available": true
+  },
+  {
+   "name": "computeage",
+   "class": "BooleanOption",
+   "label": "Compute death age",
+   "value": true,
+   "help": "Whether to compute a person's age at death.",
+   "available": true
+  },
+  {
+   "name": "omitda",
+   "class": "BooleanOption",
+   "label": "Omit duplicate ancestors",
+   "value": true,
+   "help": "Whether to omit duplicate ancestors.",
+   "available": true
+  },
+  {
+   "name": "usecall",
+   "class": "BooleanOption",
+   "label": "Use callname for common name",
+   "value": false,
+   "help": "Whether to use the call name as the first name.",
+   "available": true
+  },
+  {
+   "name": "showgender",
+   "class": "BooleanOption",
+   "label": "Show gender symbol in front of name",
+   "value": true,
+   "help": "Whether to show gender symbol in front of name.",
+   "available": true
+  },
+  {
+   "name": "listc",
+   "class": "BooleanOption",
+   "label": "Include children",
+   "value": true,
+   "help": "Whether to list children.",
+   "available": true
+  },
+  {
+   "name": "listc_spouses",
+   "class": "BooleanOption",
+   "label": "Include spouses of children",
+   "value": false,
+   "help": "Whether to list the spouses of the children.",
+   "available": true
+  },
+  {
+   "name": "incevents",
+   "class": "BooleanOption",
+   "label": "Include events",
+   "value": false,
+   "help": "Whether to include events.",
+   "available": true
+  },
+  {
+   "name": "incotherevents",
+   "class": "BooleanOption",
+   "label": "Include other events",
+   "value": false,
+   "help": "Whether to include other events people participated in.",
+   "available": true
+  },
+  {
+   "name": "desref",
+   "class": "BooleanOption",
+   "label": "Include descendant reference in child list",
+   "value": true,
+   "help": "Whether to add descendant references in child list.",
+   "available": true
+  },
+  {
+   "name": "incphotos",
+   "class": "BooleanOption",
+   "label": "Include Photo/Images from Gallery",
+   "value": false,
+   "help": "Whether to include images.",
+   "available": true
+  },
+  {
+   "name": "incnotes",
+   "class": "BooleanOption",
+   "label": "Include notes",
+   "value": true,
+   "help": "Whether to include notes.",
+   "available": true
+  },
+  {
+   "name": "incsources",
+   "class": "BooleanOption",
+   "label": "Include sources",
+   "value": false,
+   "help": "Whether to include source references.",
+   "available": true
+  },
+  {
+   "name": "incsrcnotes",
+   "class": "BooleanOption",
+   "label": "Include sources notes",
+   "value": false,
+   "help": "Whether to include source notes in the Endnotes section. Only works if Include sources is selected.",
+   "available": true
+  },
+  {
+   "name": "incattrs",
+   "class": "BooleanOption",
+   "label": "Include attributes",
+   "value": false,
+   "help": "Whether to include attributes.",
+   "available": true
+  },
+  {
+   "name": "incaddresses",
+   "class": "BooleanOption",
+   "label": "Include addresses",
+   "value": false,
+   "help": "Whether to include addresses.",
+   "available": true
+  },
+  {
+   "name": "incnames",
+   "class": "BooleanOption",
+   "label": "Include alternative names",
+   "value": false,
+   "help": "Whether to include other names.",
+   "available": true
+  },
+  {
+   "name": "repplace",
+   "class": "BooleanOption",
+   "label": "Replace missing places with ______",
+   "value": false,
+   "help": "Whether to replace missing Places with blanks.",
+   "available": true
+  },
+  {
+   "name": "repdate",
+   "class": "BooleanOption",
+   "label": "Replace missing dates with ______",
+   "value": false,
+   "help": "Whether to replace missing Dates with blanks.",
+   "available": true
+  },
+  {
+   "name": "numbering",
+   "class": "EnumeratedListOption",
+   "label": "Numbering system",
+   "value": "Henry",
+   "help": "The numbering system to be used",
+   "available": true,
+   "items": [
+    ["Henry", "Henry numbering"],
+    ["Modified Henry", "Modified Henry numbering"],
+    ["d'Aboville", "d'Aboville numbering"],
+    ["Record (Modified Register)", "Record (Modified Register) numbering"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "structure",
+   "class": "EnumeratedListOption",
+   "label": "Report structure",
+   "value": "by generation",
+   "help": "How people are organized in the report",
+   "available": true,
+   "items": [
+    ["by generation", "show people by generations"],
+    ["by lineage", "show people by lineage"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "incmates",
+   "class": "BooleanOption",
+   "label": "Include spouses",
+   "value": false,
+   "help": "Whether to include detailed spouse information.",
+   "available": true
+  },
+  {
+   "name": "incmateref",
+   "class": "BooleanOption",
+   "label": "Include spouse reference",
+   "value": false,
+   "help": "Whether to include reference to spouse.",
+   "available": true
+  },
+  {
+   "name": "incssign",
+   "class": "BooleanOption",
+   "label": "Include sign of succession ('+') in child-list",
+   "value": true,
+   "help": "Whether to include a sign ('+') before the descendant number in the child-list to indicate a child has succession.",
+   "available": true
+  },
+  {
+   "name": "incpaths",
+   "class": "BooleanOption",
+   "label": "Include path to start-person",
+   "value": false,
+   "help": "Whether to include the path of descendancy from the start-person to each descendant.",
+   "available": true
+  },
+  {
+   "name": "filter",
+   "class": "FilterOption",
+   "label": "Filter",
+   "value": 0,
+   "help": "Select the filter to be applied to the report.",
+   "available": true,
+   "items": [
+    [0, "FAMILY"],
+    [1, "Every family"],
+    [2, "Descendant Families of FAMILY"],
+    [3, "Ancestor Families of FAMILY"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "family_id",
+   "class": "FamilyOption",
+   "label": "Center Family",
+   "value": "",
+   "help": "The center family for the filter",
+   "available": true
+  },
+  {
+   "name": "recursive",
+   "class": "BooleanOption",
+   "label": "Recursive (down)",
+   "value": false,
+   "help": "Create reports for all descendants of this family.",
+   "available": true
+  },
+  {
+   "name": "incParMar",
+   "class": "BooleanOption",
+   "label": "Parent Marriage",
+   "value": true,
+   "help": "Whether to include marriage information for parents.",
+   "available": true
+  },
+  {
+   "name": "incParEvents",
+   "class": "BooleanOption",
+   "label": "Parent Events",
+   "value": false,
+   "help": "Whether to include events for parents.",
+   "available": true
+  },
+  {
+   "name": "incParAddr",
+   "class": "BooleanOption",
+   "label": "Parent Addresses",
+   "value": false,
+   "help": "Whether to include addresses for parents.",
+   "available": true
+  },
+  {
+   "name": "incParNotes",
+   "class": "BooleanOption",
+   "label": "Parent Notes",
+   "value": false,
+   "help": "Whether to include notes for parents.",
+   "available": true
+  },
+  {
+   "name": "incattrs",
+   "class": "BooleanOption",
+   "label": "Parent Attributes",
+   "value": false,
+   "help": "Whether to include attributes.",
+   "available": true
+  },
+  {
+   "name": "incParNames",
+   "class": "BooleanOption",
+   "label": "Alternate Parent Names",
+   "value": false,
+   "help": "Whether to include alternate names for parents.",
+   "available": true
+  },
+  {
+   "name": "incFamNotes",
+   "class": "BooleanOption",
+   "label": "Family Notes",
+   "value": false,
+   "help": "Whether to include notes for families.",
+   "available": true
+  },
+  {
+   "name": "incRelDates",
+   "class": "BooleanOption",
+   "label": "Dates of Relatives",
+   "value": false,
+   "help": "Whether to include dates for relatives (father, mother, spouse).",
+   "available": true
+  },
+  {
+   "name": "incChiMar",
+   "class": "BooleanOption",
+   "label": "Children Marriages",
+   "value": true,
+   "help": "Whether to include marriage information for children.",
+   "available": true
+  },
+  {
+   "name": "generations",
+   "class": "BooleanOption",
+   "label": "Generation numbers (recursive only)",
+   "value": false,
+   "help": "Whether to include the generation on each report (recursive only).",
+   "available": true
+  },
+  {
+   "name": "missinginfo",
+   "class": "BooleanOption",
+   "label": "Print fields for missing information",
+   "value": true,
+   "help": "Whether to include fields for missing information.",
+   "available": true
+  },
+  {
+   "name": "filter",
+   "class": "FilterOption",
+   "label": "Filter",
+   "value": 0,
+   "help": "Select the filter to be applied to the report.",
+   "available": true,
+   "items": [
+    [0, "PERSON"],
+    [1, "Entire Database"],
+    [2, "Descendants of PERSON"],
+    [3, "Descendant Families of PERSON"],
+    [4, "Ancestors of PERSON"],
+    [5, "People with common ancestor with PERSON"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "pid",
+   "class": "PersonOption",
+   "label": "Filter Person",
+   "value": "",
+   "help": "The center person for the filter.",
+   "available": true
+  },
+  {
+   "name": "sort",
+   "class": "BooleanOption",
+   "label": "List events chronologically",
+   "value": true,
+   "help": "Whether to sort events into chronological order.",
+   "available": true
+  },
+  {
+   "name": "name_title",
+   "class": "BooleanOption",
+   "label": "Use name of person as title",
+   "value": false,
+   "help": "Whether the title should be the name of the person, or 'Complete Individual Report'",
+   "available": true
+  },
+  {
+   "name": "incl_notes",
+   "class": "BooleanOption",
+   "label": "Include Notes",
+   "value": true,
+   "help": "Whether to include Person and Family Notes.",
+   "available": true
+  },
+  {
+   "name": "cites",
+   "class": "BooleanOption",
+   "label": "Include Source Information",
+   "value": true,
+   "help": "Whether to cite sources.",
+   "available": true
+  },
+  {
+   "name": "images",
+   "class": "BooleanOption",
+   "label": "Include Photo/Images from Gallery",
+   "value": true,
+   "help": "Whether to include images.",
+   "available": true
+  },
+  {
+   "name": "incl_tags",
+   "class": "BooleanOption",
+   "label": "Include Tags",
+   "value": true,
+   "help": "Whether to include tags.",
+   "available": true
+  },
+  {
+   "name": "incl_attrs",
+   "class": "BooleanOption",
+   "label": "Include Attributes",
+   "value": true,
+   "help": "Whether to include attributes.",
+   "available": true
+  },
+  {
+   "name": "incl_census",
+   "class": "BooleanOption",
+   "label": "Include Census Events",
+   "value": true,
+   "help": "Whether to include Census Events.",
+   "available": true
+  },
+  {
+   "name": "incl_relname",
+   "class": "BooleanOption",
+   "label": "Include relationship to center person",
+   "value": false,
+   "help": "Whether to include relationships to the center person",
+   "available": true
+  },
+  {
+   "name": "sections",
+   "class": "BooleanListOption",
+   "label": "Event groups",
+   "value": "True,True,True,True,True,True,True,True,True",
+   "help": "Check if a separate section is required.",
+   "available": true,
+   "descriptions": ["Family", "Religious", "Vocational", "Academic", "Travel", "Legal", "Residence", "Other", "Custom"],
+   "selected": ["Family", "Religious", "Vocational", "Academic", "Travel", "Legal", "Residence", "Other", "Custom"]
+  },
+  {
+   "name": "maxdescend",
+   "class": "NumberOption",
+   "label": "Max Descendant Generations",
+   "value": 2,
+   "help": "The maximum number of descendant generations",
+   "available": true,
+   "bounds": [1, 50, 1]
+  },
+  {
+   "name": "maxascend",
+   "class": "NumberOption",
+   "label": "Max Ancestor Generations",
+   "value": 2,
+   "help": "The maximum number of ancestor generations",
+   "available": true,
+   "bounds": [1, 50, 1]
+  },
+  {
+   "name": "incids",
+   "class": "BooleanOption",
+   "label": "Show Gramps ID",
+   "value": false,
+   "help": "Whether to show Gramps ID",
+   "available": true
+  },
+  {
+   "name": "incspouses",
+   "class": "BooleanOption",
+   "label": "Include spouses",
+   "value": true,
+   "help": "Whether to include spouses",
+   "available": true
+  },
+  {
+   "name": "inccousins",
+   "class": "BooleanOption",
+   "label": "Include cousins",
+   "value": true,
+   "help": "Whether to include cousins",
+   "available": true
+  },
+  {
+   "name": "incaunts",
+   "class": "BooleanOption",
+   "label": "Include aunts/uncles/nephews/nieces",
+   "value": true,
+   "help": "Whether to include aunts/uncles/nephews/nieces",
+   "available": true
+  },
+  {
+   "name": "filter",
+   "class": "FilterOption",
+   "label": "Select using filter",
+   "value": 0,
+   "help": "Select places using a filter",
+   "available": true,
+   "items": [
+    [0, ""]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "places",
+   "class": "PlaceListOption",
+   "label": "Select places individually",
+   "value": "",
+   "help": "List of places to report on",
+   "available": true
+  },
+  {
+   "name": "center",
+   "class": "EnumeratedListOption",
+   "label": "Center on",
+   "value": "Event",
+   "help": "If report is event or person centered",
+   "available": true,
+   "items": [
+    ["Event", "Event"],
+    ["Person", "Person"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "top_size",
+   "class": "NumberOption",
+   "label": "Number of ranks to display",
+   "value": 3,
+   "help": "",
+   "available": true,
+   "bounds": [1, 100, 1]
+  },
+  {
+   "name": "callname",
+   "class": "EnumeratedListOption",
+   "label": "Use call name",
+   "value": 0,
+   "help": "",
+   "available": true,
+   "items": [
+    [0, "Don't use call name"],
+    [1, "Replace first names with call name"],
+    [2, "Underline call name in first names / add call name to first name"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "footer",
+   "class": "StringOption",
+   "label": "Footer text",
+   "value": "",
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_youngestliving",
+   "class": "BooleanOption",
+   "label": "Youngest living person",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_oldestliving",
+   "class": "BooleanOption",
+   "label": "Oldest living person",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_youngestdied",
+   "class": "BooleanOption",
+   "label": "Person died at youngest age",
+   "value": false,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_oldestdied",
+   "class": "BooleanOption",
+   "label": "Person died at oldest age",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_youngestmarried",
+   "class": "BooleanOption",
+   "label": "Person married at youngest age",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_oldestmarried",
+   "class": "BooleanOption",
+   "label": "Person married at oldest age",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_youngestdivorced",
+   "class": "BooleanOption",
+   "label": "Person divorced at youngest age",
+   "value": false,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_oldestdivorced",
+   "class": "BooleanOption",
+   "label": "Person divorced at oldest age",
+   "value": false,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_youngestfather",
+   "class": "BooleanOption",
+   "label": "Youngest father",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_youngestmother",
+   "class": "BooleanOption",
+   "label": "Youngest mother",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_oldestfather",
+   "class": "BooleanOption",
+   "label": "Oldest father",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_oldestmother",
+   "class": "BooleanOption",
+   "label": "Oldest mother",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_mostkidsfather",
+   "class": "BooleanOption",
+   "label": "Father with most children",
+   "value": false,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_mostkidsmother",
+   "class": "BooleanOption",
+   "label": "Mother with most children",
+   "value": false,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_mostgrandkidsfather",
+   "class": "BooleanOption",
+   "label": "Father with most grandchildren",
+   "value": false,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "person_mostgrandkidsmother",
+   "class": "BooleanOption",
+   "label": "Mother with most grandchildren",
+   "value": false,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "family_mostchildren",
+   "class": "BooleanOption",
+   "label": "Couple with most children",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "family_youngestmarried",
+   "class": "BooleanOption",
+   "label": "Living couple married most recently",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "family_oldestmarried",
+   "class": "BooleanOption",
+   "label": "Living couple married most long ago",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "family_shortest",
+   "class": "BooleanOption",
+   "label": "Shortest past marriage",
+   "value": false,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "family_longest",
+   "class": "BooleanOption",
+   "label": "Longest past marriage",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "family_smallestagediff",
+   "class": "BooleanOption",
+   "label": "Couple with smallest age difference",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "family_biggestagediff",
+   "class": "BooleanOption",
+   "label": "Couple with biggest age difference",
+   "value": true,
+   "help": "",
+   "available": true
+  },
+  {
+   "name": "incl_private",
+   "class": "BooleanOption",
+   "label": "Include data marked private",
+   "value": true,
+   "help": "Whether to count private data",
+   "available": true
+  },
+  {
+   "name": "living_people",
+   "class": "EnumeratedListOption",
+   "label": "Living People",
+   "value": 99,
+   "help": "How to handle living people",
+   "available": true,
+   "items": [
+    [99, "Included, and all data"],
+    [0, "Not included"]
+   ],
+   "xml_items": [
+    [99, "'living people'\u0004Included, and all data"],
+    [0, "'living people'\u0004Not included"]
+   ]
+  },
+  {
+   "name": "title",
+   "class": "StringOption",
+   "label": "Title",
+   "value": "Title of the Book",
+   "help": "Title string for the book.",
+   "available": true
+  },
+  {
+   "name": "subtitle",
+   "class": "StringOption",
+   "label": "Subtitle",
+   "value": "Subtitle of the Book",
+   "help": "Subtitle string for the book.",
+   "available": true
+  },
+  {
+   "name": "footer",
+   "class": "StringOption",
+   "label": "Footer",
+   "value": "Copyright 2026 Alex Roitman,,,",
+   "help": "Footer string for the page.",
+   "available": true
+  },
+  {
+   "name": "imgid",
+   "class": "MediaOption",
+   "label": "Image",
+   "value": "",
+   "help": "Gramps ID of the media object to use as an image.",
+   "available": true
+  },
+  {
+   "name": "imgsize",
+   "class": "NumberOption",
+   "label": "Image Size",
+   "value": 0,
+   "help": "Size of the image in cm. A value of 0 indicates that the image should be fit to the page.",
+   "available": true,
+   "bounds": [0, 20, 0.1]
+  },
+  {
+   "name": "top",
+   "class": "TextOption",
+   "label": "Initial Text",
+   "value": [""],
+   "help": "Text to display at the top",
+   "available": true
+  },
+  {
+   "name": "mid",
+   "class": "TextOption",
+   "label": "Middle Text",
+   "value": [""],
+   "help": "Text to display in the middle",
+   "available": true
+  },
+  {
+   "name": "bot",
+   "class": "TextOption",
+   "label": "Final Text",
+   "value": [""],
+   "help": "Text to display at the bottom",
+   "available": true
+  },
+  {
+   "name": "tag",
+   "class": "EnumeratedListOption",
+   "label": "Tag",
+   "value": "complete",
+   "help": "The tag to use for the report",
+   "available": true,
+   "items": [
+    ["complete", "complete"],
+    ["ToDo", "ToDo"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "filter",
+   "class": "FilterOption",
+   "label": "Filter",
+   "value": 0,
+   "help": "Select the filter to be applied to the report.",
+   "available": true,
+   "items": [
+    [0, "Entire Database"],
+    [1, "Descendants of PERSON"],
+    [2, "Descendant Families of PERSON"],
+    [3, "Ancestors of PERSON"],
+    [4, "People with common ancestor with PERSON"]
+   ],
+   "xml_items": []
+  },
+  {
+   "name": "titletext",
+   "class": "StringOption",
+   "label": "Title text",
+   "value": "Birthday and Anniversary Report",
+   "help": "Title of report",
+   "available": true
+  },
+  {
+   "name": "text1",
+   "class": "StringOption",
+   "label": "Text Area 1",
+   "value": "My Birthday Report",
+   "help": "First line of text at bottom of report",
+   "available": true
+  },
+  {
+   "name": "text2",
+   "class": "StringOption",
+   "label": "Text Area 2",
+   "value": "Produced with Gramps",
+   "help": "Second line of text at bottom of report",
+   "available": true
+  },
+  {
+   "name": "text3",
+   "class": "StringOption",
+   "label": "Text Area 3",
+   "value": "http://gramps-project.org/",
+   "help": "Third line of text at bottom of report",
+   "available": true
+  },
+  {
+   "name": "alive",
+   "class": "BooleanOption",
+   "label": "Include only living people",
+   "value": true,
+   "help": "Include only living people in the report",
+   "available": true
+  },
+  {
+   "name": "deadtxt",
+   "class": "StringOption",
+   "label": "Dead Symbol",
+   "value": "✝",
+   "help": "This will show after name to indicate that person is dead",
+   "available": true
+  },
+  {
+   "name": "showyear",
+   "class": "BooleanOption",
+   "label": "Show event year",
+   "value": true,
+   "help": "Prints the year the event took place in the report",
+   "available": true
+  },
+  {
+   "name": "year",
+   "class": "NumberOption",
+   "label": "Year of report",
+   "value": 2026,
+   "help": "Year of report",
+   "available": true,
+   "bounds": [1000, 3000, 1]
+  },
+  {
+   "name": "death_anniversaries",
+   "class": "BooleanOption",
+   "label": "Include death anniversaries",
+   "value": true,
+   "help": "Whether to include anniversaries of death",
+   "available": true
+  },
+  {
+   "name": "relationships",
+   "class": "BooleanOption",
+   "label": "Include relationship to center person",
+   "value": false,
+   "help": "Whether to include relationships to the center person",
+   "available": true
+  }
+ ],
+ "kinds": [
+  {
+   "category": "Kinds",
+   "options": [
+    {
+     "name": "color",
+     "class": "ColorOption",
+     "label": "Males",
+     "value": "#e0e0ff",
+     "help": "The color for males",
+     "available": true
+    },
+    {
+     "name": "family",
+     "class": "FamilyOption",
+     "label": "Center Family",
+     "value": "",
+     "help": "",
+     "available": true
+    },
+    {
+     "name": "filter",
+     "class": "FilterOption",
+     "label": "Filter",
+     "value": 0,
+     "help": "",
+     "available": true,
+     "items": [
+      [0, "PERSON"],
+      [1, "Entire Database"],
+      [2, "Descendants of PERSON"],
+      [3, "Descendant Families of PERSON"],
+      [4, "Ancestors of PERSON"],
+      [5, "People with common ancestor with PERSON"]
+     ],
+     "xml_items": []
+    },
+    {
+     "name": "media",
+     "class": "MediaOption",
+     "label": "Image",
+     "value": "",
+     "help": "",
+     "available": true
+    },
+    {
+     "name": "note",
+     "class": "NoteOption",
+     "label": "Title Note",
+     "value": "",
+     "help": "",
+     "available": true
+    },
+    {
+     "name": "person",
+     "class": "PersonOption",
+     "label": "Center Person",
+     "value": "",
+     "help": "",
+     "available": true
+    },
+    {
+     "name": "personlist",
+     "class": "PersonListOption",
+     "label": "People of interest",
+     "value": "",
+     "help": "",
+     "available": true
+    },
+    {
+     "name": "placelist",
+     "class": "PlaceListOption",
+     "label": "Places",
+     "value": "",
+     "help": "",
+     "available": true
+    },
+    {
+     "name": "string",
+     "class": "StringOption",
+     "label": "Page header",
+     "value": "Generated by Gramps",
+     "help": "",
+     "available": true
+    },
+    {
+     "name": "style",
+     "class": "StyleOption",
+     "label": "Style",
+     "value": "default",
+     "help": "",
+     "available": true,
+     "items": [
+      ["default", "default"]
+     ],
+     "xml_items": [],
+     "style_file": "saga-menus-fixture-none_style.xml"
+    },
+    {
+     "name": "surnamecolor",
+     "class": "SurnameColorOption",
+     "label": "Family lines",
+     "value": "",
+     "help": "",
+     "available": true
+    }
+   ]
+  }
+ ]
+}

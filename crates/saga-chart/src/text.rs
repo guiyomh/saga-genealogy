@@ -1,6 +1,6 @@
 //! The embedded fonts, shaping and measurement.
 //!
-//! Charts use two families, both under the SIL Open Font License 1.1 (`fonts/*-OFL.txt`): Poppins for names and titles, Inter for dates, places and other details. Inter draws the characters Poppins lacks (Cyrillic, Greek), Noto Sans Hebrew and Noto Sans Arabic, under the same licence, the characters both lack, and Noto Sans Symbols and Symbols 2 the genealogical symbols Gramps writes (all but `⊛`); Chinese, Japanese and Korean have no fallback yet (`port/notes.md`, M8). Text is shaped once with `rustybuzz`; the same glyphs and advances serve the layout (what is measured) and the writers (what is printed), so a box is never too narrow for its text.
+//! Charts use two families, both under the SIL Open Font License 1.1 (`fonts/*-OFL.txt`): Poppins for names and titles, Inter for dates, places and other details. Inter Italic gives the italic of text documents. Inter draws the characters Poppins lacks (Cyrillic, Greek), Noto Sans Hebrew and Noto Sans Arabic, under the same licence, the characters both lack, and Noto Sans Symbols and Symbols 2 the genealogical symbols Gramps writes (all but `⊛`); Chinese, Japanese and Korean have no fallback yet (`port/notes.md`, M8). Text is shaped once with `rustybuzz`; the same glyphs and advances serve the layout (what is measured) and the writers (what is printed), so a box is never too narrow for its text.
 //!
 //! Lengths are in millimetres, font sizes in points.
 
@@ -14,6 +14,7 @@ use rustybuzz::{Face, UnicodeBuffer, Variation};
 pub const MM_PER_PT: f32 = 25.4 / 72.0;
 
 pub(crate) static INTER: &[u8] = include_bytes!("../fonts/InterVariable.ttf");
+pub(crate) static INTER_ITALIC: &[u8] = include_bytes!("../fonts/InterVariable-Italic.ttf");
 pub(crate) static POPPINS_MEDIUM: &[u8] = include_bytes!("../fonts/Poppins-Medium.ttf");
 pub(crate) static POPPINS_SEMIBOLD: &[u8] = include_bytes!("../fonts/Poppins-SemiBold.ttf");
 pub(crate) static NOTO_HEBREW: &[u8] = include_bytes!("../fonts/NotoSansHebrew.ttf");
@@ -28,6 +29,10 @@ pub enum FontId {
     InterRegular,
     /// Inter at weight 600: emphasised details.
     InterSemiBold,
+    /// Inter Italic at weight 400: the italic of text documents.
+    InterItalic,
+    /// Inter Italic at weight 600: the bold italic of text documents.
+    InterSemiBoldItalic,
     /// Poppins Medium (500): names.
     PoppinsMedium,
     /// Poppins SemiBold (600): titles and emphasised names.
@@ -43,9 +48,11 @@ pub enum FontId {
 }
 
 impl FontId {
-    pub const ALL: [FontId; 8] = [
+    pub const ALL: [FontId; 10] = [
         FontId::InterRegular,
         FontId::InterSemiBold,
+        FontId::InterItalic,
+        FontId::InterSemiBoldItalic,
         FontId::PoppinsMedium,
         FontId::PoppinsSemiBold,
         FontId::NotoSansHebrew,
@@ -76,7 +83,10 @@ impl FontId {
     /// The CSS family name, for SVG text.
     pub fn family(self) -> &'static str {
         match self {
-            FontId::InterRegular | FontId::InterSemiBold => "Inter",
+            FontId::InterRegular
+            | FontId::InterSemiBold
+            | FontId::InterItalic
+            | FontId::InterSemiBoldItalic => "Inter",
             FontId::PoppinsMedium | FontId::PoppinsSemiBold => "Poppins",
             FontId::NotoSansHebrew => "Noto Sans Hebrew",
             FontId::NotoSansArabic => "Noto Sans Arabic",
@@ -89,19 +99,26 @@ impl FontId {
     pub fn weight(self) -> u16 {
         match self {
             FontId::InterRegular
+            | FontId::InterItalic
             | FontId::NotoSansHebrew
             | FontId::NotoSansArabic
             | FontId::NotoSansSymbols
             | FontId::NotoSansSymbols2 => 400,
             FontId::PoppinsMedium => 500,
-            FontId::InterSemiBold | FontId::PoppinsSemiBold => 600,
+            FontId::InterSemiBold | FontId::InterSemiBoldItalic | FontId::PoppinsSemiBold => 600,
         }
+    }
+
+    /// Whether the font is italic, for SVG text.
+    pub fn italic(self) -> bool {
+        matches!(self, FontId::InterItalic | FontId::InterSemiBoldItalic)
     }
 
     /// The font file.
     pub(crate) fn data(self) -> &'static [u8] {
         match self {
             FontId::InterRegular | FontId::InterSemiBold => INTER,
+            FontId::InterItalic | FontId::InterSemiBoldItalic => INTER_ITALIC,
             FontId::PoppinsMedium => POPPINS_MEDIUM,
             FontId::PoppinsSemiBold => POPPINS_SEMIBOLD,
             FontId::NotoSansHebrew => NOTO_HEBREW,
@@ -114,8 +131,8 @@ impl FontId {
     /// The variation coordinates of a variable font (the weight axis of Inter and Noto Sans Symbols).
     pub(crate) fn variations(self) -> &'static [(&'static [u8; 4], f32)] {
         match self {
-            FontId::InterRegular => &[(b"wght", 400.0)],
-            FontId::InterSemiBold => &[(b"wght", 600.0)],
+            FontId::InterRegular | FontId::InterItalic => &[(b"wght", 400.0)],
+            FontId::InterSemiBold | FontId::InterSemiBoldItalic => &[(b"wght", 600.0)],
             FontId::NotoSansSymbols => &[(b"wght", 400.0)],
             FontId::PoppinsMedium
             | FontId::PoppinsSemiBold
@@ -130,8 +147,8 @@ impl FontId {
     }
 }
 
-fn faces() -> &'static [Face<'static>; 8] {
-    static FACES: OnceLock<[Face<'static>; 8]> = OnceLock::new();
+fn faces() -> &'static [Face<'static>; 10] {
+    static FACES: OnceLock<[Face<'static>; 10]> = OnceLock::new();
     FACES.get_or_init(|| {
         FontId::ALL.map(|id| {
             let mut face = Face::from_slice(id.data(), 0).expect("an embedded font parses");
@@ -440,6 +457,24 @@ mod tests {
     fn inter_weights_differ() {
         let regular = width("Washington", FontId::InterRegular, 10.0);
         let semibold = width("Washington", FontId::InterSemiBold, 10.0);
+        assert!(semibold > regular, "{regular} {semibold}");
+    }
+
+    #[test]
+    fn inter_italic_slants_at_both_weights() {
+        for (font, weight) in [
+            (FontId::InterItalic, 400),
+            (FontId::InterSemiBoldItalic, 600),
+        ] {
+            assert!(face(font).is_italic(), "{font:?}");
+            assert!(face(font).italic_angle() < 0.0, "{font:?}");
+            assert_eq!(font.weight(), weight);
+            assert!(font.italic());
+            assert_eq!(font.family(), "Inter");
+        }
+        assert!(!face(FontId::InterRegular).is_italic());
+        let regular = width("Washington", FontId::InterItalic, 10.0);
+        let semibold = width("Washington", FontId::InterSemiBoldItalic, 10.0);
         assert!(semibold > regular, "{regular} {semibold}");
     }
 

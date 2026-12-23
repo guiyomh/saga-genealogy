@@ -497,11 +497,13 @@ impl MenuOption {
         }
     }
 
-    /// `FilterOption.get_filter`: the filter the value chooses.
+    /// `FilterOption.get_filter`: the filter the value chooses, indexed as Python indexes a list (a negative value counts from the end); `None` where Gramps raises `IndexError`.
     pub fn get_filter(&self) -> Option<&GenericFilter> {
         match (&self.kind, &self.value) {
             (OptionKind::Filter { filters, .. }, PyValue::Int(index)) => {
-                usize::try_from(*index).ok().and_then(|i| filters.get(i))
+                let len = i64::try_from(filters.len()).ok()?;
+                let index = if *index < 0 { index + len } else { *index };
+                usize::try_from(index).ok().and_then(|i| filters.get(i))
             }
             _ => None,
         }
@@ -538,5 +540,174 @@ impl MenuOption {
             }
             _ => Ok(None),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! The option types of a single value (`_color.py`, `_family.py`, `_media.py`, `_note.py`, `_person.py`, `_personlist.py`, `_placelist.py`, `_string.py`, `_surnamecolor.py`) and `StyleOption` (`_style.py`). Gramps has no unit test of them.
+
+    use super::*;
+    use crate::docgen::ParagraphStyle;
+
+    /// Each type with what its constructor gives: the class, the value and no item.
+    #[test]
+    fn single_value_options_start_as_gramps_makes_them() {
+        let cases = [
+            (
+                MenuOption::color("Males", "#e0e0ff"),
+                "ColorOption",
+                "#e0e0ff",
+            ),
+            (MenuOption::family("Center Family"), "FamilyOption", ""),
+            (MenuOption::media("Image"), "MediaOption", ""),
+            (MenuOption::note("Title Note"), "NoteOption", ""),
+            (MenuOption::person("Center Person"), "PersonOption", ""),
+            (MenuOption::person_list("People"), "PersonListOption", ""),
+            (MenuOption::place_list("Places"), "PlaceListOption", ""),
+            (
+                MenuOption::string("Header", "Gramps"),
+                "StringOption",
+                "Gramps",
+            ),
+            (MenuOption::surname_color("Lines"), "SurnameColorOption", ""),
+        ];
+        for (option, class, value) in cases {
+            assert_eq!(option.kind.class_name(), class);
+            assert_eq!(option.get_value().as_str(), Some(value), "{class}");
+            assert!(option.get_available(), "{class}");
+            assert_eq!(option.get_help(), "", "{class}");
+            assert!(option.enum_items().is_none(), "{class}");
+        }
+    }
+
+    /// `Option.set_value`: these types take any value, unchecked (an ID the tree lacks, a colour that is not one, a list in any form).
+    #[test]
+    fn single_value_options_take_any_value() {
+        let values = [
+            (MenuOption::color("Males", "#e0e0ff"), "not a colour"),
+            (MenuOption::family("Center Family"), "F9999"),
+            (MenuOption::media("Image"), "O9999"),
+            (MenuOption::note("Title Note"), "N9999"),
+            (MenuOption::person("Center Person"), "I9999"),
+            (MenuOption::person_list("People"), "I0001  I0002 I9999"),
+            (MenuOption::place_list("Places"), "P0001 P0001"),
+            (MenuOption::string("Header", "Gramps"), ""),
+            (
+                MenuOption::surname_color("Lines"),
+                "Garner\u{b0}#ff0000\u{b0}Zieliński\u{b0}#00ff00",
+            ),
+        ];
+        for (mut option, value) in values {
+            let class = option.kind.class_name();
+            assert_eq!(
+                option.set_value(PyValue::Str(value.to_owned())),
+                SetValue::Set,
+                "{class}"
+            );
+            assert_eq!(option.get_value().as_str(), Some(value), "{class}");
+        }
+        let mut person = MenuOption::person("Center Person");
+        assert_eq!(person.set_value(PyValue::Int(3)), SetValue::Set);
+        assert!(person.get_value().py_eq(&PyValue::Int(3)));
+    }
+
+    fn style_dir(name: &str) -> std::path::PathBuf {
+        let dir =
+            std::env::temp_dir().join(format!("saga-menu-style-{}-{name}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn default_sheet() -> StyleSheet {
+        let mut sheet = StyleSheet::new();
+        sheet.set_name("Report's own");
+        sheet.add_paragraph_style("R-Normal", &ParagraphStyle::new());
+        sheet
+    }
+
+    #[test]
+    fn style_option_lists_the_default_then_the_file_s_sheets() {
+        let dir = style_dir("list");
+        let module = dir.join("report").to_string_lossy().into_owned();
+        let style_file = format!("{module}_style.xml");
+        let mut list = StyleSheetList::new(&style_file, &default_sheet()).unwrap();
+        let mut custom = default_sheet();
+        custom.add_paragraph_style("R-Extra", &ParagraphStyle::new());
+        list.set_style_sheet("Custom", custom);
+        list.set_style_sheet("Another", default_sheet());
+        list.save().unwrap();
+
+        let mut option = MenuOption::style("Style", &default_sheet(), &module).unwrap();
+        assert_eq!(option.kind.class_name(), "StyleOption");
+        assert_eq!(option.get_value().as_str(), Some("default"));
+        assert_eq!(option.get_style_file(), Some(style_file.as_str()));
+        assert_eq!(option.get_default_style().unwrap().get_name(), "default");
+        let names: Vec<&str> = option
+            .get_items(false)
+            .iter()
+            .map(|(_, d)| d.as_str())
+            .collect();
+        // `StyleSheetList.get_style_names`: the default, then the file's sheets as saved (sorted by name).
+        assert_eq!(names, ["default", "Another", "Custom"]);
+        assert!(option.get_items(true).is_empty());
+        assert!(
+            option
+                .get_items(false)
+                .iter()
+                .all(|(v, d)| v.as_str() == Some(d.as_str()))
+        );
+
+        // `get_style`: the sheet the value names, read again from the file.
+        let default = option.get_style().unwrap().unwrap();
+        assert_eq!(default.get_name(), "default");
+        assert_eq!(default.get_paragraph_style_names(), ["R-Normal"]);
+        assert_eq!(
+            option.set_value(PyValue::Str("Custom".into())),
+            SetValue::Set
+        );
+        let custom = option.get_style().unwrap().unwrap();
+        assert_eq!(custom.get_name(), "Custom");
+        assert_eq!(custom.get_paragraph_style_names(), ["R-Normal", "R-Extra"]);
+
+        // A name that is not a sheet of the file is refused, as an enumerated option refuses it.
+        assert!(matches!(
+            option.set_value(PyValue::Str("Missing".into())),
+            SetValue::Unknown(..)
+        ));
+        assert_eq!(option.get_value().as_str(), Some("Custom"));
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn style_option_without_a_file_has_the_default_only() {
+        let dir = style_dir("none");
+        let module = dir.join("absent").to_string_lossy().into_owned();
+        let option = MenuOption::style("Style", &default_sheet(), &module).unwrap();
+        let items: Vec<(Option<&str>, &str)> = option
+            .get_items(false)
+            .iter()
+            .map(|(v, d)| (v.as_str(), d.as_str()))
+            .collect();
+        assert_eq!(items, [(Some("default"), "default")]);
+        assert_eq!(option.get_style().unwrap().unwrap().get_name(), "default");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn style_option_s_sheet_changed_after_it_was_made_is_read_again() {
+        // `get_style` makes a new `StyleSheetList`: a sheet saved since the option was made is read, a sheet deleted is not found (Gramps raises `KeyError`).
+        let dir = style_dir("reread");
+        let module = dir.join("report").to_string_lossy().into_owned();
+        let style_file = format!("{module}_style.xml");
+        let mut list = StyleSheetList::new(&style_file, &default_sheet()).unwrap();
+        list.set_style_sheet("Custom", default_sheet());
+        list.save().unwrap();
+        let mut option = MenuOption::style("Style", &default_sheet(), &module).unwrap();
+        option.set_value(PyValue::Str("Custom".into()));
+        list.delete_style_sheet("Custom");
+        list.save().unwrap();
+        assert!(option.get_style().unwrap().is_none());
+        std::fs::remove_dir_all(&dir).ok();
     }
 }

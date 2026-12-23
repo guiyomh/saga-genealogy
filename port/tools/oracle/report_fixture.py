@@ -37,6 +37,7 @@ def option_json(name, option):
         DestinationOption,
         EnumeratedListOption,
         NumberOption,
+        StyleOption,
     )
 
     out = {
@@ -58,6 +59,8 @@ def option_json(name, option):
     if isinstance(option, DestinationOption):
         out["directory"] = option.get_directory_entry()
         out["extension"] = option.get_extension()
+    if isinstance(option, StyleOption):
+        out["style_file"] = option.get_style_file()
     return out
 
 

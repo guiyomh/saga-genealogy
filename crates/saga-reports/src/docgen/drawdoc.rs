@@ -34,9 +34,9 @@ pub trait DrawDoc: Doc {
     /// `string_width(fontstyle, text)`, in points.
     fn string_width(&self, fontstyle: &FontStyle, text: &str) -> f64;
 
-    /// `string_multiline_width`: the widest of the lines.
+    /// `string_multiline_width`: the widest of the lines, cut where Python's `str.splitlines` cuts.
     fn string_multiline_width(&self, fontstyle: &FontStyle, text: &str) -> f64 {
-        text.lines()
+        text.split(is_line_boundary)
             .map(|line| self.string_width(fontstyle, line))
             .fold(0.0, f64::max)
     }
@@ -67,4 +67,20 @@ pub trait DrawDoc: Doc {
         mark: Option<&IndexMark>,
     );
     fn draw_line(&mut self, style: &str, x1: f64, y1: f64, x2: f64, y2: f64);
+}
+
+/// The characters Python's `str.splitlines` ends a line at; `\r\n` is one boundary, which leaves an empty piece, as narrow as no line.
+fn is_line_boundary(c: char) -> bool {
+    matches!(
+        c,
+        '\n' | '\r'
+            | '\u{0b}'
+            | '\u{0c}'
+            | '\u{1c}'
+            | '\u{1d}'
+            | '\u{1e}'
+            | '\u{85}'
+            | '\u{2028}'
+            | '\u{2029}'
+    )
 }
