@@ -1,6 +1,8 @@
-//! Port of the rules of gramps/gui/widgets/selectionwidget.py and of the rectangle of gramps/gui/editors/editmediaref.py that do not need GTK: the zoom steps and limits of `SelectionWidget`, `scale_to_fit`, `order_coordinates`, `minimum_region`, the `Region` tests, the conversions between pixels and Gramps' proportional coordinates (`_proportional_to_real`, `_real_to_proportional`), and the rule of `EditMediaRef` that an empty or whole-image rectangle is no region.
+//! Port of the rules of gramps/gui/widgets/selectionwidget.py and of the rectangle of gramps/gui/editors/editmediaref.py that do not need GTK: the zoom steps and limits of `SelectionWidget`, `scale_to_fit`, `order_coordinates`, `minimum_region`, the `Region` tests, the conversions between pixels and Gramps' proportional coordinates (`_proportional_to_real`, `_real_to_proportional`). The rule of `EditMediaRef` that an empty or whole-image rectangle is no region is `saga_usecases::media::valid_rectangle`.
 //!
 //! The widgets themselves are `n/a` (the interface is new); the document view of D5 (`crate::document_view`) draws the image and its regions with these rules.
+
+use saga_usecases::media::valid_rectangle;
 
 /// `RESIZE_RATIO`: one zoom step.
 pub const RESIZE_RATIO: f64 = 1.5;
@@ -104,16 +106,6 @@ pub fn can_zoom_out(size: (u32, u32), scale: f64) -> bool {
         f64::from(size.1) * scale * RESIZE_RATIO,
     );
     x >= MIN_SIZE && y >= MIN_SIZE
-}
-
-/// The rule of `EditMediaRef` (its constructor and `save`): no rectangle, an empty one or the whole image is no region.
-pub fn valid_rectangle(coord: Option<[i32; 4]>) -> Option<[i32; 4]> {
-    let coord = coord?;
-    if coord == [0, 0, 100, 100] || (coord[0] == coord[2] && coord[1] == coord[3]) {
-        None
-    } else {
-        Some(coord)
-    }
 }
 
 /// The region of a drag on an image of `size` pixels from `start` to `end` (image pixels), when the drag on screen (`screen_start` to `screen_end`) is a region (`minimum_region`): its corners ordered, in proportional coordinates kept within the image, and not empty nor whole (`valid_rectangle`).

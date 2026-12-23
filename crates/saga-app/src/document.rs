@@ -1,4 +1,4 @@
-//! The full-screen document view of the D5 mockup, as data: a media object with its file, the sources and citations, the people who refer to it with their region, its transcription (the first note) and what else uses it; and the saving of a region.
+//! The full-screen document view of the D5 mockup, as data: a media object with its file, the sources and citations, the people who refer to it with their region, its transcription (the first note) and what else uses it. `saga_usecases::media::save_region` saves a region.
 //!
 //! It shows what Gramps' media editor (gramps/gui/editors/editmedia.py) and media reference editor (gramps/gui/editors/editmediaref.py) show of a media object and its references. A region is drawn as in `EditMediaRef`'s selection widget and saved as Gramps saves it: the media reference of the person gets the rectangle (`MediaRef.set_rectangle`), and the person is committed in one transaction, "Edit Person (…)", as `EditPerson.save` does after the reference editor closes (`port/notes.md`, M7).
 //!
@@ -7,19 +7,16 @@
 use std::path::{Path, PathBuf};
 
 use saga_calc::ReadDb;
-use saga_db::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::citationbase::CitationBase;
 use saga_model::datebase::get_date;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::{MediaRef, Rect};
 use saga_model::notebase::NoteBase;
-use saga_usecases::edit;
-use saga_usecases::media::MediaPaths;
+use saga_usecases::media::{MediaPaths, valid_rectangle};
 
 use crate::i18n::{gramps, tr};
 use crate::imageutil;
-use crate::selection::valid_rectangle;
 use crate::sheet::{CitationLine, MediaLine, PersonCard, card, citations};
 use crate::thumbnails::{SIZE_NORMAL, Thumbnails};
 
@@ -240,37 +237,4 @@ fn gramps_id_of(db: &dyn ReadDb, class: &str, handle: &str) -> Option<String> {
         "Citation" => db.get_citation_from_handle(handle).ok()?.gramps_id,
         _ => None,
     }
-}
-
-/// Save the region of a person's reference to a media (`ref_index` in their media list), or add a reference with that region when `ref_index` is `None`: one transaction "Edit Person (…)". A rectangle that is no region (`valid_rectangle`) clears it, as `EditMediaRef.save` does.
-pub fn save_region(
-    db: &mut DbGeneric,
-    person: &str,
-    media: &str,
-    ref_index: Option<usize>,
-    rect: Option<Rect>,
-) -> edit::Saved {
-    let mut person = db
-        .get_person_from_handle(person)
-        .map_err(edit::SaveError::Db)?;
-    let rect = valid_rectangle(rect);
-    match ref_index {
-        Some(index) => {
-            let Some(media_ref) = person
-                .media_list_mut()
-                .get_mut(index)
-                .filter(|r| r.r#ref.as_deref() == Some(media))
-            else {
-                return Ok(None);
-            };
-            media_ref.set_rectangle(rect);
-        }
-        None => {
-            let mut media_ref = MediaRef::new();
-            media_ref.r#ref = Some(media.to_owned());
-            media_ref.set_rectangle(rect);
-            person.add_media_reference(media_ref);
-        }
-    }
-    edit::save_person(db, &mut person)
 }

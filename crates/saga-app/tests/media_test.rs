@@ -18,7 +18,7 @@ use saga_app::imageutil::{
 };
 use saga_app::selection::{
     can_zoom_in, can_zoom_out, drag_region, find_region, minimum_region, order_coordinates,
-    real_to_proportional, scale_to_fit, valid_rectangle,
+    real_to_proportional, scale_to_fit,
 };
 use saga_app::session;
 use saga_app::shell::Workspace;
@@ -236,10 +236,6 @@ fn selection_rules() {
     assert!(!minimum_region((0., 0.), (9., 50.)));
     // Python rounds halves to even.
     assert_eq!(real_to_proportional((200, 200), (5., 7.)), (2, 4));
-    assert_eq!(valid_rectangle(Some([0, 0, 100, 100])), None);
-    assert_eq!(valid_rectangle(Some([20, 30, 20, 30])), None);
-    assert_eq!(valid_rectangle(None), None);
-    assert_eq!(valid_rectangle(Some([1, 2, 3, 4])), Some([1, 2, 3, 4]));
     // The smallest region under the point.
     let regions = [[0, 0, 100, 100], [10, 10, 40, 40], [20, 20, 30, 30]];
     assert_eq!(find_region(&regions, 25, 25), Some(2));

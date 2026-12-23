@@ -165,18 +165,3 @@ pub fn render_empty_tree(
 pub fn is_empty_tree(ws: &crate::shell::Workspace) -> bool {
     ws.tree().is_some_and(|t| t.people.is_empty())
 }
-
-/// The first person of a tree becomes its home person (D30): after `handle` is saved, a tree without a home person whose only person it is takes it as home person. A Saga addition: Gramps never sets the home person by itself. Like Gramps' Set Home Person (`set_default_person_handle`), it is the tree's metadata, outside the undo history. Returns whether the home person was set.
-pub fn first_person_saved(db: &mut saga_db::DbGeneric, handle: &str) -> bool {
-    let has_home = db
-        .get_default_handle()
-        .is_some_and(|h| !h.is_empty() && db.has_handle(saga_db::dbconst::ObjKey::Person, &h));
-    if has_home || db.get_number_of(saga_db::dbconst::ObjKey::Person) != 1 {
-        return false;
-    }
-    if !db.has_handle(saga_db::dbconst::ObjKey::Person, handle) {
-        return false;
-    }
-    db.set_default_person_handle(Some(handle));
-    true
-}

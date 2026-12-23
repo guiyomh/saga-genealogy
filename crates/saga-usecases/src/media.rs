@@ -1,14 +1,18 @@
 //! The media files of a tree: their full paths (`media_path_full` of gramps/gen/utils/file.py, over `saga_db::file`), and adding files.
 //!
 //! Adding files makes one media object per file as `MediaView.drag_data_received` of gramps/plugins/view/mediaview.py does for dropped files (and `AddMedia.save` of gramps/gui/editors/addmedia.py for one): the MIME type from the name, the checksum, the path relative to the media base path when that directory exists, the title from the file name without its extension; all the files in one transaction.
+//!
+//! The region of a person on a picture is the rectangle of their media reference, as in gramps/gui/editors/editmediaref.py.
 
 use std::path::{Path, PathBuf};
 
 use saga_db::file::{FileEnv, expand_media_path, isabs, join};
 use saga_db::generic::DbGeneric;
 use saga_model::media::Media;
+use saga_model::mediabase::MediaBase;
+use saga_model::mediaref::{MediaRef, Rect};
 
-use crate::edit::Saved;
+use crate::edit::{self, SaveError, Saved};
 use crate::i18n::tr;
 
 /// What the full path of a media file depends on: the tree's media base path, its directory, and the environment.
@@ -107,7 +111,6 @@ pub fn add_files(db: &mut DbGeneric, files: &[PathBuf]) -> Saved {
 
 /// Add files to a person's gallery: one media object per file, as `AddMedia` makes it, and a reference to each on the person (the person editor's gallery tab, `GalleryTab.add_button_clicked` of gramps/gui/editors/displaytabs/gallerytab.py), all in one transaction, "Add Media Object (title)" for one file.
 pub fn add_person_files(db: &mut DbGeneric, person: &str, files: &[PathBuf]) -> Saved {
-    use saga_model::mediabase::MediaBase;
     let paths = MediaPaths::of(db);
     let mut media: Vec<Media> = files
         .iter()
@@ -127,11 +130,52 @@ pub fn add_person_files(db: &mut DbGeneric, person: &str, files: &[PathBuf]) -> 
     db.with_txn(&msg, |db, trans| {
         for m in &mut media {
             db.add_media(m, trans, true)?;
-            let mut media_ref = saga_model::mediaref::MediaRef::new();
+            let mut media_ref = MediaRef::new();
             media_ref.r#ref = m.handle.clone();
             owner.add_media_reference(media_ref);
         }
         db.commit_person(&mut owner, trans, None);
         Ok(Some(msg.clone()))
     })
+}
+
+/// The rule of `EditMediaRef` (its constructor and `save`): no rectangle, an empty one or the whole image is no region.
+pub fn valid_rectangle(coord: Option<[i32; 4]>) -> Option<[i32; 4]> {
+    let coord = coord?;
+    if coord == [0, 0, 100, 100] || (coord[0] == coord[2] && coord[1] == coord[3]) {
+        None
+    } else {
+        Some(coord)
+    }
+}
+
+/// Save the region of a person's reference to a media (`ref_index` in their media list), or add a reference with that region when `ref_index` is `None`: one transaction "Edit Person (…)". A rectangle that is no region (`valid_rectangle`) clears it, as `EditMediaRef.save` does.
+pub fn save_region(
+    db: &mut DbGeneric,
+    person: &str,
+    media: &str,
+    ref_index: Option<usize>,
+    rect: Option<Rect>,
+) -> Saved {
+    let mut person = db.get_person_from_handle(person).map_err(SaveError::Db)?;
+    let rect = valid_rectangle(rect);
+    match ref_index {
+        Some(index) => {
+            let Some(media_ref) = person
+                .media_list_mut()
+                .get_mut(index)
+                .filter(|r| r.r#ref.as_deref() == Some(media))
+            else {
+                return Ok(None);
+            };
+            media_ref.set_rectangle(rect);
+        }
+        None => {
+            let mut media_ref = MediaRef::new();
+            media_ref.r#ref = Some(media.to_owned());
+            media_ref.set_rectangle(rect);
+            person.add_media_reference(media_ref);
+        }
+    }
+    edit::save_person(db, &mut person)
 }

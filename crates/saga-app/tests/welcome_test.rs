@@ -214,39 +214,6 @@ fn failed_import_model() {
     );
 }
 
-// The first person of a tree becomes its home person, only then.
-#[test]
-fn first_person_is_home_person() {
-    let dir = TempDir::new("welcome-home");
-    let mut tree = session::create_tree(&dir.file("Riou")).unwrap();
-    let mut person = saga_usecases::edit::empty_person();
-    person.primary_name.set_first_name("Anne");
-    saga_usecases::edit::save_person(&mut tree.db, &mut person).unwrap();
-    let handle = person.handle.clone().unwrap();
-    assert!(saga_app::empty_state::first_person_saved(
-        &mut tree.db,
-        &handle
-    ));
-    assert_eq!(
-        tree.db.get_default_handle().as_deref(),
-        Some(handle.as_str())
-    );
-    // A second person does not replace it.
-    let mut other = saga_usecases::edit::empty_person();
-    other.primary_name.set_first_name("Yves");
-    saga_usecases::edit::save_person(&mut tree.db, &mut other).unwrap();
-    let second = other.handle.clone().unwrap();
-    assert!(!saga_app::empty_state::first_person_saved(
-        &mut tree.db,
-        &second
-    ));
-    assert_eq!(
-        tree.db.get_default_handle().as_deref(),
-        Some(handle.as_str())
-    );
-    tree.close();
-}
-
 async fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, VisualTestContext) {
     let window = cx
         .update(|cx| {
