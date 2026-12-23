@@ -2,7 +2,7 @@
 //!
 //! Saga additions (`port/notes.md`, M7, batch 10): citations and repositories are tabs of the sources screen rather than views of their own; the quick filter "Without citation"; the detail panels (a source's repositories, citations and notes; a citation's source and what cites it; a repository's sources).
 //!
-//! The first tab, the hierarchy, ports gramps/gui/views/treemodels/citationtreemodel.py (`CitationTreeModel`: each source at the top, `add_row`, each citation under its source, `add_row2`) and the columns of gramps/plugins/view/citationtreeview.py (`CitationTreeView`, with its "Add citation", `share`, and its rules, the citation sidebar filter). Saga additions (`port/notes.md`, M7, sources hierarchy): a level of repositories above the sources, each source under the repository of its first reference, those without one under a last group "No repository"; a count of citations; the contextual "+ New" buttons; the web links of a citation and a repository in the detail panel.
+//! The first tab, the hierarchy, ports gramps/gui/views/treemodels/citationtreemodel.py (`CitationTreeModel`: each source at the top, `add_row`, each citation under its source, `add_row2`) and the columns of gramps/plugins/view/citationtreeview.py (`CitationTreeView`, with its "Add citation", `share`, and its rules, the citation sidebar filter). Saga additions (`port/notes.md`, M7, sources hierarchy): a level of repositories above the sources, each source under the repository of its first reference, those without one under a last group "No repository"; the title of a source shown without the repository's name it starts with; a count of citations; the contextual "+ New" buttons; the web links of a citation and a repository in the detail panel.
 
 use std::collections::{HashMap, HashSet};
 
@@ -49,6 +49,31 @@ pub fn model() -> Option<Box<dyn ListModel>> {
 /// `SourceModel.column_title`: the title on one line.
 fn title_text(source: &Source) -> String {
     source.title.replace('\n', " ")
+}
+
+/// What the page column shows for a citation that has no volume or page, so that its row can be read; the page stays empty.
+fn page_label(page: &str) -> Option<String> {
+    page.trim().is_empty().then(|| tr("Without volume/page"))
+}
+
+/// The title of a source without the name of the repository it starts with, for a row under that repository: "Archives du Nord — Lille, 1845" and "Archives du Nord, register 12" give "Lille, 1845" and "register 12". `None` when the title does not start with the name and a separator, or when nothing readable would be left.
+fn title_under(title: &str, repository: &str) -> Option<String> {
+    let name = repository.trim();
+    if name.is_empty() {
+        return None;
+    }
+    let rest = title.trim_start().strip_prefix(name)?;
+    let after = rest.trim_start();
+    // A dash separates only after a space: "Archives-Nord" is not "Nord" in "Archives".
+    let separators: &[char] = if after.len() < rest.len() {
+        &[',', ':', '—', '–', '-']
+    } else {
+        &[',', ':', '—', '–']
+    };
+    let left = after.strip_prefix(separators)?.trim();
+    left.chars()
+        .any(char::is_alphanumeric)
+        .then(|| left.to_owned())
 }
 
 /// The translated name of a confidence level (`_(conf_strings[confidence])`).
@@ -115,6 +140,7 @@ impl SourceList {
             ];
             cells.resize(11, String::new());
             citations.entry(source.clone()).or_default().push(Row {
+                label: page_label(&citation.page),
                 cells,
                 keys,
                 flags: 1,
@@ -145,7 +171,12 @@ impl SourceList {
             let mut keys = vec![String::new(); 11];
             keys[6] = change_key(source.change);
             keys[10] = count_key(kids.len());
+            let label = repository
+                .as_ref()
+                .and_then(|h| repositories.get(h))
+                .and_then(|r| title_under(&source.title, &r.name));
             let row = Row {
+                label,
                 cells: vec![
                     source.title.clone(),
                     source.get_gramps_id().cloned().unwrap_or_default(),
@@ -325,6 +356,7 @@ impl SourceList {
                 let src = |f: &dyn Fn(&Source) -> String| source.map(f).unwrap_or_default();
                 let (date, date_key) = date_cells(citation.get_date_object());
                 Some(Row {
+                    label: page_label(&citation.page),
                     cells: vec![
                         citation.page.clone(),
                         citation.get_gramps_id().cloned().unwrap_or_default(),

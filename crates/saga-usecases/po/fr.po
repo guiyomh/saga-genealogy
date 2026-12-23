@@ -2251,6 +2251,9 @@ msgstr "Utiliser les codes SoundEx"
 msgid "Why this pair"
 msgstr "Pourquoi cette paire"
 
+msgid "Without volume/page"
+msgstr "Sans volume/page"
+
 msgid "Without source"
 msgstr "Sans source"
 

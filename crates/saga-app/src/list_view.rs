@@ -71,6 +71,8 @@ pub struct Row {
     pub handle: Handle,
     /// One text per column.
     pub cells: Vec<String>,
+    /// What the first column shows instead of its cell, when the parent row already says the rest (a source's title under its repository) or when the cell is empty (a citation without a page). The column sorts by it; a search reads the whole cell.
+    pub label: Option<String>,
     /// One sort key per column, as Gramps' models sort (a date's sort value, a change time…); a missing or empty key sorts by the cell's text, by the collation of the locale (`glocale.sort_key`, as `FlatBaseModel` sorts).
     pub keys: Vec<String>,
     /// In a hierarchy: the depth (0 for the top) and the parent row's handle.
@@ -89,12 +91,19 @@ pub struct Row {
 }
 
 impl Row {
-    /// The sort key of column `col`: the model's key, else the collation key of the text.
+    /// The text column `col` shows: the label for the first one when there is one, else the cell.
+    pub fn text(&self, col: usize) -> &str {
+        match &self.label {
+            Some(label) if col == 0 => label,
+            _ => self.cells.get(col).map(String::as_str).unwrap_or_default(),
+        }
+    }
+
+    /// The sort key of column `col`: the model's key, else the collation key of the text shown.
     pub fn key(&self, col: usize) -> String {
         match self.keys.get(col).filter(|k| !k.is_empty()) {
             Some(key) => key.clone(),
-            None => saga_calc::grampslocale::gramps_locale()
-                .sort_key(self.cells.get(col).map(String::as_str).unwrap_or_default()),
+            None => saga_calc::grampslocale::gramps_locale().sort_key(self.text(col)),
         }
     }
 }
@@ -1653,7 +1662,12 @@ impl ListView {
                 div()
                     .id(("list-row", ix))
                     .role(Role::Row)
-                    .aria_label(row.cells.join(", "))
+                    .aria_label(
+                        (0..row.cells.len())
+                            .map(|i| row.text(i))
+                            .collect::<Vec<_>>()
+                            .join(", "),
+                    )
                     // As wide as the table, so that each cell has its column's width and not its text's.
                     .w_full()
                     .h(px(ROW_HEIGHT))
@@ -1678,7 +1692,7 @@ impl ListView {
                         }
                     }))
                     .children(shown.iter().enumerate().map(|(pos, &i)| {
-                        let text = row.cells.get(i).cloned().unwrap_or_default();
+                        let text = row.text(i).to_owned();
                         let mut c = cell(columns[i].width);
                         if pos == 0 && tree {
                             let toggle_handle = toggle_handle.clone();
@@ -1702,6 +1716,16 @@ impl ListView {
                                             )
                                         }),
                                 );
+                            // In a flex cell the text needs a box that can shrink, or it is cut without an ellipsis.
+                            return c.child(
+                                div()
+                                    .debug_selector(|| format!("list-tree-text-{ix}"))
+                                    .flex_1()
+                                    .min_w_0()
+                                    .overflow_hidden()
+                                    .text_ellipsis()
+                                    .child(text),
+                            );
                         }
                         c.child(text)
                     }))

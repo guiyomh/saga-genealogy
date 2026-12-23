@@ -715,7 +715,7 @@ async fn a_panel_opens_at_its_top(cx: &mut TestAppContext) {
     prefs.update(&mut cx, |p, cx| p.set_panel(Panel::Data, cx));
     cx.run_until_parked();
     let position = cx.debug_bounds("pref-date-format-0").unwrap().center();
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position,
         delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-300.))),
         ..Default::default()
