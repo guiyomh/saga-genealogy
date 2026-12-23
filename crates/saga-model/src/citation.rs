@@ -25,7 +25,7 @@ pub struct Citation {
     pub change: i64,
     pub private: bool,
     pub tag_list: Vec<Handle>,
-    pub gramps_id: Option<String>,
+    pub saga_id: Option<String>,
     pub media_list: Vec<MediaRef>,
     pub note_list: Vec<Handle>,
     pub date: Date,
@@ -57,7 +57,7 @@ impl Citation {
             change: 0,
             private: false,
             tag_list: Vec::new(),
-            gramps_id: None,
+            saga_id: None,
             media_list: Vec::new(),
             note_list: Vec::new(),
             date: Date::new(),
@@ -72,7 +72,7 @@ impl Citation {
     pub fn serialize_with(&self, no_text_date: bool) -> Value {
         json!([
             self.handle,
-            self.gramps_id,
+            self.saga_id,
             self.serialize_date(no_text_date),
             self.page,
             self.confidence,
@@ -143,7 +143,7 @@ impl BaseObject for Citation {
             "change": self.change,
             "private": self.private,
             "tag_list": self.tag_list,
-            "gramps_id": self.gramps_id,
+            "saga_id": self.saga_id,
             "media_list": self.media_list_state(),
             "note_list": self.note_list,
             "date": self.date.get_object_state(),
@@ -157,10 +157,7 @@ impl BaseObject for Citation {
 
     /// The page and the Gramps ID; a missing ID (Gramps `None`) is "".
     fn get_text_data_list(&self) -> Vec<String> {
-        vec![
-            self.page.clone(),
-            self.gramps_id.clone().unwrap_or_default(),
-        ]
+        vec![self.page.clone(), self.saga_id.clone().unwrap_or_default()]
     }
 
     fn get_text_data_child_list(&self) -> Vec<&dyn BaseObject> {
@@ -194,7 +191,7 @@ impl FromState for Citation {
     fn unserialize(&mut self, data: &Value) -> Result<(), StateError> {
         let items = read::tuple(data, 12, Self::CLASS_NAME)?;
         self.handle = read::opt_string(&items[0], "handle")?;
-        self.gramps_id = read::opt_string(&items[1], "gramps_id")?;
+        self.saga_id = read::opt_string(&items[1], "saga_id")?;
         self.page = read::string(&items[3], "page")?;
         self.confidence = read::int(&items[4], "confidence")?;
         self.source_handle = read::opt_string(&items[5], "source_handle")?;
@@ -222,8 +219,8 @@ impl FromState for Citation {
         if let Some(v) = state.get("tag_list") {
             self.tag_list = read::handles(v, "tag_list")?;
         }
-        if let Some(v) = state.get("gramps_id") {
-            self.gramps_id = read::opt_string(v, "gramps_id")?;
+        if let Some(v) = state.get("saga_id") {
+            self.saga_id = read::opt_string(v, "saga_id")?;
         }
         if let Some(v) = state.get("media_list") {
             self.media_list_from_state(v)?;
@@ -264,7 +261,7 @@ impl FromState for Citation {
                     "maxLength": 50,
                     "title": tr("Handle"),
                 },
-                "gramps_id": {"type": "string", "title": tr("Gramps ID")},
+                "saga_id": {"type": "string", "title": tr("Gramps ID")},
                 "date": Date::get_schema(),
                 "page": {"type": "string", "title": tr("Page")},
                 "confidence": {
@@ -403,11 +400,11 @@ impl IndirectCitationBase for Citation {
 }
 
 impl BasicPrimaryObject for Citation {
-    fn gramps_id(&self) -> Option<&String> {
-        self.gramps_id.as_ref()
+    fn saga_id(&self) -> Option<&String> {
+        self.saga_id.as_ref()
     }
-    fn gramps_id_mut(&mut self) -> &mut Option<String> {
-        &mut self.gramps_id
+    fn saga_id_mut(&mut self) -> &mut Option<String> {
+        &mut self.saga_id
     }
 
     fn as_media_base(&self) -> Option<&dyn MediaBase> {

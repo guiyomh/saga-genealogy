@@ -1,8 +1,8 @@
 //! Port of gramps/gen/lib/nametype.py
 
-use crate::gramps_type;
+use crate::saga_type;
 
-gramps_type! {
+saga_type! {
     /// Gramps `NameType`: class encapsulating the type of name.
     pub enum NameType: "NameType" {
         Unknown = UNKNOWN = -1,

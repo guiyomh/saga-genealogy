@@ -26,7 +26,7 @@ fn an_import_into_the_open_tree_takes_the_id_formats_of_the_preferences() {
     let db = DbGeneric::load(&path, true).unwrap();
     let ids: Vec<String> = db
         .iter_events()
-        .map(|event| event.unwrap().gramps_id.unwrap_or_default())
+        .map(|event| event.unwrap().saga_id.unwrap_or_default())
         .collect();
     assert_eq!(ids, ["Ev000"]);
     assert_eq!(db.get_number_of(ObjKey::Event), 1);

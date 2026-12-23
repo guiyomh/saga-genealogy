@@ -6,13 +6,13 @@ use saga_model::attribute::Attribute;
 use saga_model::citation::Citation;
 use saga_model::event::Event;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::media::Media;
 use saga_model::mediaref::MediaRef;
 use saga_model::note::Note;
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::repo::Repository;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::srcattribute::SrcAttribute;
 use saga_model::tag::Tag;
@@ -56,7 +56,7 @@ pub trait CommitExtras {
 }
 
 /// `str(t)` of a custom type: `if t.is_custom()`.
-fn custom<T: GrampsType>(set: &'static str, t: &T, out: &mut Vec<CustomType>) {
+fn custom<T: SagaType>(set: &'static str, t: &T, out: &mut Vec<CustomType>) {
     if t.is_custom() {
         out.push((set, t.string()));
     }

@@ -13,7 +13,7 @@ use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::datebase::DateBase;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 
 use crate::ReadDb;
 use crate::merge::{MergeCitationQuery, MergeError};
@@ -66,7 +66,7 @@ pub struct Subject {
 #[derive(Debug, Clone, PartialEq)]
 pub struct CitedRecord {
     pub handle: Handle,
-    pub gramps_id: String,
+    pub saga_id: String,
     pub page: Page,
     pub date: Date,
     pub subjects: Vec<Subject>,
@@ -288,12 +288,12 @@ pub fn find(db: &DbGeneric) -> Vec<RecordGroup> {
             .unwrap_or_default();
         source_groups(db, &source, &title, citations, &mut groups);
     }
-    let locale = crate::grampslocale::gramps_locale();
+    let locale = crate::sagalocale::saga_locale();
     groups.sort_by_cached_key(|g| {
         (
             g.kind as u8,
             locale.sort_key(&g.source_title),
-            g.citations[0].gramps_id.clone(),
+            g.citations[0].saga_id.clone(),
         )
     });
     groups
@@ -328,7 +328,7 @@ fn source_groups(
         let mut citations: Vec<CitedRecord> =
             part.iter().map(|&i| items[i].record.clone()).collect();
         citations.sort_by(|a, b| {
-            (a.page.number.is_none(), &a.gramps_id).cmp(&(b.page.number.is_none(), &b.gramps_id))
+            (a.page.number.is_none(), &a.saga_id).cmp(&(b.page.number.is_none(), &b.saga_id))
         });
         groups.push(RecordGroup {
             kind,
@@ -372,7 +372,7 @@ fn candidates(db: &DbGeneric, citations: Vec<Citation>) -> Vec<Candidate> {
             let handle = citation.handle.clone()?;
             Some(Candidate {
                 record: CitedRecord {
-                    gramps_id: citation.gramps_id.clone().unwrap_or_default(),
+                    saga_id: citation.saga_id.clone().unwrap_or_default(),
                     page: recordnumber::split(&citation.page),
                     date: citation.date().clone(),
                     subjects: subjects(db, &handle),

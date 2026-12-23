@@ -12,9 +12,9 @@ use crate::tagbase::TagBase;
 
 /// `BasicPrimaryObject` and `PrimaryObject`.
 pub trait BasicPrimaryObject: TableObject + PrivacyBase + TagBase {
-    /// The `gramps_id` attribute.
-    fn gramps_id(&self) -> Option<&String>;
-    fn gramps_id_mut(&mut self) -> &mut Option<String>;
+    /// The `saga_id` attribute.
+    fn saga_id(&self) -> Option<&String>;
+    fn saga_id_mut(&mut self) -> &mut Option<String>;
 
     /// Whether the class derives from `PrimaryObject`, not only `BasicPrimaryObject`.
     fn is_primary_object(&self) -> bool {
@@ -42,12 +42,12 @@ pub trait BasicPrimaryObject: TableObject + PrivacyBase + TagBase {
         None
     }
 
-    fn set_gramps_id(&mut self, gramps_id: Option<String>) {
-        *self.gramps_id_mut() = gramps_id;
+    fn set_saga_id(&mut self, saga_id: Option<String>) {
+        *self.saga_id_mut() = saga_id;
     }
 
-    fn get_gramps_id(&self) -> Option<&String> {
-        self.gramps_id()
+    fn get_saga_id(&self) -> Option<&String> {
+        self.saga_id()
     }
 
     /// `has_handle_reference`. `BasicPrimaryObject` answers false; `PrimaryObject` asks its citation or media mixin, or `_has_handle_reference`. There is no note branch, as in Gramps.

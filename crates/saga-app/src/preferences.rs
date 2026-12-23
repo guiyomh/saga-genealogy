@@ -11,7 +11,7 @@ use gpui::{
 use gpui_component::input::{Input, InputEvent, InputState};
 use saga_calc::config::config;
 use saga_model::baseobj::Handle;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 
 use crate::editor::{chip, matches, text_input, value};
 use crate::i18n::tr;
@@ -1145,11 +1145,11 @@ impl Preferences {
     fn render_general(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let autoload = get_bool("behavior.autoload");
         let chosen = chosen_language_any();
-        let locale = saga_calc::grampslocale::GrampsLocale::from_vars(&Default::default());
+        let locale = saga_calc::sagalocale::SagaLocale::from_vars(&Default::default());
         let query = value(&self.language_query, cx).trim().to_lowercase();
         let mut list = div().flex().flex_col().p_1();
         let mut shown = 0;
-        for code in saga_calc::grampslocale::get_available_translations() {
+        for code in saga_calc::sagalocale::get_available_translations() {
             let name = locale
                 .get_language_string(&code)
                 .unwrap_or_else(|| code.clone());
@@ -1214,7 +1214,7 @@ impl Preferences {
                         .on_click(cx.listener(move |this, _, _, cx| {
                             if follow {
                                 let current = crate::i18n::current_language();
-                                let current = saga_calc::grampslocale::check_available_translations(&current)
+                                let current = saga_calc::sagalocale::check_available_translations(&current)
                                     .unwrap_or(current);
                                 this.set_language(Some(&current), cx)
                             } else {

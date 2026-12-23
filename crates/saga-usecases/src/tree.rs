@@ -53,7 +53,7 @@ impl OpenError {
 pub fn tree_title(path: &Path) -> String {
     let key = path.to_string_lossy();
     RecentFiles::new()
-        .gramps_recent_files
+        .recent_files
         .into_iter()
         .find(|item| item.path == key)
         .map(|item| item.name)

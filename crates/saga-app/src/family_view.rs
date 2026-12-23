@@ -548,7 +548,7 @@ pub fn render(
                 .border_color(rgb(colors::CHIP_BORDER))
                 .text_size(px(13.))
                 .text_color(rgb(colors::CHIP_TEXT))
-                .child(format!("ID {}", sheet.gramps_id)),
+                .child(format!("ID {}", sheet.saga_id)),
         )
         .child(
             div()

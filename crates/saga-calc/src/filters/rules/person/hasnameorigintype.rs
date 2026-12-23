@@ -9,8 +9,8 @@ use crate::filters::Error;
 use crate::filters::genericfilter::Obj;
 use crate::filters::rules::person::person_of;
 use crate::filters::rules::{Msg, Rule, RuleBase, RuleClass};
-use saga_model::grampstype::GrampsType;
 use saga_model::nameorigintype::NameOriginType;
+use saga_model::sagatype::SagaType;
 
 /// `rules.person.HasNameOriginType`.
 pub static CLASS: RuleClass = RuleClass {

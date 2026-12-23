@@ -1,6 +1,6 @@
 //! Port of gramps/cli/arghandler.py: carries out a command line session, with `startcli` of gramps/cli/grampscli.py.
 //!
-//! What Saga has today: family trees as `.saga` files (`-O`, `-C`, `-l`, `-L`, `-t`, `-r`, `-u`, through `crate::clidbman` and `crate::grampscli`), imports into the open tree or, without one, into a database in memory (where Gramps creates a temporary family tree), exports, and the formats Saga reads or writes (`ged`, `gw` and `gramps` in, `ged` and `gramps` out). A tree given to `-O` is a `.saga` path or the title of a recent tree; `-C` creates the `.saga` file at the path given (`port/notes.md`, M5). Reports are those of `crate::plug` (M8), books come later and Saga lists none; the tools Saga runs from the command line are in `crate::tool` (M6). See `port/notes.md`, M3 and M5.
+//! What Saga has today: family trees as `.saga` files (`-O`, `-C`, `-l`, `-L`, `-t`, `-r`, `-u`, through `crate::clidbman` and `crate::sagacli`), imports into the open tree or, without one, into a database in memory (where Gramps creates a temporary family tree), exports, and the formats Saga reads or writes (`ged`, `gw` and `gramps` in, `ged` and `gramps` out). A tree given to `-O` is a `.saga` path or the title of a recent tree; `-C` creates the `.saga` file at the path given (`port/notes.md`, M5). Reports are those of `crate::plug` (M8), books come later and Saga lists none; the tools Saga runs from the command line are in `crate::tool` (M6). See `port/notes.md`, M3 and M5.
 
 use std::io::Write;
 use std::path::Path;
@@ -422,7 +422,7 @@ impl ArgHandler {
         let Some(path) = self.open.clone() else {
             return Ok(());
         };
-        match crate::grampscli::open_activate(&path, err) {
+        match crate::sagacli::open_activate(&path, err) {
             Ok(db) => {
                 self.db = db;
                 let _ = writeln!(err, "{}", tr("Opened successfully!"));

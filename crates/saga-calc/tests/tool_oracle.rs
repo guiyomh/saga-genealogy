@@ -197,7 +197,7 @@ fn citation_refs(db: &DbGeneric) -> Value {
 fn rows_json(rows: &[UnusedRow]) -> Value {
     Value::Array(
         rows.iter()
-            .map(|r| json!([false, r.gramps_id, r.text, r.the_type, r.handle]))
+            .map(|r| json!([false, r.saga_id, r.text, r.the_type, r.handle]))
             .collect(),
     )
 }

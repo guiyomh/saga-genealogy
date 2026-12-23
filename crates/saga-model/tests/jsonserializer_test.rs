@@ -56,18 +56,18 @@ fn data_to_string_removes_objects() {
 
 #[test]
 fn get_from_data_by_name() {
-    let data = json!({"handle": "H1", "gramps_id": "I1"});
+    let data = json!({"handle": "H1", "saga_id": "I1"});
     assert_eq!(
         JsonSerializer::get_from_data_by_name(&data, "handle").unwrap(),
         "H1"
     );
-    assert!(JsonSerializer::get_from_data_by_name(&data, "gramps_id").is_err());
+    assert!(JsonSerializer::get_from_data_by_name(&data, "saga_id").is_err());
 }
 
 #[test]
 fn objects_round_trip() {
     let person = Person {
-        gramps_id: Some("I0001".into()),
+        saga_id: Some("I0001".into()),
         ..Person::default()
     };
     let string = JsonSerializer::object_to_string(&person);

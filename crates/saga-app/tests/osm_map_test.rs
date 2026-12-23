@@ -92,7 +92,7 @@ fn a_cached_tile_is_used_while_fresh() {
 fn event_types_fall_into_the_kinds_of_the_markers() {
     use saga_app::place_map::Kind;
     use saga_model::eventtype::EventType;
-    use saga_model::grampstype::GrampsType;
+    use saga_model::sagatype::SagaType;
     let kind = |value| Kind::of(&EventType::from_value(value));
     assert_eq!(kind(EventType::BIRTH), Kind::Birth);
     assert_eq!(kind(EventType::STILLBIRTH), Kind::Birth);

@@ -13,10 +13,10 @@ use saga_model::attrtype::AttributeType;
 use saga_model::baseobj::Handle;
 use saga_model::eventbase::EventBase;
 use saga_model::genderstats::GenderStats;
-use saga_model::grampstype::GrampsType;
 use saga_model::notebase::NoteBase;
 use saga_model::person::Person;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 
@@ -81,7 +81,7 @@ pub struct PersonEditor {
     nick: Entity<InputState>,
     title_field: Entity<InputState>,
     suffix: Entity<InputState>,
-    gramps_id: Entity<InputState>,
+    saga_id: Entity<InputState>,
     pub gender: i64,
     should_guess_gender: bool,
     /// The person is new (`added`): not in the tree yet.
@@ -192,13 +192,10 @@ impl PersonEditor {
             nick: text_input(window, cx, name.get_nick_name(), gramps("Nickname")),
             title_field: text_input(window, cx, name.get_title(), gramps("Title")),
             suffix: text_input(window, cx, name.get_suffix(), gramps("Suffix")),
-            gramps_id: text_input(
+            saga_id: text_input(
                 window,
                 cx,
-                person
-                    .get_gramps_id()
-                    .map(String::as_str)
-                    .unwrap_or_default(),
+                person.get_saga_id().map(String::as_str).unwrap_or_default(),
                 gramps("ID"),
             ),
             gender: person.gender,
@@ -434,7 +431,7 @@ impl PersonEditor {
             "nick" => &self.nick,
             "title" => &self.title_field,
             "suffix" => &self.suffix,
-            _ => &self.gramps_id,
+            _ => &self.saga_id,
         };
         state.update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
         cx.notify();
@@ -512,8 +509,8 @@ impl PersonEditor {
         surnames[index].set_prefix(value(&self.prefix, cx));
         name.set_surname_list(surnames);
         person.gender = self.gender;
-        let gid = value(&self.gramps_id, cx);
-        person.set_gramps_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
+        let gid = value(&self.saga_id, cx);
+        person.set_saga_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
         let attributes = self
             .attributes
             .iter()
@@ -635,7 +632,7 @@ impl Render for PersonEditor {
         notes = notes.child(Textarea::new(&self.new_note));
         let header = div()
             .w(px(110.))
-            .child(Input::new(&self.gramps_id))
+            .child(Input::new(&self.saga_id))
             .into_any_element();
         let body = div()
             .flex()

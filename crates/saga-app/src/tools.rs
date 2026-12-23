@@ -97,7 +97,7 @@ pub enum ToolId {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ToolInfo {
     pub id: ToolId,
-    pub gramps_id: &'static str,
+    pub saga_id: &'static str,
     pub name: &'static str,
     pub description: &'static str,
     pub category: Category,
@@ -107,91 +107,91 @@ pub struct ToolInfo {
 pub const TOOLS: [ToolInfo; 13] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
-        gramps_id: "dupfind",
+        saga_id: "dupfind",
         name: "Find Possible Duplicate People",
         description: "Searches the entire database, looking for individual entries that may represent the same person.",
         category: Category::Processing,
     },
     ToolInfo {
         id: ToolId::MergeCitations,
-        gramps_id: "mergecitations",
+        saga_id: "mergecitations",
         name: "Merge Citations",
         description: "Searches the entire database, looking for citations that have the same Volume/Page, Date and Confidence.",
         category: Category::Processing,
     },
     ToolInfo {
         id: ToolId::DuplicateRecords,
-        gramps_id: "duplicaterecords",
+        saga_id: "duplicaterecords",
         name: "Find duplicate records",
         description: "Finds the citations that name the same record, by its number, year and kind, and merges those you choose.",
         category: Category::Processing,
     },
     ToolInfo {
         id: ToolId::NormalizeSources,
-        gramps_id: "normalizesources",
+        saga_id: "normalizesources",
         name: "Normalise sources from web links",
         description: "Turns the web links in the titles of the sources into repositories, one source per register and citations whose note opens the record in one click.",
         category: Category::Processing,
     },
     ToolInfo {
         id: ToolId::NormalizePlaces,
-        gramps_id: "normalizeplaces",
+        saga_id: "normalizeplaces",
         name: "Normalise places",
         description: "Turns flat places such as “Laon, 02408, Aisne, Picardie, France” into a hierarchy of places, finds the communes on Wikidata (official name, code, coordinates, dated enclosing places) and merges the duplicates.",
         category: Category::Processing,
     },
     ToolInfo {
         id: ToolId::Check,
-        gramps_id: "check",
+        saga_id: "check",
         name: "Check and Repair Database",
         description: "Checks the database for integrity problems, fixing the problems that it can",
         category: Category::Repair,
     },
     ToolInfo {
         id: ToolId::Rebuild,
-        gramps_id: "rebuild",
+        saga_id: "rebuild",
         name: "Rebuild Secondary Indexes",
         description: "Rebuilds secondary indexes",
         category: Category::Repair,
     },
     ToolInfo {
         id: ToolId::RebuildRefMap,
-        gramps_id: "rebuild_refmap",
+        saga_id: "rebuild_refmap",
         name: "Rebuild Reference Maps",
         description: "Rebuilds reference maps",
         category: Category::Repair,
     },
     ToolInfo {
         id: ToolId::RebuildGenderStat,
-        gramps_id: "rebuild_genstats",
+        saga_id: "rebuild_genstats",
         name: "Rebuild Gender Statistics",
         description: "Rebuilds gender statistics for name gender guessing...",
         category: Category::Repair,
     },
     ToolInfo {
         id: ToolId::RemoveUnused,
-        gramps_id: "remove_unused",
+        saga_id: "remove_unused",
         name: "Remove Unused Objects",
         description: "Removes unused objects from the database",
         category: Category::Repair,
     },
     ToolInfo {
         id: ToolId::RelCalc,
-        gramps_id: "relcalc",
+        saga_id: "relcalc",
         name: "Relationship Calculator",
         description: "Calculates the relationship between two people",
         category: Category::Utilities,
     },
     ToolInfo {
         id: ToolId::Verify,
-        gramps_id: "verify",
+        saga_id: "verify",
         name: "Verify the Data",
         description: "Verifies the data against user-defined tests",
         category: Category::Utilities,
     },
     ToolInfo {
         id: ToolId::FindLoop,
-        gramps_id: "loop",
+        saga_id: "loop",
         name: "Find database loop",
         description: "Searches the entire database, looking for a possible loop.",
         category: Category::Utilities,
@@ -316,7 +316,7 @@ thread_local! {
     static FILE_ENV: RefCell<Option<FileEnv>> = const { RefCell::new(None) };
 }
 
-/// Use `env` to expand the media path in the checks of this thread, or the process environment again with `None`; for tests, since the examples' media path names `GRAMPS_RESOURCES`, which only Gramps' launcher sets.
+/// Use `env` to expand the media path in the checks of this thread, or the process environment again with `None`; for tests, since the examples' media path names `SAGA_RESOURCES`, which only Gramps' launcher sets.
 pub fn set_file_env(env: Option<FileEnv>) {
     FILE_ENV.with(|e| *e.borrow_mut() = env);
 }
@@ -793,7 +793,7 @@ impl NormalizeModel {
                 .map(|m| {
                     (
                         m.source.handle.clone(),
-                        format!("{} · {}", m.source.gramps_id, m.title),
+                        format!("{} · {}", m.source.saga_id, m.title),
                     )
                 })
                 .collect(),
@@ -804,7 +804,7 @@ impl NormalizeModel {
                     m.kept_because.as_ref().map(|why| {
                         (
                             m.source.handle.clone(),
-                            format!("{} · {} ({why})", m.source.gramps_id, m.title),
+                            format!("{} · {} ({why})", m.source.saga_id, m.title),
                         )
                     })
                 })
@@ -817,7 +817,7 @@ impl NormalizeModel {
                     .map(|u| {
                         (
                             u.source.handle.clone(),
-                            format!("{} · {}", u.source.gramps_id, u.url),
+                            format!("{} · {}", u.source.saga_id, u.url),
                         )
                     })
                     .collect();
@@ -825,7 +825,7 @@ impl NormalizeModel {
                     lines.extend(m.unrecognised.iter().map(|u| {
                         (
                             m.source.handle.clone(),
-                            format!("{} · {u}", m.source.gramps_id),
+                            format!("{} · {u}", m.source.saga_id),
                         )
                     }));
                 }
@@ -1056,7 +1056,7 @@ impl PlacesModel {
             PlacesRow::Original(n, o, _) => self.plan.nodes[n].originals[o]
                 .original
                 .place
-                .gramps_id
+                .saga_id
                 .clone(),
         }
     }
@@ -1084,12 +1084,11 @@ impl PlacesModel {
                 .iter()
                 .any(|c| c.key == self.plan.nodes[n].key),
             PlacesRow::Original(n, o, _) => {
-                let id = &self.plan.nodes[n].originals[o].original.place.gramps_id;
-                self.current.nodes.iter().any(|c| {
-                    c.originals
-                        .iter()
-                        .any(|m| m.original.place.gramps_id == *id)
-                })
+                let id = &self.plan.nodes[n].originals[o].original.place.saga_id;
+                self.current
+                    .nodes
+                    .iter()
+                    .any(|c| c.originals.iter().any(|m| m.original.place.saga_id == *id))
             }
         }
     }
@@ -1117,7 +1116,7 @@ impl PlacesModel {
                     left.original.place.handle.clone(),
                     format!(
                         "{} · {} — {why}",
-                        left.original.place.gramps_id, left.original.text
+                        left.original.place.saga_id, left.original.text
                     ),
                 )
             })

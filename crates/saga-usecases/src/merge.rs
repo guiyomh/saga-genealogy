@@ -53,7 +53,7 @@ fn person_name(person: &Person) -> String {
 }
 
 fn gid<T: BasicPrimaryObject>(obj: &T) -> String {
-    obj.get_gramps_id().cloned().unwrap_or_default()
+    obj.get_saga_id().cloned().unwrap_or_default()
 }
 
 fn handle<T: saga_model::tableobj::TableObject>(obj: &T) -> Handle {
@@ -87,7 +87,7 @@ fn event_text(db: &dyn ReadDb, event: &Event) -> String {
     }
 }
 
-/// `name_displayer.display(person) [gramps_id]`, the text of a person in Gramps' merge dialogs, `" []"` for nobody.
+/// `name_displayer.display(person) [saga_id]`, the text of a person in Gramps' merge dialogs, `" []"` for nobody.
 fn person_text(person: Option<&Person>) -> String {
     match person {
         Some(p) => format!("{} [{}]", person_name(p), gid(p)),
@@ -110,7 +110,7 @@ pub fn thresholds() -> Vec<(f64, String)> {
 pub struct Candidate {
     pub handle: Handle,
     pub name: String,
-    pub gramps_id: String,
+    pub saga_id: String,
     pub summary: String,
 }
 
@@ -155,7 +155,7 @@ pub fn candidate(db: &dyn ReadDb, person: &Person) -> Candidate {
     Candidate {
         handle: handle(person),
         name: person_name(person),
-        gramps_id: gid(person),
+        saga_id: gid(person),
         summary,
     }
 }
@@ -607,7 +607,7 @@ pub struct Line {
 pub enum PersonField {
     Name,
     Gender,
-    GrampsId,
+    SagaId,
 }
 
 /// The facts of a person that D11 shows, as `MergePerson.display` lists them.
@@ -631,7 +631,7 @@ pub struct PersonMerge {
     pub base: Side,
     pub name: Side,
     pub gender: Side,
-    pub gramps_id: Side,
+    pub saga_id: Side,
     /// The "Add?" items of each person, as the one that goes.
     items: [Vec<AddItem>; 2],
 }
@@ -703,7 +703,7 @@ impl PersonMerge {
             base: Side::First,
             name: Side::First,
             gender: Side::First,
-            gramps_id: Side::First,
+            saga_id: Side::First,
             items,
         })
     }
@@ -712,7 +712,7 @@ impl PersonMerge {
         &self.people[side.index()]
     }
 
-    /// The name shown for a side, with its ID: the base's radio button label, `name [gramps_id]`.
+    /// The name shown for a side, with its ID: the base's radio button label, `name [saga_id]`.
     pub fn title(&self, side: Side) -> String {
         format!(
             "{} [{}]",
@@ -726,7 +726,7 @@ impl PersonMerge {
         self.base = side;
         self.name = side;
         self.gender = side;
-        self.gramps_id = side;
+        self.saga_id = side;
     }
 
     /// Whether a field can be chosen: Gramps makes the buttons insensitive when both texts are the same.
@@ -735,7 +735,7 @@ impl PersonMerge {
         match field {
             PersonField::Name => self.facts[0].name != self.facts[1].name,
             PersonField::Gender => self.facts[0].gender != self.facts[1].gender,
-            PersonField::GrampsId => gid(a) != gid(b),
+            PersonField::SagaId => gid(a) != gid(b),
         }
     }
 
@@ -746,7 +746,7 @@ impl PersonMerge {
         match field {
             PersonField::Name => self.name = side,
             PersonField::Gender => self.gender = side,
-            PersonField::GrampsId => self.gramps_id = side,
+            PersonField::SagaId => self.saga_id = side,
         }
     }
 
@@ -779,7 +779,7 @@ impl PersonMerge {
                 saga_i18n::own("Gramps ID"),
                 &gid(a),
                 &gid(b),
-                choice(PersonField::GrampsId, self.gramps_id),
+                choice(PersonField::SagaId, self.saga_id),
             ),
             line(tr("Birth"), &f1.birth, &f2.birth, None),
             line(tr("Death"), &f1.death, &f2.death, None),
@@ -818,8 +818,8 @@ impl PersonMerge {
         if (self.gender == Side::First) ^ use_handle1 {
             phoenix.gender = titanic.gender;
         }
-        if (self.gramps_id == Side::First) ^ use_handle1 {
-            std::mem::swap(&mut phoenix.gramps_id, &mut titanic.gramps_id);
+        if (self.saga_id == Side::First) ^ use_handle1 {
+            std::mem::swap(&mut phoenix.saga_id, &mut titanic.saga_id);
         }
         strip_person(&mut titanic, self.items());
         (phoenix, titanic)
@@ -863,7 +863,7 @@ pub enum FamilyField {
     Father,
     Mother,
     Relationship,
-    GrampsId,
+    SagaId,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -885,7 +885,7 @@ pub struct FamilyMerge {
     pub father: Side,
     pub mother: Side,
     pub relationship: Side,
-    pub gramps_id: Side,
+    pub saga_id: Side,
     father_choosable: bool,
     mother_choosable: bool,
     items: [Vec<AddItem>; 2],
@@ -957,7 +957,7 @@ impl FamilyMerge {
             father,
             mother,
             relationship: Side::First,
-            gramps_id: Side::First,
+            saga_id: Side::First,
             father_choosable,
             mother_choosable,
             items,
@@ -996,7 +996,7 @@ impl FamilyMerge {
             self.mother = side;
         }
         self.relationship = side;
-        self.gramps_id = side;
+        self.saga_id = side;
     }
 
     pub fn choosable(&self, field: FamilyField) -> bool {
@@ -1005,7 +1005,7 @@ impl FamilyMerge {
             FamilyField::Father => self.father_choosable,
             FamilyField::Mother => self.mother_choosable,
             FamilyField::Relationship => a.relationship != b.relationship,
-            FamilyField::GrampsId => gid(&self.families[0]) != gid(&self.families[1]),
+            FamilyField::SagaId => gid(&self.families[0]) != gid(&self.families[1]),
         }
     }
 
@@ -1017,7 +1017,7 @@ impl FamilyMerge {
             FamilyField::Father => self.father = side,
             FamilyField::Mother => self.mother = side,
             FamilyField::Relationship => self.relationship = side,
-            FamilyField::GrampsId => self.gramps_id = side,
+            FamilyField::SagaId => self.saga_id = side,
         }
     }
 
@@ -1054,7 +1054,7 @@ impl FamilyMerge {
                 saga_i18n::own("Gramps ID"),
                 &gid(&self.families[0]),
                 &gid(&self.families[1]),
-                choice(FamilyField::GrampsId, self.gramps_id),
+                choice(FamilyField::SagaId, self.saga_id),
             ),
             line(tr("Marriage"), &f1.marriage, &f2.marriage, None),
             line(tr("Children"), &f1.children, &f2.children, None),
@@ -1093,8 +1093,8 @@ impl FamilyMerge {
         if (self.relationship == Side::First) ^ use_handle1 {
             phoenix.r#type = titanic.r#type.clone();
         }
-        if (self.gramps_id == Side::First) ^ use_handle1 {
-            phoenix.gramps_id = titanic.gramps_id.clone();
+        if (self.saga_id == Side::First) ^ use_handle1 {
+            phoenix.saga_id = titanic.saga_id.clone();
         }
         (phoenix, titanic, phoenix_fh, phoenix_mh)
     }

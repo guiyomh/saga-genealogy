@@ -1,8 +1,8 @@
 //! Port of gramps/gen/lib/repotype.py
 
-use crate::gramps_type;
+use crate::saga_type;
 
-gramps_type! {
+saga_type! {
     /// Gramps `RepositoryType`: class encapsulating the type of repository.
     pub enum RepositoryType: "RepositoryType" {
         Unknown = UNKNOWN = -1,

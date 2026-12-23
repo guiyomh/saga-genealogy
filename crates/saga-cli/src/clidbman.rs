@@ -53,7 +53,7 @@ impl CliDbManager {
     /// `_populate_cli`: the recent trees whose file exists, sorted by title then path.
     fn populate_cli(&mut self) {
         self.current_names = RecentFiles::new()
-            .gramps_recent_files
+            .recent_files
             .into_iter()
             .map(|item| (item.name, item.path))
             .collect();

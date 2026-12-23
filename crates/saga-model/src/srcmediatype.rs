@@ -1,8 +1,8 @@
 //! Port of gramps/gen/lib/srcmediatype.py
 
-use crate::gramps_type;
+use crate::saga_type;
 
-gramps_type! {
+saga_type! {
     /// Gramps `SourceMediaType`: class encapsulating the media type for a source.
     pub enum SourceMediaType: "SourceMediaType" {
         Unknown = UNKNOWN = -1,

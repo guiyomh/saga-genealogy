@@ -15,8 +15,8 @@ use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 use crate::report::ReportError;
 use crate::report::reportbase::ReportLocale;

@@ -2,7 +2,7 @@
 //!
 //! File and folder utilities: media paths, relative paths, checksums. Paths follow the POSIX rules of Python's `posixpath` on every system (`os.path.normpath`, `os.path.isabs`, `os.path.join`), as Gramps runs them on Linux and macOS.
 //!
-//! Deviations (`port/notes.md`, M3): Gramps reads its environment from `gramps/gen/const.py` (`USER_HOME`, `USER_PICTURES`, `ENV`); here the caller passes it as a [`FileEnv`], which [`FileEnv::from_process`] builds the way `const.py` does from `GRAMPSHOME` or `HOME`. The database's save path, `db.get_save_path()`, is an argument, since the in-memory database has no directory. `get_empty_tempdir` and `rm_tempdir` are not ported: nothing in the file formats uses them. `create_checksum` computes MD5 itself, as `hashlib.md5` does.
+//! Deviations (`port/notes.md`, M3): Gramps reads its environment from `gramps/gen/const.py` (`USER_HOME`, `USER_PICTURES`, `ENV`); here the caller passes it as a [`FileEnv`], which [`FileEnv::from_process`] builds the way `const.py` does, from `SAGAHOME` (`GRAMPSHOME` in Gramps) or `HOME`, with Saga's directories in place of Gramps'. The database's save path, `db.get_save_path()`, is an argument, since the in-memory database has no directory. `get_empty_tempdir` and `rm_tempdir` are not ported: nothing in the file formats uses them. `create_checksum` computes MD5 itself, as `hashlib.md5` does.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -21,12 +21,14 @@ pub struct FileEnv {
     pub user_home: String,
     /// `USER_PICTURES`.
     pub user_pictures: String,
+    /// The user data directory of Gramps, where Saga first kept the files of a tree without a media path: read only, for the files that are still there.
+    pub former_data: Option<String>,
     /// `dict(os.environ)` updated with `ENV`, for `str.format` in `expand_path`.
     pub vars: BTreeMap<String, String>,
 }
 
 impl FileEnv {
-    /// The environment of this process, as gramps/gen/const.py reads it on Linux and macOS: `USER_HOME` from `GRAMPSHOME`, else `HOME` with the XDG directories GLib gives (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` or their defaults); `USER_PICTURES` is the user's pictures directory, as GLib gives it: `XDG_PICTURES_DIR` of `user-dirs.dirs` in the configuration directory, else `Pictures` in `HOME`. `vars` holds the variables of `os.environ` and the directories of `const.ENV` that do not depend on the installation (`ROOT_DIR`, `GLADE_DIR`, `PLUGINS_DIR`, `DATA_DIR` and `IMAGE_DIR` are left out).
+    /// The environment of this process, as gramps/gen/const.py reads it on Linux and macOS: `USER_HOME` from `SAGAHOME`, else `HOME` with the XDG directories GLib gives (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` or their defaults); `USER_PICTURES` is the user's pictures directory, as GLib gives it: `XDG_PICTURES_DIR` of `user-dirs.dirs` in the configuration directory, else `Pictures` in `HOME`. `vars` holds the variables of `os.environ` and the directories of `const.ENV` that do not depend on the installation (`ROOT_DIR`, `GLADE_DIR`, `PLUGINS_DIR`, `DATA_DIR` and `IMAGE_DIR` are left out).
     pub fn from_process() -> Self {
         let vars: BTreeMap<String, String> = std::env::vars().collect();
         let home = vars.get("HOME").cloned().unwrap_or_default();
@@ -51,21 +53,26 @@ impl FileEnv {
             _ => join(&[&home, default]),
         };
         let (user_home, user_data, mut user_config) = match home_var(&vars) {
-            Some(gramps_home) => {
-                let data = join(&[&gramps_home, "gramps"]);
-                (gramps_home, data.clone(), data)
+            Some(saga_home) => {
+                let data = join(&[&saga_home, "saga"]);
+                (saga_home, data.clone(), data)
             }
             None => (
                 home.clone(),
-                join(&[&xdg("XDG_DATA_HOME", ".local/share"), "gramps"]),
-                join(&[&xdg("XDG_CONFIG_HOME", ".config"), "gramps"]),
+                join(&[&xdg("XDG_DATA_HOME", ".local/share"), "saga"]),
+                join(&[&xdg("XDG_CONFIG_HOME", ".config"), "saga"]),
             ),
         };
-        let user_cache = join(&[&xdg("XDG_CACHE_HOME", ".cache"), "gramps"]);
+        let user_cache = join(&[&xdg("XDG_CACHE_HOME", ".cache"), "saga"]);
         if let Some(safe) = vars.get("SAFEMODE") {
             user_config = safe.clone();
         }
-        let version_dir_name = "gramps60";
+        let former_data = join(&[&xdg("XDG_DATA_HOME", ".local/share"), "gramps"]);
+        let version_dir_name = concat!(
+            "saga",
+            env!("CARGO_PKG_VERSION_MAJOR"),
+            env!("CARGO_PKG_VERSION_MINOR")
+        );
         let version_dir = join(&[&user_config, version_dir_name]);
         let user_data_version = join(&[&user_data, version_dir_name]);
         let thumb_dir = join(&[&user_cache, "thumb"]);
@@ -89,17 +96,15 @@ impl FileEnv {
         Self {
             user_home,
             user_pictures: join(&[&home, "Pictures"]),
+            former_data: Some(former_data),
             vars,
         }
     }
 }
 
-/// The directory that holds Saga's own in place of the user's home: `SAGAHOME`, else `GRAMPSHOME`, which Gramps reads and Saga read before (`port/notes.md`, M9).
+/// The directory that holds Saga's own in place of the user's home: `SAGAHOME`, where Gramps reads `GRAMPSHOME` (`port/notes.md`, M9).
 pub fn home_var(vars: &BTreeMap<String, String>) -> Option<String> {
-    ["SAGAHOME", "GRAMPSHOME"]
-        .into_iter()
-        .find_map(|name| vars.get(name).filter(|dir| !dir.is_empty()))
-        .cloned()
+    vars.get("SAGAHOME").filter(|dir| !dir.is_empty()).cloned()
 }
 
 /// `XDG_PICTURES_DIR` of a `user-dirs.dirs` file: an absolute path, or one under `$HOME`.
@@ -281,6 +286,12 @@ fn format_vars(path: &str, vars: &BTreeMap<String, String>) -> Result<String, St
                     }
                     name.push(c);
                 }
+                // A tree that comes from Gramps names Gramps' variables; Saga reads its own in their place.
+                let name = match name.as_str() {
+                    "GRAMPSHOME" => "SAGAHOME".to_owned(),
+                    "GRAMPS_RESOURCES" => "SAGA_RESOURCES".to_owned(),
+                    _ => name,
+                };
                 match vars.get(&name) {
                     Some(value) => out.push_str(value),
                     None => return Err(name),
@@ -295,7 +306,7 @@ fn format_vars(path: &str, vars: &BTreeMap<String, String>) -> Result<String, St
 /// `expand_path`: expand `{NAME}` variables from the environment and Gramps' `ENV`, then, if asked, make the path absolute and normal.
 pub fn expand_path(path: &str, normalize: bool, env: &FileEnv) -> Result<String, String> {
     let mut vars = env.vars.clone();
-    vars.entry("GRAMPSHOME".to_owned())
+    vars.entry("SAGAHOME".to_owned())
         .or_insert_with(|| env.user_home.clone());
     let path = format_vars(path, &vars)?;
     Ok(if normalize { abspath(&path) } else { path })
@@ -343,7 +354,7 @@ pub fn media_path_full(
 
 /// [`media_path_full`] for a database that is not a `DbGeneric`, with its `get_mediapath`.
 ///
-/// A deviation: Saga first kept the files of a tree without a media path in `USER_DATA`. A file missing where Gramps looks, but there, is read there, whatever the tree's media path is now.
+/// A deviation: Saga first kept the files of a tree without a media path in the `USER_DATA` of Gramps ([`FileEnv::former_data`]). A file missing where Gramps looks, but there, is read there, whatever the tree's media path is now.
 pub fn expand_media_path_full(
     mpath: Option<&str>,
     filename: &str,
@@ -355,9 +366,9 @@ pub fn expand_media_path_full(
     }
     let full = join(&[&expand_media_path(mpath, save_path, env)?, filename]);
     if !Path::new(&full).exists()
-        && let Some(user_data) = env.vars.get("USER_DATA")
+        && let Some(former_data) = &env.former_data
     {
-        let former = join(&[user_data, filename]);
+        let former = join(&[former_data, filename]);
         if Path::new(&former).is_file() {
             return Ok(former);
         }
@@ -533,7 +544,7 @@ mod tests {
             ..FileEnv::default()
         };
         env.vars
-            .insert("GRAMPS_RESOURCES".to_owned(), "/res".to_owned());
+            .insert("SAGA_RESOURCES".to_owned(), "/res".to_owned());
         assert_eq!(
             expand_path("{GRAMPS_RESOURCES}/example/gramps", false, &env),
             Ok("/res/example/gramps".to_owned())
@@ -554,7 +565,7 @@ mod tests {
     }
 
     #[test]
-    fn sagahome_comes_before_grampshome() {
+    fn only_sagahome_moves_the_home() {
         let home = |pairs: &[(&str, &str)]| {
             home_var(
                 &pairs
@@ -564,11 +575,8 @@ mod tests {
             )
         };
         assert_eq!(home(&[("HOME", "/home/u")]), None);
-        assert_eq!(home(&[("GRAMPSHOME", "/g")]).as_deref(), Some("/g"));
-        assert_eq!(
-            home(&[("SAGAHOME", ""), ("GRAMPSHOME", "/g")]).as_deref(),
-            Some("/g")
-        );
+        assert_eq!(home(&[("GRAMPSHOME", "/g")]), None);
+        assert_eq!(home(&[("SAGAHOME", "")]), None);
         assert_eq!(
             home(&[("SAGAHOME", "/s"), ("GRAMPSHOME", "/g")]).as_deref(),
             Some("/s")
@@ -588,8 +596,8 @@ mod tests {
             expand_media_path(None, Some("/db/tree"), &env),
             Ok("/home/u/Pictures".to_owned())
         );
-        // `GRAMPSHOME` moves Gramps' own directories, not the user's pictures.
-        let env = FileEnv::from_vars(vars(&[("HOME", "/home/u"), ("GRAMPSHOME", "/g")]));
+        // `SAGAHOME` moves Saga's own directories, not the user's pictures.
+        let env = FileEnv::from_vars(vars(&[("HOME", "/home/u"), ("SAGAHOME", "/g")]));
         assert_eq!(env.user_pictures, "/home/u/Pictures");
         for (dirs, expected) in [
             (
@@ -674,7 +682,7 @@ mod tests {
                 media(&db, &env),
                 normpath(&abspath(&format!("{user_plugins}/test_var")))
             );
-            assert_eq!(user_plugins, "/home/u/.local/share/gramps/gramps60/plugins");
+            assert_eq!(user_plugins, "/home/u/.local/share/saga/saga00/plugins");
             db.set_mediapath(Some("{VERSION}/test_var"));
             assert_eq!(
                 media(&db, &env),
@@ -682,16 +690,16 @@ mod tests {
                     "{tmpdirname}/utils_file_test/6.0.8/test_var"
                 )))
             );
-            // Test with $GRAMPSHOME environment variable not set
+            // Test with $SAGAHOME environment variable not set
             db.set_mediapath(Some("{GRAMPSHOME}/test_var"));
             assert_eq!(
                 media(&db, &env),
                 normpath(&abspath(&format!("{user_home}/test_var")))
             );
-            // Test with $GRAMPSHOME environment variable set (USER_HOME keeps its value, as const.py read it at startup)
+            // Test with $SAGAHOME environment variable set (USER_HOME keeps its value, as const.py read it at startup)
             let mut env2 = env.clone();
             env2.vars
-                .insert("GRAMPSHOME".to_owned(), "/this/is/a/test".to_owned());
+                .insert("SAGAHOME".to_owned(), "/this/is/a/test".to_owned());
             assert_eq!(media(&db, &env2), "/this/is/a/test/test_var");
         }
     }

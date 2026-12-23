@@ -13,8 +13,8 @@ use saga_model::datebase::{DateBase, get_date};
 use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_usecases::labels::{gender_name, place_of, years};
 
 use crate::i18n::tr;
@@ -155,7 +155,7 @@ pub struct Sosa {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PersonSheet {
     pub card: PersonCard,
-    pub gramps_id: String,
+    pub saga_id: String,
     pub given: String,
     pub surname: String,
     pub gender_name: String,
@@ -644,7 +644,7 @@ impl PersonSheet {
             .collect();
 
         Some(PersonSheet {
-            gramps_id: person.gramps_id.clone().unwrap_or_default(),
+            saga_id: person.saga_id.clone().unwrap_or_default(),
             given,
             surname,
             gender_name: gender_name(person.get_gender()),

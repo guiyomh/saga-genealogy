@@ -27,7 +27,7 @@ pub struct AssociationForm {
 /// A person's name and Gramps ID, as the search lists them.
 fn person_label(db: &dyn ReadDb, person: &Person) -> String {
     let card = crate::sheet::card(db, person);
-    match person.get_gramps_id() {
+    match person.get_saga_id() {
         Some(id) => format!("{} ({id})", card.name),
         None => card.name,
     }

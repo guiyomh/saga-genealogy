@@ -86,7 +86,7 @@ impl Rule for IsRelatedWith {
         self.selected.set(HashSet::new());
         let mut selected = HashSet::new();
         let result = (|| -> Result<(), Error> {
-            let start = db.get_person_from_gramps_id(&self.base.arg(0)?)?;
+            let start = db.get_person_from_saga_id(&self.base.arg(0)?)?;
             add_relative(db, &mut selected, start)
         })();
         self.selected.set(selected);

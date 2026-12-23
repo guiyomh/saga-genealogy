@@ -52,7 +52,7 @@ pub fn write_report_with_media(
 
     if !media_id.is_empty() {
         let the_object = database
-            .get_media_from_gramps_id(&media_id)
+            .get_media_from_saga_id(&media_id)
             .map_err(report_error)?
             .ok_or_else(|| ReportError::new("'NoneType' object has no attribute 'get_path'", ""))?;
         let filename = (media.path_full)(database, the_object.get_path());
@@ -124,7 +124,9 @@ impl OptionsClass for SimpleBookTitleOptions {
         menu.add_option(&category_name, "footer", footer);
 
         let mut imgid = MenuOption::media(&tr("Image"));
-        imgid.set_help(&tr("Gramps ID of the media object to use as an image."));
+        imgid.set_help(&saga_i18n::own(
+            "Gramps ID of the media object to use as an image.",
+        ));
         menu.add_option(&category_name, "imgid", imgid);
 
         let mut imgsize = MenuOption::number(

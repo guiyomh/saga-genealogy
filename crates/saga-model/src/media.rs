@@ -24,7 +24,7 @@ pub struct Media {
     pub change: i64,
     pub private: bool,
     pub tag_list: Vec<Handle>,
-    pub gramps_id: Option<String>,
+    pub saga_id: Option<String>,
     pub citation_list: Vec<Handle>,
     pub note_list: Vec<Handle>,
     pub date: Date,
@@ -82,7 +82,7 @@ impl Media {
             change: 0,
             private: false,
             tag_list: Vec::new(),
-            gramps_id: None,
+            saga_id: None,
             citation_list: Vec::new(),
             note_list: Vec::new(),
             date: Date::new(),
@@ -99,7 +99,7 @@ impl Media {
     pub fn serialize_with(&self, no_text_date: bool) -> Value {
         json!([
             self.handle,
-            self.gramps_id,
+            self.saga_id,
             self.path,
             self.mime,
             self.desc,
@@ -179,7 +179,7 @@ impl BaseObject for Media {
             "change": self.change,
             "private": self.private,
             "tag_list": self.tag_list,
-            "gramps_id": self.gramps_id,
+            "saga_id": self.saga_id,
             "citation_list": self.citation_list,
             "note_list": self.note_list,
             "date": self.date.get_object_state(),
@@ -199,7 +199,7 @@ impl BaseObject for Media {
             self.path.clone(),
             self.mime.clone(),
             self.desc.clone(),
-            self.gramps_id.clone().unwrap_or_default(),
+            self.saga_id.clone().unwrap_or_default(),
         ]
     }
 
@@ -231,7 +231,7 @@ impl FromState for Media {
     fn unserialize(&mut self, data: &Value) -> Result<(), StateError> {
         let items = read::tuple(data, 13, Self::CLASS_NAME)?;
         self.handle = read::opt_string(&items[0], "handle")?;
-        self.gramps_id = read::opt_string(&items[1], "gramps_id")?;
+        self.saga_id = read::opt_string(&items[1], "saga_id")?;
         self.path = read::string(&items[2], "path")?;
         self.mime = read::string(&items[3], "mime")?;
         self.desc = read::string(&items[4], "desc")?;
@@ -260,8 +260,8 @@ impl FromState for Media {
         if let Some(v) = state.get("tag_list") {
             self.tag_list = read::handles(v, "tag_list")?;
         }
-        if let Some(v) = state.get("gramps_id") {
-            self.gramps_id = read::opt_string(v, "gramps_id")?;
+        if let Some(v) = state.get("saga_id") {
+            self.saga_id = read::opt_string(v, "saga_id")?;
         }
         if let Some(v) = state.get("citation_list") {
             self.citation_list = read::handles(v, "citation_list")?;
@@ -308,7 +308,7 @@ impl FromState for Media {
                     "maxLength": 50,
                     "title": tr("Handle"),
                 },
-                "gramps_id": {"type": "string", "title": tr("Gramps ID")},
+                "saga_id": {"type": "string", "title": tr("Gramps ID")},
                 "path": {"type": "string", "title": tr("Path")},
                 "mime": {"type": "string", "title": tr("MIME")},
                 "desc": {"type": "string", "title": tr("Description")},
@@ -439,11 +439,11 @@ impl AttributeRootBase for Media {
 }
 
 impl BasicPrimaryObject for Media {
-    fn gramps_id(&self) -> Option<&String> {
-        self.gramps_id.as_ref()
+    fn saga_id(&self) -> Option<&String> {
+        self.saga_id.as_ref()
     }
-    fn gramps_id_mut(&mut self) -> &mut Option<String> {
-        &mut self.gramps_id
+    fn saga_id_mut(&mut self) -> &mut Option<String> {
+        &mut self.saga_id
     }
 
     fn as_citation_base(&self) -> Option<&dyn CitationBase> {

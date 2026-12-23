@@ -17,11 +17,11 @@ use saga_model::event::Event;
 use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::ldsord::LdsOrd;
 use saga_model::mediaref::MediaRef;
 use saga_model::notetype::NoteType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_model::styledtext::StyledText;
 
 use super::{preferences_name_format, value_of};
@@ -50,7 +50,7 @@ const CUSTOM: &str = "Custom";
 
 /// `SECTION_LIST`: the event groups of `EventType`'s menu, then "Custom".
 fn section_list() -> Vec<&'static str> {
-    let mut list: Vec<&str> = <EventType as GrampsType>::get_menu_standard_xml()
+    let mut list: Vec<&str> = <EventType as SagaType>::get_menu_standard_xml()
         .iter()
         .map(|(group, _)| *group)
         .collect();
@@ -61,7 +61,7 @@ fn section_list() -> Vec<&'static str> {
 /// `TYPE2GROUP`: the group of each event type.
 fn type2group() -> HashMap<i32, &'static str> {
     let mut map = HashMap::new();
-    for (group, types) in <EventType as GrampsType>::get_menu_standard_xml() {
+    for (group, types) in <EventType as SagaType>::get_menu_standard_xml() {
         for event_type in *types {
             map.insert(*event_type, *group);
         }
@@ -78,7 +78,7 @@ struct Settings {
     name_is_title: bool,
     use_attrs: bool,
     use_census: bool,
-    use_gramps_id: bool,
+    use_saga_id: bool,
     use_images: bool,
     use_notes: bool,
     use_srcs: bool,
@@ -158,13 +158,13 @@ impl IndivCompleteReport<'_> {
             .get_note_from_handle(notehandle)
             .map_err(report_error)?;
         let mut text = note.get_styledtext().clone();
-        if self.s.use_gramps_id {
+        if self.s.use_saga_id {
             // `StyledText + str`: the tags are kept.
             text = StyledText::new(
                 format!(
                     "{} [{}]",
                     text.string,
-                    note.gramps_id.as_deref().unwrap_or("")
+                    note.saga_id.as_deref().unwrap_or("")
                 ),
                 text.tags.clone(),
             );
@@ -366,10 +366,10 @@ impl IndivCompleteReport<'_> {
     /// `get_name`: prepare the name to display.
     fn get_name(&self, person: &Person) -> Result<String, ReportError> {
         let name = self.display(person)?;
-        if self.s.use_gramps_id {
+        if self.s.use_saga_id {
             Ok(format!(
                 "{name} [{}]",
-                person.gramps_id.as_deref().unwrap_or("")
+                person.saga_id.as_deref().unwrap_or("")
             ))
         } else {
             Ok(name)
@@ -1168,7 +1168,7 @@ pub fn write_report_with_media(
             name_is_title: flag("name_title"),
             use_attrs: flag("incl_attrs"),
             use_census: flag("incl_census"),
-            use_gramps_id: flag("inc_id"),
+            use_saga_id: flag("inc_id"),
             use_images: flag("images"),
             use_notes: flag("incl_notes"),
             use_srcs: flag("cites"),
@@ -1252,7 +1252,7 @@ impl IndivCompleteOptions {
         });
         let pid = person
             .as_ref()
-            .map(|p| p.gramps_id.clone().unwrap_or_default());
+            .map(|p| p.saga_id.clone().unwrap_or_default());
         let filter_list = get_person_filters(name.as_deref().zip(pid.as_deref()), true);
         menu.set_filters("filter", filter_list);
     }
@@ -1396,7 +1396,7 @@ impl OptionsClass for IndivCompleteOptions {
         );
 
         let category_name = tr("Include (2)");
-        stdoptions::add_gramps_id_option(menu, &category_name, false);
+        stdoptions::add_saga_id_option(menu, &category_name, false);
         for (name, label, value, help) in [
             (
                 "incl_tags",

@@ -25,7 +25,7 @@ pub struct Source {
     pub change: i64,
     pub private: bool,
     pub tag_list: Vec<Handle>,
-    pub gramps_id: Option<String>,
+    pub saga_id: Option<String>,
     pub media_list: Vec<MediaRef>,
     pub note_list: Vec<Handle>,
     pub attribute_list: Vec<SrcAttribute>,
@@ -130,7 +130,7 @@ impl BaseObject for Source {
     fn serialize(&self) -> Value {
         json!([
             self.handle,
-            self.gramps_id,
+            self.saga_id,
             self.title,
             self.author,
             self.pubinfo,
@@ -154,7 +154,7 @@ impl BaseObject for Source {
             "change": self.change,
             "private": self.private,
             "tag_list": self.tag_list,
-            "gramps_id": self.gramps_id,
+            "saga_id": self.saga_id,
             "media_list": self.media_list_state(),
             "note_list": self.note_list,
             "attribute_list": self.attribute_list_state(),
@@ -174,7 +174,7 @@ impl BaseObject for Source {
             self.author.clone(),
             self.pubinfo.clone(),
             self.abbrev.clone(),
-            self.gramps_id.clone().unwrap_or_default(),
+            self.saga_id.clone().unwrap_or_default(),
         ]
     }
 
@@ -207,7 +207,7 @@ impl FromState for Source {
     fn unserialize(&mut self, data: &Value) -> Result<(), StateError> {
         let items = read::tuple(data, 13, Self::CLASS_NAME)?;
         self.handle = read::opt_string(&items[0], "handle")?;
-        self.gramps_id = read::opt_string(&items[1], "gramps_id")?;
+        self.saga_id = read::opt_string(&items[1], "saga_id")?;
         self.title = read::string(&items[2], "title")?;
         self.author = read::string(&items[3], "author")?;
         self.pubinfo = read::string(&items[4], "pubinfo")?;
@@ -242,8 +242,8 @@ impl FromState for Source {
         if let Some(v) = state.get("tag_list") {
             self.tag_list = read::handles(v, "tag_list")?;
         }
-        if let Some(v) = state.get("gramps_id") {
-            self.gramps_id = read::opt_string(v, "gramps_id")?;
+        if let Some(v) = state.get("saga_id") {
+            self.saga_id = read::opt_string(v, "saga_id")?;
         }
         if let Some(v) = state.get("media_list") {
             self.media_list_from_state(v)?;
@@ -291,7 +291,7 @@ impl FromState for Source {
                     "maxLength": 50,
                     "title": tr("Handle"),
                 },
-                "gramps_id": {"type": "string", "title": tr("Gramps ID")},
+                "saga_id": {"type": "string", "title": tr("Gramps ID")},
                 "title": {"type": "string", "title": tr("Title")},
                 "author": {"type": "string", "title": tr("Author")},
                 "pubinfo": {"type": "string", "title": tr("Publication info")},
@@ -420,11 +420,11 @@ impl IndirectCitationBase for Source {
 }
 
 impl BasicPrimaryObject for Source {
-    fn gramps_id(&self) -> Option<&String> {
-        self.gramps_id.as_ref()
+    fn saga_id(&self) -> Option<&String> {
+        self.saga_id.as_ref()
     }
-    fn gramps_id_mut(&mut self) -> &mut Option<String> {
-        &mut self.gramps_id
+    fn saga_id_mut(&mut self) -> &mut Option<String> {
+        &mut self.saga_id
     }
 
     fn as_media_base(&self) -> Option<&dyn MediaBase> {

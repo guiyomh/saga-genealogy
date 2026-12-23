@@ -40,7 +40,7 @@ mod serialize_test {
 /// `BaseTest._schema_test`, on the object as the database stores it: Gramps validates objects read from a database, which always have a handle and a Gramps ID, where a new object has `None`, which the schema refuses.
 fn schema_test<T: FromState>(obj: &dyn BaseObject) {
     let mut instance = object_to_dict(obj);
-    for (key, value) in [("handle", "a1b2c3"), ("gramps_id", "X0001")] {
+    for (key, value) in [("handle", "a1b2c3"), ("saga_id", "X0001")] {
         if instance[key].is_null() {
             instance[key] = Value::from(value);
         }

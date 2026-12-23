@@ -12,7 +12,6 @@ use crate::baseobj::{BaseObject, Equivalence, FromState, Handle, HandleRef, Stat
 use crate::citationbase::CitationBase;
 use crate::eventbase::EventBase;
 use crate::eventref::EventRef;
-use crate::grampstype::GrampsType;
 use crate::ldsord::LdsOrd;
 use crate::ldsordbase::LdsOrdBase;
 use crate::mediabase::MediaBase;
@@ -24,6 +23,7 @@ use crate::primaryobj::BasicPrimaryObject;
 use crate::privacybase::PrivacyBase;
 use crate::refbase::RefBase;
 use crate::reflist;
+use crate::sagatype::SagaType;
 use crate::secondaryobj::SecondaryObject;
 use crate::tableobj::TableObject;
 use crate::tagbase::TagBase;
@@ -51,7 +51,7 @@ pub struct Person {
     pub change: i64,
     pub private: bool,
     pub tag_list: Vec<Handle>,
-    pub gramps_id: Option<String>,
+    pub saga_id: Option<String>,
     pub citation_list: Vec<Handle>,
     pub note_list: Vec<Handle>,
     pub media_list: Vec<MediaRef>,
@@ -146,7 +146,7 @@ impl Person {
             change: 0,
             private: false,
             tag_list: Vec::new(),
-            gramps_id: None,
+            saga_id: None,
             citation_list: Vec::new(),
             note_list: Vec::new(),
             media_list: Vec::new(),
@@ -175,7 +175,7 @@ impl Person {
     ///
     /// Gramps first inserts the acquisition's primary name at the head of the acquisition's own alternate names, changing the acquisition; Saga merges the same list without changing it. See `port/notes.md`, M2.
     pub fn merge(&mut self, acquisition: &Person) {
-        if let Some(acquisition_id) = acquisition.gramps_id.as_ref().filter(|id| !id.is_empty()) {
+        if let Some(acquisition_id) = acquisition.saga_id.as_ref().filter(|id| !id.is_empty()) {
             let mut attr = Attribute::new();
             attr.r#type = AttributeType::from_string(&glocale().gettext("Merged Gramps ID", ""));
             attr.value = acquisition_id.clone();
@@ -532,7 +532,7 @@ impl BaseObject for Person {
     fn serialize(&self) -> Value {
         json!([
             self.handle,
-            self.gramps_id,
+            self.saga_id,
             self.gender,
             self.primary_name.serialize(),
             serialized(&self.alternate_names),
@@ -562,7 +562,7 @@ impl BaseObject for Person {
             "change": self.change,
             "private": self.private,
             "tag_list": self.tag_list,
-            "gramps_id": self.gramps_id,
+            "saga_id": self.saga_id,
             "citation_list": self.citation_list,
             "note_list": self.note_list,
             "media_list": self.media_list_state(),
@@ -585,7 +585,7 @@ impl BaseObject for Person {
 
     /// The Gramps ID; a missing one (Gramps `None`) is "".
     fn get_text_data_list(&self) -> Vec<String> {
-        vec![self.gramps_id.clone().unwrap_or_default()]
+        vec![self.saga_id.clone().unwrap_or_default()]
     }
 
     fn get_text_data_child_list(&self) -> Vec<&dyn BaseObject> {
@@ -637,7 +637,7 @@ impl FromState for Person {
         let alternate_names = from_serialized(&items[4], "Person.alternate_names")?;
         let person_ref_list = from_serialized(&items[20], "Person.person_ref_list")?;
         self.handle = read::opt_string(&items[0], "Person.handle")?;
-        self.gramps_id = read::opt_string(&items[1], "Person.gramps_id")?;
+        self.saga_id = read::opt_string(&items[1], "Person.saga_id")?;
         self.gender = read::int(&items[2], "Person.gender")?;
         self.primary_name = primary_name;
         self.alternate_names = alternate_names;
@@ -675,7 +675,7 @@ impl FromState for Person {
                 "change" => self.change = read::int(value, "Person.change")?,
                 "private" => self.private = read::bool(value, "Person.private")?,
                 "tag_list" => self.tag_list = read::handles(value, "Person.tag_list")?,
-                "gramps_id" => self.gramps_id = read::opt_string(value, "Person.gramps_id")?,
+                "saga_id" => self.saga_id = read::opt_string(value, "Person.saga_id")?,
                 "citation_list" => {
                     self.citation_list = read::handles(value, "Person.citation_list")?;
                 }
@@ -725,7 +725,7 @@ impl FromState for Person {
             "properties": {
                 "_class": {"enum": ["Person"]},
                 "handle": {"type": "string", "maxLength": 50, "title": tr("Handle")},
-                "gramps_id": {"type": "string", "title": tr("Gramps ID")},
+                "saga_id": {"type": "string", "title": tr("Gramps ID")},
                 "gender": {
                     "type": "integer",
                     "minimum": 0,
@@ -955,11 +955,11 @@ impl LdsOrdBase for Person {
 }
 
 impl BasicPrimaryObject for Person {
-    fn gramps_id(&self) -> Option<&String> {
-        self.gramps_id.as_ref()
+    fn saga_id(&self) -> Option<&String> {
+        self.saga_id.as_ref()
     }
-    fn gramps_id_mut(&mut self) -> &mut Option<String> {
-        &mut self.gramps_id
+    fn saga_id_mut(&mut self) -> &mut Option<String> {
+        &mut self.saga_id
     }
 
     fn as_citation_base(&self) -> Option<&dyn CitationBase> {

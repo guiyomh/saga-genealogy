@@ -18,7 +18,7 @@ impl ProxyDbBase for NoZero<'_> {
 
     fn include_person(&self, handle: &str) -> bool {
         self.get_unfiltered_person(handle)
-            .is_ok_and(|p| !p.gramps_id.as_deref().unwrap_or_default().ends_with('0'))
+            .is_ok_and(|p| !p.saga_id.as_deref().unwrap_or_default().ends_with('0'))
     }
 }
 
@@ -32,7 +32,7 @@ fn a_proxy_hides_what_its_predicate_refuses() {
         .filter(|h| {
             !db.get_person_from_handle(h)
                 .unwrap()
-                .gramps_id
+                .saga_id
                 .as_deref()
                 .unwrap_or_default()
                 .ends_with('0')
@@ -46,22 +46,22 @@ fn a_proxy_hides_what_its_predicate_refuses() {
     assert_eq!(ReadDb::get_number_of_people(&proxy), shown.len());
     assert_eq!(ReadDb::iter_people(&proxy).count(), shown.len());
 
-    let i0010 = db.get_person_from_gramps_id("I0010").unwrap().unwrap();
+    let i0010 = db.get_person_from_saga_id("I0010").unwrap().unwrap();
     let handle = i0010.handle.clone().unwrap();
     assert!(ReadDb::get_person_from_handle(&proxy, &handle).is_err());
     assert!(!ReadDb::has_person_handle(&proxy, &handle));
     assert!(
-        ReadDb::get_person_from_gramps_id(&proxy, "I0010")
+        ReadDb::get_person_from_saga_id(&proxy, "I0010")
             .unwrap()
             .is_none()
     );
     assert!(
-        ReadDb::get_person_from_gramps_id(&proxy, "I0011")
+        ReadDb::get_person_from_saga_id(&proxy, "I0011")
             .unwrap()
             .is_some()
     );
-    // `has_person_gramps_id` goes to the wrapped database, where Gramps raises `NotImplementedError`.
-    assert!(ReadDb::has_person_gramps_id(&proxy, "I0010"));
+    // `has_person_saga_id` goes to the wrapped database, where Gramps raises `NotImplementedError`.
+    assert!(ReadDb::has_person_saga_id(&proxy, "I0010"));
     // The other objects are not filtered.
     assert_eq!(
         ReadDb::get_number_of_families(&proxy),

@@ -20,7 +20,7 @@ use serde_json::Value;
 fn options_class() -> IndivCompleteOptions {
     let db = example_db();
     IndivCompleteOptions::new(Rc::new(move |gid: &str| {
-        db.get_person_from_gramps_id(gid).ok().flatten()
+        db.get_person_from_saga_id(gid).ok().flatten()
     }))
 }
 

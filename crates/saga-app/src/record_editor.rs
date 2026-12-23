@@ -22,7 +22,6 @@ use saga_model::address::Address;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::datebase::DateBase;
-use saga_model::grampstype::GrampsType;
 use saga_model::note::Note;
 use saga_model::notetype::NoteType;
 use saga_model::place::Place;
@@ -33,6 +32,7 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::repo::Repository;
 use saga_model::reporef::RepoRef;
 use saga_model::repotype::RepositoryType;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::srcattribute::SrcAttribute;
 use saga_model::srcattrtype::SrcAttributeType;
@@ -176,7 +176,7 @@ pub struct RecordEditor {
     pending: Vec<(Handle, String)>,
     backrefs: Vec<(String, Handle, String)>,
     open: HashSet<&'static str>,
-    gramps_id: Entity<InputState>,
+    saga_id: Entity<InputState>,
     title: String,
     error: Option<(String, String)>,
 }
@@ -198,11 +198,11 @@ impl Sections for RecordEditor {
 
 fn gid_of(record: &Record) -> String {
     match record {
-        Record::Source(o) => o.get_gramps_id(),
-        Record::Citation(o) => o.get_gramps_id(),
-        Record::Place(o) => o.get_gramps_id(),
-        Record::Repository(o) => o.get_gramps_id(),
-        Record::Note(o) => o.get_gramps_id(),
+        Record::Source(o) => o.get_saga_id(),
+        Record::Citation(o) => o.get_saga_id(),
+        Record::Place(o) => o.get_saga_id(),
+        Record::Repository(o) => o.get_saga_id(),
+        Record::Note(o) => o.get_saga_id(),
     }
     .cloned()
     .unwrap_or_default()
@@ -700,7 +700,7 @@ impl RecordEditor {
             pending: Vec::new(),
             backrefs,
             open: HashSet::new(),
-            gramps_id: text_input(window, cx, &gid_of(&record), gramps("ID")),
+            saga_id: text_input(window, cx, &gid_of(&record), gramps("ID")),
             title,
             error: None,
             base: record,
@@ -906,7 +906,7 @@ impl RecordEditor {
 
     /// The record as the editor shows it.
     pub fn result(&self, cx: &gpui::App) -> Record {
-        let gid = value(&self.gramps_id, cx);
+        let gid = value(&self.saga_id, cx);
         let gid = (!gid.trim().is_empty()).then(|| gid.trim().to_owned());
         let tags = self.tags.chosen.clone();
         let media_refs = |old: &[saga_model::mediaref::MediaRef]| {
@@ -947,7 +947,7 @@ impl RecordEditor {
                 }
                 o.tag_list = tags;
                 o.private = self.private;
-                o.set_gramps_id(gid);
+                o.set_saga_id(gid);
                 Record::Source(o)
             }
             Record::Citation(o) => {
@@ -960,7 +960,7 @@ impl RecordEditor {
                 o.set_reference_handle(self.link.as_ref().map(|(h, _)| h.clone()));
                 o.tag_list = tags;
                 o.private = self.private;
-                o.set_gramps_id(gid);
+                o.set_saga_id(gid);
                 Record::Citation(o)
             }
             Record::Place(o) => {
@@ -998,7 +998,7 @@ impl RecordEditor {
                 }
                 o.tag_list = tags;
                 o.private = self.private;
-                o.set_gramps_id(gid);
+                o.set_saga_id(gid);
                 Record::Place(o)
             }
             Record::Repository(o) => {
@@ -1012,7 +1012,7 @@ impl RecordEditor {
                 }
                 o.tag_list = tags;
                 o.private = self.private;
-                o.set_gramps_id(gid);
+                o.set_saga_id(gid);
                 Record::Repository(o)
             }
             Record::Note(o) => {
@@ -1021,7 +1021,7 @@ impl RecordEditor {
                 o.set_type(NoteType::from_value(self.kind));
                 o.tag_list = tags;
                 o.private = self.private;
-                o.set_gramps_id(gid);
+                o.set_saga_id(gid);
                 Record::Note(o)
             }
         }
@@ -1672,7 +1672,7 @@ impl Render for RecordEditor {
             .into_any_element();
         let head = header(
             self.private,
-            &self.gramps_id,
+            &self.saga_id,
             |this: &mut Self| this.private = !this.private,
             cx,
         );

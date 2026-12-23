@@ -703,7 +703,7 @@ fn place_detail_links_the_events_people() {
     let e0 = db
         .iter_events()
         .filter_map(Result::ok)
-        .find(|e| e.gramps_id.as_deref() == Some("E0000"))
+        .find(|e| e.saga_id.as_deref() == Some("E0000"))
         .unwrap();
     let detail = model.detail(&db, &e0.place).unwrap();
     let used = detail
@@ -1091,7 +1091,7 @@ fn a_citation_shows_its_record() {
     english();
     let mut db = example_db();
     let source = db
-        .get_from_gramps_id::<saga_model::src::Source>("S0000")
+        .get_from_saga_id::<saga_model::src::Source>("S0000")
         .unwrap()
         .unwrap()
         .handle
@@ -1108,7 +1108,7 @@ fn a_citation_shows_its_record() {
     }
     // The first one proves the birth of a person.
     let person = db
-        .get_from_gramps_id::<saga_model::person::Person>("I0044")
+        .get_from_saga_id::<saga_model::person::Person>("I0044")
         .unwrap()
         .unwrap();
     let birth = person.get_birth_ref().unwrap().r#ref.clone().unwrap();

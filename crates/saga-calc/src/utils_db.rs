@@ -14,10 +14,10 @@ use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::name::Name;
 use saga_model::nameorigintype::NameOriginType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 
@@ -150,14 +150,14 @@ pub fn navigation_label(
     nav_type: &str,
     handle: &str,
 ) -> Result<Option<String>, DisplayError> {
-    let (label, gramps_id) = match nav_type {
+    let (label, saga_id) = match nav_type {
         "Person" => {
             let obj = db.get_person_from_handle(handle)?;
-            (Some(display_person(&obj)?), obj.gramps_id)
+            (Some(display_person(&obj)?), obj.saga_id)
         }
         "Family" => {
             let obj = db.get_family_from_handle(handle)?;
-            (Some(family_name(&obj, db, None)?), obj.gramps_id)
+            (Some(family_name(&obj, db, None)?), obj.saga_id)
         }
         "Event" => {
             let obj = db.get_event_from_handle(handle)?;
@@ -169,16 +169,16 @@ pub fn navigation_label(
             if !who.is_empty() {
                 label = format!("{label} - {who}");
             }
-            (Some(label), obj.gramps_id)
+            (Some(label), obj.saga_id)
         }
         "Place" => {
             let obj = db.get_place_from_handle(handle)?;
             let label = display_place::displayer().display(db, Some(&obj), None, -1)?;
-            (Some(label), obj.gramps_id)
+            (Some(label), obj.saga_id)
         }
         "Source" => {
             let obj = db.get_source_from_handle(handle)?;
-            (Some(obj.title.clone()), obj.gramps_id)
+            (Some(obj.title.clone()), obj.saga_id)
         }
         "Citation" => {
             let obj = db.get_citation_from_handle(handle)?;
@@ -187,15 +187,15 @@ pub fn navigation_label(
                 let src = db.get_source_from_handle(src_handle)?;
                 label = format!("{} {label}", src.title);
             }
-            (Some(label), obj.gramps_id)
+            (Some(label), obj.saga_id)
         }
         "Repository" => {
             let obj = db.get_repository_from_handle(handle)?;
-            (Some(obj.name.clone()), obj.gramps_id)
+            (Some(obj.name.clone()), obj.saga_id)
         }
         "Media" => {
             let obj = db.get_media_from_handle(handle)?;
-            (Some(obj.desc.clone()), obj.gramps_id)
+            (Some(obj.desc.clone()), obj.saga_id)
         }
         "Note" => {
             let obj = db.get_note_from_handle(handle)?;
@@ -208,14 +208,14 @@ pub fn navigation_label(
             if label.chars().count() > 40 {
                 label = label.chars().take(40).collect::<String>() + "...";
             }
-            (Some(label), obj.gramps_id)
+            (Some(label), obj.saga_id)
         }
         _ => (None, None),
     };
     Ok(match label {
         Some(label) if !label.is_empty() => Some(format!(
             "[{}] {label}",
-            gramps_id.as_deref().unwrap_or_default()
+            saga_id.as_deref().unwrap_or_default()
         )),
         other => other,
     })

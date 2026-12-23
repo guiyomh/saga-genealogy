@@ -11,10 +11,10 @@ use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
-use saga_model::grampstype::GrampsType;
 use saga_model::place::Place;
 use saga_model::placetype::PlaceType;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::sagatype::SagaType;
 
 use crate::empty_state::EmptyState;
 use crate::event_list::PlaceTexts;
@@ -108,7 +108,7 @@ impl PlaceList {
                 display
                     .display(db, Some(place), None, -1)
                     .unwrap_or_default(),
-                place.get_gramps_id().cloned().unwrap_or_default(),
+                place.get_saga_id().cloned().unwrap_or_default(),
                 types.get(&place.place_type),
                 place.code.clone(),
                 coordinate(&place.lat, true),
@@ -369,7 +369,7 @@ impl ListModel for PlaceList {
             download: None,
             image: None,
             kind: gramps("Place"),
-            id: place.get_gramps_id().cloned().unwrap_or_default(),
+            id: place.get_saga_id().cloned().unwrap_or_default(),
             title: place.name.get_value().to_owned(),
             subtitle: format!("{} · {title}", place.place_type),
             fields,

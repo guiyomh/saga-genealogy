@@ -28,7 +28,7 @@ fn callbacks_follow_registered_handles() {
     let home: Person = db.get_default_person().expect("read").expect("home");
     let home_handle = home.handle.clone().expect("handle");
     let other: Person = db
-        .get_person_from_gramps_id("I0001")
+        .get_person_from_saga_id("I0001")
         .expect("read")
         .expect("I0001");
     let other_handle = other.handle.clone().expect("handle");

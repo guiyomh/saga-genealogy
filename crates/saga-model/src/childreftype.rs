@@ -1,8 +1,8 @@
 //! Port of gramps/gen/lib/childreftype.py
 
-use crate::gramps_type;
+use crate::saga_type;
 
-gramps_type! {
+saga_type! {
     /// Gramps `ChildRefType`: provide the different ChildRef types.
     pub enum ChildRefType: "ChildRefType" {
         None = NONE = 0,

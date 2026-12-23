@@ -9,17 +9,17 @@ use saga_db::DbError;
 use saga_i18n::Translation;
 use saga_model::baseobj::Handle;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::name::Name;
 use saga_model::nameorigintype::NameOriginType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::alive::{AliveError, probably_alive};
 use crate::config::config;
 use crate::dbread::{DbIter, ReadDb};
-use crate::grampslocale::GrampsLocale;
 use crate::proxy::proxybase::{ProxyDbBase, hidden};
+use crate::sagalocale::SagaLocale;
 
 /// `LivingProxyDb`.
 pub struct LivingProxyDb<'a> {
@@ -64,7 +64,7 @@ impl<'a> LivingProxyDb<'a> {
         mode: i64,
         current_year: Option<i64>,
         years_after_death: i64,
-        llocale: Option<&GrampsLocale>,
+        llocale: Option<&SagaLocale>,
     ) -> Self {
         let current_date = current_year.map(|year| {
             let mut date = Date::new();
@@ -217,7 +217,7 @@ impl<'a> LivingProxyDb<'a> {
         new_person.primary_name = new_name;
         new_person.private = person.private;
         new_person.gender = person.gender;
-        new_person.gramps_id = person.gramps_id.clone();
+        new_person.saga_id = person.saga_id.clone();
         new_person.handle = person.handle.clone();
         new_person.change = person.change;
         new_person.family_list = person.family_list.clone();
@@ -273,15 +273,15 @@ impl ProxyDbBase for LivingProxyDb<'_> {
         )
     }
 
-    fn get_person_from_gramps_id(&self, gramps_id: &str) -> Result<Option<Person>, DbError> {
-        match self.db.get_person_from_gramps_id(gramps_id)? {
+    fn get_person_from_saga_id(&self, saga_id: &str) -> Result<Option<Person>, DbError> {
+        match self.db.get_person_from_saga_id(saga_id)? {
             Some(person) => self.filter_person(person),
             None => Ok(None),
         }
     }
 
-    fn get_family_from_gramps_id(&self, gramps_id: &str) -> Result<Option<Family>, DbError> {
-        match self.db.get_family_from_gramps_id(gramps_id)? {
+    fn get_family_from_saga_id(&self, saga_id: &str) -> Result<Option<Family>, DbError> {
+        match self.db.get_family_from_saga_id(saga_id)? {
             Some(family) => Ok(Some(self.remove_living_from_family(family)?)),
             None => Ok(None),
         }

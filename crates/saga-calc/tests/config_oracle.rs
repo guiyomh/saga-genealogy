@@ -93,7 +93,7 @@ fn registry_matches_gramps() {
     let home = temp_dir("registry");
     let home_str = home.to_string_lossy().into_owned();
     let vars: BTreeMap<String, String> = [
-        ("GRAMPSHOME".to_owned(), home_str.clone()),
+        ("SAGAHOME".to_owned(), home_str.clone()),
         ("XDG_CACHE_HOME".to_owned(), home_str.clone()),
     ]
     .into();
@@ -204,7 +204,7 @@ fn cast_matches_gramps() {
 fn date_preferences_follow_the_manager() {
     let home = temp_dir("dates");
     let vars: BTreeMap<String, String> = [
-        ("GRAMPSHOME".to_owned(), home.to_string_lossy().into_owned()),
+        ("SAGAHOME".to_owned(), home.to_string_lossy().into_owned()),
         (
             "XDG_CACHE_HOME".to_owned(),
             home.to_string_lossy().into_owned(),

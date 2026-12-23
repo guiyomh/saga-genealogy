@@ -5,7 +5,7 @@ mod common;
 use common::{compare_text_runs_on, example_db, fixture, menu_json, report};
 use saga_calc::dbread::ReadDb;
 use saga_db::generic::DbGeneric;
-use saga_model::GrampsType;
+use saga_model::SagaType;
 use saga_model::notetype::NoteType;
 use saga_model::tag::Tag;
 use saga_model::url::Url;
@@ -49,29 +49,19 @@ fn change(db: &mut DbGeneric, record: &Value) {
             }
         };
     }
-    tag_kind!(
-        "person",
-        get_person_from_gramps_id,
-        commit_person,
-        |o, g| {}
-    );
-    tag_kind!(
-        "family",
-        get_family_from_gramps_id,
-        commit_family,
-        |o, g| {}
-    );
-    tag_kind!("event", get_event_from_gramps_id, commit_event, |o, g| {});
-    tag_kind!("place", get_place_from_gramps_id, commit_place, |o, g| {});
-    tag_kind!("note", get_note_from_gramps_id, commit_note, |o, g| {
+    tag_kind!("person", get_person_from_saga_id, commit_person, |o, g| {});
+    tag_kind!("family", get_family_from_saga_id, commit_family, |o, g| {});
+    tag_kind!("event", get_event_from_saga_id, commit_event, |o, g| {});
+    tag_kind!("place", get_place_from_saga_id, commit_place, |o, g| {});
+    tag_kind!("note", get_note_from_saga_id, commit_note, |o, g| {
         if g == html_note {
             o.r#type = NoteType::from_value(NoteType::HTML_CODE);
         }
     });
-    tag_kind!("media", get_media_from_gramps_id, commit_media, |o, g| {});
+    tag_kind!("media", get_media_from_saga_id, commit_media, |o, g| {});
     tag_kind!(
         "repository",
-        get_repository_from_gramps_id,
+        get_repository_from_saga_id,
         commit_repository,
         |o, g| {
             if g == email[0].as_str().unwrap() {
@@ -82,15 +72,10 @@ fn change(db: &mut DbGeneric, record: &Value) {
             }
         }
     );
-    tag_kind!(
-        "source",
-        get_source_from_gramps_id,
-        commit_source,
-        |o, g| {}
-    );
+    tag_kind!("source", get_source_from_saga_id, commit_source, |o, g| {});
     tag_kind!(
         "citation",
-        get_citation_from_gramps_id,
+        get_citation_from_saga_id,
         commit_citation,
         |o, g| {}
     );

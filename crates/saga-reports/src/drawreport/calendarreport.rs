@@ -9,18 +9,18 @@ use std::rc::Rc;
 
 use saga_calc::alive::probably_alive;
 use saga_calc::dbread::ReadDb;
-use saga_calc::grampslocale::gramps_locale;
 use saga_calc::pyvalue::PyValue;
+use saga_calc::sagalocale::saga_locale;
 use saga_calc::symbols::Symbols;
 use saga_date::date::{Date, gregorian};
 use saga_date::gcalendar::gregorian_sdn;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::name::Name;
 use saga_model::nametype::NameType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 
@@ -141,7 +141,7 @@ impl CalendarOptions {
         });
         let pid = person
             .as_ref()
-            .map(|p| p.gramps_id.clone().unwrap_or_default());
+            .map(|p| p.saga_id.clone().unwrap_or_default());
         let filter_list = get_person_filters(name.as_deref().zip(pid.as_deref()), false);
         menu.set_filters("filter", filter_list);
     }
@@ -302,7 +302,7 @@ impl OptionsClass for CalendarOptions {
 
         let mut start_dow = MenuOption::enumerated_list(&tr("First day of week"), PyValue::Int(1));
         // `date_displayer.long_days`: the displayer of the interface's locale.
-        let displayer = locale_date_displayer(gramps_locale(), 0);
+        let displayer = locale_date_displayer(saga_locale(), 0);
         let long_days = &displayer.base().ds.long_days;
         for count in 1..8_i64 {
             // Conversion between Gramps numbering (sun=1) and ISO numbering (mon=1) of weekdays.
@@ -891,7 +891,7 @@ pub fn make_calendar(
 
     let pid = get_str("pid");
     if database
-        .get_person_from_gramps_id(&pid)
+        .get_person_from_saga_id(&pid)
         .map_err(report_error)?
         .is_none()
     {

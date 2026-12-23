@@ -13,9 +13,9 @@ use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
 use saga_model::event::Event;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::place::Place;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::sagatype::SagaType;
 
 use crate::empty_state::EmptyState;
 use crate::i18n::{gramps, tr};
@@ -275,7 +275,7 @@ impl ListModel for EventList {
                         date,
                         places.event_place(db, &display, &event),
                         event.description.clone(),
-                        event.get_gramps_id().cloned().unwrap_or_default(),
+                        event.get_saga_id().cloned().unwrap_or_default(),
                         private_text(event.private),
                         tag_names(&tags, &event.tag_list),
                         change_text(event.change),
@@ -370,7 +370,7 @@ impl ListModel for EventList {
             download: None,
             image: None,
             kind: gramps("Event"),
-            id: event.get_gramps_id().cloned().unwrap_or_default(),
+            id: event.get_saga_id().cloned().unwrap_or_default(),
             title: event.r#type.to_string(),
             subtitle: event.description.clone(),
             fields,

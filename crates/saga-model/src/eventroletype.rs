@@ -1,9 +1,9 @@
 //! Port of gramps/gen/lib/eventroletype.py
 
-use crate::gramps_type;
-use crate::grampstype::GrampsType;
+use crate::saga_type;
+use crate::sagatype::SagaType;
 
-gramps_type! {
+saga_type! {
     /// Gramps `EventRoleType`: class representing role a participant played in an event.
     pub enum EventRoleType: "EventRoleType" {
         Unknown = UNKNOWN = -1,

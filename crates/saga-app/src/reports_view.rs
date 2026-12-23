@@ -1680,26 +1680,26 @@ fn id_choices(db: &DbGeneric, key: ObjKey) -> Vec<(Handle, String)> {
     object_choices(db, key)
         .into_iter()
         .filter_map(|(handle, label)| {
-            let gid = gramps_id_of(db, key, &handle)?;
+            let gid = saga_id_of(db, key, &handle)?;
             Some((gid, label))
         })
         .collect()
 }
 
-fn gramps_id_of(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<String> {
+fn saga_id_of(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<String> {
     match key {
-        ObjKey::Media => db.get_media_from_handle(handle).ok()?.gramps_id,
-        ObjKey::Place => db.get_place_from_handle(handle).ok()?.gramps_id,
-        ObjKey::Note => db.get_note_from_handle(handle).ok()?.gramps_id,
+        ObjKey::Media => db.get_media_from_handle(handle).ok()?.saga_id,
+        ObjKey::Place => db.get_place_from_handle(handle).ok()?.saga_id,
+        ObjKey::Note => db.get_note_from_handle(handle).ok()?.saga_id,
         _ => None,
     }
 }
 
 fn object_label_of_id(db: &DbGeneric, key: ObjKey, gid: &str) -> Option<String> {
     let handle = match key {
-        ObjKey::Media => db.get_media_from_gramps_id(gid).ok()??.handle?,
-        ObjKey::Place => db.get_place_from_gramps_id(gid).ok()??.handle?,
-        ObjKey::Note => db.get_note_from_gramps_id(gid).ok()??.handle?,
+        ObjKey::Media => db.get_media_from_saga_id(gid).ok()??.handle?,
+        ObjKey::Place => db.get_place_from_saga_id(gid).ok()??.handle?,
+        ObjKey::Note => db.get_note_from_saga_id(gid).ok()??.handle?,
         _ => return None,
     };
     let label = crate::editor::object_label(db, crate::editor::class_of(key), &handle)?;

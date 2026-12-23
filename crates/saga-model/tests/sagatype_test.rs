@@ -2,10 +2,10 @@
 //!
 //! Gramps builds `MAP` from `vals = "zz ab cd ef"`: rows `(k, v * 2, v)`. Gramps subclasses `GT0` to change the blacklist; Saga declares three types from the same table.
 
-use saga_model::gramps_type;
-use saga_model::grampstype::GrampsType;
+use saga_model::saga_type;
+use saga_model::sagatype::SagaType;
 
-gramps_type! {
+saga_type! {
     /// Gramps `GT0`: `_DEFAULT = 1` and `_CUSTOM = 3`, avoiding the pre-coded 0.
     pub enum GT0: "GT0" {
         Zz = ZZ = 0,
@@ -22,7 +22,7 @@ gramps_type! {
     ];
 }
 
-gramps_type! {
+saga_type! {
     /// Gramps `GT1`: `GT0` with `_BLACKLIST = BLIST = [1, 3]`.
     pub enum GT1: "GT1" {
         Zz = ZZ = 0,
@@ -40,7 +40,7 @@ gramps_type! {
     ];
 }
 
-gramps_type! {
+saga_type! {
     /// Gramps `GT2`: `GT1` with `_BLACKLIST = None`.
     pub enum GT2: "GT2" {
         Zz = ZZ = 0,
@@ -67,7 +67,7 @@ mod test1 {
     #[test]
     fn test_basic() {
         let gt = GT0::new();
-        // The Rust enum is a GrampsType by construction; spot-check that the maps get built.
+        // The Rust enum is a SagaType by construction; spot-check that the maps get built.
         assert_eq!(gt.value(), 1);
         assert_eq!(GT0::e2i_map().len(), KEYS);
     }

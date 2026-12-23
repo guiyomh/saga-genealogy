@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io::{BufWriter, Write};
 
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 use saga_model::styledtexttag::StyledTextTag;
 use saga_model::styledtexttagtype::{StyleKind, StyleValue, StyledTextTagType};
 

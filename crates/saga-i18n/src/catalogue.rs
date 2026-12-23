@@ -1,4 +1,4 @@
-//! Port of `GrampsTranslations` in gramps/gen/utils/grampstranslation.py, with the parts of Python's `gettext.GNUTranslations` it inherits, read from a `.po` file as GNU `msgfmt` compiles it.
+//! Port of `SagaTranslations` in gramps/gen/utils/grampstranslation.py, with the parts of Python's `gettext.GNUTranslations` it inherits, read from a `.po` file as GNU `msgfmt` compiles it.
 //!
 //! Gramps compiles each `po/<lang>.po` with `msgfmt` (`setup.py`) and reads the `.mo` with Python's `gettext`. Saga reads the `.po` text directly and reproduces both steps:
 //!
@@ -298,7 +298,7 @@ impl Catalogue {
         })
     }
 
-    /// Gramps `GrampsTranslations.language`: the language code, such as `fr` or `pt_BR`.
+    /// Gramps `SagaTranslations.language`: the language code, such as `fr` or `pt_BR`.
     pub fn language(&self) -> &str {
         &self.language
     }
@@ -308,7 +308,7 @@ impl Catalogue {
         self.plural_forms.index(n)
     }
 
-    /// Gramps `GrampsTranslations.pgettext`.
+    /// Gramps `SagaTranslations.pgettext`.
     pub fn pgettext(&self, context: &str, message: &str) -> String {
         self.find(&|c| c.singular.get(&format!("{context}\x04{message}")))
             .cloned()
@@ -328,7 +328,7 @@ impl Catalogue {
         get(self).or_else(|| self.fallbacks.iter().find_map(|f| f.find(get)))
     }
 
-    /// The catalogue embedded for a language code: one of [`LANGUAGES`], which are the names of the Gramps `.po` files (`fr`, `pt_BR`, `zh_TW`). Choosing a catalogue from a locale (`GrampsLocale.check_available_translations`) is left to the port of gramps/gen/utils/grampslocale.py.
+    /// The catalogue embedded for a language code: one of [`LANGUAGES`], which are the names of the Gramps `.po` files (`fr`, `pt_BR`, `zh_TW`). Choosing a catalogue from a locale (`SagaLocale.check_available_translations`) is left to the port of gramps/gen/utils/grampslocale.py.
     ///
     /// The catalogue of a region falls back to the one of its language, as Python's `gettext.translation` chains the files `gettext.find` gives: `de_AT`, then `de`. No other language Gramps ships has both.
     pub fn for_language(code: &str) -> Option<Arc<Catalogue>> {
@@ -348,7 +348,7 @@ impl Catalogue {
 }
 
 impl Translation for Catalogue {
-    /// Gramps `GrampsTranslations.gettext`.
+    /// Gramps `SagaTranslations.gettext`.
     fn gettext(&self, msgid: &str, context: &str) -> String {
         // An empty msgid would give the header.
         if context.chars().chain(msgid.chars()).all(python_isspace) {
@@ -368,7 +368,7 @@ impl Translation for Catalogue {
         .unwrap_or_else(|| msgid.to_owned())
     }
 
-    /// Gramps `GrampsTranslations.ngettext`, which is `GNUTranslations.ngettext`.
+    /// Gramps `SagaTranslations.ngettext`, which is `GNUTranslations.ngettext`.
     fn ngettext(&self, singular: &str, plural: &str, n: i64) -> String {
         self.find(&|c| c.plural.get(singular)?.get(c.plural_index(n)?))
             .cloned()
@@ -483,7 +483,7 @@ msgstr "\101\x42"
         assert_eq!(c.gettext("", ""), "");
         assert_eq!(c.gettext(" ", ""), " ");
         assert_eq!(c.gettext("\u{1f}", ""), "\u{1f}");
-        // gettext finds the form for 1 of a plural entry (Python `GNUTranslations.gettext`), pgettext does not (Gramps `GrampsTranslations.pgettext`).
+        // gettext finds the form for 1 of a plural entry (Python `GNUTranslations.gettext`), pgettext does not (Gramps `SagaTranslations.pgettext`).
         assert_eq!(c.gettext("{number_of} year", ""), "{number_of} rok");
         assert_eq!(c.gettext("{number_of} year", "age"), "{number_of} year");
         // ngettext of an unknown msgid uses the English rule.

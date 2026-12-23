@@ -32,7 +32,7 @@ pub fn write_report(
     stdoptions::with_report_database(database, menu, Some(&llocale), &mut |db| {
         let pid = value_of(menu, "pid").py_str();
         let person = db
-            .get_person_from_gramps_id(&pid)
+            .get_person_from_saga_id(&pid)
             .map_err(report_error)?
             .ok_or_else(|| {
                 ReportError::new(

@@ -9,15 +9,15 @@ use saga_i18n::glocale;
 use crate::attrtype::AttributeType;
 use crate::baseobj::{BaseObject, Equivalence, FromState, Handle, HandleRef, StateError, read};
 use crate::citationbase::CitationBase;
-use crate::grampstype::GrampsType;
 use crate::notebase::NoteBase;
 use crate::privacybase::PrivacyBase;
+use crate::sagatype::SagaType;
 use crate::secondaryobj::SecondaryObject;
 
 /// `AttributeRoot`: a key (the type) and value pair describing a property.
 pub trait AttributeRoot: SecondaryObject + PrivacyBase + FromState + Clone {
     /// The class of the `type` attribute.
-    type Type: GrampsType;
+    type Type: SagaType;
 
     /// The `type` attribute.
     fn attr_type(&self) -> &Self::Type;
@@ -26,7 +26,7 @@ pub trait AttributeRoot: SecondaryObject + PrivacyBase + FromState + Clone {
     fn value(&self) -> &String;
     fn value_mut(&mut self) -> &mut String;
 
-    /// `set_type`. Gramps `GrampsType.set` takes a code, a string, a pair or another type; build the type with the matching constructor (`from_value`, `from_string`…).
+    /// `set_type`. Gramps `SagaType.set` takes a code, a string, a pair or another type; build the type with the matching constructor (`from_value`, `from_string`…).
     fn set_type(&mut self, val: Self::Type) {
         *self.attr_type_mut() = val;
     }
@@ -56,7 +56,7 @@ pub trait AttributeRoot: SecondaryObject + PrivacyBase + FromState + Clone {
 }
 
 /// A Gramps type from its serialized pair.
-pub(crate) fn type_from_tuple<T: GrampsType>(data: &Value, what: &str) -> Result<T, StateError> {
+pub(crate) fn type_from_tuple<T: SagaType>(data: &Value, what: &str) -> Result<T, StateError> {
     let items = read::tuple(data, 2, what)?;
     let value = i32::try_from(read::int(&items[0], what)?)
         .map_err(|_| StateError(format!("{what}: type code out of range")))?;
@@ -65,12 +65,12 @@ pub(crate) fn type_from_tuple<T: GrampsType>(data: &Value, what: &str) -> Result
 }
 
 /// A Gramps type from its state.
-pub(crate) fn type_from_state<T: GrampsType>(state: &Value, what: &str) -> Result<T, StateError> {
+pub(crate) fn type_from_state<T: SagaType>(state: &Value, what: &str) -> Result<T, StateError> {
     T::from_object_state(state).ok_or_else(|| StateError(format!("{what}: bad type state {state}")))
 }
 
 /// A Gramps type as its serialized pair.
-pub(crate) fn type_to_tuple<T: GrampsType>(value: &T) -> Value {
+pub(crate) fn type_to_tuple<T: SagaType>(value: &T) -> Value {
     let (code, string) = value.serialize();
     json!([code, string])
 }
@@ -153,7 +153,7 @@ impl BaseObject for Attribute {
     fn get_object_state(&self) -> Value {
         json!({
             "private": self.private,
-            "type": GrampsType::get_object_state(&self.r#type),
+            "type": SagaType::get_object_state(&self.r#type),
             "value": self.value,
             "citation_list": self.citation_list,
             "note_list": self.note_list,
@@ -214,7 +214,7 @@ impl FromState for Attribute {
                 "private": {"type": "boolean", "title": tr.gettext("Private", "")},
                 "citation_list": handle_list_schema("Citations", true),
                 "note_list": handle_list_schema("Notes", false),
-                "type": <AttributeType as GrampsType>::get_schema(),
+                "type": <AttributeType as SagaType>::get_schema(),
                 "value": {"type": "string", "title": tr.gettext("Value", "")},
             },
         })

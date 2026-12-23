@@ -11,7 +11,7 @@ use saga_db::{clock, id};
 use saga_gedcom::options::GedcomOptions;
 use serde_json::{Value, json};
 
-/// `gramps_cli.FIXED_TIME`.
+/// `saga_cli.FIXED_TIME`.
 const FIXED_TIME: f64 = 1775692800.0;
 
 fn root() -> PathBuf {
@@ -368,13 +368,13 @@ fn tool_actions_match_gramps() {
     });
 }
 
-/// The user directories of this test process: a fresh home as `GRAMPSHOME`, where the oracle's GLib directories are too.
+/// The user directories of this test process: a fresh home as `SAGAHOME`, where the oracle's GLib directories are too.
 fn config_home() -> &'static PathBuf {
     static HOME: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     HOME.get_or_init(|| {
         let home = fresh_dir("config-home", 0);
         let vars = [
-            ("GRAMPSHOME".to_owned(), home.to_string_lossy().into_owned()),
+            ("SAGAHOME".to_owned(), home.to_string_lossy().into_owned()),
             (
                 "XDG_CACHE_HOME".to_owned(),
                 home.to_string_lossy().into_owned(),

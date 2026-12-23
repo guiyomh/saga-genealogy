@@ -12,8 +12,8 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 fn setup() {
     saga_app::i18n::init_language("en_US");
@@ -54,18 +54,18 @@ fn color_graph_family_matches_gramps() {
     let oracle = fixture("tree_oracle.json");
     let families = oracle["families"].as_object().unwrap();
     assert_eq!(families.len(), 750);
-    for (gramps_id, expected) in families {
-        let family = db.get_family_from_gramps_id(gramps_id).unwrap().unwrap();
+    for (saga_id, expected) in families {
+        let family = db.get_family_from_saga_id(saga_id).unwrap().unwrap();
         let (fill, border) = color_graph_family(&db, &family);
         assert_eq!(
             [fill, border],
             [expected[0].as_str().unwrap(), expected[1].as_str().unwrap()],
-            "{gramps_id}"
+            "{saga_id}"
         );
     }
 
     // A divorce with the family role, then with another role, which Gramps does not count.
-    let mut family = db.get_family_from_gramps_id("F0001").unwrap().unwrap();
+    let mut family = db.get_family_from_saga_id("F0001").unwrap().unwrap();
     let mut trans = db.transaction_begin("divorce", false);
     let mut event = saga_model::event::Event::default();
     event.set_type(EventType::from_value(EventType::DIVORCE));
@@ -102,13 +102,13 @@ fn find_tree_matches_gramps() {
     let oracle = fixture("tree_oracle.json");
     let pedigrees = oracle["pedigrees"].as_object().unwrap();
     assert_eq!(pedigrees.len(), 2128);
-    for (gramps_id, expected) in pedigrees {
-        let person = db.get_person_from_gramps_id(gramps_id).unwrap().unwrap();
+    for (saga_id, expected) in pedigrees {
+        let person = db.get_person_from_saga_id(saga_id).unwrap().unwrap();
         let tree = Pedigree::build(&db, person.handle.as_deref().unwrap(), 5).unwrap();
         assert_eq!(
             tree.depth as u64,
             expected["depth"].as_u64().unwrap(),
-            "{gramps_id}"
+            "{saga_id}"
         );
         let slots = expected["slots"].as_array().unwrap();
         assert_eq!(tree.boxes.len(), slots.len());
@@ -117,14 +117,14 @@ fn find_tree_matches_gramps() {
                 let id = db
                     .get_person_from_handle(&b.card.handle)
                     .unwrap()
-                    .gramps_id
+                    .saga_id
                     .unwrap();
                 serde_json::json!([id, b.birth, b.alive])
             });
             assert_eq!(
                 got.as_ref().unwrap_or(&serde_json::Value::Null),
                 expected,
-                "{gramps_id}, slot {index}"
+                "{saga_id}, slot {index}"
             );
         }
     }
@@ -205,8 +205,8 @@ fn reorder_rows_match_gramps() {
     setup();
     let db = example_db();
     let oracle = fixture("tree_oracle.json");
-    for (gramps_id, expected) in oracle["reorders"].as_object().unwrap() {
-        let person = db.get_person_from_gramps_id(gramps_id).unwrap().unwrap();
+    for (saga_id, expected) in oracle["reorders"].as_object().unwrap() {
+        let person = db.get_person_from_saga_id(saga_id).unwrap().unwrap();
         let reorder = Reorder::new(&db, person.handle.as_deref().unwrap()).unwrap();
         let parents: Vec<[&str; 2]> = reorder
             .parent_rows
@@ -218,15 +218,11 @@ fn reorder_rows_match_gramps() {
             .iter()
             .map(|r| [r.spouse.as_str(), r.relationship.as_str()])
             .collect();
-        assert_eq!(
-            serde_json::json!(parents),
-            expected["parents"],
-            "{gramps_id}"
-        );
+        assert_eq!(serde_json::json!(parents), expected["parents"], "{saga_id}");
         assert_eq!(
             serde_json::json!(families),
             expected["families"],
-            "{gramps_id}"
+            "{saga_id}"
         );
     }
 }
@@ -237,14 +233,14 @@ fn reorder_moves() {
     setup();
     let db = example_db();
     let oracle = fixture("tree_oracle.json");
-    let gramps_id = oracle["reorders"]
+    let saga_id = oracle["reorders"]
         .as_object()
         .unwrap()
         .iter()
         .find(|(_, rows)| rows["families"].as_array().unwrap().len() == 2)
         .map(|(id, _)| id.clone())
         .unwrap();
-    let person = db.get_person_from_gramps_id(&gramps_id).unwrap().unwrap();
+    let person = db.get_person_from_saga_id(&saga_id).unwrap().unwrap();
     let mut reorder = Reorder::new(&db, person.handle.as_deref().unwrap()).unwrap();
     assert!(reorder.enabled().1);
     let original = reorder.family_list.clone();

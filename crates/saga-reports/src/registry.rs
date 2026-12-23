@@ -492,7 +492,7 @@ fn person_lookup(database: &DbGeneric) -> crate::graph::relgraph::PersonOfId {
     let people: std::collections::HashMap<String, _> = database
         .iter_people()
         .filter_map(Result::ok)
-        .filter_map(|p| Some((p.gramps_id.clone()?, p)))
+        .filter_map(|p| Some((p.saga_id.clone()?, p)))
         .collect();
     std::rc::Rc::new(move |gid: &str| people.get(gid).cloned())
 }
@@ -509,13 +509,13 @@ fn family_lookup(database: &DbGeneric) -> crate::textreport::familygroup::Family
         .iter_families()
         .filter_map(Result::ok)
         .filter_map(|f| {
-            let gramps_id = f.gramps_id.clone()?;
+            let saga_id = f.saga_id.clone()?;
             Some((
-                gramps_id.clone(),
+                saga_id.clone(),
                 FamilyParents {
                     father: person(f.get_father_handle()),
                     mother: person(f.get_mother_handle()),
-                    gramps_id,
+                    saga_id,
                 },
             ))
         })

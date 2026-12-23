@@ -13,7 +13,7 @@ use saga_xml::exportxml::{ExportError, GrampsXmlWriter, VERSION, export_data};
 use saga_xml::importxml::{ImportOptions, import_bytes};
 use serde_json::Value;
 
-/// `gramps_cli.FIXED_TIME`.
+/// `saga_cli.FIXED_TIME`.
 const FIXED_TIME: f64 = 1775692800.0;
 
 fn root() -> PathBuf {
@@ -40,19 +40,20 @@ fn source(name: &str) -> PathBuf {
     }
 }
 
-/// The environment of the oracle: a home without pictures, `GRAMPS_RESOURCES` at `upstream/`.
+/// The environment of the oracle: a home without pictures, `SAGA_RESOURCES` at `upstream/`.
 fn options() -> ImportOptions {
     let home = "/nonexistent-saga-home".to_owned();
     let mut vars = BTreeMap::new();
     vars.insert(
-        "GRAMPS_RESOURCES".to_owned(),
+        "SAGA_RESOURCES".to_owned(),
         root().join("upstream").to_string_lossy().into_owned(),
     );
-    vars.insert("GRAMPSHOME".to_owned(), home.clone());
+    vars.insert("SAGAHOME".to_owned(), home.clone());
     vars.insert("USER_HOME".to_owned(), home.clone());
     vars.insert("USER_DATA".to_owned(), home.clone());
     ImportOptions {
         env: FileEnv {
+            former_data: None,
             user_home: home.clone(),
             user_pictures: home,
             vars,
@@ -116,11 +117,14 @@ fn first_diff(path: &str, a: &Value, b: &Value) -> Option<String> {
     }
 }
 
+/// What Gramps read, with the name Saga gives the ID (`port/notes.md`, M9).
+fn recorded(path: &Path) -> Value {
+    let text = String::from_utf8(gunzip(path)).expect("UTF-8");
+    serde_json::from_str(&text.replace("\"gramps_id\"", "\"saga_id\"")).expect("JSON")
+}
+
 fn check_import(name: &str) -> Result<(), String> {
-    let oracle: Value = serde_json::from_slice(&gunzip(
-        &root().join(format!("crates/saga-xml/tests/data/{name}.json.gz")),
-    ))
-    .unwrap();
+    let oracle = recorded(&root().join(format!("crates/saga-xml/tests/data/{name}.json.gz")));
     let (db, result) = import(name);
     if oracle["result"] != "ok" || result != "ok" {
         return Err(format!(
@@ -278,10 +282,7 @@ fn saved_trees_match_gramps() {
         let (mut db, result) = import_into(&name, db);
         db.close().unwrap();
         let db = DbGeneric::with_storage(Box::new(SqliteStorage::open(&path, false).unwrap()));
-        let oracle: Value = serde_json::from_slice(&gunzip(
-            &root().join(format!("crates/saga-xml/tests/data/{name}.json.gz")),
-        ))
-        .unwrap();
+        let oracle = recorded(&root().join(format!("crates/saga-xml/tests/data/{name}.json.gz")));
         if oracle["result"] != "ok" || result != "ok" {
             failures.push(format!(
                 "{name}: Saga {result}, Gramps {}",

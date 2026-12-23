@@ -11,10 +11,10 @@ use crate::attribute::{
 use crate::baseobj::{BaseObject, Equivalence, FromState, Handle, HandleRef, StateError, read};
 use crate::citationbase::CitationBase;
 use crate::eventroletype::EventRoleType;
-use crate::grampstype::GrampsType;
 use crate::notebase::NoteBase;
 use crate::privacybase::PrivacyBase;
 use crate::refbase::RefBase;
+use crate::sagatype::SagaType;
 use crate::secondaryobj::SecondaryObject;
 
 /// `EventRef`: a reference to an event, with the role of the referencing object in it.
@@ -39,7 +39,7 @@ impl EventRef {
         &self.role
     }
 
-    /// `set_role`. Gramps `GrampsType.set` takes a code, a string, a pair or another type; build the role with the matching constructor.
+    /// `set_role`. Gramps `SagaType.set` takes a code, a string, a pair or another type; build the role with the matching constructor.
     pub fn set_role(&mut self, role: EventRoleType) {
         self.role = role;
     }
@@ -141,7 +141,7 @@ impl BaseObject for EventRef {
             "attribute_list": self.attribute_list_state(),
             "ref": self.r#ref,
             "_class": Self::CLASS_NAME,
-            "role": GrampsType::get_object_state(&self.role),
+            "role": SagaType::get_object_state(&self.role),
         })
     }
 
@@ -229,7 +229,7 @@ impl FromState for EventRef {
                     "title": tr.gettext("Attributes", ""),
                 },
                 "ref": {"type": "string", "maxLength": 50, "title": tr.gettext("Event", "")},
-                "role": <EventRoleType as GrampsType>::get_schema(),
+                "role": <EventRoleType as SagaType>::get_schema(),
             },
         })
     }

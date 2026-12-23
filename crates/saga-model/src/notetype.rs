@@ -1,9 +1,9 @@
 //! Port of gramps/gen/lib/notetype.py
 
-use crate::gramps_type;
-use crate::grampstype::{GrampsType, TypeEntry};
+use crate::saga_type;
+use crate::sagatype::{SagaType, TypeEntry};
 
-gramps_type! {
+saga_type! {
     /// Gramps `NoteType`: class encapsulating the type of note.
     pub enum NoteType: "NoteType" {
         Unknown = UNKNOWN = -1,

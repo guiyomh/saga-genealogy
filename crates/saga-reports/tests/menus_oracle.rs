@@ -51,13 +51,13 @@ fn setup() {
 
 fn person_of_id() -> PersonOfId {
     let db = example_db();
-    Rc::new(move |gid: &str| db.get_person_from_gramps_id(gid).ok().flatten())
+    Rc::new(move |gid: &str| db.get_person_from_saga_id(gid).ok().flatten())
 }
 
 fn family_of_id() -> FamilyOfId {
     let db = example_db();
     Rc::new(move |gid: &str| {
-        let family = db.get_family_from_gramps_id(gid).ok().flatten()?;
+        let family = db.get_family_from_saga_id(gid).ok().flatten()?;
         let person = |handle: Option<&String>| {
             handle
                 .filter(|h| !h.is_empty())
@@ -66,7 +66,7 @@ fn family_of_id() -> FamilyOfId {
         Some(FamilyParents {
             father: person(family.get_father_handle()),
             mother: person(family.get_mother_handle()),
-            gramps_id: family.gramps_id.clone().unwrap_or_default(),
+            saga_id: family.saga_id.clone().unwrap_or_default(),
         })
     })
 }

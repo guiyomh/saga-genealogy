@@ -47,9 +47,9 @@ fn climerge(
             }
         };
     }
-    if let Some((phoenix, titanic)) = get!(get_person_from_gramps_id) {
+    if let Some((phoenix, titanic)) = get!(get_person_from_saga_id) {
         MergePersonQuery::new(db, phoenix, titanic)?.execute(true, None)?;
-    } else if let Some((phoenix, titanic)) = get!(get_family_from_gramps_id) {
+    } else if let Some((phoenix, titanic)) = get!(get_family_from_saga_id) {
         MergeFamilyQuery::new(
             db,
             phoenix,
@@ -58,19 +58,19 @@ fn climerge(
             mother_h.map(str::to_owned),
         )?
         .execute()?;
-    } else if let Some((phoenix, titanic)) = get!(get_event_from_gramps_id) {
+    } else if let Some((phoenix, titanic)) = get!(get_event_from_saga_id) {
         MergeEventQuery::new(db, phoenix, titanic).execute()?;
-    } else if let Some((phoenix, titanic)) = get!(get_place_from_gramps_id) {
+    } else if let Some((phoenix, titanic)) = get!(get_place_from_saga_id) {
         MergePlaceQuery::new(db, phoenix, titanic).execute()?;
-    } else if let Some((phoenix, titanic)) = get!(get_source_from_gramps_id) {
+    } else if let Some((phoenix, titanic)) = get!(get_source_from_saga_id) {
         MergeSourceQuery::new(db, phoenix, titanic).execute()?;
-    } else if let Some((phoenix, titanic)) = get!(get_citation_from_gramps_id) {
+    } else if let Some((phoenix, titanic)) = get!(get_citation_from_saga_id) {
         MergeCitationQuery::new(db, phoenix, titanic).execute()?;
-    } else if let Some((phoenix, titanic)) = get!(get_repository_from_gramps_id) {
+    } else if let Some((phoenix, titanic)) = get!(get_repository_from_saga_id) {
         MergeRepositoryQuery::new(db, phoenix, titanic).execute()?;
-    } else if let Some((phoenix, titanic)) = get!(get_media_from_gramps_id) {
+    } else if let Some((phoenix, titanic)) = get!(get_media_from_saga_id) {
         MergeMediaQuery::new(db, phoenix, titanic).execute()?;
-    } else if let Some((phoenix, titanic)) = get!(get_note_from_gramps_id) {
+    } else if let Some((phoenix, titanic)) = get!(get_note_from_saga_id) {
         MergeNoteQuery::new(db, phoenix, titanic).execute()?;
     } else {
         panic!("no object {primary}");

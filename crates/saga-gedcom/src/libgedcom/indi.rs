@@ -13,7 +13,6 @@ use saga_model::citationbase::CitationBase;
 use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::ldsord::LdsOrd;
 use saga_model::ldsordbase::LdsOrdBase;
 use saga_model::name::Name;
@@ -22,6 +21,7 @@ use saga_model::personref::PersonRef;
 use saga_model::place::Place;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::refbase::RefBase;
+use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 use saga_model::url::Url;
@@ -74,7 +74,7 @@ impl GedcomParser {
         self.do_photo(&state)?;
         let record = tr("INDI (individual) Gramps ID %s").replacen(
             "%s",
-            person.borrow().gramps_id.as_deref().unwrap_or(""),
+            person.borrow().saga_id.as_deref().unwrap_or(""),
             1,
         );
         self.check_msgs(&record, &state, Some(&obj))?;
@@ -265,7 +265,7 @@ impl GedcomParser {
             return Ok(());
         };
         let mut event = (**event).clone();
-        event.set_gramps_id(Some(self.emapper.find_next()?));
+        event.set_saga_id(Some(self.emapper.find_next()?));
         let event_ref = shared(EventRef::new());
         self.dbase.add_event(&mut event, &mut self.trans, true)?;
         let event = shared(event);
@@ -437,7 +437,7 @@ impl GedcomParser {
     pub fn person_titl(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
         let mut event = saga_model::event::Event::new();
         let event_ref = shared(EventRef::new());
-        event.set_gramps_id(Some(self.emapper.find_next()?));
+        event.set_saga_id(Some(self.emapper.find_next()?));
         event.set_type(EventType::from_value(EventType::NOB_TITLE));
         event.set_description(line.data.to_str());
         let event = shared(event);
@@ -868,7 +868,7 @@ impl GedcomParser {
             let (mut family, _new) = self
                 .dbase
                 .find_family_from_handle(&handle, &mut self.trans)?;
-            family.set_gramps_id(Some(gid));
+            family.set_saga_id(Some(gid));
             let person_handle = person.borrow().handle.clone();
             let index = match family
                 .child_ref_list

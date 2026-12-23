@@ -43,7 +43,7 @@ fn check(db: &dyn ReadDb, record: &Value, tree: &str) {
             .map(|r| {
                 json!([
                     r.msg,
-                    r.gramps_id,
+                    r.saga_id,
                     r.name,
                     r.the_type,
                     [r.rule_id.0, r.rule_id.1],

@@ -6,7 +6,7 @@ use saga_i18n::glocale;
 use serde_json::{Value, json};
 
 use crate::baseobj::{BaseObject, FromState, StateError, read};
-use crate::grampstype::GrampsType;
+use crate::sagatype::SagaType;
 use crate::styledtexttagtype::{StyleValue, StyledTextTagType};
 
 /// `StyledTextTag`: one formatting tag of a [`StyledText`](crate::styledtext::StyledText), with the ranges of the string where it applies.
@@ -120,7 +120,7 @@ impl BaseObject for StyledTextTag {
     }
 
     fn serialize(&self) -> Value {
-        let (value, string) = GrampsType::serialize(&self.name);
+        let (value, string) = SagaType::serialize(&self.name);
         json!([
             [value, string],
             value_to_json(self.value.as_ref()),
@@ -131,7 +131,7 @@ impl BaseObject for StyledTextTag {
     /// The Gramps state is the instance dictionary followed by `_class`.
     fn get_object_state(&self) -> Value {
         json!({
-            "name": GrampsType::get_object_state(&self.name),
+            "name": SagaType::get_object_state(&self.name),
             "value": value_to_json(self.value.as_ref()),
             "ranges": ranges_to_json(&self.ranges),
             "_class": "StyledTextTag",

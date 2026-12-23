@@ -7,8 +7,8 @@ use saga_calc::alive::probably_alive;
 use saga_calc::utils_db::{find_children, get_marriage_or_fallback};
 use saga_model::childreftype::ChildRefType;
 use saga_model::datebase::get_date;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 
 use crate::sheet::{self, PersonCard, Sourcing};
 

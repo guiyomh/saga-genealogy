@@ -6,12 +6,12 @@ use saga_calc::tool::normalizesources::{
 use saga_db::generic::DbGeneric;
 use saga_model::citation::Citation;
 use saga_model::citationbase::CitationBase;
-use saga_model::grampstype::GrampsType;
 use saga_model::note::Note;
 use saga_model::notetype::NoteType;
 use saga_model::person::Person;
 use saga_model::repo::Repository;
 use saga_model::repotype::RepositoryType;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::styledtexttagtype::{StyleValue, StyledTextTagType};
 
@@ -285,7 +285,7 @@ fn apply_is_one_undoable_transaction() {
     let mut db = tree();
     let sorted = |db: &DbGeneric| {
         let mut all: Vec<Source> = db.iter_objects::<Source>().map(Result::unwrap).collect();
-        all.sort_by(|a, b| a.gramps_id.cmp(&b.gramps_id));
+        all.sort_by(|a, b| a.saga_id.cmp(&b.saga_id));
         all
     };
     let before = sorted(&db);

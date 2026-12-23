@@ -13,7 +13,7 @@ use saga_model::notebase::NoteBase;
 use saga_model::reporef::RepoRef;
 use saga_model::secondaryobj::SecondaryObject;
 use saga_model::srcattribute::SrcAttribute;
-use saga_model::{EventRoleType, GrampsType};
+use saga_model::{EventRoleType, SagaType};
 use serde_json::{Value, json};
 
 const FIXTURE: &str = include_str!("data/refs_oracle.json");
@@ -511,5 +511,5 @@ fn required_state_keys() {
             .set_object_state(&json!({"private": true}))
             .is_err()
     );
-    assert!(GrampsType::is_default(&event_ref.role));
+    assert!(SagaType::is_default(&event_ref.role));
 }

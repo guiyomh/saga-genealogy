@@ -42,13 +42,13 @@ fn setup() {
     saga_calc::display_name::displayer().set_name_format(&formats);
 }
 
-/// The oracle's stand-in of `get_thumbnail_path`: its arguments, the media file relative to upstream/, as `media_path_full` gives it with `GRAMPS_RESOURCES` at upstream/.
+/// The oracle's stand-in of `get_thumbnail_path`: its arguments, the media file relative to upstream/, as `media_path_full` gives it with `SAGA_RESOURCES` at upstream/.
 fn thumbnail(path: &str, rectangle: Option<Rect>, size: i64) -> String {
     let upstream = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream");
     let upstream = std::fs::canonicalize(upstream).unwrap();
     let upstream = upstream.to_string_lossy().into_owned();
     let vars = BTreeMap::from([
-        ("GRAMPS_RESOURCES".to_owned(), upstream.clone()),
+        ("SAGA_RESOURCES".to_owned(), upstream.clone()),
         ("HOME".to_owned(), "/nonexistent".to_owned()),
     ]);
     let full = media_path_full(example_db(), path, None, &FileEnv::from_vars(vars)).unwrap();

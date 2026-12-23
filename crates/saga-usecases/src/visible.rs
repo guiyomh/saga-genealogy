@@ -239,10 +239,10 @@ macro_rules! visible_methods {
             Ok(object)
         }
 
-        fn $get_id(&self, gramps_id: &str) -> Result<Option<$ty>, DbError> {
+        fn $get_id(&self, saga_id: &str) -> Result<Option<$ty>, DbError> {
             Ok(self
                 .db
-                .$get_id(gramps_id)?
+                .$get_id(saga_id)?
                 .filter(|object| self.$include(object.handle.as_deref().unwrap_or_default()))
                 .map(|mut object| {
                     self.shown.$clean(&mut object);
@@ -254,8 +254,8 @@ macro_rules! visible_methods {
             self.$include(handle)
         }
 
-        fn $has_id(&self, gramps_id: &str) -> bool {
-            matches!(ProxyDbBase::$get_id(self, gramps_id), Ok(Some(_)))
+        fn $has_id(&self, saga_id: &str) -> bool {
+            matches!(ProxyDbBase::$get_id(self, saga_id), Ok(Some(_)))
         }
 
         fn $iter_handles(&self) -> DbIter<'_, Handle> {
@@ -290,9 +290,9 @@ impl ProxyDbBase for VisibleDb<'_> {
         clean,
         include_person,
         get_person_from_handle,
-        get_person_from_gramps_id,
+        get_person_from_saga_id,
         has_person_handle,
-        has_person_gramps_id,
+        has_person_saga_id,
         iter_person_handles,
         iter_people
     );
@@ -301,9 +301,9 @@ impl ProxyDbBase for VisibleDb<'_> {
         clean,
         include_family,
         get_family_from_handle,
-        get_family_from_gramps_id,
+        get_family_from_saga_id,
         has_family_handle,
-        has_family_gramps_id,
+        has_family_saga_id,
         iter_family_handles,
         iter_families
     );
@@ -312,9 +312,9 @@ impl ProxyDbBase for VisibleDb<'_> {
         clean,
         include_event,
         get_event_from_handle,
-        get_event_from_gramps_id,
+        get_event_from_saga_id,
         has_event_handle,
-        has_event_gramps_id,
+        has_event_saga_id,
         iter_event_handles,
         iter_events
     );
@@ -323,9 +323,9 @@ impl ProxyDbBase for VisibleDb<'_> {
         clean_place,
         include_place,
         get_place_from_handle,
-        get_place_from_gramps_id,
+        get_place_from_saga_id,
         has_place_handle,
-        has_place_gramps_id,
+        has_place_saga_id,
         iter_place_handles,
         iter_places
     );
@@ -334,9 +334,9 @@ impl ProxyDbBase for VisibleDb<'_> {
         clean_source,
         include_source,
         get_source_from_handle,
-        get_source_from_gramps_id,
+        get_source_from_saga_id,
         has_source_handle,
-        has_source_gramps_id,
+        has_source_saga_id,
         iter_source_handles,
         iter_sources
     );
@@ -345,9 +345,9 @@ impl ProxyDbBase for VisibleDb<'_> {
         clean,
         include_citation,
         get_citation_from_handle,
-        get_citation_from_gramps_id,
+        get_citation_from_saga_id,
         has_citation_handle,
-        has_citation_gramps_id,
+        has_citation_saga_id,
         iter_citation_handles,
         iter_citations
     );
@@ -356,9 +356,9 @@ impl ProxyDbBase for VisibleDb<'_> {
         clean,
         include_media,
         get_media_from_handle,
-        get_media_from_gramps_id,
+        get_media_from_saga_id,
         has_media_handle,
-        has_media_gramps_id,
+        has_media_saga_id,
         iter_media_handles,
         iter_media
     );
@@ -367,9 +367,9 @@ impl ProxyDbBase for VisibleDb<'_> {
         clean,
         include_repository,
         get_repository_from_handle,
-        get_repository_from_gramps_id,
+        get_repository_from_saga_id,
         has_repository_handle,
-        has_repository_gramps_id,
+        has_repository_saga_id,
         iter_repository_handles,
         iter_repositories
     );
@@ -378,9 +378,9 @@ impl ProxyDbBase for VisibleDb<'_> {
         clean,
         include_note,
         get_note_from_handle,
-        get_note_from_gramps_id,
+        get_note_from_saga_id,
         has_note_handle,
-        has_note_gramps_id,
+        has_note_saga_id,
         iter_note_handles,
         iter_notes
     );
@@ -395,10 +395,10 @@ impl ProxyDbBase for VisibleDb<'_> {
     }
 
     /// The Gramps ID in the tree itself: no proxy changes it.
-    fn get_gramps_id(&self, key: ObjKey, handle: &str) -> Option<String> {
+    fn get_saga_id(&self, key: ObjKey, handle: &str) -> Option<String> {
         self.shown
             .has(key, handle)
-            .then(|| basedb(self.db).get_gramps_id(key, handle))
+            .then(|| basedb(self.db).get_saga_id(key, handle))
             .flatten()
     }
 

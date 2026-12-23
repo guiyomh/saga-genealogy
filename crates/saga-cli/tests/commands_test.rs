@@ -66,7 +66,7 @@ impl Session {
 
     fn person(&self, id: &str) -> Person {
         self.db()
-            .get_from_gramps_id::<Person>(id)
+            .get_from_saga_id::<Person>(id)
             .expect("read")
             .expect("person")
     }
@@ -242,7 +242,7 @@ fn export_writes_the_format_of_the_extension_and_filters() {
     s.ok(&["export", &tree, "-o", &xml, "--ancestors", "I0044"]);
     let mut db = DbGeneric::new();
     exchange::import_file(&mut db, Path::new(&xml), None, Box::new(NoUser)).unwrap();
-    assert!(db.get_from_gramps_id::<Person>("I0044").unwrap().is_some());
+    assert!(db.get_from_saga_id::<Person>("I0044").unwrap().is_some());
     assert!(db.get_number_of_people() < 100);
 
     let (code, _, err) = s.run(&["export", &tree, "-o", &s.path("tree.txt")]);
@@ -325,7 +325,7 @@ fn the_program_speaks_the_language_of_the_environment() {
         text.contains("Saga has no graphical interface yet"),
         "{text}"
     );
-    assert_eq!(person.get_gramps_id().map(String::is_empty), Some(false));
+    assert_eq!(person.get_saga_id().map(String::is_empty), Some(false));
 }
 
 /// Each shell accepts the script made for it, and bash and fish complete the commands, the options and the genders with theirs. A shell that is not installed is left out.

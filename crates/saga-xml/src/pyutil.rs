@@ -2,7 +2,7 @@
 //!
 //! Not a Gramps module: the semantics of the Python built-ins that `gramps/plugins/importer/importxml.py` and `gramps/plugins/export/exportxml.py` call.
 
-use saga_model::grampstype::is_python_space;
+use saga_model::sagatype::is_python_space;
 
 /// `" ".join(text.split())`: `rs` of importxml.py.
 pub fn rs(text: &str) -> String {

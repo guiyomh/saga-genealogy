@@ -6,8 +6,8 @@ use saga_i18n::glocale;
 
 use crate::attribute::{AttributeRoot, type_from_state, type_from_tuple, type_to_tuple};
 use crate::baseobj::{BaseObject, Equivalence, FromState, StateError, read};
-use crate::grampstype::GrampsType;
 use crate::privacybase::PrivacyBase;
+use crate::sagatype::SagaType;
 use crate::secondaryobj::SecondaryObject;
 use crate::srcattrtype::SrcAttributeType;
 
@@ -54,7 +54,7 @@ impl BaseObject for SrcAttribute {
     fn get_object_state(&self) -> Value {
         json!({
             "private": self.private,
-            "type": GrampsType::get_object_state(&self.r#type),
+            "type": SagaType::get_object_state(&self.r#type),
             "value": self.value,
             "_class": Self::CLASS_NAME,
         })
@@ -98,7 +98,7 @@ impl FromState for SrcAttribute {
             "properties": {
                 "_class": {"enum": [Self::CLASS_NAME]},
                 "private": {"type": "boolean", "title": tr.gettext("Private", "")},
-                "type": <SrcAttributeType as GrampsType>::get_schema(),
+                "type": <SrcAttributeType as SagaType>::get_schema(),
                 "value": {"type": "string", "title": tr.gettext("Value", "")},
             },
         })

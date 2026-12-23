@@ -21,7 +21,7 @@ use saga_model::src::Source;
 use saga_model::tag::Tag;
 use serde_json::Value;
 
-use crate::grampslocale::GrampsLocale;
+use crate::sagalocale::SagaLocale;
 
 /// An iterator the database lends, as `iter_people` and `iter_person_handles` return.
 pub type DbIter<'a, T> = Box<dyn Iterator<Item = T> + 'a>;
@@ -32,13 +32,13 @@ macro_rules! read_methods {
         fn $get(&self, handle: &str) -> Result<$ty, DbError>;
 
         #[doc = concat!("`", stringify!($get_id), "`: `None` when no object has that ID.")]
-        fn $get_id(&self, gramps_id: &str) -> Result<Option<$ty>, DbError>;
+        fn $get_id(&self, saga_id: &str) -> Result<Option<$ty>, DbError>;
 
         #[doc = concat!("`", stringify!($has), "`.")]
         fn $has(&self, handle: &str) -> bool;
 
         #[doc = concat!("`", stringify!($has_id), "`.")]
-        fn $has_id(&self, gramps_id: &str) -> bool;
+        fn $has_id(&self, saga_id: &str) -> bool;
 
         #[doc = concat!("`", stringify!($handles), "` with `sort_handles=False`.")]
         fn $handles(&self) -> Vec<Handle>;
@@ -59,9 +59,9 @@ pub trait ReadDb {
     read_methods!(
         Person,
         get_person_from_handle,
-        get_person_from_gramps_id,
+        get_person_from_saga_id,
         has_person_handle,
-        has_person_gramps_id,
+        has_person_saga_id,
         get_person_handles,
         iter_person_handles,
         iter_people,
@@ -70,9 +70,9 @@ pub trait ReadDb {
     read_methods!(
         Family,
         get_family_from_handle,
-        get_family_from_gramps_id,
+        get_family_from_saga_id,
         has_family_handle,
-        has_family_gramps_id,
+        has_family_saga_id,
         get_family_handles,
         iter_family_handles,
         iter_families,
@@ -81,9 +81,9 @@ pub trait ReadDb {
     read_methods!(
         Event,
         get_event_from_handle,
-        get_event_from_gramps_id,
+        get_event_from_saga_id,
         has_event_handle,
-        has_event_gramps_id,
+        has_event_saga_id,
         get_event_handles,
         iter_event_handles,
         iter_events,
@@ -92,9 +92,9 @@ pub trait ReadDb {
     read_methods!(
         Place,
         get_place_from_handle,
-        get_place_from_gramps_id,
+        get_place_from_saga_id,
         has_place_handle,
-        has_place_gramps_id,
+        has_place_saga_id,
         get_place_handles,
         iter_place_handles,
         iter_places,
@@ -103,9 +103,9 @@ pub trait ReadDb {
     read_methods!(
         Source,
         get_source_from_handle,
-        get_source_from_gramps_id,
+        get_source_from_saga_id,
         has_source_handle,
-        has_source_gramps_id,
+        has_source_saga_id,
         get_source_handles,
         iter_source_handles,
         iter_sources,
@@ -114,9 +114,9 @@ pub trait ReadDb {
     read_methods!(
         Citation,
         get_citation_from_handle,
-        get_citation_from_gramps_id,
+        get_citation_from_saga_id,
         has_citation_handle,
-        has_citation_gramps_id,
+        has_citation_saga_id,
         get_citation_handles,
         iter_citation_handles,
         iter_citations,
@@ -125,9 +125,9 @@ pub trait ReadDb {
     read_methods!(
         Media,
         get_media_from_handle,
-        get_media_from_gramps_id,
+        get_media_from_saga_id,
         has_media_handle,
-        has_media_gramps_id,
+        has_media_saga_id,
         get_media_handles,
         iter_media_handles,
         iter_media,
@@ -136,9 +136,9 @@ pub trait ReadDb {
     read_methods!(
         Repository,
         get_repository_from_handle,
-        get_repository_from_gramps_id,
+        get_repository_from_saga_id,
         has_repository_handle,
-        has_repository_gramps_id,
+        has_repository_saga_id,
         get_repository_handles,
         iter_repository_handles,
         iter_repositories,
@@ -147,9 +147,9 @@ pub trait ReadDb {
     read_methods!(
         Note,
         get_note_from_handle,
-        get_note_from_gramps_id,
+        get_note_from_saga_id,
         has_note_handle,
-        has_note_gramps_id,
+        has_note_saga_id,
         get_note_handles,
         iter_note_handles,
         iter_notes,
@@ -169,7 +169,7 @@ pub trait ReadDb {
     fn get_tag_handles(&self) -> Vec<Handle>;
 
     /// `get_<class>_handles(sort_handles=True, locale=locale)`: the handles of the class `key`, sorted as Gramps' database sorts them (`DbGeneric::get_handles_sorted`); a proxy sorts only people and families, as gramps/gen/proxy/proxybase.py does. Events, repositories and notes have no sorted list.
-    fn get_handles_sorted(&self, key: ObjKey, locale: &GrampsLocale) -> Vec<Handle>;
+    fn get_handles_sorted(&self, key: ObjKey, locale: &SagaLocale) -> Vec<Handle>;
 
     /// `iter_tag_handles`: in handle order.
     fn iter_tag_handles(&self) -> DbIter<'_, Handle>;
@@ -180,8 +180,8 @@ pub trait ReadDb {
     /// `get_number_of_tags`.
     fn get_number_of_tags(&self) -> usize;
 
-    /// The Gramps ID of an object, empty when it has none (a tag has none), `None` for an unknown handle: the `gramps_id` of `get_raw_<class>_data`, for the code that needs no more of the object.
-    fn get_gramps_id(&self, key: ObjKey, handle: &str) -> Option<String>;
+    /// The Gramps ID of an object, empty when it has none (a tag has none), `None` for an unknown handle: the `saga_id` of `get_raw_<class>_data`, for the code that needs no more of the object.
+    fn get_saga_id(&self, key: ObjKey, handle: &str) -> Option<String>;
 
     /// `find_backlink_handles`: the `(class name, handle)` of the objects that reference `handle`, optionally only of some classes.
     fn find_backlink_handles(
@@ -261,16 +261,16 @@ macro_rules! db_generic_read_methods {
             DbGeneric::$get(self, handle)
         }
 
-        fn $get_id(&self, gramps_id: &str) -> Result<Option<$ty>, DbError> {
-            DbGeneric::$get_id(self, gramps_id)
+        fn $get_id(&self, saga_id: &str) -> Result<Option<$ty>, DbError> {
+            DbGeneric::$get_id(self, saga_id)
         }
 
         fn $has(&self, handle: &str) -> bool {
             DbGeneric::$has(self, handle)
         }
 
-        fn $has_id(&self, gramps_id: &str) -> bool {
-            DbGeneric::$has_id(self, gramps_id)
+        fn $has_id(&self, saga_id: &str) -> bool {
+            DbGeneric::$has_id(self, saga_id)
         }
 
         fn $handles(&self) -> Vec<Handle> {
@@ -296,9 +296,9 @@ impl ReadDb for DbGeneric {
     db_generic_read_methods!(
         Person,
         get_person_from_handle,
-        get_person_from_gramps_id,
+        get_person_from_saga_id,
         has_person_handle,
-        has_person_gramps_id,
+        has_person_saga_id,
         get_person_handles,
         iter_person_handles,
         iter_people,
@@ -307,9 +307,9 @@ impl ReadDb for DbGeneric {
     db_generic_read_methods!(
         Family,
         get_family_from_handle,
-        get_family_from_gramps_id,
+        get_family_from_saga_id,
         has_family_handle,
-        has_family_gramps_id,
+        has_family_saga_id,
         get_family_handles,
         iter_family_handles,
         iter_families,
@@ -318,9 +318,9 @@ impl ReadDb for DbGeneric {
     db_generic_read_methods!(
         Event,
         get_event_from_handle,
-        get_event_from_gramps_id,
+        get_event_from_saga_id,
         has_event_handle,
-        has_event_gramps_id,
+        has_event_saga_id,
         get_event_handles,
         iter_event_handles,
         iter_events,
@@ -329,9 +329,9 @@ impl ReadDb for DbGeneric {
     db_generic_read_methods!(
         Place,
         get_place_from_handle,
-        get_place_from_gramps_id,
+        get_place_from_saga_id,
         has_place_handle,
-        has_place_gramps_id,
+        has_place_saga_id,
         get_place_handles,
         iter_place_handles,
         iter_places,
@@ -340,9 +340,9 @@ impl ReadDb for DbGeneric {
     db_generic_read_methods!(
         Source,
         get_source_from_handle,
-        get_source_from_gramps_id,
+        get_source_from_saga_id,
         has_source_handle,
-        has_source_gramps_id,
+        has_source_saga_id,
         get_source_handles,
         iter_source_handles,
         iter_sources,
@@ -351,9 +351,9 @@ impl ReadDb for DbGeneric {
     db_generic_read_methods!(
         Citation,
         get_citation_from_handle,
-        get_citation_from_gramps_id,
+        get_citation_from_saga_id,
         has_citation_handle,
-        has_citation_gramps_id,
+        has_citation_saga_id,
         get_citation_handles,
         iter_citation_handles,
         iter_citations,
@@ -362,9 +362,9 @@ impl ReadDb for DbGeneric {
     db_generic_read_methods!(
         Media,
         get_media_from_handle,
-        get_media_from_gramps_id,
+        get_media_from_saga_id,
         has_media_handle,
-        has_media_gramps_id,
+        has_media_saga_id,
         get_media_handles,
         iter_media_handles,
         iter_media,
@@ -373,9 +373,9 @@ impl ReadDb for DbGeneric {
     db_generic_read_methods!(
         Repository,
         get_repository_from_handle,
-        get_repository_from_gramps_id,
+        get_repository_from_saga_id,
         has_repository_handle,
-        has_repository_gramps_id,
+        has_repository_saga_id,
         get_repository_handles,
         iter_repository_handles,
         iter_repositories,
@@ -384,9 +384,9 @@ impl ReadDb for DbGeneric {
     db_generic_read_methods!(
         Note,
         get_note_from_handle,
-        get_note_from_gramps_id,
+        get_note_from_saga_id,
         has_note_handle,
-        has_note_gramps_id,
+        has_note_saga_id,
         get_note_handles,
         iter_note_handles,
         iter_notes,
@@ -409,7 +409,7 @@ impl ReadDb for DbGeneric {
         DbGeneric::get_tag_handles(self)
     }
 
-    fn get_handles_sorted(&self, key: ObjKey, locale: &GrampsLocale) -> Vec<Handle> {
+    fn get_handles_sorted(&self, key: ObjKey, locale: &SagaLocale) -> Vec<Handle> {
         DbGeneric::get_handles_sorted(self, key, &|string| locale.sort_key(string))
     }
 
@@ -425,9 +425,9 @@ impl ReadDb for DbGeneric {
         DbGeneric::get_number_of_tags(self)
     }
 
-    fn get_gramps_id(&self, key: ObjKey, handle: &str) -> Option<String> {
+    fn get_saga_id(&self, key: ObjKey, handle: &str) -> Option<String> {
         let data = DbGeneric::get_raw_data(self, key, handle)?;
-        Some(data["gramps_id"].as_str().unwrap_or_default().to_owned())
+        Some(data["saga_id"].as_str().unwrap_or_default().to_owned())
     }
 
     fn find_backlink_handles(

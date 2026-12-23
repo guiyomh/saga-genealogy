@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use crate::filters::Error;
 use crate::filters::filterparser::FilterParser;
 use crate::filters::genericfilter::GenericFilter;
-use crate::grampslocale::gramps_locale;
+use crate::sagalocale::saga_locale;
 
 /// The dictionary of `get_filters_dict`: the filters of a namespace by name, the last of a name winning, in the order they were added.
 #[derive(Debug, Default)]
@@ -201,7 +201,7 @@ impl FilterList {
     /// The text `save` writes.
     pub fn to_xml(&self) -> String {
         let mut out = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<filters>\n");
-        let locale = gramps_locale();
+        let locale = saga_locale();
         for (namespace, filter_list) in lock(&self.filter_namespaces).iter() {
             out.push_str(&format!("  <object type=\"{namespace}\">\n"));
             let mut sorted: Vec<(String, String, &Arc<GenericFilter>)> = filter_list

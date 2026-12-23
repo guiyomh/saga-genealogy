@@ -662,7 +662,7 @@ impl RecurseDown<'_> {
     fn start_person(&mut self, person_id: &str) -> Result<(), ReportError> {
         let center1 = self
             .database
-            .get_person_from_gramps_id(person_id)
+            .get_person_from_saga_id(person_id)
             .map_err(report_error)?
             .ok_or_else(|| {
                 ReportError::new(
@@ -732,7 +732,7 @@ impl RecurseDown<'_> {
     fn start_family(&mut self, family_id: &str) -> Result<(), ReportError> {
         let family1 = self
             .database
-            .get_family_from_gramps_id(family_id)
+            .get_family_from_saga_id(family_id)
             .map_err(report_error)?
             .ok_or_else(|| {
                 ReportError::new(
@@ -947,7 +947,7 @@ fn persons_of(
 /// `DescendantTitleBase.get_parents`.
 fn get_parents(database: &dyn ReadDb, family_id: &str) -> Result<Vec<Person>, ReportError> {
     let family = database
-        .get_family_from_gramps_id(family_id)
+        .get_family_from_saga_id(family_id)
         .map_err(report_error)?
         .ok_or_else(|| {
             ReportError::new(&format!("Family {family_id} is not in the Database"), "")
@@ -986,7 +986,7 @@ fn calc_title(
     };
     let center = || -> Result<Person, ReportError> {
         database
-            .get_person_from_gramps_id(center_id)
+            .get_person_from_saga_id(center_id)
             .map_err(report_error)?
             .ok_or_else(|| {
                 ReportError::new(&format!("Person {center_id} is not in the Database"), "")
@@ -1052,7 +1052,7 @@ fn calc_title(
         }
         _ => {
             let family = database
-                .get_family_from_gramps_id(center_id)
+                .get_family_from_saga_id(center_id)
                 .map_err(report_error)?
                 .ok_or_else(|| {
                     ReportError::new(&format!("Family {center_id} is not in the Database"), "")

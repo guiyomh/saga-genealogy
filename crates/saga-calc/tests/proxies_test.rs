@@ -77,7 +77,7 @@ mod PrivateProxyTest {
         let person = db.get_person_from_handle(handle).unwrap();
         let person_orig = basedb(&db).get_person_from_handle(handle).unwrap();
         // Same person:
-        assert_eq!(person.gramps_id, person_orig.gramps_id);
+        assert_eq!(person.saga_id, person_orig.saga_id);
     }
 
     /// `test_person_with_private_data`.

@@ -7,10 +7,10 @@ use serde_json::{Value, json};
 use crate::baseobj::{BaseObject, Equivalence, FromState, Handle, HandleRef, StateError, read};
 use crate::citationbase::CitationBase;
 use crate::datebase::DateBase;
-use crate::grampstype::GrampsType;
 use crate::nametype::NameType;
 use crate::notebase::NoteBase;
 use crate::privacybase::PrivacyBase;
+use crate::sagatype::SagaType;
 use crate::secondaryobj::SecondaryObject;
 use crate::surname::{Surname, type_from_state, type_from_tuple, type_tuple};
 use crate::surnamebase::{SurnameBase, percent_named, py_strip};
@@ -147,7 +147,7 @@ impl Name {
         self.famnick = val.into();
     }
 
-    /// `set_type`: Gramps `type.set(the_type)`; build the value with the `GrampsType` constructors.
+    /// `set_type`: Gramps `type.set(the_type)`; build the value with the `SagaType` constructors.
     pub fn set_type(&mut self, the_type: NameType) {
         self.r#type = the_type;
     }

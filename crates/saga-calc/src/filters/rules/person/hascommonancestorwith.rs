@@ -157,7 +157,7 @@ impl Rule for HasCommonAncestorWith {
 
     fn prepare(&self, db: &dyn ReadDb) -> Result<(), Error> {
         self.ancestry.clear_cache();
-        match db.get_person_from_gramps_id(&self.base.arg(0)?)? {
+        match db.get_person_from_saga_id(&self.base.arg(0)?)? {
             Some(root_person) => {
                 self.ancestry.add_ancs(db, &root_person)?;
                 self.ancestry.set_with_people(vec![handle(&root_person)]);

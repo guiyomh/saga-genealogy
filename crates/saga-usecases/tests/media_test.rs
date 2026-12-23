@@ -35,7 +35,7 @@ fn add_media_files() {
             m.path == "O0.jpg"
                 || (m.path == "AntoineClaudet.png"
                     && m.desc == "AntoineClaudet"
-                    && m.get_gramps_id().is_some_and(|id| id != "O0011"))
+                    && m.get_saga_id().is_some_and(|id| id != "O0011"))
         })
         .collect();
     assert_eq!(added.len(), 2);

@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use saga_calc::ReadDb;
 use saga_calc::alive::{probably_alive, probably_alive_range};
-use saga_calc::grampslocale::GrampsLocale;
+use saga_calc::sagalocale::SagaLocale;
 use saga_calc::symbols::Symbols;
 use saga_calc::{keyword, soundex, string, utils_db};
 use saga_date::date::Date;
@@ -14,7 +14,7 @@ use saga_db::generic::DbGeneric;
 use saga_model::person::Person;
 use serde_json::{Value, json};
 
-/// `gramps_cli.FIXED_TIME`: 2026-04-09, Gramps' `Today()` in the oracle.
+/// `saga_cli.FIXED_TIME`: 2026-04-09, Gramps' `Today()` in the oracle.
 const FIXED_TIME: f64 = 1775692800.0;
 
 fn record() -> Value {
@@ -126,10 +126,10 @@ fn constants_match_gramps() {
 #[test]
 fn sort_key_order_matches_gramps_with_icu() {
     let record = record();
-    let first = GrampsLocale::from_vars(&BTreeMap::new());
+    let first = SagaLocale::from_vars(&BTreeMap::new());
     let mut cases = Vec::new();
     for (lang, want) in record["sorting"].as_object().unwrap() {
-        let loc = GrampsLocale::new(Some(lang), None, &first);
+        let loc = SagaLocale::new(Some(lang), None, &first);
         let mut words: Vec<String> = want["order"]
             .as_array()
             .unwrap()

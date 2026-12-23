@@ -6,11 +6,11 @@ use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
 use saga_calc::filters::rules::RuleClass;
 use saga_calc::filters::{GenericFilter, Namespace};
-use saga_calc::grampslocale::gramps_locale;
 use saga_calc::proxy::living::LivingProxyDb;
 use saga_calc::pyvalue::PyValue;
+use saga_calc::sagalocale::saga_locale;
 use saga_db::dbconst::ObjKey;
-use saga_model::GrampsType;
+use saga_model::SagaType;
 use saga_model::notetype::NoteType;
 use saga_model::urltype::UrlType;
 
@@ -123,7 +123,7 @@ impl TagReport<'_> {
                 .get_person_from_handle(person_handle)
                 .map_err(report_error)?;
             doc.start_row();
-            text_cell(doc, person.gramps_id.as_deref().unwrap_or(""));
+            text_cell(doc, person.saga_id.as_deref().unwrap_or(""));
             let name = self
                 .locale
                 .name_display
@@ -196,7 +196,7 @@ impl TagReport<'_> {
                 .get_family_from_handle(family_handle)
                 .map_err(report_error)?;
             doc.start_row();
-            text_cell(doc, family.gramps_id.as_deref().unwrap_or(""));
+            text_cell(doc, family.saga_id.as_deref().unwrap_or(""));
             self.parent_cell(doc, &family.father_handle)?;
             self.parent_cell(doc, &family.mother_handle)?;
             // `str(relation)`: in the language of the interface, as Gramps writes it.
@@ -228,7 +228,7 @@ impl TagReport<'_> {
                 .get_event_from_handle(event_handle)
                 .map_err(report_error)?;
             doc.start_row();
-            text_cell(doc, event.gramps_id.as_deref().unwrap_or(""));
+            text_cell(doc, event.saga_id.as_deref().unwrap_or(""));
             // `self._(self._get_type(event.get_type()))`: `_get_type` is `xml_str`.
             text_cell(doc, &self.locale.tr(&event.get_type().xml_str()));
             let participants =
@@ -266,7 +266,7 @@ impl TagReport<'_> {
                 .display(self.database, Some(&place), None, self.place_format)
                 .map_err(report_error)?;
             doc.start_row();
-            text_cell(doc, place.gramps_id.as_deref().unwrap_or(""));
+            text_cell(doc, place.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &place_title);
             text_cell(doc, &place.name.value);
             text_cell(doc, &place.get_type().string());
@@ -297,7 +297,7 @@ impl TagReport<'_> {
                 .get_note_from_handle(note_handle)
                 .map_err(report_error)?;
             doc.start_row();
-            text_cell(doc, note.gramps_id.as_deref().unwrap_or(""));
+            text_cell(doc, note.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &note.r#type.string());
             doc.start_cell("TR-TableCell", 2);
             doc.write_styled_note(
@@ -335,7 +335,7 @@ impl TagReport<'_> {
                 .get_media_from_handle(media_handle)
                 .map_err(report_error)?;
             doc.start_row();
-            text_cell(doc, media.gramps_id.as_deref().unwrap_or(""));
+            text_cell(doc, media.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &media.desc);
             text_cell(doc, &media.mime);
             date_cell(doc, &self.locale.get_date(&media.date));
@@ -366,7 +366,7 @@ impl TagReport<'_> {
                 .get_repository_from_handle(repo_handle)
                 .map_err(report_error)?;
             doc.start_row();
-            text_cell(doc, repo.gramps_id.as_deref().unwrap_or(""));
+            text_cell(doc, repo.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &repo.name);
             text_cell(doc, &repo.r#type.string());
             let home_page = repo
@@ -407,7 +407,7 @@ impl TagReport<'_> {
                 .get_source_from_handle(source_handle)
                 .map_err(report_error)?;
             doc.start_row();
-            text_cell(doc, source.gramps_id.as_deref().unwrap_or(""));
+            text_cell(doc, source.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &source.title);
             text_cell(doc, &source.author);
             text_cell(doc, &source.pubinfo);
@@ -438,7 +438,7 @@ impl TagReport<'_> {
                 .get_citation_from_handle(citation_handle)
                 .map_err(report_error)?;
             doc.start_row();
-            text_cell(doc, citation.gramps_id.as_deref().unwrap_or(""));
+            text_cell(doc, citation.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &citation.page);
             date_cell(doc, &self.locale.get_date(&citation.date));
             let source = self
@@ -548,7 +548,7 @@ impl TagOptions {
     /// `TagOptions(name, dbase)`: the names of the tags of `dbase`, sorted by name in the interface's locale.
     pub fn new(dbase: &dyn ReadDb) -> Self {
         let tags = dbase
-            .get_handles_sorted(ObjKey::Tag, gramps_locale())
+            .get_handles_sorted(ObjKey::Tag, saga_locale())
             .iter()
             .filter_map(|handle| dbase.get_tag_from_handle(handle).ok())
             .map(|tag| tag.name)

@@ -139,8 +139,8 @@ pub fn import_as_dict(
 
 /// `find_surname_name`: the surnames of the list joined by spaces, but the patronymic and matronymic ones, which change at each generation; for sorting and indexing.
 pub fn find_surname_name(surname_list: &[saga_model::surname::Surname]) -> String {
-    use saga_model::grampstype::GrampsType;
     use saga_model::nameorigintype::NameOriginType;
+    use saga_model::sagatype::SagaType;
     surname_list
         .iter()
         .filter(|surname| {

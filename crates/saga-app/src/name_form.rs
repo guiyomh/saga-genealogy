@@ -2,10 +2,10 @@
 
 use gpui::{App, AppContext, Context, Entity, Window};
 use gpui_component::input::InputState;
-use saga_model::grampstype::GrampsType;
 use saga_model::name::Name;
 use saga_model::nametype::NameType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::editor::{text_input, value};

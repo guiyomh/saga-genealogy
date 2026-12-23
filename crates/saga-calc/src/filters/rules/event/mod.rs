@@ -116,7 +116,7 @@ pub static HAS_ID_OF: RuleClass = RuleClass {
     category: Msg::tr("General filters"),
     allow_regex: false,
     namespace: None,
-    make: crate::filters::rules::hasgrampsid::make,
+    make: crate::filters::rules::hasid::make,
 };
 /// `rules.event.HasNote`.
 pub static HAS_NOTE: RuleClass = RuleClass {

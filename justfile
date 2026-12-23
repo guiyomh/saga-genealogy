@@ -59,19 +59,19 @@ chart-gallery:
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=ancestor_chart,pid=I0001,maxgen=6,inc_marr=True,report_title=1,scale_tree=2,theme=moderne,box_shape=rounded,branch_shape=curved,off=svg,of=target/chart-gallery/ancestor-tree-moderne.svg"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=ancestor_chart,pid=I0001,maxgen=6,inc_marr=True,of=target/chart-gallery/ancestor-tree-tiled"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=descend_chart,pid=I0044,maxgen=4,report_title=1,scale_tree=2,of=target/chart-gallery/descendant-tree"
-    SAGAHOME=target/chart-gallery/home GRAMPS_RESOURCES=$PWD/upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=ancestor_chart,pid=I1123,maxgen=4,scale_tree=2,theme=medaillons,portraits=True,of=target/chart-gallery/ancestor-tree-medaillons"
-    SAGAHOME=target/chart-gallery/home GRAMPS_RESOURCES=$PWD/upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=ancestor_chart,pid=I1123,maxgen=4,scale_tree=2,theme=arbre-vivant,portraits=True,of=target/chart-gallery/ancestor-tree-arbre-vivant"
+    SAGAHOME=target/chart-gallery/home SAGA_RESOURCES=$PWD/upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=ancestor_chart,pid=I1123,maxgen=4,scale_tree=2,theme=medaillons,portraits=True,of=target/chart-gallery/ancestor-tree-medaillons"
+    SAGAHOME=target/chart-gallery/home SAGA_RESOURCES=$PWD/upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=ancestor_chart,pid=I1123,maxgen=4,scale_tree=2,theme=arbre-vivant,portraits=True,of=target/chart-gallery/ancestor-tree-arbre-vivant"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=descend_chart,pid=I0104,maxgen=3,scale_tree=2,theme=arbre-vivant,of=target/chart-gallery/descendant-tree-arbre-vivant"
-    SAGAHOME=target/chart-gallery/home GRAMPS_RESOURCES=$PWD/upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=ancestor_chart,pid=I1123,maxgen=5,scale_tree=2,theme=registre,portraits=True,monochrome=True,of=target/chart-gallery/ancestor-tree-registre-bw"
+    SAGAHOME=target/chart-gallery/home SAGA_RESOURCES=$PWD/upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=ancestor_chart,pid=I1123,maxgen=5,scale_tree=2,theme=registre,portraits=True,monochrome=True,of=target/chart-gallery/ancestor-tree-registre-bw"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=family_descend_chart,pid=F0017,maxgen=3,show_parents=True,report_title=2,scale_tree=2,resize_page=True,of=target/chart-gallery/family-descendant-tree"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=hourglass_graph,pid=I0044,maxdescend=2,maxascend=4,of=target/chart-gallery/hourglass"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=fan_chart,pid=I0001,maxgen=7,of=target/chart-gallery/fan-half"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=fan_chart,pid=I0001,maxgen=8,circle=0,of=target/chart-gallery/fan-full"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=fan_chart,pid=I0044,maxgen=6,circle=3,background=0,of=target/chart-gallery/fan-overhang"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=fan_chart,pid=I0001,maxgen=6,circle=2,radial=1,theme=classique,of=target/chart-gallery/fan-quarter"
-    SAGAHOME=target/chart-gallery/home GRAMPS_RESOURCES=upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=familylines_graph,gidlist=I0044 I0001,of=target/chart-gallery/familylines"
-    SAGAHOME=target/chart-gallery/home GRAMPS_RESOURCES=upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=familylines_graph,gidlist=I0044,surnamecolors=Garner #ffe0a0,usesubgraphs=False,incimages=True,imageonside=1,of=target/chart-gallery/familylines-surnames"
-    SAGAHOME=target/chart-gallery/home GRAMPS_RESOURCES=upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=rel_graph,filter=3,pid=I0044,includeImages=True,inc_id=1,of=target/chart-gallery/relgraph-ancestors"
+    SAGAHOME=target/chart-gallery/home SAGA_RESOURCES=upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=familylines_graph,gidlist=I0044 I0001,of=target/chart-gallery/familylines"
+    SAGAHOME=target/chart-gallery/home SAGA_RESOURCES=upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=familylines_graph,gidlist=I0044,surnamecolors=Garner #ffe0a0,usesubgraphs=False,incimages=True,imageonside=1,of=target/chart-gallery/familylines-surnames"
+    SAGAHOME=target/chart-gallery/home SAGA_RESOURCES=upstream target/debug/saga -i upstream/example/gramps/example.gramps -a report -p "name=rel_graph,filter=3,pid=I0044,includeImages=True,inc_id=1,of=target/chart-gallery/relgraph-ancestors"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=rel_graph,filter=1,pid=I0044,event_choice=2,rank_dir=LR,of=target/chart-gallery/relgraph-descendants"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=statistics_chart,data_gender=True,data_byear=True,data_bmonth=True,of=target/chart-gallery/statistics"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=timeline,filter=1,pid=I0104,of=target/chart-gallery/timeline"
@@ -198,6 +198,7 @@ oracle:
     port/tools/oracle/.venv/bin/python -I port/tools/oracle/timeline_fixture.py
     python3 -I port/tools/oracle/check_fixture.py
     python3 -I port/tools/oracle/endnotes_fixture.py
+    python3 -I port/tools/oracle/saga_names.py
 
 # Make the oracle's Python environment, with PyICU built on Homebrew's ICU: Gramps sorts with ICU when it is installed, and the sorting fixtures are recorded so.
 oracle-venv:

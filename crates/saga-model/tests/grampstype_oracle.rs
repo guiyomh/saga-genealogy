@@ -1,6 +1,6 @@
 //! Compares the Gramps types of `saga_model` with gramps/gen/lib/grampstype.py and its subclasses, on the table that `port/tools/oracle/grampstype_fixture.py` produced from Gramps 6.0.8.
 
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 use saga_model::styledtexttagtype::{StyleKind, StyleValue};
 use saga_model::{
     AttributeType, ChildRefType, EventRoleType, EventType, FamilyRelType, MarkerType,
@@ -28,7 +28,7 @@ fn pair(v: &Value) -> (i32, &str) {
 }
 
 /// The fields the fixture records for an instance (`state` in the script).
-fn state<T: GrampsType>(obj: &T) -> Value {
+fn state<T: SagaType>(obj: &T) -> Value {
     let (value, string) = obj.serialize();
     json!({
         "value": obj.value(),
@@ -40,12 +40,12 @@ fn state<T: GrampsType>(obj: &T) -> Value {
     })
 }
 
-fn check_state<T: GrampsType>(what: &str, input: &Value, obj: &T, expected: &Value) {
+fn check_state<T: SagaType>(what: &str, input: &Value, obj: &T, expected: &Value) {
     assert_eq!(&state(obj), expected, "{} {what} {input}", T::NAME);
 }
 
 /// An instance of the class named `class`, from its serialized pair, set into `T` as Gramps `T(other)`.
-fn from_named_type<T: GrampsType>(class: &str, data: (i32, &str)) -> T {
+fn from_named_type<T: SagaType>(class: &str, data: (i32, &str)) -> T {
     match class {
         "AttributeType" => T::from_type(&AttributeType::unserialize(data)),
         "ChildRefType" => T::from_type(&ChildRefType::unserialize(data)),
@@ -66,7 +66,7 @@ fn from_named_type<T: GrampsType>(class: &str, data: (i32, &str)) -> T {
     }
 }
 
-fn check_type<T: GrampsType>(record: &Value) {
+fn check_type<T: SagaType>(record: &Value) {
     let name = T::NAME;
     assert_eq!(text(&record["class"]), name);
     assert_eq!(int(&record["custom"]), T::CUSTOM, "{name} _CUSTOM");

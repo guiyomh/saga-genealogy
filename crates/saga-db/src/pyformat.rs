@@ -1,6 +1,6 @@
-//! Python's `format % number` for one argument: an integer, as Gramps applies its ID templates (`"I%04d" % 12`), or a floating point number, as `GrampsLocale.format_string` writes percentages (`percent_float`).
+//! Python's `format % number` for one argument: an integer, as Gramps applies its ID templates (`"I%04d" % 12`), or a floating point number, as `SagaLocale.format_string` writes percentages (`percent_float`).
 //!
-//! Not a Gramps module: the part of Python's printf-style formatting (`Objects/unicodeobject.c`, `PyUnicode_Format`) that `DbGeneric._validated_id_prefix` and `_find_next_gramps_id` rely on, with the same errors. Conversions `d i u x X o c s r a f F e E g G` and `%%` are supported, with flags, width and precision.
+//! Not a Gramps module: the part of Python's printf-style formatting (`Objects/unicodeobject.c`, `PyUnicode_Format`) that `DbGeneric._validated_id_prefix` and `_find_next_saga_id` rely on, with the same errors. Conversions `d i u x X o c s r a f F e E g G` and `%%` are supported, with flags, width and precision.
 
 /// The exception Python raises.
 #[derive(Debug, Clone, PartialEq, Eq)]

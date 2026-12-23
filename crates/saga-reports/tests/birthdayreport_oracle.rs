@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 fn class() -> BirthdayOptions {
     let db = example_db();
     BirthdayOptions::new(Rc::new(move |gid: &str| {
-        db.get_person_from_gramps_id(gid).ok().flatten()
+        db.get_person_from_saga_id(gid).ok().flatten()
     }))
 }
 

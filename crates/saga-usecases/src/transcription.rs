@@ -5,7 +5,7 @@ use saga_calc::display_name;
 use saga_calc::display_place;
 use saga_calc::tool::duplicaterecords::subjects;
 use saga_db::generic::DbGeneric;
-use saga_model::GrampsType;
+use saga_model::SagaType;
 use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
 use saga_model::name::Name;

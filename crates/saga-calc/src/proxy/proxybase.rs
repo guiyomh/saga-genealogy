@@ -2,7 +2,7 @@
 //!
 //! A proxy implements [`ProxyDbBase`]: it gives the database it wraps ([`ProxyDbBase::db`]) and overrides the predicates (`include_person`…) and the methods it changes; every type that implements it is a [`ReadDb`], through the methods of `ProxyDbBase`, as Gramps' proxies are a `DbReadBase`. Gramps sends every other attribute to the wrapped database (`__getattr__`); Saga's default methods do the same for the methods of [`ReadDb`].
 //!
-//! Deviations (`port/notes.md`, M6): where Gramps returns `None` for an object the proxy hides (`get_person_from_handle`), Saga returns the `HandleError` an unknown handle gives, `ReadDb` returning an object or an error; `has_person_handle` and the others are `false` for an unknown handle, where Gramps raises the `HandleError` of the wrapped database; a predicate is `true` where Gramps has none (`None`); `has_person_gramps_id` and the others, and `find_backlink_handles`, which Gramps' `DbReadBase` defines to raise `NotImplementedError` (so `__getattr__` never sends them on), are sent to the wrapped database; the cursors, the maps (`person_map`…), the raw data and the lists of custom types are not ported, `ReadDb` having none.
+//! Deviations (`port/notes.md`, M6): where Gramps returns `None` for an object the proxy hides (`get_person_from_handle`), Saga returns the `HandleError` an unknown handle gives, `ReadDb` returning an object or an error; `has_person_handle` and the others are `false` for an unknown handle, where Gramps raises the `HandleError` of the wrapped database; a predicate is `true` where Gramps has none (`None`); `has_person_saga_id` and the others, and `find_backlink_handles`, which Gramps' `DbReadBase` defines to raise `NotImplementedError` (so `__getattr__` never sends them on), are sent to the wrapped database; the cursors, the maps (`person_map`…), the raw data and the lists of custom types are not ported, `ReadDb` having none.
 
 use std::collections::HashSet;
 
@@ -24,7 +24,7 @@ use saga_model::tag::Tag;
 use serde_json::Value;
 
 use crate::dbread::{DbIter, ReadDb};
-use crate::grampslocale::GrampsLocale;
+use crate::sagalocale::SagaLocale;
 
 /// The `HandleError` of an object the proxy hides.
 pub fn hidden(handle: &str) -> DbError {
@@ -63,10 +63,10 @@ macro_rules! proxy_methods {
         }
 
         #[doc = concat!("`", stringify!($get_id), "`: as `", stringify!($get), "`, by Gramps ID.")]
-        fn $get_id(&self, gramps_id: &str) -> Result<Option<$ty>, DbError> {
+        fn $get_id(&self, saga_id: &str) -> Result<Option<$ty>, DbError> {
             Ok(self
                 .db()
-                .$get_id(gramps_id)?
+                .$get_id(saga_id)?
                 .filter(|obj| self.$include(obj.handle.as_deref().unwrap_or_default())))
         }
 
@@ -79,8 +79,8 @@ macro_rules! proxy_methods {
         }
 
         #[doc = concat!("`", stringify!($has_id), "`: sent to the wrapped database; in Gramps, `DbReadBase` defines it and raises `NotImplementedError`, so `__getattr__` never reaches the wrapped database.")]
-        fn $has_id(&self, gramps_id: &str) -> bool {
-            self.db().$has_id(gramps_id)
+        fn $has_id(&self, saga_id: &str) -> bool {
+            self.db().$has_id(saga_id)
         }
 
         #[doc = concat!("`", stringify!($iter_handles), "`: the handles of the wrapped database that the predicate shows.")]
@@ -140,9 +140,9 @@ pub trait ProxyDbBase {
         include_person,
         get_unfiltered_person,
         get_person_from_handle,
-        get_person_from_gramps_id,
+        get_person_from_saga_id,
         has_person_handle,
-        has_person_gramps_id,
+        has_person_saga_id,
         get_person_handles,
         iter_person_handles,
         iter_people,
@@ -154,9 +154,9 @@ pub trait ProxyDbBase {
         include_family,
         get_unfiltered_family,
         get_family_from_handle,
-        get_family_from_gramps_id,
+        get_family_from_saga_id,
         has_family_handle,
-        has_family_gramps_id,
+        has_family_saga_id,
         get_family_handles,
         iter_family_handles,
         iter_families,
@@ -168,9 +168,9 @@ pub trait ProxyDbBase {
         include_event,
         get_unfiltered_event,
         get_event_from_handle,
-        get_event_from_gramps_id,
+        get_event_from_saga_id,
         has_event_handle,
-        has_event_gramps_id,
+        has_event_saga_id,
         get_event_handles,
         iter_event_handles,
         iter_events,
@@ -182,9 +182,9 @@ pub trait ProxyDbBase {
         include_place,
         get_unfiltered_place,
         get_place_from_handle,
-        get_place_from_gramps_id,
+        get_place_from_saga_id,
         has_place_handle,
-        has_place_gramps_id,
+        has_place_saga_id,
         get_place_handles,
         iter_place_handles,
         iter_places,
@@ -196,9 +196,9 @@ pub trait ProxyDbBase {
         include_source,
         get_unfiltered_source,
         get_source_from_handle,
-        get_source_from_gramps_id,
+        get_source_from_saga_id,
         has_source_handle,
-        has_source_gramps_id,
+        has_source_saga_id,
         get_source_handles,
         iter_source_handles,
         iter_sources,
@@ -210,9 +210,9 @@ pub trait ProxyDbBase {
         include_citation,
         get_unfiltered_citation,
         get_citation_from_handle,
-        get_citation_from_gramps_id,
+        get_citation_from_saga_id,
         has_citation_handle,
-        has_citation_gramps_id,
+        has_citation_saga_id,
         get_citation_handles,
         iter_citation_handles,
         iter_citations,
@@ -224,9 +224,9 @@ pub trait ProxyDbBase {
         include_media,
         get_unfiltered_media,
         get_media_from_handle,
-        get_media_from_gramps_id,
+        get_media_from_saga_id,
         has_media_handle,
-        has_media_gramps_id,
+        has_media_saga_id,
         get_media_handles,
         iter_media_handles,
         iter_media,
@@ -238,9 +238,9 @@ pub trait ProxyDbBase {
         include_repository,
         get_unfiltered_repository,
         get_repository_from_handle,
-        get_repository_from_gramps_id,
+        get_repository_from_saga_id,
         has_repository_handle,
-        has_repository_gramps_id,
+        has_repository_saga_id,
         get_repository_handles,
         iter_repository_handles,
         iter_repositories,
@@ -252,9 +252,9 @@ pub trait ProxyDbBase {
         include_note,
         get_unfiltered_note,
         get_note_from_handle,
-        get_note_from_gramps_id,
+        get_note_from_saga_id,
         has_note_handle,
-        has_note_gramps_id,
+        has_note_saga_id,
         get_note_handles,
         iter_note_handles,
         iter_notes,
@@ -299,7 +299,7 @@ pub trait ProxyDbBase {
     }
 
     /// `get_<class>_handles(sort_handles=True, locale=locale)`: people and families in the order of the base database (`basedb`), kept when the proxy shows them; the other classes unsorted, as Gramps' proxies ignore `sort_handles` for them.
-    fn get_handles_sorted(&self, key: ObjKey, locale: &GrampsLocale) -> Vec<Handle> {
+    fn get_handles_sorted(&self, key: ObjKey, locale: &SagaLocale) -> Vec<Handle> {
         let own = match key {
             ObjKey::Person => self.get_person_handles(),
             ObjKey::Family => self.get_family_handles(),
@@ -346,11 +346,11 @@ pub trait ProxyDbBase {
     }
 
     /// The Gramps ID of the object the proxy gives.
-    fn get_gramps_id(&self, key: ObjKey, handle: &str) -> Option<String> {
+    fn get_saga_id(&self, key: ObjKey, handle: &str) -> Option<String> {
         fn id<T: DbObject>(object: Result<T, DbError>) -> Option<String> {
             object
                 .ok()
-                .map(|object| object.db_gramps_id().unwrap_or_default().to_owned())
+                .map(|object| object.db_saga_id().unwrap_or_default().to_owned())
         }
         match key {
             ObjKey::Person => id(self.get_person_from_handle(handle)),
@@ -474,16 +474,16 @@ macro_rules! delegate {
             ProxyDbBase::$get(self, handle)
         }
 
-        fn $get_id(&self, gramps_id: &str) -> Result<Option<$ty>, DbError> {
-            ProxyDbBase::$get_id(self, gramps_id)
+        fn $get_id(&self, saga_id: &str) -> Result<Option<$ty>, DbError> {
+            ProxyDbBase::$get_id(self, saga_id)
         }
 
         fn $has(&self, handle: &str) -> bool {
             ProxyDbBase::$has(self, handle)
         }
 
-        fn $has_id(&self, gramps_id: &str) -> bool {
-            ProxyDbBase::$has_id(self, gramps_id)
+        fn $has_id(&self, saga_id: &str) -> bool {
+            ProxyDbBase::$has_id(self, saga_id)
         }
 
         fn $handles(&self) -> Vec<Handle> {
@@ -508,9 +508,9 @@ impl<T: ProxyDbBase> ReadDb for T {
     delegate!(
         Person,
         get_person_from_handle,
-        get_person_from_gramps_id,
+        get_person_from_saga_id,
         has_person_handle,
-        has_person_gramps_id,
+        has_person_saga_id,
         get_person_handles,
         iter_person_handles,
         iter_people,
@@ -519,9 +519,9 @@ impl<T: ProxyDbBase> ReadDb for T {
     delegate!(
         Family,
         get_family_from_handle,
-        get_family_from_gramps_id,
+        get_family_from_saga_id,
         has_family_handle,
-        has_family_gramps_id,
+        has_family_saga_id,
         get_family_handles,
         iter_family_handles,
         iter_families,
@@ -530,9 +530,9 @@ impl<T: ProxyDbBase> ReadDb for T {
     delegate!(
         Event,
         get_event_from_handle,
-        get_event_from_gramps_id,
+        get_event_from_saga_id,
         has_event_handle,
-        has_event_gramps_id,
+        has_event_saga_id,
         get_event_handles,
         iter_event_handles,
         iter_events,
@@ -541,9 +541,9 @@ impl<T: ProxyDbBase> ReadDb for T {
     delegate!(
         Place,
         get_place_from_handle,
-        get_place_from_gramps_id,
+        get_place_from_saga_id,
         has_place_handle,
-        has_place_gramps_id,
+        has_place_saga_id,
         get_place_handles,
         iter_place_handles,
         iter_places,
@@ -552,9 +552,9 @@ impl<T: ProxyDbBase> ReadDb for T {
     delegate!(
         Source,
         get_source_from_handle,
-        get_source_from_gramps_id,
+        get_source_from_saga_id,
         has_source_handle,
-        has_source_gramps_id,
+        has_source_saga_id,
         get_source_handles,
         iter_source_handles,
         iter_sources,
@@ -563,9 +563,9 @@ impl<T: ProxyDbBase> ReadDb for T {
     delegate!(
         Citation,
         get_citation_from_handle,
-        get_citation_from_gramps_id,
+        get_citation_from_saga_id,
         has_citation_handle,
-        has_citation_gramps_id,
+        has_citation_saga_id,
         get_citation_handles,
         iter_citation_handles,
         iter_citations,
@@ -574,9 +574,9 @@ impl<T: ProxyDbBase> ReadDb for T {
     delegate!(
         Media,
         get_media_from_handle,
-        get_media_from_gramps_id,
+        get_media_from_saga_id,
         has_media_handle,
-        has_media_gramps_id,
+        has_media_saga_id,
         get_media_handles,
         iter_media_handles,
         iter_media,
@@ -585,9 +585,9 @@ impl<T: ProxyDbBase> ReadDb for T {
     delegate!(
         Repository,
         get_repository_from_handle,
-        get_repository_from_gramps_id,
+        get_repository_from_saga_id,
         has_repository_handle,
-        has_repository_gramps_id,
+        has_repository_saga_id,
         get_repository_handles,
         iter_repository_handles,
         iter_repositories,
@@ -596,9 +596,9 @@ impl<T: ProxyDbBase> ReadDb for T {
     delegate!(
         Note,
         get_note_from_handle,
-        get_note_from_gramps_id,
+        get_note_from_saga_id,
         has_note_handle,
-        has_note_gramps_id,
+        has_note_saga_id,
         get_note_handles,
         iter_note_handles,
         iter_notes,
@@ -621,7 +621,7 @@ impl<T: ProxyDbBase> ReadDb for T {
         ProxyDbBase::get_tag_handles(self)
     }
 
-    fn get_handles_sorted(&self, key: ObjKey, locale: &GrampsLocale) -> Vec<Handle> {
+    fn get_handles_sorted(&self, key: ObjKey, locale: &SagaLocale) -> Vec<Handle> {
         ProxyDbBase::get_handles_sorted(self, key, locale)
     }
 
@@ -637,8 +637,8 @@ impl<T: ProxyDbBase> ReadDb for T {
         ProxyDbBase::get_number_of_tags(self)
     }
 
-    fn get_gramps_id(&self, key: ObjKey, handle: &str) -> Option<String> {
-        ProxyDbBase::get_gramps_id(self, key, handle)
+    fn get_saga_id(&self, key: ObjKey, handle: &str) -> Option<String> {
+        ProxyDbBase::get_saga_id(self, key, handle)
     }
 
     fn find_backlink_handles(

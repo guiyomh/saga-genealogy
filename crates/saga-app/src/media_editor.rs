@@ -15,12 +15,12 @@ use saga_model::attribute::Attribute;
 use saga_model::attrtype::AttributeType;
 use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
-use saga_model::grampstype::GrampsType;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::Rect;
 use saga_model::notetype::NoteType;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::sagatype::SagaType;
 use saga_usecases::media::MediaPaths;
 
 use crate::editor::{
@@ -153,7 +153,7 @@ pub struct MediaEditor {
     backrefs: Vec<(String, Handle, String)>,
     attributes_open: bool,
     backrefs_open: bool,
-    gramps_id: Entity<InputState>,
+    saga_id: Entity<InputState>,
     title: String,
     error: Option<(String, String)>,
 }
@@ -233,10 +233,10 @@ impl MediaEditor {
             backrefs,
             attributes_open: false,
             backrefs_open: false,
-            gramps_id: text_input(
+            saga_id: text_input(
                 window,
                 cx,
-                media.get_gramps_id().map(String::as_str).unwrap_or(""),
+                media.get_saga_id().map(String::as_str).unwrap_or(""),
                 gramps("ID"),
             ),
             title,
@@ -322,8 +322,8 @@ impl MediaEditor {
         media.attribute_list = self.attributes.items(cx);
         media.citation_list = self.refs[0].handles();
         media.note_list = self.refs[1].handles();
-        let gid = value(&self.gramps_id, cx);
-        media.set_gramps_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
+        let gid = value(&self.saga_id, cx);
+        media.set_saga_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
         media
     }
 
@@ -501,7 +501,7 @@ impl Render for MediaEditor {
             ));
         let head = header(
             self.private,
-            &self.gramps_id,
+            &self.saga_id,
             |this: &mut Self| this.private = !this.private,
             cx,
         );

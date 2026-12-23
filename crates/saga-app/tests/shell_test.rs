@@ -300,7 +300,7 @@ async fn delete_undo_redo(cx: &mut TestAppContext) {
     let tree = session::open_tree(&path, false).unwrap();
     let victim = tree
         .db
-        .get_person_from_gramps_id("I0001")
+        .get_person_from_saga_id("I0001")
         .unwrap()
         .unwrap()
         .handle

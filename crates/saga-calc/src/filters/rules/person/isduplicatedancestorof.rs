@@ -99,7 +99,7 @@ impl Rule for IsDuplicatedAncestorOf {
             selected: HashSet::new(),
         };
         let result = (|| -> Result<(), Error> {
-            if let Some(root_person) = db.get_person_from_gramps_id(&self.base.arg(0)?)? {
+            if let Some(root_person) = db.get_person_from_saga_id(&self.base.arg(0)?)? {
                 scan.init_ancestor_list(&root_person, 0)?;
             }
             Ok(())

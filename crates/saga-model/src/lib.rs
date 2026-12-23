@@ -1,6 +1,6 @@
 //! Genealogical objects and their rules.
 //!
-//! Ports `gramps/gen/lib` (people, families, events, places, sources, citations, repositories, media, notes, tags) at milestone M2: the Gramps types (`GrampsType` and its subclasses), and the foundation the objects share (`BaseObject`, `TableObject`, `PrimaryObject`, `SecondaryObject`, the handle mixins, `DateBase`, `json_utils`).
+//! Ports `gramps/gen/lib` (people, families, events, places, sources, citations, repositories, media, notes, tags) at milestone M2: the Gramps types (`SagaType` and its subclasses), and the foundation the objects share (`BaseObject`, `TableObject`, `PrimaryObject`, `SecondaryObject`, the handle mixins, `DateBase`, `json_utils`).
 
 #![forbid(unsafe_code)]
 
@@ -24,7 +24,6 @@ pub mod eventtype;
 pub mod family;
 pub mod familyreltype;
 pub mod genderstats;
-pub mod grampstype;
 pub mod handlelist;
 pub mod json_utils;
 pub mod ldsord;
@@ -56,6 +55,7 @@ pub mod repo;
 pub mod reporef;
 pub mod repotype;
 pub mod researcher;
+pub mod sagatype;
 pub mod secondaryobj;
 pub mod serialize;
 pub mod src;
@@ -82,7 +82,6 @@ pub use childreftype::ChildRefType;
 pub use eventroletype::EventRoleType;
 pub use eventtype::EventType;
 pub use familyreltype::FamilyRelType;
-pub use grampstype::{GrampsType, TypeEntry};
 pub use location::Location;
 pub use locationbase::LocationBase;
 pub use markertype::MarkerType;
@@ -94,6 +93,7 @@ pub use placeref::PlaceRef;
 pub use placetype::PlaceType;
 pub use repotype::RepositoryType;
 pub use researcher::Researcher;
+pub use sagatype::{SagaType, TypeEntry};
 pub use srcattrtype::SrcAttributeType;
 pub use srcmediatype::SourceMediaType;
 pub use styledtexttagtype::StyledTextTagType;

@@ -16,7 +16,7 @@ use gpui_component::tooltip::Tooltip;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 
 use crate::i18n::{gramps, tr};
 use crate::osm_map::{self, TILE, TileId};

@@ -18,14 +18,14 @@ fn format_person_matches_gramps() {
     let helper = FormattingHelper::new();
     let people = oracle["people"].as_object().unwrap();
     assert_eq!(people.len(), 2128);
-    for (gramps_id, expected) in people {
-        let person = db.get_person_from_gramps_id(gramps_id).unwrap().unwrap();
+    for (saga_id, expected) in people {
+        let person = db.get_person_from_saga_id(saga_id).unwrap().unwrap();
         for (lines, text) in expected.as_object().unwrap() {
             let lines: usize = lines.parse().unwrap();
             assert_eq!(
                 helper.format_person(&db, Some(&person), lines),
                 text.as_str().unwrap(),
-                "{gramps_id}, {lines} lines"
+                "{saga_id}, {lines} lines"
             );
         }
     }
@@ -39,14 +39,14 @@ fn format_relation_matches_gramps() {
     let db = example_db();
     let oracle = fixture("formatting_oracle.json");
     let helper = FormattingHelper::new();
-    for (gramps_id, expected) in oracle["families"].as_object().unwrap() {
-        let family = db.get_family_from_gramps_id(gramps_id).unwrap().unwrap();
+    for (saga_id, expected) in oracle["families"].as_object().unwrap() {
+        let family = db.get_family_from_saga_id(saga_id).unwrap().unwrap();
         for (lines, text) in expected.as_object().unwrap() {
             let lines: usize = lines.parse().unwrap();
             assert_eq!(
                 helper.format_relation(&db, Some(&family), lines),
                 text.as_str().unwrap(),
-                "{gramps_id}, {lines} lines"
+                "{saga_id}, {lines} lines"
             );
         }
     }
@@ -60,13 +60,13 @@ fn get_place_name_matches_gramps() {
     let db = example_db();
     let oracle = fixture("formatting_oracle.json");
     let helper = FormattingHelper::new();
-    for (gramps_id, expected) in oracle["places"].as_object().unwrap() {
-        let place = db.get_place_from_gramps_id(gramps_id).unwrap().unwrap();
+    for (saga_id, expected) in oracle["places"].as_object().unwrap() {
+        let place = db.get_place_from_saga_id(saga_id).unwrap().unwrap();
         let handle = place.handle.clone().unwrap();
         assert_eq!(
             helper.get_place_name(&db, &handle),
             expected.as_str().unwrap(),
-            "{gramps_id}"
+            "{saga_id}"
         );
     }
     assert_eq!(helper.get_place_name(&db, ""), "");
@@ -78,7 +78,7 @@ fn clear_cache() {
     setup();
     let db = example_db();
     let helper = FormattingHelper::new();
-    let person = db.get_person_from_gramps_id("I0044").unwrap().unwrap();
+    let person = db.get_person_from_saga_id("I0044").unwrap().unwrap();
     let first = helper.format_person(&db, Some(&person), 1);
     assert_eq!(helper.format_person(&db, Some(&person), 1), first);
     helper.clear_cache();

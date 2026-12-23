@@ -13,7 +13,6 @@ use saga_db::user::User;
 use saga_db::{DbError, DbGeneric, DbTxn};
 use saga_model::baseobj::Equivalence;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::location::Location;
 use saga_model::locationbase::LocationBase;
 use saga_model::media::Media;
@@ -23,6 +22,7 @@ use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::repo::Repository;
+use saga_model::sagatype::SagaType;
 use saga_model::secondaryobj::SecondaryObject;
 use saga_model::src::Source;
 use saga_model::styledtext::StyledText;
@@ -104,12 +104,12 @@ impl Msgs {
 }
 
 /// `__find_from_handle`: the handle of a Gramps ID in `table`, created when missing.
-pub fn find_from_handle(gramps_id: &str, table: &mut IndexMap<String, String>) -> String {
-    match table.get(gramps_id) {
+pub fn find_from_handle(saga_id: &str, table: &mut IndexMap<String, String>) -> String {
+    match table.get(saga_id) {
         Some(intid) if !intid.is_empty() => intid.clone(),
         _ => {
             let intid = saga_db::id::create_id();
-            table.insert(gramps_id.to_owned(), intid.clone());
+            table.insert(saga_id.to_owned(), intid.clone());
             intid
         }
     }
@@ -221,7 +221,7 @@ impl GedcomParser {
             == 0;
         let mut event_ids = Vec::new();
         for event in dbase.iter_events() {
-            event_ids.push(event?.gramps_id.unwrap_or_default());
+            event_ids.push(event?.saga_id.unwrap_or_default());
         }
         let emapper = IdFinder::new(event_ids, dbase.id_prefix(ObjKey::Event));
         let def_src = default_source.then(|| {
@@ -411,102 +411,102 @@ impl GedcomParser {
     }
 
     /// `__find_person_handle`.
-    pub fn find_person_handle(&mut self, gramps_id: &str) -> String {
-        find_from_handle(gramps_id, &mut self.gid2id)
+    pub fn find_person_handle(&mut self, saga_id: &str) -> String {
+        find_from_handle(saga_id, &mut self.gid2id)
     }
     /// `__find_family_handle`.
-    pub fn find_family_handle(&mut self, gramps_id: &str) -> String {
-        find_from_handle(gramps_id, &mut self.fid2id)
+    pub fn find_family_handle(&mut self, saga_id: &str) -> String {
+        find_from_handle(saga_id, &mut self.fid2id)
     }
     /// `__find_media_handle`.
-    pub fn find_media_handle(&mut self, gramps_id: &str) -> String {
-        find_from_handle(gramps_id, &mut self.oid2id)
+    pub fn find_media_handle(&mut self, saga_id: &str) -> String {
+        find_from_handle(saga_id, &mut self.oid2id)
     }
     /// `__find_note_handle`.
-    pub fn find_note_handle(&mut self, gramps_id: &str) -> String {
-        find_from_handle(gramps_id, &mut self.nid2id)
+    pub fn find_note_handle(&mut self, saga_id: &str) -> String {
+        find_from_handle(saga_id, &mut self.nid2id)
     }
 
     /// `__find_or_create_person`.
-    pub fn find_or_create_person(&mut self, gramps_id: &str) -> PResult<Person> {
-        let intid = self.gid2id.get(gramps_id).cloned().unwrap_or_default();
+    pub fn find_or_create_person(&mut self, saga_id: &str) -> PResult<Person> {
+        let intid = self.gid2id.get(saga_id).cloned().unwrap_or_default();
         if self.dbase.has_person_handle(&intid) {
             return Ok(self.dbase.get_person_from_handle(&intid)?);
         }
         let mut person = Person::new();
-        let intid = find_from_handle(gramps_id, &mut self.gid2id);
+        let intid = find_from_handle(saga_id, &mut self.gid2id);
         person.set_handle(Some(intid));
-        person.set_gramps_id(Some(gramps_id.to_owned()));
+        person.set_saga_id(Some(saga_id.to_owned()));
         Ok(person)
     }
 
     /// `__find_or_create_family`. The child counter Gramps adds to the object (`_child_ref_count = 0`) is the caller's.
-    pub fn find_or_create_family(&mut self, gramps_id: &str) -> PResult<Family> {
-        let intid = self.fid2id.get(gramps_id).cloned().unwrap_or_default();
+    pub fn find_or_create_family(&mut self, saga_id: &str) -> PResult<Family> {
+        let intid = self.fid2id.get(saga_id).cloned().unwrap_or_default();
         if self.dbase.has_family_handle(&intid) {
             return Ok(self.dbase.get_family_from_handle(&intid)?);
         }
         let mut family = Family::new();
-        let intid = find_from_handle(gramps_id, &mut self.fid2id);
+        let intid = find_from_handle(saga_id, &mut self.fid2id);
         family.set_handle(Some(intid));
-        family.set_gramps_id(Some(gramps_id.to_owned()));
+        family.set_saga_id(Some(saga_id.to_owned()));
         Ok(family)
     }
 
     /// `__find_or_create_media`.
-    pub fn find_or_create_media(&mut self, gramps_id: &str) -> PResult<Media> {
-        let intid = self.oid2id.get(gramps_id).cloned().unwrap_or_default();
+    pub fn find_or_create_media(&mut self, saga_id: &str) -> PResult<Media> {
+        let intid = self.oid2id.get(saga_id).cloned().unwrap_or_default();
         if self.dbase.has_media_handle(&intid) {
             return Ok(self.dbase.get_media_from_handle(&intid)?);
         }
         let mut obj = Media::new();
-        let intid = find_from_handle(gramps_id, &mut self.oid2id);
+        let intid = find_from_handle(saga_id, &mut self.oid2id);
         obj.set_handle(Some(intid));
-        obj.set_gramps_id(Some(gramps_id.to_owned()));
+        obj.set_saga_id(Some(saga_id.to_owned()));
         Ok(obj)
     }
 
     /// `__find_or_create_source`.
-    pub fn find_or_create_source(&mut self, gramps_id: &str) -> PResult<Source> {
-        let intid = self.sid2id.get(gramps_id).cloned().unwrap_or_default();
+    pub fn find_or_create_source(&mut self, saga_id: &str) -> PResult<Source> {
+        let intid = self.sid2id.get(saga_id).cloned().unwrap_or_default();
         if self.dbase.has_source_handle(&intid) {
             return Ok(self.dbase.get_source_from_handle(&intid)?);
         }
         let mut obj = Source::new();
-        let intid = find_from_handle(gramps_id, &mut self.sid2id);
+        let intid = find_from_handle(saga_id, &mut self.sid2id);
         obj.set_handle(Some(intid));
-        obj.set_gramps_id(Some(gramps_id.to_owned()));
+        obj.set_saga_id(Some(saga_id.to_owned()));
         Ok(obj)
     }
 
     /// `__find_or_create_repository`.
-    pub fn find_or_create_repository(&mut self, gramps_id: &str) -> PResult<Repository> {
-        let intid = self.rid2id.get(gramps_id).cloned().unwrap_or_default();
+    pub fn find_or_create_repository(&mut self, saga_id: &str) -> PResult<Repository> {
+        let intid = self.rid2id.get(saga_id).cloned().unwrap_or_default();
         if self.dbase.has_repository_handle(&intid) {
             return Ok(self.dbase.get_repository_from_handle(&intid)?);
         }
         let mut repository = Repository::new();
-        let intid = find_from_handle(gramps_id, &mut self.rid2id);
+        let intid = find_from_handle(saga_id, &mut self.rid2id);
         repository.set_handle(Some(intid));
-        repository.set_gramps_id(Some(gramps_id.to_owned()));
+        repository.set_saga_id(Some(saga_id.to_owned()));
         Ok(repository)
     }
 
     /// `__find_or_create_note`.
-    pub fn find_or_create_note(&mut self, gramps_id: &str) -> PResult<Note> {
-        let (gramps_id, need_commit) = if gramps_id.is_empty() {
-            (self.dbase.find_next_note_gramps_id()?, true)
+    pub fn find_or_create_note(&mut self, saga_id: &str) -> PResult<Note> {
+        let (saga_id, need_commit) = if saga_id.is_empty() {
+            (self.dbase.find_next_note_saga_id()?, true)
         } else {
-            (gramps_id.to_owned(), false)
+            (saga_id.to_owned(), false)
         };
-        let intid = self.nid2id.get(&gramps_id).cloned().unwrap_or_default();
+        let intid = self.nid2id.get(&saga_id).cloned().unwrap_or_default();
         let mut note = if self.dbase.has_note_handle(&intid) {
             self.dbase.get_note_from_handle(&intid)?
         } else {
             let mut note = Note::new("");
-            let intid = find_from_handle(&gramps_id, &mut self.nid2id);
+            let intid = find_from_handle(&saga_id, &mut self.nid2id);
             note.set_handle(Some(intid));
-            note.set_gramps_id(Some(gramps_id.clone()));
+            note.set_saga_id(Some(saga_id.clone()));
             note
         };
         if need_commit {
@@ -834,8 +834,8 @@ impl GedcomParser {
         );
         new_note.set_styledtext(StyledText::new(message, vec![tag]));
         new_note.set_handle(Some(saga_db::id::create_id()));
-        let gramps_id = self.nid("")?;
-        new_note.set_gramps_id(Some(gramps_id));
+        let saga_id = self.nid("")?;
+        new_note.set_saga_id(Some(saga_id));
         new_note.set_type(NoteType::from_tuple(Some((
             NoteType::CUSTOM,
             Some(&tr("GEDCOM import")),
@@ -953,34 +953,34 @@ impl GedcomParser {
             .iter()
             .map(|(a, b)| (a.clone(), b.clone()))
             .collect();
-            for (input_id, gramps_id) in map {
-                if self.dbase.has_gramps_id(key, &gramps_id) {
+            for (input_id, saga_id) in map {
+                if self.dbase.has_saga_id(key, &saga_id) {
                     continue;
                 }
                 let obj = match key {
                     ObjKey::Person => {
-                        find_from_handle(&gramps_id, &mut self.gid2id);
-                        UnknownObject::Person(self.find_or_create_person(&gramps_id)?)
+                        find_from_handle(&saga_id, &mut self.gid2id);
+                        UnknownObject::Person(self.find_or_create_person(&saga_id)?)
                     }
                     ObjKey::Family => {
-                        find_from_handle(&gramps_id, &mut self.fid2id);
-                        UnknownObject::Family(self.find_or_create_family(&gramps_id)?)
+                        find_from_handle(&saga_id, &mut self.fid2id);
+                        UnknownObject::Family(self.find_or_create_family(&saga_id)?)
                     }
                     ObjKey::Source => {
-                        find_from_handle(&gramps_id, &mut self.sid2id);
-                        UnknownObject::Source(self.find_or_create_source(&gramps_id)?)
+                        find_from_handle(&saga_id, &mut self.sid2id);
+                        UnknownObject::Source(self.find_or_create_source(&saga_id)?)
                     }
                     ObjKey::Media => {
-                        find_from_handle(&gramps_id, &mut self.oid2id);
-                        UnknownObject::Media(self.find_or_create_media(&gramps_id)?)
+                        find_from_handle(&saga_id, &mut self.oid2id);
+                        UnknownObject::Media(self.find_or_create_media(&saga_id)?)
                     }
                     ObjKey::Repository => {
-                        find_from_handle(&gramps_id, &mut self.rid2id);
-                        UnknownObject::Repository(self.find_or_create_repository(&gramps_id)?)
+                        find_from_handle(&saga_id, &mut self.rid2id);
+                        UnknownObject::Repository(self.find_or_create_repository(&saga_id)?)
                     }
                     _ => {
-                        find_from_handle(&gramps_id, &mut self.nid2id);
-                        UnknownObject::Note(self.find_or_create_note(&gramps_id)?)
+                        find_from_handle(&saga_id, &mut self.nid2id);
+                        UnknownObject::Note(self.find_or_create_note(&saga_id)?)
                     }
                 };
                 let mut commit =
@@ -998,26 +998,26 @@ impl GedcomParser {
                 self.missing_references += 1;
                 let text = if msg == "FAM" {
                     tr(
-                        "Error: %(msg)s  '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. Record synthesised",
+                        "Error: %(msg)s  '%(saga_id)s' (input as @%(xref)s@) not in input GEDCOM. Record synthesised",
                     )
                 } else {
                     tr(
-                        "Error: %(msg)s '%(gramps_id)s' (input as @%(xref)s@) not in input GEDCOM. Record with typifying attribute 'Unknown' created",
+                        "Error: %(msg)s '%(saga_id)s' (input as @%(xref)s@) not in input GEDCOM. Record with typifying attribute 'Unknown' created",
                     )
                 };
                 let text = text
                     .replace("%(msg)s", msg)
-                    .replace("%(gramps_id)s", &gramps_id)
+                    .replace("%(saga_id)s", &saga_id)
                     .replace("%(xref)s", &input_id);
                 self.add_msg(&text, None, None);
             }
         }
 
-        let input_fid = |fid_map: &IdMapper, gramps_id: &str| -> String {
+        let input_fid = |fid_map: &IdMapper, saga_id: &str| -> String {
             fid_map
                 .map()
                 .iter()
-                .find(|(_, v)| *v == gramps_id)
+                .find(|(_, v)| *v == saga_id)
                 .map_or_else(|| "None".to_owned(), |(k, _)| k.clone())
         };
         let pids: Vec<(String, String)> = self
@@ -1026,8 +1026,8 @@ impl GedcomParser {
             .iter()
             .map(|(a, b)| (a.clone(), b.clone()))
             .collect();
-        for (input_id, gramps_id) in &pids {
-            let person_handle = find_from_handle(gramps_id, &mut self.gid2id);
+        for (input_id, saga_id) in &pids {
+            let person_handle = find_from_handle(saga_id, &mut self.gid2id);
             let mut person = self.dbase.get_person_from_handle(&person_handle)?;
             for family_handle in person.get_family_handle_list().clone() {
                 let family = self.dbase.get_family_from_handle(&family_handle)?;
@@ -1037,22 +1037,22 @@ impl GedcomParser {
                 {
                     person.remove_family_handle(&family_handle);
                     self.dbase.commit_person(&mut person, &mut self.trans, None);
-                    let fam_gid = family.gramps_id.clone().unwrap_or_default();
+                    let fam_gid = family.saga_id.clone().unwrap_or_default();
                     let text = tr("Error: family '%(family)s' (input as @%(orig_family)s@) person %(person)s (input as %(orig_person)s) is not a member of the referenced family. Family reference removed from person")
                         .replace("%(family)s", &fam_gid)
                         .replace("%(orig_family)s", &input_fid(&self.fid_map, &fam_gid))
-                        .replace("%(person)s", person.gramps_id.as_deref().unwrap_or(""))
+                        .replace("%(person)s", person.saga_id.as_deref().unwrap_or(""))
                         .replace("%(orig_person)s", input_id);
                     self.add_msg(&text, None, None);
                 }
             }
         }
 
-        let input_pid = |pid_map: &IdMapper, gramps_id: &str| -> String {
+        let input_pid = |pid_map: &IdMapper, saga_id: &str| -> String {
             pid_map
                 .map()
                 .iter()
-                .find(|(_, v)| *v == gramps_id)
+                .find(|(_, v)| *v == saga_id)
                 .map_or_else(|| "None".to_owned(), |(k, _)| k.clone())
         };
         let fids: Vec<(String, String)> = self
@@ -1061,10 +1061,10 @@ impl GedcomParser {
             .iter()
             .map(|(a, b)| (a.clone(), b.clone()))
             .collect();
-        for (input_id, gramps_id) in &fids {
-            let family_handle = find_from_handle(gramps_id, &mut self.fid2id);
+        for (input_id, saga_id) in &fids {
+            let family_handle = find_from_handle(saga_id, &mut self.fid2id);
             let family = self.dbase.get_family_from_handle(&family_handle)?;
-            let fam_gid = family.gramps_id.clone().unwrap_or_default();
+            let fam_gid = family.saga_id.clone().unwrap_or_default();
             for (parent_handle, role) in [
                 (family.get_father_handle().cloned(), "father"),
                 (family.get_mother_handle().cloned(), "mother"),
@@ -1076,7 +1076,7 @@ impl GedcomParser {
                 if !parent.get_family_handle_list().contains(&family_handle) {
                     parent.add_family_handle(family_handle.clone());
                     self.dbase.commit_person(&mut parent, &mut self.trans, None);
-                    let parent_gid = parent.gramps_id.clone().unwrap_or_default();
+                    let parent_gid = parent.saga_id.clone().unwrap_or_default();
                     let text = format!(
                         "Error: family '{fam_gid}' (input as @{input_id}@) {role} '{parent_gid}' (input as '{}') does not refer back to the family. Reference added.",
                         input_pid(&self.pid_map, &parent_gid)
@@ -1093,7 +1093,7 @@ impl GedcomParser {
                 {
                     child.add_parent_family_handle(family_handle.clone());
                     self.dbase.commit_person(&mut child, &mut self.trans, None);
-                    let child_gid = child.gramps_id.clone().unwrap_or_default();
+                    let child_gid = child.saga_id.clone().unwrap_or_default();
                     let text = format!(
                         "Error: family '{fam_gid}' (input as @{input_id}@) child '{child_gid}' (input as '{}') does not refer back to the family. Reference added.",
                         input_pid(&self.pid_map, &child_gid)
@@ -1112,7 +1112,7 @@ impl GedcomParser {
             );
             let txt = tr("\nThe imported file was not self-contained.\nTo correct for that, %(new)d objects were created and\ntheir typifying attribute was set to 'Unknown'.\nWhere possible these 'Unknown' objects are \nreferenced by note %(unknown)s.\n")
                 .replace("%(new)d", &self.missing_references.to_string())
-                .replace("%(unknown)s", explanation.gramps_id.as_deref().unwrap_or(""));
+                .replace("%(unknown)s", explanation.saga_id.as_deref().unwrap_or(""));
             self.explanation = Some(explanation);
             self.add_msg(&txt, None, None);
             self.msgs.number_of_errors -= 1;
@@ -1201,7 +1201,7 @@ impl GedcomParser {
                 let mut r = repo.borrow_mut();
                 r.set_name(submitter_name.clone());
                 r.set_handle(Some(saga_db::id::create_id()));
-                r.set_gramps_id(Some(rid));
+                r.set_saga_id(Some(rid));
                 let res = res.borrow();
                 let mut addr = saga_model::address::Address::new();
                 addr.set_street(res.get_street().to_owned());

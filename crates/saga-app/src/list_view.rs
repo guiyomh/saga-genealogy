@@ -107,7 +107,7 @@ impl Row {
     pub fn key(&self, col: usize) -> String {
         match self.keys.get(col).filter(|k| !k.is_empty()) {
             Some(key) => key.clone(),
-            None => saga_calc::grampslocale::gramps_locale().sort_key(self.text(col)),
+            None => saga_calc::sagalocale::saga_locale().sort_key(self.text(col)),
         }
     }
 }
@@ -578,7 +578,7 @@ pub fn citation_section(db: &DbGeneric, citations: &[Handle]) -> Option<DetailSe
 /// The names of the tags of an object, sorted (the models' `column_tags`).
 pub fn tag_names(tags: &HashMap<Handle, String>, list: &[Handle]) -> String {
     let mut names: Vec<&String> = list.iter().filter_map(|h| tags.get(h)).collect();
-    let locale = saga_calc::grampslocale::gramps_locale();
+    let locale = saga_calc::sagalocale::saga_locale();
     names.sort_by_cached_key(|n| locale.sort_key(n));
     names
         .into_iter()
@@ -601,10 +601,7 @@ pub struct TypeTexts(HashMap<(i32, String), String>);
 
 impl TypeTexts {
     /// `str(type)`.
-    pub fn get<T: saga_model::grampstype::GrampsType + std::fmt::Display>(
-        &mut self,
-        t: &T,
-    ) -> String {
+    pub fn get<T: saga_model::sagatype::SagaType + std::fmt::Display>(&mut self, t: &T) -> String {
         self.0
             .entry((t.value(), t.custom_string().to_owned()))
             .or_insert_with(|| t.to_string())

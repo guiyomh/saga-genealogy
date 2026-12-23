@@ -577,15 +577,15 @@ fn person_option_value(db: &DbGeneric, active: &Active, saved: &str) -> Option<S
         .person
         .as_ref()
         .and_then(|h| db.get_person_from_handle(h).ok())
-        .or_else(|| db.get_person_from_gramps_id(saved).ok().flatten())
+        .or_else(|| db.get_person_from_saga_id(saved).ok().flatten())
         .or_else(|| db.get_default_person().ok().flatten())
         .or_else(|| db.find_initial_person().ok().flatten())?;
-    person.get_gramps_id().cloned()
+    person.get_saga_id().cloned()
 }
 
 fn family_option_value(db: &DbGeneric, active: &Active, saved: &str) -> Option<String> {
     let saved_family = db
-        .get_family_from_gramps_id(saved)
+        .get_family_from_saga_id(saved)
         .ok()
         .flatten()
         .and_then(|f| f.handle);
@@ -608,20 +608,20 @@ fn family_option_value(db: &DbGeneric, active: &Active, saved: &str) -> Option<S
         .or_else(|| db.iter_family_handles().next())?;
     db.get_family_from_handle(&handle)
         .ok()?
-        .get_gramps_id()
+        .get_saga_id()
         .cloned()
 }
 
 /// `GuiPersonOption.__update_person`: "Name (ID)".
 pub fn person_label(db: &DbGeneric, gid: &str) -> Option<String> {
-    let person = db.get_person_from_gramps_id(gid).ok().flatten()?;
+    let person = db.get_person_from_saga_id(gid).ok().flatten()?;
     let name = displayer().display(&person).unwrap_or_default();
     Some(format!("{name} ({gid})"))
 }
 
 /// `GuiFamilyOption.__update_family`: "Father and Mother (ID)", with "unknown father" or "unknown mother" for a missing parent.
 pub fn family_label(db: &DbGeneric, gid: &str) -> Option<String> {
-    let family = db.get_family_from_gramps_id(gid).ok().flatten()?;
+    let family = db.get_family_from_saga_id(gid).ok().flatten()?;
     let parent = |handle: Option<&String>, unknown: &str| {
         handle
             .filter(|h| !h.is_empty())
@@ -648,7 +648,7 @@ pub fn family_choices(db: &DbGeneric) -> Vec<(Handle, String)> {
     db.iter_families()
         .filter_map(Result::ok)
         .filter_map(|f| {
-            let gid = f.gramps_id.clone()?;
+            let gid = f.saga_id.clone()?;
             let label = family_label(db, &gid)?;
             Some((gid, label))
         })
@@ -660,7 +660,7 @@ pub fn person_choices(db: &DbGeneric) -> Vec<(Handle, String)> {
     db.iter_people()
         .filter_map(Result::ok)
         .filter_map(|p| {
-            let gid = p.gramps_id.clone()?;
+            let gid = p.saga_id.clone()?;
             let name = displayer().display(&p).unwrap_or_default();
             Some((gid.clone(), format!("{name} ({gid})")))
         })

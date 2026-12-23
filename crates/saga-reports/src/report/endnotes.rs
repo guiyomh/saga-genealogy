@@ -9,9 +9,9 @@ use std::sync::Arc;
 use saga_calc::dbread::ReadDb;
 use saga_db::DbError;
 use saga_model::citationbase::CitationBase;
-use saga_model::grampstype::GrampsType;
 use saga_model::notebase::NoteBase;
 use saga_model::notetype::NoteType;
+use saga_model::sagatype::SagaType;
 
 use super::ReportError;
 use super::bibliography::Bibliography;

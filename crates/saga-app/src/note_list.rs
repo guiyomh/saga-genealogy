@@ -5,9 +5,9 @@
 use saga_calc::filters::{GenericFilter, Namespace};
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
-use saga_model::grampstype::GrampsType;
 use saga_model::notetype::NoteType;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::sagatype::SagaType;
 
 use crate::empty_state::EmptyState;
 use crate::i18n::{gramps, tr};
@@ -79,7 +79,7 @@ impl ListModel for NoteList {
                     handle,
                     cells: vec![
                         preview(&note.get()),
-                        note.get_gramps_id().cloned().unwrap_or_default(),
+                        note.get_saga_id().cloned().unwrap_or_default(),
                         types.get(&note.r#type),
                         private_text(note.private),
                         tag_names(&tags, &note.tag_list),
@@ -121,7 +121,7 @@ impl ListModel for NoteList {
             download: None,
             image: None,
             kind: gramps("Note"),
-            id: note.get_gramps_id().cloned().unwrap_or_default(),
+            id: note.get_saga_id().cloned().unwrap_or_default(),
             title: note.r#type.to_string(),
             subtitle: String::new(),
             fields,
@@ -179,7 +179,7 @@ impl ListModel for NoteList {
 }
 
 /// The `xml_str` of the type a sidebar's type entry names (`get_type().xml_str()`), empty for none.
-pub fn type_xml<T: GrampsType>(text: &str) -> String {
+pub fn type_xml<T: SagaType>(text: &str) -> String {
     if text.trim().is_empty() {
         String::new()
     } else {

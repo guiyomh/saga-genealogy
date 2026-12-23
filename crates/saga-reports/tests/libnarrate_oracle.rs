@@ -9,8 +9,8 @@ use saga_model::event::Event;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_reports::docgen::recording::RecordingTextDoc;
 use saga_reports::docgen::stylesheet::StyleSheet;
 use saga_reports::libs::libnarrate::{Narrator, NarratorOptions};
@@ -19,7 +19,7 @@ use saga_reports::report::reportbase::{ReportBase, ReportLocale, tree_name_forma
 use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::{Value, json};
 
-/// The clock of the oracle: 2026-04-09 00:00:00 UTC (`gramps_cli.FIXED_TIME`).
+/// The clock of the oracle: 2026-04-09 00:00:00 UTC (`saga_cli.FIXED_TIME`).
 const FIXED_TIME: f64 = 1_775_692_800.0;
 
 /// The report locale `Report.set_locale(language)` gives.
@@ -43,7 +43,7 @@ fn report_locale(db: &DbGeneric, language: &str) -> ReportLocale {
 /// `endnote_numbers` of the oracle: the class of the object and its Gramps ID.
 fn endnote_numbers(event: Option<&Event>) -> String {
     match event {
-        Some(event) => format!("[Event:{}]", event.gramps_id.as_deref().unwrap_or("")),
+        Some(event) => format!("[Event:{}]", event.saga_id.as_deref().unwrap_or("")),
         None => "[None]".to_owned(),
     }
 }
@@ -69,7 +69,7 @@ fn change(db: &mut DbGeneric) {
             .iter()
             .map(|h| db.get_event_from_handle(h).unwrap())
             .collect(),
-        |e: &Event| e.gramps_id.clone().unwrap_or_default(),
+        |e: &Event| e.saga_id.clone().unwrap_or_default(),
     );
     let mut burials = 0;
     for (j, mut event) in events.into_iter().enumerate() {
@@ -100,7 +100,7 @@ fn change(db: &mut DbGeneric) {
             .iter()
             .map(|h| db.get_person_from_handle(h).unwrap())
             .collect(),
-        |p: &Person| p.gramps_id.clone().unwrap_or_default(),
+        |p: &Person| p.saga_id.clone().unwrap_or_default(),
     );
     for (i, mut person) in people.into_iter().enumerate() {
         if i % 5 == 1 {
@@ -117,7 +117,7 @@ fn change(db: &mut DbGeneric) {
             .iter()
             .map(|h| db.get_family_from_handle(h).unwrap())
             .collect(),
-        |f: &Family| f.gramps_id.clone().unwrap_or_default(),
+        |f: &Family| f.saga_id.clone().unwrap_or_default(),
     );
     let relationships = [
         None,
@@ -191,7 +191,7 @@ fn compare(db: &DbGeneric, section: &str, runs: &Value, failures: &mut Vec<Strin
         );
         for case in run["cases"].as_array().unwrap() {
             let pid = case["person"].as_str().unwrap();
-            let person = db.get_person_from_gramps_id(pid).unwrap().unwrap();
+            let person = db.get_person_from_saga_id(pid).unwrap().unwrap();
             let mut check = |what: &str, gramps: &Value, saga: Value| {
                 if *gramps != saga {
                     failures.push(format!(
@@ -261,7 +261,7 @@ fn compare(db: &DbGeneric, section: &str, runs: &Value, failures: &mut Vec<Strin
                 let family = db.get_family_from_handle(handle).unwrap();
                 n.set_subject(&person);
                 married.push(json!({
-                    "family": family.gramps_id,
+                    "family": family.saga_id,
                     "first": result_json(n.get_married_string(&family, true, Some(nd))),
                     "also": result_json(n.get_married_string(&family, false, Some(nd))),
                     "default_display": result_json(n.get_married_string(&family, true, None)),

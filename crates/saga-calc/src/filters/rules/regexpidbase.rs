@@ -46,7 +46,7 @@ impl Rule for RegExpIdBase {
     }
 
     fn apply_to_one(&self, _db: &dyn ReadDb, obj: &Obj) -> Result<bool, Error> {
-        let gramps_id = obj.primary().gramps_id().cloned().unwrap_or_default();
-        self.base.match_substring(0, &gramps_id)
+        let saga_id = obj.primary().saga_id().cloned().unwrap_or_default();
+        self.base.match_substring(0, &saga_id)
     }
 }

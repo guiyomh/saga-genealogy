@@ -10,10 +10,10 @@ use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::placebase::PlaceBase;
+use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::edit::{SaveError, check_person, empty_person, gid};
@@ -69,10 +69,10 @@ fn refused(title: String, text: String) -> SaveError {
 }
 
 /// The person with this Gramps ID.
-pub fn find_person(db: &DbGeneric, gramps_id: &str) -> Result<Person, SaveError> {
-    db.get_from_gramps_id::<Person>(gramps_id)?.ok_or_else(|| {
+pub fn find_person(db: &DbGeneric, saga_id: &str) -> Result<Person, SaveError> {
+    db.get_from_saga_id::<Person>(saga_id)?.ok_or_else(|| {
         refused(
-            tr("No person has the ID “%s”.").replace("%s", gramps_id),
+            tr("No person has the ID “%s”.").replace("%s", saga_id),
             String::new(),
         )
     })
@@ -169,7 +169,7 @@ pub fn prepare(
             changed |= change(date_label, before, datebase::get_date(&event));
         }
         if let Some(id) = &vital.place {
-            let place = db.get_from_gramps_id::<Place>(id)?.ok_or_else(|| {
+            let place = db.get_from_saga_id::<Place>(id)?.ok_or_else(|| {
                 refused(
                     tr("No place has the ID “%s”.").replace("%s", id),
                     String::new(),
@@ -239,8 +239,8 @@ pub fn save(db: &mut DbGeneric, prepared: Prepared) -> Result<Person, SaveError>
             db.add(&mut person, trans, true)?;
         } else if commit_person {
             if gid(&person).is_empty() {
-                let id = db.find_next_gramps_id(saga_db::dbconst::ObjKey::Person)?;
-                person.gramps_id = Some(id);
+                let id = db.find_next_saga_id(saga_db::dbconst::ObjKey::Person)?;
+                person.saga_id = Some(id);
             }
             db.commit(&mut person, trans, None);
         }

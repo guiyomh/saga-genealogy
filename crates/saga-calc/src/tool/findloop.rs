@@ -25,7 +25,7 @@ pub struct LoopRow {
 }
 
 fn gid<T: BasicPrimaryObject>(obj: &T) -> String {
-    obj.get_gramps_id().cloned().unwrap_or_default()
+    obj.get_saga_id().cloned().unwrap_or_default()
 }
 
 /// The search of `FindLoop`.

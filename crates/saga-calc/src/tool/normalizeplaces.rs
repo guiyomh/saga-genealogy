@@ -14,11 +14,11 @@ use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_db::txn::DbTxn;
 use saga_model::baseobj::Handle;
-use saga_model::grampstype::GrampsType;
 use saga_model::place::Place;
 use saga_model::placename::PlaceName;
 use saga_model::placeref::PlaceRef;
 use saga_model::placetype::PlaceType;
+use saga_model::sagatype::SagaType;
 use saga_model::url::Url;
 use saga_model::urltype::UrlType;
 
@@ -250,12 +250,12 @@ fn item_of(place: &Place) -> Option<String> {
 pub fn collect(db: &DbGeneric) -> Result<Collected, DbError> {
     let mut collected = Collected::default();
     let mut places: Vec<Place> = db.iter_objects::<Place>().collect::<Result<_, _>>()?;
-    places.sort_by(|a, b| a.gramps_id.cmp(&b.gramps_id));
+    places.sort_by(|a, b| a.saga_id.cmp(&b.saga_id));
     for place in &places {
         let handle = place.handle.clone().unwrap_or_default();
         let me = Existing {
             handle: handle.clone(),
-            gramps_id: place.gramps_id.clone().unwrap_or_default(),
+            saga_id: place.saga_id.clone().unwrap_or_default(),
         };
         if let Some(item) = item_of(place) {
             collected.by_item.entry(item).or_insert(me);
@@ -1300,7 +1300,7 @@ pub fn build_plan(
         draft.node.originals.sort_by(|a, b| {
             a.doubtful
                 .cmp(&b.doubtful)
-                .then_with(|| a.original.place.gramps_id.cmp(&b.original.place.gramps_id))
+                .then_with(|| a.original.place.saga_id.cmp(&b.original.place.saga_id))
         });
     }
     let nodes = order_nodes(drafts.into_values().map(|d| d.node).collect());
@@ -1315,7 +1315,7 @@ pub fn build_plan(
             ambiguous: Vec::new(),
         }));
     plan.left_alone
-        .sort_by(|a, b| a.original.place.gramps_id.cmp(&b.original.place.gramps_id));
+        .sort_by(|a, b| a.original.place.saga_id.cmp(&b.original.place.saga_id));
     plan.prune();
     plan
 }
@@ -1442,7 +1442,7 @@ impl NormalizePlan {
             .iter()
             .flat_map(|n| &n.originals)
             .filter(|m| m.doubtful)
-            .map(|m| m.original.place.gramps_id.clone())
+            .map(|m| m.original.place.saga_id.clone())
             .collect()
     }
 
@@ -1472,7 +1472,7 @@ impl NormalizePlan {
                 node.originals.clear();
             } else {
                 node.originals
-                    .retain(|m| !excluded.contains(&m.original.place.gramps_id));
+                    .retain(|m| !excluded.contains(&m.original.place.saga_id));
             }
         }
         plan.nodes.retain(|n| !dropped.contains(&n.key));
@@ -1553,8 +1553,8 @@ impl NormalizePlan {
             let node = &self.nodes[i];
             let indent = "  ".repeat(depth);
             let status = match (&node.reuse, node.kept()) {
-                (Some(e), _) => format!("reused {}", e.gramps_id),
-                (None, Some(e)) => format!("{} changed", e.gramps_id),
+                (Some(e), _) => format!("reused {}", e.saga_id),
+                (None, Some(e)) => format!("{} changed", e.saga_id),
                 (None, None) => "new".to_owned(),
             };
             let mut details = vec![type_name(node)];
@@ -1604,7 +1604,7 @@ impl NormalizePlan {
                 let doubt = if merged.doubtful { " (doubtful)" } else { "" };
                 lines.push(format!(
                     "{indent}  {what} {} \"{}\", {} references{doubt}",
-                    merged.original.place.gramps_id, merged.original.text, merged.original.refs
+                    merged.original.place.saga_id, merged.original.text, merged.original.refs
                 ));
             }
         }
@@ -1626,7 +1626,7 @@ impl NormalizePlan {
                 };
                 lines.push(format!(
                     "  {} \"{}\": {why}",
-                    left.original.place.gramps_id, left.original.text
+                    left.original.place.saga_id, left.original.text
                 ));
             }
         }

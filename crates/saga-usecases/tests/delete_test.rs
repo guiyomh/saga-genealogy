@@ -20,7 +20,7 @@ fn delete_place() {
         delete::delete_question(&db, ObjKey::Place, &usa_handle),
         Some(DeleteQuestion::Refused { .. })
     ));
-    let gainesville = db.get_place_from_gramps_id("P0860").unwrap().unwrap();
+    let gainesville = db.get_place_from_saga_id("P0860").unwrap().unwrap();
     let handle = gainesville.handle.clone().unwrap();
     let Some(DeleteQuestion::Ask {
         title,
@@ -54,7 +54,7 @@ fn delete_place() {
 fn delete_source_with_its_citations() {
     let mut db = example_db();
     let source = db
-        .get_source_from_gramps_id("S0000")
+        .get_source_from_saga_id("S0000")
         .unwrap()
         .unwrap()
         .handle

@@ -37,13 +37,13 @@ fn tr(msgid: &str) -> String {
 }
 
 /// Saga's format version, written in new trees and the newest this version reads.
-pub const FORMAT_VERSION: i64 = 1;
+pub const FORMAT_VERSION: i64 = 2;
 
 /// Saga's covering index of the person list (`Storage::get_person_list_rows`): the list reads it instead of the `person` table, whose rows carry each person's JSON. Not in Gramps' schema (`port/notes.md`, M7). Created with the schema, and added when a tree written before it is opened for writing.
-const PERSON_LIST_INDEX: &str = "CREATE INDEX IF NOT EXISTS person_list ON person(surname, given_name, gramps_id, gender, handle);";
+const PERSON_LIST_INDEX: &str = "CREATE INDEX IF NOT EXISTS person_list ON person(surname, given_name, saga_id, gender, handle);";
 
-/// The oldest format version this version reads.
-pub const MIN_FORMAT_VERSION: i64 = 1;
+/// The oldest format version this version reads. Version 1 named the ID of an object `gramps_id`; it is not converted (`port/notes.md`, M9).
+pub const MIN_FORMAT_VERSION: i64 = 2;
 
 /// The metadata holding the format version.
 pub const FORMAT_KEY: &str = "saga_format_version";
@@ -246,24 +246,24 @@ impl SqliteStorage {
 CREATE TABLE name_group (name VARCHAR(50) PRIMARY KEY NOT NULL, grouping TEXT);
 CREATE TABLE metadata (setting VARCHAR(50) PRIMARY KEY NOT NULL, json_data TEXT);
 CREATE TABLE gender_stats (given_name TEXT, female INTEGER, male INTEGER, unknown INTEGER);
-CREATE INDEX person_gramps_id ON person(gramps_id);
+CREATE INDEX person_saga_id ON person(saga_id);
 CREATE INDEX person_surname ON person(surname);
 CREATE INDEX person_given_name ON person(given_name);
 CREATE INDEX source_title ON source(title);
-CREATE INDEX source_gramps_id ON source(gramps_id);
+CREATE INDEX source_saga_id ON source(saga_id);
 CREATE INDEX citation_page ON citation(page);
-CREATE INDEX citation_gramps_id ON citation(gramps_id);
+CREATE INDEX citation_saga_id ON citation(saga_id);
 CREATE INDEX media_desc ON media(\"desc\");
-CREATE INDEX media_gramps_id ON media(gramps_id);
+CREATE INDEX media_saga_id ON media(saga_id);
 CREATE INDEX place_title ON place(title);
 CREATE INDEX place_enclosed_by ON place(enclosed_by);
-CREATE INDEX place_gramps_id ON place(gramps_id);
+CREATE INDEX place_saga_id ON place(saga_id);
 CREATE INDEX tag_name ON tag(name);
 CREATE INDEX reference_ref_handle ON reference(ref_handle);
-CREATE INDEX family_gramps_id ON family(gramps_id);
-CREATE INDEX event_gramps_id ON event(gramps_id);
-CREATE INDEX repository_gramps_id ON repository(gramps_id);
-CREATE INDEX note_gramps_id ON note(gramps_id);
+CREATE INDEX family_saga_id ON family(saga_id);
+CREATE INDEX event_saga_id ON event(saga_id);
+CREATE INDEX repository_saga_id ON repository(saga_id);
+CREATE INDEX note_saga_id ON note(saga_id);
 CREATE INDEX reference_obj_handle ON reference(obj_handle);
 ",
         );
@@ -482,13 +482,13 @@ impl Storage for SqliteStorage {
         )
     }
 
-    fn get_gramps_ids(&self, key: ObjKey) -> Vec<String> {
+    fn get_saga_ids(&self, key: ObjKey) -> Vec<String> {
         if key == ObjKey::Tag {
             return Vec::new();
         }
         self.query_strings(
             &format!(
-                "SELECT gramps_id FROM {} ORDER BY gramps_id, rowid",
+                "SELECT saga_id FROM {} ORDER BY saga_id, rowid",
                 table_name(key)
             ),
             None,
@@ -660,12 +660,12 @@ impl Storage for SqliteStorage {
     fn get_person_list_rows(&self) -> Vec<PersonListRow> {
         let result = self.conn().and_then(|conn| {
             let mut stmt = conn.prepare_cached(
-                "SELECT handle, gramps_id, surname, given_name, gender FROM person",
+                "SELECT handle, saga_id, surname, given_name, gender FROM person",
             )?;
             let rows = stmt.query_map([], |row| {
                 Ok(PersonListRow {
                     handle: row.get(0)?,
-                    gramps_id: row.get::<_, Option<String>>(1)?.unwrap_or_default(),
+                    saga_id: row.get::<_, Option<String>>(1)?.unwrap_or_default(),
                     surname: row.get::<_, Option<String>>(2)?.unwrap_or_default(),
                     given_name: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
                     gender: row.get::<_, Option<i64>>(4)?.unwrap_or(2),

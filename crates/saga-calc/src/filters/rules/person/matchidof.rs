@@ -29,13 +29,13 @@ pub fn make(
     use_regex: bool,
     use_case: bool,
 ) -> Arc<dyn Rule> {
-    make_person_rule(class, arg, use_regex, use_case, apply, "gramps_id")
+    make_person_rule(class, arg, use_regex, use_case, apply, "saga_id")
 }
 
-/// `apply_to_one`: `gramps_id.find(arg) != -1`.
+/// `apply_to_one`: `saga_id.find(arg) != -1`.
 pub fn apply(base: &RuleBase, _db: &dyn ReadDb, person: &Person) -> Result<bool, Error> {
     Ok(person
-        .gramps_id
+        .saga_id
         .as_deref()
         .unwrap_or_default()
         .contains(base.arg(0)?.as_str()))

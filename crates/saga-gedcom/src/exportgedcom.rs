@@ -18,7 +18,6 @@ use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
-use saga_model::grampstype::{GrampsType, is_python_space};
 use saga_model::ldsord::LdsOrd;
 use saga_model::locationbase::LocationBase;
 use saga_model::media::Media;
@@ -32,6 +31,7 @@ use saga_model::place::Place;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::repo::Repository;
 use saga_model::reporef::RepoRef;
+use saga_model::sagatype::{SagaType, is_python_space};
 use saga_model::src::Source;
 use saga_model::urltype::UrlType;
 
@@ -135,8 +135,8 @@ fn lookup(table: &[(i32, &'static str)], key: i32) -> Option<&'static str> {
     table.iter().find(|(k, _)| *k == key).map(|(_, v)| *v)
 }
 
-/// Gramps `GrampsType.__eq__` between two values of one type.
-fn same_type<T: GrampsType>(a: &T, b: &T) -> bool {
+/// Gramps `SagaType.__eq__` between two values of one type.
+fn same_type<T: SagaType>(a: &T, b: &T) -> bool {
     a.value() == b.value() && (!a.is_custom() || a.string() == b.string())
 }
 
@@ -166,7 +166,7 @@ pub fn localtime(secs: i64) -> (i64, i64, i64, i64, i64, i64) {
 fn sort_handles_by_id<T: ReadObject>(db: &dyn ReadDb) -> Vec<(String, String)> {
     let mut list: Vec<(String, String)> = T::handles(db)
         .into_iter()
-        .filter_map(|handle| Some((db.get_gramps_id(T::KEY, &handle)?, handle)))
+        .filter_map(|handle| Some((db.get_saga_id(T::KEY, &handle)?, handle)))
         .collect();
     list.sort();
     list
@@ -249,7 +249,7 @@ impl<'a> GedcomWriter<'a> {
     }
 
     fn gid<T: ReadObject>(&self, handle: &str) -> Option<String> {
-        self.dbase.get_gramps_id(T::KEY, handle)
+        self.dbase.get_saga_id(T::KEY, handle)
     }
 
     /// The `user` of `GedcomWriter(database, user, option_box)`, who gets the progress.
@@ -374,7 +374,7 @@ impl<'a> GedcomWriter<'a> {
     /// `_person`.
     fn person(&mut self, person: &Person) -> Result<(), DbError> {
         let gid = person
-            .get_gramps_id()
+            .get_saga_id()
             .map(String::as_str)
             .unwrap_or_default()
             .to_owned();
@@ -531,7 +531,7 @@ impl<'a> GedcomWriter<'a> {
                 {
                     adoptions.push((
                         family
-                            .get_gramps_id()
+                            .get_saga_id()
                             .map(String::as_str)
                             .unwrap_or_default()
                             .to_owned(),
@@ -632,10 +632,7 @@ impl<'a> GedcomWriter<'a> {
                 "FAMC",
                 &format!(
                     "@{}@",
-                    family
-                        .get_gramps_id()
-                        .map(String::as_str)
-                        .unwrap_or_default()
+                    family.get_saga_id().map(String::as_str).unwrap_or_default()
                 ),
             );
             for child in &family.child_ref_list {
@@ -709,7 +706,7 @@ impl<'a> GedcomWriter<'a> {
     /// `_family`.
     fn family(&mut self, family: &Family) -> Result<(), DbError> {
         let gid = family
-            .get_gramps_id()
+            .get_saga_id()
             .map(String::as_str)
             .unwrap_or_default()
             .to_owned();
@@ -863,7 +860,7 @@ impl<'a> GedcomWriter<'a> {
             }
             if let Some(note) = self.get::<Note>(&handle) {
                 let gid = note
-                    .get_gramps_id()
+                    .get_saga_id()
                     .map(String::as_str)
                     .unwrap_or_default()
                     .to_owned();
@@ -1026,7 +1023,7 @@ impl<'a> GedcomWriter<'a> {
             let Some(person) = self.get::<Person>(&person_handle) else {
                 continue;
             };
-            let Some(gid) = person.gramps_id.clone() else {
+            let Some(gid) = person.saga_id.clone() else {
                 continue;
             };
             for event_ref in &person.event_ref_list {
@@ -1257,7 +1254,7 @@ impl<'a> GedcomWriter<'a> {
     /// `_media`.
     fn media(&mut self, media: &Media) {
         let gid = media
-            .get_gramps_id()
+            .get_saga_id()
             .map(String::as_str)
             .unwrap_or_default()
             .to_owned();

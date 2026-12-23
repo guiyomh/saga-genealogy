@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
-use saga_model::GrampsType;
+use saga_model::SagaType;
 use saga_model::childreftype::ChildRefType;
 
 use super::{preferences_name_format, value_of};
@@ -133,7 +133,7 @@ pub fn write_report(
 
         let pid = value_of(menu, "pid").py_str();
         let center_person = db
-            .get_person_from_gramps_id(&pid)
+            .get_person_from_saga_id(&pid)
             .map_err(report_error)?
             .ok_or_else(|| {
                 ReportError::new(
@@ -221,7 +221,7 @@ pub fn write_report(
             doc.end_bold();
             if want_ids {
                 doc.write_text(
-                    &format!(" ({})", person.gramps_id.as_deref().unwrap_or("")),
+                    &format!(" ({})", person.saga_id.as_deref().unwrap_or("")),
                     None,
                     false,
                 );
@@ -275,7 +275,7 @@ impl OptionsClass for AncestorOptions {
         maxgen.set_help(&tr("The number of generations to include in the report"));
         menu.add_option(&category_name, "maxgen", maxgen);
 
-        stdoptions::add_gramps_id_option(menu, &category_name, false);
+        stdoptions::add_saga_id_option(menu, &category_name, false);
 
         let mut pagebbg = MenuOption::boolean(&tr("Page break between generations"), false);
         pagebbg.set_help(&tr("Whether to start a new page after each generation."));

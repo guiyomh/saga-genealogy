@@ -38,13 +38,13 @@ fn every_object_is_indexed() {
 }
 
 #[test]
-fn a_gramps_id_goes_to_its_object() {
+fn a_saga_id_goes_to_its_object() {
     let index = index();
     let results = index.search("i0044", &Kind::ALL, false, 50);
     let entry = &index.entries[results.id.expect("I0044 is a person's ID")];
     assert_eq!(entry.kind, Kind::Person);
-    assert_eq!(entry.gramps_id, "I0044");
-    assert!(index.by_gramps_id("I0044").is_some());
+    assert_eq!(entry.saga_id, "I0044");
+    assert!(index.by_saga_id("I0044").is_some());
     assert!(index.search("garner", &Kind::ALL, false, 50).id.is_none());
 }
 
@@ -239,7 +239,7 @@ async fn search_screen(cx: &mut TestAppContext) {
             .get_person_from_handle(selected.as_deref().unwrap())
             .unwrap()
     });
-    assert_eq!(person.gramps_id.as_deref(), Some("I0044"));
+    assert_eq!(person.saga_id.as_deref(), Some("I0044"));
 
     // Free text, the type list, and the preview of a family.
     workspace.update_in(&mut cx, |ws, window, cx| ws.open_search(window, cx));

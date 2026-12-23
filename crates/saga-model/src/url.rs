@@ -5,9 +5,9 @@ use serde_json::{Value, json};
 use saga_i18n::glocale;
 
 use crate::baseobj::{BaseObject, Equivalence, FromState, StateError, read};
-use crate::grampstype::GrampsType;
 use crate::locationbase::state_map;
 use crate::privacybase::PrivacyBase;
+use crate::sagatype::SagaType;
 use crate::secondaryobj::SecondaryObject;
 use crate::urltype::UrlType;
 
@@ -118,7 +118,7 @@ impl BaseObject for Url {
     }
 
     fn serialize(&self) -> Value {
-        let (value, string) = GrampsType::serialize(&self.r#type);
+        let (value, string) = SagaType::serialize(&self.r#type);
         json!([self.private, self.path, self.desc, [value, string]])
     }
 
@@ -127,7 +127,7 @@ impl BaseObject for Url {
             "private": self.private,
             "path": self.path,
             "desc": self.desc,
-            "type": GrampsType::get_object_state(&self.r#type),
+            "type": SagaType::get_object_state(&self.r#type),
             "_class": "Url",
         })
     }
@@ -138,7 +138,7 @@ impl BaseObject for Url {
 }
 
 /// A serialized Gramps type: `[value, string]`.
-pub(crate) fn read_type<T: GrampsType>(value: &Value, what: &str) -> Result<T, StateError> {
+pub(crate) fn read_type<T: SagaType>(value: &Value, what: &str) -> Result<T, StateError> {
     let items = read::tuple(value, 2, what)?;
     let code = i32::try_from(read::int(&items[0], what)?)
         .map_err(|_| StateError(format!("{what}: code out of range")))?;
@@ -147,7 +147,7 @@ pub(crate) fn read_type<T: GrampsType>(value: &Value, what: &str) -> Result<T, S
 }
 
 /// A Gramps type from its state.
-pub(crate) fn read_type_state<T: GrampsType>(value: &Value, what: &str) -> Result<T, StateError> {
+pub(crate) fn read_type_state<T: SagaType>(value: &Value, what: &str) -> Result<T, StateError> {
     T::from_object_state(value).ok_or_else(|| StateError(format!("{what}: bad type state {value}")))
 }
 

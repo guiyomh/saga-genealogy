@@ -325,7 +325,7 @@ pub fn image_file(path: &str) -> Option<saga_chart::scene::Image> {
 /// The accent of the person with Gramps id `id`: by gender.
 pub fn gender_accent(database: &dyn saga_calc::dbread::ReadDb, id: &str) -> Accent {
     let gender = database
-        .get_person_from_gramps_id(id)
+        .get_person_from_saga_id(id)
         .ok()
         .flatten()
         .map(|p| p.gender);

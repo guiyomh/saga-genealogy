@@ -5,15 +5,16 @@ mod common;
 use std::collections::BTreeMap;
 
 use common::{compare_text_runs_on, example_db, fixture, report};
-use saga_calc::grampslocale::{GrampsLocale, set_gramps_locale};
+use saga_calc::sagalocale::{SagaLocale, set_saga_locale};
 use saga_reports::textreport::numberofancestorsreport::{NumberOfAncestorsOptions, write_report};
 
 /// Gramps writes a comma for each generation and, by plain `%`, a point in the total line; Saga writes a comma in both (a decision of the user, `port/notes.md`, M8).
 #[test]
 fn every_percentage_takes_the_decimal_mark_of_the_locale() {
-    assert!(set_gramps_locale(GrampsLocale::from_vars(&BTreeMap::from(
-        [("LC_NUMERIC".to_owned(), "fr_FR.UTF-8".to_owned())]
-    ))));
+    assert!(set_saga_locale(SagaLocale::from_vars(&BTreeMap::from([(
+        "LC_NUMERIC".to_owned(),
+        "fr_FR.UTF-8".to_owned()
+    )]))));
     let mut gramps = fixture("numberofancestors.json")["numeric_fr"].to_string();
     let points: Vec<usize> = gramps
         .match_indices("%)")

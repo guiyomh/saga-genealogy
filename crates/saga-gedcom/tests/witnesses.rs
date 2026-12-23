@@ -7,9 +7,9 @@ use saga_gedcom::exportgedcom::export_data_with;
 use saga_gedcom::importgedcom::{GedcomOptions, ImportOutcome, import_data_with};
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::person::Person;
 use saga_model::refbase::RefBase;
+use saga_model::sagatype::SagaType;
 
 fn import(options: GedcomOptions) -> (DbGeneric, ImportOutcome) {
     let file = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data/witnesses/witnesses.ged");

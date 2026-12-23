@@ -72,9 +72,9 @@ const LOCALE_NAMES: [(&str, &str); 49] = [
     ("zh_TW", "Chinese (Traditional)"),
 ];
 
-/// `GrampsLocale`.
+/// `SagaLocale`.
 #[derive(Clone)]
-pub struct GrampsLocale {
+pub struct SagaLocale {
     /// `lang`: the locale, like `fr_FR` or `fr_FR.UTF-8`.
     pub lang: String,
     /// `language`: the translations, best first.
@@ -92,9 +92,9 @@ pub struct GrampsLocale {
     collator: Arc<CollatorBorrowed<'static>>,
 }
 
-impl std::fmt::Debug for GrampsLocale {
+impl std::fmt::Debug for SagaLocale {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("GrampsLocale")
+        f.debug_struct("SagaLocale")
             .field("lang", &self.lang)
             .field("language", &self.language)
             .field("collation", &self.collation)
@@ -180,7 +180,7 @@ fn translation_for(language: &[String]) -> Arc<dyn Translation> {
     Arc::new(English)
 }
 
-impl GrampsLocale {
+impl SagaLocale {
     fn build(
         lang: String,
         language: Vec<String>,
@@ -257,8 +257,8 @@ impl GrampsLocale {
         Self::from_vars(&std::env::vars().collect())
     }
 
-    /// `GrampsLocale(lang=..., languages=...)`, a secondary locale (`_init_secondary_locale`): what `first` does not give comes from it.
-    pub fn new(lang: Option<&str>, languages: Option<&str>, first: &GrampsLocale) -> Self {
+    /// `SagaLocale(lang=..., languages=...)`, a secondary locale (`_init_secondary_locale`): what `first` does not give comes from it.
+    pub fn new(lang: Option<&str>, languages: Option<&str>, first: &SagaLocale) -> Self {
         // `_matches`: no other parameters than the first instance's give the first instance.
         if lang.is_none_or(|l| l == first.lang) && languages.is_none_or(str::is_empty) {
             return first.clone();
@@ -388,15 +388,15 @@ impl GrampsLocale {
 }
 
 /// The locale of this process, once known.
-static FIRST: OnceLock<GrampsLocale> = OnceLock::new();
+static FIRST: OnceLock<SagaLocale> = OnceLock::new();
 
-/// `GRAMPS_LOCALE`: the locale of this process, from its environment unless [`set_gramps_locale`] gave it first.
-pub fn gramps_locale() -> &'static GrampsLocale {
-    FIRST.get_or_init(GrampsLocale::from_process)
+/// `GRAMPS_LOCALE`: the locale of this process, from its environment unless [`set_saga_locale`] gave it first.
+pub fn saga_locale() -> &'static SagaLocale {
+    FIRST.get_or_init(SagaLocale::from_process)
 }
 
 /// Give the process its locale before anything reads it: the interface's language, which on macOS Gramps reads from the system's preferences and Saga's interface from its own setting, where the environment of an application has no `LANG`. Whether it was taken (it is not once the locale was read).
-pub fn set_gramps_locale(locale: GrampsLocale) -> bool {
+pub fn set_saga_locale(locale: SagaLocale) -> bool {
     FIRST.set(locale).is_ok()
 }
 
@@ -432,7 +432,7 @@ mod tests {
 
     #[test]
     fn locale_of_the_environment() {
-        let loc = GrampsLocale::from_vars(&vars(&[("LANG", "fr_FR.UTF-8")]));
+        let loc = SagaLocale::from_vars(&vars(&[("LANG", "fr_FR.UTF-8")]));
         assert_eq!(loc.lang, "fr_FR");
         assert_eq!(loc.language, vec!["fr"]);
         assert_eq!(loc.collation, "fr_FR.UTF-8");
@@ -442,21 +442,21 @@ mod tests {
             loc.get_language_string("de_AT").as_deref(),
             Some("Allemand (Autriche)")
         );
-        let c = GrampsLocale::from_vars(&vars(&[("LANG", "C")]));
+        let c = SagaLocale::from_vars(&vars(&[("LANG", "C")]));
         assert_eq!(
             (c.lang.as_str(), c.language.clone()),
             ("C", vec!["en".to_owned()])
         );
         assert_eq!(c.trans_objclass("thing"), "See details");
-        let ar = GrampsLocale::from_vars(&vars(&[("LANG", "ar_EG"), ("COLLATION", "de_DE")]));
+        let ar = SagaLocale::from_vars(&vars(&[("LANG", "ar_EG"), ("COLLATION", "de_DE")]));
         assert!(ar.rtl_locale);
         assert_eq!(ar.collation, "de_DE");
-        let lang = GrampsLocale::from_vars(&vars(&[("LANG", "fr_FR"), ("LANGUAGE", "de:fr")]));
+        let lang = SagaLocale::from_vars(&vars(&[("LANG", "fr_FR"), ("LANGUAGE", "de:fr")]));
         assert_eq!(
             (lang.lang.as_str(), lang.language.clone()),
             ("de", vec!["de".to_owned(), "fr".to_owned()])
         );
-        let second = GrampsLocale::new(Some("sv_SE"), None, &loc);
+        let second = SagaLocale::new(Some("sv_SE"), None, &loc);
         assert_eq!(
             (second.language.clone(), second.collation.as_str()),
             (vec!["sv".to_owned()], "sv_SE")

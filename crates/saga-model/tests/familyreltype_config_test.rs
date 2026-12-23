@@ -3,7 +3,7 @@
 //! Expected values recorded from Gramps 6.0.8: for the preference 3, 0, 1, 2 and 4, `FamilyRelType()` has the value 3, 0, 1, 2 and 4, and the custom value 4 has an empty string.
 
 use saga_model::config;
-use saga_model::{FamilyRelType, GrampsType};
+use saga_model::{FamilyRelType, SagaType};
 
 #[test]
 fn family_rel_type_reads_its_preference() {

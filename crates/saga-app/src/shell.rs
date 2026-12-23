@@ -19,7 +19,7 @@ use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 use saga_usecases::edit::{self, EventTarget};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::merge::{self, FamilyMerge, PersonMerge};
@@ -1264,7 +1264,7 @@ impl Workspace {
                         }
                     }
                 }
-                preview.rows.push((gramps("ID"), sheet.gramps_id.clone()));
+                preview.rows.push((gramps("ID"), sheet.saga_id.clone()));
             }
             Kind::Family => {
                 let family = FamilySheet::build(db, handle)?;
@@ -1289,7 +1289,7 @@ impl Workspace {
                 preview.caption = kind.label();
                 preview.title = entry.label.clone();
                 preview.subtitle = entry.detail.clone();
-                preview.rows.push((gramps("ID"), entry.gramps_id.clone()));
+                preview.rows.push((gramps("ID"), entry.saga_id.clone()));
             }
         }
         Some(preview)
@@ -1833,7 +1833,7 @@ impl Workspace {
         {
             return self.show_editor(key, draft, cx);
         }
-        let title = match note.gramps_id.as_ref() {
+        let title = match note.saga_id.as_ref() {
             Some(id) if note.handle.is_some() => tr("Note: %s").replace("%s", id),
             _ => tr("New Note"),
         };
@@ -1909,7 +1909,7 @@ impl Workspace {
         {
             return self.show_editor(key, draft, cx);
         }
-        let title = match media.gramps_id.as_ref() {
+        let title = match media.saga_id.as_ref() {
             Some(id) if media.handle.is_some() => tr("Media: %s").replace("%s", id),
             _ => tr("New Media"),
         };
@@ -2423,7 +2423,7 @@ impl Workspace {
     /// The sheet's name form, drawn in place of the name it edits (D1): the type, the given name, the surname, the date; Delete for an alternate name, Cancel, Save.
     fn render_name_form(&self, cx: &mut Context<Self>) -> Option<(Option<usize>, AnyElement)> {
         use crate::editor::{button, chip, label};
-        use saga_model::grampstype::GrampsType;
+        use saga_model::sagatype::SagaType;
         let form = self.name_form.as_ref()?;
         let mut kinds = div().flex().flex_wrap().items_center().gap_2();
         for code in crate::name_form::TYPES {
@@ -3083,7 +3083,7 @@ impl Workspace {
             .map(|p| {
                 (
                     p.row.handle.clone(),
-                    format!("{} ({})", p.label, p.row.gramps_id),
+                    format!("{} ({})", p.label, p.row.saga_id),
                 )
             })
             .collect();
@@ -3819,16 +3819,16 @@ impl Workspace {
 
     /// What the Tools section asks: a run, one step at a time on the window's thread (`DbGeneric` is not `Send`) with a pause before each step so that its progress draws; an object to open; a person to show in the tree; the duplicates screen.
     fn tools_event(&mut self, event: &ToolsEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let gramps_id = |this: &Self, key: ObjKey, id: &str| {
+        let saga_id = |this: &Self, key: ObjKey, id: &str| {
             let db = &this.tree.as_ref()?.db;
             match key {
                 ObjKey::Family => {
-                    db.get_from_gramps_id::<saga_model::family::Family>(id)
+                    db.get_from_saga_id::<saga_model::family::Family>(id)
                         .ok()??
                         .handle
                 }
                 _ => {
-                    db.get_from_gramps_id::<saga_model::person::Person>(id)
+                    db.get_from_saga_id::<saga_model::person::Person>(id)
                         .ok()??
                         .handle
                 }
@@ -3864,12 +3864,12 @@ impl Workspace {
             }
             ToolsEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
             ToolsEvent::OpenFamily(id) => {
-                if let Some(handle) = gramps_id(self, ObjKey::Family, id) {
+                if let Some(handle) = saga_id(self, ObjKey::Family, id) {
                     self.open_object(ObjKey::Family, &handle, window, cx);
                 }
             }
             ToolsEvent::ShowInTree(id) => {
-                if let Some(handle) = gramps_id(self, ObjKey::Person, id) {
+                if let Some(handle) = saga_id(self, ObjKey::Person, id) {
                     self.select(&handle, cx);
                     self.set_section(Section::Tree, cx);
                 }
@@ -4410,7 +4410,7 @@ impl Workspace {
             use saga_model::primaryobj::BasicPrimaryObject;
             let person = tree.db.get_person_from_handle(handle).ok()?;
             let card = crate::sheet::card(&tree.db, &person);
-            Some(match person.get_gramps_id() {
+            Some(match person.get_saga_id() {
                 Some(id) => format!("{} ({id})", card.name),
                 None => card.name,
             })
@@ -5491,7 +5491,7 @@ impl Workspace {
                         .aria_label(format!(
                             "{}, {years}, {}, {}",
                             row.label,
-                            row.row.gramps_id,
+                            row.row.saga_id,
                             sheet_view::sourcing_label(sourcing)
                         ))
                         .h(px(ROW_HEIGHT))

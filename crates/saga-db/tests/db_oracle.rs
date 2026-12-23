@@ -19,7 +19,7 @@ use saga_model::src::Source;
 use saga_model::tag::Tag;
 use serde_json::{Value, json};
 
-/// `gramps_cli.FIXED_TIME`.
+/// `saga_cli.FIXED_TIME`.
 const FIXED_TIME: f64 = 1775692800.0;
 
 fn oracle() -> Value {
@@ -99,7 +99,7 @@ fn replay_class<T: DbObject>(db: &mut DbGeneric, trans: &mut DbTxn, op: &Value) 
             let mut obj = state(&op["obj"]);
             let set_gid = op["set_gid"].as_bool().unwrap_or(true);
             let handle = db.add(&mut obj, trans, set_gid).expect("add");
-            json!({"handle": handle, "gramps_id": obj.db_gramps_id()})
+            json!({"handle": handle, "saga_id": obj.db_saga_id()})
         }
         "commit" => {
             let mut obj = state(&op["obj"]);
@@ -114,7 +114,7 @@ fn replay_class<T: DbObject>(db: &mut DbGeneric, trans: &mut DbTxn, op: &Value) 
             db.set_id_prefix(T::KEY, opt_str(&op["val"]));
             Value::Null
         }
-        "find_next" => match db.find_next_gramps_id(T::KEY) {
+        "find_next" => match db.find_next_saga_id(T::KEY) {
             Ok(gid) => json!(gid),
             Err(DbError::Format(err)) => json!({"error": error_name(&err)}),
             Err(err) => panic!("{err}"),
@@ -127,17 +127,17 @@ fn replay_class<T: DbObject>(db: &mut DbGeneric, trans: &mut DbTxn, op: &Value) 
             }
         }
         "has_handle" => json!(db.has_handle(T::KEY, op["handle"].as_str().expect("handle"))),
-        "get_from_gramps_id" => db
-            .get_from_gramps_id::<T>(op["gramps_id"].as_str().expect("gramps_id"))
-            .expect("get_from_gramps_id")
+        "get_from_saga_id" => db
+            .get_from_saga_id::<T>(op["saga_id"].as_str().expect("saga_id"))
+            .expect("get_from_saga_id")
             .map_or(Value::Null, |o| o.get_object_state()),
-        "has_gramps_id" => {
-            json!(db.has_gramps_id(T::KEY, op["gramps_id"].as_str().expect("gramps_id")))
+        "has_saga_id" => {
+            json!(db.has_saga_id(T::KEY, op["saga_id"].as_str().expect("saga_id")))
         }
         "handles" => json!(db.get_handles(T::KEY)),
         "iter_handles" => json!(db.iter_raw_data(T::KEY).map(|(h, _)| h).collect::<Vec<_>>()),
         "count" => json!(db.get_number_of(T::KEY)),
-        "gramps_ids" => json!(db.get_gramps_ids(T::KEY)),
+        "saga_ids" => json!(db.get_saga_ids(T::KEY)),
         _ => return None,
     })
 }
@@ -355,8 +355,8 @@ fn place_import_matches_gramps() {
 fn make_unknown_matches_gramps() {
     use saga_db::unknown::{UnknownArgs, UnknownObject, create_explanation_note, make_unknown};
     use saga_model::eventtype::EventType;
-    use saga_model::grampstype::GrampsType;
     use saga_model::primaryobj::BasicPrimaryObject;
+    use saga_model::sagatype::SagaType;
     use saga_model::tableobj::TableObject;
 
     let data = oracle();
@@ -385,7 +385,7 @@ fn make_unknown_matches_gramps() {
                 let mut person = Person::default();
                 person.set_object_state(&step["state"]).expect("person");
                 person.set_handle(None);
-                person.set_gramps_id(None);
+                person.set_saga_id(None);
                 db.add_person(&mut person, &mut trans, true)
                     .expect("add_person");
             }
@@ -397,12 +397,12 @@ fn make_unknown_matches_gramps() {
             }
             "make_unknown" => {
                 let handle = Some(step["handle"].as_str().expect("handle").to_owned());
-                let gramps_id = step["gramps_id"].as_str().map(str::to_owned);
+                let saga_id = step["saga_id"].as_str().map(str::to_owned);
                 macro_rules! new {
                     ($ty:ty, $variant:ident) => {{
                         let mut o = <$ty>::default();
                         o.set_handle(handle.clone());
-                        o.set_gramps_id(gramps_id.clone());
+                        o.set_saga_id(saga_id.clone());
                         UnknownObject::$variant(o)
                     }};
                 }

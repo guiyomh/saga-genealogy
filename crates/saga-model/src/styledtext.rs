@@ -8,7 +8,7 @@ use saga_i18n::glocale;
 use serde_json::{Value, json};
 
 use crate::baseobj::{BaseObject, FromState, StateError, read};
-use crate::grampstype::{GrampsType, is_python_space};
+use crate::sagatype::{SagaType, is_python_space};
 use crate::styledtexttag::StyledTextTag;
 use crate::styledtexttagtype::StyledTextTagType;
 

@@ -1422,9 +1422,9 @@ fn render_badges(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl 
                         .font_weight(FontWeight::SEMIBOLD)
                         .child("ID"),
                 )
-                .child(sheet.gramps_id.clone())
+                .child(sheet.saga_id.clone())
                 .child({
-                    let id = sheet.gramps_id.clone();
+                    let id = sheet.saga_id.clone();
                     div()
                         .id("sheet-copy-id")
                         .debug_selector(|| "sheet-copy-id".to_owned())

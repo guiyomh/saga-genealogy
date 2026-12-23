@@ -88,7 +88,7 @@ impl Rule for IsLessThanNthGenerationAncestorOf {
         self.selected.set(HashSet::new());
         let mut selected = HashSet::new();
         let result = (|| -> Result<(), Error> {
-            if let Some(person) = db.get_person_from_gramps_id(&self.base.arg(0)?)?
+            if let Some(person) = db.get_person_from_saga_id(&self.base.arg(0)?)?
                 && let Some(root_handle) = person.handle.filter(|h| !h.is_empty())
             {
                 self.init_ancestor_list(db, &mut selected, root_handle)?;

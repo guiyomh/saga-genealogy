@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 fn options() -> ReportOptions {
     let db = example_db();
     let class = TimeLineOptions::new(Rc::new(move |gid: &str| {
-        db.get_person_from_gramps_id(gid).ok().flatten()
+        db.get_person_from_saga_id(gid).ok().flatten()
     }));
     ReportOptions::menu_report("timeline", "Example", &class)
 }

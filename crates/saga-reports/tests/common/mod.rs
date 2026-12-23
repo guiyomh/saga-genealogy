@@ -32,7 +32,31 @@ pub fn fixture(name: &str) -> Value {
         .join(name);
     let text = std::fs::read_to_string(&path)
         .unwrap_or_else(|err| panic!("read {}: {err}", path.display()));
-    saga_footer(serde_json::from_str(&text).expect("fixture is JSON"))
+    saga_ids(saga_footer(
+        serde_json::from_str(&text).expect("fixture is JSON"),
+    ))
+}
+
+/// The options' texts that name the "Gramps ID", in Saga's words (`port/notes.md`, M9).
+fn saga_ids(value: Value) -> Value {
+    match value {
+        Value::String(text) => Value::String(match text.as_str() {
+            "Gramps ID"
+            | "Whether (and where) to include Gramps IDs"
+            | "Whether to include Gramps IDs"
+            | "Show Gramps ID"
+            | "Whether to show Gramps ID"
+            | "Gramps ID of the media object to use as an image." => {
+                saga_i18n::saga_words(&text, &text)
+            }
+            _ => text,
+        }),
+        Value::Array(items) => Value::Array(items.into_iter().map(saga_ids).collect()),
+        Value::Object(map) => {
+            Value::Object(map.into_iter().map(|(k, v)| (k, saga_ids(v))).collect())
+        }
+        other => other,
+    }
 }
 
 /// Give the display formats of a tree's menu Gramps' letters, "b.", "d." and "m.", where Saga's defaults have symbols (`port/notes.md`, M8).

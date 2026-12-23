@@ -6,10 +6,10 @@ use serde_json::{Value, json};
 use crate::baseobj::{BaseObject, Equivalence, FromState, Handle, HandleRef, StateError, read};
 use crate::childreftype::ChildRefType;
 use crate::citationbase::CitationBase;
-use crate::grampstype::GrampsType;
 use crate::notebase::NoteBase;
 use crate::privacybase::PrivacyBase;
 use crate::refbase::RefBase;
+use crate::sagatype::SagaType;
 use crate::secondaryobj::SecondaryObject;
 use crate::surname::{type_from_state, type_tuple};
 
@@ -40,7 +40,7 @@ impl ChildRef {
         Self::default()
     }
 
-    /// `set_mother_relation`: Gramps `mrel.set(rel)`; build the value with the `GrampsType` constructors.
+    /// `set_mother_relation`: Gramps `mrel.set(rel)`; build the value with the `SagaType` constructors.
     pub fn set_mother_relation(&mut self, rel: ChildRefType) {
         self.mrel = rel;
     }

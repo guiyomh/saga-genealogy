@@ -1,8 +1,8 @@
 //! Port of gramps/gen/lib/urltype.py
 
-use crate::gramps_type;
+use crate::saga_type;
 
-gramps_type! {
+saga_type! {
     /// Gramps `UrlType`: class encapsulating the type of a url.
     pub enum UrlType: "UrlType" {
         Unknown = UNKNOWN = -1,

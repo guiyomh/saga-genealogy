@@ -163,7 +163,7 @@ impl DupesView {
                     .text_size(px(12.))
                     .text_color(rgb(colors::MUTED_2))
                     .child(
-                        [c.summary.clone(), c.gramps_id.clone()]
+                        [c.summary.clone(), c.saga_id.clone()]
                             .into_iter()
                             .filter(|s| !s.is_empty())
                             .collect::<Vec<_>>()

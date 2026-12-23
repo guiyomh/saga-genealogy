@@ -29,11 +29,11 @@ fn commit_state<T: DbObject>(db: &mut DbGeneric, trans: &mut saga_db::DbTxn, sta
 fn run(db: &mut DbGeneric) -> String {
     displayer().clear_custom_formats();
     id::set_det_id(true);
-    // The example's media path is `{GRAMPS_RESOURCES}/example/gramps`; the oracle runs Gramps with `GRAMPS_RESOURCES` set to `upstream/`.
+    // The example's media path is `{GRAMPS_RESOURCES}/example/gramps`; the oracle runs Gramps with `SAGA_RESOURCES` set to `upstream/`.
     let mut vars: std::collections::BTreeMap<String, String> = std::env::vars().collect();
     let upstream = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream");
     vars.insert(
-        "GRAMPS_RESOURCES".to_owned(),
+        "SAGA_RESOURCES".to_owned(),
         upstream.to_string_lossy().into_owned(),
     );
     let printed = check(db, FileEnv::from_vars(vars))

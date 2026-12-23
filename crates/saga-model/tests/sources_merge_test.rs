@@ -16,7 +16,7 @@ use saga_model::refbase::RefBase;
 use saga_model::reporef::RepoRef;
 use saga_model::src::Source;
 use saga_model::srcattribute::SrcAttribute;
-use saga_model::{AttributeType, GrampsType, Handle, SrcAttributeType};
+use saga_model::{AttributeType, Handle, SagaType, SrcAttributeType};
 
 /// The handle of a new `Citation` whose source is `source` and page `page`, as the Gramps tests use it: Gramps `None`, the empty handle here.
 fn citation_handle(source: &str, page: &str) -> Handle {

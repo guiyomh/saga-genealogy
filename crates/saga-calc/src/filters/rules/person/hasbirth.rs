@@ -12,7 +12,7 @@ use crate::filters::rules::{Msg, Rule, RuleBase, RuleClass};
 use saga_date::date::{Comparison, Date};
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 
 /// `rules.person.HasBirth`.
 pub static CLASS: RuleClass = RuleClass {

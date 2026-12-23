@@ -26,12 +26,12 @@ use saga_model::family::Family;
 use saga_model::note::Note;
 use saga_usecases::exchange;
 
-/// The file environment of Gramps' launcher: `GRAMPS_RESOURCES` is the Gramps checkout, where the examples' media are.
+/// The file environment of Gramps' launcher: `SAGA_RESOURCES` is the Gramps checkout, where the examples' media are.
 fn file_env() -> FileEnv {
     let mut vars: std::collections::BTreeMap<String, String> = std::env::vars().collect();
     let upstream = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream");
     vars.insert(
-        "GRAMPS_RESOURCES".to_owned(),
+        "SAGA_RESOURCES".to_owned(),
         upstream.to_string_lossy().into_owned(),
     );
     FileEnv::from_vars(vars)
@@ -382,14 +382,14 @@ async fn check_and_repair_backs_up_then_reports(cx: &mut TestAppContext) {
     tools::set_file_env(None);
 }
 
-/// Without `GRAMPS_RESOURCES`, the check of the example stops on its media path, and says why.
+/// Without `SAGA_RESOURCES`, the check of the example stops on its media path, and says why.
 #[test]
 fn check_without_the_media_variable_says_why() {
     let mut vars: std::collections::BTreeMap<String, String> = std::env::vars().collect();
-    vars.remove("GRAMPS_RESOURCES");
+    vars.remove("SAGA_RESOURCES");
     let mut db = example_db();
     let error = tools::run_check(&mut db, FileEnv::from_vars(vars)).unwrap_err();
-    assert!(tools::error_text(&error).contains("GRAMPS_RESOURCES"));
+    assert!(tools::error_text(&error).contains("SAGA_RESOURCES"));
     // The transaction was rolled back: the tree can be checked again.
     assert!(tools::run_check(&mut db, file_env()).is_ok());
 }
@@ -844,7 +844,7 @@ async fn duplicate_records_are_merged_after_a_choice(cx: &mut TestAppContext) {
     let mut db = DbGeneric::load(&path, false).unwrap();
     let source = db.iter_sources().next().unwrap().unwrap().handle;
     let birth = db
-        .get_from_gramps_id::<saga_model::person::Person>("I0044")
+        .get_from_saga_id::<saga_model::person::Person>("I0044")
         .unwrap()
         .unwrap()
         .get_birth_ref()

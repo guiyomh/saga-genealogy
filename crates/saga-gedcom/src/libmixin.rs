@@ -198,7 +198,7 @@ impl DbMixin for DbGeneric {
         let mut new = true;
         if let Some(raw) = self.get_raw_data(T::KEY, handle) {
             obj.set_object_state(&raw)?;
-            if obj.db_gramps_id().is_some() {
+            if obj.db_saga_id().is_some() {
                 new = false;
             }
         } else {

@@ -17,7 +17,6 @@ use saga_model::citationbase::CitationBase;
 use saga_model::event::Event;
 use saga_model::eventref::EventRef;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::ldsord::LdsOrd;
 use saga_model::location::Location;
 use saga_model::locationbase::LocationBase;
@@ -33,6 +32,7 @@ use saga_model::placetype::PlaceType;
 use saga_model::repo::Repository;
 use saga_model::reporef::RepoRef;
 use saga_model::researcher::Researcher;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 
 use super::lexer::GedLine;
@@ -566,9 +566,9 @@ impl IdMapper {
     /// `__getitem__`.
     pub fn get(&mut self, db: &mut saga_db::DbGeneric, gid: &str) -> Result<String, DbError> {
         if gid.is_empty() {
-            let mut val = db.find_next_gramps_id(self.key)?;
+            let mut val = db.find_next_saga_id(self.key)?;
             while self.swap.values().any(|v| *v == val) {
-                val = db.find_next_gramps_id(self.key)?;
+                val = db.find_next_saga_id(self.key)?;
             }
             return Ok(val);
         }
@@ -577,12 +577,12 @@ impl IdMapper {
             return Ok(val.clone());
         }
         let formatted_gid = db.id2user_format(self.key, &gid)?;
-        let new_val = if db.has_gramps_id(self.key, &formatted_gid)
+        let new_val = if db.has_saga_id(self.key, &formatted_gid)
             || self.swap.values().any(|v| *v == formatted_gid)
         {
-            let mut val = db.find_next_gramps_id(self.key)?;
+            let mut val = db.find_next_saga_id(self.key)?;
             while self.swap.values().any(|v| *v == val) {
-                val = db.find_next_gramps_id(self.key)?;
+                val = db.find_next_saga_id(self.key)?;
             }
             val
         } else {

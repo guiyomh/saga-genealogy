@@ -99,9 +99,9 @@ pub fn system() -> String {
     }
 }
 
-/// The interface language, by its name in that language's catalogue (`GrampsLocale.get_language_string`), and the catalogue that translates it: Gramps' for its own strings, Saga's for the others.
+/// The interface language, by its name in that language's catalogue (`SagaLocale.get_language_string`), and the catalogue that translates it: Gramps' for its own strings, Saga's for the others.
 pub fn language() -> String {
-    let locale = saga_calc::grampslocale::gramps_locale();
+    let locale = saga_calc::sagalocale::saga_locale();
     let code = locale
         .get_language_list()
         .first()

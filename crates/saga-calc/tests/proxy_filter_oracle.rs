@@ -1,6 +1,6 @@
 //! `FilterProxyDb` (gramps/gen/proxy/filter.py) against Gramps: `port/tools/oracle/proxy_filter_fixture.py` records what the proxy shows of example.gramps with no filter, a person filter, the three filters, and a proxy over another.
 //!
-//! Gramps' `FilterProxyDb.get_<type>_from_gramps_id` calls `get_raw_<type>_from_id_data`, which Gramps' databases do not have, so it raises `AttributeError`; Saga reads the object of that ID as `get_<type>_from_handle` gives it, which the test checks against the object Gramps gives by handle (`port/notes.md`, M6).
+//! Gramps' `FilterProxyDb.get_<type>_from_saga_id` calls `get_raw_<type>_from_id_data`, which Gramps' databases do not have, so it raises `AttributeError`; Saga reads the object of that ID as `get_<type>_from_handle` gives it, which the test checks against the object Gramps gives by handle (`port/notes.md`, M6).
 
 mod common;
 
@@ -45,7 +45,7 @@ struct Table {
     get: Lookup<Value>,
     has: Lookup<bool>,
     by_id: Lookup<Value>,
-    gramps_id: Lookup<Option<String>>,
+    saga_id: Lookup<Option<String>>,
 }
 
 macro_rules! table {
@@ -69,7 +69,7 @@ macro_rules! table {
                 Some(obj) => obj.serialize(),
                 None => Value::Null,
             }),
-            gramps_id: Box::new(move |h| db.$get(h).ok().and_then(|obj| obj.gramps_id)),
+            saga_id: Box::new(move |h| db.$get(h).ok().and_then(|obj| obj.saga_id)),
         }
     }};
 }
@@ -79,7 +79,7 @@ fn table(db: &'static dyn ReadDb, name: &str) -> Table {
         "Person" => table!(
             db,
             get_person_from_handle,
-            get_person_from_gramps_id,
+            get_person_from_saga_id,
             has_person_handle,
             get_person_handles,
             iter_person_handles,
@@ -89,7 +89,7 @@ fn table(db: &'static dyn ReadDb, name: &str) -> Table {
         "Family" => table!(
             db,
             get_family_from_handle,
-            get_family_from_gramps_id,
+            get_family_from_saga_id,
             has_family_handle,
             get_family_handles,
             iter_family_handles,
@@ -99,7 +99,7 @@ fn table(db: &'static dyn ReadDb, name: &str) -> Table {
         "Event" => table!(
             db,
             get_event_from_handle,
-            get_event_from_gramps_id,
+            get_event_from_saga_id,
             has_event_handle,
             get_event_handles,
             iter_event_handles,
@@ -109,7 +109,7 @@ fn table(db: &'static dyn ReadDb, name: &str) -> Table {
         "Place" => table!(
             db,
             get_place_from_handle,
-            get_place_from_gramps_id,
+            get_place_from_saga_id,
             has_place_handle,
             get_place_handles,
             iter_place_handles,
@@ -119,7 +119,7 @@ fn table(db: &'static dyn ReadDb, name: &str) -> Table {
         "Source" => table!(
             db,
             get_source_from_handle,
-            get_source_from_gramps_id,
+            get_source_from_saga_id,
             has_source_handle,
             get_source_handles,
             iter_source_handles,
@@ -129,7 +129,7 @@ fn table(db: &'static dyn ReadDb, name: &str) -> Table {
         "Citation" => table!(
             db,
             get_citation_from_handle,
-            get_citation_from_gramps_id,
+            get_citation_from_saga_id,
             has_citation_handle,
             get_citation_handles,
             iter_citation_handles,
@@ -139,7 +139,7 @@ fn table(db: &'static dyn ReadDb, name: &str) -> Table {
         "Media" => table!(
             db,
             get_media_from_handle,
-            get_media_from_gramps_id,
+            get_media_from_saga_id,
             has_media_handle,
             get_media_handles,
             iter_media_handles,
@@ -149,7 +149,7 @@ fn table(db: &'static dyn ReadDb, name: &str) -> Table {
         "Repository" => table!(
             db,
             get_repository_from_handle,
-            get_repository_from_gramps_id,
+            get_repository_from_saga_id,
             has_repository_handle,
             get_repository_handles,
             iter_repository_handles,
@@ -159,7 +159,7 @@ fn table(db: &'static dyn ReadDb, name: &str) -> Table {
         "Note" => table!(
             db,
             get_note_from_handle,
-            get_note_from_gramps_id,
+            get_note_from_saga_id,
             has_note_handle,
             get_note_handles,
             iter_note_handles,
@@ -182,7 +182,7 @@ fn table(db: &'static dyn ReadDb, name: &str) -> Table {
                 get: Box::new(move |h| data(db.get_tag_from_handle(h))),
                 has: Box::new(move |h| db.has_tag_handle(h)),
                 by_id: Box::new(|_| Value::Null),
-                gramps_id: Box::new(|_| None),
+                saga_id: Box::new(|_| None),
             }
         }
         _ => unreachable!("{name}"),
@@ -228,13 +228,13 @@ fn check(case: &str, proxy: &'static dyn ReadDb, expected: &Value) {
                 entry["data"],
                 "{case} {name} {handle}: data"
             );
-            if let Some(gramps_id) = entry["gramps_id"].as_str() {
-                assert_eq!((all.gramps_id)(handle).as_deref(), Some(gramps_id));
+            if let Some(saga_id) = entry["saga_id"].as_str() {
+                assert_eq!((all.saga_id)(handle).as_deref(), Some(saga_id));
                 assert_eq!(entry["by_id"], json!({ "error": "AttributeError" }));
                 assert_eq!(
-                    (shown.by_id)(gramps_id),
+                    (shown.by_id)(saga_id),
                     entry["data"],
-                    "{case} {name} {gramps_id}: by ID"
+                    "{case} {name} {saga_id}: by ID"
                 );
             }
         }

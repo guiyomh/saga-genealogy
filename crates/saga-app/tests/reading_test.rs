@@ -64,7 +64,7 @@ fn open(
         .unwrap();
     let document = Document {
         handle: "media".to_owned(),
-        gramps_id: "O0001".to_owned(),
+        saga_id: "O0001".to_owned(),
         title: "A record".to_owned(),
         path: "record.png".to_owned(),
         mime: "image/png".to_owned(),

@@ -17,11 +17,11 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::ldsord::LdsOrd;
 use saga_model::mediaref::MediaRef;
 use saga_model::notetype::NoteType;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::sagatype::SagaType;
 
 use crate::editor::{
     EditorEvent, FieldRows, RefList, SectionRequest, Sections, TagField, chip, date_text,
@@ -59,7 +59,7 @@ pub struct ChildRow {
     pub gender: String,
     pub birth: String,
     pub death: String,
-    pub gramps_id: String,
+    pub saga_id: String,
     pub birth_sort: i64,
 }
 
@@ -85,7 +85,7 @@ pub fn child_row(db: &DbGeneric, handle: &str) -> ChildRow {
                 .ok()
                 .flatten(),
         ),
-        gramps_id: person.get_gramps_id().cloned().unwrap_or_default(),
+        saga_id: person.get_saga_id().cloned().unwrap_or_default(),
         birth_sort: saga_usecases::edit::birth_sort_value(db, &person),
     }
 }
@@ -154,7 +154,7 @@ pub struct FamilyEditor {
     father_query: Entity<InputState>,
     mother_query: Entity<InputState>,
     child_query: Entity<InputState>,
-    gramps_id: Entity<InputState>,
+    saga_id: Entity<InputState>,
     events: Vec<(Handle, String)>,
     /// The events removed in the editor, kept out when the events are read again.
     removed_events: HashSet<Handle>,
@@ -197,7 +197,7 @@ pub fn person_label(db: &DbGeneric, handle: &str) -> String {
             let name = saga_calc::display_name::displayer()
                 .display(&p)
                 .unwrap_or_default();
-            match p.get_gramps_id() {
+            match p.get_saga_id() {
                 Some(id) => format!("{name} ({id})"),
                 None => name,
             }
@@ -261,13 +261,10 @@ impl FamilyEditor {
             father_query: text_input(window, cx, "", tr("Search a person")),
             mother_query: text_input(window, cx, "", tr("Search a person")),
             child_query: text_input(window, cx, "", tr("Search a person")),
-            gramps_id: text_input(
+            saga_id: text_input(
                 window,
                 cx,
-                family
-                    .get_gramps_id()
-                    .map(String::as_str)
-                    .unwrap_or_default(),
+                family.get_saga_id().map(String::as_str).unwrap_or_default(),
                 gramps("ID"),
             ),
             events: Vec::new(),
@@ -521,8 +518,8 @@ impl FamilyEditor {
             .collect();
         family.attribute_list = self.attributes.items(cx);
         family.lds_ord_list = self.lds.items(cx);
-        let gid = value(&self.gramps_id, cx);
-        family.set_gramps_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
+        let gid = value(&self.saga_id, cx);
+        family.set_saga_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
         family
     }
 
@@ -718,7 +715,7 @@ impl FamilyEditor {
                         )
                         .child(cell(row.birth, 80.))
                         .child(cell(row.death, 80.))
-                        .child(cell(row.gramps_id, 80.))
+                        .child(cell(row.saga_id, 80.))
                         .child(
                             div()
                                 .w(px(90.))
@@ -892,7 +889,7 @@ impl Render for FamilyEditor {
         let right = self.render_right(cx);
         let head = header(
             self.private,
-            &self.gramps_id,
+            &self.saga_id,
             |this: &mut Self| this.private = !this.private,
             cx,
         );

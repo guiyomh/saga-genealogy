@@ -15,7 +15,6 @@ use saga_model::event::Event;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
 use saga_model::media::Media;
 use saga_model::name::Name;
 use saga_model::nametype::NameType;
@@ -26,6 +25,7 @@ use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::repo::Repository;
 use saga_model::repotype::RepositoryType;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::styledtext::StyledText;
 use saga_model::styledtexttag::StyledTextTag;
@@ -246,7 +246,7 @@ pub fn create_explanation_note(dbase: &mut DbGeneric) -> Result<Note, DbError> {
         .replacen("%s", &clock::strftime_x_x(), 1);
     let mut note = Note::new(&text);
     note.set_handle(Some(create_id()));
-    note.gramps_id = Some(dbase.find_next_note_gramps_id()?);
+    note.saga_id = Some(dbase.find_next_note_saga_id()?);
     Ok(note)
 }
 

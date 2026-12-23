@@ -2,7 +2,7 @@
 
 #[test]
 fn report_tests_read_their_own_empty_preferences() {
-    if std::env::var_os("SAGAHOME").is_some() || std::env::var_os("GRAMPSHOME").is_some() {
+    if std::env::var_os("SAGAHOME").is_some() {
         return;
     }
     let dirs = saga_calc::config::user_dirs();

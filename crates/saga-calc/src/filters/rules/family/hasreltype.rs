@@ -3,7 +3,7 @@
 use std::sync::{Arc, Mutex};
 
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::grampstype::GrampsType;
+use saga_model::sagatype::SagaType;
 
 use crate::dbread::ReadDb;
 use crate::filters::Error;

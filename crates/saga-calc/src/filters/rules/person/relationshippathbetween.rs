@@ -172,8 +172,8 @@ impl Rule for RelationshipPathBetween {
         self.selected.set(HashSet::new());
         let mut selected = HashSet::new();
         let result = (|| -> Result<(), Error> {
-            let root1 = db.get_person_from_gramps_id(&self.base.arg(0)?)?;
-            let root2 = db.get_person_from_gramps_id(&self.base.arg(1)?)?;
+            let root1 = db.get_person_from_saga_id(&self.base.arg(0)?)?;
+            let root2 = db.get_person_from_saga_id(&self.base.arg(1)?)?;
             if let (Some(root1), Some(root2)) = (root1, root2) {
                 init_list(db, &mut selected, &handle(&root1), &handle(&root2))?;
             }

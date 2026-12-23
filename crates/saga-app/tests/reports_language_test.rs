@@ -1,4 +1,4 @@
-//! The language of the reports (`saga_app::i18n::init_language`, `saga_calc::grampslocale::set_gramps_locale`): a report whose translation is "Default" is written in the language of the interface, as Gramps' are in the language it runs in, and its footer names Saga. In its own test binary, since the process locale is set once.
+//! The language of the reports (`saga_app::i18n::init_language`, `saga_calc::sagalocale::set_saga_locale`): a report whose translation is "Default" is written in the language of the interface, as Gramps' are in the language it runs in, and its footer names Saga. In its own test binary, since the process locale is set once.
 
 mod common;
 

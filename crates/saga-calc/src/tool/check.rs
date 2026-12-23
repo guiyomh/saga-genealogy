@@ -19,13 +19,13 @@ use saga_model::event::Event;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
-use saga_model::grampstype::GrampsType;
 use saga_model::media::Media;
 use saga_model::name::Name;
 use saga_model::note::Note;
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::repo::Repository;
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::styledtexttagtype::{StyleValue, StyledTextTagType};
 use saga_model::tableobj::TableObject;
@@ -142,7 +142,7 @@ pub struct CheckIntegrity<'a> {
     pub empty_objects: IndexMap<&'static str, Vec<Handle>>,
     pub replaced_sourceref: Vec<Handle>,
     pub place_errors: usize,
-    pub duplicated_gramps_ids: usize,
+    pub duplicated_saga_ids: usize,
     pub bad_backlinks: usize,
     pub bad_note_links: usize,
     pub duplicated_event_role_names: usize,
@@ -173,7 +173,7 @@ pub fn check(db: &mut DbGeneric, env: FileEnv) -> Result<Option<String>, ToolErr
         checker.cleanup_duplicate_spouses()?;
         total = checker.family_errors();
     }
-    checker.fix_duplicated_grampsid()?;
+    checker.fix_duplicated_sagaid()?;
     checker.check_events()?;
     checker.check_person_references()?;
     checker.check_family_references()?;
@@ -239,7 +239,7 @@ impl<'a> CheckIntegrity<'a> {
             empty_objects: IndexMap::new(),
             replaced_sourceref: Vec::new(),
             place_errors: 0,
-            duplicated_gramps_ids: 0,
+            duplicated_saga_ids: 0,
             bad_backlinks: 0,
             bad_note_links: 0,
             duplicated_event_role_names: 0,
@@ -609,7 +609,7 @@ impl<'a> CheckIntegrity<'a> {
         for (handle, data) in self.db.iter_raw_data(T::KEY) {
             let is_empty = empty
                 .iter()
-                .filter(|(key, _)| !["change", "gramps_id", "handle"].contains(&key.as_str()))
+                .filter(|(key, _)| !["change", "saga_id", "handle"].contains(&key.as_str()))
                 .all(|(key, value)| data.get(key) == Some(value));
             if is_empty {
                 found.push(handle);
@@ -631,7 +631,7 @@ impl<'a> CheckIntegrity<'a> {
                 && family.child_ref_list.is_empty()
             {
                 self.empty_family
-                    .push(family.gramps_id.clone().unwrap_or_default());
+                    .push(family.saga_id.clone().unwrap_or_default());
                 self.delete_empty_family(&family_handle)?;
             }
         }
@@ -1145,8 +1145,8 @@ impl<'a> CheckIntegrity<'a> {
     /// `check_media_sourceref`: Gramps rebuilds a citation from a media reference of a source whose citation handle has six characters, a leftover of old trees, and stops on an error while it stores it (the "handle" is a string, not the tuple the code expects). Saga stores no such reference: nothing to do.
     pub fn check_media_sourceref(&mut self) {}
 
-    /// `fix_duplicated_grampsid`: in each table, an object whose Gramps ID an earlier one has gets a new one.
-    pub fn fix_duplicated_grampsid(&mut self) -> Result<(), ToolError> {
+    /// `fix_duplicated_sagaid`: in each table, an object whose Gramps ID an earlier one has gets a new one.
+    pub fn fix_duplicated_sagaid(&mut self) -> Result<(), ToolError> {
         self.fix_ids::<Citation>()?;
         self.fix_ids::<Event>()?;
         self.fix_ids::<Family>()?;
@@ -1163,12 +1163,12 @@ impl<'a> CheckIntegrity<'a> {
         let objects: Vec<T> = self.db.iter_objects::<T>().collect::<Result<_, _>>()?;
         let mut gid_list: Vec<Option<String>> = Vec::new();
         for mut obj in objects {
-            let mut gid = obj.db_gramps_id().map(str::to_owned);
+            let mut gid = obj.db_saga_id().map(str::to_owned);
             if gid_list.contains(&gid) {
-                let new_gid = self.db.find_next_gramps_id(T::KEY)?;
-                obj.db_set_gramps_id(new_gid.clone());
+                let new_gid = self.db.find_next_saga_id(T::KEY)?;
+                obj.db_set_saga_id(new_gid.clone());
                 commit(self.db, &mut self.trans, &mut obj);
-                self.duplicated_gramps_ids += 1;
+                self.duplicated_saga_ids += 1;
                 gid = Some(new_gid);
             }
             gid_list.push(gid);
@@ -1194,7 +1194,7 @@ impl<'a> CheckIntegrity<'a> {
                     if prop == "handle" {
                         bad_tag = !self.db.has_handle(key, value);
                     } else if prop == "gramps_id" {
-                        bad_tag = !self.db.has_gramps_id(key, value);
+                        bad_tag = !self.db.has_saga_id(key, value);
                     }
                 }
                 if bad_tag {
@@ -1302,7 +1302,7 @@ impl<'a> CheckIntegrity<'a> {
         let tag_references = self.invalid_tag_references.len();
         let name_format = self.removed_name_format.len();
         let replaced_sourcerefs = self.replaced_sourceref.len();
-        let dup_gramps_ids = self.duplicated_gramps_ids;
+        let dup_saga_ids = self.duplicated_saga_ids;
         let empty_objs: usize = self.empty_objects.values().map(Vec::len).sum();
         let errors = photos
             + efam
@@ -1325,7 +1325,7 @@ impl<'a> CheckIntegrity<'a> {
             + empty_objs
             + invalid_dates
             + source_references
-            + dup_gramps_ids
+            + dup_saga_ids
             + self.bad_backlinks
             + self.bad_note_links
             + self.duplicated_event_role_names;
@@ -1517,7 +1517,7 @@ impl<'a> CheckIntegrity<'a> {
                 "{quantity} invalid source citations were fixed\n",
             ),
             (
-                dup_gramps_ids,
+                dup_saga_ids,
                 "{quantity} Duplicated Gramps ID fixed\n",
                 "{quantity} Duplicated Gramps IDs fixed\n",
             ),

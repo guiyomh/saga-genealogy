@@ -18,9 +18,9 @@ use saga_model::datebase::DateBase;
 use saga_model::event::Event;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
-use saga_model::grampstype::GrampsType;
 use saga_model::placebase::PlaceBase;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::sagatype::SagaType;
 
 use crate::i18n::{gramps, tr};
 use crate::theme;
@@ -360,7 +360,7 @@ pub struct EventEditor {
     places: Vec<(Handle, String)>,
     pub place: Option<(Handle, String)>,
     description: Entity<InputState>,
-    gramps_id: Entity<InputState>,
+    saga_id: Entity<InputState>,
     source_query: Entity<InputState>,
     sources: Vec<(Handle, String)>,
     pub source: Option<(Handle, String)>,
@@ -423,13 +423,10 @@ impl EventEditor {
         cx.observe(&date, |_, _, cx| cx.notify()).detach();
         let place_query = text_input(window, cx, "", tr("Search a place"));
         let description = text_input(window, cx, event.get_description(), gramps("Description"));
-        let gramps_id = text_input(
+        let saga_id = text_input(
             window,
             cx,
-            event
-                .get_gramps_id()
-                .map(String::as_str)
-                .unwrap_or_default(),
+            event.get_saga_id().map(String::as_str).unwrap_or_default(),
             gramps("ID"),
         );
         let source_query = text_input(window, cx, "", tr("Search a source"));
@@ -448,7 +445,7 @@ impl EventEditor {
             places,
             place,
             description,
-            gramps_id,
+            saga_id,
             source_query,
             sources,
             source: None,
@@ -471,8 +468,8 @@ impl EventEditor {
     }
 
     /// Write the Gramps ID.
-    pub fn set_gramps_id(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
-        self.gramps_id
+    pub fn set_saga_id(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.saga_id
             .update(cx, |state, cx| state.set_value(id.to_owned(), window, cx));
         cx.notify();
     }
@@ -546,8 +543,8 @@ impl EventEditor {
                 .unwrap_or_default(),
         );
         event.set_description(value(&self.description, cx));
-        let gid = value(&self.gramps_id, cx);
-        event.set_gramps_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
+        let gid = value(&self.saga_id, cx);
+        event.set_saga_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
         event
     }
 
@@ -809,7 +806,7 @@ impl Render for EventEditor {
                     cx.listener(move |_, _, _, cx| cx.emit(EventRequest::Delete(handle.clone()))),
                 ))
             })
-            .child(div().w(px(110.)).child(Input::new(&self.gramps_id)))
+            .child(div().w(px(110.)).child(Input::new(&self.saga_id)))
             .into_any_element();
         let body = div()
             .flex()
@@ -1724,7 +1721,7 @@ pub fn two_columns(left: gpui::AnyElement, right: gpui::AnyElement) -> gpui::Any
 /// The header of the editors D17 to D22: the Private toggle and the Gramps ID.
 pub fn header<T: 'static>(
     private: bool,
-    gramps_id: &Entity<InputState>,
+    saga_id: &Entity<InputState>,
     toggle: impl Fn(&mut T) + 'static,
     cx: &mut Context<T>,
 ) -> gpui::AnyElement {
@@ -1738,6 +1735,6 @@ pub fn header<T: 'static>(
                 cx.notify();
             })),
         )
-        .child(div().w(px(110.)).child(Input::new(gramps_id)))
+        .child(div().w(px(110.)).child(Input::new(saga_id)))
         .into_any_element()
 }

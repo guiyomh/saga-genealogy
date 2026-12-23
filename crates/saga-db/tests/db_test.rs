@@ -112,7 +112,7 @@ fn add_object<T: DbObject>(db: &mut DbGeneric, trans: &mut saga_db::DbTxn, added
             .gids
             .entry(T::KEY)
             .or_default()
-            .push(obj.db_gramps_id().unwrap().to_owned());
+            .push(obj.db_saga_id().unwrap().to_owned());
     }
 }
 
@@ -208,7 +208,7 @@ fn test_get_handles_sort() {
 fn test_get_gids() {
     random_case(|db, added| {
         for key in &CLASSES[..9] {
-            let gids = db.get_gramps_ids(*key);
+            let gids = db.get_saga_ids(*key);
             assert_eq!(gids.len(), db.get_number_of(*key));
             for gid in gids {
                 assert!(added.gids[key].contains(&gid));
@@ -242,9 +242,9 @@ fn test_get_from_handle() {
 }
 
 fn from_gid<T: DbObject>(db: &DbGeneric) {
-    for gid in db.get_gramps_ids(T::KEY) {
-        let obj: T = db.get_from_gramps_id(&gid).unwrap().unwrap();
-        assert_eq!(obj.db_gramps_id(), Some(gid.as_str()));
+    for gid in db.get_saga_ids(T::KEY) {
+        let obj: T = db.get_from_saga_id(&gid).unwrap().unwrap();
+        assert_eq!(obj.db_saga_id(), Some(gid.as_str()));
     }
 }
 
@@ -287,13 +287,13 @@ fn test_has_handle() {
     });
 }
 
-/// `test_has_person_gramps_id` to `test_has_note_gramps_id`.
+/// `test_has_person_saga_id` to `test_has_note_saga_id`.
 #[test]
-fn test_has_gramps_id() {
+fn test_has_saga_id() {
     random_case(|db, added| {
         for key in &CLASSES[..9] {
             for gid in &added.gids[key] {
-                assert!(db.has_gramps_id(*key, gid));
+                assert!(db.has_saga_id(*key, gid));
             }
         }
     });

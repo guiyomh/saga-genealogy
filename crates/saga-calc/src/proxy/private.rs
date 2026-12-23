@@ -268,7 +268,7 @@ pub fn sanitize_citation(db: &dyn ReadDb, citation: &Citation) -> Citation {
     new_citation.page = citation.page.clone();
     new_citation.confidence = citation.confidence;
     new_citation.source_handle = citation.source_handle.clone();
-    new_citation.gramps_id = citation.gramps_id.clone();
+    new_citation.saga_id = citation.saga_id.clone();
     new_citation.handle = citation.handle.clone();
     new_citation.change = citation.change;
     new_citation.tag_list = citation.tag_list.clone();
@@ -298,7 +298,7 @@ fn public_event_ref(db: &dyn ReadDb, event_ref: &EventRef) -> bool {
 pub fn sanitize_person(db: &dyn ReadDb, person: &Person) -> Person {
     let mut new_person = Person::new();
     new_person.gender = person.gender;
-    new_person.gramps_id = person.gramps_id.clone();
+    new_person.saga_id = person.saga_id.clone();
     new_person.handle = person.handle.clone();
     new_person.change = person.change;
     new_person.tag_list = person.tag_list.clone();
@@ -381,7 +381,7 @@ pub fn sanitize_source(db: &dyn ReadDb, source: &Source) -> Source {
     new_source.title = source.title.clone();
     new_source.pubinfo = source.pubinfo.clone();
     new_source.abbrev = source.abbrev.clone();
-    new_source.gramps_id = source.gramps_id.clone();
+    new_source.saga_id = source.saga_id.clone();
     new_source.handle = source.handle.clone();
     new_source.change = source.change;
     new_source.tag_list = source.tag_list.clone();
@@ -404,7 +404,7 @@ pub fn sanitize_media(db: &dyn ReadDb, media: &Media) -> Media {
     new_media.mime = media.mime.clone();
     new_media.path = media.path.clone();
     new_media.desc = media.desc.clone();
-    new_media.gramps_id = media.gramps_id.clone();
+    new_media.saga_id = media.saga_id.clone();
     new_media.handle = media.handle.clone();
     new_media.change = media.change;
     new_media.date = media.date.clone();
@@ -420,7 +420,7 @@ pub fn sanitize_media(db: &dyn ReadDb, media: &Media) -> Media {
 pub fn sanitize_place(db: &dyn ReadDb, place: &Place) -> Place {
     let mut new_place = Place::new();
     new_place.title = place.title.clone();
-    new_place.gramps_id = place.gramps_id.clone();
+    new_place.saga_id = place.saga_id.clone();
     new_place.handle = place.handle.clone();
     new_place.change = place.change;
     new_place.long = place.long.clone();
@@ -444,7 +444,7 @@ pub fn sanitize_event(db: &dyn ReadDb, event: &Event) -> Event {
     let mut new_event = Event::new();
     new_event.r#type = event.r#type.clone();
     new_event.description = event.description.clone();
-    new_event.gramps_id = event.gramps_id.clone();
+    new_event.saga_id = event.saga_id.clone();
     new_event.handle = event.handle.clone();
     new_event.date = event.date.clone();
     new_event.change = event.change;
@@ -462,7 +462,7 @@ pub fn sanitize_event(db: &dyn ReadDb, event: &Event) -> Event {
 /// `sanitize_family`.
 pub fn sanitize_family(db: &dyn ReadDb, family: &Family) -> Family {
     let mut new_family = Family::new();
-    new_family.gramps_id = family.gramps_id.clone();
+    new_family.saga_id = family.saga_id.clone();
     new_family.handle = family.handle.clone();
     new_family.r#type = family.r#type.clone();
     new_family.change = family.change;
@@ -516,7 +516,7 @@ pub fn sanitize_repository(db: &dyn ReadDb, repository: &Repository) -> Reposito
     let mut new_repository = Repository::new();
     new_repository.r#type = repository.r#type.clone();
     new_repository.name = repository.name.clone();
-    new_repository.gramps_id = repository.gramps_id.clone();
+    new_repository.saga_id = repository.saga_id.clone();
     new_repository.handle = repository.handle.clone();
     new_repository.change = repository.change;
     new_repository.tag_list = repository.tag_list.clone();
@@ -547,10 +547,10 @@ macro_rules! private_methods {
             Ok($sanitize(self.db, obj))
         }
 
-        fn $get_id(&self, gramps_id: &str) -> Result<Option<$ty>, DbError> {
+        fn $get_id(&self, saga_id: &str) -> Result<Option<$ty>, DbError> {
             Ok(self
                 .db
-                .$get_id(gramps_id)?
+                .$get_id(saga_id)?
                 .filter(|obj| !obj.private)
                 .map(|obj| $sanitize(self.db, obj)))
         }
@@ -577,7 +577,7 @@ impl ProxyDbBase for PrivateProxyDb<'_> {
     private_methods!(
         Person,
         get_person_from_handle,
-        get_person_from_gramps_id,
+        get_person_from_saga_id,
         include_person,
         get_unfiltered_person,
         |db, obj: Person| sanitize_person(db, &obj)
@@ -585,7 +585,7 @@ impl ProxyDbBase for PrivateProxyDb<'_> {
     private_methods!(
         Family,
         get_family_from_handle,
-        get_family_from_gramps_id,
+        get_family_from_saga_id,
         include_family,
         get_unfiltered_family,
         |db, obj: Family| sanitize_family(db, &obj)
@@ -593,7 +593,7 @@ impl ProxyDbBase for PrivateProxyDb<'_> {
     private_methods!(
         Event,
         get_event_from_handle,
-        get_event_from_gramps_id,
+        get_event_from_saga_id,
         include_event,
         get_unfiltered_event,
         |db, obj: Event| sanitize_event(db, &obj)
@@ -601,7 +601,7 @@ impl ProxyDbBase for PrivateProxyDb<'_> {
     private_methods!(
         Place,
         get_place_from_handle,
-        get_place_from_gramps_id,
+        get_place_from_saga_id,
         include_place,
         get_unfiltered_place,
         |db, obj: Place| sanitize_place(db, &obj)
@@ -609,7 +609,7 @@ impl ProxyDbBase for PrivateProxyDb<'_> {
     private_methods!(
         Source,
         get_source_from_handle,
-        get_source_from_gramps_id,
+        get_source_from_saga_id,
         include_source,
         get_unfiltered_source,
         |db, obj: Source| sanitize_source(db, &obj)
@@ -617,7 +617,7 @@ impl ProxyDbBase for PrivateProxyDb<'_> {
     private_methods!(
         Citation,
         get_citation_from_handle,
-        get_citation_from_gramps_id,
+        get_citation_from_saga_id,
         include_citation,
         get_unfiltered_citation,
         |db, obj: Citation| sanitize_citation(db, &obj)
@@ -625,7 +625,7 @@ impl ProxyDbBase for PrivateProxyDb<'_> {
     private_methods!(
         Media,
         get_media_from_handle,
-        get_media_from_gramps_id,
+        get_media_from_saga_id,
         include_media,
         get_unfiltered_media,
         |db, obj: Media| sanitize_media(db, &obj)
@@ -633,7 +633,7 @@ impl ProxyDbBase for PrivateProxyDb<'_> {
     private_methods!(
         Repository,
         get_repository_from_handle,
-        get_repository_from_gramps_id,
+        get_repository_from_saga_id,
         include_repository,
         get_unfiltered_repository,
         |db, obj: Repository| sanitize_repository(db, &obj)
@@ -642,7 +642,7 @@ impl ProxyDbBase for PrivateProxyDb<'_> {
     private_methods!(
         Note,
         get_note_from_handle,
-        get_note_from_gramps_id,
+        get_note_from_saga_id,
         include_note,
         get_unfiltered_note,
         |_db, obj: Note| obj

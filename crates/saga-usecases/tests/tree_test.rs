@@ -12,7 +12,7 @@ use saga_usecases::tree::{self, OpenError};
 
 fn recent() -> Vec<(String, String)> {
     RecentFiles::new()
-        .gramps_recent_files
+        .recent_files
         .into_iter()
         .map(|item| (item.name, item.path))
         .collect()

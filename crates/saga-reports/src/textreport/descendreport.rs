@@ -253,7 +253,7 @@ impl Printinfo<'_> {
             }
 
             if self.want_ids {
-                string += &format!(" ({})", family.gramps_id.as_deref().unwrap_or(""));
+                string += &format!(" ({})", family.saga_id.as_deref().unwrap_or(""));
             }
         }
 
@@ -277,7 +277,7 @@ impl Printinfo<'_> {
         doc.write_text(&self.name_of(person)?, mark.as_ref(), false);
         if self.want_ids {
             doc.write_text(
-                &format!(" ({})", person.gramps_id.as_deref().unwrap_or("")),
+                &format!(" ({})", person.saga_id.as_deref().unwrap_or("")),
                 None,
                 false,
             );
@@ -315,7 +315,7 @@ impl Printinfo<'_> {
             doc.write_text(&text, mark.as_ref(), false);
             if self.want_ids {
                 doc.write_text(
-                    &format!(" ({})", spouse.gramps_id.as_deref().unwrap_or("")),
+                    &format!(" ({})", spouse.saga_id.as_deref().unwrap_or("")),
                     None,
                     false,
                 );
@@ -464,7 +464,7 @@ pub fn write_report(
 
         let pid = value_of(menu, "pid").py_str();
         let center_person = db
-            .get_person_from_gramps_id(&pid)
+            .get_person_from_saga_id(&pid)
             .map_err(report_error)?
             .ok_or_else(|| {
                 ReportError::new(
@@ -564,7 +564,7 @@ impl OptionsClass for DescendantOptions {
         generations.set_help(&tr("The number of generations to include in the report"));
         menu.add_option(&category_name, "gen", generations);
 
-        stdoptions::add_gramps_id_option(menu, &category_name, false);
+        stdoptions::add_saga_id_option(menu, &category_name, false);
 
         let mut showgender = MenuOption::boolean(&tr("Show gender symbol in front of name"), true);
         showgender.set_help(&tr(

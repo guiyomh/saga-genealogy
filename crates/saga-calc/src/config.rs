@@ -70,9 +70,9 @@ impl UserDirs {
             Some(dir) if !dir.is_empty() => dir.clone(),
             _ => join(&[&home, default]),
         };
-        let (user_home, user_data, mut user_config) = if let Some(gramps_home) = home_var(vars) {
-            let data = join(&[&gramps_home, APP_DIR]);
-            (gramps_home, data.clone(), data)
+        let (user_home, user_data, mut user_config) = if let Some(saga_home) = home_var(vars) {
+            let data = join(&[&saga_home, APP_DIR]);
+            (saga_home, data.clone(), data)
         } else if let Some(profile) = var("USERPROFILE") {
             let data = match var("APPDATA") {
                 Some(appdata) => join(&[&appdata, APP_DIR]),
@@ -118,7 +118,7 @@ pub fn init(dirs: UserDirs) -> bool {
 
 /// The directories of the process, as gramps/gen/const.py computes them on import.
 ///
-/// In tests (`cfg(test)`, or the `test-home` feature the crates' tests enable), a process without `SAGAHOME` nor `GRAMPSHOME` gets an empty `SAGAHOME` of its own, so that no test reads the user's preferences, saved report options or custom filters (`port/notes.md`, M8). A test that gives one keeps it.
+/// In tests (`cfg(test)`, or the `test-home` feature the crates' tests enable), a process without `SAGAHOME` gets an empty `SAGAHOME` of its own, so that no test reads the user's preferences, saved report options or custom filters (`port/notes.md`, M8). A test that gives one keeps it.
 pub fn user_dirs() -> &'static UserDirs {
     DIRS.get_or_init(|| {
         #[cfg(any(test, feature = "test-home"))]
@@ -132,7 +132,7 @@ pub fn user_dirs() -> &'static UserDirs {
     })
 }
 
-/// The variables of a test process: `SAGAHOME`, when neither it nor `GRAMPSHOME` is given, an empty directory of the process.
+/// The variables of a test process: `SAGAHOME`, when it is not given, an empty directory of the process.
 #[cfg(any(test, feature = "test-home"))]
 fn test_vars(mut vars: BTreeMap<String, String>) -> BTreeMap<String, String> {
     if home_var(&vars).is_none() {
