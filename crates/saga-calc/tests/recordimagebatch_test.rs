@@ -6,6 +6,14 @@ use saga_calc::tool::recordimagebatch::{Batch, Left, Outcome, Pace, Step, Why, b
 
 const S: Duration = Duration::from_secs(1);
 
+/// Always 5 s between two requests to a site, for the tests that count the seconds.
+fn five() -> Pace {
+    Pace {
+        site: 5 * S..=5 * S,
+        ..Pace::default()
+    }
+}
+
 /// Run the batch: the time in seconds and the item of each fetch, each lasting no time.
 fn run(batch: &mut Batch, start: Instant, answer: impl Fn(usize) -> Outcome) -> Vec<(u64, usize)> {
     let mut now = start;
@@ -30,7 +38,7 @@ fn run(batch: &mut Batch, start: Instant, answer: impl Fn(usize) -> Outcome) -> 
 fn the_sites_take_turns_and_each_is_left_alone_between_requests() {
     let now = Instant::now();
     let items = [("a", 50), ("a", 50), ("a", 50), ("b", 50), ("c", 50)];
-    let mut batch = Batch::new(items, Pace::default(), now);
+    let mut batch = Batch::new(items, five(), now);
     assert_eq!(
         run(&mut batch, now, |_| Outcome::Downloaded),
         [(0, 0), (0, 3), (0, 4), (5, 1), (10, 2)]
@@ -38,31 +46,68 @@ fn the_sites_take_turns_and_each_is_left_alone_between_requests() {
     assert!(batch.left().is_empty());
 }
 
+/// The wait is drawn between 1 and 5 seconds, except for a site whose robots.txt asks for 5.
 #[test]
-fn the_batch_rests_every_ten_images() {
+fn the_wait_between_two_requests_is_drawn() {
     let now = Instant::now();
-    let mut batch = Batch::new([("a", 50); 12], Pace::default(), now);
-    let times: Vec<u64> = run(&mut batch, now, |_| Outcome::Downloaded)
-        .into_iter()
-        .map(|(t, _)| t)
-        .collect();
-    assert_eq!(times, [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 75, 80]);
-    // Images already on the disk do not count.
-    let mut batch = Batch::new([("a", 50); 12], Pace::default(), now);
+    let waits = |key| {
+        let mut batch = Batch::new([(key, 500); 200], Pace::default(), now);
+        let mut waits = Vec::new();
+        while let Step::Fetch(_) = batch.next(now + waits.iter().sum::<Duration>()) {
+            let at = now + waits.iter().sum::<Duration>();
+            batch.done(Outcome::Downloaded, at);
+            match batch.next(at) {
+                Step::Wait(wait, Why::Site) => waits.push(wait),
+                step => assert_eq!(step, Step::Done),
+            }
+        }
+        waits
+    };
+    let drawn = waits("ad59");
+    assert_eq!(drawn.len(), 199);
+    assert!(drawn.iter().all(|w| (S..=5 * S).contains(w)));
+    assert!(drawn.iter().any(|w| *w < 2 * S) && drawn.iter().any(|w| *w > 4 * S));
+    for key in ["ad02", "ad56", "ad76"] {
+        assert!(waits(key).iter().all(|w| *w == 5 * S), "{key}");
+    }
+}
+
+/// A site not asked, the image being on the disk, is not left alone.
+#[test]
+fn an_image_on_the_disk_takes_no_time() {
+    let now = Instant::now();
+    for (asked, last) in [(true, 55), (false, 0)] {
+        let mut batch = Batch::new([("a", 50); 12], five(), now);
+        assert_eq!(
+            run(&mut batch, now, |_| Outcome::Present { asked }).last(),
+            Some(&(last, 11))
+        );
+    }
+}
+
+/// Between a manifest and its image, the other sites are asked.
+#[test]
+fn a_manifest_does_not_hold_the_other_sites() {
+    let now = Instant::now();
+    let mut batch = Batch::new([("a", 50), ("b", 50), ("c", 50)], five(), now);
+    let read = std::cell::RefCell::new(std::collections::HashSet::new());
+    let answer = |i| {
+        if i < 2 && read.borrow_mut().insert(i) {
+            Outcome::Located
+        } else {
+            Outcome::Downloaded
+        }
+    };
     assert_eq!(
-        run(&mut batch, now, |_| Outcome::Present).last(),
-        Some(&(55, 11))
+        run(&mut batch, now, answer),
+        [(0, 0), (0, 1), (0, 2), (5, 0), (5, 1)]
     );
 }
 
 #[test]
 fn a_site_gives_no_more_than_its_limit() {
     let now = Instant::now();
-    let mut batch = Batch::new(
-        [("a", 2), ("a", 2), ("a", 2), ("b", 50)],
-        Pace::default(),
-        now,
-    );
+    let mut batch = Batch::new([("a", 2), ("a", 2), ("a", 2), ("b", 50)], five(), now);
     let items: Vec<usize> = run(&mut batch, now, |_| Outcome::Downloaded)
         .into_iter()
         .map(|(_, i)| i)
@@ -75,7 +120,7 @@ fn a_site_gives_no_more_than_its_limit() {
 fn a_site_that_refuses_is_not_asked_again() {
     let now = Instant::now();
     let items = [("a", 50), ("a", 50), ("b", 50), ("b", 50)];
-    let mut batch = Batch::new(items, Pace::default(), now);
+    let mut batch = Batch::new(items, five(), now);
     let answer = |i| {
         if i == 0 {
             Outcome::Refused
@@ -90,7 +135,7 @@ fn a_site_that_refuses_is_not_asked_again() {
 #[test]
 fn a_site_is_left_after_three_failures_in_a_row() {
     let now = Instant::now();
-    let mut batch = Batch::new([("a", 50); 7], Pace::default(), now);
+    let mut batch = Batch::new([("a", 50); 7], five(), now);
     // The third item breaks the row.
     let answer = |i| {
         if i == 2 {
@@ -106,7 +151,7 @@ fn a_site_is_left_after_three_failures_in_a_row() {
 #[test]
 fn a_site_that_asks_to_slow_down_is_asked_again_later() {
     let start = Instant::now();
-    let mut batch = Batch::new([("a", 50), ("a", 50)], Pace::default(), start);
+    let mut batch = Batch::new([("a", 50), ("a", 50)], five(), start);
     let mut now = start;
     // The time the site gives, then 60 and 120 seconds: the times of the second and third attempts.
     for (asked, wait) in [(Some(20 * S), 20), (None, 60), (None, 120)] {
@@ -122,7 +167,7 @@ fn a_site_that_asks_to_slow_down_is_asked_again_later() {
     assert_eq!(batch.left(), [(1, Left::Stopped)]);
 
     // Too long a wait: the site is left at once.
-    let mut batch = Batch::new([("a", 50)], Pace::default(), start);
+    let mut batch = Batch::new([("a", 50)], five(), start);
     assert_eq!(batch.next(start), Step::Fetch(0));
     assert!(batch.done(Outcome::SlowDown(Some(3600 * S)), start));
     assert_eq!(batch.next(start), Step::Done);

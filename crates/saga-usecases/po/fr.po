@@ -4259,8 +4259,8 @@ msgid "Next request in %d s, to spare the archive"
 msgstr "Prochaine demande dans %d s, pour ménager le site"
 
 #. Saga
-msgid "Pause: %d s"
-msgstr "Pause : %d s"
+msgid "This is slow on purpose: Saga waits between two requests, so as not to overload the archives' sites."
+msgstr "C'est lent exprès : Saga attend entre deux demandes pour ne pas surcharger les sites des archives."
 
 #. Saga
 msgid "The archive asks to slow down: %d s"

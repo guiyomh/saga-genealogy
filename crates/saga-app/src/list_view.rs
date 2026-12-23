@@ -1679,6 +1679,12 @@ impl ListView {
                         ),
                 )
             })
+            .children(batch.hint.clone().map(|hint| {
+                div()
+                    .text_size(px(12.))
+                    .text_color(rgb(theme::MUTED))
+                    .child(hint)
+            }))
             .when(!batch.problems.is_empty(), |d| {
                 d.child(
                     div()
