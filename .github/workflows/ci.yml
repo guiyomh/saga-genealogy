@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, claude/project-thread-48snor]
   pull_request:
 
 permissions:
@@ -31,9 +31,11 @@ jobs:
           sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libfontconfig1-dev libfreetype-dev
       - if: runner.os == 'macOS'
         run: xcodebuild -downloadComponent MetalToolchain
+      # The tests read Gramps' example trees and data from upstream/, which git ignores.
+      - run: port/tools/fetch-upstream.sh
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace
+      - run: cargo test --workspace --no-fail-fast
 
   licenses:
     name: Dependency licenses
