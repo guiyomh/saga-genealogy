@@ -1,0 +1,559 @@
+//! The Reports section (`saga_app::reports`, `saga_app::reports_view`): the reports grouped as Gramps' Reports menu groups them, the options of a report as Gramps' report dialog sets them (the active person and family, the menu's handlers, the values saved to `report_options.xml`), then the screen in the main window.
+
+mod common;
+
+use common::{TempDir, example_db, example_saga};
+use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
+use saga_app::reports::{self, Active, ReportForm};
+use saga_app::session;
+use saga_app::shell::{Section, Workspace};
+use saga_calc::pyvalue::PyValue;
+use saga_model::primaryobj::BasicPrimaryObject;
+use saga_reports::menu::OptionKind;
+use saga_reports::registry::get_reg_reports;
+
+fn init(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_component::init(cx);
+        saga_app::i18n::init_language("en_US");
+    });
+}
+
+/// `build_plugin_menu`: the categories sorted by their pair ("Graphs", "RepGraph", "RepText"), the reports of each by name; every report of the interface that Saga makes is there once.
+#[test]
+fn reports_are_grouped_as_the_reports_menu() {
+    saga_app::i18n::init_language("en_US");
+    let groups = reports::grouped();
+    let labels: Vec<&str> = groups.iter().map(|g| g.label.as_str()).collect();
+    assert_eq!(labels, ["Graphs", "Graphical Reports", "Text Reports"]);
+    for group in &groups {
+        let names: Vec<String> = group.reports.iter().map(|p| p.name()).collect();
+        let mut sorted = names.clone();
+        sorted.sort();
+        assert_eq!(names, sorted, "{}", group.label);
+        assert!(group.reports.iter().all(|p| p.category == group.category));
+    }
+    let mut listed: Vec<&str> = groups
+        .iter()
+        .flat_map(|g| g.reports.iter().map(|p| p.id))
+        .collect();
+    listed.sort_unstable();
+    let mut expected: Vec<&str> = get_reg_reports(true)
+        .into_iter()
+        .filter(|p| p.implemented())
+        .map(|p| p.id)
+        .collect();
+    expected.sort_unstable();
+    assert_eq!(listed, expected);
+    assert_eq!(listed.len(), 25);
+    assert!(listed.contains(&"det_descendant_report"));
+    // The book items are not reports of the menu.
+    assert!(!listed.contains(&"simple_book_title"));
+}
+
+fn options_file(dir: &TempDir) -> String {
+    dir.file("report_options.xml")
+        .to_string_lossy()
+        .into_owned()
+}
+
+/// A person with at least one family, and that family.
+fn person_with_family(db: &saga_db::DbGeneric) -> (String, String, String) {
+    let person = db
+        .iter_people()
+        .filter_map(Result::ok)
+        .find(|p| !p.get_family_handle_list().is_empty() && p.gramps_id.is_some())
+        .unwrap();
+    let family = db
+        .get_family_from_handle(&person.get_family_handle_list()[0])
+        .unwrap();
+    (
+        person.handle.clone().unwrap(),
+        person.gramps_id.clone().unwrap(),
+        family.get_gramps_id().cloned().unwrap(),
+    )
+}
+
+/// `GuiPersonOption`: the center person is the active person, whatever was saved; without an active person, the saved one, then the home person.
+#[test]
+fn a_person_option_takes_the_active_person() {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("reports-person");
+    let file = options_file(&dir);
+    let db = example_db();
+    let pdata = reports::report("det_descendant_report").unwrap();
+    let (handle, gid, _) = person_with_family(&db);
+    let active = Active {
+        person: Some(handle),
+        family: None,
+    };
+    let mut form = ReportForm::open(&db, pdata, &active, &file).unwrap();
+    assert_eq!(form.option("pid").unwrap().get_value().py_str(), gid);
+    form.save().unwrap();
+    // Without an active person: the saved value.
+    let form = ReportForm::open(&db, pdata, &Active::default(), &file).unwrap();
+    assert_eq!(form.option("pid").unwrap().get_value().py_str(), gid);
+    // Without a saved value: the home person.
+    let other = TempDir::new("reports-person-home");
+    let form = ReportForm::open(&db, pdata, &Active::default(), &options_file(&other)).unwrap();
+    let home = db.get_default_person().unwrap().unwrap();
+    assert_eq!(
+        form.option("pid").unwrap().get_value().py_str(),
+        home.get_gramps_id().cloned().unwrap()
+    );
+    assert_eq!(
+        reports::person_label(&db, &gid).unwrap(),
+        format!(
+            "{} ({gid})",
+            saga_calc::display_name::displayer()
+                .display(&db.get_person_from_gramps_id(&gid).unwrap().unwrap())
+                .unwrap()
+        )
+    );
+}
+
+/// `GuiFamilyOption.__initialize_family`: without an active family, the first family of the active person; its label names both parents.
+#[test]
+fn a_family_option_takes_the_family_of_the_active_person() {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("reports-family");
+    let db = example_db();
+    let pdata = reports::report("family_group").unwrap();
+    let (handle, _, fid) = person_with_family(&db);
+    let active = Active {
+        person: Some(handle),
+        family: None,
+    };
+    let form = ReportForm::open(&db, pdata, &active, &options_file(&dir)).unwrap();
+    assert_eq!(form.option("family_id").unwrap().get_value().py_str(), fid);
+    let label = reports::family_label(&db, &fid).unwrap();
+    assert!(
+        label.contains(" and ") && label.ends_with(&format!("({fid})")),
+        "{label}"
+    );
+}
+
+/// A change goes through the menu's handlers: in the complete individual report, "Include Source Information" off makes "Include sources notes" unavailable (`__sources_changed`); the person's name is in the filters (`__update_filters`).
+#[test]
+fn a_change_runs_the_menu_handlers() {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("reports-handlers");
+    let db = example_db();
+    let pdata = reports::report("indiv_complete").unwrap();
+    let (handle, gid, _) = person_with_family(&db);
+    let active = Active {
+        person: Some(handle),
+        family: None,
+    };
+    let mut form = ReportForm::open(&db, pdata, &active, &options_file(&dir)).unwrap();
+    assert!(form.option("incsrcnotes").unwrap().get_available());
+    form.set_value("cites", PyValue::Bool(false));
+    assert!(!form.option("incsrcnotes").unwrap().get_available());
+    assert!(form.options.options_dict["cites"].py_eq(&PyValue::Bool(false)));
+    let name = saga_calc::display_name::displayer()
+        .display(&db.get_person_from_gramps_id(&gid).unwrap().unwrap())
+        .unwrap();
+    let filters = form.option("filter").unwrap().get_items(false).to_vec();
+    assert!(
+        filters.iter().any(|(_, text)| text.contains(&name)),
+        "{filters:?}"
+    );
+}
+
+/// The values are saved to `report_options.xml` and read back when the report opens again; Reset gives the defaults.
+#[test]
+fn values_are_saved_and_reset() {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("reports-saved");
+    let file = options_file(&dir);
+    let db = example_db();
+    let pdata = reports::report("det_descendant_report").unwrap();
+    let mut form = ReportForm::open(&db, pdata, &Active::default(), &file).unwrap();
+    let default = form.option("gen").unwrap().get_value().clone();
+    assert!(default.py_eq(&PyValue::Int(10)));
+    form.set_value("gen", PyValue::Int(4));
+    form.save().unwrap();
+    assert!(
+        std::fs::read_to_string(&file)
+            .unwrap()
+            .contains("det_descendant_report")
+    );
+    let mut form = ReportForm::open(&db, pdata, &Active::default(), &file).unwrap();
+    assert!(
+        form.option("gen")
+            .unwrap()
+            .get_value()
+            .py_eq(&PyValue::Int(4))
+    );
+    form.reset(&db, &Active::default());
+    assert!(form.option("gen").unwrap().get_value().py_eq(&default));
+    form.save().unwrap();
+    let form = ReportForm::open(&db, pdata, &Active::default(), &file).unwrap();
+    assert!(form.option("gen").unwrap().get_value().py_eq(&default));
+}
+
+/// The values of the list options read and written as Gramps' widgets do.
+#[test]
+fn list_values_as_gramps_widgets() {
+    assert_eq!(
+        reports::text_lines(&reports::text_value("a\nb")),
+        "a\nb".to_owned()
+    );
+    assert_eq!(
+        reports::boolean_list(&PyValue::Str("True,False".into()), 3),
+        vec![true, false, false]
+    );
+    assert_eq!(
+        reports::boolean_list_value(&[true, false]).py_str(),
+        "True,False"
+    );
+    let pairs = vec![
+        ("Del Monte".to_owned(), "#ff0000".to_owned()),
+        ("Garner".to_owned(), "#ffffff".to_owned()),
+    ];
+    let value = reports::surname_colors_value(&pairs);
+    assert_eq!(
+        value.py_str(),
+        "Del Monte\u{b0}#ff0000\u{b0}Garner\u{b0}#ffffff\u{b0}"
+    );
+    assert_eq!(reports::surname_colors(&value), pairs);
+    // The format before Gramps 3.0.2: separated by spaces.
+    assert_eq!(
+        reports::surname_colors(&PyValue::Str("Garner #ffffff".into())),
+        vec![("Garner".to_owned(), "#ffffff".to_owned())]
+    );
+    assert_eq!(
+        reports::id_list(&PyValue::Str(" I1  I2 ".into())),
+        vec!["I1".to_owned(), "I2".to_owned()]
+    );
+}
+
+/// Every option type of every report's menu has its widget: each report's screen draws, on Gramps' example. (`MediaOption` is only in a book item's menu.)
+#[gpui::test]
+async fn every_report_screen_draws(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("reports-screens");
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    cx.simulate_resize(gpui::size(gpui::px(1600.), gpui::px(4000.)));
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    cx.run_until_parked();
+    let rail = cx
+        .debug_bounds("rail-Reports")
+        .expect("the rail's Reports entry");
+    cx.simulate_click(rail.center(), Modifiers::none());
+    cx.run_until_parked();
+    assert_eq!(
+        workspace.read_with(&cx, |ws, _| ws.section()),
+        Section::Reports
+    );
+    let view = workspace.read_with(&cx, |ws, _| ws.reports_view().clone());
+    view.update(&mut cx, |v, _| {
+        v.options_file = options_file(&dir);
+    });
+    let mut kinds = std::collections::BTreeSet::new();
+    for group in reports::grouped() {
+        for pdata in group.reports {
+            let entry = cx
+                .debug_bounds(Box::leak(format!("report-{}", pdata.id).into_boxed_str()))
+                .unwrap_or_else(|| panic!("the entry of {}", pdata.id));
+            cx.simulate_click(entry.center(), Modifiers::none());
+            cx.run_until_parked();
+            let names = view.read_with(&cx, |v, _| {
+                assert_eq!(v.screen, Some(pdata.id));
+                let form = v.form.as_ref().unwrap_or_else(|| panic!("{}", pdata.id));
+                form.categories()
+                    .into_iter()
+                    .flat_map(|(_, names)| names)
+                    .map(|name| {
+                        let option = form.option(&name).unwrap();
+                        kinds.insert(option.kind.class_name());
+                        (name, matches!(option.kind, OptionKind::Boolean))
+                    })
+                    .collect::<Vec<_>>()
+            });
+            // The first tick box of the screen is drawn.
+            if let Some((name, _)) = names.iter().find(|(_, boolean)| *boolean) {
+                assert!(
+                    cx.debug_bounds(Box::leak(format!("option-{name}").into_boxed_str()))
+                        .is_some(),
+                    "{}: {name}",
+                    pdata.id
+                );
+            }
+        }
+    }
+    for kind in [
+        "BooleanOption",
+        "EnumeratedListOption",
+        "NumberOption",
+        "PersonOption",
+        "FamilyOption",
+        "FilterOption",
+        "StringOption",
+        "TextOption",
+        "ColorOption",
+        "PersonListOption",
+        "PlaceListOption",
+        "SurnameColorOption",
+        "BooleanListOption",
+    ] {
+        assert!(kinds.contains(kind), "{kind}");
+    }
+}
+
+/// A click on a tick box changes the option and saves it; a choice of a short list too.
+#[gpui::test]
+async fn a_click_changes_and_saves_an_option(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("reports-click");
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    cx.simulate_resize(gpui::size(gpui::px(1600.), gpui::px(4000.)));
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Reports, cx));
+    let view = workspace.read_with(&cx, |ws, _| ws.reports_view().clone());
+    let file = options_file(&dir);
+    view.update_in(&mut cx, |v, window, cx| {
+        v.options_file = file.clone();
+        v.open("indiv_complete", window, cx);
+    });
+    cx.run_until_parked();
+    let before = view.read_with(&cx, |v, _| {
+        v.form
+            .as_ref()
+            .unwrap()
+            .option("cites")
+            .unwrap()
+            .get_value()
+            .truth()
+    });
+    let tick = cx.debug_bounds("option-cites").expect("the cites tick box");
+    cx.simulate_click(tick.center(), Modifiers::none());
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| {
+        let form = v.form.as_ref().unwrap();
+        assert_eq!(form.option("cites").unwrap().get_value().truth(), !before);
+        assert_eq!(form.option("incsrcnotes").unwrap().get_available(), !before);
+        assert!(v.save_error.is_none());
+    });
+    let saved = std::fs::read_to_string(&file).unwrap();
+    assert!(saved.contains("indiv_complete"), "{saved}");
+}
+
+/// Saga's words where Gramps' text names Gramps or Graphviz, or numbers a second category; each has its French translation.
+#[test]
+fn texts_say_it_in_saga_words() {
+    saga_app::i18n::init_language("en_US");
+    assert_eq!(
+        reports::wording("Report Options (2)"),
+        "Display and privacy"
+    );
+    assert_eq!(reports::wording("Include (2)"), "Include, continued");
+    assert_eq!(reports::wording("Gramps ID"), "ID");
+    assert_eq!(reports::wording("Charts 1"), "Charts");
+    assert_eq!(
+        reports::wording("Produces relationship graphs using Graphviz."),
+        "Produces relationship graphs."
+    );
+    assert_eq!(reports::wording("Center Person"), "Center Person");
+    let po = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/po/fr.po")).unwrap();
+    for saga in reports::saga_wording() {
+        let entry = format!("msgid \"{saga}\"\nmsgstr \"");
+        let at = po.find(&entry).unwrap_or_else(|| panic!("{saga}"));
+        assert!(!po[at + entry.len()..].starts_with('"'), "{saga}");
+    }
+    // No text of a report's screen names Gramps or Graphviz.
+    let db = example_db();
+    let dir = TempDir::new("reports-wording");
+    for group in reports::grouped() {
+        for pdata in group.reports {
+            let form =
+                ReportForm::open(&db, pdata, &Active::default(), &options_file(&dir)).unwrap();
+            let mut texts = vec![pdata.name(), pdata.description()];
+            for (category, names) in form.categories() {
+                let shown = reports::wording(&category);
+                assert!(
+                    !shown.contains("(2)") && !shown.ends_with(" 1") && !shown.ends_with(" 2"),
+                    "{}: {shown}",
+                    pdata.id
+                );
+                texts.push(category);
+                for name in names {
+                    let option = form.option(&name).unwrap();
+                    texts.push(option.get_label().to_owned());
+                    texts.push(option.get_help().to_owned());
+                }
+            }
+            for text in texts {
+                let shown = reports::wording(&text);
+                assert!(
+                    !shown.contains("Gramps") && !shown.contains("Graphviz"),
+                    "{}: {shown}",
+                    pdata.id
+                );
+            }
+        }
+    }
+}
+
+/// A graph's screen has the Graphviz options Saga's layout reads (direction, pages, note), and only those.
+#[test]
+fn a_graph_shows_the_layout_options_saga_reads() {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("reports-graph");
+    let db = example_db();
+    let form = ReportForm::open(
+        &db,
+        reports::report("rel_graph").unwrap(),
+        &Active::default(),
+        &options_file(&dir),
+    )
+    .unwrap();
+    let names: Vec<String> = form.categories().into_iter().flat_map(|(_, n)| n).collect();
+    for name in reports::GRAPH_OPTIONS {
+        assert!(names.iter().any(|n| n == name), "{name}");
+    }
+    for hidden in ["font_family", "dpi", "ratio", "spline", "nodesep"] {
+        assert!(!names.iter().any(|n| n == hidden), "{hidden}");
+        // Still in the menu, with its default, for the report.
+        assert!(form.option(hidden).is_some(), "{hidden}");
+    }
+    let categories: Vec<String> = form.categories().into_iter().map(|(c, _)| c).collect();
+    assert!(
+        !categories.iter().any(|c| c == "Graphviz Options"),
+        "{categories:?}"
+    );
+}
+
+/// "Export as PDF…": the report on screen written as a PDF, for a text report, a drawn chart and a graph.
+#[test]
+fn a_report_is_exported_as_pdf() {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("reports-export");
+    let db = example_db();
+    let (handle, _, _) = person_with_family(&db);
+    let active = Active {
+        person: Some(handle),
+        family: None,
+    };
+    for id in [
+        "det_descendant_report",
+        "ancestor_chart",
+        "rel_graph",
+        "family_group",
+    ] {
+        let mut form = ReportForm::open(
+            &db,
+            reports::report(id).unwrap(),
+            &active,
+            &options_file(&dir),
+        )
+        .unwrap();
+        let file = dir.file(&format!("{id}.pdf"));
+        form.export(&db, &file.to_string_lossy())
+            .unwrap_or_else(|e| panic!("{id}: {e}"));
+        let bytes = std::fs::read(&file).unwrap();
+        assert!(bytes.starts_with(b"%PDF"), "{id}");
+        assert!(bytes.len() > 1000, "{id}");
+    }
+}
+
+/// The export from the screen: the file written and named under the heading.
+#[gpui::test]
+async fn the_screen_exports_its_report(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("reports-screen-export");
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    cx.simulate_resize(gpui::size(gpui::px(1600.), gpui::px(4000.)));
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Reports, cx));
+    let view = workspace.read_with(&cx, |ws, _| ws.reports_view().clone());
+    let options = options_file(&dir);
+    view.update_in(&mut cx, |v, window, cx| {
+        v.options_file = options.clone();
+        v.open("ancestor_report", window, cx);
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("reports-export").is_some());
+    let file = dir.file("out.pdf").to_string_lossy().into_owned();
+    let done = view.update(&mut cx, |v, cx| v.export(&file, cx));
+    assert!(done);
+    cx.run_until_parked();
+    assert!(std::fs::read(&file).unwrap().starts_with(b"%PDF"));
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.exported, Some(Ok(file.clone())));
+    });
+}
+
+/// The heading's buttons stay inside the heading: the description wraps, and the buttons go under it when there is no room beside it.
+#[gpui::test]
+async fn the_heading_buttons_stay_in_the_heading(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("reports-narrow");
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    let width = 1400.;
+    cx.simulate_resize(gpui::size(gpui::px(width), gpui::px(900.)));
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Reports, cx));
+    let view = workspace.read_with(&cx, |ws, _| ws.reports_view().clone());
+    let options = options_file(&dir);
+    view.update_in(&mut cx, |v, window, cx| {
+        v.options_file = options.clone();
+        // The longest description of the reports.
+        v.open("family_group", window, cx);
+    });
+    cx.run_until_parked();
+    for id in ["reports-reset", "reports-export"] {
+        let bounds = cx.debug_bounds(id).unwrap();
+        // Inside the heading, which is at most 820 wide.
+        let heading = cx.debug_bounds("reports-heading").unwrap();
+        assert!(
+            bounds.right() <= heading.right(),
+            "{id}: {bounds:?} {heading:?}"
+        );
+        assert!(bounds.right() <= gpui::px(width), "{id}: {bounds:?}");
+    }
+}

@@ -1,0 +1,511 @@
+//! The model of the Reports section, without GPUI: the reports Saga makes and their categories, and the options of the report on screen.
+//!
+//! What a report computes and writes is `saga_reports`'; this module ports what Gramps' windows add around it:
+//! - the Reports menu (gramps/gui/viewmanager.py, `ViewManager.build_plugin_menu` over `standalone_categories` of gramps/gen/plug/report/_constants.py): the categories sorted by their pair, the reports of each by name ([`grouped`]);
+//! - the options of the report dialog (gramps/gui/plug/report/_reportdialog.py, `ReportDialog`, and `add_gui_options` of gramps/gui/plug/_guioptions.py): the report's menu with its last values read from `report_options.xml`, the person and family options set as `GuiPersonOption` and `GuiFamilyOption` set them when they are made, each change given to the menu so that its handlers enable, disable or fill the other options, and the values saved ([`ReportForm`]).
+//!
+//! - the making of the report (`ReportDialog.on_ok_clicked`, then `report` of gramps/gui/plug/report/_reportdialog.py): the document written with the last paper and style sheet of the report, by `saga_reports::report::run`, as the command line writes it ([`ReportForm::export`]).
+//!
+//! Deviations (`port/notes.md`, M8, report interface): the values are saved as soon as one changes, where Gramps saves them when the report is made (`ReportDialog.on_ok_clicked`, `parse_user_options` then `handler.save_options`); "Reset", which gives the menu its defaults again, is a Saga addition. The graphs show only the Graphviz options that Saga's own layout reads ([`GRAPH_OPTIONS`]). Where Gramps' text names Gramps or Graphviz, or numbers a second category, the interface says it in Saga's words ([`wording`]).
+
+use saga_calc::dbread::ReadDb;
+use saga_calc::display_name::displayer;
+use saga_calc::pyvalue::PyValue;
+use saga_db::DbGeneric;
+use saga_model::baseobj::Handle;
+use saga_model::primaryobj::BasicPrimaryObject;
+use saga_reports::docgen::PAPER_PORTRAIT;
+use saga_reports::docgen::graphdoc::GVOptions;
+use saga_reports::docgen::stylesheet::{StyleSheet, StyleSheetList};
+use saga_reports::drawreport::output::PaperChoice;
+use saga_reports::menu::{MenuOption, OptionKind};
+use saga_reports::registry::{self, PluginData};
+use saga_reports::report::constants::{CATEGORY_GRAPHVIZ, standalone_categories};
+use saga_reports::report::options::{OptionsClass, ReportOptions, report_collection};
+use saga_reports::report::paper::paper_sizes;
+use saga_reports::report::run::{self, Output};
+
+use crate::i18n::tr;
+
+/// The Graphviz options (`GVOptions`) that Saga's own layout of the graphs reads: the direction, the pages, the note. The others (fonts, spacing, lines, resolution) are Graphviz's and are not shown.
+pub const GRAPH_OPTIONS: [&str; 5] = ["rank_dir", "h_pages", "v_pages", "note", "noteloc"];
+
+/// Saga's words for Gramps' texts that name Gramps or Graphviz, or that number a second category: (Gramps' text, Saga's).
+const WORDING: &[(&str, &str)] = &[
+    ("Report Options (2)", "Display and privacy"),
+    ("Include (2)", "Include, continued"),
+    ("Charts 1", "Charts"),
+    ("Charts 2", "Charts, continued"),
+    ("Person 1", "Person"),
+    ("Person 2", "Person, continued"),
+    ("Graphviz Layout", "Graph layout"),
+    ("Gramps ID", "ID"),
+    ("Show Gramps ID", "Show the IDs"),
+    ("Whether to show Gramps ID", "Whether to show the IDs"),
+    (
+        "Whether to include Gramps IDs",
+        "Whether to include the IDs",
+    ),
+    (
+        "Whether (and where) to include Gramps IDs",
+        "Whether (and where) to include the IDs",
+    ),
+    (
+        "Produces family line graphs using Graphviz.",
+        "Produces family line graphs.",
+    ),
+    (
+        "Produces an hourglass graph using Graphviz.",
+        "Produces an hourglass graph.",
+    ),
+    (
+        "Produces relationship graphs using Graphviz.",
+        "Produces relationship graphs.",
+    ),
+    (
+        "Subgraphs can help Graphviz position spouses together, but with non-trivial graphs will result in longer lines and larger graphs.",
+        "Subgraphs help to place spouses together, but with non-trivial graphs give longer lines and larger graphs.",
+    ),
+    (
+        "Graphviz can create very large graphs by spreading the graph across a rectangular array of pages. This controls the number pages in the array horizontally. Only valid for dot and pdf via Ghostscript.",
+        "A large graph can be spread across a rectangular array of pages. This is the number of pages across.",
+    ),
+    (
+        "Graphviz can create very large graphs by spreading the graph across a rectangular array of pages. This controls the number pages in the array vertically. Only valid for dot and pdf via Ghostscript.",
+        "A large graph can be spread across a rectangular array of pages. This is the number of pages down.",
+    ),
+];
+
+/// The text of a report's name, description, category, option label or help as the interface shows it: Saga's words for the texts of [`WORDING`] (compared in English and in the language of the reports), the text itself otherwise.
+pub fn wording(text: &str) -> String {
+    for (gramps, saga) in WORDING {
+        if text == *gramps || text == crate::i18n::glocale().gettext(gramps, "") {
+            return tr(saga);
+        }
+    }
+    text.to_owned()
+}
+
+/// Saga's words of [`WORDING`], for the check of their translations.
+pub fn saga_wording() -> impl Iterator<Item = &'static str> {
+    WORDING.iter().map(|(_, saga)| *saga)
+}
+
+/// A category of the Reports menu and its reports.
+#[derive(Debug, Clone)]
+pub struct Group {
+    pub category: i64,
+    pub label: String,
+    pub reports: Vec<&'static PluginData>,
+}
+
+/// The reports of the interface that Saga makes, by category, as `build_plugin_menu` lists them: the categories in the order of their pair (key, then name), the reports of each by name.
+pub fn grouped() -> Vec<Group> {
+    let categories = standalone_categories();
+    let mut groups: Vec<(&'static str, Group)> = Vec::new();
+    for pdata in registry::get_reg_reports(true) {
+        if !pdata.implemented() {
+            continue;
+        }
+        let Some((category, key, label)) = categories.iter().find(|(c, _, _)| *c == pdata.category)
+        else {
+            continue;
+        };
+        match groups.iter_mut().find(|(_, g)| g.category == *category) {
+            Some((_, group)) => group.reports.push(pdata),
+            None => groups.push((
+                key,
+                Group {
+                    category: *category,
+                    label: label.clone(),
+                    reports: vec![pdata],
+                },
+            )),
+        }
+    }
+    groups.sort_by(|(ka, a), (kb, b)| (ka, &a.label).cmp(&(kb, &b.label)));
+    groups
+        .into_iter()
+        .map(|(_, mut group)| {
+            group.reports.sort_by_key(|p| p.name());
+            group
+        })
+        .collect()
+}
+
+/// The icon of a category of reports in the list: a graph, a drawn report, a text report.
+pub fn group_icon(category: i64) -> &'static str {
+    match category {
+        CATEGORY_GRAPHVIZ => "report-graph",
+        saga_reports::report::constants::CATEGORY_DRAW => "report-chart",
+        _ => "report-text",
+    }
+}
+
+/// The registration of a report by its id.
+pub fn report(id: &str) -> Option<&'static PluginData> {
+    registry::get_reg_reports(true)
+        .into_iter()
+        .find(|p| p.id == id && p.implemented())
+}
+
+/// What the interface has active when a report opens, as Gramps' `uistate.get_active`.
+#[derive(Debug, Clone, Default)]
+pub struct Active {
+    pub person: Option<Handle>,
+    pub family: Option<Handle>,
+}
+
+/// The options of the report on screen.
+pub struct ReportForm {
+    pub pdata: &'static PluginData,
+    class: Box<dyn OptionsClass>,
+    pub options: ReportOptions,
+    /// The messages for saved options the report does not know.
+    pub messages: Vec<String>,
+}
+
+impl ReportForm {
+    /// The report's options, with its last values read from `file` (`report_options.xml`), then its person and family options set as the dialog's widgets set them.
+    pub fn open(
+        db: &DbGeneric,
+        pdata: &'static PluginData,
+        active: &Active,
+        file: &str,
+    ) -> Option<ReportForm> {
+        let class = registry::options_class(db, pdata)?;
+        let db_name = db.get_dbname().unwrap_or_default();
+        let mut options = ReportOptions::menu_report(pdata.id, &db_name, class.as_ref());
+        if pdata.category == CATEGORY_GRAPHVIZ {
+            // `_GraphvizReportDialog` adds the options of the graph document to the report's (Saga: as `CommandLineReport` does).
+            GVOptions.add_menu_options(&mut options.menu);
+            for name in options.menu.get_all_option_names() {
+                if !options.options_dict.contains_key(&name) {
+                    if let Some(option) = options.menu.get_option_by_name(&name) {
+                        let value = option.get_value().clone();
+                        options.options_dict.insert(name, value);
+                    }
+                }
+            }
+        }
+        let collection = report_collection(file)
+            .or_else(|_| report_collection(""))
+            .ok()?;
+        let messages = options.load_previous_values(collection);
+        let mut form = ReportForm {
+            pdata,
+            class,
+            options,
+            messages,
+        };
+        form.set_people(db, active);
+        Some(form)
+    }
+
+    /// `GuiPersonOption.__init__` and `GuiFamilyOption.__initialize_family` (without `override`): each person option takes the active person, else its saved value, else the home person, else the first person; each family option the active family, else the first family of the active person, else its saved value, else the first family of the home person, else the first family.
+    fn set_people(&mut self, db: &DbGeneric, active: &Active) {
+        for name in self.options.menu.get_all_option_names() {
+            let Some(option) = self.options.menu.get_option_by_name(&name) else {
+                continue;
+            };
+            let saved = option.get_value().py_str();
+            let gid = match option.kind {
+                OptionKind::Person => person_option_value(db, active, &saved),
+                OptionKind::Family => family_option_value(db, active, &saved),
+                _ => continue,
+            };
+            if let Some(gid) = gid {
+                self.set_value(&name, PyValue::Str(gid));
+            }
+        }
+    }
+
+    /// The categories of the menu and the names of their options, in the menu's order.
+    ///
+    /// The Graphviz options Saga's layout does not read are left out, and so is a category left empty.
+    pub fn categories(&self) -> Vec<(String, Vec<String>)> {
+        let graph = self.pdata.category == CATEGORY_GRAPHVIZ;
+        let gv = if graph {
+            let mut menu = saga_reports::menu::Menu::new();
+            GVOptions.add_menu_options(&mut menu);
+            menu.get_all_option_names()
+        } else {
+            Vec::new()
+        };
+        self.options
+            .menu
+            .get_categories()
+            .into_iter()
+            .map(|category| {
+                let names = self
+                    .options
+                    .menu
+                    .get_option_names(&category)
+                    .into_iter()
+                    .filter(|name| !gv.contains(name) || GRAPH_OPTIONS.contains(&name.as_str()))
+                    .collect::<Vec<_>>();
+                (category, names)
+            })
+            .filter(|(_, names)| !names.is_empty())
+            .collect()
+    }
+
+    /// An option by name.
+    pub fn option(&self, name: &str) -> Option<&MenuOption> {
+        self.options.menu.get_option_by_name(name)
+    }
+
+    /// Give an option a value: the menu's handlers run (`value-changed`), then the values are read back (`parse_user_options`).
+    pub fn set_value(&mut self, name: &str, value: PyValue) {
+        self.options.menu.set_value(name, value);
+        self.options.parse_user_options();
+    }
+
+    /// The menu's defaults again, with the person and family options set as when the report opens (a Saga addition).
+    pub fn reset(&mut self, db: &DbGeneric, active: &Active) {
+        let handler = self.options.handler.take();
+        let db_name = db.get_dbname().unwrap_or_default();
+        self.options = ReportOptions::menu_report(self.pdata.id, &db_name, self.class.as_ref());
+        self.options.handler = handler;
+        self.set_people(db, active);
+    }
+
+    /// `handler.save_options`: write the values to `report_options.xml`.
+    /// `ReportDialog.on_ok_clicked` then `report`: the report made from the options on screen and written to `filename`, in the format of its extension, on the report's last paper (Gramps' default: the first paper size, portrait, margins of 2.54 cm), with its last style sheet. The error is the report's two messages, joined.
+    pub fn export(&mut self, db: &DbGeneric, filename: &str) -> Result<(), String> {
+        self.options.parse_user_options();
+        let format = std::path::Path::new(filename)
+            .extension()
+            .map(|e| e.to_string_lossy().to_lowercase())
+            .unwrap_or_default();
+        let handler = self.options.handler.as_ref();
+        let sizes = paper_sizes();
+        let paper_name = handler.map(|h| h.paper_name.clone()).unwrap_or_default();
+        let margins = handler
+            .map(|h| h.margins.clone())
+            .filter(|m| m.len() == 4)
+            .unwrap_or_else(|| vec![2.54; 4]);
+        let paper = PaperChoice {
+            size: sizes
+                .iter()
+                .find(|p| p.get_name() == paper_name)
+                .unwrap_or(&sizes[0])
+                .clone(),
+            orientation: handler.map_or(PAPER_PORTRAIT, |h| h.orientation),
+            margins: [margins[0], margins[1], margins[2], margins[3]],
+        };
+        let mut default_style = StyleSheet::new();
+        self.class.make_default_style(&mut default_style);
+        let style = handler
+            .and_then(|h| {
+                let file = h.get_stylesheet_savefile(&saga_calc::config::user_dirs().user_data);
+                let name = h.style_name.clone();
+                StyleSheetList::new(&file, &default_style)
+                    .ok()?
+                    .get_style_sheet(&name)
+                    .cloned()
+            })
+            .unwrap_or(default_style);
+        run::write_report(
+            db,
+            self.pdata.reportclass,
+            self.pdata.id,
+            &self.options.menu,
+            &Output {
+                format: &format,
+                paper: &paper,
+                style: &style,
+                doc_options: None,
+                css: "",
+                filename,
+            },
+        )
+        .map_err(|(first, second)| {
+            if second.is_empty() {
+                first
+            } else {
+                format!("{first}\n{second}")
+            }
+        })
+    }
+
+    pub fn save(&mut self) -> std::io::Result<()> {
+        self.options.parse_user_options();
+        let values = self.options.options_dict.clone();
+        match self.options.handler.as_mut() {
+            Some(handler) => {
+                handler.options_dict = values;
+                handler.save_options()
+            }
+            None => Ok(()),
+        }
+    }
+}
+
+fn person_option_value(db: &DbGeneric, active: &Active, saved: &str) -> Option<String> {
+    let person = active
+        .person
+        .as_ref()
+        .and_then(|h| db.get_person_from_handle(h).ok())
+        .or_else(|| db.get_person_from_gramps_id(saved).ok().flatten())
+        .or_else(|| db.get_default_person().ok().flatten())
+        .or_else(|| db.find_initial_person().ok().flatten())?;
+    person.get_gramps_id().cloned()
+}
+
+fn family_option_value(db: &DbGeneric, active: &Active, saved: &str) -> Option<String> {
+    let saved_family = db
+        .get_family_from_gramps_id(saved)
+        .ok()
+        .flatten()
+        .and_then(|f| f.handle);
+    let first_family = |handle: Option<Handle>| {
+        handle
+            .and_then(|h| db.get_person_from_handle(&h).ok())
+            .and_then(|p| p.get_family_handle_list().first().cloned())
+    };
+    let handle = active
+        .family
+        .clone()
+        .or_else(|| first_family(active.person.clone()))
+        .or(saved_family)
+        .or_else(|| {
+            db.get_default_person()
+                .ok()
+                .flatten()
+                .and_then(|p| p.get_family_handle_list().first().cloned())
+        })
+        .or_else(|| db.iter_family_handles().next())?;
+    db.get_family_from_handle(&handle)
+        .ok()?
+        .get_gramps_id()
+        .cloned()
+}
+
+/// `GuiPersonOption.__update_person`: "Name (ID)".
+pub fn person_label(db: &DbGeneric, gid: &str) -> Option<String> {
+    let person = db.get_person_from_gramps_id(gid).ok().flatten()?;
+    let name = displayer().display(&person).unwrap_or_default();
+    Some(format!("{name} ({gid})"))
+}
+
+/// `GuiFamilyOption.__update_family`: "Father and Mother (ID)", with "unknown father" or "unknown mother" for a missing parent.
+pub fn family_label(db: &DbGeneric, gid: &str) -> Option<String> {
+    let family = db.get_family_from_gramps_id(gid).ok().flatten()?;
+    let parent = |handle: Option<&String>, unknown: &str| {
+        handle
+            .filter(|h| !h.is_empty())
+            .and_then(|h| db.get_person_from_handle(h).ok())
+            .map(|p| displayer().display(&p).unwrap_or_default())
+            .unwrap_or_else(|| tr(unknown))
+    };
+    Some(
+        tr("%(father_name)s and %(mother_name)s (%(family_id)s)")
+            .replace(
+                "%(father_name)s",
+                &parent(family.get_father_handle(), "unknown father"),
+            )
+            .replace(
+                "%(mother_name)s",
+                &parent(family.get_mother_handle(), "unknown mother"),
+            )
+            .replace("%(family_id)s", gid),
+    )
+}
+
+/// The families of the tree, labelled as [`family_label`], for a picker: the Gramps ID as the handle.
+pub fn family_choices(db: &DbGeneric) -> Vec<(Handle, String)> {
+    db.iter_families()
+        .filter_map(Result::ok)
+        .filter_map(|f| {
+            let gid = f.gramps_id.clone()?;
+            let label = family_label(db, &gid)?;
+            Some((gid, label))
+        })
+        .collect()
+}
+
+/// The people of the tree, labelled as [`person_label`], for a picker: the Gramps ID as the handle.
+pub fn person_choices(db: &DbGeneric) -> Vec<(Handle, String)> {
+    db.iter_people()
+        .filter_map(Result::ok)
+        .filter_map(|p| {
+            let gid = p.gramps_id.clone()?;
+            let name = displayer().display(&p).unwrap_or_default();
+            Some((gid.clone(), format!("{name} ({gid})")))
+        })
+        .collect()
+}
+
+/// The lines of a `TextOption`'s value.
+pub fn text_lines(value: &PyValue) -> String {
+    match value {
+        PyValue::List(lines) | PyValue::Tuple(lines) => lines
+            .iter()
+            .map(PyValue::py_str)
+            .collect::<Vec<_>>()
+            .join("\n"),
+        other => other.py_str(),
+    }
+}
+
+/// A `TextOption`'s value from the text of its field, a line per item (`GuiTextOption.__text_changed`: `text.split("\n")`).
+pub fn text_value(text: &str) -> PyValue {
+    PyValue::List(
+        text.split('\n')
+            .map(|line| PyValue::Str(line.to_owned()))
+            .collect(),
+    )
+}
+
+/// The ticks of a `BooleanListOption`: its value `"True,False,…"` read as `GuiBooleanListOption` reads it.
+pub fn boolean_list(value: &PyValue, count: usize) -> Vec<bool> {
+    let text = value.py_str();
+    let mut ticks: Vec<bool> = text.split(',').map(|v| v == "True").collect();
+    ticks.resize(count, false);
+    ticks
+}
+
+/// The Gramps IDs of a `PersonListOption` or `PlaceListOption` (space separated).
+pub fn id_list(value: &PyValue) -> Vec<String> {
+    value
+        .py_str()
+        .split_whitespace()
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The surnames and colours of a `SurnameColorOption`, as `GuiSurnameColorOption.__value_changed` reads them: surname and colour, alternately, separated by `\xb0` (or by spaces, the format before Gramps 3.0.2).
+pub fn surname_colors(value: &PyValue) -> Vec<(String, String)> {
+    let text = value.py_str();
+    let parts: Vec<&str> = if text.contains('\u{b0}') {
+        text.split('\u{b0}').collect()
+    } else {
+        text.split(' ').collect()
+    };
+    parts
+        .chunks_exact(2)
+        .map(|pair| (pair[0].to_owned(), pair[1].to_owned()))
+        .collect()
+}
+
+/// The value of a `SurnameColorOption` (`GuiSurnameColorOption.__update_value`): each surname and colour followed by `\xb0`.
+pub fn surname_colors_value(pairs: &[(String, String)]) -> PyValue {
+    PyValue::Str(
+        pairs
+            .iter()
+            .map(|(s, c)| format!("{s}\u{b0}{c}\u{b0}"))
+            .collect(),
+    )
+}
+
+/// The value of a `BooleanListOption` from its ticks (`GuiBooleanListOption.__list_changed`: `str(active)` joined by commas).
+pub fn boolean_list_value(ticks: &[bool]) -> PyValue {
+    PyValue::Str(
+        ticks
+            .iter()
+            .map(|t| if *t { "True" } else { "False" })
+            .collect::<Vec<_>>()
+            .join(","),
+    )
+}

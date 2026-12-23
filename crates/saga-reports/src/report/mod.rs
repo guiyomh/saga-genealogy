@@ -7,6 +7,7 @@ pub mod endnotes;
 pub mod options;
 pub mod paper;
 pub mod reportbase;
+pub mod run;
 pub mod stdoptions;
 pub mod utils;
 

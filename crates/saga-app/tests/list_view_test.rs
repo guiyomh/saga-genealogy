@@ -236,7 +236,7 @@ async fn rail_has_eleven_entries(cx: &mut TestAppContext) {
         .unwrap();
     let mut cx = VisualTestContext::from_window(window.into(), cx);
     let workspace = window.root(&mut cx).unwrap();
-    assert_eq!(Section::ALL.len(), 11);
+    assert_eq!(Section::ALL.len(), 12);
     workspace.read_with(&cx, |ws, _| {
         for section in Section::ALL {
             let built = ws.list(section).is_some();

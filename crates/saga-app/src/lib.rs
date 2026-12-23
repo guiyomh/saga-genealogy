@@ -49,6 +49,8 @@ pub mod relcalc;
 pub mod remote_media;
 pub mod reorder;
 pub mod reorder_editor;
+pub mod reports;
+pub mod reports_view;
 pub mod search;
 pub mod search_view;
 pub mod selection;

@@ -117,6 +117,8 @@ pub fn init_language(code: &str) {
         true,
         Some(&GrampsLocale::from_vars(&vars)),
     );
+    // The reports' "Default" translation is the process locale (`GRAMPS_LOCALE`): the language Saga speaks too.
+    saga_calc::grampslocale::set_gramps_locale(GrampsLocale::from_vars(&vars));
 }
 
 /// The Gramps catalogue of a locale code: the one of the language and region (`pt_BR`), else of the language (`fr` for `fr_FR`), as `GrampsLocale.check_available_translations` (gramps/gen/utils/grampslocale.py) chooses it.

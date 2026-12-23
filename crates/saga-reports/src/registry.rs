@@ -5,6 +5,38 @@
 use crate::report::constants::{CATEGORY_DRAW, CATEGORY_GRAPHVIZ, CATEGORY_TEXT};
 use crate::tr;
 
+use saga_db::DbGeneric;
+
+use crate::drawreport::ancestortree::AncestorTreeOptions;
+use crate::drawreport::calendarreport::CalendarOptions;
+use crate::drawreport::descendtree::DescendTreeOptions;
+use crate::drawreport::fanchart::FanChartOptions;
+use crate::drawreport::statisticschart::StatisticsChartOptions;
+use crate::drawreport::timeline::TimeLineOptions;
+use crate::graph::familylines::FamilyLinesOptions;
+use crate::graph::hourglass::HourGlassOptions;
+use crate::graph::relgraph::RelGraphOptions;
+use crate::report::options::OptionsClass;
+use crate::textreport::alphabeticalindex::AlphabeticalIndexOptions;
+use crate::textreport::ancestorreport::AncestorOptions;
+use crate::textreport::birthdayreport::BirthdayOptions;
+use crate::textreport::custombooktext::CustomTextOptions;
+use crate::textreport::descendreport::DescendantOptions;
+use crate::textreport::detancestralreport::DetAncestorOptions;
+use crate::textreport::detdescendantreport::DetDescendantOptions;
+use crate::textreport::endoflinereport::EndOfLineOptions;
+use crate::textreport::familygroup::FamilyGroupOptions;
+use crate::textreport::indivcomplete::IndivCompleteOptions;
+use crate::textreport::kinshipreport::KinshipOptions;
+use crate::textreport::notelinkreport::NoteLinkOptions;
+use crate::textreport::numberofancestorsreport::NumberOfAncestorsOptions;
+use crate::textreport::placereport::PlaceOptions;
+use crate::textreport::recordsreport::RecordsReportOptions;
+use crate::textreport::simplebooktitle::SimpleBookTitleOptions;
+use crate::textreport::summary::SummaryOptions;
+use crate::textreport::tableofcontents::TableOfContentsOptions;
+use crate::textreport::tagreport::TagOptions;
+
 /// `REPORT_MODE_GUI`, `REPORT_MODE_BKI`, `REPORT_MODE_CLI` of gramps/gen/plug/_pluginreg.py.
 pub const REPORT_MODE_GUI: u8 = 1;
 pub const REPORT_MODE_BKI: u8 = 2;
@@ -453,6 +485,87 @@ pub fn get_reg_reports(gui: bool) -> Vec<&'static PluginData> {
         .iter()
         .filter(|p| p.report_modes & mode != 0)
         .collect()
+}
+
+/// The person of each Gramps ID, for the options that look people up (Gramps' options keep the database): the tree's people, read once.
+fn person_lookup(database: &DbGeneric) -> crate::graph::relgraph::PersonOfId {
+    let people: std::collections::HashMap<String, _> = database
+        .iter_people()
+        .filter_map(Result::ok)
+        .filter_map(|p| Some((p.gramps_id.clone()?, p)))
+        .collect();
+    std::rc::Rc::new(move |gid: &str| people.get(gid).cloned())
+}
+
+/// `FamilyGroupOptions`' view of the database: each family of the tree by its Gramps ID, with its parents.
+fn family_lookup(database: &DbGeneric) -> crate::textreport::familygroup::FamilyOfId {
+    use crate::textreport::familygroup::FamilyParents;
+    let person = |handle: Option<&String>| {
+        handle
+            .filter(|h| !h.is_empty())
+            .and_then(|h| database.get_person_from_handle(h).ok())
+    };
+    let families: std::collections::HashMap<String, FamilyParents> = database
+        .iter_families()
+        .filter_map(Result::ok)
+        .filter_map(|f| {
+            let gramps_id = f.gramps_id.clone()?;
+            Some((
+                gramps_id.clone(),
+                FamilyParents {
+                    father: person(f.get_father_handle()),
+                    mother: person(f.get_mother_handle()),
+                    gramps_id,
+                },
+            ))
+        })
+        .collect();
+    std::rc::Rc::new(move |gid: &str| families.get(gid).cloned())
+}
+
+/// The options class of a report Saga makes, by its registration's `optionclass`, as the plugin manager loads it (`PluginData.optionclass`).
+pub fn options_class(database: &DbGeneric, pdata: &PluginData) -> Option<Box<dyn OptionsClass>> {
+    match pdata.optionclass {
+        "AncestorTreeOptions" => Some(Box::new(AncestorTreeOptions {
+            name: pdata.id.to_owned(),
+        })),
+        "DescendTreeOptions" => Some(Box::new(DescendTreeOptions {
+            name: pdata.id.to_owned(),
+        })),
+        "HourGlassOptions" => Some(Box::new(HourGlassOptions)),
+        "FanChartOptions" => Some(Box::new(FanChartOptions)),
+        "FamilyLinesOptions" => Some(Box::new(FamilyLinesOptions)),
+        "RelGraphOptions" => Some(Box::new(RelGraphOptions::new(person_lookup(database)))),
+        "TimeLineOptions" => Some(Box::new(TimeLineOptions::new(person_lookup(database)))),
+        "CalendarOptions" => Some(Box::new(CalendarOptions::new(person_lookup(database)))),
+        "StatisticsChartOptions" => Some(Box::new(StatisticsChartOptions::new(person_lookup(
+            database,
+        )))),
+        "AncestorOptions" => Some(Box::new(AncestorOptions)),
+        "DescendantOptions" => Some(Box::new(DescendantOptions)),
+        "DetAncestorOptions" => Some(Box::new(DetAncestorOptions)),
+        "DetDescendantOptions" => Some(Box::new(DetDescendantOptions)),
+        "EndOfLineOptions" => Some(Box::new(EndOfLineOptions)),
+        "KinshipOptions" => Some(Box::new(KinshipOptions)),
+        "FamilyGroupOptions" => Some(Box::new(FamilyGroupOptions::new(family_lookup(database)))),
+        "IndivCompleteOptions" => {
+            Some(Box::new(IndivCompleteOptions::new(person_lookup(database))))
+        }
+        "NoteLinkOptions" => Some(Box::new(NoteLinkOptions)),
+        "PlaceOptions" => Some(Box::new(PlaceOptions)),
+        "RecordsReportOptions" => {
+            Some(Box::new(RecordsReportOptions::new(person_lookup(database))))
+        }
+        "SummaryOptions" => Some(Box::new(SummaryOptions)),
+        "SimpleBookTitleOptions" => Some(Box::new(SimpleBookTitleOptions::new(database))),
+        "CustomTextOptions" => Some(Box::new(CustomTextOptions)),
+        "TableOfContentsOptions" => Some(Box::new(TableOfContentsOptions)),
+        "AlphabeticalIndexOptions" => Some(Box::new(AlphabeticalIndexOptions)),
+        "TagOptions" => Some(Box::new(TagOptions::new(database))),
+        "BirthdayOptions" => Some(Box::new(BirthdayOptions::new(person_lookup(database)))),
+        "NumberOfAncestorsOptions" => Some(Box::new(NumberOfAncestorsOptions)),
+        _ => None,
+    }
 }
 
 #[cfg(test)]

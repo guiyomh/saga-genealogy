@@ -22,6 +22,7 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "notes",
     "search",
     "exchange",
+    "reports",
     "tools",
     "collapse",
     "expand",
@@ -58,6 +59,9 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "tool-verify",
     "tool-loop",
     "tool-places",
+    "report-graph",
+    "report-chart",
+    "report-text",
 ];
 
 /// The asset source of the application.

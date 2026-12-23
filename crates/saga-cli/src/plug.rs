@@ -13,16 +13,7 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use saga_reports::docgen::PaperStyle;
 use saga_reports::docgen::asciidoc::AsciiDocOptions;
 use saga_reports::docgen::{PAPER_LANDSCAPE, PAPER_PORTRAIT, StyleSheet, StyleSheetList};
-use saga_reports::drawreport::ancestortree::{self, AncestorTreeOptions};
-use saga_reports::drawreport::calendarreport::{self, CalendarOptions};
-use saga_reports::drawreport::descendtree::{self, DescendTreeOptions};
-use saga_reports::drawreport::fanchart::{self, FanChartOptions};
-use saga_reports::drawreport::output::{self, DRAW_FORMATS, PaperChoice};
-use saga_reports::drawreport::statisticschart::{self, StatisticsChartOptions};
-use saga_reports::drawreport::timeline::{self, TimeLineOptions};
-use saga_reports::graph::familylines::{self, FamilyLinesOptions};
-use saga_reports::graph::hourglass::{self, HourGlassOptions};
-use saga_reports::graph::relgraph::{self, RelGraphOptions};
+use saga_reports::drawreport::output::{DRAW_FORMATS, PaperChoice};
 use saga_reports::menu::OptionKind;
 use saga_reports::registry::PluginData;
 use saga_reports::report::book::{BOOK_FORMATS, Book, BookItem};
@@ -34,25 +25,6 @@ use saga_reports::report::options::{
 };
 use saga_reports::report::paper::paper_sizes;
 use saga_reports::report::reportbase::tree_name_formats;
-use saga_reports::textreport::alphabeticalindex::{self, AlphabeticalIndexOptions};
-use saga_reports::textreport::ancestorreport::{self, AncestorOptions};
-use saga_reports::textreport::birthdayreport::{self, BirthdayOptions};
-use saga_reports::textreport::custombooktext::{self, CustomTextOptions};
-use saga_reports::textreport::descendreport::{self, DescendantOptions};
-use saga_reports::textreport::detancestralreport::{self, DetAncestorOptions};
-use saga_reports::textreport::detdescendantreport::{self, DetDescendantOptions};
-use saga_reports::textreport::endoflinereport::{self, EndOfLineOptions};
-use saga_reports::textreport::familygroup::{self, FamilyGroupOptions};
-use saga_reports::textreport::indivcomplete::{self, IndivCompleteOptions};
-use saga_reports::textreport::kinshipreport::{self, KinshipOptions};
-use saga_reports::textreport::notelinkreport::{self, NoteLinkOptions};
-use saga_reports::textreport::numberofancestorsreport::{self, NumberOfAncestorsOptions};
-use saga_reports::textreport::placereport::{self, PlaceOptions};
-use saga_reports::textreport::recordsreport::{self, RecordsReportOptions};
-use saga_reports::textreport::simplebooktitle::{self, SimpleBookTitleOptions};
-use saga_reports::textreport::summary::{self, SummaryOptions};
-use saga_reports::textreport::tableofcontents::{self, TableOfContentsOptions};
-use saga_reports::textreport::tagreport::{self, TagOptions};
 use saga_reports::textreport::{self, TEXT_FORMATS};
 
 use crate::tr;
@@ -192,87 +164,6 @@ pub fn validate_options(options: &mut ReportOptions, dbase: &dyn ReadDb, err: &m
             }
             _ => {}
         }
-    }
-}
-
-/// The person of each Gramps ID, for the options that look people up (Gramps' options keep the database): the tree's people, read once.
-fn person_lookup(database: &DbGeneric) -> saga_reports::graph::relgraph::PersonOfId {
-    let people: std::collections::HashMap<String, _> = database
-        .iter_people()
-        .filter_map(Result::ok)
-        .filter_map(|p| Some((p.gramps_id.clone()?, p)))
-        .collect();
-    std::rc::Rc::new(move |gid: &str| people.get(gid).cloned())
-}
-
-/// `FamilyGroupOptions`' view of the database: each family of the tree by its Gramps ID, with its parents.
-fn family_lookup(database: &DbGeneric) -> saga_reports::textreport::familygroup::FamilyOfId {
-    use saga_reports::textreport::familygroup::FamilyParents;
-    let person = |handle: Option<&String>| {
-        handle
-            .filter(|h| !h.is_empty())
-            .and_then(|h| database.get_person_from_handle(h).ok())
-    };
-    let families: std::collections::HashMap<String, FamilyParents> = database
-        .iter_families()
-        .filter_map(Result::ok)
-        .filter_map(|f| {
-            let gramps_id = f.gramps_id.clone()?;
-            Some((
-                gramps_id.clone(),
-                FamilyParents {
-                    father: person(f.get_father_handle()),
-                    mother: person(f.get_mother_handle()),
-                    gramps_id,
-                },
-            ))
-        })
-        .collect();
-    std::rc::Rc::new(move |gid: &str| families.get(gid).cloned())
-}
-
-/// The options class of a report Saga makes.
-fn options_class(database: &DbGeneric, pdata: &PluginData) -> Option<Box<dyn OptionsClass>> {
-    match pdata.optionclass {
-        "AncestorTreeOptions" => Some(Box::new(AncestorTreeOptions {
-            name: pdata.id.to_owned(),
-        })),
-        "DescendTreeOptions" => Some(Box::new(DescendTreeOptions {
-            name: pdata.id.to_owned(),
-        })),
-        "HourGlassOptions" => Some(Box::new(HourGlassOptions)),
-        "FanChartOptions" => Some(Box::new(FanChartOptions)),
-        "FamilyLinesOptions" => Some(Box::new(FamilyLinesOptions)),
-        "RelGraphOptions" => Some(Box::new(RelGraphOptions::new(person_lookup(database)))),
-        "TimeLineOptions" => Some(Box::new(TimeLineOptions::new(person_lookup(database)))),
-        "CalendarOptions" => Some(Box::new(CalendarOptions::new(person_lookup(database)))),
-        "StatisticsChartOptions" => Some(Box::new(StatisticsChartOptions::new(person_lookup(
-            database,
-        )))),
-        "AncestorOptions" => Some(Box::new(AncestorOptions)),
-        "DescendantOptions" => Some(Box::new(DescendantOptions)),
-        "DetAncestorOptions" => Some(Box::new(DetAncestorOptions)),
-        "DetDescendantOptions" => Some(Box::new(DetDescendantOptions)),
-        "EndOfLineOptions" => Some(Box::new(EndOfLineOptions)),
-        "KinshipOptions" => Some(Box::new(KinshipOptions)),
-        "FamilyGroupOptions" => Some(Box::new(FamilyGroupOptions::new(family_lookup(database)))),
-        "IndivCompleteOptions" => {
-            Some(Box::new(IndivCompleteOptions::new(person_lookup(database))))
-        }
-        "NoteLinkOptions" => Some(Box::new(NoteLinkOptions)),
-        "PlaceOptions" => Some(Box::new(PlaceOptions)),
-        "RecordsReportOptions" => {
-            Some(Box::new(RecordsReportOptions::new(person_lookup(database))))
-        }
-        "SummaryOptions" => Some(Box::new(SummaryOptions)),
-        "SimpleBookTitleOptions" => Some(Box::new(SimpleBookTitleOptions::new(database))),
-        "CustomTextOptions" => Some(Box::new(CustomTextOptions)),
-        "TableOfContentsOptions" => Some(Box::new(TableOfContentsOptions)),
-        "AlphabeticalIndexOptions" => Some(Box::new(AlphabeticalIndexOptions)),
-        "TagOptions" => Some(Box::new(TagOptions::new(database))),
-        "BirthdayOptions" => Some(Box::new(BirthdayOptions::new(person_lookup(database)))),
-        "NumberOfAncestorsOptions" => Some(Box::new(NumberOfAncestorsOptions)),
-        _ => None,
     }
 }
 
@@ -860,69 +751,6 @@ impl CommandLineReport {
     }
 }
 
-/// A text report's `write_report`, as the reports of `saga_reports::textreport` take it.
-type WriteTextReport = saga_reports::report::book::WriteItem;
-
-/// The `write_report` of a text report Saga makes, by its report class.
-fn text_writer(reportclass: &str) -> Option<&'static WriteTextReport> {
-    Some(match reportclass {
-        "AncestorReport" => &ancestorreport::write_report,
-        "DescendantReport" => &descendreport::write_report,
-        "DetAncestorReport" => &detancestralreport::write_report,
-        "DetDescendantReport" => &detdescendantreport::write_report,
-        "EndOfLineReport" => &endoflinereport::write_report,
-        "PlaceReport" => &placereport::write_report,
-        "RecordsReport" => &recordsreport::write_report,
-        "NoteLinkReport" => &notelinkreport::write_report,
-        "TagReport" => &tagreport::write_report,
-        "BirthdayReport" => &birthdayreport::write_report,
-        "SummaryReport" => &summary::write_report,
-        "FamilyGroup" => &familygroup::write_report,
-        "IndivCompleteReport" => &indivcomplete::write_report,
-        "KinshipReport" => &kinshipreport::write_report,
-        "NumberOfAncestorsReport" => &numberofancestorsreport::write_report,
-        "SimpleBookTitle" => &simplebooktitle::write_report,
-        "CustomText" => &custombooktext::write_report,
-        "TableOfContents" => &tableofcontents::write_report,
-        "AlphabeticalIndex" => &alphabeticalindex::write_report,
-        _ => return None,
-    })
-}
-
-/// The text part of `cl_report`: the document of the chosen format, with the chosen style sheet (the report's default one when the name is not found), the paper and the document options, written by the report.
-fn write_text_report(
-    clr: &CommandLineReport,
-    database: &DbGeneric,
-    filename: &str,
-    write: &WriteTextReport,
-) -> Result<(), (String, String)> {
-    let name_formats = tree_name_formats(&database.name_formats);
-    let style = clr
-        .selected_style
-        .clone()
-        .unwrap_or_else(|| clr.default_style.clone());
-    let [left, right, top, bottom] = clr.paper.margins;
-    let paper = PaperStyle::new(
-        &clr.paper.size,
-        clr.paper.orientation,
-        left,
-        right,
-        top,
-        bottom,
-    );
-    let creator = database.get_researcher().get_name().to_owned();
-    textreport::write_document(
-        &clr.format,
-        &style,
-        &paper,
-        clr.doc_options.as_ref(),
-        clr.css_filename.as_deref().unwrap_or(""),
-        &creator,
-        filename,
-        &mut |doc| write(database, &clr.option_class.menu, &name_formats, doc),
-    )
-}
-
 /// `cl_report(database, name, category, report_class, options_class, options_str_dict)`: make the report, or show its options. A report that fails prints Gramps' "Failed to write report." and the error.
 pub fn cl_report(
     database: &DbGeneric,
@@ -931,7 +759,7 @@ pub fn cl_report(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) {
-    let Some(class) = options_class(database, pdata) else {
+    let Some(class) = saga_reports::registry::options_class(database, pdata) else {
         return;
     };
     let clr = CommandLineReport::new(
@@ -947,161 +775,24 @@ pub fn cl_report(
         return;
     }
     let filename = clr.option_class.get_output().unwrap_or_default().to_owned();
-    let result = match pdata.reportclass {
-        "AncestorTree" | "DescendTree" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let menu = &clr.option_class.menu;
-            let env = saga_db::file::FileEnv::from_process();
-            let image_of = |path: &str| {
-                let full = saga_db::file::media_path_full(database, path, None, &env)
-                    .unwrap_or_else(|_| path.to_owned());
-                saga_reports::graph::image_file(&full)
-            };
-            let chart = if pdata.reportclass == "AncestorTree" {
-                ancestortree::run(database, menu, &name_formats, &image_of).map(|(_, chart)| chart)
-            } else {
-                descendtree::run(pdata.id, database, menu, &name_formats, &image_of)
-                    .map(|(_, chart)| chart)
-            };
-            chart
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|chart| {
-                    output::draw_tree(&chart, menu, &clr.paper, &clr.format, &filename)
-                })
-        }
-        "Calendar" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let menu = &clr.option_class.menu;
-            let theme = saga_reports::drawreport::chartstyle::theme_of(menu);
-            calendarreport::run(database, menu, &name_formats)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|calendar| {
-                    let pages = calendarreport::pages(&calendar, &theme, clr.paper.usable_cm());
-                    output::draw_scenes(&pages, &theme, menu, &clr.paper, &clr.format, &filename)
-                })
-        }
-        "StatisticsChart" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let menu = &clr.option_class.menu;
-            let theme = saga_reports::drawreport::chartstyle::theme_of(menu);
-            statisticschart::run(database, menu, &name_formats)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|stats| {
-                    let pages = statisticschart::pages(&stats, &theme, clr.paper.usable_cm().1);
-                    output::draw_scenes(&pages, &theme, menu, &clr.paper, &clr.format, &filename)
-                })
-        }
-        "TimeLine" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let menu = &clr.option_class.menu;
-            let theme = saga_reports::drawreport::chartstyle::theme_of(menu);
-            let paper = &clr.paper;
-            timeline::run(database, menu, &name_formats)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|tl| {
-                    let pages = timeline::pages(&tl, database, &theme, paper.usable_cm());
-                    output::draw_scenes(&pages, &theme, menu, paper, &clr.format, &filename)
-                })
-        }
-        "FanChart" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let menu = &clr.option_class.menu;
-            let theme = saga_reports::drawreport::chartstyle::theme_of(menu);
-            let paper = &clr.paper;
-            fanchart::run(database, menu, &name_formats, paper.usable_cm(), &|title| {
-                paper.title_too_wide(title, &theme)
-            })
-            .map_err(|e| {
-                let (m1, m2) = e.messages();
-                (m1.to_owned(), m2.to_owned())
-            })
-            .and_then(|fan| {
-                let chart = fanchart::chart(&fan, menu, &theme);
-                output::draw_fan(&chart, &theme, menu, paper, &clr.format, &filename)
-            })
-        }
-        "FamilyLinesReport" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let menu = &clr.option_class.menu;
-            let mut graph = saga_reports::graph::GraphCollector::default();
-            let env = saga_db::file::FileEnv::from_process();
-            // Saga's thumbnail of a media file is the file itself, read when the graph is drawn.
-            let thumbnail = |path: &str, _rectangle: Option<_>, _size: i64| {
-                saga_db::file::media_path_full(database, path, None, &env)
-                    .unwrap_or_else(|_| path.to_owned())
-            };
-            familylines::run(database, menu, &name_formats, &thumbnail, &mut graph)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|()| {
-                    let mut chart = saga_reports::graph::layered(
-                        &graph,
-                        saga_reports::graph::direction_of(menu),
-                        false,
-                        &|id| saga_reports::graph::gender_accent(database, id),
-                        &saga_reports::graph::image_file,
-                    );
-                    chart.note = saga_reports::graph::note_of(menu);
-                    output::draw_layered(&chart, menu, &clr.paper, &clr.format, &filename)
-                })
-        }
-        "RelGraphReport" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let menu = &clr.option_class.menu;
-            let mut graph = saga_reports::graph::GraphCollector::default();
-            let env = saga_db::file::FileEnv::from_process();
-            // Saga's thumbnail of a media file is the file itself, read when the graph is drawn.
-            let thumbnail = |path: &str, _rectangle: Option<_>| {
-                saga_db::file::media_path_full(database, path, None, &env).unwrap_or_default()
-            };
-            relgraph::run(database, menu, &name_formats, &thumbnail, &mut graph)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|()| {
-                    let mut chart = saga_reports::graph::layered(
-                        &graph,
-                        saga_reports::graph::direction_of(menu),
-                        false,
-                        &|id| saga_reports::graph::gender_accent(database, id),
-                        &saga_reports::graph::image_file,
-                    );
-                    chart.note = saga_reports::graph::note_of(menu);
-                    output::draw_layered(&chart, menu, &clr.paper, &clr.format, &filename)
-                })
-        }
-        "HourGlassReport" => {
-            let name_formats = tree_name_formats(&database.name_formats);
-            let menu = &clr.option_class.menu;
-            hourglass::chart(database, menu, &name_formats)
-                .map_err(|e| {
-                    let (m1, m2) = e.messages();
-                    (m1.to_owned(), m2.to_owned())
-                })
-                .and_then(|chart| {
-                    output::draw_graph(&chart, menu, &clr.paper, &clr.format, &filename)
-                })
-        }
-        reportclass => match text_writer(reportclass) {
-            Some(write) => write_text_report(&clr, database, &filename, write),
-            None => Ok(()),
+    let style = clr
+        .selected_style
+        .clone()
+        .unwrap_or_else(|| clr.default_style.clone());
+    let result = saga_reports::report::run::write_report(
+        database,
+        pdata.reportclass,
+        pdata.id,
+        &clr.option_class.menu,
+        &saga_reports::report::run::Output {
+            format: &clr.format,
+            paper: &clr.paper,
+            style: &style,
+            doc_options: clr.doc_options.as_ref(),
+            css: clr.css_filename.as_deref().unwrap_or(""),
+            filename: &filename,
         },
-    };
+    );
     if let Err((msg1, msg2)) = result {
         let _ = writeln!(err, "{}", tr("Failed to write report. "));
         let _ = writeln!(err, "{msg1}");
@@ -1123,7 +814,7 @@ pub fn book_item(database: &DbGeneric, name: &str) -> Option<BookItem> {
     let pdata = saga_reports::registry::get_reg_bookitems()
         .into_iter()
         .find(|p| p.id == name && p.implemented())?;
-    let class = options_class(database, pdata)?;
+    let class = saga_reports::registry::options_class(database, pdata)?;
     let db_name = database.get_dbname().unwrap_or_default();
     let collection = report_collection(&report_options_file()).ok()?;
     BookItem::new(&db_name, pdata, class, collection).map(|(item, _)| item)
@@ -1172,7 +863,7 @@ pub fn cl_book(
     let filename = clr.option_class.get_output().unwrap_or_default().to_owned();
     let write_of = |item: &BookItem| {
         if item.report_category == CATEGORY_TEXT {
-            text_writer(item.reportclass)
+            saga_reports::report::run::text_writer(item.reportclass)
         } else {
             None
         }
