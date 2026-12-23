@@ -6,8 +6,8 @@ use saga_usecases::media::valid_rectangle;
 
 /// `RESIZE_RATIO`: one zoom step.
 pub const RESIZE_RATIO: f64 = 1.5;
-/// `MAX_SIZE`: zooming in stops before the image is this large, in pixels.
-pub const MAX_SIZE: f64 = 2000.0;
+/// The largest zoom, in screen pixels for one pixel of the image. Saga's, in place of Gramps' `MAX_SIZE`, which stops an image at 2000 pixels on screen: a scan of 4000 pixels could not be read at half its size (`port/notes.md`, M7).
+pub const MAX_SCALE: f64 = 8.0;
 /// `MIN_SIZE`: zooming out stops before the image is this small.
 pub const MIN_SIZE: f64 = 50.0;
 /// `MIN_SELECTION_SIZE`: a drag shorter than this, in screen pixels, is a click, not a region.
@@ -90,13 +90,24 @@ fn round_half_even(value: f64) -> i64 {
     }
 }
 
-/// `can_zoom_in`: one more step keeps the image under `MAX_SIZE` both ways.
-pub fn can_zoom_in(size: (u32, u32), scale: f64) -> bool {
-    let (x, y) = (
-        f64::from(size.0) * scale * RESIZE_RATIO,
-        f64::from(size.1) * scale * RESIZE_RATIO,
-    );
-    x < MAX_SIZE && y < MAX_SIZE
+/// `can_zoom_in`, with Saga's limit: the image is under [`MAX_SCALE`].
+pub fn can_zoom_in(scale: f64) -> bool {
+    scale < MAX_SCALE
+}
+
+/// What a scroll of `delta` screen pixels multiplies the scale by: a notch of a wheel is about a fifth, a trackpad is smooth.
+pub fn wheel_ratio(delta: f32) -> f64 {
+    (f64::from(delta) * 0.01).exp().clamp(0.5, 2.0)
+}
+
+/// What a pinch multiplies the scale by, from the change of its magnification.
+pub fn pinch_ratio(delta: f32) -> f64 {
+    (1.0 + f64::from(delta)).clamp(0.5, 2.0)
+}
+
+/// The pan, on one axis, that keeps the point of the image under `anchor` in its place when the scale is multiplied by `ratio`; both are measured from the centre of the frame.
+pub fn pan_about(pan: f32, anchor: f32, ratio: f64) -> f32 {
+    anchor - (anchor - pan) * ratio as f32
 }
 
 /// `can_zoom_out`: kept from Gramps, which tests the size one step larger, not smaller.
