@@ -1,0 +1,101 @@
+# Architecture
+
+How Saga's code is organised, and where new code goes. The reasons are in `docs/cadrage.md` (in French) and `port/notes.md`; the way from today's code to the target is `port/plans/usecases.md`.
+
+## The five layers
+
+A layer uses the layers below it, never those above.
+
+| Layer | Question it answers | Crates |
+|---|---|---|
+| Show | What does the user see? | `saga-app`, `saga-cli` |
+| Act | What happens when they ask for it? | `saga-usecases` (to create) |
+| Know how | How is it computed, read or written? | `saga-calc`, `saga-reports`, `saga-chart`, `saga-gedcom`, `saga-xml`, `saga-net` (to create) |
+| Keep | Where is it stored? | `saga-db` |
+| Name | What are we talking about? | `saga-model`, `saga-date`, `saga-i18n` |
+
+```mermaid
+flowchart TD
+    app[saga-app] --> usecases
+    cli[saga-cli] --> usecases
+    app --> net
+    cli --> net
+    usecases[saga-usecases, to create] --> gedcom & xml & calc
+    net[saga-net, to create] --> calc
+    reports[saga-reports] --> calc & chart[saga-chart]
+    app --> reports
+    cli --> reports
+    gedcom[saga-gedcom] --> calc
+    xml[saga-xml] --> calc
+    calc[saga-calc] --> db
+    db[saga-db] --> model
+    model[saga-model] --> date
+    date[saga-date] --> i18n[saga-i18n]
+```
+
+The diagram is the target and leaves out the dependencies that skip a layer.
+
+## The crates
+
+| Crate | What it holds |
+|---|---|
+| `saga-i18n` | Gramps' translations, and the process-wide language |
+| `saga-date` | Dates, calendars, reading and showing dates in each language |
+| `saga-model` | Person, family, event, place, source…: records linked by handles |
+| `saga-db` | The open tree (`DbGeneric`), transactions, undo, signals, and its storage: SQLite in a `.saga` file, or memory |
+| `saga-calc` | Relationships, names, filters, proxies, merges, tools, preferences |
+| `saga-gedcom`, `saga-xml` | Import and export of GEDCOM, GeneWeb and Gramps XML |
+| `saga-chart` | Layout and drawing; knows nothing of genealogy |
+| `saga-reports` | The content of the reports, and their documents |
+| `saga-usecases` (to create) | One function per action that changes a tree |
+| `saga-net` (to create) | Everything that goes to the Internet |
+| `saga-cli` | The command line |
+| `saga-app` | The desktop application, the only crate that knows GPUI |
+
+## The ports
+
+A port is a trait that lets one side ignore the other.
+
+| Port | Hides | Implementations |
+|---|---|---|
+| `saga_db::storage::Storage` | Where a tree is kept | `SqliteStorage`, `MemoryStorage` |
+| `saga_calc::dbread::ReadDb` | Whether a tree is whole or filtered | `DbGeneric`, the proxies (private, living, filter…) |
+| `saga_reports::docgen::TextDoc` | The format of a text report | `PdfDoc`, `HtmlDoc`, `AsciiDoc` |
+| `saga_db::user::User` | Who is told about the progress | The window, nobody |
+| `saga_calc::tool::wikidata::PlaceLookup` | Where places are looked up | Wikidata, the tests' own |
+
+A new port needs two implementations, one of which may be a test's. Otherwise call the code directly.
+
+## An action, from end to end
+
+The user corrects a name and saves:
+
+1. `saga-app` turns the fields into a `Person` and asks to save it.
+2. The use case checks the rules, opens a transaction and saves.
+3. `saga-db` writes the file, keeps what undoing needs, and signals the change.
+4. `saga-app` shows the result or the error.
+
+Until `saga-usecases` exists, point 2 is `saga_app::edit`.
+
+Reading for display needs no use case: a screen asks `saga-calc` or `saga-reports` directly.
+
+## Where new code goes
+
+| The code… | Goes in |
+|---|---|
+| draws, or reacts to a click | `saga-app` |
+| reads arguments or prints to the terminal | `saga-cli` |
+| changes a tree | `saga-usecases`; until it exists, a module of `saga-app` without GPUI |
+| computes something from a tree | `saga-calc` |
+| reads or writes a file format | the crate of that format |
+| goes to the Internet | `saga-net`; until it exists, beside the code it serves, behind a trait or a function of its own |
+| decides what a report says | `saga-reports` |
+| decides how a drawing looks | `saga-chart` |
+
+## What keeps a tree consistent
+
+Gramps' objects are records: a family names its children and each child names the family, so neither can keep the other right. The use case does, inside one transaction. That is why only one layer may open transactions for the user's actions, besides the importers, the merges and the tools of `saga-calc`, which open their own as in Gramps.
+
+## Saga and Gramps
+
+Most modules port a Gramps file, named in their header, and are checked against it. Gramps is the starting point, not the goal: a part whose port is done can be detached, by a decision of the user ("Leaving Gramps" in `port/plans/usecases.md`).
