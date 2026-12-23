@@ -1,0 +1,1726 @@
+{
+ "lists": [
+  {
+   "name": "full",
+   "xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n  <book name=\"Zeta &amp; family\" database=\"Example\">\n    <item name=\"summary\" trans_name=\"ignored\">\n      <option name=\"incl_private\" type=\"bool\" value=\"False\"/>\n      <option name=\"living_people\" type=\"int\" value=\"3\"/>\n      <option name=\"extra float\" type=\"float\" value=\"2.5\"/>\n      <option name=\"extra &lt;list&gt;\" value=\"\" length=\"3\">\n        <listitem number=\"0\" type=\"unicode\" value=\"a &quot;b&quot; &amp; c\"/>\n        <listitem number=\"1\" type=\"int\" value=\"7\"/>\n        <listitem number=\"2\" type=\"bool\" value=\"True\"/>\n      </option>\n      <style name=\"default\"/>\n    </item>\n    <item name=\"descend_report\">\n      <option name=\"pid\" type=\"unicode\" value=\"I0044\"/>\n      <option name=\"gen\" type=\"int\" value=\"2\"/>\n      <style name=\"Fancy\"/>\n    </item>\n    <paper name=\"A5\"/>\n    <orientation value=\"1\"/>\n    <metric value=\"1\"/>\n    <size value=\"10.5 20\"/>\n    <margin number=\"0\" value=\"1.5\"/>\n    <margin number=\"3\" value=\"2\"/>\n    <format name=\"pdf\"/>\n    <output name=\"out &amp; co.pdf\"/>\n  </book>\n  <book name=\"Alpha\" database=\"\">\n    <item name=\"kinship_report\">\n      <option name=\"pid\" type=\"unicode\" value=\"I0001\"/>\n    </item>\n    <orientation value=\"0\"/>\n    <metric value=\"0\"/>\n    <margin number=\"-1\" value=\"3.25\"/>\n  </book>\n</booklist>\n",
+   "books": [
+    {
+     "name": "Alpha",
+     "dbname": "",
+     "paper_name": null,
+     "orientation": 0,
+     "metric": 0,
+     "size": null,
+     "margins": [0.0, 0.0, 0.0, 3.25],
+     "format": null,
+     "output": null,
+     "items": [
+      {
+       "name": "kinship_report",
+       "trans_name": "Kinship Report",
+       "category": "Text",
+       "style": "Fancy",
+       "options": [
+        ["pid", "str", "I0001"],
+        ["maxdescend", "int", 2],
+        ["maxascend", "int", 2],
+        ["incids", "bool", false],
+        ["incspouses", "bool", true],
+        ["inccousins", "bool", true],
+        ["incaunts", "bool", true],
+        ["name_format", "int", 1],
+        ["incl_private", "bool", true],
+        ["living_people", "int", 99],
+        ["years_past_death", "int", 0],
+        ["trans", "str", "default"],
+        ["date_format", "int", 1]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Zeta & family",
+     "dbname": "Example",
+     "paper_name": "A5",
+     "orientation": 1,
+     "metric": 1,
+     "size": [10.5, 20.0],
+     "margins": [1.5, 0.0, 0.0, 2.0],
+     "format": "pdf",
+     "output": "out & co.pdf",
+     "items": [
+      {
+       "name": "summary",
+       "trans_name": "Database Summary Report",
+       "category": "Text",
+       "style": "default",
+       "options": [
+        ["incl_private", "bool", false],
+        ["living_people", "int", 3],
+        ["years_past_death", "int", 0],
+        ["trans", "str", "default"],
+        ["extra float", "float", 2.5],
+        [
+         "extra <list>",
+         "list",
+         [
+          ["str", "a \"b\" & c"],
+          ["int", 7],
+          ["bool", true]
+         ]
+        ]
+       ]
+      },
+      {
+       "name": "descend_report",
+       "trans_name": "Descendant Report",
+       "category": "Text",
+       "style": "Fancy",
+       "options": [
+        ["pid", "str", "I0044"],
+        ["numbering", "str", "Simple"],
+        ["gen", "int", 2],
+        ["inc_id", "int", 0],
+        ["showgender", "bool", true],
+        ["marrs", "bool", false],
+        ["divs", "bool", false],
+        ["lifespan", "bool", true],
+        ["dups", "bool", true],
+        ["name_format", "int", 1],
+        ["place_format", "int", -1],
+        ["incl_private", "bool", true],
+        ["living_people", "int", 99],
+        ["years_past_death", "int", 0],
+        ["trans", "str", "default"],
+        ["date_format", "int", 1]
+       ]
+      }
+     ]
+    }
+   ],
+   "saved": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n  <book name=\"Alpha\" database=\"\">\n    <item name=\"kinship_report\" trans_name=\"Kinship Report\">\n      <option name=\"date_format\" type=\"int\" value=\"1\"/>\n      <option name=\"incaunts\" type=\"bool\" value=\"True\"/>\n      <option name=\"inccousins\" type=\"bool\" value=\"True\"/>\n      <option name=\"incids\" type=\"bool\" value=\"False\"/>\n      <option name=\"incl_private\" type=\"bool\" value=\"True\"/>\n      <option name=\"incspouses\" type=\"bool\" value=\"True\"/>\n      <option name=\"living_people\" type=\"int\" value=\"99\"/>\n      <option name=\"maxascend\" type=\"int\" value=\"2\"/>\n      <option name=\"maxdescend\" type=\"int\" value=\"2\"/>\n      <option name=\"name_format\" type=\"int\" value=\"1\"/>\n      <option name=\"pid\" type=\"unicode\" value=\"I0001\"/>\n      <option name=\"trans\" type=\"unicode\" value=\"default\"/>\n      <option name=\"years_past_death\" type=\"int\" value=\"0\"/>\n      <style name=\"Fancy\"/>\n    </item>\n    <orientation value=\"0\"/>\n    <metric value=\"0\"/>\n    <margin number=\"0\" value=\"0.000000\"/>\n    <margin number=\"1\" value=\"0.000000\"/>\n    <margin number=\"2\" value=\"0.000000\"/>\n    <margin number=\"3\" value=\"3.250000\"/>\n  </book>\n  <book name=\"Zeta &amp; family\" database=\"Example\">\n    <item name=\"summary\" trans_name=\"Database Summary Report\">\n      <option name=\"extra &lt;list&gt;\" value=\"\" length=\"3\">\n        <listitem number=\"0\" type=\"unicode\" value=\"a &quot;b&quot; &amp; c\"/>\n        <listitem number=\"1\" type=\"int\" value=\"7\"/>\n        <listitem number=\"2\" type=\"bool\" value=\"True\"/>\n      </option>\n      <option name=\"extra float\" type=\"float\" value=\"2.5\"/>\n      <option name=\"incl_private\" type=\"bool\" value=\"False\"/>\n      <option name=\"living_people\" type=\"int\" value=\"3\"/>\n      <option name=\"trans\" type=\"unicode\" value=\"default\"/>\n      <option name=\"years_past_death\" type=\"int\" value=\"0\"/>\n      <style name=\"default\"/>\n    </item>\n    <item name=\"descend_report\" trans_name=\"Descendant Report\">\n      <option name=\"date_format\" type=\"int\" value=\"1\"/>\n      <option name=\"divs\" type=\"bool\" value=\"False\"/>\n      <option name=\"dups\" type=\"bool\" value=\"True\"/>\n      <option name=\"gen\" type=\"int\" value=\"2\"/>\n      <option name=\"inc_id\" type=\"int\" value=\"0\"/>\n      <option name=\"incl_private\" type=\"bool\" value=\"True\"/>\n      <option name=\"lifespan\" type=\"bool\" value=\"True\"/>\n      <option name=\"living_people\" type=\"int\" value=\"99\"/>\n      <option name=\"marrs\" type=\"bool\" value=\"False\"/>\n      <option name=\"name_format\" type=\"int\" value=\"1\"/>\n      <option name=\"numbering\" type=\"unicode\" value=\"Simple\"/>\n      <option name=\"pid\" type=\"unicode\" value=\"I0044\"/>\n      <option name=\"place_format\" type=\"int\" value=\"-1\"/>\n      <option name=\"showgender\" type=\"bool\" value=\"True\"/>\n      <option name=\"trans\" type=\"unicode\" value=\"default\"/>\n      <option name=\"years_past_death\" type=\"int\" value=\"0\"/>\n      <style name=\"Fancy\"/>\n    </item>\n    <paper name=\"A5\"/>\n    <orientation value=\"1\"/>\n    <metric value=\"1\"/>\n    <size value=\"10.500000 20.000000\"/>\n    <margin number=\"0\" value=\"1.500000\"/>\n    <margin number=\"1\" value=\"0.000000\"/>\n    <margin number=\"2\" value=\"0.000000\"/>\n    <margin number=\"3\" value=\"2.000000\"/>\n    <format name=\"pdf\"/>\n    <output name=\"out &amp; co.pdf\"/>\n  </book>\n</booklist>\n"
+  },
+  {
+   "name": "unknown_item",
+   "xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n  <book name=\"First\" database=\"Example\">\n    <item name=\"summary\"><style name=\"default\"/></item>\n  </book>\n  <book name=\"Second\" database=\"Example\">\n    <item name=\"no_such_report\"><style name=\"default\"/></item>\n  </book>\n  <book name=\"Third\" database=\"Example\">\n    <item name=\"summary\"><style name=\"default\"/></item>\n  </book>\n</booklist>\n",
+   "books": [
+    {
+     "name": "First",
+     "dbname": "Example",
+     "paper_name": null,
+     "orientation": null,
+     "metric": null,
+     "size": null,
+     "margins": null,
+     "format": null,
+     "output": null,
+     "items": [
+      {
+       "name": "summary",
+       "trans_name": "Database Summary Report",
+       "category": "Text",
+       "style": "default",
+       "options": [
+        ["incl_private", "bool", true],
+        ["living_people", "int", 99],
+        ["years_past_death", "int", 0],
+        ["trans", "str", "default"]
+       ]
+      }
+     ]
+    }
+   ],
+   "saved": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n  <book name=\"First\" database=\"Example\">\n    <item name=\"summary\" trans_name=\"Database Summary Report\">\n      <option name=\"incl_private\" type=\"bool\" value=\"True\"/>\n      <option name=\"living_people\" type=\"int\" value=\"99\"/>\n      <option name=\"trans\" type=\"unicode\" value=\"default\"/>\n      <option name=\"years_past_death\" type=\"int\" value=\"0\"/>\n      <style name=\"default\"/>\n    </item>\n  </book>\n</booklist>\n"
+  },
+  {
+   "name": "bad_value",
+   "xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n  <book name=\"Good\" database=\"Example\">\n    <item name=\"summary\"><style name=\"default\"/></item>\n  </book>\n  <book name=\"Bad\" database=\"Example\">\n    <item name=\"summary\">\n      <option name=\"living_people\" type=\"int\" value=\"three\"/>\n      <style name=\"default\"/>\n    </item>\n  </book>\n</booklist>\n",
+   "books": [
+    {
+     "name": "Good",
+     "dbname": "Example",
+     "paper_name": null,
+     "orientation": null,
+     "metric": null,
+     "size": null,
+     "margins": null,
+     "format": null,
+     "output": null,
+     "items": [
+      {
+       "name": "summary",
+       "trans_name": "Database Summary Report",
+       "category": "Text",
+       "style": "default",
+       "options": [
+        ["incl_private", "bool", true],
+        ["living_people", "int", 99],
+        ["years_past_death", "int", 0],
+        ["trans", "str", "default"]
+       ]
+      }
+     ]
+    }
+   ],
+   "saved": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n  <book name=\"Good\" database=\"Example\">\n    <item name=\"summary\" trans_name=\"Database Summary Report\">\n      <option name=\"incl_private\" type=\"bool\" value=\"True\"/>\n      <option name=\"living_people\" type=\"int\" value=\"99\"/>\n      <option name=\"trans\" type=\"unicode\" value=\"default\"/>\n      <option name=\"years_past_death\" type=\"int\" value=\"0\"/>\n      <style name=\"default\"/>\n    </item>\n  </book>\n</booklist>\n"
+  },
+  {
+   "name": "bad_margin",
+   "xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n  <book name=\"Good\" database=\"Example\">\n    <item name=\"summary\"><style name=\"default\"/></item>\n    <margin number=\"4\" value=\"1\"/>\n  </book>\n</booklist>\n",
+   "escapes": "IndexError"
+  },
+  {
+   "name": "not_xml",
+   "xml": "<booklist><book name='Broken' database='x'><item name='summary'></book></booklist>",
+   "books": [],
+   "saved": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n</booklist>\n"
+  },
+  {
+   "name": "no_file",
+   "xml": null,
+   "books": [],
+   "saved": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n</booklist>\n"
+  }
+ ],
+ "runs_xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n  <book name=\"Two reports\" database=\"Example\">\n    <item name=\"descend_report\">\n      <option name=\"pid\" type=\"unicode\" value=\"I0044\"/>\n      <option name=\"gen\" type=\"int\" value=\"2\"/>\n      <style name=\"default\"/>\n    </item>\n    <item name=\"number_of_ancestors\">\n      <option name=\"pid\" type=\"unicode\" value=\"I0044\"/>\n      <style name=\"default\"/>\n    </item>\n    <item name=\"endofline_report\">\n      <option name=\"pid\" type=\"unicode\" value=\"I0044\"/>\n      <style name=\"default\"/>\n    </item>\n  </book>\n  <book name=\"Missing person\" database=\"Example\">\n    <item name=\"number_of_ancestors\">\n      <option name=\"pid\" type=\"unicode\" value=\"I0044\"/>\n      <style name=\"default\"/>\n    </item>\n    <item name=\"descend_report\">\n      <option name=\"pid\" type=\"unicode\" value=\"I9999\"/>\n      <style name=\"default\"/>\n    </item>\n  </book>\n</booklist>\n",
+ "styles": {
+  "para": {
+   "DR-Title": [
+    [
+     0,
+     12,
+     1,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    1,
+    0,
+    [0, 0, 1, 0],
+    [0, 0, 0.10583317164376554, 0.10583317164376554, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the title."
+   ],
+   "DR-Level1": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [0.5, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 1 display."
+   ],
+   "DR-Spouse1": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [0.5, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 1 display."
+   ],
+   "DR-Level2": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [1.5, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 2 display."
+   ],
+   "DR-Spouse2": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [1.5, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 2 display."
+   ],
+   "DR-Level3": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [2.5, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 3 display."
+   ],
+   "DR-Spouse3": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [2.5, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 3 display."
+   ],
+   "DR-Level4": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [3.5, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 4 display."
+   ],
+   "DR-Spouse4": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [3.5, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 4 display."
+   ],
+   "DR-Level5": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [4.5, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 5 display."
+   ],
+   "DR-Spouse5": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [4.5, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 5 display."
+   ],
+   "DR-Level6": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [5.5, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 6 display."
+   ],
+   "DR-Spouse6": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [5.5, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 6 display."
+   ],
+   "DR-Level7": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [6.5, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 7 display."
+   ],
+   "DR-Spouse7": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [6.5, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 7 display."
+   ],
+   "DR-Level8": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [7.5, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 8 display."
+   ],
+   "DR-Spouse8": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [7.5, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 8 display."
+   ],
+   "DR-Level9": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [8.5, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 9 display."
+   ],
+   "DR-Spouse9": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [8.5, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 9 display."
+   ],
+   "DR-Level10": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [9.5, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 10 display."
+   ],
+   "DR-Spouse10": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [9.5, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 10 display."
+   ],
+   "DR-Level11": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 11 display."
+   ],
+   "DR-Spouse11": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 11 display."
+   ],
+   "DR-Level12": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 12 display."
+   ],
+   "DR-Spouse12": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 12 display."
+   ],
+   "DR-Level13": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 13 display."
+   ],
+   "DR-Spouse13": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 13 display."
+   ],
+   "DR-Level14": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 14 display."
+   ],
+   "DR-Spouse14": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 14 display."
+   ],
+   "DR-Level15": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 15 display."
+   ],
+   "DR-Spouse15": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 15 display."
+   ],
+   "DR-Level16": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 16 display."
+   ],
+   "DR-Spouse16": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 16 display."
+   ],
+   "DR-Level17": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 17 display."
+   ],
+   "DR-Spouse17": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 17 display."
+   ],
+   "DR-Level18": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 18 display."
+   ],
+   "DR-Spouse18": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 18 display."
+   ],
+   "DR-Level19": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 19 display."
+   ],
+   "DR-Spouse19": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 19 display."
+   ],
+   "DR-Level20": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 20 display."
+   ],
+   "DR-Spouse20": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 20 display."
+   ],
+   "DR-Level21": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 21 display."
+   ],
+   "DR-Spouse21": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 21 display."
+   ],
+   "DR-Level22": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 22 display."
+   ],
+   "DR-Spouse22": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 22 display."
+   ],
+   "DR-Level23": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 23 display."
+   ],
+   "DR-Spouse23": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 23 display."
+   ],
+   "DR-Level24": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 24 display."
+   ],
+   "DR-Spouse24": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 24 display."
+   ],
+   "DR-Level25": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 25 display."
+   ],
+   "DR-Spouse25": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 25 display."
+   ],
+   "DR-Level26": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 26 display."
+   ],
+   "DR-Spouse26": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 26 display."
+   ],
+   "DR-Level27": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 27 display."
+   ],
+   "DR-Spouse27": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 27 display."
+   ],
+   "DR-Level28": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 28 display."
+   ],
+   "DR-Spouse28": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 28 display."
+   ],
+   "DR-Level29": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 29 display."
+   ],
+   "DR-Spouse29": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 29 display."
+   ],
+   "DR-Level30": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 30 display."
+   ],
+   "DR-Spouse30": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 30 display."
+   ],
+   "DR-Level31": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 31 display."
+   ],
+   "DR-Spouse31": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 31 display."
+   ],
+   "DR-Level32": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, -0.5],
+    0,
+    [255, 255, 255],
+    "The style used for the level 32 display."
+   ],
+   "DR-Spouse32": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [10.0, 0, 0.04409715485156898, 0.04409715485156898, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the spouse level 32 display."
+   ],
+   "NOA-Title": [
+    [
+     0,
+     16,
+     1,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    1,
+    0,
+    [0, 0, 1, 0],
+    [0, 0, 0, 0.28222179105004147, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the title."
+   ],
+   "NOA-Normal": [
+    [
+     1,
+     12,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    0,
+    [255, 255, 255],
+    "The basic style used for the text display."
+   ],
+   "EOL-Title": [
+    [
+     0,
+     16,
+     1,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    1,
+    0,
+    [0, 0, 1, 0],
+    [0, 0, 0, 0.28222179105004147, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the title."
+   ],
+   "EOL-Subtitle": [
+    [
+     0,
+     12,
+     0,
+     1,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    0,
+    [0, 0, 0, 0],
+    [0, 0, 0, 0.2116663432875311, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the subtitle."
+   ],
+   "EOL-Normal": [
+    [
+     1,
+     10,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [0, 0, 0.2116663432875311, 0.2116663432875311, 0],
+    0,
+    [255, 255, 255],
+    "The basic style used for the text display."
+   ],
+   "EOL-Generation": [
+    [
+     1,
+     12,
+     0,
+     true,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [0, 0, 0.2116663432875311, 0, 0],
+    0,
+    [255, 255, 255],
+    "The style used for the generation header."
+   ],
+   "EOL-Pedigree": [
+    [
+     1,
+     8,
+     0,
+     0,
+     0,
+     [0, 0, 0]
+    ],
+    0,
+    1,
+    [0, 0, 0, 0],
+    [0, 0, 0, 0.2116663432875311, 0],
+    0,
+    [255, 255, 255],
+    "The style used for details."
+   ]
+  },
+  "table": {
+   "EOL-Table": [100, 2]
+  },
+  "cell": ["EOL-TableCell", "EOL_GenerationCell"]
+ },
+ "runs": [
+  {
+   "name": "Two reports",
+   "calls": [
+    ["open", null],
+    ["start_paragraph", "DR-Title", null],
+    [
+     "write_text",
+     "Descendants of Garner von Zieliński, Lewis Anderson Sr",
+     ["Descendants of Garner von Zieliński, Lewis Anderson Sr", 1, 1],
+     false
+    ],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Level1", "1."],
+    ["write_text", "♂ ", null, false],
+    [
+     "write_text",
+     "Garner von Zieliński, Lewis Anderson Sr",
+     ["Garner von Zieliński, Lewis Anderson Sr (1855-06-21 - 1911-06-28)", 0, 1],
+     false
+    ],
+    ["write_text", " (b. 1855-06-21 - Great Falls, MT, USA, d. 1911-06-28 - Twin Falls, Twin Falls, ID, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Spouse1", null],
+    [
+     "write_text",
+     "sp. ♀ Martel, Luella Jacques",
+     ["Martel, Luella Jacques (1852-01-23 - 1921-04-28)", 0, 1],
+     false
+    ],
+    ["write_text", " (b. 1852-01-23 - Eureka, Humboldt, CA, USA, d. 1921-04-28 - Myrtle Beach, SC, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Level2", "2."],
+    ["write_text", "♂ ", null, false],
+    [
+     "write_text",
+     "Garner, Eugene Stanley",
+     ["Garner, Eugene Stanley (1895-12-01 - 1984-03-01)", 0, 1],
+     false
+    ],
+    ["write_text", " (b. 1895-12-01 - Portsmouth, OH, USA, d. 1984-03-01 - Twin Falls, Twin Falls, ID, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Spouse2", null],
+    [
+     "write_text",
+     "sp. ♀ Reed, Frances Lucille (Babe)",
+     ["Reed, Frances Lucille (Babe) (1902-07-08 - 1988-08-09)", 0, 1],
+     false
+    ],
+    ["write_text", " (b. 1902-07-08 - Worthington, MN, USA, d. 1988-08-09 - Worthington, MN, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Level2", "2."],
+    ["write_text", "♂ ", null, false],
+    [
+     "write_text",
+     "Garner, Jesse V.",
+     ["Garner, Jesse V. (1876-06-18 - 1929-01-21)", 0, 1],
+     false
+    ],
+    ["write_text", " (b. 1876-06-18 - Paragould, Greene, AR, USA, d. 1929-01-21 - Cedar City, UT, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Spouse2", null],
+    [
+     "write_text",
+     "sp. ♀ Taylor, Viola",
+     ["Taylor, Viola", 0, 1],
+     false
+    ],
+    ["write_text", "", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Level2", "2."],
+    ["write_text", "♂ ", null, false],
+    [
+     "write_text",
+     "Garner, Raymond E.",
+     ["Garner, Raymond E. (1878-09-16 - 1921-05-02)", 0, 1],
+     false
+    ],
+    ["write_text", " (b. 1878-09-16 - Paragould, Greene, AR, USA, d. 1921-05-02 - Astoria, OR, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Level2", "2."],
+    ["write_text", "♀ ", null, false],
+    [
+     "write_text",
+     "Garner, Jennie S.",
+     ["Garner, Jennie S. (1880-09-11 - 1964-06-20)", 0, 1],
+     false
+    ],
+    ["write_text", " (b. 1880-09-11 - Paragould, Greene, AR, USA, d. 1964-06-20 - Columbus, Bartholomew, IN, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Spouse2", null],
+    [
+     "write_text",
+     "sp. ♂ Яковлев, George",
+     ["Яковлев, George", 0, 1],
+     false
+    ],
+    ["write_text", " (bur.  - Sterling, Whiteside, IL, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Level2", "2."],
+    ["write_text", "♂ ", null, false],
+    [
+     "write_text",
+     "Garner, Walter E.",
+     ["Garner, Walter E. (1882-02-17 - 1946-10-23)", 0, 1],
+     false
+    ],
+    ["write_text", " (b. 1882-02-17 - Paragould, Greene, AR, USA, d. 1946-10-23 - Battle Creek, MI, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Spouse2", null],
+    [
+     "write_text",
+     "sp. ♀ García, Maude",
+     ["García, Maude", 0, 1],
+     false
+    ],
+    ["write_text", " (bur.  - Sterling, Whiteside, IL, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Level2", "2."],
+    ["write_text", "♂ ", null, false],
+    [
+     "write_text",
+     "Garner, Daniel Webster",
+     ["Garner, Daniel Webster (1883-09-30 - 1936-03-02)", 0, 1],
+     false
+    ],
+    ["write_text", " (b. 1883-09-30 - Hood River, OR, USA, d. 1936-03-02 - Gary, Lake, IN, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Spouse2", null],
+    [
+     "write_text",
+     "sp. ♀ Jackson, Cora Ellen",
+     ["Jackson, Cora Ellen", 0, 1],
+     false
+    ],
+    ["write_text", "", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Level2", "2."],
+    ["write_text", "♀ ", null, false],
+    [
+     "write_text",
+     "Garner, Bertha P.",
+     ["Garner, Bertha P. (1888-03-13 - 1918-04-05)", 0, 1],
+     false
+    ],
+    ["write_text", " (b. 1888-03-13 - Hagerstown, MD, USA, d. 1918-04-05 - Columbus, Bartholomew, IN, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Spouse2", null],
+    [
+     "write_text",
+     "sp. ♂ Robinson, Clarence",
+     ["Robinson, Clarence", 0, 1],
+     false
+    ],
+    ["write_text", " (bur.  - Sterling, Whiteside, IL, USA)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "DR-Level2", "2."],
+    ["write_text", "♀ ", null, false],
+    [
+     "write_text",
+     "Garner, Elizabeth",
+     ["Garner, Elizabeth (1883 -  )", 0, 1],
+     false
+    ],
+    ["write_text", " (b. 1883, bur.  - Hays, Ellis, KS, USA)", null, false],
+    ["end_paragraph"],
+    ["page_break"],
+    ["start_paragraph", "NOA-Title", null],
+    [
+     "write_text",
+     "Number of Ancestors for Garner von Zieliński, Lewis Anderson Sr",
+     ["Number of Ancestors for Garner von Zieliński, Lewis Anderson Sr", 1, 1],
+     false
+    ],
+    ["end_paragraph"],
+    ["start_paragraph", "NOA-Normal", null],
+    ["write_text", "Generation 1 has 1 individual. (100.00%)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "NOA-Normal", null],
+    ["write_text", "Generation 2 has 2 individuals. (100.00%)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "NOA-Normal", null],
+    ["write_text", "Generation 3 has 4 individuals. (100.00%)", null, false],
+    ["end_paragraph"],
+    ["start_paragraph", "NOA-Normal", null],
+    ["write_text", "Total ancestors in generations 2 to 3 is 6. (100.00%)", null, false],
+    ["end_paragraph"],
+    ["page_break"],
+    ["start_paragraph", "EOL-Title", null],
+    [
+     "write_text",
+     "End of Line Report for Garner von Zieliński, Lewis Anderson Sr",
+     ["End of Line Report for Garner von Zieliński, Lewis Anderson Sr", 1, 1],
+     false
+    ],
+    ["end_paragraph"],
+    ["start_paragraph", "EOL-Subtitle", null],
+    ["write_text", "All the ancestors of Garner von Zieliński, Lewis Anderson Sr who are missing a parent", null, false],
+    ["end_paragraph"],
+    ["start_table", "EolTable", "EOL-Table"],
+    ["start_row"],
+    ["start_cell", "EOL_GenerationCell", 2],
+    ["start_paragraph", "EOL-Generation", null],
+    ["write_text", "Generation 3", null, false],
+    ["end_paragraph"],
+    ["end_cell"],
+    ["end_row"],
+    ["start_row"],
+    ["start_cell", "EOL-TableCell", 2],
+    ["start_paragraph", "EOL-Normal", null],
+    [
+     "write_text",
+     "Garner, Joseph",
+     ["Garner, Joseph (1792 - )", 0, 1],
+     false
+    ],
+    ["write_text", " (1792 - )", null, false],
+    ["end_paragraph"],
+    ["end_cell"],
+    ["end_row"],
+    ["start_row"],
+    ["start_cell", "EOL-TableCell", 1],
+    ["end_cell"],
+    ["start_cell", "EOL-TableCell", 1],
+    ["start_paragraph", "EOL-Pedigree", null],
+    ["write_text", "Garner von Zieliński, Lewis Anderson Sr -- Garner, Robert W. -- Garner, Joseph", null, false],
+    ["end_paragraph"],
+    ["end_cell"],
+    ["end_row"],
+    ["start_row"],
+    ["start_cell", "EOL-TableCell", 2],
+    ["start_paragraph", "EOL-Normal", null],
+    [
+     "write_text",
+     "Edwards, Lucy",
+     ["Edwards, Lucy (1799-01-17 - 1879-04-02)", 0, 1],
+     false
+    ],
+    ["write_text", " (1799-01-17 - 1879-04-02)", null, false],
+    ["end_paragraph"],
+    ["end_cell"],
+    ["end_row"],
+    ["start_row"],
+    ["start_cell", "EOL-TableCell", 1],
+    ["end_cell"],
+    ["start_cell", "EOL-TableCell", 1],
+    ["start_paragraph", "EOL-Pedigree", null],
+    ["write_text", "Garner von Zieliński, Lewis Anderson Sr -- Garner, Robert W. -- Edwards, Lucy", null, false],
+    ["end_paragraph"],
+    ["end_cell"],
+    ["end_row"],
+    ["start_row"],
+    ["start_cell", "EOL-TableCell", 2],
+    ["start_paragraph", "EOL-Normal", null],
+    [
+     "write_text",
+     "Шестаков, George",
+     ["Шестаков, George (about 1784-09 - 1864-03-09)", 0, 1],
+     false
+    ],
+    ["write_text", " (about 1784-09 - 1864-03-09)", null, false],
+    ["end_paragraph"],
+    ["end_cell"],
+    ["end_row"],
+    ["start_row"],
+    ["start_cell", "EOL-TableCell", 1],
+    ["end_cell"],
+    ["start_cell", "EOL-TableCell", 1],
+    ["start_paragraph", "EOL-Pedigree", null],
+    ["write_text", "Garner von Zieliński, Lewis Anderson Sr -- Zieliński, Phoebe Emily -- Шестаков, George", null, false],
+    ["end_paragraph"],
+    ["end_cell"],
+    ["end_row"],
+    ["start_row"],
+    ["start_cell", "EOL-TableCell", 2],
+    ["start_paragraph", "EOL-Normal", null],
+    [
+     "write_text",
+     "Daniels, Phoebe",
+     ["Daniels, Phoebe ( -  )", 0, 1],
+     false
+    ],
+    ["write_text", "", null, false],
+    ["end_paragraph"],
+    ["end_cell"],
+    ["end_row"],
+    ["start_row"],
+    ["start_cell", "EOL-TableCell", 1],
+    ["end_cell"],
+    ["start_cell", "EOL-TableCell", 1],
+    ["start_paragraph", "EOL-Pedigree", null],
+    ["write_text", "Garner von Zieliński, Lewis Anderson Sr -- Zieliński, Phoebe Emily -- Daniels, Phoebe", null, false],
+    ["end_paragraph"],
+    ["end_cell"],
+    ["end_row"],
+    ["end_table"],
+    ["close"]
+   ],
+   "txt": "         Descendants of Garner von Zieliński, Lewis Anderson Sr\n\n1. ♂ Garner von Zieliński, Lewis Anderson Sr (b. 1855-06-21 - Great \n  Falls, MT, USA, d. 1911-06-28 - Twin Falls, Twin Falls, ID, USA)\n\n  sp. ♀ Martel, Luella Jacques (b. 1852-01-23 - Eureka, Humboldt, CA, \n  USA, d. 1921-04-28 - Myrtle Beach, SC, USA)\n\n    2. ♂ Garner, Eugene Stanley (b. 1895-12-01 - Portsmouth, OH, USA, d. \n      1984-03-01 - Twin Falls, Twin Falls, ID, USA)\n\n      sp. ♀ Reed, Frances Lucille (Babe) (b. 1902-07-08 - Worthington, \n      MN, USA, d. 1988-08-09 - Worthington, MN, USA)\n\n    2. ♂ Garner, Jesse V. (b. 1876-06-18 - Paragould, Greene, AR, USA, d.\n      1929-01-21 - Cedar City, UT, USA)\n\n      sp. ♀ Taylor, Viola\n\n    2. ♂ Garner, Raymond E. (b. 1878-09-16 - Paragould, Greene, AR, USA, \n      d. 1921-05-02 - Astoria, OR, USA)\n\n    2. ♀ Garner, Jennie S. (b. 1880-09-11 - Paragould, Greene, AR, USA, \n      d. 1964-06-20 - Columbus, Bartholomew, IN, USA)\n\n      sp. ♂ Яковлев, George (bur. - Sterling, Whiteside, IL, USA)\n\n    2. ♂ Garner, Walter E. (b. 1882-02-17 - Paragould, Greene, AR, USA, \n      d. 1946-10-23 - Battle Creek, MI, USA)\n\n      sp. ♀ García, Maude (bur. - Sterling, Whiteside, IL, USA)\n\n    2. ♂ Garner, Daniel Webster (b. 1883-09-30 - Hood River, OR, USA, d. \n      1936-03-02 - Gary, Lake, IN, USA)\n\n      sp. ♀ Jackson, Cora Ellen\n\n    2. ♀ Garner, Bertha P. (b. 1888-03-13 - Hagerstown, MD, USA, d. \n      1918-04-05 - Columbus, Bartholomew, IN, USA)\n\n      sp. ♂ Robinson, Clarence (bur. - Sterling, Whiteside, IL, USA)\n\n    2. ♀ Garner, Elizabeth (b. 1883, bur. - Hays, Ellis, KS, USA)\n\n\n    Number of Ancestors for Garner von Zieliński, Lewis Anderson Sr\n\nGeneration 1 has 1 individual. (100.00%)\n\nGeneration 2 has 2 individuals. (100.00%)\n\nGeneration 3 has 4 individuals. (100.00%)\n\nTotal ancestors in generations 2 to 3 is 6. (100.00%)\n\n\n     End of Line Report for Garner von Zieliński, Lewis Anderson Sr\n\n All the ancestors of Garner von Zieliński, Lewis Anderson Sr who are\n                            missing a parent\n\nGeneration 3\n\nGarner, Joseph (1792 - )\n\n       Garner von Zieliński, Lewis Anderson Sr -- Garner, Robert W. -- \n       Garner, Joseph\n       \nEdwards, Lucy (1799-01-17 - 1879-04-02)\n\n       Garner von Zieliński, Lewis Anderson Sr -- Garner, Robert W. -- \n       Edwards, Lucy\n       \nШестаков, George (about 1784-09 - 1864-03-09)\n\n       Garner von Zieliński, Lewis Anderson Sr -- Zieliński, Phoebe \n       Emily -- Шестаков, George\n       \nDaniels, Phoebe\n\n       Garner von Zieliński, Lewis Anderson Sr -- Zieliński, Phoebe \n       Emily -- Daniels, Phoebe\n       \n",
+   "error": null
+  },
+  {
+   "name": "Missing person",
+   "calls": [],
+   "txt": null,
+   "error": ["build", "descend_report", "Person I9999 is not in the Database", ""]
+  }
+ ]
+}

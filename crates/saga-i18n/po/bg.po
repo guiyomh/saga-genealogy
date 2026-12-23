@@ -11212,6 +11212,13 @@ msgstr "Място на раждане"
 msgid "Death place"
 msgstr "Място на смъртта"
 
+#: ../gramps/gui/glade/addmedia.glade:125
+#: ../gramps/gui/glade/editperson.glade:290
+#: ../gramps/gui/glade/editperson.glade:298
+#: ../gramps/plugins/textreport/simplebooktitle.py:162
+msgid "Image"
+msgstr "Картина"
+
 #: ../gramps/gui/glade/mergeperson.glade:192
 #: ../gramps/plugins/textreport/recordsreport.py:292
 #, fuzzy
@@ -11333,6 +11340,12 @@ msgstr "Липсваща информация"
 msgid "You must select an active person for this tool to work properly."
 msgstr ""
 "За да работи правилно този инструмент, трябва да зададете активно лице."
+
+#: ../gramps/gui/utils.py:501
+#: ../gramps/plugins/textreport/simplebooktitle.py:114
+#, fuzzy, python-format
+msgid "File %s does not exist"
+msgstr "Файлът не съществува"
 
 #: ../gramps/plugins/cite/cite.gpr.py:34
 msgid "Legacy"
@@ -18253,6 +18266,16 @@ msgstr "Калкулатор на семейни връзки"
 msgid "Alphabetical Index"
 msgstr ""
 
+#: ../gramps/plugins/textreport/alphabeticalindex.py:77
+msgid "Index"
+msgstr ""
+
+#: ../gramps/plugins/textreport/alphabeticalindex.py:97
+#: ../gramps/plugins/textreport/tableofcontents.py:96
+#, fuzzy
+msgid "Entire Book"
+msgstr "_Създаване"
+
 #: ../gramps/plugins/textreport/ancestorreport.py:212
 #, python-format
 msgid "Ahnentafel Report for %s"
@@ -18449,6 +18472,35 @@ msgstr "Стил за текста на месеците"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:84
 msgid "Custom Text"
 msgstr "Потребителски текст"
+
+#: ../gramps/plugins/textreport/custombooktext.py:139
+msgid "Initial Text"
+msgstr "Въвеждащ текст"
+
+#: ../gramps/plugins/textreport/custombooktext.py:140
+#: ../gramps/plugins/textreport/custombooktext.py:169
+#, fuzzy
+msgid "Text to display at the top"
+msgstr "Текст, който да се показва отгоре."
+
+#: ../gramps/plugins/textreport/custombooktext.py:143
+msgid "Middle Text"
+msgstr "Текст по средата"
+
+#: ../gramps/plugins/textreport/custombooktext.py:144
+#: ../gramps/plugins/textreport/custombooktext.py:178
+msgid "Text to display in the middle"
+msgstr "Текст, който да се показва по средата"
+
+#: ../gramps/plugins/textreport/custombooktext.py:147
+msgid "Final Text"
+msgstr "Краен текст"
+
+#: ../gramps/plugins/textreport/custombooktext.py:148
+#: ../gramps/plugins/textreport/custombooktext.py:187
+#, fuzzy
+msgid "Text to display at the bottom"
+msgstr "Текст, който да се показва отгоре."
 
 #: ../gramps/plugins/textreport/descendreport.py:344
 #: ../gramps/plugins/textreport/descendreport.py:352
@@ -19494,6 +19546,57 @@ msgstr "Въведете текст"
 msgid "The style used for the footer."
 msgstr "Стилът на долния колонтитул."
 
+#: ../gramps/plugins/textreport/simplebooktitle.py:144
+#, fuzzy
+msgctxt "book"
+msgid "Title of the Book"
+msgstr "Заглавие на книгата"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:145
+msgid "Title string for the book."
+msgstr "Заглавие на книгата."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:148
+msgid "Subtitle"
+msgstr "Подзаглавие"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:148
+msgid "Subtitle of the Book"
+msgstr "Подзаглавие на книгата"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:149
+msgid "Subtitle string for the book."
+msgstr "Подзаглавие на книгата."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:154
+#, python-format
+msgid "Copyright %(year)d %(name)s"
+msgstr "Всички права запазени %(year)d %(name)s"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:158
+msgid "Footer"
+msgstr "Долен колонтитул"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:159
+msgid "Footer string for the page."
+msgstr "Низ за долния колонтитул на страницата."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:163
+msgid "Gramps ID of the media object to use as an image."
+msgstr "Идентификатор на медийният обект, използващ се като изображение."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:166
+msgid "Image Size"
+msgstr "Размер на изображението"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:169
+msgid ""
+"Size of the image in cm. A value of 0 indicates that the image should be fit "
+"to the page."
+msgstr ""
+"Размер на изображението в см. Стойност 0 показва, че изображението, трябва "
+"да се помести в страницата."
+
 #: ../gramps/plugins/textreport/summary.py:97
 #: ../gramps/plugins/textreport/textplugins.gpr.py:365
 msgid "Database Summary Report"
@@ -19635,6 +19738,16 @@ msgstr "Дали да се включват поверителните обек�
 #: ../gramps/plugins/textreport/textplugins.gpr.py:389
 msgid "Table Of Contents"
 msgstr ""
+
+#: ../gramps/plugins/textreport/tableofcontents.py:76
+#, fuzzy
+msgid "Contents"
+msgstr "Съдържание"
+
+#: ../gramps/plugins/textreport/tableofcontents.py:137
+#, fuzzy
+msgid "The style used for third level headings."
+msgstr "Стилът използван за заглавки."
 
 #: ../gramps/plugins/textreport/tagreport.py:113
 #: ../gramps/plugins/textreport/textplugins.gpr.py:271

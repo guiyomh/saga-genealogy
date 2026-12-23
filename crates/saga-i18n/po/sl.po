@@ -11061,6 +11061,13 @@ msgstr "Kraj rojstva"
 msgid "Death place"
 msgstr "Kraj smrti"
 
+#: ../gramps/gui/glade/addmedia.glade:125
+#: ../gramps/gui/glade/editperson.glade:290
+#: ../gramps/gui/glade/editperson.glade:298
+#: ../gramps/plugins/textreport/simplebooktitle.py:162
+msgid "Image"
+msgstr "Slika"
+
 #: ../gramps/gui/glade/mergeperson.glade:192
 #: ../gramps/plugins/textreport/recordsreport.py:292
 msgid "Person 1"
@@ -11177,6 +11184,12 @@ msgstr "Manjkajoči podatki"
 #: ../gramps/gui/plug/tool.py:158 ../gramps/plugins/tool/relcalc.py:162
 msgid "You must select an active person for this tool to work properly."
 msgstr "Da bo to orodje pravilno delovalo, morate izbrati aktivno osebo."
+
+#: ../gramps/gui/utils.py:501
+#: ../gramps/plugins/textreport/simplebooktitle.py:114
+#, python-format
+msgid "File %s does not exist"
+msgstr "Datoteka %s ne obstaja"
 
 #: ../gramps/plugins/cite/cite.gpr.py:34
 #, fuzzy
@@ -18075,6 +18088,15 @@ msgstr "Računanje sorodstva po ukrajinsko"
 msgid "Alphabetical Index"
 msgstr "Abecedno kazalo"
 
+#: ../gramps/plugins/textreport/alphabeticalindex.py:77
+msgid "Index"
+msgstr "Kazalo"
+
+#: ../gramps/plugins/textreport/alphabeticalindex.py:97
+#: ../gramps/plugins/textreport/tableofcontents.py:96
+msgid "Entire Book"
+msgstr "Celotna knjiga"
+
 #: ../gramps/plugins/textreport/ancestorreport.py:212
 #, python-format
 msgid "Ahnentafel Report for %s"
@@ -18266,6 +18288,33 @@ msgstr "Slog za besedilo meseca"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:84
 msgid "Custom Text"
 msgstr "Prilagojeno besedilo"
+
+#: ../gramps/plugins/textreport/custombooktext.py:139
+msgid "Initial Text"
+msgstr "Besedilo na začetku"
+
+#: ../gramps/plugins/textreport/custombooktext.py:140
+#: ../gramps/plugins/textreport/custombooktext.py:169
+msgid "Text to display at the top"
+msgstr "Besedilo, ki naj bo izpisano na vrhu"
+
+#: ../gramps/plugins/textreport/custombooktext.py:143
+msgid "Middle Text"
+msgstr "Besedilo na sredini"
+
+#: ../gramps/plugins/textreport/custombooktext.py:144
+#: ../gramps/plugins/textreport/custombooktext.py:178
+msgid "Text to display in the middle"
+msgstr "Besedilo, ki naj bo izpisano na sredini"
+
+#: ../gramps/plugins/textreport/custombooktext.py:147
+msgid "Final Text"
+msgstr "Besedilo na koncu"
+
+#: ../gramps/plugins/textreport/custombooktext.py:148
+#: ../gramps/plugins/textreport/custombooktext.py:187
+msgid "Text to display at the bottom"
+msgstr "Besedilo, ki naj bo izpisano na dnu"
 
 #: ../gramps/plugins/textreport/descendreport.py:344
 #: ../gramps/plugins/textreport/descendreport.py:352
@@ -19274,6 +19323,56 @@ msgstr "Besedilo noge"
 msgid "The style used for the footer."
 msgstr "Slog za nogo."
 
+#: ../gramps/plugins/textreport/simplebooktitle.py:144
+#, fuzzy
+msgctxt "book"
+msgid "Title of the Book"
+msgstr "Naslov knjige"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:145
+msgid "Title string for the book."
+msgstr "Bededilo naslova knjige."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:148
+msgid "Subtitle"
+msgstr "Podnaslov"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:148
+msgid "Subtitle of the Book"
+msgstr "Podnaslov knjige"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:149
+msgid "Subtitle string for the book."
+msgstr "Besedilo podnaslova knjige."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:154
+#, python-format
+msgid "Copyright %(year)d %(name)s"
+msgstr "Copyright %(year)d %(name)s"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:158
+msgid "Footer"
+msgstr "Noga"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:159
+msgid "Footer string for the page."
+msgstr "Besedilo noge strani."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:163
+msgid "Gramps ID of the media object to use as an image."
+msgstr "Grampsov ID zunanjega predmeta, ki naj bo uporabljen za sliko."
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:166
+msgid "Image Size"
+msgstr "Velikost slike"
+
+#: ../gramps/plugins/textreport/simplebooktitle.py:169
+msgid ""
+"Size of the image in cm. A value of 0 indicates that the image should be fit "
+"to the page."
+msgstr ""
+"Velikost slike v cm. Če je 0, bo slika prilagojena glede na velikost strani."
+
 #: ../gramps/plugins/textreport/summary.py:97
 #: ../gramps/plugins/textreport/textplugins.gpr.py:365
 msgid "Database Summary Report"
@@ -19425,6 +19524,14 @@ msgstr "Ali naj bodo šteti zasebni podatki"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:389
 msgid "Table Of Contents"
 msgstr "Vsebina"
+
+#: ../gramps/plugins/textreport/tableofcontents.py:76
+msgid "Contents"
+msgstr "Vsebina"
+
+#: ../gramps/plugins/textreport/tableofcontents.py:137
+msgid "The style used for third level headings."
+msgstr "Slog za naslove tretje ravni."
 
 #: ../gramps/plugins/textreport/tagreport.py:113
 #: ../gramps/plugins/textreport/textplugins.gpr.py:271

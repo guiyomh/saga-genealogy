@@ -96,6 +96,10 @@ SOURCES = (
     "gramps/plugins/lib/librecords.py",
     "gramps/plugins/textreport/recordsreport.py",
     "gramps/plugins/textreport/placereport.py",
+    "gramps/plugins/textreport/simplebooktitle.py",
+    "gramps/plugins/textreport/custombooktext.py",
+    "gramps/plugins/textreport/tableofcontents.py",
+    "gramps/plugins/textreport/alphabeticalindex.py",
     "gramps/plugins/cite/",
 )
 

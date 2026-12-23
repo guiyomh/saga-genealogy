@@ -551,7 +551,7 @@ impl ArgHandler {
         }
     }
 
-    /// `cl_action`. The reports are those Saga makes (`saga_reports::registry`, `crate::plug`); Saga has no book yet (M8): their list of names is empty. The tools are those of `crate::tool`.
+    /// `cl_action`. The reports are those Saga makes (`saga_reports::registry`, `crate::plug`); the books are those of `books.xml` in the user data directory (`saga_reports::report::book`). The tools are those of `crate::tool`.
     pub fn cl_action(
         &mut self,
         action: &str,
@@ -597,14 +597,36 @@ impl ArgHandler {
             "book" => {
                 let mut dict = split_options(options_str);
                 let name = dict.shift_remove("name");
+                let db = &self.db;
+                let mut book_list =
+                    match saga_reports::report::book::BookList::new("books.xml", &|item| {
+                        crate::plug::book_item(db, item)
+                    }) {
+                        Ok(list) => list,
+                        Err(exception) => {
+                            // An error Gramps' book parser lets escape ends the command.
+                            let _ = writeln!(err, "{exception}");
+                            return Err(1);
+                        }
+                    };
                 // `if name:`: an empty name is no name.
-                match name.filter(|n| !n.is_empty()) {
-                    Some(_) => tr("Unknown book name."),
+                let msg = match name.filter(|n| !n.is_empty()) {
+                    Some(name) => {
+                        if let Some(book) = book_list.take_book(&name) {
+                            crate::plug::cl_book(&self.db, &name, book, dict, out, err);
+                            return Ok(());
+                        }
+                        tr("Unknown book name.")
+                    }
                     None => {
                         tr("Book name not given. Please use one of %(donottranslate)s=bookname.")
                             .replace("%(donottranslate)s", "[-p|--options] name")
                     }
+                };
+                for name in book_list.get_book_names() {
+                    names.push_str(&format!("   {name}\n"));
                 }
+                msg
             }
             "tool" => {
                 let chunks: Vec<&str> = options_str.split(',').collect();

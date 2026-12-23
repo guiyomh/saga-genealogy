@@ -194,3 +194,110 @@ impl Menu {
         self.set_value(name, curval);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    //! `FilterOption` of gramps/gen/plug/menu/_filter.py; Gramps has no unit test of it.
+
+    use saga_calc::filters::{GenericFilter, Namespace};
+    use saga_calc::pyvalue::PyValue;
+
+    use super::*;
+
+    fn filters(names: &[&str]) -> Vec<GenericFilter> {
+        names
+            .iter()
+            .map(|name| {
+                let mut filter = GenericFilter::new(Namespace::Person);
+                filter.set_name(name);
+                filter
+            })
+            .collect()
+    }
+
+    fn filter_menu(value: i64) -> Menu {
+        let mut menu = Menu::new();
+        menu.add_option("Filters", "filter", MenuOption::filter("Filter", value));
+        menu
+    }
+
+    fn chosen(menu: &Menu) -> Option<String> {
+        menu.get_option_by_name("filter")
+            .and_then(MenuOption::get_filter)
+            .map(GenericFilter::get_name)
+    }
+
+    #[test]
+    fn set_filters_makes_the_items_and_keeps_the_value() {
+        let mut menu = filter_menu(1);
+        menu.set_filters("filter", filters(&["Everyone", "Ancestors", "Descendants"]));
+        let option = menu.get_option_by_name("filter").unwrap();
+        let items: Vec<(String, &str)> = option
+            .get_items(false)
+            .iter()
+            .map(|(v, d)| (v.repr(), d.as_str()))
+            .collect();
+        assert_eq!(
+            items,
+            vec![
+                ("0".to_owned(), "Everyone"),
+                ("1".to_owned(), "Ancestors"),
+                ("2".to_owned(), "Descendants"),
+            ]
+        );
+        assert_eq!(option.get_value().repr(), "1");
+        assert_eq!(chosen(&menu).as_deref(), Some("Ancestors"));
+    }
+
+    #[test]
+    fn set_filters_replaces_the_items_and_emits_options_changed() {
+        let mut menu = filter_menu(0);
+        let changes = std::rc::Rc::new(std::cell::Cell::new(0));
+        let seen = changes.clone();
+        menu.connect(
+            "filter",
+            Signal::OptionsChanged,
+            std::rc::Rc::new(move |_| seen.set(seen.get() + 1)),
+        );
+        menu.set_filters("filter", filters(&["A", "B"]));
+        menu.set_filters("filter", filters(&["C"]));
+        // `clear` and `set_items` each emit `options-changed`.
+        assert_eq!(changes.get(), 4);
+        let option = menu.get_option_by_name("filter").unwrap();
+        assert_eq!(option.get_items(false).len(), 1);
+        assert_eq!(chosen(&menu).as_deref(), Some("C"));
+    }
+
+    #[test]
+    fn get_filter_follows_the_value() {
+        let mut menu = filter_menu(0);
+        menu.set_filters("filter", filters(&["A", "B", "C"]));
+        assert_eq!(
+            menu.set_value("filter", PyValue::Int(2)),
+            Some(SetValue::Set)
+        );
+        assert_eq!(chosen(&menu).as_deref(), Some("C"));
+        // A value that is not an item is refused, and the filter stays.
+        assert!(matches!(
+            menu.set_value("filter", PyValue::Int(3)),
+            Some(SetValue::Unknown(..))
+        ));
+        assert_eq!(chosen(&menu).as_deref(), Some("C"));
+    }
+
+    #[test]
+    fn get_filter_indexes_as_python() {
+        // `self.__filters[self.get_value()]`: a negative value counts from the end; past the end, Gramps raises `IndexError`.
+        let mut menu = filter_menu(-1);
+        menu.set_filters("filter", filters(&["A", "B"]));
+        assert_eq!(chosen(&menu).as_deref(), Some("B"));
+        let mut past_end = filter_menu(5);
+        past_end.set_filters("filter", filters(&["A", "B"]));
+        assert_eq!(chosen(&past_end), None);
+    }
+
+    #[test]
+    fn get_filter_without_filters_is_none() {
+        assert_eq!(chosen(&filter_menu(0)), None);
+    }
+}

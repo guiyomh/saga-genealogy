@@ -93,3 +93,22 @@ class RecordingTextDoc(BaseDoc, TextDoc):
 
     def insert_index(self):
         self._log("insert_index")
+
+    # `doc.toc_title = title` and `doc.index_title = title`, which the table of contents and the alphabetical index set as attributes, recorded as `["toc_title", title]` and `["index_title", title]`.
+    @property
+    def toc_title(self):
+        return self.__dict__.get("_toc_title")
+
+    @toc_title.setter
+    def toc_title(self, title):
+        self._toc_title = title
+        self._log("toc_title", title)
+
+    @property
+    def index_title(self):
+        return self.__dict__.get("_index_title")
+
+    @index_title.setter
+    def index_title(self, title):
+        self._index_title = title
+        self._log("index_title", title)

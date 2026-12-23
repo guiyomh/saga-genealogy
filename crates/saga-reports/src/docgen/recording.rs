@@ -1,6 +1,6 @@
 //! A text document that records the calls a report makes, so that Saga's reports can be compared with Gramps' call for call: the Rust side of `port/tools/oracle/recording_doc.py`, which records Gramps' calls in the same form.
 //!
-//! Each call is a JSON list: the method name, then its arguments. An `IndexMark` is `[key, type, level]`, a missing one `null`.
+//! Each call is a JSON list: the method name, then its arguments. An `IndexMark` is `[key, type, level]`, a missing one `null`. Setting the attributes `toc_title` and `index_title` is recorded as `["toc_title", title]` and `["index_title", title]`.
 
 use saga_model::styledtext::StyledText;
 use serde_json::{Value, json};
@@ -149,5 +149,11 @@ impl TextDoc for RecordingTextDoc {
     }
     fn insert_index(&mut self) {
         self.log(json!(["insert_index"]));
+    }
+    fn set_toc_title(&mut self, title: &str) {
+        self.log(json!(["toc_title", title]));
+    }
+    fn set_index_title(&mut self, title: &str) {
+        self.log(json!(["index_title", title]));
     }
 }

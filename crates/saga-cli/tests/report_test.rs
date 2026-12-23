@@ -474,3 +474,112 @@ fn the_reports_of_the_whole_tree_in_plain_text() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// `-a book` (gramps/cli/arghandler.py, `cl_book`): the books of `books.xml` in the user data directory, made in PDF.
+fn book(dir: &Path, options: &str) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_saga"))
+        .env("SAGAHOME", dir.join("home"))
+        .env("GRAMPSHOME", dir.join("home"))
+        .env("LANGUAGE", "en")
+        .arg("-i")
+        .arg(example())
+        .arg("-a")
+        .arg("book")
+        .arg("-p")
+        .arg(options)
+        .output()
+        .expect("saga runs")
+}
+
+#[test]
+fn a_book_of_text_reports_in_pdf() {
+    let dir = scratch("book");
+    let data = dir.join("home/saga");
+    std::fs::create_dir_all(&data).unwrap();
+    std::fs::write(
+        data.join("books.xml"),
+        r#"<?xml version="1.0" encoding="utf-8"?>
+<booklist>
+  <book name="Family" database="Example">
+    <item name="descend_report">
+      <option name="pid" type="unicode" value="I0044"/>
+      <option name="gen" type="int" value="2"/>
+      <style name="default"/>
+    </item>
+    <item name="summary"><style name="default"/></item>
+  </book>
+  <book name="Missing" database="Example">
+    <item name="summary"><style name="default"/></item>
+    <item name="descend_report">
+      <option name="pid" type="unicode" value="I9999"/>
+      <style name="default"/>
+    </item>
+  </book>
+  <book name="Full" database="Example">
+    <item name="simple_book_title"><style name="default"/></item>
+    <item name="table_of_contents"><style name="default"/></item>
+    <item name="det_descendant_report">
+      <option name="pid" type="unicode" value="I0044"/>
+      <option name="gen" type="int" value="2"/>
+      <style name="default"/>
+    </item>
+    <item name="alphabetical_index"><style name="default"/></item>
+  </book>
+  <book name="Chart" database="Example">
+    <item name="ancestor_chart,BKI"><style name="default"/></item>
+  </book>
+</booklist>
+"#,
+    )
+    .unwrap();
+
+    let output = book(&dir, "name=Nowhere");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains(
+            "Unknown book name.\n Available names are:\n   Chart\n   Family\n   Full\n   Missing\n"
+        ),
+        "{stderr}"
+    );
+
+    let of = dir.join("family");
+    let output = book(&dir, &format!("name=Family,of={}", of.display()));
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let pdf = std::fs::read(dir.join("family.pdf")).expect("family.pdf written");
+    assert!(pdf.starts_with(b"%PDF-"));
+
+    let of = dir.join("full");
+    let output = book(&dir, &format!("name=Full,of={}", of.display()));
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!stderr.contains("Failed"), "{stderr}");
+    let pdf = std::fs::read(dir.join("full.pdf")).expect("full.pdf written");
+    assert!(pdf.starts_with(b"%PDF-"));
+
+    let of = dir.join("missing");
+    let output = book(&dir, &format!("name=Missing,of={}", of.display()));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains(
+            "Failed to make 'Descendant Report' report.\nPerson I9999 is not in the Database\n"
+        ),
+        "{stderr}"
+    );
+    assert!(!dir.join("missing.pdf").exists());
+
+    let of = dir.join("chart");
+    let output = book(&dir, &format!("name=Chart,of={}", of.display()));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("Failed to make 'Ancestor Chart' report."),
+        "{stderr}"
+    );
+
+    let output = book(&dir, "name=Family,show=off");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        stdout.contains("pdf\tGenerates documents in PDF format (.pdf)."),
+        "{stdout}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}

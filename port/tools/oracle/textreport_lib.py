@@ -127,3 +127,18 @@ def compact_dumps(record):
         return re.sub(r"\[\n\s*", "[", re.sub(r"\n\s*\]", "]", re.sub(r",\n\s*", ", ", inner)))
 
     return re.sub(r"\[[^\[\]{}]*\]", collapse_breaks, text) + "\n"
+
+
+def run_recorded_report(db, report_class, options_class, name, changes, doc_class):
+    """The calls of a report on a recording document of `doc_class` only, for a run Gramps' `AsciiDoc` cannot write: `{"calls": [...], "error": None or [m1, m2]}`."""
+    doc, error = _write(db, report_class, options_class, name, changes, doc_class, None)
+    return {"calls": doc.calls, "error": error}
+
+
+def recorded_warnings():
+    """Record the warnings of the command line's `User` (`User.warn(title, warning)`) in the list returned, each as `[title, warning]`."""
+    from gramps.cli.user import User  # noqa: PLC0415
+
+    warnings = []
+    User.warn = lambda self, title, warning="": warnings.append([title, warning])
+    return warnings

@@ -115,6 +115,8 @@ pub fn replay(doc: &mut dyn TextDoc, calls: &[Value]) -> Result<(), String> {
             "stop_underline" => doc.stop_underline(),
             "insert_toc" => doc.insert_toc(),
             "insert_index" => doc.insert_index(),
+            "toc_title" => doc.set_toc_title(text(call, 1)?),
+            "index_title" => doc.set_index_title(text(call, 1)?),
             other => return Err(format!("unknown call {other}")),
         }
     }
@@ -154,6 +156,10 @@ mod tests {
                 [10, 20, 30, 40]
             ]),
             json!(["page_break"]),
+            json!(["toc_title", "Contents"]),
+            json!(["insert_toc"]),
+            json!(["index_title", "Index"]),
+            json!(["insert_index"]),
         ];
         let mut doc = RecordingTextDoc::new(&StyleSheet::new(), None);
         replay(&mut doc, &calls).unwrap();

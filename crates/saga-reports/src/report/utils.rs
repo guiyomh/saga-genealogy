@@ -21,26 +21,19 @@ pub struct MediaFiles<'a> {
     pub warn: &'a dyn Fn(&str, &str),
 }
 
-/// `media_path_full(database, filename)` in the process's environment: a URL or an absolute path unchanged, else the file under the tree's media path. Saga's `ReadDb` does not give the database's directory, so a relative media path is taken from the user's home, as Gramps does for a database without one.
-pub fn process_media_path_full(db: &dyn ReadDb, filename: &str) -> String {
-    use saga_db::file::{FileEnv, expand_media_path};
-    if filename.starts_with("http://")
-        || filename.starts_with("https://")
-        || std::path::Path::new(filename).is_absolute()
-    {
+/// `media_path_full(database, filename)` of gramps/gen/utils/file.py with the environment `env`: a URL or an absolute path unchanged, else the file under the tree's media path (`os.path.join`). Saga's `ReadDb` does not give the database's directory, so a relative media path is taken from the user's home, as Gramps does for a database without one.
+pub fn media_path_full_in(db: &dyn ReadDb, filename: &str, env: &saga_db::file::FileEnv) -> String {
+    use saga_db::file::{expand_media_path, isabs, join};
+    if filename.starts_with("http://") || filename.starts_with("https://") || isabs(filename) {
         return filename.to_owned();
     }
-    match expand_media_path(
-        db.get_mediapath().as_deref(),
-        None,
-        &FileEnv::from_process(),
-    ) {
-        Ok(base) => std::path::Path::new(&base)
-            .join(filename)
-            .to_string_lossy()
-            .into_owned(),
-        Err(_) => filename.to_owned(),
-    }
+    let base = expand_media_path(db.get_mediapath().as_deref(), None, env).unwrap_or_default();
+    join(&[&base, filename])
+}
+
+/// [`media_path_full_in`] in the process's environment.
+pub fn process_media_path_full(db: &dyn ReadDb, filename: &str) -> String {
+    media_path_full_in(db, filename, &saga_db::file::FileEnv::from_process())
 }
 
 /// The command line's `User.warn`: the title and the warning, each on its line.

@@ -103,6 +103,9 @@ pub fn option_json(name: &str, option: &MenuOption) -> Value {
         map.insert("directory".into(), json!(option.get_directory_entry()));
         map.insert("extension".into(), json!(option.get_extension()));
     }
+    if let Some(style_file) = option.get_style_file() {
+        map.insert("style_file".into(), json!(style_file));
+    }
     out
 }
 

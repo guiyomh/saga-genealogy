@@ -143,4 +143,8 @@ pub trait TextDoc: Doc {
     fn stop_underline(&mut self) {}
     fn insert_toc(&mut self) {}
     fn insert_index(&mut self) {}
+    /// `doc.toc_title = title`: the title the table of contents is written under. Gramps sets it as an attribute, which only the documents that write a table of contents read (`cairodoc.write_toc`, `odfdoc.insert_toc`).
+    fn set_toc_title(&mut self, _title: &str) {}
+    /// `doc.index_title = title`: the title the alphabetical index is written under, as [`TextDoc::set_toc_title`].
+    fn set_index_title(&mut self, _title: &str) {}
 }
