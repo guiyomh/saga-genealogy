@@ -1,0 +1,14 @@
+[package]
+name = "saga-transcribe"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+description = "Reads the handwriting of a record's image with a model that runs on the user's computer"
+
+[lints]
+workspace = true
+
+# Nothing of Saga and no network here: an image goes in, a text comes out (`docs/architecture.md`).
+[dependencies]

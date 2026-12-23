@@ -1,4 +1,4 @@
-//! Saga's own commands (`saga_cli::commands`): `saga export`, `saga person find`, `saga person add` and `saga person edit`.
+//! Saga's own commands (`saga_cli::commands`): `saga export`, `saga person find`, `saga person add`, `saga person edit` and `saga transcribe`.
 
 use std::path::{Path, PathBuf};
 
@@ -373,7 +373,10 @@ fn completion_scripts_work_in_their_shells() {
             ],
         )
     };
-    check(complete("saga ''", 1), &["export", "person", "completions"]);
+    check(
+        complete("saga ''", 1),
+        &["export", "person", "transcribe", "completions"],
+    );
     check(complete("saga person ''", 2), &["find", "add", "edit"]);
     check(
         complete("saga export --no", 2),
@@ -394,7 +397,10 @@ fn completion_scripts_work_in_their_shells() {
             ],
         )
     };
-    check(complete("saga "), &["export", "person", "completions"]);
+    check(
+        complete("saga "),
+        &["export", "person", "transcribe", "completions"],
+    );
     check(complete("saga person "), &["find", "add", "edit"]);
     check(
         complete("saga export --no"),
@@ -406,4 +412,52 @@ fn completion_scripts_work_in_their_shells() {
     );
     shell("zsh", &["-n", &script("zsh")]);
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// The folder of the script that stands for llama.cpp's program in the tests of `saga-transcribe`.
+#[cfg(unix)]
+fn transcribe(name: &str, more: &[&str]) -> (i32, String, String) {
+    let model = Path::new(env!("CARGO_MANIFEST_DIR")).join("../saga-transcribe/tests/data/model");
+    let dir = std::env::temp_dir().join(format!("saga-transcribe-cli-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("directory");
+    let image = dir.join(name);
+    std::fs::write(&image, "the image").expect("image");
+    let mut argv = vec!["saga", "transcribe", image.to_str().expect("utf-8")];
+    argv.extend(["--model", model.to_str().expect("utf-8")]);
+    argv.extend(more);
+    let argv: Vec<String> = argv.into_iter().map(str::to_owned).collect();
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    let code = saga_cli::commands::run(&argv, &mut out, &mut err);
+    let _ = std::fs::remove_file(&image);
+    let text = |bytes| String::from_utf8(bytes).expect("utf-8");
+    (code, text(out), text(err))
+}
+
+#[cfg(unix)]
+#[test]
+fn transcribe_prints_the_text_and_nothing_else_on_standard_output() {
+    let (code, out, err) = transcribe("record.jpg", &[]);
+    assert_eq!((code, out.as_str()), (0, "the image\n"));
+    assert_eq!(
+        err,
+        "This text is a draft: check the names, the dates and the ages.\n"
+    );
+    let (_, out, _) = transcribe("context.jpg", &["--context", "Villeneuve, Yonne, 1850"]);
+    assert_eq!(out, "Context: Villeneuve, Yonne, 1850\n");
+    let (code, out, err) = transcribe("cut.jpg", &[]);
+    assert_eq!((code, out.as_str()), (0, "L’an mil\n"));
+    assert!(err.starts_with("The text is cut"), "{err}");
+}
+
+#[cfg(unix)]
+#[test]
+fn transcribe_says_why_it_cannot_read() {
+    let (code, out, err) = transcribe("fails.jpg", &[]);
+    assert_eq!((code, out.as_str()), (1, ""));
+    assert!(err.contains("failed to decode buffer"), "{err}");
+    let argv = ["saga", "transcribe", "record.jpg", "--model", "/nowhere"].map(str::to_owned);
+    let (mut out, mut err) = (Vec::new(), Vec::new());
+    assert_eq!(saga_cli::commands::run(&argv, &mut out, &mut err), 1);
+    let err = String::from_utf8(err).expect("utf-8");
+    assert!(err.contains("“/nowhere” has no llama-mtmd-cli"), "{err}");
 }

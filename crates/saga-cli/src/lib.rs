@@ -64,7 +64,7 @@ pub fn run_with(
         let _ = writeln!(out, "{help}");
         let _ = writeln!(
             out,
-            "Saga's own commands\n  saga export --help                     Export a family tree, whole or filtered\n  saga person --help                     Find, add or edit people\n  saga completions bash|zsh|fish         Print the completion script of these commands for a shell"
+            "Saga's own commands\n  saga export --help                     Export a family tree, whole or filtered\n  saga person --help                     Find, add or edit people\n  saga transcribe --help                 Read the handwriting of a record's image\n  saga completions bash|zsh|fish         Print the completion script of these commands for a shell"
         );
         return 0;
     }

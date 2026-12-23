@@ -1,15 +1,17 @@
-//! Saga's own commands: `saga export`, `saga person find`, `saga person add`, `saga person edit`, and `saga completions`, which writes the script a shell completes them with. A Saga addition, read by clap.
+//! Saga's own commands: `saga export`, `saga person find`, `saga person add`, `saga person edit`, `saga transcribe`, and `saga completions`, which writes the script a shell completes them with. A Saga addition, read by clap.
 //!
 //! The first word decides: one of [`NAMES`] is a command, anything else is Gramps' command line (`crate::argparser`), unchanged. A tree is a `.saga` file or the title of a recent tree, as for `-O`; a tree that is open elsewhere is refused, even for reading. The results go to standard output, the errors to standard error; the exit code is 0, 1 for a failure and 2 for a command line that does not parse.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
 
 use clap::{Args, CommandFactory, Parser, Subcommand, ValueEnum, ValueHint};
 use clap_complete::Shell;
 use saga_db::DbGeneric;
 use saga_db::user::NoUser;
 use saga_model::person::Person;
+use saga_transcribe::{Model, TranscribeError};
 use saga_usecases::edit::{SaveError, gid};
 use saga_usecases::exchange::{self, Content, ExportChoice, ExportFormat};
 use saga_usecases::i18n::tr;
@@ -20,7 +22,7 @@ use saga_usecases::tree::{self, OpenError};
 use crate::clidbman::{CliDbManager, find_locker_name};
 
 /// The first words that are commands.
-pub const NAMES: &[&str] = &["completions", "export", "person"];
+pub const NAMES: &[&str] = &["completions", "export", "person", "transcribe"];
 
 #[derive(Debug, Parser)]
 #[command(name = "saga", disable_help_subcommand = true)]
@@ -36,6 +38,10 @@ enum Command {
     /// Find, add or edit people
     #[command(subcommand)]
     Person(PersonCommand),
+    /// Read the handwriting of a record's image with a model on this computer, and print the text
+    ///
+    /// Nothing is sent over the Internet, and no tree is changed. The text is a draft: check the names, the dates and the ages.
+    Transcribe(TranscribeArgs),
     /// Print the script that completes these commands in a shell
     Completions {
         /// The shell
@@ -66,6 +72,24 @@ struct ExportArgs {
     /// Overwrite the file if it exists
     #[arg(long)]
     force: bool,
+}
+
+#[derive(Debug, Args)]
+struct TranscribeArgs {
+    /// The image, JPEG or PNG, of one record or one page rather than a double page
+    #[arg(value_hint = ValueHint::FilePath)]
+    image: PathBuf,
+    /// The folder of the model: llama.cpp's llama-mtmd-cli, the model and its mmproj file (.gguf) [default: the folder "transcribe" of Saga's data]
+    #[arg(long, value_name = "FOLDER", value_hint = ValueHint::DirPath)]
+    model: Option<PathBuf>,
+    /// What is known of the record: the place, the year, the type, the people. It helps, but the model may copy a name that looks like the one written: "Commune de Villeneuve, département de l'Yonne, 1850"
+    #[arg(
+        long,
+        value_name = "TEXT",
+        default_value = "",
+        hide_default_value = true
+    )]
+    context: String,
 }
 
 #[derive(Debug, Subcommand)]
@@ -206,6 +230,7 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     };
     let result = match cli.command {
         Command::Export(args) => export(args, out),
+        Command::Transcribe(args) => transcribe(&args, out, err),
         Command::Completions { shell } => {
             // Into memory first: `generate` panics when it cannot write, as in a closed pipe.
             let mut script = Vec::new();
@@ -342,6 +367,61 @@ fn export(args: ExportArgs, out: &mut dyn Write) -> Result<(), Failure> {
     if choice.hide_living {
         let _ = writeln!(out, "{}", tr("Without the living people"));
     }
+    Ok(())
+}
+
+impl From<TranscribeError> for Failure {
+    fn from(error: TranscribeError) -> Self {
+        let path =
+            |message: &str, path: &Path| tr(message).replace("%s", &path.display().to_string());
+        Failure(
+            1,
+            match &error {
+                TranscribeError::NoProgram(dir) => path(
+                    "The folder “%s” has no llama-mtmd-cli, the program that runs the model.",
+                    dir,
+                ),
+                TranscribeError::NoModel(dir) => path(
+                    "The folder “%s” must have one model (.gguf) and its mmproj file.",
+                    dir,
+                ),
+                TranscribeError::NoImage(image) => path("The image “%s” does not exist.", image),
+                TranscribeError::NoText => tr("The model read no text on this image."),
+                TranscribeError::Failed(message) => {
+                    tr("The image could not be read.") + "\n" + message
+                }
+                TranscribeError::Cancelled => tr("The reading was stopped."),
+            },
+        )
+    }
+}
+
+/// The text alone on standard output, to be sent to a file; what to know of it on standard error.
+fn transcribe(
+    args: &TranscribeArgs,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> Result<(), Failure> {
+    let dir = args
+        .model
+        .clone()
+        .unwrap_or_else(|| Path::new(&saga_calc::config::user_dirs().user_data).join("transcribe"));
+    let model = Model::in_dir(&dir)?;
+    // Ctrl+C stops the program with Saga: both belong to the terminal's foreground group.
+    let read = model.read(&args.image, &args.context, &AtomicBool::new(false))?;
+    let _ = writeln!(out, "{}", read.text);
+    if !read.complete {
+        let _ = writeln!(
+            err,
+            "{}",
+            tr("The text is cut: read a smaller part of the image.")
+        );
+    }
+    let _ = writeln!(
+        err,
+        "{}",
+        tr("This text is a draft: check the names, the dates and the ages.")
+    );
     Ok(())
 }
 

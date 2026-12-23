@@ -1,0 +1,19 @@
+Follow these instructions:
+
+1. You will be provided with a scanned document page.
+
+2. Perform transcription on the entirety of the page, converting all visible text into the following format. Include handwritten and print text, if any. Include tables, captions, headers, main text and all other visible text.
+
+3. If you encounter any non-text elements, simply skip them without attempting to describe them.
+
+4. Do not modernize or standardize the text. For example, if the transcription is using "ſ" instead of "s" or "а" instead of "a", keep it that way.
+
+5. When you come across text in languages other than English, transcribe it as accurately as possible without translation.
+
+6. Output the OCR result in the following format:
+
+<output>
+extracted text here
+</output>
+
+Remember, your goal is to accurately transcribe the text from the scanned page as much as possible. Process the entire page, even if it contains a large amount of text, and provide clear, well-formatted output. Pay attention to the appropriate reading order and layout of the text.

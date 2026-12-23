@@ -1,0 +1,18 @@
+#!/bin/sh
+# Stands for llama.cpp's program in the tests: does what the name of the image asks.
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --image) image="$2" ;;
+    --prompt) prompt="$2" ;;
+  esac
+  shift
+done
+case "$image" in
+  *fails*) echo "loading" >&2; echo "failed to decode buffer" >&2; exit 1 ;;
+  *slow*) exec sleep 60 ;;
+  *cut*) printf '<output>\nL’an mil' ;;
+  *empty*) printf '<output>\n</output>\n' ;;
+  *context*) printf '<output>\n%s\n</output>\n' "$(printf '%s' "$prompt" | tail -n 1)" ;;
+  *blocks*) printf '<output>\nN° 18\n</output>\n<output>\nL’an mil\nhuit cent\n</output>\n' ;;
+  *) printf '<output>\n%s\n</output>\n' "$(cat "$image")" ;;
+esac
