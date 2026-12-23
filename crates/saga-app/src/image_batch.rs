@@ -131,6 +131,8 @@ pub struct ImageBatch {
 pub struct BatchLine {
     pub title: String,
     pub note: String,
+    /// Why it takes long, while it runs.
+    pub hint: Option<String>,
     /// The share of the bar, from 0 to 1.
     pub share: f32,
     pub running: bool,
@@ -168,7 +170,6 @@ impl ImageBatch {
                 Some((wait, why)) => {
                     let text = match why {
                         Why::Site => tr("Next request in %d s, to spare the archive"),
-                        Why::Rest => tr("Pause: %d s"),
                         Why::SlowDown => tr("The archive asks to slow down: %d s"),
                     };
                     text.replace("%d", &wait.as_secs_f32().ceil().to_string())
@@ -209,6 +210,9 @@ impl ImageBatch {
         BatchLine {
             title,
             note,
+            hint: self.running().then(|| {
+                tr("This is slow on purpose: Saga waits between two requests, so as not to overload the archives' sites.")
+            }),
             share: done as f32 / total.max(1) as f32,
             running: self.running(),
             stopping: self.stopping,

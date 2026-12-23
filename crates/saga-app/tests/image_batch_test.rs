@@ -227,7 +227,8 @@ async fn a_batch_downloads_the_images_of_a_source(cx: &mut TestAppContext) {
     assert_eq!(view.read_with(&cx, |v, _| v.images_ready), 5);
     view.update(&mut cx, |_, cx| cx.emit(ListEvent::DownloadImages));
     let took = finish(&workspace, &mut cx);
-    assert!((15..60).contains(&took), "{took} s");
+    // The Aisne: its manifest, then two images; the Nord meanwhile.
+    assert_eq!(took, 10);
 
     let log = log.lock().unwrap().clone();
     let count = |name: &str| log.iter().filter(|l| l.ends_with(name)).count();
@@ -282,19 +283,22 @@ async fn a_batch_stops(cx: &mut TestAppContext) {
         }
     })
     .await;
+    workspace.update(&mut cx, |ws, _| {
+        ws.image_pace.site = Duration::from_secs(5)..=Duration::from_secs(5);
+    });
     view.update(&mut cx, |_, cx| cx.emit(ListEvent::DownloadImages));
     cx.run_until_parked();
     assert_eq!(log.lock().unwrap().len(), 1);
-    assert_eq!(
-        view.read_with(&cx, |v, _| v.batch.clone().unwrap().note),
-        "Next request in 5 s, to spare the archive"
-    );
+    let line = view.read_with(&cx, |v, _| v.batch.clone().unwrap());
+    assert_eq!(line.note, "Next request in 5 s, to spare the archive");
+    assert!(line.hint.unwrap().starts_with("This is slow on purpose"));
     view.update(&mut cx, |_, cx| cx.emit(ListEvent::StopImages));
     assert!(finish(&workspace, &mut cx) <= 1);
     assert_eq!(log.lock().unwrap().len(), 1);
     let line = view.read_with(&cx, |v, _| v.batch.clone().unwrap());
     assert_eq!(line.title, "Images downloaded: 1");
     assert_eq!(line.note, "not asked for, the batch being stopped: 3");
+    assert_eq!(line.hint, None);
 
     // Another batch takes the three left; the archive refuses the first.
     *refuse.lock().unwrap() = true;

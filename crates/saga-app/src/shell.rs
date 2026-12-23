@@ -3704,15 +3704,12 @@ impl Workspace {
                 });
                 let fetched = match address {
                     Ok(address) if on_disk => Ok((address.file_name, None)),
+                    Ok(_) if asked => {
+                        // The manifest and the image are two requests to the same site: the other sites come first.
+                        batch.done(Outcome::Located, executor.now());
+                        continue;
+                    }
                     Ok(address) => {
-                        if asked {
-                            // The manifest and the image are two requests to the same site.
-                            executor.timer(pace.site).await;
-                            let goes_on = this.read_with(cx, |ws, _| ws.image_batch_goes_on(id));
-                            if !goes_on.unwrap_or(false) {
-                                break;
-                            }
-                        }
                         let fetch = requests.image.clone();
                         executor
                             .spawn(async move { fetch(&address) })
@@ -3722,7 +3719,7 @@ impl Workspace {
                     Err(error) => Err(error),
                 };
                 let kept = this.update(cx, |ws, cx| {
-                    ws.keep_batch_image(id, citation, link, fetched, cx)
+                    ws.keep_batch_image(id, citation, link, fetched, asked, cx)
                 });
                 let Ok((outcome, report)) = kept else {
                     return;
@@ -3752,13 +3749,14 @@ impl Workspace {
         })
     }
 
-    /// Keep an image of the batch `id`, given by its name and its bytes (`None` when it is on the disk): what the batch does next, and what its summary says.
+    /// Keep an image of the batch `id`, given by its name and its bytes (`None` when it is on the disk; `asked` when its manifest was asked for to know it): what the batch does next, and what its summary says.
     fn keep_batch_image(
         &mut self,
         id: usize,
         citation: &str,
         link: &str,
         fetched: Result<(String, Option<Vec<u8>>), ImageError>,
+        asked: bool,
         cx: &mut Context<Self>,
     ) -> (Outcome, Report) {
         let (name, bytes) = match fetched {
@@ -3780,7 +3778,7 @@ impl Workspace {
         };
         let (outcome, report) = match bytes {
             Some(_) => (Outcome::Downloaded, Report::Added),
-            None => (Outcome::Present, Report::OnDisk),
+            None => (Outcome::Present { asked }, Report::OnDisk),
         };
         // The tree was closed, or another opened, while the image came.
         let same = self.image_batch.as_ref().is_some_and(|b| b.id == id);
