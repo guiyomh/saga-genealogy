@@ -3,7 +3,8 @@
 mod common;
 
 use common::{TempDir, example_saga};
-use saga_app::session::{self, OpenError};
+use saga_app::session;
+use saga_usecases::tree::OpenError;
 
 /// A tree opens with its title and its people, sorted by surname then given name; it joins the recent list; closing it removes its lock.
 #[test]
@@ -89,4 +90,52 @@ fn tree_given_at_start() {
         session::tree_to_open_at_start(Some(path.clone())),
         Some(path)
     );
+}
+
+/// An empty tree without owner takes the preferred researcher, whether it is new or opened, as `CLIManager._post_load_newdb_nongui` (gramps/cli/grampscli.py) does for `ViewManager._post_load_newdb` (gramps/gui/viewmanager.py); a tree that is not empty does not. An open tree has the ID formats of the preferences.
+#[test]
+fn an_empty_tree_takes_the_preferred_researcher() {
+    let dir = TempDir::new("researcher");
+    let set = |name: &str| {
+        saga_calc::config::config()
+            .set("researcher.researcher-name", name)
+            .unwrap();
+    };
+    let owner = |tree: &session::Tree| tree.db.get_researcher().get_name().to_owned();
+    set("Ann");
+    let new = session::create_tree(&dir.file("new")).unwrap();
+    let of_new = owner(&new);
+    new.close();
+    let empty = dir.file("empty.saga");
+    saga_db::utils::create_database(&empty, "Empty")
+        .unwrap()
+        .close()
+        .unwrap();
+    let opened = session::open_tree(&empty, false).unwrap();
+    let of_opened = owner(&opened);
+    opened.close();
+    let full = session::open_tree(&example_saga(&dir.file("example.saga")), false).unwrap();
+    let of_full = owner(&full);
+    full.close();
+    // It is kept in the file.
+    set("");
+    let again = session::open_tree(&empty, false).unwrap();
+    let of_again = owner(&again);
+    again.close();
+    assert_eq!(
+        [of_new, of_opened, of_again],
+        ["Ann", "Ann", "Ann"].map(str::to_owned)
+    );
+    assert_ne!(of_full, "Ann");
+}
+
+/// The file of a new tree keeps the whole name typed: a dot in it does not start an extension. The command line names it so too (`-C`).
+#[test]
+fn a_new_tree_keeps_the_dots_of_its_name() {
+    let dir = TempDir::new("dots");
+    let tree = session::create_tree(&dir.file("family.v2")).unwrap();
+    let (path, title) = (tree.path.clone(), tree.title.clone());
+    tree.close();
+    assert_eq!(path, dir.file("family.v2.saga"));
+    assert_eq!(title, "family.v2");
 }

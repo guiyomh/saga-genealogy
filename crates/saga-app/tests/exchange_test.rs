@@ -103,6 +103,11 @@ fn import_new_db_creates_a_tree() {
         Err(ImportFailure::Failed(_))
     ));
     assert!(path.exists());
+    // A dot in the name typed does not start an extension.
+    let (path, name, _) =
+        exchange::import_new_db(&sample_ged(), &dir.file("sample.v2"), Box::new(NoUser)).unwrap();
+    assert_eq!(path, dir.file("sample.v2.saga"));
+    assert_eq!(name, "sample");
 }
 
 // The counts of a Gramps XML import come from `ImportInfo`.

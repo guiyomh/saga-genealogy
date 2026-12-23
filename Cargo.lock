@@ -5682,6 +5682,7 @@ dependencies = [
  "saga-i18n",
  "saga-model",
  "saga-reports",
+ "saga-usecases",
  "saga-xml",
  "serde_json",
  "ureq",
@@ -5726,6 +5727,7 @@ dependencies = [
  "saga-i18n",
  "saga-model",
  "saga-reports",
+ "saga-usecases",
  "saga-xml",
  "serde_json",
 ]
@@ -5796,6 +5798,15 @@ dependencies = [
  "saga-model",
  "saga-xml",
  "serde_json",
+]
+
+[[package]]
+name = "saga-usecases"
+version = "0.0.0"
+dependencies = [
+ "saga-calc",
+ "saga-db",
+ "saga-i18n",
 ]
 
 [[package]]

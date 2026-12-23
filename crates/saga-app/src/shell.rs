@@ -20,6 +20,7 @@ use gpui_component::tooltip::Tooltip;
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
 use saga_model::grampstype::GrampsType;
+use saga_usecases::tree::OpenError;
 
 use crate::app::{self, error_dialog};
 use crate::document::{self, Document, MediaPaths};
@@ -47,7 +48,7 @@ use crate::reorder_editor::ReorderEditor;
 use crate::reports_view::ReportsView;
 use crate::search::{self, Kind, SearchIndex, SearchRule};
 use crate::search_view::{Preview, SearchEvent, SearchPanel};
-use crate::session::{self, OpenError, Tree};
+use crate::session::{self, Tree};
 use crate::sheet::{self, PersonSheet, Sourcing};
 use crate::sheet_view::{self, MediaNav, Navigate};
 use crate::thumbnails::Thumbnails;
@@ -675,7 +676,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Option<Target> {
         match new_path {
-            Some(path) => Some(Target::New(exchange::saga_path(&path))),
+            Some(path) => Some(Target::New(saga_usecases::tree::saga_path(&path))),
             None => {
                 let tree = self.tree.as_ref()?;
                 if tree.readonly {
@@ -4113,7 +4114,7 @@ impl Workspace {
             PreferencesEvent::Changed => self.changed(None, cx),
             PreferencesEvent::Prefixes => {
                 if let Some(tree) = &mut self.tree {
-                    crate::preferences::apply_prefixes(&mut tree.db);
+                    saga_usecases::tree::apply_prefixes(&mut tree.db);
                 }
             }
             PreferencesEvent::SetHome(handle) => self.set_home_person(&handle, cx),
@@ -4486,12 +4487,8 @@ impl Workspace {
     }
 
     /// Replace the open tree.
-    pub fn set_tree(&mut self, mut tree: Tree, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn set_tree(&mut self, tree: Tree, window: &mut Window, cx: &mut Context<Self>) {
         self.close_current();
-        // The ID formats of the preferences, as `DbGeneric.load` sets them (`set_prefixes`).
-        crate::preferences::apply_prefixes(&mut tree.db);
-        // The tree's custom name formats, as Gramps loads them with the tree (`_nd.set_name_format(db.name_formats)`).
-        crate::preferences::load_name_formats(&tree.db.name_formats);
         window.set_window_title(&format!("{} — Saga", tree.title));
         self.status =
             SharedString::from(tr("People: %d").replace("%d", &tree.people.len().to_string()));
@@ -4567,7 +4564,7 @@ impl Workspace {
     /// File > Close.
     pub fn close_tree(&mut self, cx: &mut Context<Self>) {
         self.close_current();
-        crate::preferences::load_name_formats(&[]);
+        crate::preferences::clear_name_formats();
         self.search
             .update(cx, |panel, cx| panel.set_index(None, cx));
         self.section = Section::Person;

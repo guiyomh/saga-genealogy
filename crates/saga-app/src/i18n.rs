@@ -1,14 +1,12 @@
-//! The translation of the interface. Saga's strings are English msgids; where the wording is Gramps' own, the msgid is Gramps' and the Gramps catalogue of `saga-i18n` translates it, otherwise Saga's catalogue in `po/` does (French for now, the other languages at M9). See `port/notes.md`, M7.
+//! The translation of the interface. Saga's strings are English msgids; where the wording is Gramps' own, the msgid is Gramps' and the Gramps catalogue of `saga-i18n` translates it, otherwise Saga's catalogue does (French for now, the other languages at M9). The two functions that translate, [`tr`] and [`gramps`], and Saga's catalogue are in `saga_usecases::i18n`, for the strings of the use cases; the choice of the language is here. See `port/notes.md`, M7.
 
 use std::collections::BTreeMap;
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 
 use saga_calc::grampslocale::{GrampsLocale, check_available_translations};
 use saga_i18n::{Catalogue, Translation};
 
-static SAGA_FR: &str = include_str!("../po/fr.po");
-
-static SAGA: OnceLock<Option<Catalogue>> = OnceLock::new();
+pub use saga_usecases::i18n::{gramps, tr};
 
 /// Choose the language from the environment, as Gramps does at start: the Gramps catalogue becomes the process-wide translation, and Saga's own catalogue is loaded when there is one for that language. On macOS, an application started from the Finder or the Dock has no `LANG`: the language and region then come from the system settings, as `mac_setup_localization` (gramps/gen/utils/maclocale.py) reads them.
 pub fn init() {
@@ -110,7 +108,9 @@ fn set_language(code: &str, numeric: &str) {
     if let Some(catalogue) = gramps_catalogue(code) {
         saga_i18n::set_glocale(catalogue);
     }
-    let _ = SAGA.set(saga_catalogue(code));
+    if let Err(error) = saga_usecases::i18n::set_saga_catalogue(code) {
+        log::error!("Saga's catalogue for {code} does not parse: {error}");
+    }
     // The date parser and displayer of the editors speak the user's language, as Gramps' `datehandler` picks them from the locale.
     saga_date::datehandler::set_lang(code);
     // So do the relationships, as `get_relationship_calculator(glocale)` picks the calculator of the language: the process locale `GRAMPS_LOCALE` comes from the environment only, without the macOS language, so the calculator is chosen here from the language Saga speaks.
@@ -136,36 +136,6 @@ pub fn gramps_catalogue(code: &str) -> Option<Arc<Catalogue>> {
     })
 }
 
-fn saga_catalogue(code: &str) -> Option<Catalogue> {
-    let language = code.split(['_', '.', '@']).next().unwrap_or_default();
-    match language {
-        "fr" => match Catalogue::parse("fr", SAGA_FR) {
-            Ok(catalogue) => Some(catalogue),
-            Err(error) => {
-                log::error!("Saga's French catalogue does not parse: {error:?}");
-                None
-            }
-        },
-        _ => None,
-    }
-}
-
-/// `_()`: the translation of an interface string.
-pub fn tr(msgid: &str) -> String {
-    if let Some(Some(saga)) = SAGA.get() {
-        let text = saga.gettext(msgid, "");
-        if text != msgid {
-            return text;
-        }
-    }
-    saga_i18n::glocale().gettext(msgid, "")
-}
-
-/// The Gramps translation of a Gramps msgid, for strings that must stay Gramps' own.
-pub fn gramps(msgid: &str) -> String {
-    saga_i18n::glocale().gettext(msgid, "")
-}
-
 /// The process-wide Gramps translation.
 pub fn glocale() -> Arc<dyn Translation> {
     saga_i18n::glocale()
@@ -174,16 +144,6 @@ pub fn glocale() -> Arc<dyn Translation> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn french_catalogue_parses() {
-        let catalogue = saga_catalogue("fr_FR").expect("Saga's French catalogue");
-        assert_eq!(
-            catalogue.gettext("Open Recent", ""),
-            "Ouvrir un fichier récent"
-        );
-        assert!(saga_catalogue("de_DE").is_none());
-    }
 
     #[test]
     fn gramps_catalogue_of_a_locale() {

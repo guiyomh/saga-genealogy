@@ -245,7 +245,7 @@ async fn the_name_format_editor(cx: &mut TestAppContext) {
     click(&mut cx, Box::leak(remove.into_boxed_str()));
     let formats = stored(&mut cx);
     assert_eq!(formats[new][3], false, "inactive: {formats:?}");
-    preferences::load_name_formats(&[]);
+    preferences::clear_name_formats();
 }
 
 /// Data > Place format > Edit…: Add makes a format "New"; levels that cannot be read are not taken (`_validate`); Remove takes it away; the first format cannot be changed.

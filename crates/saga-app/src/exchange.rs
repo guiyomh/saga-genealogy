@@ -5,20 +5,21 @@
 //! - `CLIDbManager.import_new_db` (gramps/cli/clidbman.py): a new tree, named after the imported file, then the import into it ([`import_new_db`]); `CLIDbManager.rename_database` ([`rename_database`]);
 //! - `WriterOptionBox.get_filtered_database` and `apply_proxy` (gramps/gui/plug/export/_exportoptions.py): the export's proxies, applied in the order of the `export.proxy-order` preference ([`with_proxies`]).
 //!
-//! Deviations (`port/notes.md`, M7): the import report counts the new objects of each type from `ImportInfo` for Gramps XML, and as the difference of the tree's counts for GEDCOM and GeneWeb, whose `ImportInfo` holds only "Results: done"; a new tree whose import fails or is cancelled is deleted (Gramps keeps the empty tree); the exporters take a `DbGeneric`, so an export through proxies copies what the proxies show into a tree in memory first ([`copy_visible`]); the option box offers the privacy, living and person filters of D3 (no note or reference filter, no preview); `icon_values` is `n/a` (Saga has no tree manager). A failed import (D29) is described by [`FailedImport`]: the importer's error, the first lines of the file and what became of the tree.
+//! Deviations (`port/notes.md`, M7): the import report counts the new objects of each type from `ImportInfo` for Gramps XML, and as the difference of the tree's counts for GEDCOM and GeneWeb, whose `ImportInfo` holds only "Results: done"; a new tree whose import fails or is cancelled is deleted (Gramps keeps the empty tree); the exporters take a `DbGeneric`, so an export through proxies copies what the proxies show into a tree in memory first ([`copy_visible`]), without the references to what they hide, which Gramps writes (`port/notes.md`, M9); the option box offers the privacy, living and person filters of D3 (no note or reference filter, no preview); `icon_values` is `n/a` (Saga has no tree manager). A failed import (D29) is described by [`FailedImport`]: the importer's error, the first lines of the file and what became of the tree.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use saga_calc::dbread::ReadDb;
+use saga_calc::dbread::{DbIter, ReadDb};
 use saga_calc::filters::{GenericFilter, Namespace};
 use saga_calc::proxy::{FilterProxyDb, LivingProxyDb, PrivateProxyDb};
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::NAME_KEY;
 use saga_db::user::User;
 use saga_db::{DbError, DbGeneric, DbObject, DbTxn};
-use saga_model::baseobj::Handle;
-use saga_model::tableobj::TableObject;
+use saga_model::baseobj::{Handle, HandleRef};
+use saga_model::primaryobj::BasicPrimaryObject;
 
 use crate::i18n::{gramps, tr};
 
@@ -473,15 +474,6 @@ fn report_lines(errors: &str) -> Vec<Message> {
     messages
 }
 
-/// The `.saga` path of a new tree: the extension added when missing.
-pub fn saga_path(path: &Path) -> PathBuf {
-    if path.extension().is_some_and(|e| e == "saga") {
-        path.to_owned()
-    } else {
-        path.with_extension("saga")
-    }
-}
-
 /// `CLIDbManager.import_new_db(filename, user)`: create the tree at `new_path` (a `.saga` file, where Gramps creates a directory in its database path), titled with the imported file's name without its extension, import `file` into it and close it. Returns the tree's path and title with the report. A failed or cancelled import deletes the new tree.
 pub fn import_new_db(
     file: &Path,
@@ -491,7 +483,7 @@ pub fn import_new_db(
     if Format::of(file).is_none() {
         return Err(ImportFailure::UnknownFormat(file.to_owned()));
     }
-    let path = saga_path(new_path);
+    let path = saga_usecases::tree::saga_path(new_path);
     if path.exists() {
         return Err(ImportFailure::Failed(vec![Message::error(
             tr("A file with this name exists already"),
@@ -762,34 +754,109 @@ fn apply<R>(
     }
 }
 
-/// Copy each object of one type that `src` shows into `dst`, with its change time.
-fn copy_objects<T: DbObject + TableObject>(
+/// The objects a filtered export writes, as `get_referenced_handles` names them.
+type Shown = HashSet<HandleRef>;
+
+/// Copy the objects of one type into `dst`, with their change time: each is read by handle, as Gramps' exporters do, since the proxies' iterators give objects that are not sanitized; `clean` removes what is left of the hidden objects.
+fn copy_objects<T: DbObject>(
     dst: &mut DbGeneric,
     txn: &mut DbTxn,
-    objects: saga_calc::dbread::DbIter<'_, Result<T, DbError>>,
+    handles: DbIter<'_, Handle>,
+    get: impl Fn(&str) -> Result<T, DbError>,
+    clean: impl Fn(&mut T),
 ) -> Result<(), DbError> {
-    for object in objects {
-        let mut object = object?;
+    for handle in handles {
+        let mut object = get(&handle)?;
+        clean(&mut object);
         let change = object.get_change_time() as f64;
         dst.commit(&mut object, txn, Some(change));
     }
     Ok(())
 }
 
-/// What the proxies show of `base`, as a tree in memory, for the exporters, which take a `DbGeneric`: every object, the researcher, the home person, the media path, the name formats, the bookmarks and the surname groups, as Gramps' proxies pass them on (`ProxyDbBase.__init__`, `get_researcher`, `get_default_handle`…).
+/// What the proxies of `src` show. A citation whose source is hidden is left out: `PrivateProxyDb` keeps it but removes every reference to it.
+fn shown_objects(src: &dyn ReadDb) -> Result<Shown, DbError> {
+    let mut shown = Shown::new();
+    for (class, handles) in [
+        ("Person", src.iter_person_handles()),
+        ("Family", src.iter_family_handles()),
+        ("Event", src.iter_event_handles()),
+        ("Place", src.iter_place_handles()),
+        ("Source", src.iter_source_handles()),
+        ("Media", src.iter_media_handles()),
+        ("Repository", src.iter_repository_handles()),
+        ("Note", src.iter_note_handles()),
+        ("Tag", src.iter_tag_handles()),
+    ] {
+        shown.extend(handles.map(|handle| (class.to_owned(), handle)));
+    }
+    for handle in src.iter_citation_handles() {
+        let source = src.get_citation_from_handle(&handle)?.source_handle;
+        if source.is_none_or(|source| shown.contains(&("Source".to_owned(), source))) {
+            shown.insert(("Citation".to_owned(), handle));
+        }
+    }
+    Ok(shown)
+}
+
+/// Remove the references of an object to those that are not `shown`: the proxies leave some (an association with a living person, a link in a note…), which Gramps writes. A deviation (`port/notes.md`, M9).
+fn remove_hidden_references<T: BasicPrimaryObject>(object: &mut T, shown: &Shown) {
+    for reference in object.get_referenced_handles_recursively() {
+        if !shown.contains(&reference) {
+            let (class, handle) = reference;
+            object.remove_handle_references(&class, &[handle]);
+        }
+    }
+}
+
+/// What the proxies show of `base`, as a tree in memory, for the exporters, which take a `DbGeneric`: every object, the researcher, the home person, the media path, the name formats, the bookmarks and the surname groups, as Gramps' proxies pass them on (`ProxyDbBase.__init__`, `get_researcher`, `get_default_handle`…), without the references and bookmarks to what the proxies hide.
 pub fn copy_visible(src: &dyn ReadDb, base: &DbGeneric) -> Result<DbGeneric, DbError> {
+    let shown = shown_objects(src)?;
+    let is_shown =
+        |class: &str, handle: &str| shown.contains(&(class.to_owned(), handle.to_owned()));
     let mut dst = DbGeneric::new();
     let mut txn = dst.transaction_begin("", true);
-    copy_objects(&mut dst, &mut txn, src.iter_tags())?;
-    copy_objects(&mut dst, &mut txn, src.iter_notes())?;
-    copy_objects(&mut dst, &mut txn, src.iter_repositories())?;
-    copy_objects(&mut dst, &mut txn, src.iter_media())?;
-    copy_objects(&mut dst, &mut txn, src.iter_sources())?;
-    copy_objects(&mut dst, &mut txn, src.iter_citations())?;
-    copy_objects(&mut dst, &mut txn, src.iter_places())?;
-    copy_objects(&mut dst, &mut txn, src.iter_events())?;
-    copy_objects(&mut dst, &mut txn, src.iter_families())?;
-    copy_objects(&mut dst, &mut txn, src.iter_people())?;
+    macro_rules! copy {
+        ($handles:ident, $get:ident, $clean:expr) => {
+            copy_objects(&mut dst, &mut txn, src.$handles(), |h| src.$get(h), $clean)?
+        };
+        ($handles:ident, $get:ident) => {
+            copy!($handles, $get, |object| remove_hidden_references(
+                object, &shown
+            ))
+        };
+    }
+    copy!(iter_tag_handles, get_tag_from_handle, |_| ());
+    copy!(iter_note_handles, get_note_from_handle);
+    copy!(iter_repository_handles, get_repository_from_handle);
+    copy!(iter_media_handles, get_media_from_handle);
+    // `PrimaryObject.remove_handle_references` does not reach the notes of a repository reference, nor the enclosing places.
+    copy!(iter_source_handles, get_source_from_handle, |source| {
+        for reference in &mut source.reporef_list {
+            reference.note_list.retain(|note| is_shown("Note", note));
+        }
+        remove_hidden_references(source, &shown);
+    });
+    let citations = src
+        .iter_citation_handles()
+        .filter(|handle| is_shown("Citation", handle));
+    copy_objects(
+        &mut dst,
+        &mut txn,
+        Box::new(citations),
+        |h| src.get_citation_from_handle(h),
+        |citation| remove_hidden_references(citation, &shown),
+    )?;
+    copy!(iter_place_handles, get_place_from_handle, |place| {
+        place.placeref_list.retain(|reference| {
+            let place = reference.r#ref.as_deref();
+            place.is_some_and(|place| is_shown("Place", place))
+        });
+        remove_hidden_references(place, &shown);
+    });
+    copy!(iter_event_handles, get_event_from_handle);
+    copy!(iter_family_handles, get_family_from_handle);
+    copy!(iter_person_handles, get_person_from_handle);
     dst.transaction_commit(&mut txn)?;
     dst.set_researcher(&src.get_researcher());
     dst.set_mediapath(src.get_mediapath().as_deref());
@@ -799,15 +866,24 @@ pub fn copy_visible(src: &dyn ReadDb, base: &DbGeneric) -> Result<DbGeneric, DbE
         dst.set_name_group_mapping(&key, Some(&group));
     }
     dst.name_formats = base.name_formats.clone();
-    dst.bookmarks = base.bookmarks.clone();
-    dst.family_bookmarks = base.family_bookmarks.clone();
-    dst.event_bookmarks = base.event_bookmarks.clone();
-    dst.place_bookmarks = base.place_bookmarks.clone();
-    dst.citation_bookmarks = base.citation_bookmarks.clone();
-    dst.source_bookmarks = base.source_bookmarks.clone();
-    dst.repo_bookmarks = base.repo_bookmarks.clone();
-    dst.media_bookmarks = base.media_bookmarks.clone();
-    dst.note_bookmarks = base.note_bookmarks.clone();
+    for (marks, all, class) in [
+        (&mut dst.bookmarks, &base.bookmarks, "Person"),
+        (&mut dst.family_bookmarks, &base.family_bookmarks, "Family"),
+        (&mut dst.event_bookmarks, &base.event_bookmarks, "Event"),
+        (&mut dst.place_bookmarks, &base.place_bookmarks, "Place"),
+        (
+            &mut dst.citation_bookmarks,
+            &base.citation_bookmarks,
+            "Citation",
+        ),
+        (&mut dst.source_bookmarks, &base.source_bookmarks, "Source"),
+        (&mut dst.repo_bookmarks, &base.repo_bookmarks, "Repository"),
+        (&mut dst.media_bookmarks, &base.media_bookmarks, "Media"),
+        (&mut dst.note_bookmarks, &base.note_bookmarks, "Note"),
+    ] {
+        marks.clone_from(all);
+        marks.bookmarks.retain(|handle| is_shown(class, handle));
+    }
     Ok(dst)
 }
 
