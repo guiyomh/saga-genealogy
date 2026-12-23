@@ -45,7 +45,7 @@ use crate::note_editor::NoteEditor;
 use crate::pedigree::Pedigree;
 use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
 use crate::reading::ReadingEvent;
-use crate::record_editor::{NewRepository, PlaceChanged, Record, RecordEditor};
+use crate::record_editor::{DownloadImage, NewRepository, PlaceChanged, Record, RecordEditor};
 use crate::reorder_editor::ReorderEditor;
 use crate::reports_view::ReportsView;
 use crate::search::{self, Kind, SearchIndex, SearchRule};
@@ -1788,6 +1788,16 @@ impl Workspace {
         cx.subscribe_in(
             &entity,
             window,
+            |this, editor, request: &DownloadImage, window, cx| {
+                if let Some(citation) = editor.read(cx).citation().cloned() {
+                    this.download_record_image(citation, request.0.clone(), window, cx);
+                }
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
             |this, editor, _: &NewRepository, window, cx| {
                 let back = Return::Repository(editor.clone());
                 this.open_record(
@@ -3427,6 +3437,33 @@ impl Workspace {
         self.open_record(record, Return::None, window, cx);
     }
 
+    /// The editors of a citation, shown or kept as drafts, take the media the tree has now: without it, saving them would take a new image away. That is not a change of theirs.
+    pub fn refresh_citation_editors(&mut self, citation: &str, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let editors: Vec<OpenEditor> = self
+            .editors
+            .iter()
+            .map(|(_, editor, _)| editor)
+            .chain(self.drafts.values())
+            .cloned()
+            .collect();
+        for editor in editors {
+            let OpenEditor::Record(record) = &editor else {
+                continue;
+            };
+            if record.read(cx).citation().map(String::as_str) != Some(citation) {
+                continue;
+            }
+            let changed = self.data_has_changed(&editor, cx);
+            record.update(cx, |e, cx| e.image_kept(&tree.db, cx));
+            if !changed {
+                self.opened.insert(editor.id(), editor.state(cx));
+            }
+        }
+    }
+
     /// "Download the record's image": fetch it on a background thread, then keep it as a media object of the citation (`crate::record_image`).
     pub fn download_record_image(
         &mut self,
@@ -3447,33 +3484,45 @@ impl Workspace {
         cx.spawn_in(window, async move |this, cx| {
             let fetched = task.await;
             let _ = this.update_in(cx, |this, window, cx| {
-                let result = match fetched {
-                    Ok(image) => match &mut this.tree {
-                        Some(tree) => saga_usecases::record_image::attach(
-                            &mut tree.db,
-                            &citation,
-                            &link,
-                            &image,
-                        ),
-                        None => return,
-                    },
-                    Err(error) => {
-                        log::warn!("record image of {link}: {error:?}");
-                        Err(crate::record_image::error_dialog(&error))
-                    }
-                };
-                if !this.saved(result, window, cx) {
-                    // The detail stays: its button comes back.
-                    if let Some(view) = this.lists.get(&this.section) {
-                        view.update(cx, |view, cx| {
-                            view.downloading = false;
-                            cx.notify();
-                        });
-                    }
-                }
+                this.keep_record_image(&citation, &link, fetched, window, cx)
             });
         })
         .detach();
+    }
+
+    /// Keep the image fetched for a citation, or tell why there is none.
+    pub fn keep_record_image(
+        &mut self,
+        citation: &str,
+        link: &str,
+        fetched: Result<
+            saga_calc::tool::recordimage::RecordImage,
+            saga_calc::tool::recordimage::ImageError,
+        >,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = &mut self.tree else {
+            return;
+        };
+        let result = match fetched {
+            Ok(image) => saga_usecases::record_image::attach(&mut tree.db, citation, link, &image),
+            Err(error) => {
+                log::warn!("record image of {link}: {error:?}");
+                Err(crate::record_image::error_dialog(&error))
+            }
+        };
+        let kept = self.saved(result, window, cx);
+        self.refresh_citation_editors(citation, cx);
+        if !kept {
+            // The detail stays: its button comes back.
+            if let Some(view) = self.lists.get(&self.section) {
+                view.update(cx, |view, cx| {
+                    view.downloading = false;
+                    cx.notify();
+                });
+            }
+        }
     }
 
     /// Add an object in another one, in its editor: a citation in its source (`CitationTreeView.share`), a source with a reference to its repository (a Saga addition, the sources' hierarchy).

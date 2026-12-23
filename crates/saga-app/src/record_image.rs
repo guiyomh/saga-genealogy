@@ -16,13 +16,28 @@ pub fn download_link(links: &[String]) -> Option<String> {
     links.iter().find(|l| image_request(l).is_some()).cloned()
 }
 
+/// The web links of a citation's notes.
+pub fn links(db: &DbGeneric, citation: &saga_model::citation::Citation) -> Vec<String> {
+    citation
+        .note_list
+        .iter()
+        .filter_map(|h| db.get_note_from_handle(h).ok())
+        .flat_map(|note| crate::sheet::note_links(&note))
+        .collect()
+}
+
 /// The first image among a citation's media, as a file to draw, with its media object: the record's preview in the detail panel.
 pub fn preview(
     db: &DbGeneric,
     citation: &saga_model::citation::Citation,
 ) -> Option<(PathBuf, String)> {
+    images(db, citation).into_iter().next()
+}
+
+/// The images among a citation's media whose file is there, each with its media object.
+pub fn images(db: &DbGeneric, citation: &saga_model::citation::Citation) -> Vec<(PathBuf, String)> {
     let paths = MediaPaths::of(db);
-    citation.media_list.iter().find_map(|r| {
+    let image = |r: &saga_model::mediaref::MediaRef| {
         let handle = r.r#ref.clone()?;
         let media = db.get_media_from_handle(&handle).ok()?;
         if !media.mime.starts_with("image/") {
@@ -30,7 +45,8 @@ pub fn preview(
         }
         let file = PathBuf::from(paths.full_path(&media.path).ok()?);
         file.is_file().then_some((file, handle))
-    })
+    };
+    citation.media_list.iter().filter_map(image).collect()
 }
 
 /// What the user is told when the image could not be fetched.

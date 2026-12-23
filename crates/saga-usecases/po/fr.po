@@ -4232,3 +4232,15 @@ msgstr "%(person)s, enfant de %(parent)s"
 #. Saga: reading the handwriting of a record
 msgid "%(person)s, child of %(father)s and %(mother)s"
 msgstr "%(person)s, enfant de %(father)s et de %(mother)s"
+
+#. Saga
+msgid "Image of the record"
+msgstr "Image de l'acte"
+
+#. Saga
+msgid "Previous image"
+msgstr "Image précédente"
+
+#. Saga
+msgid "Next image"
+msgstr "Image suivante"
