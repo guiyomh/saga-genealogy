@@ -26,6 +26,7 @@ saga-i18n = { path = "../saga-i18n" }
 saga-model = { path = "../saga-model" }
 saga-net = { path = "../saga-net" }
 saga-reports = { path = "../saga-reports" }
+saga-transcribe = { path = "../saga-transcribe" }
 saga-usecases = { path = "../saga-usecases" }
 
 [dev-dependencies]

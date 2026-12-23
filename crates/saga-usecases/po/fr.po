@@ -3848,3 +3848,35 @@ msgstr "Il est possible de créer par erreur plusieurs familles avec les mêmes 
 #. Saga
 msgid "Saga's tree has its own colours for people: a colour you change here takes their place; the family colours colour the family view."
 msgstr "L'arbre de Saga a ses propres couleurs pour les individus : une couleur que vous changez ici les remplace ; les couleurs des familles colorent la vue famille."
+
+#. Saga: the commands of the command line
+msgid "The folder “%s” has no llama-mtmd-cli, the program that runs the model."
+msgstr "Le dossier « %s » ne contient pas llama-mtmd-cli, le programme qui fait tourner le modèle."
+
+#. Saga: the commands of the command line
+msgid "The folder “%s” must have one model (.gguf) and its mmproj file."
+msgstr "Le dossier « %s » doit contenir un seul modèle (.gguf) et son fichier mmproj."
+
+#. Saga: the commands of the command line
+msgid "The image “%s” does not exist."
+msgstr "L'image « %s » n'existe pas."
+
+#. Saga: the commands of the command line
+msgid "The model read no text on this image."
+msgstr "Le modèle n'a lu aucun texte sur cette image."
+
+#. Saga: the commands of the command line
+msgid "The image could not be read."
+msgstr "L'image n'a pas pu être lue."
+
+#. Saga: the commands of the command line
+msgid "The reading was stopped."
+msgstr "La lecture a été arrêtée."
+
+#. Saga: the commands of the command line
+msgid "The text is cut: read a smaller part of the image."
+msgstr "Le texte est coupé : lisez une partie plus petite de l'image."
+
+#. Saga: the commands of the command line
+msgid "This text is a draft: check the names, the dates and the ages."
+msgstr "Ce texte est un brouillon : vérifiez les noms, les dates et les âges."
