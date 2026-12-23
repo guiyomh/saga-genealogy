@@ -47,7 +47,7 @@ The diagram is the target and leaves out the dependencies that skip a layer.
 | `saga-gedcom`, `saga-xml` | Import and export of GEDCOM, GeneWeb and Gramps XML |
 | `saga-chart` | Layout and drawing; knows nothing of genealogy |
 | `saga-reports` | The content of the reports, and their documents |
-| `saga-usecases` | One function per action of the user on a tree. Today: opening and creating one (`tree`), and the translation of the strings (`i18n`). Saving, merging, importing and exporting come later (`port/plans/usecases.md`) |
+| `saga-usecases` | One function per action of the user on a tree. Today: opening and creating one (`tree`), saving and deleting its objects (`edit`, `delete`), adding files (`media`, `record_image`), merging (`merge`), the short texts these share with the interface (`labels`) and the translation of the strings (`i18n`). Importing and exporting come later (`port/plans/usecases.md`) |
 | `saga-net` (to create) | Everything that goes to the Internet |
 | `saga-cli` | The command line |
 | `saga-app` | The desktop application, the only crate that knows GPUI |
@@ -71,11 +71,9 @@ A new port needs two implementations, one of which may be a test's. Otherwise ca
 The user corrects a name and saves:
 
 1. `saga-app` turns the fields into a `Person` and asks to save it.
-2. The use case checks the rules, opens a transaction and saves.
+2. The use case (`saga_usecases::edit::save_person`) checks the rules, opens a transaction and saves.
 3. `saga-db` writes the file, keeps what undoing needs, and signals the change.
 4. `saga-app` shows the result or the error.
-
-Until saving moves to `saga-usecases`, point 2 is `saga_app::edit`.
 
 Reading for display needs no use case: a screen asks `saga-calc` or `saga-reports` directly.
 
@@ -85,7 +83,7 @@ Reading for display needs no use case: a screen asks `saga-calc` or `saga-report
 |---|---|
 | draws, or reacts to a click | `saga-app` |
 | reads arguments or prints to the terminal | `saga-cli` |
-| opens, creates or changes a tree | `saga-usecases`; next to the code it extends when that is still in a module of `saga-app` without GPUI (`edit`, `merge`, `exchange`) |
+| opens, creates or changes a tree | `saga-usecases`; importing and exporting are still in a module of `saga-app` without GPUI (`exchange`) |
 | computes something from a tree | `saga-calc` |
 | reads or writes a file format | the crate of that format |
 | goes to the Internet | `saga-net`; until it exists, beside the code it serves, behind a trait or a function of its own |

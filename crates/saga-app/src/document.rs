@@ -8,91 +8,56 @@ use std::path::{Path, PathBuf};
 
 use saga_calc::ReadDb;
 use saga_db::DbGeneric;
-use saga_db::file::{FileEnv, expand_media_path, isabs, join};
 use saga_model::baseobj::Handle;
 use saga_model::citationbase::CitationBase;
 use saga_model::datebase::get_date;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::{MediaRef, Rect};
 use saga_model::notebase::NoteBase;
+use saga_usecases::edit;
+use saga_usecases::media::MediaPaths;
 
-use crate::edit;
 use crate::i18n::{gramps, tr};
 use crate::imageutil;
 use crate::selection::valid_rectangle;
 use crate::sheet::{CitationLine, MediaLine, PersonCard, card, citations};
 use crate::thumbnails::{SIZE_NORMAL, Thumbnails};
 
-/// What the full path of a media file depends on: the tree's media base path, its directory, and the environment.
-#[derive(Debug, Clone)]
-pub struct MediaPaths {
-    pub mediapath: Option<String>,
-    pub save_path: Option<String>,
-    pub env: FileEnv,
+/// The cached thumbnail of a media line, without making it.
+pub fn thumb(paths: &MediaPaths, thumbs: &Thumbnails, line: &MediaLine) -> Option<PathBuf> {
+    let full = if crate::remote_media::wants_image(&line.path, &line.mime) {
+        crate::remote_media::cached(&thumbs.thumb_dir, &line.path)?
+            .to_string_lossy()
+            .into_owned()
+    } else {
+        paths.full_path(&line.path).ok()?
+    };
+    thumbs.cached(&full, line.rect.as_ref(), SIZE_NORMAL)
 }
 
-impl MediaPaths {
-    /// The paths of an open tree: its media base path, and the directory of its `.saga` file.
-    pub fn of(db: &DbGeneric) -> Self {
-        MediaPaths {
-            mediapath: db.get_mediapath(),
-            save_path: db
-                .get_save_path()
-                .and_then(Path::parent)
-                .map(|p| p.to_string_lossy().into_owned()),
-            env: FileEnv::from_process(),
-        }
-    }
-
-    /// `media_path_full`: a URL or an absolute path as it is, else the path under the expanded media base path; `Err` with the variable when the base path names one that is not set.
-    pub fn full_path(&self, filename: &str) -> Result<String, String> {
-        if filename.starts_with("http://") || filename.starts_with("https://") || isabs(filename) {
-            return Ok(filename.to_owned());
-        }
-        let base = expand_media_path(
-            self.mediapath.as_deref(),
-            self.save_path.as_deref(),
-            &self.env,
-        )?;
-        Ok(join(&[&base, filename]))
-    }
-
-    /// The cached thumbnail of a media line, without making it.
-    pub fn thumb(&self, thumbs: &Thumbnails, line: &MediaLine) -> Option<PathBuf> {
+/// Make the missing thumbnails of the image media lines, and say how many there are; for a background thread.
+pub fn make_thumbs(paths: &MediaPaths, thumbs: &Thumbnails, lines: &[MediaLine]) -> usize {
+    let mut made = 0;
+    for line in lines.iter().filter(|line| is_image(line)) {
+        // A Saga addition: the image of a URL comes from its downloaded copy (`crate::remote_media`).
         let full = if crate::remote_media::wants_image(&line.path, &line.mime) {
-            crate::remote_media::cached(&thumbs.thumb_dir, &line.path)?
-                .to_string_lossy()
-                .into_owned()
-        } else {
-            self.full_path(&line.path).ok()?
-        };
-        thumbs.cached(&full, line.rect.as_ref(), SIZE_NORMAL)
-    }
-
-    /// Make the missing thumbnails of the image media lines, and say how many there are; for a background thread.
-    pub fn make_thumbs(&self, thumbs: &Thumbnails, lines: &[MediaLine]) -> usize {
-        let mut made = 0;
-        for line in lines.iter().filter(|line| is_image(line)) {
-            // A Saga addition: the image of a URL comes from its downloaded copy (`crate::remote_media`).
-            let full = if crate::remote_media::wants_image(&line.path, &line.mime) {
-                match crate::remote_media::fetch(&thumbs.thumb_dir, &line.path) {
-                    Ok(local) => local.to_string_lossy().into_owned(),
-                    Err(_) => continue,
-                }
-            } else {
-                match self.full_path(&line.path) {
-                    Ok(full) => full,
-                    Err(_) => continue,
-                }
-            };
-            let thumb =
-                thumbs.get_thumbnail_path(&full, Some("image/"), line.rect.as_ref(), SIZE_NORMAL);
-            if thumb.file().is_some() {
-                made += 1;
+            match crate::remote_media::fetch(&thumbs.thumb_dir, &line.path) {
+                Ok(local) => local.to_string_lossy().into_owned(),
+                Err(_) => continue,
             }
+        } else {
+            match paths.full_path(&line.path) {
+                Ok(full) => full,
+                Err(_) => continue,
+            }
+        };
+        let thumb =
+            thumbs.get_thumbnail_path(&full, Some("image/"), line.rect.as_ref(), SIZE_NORMAL);
+        if thumb.file().is_some() {
+            made += 1;
         }
-        made
     }
+    made
 }
 
 /// Whether a media line is an image: its MIME type says so, or it is a URL whose image Saga fetches (`crate::remote_media::wants_image`).

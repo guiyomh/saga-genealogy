@@ -5805,8 +5805,12 @@ name = "saga-usecases"
 version = "0.0.0"
 dependencies = [
  "saga-calc",
+ "saga-date",
  "saga-db",
  "saga-i18n",
+ "saga-model",
+ "saga-xml",
+ "serde_json",
 ]
 
 [[package]]

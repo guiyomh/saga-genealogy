@@ -13,11 +13,11 @@ use gpui::{
     AppContext, Context, Entity, EventEmitter, IntoElement, Modifiers, ParentElement, Render,
     Styled, TestAppContext, VisualTestContext, Window, div, prelude::*,
 };
-use saga_app::edit::EventTarget;
 use saga_app::editor::{self, EditorEvent};
 use saga_app::search::Kind;
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
+use saga_usecases::edit::EventTarget;
 
 fn init(cx: &mut TestAppContext) {
     cx.update(|cx| {
@@ -674,7 +674,7 @@ async fn the_families_panel_wraps_a_long_marriage(cx: &mut TestAppContext) {
             let mut name = place.get_name().clone();
             name.set_value("A very long place name that cannot fit on one line of the panel, Somewhere, Some County, Some Region, Some Country".into());
             place.set_name(name);
-            saga_app::edit::save_place(db, &mut place).unwrap();
+            saga_usecases::edit::save_place(db, &mut place).unwrap();
         })
         .await;
     cx.run_until_parked();
@@ -809,12 +809,12 @@ async fn add_child_to_a_mother(cx: &mut TestAppContext) {
             ..Default::default()
         };
         alone.set_mother_handle(Some(mother.clone()));
-        saga_app::edit::save_family(db, &mut alone).unwrap();
+        saga_usecases::edit::save_family(db, &mut alone).unwrap();
         let mut mother = db.get_person_from_handle(&mother).unwrap();
         let mut list = mother.get_family_handle_list().clone();
         list.rotate_right(1);
         mother.set_family_handle_list(list);
-        saga_app::edit::save_person(db, &mut mother).unwrap();
+        saga_usecases::edit::save_person(db, &mut mother).unwrap();
     })
     .await;
     let (mother, father) = workspace.read_with(&cx, |ws, _| {

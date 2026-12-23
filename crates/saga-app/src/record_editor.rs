@@ -5,7 +5,7 @@
 //! - Repository: `EditRepository` (editrepository.py): name, type, addresses (`AddrEmbedList`, editaddress.py), internet links, notes, and the sources it holds (`SourceBackRefList`).
 //! - Citation: `EditCitation` (editcitation.py), its main fields and its source.
 //!
-//! Every one has the tags (`MonitoredTagList`), Private and the Gramps ID. The save rules are those of `crate::edit`. The note of a source or citation is edited in `crate::note_editor`; `Record::Note` stays for the callers that open a note by record, and the workspace opens the note editor for it.
+//! Every one has the tags (`MonitoredTagList`), Private and the Gramps ID. The save rules are those of `saga_usecases::edit`. The note of a source or citation is edited in `crate::note_editor`; `Record::Note` stays for the callers that open a note by record, and the workspace opens the note editor for it.
 
 use std::collections::{BTreeMap, HashSet};
 use std::sync::mpsc;
@@ -516,7 +516,7 @@ impl RecordEditor {
             |this: &mut Self, state, event: &InputEvent, window, cx| {
                 if let InputEvent::Change = event {
                     let text = state.read(cx).value().to_string();
-                    if let Some((lat, lon)) = crate::edit::split_latlon(&text) {
+                    if let Some((lat, lon)) = saga_usecases::edit::split_latlon(&text) {
                         this.set_field("latitude", &lat, window, cx);
                         this.set_field("longitude", &lon, window, cx);
                     }
@@ -686,7 +686,7 @@ impl RecordEditor {
     pub fn paste_coordinates(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.paste
             .update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
-        if let Some((lat, lon)) = crate::edit::split_latlon(text) {
+        if let Some((lat, lon)) = saga_usecases::edit::split_latlon(text) {
             self.set_field("latitude", &lat, window, cx);
             self.set_field("longitude", &lon, window, cx);
         }
@@ -1120,8 +1120,8 @@ impl RecordEditor {
             }
             let shown = value(state, cx);
             let note = match *name {
-                "latitude" => crate::edit::latitude_error(shown.trim()),
-                "longitude" => crate::edit::longitude_error(shown.trim()),
+                "latitude" => saga_usecases::edit::latitude_error(shown.trim()),
+                "longitude" => saga_usecases::edit::longitude_error(shown.trim()),
                 _ => None,
             };
             body = body.when_some(note, |d, line| {

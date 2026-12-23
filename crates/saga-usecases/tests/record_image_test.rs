@@ -1,0 +1,56 @@
+//! Keeping the image of a citation's record (`saga_usecases::record_image`, a Saga addition): the image fetched is kept under the media base path, in the archive's folder, as a media object the citation refers to, in one undoable transaction; a second time changes nothing. No request is made: the image is synthetic.
+
+mod common;
+
+use common::{TempDir, example_db};
+use saga_calc::tool::recordimage::RecordImage;
+use saga_db::dbconst::ObjKey;
+use saga_usecases::record_image;
+
+const LINK: &str = "https://archives.aisne.fr/ark:/63271/vtsynthetic01/daogrp/0/12";
+
+#[test]
+fn attach_a_record_image() {
+    let dir = TempDir::new("record-image");
+    let mut db = example_db();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let citation = db.iter_citations().filter_map(Result::ok).next().unwrap();
+    let handle = citation.handle.clone().unwrap();
+    let media_before = db.get_number_of_media();
+    let image = RecordImage {
+        bytes: vec![0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10, b'J', b'F', b'I', b'F'],
+        file_name: "FRAD002_SYNTH_0012.jpg".into(),
+    };
+    let message = record_image::attach(&mut db, &handle, LINK, &image).unwrap();
+    assert!(message.unwrap().starts_with("Add Media Object ("));
+    let file = dir
+        .0
+        .join("Archives départementales de l'Aisne")
+        .join("FRAD002_SYNTH_0012.jpg");
+    assert_eq!(std::fs::read(&file).unwrap(), image.bytes);
+    assert_eq!(db.get_number_of_media(), media_before + 1);
+    let owner = db.get_citation_from_handle(&handle).unwrap();
+    let media_handle = owner.media_list.last().unwrap().r#ref.clone().unwrap();
+    let media = db.get_media_from_handle(&media_handle).unwrap();
+    assert_eq!(
+        media.path,
+        "Archives départementales de l'Aisne/FRAD002_SYNTH_0012.jpg"
+    );
+    assert_eq!(media.mime, "image/jpeg");
+    assert!(db.has_handle(ObjKey::Media, &media_handle));
+
+    // A second time: refused, nothing added.
+    assert!(record_image::attach(&mut db, &handle, LINK, &image).is_err());
+    assert_eq!(db.get_number_of_media(), media_before + 1);
+
+    // One transaction: undone at once.
+    db.undo().unwrap();
+    assert_eq!(db.get_number_of_media(), media_before);
+    assert!(
+        db.get_citation_from_handle(&handle)
+            .unwrap()
+            .media_list
+            .iter()
+            .all(|r| r.r#ref.as_deref() != Some(media_handle.as_str()))
+    );
+}

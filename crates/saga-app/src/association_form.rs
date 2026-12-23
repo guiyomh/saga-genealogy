@@ -6,8 +6,8 @@ use saga_calc::ReadDb;
 use saga_model::baseobj::Handle;
 use saga_model::person::Person;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_usecases::edit::SaveError;
 
-use crate::edit::SaveError;
 use crate::editor::{text_input, value};
 use crate::i18n::tr;
 

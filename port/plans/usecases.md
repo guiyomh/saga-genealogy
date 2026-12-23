@@ -1,6 +1,6 @@
 # The use case layer
 
-A core that starts from Gramps, surrounded by an application layer that is Saga's own; the core then leaves Gramps one part at a time ("Leaving Gramps" below). The user chose this direction on 2026-12-23, after a review of the architecture. Status: **approved by the user on 2026-12-23**; steps 0 and 1 are done.
+A core that starts from Gramps, surrounded by an application layer that is Saga's own; the core then leaves Gramps one part at a time ("Leaving Gramps" below). The user chose this direction on 2026-12-23, after a review of the architecture. Status: **approved by the user on 2026-12-23**; steps 0, 1 and 2 are done.
 
 ## Why
 
@@ -54,7 +54,9 @@ Done when the three tests pass, `saga-cli`'s oracle tests are unchanged, and the
 
 Each step is useful alone and can be the last.
 
-### Step 2: saving
+### Step 2: saving (done, 2026-12-23)
+
+What was done, and what stayed in `saga-app`, is in `port/notes.md`, M9.
 
 Move `saga_app::edit`, the model part of `merge`, and the transactions of `media_list` (`add_files`, `add_person_files`), `list_view` (`delete_object`) and `record_image` (`attach`). To untangle first: `MediaPaths` (in `document`), `VitalEvent` (in `person_editor`), and `gender_name`, `place_of` and `years` (in `sheet`). Then add a check to `just check` that fails when `saga-app` opens a transaction.
 

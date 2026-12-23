@@ -56,7 +56,7 @@ impl NameForm {
         let name = index
             .and_then(|i| name_at(person, i))
             .cloned()
-            .unwrap_or_else(crate::edit::no_name);
+            .unwrap_or_else(saga_usecases::edit::no_name);
         let code = name.get_type().value();
         let kind = TYPES.contains(&code).then_some(code);
         let custom = if kind.is_none() {
@@ -88,7 +88,7 @@ impl NameForm {
         name.set_first_name(value(&self.given, cx).trim().to_owned());
         let mut surnames = name.get_surname_list().clone();
         if surnames.is_empty() {
-            surnames = crate::edit::no_name().get_surname_list().clone();
+            surnames = saga_usecases::edit::no_name().get_surname_list().clone();
         }
         let at = surnames.iter().position(|s| s.get_primary()).unwrap_or(0);
         surnames[at].set_surname(value(&self.surname, cx).trim().to_owned());
@@ -110,7 +110,7 @@ impl NameForm {
             }
             None => {
                 let mut names = person.get_alternate_names().clone();
-                names.push(self.name(&crate::edit::no_name(), cx));
+                names.push(self.name(&saga_usecases::edit::no_name(), cx));
                 person.set_alternate_names(names);
             }
         }

@@ -1,6 +1,6 @@
 //! The family editor (D17): port of gramps/gui/editors/editfamily.py (`EditFamily`): the father, the mother, the relationship type, Private, the tags and the Gramps ID; the children (`ChildEmbedList`: add a new or an existing child, remove, move up and down) with each child's relationship to the father and to the mother (`EditChildRef`, editchildref.py) and the columns of `ChildModel`; the tabs events, citations, attributes (`FamilyAttrEmbedList`), notes, media (`GalleryTab`) and LDS ordinances (`FamilyLdsEmbedList`) as counted sections. The events open in the D7 editor.
 //!
-//! A parent or child is chosen among the tree's people, or made new: the new person goes through the person editor, with the name Gramps guesses (`EditFamily.add_father_clicked`, `add_mother_clicked`, `ChildEmbedList.add_button_clicked`), and comes back here when saved. "Sort by birth" of the mockup orders the children by `ChildModel.column_birth_sort` (`crate::edit::children_by_birth`).
+//! A parent or child is chosen among the tree's people, or made new: the new person goes through the person editor, with the name Gramps guesses (`EditFamily.add_father_clicked`, `add_mother_clicked`, `ChildEmbedList.add_button_clicked`), and comes back here when saved. "Sort by birth" of the mockup orders the children by `ChildModel.column_birth_sort` (`saga_usecases::edit::children_by_birth`).
 
 use std::collections::{HashMap, HashSet};
 
@@ -74,7 +74,7 @@ pub fn child_row(db: &DbGeneric, handle: &str) -> ChildRow {
             .unwrap_or_default()
     };
     ChildRow {
-        gender: crate::sheet::gender_name(person.get_gender()),
+        gender: saga_usecases::labels::gender_name(person.get_gender()),
         birth: date(
             saga_calc::utils_db::get_birth_or_fallback(db, &person, None)
                 .ok()
@@ -86,7 +86,7 @@ pub fn child_row(db: &DbGeneric, handle: &str) -> ChildRow {
                 .flatten(),
         ),
         gramps_id: person.get_gramps_id().cloned().unwrap_or_default(),
-        birth_sort: crate::edit::birth_sort_value(db, &person),
+        birth_sort: saga_usecases::edit::birth_sort_value(db, &person),
     }
 }
 

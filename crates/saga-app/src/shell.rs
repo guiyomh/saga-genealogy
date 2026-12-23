@@ -20,13 +20,15 @@ use gpui_component::tooltip::Tooltip;
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
 use saga_model::grampstype::GrampsType;
+use saga_usecases::edit::{self, EventTarget};
+use saga_usecases::media::MediaPaths;
+use saga_usecases::merge::{self, FamilyMerge, PersonMerge};
 use saga_usecases::tree::OpenError;
 
 use crate::app::{self, error_dialog};
-use crate::document::{self, Document, MediaPaths};
+use crate::document::{self, Document};
 use crate::document_view::{DocumentEvent, DocumentView};
 use crate::dupes_view::{DupesEvent, DupesView};
-use crate::edit::{self, EventTarget};
 use crate::editor::{EditorEvent, EventEditor, EventRequest, SectionRequest, Sections};
 use crate::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
 use crate::exchange_view::{ExchangeEvent, ExchangePanel, Job};
@@ -36,7 +38,6 @@ use crate::family_view;
 use crate::i18n::{gramps, tr};
 use crate::list_view::{ListEvent, ListModel, ListView};
 use crate::media_editor::MediaEditor;
-use crate::merge::{self, FamilyMerge, PersonMerge};
 use crate::merge_view::{
     MergeEvent, MergeModel, MergePicker, MergeView, Merges, PairPos, PickerEvent, PickerKind,
 };
@@ -1765,7 +1766,7 @@ impl Workspace {
             let e = editor.read(cx);
             (e.media(cx), e.path_text(cx))
         };
-        let paths = document::MediaPaths::of(&tree.db);
+        let paths = MediaPaths::of(&tree.db);
         let result = edit::save_media(&mut tree.db, &mut media, &path, &paths);
         if let Err(error @ edit::SaveError::Dialog { .. }) = result {
             return self.refused(&OpenEditor::Media(editor.clone()), error, window, cx);
@@ -2562,7 +2563,7 @@ impl Workspace {
         if tree.readonly {
             return;
         }
-        let result = crate::media_list::add_person_files(&mut tree.db, person, files);
+        let result = saga_usecases::media::add_person_files(&mut tree.db, person, files);
         if self.saved(result, window, cx) {
             self.show(person, cx);
         }
@@ -3041,7 +3042,7 @@ impl Workspace {
         }
     }
 
-    /// Delete an object from a list, after Gramps' questions (`crate::list_view::delete_question`; an event through [`Self::delete_event`]), or add media files ("+ Add files", `crate::media_list::add_files`); each one transaction.
+    /// Delete an object from a list, after Gramps' questions (`saga_usecases::delete::delete_question`; an event through [`Self::delete_event`]), or add media files ("+ Add files", `saga_usecases::media::add_files`); each one transaction.
     fn list_request(&mut self, event: &ListEvent, window: &mut Window, cx: &mut Context<Self>) {
         let Some(tree) = &self.tree else {
             return;
@@ -3054,9 +3055,9 @@ impl Workspace {
             ListEvent::Delete(key, handle) => {
                 let key = *key;
                 let handle = handle.clone();
-                match crate::list_view::delete_question(&tree.db, key, &handle) {
+                match saga_usecases::delete::delete_question(&tree.db, key, &handle) {
                     None => {}
-                    Some(crate::list_view::DeleteQuestion::Refused { title, text }) => {
+                    Some(saga_usecases::delete::DeleteQuestion::Refused { title, text }) => {
                         drop(window.prompt(
                             PromptLevel::Critical,
                             &title,
@@ -3065,7 +3066,7 @@ impl Workspace {
                             cx,
                         ));
                     }
-                    Some(crate::list_view::DeleteQuestion::Ask {
+                    Some(saga_usecases::delete::DeleteQuestion::Ask {
                         title,
                         text,
                         button,
@@ -3096,7 +3097,7 @@ impl Workspace {
                             if second.await == Ok(0) {
                                 let _ = this.update_in(cx, |this, window, cx| {
                                     if let Some(tree) = &mut this.tree {
-                                        let result = crate::list_view::delete_object(
+                                        let result = saga_usecases::delete::delete_object(
                                             &mut tree.db,
                                             key,
                                             &handle,
@@ -3121,7 +3122,7 @@ impl Workspace {
                     if let Ok(Ok(Some(paths))) = paths.await {
                         let _ = this.update_in(cx, |this, window, cx| {
                             if let Some(tree) = &mut this.tree {
-                                let result = crate::media_list::add_files(&mut tree.db, &paths);
+                                let result = saga_usecases::media::add_files(&mut tree.db, &paths);
                                 this.saved(result, window, cx);
                             }
                         });
@@ -3222,9 +3223,12 @@ impl Workspace {
             let _ = this.update_in(cx, |this, window, cx| {
                 let result = match fetched {
                     Ok(image) => match &mut this.tree {
-                        Some(tree) => {
-                            crate::record_image::attach(&mut tree.db, &citation, &link, &image)
-                        }
+                        Some(tree) => saga_usecases::record_image::attach(
+                            &mut tree.db,
+                            &citation,
+                            &link,
+                            &image,
+                        ),
                         None => return,
                     },
                     Err(error) => {
@@ -3722,8 +3726,9 @@ impl Workspace {
         }
         let paths = MediaPaths::of(&tree.db);
         let thumbs = self.thumbs.clone();
-        lines
-            .retain(|line| paths.thumb(&thumbs, line).is_none() && crate::document::is_image(line));
+        lines.retain(|line| {
+            document::thumb(&paths, &thumbs, line).is_none() && crate::document::is_image(line)
+        });
         if lines.is_empty() {
             return;
         }
@@ -3731,7 +3736,7 @@ impl Workspace {
         let generation = self.thumb_generation;
         let task = cx
             .background_executor()
-            .spawn(async move { paths.make_thumbs(&thumbs, &lines) });
+            .spawn(async move { document::make_thumbs(&paths, &thumbs, &lines) });
         cx.spawn(async move |this, cx| {
             let made = task.await;
             if made > 0 {
@@ -3771,7 +3776,7 @@ impl Workspace {
         };
         let thumbs: Vec<_> = lines
             .iter()
-            .map(|line| paths.thumb(&self.thumbs, line))
+            .map(|line| document::thumb(&paths, &self.thumbs, line))
             .collect();
         let context = person.and_then(|h| {
             let p = tree.db.get_person_from_handle(&h).ok()?;
@@ -5232,8 +5237,11 @@ impl Workspace {
         };
         let paths = self.tree.as_ref().map(|t| MediaPaths::of(&t.db));
         let thumbs = self.thumbs.clone();
-        let thumb =
-            move |line: &sheet::MediaLine| paths.as_ref().and_then(|p| p.thumb(&thumbs, line));
+        let thumb = move |line: &sheet::MediaLine| {
+            paths
+                .as_ref()
+                .and_then(|p| document::thumb(p, &thumbs, line))
+        };
         let toolbar = div()
             .h(px(56.))
             .flex_none()

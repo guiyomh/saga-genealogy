@@ -8,8 +8,8 @@ use gpui::{
     div, point, prelude::*, px, rgb,
 };
 use saga_model::baseobj::Handle;
+use saga_usecases::media::MediaPaths;
 
-use crate::document::MediaPaths;
 use crate::i18n::{gramps, tr};
 use crate::pedigree::{MAX_GENERATIONS, MIN_GENERATIONS, Pedigree};
 use crate::sheet::{PersonCard, PersonSheet};
@@ -226,7 +226,7 @@ impl TreeView {
             return None;
         }
         let (paths, thumbs) = self.photos.as_ref()?;
-        paths.thumb(thumbs, item.photo.as_ref()?)
+        crate::document::thumb(paths, thumbs, item.photo.as_ref()?)
     }
 
     /// The slots of the boxes, with room for the marriage dates when they are shown.

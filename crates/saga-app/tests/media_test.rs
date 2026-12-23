@@ -11,7 +11,7 @@ use common::{TempDir, example_saga};
 use gpui::{AppContext, TestAppContext, VisualTestContext};
 use image::codecs::jpeg::{JpegEncoder, PixelDensity};
 use image::{DynamicImage, ImageFormat, Rgb, RgbImage};
-use saga_app::document::{Document, FileState, MediaPaths};
+use saga_app::document::{Document, FileState};
 use saga_app::imageutil::{
     DEFAULT_DPI, crop_percentage_to_pixel, crop_percentage_to_subpixel, image_actual_size,
     image_dpi, image_size, resize_to_buffer, resize_to_jpeg, resize_to_jpeg_buffer,
@@ -24,6 +24,7 @@ use saga_app::session;
 use saga_app::shell::Workspace;
 use saga_app::thumbnails::{SIZE_LARGE, SIZE_NORMAL, Thumb, Thumbnails};
 use saga_model::mediabase::MediaBase;
+use saga_usecases::media::MediaPaths;
 
 /// The example's media directory.
 fn example_media() -> PathBuf {

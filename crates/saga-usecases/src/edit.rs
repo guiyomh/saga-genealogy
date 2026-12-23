@@ -32,8 +32,8 @@ use saga_model::tableobj::TableObject;
 use saga_model::tag::Tag;
 use serde_json::Value;
 
-use crate::document::MediaPaths;
 use crate::i18n::{gramps, tr};
+use crate::media::MediaPaths;
 
 /// Why a save did not happen.
 #[derive(Debug)]
@@ -836,11 +836,17 @@ pub fn save_place(db: &mut DbGeneric, place: &mut Place) -> Saved {
     )
 }
 
+/// The event a block makes, with the name of the new place it needs, if any.
+pub struct VitalEvent {
+    pub event: saga_model::event::Event,
+    pub new_place: Option<String>,
+}
+
 /// The birth or death of a new person, from the person editor's blocks (a Saga addition): its new place first, then the event, each in its own transaction as Gramps' editors opened from the person editor save them; the person gets a primary reference to the event, saved with the person.
 pub fn save_vital_event(
     db: &mut DbGeneric,
     person: &mut Person,
-    vital: crate::person_editor::VitalEvent,
+    vital: VitalEvent,
 ) -> Result<(), SaveError> {
     let mut event = vital.event;
     if let Some(name) = vital.new_place {

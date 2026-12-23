@@ -21,12 +21,12 @@ use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::date_input::DateInput;
-use crate::edit;
 use crate::editor::{
     EditorEvent, chip, error_banner, frame, label, link, matches, text_input, value,
 };
 use crate::i18n::{gramps, tr};
 use crate::theme;
+use saga_usecases::edit::{self, VitalEvent};
 
 /// What the person editor asks besides saving: to open the D7 editor on one of the person's events, or on a new one.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -65,12 +65,6 @@ pub struct VitalBlock {
     pub date: Entity<DateInput>,
     query: Entity<InputState>,
     pub place: Option<VitalPlace>,
-}
-
-/// The event a block makes, with the name of the new place it needs, if any.
-pub struct VitalEvent {
-    pub event: saga_model::event::Event,
-    pub new_place: Option<String>,
 }
 
 /// Which block: the birth (0) or the death (1).
