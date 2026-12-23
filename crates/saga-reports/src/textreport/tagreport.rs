@@ -511,6 +511,7 @@ pub fn write_report(
         };
 
         // `write_report`.
+        super::heading(doc, &|s: &str| locale.tr(s), "Tag Report", &report.tag);
         doc.start_paragraph("TR-Title", None);
         // feature request 2356: avoid genitive form
         let title = locale

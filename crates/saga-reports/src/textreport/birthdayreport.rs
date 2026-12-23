@@ -412,6 +412,8 @@ impl BirthdayReport<'_> {
     /// `write_report` after `collect_data`: the title, the texts, the relationship line, then a page per month.
     fn write(&self, doc: &mut dyn TextDoc) -> Result<(), ReportError> {
         let locale = self.locale;
+        let tr_locale = |s: &str| locale.tr(s);
+        super::heading(doc, &tr_locale, "Birthday and Anniversary Report", "");
         doc.start_paragraph("BIR-Title", None);
         let str1 = if self.titletext == tr(TITLE0) {
             locale.tr(TITLE0)

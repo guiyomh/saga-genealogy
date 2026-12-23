@@ -57,6 +57,7 @@ impl PlaceReport<'_> {
         // Write the title line. Set in INDEX marker so that this section will be identified as a major category if this is included in a Book report.
         let title = self.locale.tr("Place Report");
         let mark = IndexMark::new(&title, INDEX_TYPE_TOC, 1);
+        super::heading(doc, &|s: &str| self.locale.tr(s), "Place Report", "");
         doc.start_paragraph("PLC-ReportTitle", None);
         doc.write_text(&title, Some(&mark), false);
         doc.end_paragraph();

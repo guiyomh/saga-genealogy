@@ -324,6 +324,12 @@ impl DetDescendantReport<'_> {
             name = self.tr("Unknown");
         }
 
+        super::heading(
+            doc,
+            &|s: &str| self.tr(s),
+            "Detailed Descendant Report",
+            &name,
+        );
         doc.start_paragraph("DDR-Title", None);
 
         // feature request 2356: avoid genitive form

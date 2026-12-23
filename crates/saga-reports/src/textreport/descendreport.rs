@@ -500,11 +500,12 @@ pub fn write_report(
         };
 
         // `write_report`.
-        doc.start_paragraph("DR-Title", None);
         let name = locale
             .name_display
             .display(&center_person)
             .map_err(report_error)?;
+        super::heading(doc, &|s: &str| locale.tr(s), "Descendant Report", &name);
+        doc.start_paragraph("DR-Title", None);
         // feature request 2356: avoid genitive form
         let title = locale.tr("Descendants of %s").replacen("%s", &name, 1);
         let mark = IndexMark::new(&title, INDEX_TYPE_TOC, 1);

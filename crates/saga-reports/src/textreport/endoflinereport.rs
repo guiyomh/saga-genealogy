@@ -138,6 +138,12 @@ impl EndOfLine<'_> {
     ) -> Result<(), ReportError> {
         let pname = self.name_of(center_person)?;
 
+        super::heading(
+            doc,
+            &|s: &str| self.locale.tr(s),
+            "End of Line Report",
+            &pname,
+        );
         doc.start_paragraph("EOL-Title", None);
         // feature request 2356: avoid genitive form
         let title = self

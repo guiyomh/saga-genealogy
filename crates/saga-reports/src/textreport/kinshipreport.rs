@@ -104,6 +104,7 @@ impl Kinship<'_> {
             .display(person)
             .map_err(report_error)?;
 
+        super::heading(doc, &|s: &str| self.locale.tr(s), "Kinship Report", &pname);
         doc.start_paragraph("KIN-Title", None);
         // feature request 2356: avoid genitive form
         let title = self
