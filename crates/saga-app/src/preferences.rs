@@ -1423,23 +1423,11 @@ pub fn name_formats_value(
         .collect()
 }
 
-/// The custom formats of a tree given to the displayer, in place of those of the tree before.
-pub fn load_name_formats(formats: &[serde_json::Value]) {
-    let formats: Vec<saga_calc::display_name::NameFormat> = formats
-        .iter()
-        .filter_map(|f| {
-            let f = f.as_array()?;
-            Some((
-                f.first()?.as_i64()?,
-                f.get(1)?.as_str()?.to_owned(),
-                f.get(2)?.as_str()?.to_owned(),
-                f.get(3)?.as_bool().unwrap_or(true),
-            ))
-        })
-        .collect();
+/// Take the custom name formats of the tree out of the displayer, when it closes; opening a tree gives it those of the tree (`saga_usecases::tree::apply_preferences`).
+pub fn clear_name_formats() {
     let mut nd = saga_calc::display_name::displayer();
     nd.clear_custom_formats();
-    nd.set_name_format(&formats);
+    nd.set_name_format(&[]);
 }
 
 fn custom_formats() -> Vec<saga_calc::display_name::NameFormat> {

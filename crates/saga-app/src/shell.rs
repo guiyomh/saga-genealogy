@@ -676,7 +676,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Option<Target> {
         match new_path {
-            Some(path) => Some(Target::New(exchange::saga_path(&path))),
+            Some(path) => Some(Target::New(saga_usecases::tree::saga_path(&path))),
             None => {
                 let tree = self.tree.as_ref()?;
                 if tree.readonly {
@@ -4487,12 +4487,8 @@ impl Workspace {
     }
 
     /// Replace the open tree.
-    pub fn set_tree(&mut self, mut tree: Tree, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn set_tree(&mut self, tree: Tree, window: &mut Window, cx: &mut Context<Self>) {
         self.close_current();
-        // The ID formats of the preferences, as `DbGeneric.load` sets them (`set_prefixes`).
-        saga_usecases::tree::apply_prefixes(&mut tree.db);
-        // The tree's custom name formats, as Gramps loads them with the tree (`_nd.set_name_format(db.name_formats)`).
-        crate::preferences::load_name_formats(&tree.db.name_formats);
         window.set_window_title(&format!("{} — Saga", tree.title));
         self.status =
             SharedString::from(tr("People: %d").replace("%d", &tree.people.len().to_string()));
@@ -4568,7 +4564,7 @@ impl Workspace {
     /// File > Close.
     pub fn close_tree(&mut self, cx: &mut Context<Self>) {
         self.close_current();
-        crate::preferences::load_name_formats(&[]);
+        crate::preferences::clear_name_formats();
         self.search
             .update(cx, |panel, cx| panel.set_index(None, cx));
         self.section = Section::Person;

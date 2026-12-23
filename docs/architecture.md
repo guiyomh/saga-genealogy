@@ -9,7 +9,7 @@ A layer uses the layers below it, never those above.
 | Layer | Question it answers | Crates |
 |---|---|---|
 | Show | What does the user see? | `saga-app`, `saga-cli` |
-| Act | What happens when they ask for it? | `saga-usecases` (to create) |
+| Act | What happens when they ask for it? | `saga-usecases` |
 | Know how | How is it computed, read or written? | `saga-calc`, `saga-reports`, `saga-chart`, `saga-gedcom`, `saga-xml`, `saga-net` (to create) |
 | Keep | Where is it stored? | `saga-db` |
 | Name | What are we talking about? | `saga-model`, `saga-date`, `saga-i18n` |
@@ -20,7 +20,7 @@ flowchart TD
     cli[saga-cli] --> usecases
     app --> net
     cli --> net
-    usecases[saga-usecases, to create] --> gedcom & xml & calc
+    usecases[saga-usecases] --> gedcom & xml & calc
     net[saga-net, to create] --> calc
     reports[saga-reports] --> calc & chart[saga-chart]
     app --> reports
@@ -47,7 +47,7 @@ The diagram is the target and leaves out the dependencies that skip a layer.
 | `saga-gedcom`, `saga-xml` | Import and export of GEDCOM, GeneWeb and Gramps XML |
 | `saga-chart` | Layout and drawing; knows nothing of genealogy |
 | `saga-reports` | The content of the reports, and their documents |
-| `saga-usecases` (to create) | One function per action that changes a tree |
+| `saga-usecases` | One function per action of the user on a tree. Today: opening and creating one (`tree`), and the translation of the strings (`i18n`). Saving, merging, importing and exporting come later (`port/plans/usecases.md`) |
 | `saga-net` (to create) | Everything that goes to the Internet |
 | `saga-cli` | The command line |
 | `saga-app` | The desktop application, the only crate that knows GPUI |
@@ -75,7 +75,7 @@ The user corrects a name and saves:
 3. `saga-db` writes the file, keeps what undoing needs, and signals the change.
 4. `saga-app` shows the result or the error.
 
-Until `saga-usecases` exists, point 2 is `saga_app::edit`.
+Until saving moves to `saga-usecases`, point 2 is `saga_app::edit`.
 
 Reading for display needs no use case: a screen asks `saga-calc` or `saga-reports` directly.
 
@@ -85,7 +85,7 @@ Reading for display needs no use case: a screen asks `saga-calc` or `saga-report
 |---|---|
 | draws, or reacts to a click | `saga-app` |
 | reads arguments or prints to the terminal | `saga-cli` |
-| changes a tree | `saga-usecases`; until it exists, a module of `saga-app` without GPUI |
+| opens, creates or changes a tree | `saga-usecases`; next to the code it extends when that is still in a module of `saga-app` without GPUI (`edit`, `merge`, `exchange`) |
 | computes something from a tree | `saga-calc` |
 | reads or writes a file format | the crate of that format |
 | goes to the Internet | `saga-net`; until it exists, beside the code it serves, behind a trait or a function of its own |

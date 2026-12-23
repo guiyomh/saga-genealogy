@@ -474,15 +474,6 @@ fn report_lines(errors: &str) -> Vec<Message> {
     messages
 }
 
-/// The `.saga` path of a new tree: the extension added when missing.
-pub fn saga_path(path: &Path) -> PathBuf {
-    if path.extension().is_some_and(|e| e == "saga") {
-        path.to_owned()
-    } else {
-        path.with_extension("saga")
-    }
-}
-
 /// `CLIDbManager.import_new_db(filename, user)`: create the tree at `new_path` (a `.saga` file, where Gramps creates a directory in its database path), titled with the imported file's name without its extension, import `file` into it and close it. Returns the tree's path and title with the report. A failed or cancelled import deletes the new tree.
 pub fn import_new_db(
     file: &Path,
@@ -492,7 +483,7 @@ pub fn import_new_db(
     if Format::of(file).is_none() {
         return Err(ImportFailure::UnknownFormat(file.to_owned()));
     }
-    let path = saga_path(new_path);
+    let path = saga_usecases::tree::saga_path(new_path);
     if path.exists() {
         return Err(ImportFailure::Failed(vec![Message::error(
             tr("A file with this name exists already"),

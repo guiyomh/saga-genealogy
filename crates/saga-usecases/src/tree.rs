@@ -1,6 +1,6 @@
 //! Opening and creating a family tree.
 //!
-//! Ports what the command line and the window of Gramps share: `CLIDbLoader.read_file` and `CLIManager._post_load_newdb_nongui` of gramps/cli/grampscli.py.
+//! Ports what the command line and the window of Gramps share: `CLIDbLoader.read_file`, `CLIManager.open_activate` and `CLIManager._post_load_newdb_nongui` of gramps/cli/grampscli.py ([`open`]), `CLIDbManager.create_new_db_cli` of gramps/cli/clidbman.py ([`create`]) and `DbState.change_database_noclose` of gramps/gen/dbstate.py ([`apply_prefixes`]), for `.saga` files (`port/notes.md`, M5). Gramps' dialogs are [`OpenError`] values that each interface shows its own way.
 
 use std::path::{Path, PathBuf};
 
@@ -57,26 +57,120 @@ pub fn tree_title(path: &Path) -> String {
         .into_iter()
         .find(|item| item.path == key)
         .map(|item| item.name)
-        .unwrap_or_else(|| {
-            path.file_stem()
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default()
-        })
+        .unwrap_or_else(|| file_title(path))
 }
 
-/// The path `-C` creates: `.saga` added when the name has another extension or none.
-pub fn saga_path(path: &str) -> String {
-    let has_extension = Path::new(path)
+/// The title of a tree that has none: its file name, without the extension.
+fn file_title(path: &Path) -> String {
+    path.file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
+/// The file of a new tree named `path`: `.saga` added unless the name ends with it, in any case. Another extension is part of the name: `family.v2` is the file `family.v2.saga`.
+pub fn saga_path(path: &Path) -> PathBuf {
+    if path
         .extension()
-        .is_some_and(|ext| ext.eq_ignore_ascii_case(SAGA_EXTENSION));
-    if has_extension {
-        path.to_owned()
-    } else {
-        format!("{path}.{SAGA_EXTENSION}")
+        .is_some_and(|ext| ext.eq_ignore_ascii_case(SAGA_EXTENSION))
+    {
+        return path.to_owned();
     }
+    let mut name = path.as_os_str().to_owned();
+    name.push(".");
+    name.push(SAGA_EXTENSION);
+    PathBuf::from(name)
 }
 
-/// `set_prefixes` from the ID formats of the preferences.
+/// `CLIDbManager.create_new_db_cli`: create the file of a new tree named `path` ([`saga_path`]), titled by its file name without the extension. The tree is left closed, and out of the recent list, until it is opened ([`open`]). Returns its path and its title. A file that exists is refused.
+pub fn create(path: &Path) -> Result<(PathBuf, String), OpenError> {
+    let path = saga_path(path);
+    if path.exists() {
+        return Err(OpenError::Exists(path));
+    }
+    let title = file_title(&path);
+    saga_db::utils::create_database(&path, &title)
+        .and_then(|mut db| db.close())
+        .map_err(load_error)?;
+    Ok((path, title))
+}
+
+/// A tree that has just been opened.
+#[derive(Debug)]
+pub struct OpenedTree {
+    pub db: DbGeneric,
+    /// Its title, else its file name.
+    pub title: String,
+    /// Opened read-only because the file is not writable.
+    pub readonly: bool,
+}
+
+/// `CLIManager.open_activate`: open the tree at `path`, read-only if its file is not writable, then do what follows an opening (`_post_load_newdb_nongui`): [`apply_preferences`], and the tree first in the recent list. A missing tree is refused, and so is a locked one, unless `force_unlock` asks to break its lock.
+pub fn open(path: &Path, force_unlock: bool) -> Result<OpenedTree, OpenError> {
+    check(path, force_unlock)?;
+    if force_unlock {
+        saga_db::utils::clear_lock_file(path);
+    }
+    let readonly = is_readonly(path);
+    let mut db = DbGeneric::load(path, readonly).map_err(load_error)?;
+    apply_preferences(&mut db);
+    db.signals().enable_signals();
+    let title = db
+        .get_dbname()
+        .filter(|title| !title.is_empty())
+        .unwrap_or_else(|| file_title(path));
+    let filename = path.to_string_lossy();
+    let _ = saga_calc::config::config().set("paths.recent-file", &*filename);
+    saga_db::recentfiles::recent_files(&filename, &title);
+    Ok(OpenedTree {
+        db,
+        title,
+        readonly,
+    })
+}
+
+/// The tree at `path` for reading only, with the checks of [`open`] and nothing of what follows an opening: what an interface reads on another thread before it opens the tree, `DbGeneric` not being `Send` (`port/notes.md`, M7). No lock is written nor broken.
+pub fn read(path: &Path, force_unlock: bool) -> Result<DbGeneric, OpenError> {
+    check(path, force_unlock)?;
+    DbGeneric::load(path, true).map_err(load_error)
+}
+
+/// The checks of `CLIManager._read_recent_file`: the tree exists and is not locked, unless its lock is to be broken.
+fn check(path: &Path, force_unlock: bool) -> Result<(), OpenError> {
+    if !path.is_file() {
+        return Err(OpenError::Missing(path.to_owned()));
+    }
+    if !force_unlock && saga_db::utils::lock_path(path).is_file() {
+        return Err(OpenError::Locked(path.to_owned()));
+    }
+    Ok(())
+}
+
+/// Whether [`open`] opens the tree at `path` read-only: its file is not writable.
+pub fn is_readonly(path: &Path) -> bool {
+    std::fs::metadata(path).is_ok_and(|m| m.permissions().readonly())
+}
+
+/// What the preferences give a tree at its opening: the ID formats ([`apply_prefixes`]); the preferred researcher, when the tree is empty and has no owner; its name formats and the preferred one, to the name displayer. Nothing is written to the file here: a tree open for writing saves its owner when it is closed, a read-only tree does not.
+pub fn apply_preferences(db: &mut DbGeneric) {
+    apply_prefixes(db);
+    let owner = saga_calc::utils_config::get_researcher();
+    if db.get_researcher().is_empty() && !owner.is_empty() && db.get_total() == 0 {
+        db.set_researcher(&owner);
+    }
+    let fmt_default = saga_calc::config::config()
+        .get("preferences.name-format")
+        .ok()
+        .and_then(|value| value.as_int())
+        .unwrap_or(1);
+    let mut name_displayer = saga_calc::display_name::displayer();
+    name_displayer.clear_custom_formats();
+    name_displayer.set_name_format(&saga_calc::display_name::name_formats_of_db(
+        &db.name_formats,
+    ));
+    name_displayer.set_default_format(fmt_default);
+}
+
+/// `DbState.change_database_noclose` (gramps/gen/dbstate.py): `set_prefixes` from the ID formats of the preferences.
 pub fn apply_prefixes(db: &mut DbGeneric) {
     let p = |key: &str| {
         saga_calc::config::config()
@@ -110,46 +204,6 @@ pub fn apply_prefixes(db: &mut DbGeneric) {
         some(&r),
         some(&n),
     );
-}
-
-/// `_post_load_newdb_nongui`: what follows the opening of a tree.
-pub fn post_load_newdb_nongui(db: &mut DbGeneric, filename: &str, title: &str) {
-    if filename.is_empty() {
-        return;
-    }
-    let filename = filename
-        .strip_suffix(std::path::MAIN_SEPARATOR)
-        .unwrap_or(filename);
-    let name = if title.is_empty() {
-        Path::new(filename)
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default()
-    } else {
-        title.to_owned()
-    };
-    // The preferred researcher, when the tree has no owner and is empty.
-    let res = db.get_researcher();
-    let owner = saga_calc::utils_config::get_researcher();
-    if res.is_empty() && !owner.is_empty() && db.get_total() == 0 {
-        db.set_researcher(&owner);
-    }
-    let fmt_default = saga_calc::config::config()
-        .get("preferences.name-format")
-        .ok()
-        .and_then(|value| value.as_int())
-        .unwrap_or(1);
-    {
-        let mut name_displayer = saga_calc::display_name::displayer();
-        name_displayer.clear_custom_formats();
-        name_displayer.set_name_format(&saga_calc::display_name::name_formats_of_db(
-            &db.name_formats,
-        ));
-        name_displayer.set_default_format(fmt_default);
-    }
-    db.signals().enable_signals();
-    let _ = saga_calc::config::config().set("paths.recent-file", filename);
-    saga_db::recentfiles::recent_files(filename, &name);
 }
 
 /// The messages of `CLIDbLoader.read_file` for a database that does not open.

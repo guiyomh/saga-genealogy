@@ -10,7 +10,7 @@ use indexmap::IndexMap;
 use saga_db::DbGeneric;
 use saga_db::recentfiles::name_matches;
 use saga_gedcom::options::GedcomOptions;
-use saga_usecases::tree::saga_path;
+use saga_usecases::tree::{OpenError, apply_preferences, saga_path};
 
 use crate::argparser::{ArgParser, abs_user_path};
 use crate::clidbman::{CliDbManager, find_locker_name};
@@ -145,7 +145,11 @@ impl ArgHandler {
         let Some(value) = value else {
             return Ok(None);
         };
-        let created_path = create.map(|_| saga_path(&abs_user_path(value)));
+        let created_path = create.map(|_| {
+            saga_path(Path::new(&abs_user_path(value)))
+                .to_string_lossy()
+                .into_owned()
+        });
         let db_path = self.deduce_db_path(value).or_else(|| {
             created_path
                 .clone()
@@ -169,7 +173,11 @@ impl ArgHandler {
             return match self.dbman.create_new_db_cli(&path) {
                 Ok((db_path, _title)) => Ok(Some(db_path)),
                 Err(error) => {
-                    Self::error(err, &error.to_string());
+                    let message = match &error {
+                        OpenError::Exists(path) => format!("{}: file exists", path.display()),
+                        _ => error.message(),
+                    };
+                    Self::error(err, &message);
                     Err(1)
                 }
             };
@@ -443,6 +451,8 @@ impl ArgHandler {
             return Ok(());
         }
         if self.open.is_none() {
+            // Gramps opens its temporary tree as any other (`open_activate`).
+            apply_preferences(&mut self.db);
             let _ = writeln!(err, "{}", tr("Created empty Family Tree successfully"));
         }
         for (filename, format) in self.imports.clone() {

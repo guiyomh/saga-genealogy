@@ -1,7 +1,7 @@
 //! Port of gramps/cli/clidbman.py, for `.saga` files
 //!
 //! Gramps' manager lists the tree directories of its database path, each titled by its `name.txt`. Saga's trees are `.saga` files anywhere, and the manager lists the recent files that still exist (`saga_db::recentfiles`), titled as the list remembers them (`port/notes.md`, M5). What changes:
-//! - `create_new_db_cli` creates the `.saga` file at the path given, titled with its file name without `.saga`, rather than a directory with a generated name in the database path;
+//! - `create_new_db_cli` creates the `.saga` file at the path given, titled with its file name without `.saga` (`saga_usecases::tree::create`), rather than a directory with a generated name in the database path;
 //! - `remove_database` takes the matching trees out of the recent list, after the same confirmation, and never deletes a file;
 //! - the lock is the file beside the tree (`saga_db::utils::lock_path`); there is no recovery file (`needs_recovery` is always false: SQLite's journal recovers by itself) and one backend (`backend_unavailable` is always false);
 //! - the last access time is the `.saga` file's modification time, where Gramps reads that of `meta_data.db`, which its `close` touches;
@@ -16,6 +16,7 @@ use indexmap::IndexMap;
 use saga_db::DbGeneric;
 use saga_db::recentfiles::{RecentFiles, name_matches};
 use saga_db::utils::{clear_lock_file, lock_path};
+use saga_usecases::tree::OpenError;
 
 use crate::tr;
 use crate::user::User;
@@ -152,16 +153,12 @@ impl CliDbManager {
             .collect()
     }
 
-    /// `create_new_db_cli`: create the `.saga` file at `path`, titled with its file name without the extension, and add it to the trees. Returns the path and the title.
-    pub fn create_new_db_cli(&mut self, path: &str) -> Result<(String, String), saga_db::DbError> {
-        let title = Path::new(path)
-            .file_stem()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let mut db = saga_db::utils::create_database(Path::new(path), &title)?;
-        db.close()?;
-        self.current_names.push((title.clone(), path.to_owned()));
-        Ok((path.to_owned(), title))
+    /// `create_new_db_cli`: create the tree named `path` (`saga_usecases::tree::create`) and add it to the trees. Returns its path and its title.
+    pub fn create_new_db_cli(&mut self, path: &str) -> Result<(String, String), OpenError> {
+        let (path, title) = saga_usecases::tree::create(Path::new(path))?;
+        let path = path.to_string_lossy().into_owned();
+        self.current_names.push((title.clone(), path.clone()));
+        Ok((path, title))
     }
 
     /// `is_locked`.
