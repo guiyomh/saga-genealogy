@@ -44,6 +44,7 @@ pub mod place_list;
 pub mod place_map;
 pub mod preferences;
 pub mod record_editor;
+pub mod record_image;
 pub mod relcalc;
 pub mod remote_media;
 pub mod reorder;

@@ -475,6 +475,8 @@ impl SourceList {
             fields,
             sections,
             links: Vec::new(),
+            download: None,
+            image: None,
         })
     }
 
@@ -504,8 +506,30 @@ impl SourceList {
             });
         }
         sections.push(list_view::backlink_section(db, tr("Used by"), handle, None));
+        let media: Vec<DetailLine> = citation
+            .media_list
+            .iter()
+            .filter_map(|r| db.get_media_from_handle(r.r#ref.as_deref()?).ok())
+            .map(|m| DetailLine {
+                links: Vec::new(),
+                text: if m.desc.is_empty() {
+                    m.path.clone()
+                } else {
+                    m.desc.clone()
+                },
+                note: m.get_gramps_id().cloned().unwrap_or_default(),
+                target: m.handle.clone().map(|h| (ObjKey::Media, h)),
+            })
+            .collect();
+        if !media.is_empty() {
+            sections.push(DetailSection {
+                title: gramps("Media"),
+                count: Some(media.len()),
+                lines: media,
+            });
+        }
         sections.extend(list_view::note_section(db, &citation.note_list));
-        let links = citation
+        let links: Vec<String> = citation
             .note_list
             .iter()
             .filter_map(|h| db.get_note_from_handle(h).ok())
@@ -513,6 +537,8 @@ impl SourceList {
             .collect();
         Some(Detail {
             map: None,
+            download: crate::record_image::download_link(&links),
+            image: crate::record_image::preview(db, &citation),
             links,
             kind: gramps("Citation"),
             id: citation.get_gramps_id().cloned().unwrap_or_default(),
@@ -558,6 +584,8 @@ impl SourceList {
         Some(Detail {
             map: None,
             links,
+            download: None,
+            image: None,
             kind: gramps("Repository"),
             id: repo.get_gramps_id().cloned().unwrap_or_default(),
             title: repo.name.clone(),

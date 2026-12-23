@@ -379,6 +379,8 @@ impl ListModel for MediaList {
         Some(Detail {
             map: None,
             links: Vec::new(),
+            download: None,
+            image: None,
             kind: gramps("Media"),
             id: media.get_gramps_id().cloned().unwrap_or_default(),
             title: media.desc.clone(),
