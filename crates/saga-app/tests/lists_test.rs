@@ -18,6 +18,10 @@ use saga_app::source_list::{self, SourceList};
 use saga_app::thumbnails::Thumbnails;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
+use saga_model::citation::Citation;
+use saga_model::repo::Repository;
+use saga_model::reporef::RepoRef;
+use saga_model::src::Source;
 
 fn english() {
     saga_app::i18n::init_language("en_US");
@@ -892,4 +896,191 @@ fn sources_hierarchy() {
     assert_eq!(detail.kind, "No repository");
     assert_eq!(detail.sections[0].count, Some(1));
     assert_eq!(detail.sections[0].lines[0].text, "All possible citations");
+}
+
+/// Under its repository, a source is shown and sorted without the repository's name its title starts with; the stored title, the search, the flat list and the detail panel keep it. A title stays whole when no separator follows the name, when nothing would be left, and under another repository or none.
+#[test]
+fn sources_hierarchy_short_titles() {
+    english();
+    let mut db = example_db();
+    let add_repository = |db: &mut DbGeneric, name: &str| -> String {
+        let mut repository = Repository {
+            name: name.to_owned(),
+            ..Repository::default()
+        };
+        saga_usecases::edit::save_repository(db, &mut repository).unwrap();
+        repository.handle.unwrap()
+    };
+    let nord = add_repository(&mut db, "Archives du Nord");
+    let oise = add_repository(&mut db, "Archives de l'Oise");
+    let titles = [
+        (
+            "Archives du Nord — Rosult - Lille / Douai, 1845",
+            &nord,
+            "Rosult - Lille / Douai, 1845",
+        ),
+        (
+            "Archives du Nord, register ark:/1/2",
+            &nord,
+            "register ark:/1/2",
+        ),
+        ("Archives du Nord - Arras", &nord, "Arras"),
+        ("Archives du Nord: Zuydcoote", &nord, "Zuydcoote"),
+        ("Archives du Nord", &nord, "Archives du Nord"),
+        ("Archives du Nord — ", &nord, "Archives du Nord — "),
+        (
+            "Archives du Nord-Est, 1845",
+            &nord,
+            "Archives du Nord-Est, 1845",
+        ),
+        (
+            "Archives du Nordland, 1845",
+            &nord,
+            "Archives du Nordland, 1845",
+        ),
+        (
+            "Parish of Archives du Nord, 1845",
+            &nord,
+            "Parish of Archives du Nord, 1845",
+        ),
+        ("Archives du Nord, 1901", &oise, "Archives du Nord, 1901"),
+    ];
+    let mut handles = Vec::new();
+    for (title, repository, _) in &titles {
+        let mut source = Source {
+            title: (*title).to_owned(),
+            reporef_list: vec![RepoRef {
+                r#ref: Some((*repository).clone()),
+                ..RepoRef::default()
+            }],
+            ..Source::default()
+        };
+        saga_usecases::edit::save_source(&mut db, &mut source).unwrap();
+        handles.push(source.handle.unwrap());
+    }
+    let mut model = SourceList::default();
+    let rows = model.load(&db);
+    for ((title, repository, shown), handle) in titles.iter().zip(&handles) {
+        let row = rows.iter().find(|r| &r.handle == handle).unwrap();
+        assert_eq!(row.parent.as_ref(), Some(*repository));
+        assert_eq!(row.text(0), *shown);
+        assert_eq!(row.cells[0], *title);
+        assert_eq!(db.get_source_from_handle(handle).unwrap().title, *title);
+        assert_eq!(model.detail(&db, handle).unwrap().title, *title);
+    }
+
+    // Sorted by what is shown.
+    let shown = |st: &ListState| -> Vec<String> {
+        st.visible
+            .iter()
+            .filter(|&&i| st.rows[i].parent.as_ref() == Some(&nord) && st.rows[i].label.is_some())
+            .map(|&i| st.rows[i].text(0).to_owned())
+            .collect()
+    };
+    let mut st = state(rows, true);
+    st.toggle(&nord);
+    st.sort_by(0);
+    assert_eq!(
+        shown(&st),
+        [
+            "Arras",
+            "register ark:/1/2",
+            "Rosult - Lille / Douai, 1845",
+            "Zuydcoote"
+        ]
+    );
+    // A search finds the whole title.
+    st.set_text("Archives du Nord — Rosult");
+    assert_eq!(shown(&st), ["Rosult - Lille / Douai, 1845"]);
+
+    // The flat list has no repository above: the whole title.
+    model.set_tab(source_list::SOURCES);
+    let rows = model.load(&db);
+    let row = rows.iter().find(|r| r.handle == handles[0]).unwrap();
+    assert_eq!(row.text(0), titles[0].0);
+}
+
+/// A citation without a page is named in the hierarchy and in the flat list, and its page stays empty; one with a page shows it.
+#[test]
+fn citation_without_a_page_has_a_label() {
+    english();
+    let mut db = example_db();
+    let source = db
+        .iter_sources()
+        .filter_map(Result::ok)
+        .next()
+        .unwrap()
+        .handle;
+    let mut handles = Vec::new();
+    for page in ["", "view 9"] {
+        let mut citation = Citation {
+            source_handle: source.clone(),
+            page: page.to_owned(),
+            ..Citation::default()
+        };
+        saga_usecases::edit::save_citation(&mut db, &mut citation).unwrap();
+        handles.push(citation.handle.unwrap());
+    }
+    let mut model = SourceList::default();
+    for tab in [source_list::HIERARCHY, source_list::CITATIONS] {
+        model.set_tab(tab);
+        let rows = model.load(&db);
+        let row = |handle: &String| rows.iter().find(|r| &r.handle == handle).unwrap();
+        assert_eq!(row(&handles[0]).text(0), "Without volume/page");
+        assert_eq!(row(&handles[0]).cells[0], "");
+        assert_eq!(row(&handles[1]).text(0), "view 9");
+    }
+    let stored = db.get_citation_from_handle(&handles[0]).unwrap();
+    assert_eq!(stored.page, "");
+}
+
+/// A title longer than its column in the hierarchy keeps to the column, where its end is replaced by an ellipsis, rather than running up to the next one.
+#[gpui::test]
+async fn long_title_keeps_to_its_column(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("lists-long-title");
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    let mut tree = session::open_tree(&path, false).unwrap();
+    let mut handles = Vec::new();
+    for title in ["Short".to_owned(), "Long title ".repeat(60)] {
+        let mut source = Source {
+            title,
+            ..Source::default()
+        };
+        saga_usecases::edit::save_source(&mut tree.db, &mut source).unwrap();
+        handles.push(source.handle.unwrap());
+    }
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Sources, cx));
+    cx.run_until_parked();
+    let view = workspace.read_with(&cx, |ws, _| ws.list(Section::Sources).unwrap().clone());
+    view.update(&mut cx, |v, cx| {
+        v.state.toggle(source_list::NO_REPOSITORY);
+        cx.notify();
+    });
+    cx.run_until_parked();
+    let right = |cx: &mut VisualTestContext, handle: &String| {
+        let at = view.read_with(cx, |v, _| {
+            v.state
+                .visible
+                .iter()
+                .position(|&i| &v.state.rows[i].handle == handle)
+                .expect("the source is shown")
+        });
+        cx.debug_bounds(Box::leak(format!("list-tree-text-{at}").into_boxed_str()))
+            .expect("the row's text")
+            .right()
+    };
+    let short = right(&mut cx, &handles[0]);
+    assert_eq!(right(&mut cx, &handles[1]), short);
 }
