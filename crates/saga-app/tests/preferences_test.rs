@@ -147,7 +147,7 @@ async fn the_preferences_change_the_id_formats(cx: &mut TestAppContext) {
     });
     field.update_in(&mut cx, |state, window, cx| state.focus(window, cx));
     cx.run_until_parked();
-    cx.simulate_keystrokes("cmd-a");
+    cx.simulate_keystrokes(SELECT_ALL);
     cx.simulate_input("P%05d");
     cx.run_until_parked();
     let prefix = ws.read_with(&cx, |ws, _| {
@@ -181,6 +181,13 @@ async fn the_family_tree_panel_without_a_tree(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("pref-home").is_none());
 }
 
+/// The shortcut that selects a field's text: ⌘A on macOS, Ctrl+A elsewhere.
+const SELECT_ALL: &str = if cfg!(target_os = "macos") {
+    "cmd-a"
+} else {
+    "ctrl-a"
+};
+
 /// Type `text` in place of what `field` holds.
 fn retype(
     cx: &mut VisualTestContext,
@@ -189,7 +196,7 @@ fn retype(
 ) {
     field.update_in(cx, |state, window, cx| state.focus(window, cx));
     cx.run_until_parked();
-    cx.simulate_keystrokes("cmd-a");
+    cx.simulate_keystrokes(SELECT_ALL);
     cx.simulate_input(text);
     cx.simulate_keystrokes("enter");
     cx.run_until_parked();

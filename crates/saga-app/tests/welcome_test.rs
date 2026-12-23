@@ -14,8 +14,11 @@ use saga_app::session::{self, TreeState};
 use saga_app::shell::{OpenEditor, Workspace};
 use saga_app::welcome::Dialog;
 use saga_db::dbconst::ObjKey;
+use saga_db::sqlite::{FORMAT_KEY, MIN_FORMAT_VERSION, SqliteStorage};
+use saga_db::storage::Storage;
 use saga_usecases::exchange::{self, FailedImport, ImportFailure};
 use saga_usecases::tree::OpenError;
+use serde_json::json;
 
 fn init(cx: &mut TestAppContext) {
     cx.update(|cx| {
@@ -425,6 +428,25 @@ async fn demonstration_tree(cx: &mut TestAppContext) {
     workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
     let rows = session::recent_tree_rows();
     assert_eq!(rows[0].state, TreeState::Example);
+}
+
+/// A demonstration tree of the format before this version's is kept under another name, and a new one is made.
+#[gpui::test]
+async fn demonstration_tree_of_an_older_format(cx: &mut TestAppContext) {
+    init(cx);
+    let _dir = TempDir::new("welcome-demo-old");
+    let demo = session::demo_path();
+    let source = session::demo_source().unwrap();
+    session::prepare_demo(&source).unwrap();
+    let mut storage = SqliteStorage::open(&demo, false).unwrap();
+    storage.set_metadata(FORMAT_KEY, &json!(MIN_FORMAT_VERSION - 1));
+    drop(storage);
+
+    let (workspace, mut cx) = window(cx).await;
+    workspace.update_in(&mut cx, |ws, window, cx| ws.open_demo_now(window, cx));
+    let people = workspace.read_with(&cx, |ws, _| ws.tree().map(|tree| tree.people.len()));
+    assert_eq!(people, Some(2157));
+    assert!(demo.with_extension("old.saga").is_file());
 }
 
 /// The recent trees keep their columns: the state of the tree opened last, beside its Open button, stays on one line.
