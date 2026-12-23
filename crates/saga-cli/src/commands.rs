@@ -378,7 +378,7 @@ impl From<TranscribeError> for Failure {
             1,
             match &error {
                 TranscribeError::NoProgram(dir) => path(
-                    "The folder “%s” has no llama-mtmd-cli, the program that runs the model.",
+                    "The folder “%s” has no llama-mtmd-cli, the program that runs the model. The Preferences of Saga install it, under “Reading records”.",
                     dir,
                 ),
                 TranscribeError::NoModel(dir) => path(
@@ -402,10 +402,9 @@ fn transcribe(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> Result<(), Failure> {
-    let dir = args
-        .model
-        .clone()
-        .unwrap_or_else(|| Path::new(&saga_calc::config::user_dirs().user_data).join("transcribe"));
+    let dir = args.model.clone().unwrap_or_else(|| {
+        Path::new(&saga_calc::config::user_dirs().user_data).join(saga_transcribe::install::FOLDER)
+    });
     let model = Model::in_dir(&dir)?;
     // Ctrl+C stops the program with Saga: both belong to the terminal's foreground group.
     let read = model.read(&args.image, &args.context, &AtomicBool::new(false))?;

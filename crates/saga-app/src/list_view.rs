@@ -669,6 +669,8 @@ pub enum ListEvent {
     Delete(ObjKey, Handle),
     /// Download the image of the record of a link and attach it to the citation `0` (`crate::record_image`).
     DownloadImage(Handle, String),
+    /// Read the handwriting of this media object's image (`crate::reading`).
+    ReadImage(Handle),
     /// Give the citation this record number (`saga_usecases::edit::save_record_number`).
     SetRecordNumber(Handle, String),
     /// "+ Add files" of the media list: choose files, one media object each (`saga_usecases::media::add_files`).
@@ -2375,8 +2377,21 @@ impl ListView {
                 .on_click(move |_, _, cx| cx.open_url(&url)),
             );
         }
-        if detail.image.is_none() {
-            panel = panel.children(self.render_download(detail, cx));
+        match detail.image.clone().filter(|_| self.writable) {
+            Some((_, media)) => {
+                panel = panel.child(
+                    div().flex().child(
+                        crate::editor::button("detail-read", tr("Read the handwriting"), false)
+                            .on_click(cx.listener(move |_, _, _, cx| {
+                                cx.emit(ListEvent::ReadImage(media.clone()))
+                            })),
+                    ),
+                );
+            }
+            None if detail.image.is_none() => {
+                panel = panel.children(self.render_download(detail, cx));
+            }
+            None => {}
         }
         for (index, card) in record.cards.iter().enumerate() {
             let (key, target) = card.target.clone();

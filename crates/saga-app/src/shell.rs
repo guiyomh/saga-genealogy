@@ -44,6 +44,7 @@ use crate::merge_view::{
 use crate::note_editor::NoteEditor;
 use crate::pedigree::Pedigree;
 use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
+use crate::reading::ReadingEvent;
 use crate::record_editor::{NewRepository, PlaceChanged, Record, RecordEditor};
 use crate::reorder_editor::ReorderEditor;
 use crate::reports_view::ReportsView;
@@ -57,6 +58,7 @@ use crate::tools_view::{ToolRequest, ToolsEvent, ToolsView};
 use crate::tree_view::{TreeEdit, TreeEvent, TreeView};
 use crate::{build_label, fonts, theme, welcome};
 use saga_usecases::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
+use saga_usecases::transcription;
 
 /// A row of the person list: a surname group's header, or a person (an index into `tree.people`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -3253,6 +3255,7 @@ impl Workspace {
             ListEvent::Import => self.import_dialog(window, cx),
             ListEvent::Reload => self.refresh_section(cx),
             ListEvent::Delete(..) | ListEvent::AddFiles => self.list_request(event, window, cx),
+            ListEvent::ReadImage(media) => self.read_image(media, window, cx),
             ListEvent::SetRecordNumber(citation, number) => {
                 if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
                     let result = edit::save_record_number(&mut tree.db, citation, number);
@@ -4008,10 +4011,18 @@ impl Workspace {
         let writable = !tree.readonly;
         let view =
             cx.new(|cx| DocumentView::new(document, lines, index, thumbs, context, writable, cx));
+        let known = transcription::known(&tree.db, &view.read(cx).document.handle);
+        view.update(cx, |view, _| view.known = known);
         cx.subscribe_in(
             &view,
             window,
             |this, _, event: &DocumentEvent, window, cx| this.document_event(event, window, cx),
+        )
+        .detach();
+        cx.subscribe_in(
+            &view,
+            window,
+            |this, _, event: &ReadingEvent, window, cx| this.reading_event(event, window, cx),
         )
         .detach();
         let focus = gpui::Focusable::focus_handle(view.read(cx), cx);
@@ -4075,6 +4086,50 @@ impl Workspace {
         }
     }
 
+    /// Open the document view on a media object, to read its handwriting: from a citation's panel.
+    pub fn read_image(&mut self, media: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let mut media_ref = saga_model::mediaref::MediaRef::new();
+        media_ref.r#ref = Some(media.to_owned());
+        let Some(line) = document::media_line(&tree.db, &media_ref) else {
+            return;
+        };
+        self.open_document(vec![line], 0, None, window, cx);
+        if let Some(view) = self.document.clone() {
+            view.update(cx, |view, cx| view.open_reading(window, cx));
+        }
+    }
+
+    /// What the reading of the handwriting asks: keep the text as the transcription, or open the Preferences to install the model.
+    fn reading_event(&mut self, event: &ReadingEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match event {
+            ReadingEvent::Keep(text) => {
+                let (Some(tree), Some(view)) = (&mut self.tree, &self.document) else {
+                    return;
+                };
+                if tree.readonly {
+                    return;
+                }
+                let media = view.read(cx).document.handle.clone();
+                let result = transcription::keep(&mut tree.db, &media, text);
+                self.saved(result, window, cx);
+            }
+            ReadingEvent::Preferences => {
+                self.close_document(cx);
+                self.open_preferences(window, cx);
+                if let Some(preferences) = &self.preferences {
+                    preferences.update(cx, |p, cx| {
+                        p.set_panel(crate::preferences::Panel::Reading, cx)
+                    });
+                }
+            }
+            // The document view's own.
+            ReadingEvent::Frame | ReadingEvent::Close => {}
+        }
+    }
+
     /// Show the document at `index` of the view's strip, read again from the tree.
     fn show_document(&mut self, index: usize, cx: &mut Context<Self>) {
         let (Some(tree), Some(view)) = (&self.tree, &self.document) else {
@@ -4085,7 +4140,13 @@ impl Workspace {
             return;
         };
         match Document::build(&tree.db, &paths, &handle) {
-            Some(document) => view.update(cx, |v, cx| v.set_document(document, index, cx)),
+            Some(document) => {
+                let known = transcription::known(&tree.db, &handle);
+                view.update(cx, |v, cx| {
+                    v.known = known;
+                    v.set_document(document, index, cx);
+                });
+            }
             None => self.document = None,
         }
         cx.notify();

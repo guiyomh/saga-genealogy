@@ -12,3 +12,7 @@ workspace = true
 
 # Nothing of Saga and no network here: an image goes in, a text comes out (`docs/architecture.md`).
 [dependencies]
+
+# The room on the disk; Saga had this version already, through GPUI.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", features = ["fs"] }

@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 mod http;
+pub mod large_file;
 pub mod osm_tiles;
 pub mod recordimage;
 pub mod remote_media;

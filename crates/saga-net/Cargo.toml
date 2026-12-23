@@ -15,6 +15,8 @@ workspace = true
 saga-calc = { path = "../saga-calc" }
 saga-db = { path = "../saga-db" }
 serde_json = { version = "1", features = ["preserve_order"] }
+# The sum of a large file (`large_file`).
+sha2 = "0.11"
 # The system's TLS and root certificates (Security framework, SChannel, OpenSSL), not rustls nor a bundled root list (`port/notes.md`, M7).
 ureq = { version = "3", default-features = false, features = ["native-tls-no-default", "gzip"] }
 
