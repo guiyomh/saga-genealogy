@@ -3,7 +3,7 @@
 use saga_calc::ReadDb;
 use saga_calc::display_name;
 use saga_calc::display_place;
-use saga_calc::tool::duplicaterecords::subjects;
+use saga_calc::tool::duplicaterecords::{Subject, subjects};
 use saga_db::generic::DbGeneric;
 use saga_model::SagaType;
 use saga_model::baseobj::Handle;
@@ -30,13 +30,6 @@ pub struct Known {
 
 /// What the tree knows of the record a media object shows: from the events, the people and the families that have the media object, or a citation that has it.
 pub fn known(db: &DbGeneric, media: &str) -> Known {
-    let mut events: Vec<Handle> = Vec::new();
-    let mut people: Vec<Handle> = Vec::new();
-    let add = |list: &mut Vec<Handle>, handle: Handle| {
-        if !list.contains(&handle) {
-            list.push(handle);
-        }
-    };
     // `subjects` reads what uses an object, whatever its class: here the media object, then its citations.
     let direct = subjects(db, media);
     let cited: Vec<_> = direct
@@ -44,7 +37,23 @@ pub fn known(db: &DbGeneric, media: &str) -> Known {
         .filter(|s| s.class == "Citation")
         .flat_map(|s| subjects(db, &s.handle))
         .collect();
-    for subject in cited.into_iter().chain(direct) {
+    of_subjects(db, cited.into_iter().chain(direct))
+}
+
+/// What the tree knows of the record of one citation: another record on the same image is left out.
+pub fn known_of_citation(db: &DbGeneric, citation: &str) -> Known {
+    of_subjects(db, subjects(db, citation).into_iter())
+}
+
+fn of_subjects(db: &DbGeneric, subjects: impl Iterator<Item = Subject>) -> Known {
+    let mut events: Vec<Handle> = Vec::new();
+    let mut people: Vec<Handle> = Vec::new();
+    let add = |list: &mut Vec<Handle>, handle: Handle| {
+        if !list.contains(&handle) {
+            list.push(handle);
+        }
+    };
+    for subject in subjects {
         for (person, _) in subject.people {
             add(&mut people, person);
         }
@@ -137,36 +146,52 @@ pub fn transcript(db: &dyn ReadDb, media: &str) -> Option<Note> {
 
 /// Keep `text` as the transcription of a media object: in the note [`transcript`] gives when there is one, else in a new note of type Transcript; one transaction. Nothing changes for the same text; an empty one is refused, as `EditNote` does.
 pub fn keep(db: &mut DbGeneric, media: &str, text: &str) -> Saved {
-    let text = text.trim();
-    if text.is_empty() {
+    keep_all(db, &[(media.to_owned(), text.to_owned())])
+}
+
+/// Keep the text of each image of a record as [`keep`] does, all in one transaction. An image whose text is empty keeps the note it has; no text at all is refused.
+pub fn keep_all(db: &mut DbGeneric, texts: &[(Handle, String)]) -> Saved {
+    let texts: Vec<(&str, &str)> = texts
+        .iter()
+        .map(|(media, text)| (media.as_str(), text.trim()))
+        .filter(|(_, text)| !text.is_empty())
+        .collect();
+    if texts.is_empty() {
         return Err(SaveError::Dialog {
             title: tr("Cannot save note"),
             text: tr("No data exists for this note. Please enter data or cancel the edit."),
         });
     }
-    if let Some(mut note) = transcript(db, media) {
-        if note.get() == text {
-            return Ok(None);
+    let mut changed = Vec::new();
+    let mut added = Vec::new();
+    for (media, text) in texts {
+        if let Some(mut note) = transcript(db, media) {
+            if note.get() != text {
+                note.set(text);
+                changed.push(note);
+            }
+        } else if let Ok(owner) = db.get_media_from_handle(media) {
+            let mut note = Note::new(text);
+            note.set_type(NoteType::Transcript);
+            added.push((owner, note));
         }
-        note.set(text);
-        let msg = tr("Edit Note");
-        return db.with_txn(&msg, |db, trans| {
-            db.commit_note(&mut note, trans, None);
-            Ok(Some(msg.clone()))
-        });
     }
-    let Ok(mut owner) = db.get_media_from_handle(media) else {
-        return Ok(None);
+    let msg = match (changed.is_empty(), added.is_empty()) {
+        (true, true) => return Ok(None),
+        (false, _) => tr("Edit Note"),
+        (true, false) => tr("Add Note"),
     };
-    let mut note = Note::new(text);
-    note.set_type(NoteType::Transcript);
-    let msg = tr("Add Note");
     db.with_txn(&msg, |db, trans| {
-        db.add_note(&mut note, trans, true)?;
-        if let Some(handle) = note.handle.clone() {
-            owner.add_note(handle);
+        for note in &mut changed {
+            db.commit_note(note, trans, None);
         }
-        db.commit_media(&mut owner, trans, None);
+        for (owner, note) in &mut added {
+            db.add_note(note, trans, true)?;
+            if let Some(handle) = note.handle.clone() {
+                owner.add_note(handle);
+            }
+            db.commit_media(owner, trans, None);
+        }
         Ok(Some(msg.clone()))
     })
 }

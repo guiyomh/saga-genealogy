@@ -623,7 +623,9 @@ async fn a_text_read_is_kept_in_the_tree(cx: &mut TestAppContext) {
         assert!(v.known.people.contains("Garner"), "{:?}", v.known);
     });
     let kept = "L'an mil huit cent cinquante".to_owned();
-    view.update(&mut cx, |_, cx| cx.emit(ReadingEvent::Keep(kept.clone())));
+    view.update(&mut cx, |_, cx| {
+        cx.emit(ReadingEvent::Keep(vec![kept.clone()]))
+    });
     cx.run_until_parked();
     let shown = view.read_with(&cx, |v, _| v.document.transcription.clone().unwrap());
     assert_eq!(shown.1, kept);

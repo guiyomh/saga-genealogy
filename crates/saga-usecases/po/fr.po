@@ -1222,7 +1222,7 @@ msgstr "Objet medium"
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "Media: %s"
-msgstr "Medium : %s"
+msgstr "Média : %s"
 
 #. Gramps: gramps/plugins/tool/verify.glade
 msgid "In_vert marks"
@@ -1402,7 +1402,7 @@ msgstr "Nouvelle famille"
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "New Media"
-msgstr "Nouveau medium"
+msgstr "Nouveau média"
 
 #. Gramps: gramps/gui/editors/editnote.py
 msgid "New Note"
@@ -1702,9 +1702,6 @@ msgstr "Évaluation"
 #. Gramps: gramps/gui/editors/editdate.py
 msgid "Regular"
 msgstr "Normal"
-
-msgid "Relative to the base media folder"
-msgstr "Relatif au dossier de base des media"
 
 #. Gramps' translation
 msgid "Remember last Family Tree"
@@ -4312,3 +4309,47 @@ msgstr "Le site refuse la demande (HTTP %d)."
 #. Saga
 msgid "The archive asks to slow down, or is unavailable for a moment. Try again later."
 msgstr "Le site demande de ralentir, ou est indisponible pour le moment. Réessayez plus tard."
+
+#. Saga
+msgid "No image to show for this file."
+msgstr "Pas d'image à afficher pour ce fichier."
+
+#. Saga
+msgid "Add an image"
+msgstr "Ajouter une image"
+
+#. Saga
+msgid "Other record"
+msgstr "Autre acte"
+
+#. Saga
+msgid "Correct"
+msgstr "Corriger"
+
+#. Saga
+msgid "Save the media first: its transcription is kept with it."
+msgstr "Enregistrez d'abord le média : sa transcription est gardée avec lui."
+
+#. Saga
+msgid "Show less"
+msgstr "Réduire"
+
+#. Saga
+msgid "Path relative to the media folder"
+msgstr "Chemin relatif au dossier des médias"
+
+#. Saga
+msgid "Reading image %1$d of %2$d… It takes about half a minute for a page."
+msgstr "Lecture de l'image %1$d sur %2$d… Il faut environ une demi-minute par page."
+
+#. Saga
+msgid "Show the fields"
+msgstr "Afficher les champs"
+
+#. Saga
+msgid "Enlarge"
+msgstr "Agrandir"
+
+#. Saga
+msgid "Image %d"
+msgstr "Image %d"
