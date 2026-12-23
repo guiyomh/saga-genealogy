@@ -46,6 +46,30 @@ pub fn color_graph_box(alive: bool, gender: Option<i64>) -> (String, String) {
     )
 }
 
+/// The fill and border of a person's box in Saga's tree: Saga's palette (`theme::tree_box`), where a colour the user changed in the preferences from Gramps' default takes the place of Saga's.
+pub fn tree_box(alive: bool, gender: i64) -> (u32, u32) {
+    let (fill, border) = crate::theme::tree_box(alive, gender);
+    let kind = match gender {
+        Person::MALE => "male",
+        Person::FEMALE => "female",
+        Person::OTHER => "other",
+        _ => "unknown",
+    };
+    let state = if alive { "alive" } else { "dead" };
+    let chosen = |key: String, own: u32| {
+        let color = crate::preferences::scheme_color(&key, false);
+        if color == crate::preferences::scheme_color(&key, true) {
+            own
+        } else {
+            crate::preferences::parse_hex(&color).unwrap_or(own)
+        }
+    };
+    (
+        chosen(format!("colors.{kind}-{state}"), fill),
+        chosen(format!("colors.border-{kind}-{state}"), border),
+    )
+}
+
 /// `color_graph_family`: the fill and border colours of a family node: divorced when a divorce event has the family or primary role, else by relationship type.
 pub fn color_graph_family(db: &dyn ReadDb, family: &Family) -> (String, String) {
     for event_ref in family.get_event_ref_list() {

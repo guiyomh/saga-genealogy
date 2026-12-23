@@ -5,6 +5,10 @@
 use std::cell::Cell;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use jiff::Timestamp;
+use jiff::fmt::strtime;
+use jiff::tz::TimeZone;
+
 thread_local! {
     static FIXED: Cell<Option<f64>> = const { Cell::new(None) };
 }
@@ -42,4 +46,36 @@ pub fn strftime_x_x_of(secs: i64) -> String {
         rest / 60 % 60,
         rest % 60
     )
+}
+
+/// `time.strftime(format)`: now, in the user's time zone, or in UTC when a test fixes the clock. An unknown directive is written as it is, where Python leaves it to the system's C library.
+pub fn strftime(format: &str) -> String {
+    let fixed = FIXED.with(Cell::get);
+    let zone = if fixed.is_some() {
+        TimeZone::UTC
+    } else {
+        TimeZone::system()
+    };
+    let now = Timestamp::from_second(time() as i64).unwrap_or_default();
+    let config = strtime::Config::new().lenient(true);
+    strtime::BrokenDownTime::from(&now.to_zoned_datetime(zone))
+        .to_string_with_config(&config, format)
+        .unwrap_or_else(|_| format.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn strftime_of_the_import_tag() {
+        set_fixed(Some(1_775_692_800.0));
+        assert_eq!(
+            strftime("Imported %Y/%m/%d %H:%M:%S"),
+            "Imported 2026/04/09 00:00:00"
+        );
+        // A format the user mistypes never fails.
+        assert_eq!(strftime("100 % sure %"), "100 % sure %");
+        set_fixed(None);
+    }
 }

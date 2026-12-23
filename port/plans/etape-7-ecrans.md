@@ -99,8 +99,7 @@ Done:
 What remains, with the open points:
 
 - **Not checked by eye in the running app**: the Preferences window's format editors and its Import, Colors, Genealogical Symbols, Text and Warnings panels (their tests pass). Launch the app on the Gramps example and go through each panel.
-- **Preference settings not drawn yet**, because Saga does not read them: the age precision, the calendars and February 29, the coordinates format, the status bar, the citation formatter, the toolbar, the backups, the database backend and path (`add_data_panel`, `add_general_panel`, `add_famtree_panel` of gramps/gui/configure.py). Each comes with the screen that reads it.
-- **Preference settings drawn but not read yet**: the warnings, the default GEDCOM source, the genealogical symbols (`saga_app::libformatting` always uses the fallback symbols), and the person colours, which the tree replaces with Saga's palette (open point: whether the person boxes should follow `colors.*` again now that they can be edited).
+- **Preference settings**: done on 2026-12-23. Every setting drawn has an effect, and the ones left out have no reader in Gramps or no place in Saga; see "Every setting drawn has an effect" in `port/notes.md`, M7.
 - **M9**: Saga's own catalogues for the languages other than French and English.
 - **Left for later by the user**: downloading the remote images of a tree into a folder of its own; the Compact and Expanded tree styles; the other merges (events, places, sources, citations, repositories, media, notes) from the lists (question 10); the formatting toolbar of the note editor (question 4); saving the lists' columns (question 5); the places' Map tab.
 - **Ledger**: `gramps/gui/utils.py` and `gramps/gen/utils/maclocale.py` stay `partial` (their lines say what is missing); the GTK units of `gramps/gui` are `n/a`, each naming the Saga module that follows it.

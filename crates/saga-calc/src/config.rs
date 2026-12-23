@@ -168,6 +168,21 @@ pub fn config() -> MutexGuard<'static, ConfigManager> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
+/// The name of the tag the preferences put on what an import adds ("Add tag on import"), or `None`: `config.get("preferences.tag-on-import-format") if config.get("preferences.tag-on-import") else None` of the importers, expanded by `time.strftime` as their parsers do.
+pub fn import_tag_name() -> Option<String> {
+    let format = {
+        let cm = config();
+        if !cm.get("preferences.tag-on-import").is_ok_and(|v| v.truth()) {
+            return None;
+        }
+        cm.get("preferences.tag-on-import-format").ok()?
+    };
+    format
+        .as_str()
+        .filter(|format| !format.is_empty())
+        .map(saga_db::clock::strftime)
+}
+
 /// The preferences of `saga_date::config`.
 const DATE_KEYS: [&str; 6] = [
     "behavior.date-before-range",
@@ -280,6 +295,47 @@ fn load_previous(cm: &mut ConfigManager, ini_file: &str) -> bool {
 /// A pair of colours, light and dark scheme.
 fn colors(light: &str, dark: &str) -> PyValue {
     PyValue::str_list(&[light, dark])
+}
+
+/// The settings whose default is a text of the user's language, with that default.
+fn translated_defaults() -> [(&'static str, String); 6] {
+    let tr = glocale();
+    let bracketed = |text: &str| format!("[{}]", tr.gettext(text, ""));
+    [
+        (
+            "preferences.tag-on-import-format",
+            tr.gettext("Imported %Y/%m/%d %H:%M:%S", ""),
+        ),
+        ("preferences.no-given-text", bracketed("Missing Given Name")),
+        ("preferences.no-record-text", bracketed("Missing Record")),
+        ("preferences.no-surname-text", bracketed("Missing Surname")),
+        (
+            "preferences.private-record-text",
+            bracketed("Private Record"),
+        ),
+        (
+            "test.january",
+            tr.gettext("January", "localized lexeme inflections"),
+        ),
+    ]
+}
+
+/// Give the settings whose default is a text the language of `glocale()` as it is now; one the user changed keeps its value. Gramps knows its language before it registers the preferences; Saga reads its language from the preferences themselves, so it registers them first. Nothing to do when they are not read yet.
+pub fn translate_defaults() {
+    if CONFIGMAN.get().is_none() {
+        return;
+    }
+    let mut cm = config();
+    for (key, text) in translated_defaults() {
+        let unchanged = match (cm.get(key), cm.get_default(key)) {
+            (Ok(value), Ok(default)) => value.py_eq(&default),
+            _ => false,
+        };
+        let _ = cm.register(key, text.as_str());
+        if unchanged {
+            let _ = cm.set(key, text.as_str());
+        }
+    }
 }
 
 /// The `register` calls of gramps/gen/config.py, in order.

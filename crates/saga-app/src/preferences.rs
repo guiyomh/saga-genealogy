@@ -1,6 +1,6 @@
 //! The Preferences window (D9): after gramps/gui/configure.py, `GrampsPreferences`, as a dialog over the main window.
 //!
-//! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date and place formats, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`) and where the tree is stored; the tagging of imports (`add_import_panel`), the calculation limits (`add_limits_panel`), the colours of the graphical views (`add_color_panel`), the genealogical symbols (`add_symbols_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does), the replacement texts (`add_text_panel`), the warnings (`add_warnings_panel`) and the researcher (`add_researcher_panel`). Deviations: `port/notes.md`, M7. Every change is written at once, as Gramps' `config.set` callbacks do.
+//! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date, place and coordinates formats, the age precision, the calendars, the leap day anniversaries, the status bar, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`), where the tree is stored and the backups; the tagging of imports (`add_import_panel`), the calculation limits (`add_limits_panel`), the colours of the graphical views (`add_color_panel`), the genealogical symbols (`add_symbols_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does), the replacement texts (`add_text_panel`), the warnings (`add_warnings_panel`) and the researcher (`add_researcher_panel`). Deviations: `port/notes.md`, M7. Every change is written at once, as Gramps' `config.set` callbacks do.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -163,18 +163,15 @@ pub const RESEARCHER: [(&str, &str); 9] = [
     ("Email", "researcher.researcher-email"),
 ];
 
-/// `add_text_panel`: the label and key of each replacement text.
-pub const TEXTS: [(&str, &str); 6] = [
+/// `add_text_panel`: the label and key of each replacement text something reads. Gramps 6.0.8 also shows "Missing given name", "Missing record" and "Private record", which nothing in it reads (`port/notes.md`, M7).
+pub const TEXTS: [(&str, &str); 3] = [
     ("Missing surname", "preferences.no-surname-text"),
-    ("Missing given name", "preferences.no-given-text"),
-    ("Missing record", "preferences.no-record-text"),
     ("Private surname", "preferences.private-surname-text"),
     ("Private given name", "preferences.private-given-text"),
-    ("Private record", "preferences.private-record-text"),
 ];
 
-/// `add_warnings_panel`: the label and key of each checkbox.
-pub const WARNINGS: [(&str, &str); 5] = [
+/// `add_warnings_panel`: the label and key of each checkbox that has an effect. Gramps 6.0.8 also shows the one about a missing researcher, which nothing in it reads, and the one about plugins, which Saga has not (`port/notes.md`, M7).
+pub const WARNINGS: [(&str, &str); 3] = [
     (
         "Suppress warning when adding parents to a child",
         "preferences.family-warn",
@@ -184,18 +181,58 @@ pub const WARNINGS: [(&str, &str); 5] = [
         "interface.dont-ask",
     ),
     (
-        "Suppress warning about missing researcher when exporting to GEDCOM",
-        "behavior.owner-warn",
-    ),
-    (
         "Suppress tooltip warnings about data being saved immediately",
         "behavior.immediate-warn",
     ),
-    (
-        "Show plugin status dialog on plugin load error",
-        "behavior.pop-plugin-status",
-    ),
 ];
+
+/// `add_date_panel`'s `age_precision`, from precision 1.
+const AGE_PRECISIONS: [&str; 3] = ["Years", "Years, Months", "Years, Months, Days"];
+
+/// Where the anniversary of a 29 February shows in the other years, by `preferences.february-29`.
+const LEAP_DAYS: [&str; 3] = [
+    "On the previous day",
+    "On the next day",
+    "Only on leap years",
+];
+
+/// The choices of `interface.statusbar`, 0 and 2.
+const STATUS_BARS: [&str; 2] = ["Active person's name and ID", "Relationship to home person"];
+
+/// The choices of `database.autobackup`.
+const AUTOBACKUPS: [&str; 6] = [
+    "Never",
+    "Every 15 minutes",
+    "Every 30 minutes",
+    "Every hour",
+    "Every 12 hours",
+    "Every day",
+];
+
+const BACKUP_PATH: &str = "database.backup-path";
+
+/// The folder chosen for the backups, `None` while the setting is Gramps' default: Saga then keeps them next to the tree.
+pub fn backup_path() -> Option<std::path::PathBuf> {
+    let path = get_text(BACKUP_PATH);
+    let default = config()
+        .get_default(BACKUP_PATH)
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_owned));
+    (!path.is_empty() && Some(&path) != default.as_ref()).then(|| path.into())
+}
+
+/// `set_backup_timer`: the time between two automatic backups, `None` for never.
+pub fn autobackup_interval() -> Option<std::time::Duration> {
+    let minutes = match get_int("database.autobackup") {
+        1 => 15,
+        2 => 30,
+        3 => 60,
+        4 => 720,
+        5 => 1440,
+        _ => return None,
+    };
+    Some(std::time::Duration::from_secs(minutes * 60))
+}
 
 /// `add_color_panel`: the groups of colours, by `color_type`.
 pub const COLOR_GROUPS: [(&str, &str); 6] = [
@@ -388,7 +425,7 @@ pub fn set(key: &str, value: impl Into<saga_calc::pyvalue::PyValue>) {
     }
 }
 
-fn get_int(key: &str) -> i64 {
+pub fn get_int(key: &str) -> i64 {
     config()
         .get(key)
         .ok()
@@ -396,11 +433,11 @@ fn get_int(key: &str) -> i64 {
         .unwrap_or_default()
 }
 
-fn get_bool(key: &str) -> bool {
+pub fn get_bool(key: &str) -> bool {
     config().get(key).map(|v| v.truth()).unwrap_or(false)
 }
 
-fn get_text(key: &str) -> String {
+pub fn get_text(key: &str) -> String {
     config()
         .get(key)
         .ok()
@@ -437,6 +474,8 @@ pub enum PreferencesEvent {
     MediaPath(Option<String>),
     /// "Choose…" of the base media path.
     ChooseMediaPath,
+    /// "Choose…" of the backup folder.
+    ChooseBackupPath,
     /// The custom name formats changed: the open tree keeps them (`db.name_formats`).
     NameFormats(Vec<saga_calc::display_name::NameFormat>),
 }
@@ -556,6 +595,29 @@ impl Preferences {
         })
         .detach();
         fields.push((TAG, state));
+        // `set_backup_path`; an empty field is the default.
+        let state = text_input(
+            window,
+            cx,
+            &backup_path()
+                .map(|p| p.display().to_string())
+                .unwrap_or_default(),
+            tr("Next to the tree"),
+        );
+        cx.subscribe(&state, |_, state, event: &InputEvent, cx| {
+            if let InputEvent::Change = event {
+                let path = value(&state, cx).trim().to_owned();
+                if path.is_empty() {
+                    if let Ok(default) = config().get_default(BACKUP_PATH) {
+                        set(BACKUP_PATH, default);
+                    }
+                } else {
+                    set(BACKUP_PATH, path);
+                }
+            }
+        })
+        .detach();
+        fields.push((BACKUP_PATH, state));
         let mut colors = Vec::new();
         for (_, key, _) in COLORS {
             let state = text_input(window, cx, &scheme_color(key, false), String::new());
@@ -663,6 +725,22 @@ impl Preferences {
     pub fn set_family_relation(&mut self, code: i32, cx: &mut Context<Self>) {
         set("preferences.family-relation-type", i64::from(code));
         saga_model::config::update(|c| c.family_relation_type = code);
+        cx.notify();
+    }
+
+    /// A setting kept as a number, and the views drawn again.
+    pub fn set_number(&mut self, key: &str, number: i64, cx: &mut Context<Self>) {
+        set(key, number);
+        cx.emit(PreferencesEvent::Changed);
+        cx.notify();
+    }
+
+    /// The backup folder chosen.
+    pub fn set_backup_path(&mut self, path: &str, window: &mut Window, cx: &mut Context<Self>) {
+        set(BACKUP_PATH, path.to_owned());
+        if let Some(state) = self.field(BACKUP_PATH).cloned() {
+            state.update(cx, |state, cx| state.set_value(path.to_owned(), window, cx));
+        }
         cx.notify();
     }
 
@@ -782,7 +860,8 @@ fn check(id: String, label: String, on: bool) -> gpui::Stateful<gpui::Div> {
                 .text_color(rgb(theme::PANEL))
                 .when(on, |d| d.child("✓")),
         )
-        .child(label)
+        // A long label wraps instead of leaving the panel.
+        .child(div().flex_1().min_w_0().child(label))
 }
 
 /// A row of choices, the current one marked.
@@ -802,6 +881,24 @@ fn choices(
         );
     }
     line
+}
+
+/// The items of [`choices`], the one at `current` marked.
+fn numbered(texts: &[&str], current: i64) -> Vec<(String, bool)> {
+    texts
+        .iter()
+        .enumerate()
+        .map(|(i, text)| (tr(text), i as i64 == current))
+        .collect()
+}
+
+/// `Date.ui_calendar_names`, the one of the setting `key` marked.
+fn calendars(key: &str) -> Vec<(String, bool)> {
+    let current = get_int(key);
+    saga_date::date::Calendar::ALL
+        .into_iter()
+        .map(|c| (crate::date_input::calendar_label(c), c as i64 == current))
+        .collect()
 }
 
 fn input_row(label: &str, state: Option<&Entity<InputState>>, width: f32) -> impl IntoElement {
@@ -928,7 +1025,87 @@ impl Preferences {
                     )
                     .children(self.render_place_editor(cx)),
             ))
+            .child(row(
+                tr("Coordinates format"),
+                choices(
+                    "pref-coord-format",
+                    saga_reports::report::stdoptions::coord_formats_desc()
+                        .into_iter()
+                        .enumerate()
+                        .map(|(i, text)| (text, i as i64 == get_int("preferences.coord-format")))
+                        .collect(),
+                    cx,
+                    |this, i, cx| this.set_number("preferences.coord-format", i as i64, cx),
+                ),
+            ))
+            .child(row(
+                tr("Age display precision"),
+                choices(
+                    "pref-age-precision",
+                    numbered(
+                        &AGE_PRECISIONS,
+                        get_int("preferences.age-display-precision") - 1,
+                    ),
+                    cx,
+                    |this, i, cx| {
+                        this.set_number("preferences.age-display-precision", i as i64 + 1, cx)
+                    },
+                ),
+            ))
+            .child(row(
+                tr("Calendar on reports"),
+                choices(
+                    "pref-calendar-report",
+                    calendars("preferences.calendar-format-report"),
+                    cx,
+                    |this, i, cx| {
+                        this.set_number("preferences.calendar-format-report", i as i64, cx)
+                    },
+                ),
+            ))
+            .child(row(
+                tr("Show leap day anniversaries"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(choices(
+                        "pref-february-29",
+                        numbered(&LEAP_DAYS, get_int("preferences.february-29")),
+                        cx,
+                        |this, i, cx| this.set_number("preferences.february-29", i as i64, cx),
+                    ))
+                    .child(hint(tr("For non leap years, anniversaries are displayed on either February 28, March 1 or not at all in Gregorian calendars"))),
+            ))
+            .child(row(
+                tr("Status bar"),
+                choices(
+                    "pref-statusbar",
+                    numbered(
+                        &STATUS_BARS,
+                        i64::from(get_int("interface.statusbar") > 1),
+                    ),
+                    cx,
+                    |this, i, cx| this.set_number("interface.statusbar", 2 * i as i64, cx),
+                ),
+            ))
             .child(heading(tr("Input Options")).into_any_element())
+            .child(row(
+                tr("Calendar on input"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(choices(
+                        "pref-calendar-input",
+                        calendars("preferences.calendar-format-input"),
+                        cx,
+                        |this, i, cx| {
+                            this.set_number("preferences.calendar-format-input", i as i64, cx)
+                        },
+                    ))
+                    .child(hint(tr("For the new dates; a date already entered keeps its calendar."))),
+            ))
             .child(row(
                 tr("Surname guessing"),
                 choices(
@@ -1070,6 +1247,7 @@ impl Preferences {
                 .child(hint(tr(
                     "These settings are those of the open tree: open one to change them.",
                 )))
+                .child(self.render_backups(cx))
                 .into_any_element();
         };
         let mut search = div().flex().flex_col().gap_1();
@@ -1129,6 +1307,7 @@ impl Preferences {
                                     .id("pref-home")
                                     .debug_selector(|| "pref-home".to_owned())
                                     .flex_1()
+                                    .min_w_0()
                                     .font_family(fonts::TITLE)
                                     .text_size(px(15.))
                                     .font_weight(FontWeight::SEMIBOLD)
@@ -1141,6 +1320,7 @@ impl Preferences {
                             .when(!tree.readonly, |d| {
                                 d.child(
                                     crate::editor::button("pref-home-change", tr("Change…"), false)
+                                        .flex_none()
                                         .on_click(cx.listener(|this, _, window, cx| {
                                             this.toggle_home_search(window, cx)
                                         })),
@@ -1195,6 +1375,57 @@ impl Preferences {
                     .text_color(rgb(0x3d474f))
                     .child(format!("SQLite · {} · {size}", tree.path)),
             ))
+            .child(self.render_backups(cx))
+            .into_any_element()
+    }
+
+    /// "Backup Management" of `add_famtree_panel`: for every tree, not only the open one.
+    fn render_backups(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        div()
+            .flex()
+            .flex_col()
+            .child(heading(tr("Backup Management")))
+            .child(row(
+                tr("Backup path"),
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2p5()
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .max_w(px(420.))
+                            .children(self.field(BACKUP_PATH).map(Input::new)),
+                    )
+                    .child(
+                        crate::editor::button("pref-backup-choose", tr("Choose…"), false)
+                            .flex_none()
+                            .on_click(cx.listener(|_, _, _, cx| {
+                                cx.emit(PreferencesEvent::ChooseBackupPath)
+                            })),
+                    ),
+            ))
+            .child(row(
+                tr("Backup on exit"),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(self.checkbox("database.backup-on-exit", "Backup on exit", cx))
+                    .child(hint(tr(
+                        "Only when the tree changed since its last automatic backup.",
+                    ))),
+            ))
+            .child(row(
+                tr("Autobackup"),
+                choices(
+                    "pref-autobackup",
+                    numbered(&AUTOBACKUPS, get_int("database.autobackup")),
+                    cx,
+                    |this, i, cx| this.set_number("database.autobackup", i as i64, cx),
+                ),
+            ))
             .into_any_element()
     }
 
@@ -1231,7 +1462,7 @@ fn chosen_language_any() -> Option<String> {
 impl Render for Preferences {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut nav = div()
-            .w(px(230.))
+            .w(px(250.))
             .flex_none()
             .flex()
             .flex_col()
@@ -1348,12 +1579,22 @@ impl Render for Preferences {
                     .child(
                         div().flex_1().min_h_0().flex().child(nav).child(
                             div()
-                                .id("preferences-panel")
+                                // One identifier per panel: each opens at its top, not where the last one was scrolled.
+                                .id(("preferences-panel", self.panel as usize))
                                 .flex_1()
                                 .min_w_0()
                                 .overflow_y_scroll()
                                 .px(px(34.))
                                 .py(px(22.))
+                                // Gramps' tooltip on the window, shown as a line.
+                                .when(!get_bool("behavior.immediate-warn"), |d| {
+                                    d.child(
+                                        div()
+                                            .id("pref-immediate")
+                                            .debug_selector(|| "pref-immediate".to_owned())
+                                            .child(hint(tr("Any changes are saved immediately"))),
+                                    )
+                                })
                                 .child(content),
                         ),
                     ),
@@ -2016,12 +2257,13 @@ impl Preferences {
             .child(heading(tr("Colors")))
             .child(hint(tr("Colors used for boxes in the graphical views")))
             .child(hint(tr(
-                "Saga's tree keeps its own colours for people; the family colours colour the family view.",
+                "Saga's tree has its own colours for people: a colour you change here takes their place; the family colours colour the family view.",
             )))
             .child(row(
                 tr("Color scheme"),
                 div()
                     .flex()
+                    .flex_wrap()
                     .items_center()
                     .gap_3()
                     .child(

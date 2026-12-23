@@ -367,9 +367,11 @@ pub fn backup_name(title: &str, secs: i64) -> String {
     )
 }
 
-/// `ViewManager.__backup`: the whole tree in Gramps XML, compressed (`database.compress-backup`), without any proxy. Saga writes it next to the tree's file, where Gramps writes it in `database.backup-path`.
+/// `ViewManager.__backup`: the whole tree in Gramps XML, compressed (`database.compress-backup`), without any proxy. It goes in the folder of the preferences (`database.backup-path`); while that setting is Gramps' default, the home folder, Saga writes it next to the tree's file.
 pub fn backup(db: &DbGeneric, tree_path: &Path, title: &str) -> Result<PathBuf, Vec<String>> {
-    let dir = tree_path.parent().unwrap_or(Path::new("."));
+    let dir = crate::preferences::backup_path()
+        .or_else(|| tree_path.parent().map(Path::to_path_buf))
+        .unwrap_or_else(|| PathBuf::from("."));
     let path = dir.join(backup_name(title, saga_db::clock::time() as i64));
     let choice = ExportChoice {
         format: ExportFormat::GrampsXml,
