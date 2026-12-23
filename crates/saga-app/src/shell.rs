@@ -55,7 +55,7 @@ use crate::sheet_view::{self, MediaNav, Navigate};
 use crate::thumbnails::Thumbnails;
 use crate::tools_view::{ToolRequest, ToolsEvent, ToolsView};
 use crate::tree_view::{TreeEdit, TreeEvent, TreeView};
-use crate::{fonts, theme, welcome};
+use crate::{build_label, fonts, theme, welcome};
 use saga_usecases::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
 
 /// A row of the person list: a surname group's header, or a person (an index into `tree.people`).
@@ -5013,16 +5013,21 @@ impl Workspace {
             .child(
                 div()
                     .w_full()
-                    .pb_4()
                     .flex()
                     .items_center()
                     .when(!folded, |d| d.justify_between().pl_2())
-                    .when(folded, |d| d.flex_col().gap_2())
+                    .when(folded, |d| d.flex_col().gap_2().pb_4())
                     // The logo of the splash screen (D0), with the name when the rail is open.
                     .child(
                         div()
                             .id("rail-logo")
                             .debug_selector(|| "rail-logo".to_owned())
+                            .when(folded, |d| {
+                                d.tooltip(|window, cx| {
+                                    let checkout = build_label::checkout();
+                                    Tooltip::new(build_label::full(&checkout)).build(window, cx)
+                                })
+                            })
                             .flex()
                             .items_center()
                             .gap_2p5()
@@ -5051,7 +5056,33 @@ impl Workspace {
                         )
                         .on_click(cx.listener(|this, _, _, cx| this.toggle_rail(cx))),
                     ),
-            );
+            )
+            // Which Saga is open: the version, or the branch and the worktree of a development build. The end of a long branch name is what tells it from another, so the middle is cut.
+            .when(!folded, |d| {
+                let checkout = build_label::checkout();
+                let full = SharedString::from(build_label::full(&checkout));
+                let tip = full.clone();
+                d.child(
+                    div()
+                        .id("rail-build")
+                        .debug_selector(|| "rail-build".to_owned())
+                        .aria_label(full)
+                        .w_full()
+                        .pl_2()
+                        .pb_4()
+                        .text_size(px(11.))
+                        .text_color(rgb(theme::MUTED))
+                        .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+                        .children(build_label::lines(&checkout).into_iter().map(|line| {
+                            div()
+                                .w_full()
+                                .overflow_hidden()
+                                .whitespace_nowrap()
+                                .text_ellipsis_middle()
+                                .child(line)
+                        })),
+                )
+            });
         for section in Section::ALL {
             if section.after_gap() {
                 rail = rail.child(div().h(px(18.)));

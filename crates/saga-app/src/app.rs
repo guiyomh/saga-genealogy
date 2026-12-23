@@ -97,6 +97,7 @@ pub fn run(tree: Option<PathBuf>) {
                 None => crate::i18n::init(),
             }
             init(cx);
+            crate::dock::show_logo();
             start(tree, cx);
         });
 }

@@ -40,6 +40,12 @@ serde_json = { version = "1", features = ["preserve_order"] }
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui_platform = { version = "=0.3.0", features = ["font-kit", "wayland", "x11"] }
 
+# The logo in the Dock (`dock.rs`): GPUI already depends on these versions, so this adds no crate.
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSCell", "NSControl", "NSDockTile", "NSImage", "NSImageView", "NSResponder", "NSView"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSData"] }
+
 [dev-dependencies]
 gpui = { version = "=0.3.0", features = ["test-support"] }
 # Tests read their own empty preferences, never the user's (`config::user_dirs`).

@@ -890,6 +890,10 @@ async fn the_rail_shows_the_logo(cx: &mut TestAppContext) {
         open.size.width > gpui::px(60.),
         "the logo and the name: {open:?}"
     );
+    // What tells which build is open is below the logo, inside the rail, and goes when the rail is folded.
+    let build = cx.debug_bounds("rail-build").expect("the build's label");
+    assert!(build.top() >= open.bottom(), "{build:?} under {open:?}");
+    assert!(build.right() <= gpui::px(saga_app::shell::RAIL_WIDTH));
     workspace.update(&mut cx, |ws, cx| ws.toggle_rail(cx));
     cx.run_until_parked();
     let folded = cx.debug_bounds("rail-logo").expect("the logo, folded");
@@ -897,6 +901,7 @@ async fn the_rail_shows_the_logo(cx: &mut TestAppContext) {
         folded.size.width < gpui::px(40.),
         "the logo alone: {folded:?}"
     );
+    assert!(cx.debug_bounds("rail-build").is_none());
 }
 
 /// The family editor keeps its right column inside the dialog, and the dialog grows with the window.
