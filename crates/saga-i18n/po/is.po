@@ -10507,6 +10507,16 @@ msgstr "Vensl við upphafseinstakling"
 msgid "_Cancel"
 msgstr "_Hætta við"
 
+#: ../gramps/gui/configure.py:2801
+#: ../gramps/plugins/quickview/all_relations.py:345
+#: ../gramps/plugins/view/relview.py:496
+#: ../gramps/plugins/webreport/basepage.py:3168
+#: ../gramps/plugins/webreport/basepage.py:3170
+#: ../gramps/plugins/webreport/person.py:437
+#: ../gramps/plugins/webreport/surname.py:162
+msgid "Partner"
+msgstr "Sambýlingur"
+
 #: ../gramps/gui/dbman.py:122 ../gramps/gui/editors/edittaglist.py:123
 #: ../gramps/gui/glade/addmedia.glade:37
 #: ../gramps/gui/glade/baseselector.glade:40 ../gramps/gui/glade/book.glade:54
@@ -12435,6 +12445,18 @@ msgstr "Taka með börn"
 #: ../gramps/plugins/graph/gvfamilylines.py:285
 msgid "Include places"
 msgstr "Taka með staði"
+
+#: ../gramps/plugins/export/exportcsv.py:581
+#: ../gramps/plugins/importer/importcsv.py:377
+#: ../gramps/plugins/webreport/basepage.py:3166
+msgid "Husband"
+msgstr "Eiginmaður"
+
+#: ../gramps/plugins/export/exportcsv.py:582
+#: ../gramps/plugins/importer/importcsv.py:367
+#: ../gramps/plugins/webreport/basepage.py:3164
+msgid "Wife"
+msgstr "Eiginkona"
 
 #: ../gramps/plugins/export/exportgedcom.py:438
 msgid "Writing individuals"

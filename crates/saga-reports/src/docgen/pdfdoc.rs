@@ -35,6 +35,9 @@ const INK: Color = Color::hex(0x1d2521);
 /// The colour of rules and page numbers.
 const MUTED: Color = Color::hex(0x6b7570);
 
+/// The colours of men and women, as the charts have them.
+const MALE: Color = Color::hex(0x3b6ea8);
+const FEMALE: Color = Color::hex(0xa8456b);
 /// The colour of rules in Saga's look.
 const LIGHT: Color = Color::hex(0xd5dbd7);
 
@@ -63,15 +66,52 @@ fn role(style_name: &str) -> Role {
         "BIR-Text1style" | "BIR-Text2style" | "BIR-Text3style" | "EOL-Subtitle"
         | "REC-Subtitle" | "TR-ReportSubtitle" | "PLC-ReportSubtitle" => Role::Subtitle,
         "DDR-Generation" | "DAR-Generation" | "AHN-Generation" | "EOL-Generation"
-        | "IDS-SectionTitle" | "KIN-Subtitle" | "REC-Heading" | "SR-Heading" | "TR-Heading"
-        | "BIR-Monthstyle" | "PLC-PlaceTitle" | "Endnotes-Header" => Role::Section,
+        | "Saga-Section" | "IDS-SectionTitle" | "KIN-Subtitle" | "REC-Heading" | "SR-Heading"
+        | "TR-Heading" | "BIR-Monthstyle" | "PLC-PlaceTitle" | "Endnotes-Header" => Role::Section,
         name if name.ends_with("-Title") => Role::Title,
         _ => Role::Body,
     }
 }
 
+/// The columns of the tables only Saga's look has, in per cent.
+fn saga_columns(style_name: &str) -> Option<Vec<f32>> {
+    Some(match style_name {
+        // The spouses side by side, and the gap between them.
+        "Saga-Couple" => vec![48.7, 2.6, 48.7],
+        // What, when and where.
+        "Saga-Spouse" => vec![30.0, 70.0],
+        "Saga-Facts" => vec![20.0, 17.0, 63.0],
+        "Saga-Children" => vec![5.0, 95.0],
+        "Saga-ChildFacts" => vec![16.0, 18.0, 66.0],
+        _ => return None,
+    })
+}
+
+/// The paragraphs only Saga's look has: their run style, and the space before and after them.
+fn saga_paragraph(style_name: &str) -> Option<(RunStyle, f32, f32)> {
+    let style = |font, size, color| RunStyle::new(font, size, color);
+    Some(match style_name {
+        "Saga-Caption" => (style(FontId::PoppinsMedium, 8.5, MUTED), 0.0, 0.0),
+        "Saga-Name" => (style(FontId::PoppinsSemiBold, 11.5, INK), 0.0, 1.5),
+        "Saga-Label" => (style(FontId::InterRegular, 9.0, MUTED), 0.0, 0.7),
+        "Saga-Text" => (style(FontId::InterRegular, 9.0, INK), 0.0, 0.7),
+        "Saga-Detail" => (style(FontId::InterRegular, 8.0, MUTED), 0.0, 0.7),
+        "Saga-Parents" => (style(FontId::InterRegular, 9.0, INK), 1.0, 0.0),
+        "Saga-Index" => (style(FontId::PoppinsSemiBold, 10.0, FIR), 2.0, 0.0),
+        "Saga-Child" => (style(FontId::InterSemiBold, 10.0, INK), 2.0, 1.0),
+        "Saga-Gap" => (style(FontId::InterRegular, 3.0, INK), 0.0, 0.0),
+        _ => return None,
+    })
+}
+
 /// Saga's look on a paragraph set from its style.
 fn dress(p: &mut Paragraph, style_name: &str) {
+    if let Some((base, before, after)) = saga_paragraph(style_name) {
+        *p = Paragraph::new(base);
+        (p.space_before, p.space_after) = (before, after);
+        p.keep_with_next = style_name == "Saga-Child";
+        return;
+    }
     match role(style_name) {
         Role::Own => {}
         Role::Title => {
@@ -683,9 +723,16 @@ impl TextDoc for PdfDoc {
         } else {
             columns
         };
+        let saga = saga_columns(style_name).filter(|_| self.look);
+        let width = if saga.is_some() {
+            100.0
+        } else {
+            style.get_width() as f32
+        };
+        let columns = saga.unwrap_or(columns);
         self.tables.push(OpenTable {
             table: Table {
-                width: style.get_width() as f32 / 100.0,
+                width: width / 100.0,
                 columns,
                 rows: Vec::new(),
             },
@@ -730,17 +777,29 @@ impl TextDoc for PdfDoc {
             .get_cell_style(style_name)
             .unwrap_or_default();
         // The parts' titles have their own rule.
+        let accent = match style_name {
+            "Saga-Male" => Some(MALE),
+            "Saga-Female" => Some(FEMALE),
+            "Saga-Partner" => Some(MUTED),
+            _ => None,
+        };
+        let line = matches!(style_name, "Saga-ChildRow");
         let bare = self.look && matches!(style_name, "IDS-TableHead" | "EOL_GenerationCell");
         if let Some(t) = self.tables.last_mut() {
             t.cell = Some(Cell {
                 content: Vec::new(),
                 span: span.max(1),
-                padding: mm(style.get_padding()),
+                accent,
+                padding: if accent.is_some() {
+                    3.2
+                } else {
+                    mm(style.get_padding())
+                },
                 borders: Borders {
-                    top: style.get_top_border() != 0 && !bare,
-                    right: style.get_right_border() != 0,
-                    bottom: style.get_bottom_border() != 0 && !bare,
-                    left: style.get_left_border() != 0,
+                    top: accent.is_some() || style.get_top_border() != 0 && !bare,
+                    right: accent.is_some() || style.get_right_border() != 0,
+                    bottom: accent.is_some() || line || style.get_bottom_border() != 0 && !bare,
+                    left: accent.is_some() || style.get_left_border() != 0,
                 },
             });
         }
@@ -867,6 +926,9 @@ impl TextDoc for PdfDoc {
     }
     fn stop_underline(&mut self) {
         self.underline = self.underline.saturating_sub(1);
+    }
+    fn has_saga_look(&self) -> bool {
+        self.look
     }
     fn set_heading(&mut self, kind: &str, subject: &str, footer: &str) {
         self.heading = Heading {

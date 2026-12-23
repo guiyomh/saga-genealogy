@@ -150,6 +150,8 @@ pub struct Cell {
     pub span: usize,
     pub padding: f32,
     pub borders: Borders,
+    /// A thick bar along the left side.
+    pub accent: Option<Color>,
 }
 
 /// A table: its width as a fraction of the text width, its columns as fractions of its width, its rows of cells.
@@ -777,6 +779,10 @@ fn lay_rows(t: &Table, width: f32, rule: Color) -> Vec<Line> {
         for (x, w, content, cell) in cells {
             items.extend(moved(content, x + cell.padding, cell.padding));
             items.extend(rules(Rect::new(x, 0.0, w, height), cell.borders, rule));
+            if let Some(color) = cell.accent {
+                let bar = Path::rect(Rect::new(x, 0.0, 0.9, height));
+                items.push(Item::fill(bar, Fill::solid(color)));
+            }
         }
         rows.push(Line {
             items,
@@ -903,6 +909,19 @@ pub fn paginate(blocks: &[Block], setup: &PageSetup) -> Pagination {
         header: None,
         next_header: None,
     };
+    flow(&mut pager, blocks, width);
+    if !pager.items.is_empty() || pager.anchored || pager.pages.is_empty() {
+        pager.new_page();
+    }
+    Pagination {
+        pages: pager.pages,
+        anchors: pager.anchors,
+    }
+}
+
+/// Place `blocks` one under the other, over as many pages as they need.
+fn flow(pager: &mut Pager, blocks: &[Block], width: f32) {
+    let setup = pager.setup;
     let blocks = &hang(blocks);
     for (i, block) in blocks.iter().enumerate() {
         match block {
@@ -957,7 +976,7 @@ pub fn paginate(blocks: &[Block], setup: &PageSetup) -> Pagination {
                     if part_top + ly + line.height > pager.bottom() + 1e-3
                         && !(part.is_empty() && pager.at_top())
                     {
-                        close(&mut pager, &mut part, part_top, ly + p.padding);
+                        close(pager, &mut part, part_top, ly + p.padding);
                         pager.new_page();
                         part_top = pager.y;
                         ly = p.padding;
@@ -970,11 +989,18 @@ pub fn paginate(blocks: &[Block], setup: &PageSetup) -> Pagination {
                     let page = line_pages[line_of(&starts, offset)];
                     pager.anchor(a, page);
                 }
-                close(&mut pager, &mut part, part_top, ly + p.padding);
+                close(pager, &mut part, part_top, ly + p.padding);
                 pager.y = part_top + ly + p.padding + p.space_after;
             }
             Block::Table(t) => {
                 for (row, cells) in lay_rows(t, width, setup.rule).into_iter().zip(&t.rows) {
+                    if row.height > pager.bottom() - pager.top() {
+                        // No page holds the row: what its cells hold follows, one cell under the other, rather than run out of the page.
+                        for cell in cells {
+                            flow(pager, &cell.content, width);
+                        }
+                        continue;
+                    }
                     pager.need(row.height);
                     let mut anchors = Vec::new();
                     for cell in cells {
@@ -993,13 +1019,6 @@ pub fn paginate(blocks: &[Block], setup: &PageSetup) -> Pagination {
                 pager.place(items, h);
             }
         }
-    }
-    if !pager.items.is_empty() || pager.anchored || pager.pages.is_empty() {
-        pager.new_page();
-    }
-    Pagination {
-        pages: pager.pages,
-        anchors: pager.anchors,
     }
 }
 
@@ -1269,6 +1288,7 @@ mod tests {
             span: 1,
             padding: 0.0,
             borders: Borders::default(),
+            accent: None,
         };
         let long = "Garner von Zielinski ".repeat(6);
         let table = Table {
@@ -1317,6 +1337,7 @@ mod tests {
                 bottom: true,
                 left: true,
             },
+            accent: None,
         };
         let mut rows = vec![vec![cell("Name", 1), cell("Born", 1), cell("Died", 1)]];
         rows.push(vec![cell("spanning two", 2), cell("1911", 1)]);
@@ -1345,6 +1366,34 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// A frame is a row: it is not cut, unless no page holds it.
+    #[test]
+    fn a_row_taller_than_a_page_loses_nothing() {
+        let cell = |name: &str| Cell {
+            content: (0..90)
+                .map(|n| Block::Paragraph(para(&format!("{name}{n}"))))
+                .collect(),
+            span: 1,
+            padding: 3.0,
+            borders: Borders::default(),
+            accent: Some(Color::hex(0x3b6ea8)),
+        };
+        let table = Table {
+            width: 1.0,
+            columns: vec![50.0, 50.0],
+            rows: vec![vec![cell("a"), cell("b")]],
+        };
+        let pages = typeset(&[Block::Table(table)], &setup());
+        let mut words = Vec::new();
+        for page in &pages {
+            for (t, r) in texts(page).into_iter().filter(|(t, _)| !t.contains('/')) {
+                assert!(r.bottom() <= 277.0 + 1e-3, "{t} {r:?}");
+                words.push(t);
+            }
+        }
+        assert_eq!(words.len(), 180, "{} pages", pages.len());
     }
 
     #[test]
@@ -1381,6 +1430,7 @@ mod tests {
                 span: 1,
                 padding: 0.0,
                 borders: Borders::default(),
+                accent: None,
             }]],
         };
         let blocks = vec![

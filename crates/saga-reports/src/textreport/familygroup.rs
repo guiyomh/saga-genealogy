@@ -16,6 +16,7 @@ use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
+use saga_model::familyreltype::FamilyRelType;
 use saga_model::grampstype::GrampsType;
 use saga_model::notetype::NoteType;
 use saga_model::person::Person;
@@ -33,7 +34,9 @@ use crate::report::ReportError;
 use crate::report::options::OptionsClass;
 use crate::report::reportbase::{ReportBase, ReportLocale, report_locale};
 use crate::report::stdoptions;
-use crate::report::utils::{get_address_str, get_family_filters, get_person_mark};
+use crate::report::utils::{
+    get_address_str, get_family_filters, get_gender_symbol, get_person_mark,
+};
 use crate::tr;
 
 /// A family as `FamilyGroupOptions.__update_filters` reads it from its database (`self.__db`): its father, its mother and its Gramps ID.
@@ -138,6 +141,31 @@ impl FamilyGroup<'_> {
         name: &str,
         event: Option<&Event>,
     ) -> Result<(), ReportError> {
+        let (date, place, descr) = self.event_texts(event)?;
+
+        doc.start_row();
+        Self::normal_cell(doc, "FGR-TextContents", 1, name);
+
+        if !descr.is_empty() {
+            Self::normal_cell(doc, "FGR-TextContentsEnd", 2, &descr);
+            doc.end_row();
+
+            if !date.is_empty() || !place.is_empty() {
+                doc.start_row();
+                Self::empty_cell(doc, "FGR-TextContents");
+            }
+        }
+
+        if !date.is_empty() || !place.is_empty() || descr.is_empty() {
+            Self::normal_cell(doc, "FGR-TextContents", 1, &date);
+            Self::normal_cell(doc, "FGR-TextContentsEnd", 1, &place);
+            doc.end_row();
+        }
+        Ok(())
+    }
+
+    /// What `dump_parent_event` writes of an event: its date, its place, its description with its attributes.
+    fn event_texts(&self, event: Option<&Event>) -> Result<(String, String, String), ReportError> {
         let mut place = String::new();
         let mut date = String::new();
         let mut descr = String::new();
@@ -161,25 +189,7 @@ impl FamilyGroup<'_> {
             }
         }
 
-        doc.start_row();
-        Self::normal_cell(doc, "FGR-TextContents", 1, name);
-
-        if !descr.is_empty() {
-            Self::normal_cell(doc, "FGR-TextContentsEnd", 2, &descr);
-            doc.end_row();
-
-            if !date.is_empty() || !place.is_empty() {
-                doc.start_row();
-                Self::empty_cell(doc, "FGR-TextContents");
-            }
-        }
-
-        if !date.is_empty() || !place.is_empty() || descr.is_empty() {
-            Self::normal_cell(doc, "FGR-TextContents", 1, &date);
-            Self::normal_cell(doc, "FGR-TextContentsEnd", 1, &place);
-            doc.end_row();
-        }
-        Ok(())
+        Ok((date, place, descr))
     }
 
     /// The name of a relative (parent or spouse) with their Gramps ID and, with `incRelDates`, their birth and death dates.
@@ -640,8 +650,6 @@ impl FamilyGroup<'_> {
         let family_toc_name =
             saga_calc::utils_db::family_name(&family, self.db, None).map_err(report_error)?;
 
-        super::heading(doc, &|s: &str| self.tr(s), "Family Group Report", "");
-        doc.start_paragraph("FGR-Title", None);
         let title = if self.s.recursive && self.s.generations {
             self.tr("Family Group Report - Generation %d").replacen(
                 "%d",
@@ -651,18 +659,44 @@ impl FamilyGroup<'_> {
         } else {
             self.tr("Family Group Report")
         };
+        let couple = self.couple_name(&family)?;
+        doc.set_heading(&title, &couple, &super::foot(&|s: &str| self.tr(s)));
+        doc.start_paragraph("FGR-Title", None);
         let mark = IndexMark::new(&title, INDEX_TYPE_TOC, 1);
         doc.write_text(&title, Some(&mark), false);
         let mark = IndexMark::new(&family_toc_name, INDEX_TYPE_TOC, 2);
         doc.write_text("", Some(&mark), false);
         doc.end_paragraph();
 
+        let children = family.get_child_ref_list();
+        if doc.has_saga_look() {
+            self.compose_family(doc, &family, &couple)?;
+        } else {
+            self.dump_tables(doc, &family)?;
+        }
+
+        if self.s.recursive {
+            for child_ref in children {
+                let child = self.person(child_ref.r#ref.as_deref().unwrap_or(""))?;
+                for child_family_handle in child.get_family_handle_list() {
+                    if child_family_handle != family_handle {
+                        doc.page_break();
+                        self.dump_family(doc, child_family_handle, generation + 1)?;
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// The tables of `dump_family`: the parents, their relationship, their children.
+    fn dump_tables(&self, doc: &mut dyn TextDoc, family: &Family) -> Result<(), ReportError> {
         self.dump_parent(doc, "Parent1", family.get_father_handle())?;
         doc.start_paragraph("FGR-blank", None);
         doc.end_paragraph();
 
         if self.s.inc_par_mar {
-            self.dump_marriage(doc, &family)?;
+            self.dump_marriage(doc, family)?;
             doc.start_paragraph("FGR-blank", None);
             doc.end_paragraph();
         }
@@ -686,18 +720,425 @@ impl FamilyGroup<'_> {
             }
             doc.end_table();
         }
+        Ok(())
+    }
+}
 
-        if self.s.recursive {
-            for child_ref in children {
-                let child = self.person(child_ref.r#ref.as_deref().unwrap_or(""))?;
-                for child_family_handle in child.get_family_handle_list() {
-                    if child_family_handle != family_handle {
-                        doc.page_break();
-                        self.dump_family(doc, child_family_handle, generation + 1)?;
+/// Gramps' word for a spouse of this gender, married or not.
+fn spouse_msgid(gender: i64, married: bool) -> &'static str {
+    match gender {
+        Person::MALE if married => "Husband",
+        Person::FEMALE if married => "Wife",
+        _ => "Partner",
+    }
+}
+
+/// A name and its mark in the index.
+type NameAndMark = (String, Option<IndexMark>);
+
+/// The sheet as Saga composes it for the documents with its look (`port/plans/text-reports.md`): what `dump_family` writes with the same options, with the spouses side by side and the children as a list.
+impl FamilyGroup<'_> {
+    /// The names of the couple; empty when nobody is known.
+    fn couple_name(&self, family: &Family) -> Result<String, ReportError> {
+        let mut names = Vec::new();
+        for handle in [family.get_father_handle(), family.get_mother_handle()] {
+            if let Some(handle) = handle.filter(|h| !h.is_empty()) {
+                names.push(self.display(&self.person(handle)?)?);
+            }
+        }
+        Ok(match names.as_slice() {
+            [father, mother] => self
+                .tr("%(father)s and %(mother)s")
+                .replace("%(father)s", father)
+                .replace("%(mother)s", mother),
+            _ => names.concat(),
+        })
+    }
+
+    fn line(doc: &mut dyn TextDoc, style: &str, text: &str, mark: Option<&IndexMark>) {
+        doc.start_paragraph(style, None);
+        doc.write_text(text, mark, false);
+        doc.end_paragraph();
+    }
+
+    /// A cell of the lines that are not empty, each with its style.
+    fn lines_cell(doc: &mut dyn TextDoc, span: usize, lines: &[(&str, &str)]) {
+        doc.start_cell("Saga-Cell", span);
+        for (style, text) in lines.iter().filter(|(_, text)| !text.is_empty()) {
+            Self::line(doc, style, text, None);
+        }
+        doc.end_cell();
+    }
+
+    /// A row of a table of facts: what, when, where.
+    fn fact(doc: &mut dyn TextDoc, label: &str, date: &str, place: &str, detail: &str) {
+        doc.start_row();
+        Self::lines_cell(doc, 1, &[("Saga-Label", label)]);
+        Self::lines_cell(doc, 1, &[("Saga-Text", date)]);
+        Self::lines_cell(doc, 1, &[("Saga-Text", place), ("Saga-Detail", detail)]);
+        doc.end_row();
+    }
+
+    /// A name with its Gramps ID, when the report shows them.
+    fn name_with_id(&self, name: String, gramps_id: Option<&String>) -> String {
+        match gramps_id.filter(|g| self.s.gramps_ids && !g.is_empty()) {
+            Some(gid) => format!("{name} ({gid})"),
+            None => name,
+        }
+    }
+
+    /// What a spouse is for the other: "Husband" and "Wife" for a married couple, else "Partner". In French, the user's words (Gramps has "Mari" and "Femme").
+    fn spouse_word(&self, person: &Person, family: &Family) -> String {
+        let married = family.get_relationship().value() == FamilyRelType::MARRIED;
+        let word = self.tr(spouse_msgid(person.get_gender(), married));
+        match word.as_str() {
+            "Mari" => "Époux".to_owned(),
+            "Femme" => "Épouse".to_owned(),
+            _ => word,
+        }
+    }
+
+    /// The father and the mother of a person, each with their name and their mark in the index; none without a name.
+    fn parents_of(&self, person: &Person) -> Result<[Option<NameAndMark>; 2], ReportError> {
+        let mut parents = [None, None];
+        if let Some(handle) = person
+            .get_main_parents_family_handle()
+            .filter(|h| !h.is_empty())
+        {
+            let family = self.family(handle)?;
+            let handles = [family.get_father_handle(), family.get_mother_handle()];
+            for (parent, handle) in parents.iter_mut().zip(handles) {
+                if let Some(handle) = handle.filter(|h| !h.is_empty()) {
+                    let relative = self.person(handle)?;
+                    let name = self.relative_name(&relative)?;
+                    *parent = Some((name, self.mark(&relative)?)).filter(|(n, _)| !n.is_empty());
+                }
+            }
+        }
+        Ok(parents)
+    }
+
+    /// The parents of a spouse in a sentence, "Son of %(father)s and %(mother)s": Gramps' table has a row for each.
+    fn parentage(&self, doc: &mut dyn TextDoc, person: &Person) -> Result<(), ReportError> {
+        let parents = self.parents_of(person)?;
+        let of = match &parents {
+            [None, None] => return Ok(()),
+            [Some(_), Some(_)] => "%(father)s and %(mother)s",
+            [Some(_), None] => "%(father)s",
+            [None, Some(_)] => "%(mother)s",
+        };
+        let child = match person.get_gender() {
+            Person::MALE => "Son",
+            Person::FEMALE => "Daughter",
+            _ => "Child",
+        };
+        let sentence = self.tr(&format!("{child} of {of}."));
+        let mut sentence = sentence.strip_suffix('.').unwrap_or(&sentence).to_owned();
+        doc.start_paragraph("Saga-Parents", None);
+        for (key, parent) in ["%(father)s", "%(mother)s"].iter().zip(&parents) {
+            if let Some((name, mark)) = parent {
+                sentence = sentence.replace(key, name);
+                doc.write_text("", mark.as_ref(), false);
+            }
+        }
+        doc.write_text(&sentence, None, false);
+        doc.end_paragraph();
+        Ok(())
+    }
+
+    /// The facts of a spouse, each as its label, date, place and detail: those `dump_parent` writes, but the parents and the notes.
+    fn spouse_facts(&self, person: &Person) -> Result<Vec<[String; 4]>, ReportError> {
+        let mut facts = Vec::new();
+        let mut push = |label: String, event: Option<&Event>| -> Result<(), ReportError> {
+            let (date, place, detail) = self.event_texts(event)?;
+            facts.push([label, date, place, detail]);
+            Ok(())
+        };
+        let (birth_ref, death_ref) = (person.get_birth_ref(), person.get_death_ref());
+        for (label, event_ref) in [("Birth", birth_ref), ("Death", death_ref)] {
+            let event = event_ref.map(|r| self.event(r)).transpose()?;
+            if event.is_some() || self.s.missing_info {
+                push(self.tr(label), event.as_ref())?;
+            }
+        }
+        if self.s.inc_par_events {
+            let primary = EventRoleType::from_value(EventRoleType::PRIMARY);
+            for event_ref in person.get_primary_event_ref_list(&primary) {
+                let same =
+                    |other: Option<&EventRef>| other.is_some_and(|o| std::ptr::eq(o, event_ref));
+                if !same(birth_ref) && !same(death_ref) {
+                    let event = self.event(event_ref)?;
+                    push(self.tr(&event.get_type().xml_str()), Some(&event))?;
+                }
+            }
+        }
+        if self.s.inc_par_addr {
+            for addr in &person.address_list {
+                let date = self.locale.get_date(addr.get_date_object());
+                let place = get_address_str(addr);
+                facts.push([self.tr("Address"), date, place, String::new()]);
+            }
+        }
+        let mut plain = |label: String, text: String| {
+            facts.push([label, text, String::new(), String::new()]);
+        };
+        // The parents known are in the sentence under the facts.
+        if self.s.missing_info {
+            let [father, mother] = self.parents_of(person)?;
+            for (label, parent) in [("Father", father), ("Mother", mother)] {
+                if parent.is_none() {
+                    plain(self.tr(label), String::new());
+                }
+            }
+        }
+        if self.s.include_attrs {
+            for attr in &person.attribute_list {
+                plain(self.attr_type(attr), attr.value.clone());
+            }
+        }
+        if self.s.inc_par_names {
+            for alt_name in person.get_alternate_names() {
+                let name = self
+                    .locale
+                    .name_display
+                    .display_name(Some(alt_name))
+                    .map_err(report_error)?;
+                plain(self.tr(&alt_name.get_type().xml_str()), name);
+            }
+        }
+        Ok(facts)
+    }
+
+    /// A spouse: who they are for the other, their name, their facts, their parents.
+    fn compose_spouse(
+        &self,
+        doc: &mut dyn TextDoc,
+        family: &Family,
+        person: &Person,
+        facts: &[[String; 4]],
+    ) -> Result<(), ReportError> {
+        Self::line(doc, "Saga-Caption", &self.spouse_word(person, family), None);
+        let name = self.name_with_id(self.display(person)?, person.gramps_id.as_ref());
+        Self::line(doc, "Saga-Name", &name, self.mark(person)?.as_ref());
+        if !facts.is_empty() {
+            doc.start_table("Facts", "Saga-Spouse");
+            for [label, date, place, detail] in facts {
+                doc.start_row();
+                Self::lines_cell(doc, 1, &[("Saga-Label", label)]);
+                let lines = [
+                    ("Saga-Text", date.as_str()),
+                    ("Saga-Text", place),
+                    ("Saga-Detail", detail),
+                ];
+                Self::lines_cell(doc, 1, &lines);
+                doc.end_row();
+            }
+            doc.end_table();
+        }
+        self.parentage(doc, person)
+    }
+
+    /// The notes of `notes`, across the page, where they may run over several.
+    fn compose_notes(
+        &self,
+        doc: &mut dyn TextDoc,
+        title: &str,
+        notes: &[String],
+    ) -> Result<(), ReportError> {
+        for (index, handle) in notes.iter().enumerate() {
+            if index == 0 {
+                Self::line(doc, "Saga-Child", title, None);
+            }
+            let note = self.db.get_note_from_handle(handle).map_err(report_error)?;
+            let html = note.r#type.value() == NoteType::HTML_CODE;
+            doc.write_styled_note(note.get_styledtext(), note.format, "FGR-Note", html, false);
+        }
+        Ok(())
+    }
+
+    /// The sheet, under its title.
+    fn compose_family(
+        &self,
+        doc: &mut dyn TextDoc,
+        family: &Family,
+        couple: &str,
+    ) -> Result<(), ReportError> {
+        // The title is written: who it is about follows.
+        if !couple.is_empty() {
+            Self::line(doc, "FGR-Title", couple, None);
+        }
+
+        let mut spouses = Vec::new();
+        for handle in [family.get_father_handle(), family.get_mother_handle()] {
+            let person = match handle.filter(|h| !h.is_empty()) {
+                Some(handle) => self.person(handle)?,
+                None if self.s.missing_info => Person::new(),
+                None => continue,
+            };
+            let facts = self.spouse_facts(&person)?;
+            spouses.push((person, facts));
+        }
+        doc.start_table("Couple", "Saga-Couple");
+        doc.start_row();
+        for (index, (person, facts)) in spouses.iter().enumerate() {
+            if index > 0 {
+                Self::lines_cell(doc, 1, &[]);
+            }
+            let frame = match person.get_gender() {
+                Person::MALE => "Saga-Male",
+                Person::FEMALE => "Saga-Female",
+                _ => "Saga-Partner",
+            };
+            doc.start_cell(frame, 1);
+            self.compose_spouse(doc, family, person, facts)?;
+            doc.end_cell();
+        }
+        doc.end_row();
+        doc.end_table();
+        if self.s.inc_par_notes {
+            for (person, _) in &spouses {
+                let name = self.display(person)?;
+                let title = self.tr("Notes for %s").replacen("%s", &name, 1);
+                self.compose_notes(doc, &title, &person.note_list)?;
+            }
+        }
+
+        if self.s.inc_par_mar {
+            self.compose_relationship(doc, family)?;
+        }
+
+        let children = family.get_child_ref_list();
+        if !children.is_empty() {
+            Self::line(doc, "Saga-Section", &self.tr("Children"), None);
+            doc.start_table("Children", "Saga-Children");
+            for (index, child_ref) in children.iter().enumerate() {
+                self.compose_child(doc, index + 1, child_ref.r#ref.as_deref().unwrap_or(""))?;
+            }
+            doc.end_table();
+        }
+        Ok(())
+    }
+
+    /// The relationship of the couple and its events, as `dump_marriage`.
+    fn compose_relationship(
+        &self,
+        doc: &mut dyn TextDoc,
+        family: &Family,
+    ) -> Result<(), ReportError> {
+        if family.event_ref_list.is_empty() && !self.s.missing_info && !self.s.include_attrs {
+            return Ok(());
+        }
+        let relationship = self.tr(&family.get_relationship().xml_str());
+        let header = self.tr("Relationship: %s").replacen("%s", &relationship, 1);
+        let header = self.name_with_id(header, family.gramps_id.as_ref());
+        Self::line(doc, "Saga-Section", &header, None);
+
+        doc.start_table("Relationship", "Saga-Facts");
+        let mut marriage = None;
+        let mut others = Vec::new();
+        for event_ref in &family.event_ref_list {
+            let event = self.event(event_ref)?;
+            let role = event_ref.get_role().value();
+            if event.get_type().value() != EventType::MARRIAGE {
+                others.push(event);
+            } else if marriage.is_none()
+                && (role == EventRoleType::FAMILY || role == EventRoleType::PRIMARY)
+            {
+                marriage = Some(event);
+            }
+        }
+        let (date, place, detail) = self.event_texts(marriage.as_ref())?;
+        Self::fact(doc, &self.tr("Marriage"), &date, &place, &detail);
+        for event in &others {
+            let (date, place, detail) = self.event_texts(Some(event))?;
+            let label = self.tr(&event.get_type().xml_str());
+            Self::fact(doc, &label, &date, &place, &detail);
+        }
+        if self.s.include_attrs {
+            for attr in &family.attribute_list {
+                doc.start_row();
+                Self::lines_cell(doc, 1, &[("Saga-Label", &self.attr_type(attr))]);
+                Self::lines_cell(doc, 2, &[("Saga-Text", &attr.value)]);
+                doc.end_row();
+            }
+        }
+        doc.end_table();
+        if self.s.inc_fam_notes {
+            self.compose_notes(doc, &self.tr("Notes"), &family.note_list)?;
+        }
+        Ok(())
+    }
+
+    /// A child, as `dump_child`, in one row, which a page break does not cut.
+    fn compose_child(
+        &self,
+        doc: &mut dyn TextDoc,
+        index: usize,
+        person_handle: &str,
+    ) -> Result<(), ReportError> {
+        let person = self.person(person_handle)?;
+        doc.start_row();
+        doc.start_cell("Saga-ChildRow", 1);
+        Self::line(doc, "Saga-Index", &index.to_string(), None);
+        doc.end_cell();
+
+        doc.start_cell("Saga-ChildRow", 1);
+        let name = self.name_with_id(self.display(&person)?, person.gramps_id.as_ref());
+        let name = format!("{} {name}", get_gender_symbol(&person));
+        Self::line(
+            doc,
+            "Saga-Child",
+            name.trim_start(),
+            self.mark(&person)?.as_ref(),
+        );
+        doc.start_table("Facts", "Saga-ChildFacts");
+        let event_fact = |doc: &mut dyn TextDoc, label: &str, event: Option<&Event>| {
+            let (mut date, mut place) = (String::new(), String::new());
+            if let Some(event) = event {
+                date = self.locale.get_date(event.get_date_object());
+                if !event.place.is_empty() {
+                    place = self.display_event(event)?;
+                }
+            }
+            Self::fact(doc, &self.tr(label), &date, &place, "");
+            Ok::<(), ReportError>(())
+        };
+        for (label, event_ref) in [
+            ("Birth", person.get_birth_ref()),
+            ("Death", person.get_death_ref()),
+        ] {
+            let event = event_ref.map(|r| self.event(r)).transpose()?;
+            if event.is_some() || self.s.missing_info {
+                event_fact(doc, label, event.as_ref())?;
+            }
+        }
+        if self.s.inc_chi_mar {
+            for family_handle in person.get_family_handle_list() {
+                let family = self.family(family_handle)?;
+                if let Some(spouse_id) = Self::spouse_of(person_handle, &family) {
+                    let spouse = self.person(spouse_id)?;
+                    let name = self.relative_name(&spouse)?;
+                    let name = self.name_with_id(name, family.gramps_id.as_ref());
+                    doc.start_row();
+                    Self::lines_cell(doc, 1, &[("Saga-Label", &self.tr("Spouse"))]);
+                    doc.start_cell("Saga-Cell", 2);
+                    Self::line(doc, "Saga-Text", &name, self.mark(&spouse)?.as_ref());
+                    doc.end_cell();
+                    doc.end_row();
+                }
+                for event_ref in &family.event_ref_list {
+                    let event = self.event(event_ref)?;
+                    if event.get_type().value() == EventType::MARRIAGE {
+                        event_fact(doc, "Marriage", Some(&event))?;
+                        break;
                     }
                 }
             }
         }
+        doc.end_table();
+        Self::line(doc, "Saga-Gap", "", None);
+        doc.end_cell();
+        doc.end_row();
         Ok(())
     }
 }
@@ -1078,5 +1519,19 @@ impl OptionsClass for FamilyGroupOptions {
         table.set_column_width(2, 35);
         table.set_column_width(3, 40);
         default_style.add_table_style("FGR-ChildTable", &table);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn spouses_are_husband_and_wife_only_when_married() {
+        assert_eq!(spouse_msgid(Person::MALE, true), "Husband");
+        assert_eq!(spouse_msgid(Person::FEMALE, true), "Wife");
+        assert_eq!(spouse_msgid(Person::UNKNOWN, true), "Partner");
+        assert_eq!(spouse_msgid(Person::MALE, false), "Partner");
+        assert_eq!(spouse_msgid(Person::FEMALE, false), "Partner");
     }
 }

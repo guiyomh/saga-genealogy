@@ -105,3 +105,120 @@ fn familygroup_styles_are_gramps_styles() {
     }
     report("familygroup styles", &failures);
 }
+
+/// The words of each page of the family sheet in the PDF, on the report's default styles.
+fn pdf_pages(changes: &Value) -> Option<Vec<Vec<String>>> {
+    use saga_chart::scene::Item;
+    use saga_reports::docgen::pdfdoc::PdfDoc;
+
+    setup();
+    let class = options_class();
+    let mut options = ReportOptions::menu_report("family_group", "Example", &class);
+    for (option, value) in changes.as_object().unwrap() {
+        options.menu.set_value(option, common::py_value(value));
+    }
+    let mut sheet = StyleSheet::new();
+    class.make_default_style(&mut sheet);
+    let formats = saga_reports::report::reportbase::tree_name_formats(&example_db().name_formats);
+    let mut doc = PdfDoc::new(&sheet, None);
+    familygroup::write_report(example_db(), &options.menu, &formats, &mut doc).ok()?;
+    let words = |page: &saga_chart::page::Page| {
+        let items = page.layers.iter().flat_map(|layer| layer.items.iter());
+        items
+            .filter_map(|item| match item {
+                Item::Text(run) => Some(run.shaped.text.clone()),
+                _ => None,
+            })
+            .flat_map(|t| t.split_whitespace().map(str::to_owned).collect::<Vec<_>>())
+            .collect()
+    };
+    Some(doc.pages().iter().map(words).collect())
+}
+
+/// Saga composes the sheet anew: every word Gramps writes is still there, but the sex of the children, written as a symbol, the labels of the parents, written as a sentence, and the label of the notes, which have a title.
+#[test]
+fn the_pdf_holds_every_word_of_gramps_sheet() {
+    let record = fixture("familygroup.json");
+    let mut failures = Vec::new();
+    for run in record["runs"].as_array().unwrap() {
+        let Some(pages) = pdf_pages(&run["changes"]) else {
+            assert!(!run["error"].is_null(), "{}", run["name"]);
+            continue;
+        };
+        // Run together, since a word wider than its column is cut.
+        let written: String = pages.concat().concat();
+        let mut style = "";
+        for call in run["calls"].as_array().unwrap() {
+            match call[0].as_str().unwrap() {
+                "start_paragraph" => style = call[1].as_str().unwrap(),
+                "write_text" => {
+                    let text = call[1].as_str().unwrap();
+                    let sex =
+                        style == "FGR-ChildText" && text.starts_with(|c: char| c.is_ascii_digit());
+                    if sex
+                        || [
+                            "Father", "Mother", "Père", "Mère", "Vater", "Mutter", "Note", "Notiz",
+                        ]
+                        .contains(&text)
+                    {
+                        continue;
+                    }
+                    for word in text.split_whitespace() {
+                        if !written.contains(word) {
+                            failures.push(format!("{}: {word:?} of {text:?}", run["name"]));
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    report("familygroup pdf", &failures);
+}
+
+/// The user's choice of words, and where they are.
+#[test]
+fn the_pdf_names_the_spouses_and_their_parents() {
+    let text = |changes: Value| {
+        let pages = pdf_pages(&changes).unwrap();
+        pages
+            .iter()
+            .flatten()
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let french = text(serde_json::json!({"family_id": "F0017", "trans": "fr"}));
+    for words in [
+        "Fiche familiale Garner von Zieliński, Lewis Anderson Sr et Martel, Luella Jacques Époux Garner",
+        "Fils de Garner, Robert W. et Zieliński, Phoebe Emily Épouse Martel,",
+        "Fille de Martel, Henry et Hébert, Ruth Ann Relation : Mariés",
+    ] {
+        assert!(french.contains(words), "{words}\n{french}");
+    }
+    let english = text(serde_json::json!({"family_id": "F0017"}));
+    assert!(english.contains("Husband Garner"), "{english}");
+    assert!(
+        english.contains("Son of Garner, Robert W. and"),
+        "{english}"
+    );
+    // The mother is not known: her frame is there for what is missing.
+    let no_mother = text(serde_json::json!({"family_id": "F0701"}));
+    assert!(
+        no_mother.contains("Partner Birth Death Father Mother"),
+        "{no_mother}"
+    );
+}
+
+/// A child is on one page: their name and what is written of them.
+#[test]
+fn the_pdf_does_not_cut_a_child() {
+    let pages = pdf_pages(&serde_json::json!({"family_id": "F0017"})).unwrap();
+    assert!(pages.len() > 1);
+    for page in &pages[1..] {
+        let page = page.join(" ");
+        // The first thing on a page that follows is a child's number and symbol.
+        let first = page.split(' ').next().unwrap();
+        assert!(first.parse::<u32>().is_ok(), "{page}");
+    }
+}

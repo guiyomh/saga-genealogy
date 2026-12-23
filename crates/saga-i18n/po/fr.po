@@ -11427,6 +11427,16 @@ msgstr "Relation avec la souche"
 msgid "_Cancel"
 msgstr "_Annuler"
 
+#: ../gramps/gui/configure.py:2801
+#: ../gramps/plugins/quickview/all_relations.py:345
+#: ../gramps/plugins/view/relview.py:496
+#: ../gramps/plugins/webreport/basepage.py:3168
+#: ../gramps/plugins/webreport/basepage.py:3170
+#: ../gramps/plugins/webreport/person.py:437
+#: ../gramps/plugins/webreport/surname.py:162
+msgid "Partner"
+msgstr "Conjoint"
+
 # master
 #: ../gramps/gui/dbman.py:122 ../gramps/gui/editors/edittaglist.py:123
 #: ../gramps/gui/glade/addmedia.glade:37
@@ -13470,6 +13480,18 @@ msgstr "Inclure les enfants"
 #: ../gramps/plugins/graph/gvfamilylines.py:285
 msgid "Include places"
 msgstr "Inclure les lieux"
+
+#: ../gramps/plugins/export/exportcsv.py:581
+#: ../gramps/plugins/importer/importcsv.py:377
+#: ../gramps/plugins/webreport/basepage.py:3166
+msgid "Husband"
+msgstr "Mari"
+
+#: ../gramps/plugins/export/exportcsv.py:582
+#: ../gramps/plugins/importer/importcsv.py:367
+#: ../gramps/plugins/webreport/basepage.py:3164
+msgid "Wife"
+msgstr "Femme"
 
 # Substantif (GNOME fr)
 #: ../gramps/plugins/export/exportgedcom.py:438
