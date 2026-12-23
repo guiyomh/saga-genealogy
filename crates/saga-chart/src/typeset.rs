@@ -487,6 +487,65 @@ fn lay_paragraph(p: &Paragraph, width: f32) -> Vec<Line> {
     lines
 }
 
+/// `blocks` with room for their leaders: where a leader is wider than its paragraph's hanging indent, the text moves right to clear it, by the same amount in the paragraphs of a list (those in a row with a leader and the same indents), so that their texts stay aligned.
+fn hang(blocks: &[Block]) -> Vec<Block> {
+    let indents = |b: &Block| match b {
+        Block::Paragraph(p) if p.leader.is_some() => Some((p.left, p.first)),
+        _ => None,
+    };
+    let mut out = blocks.to_vec();
+    for list in out.chunk_by_mut(|a, b| indents(a).is_some() && indents(a) == indents(b)) {
+        let mut extra: f32 = 0.0;
+        for block in list.iter() {
+            if let Block::Paragraph(p) = block
+                && let Some(leader) = &p.leader
+                && !leader.text.is_empty()
+            {
+                let style = &leader.style;
+                let gap = style.size * MM_PER_PT * 0.5;
+                let width = text::width(&leader.text, style.font, style.drawn_size());
+                extra = extra.max(p.first + width + gap);
+            }
+        }
+        for block in list {
+            if let Block::Paragraph(p) = block {
+                p.left += extra;
+                p.first -= extra;
+            }
+        }
+    }
+    out
+}
+
+/// The height of a paragraph's box in `width`, without the space around it.
+fn paragraph_height(p: &Paragraph, width: f32) -> f32 {
+    let lines: f32 = lay_paragraph(p, width).iter().map(|l| l.height).sum();
+    lines + 2.0 * p.padding
+}
+
+/// Cells side by side that hold as many paragraphs each, and nothing else, are read across (labels in one, their values in the next): each paragraph gets the height of the tallest one of its rank, so that they stay level when one takes several lines. `cells` are the contents, each with its width.
+fn level(cells: &mut [(Vec<Block>, f32)]) {
+    let count = cells.first().map_or(0, |(c, _)| c.len());
+    let paragraphs = |c: &Vec<Block>| c.iter().all(|b| matches!(b, Block::Paragraph(_)));
+    if cells.len() < 2 || count < 2 || !cells.iter().all(|(c, _)| c.len() == count && paragraphs(c))
+    {
+        return;
+    }
+    for rank in 0..count {
+        let extent = |(content, width): &(Vec<Block>, f32)| match &content[rank] {
+            Block::Paragraph(p) => p.space_before + paragraph_height(p, *width) + p.space_after,
+            _ => 0.0,
+        };
+        let tallest = cells.iter().map(extent).fold(0.0, f32::max);
+        for cell in cells.iter_mut() {
+            let missing = tallest - extent(cell);
+            if let Block::Paragraph(p) = &mut cell.0[rank] {
+                p.space_after += missing;
+            }
+        }
+    }
+}
+
 fn moved(items: Vec<Item>, dx: f32, dy: f32) -> Vec<Item> {
     items
         .into_iter()
@@ -556,7 +615,7 @@ fn lay_picture(p: &Picture, width: f32) -> (Vec<Item>, f32) {
 fn lay_flat(blocks: &[Block], width: f32, rule: Color) -> (Vec<Item>, f32) {
     let mut items = Vec::new();
     let mut y = 0.0;
-    for block in blocks {
+    for block in &hang(blocks) {
         match block {
             Block::Paragraph(p) => {
                 y += p.space_before;
@@ -608,15 +667,25 @@ fn lay_rows(t: &Table, width: f32, rule: Color) -> Vec<Line> {
     let columns: Vec<f32> = t.columns.iter().map(|c| c / total * table_width).collect();
     let mut rows = Vec::new();
     for row in &t.rows {
-        let mut cells = Vec::new();
+        let mut places = Vec::new();
+        let mut contents = Vec::new();
         let mut col = 0;
-        let mut height: f32 = 0.0;
         for cell in row {
             let span = cell.span.max(1);
             let x: f32 = columns.iter().take(col).sum();
             let w: f32 = columns.iter().skip(col).take(span).sum::<f32>().max(1.0);
             col += span;
-            let (items, h) = lay_flat(&cell.content, (w - 2.0 * cell.padding).max(1.0), rule);
+            places.push((x, w));
+            contents.push((hang(&cell.content), (w - 2.0 * cell.padding).max(1.0)));
+        }
+        // A picture or its caption beside the text does not count.
+        for group in contents.chunk_by_mut(|(a, _), (b, _)| a.len() == b.len()) {
+            level(group);
+        }
+        let mut cells = Vec::new();
+        let mut height: f32 = 0.0;
+        for ((cell, (x, w)), (content, inner)) in row.iter().zip(places).zip(contents) {
+            let (items, h) = lay_flat(&content, inner, rule);
             height = height.max(h + 2.0 * cell.padding);
             cells.push((x, w, items, cell));
         }
@@ -739,6 +808,7 @@ pub fn paginate(blocks: &[Block], setup: &PageSetup) -> Pagination {
         anchored: false,
         anchors: Vec::new(),
     };
+    let blocks = &hang(blocks);
     for (i, block) in blocks.iter().enumerate() {
         match block {
             Block::PageBreak => pager.new_page(),
@@ -997,6 +1067,63 @@ mod tests {
         assert_eq!(xs[0], ("1.".to_owned(), 2.0));
         assert_eq!(xs[1].0, "Garner,");
         assert!((xs[1].1 - 10.0).abs() < 1e-3);
+    }
+
+    /// The places of the words of a page, by text.
+    fn place(page: &Page, word: &str) -> Rect {
+        texts(page).into_iter().find(|(t, _)| t == word).unwrap().1
+    }
+
+    #[test]
+    fn a_list_makes_room_for_its_widest_leader() {
+        let entry = |leader: &str, text: &str| {
+            let mut p = para(text);
+            p.left = 10.0;
+            p.first = -8.0;
+            p.leader = Some(Run {
+                text: leader.to_owned(),
+                style: style(),
+            });
+            Block::Paragraph(p)
+        };
+        let blocks = [
+            entry("i.", "Anna"),
+            entry("+ 118 viii.", "Betty"),
+            Block::Paragraph(para("between")),
+            entry("ii.", "Carl"),
+        ];
+        let page = &typeset(&blocks, &setup())[0];
+        let widest = place(page, "+ 118 viii.");
+        assert!(place(page, "Betty").x > widest.right() + 1.0);
+        assert_eq!(place(page, "Anna").x, place(page, "Betty").x);
+        assert!((widest.x - 22.0).abs() < 1e-3, "the leaders do not move");
+        // A list whose leaders fit keeps its indent.
+        assert!((place(page, "Carl").x - 30.0).abs() < 0.5);
+    }
+
+    #[test]
+    fn labels_stay_level_with_their_values() {
+        let cell = |texts: &[&str]| Cell {
+            content: texts.iter().map(|t| Block::Paragraph(para(t))).collect(),
+            span: 1,
+            padding: 0.0,
+            borders: Borders::default(),
+        };
+        let long = "Garner von Zielinski ".repeat(6);
+        let table = Table {
+            width: 1.0,
+            columns: vec![20.0, 40.0, 40.0],
+            rows: vec![vec![
+                cell(&["Name", "Gender", "Father"]),
+                cell(&[&long, "Male", "Robert"]),
+                cell(&["caption"]),
+            ]],
+        };
+        let page = &typeset(&[Block::Table(table)], &setup())[0];
+        assert!(place(page, "Gender").y > place(page, "Name").y + 5.0);
+        for (label, value) in [("Name", "Garner"), ("Gender", "Male"), ("Father", "Robert")] {
+            assert!((place(page, label).y - place(page, value).y).abs() < 1e-3);
+        }
     }
 
     #[test]
