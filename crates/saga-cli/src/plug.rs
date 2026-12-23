@@ -32,12 +32,20 @@ use saga_reports::report::options::{
 use saga_reports::report::paper::paper_sizes;
 use saga_reports::report::reportbase::tree_name_formats;
 use saga_reports::textreport::ancestorreport::{self, AncestorOptions};
+use saga_reports::textreport::birthdayreport::{self, BirthdayOptions};
 use saga_reports::textreport::descendreport::{self, DescendantOptions};
 use saga_reports::textreport::detancestralreport::{self, DetAncestorOptions};
 use saga_reports::textreport::detdescendantreport::{self, DetDescendantOptions};
 use saga_reports::textreport::endoflinereport::{self, EndOfLineOptions};
+use saga_reports::textreport::familygroup::{self, FamilyGroupOptions};
+use saga_reports::textreport::indivcomplete::{self, IndivCompleteOptions};
 use saga_reports::textreport::kinshipreport::{self, KinshipOptions};
+use saga_reports::textreport::notelinkreport::{self, NoteLinkOptions};
 use saga_reports::textreport::numberofancestorsreport::{self, NumberOfAncestorsOptions};
+use saga_reports::textreport::placereport::{self, PlaceOptions};
+use saga_reports::textreport::recordsreport::{self, RecordsReportOptions};
+use saga_reports::textreport::summary::{self, SummaryOptions};
+use saga_reports::textreport::tagreport::{self, TagOptions};
 use saga_reports::textreport::{self, TEXT_FORMATS};
 
 use crate::tr;
@@ -190,6 +198,32 @@ fn person_lookup(database: &DbGeneric) -> saga_reports::graph::relgraph::PersonO
     std::rc::Rc::new(move |gid: &str| people.get(gid).cloned())
 }
 
+/// `FamilyGroupOptions`' view of the database: each family of the tree by its Gramps ID, with its parents.
+fn family_lookup(database: &DbGeneric) -> saga_reports::textreport::familygroup::FamilyOfId {
+    use saga_reports::textreport::familygroup::FamilyParents;
+    let person = |handle: Option<&String>| {
+        handle
+            .filter(|h| !h.is_empty())
+            .and_then(|h| database.get_person_from_handle(h).ok())
+    };
+    let families: std::collections::HashMap<String, FamilyParents> = database
+        .iter_families()
+        .filter_map(Result::ok)
+        .filter_map(|f| {
+            let gramps_id = f.gramps_id.clone()?;
+            Some((
+                gramps_id.clone(),
+                FamilyParents {
+                    father: person(f.get_father_handle()),
+                    mother: person(f.get_mother_handle()),
+                    gramps_id,
+                },
+            ))
+        })
+        .collect();
+    std::rc::Rc::new(move |gid: &str| families.get(gid).cloned())
+}
+
 /// The options class of a report Saga makes.
 fn options_class(database: &DbGeneric, pdata: &PluginData) -> Option<Box<dyn OptionsClass>> {
     match pdata.optionclass {
@@ -214,6 +248,18 @@ fn options_class(database: &DbGeneric, pdata: &PluginData) -> Option<Box<dyn Opt
         "DetDescendantOptions" => Some(Box::new(DetDescendantOptions)),
         "EndOfLineOptions" => Some(Box::new(EndOfLineOptions)),
         "KinshipOptions" => Some(Box::new(KinshipOptions)),
+        "FamilyGroupOptions" => Some(Box::new(FamilyGroupOptions::new(family_lookup(database)))),
+        "IndivCompleteOptions" => {
+            Some(Box::new(IndivCompleteOptions::new(person_lookup(database))))
+        }
+        "NoteLinkOptions" => Some(Box::new(NoteLinkOptions)),
+        "PlaceOptions" => Some(Box::new(PlaceOptions)),
+        "RecordsReportOptions" => {
+            Some(Box::new(RecordsReportOptions::new(person_lookup(database))))
+        }
+        "SummaryOptions" => Some(Box::new(SummaryOptions)),
+        "TagOptions" => Some(Box::new(TagOptions::new(database))),
+        "BirthdayOptions" => Some(Box::new(BirthdayOptions::new(person_lookup(database)))),
         "NumberOfAncestorsOptions" => Some(Box::new(NumberOfAncestorsOptions)),
         _ => None,
     }
@@ -999,6 +1045,22 @@ pub fn cl_report(
         ),
         "EndOfLineReport" => {
             write_text_report(&clr, database, &filename, &endoflinereport::write_report)
+        }
+        "PlaceReport" => write_text_report(&clr, database, &filename, &placereport::write_report),
+        "RecordsReport" => {
+            write_text_report(&clr, database, &filename, &recordsreport::write_report)
+        }
+        "NoteLinkReport" => {
+            write_text_report(&clr, database, &filename, &notelinkreport::write_report)
+        }
+        "TagReport" => write_text_report(&clr, database, &filename, &tagreport::write_report),
+        "BirthdayReport" => {
+            write_text_report(&clr, database, &filename, &birthdayreport::write_report)
+        }
+        "SummaryReport" => write_text_report(&clr, database, &filename, &summary::write_report),
+        "FamilyGroup" => write_text_report(&clr, database, &filename, &familygroup::write_report),
+        "IndivCompleteReport" => {
+            write_text_report(&clr, database, &filename, &indivcomplete::write_report)
         }
         "KinshipReport" => {
             write_text_report(&clr, database, &filename, &kinshipreport::write_report)

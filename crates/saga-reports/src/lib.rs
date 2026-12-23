@@ -13,6 +13,7 @@ pub mod menu;
 pub mod options;
 pub mod registry;
 pub mod report;
+pub mod tabbed;
 pub mod textreport;
 
 /// `_ = glocale.translation.gettext`.

@@ -5789,6 +5789,7 @@ dependencies = [
  "saga-chart",
  "saga-date",
  "saga-db",
+ "saga-gedcom",
  "saga-i18n",
  "saga-model",
  "saga-xml",

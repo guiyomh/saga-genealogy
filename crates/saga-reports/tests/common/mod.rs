@@ -157,12 +157,22 @@ pub fn run_text_report(
     changes: &Value,
     write: &WriteReport,
 ) -> TextRun {
+    run_text_report_on(example_db(), class, name, changes, write)
+}
+
+/// [`run_text_report`] on the tree `db`.
+pub fn run_text_report_on(
+    db: &DbGeneric,
+    class: &dyn saga_reports::report::options::OptionsClass,
+    name: &str,
+    changes: &Value,
+    write: &WriteReport,
+) -> TextRun {
     use saga_reports::docgen::asciidoc::AsciiDoc;
     use saga_reports::docgen::recording::RecordingTextDoc;
     use saga_reports::docgen::{Doc, PAPER_PORTRAIT, PaperStyle, StyleSheet};
     use saga_reports::report::options::ReportOptions;
 
-    let db = example_db();
     saga_db::clock::set_fixed(Some(1_775_692_800.0));
     let formats = saga_reports::report::reportbase::tree_name_formats(&db.name_formats);
     saga_calc::display_name::displayer().set_name_format(&formats);
@@ -216,10 +226,21 @@ pub fn compare_text_runs(
     write: &WriteReport,
 ) -> Vec<String> {
     let record = fixture(fixture_name);
+    compare_text_runs_on(example_db(), &record["runs"], class, name, write)
+}
+
+/// [`compare_text_runs`] of the runs `runs` of a fixture, on the tree `db`.
+pub fn compare_text_runs_on(
+    db: &DbGeneric,
+    runs: &Value,
+    class: &dyn saga_reports::report::options::OptionsClass,
+    name: &str,
+    write: &WriteReport,
+) -> Vec<String> {
     let mut failures = Vec::new();
-    for run in record["runs"].as_array().expect("runs") {
+    for run in runs.as_array().expect("runs") {
         let case = run["name"].as_str().unwrap_or("?");
-        let saga = run_text_report(class, name, &run["changes"], write);
+        let saga = run_text_report_on(db, class, name, &run["changes"], write);
         let gramps_error = run["error"].as_array().map(|e| {
             (
                 e[0].as_str().unwrap_or("").to_owned(),
@@ -270,4 +291,90 @@ pub fn compare_text_runs(
         }
     }
     failures
+}
+
+/// `textreport_lib.styles_json` of the oracle: the paragraph, table and cell styles of `sheet`, by name, with Gramps' integer sizes and boolean borders as numbers.
+pub fn styles_json(sheet: &saga_reports::docgen::StyleSheet) -> Value {
+    let mut para = serde_json::Map::new();
+    for name in sheet.get_paragraph_style_names() {
+        let p = sheet.get_paragraph_style(&name).unwrap();
+        let f = p.get_font();
+        let (r, g, b) = f.get_color();
+        let (br, bg, bb) = p.get_background_color();
+        para.insert(
+            name,
+            json!([
+                [
+                    f.get_type_face(),
+                    f.get_size(),
+                    f.get_bold(),
+                    f.get_italic(),
+                    f.get_underline(),
+                    [r, g, b]
+                ],
+                p.get_header_level(),
+                p.get_alignment(),
+                [
+                    p.get_top_border(),
+                    p.get_left_border(),
+                    p.get_bottom_border(),
+                    p.get_right_border()
+                ],
+                [
+                    p.get_left_margin(),
+                    p.get_right_margin(),
+                    p.get_top_margin(),
+                    p.get_bottom_margin(),
+                    p.get_first_indent()
+                ],
+                p.get_padding(),
+                [br, bg, bb],
+                p.get_description()
+            ]),
+        );
+    }
+    let mut table = serde_json::Map::new();
+    for name in sheet.get_table_style_names() {
+        let t = sheet.get_table_style(&name).unwrap();
+        let widths: Vec<i64> = (0..t.get_columns())
+            .map(|i| t.get_column_width(i))
+            .collect();
+        table.insert(name, json!([t.get_width(), t.get_columns(), widths]));
+    }
+    let mut cell = serde_json::Map::new();
+    for name in sheet.get_cell_style_names() {
+        let c = sheet.get_cell_style(&name).unwrap();
+        cell.insert(
+            name,
+            json!([
+                c.get_padding(),
+                [
+                    c.get_top_border(),
+                    c.get_left_border(),
+                    c.get_bottom_border(),
+                    c.get_right_border()
+                ],
+                c.get_longlist()
+            ]),
+        );
+    }
+    numbers(&json!({"para": para, "table": table, "cell": cell}))
+}
+
+/// Numbers and booleans as floats, to compare Python's integers, floats and booleans with Saga's.
+pub fn numbers(v: &Value) -> Value {
+    match v {
+        Value::Bool(b) => json!(i64::from(*b) as f64),
+        Value::Number(n) => json!(n.as_f64().unwrap()),
+        Value::Array(items) => Value::Array(items.iter().map(numbers).collect()),
+        Value::Object(map) => {
+            Value::Object(map.iter().map(|(k, v)| (k.clone(), numbers(v))).collect())
+        }
+        other => other.clone(),
+    }
+}
+
+/// The paragraph styles of a style sheet as the oracles' `styles_dump` writes them: font, header level, alignment, borders, margins, padding, background, description.
+pub fn paragraph_styles_json(sheet: &saga_reports::docgen::StyleSheet) -> Value {
+    styles_json(sheet)["para"].clone()
 }

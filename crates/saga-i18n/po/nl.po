@@ -10742,6 +10742,11 @@ msgstr "Weergave"
 msgid "Media Object"
 msgstr "Media-object"
 
+#: ../gramps/gui/configure.py:1645
+#: ../gramps/plugins/textreport/indivcomplete.py:394
+msgid "Relationship to home person"
+msgstr "Verwantschap met de Centrale persoon"
+
 #: ../gramps/gui/configure.py:2521 ../gramps/gui/configure.py:2551
 #: ../gramps/gui/configure.py:2578 ../gramps/gui/dbloader.py:362
 #: ../gramps/gui/dbloader.py:399 ../gramps/gui/editors/edittaglist.py:122
@@ -10926,6 +10931,12 @@ msgstr "ID"
 msgid "Cannot edit this reference"
 msgstr "Kan deze referentie niet aanpassen"
 
+#: ../gramps/gui/editors/displaytabs/gallerytab.py:274
+#: ../gramps/gui/editors/editperson.py:1087
+#: ../gramps/plugins/textreport/indivcomplete.py:624
+msgid "Non existing media found in the Gallery"
+msgstr "Niet-bestaande media gevonden in de galerij"
+
 #: ../gramps/gui/editors/displaytabs/surnametab.py:82
 #: ../gramps/plugins/lib/libgedcom.py:754
 msgid "Origin"
@@ -10956,6 +10967,26 @@ msgstr "Oorsprong"
 msgid "Filter"
 msgstr "Filter"
 
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:121
+#: ../gramps/plugins/gramplet/citations.py:103
+#: ../gramps/plugins/textreport/tagreport.py:835
+#: ../gramps/plugins/view/citationlistview.py:99
+msgid "Volume/Page"
+msgstr "Volume/Pagina"
+
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:114
+#: ../gramps/plugins/textreport/tagreport.py:355
+msgid "Participants"
+msgstr "Deelnemers"
+
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:136
+#: ../gramps/gui/widgets/reorderfam.py:104
+#: ../gramps/plugins/textreport/tagreport.py:272
+#: ../gramps/plugins/view/familyview.py:84
+#: ../gramps/plugins/webreport/person.py:1640
+msgid "Relationship"
+msgstr "Verwantschap"
+
 #: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:167
 #: ../gramps/plugins/drawreport/statisticschart.py:404
 #: ../gramps/plugins/export/exportcsv.py:428
@@ -10968,6 +10999,16 @@ msgstr "Geboorteplaats"
 #: ../gramps/plugins/export/exportcsv.py:434
 msgid "Death place"
 msgstr "Overlijdensplaats"
+
+#: ../gramps/gui/glade/mergeperson.glade:192
+#: ../gramps/plugins/textreport/recordsreport.py:292
+msgid "Person 1"
+msgstr "Persoon 1"
+
+#: ../gramps/gui/glade/mergeperson.glade:206
+#: ../gramps/plugins/textreport/recordsreport.py:290
+msgid "Person 2"
+msgstr "Persoon 2"
 
 #: ../gramps/gui/glade/styleeditor.glade:613
 #: ../gramps/plugins/drawreport/fanchart.py:817
@@ -10991,6 +11032,16 @@ msgstr "Citaten samenvoegen"
 #: ../gramps/plugins/view/pedigreeview.py:1889
 msgid "Spouses"
 msgstr "Echtgenoten"
+
+#: ../gramps/gui/merge/mergeperson.py:269
+#: ../gramps/gui/selectors/selectperson.py:112
+#: ../gramps/gui/widgets/reorderfam.py:104
+#: ../gramps/plugins/gramplet/children.py:112
+#: ../gramps/plugins/lib/libpersonview.py:106
+#: ../gramps/plugins/textreport/familygroup.py:580
+#: ../gramps/plugins/view/relview.py:1649
+msgid "Spouse"
+msgstr "Partner"
 
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
@@ -12788,6 +12839,30 @@ msgstr ""
 "naar het bestand te schrijven. Zorg ervoor dat u schrijftoegang heeft tot "
 "het bestand en probeer het opnieuw."
 
+#: ../gramps/plugins/gramplet/coordinates.py:103
+#: ../gramps/plugins/textreport/tagreport.py:166
+#: ../gramps/plugins/textreport/tagreport.py:254
+#: ../gramps/plugins/textreport/tagreport.py:343
+#: ../gramps/plugins/textreport/tagreport.py:425
+#: ../gramps/plugins/textreport/tagreport.py:506
+#: ../gramps/plugins/textreport/tagreport.py:578
+#: ../gramps/plugins/textreport/tagreport.py:662
+#: ../gramps/plugins/textreport/tagreport.py:747
+#: ../gramps/plugins/textreport/tagreport.py:829
+msgid "Id"
+msgstr "ID"
+
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:792
+#: ../gramps/plugins/textreport/familygroup.py:793
+msgid "Family Notes"
+msgstr "Gezinsnotities"
+
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1304
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1315
+#: ../gramps/plugins/textreport/recordsreport.py:139
+msgid "Records"
+msgstr "Gegevens"
+
 #: ../gramps/plugins/gramplet/gramplet.gpr.py:1305
 #: ../gramps/plugins/textreport/textplugins.gpr.py:436
 msgid "Shows some interesting records about people and families"
@@ -12802,6 +12877,12 @@ msgstr "Toont enkele interessante gegevens over personen en gezinnen"
 msgid "Generation %d"
 msgstr "Generatie %d"
 
+#: ../gramps/plugins/gramplet/statsgramplet.py:96
+#: ../gramps/plugins/textreport/summary.py:334
+#: ../gramps/plugins/webreport/statistics.py:110
+msgid "less than 1"
+msgstr "minder dan 1"
+
 #: ../gramps/plugins/gramplet/statsgramplet.py:144
 #: ../gramps/plugins/graph/gvfamilylines.py:335
 #: ../gramps/plugins/textreport/summary.py:127
@@ -12814,12 +12895,25 @@ msgstr "Generatie %d"
 msgid "Individuals"
 msgstr "Individuen"
 
+#: ../gramps/plugins/gramplet/statsgramplet.py:184
+#: ../gramps/plugins/textreport/summary.py:232
+#: ../gramps/plugins/webreport/statistics.py:144
+#: ../gramps/plugins/webreport/statistics.py:254
+msgid "Family Information"
+msgstr "Gezinsinformatie"
+
 #: ../gramps/plugins/gramplet/statsgramplet.py:193
 #: ../gramps/plugins/importer/importxml.py:353
 #: ../gramps/plugins/textreport/summary.py:321
 #: ../gramps/plugins/webreport/statistics.py:157
 msgid "Media Objects"
 msgstr "Media-objecten"
+
+#: ../gramps/plugins/gramplet/statsgramplet.py:220
+#: ../gramps/plugins/textreport/summary.py:350
+#: ../gramps/plugins/webreport/statistics.py:179
+msgid "Missing Media Objects"
+msgstr "Ontbrekende media-objecten"
 
 #: ../gramps/plugins/graph/graphplugins.gpr.py:37
 msgid "Family Lines Graph"
@@ -17621,6 +17715,104 @@ msgstr "Zij had tevens een relatie met %(spouse)s%(endnotes)s."
 msgid "Also relationship with %(spouse)s%(endnotes)s."
 msgstr "Tevens een relatie met %(spouse)s%(endnotes)s."
 
+#: ../gramps/plugins/lib/librecords.py:65
+msgid "Youngest living person"
+msgstr "Jongste levende persoon"
+
+#: ../gramps/plugins/lib/librecords.py:66
+msgid "Oldest living person"
+msgstr "Oudste levende persoon"
+
+#: ../gramps/plugins/lib/librecords.py:67
+msgid "Person died at youngest age"
+msgstr "Op jongste leeftijd gestorven persoon"
+
+#: ../gramps/plugins/lib/librecords.py:68
+msgid "Person died at oldest age"
+msgstr "Op oudste leeftijd gestorven persoon"
+
+#: ../gramps/plugins/lib/librecords.py:69
+msgid "Person married at youngest age"
+msgstr "Op jongste leeftijd getrouwd persoon"
+
+#: ../gramps/plugins/lib/librecords.py:70
+msgid "Person married at oldest age"
+msgstr "Op oudste leeftijd getrouwd persoon"
+
+#: ../gramps/plugins/lib/librecords.py:71
+msgid "Person divorced at youngest age"
+msgstr "Op jongste leeftijd gescheiden persoon"
+
+#: ../gramps/plugins/lib/librecords.py:72
+msgid "Person divorced at oldest age"
+msgstr "Op oudste leeftijd gescheiden persoon"
+
+#: ../gramps/plugins/lib/librecords.py:73
+msgid "Youngest father"
+msgstr "Jongste vader"
+
+#: ../gramps/plugins/lib/librecords.py:74
+msgid "Youngest mother"
+msgstr "Jongste moeder"
+
+#: ../gramps/plugins/lib/librecords.py:75
+msgid "Oldest father"
+msgstr "Oudste vader"
+
+#: ../gramps/plugins/lib/librecords.py:76
+msgid "Oldest mother"
+msgstr "Oudste moeder"
+
+#: ../gramps/plugins/lib/librecords.py:77
+msgid "Father with most children"
+msgstr "Vader met de meeste kinderen"
+
+#: ../gramps/plugins/lib/librecords.py:78
+msgid "Mother with most children"
+msgstr "Moeder met de meeste kinderen"
+
+#: ../gramps/plugins/lib/librecords.py:79
+msgid "Father with most grandchildren"
+msgstr "Vader met de meeste kleinkinderen"
+
+#: ../gramps/plugins/lib/librecords.py:80
+msgid "Mother with most grandchildren"
+msgstr "Moeder met de meeste kleinkinderen"
+
+#: ../gramps/plugins/lib/librecords.py:81
+msgid "Couple with most children"
+msgstr "Echtpaar met de meeste kinderen"
+
+#: ../gramps/plugins/lib/librecords.py:82
+msgid "Living couple married most recently"
+msgstr "Levend echtpaar dat het kortst geleden getrouwd is"
+
+#: ../gramps/plugins/lib/librecords.py:83
+msgid "Living couple married most long ago"
+msgstr "Levend echtpaar dat het langst geleden getrouwd is"
+
+#: ../gramps/plugins/lib/librecords.py:84
+msgid "Shortest past marriage"
+msgstr "Kortst standgehouden huwelijk"
+
+#: ../gramps/plugins/lib/librecords.py:85
+msgid "Longest past marriage"
+msgstr "Langst standgehouden huwelijk"
+
+#: ../gramps/plugins/lib/librecords.py:86
+msgid "Couple with smallest age difference"
+msgstr "Echtpaar met het kleinste leeftijdsverschil"
+
+#: ../gramps/plugins/lib/librecords.py:87
+msgid "Couple with biggest age difference"
+msgstr "Echtpaar met het kleinste leeftijdsverschil"
+
+#. Translators: used in French+Russian, ignore otherwise
+#: ../gramps/plugins/lib/librecords.py:655
+#, python-format
+msgid "\"%(callname)s\" (%(firstname)s)"
+msgstr "\"%(callname)s\" (%(firstname)s)"
+
 #: ../gramps/plugins/lib/libtreebase.py:777
 msgid "Top Left"
 msgstr "Linksboven"
@@ -17654,6 +17846,16 @@ msgstr "%(person)s is de %(relationship)s van %(active_person)s."
 #: ../gramps/plugins/tool/verify.py:1510
 msgid "Unknown gender"
 msgstr "Onbekend geslacht"
+
+#: ../gramps/plugins/quickview/linkreferences.py:54
+#: ../gramps/plugins/textreport/notelinkreport.py:123
+msgid "Ok"
+msgstr "Ok"
+
+#: ../gramps/plugins/quickview/linkreferences.py:59
+#: ../gramps/plugins/textreport/notelinkreport.py:128
+msgid "Internet"
+msgstr "Internet"
 
 #: ../gramps/plugins/rel/relplugins.gpr.py:34
 msgid "Catalan Relationship Calculator"
@@ -17812,6 +18014,149 @@ msgstr "Of een regeleinde moet volgen na de naam."
 #: ../gramps/plugins/textreport/textplugins.gpr.py:61
 msgid "Birthday and Anniversary Report"
 msgstr "Verjaardag- en jubileumverslag"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:82
+msgid "My Birthday Report"
+msgstr "Mijn Verjaardagsverslag"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:84
+msgid "✝"
+msgstr "✝"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:248
+#, python-format
+msgid "Relationships shown are to %s"
+msgstr "Getoonde relaties zijn tot %s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:371
+#, python-format
+msgid "* %(person)s, birth %(relation)s"
+msgstr "* %(person)s, geboorte %(relation)s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:378
+#, python-brace-format
+msgid "* {year}{person}{dead}, {age}{relation}"
+msgid_plural "* {year}{person}{dead}, {age}{relation}"
+msgstr[0] "* {year}{person}{dead}, {age}{relation}"
+msgstr[1] "* {year}{person}{dead}, {age}{relation}"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:461
+#, python-format
+msgid ""
+"⚭ %(spouse)s and\n"
+" %(person)s, wedding"
+msgstr ""
+"⚭ %(spouse)s en\n"
+" %(person)s, bruiloft"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:469
+#, python-brace-format
+msgid ""
+"⚭ {year}{spouse}{deadtxt2} and\n"
+" {person}{deadtxt1}, {nyears}"
+msgid_plural ""
+"⚭ {year}{spouse}{deadtxt2} and\n"
+" {person}{deadtxt1}, {nyears}"
+msgstr[0] ""
+"⚭ {year}{spouse}{deadtxt2} en\n"
+" {person}{deadtxt1}, {nyears}"
+msgstr[1] ""
+"⚭ {year}{spouse}{deadtxt2} en\n"
+" {person}{deadtxt1}, {nyears}"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:521
+#, python-brace-format
+msgid "✝ {person}, death {relation}"
+msgstr "✝ {person}, overlijden {relation}"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:526
+#, python-brace-format
+msgid "✝ {year}{person}, {age}{relation}"
+msgid_plural "✝ {year}{person}, {age}{relation}"
+msgstr[0] "✝ {year}{person}, {age}{relation}"
+msgstr[1] "✝ {year}{person}, {age}{relation}"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:561
+#: ../gramps/plugins/textreport/familygroup.py:722
+#: ../gramps/plugins/textreport/indivcomplete.py:1101
+msgid "Select the filter to be applied to the report."
+msgstr "Selecteer het filter dat op het verslag moet worden toegepast."
+
+#: ../gramps/plugins/textreport/birthdayreport.py:570
+msgid "Title text"
+msgstr "Titeltekst"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:571
+msgid "Title of report"
+msgstr "Titel van het verslag"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:575
+msgid "First line of text at bottom of report"
+msgstr "Eerste regel tekst onderaan het verslag"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:579
+msgid "Second line of text at bottom of report"
+msgstr "Tweede regel tekst onderaan het verslag"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:586
+msgid "Third line of text at bottom of report"
+msgstr "Derde regel tekst onderaan het verslag"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:597
+msgid "Include only living people in the report"
+msgstr "Alleen levende personen in het verslag opnemen"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:602
+msgid "Dead Symbol"
+msgstr "Symbool Overlijden"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:603
+msgid "This will show after name to indicate that person is dead"
+msgstr ""
+"Dit wordt achter de naam weergegeven om aan te geven dat de persoon "
+"overleden is"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:610
+msgid "Show event year"
+msgstr "Toon jaar gebeurtenis"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:611
+msgid "Prints the year the event took place in the report"
+msgstr "Drukt het jaar waarop de gebeurtenis plaatsvond af in het verslag"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:616
+#: ../gramps/plugins/textreport/birthdayreport.py:617
+msgid "Year of report"
+msgstr "Jaar van verslag"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:652
+msgid "Include death anniversaries"
+msgstr "Inclusief overlijdensdagen"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:653
+msgid "Whether to include anniversaries of death"
+msgstr "Of herdenkingsdagen van overlijden moeten worden opgenomen"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:658
+#: ../gramps/plugins/textreport/indivcomplete.py:1196
+msgid "Whether to include relationships to the center person"
+msgstr "Of relaties met de centrale persoon moeten worden opgenomen"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:742
+msgid "Title text style"
+msgstr "Titel tekststijl"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:748
+msgid "Data text display"
+msgstr "Gegevens tekstweergave"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:753
+msgid "Day text style"
+msgstr "Dag tekststijl"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:760
+msgid "Month text style"
+msgstr "Maand tekststijl"
 
 #: ../gramps/plugins/textreport/custombooktext.py:93
 #: ../gramps/plugins/textreport/custombooktext.py:95
@@ -18375,17 +18720,264 @@ msgstr "Alle voorouders van %s die een ouder missen"
 msgid "The style used for the subtitle."
 msgstr "De stijl die wordt gebruikt voor de ondertitel."
 
+#: ../gramps/plugins/textreport/familygroup.py:414
+#, python-format
+msgid "Relationship: %s"
+msgstr "Verwantschap: %s"
+
+#: ../gramps/plugins/textreport/familygroup.py:515
+msgctxt "acronym for male"
+msgid "M"
+msgstr "M"
+
+#: ../gramps/plugins/textreport/familygroup.py:517
+msgctxt "acronym for female"
+msgid "F"
+msgstr "V"
+
+#: ../gramps/plugins/textreport/familygroup.py:519
+msgctxt "acronym for other"
+msgid "X"
+msgstr "X"
+
+#: ../gramps/plugins/textreport/familygroup.py:521
+#, python-format
+msgctxt "acronym for unknown"
+msgid "%dU"
+msgstr "%dO"
+
+#: ../gramps/plugins/textreport/familygroup.py:628
+#, python-format
+msgid "Family Group Report - Generation %d"
+msgstr "Gezin groepsverslag - Generatie %d"
+
 #: ../gramps/plugins/textreport/familygroup.py:630
 #: ../gramps/plugins/textreport/familygroup.py:682
 #: ../gramps/plugins/textreport/textplugins.gpr.py:199
 msgid "Family Group Report"
 msgstr "Gezin groepsverslag"
 
+#: ../gramps/plugins/textreport/familygroup.py:726
+msgid "Center Family"
+msgstr "Centrale gezin"
+
+#: ../gramps/plugins/textreport/familygroup.py:727
+msgid "The center family for the filter"
+msgstr "Het centrale gezin voor het filter"
+
+#: ../gramps/plugins/textreport/familygroup.py:731
+msgid "Recursive (down)"
+msgstr "Recursief (omlaag)"
+
+#: ../gramps/plugins/textreport/familygroup.py:733
+msgid "Create reports for all descendants of this family."
+msgstr "Maak verslagen voor alle nakomelingen van dit gezin."
+
+#: ../gramps/plugins/textreport/familygroup.py:762
+msgid "Parent Marriage"
+msgstr "Huwelijk ouders"
+
+#: ../gramps/plugins/textreport/familygroup.py:763
+msgid "Whether to include marriage information for parents."
+msgstr "Of huwelijksinformatie voor ouders moet worden opgenomen."
+
+#: ../gramps/plugins/textreport/familygroup.py:766
+msgid "Parent Events"
+msgstr "Gebeurtenissen ouders"
+
+#: ../gramps/plugins/textreport/familygroup.py:767
+msgid "Whether to include events for parents."
+msgstr "Of gebeurtenissen voor ouders moeten worden opgenomen."
+
+#: ../gramps/plugins/textreport/familygroup.py:770
+msgid "Parent Addresses"
+msgstr "Adressen ouders"
+
+#: ../gramps/plugins/textreport/familygroup.py:771
+msgid "Whether to include addresses for parents."
+msgstr "Of adressen voor ouders moeten worden opgenomen."
+
+#: ../gramps/plugins/textreport/familygroup.py:774
+msgid "Parent Notes"
+msgstr "Notities ouders"
+
+#: ../gramps/plugins/textreport/familygroup.py:775
+msgid "Whether to include notes for parents."
+msgstr "Of notities voor ouders moeten worden opgenomen."
+
+#: ../gramps/plugins/textreport/familygroup.py:778
+msgid "Parent Attributes"
+msgstr "Kenmerken ouders"
+
+#: ../gramps/plugins/textreport/familygroup.py:782
+msgid "Alternate Parent Names"
+msgstr "Alternatieve namen ouders"
+
+#: ../gramps/plugins/textreport/familygroup.py:783
+msgid "Whether to include alternate names for parents."
+msgstr "Of alternatieve namen voor ouders moeten worden opgenomen."
+
+#: ../gramps/plugins/textreport/familygroup.py:794
+msgid "Whether to include notes for families."
+msgstr "Of notities voor gezinnen moeten worden opgenomen."
+
+#: ../gramps/plugins/textreport/familygroup.py:797
+msgid "Dates of Relatives"
+msgstr "Datums van familieleden"
+
+#: ../gramps/plugins/textreport/familygroup.py:799
+msgid "Whether to include dates for relatives (father, mother, spouse)."
+msgstr ""
+"Of datums voor familieleden (vader, moeder, partner) moeten worden opgenomen."
+
+#: ../gramps/plugins/textreport/familygroup.py:803
+msgid "Children Marriages"
+msgstr "Huwelijken van kinderen"
+
+#: ../gramps/plugins/textreport/familygroup.py:804
+msgid "Whether to include marriage information for children."
+msgstr "Of huwelijksinformatie voor kinderen moet worden opgenomen."
+
+#: ../gramps/plugins/textreport/familygroup.py:808
+msgid "Generation numbers (recursive only)"
+msgstr "Generatienummers (alleen recursief)"
+
+#: ../gramps/plugins/textreport/familygroup.py:811
+msgid "Whether to include the generation on each report (recursive only)."
+msgstr ""
+"Of de generatie in elk verslag moet worden opgenomen (alleen recursief)."
+
+#: ../gramps/plugins/textreport/familygroup.py:815
+msgid "Print fields for missing information"
+msgstr "Druk velden af voor ontbrekende informatie"
+
+#: ../gramps/plugins/textreport/familygroup.py:816
+msgid "Whether to include fields for missing information."
+msgstr "Of velden moeten worden opgenomen voor ontbrekende informatie."
+
+#: ../gramps/plugins/textreport/familygroup.py:914
+msgid "The style used for the parent's name"
+msgstr "De stijl die wordt gebruikt voor de naam van de ouder"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:209
+#, python-format
+msgid "%(str1)s in %(str2)s. "
+msgstr "%(str1)s in %(str2)s. "
+
+#. Translators: e.g. (a stepfather): John Smith, relationship: Step
+#: ../gramps/plugins/textreport/indivcomplete.py:267
+#, python-format
+msgid "%(parent-name)s, relationship: %(rel-type)s"
+msgstr "%(parent-name)s, verwantschap: %(rel-type)s"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:327
+msgid "Alternate Parents"
+msgstr "Plaatsvervangende ouders"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:468
+#: ../gramps/plugins/webreport/person.py:1621
+msgid "Associations"
+msgstr "Associaties"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:613
+msgid "Images"
+msgstr "Afbeeldingen"
+
 #: ../gramps/plugins/textreport/indivcomplete.py:860
 #: ../gramps/plugins/textreport/indivcomplete.py:883
 #: ../gramps/plugins/textreport/textplugins.gpr.py:225
 msgid "Complete Individual Report"
 msgstr "Compleet individueel verslag"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:983
+msgid "(image)"
+msgstr "(afbeelding)"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1110
+msgid "List events chronologically"
+msgstr "Gebeurtenissen chronologisch weergeven"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1111
+msgid "Whether to sort events into chronological order."
+msgstr "Of gebeurtenissen in chronologische volgorde moeten worden gesorteerd."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1118
+msgid "Use name of person as title"
+msgstr "Gebruik de persoonsnaam als titel"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1121
+msgid ""
+"Whether the title should be the name of the person, or 'Complete Individual "
+"Report'"
+msgstr ""
+"Moet de titel de naam van de persoon zijn of \"Compleet individueel verslag\""
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1150
+msgid "Include Notes"
+msgstr "Inclusief notities"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1151
+msgid "Whether to include Person and Family Notes."
+msgstr "Of persoonlijke en gezinsnotities moeten worden opgenomen."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1154
+msgid "Include Source Information"
+msgstr "Inclusief broninformatie"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1155
+msgid "Whether to cite sources."
+msgstr "Of bronnen worden genoemd."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1180
+msgid "Include Tags"
+msgstr "Inclusief labels"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1181
+msgid "Whether to include tags."
+msgstr "Of labels moeten worden opgenomen."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1184
+msgid "Include Attributes"
+msgstr "Inclusief kenmerken"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1188
+msgid "Include Census Events"
+msgstr "Inclusief volkstellingen"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1189
+msgid "Whether to include Census Events."
+msgstr "Of volkstellingen moeten worden opgenomen."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1201
+msgid "Sections"
+msgstr "Secties"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1204
+msgid "Event groups"
+msgstr "Gebeurtenisgroepen"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1205
+msgid "Check if a separate section is required."
+msgstr "Controleer of een apart gedeelte vereist is."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1278
+msgid "The style used for the spouse's name."
+msgstr "De stijl die wordt gebruikt voor de naam van de partner."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1297
+#: ../gramps/plugins/textreport/notelinkreport.py:226
+#: ../gramps/plugins/textreport/placereport.py:589
+#: ../gramps/plugins/textreport/tagreport.py:996
+msgid "The basic style used for table headings."
+msgstr "De basisstijl die wordt gebruikt voor tabelkoppen."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1307
+msgid "The style used for image notes."
+msgstr "De stijl die wordt gebruikt voor afbeeldingsnotities."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1317
+msgid "The style used for image descriptions."
+msgstr "De stijl die wordt gebruikt voor afbeeldingsbeschrijvingen."
 
 #: ../gramps/plugins/textreport/kinshipreport.py:134
 #, python-format
@@ -18428,6 +19020,27 @@ msgstr "Inclusief tantes/ooms/neven/nichten"
 msgid "Whether to include aunts/uncles/nephews/nieces"
 msgstr "Of tantes, ooms, neven en nichten moeten worden opgenomen"
 
+#: ../gramps/plugins/textreport/notelinkreport.py:74
+#: ../gramps/plugins/textreport/notelinkreport.py:110
+msgid "Note Link Check Report"
+msgstr "Notitiekoppelingen Controleverslag"
+
+#: ../gramps/plugins/textreport/notelinkreport.py:84
+msgid "Note ID"
+msgstr "Notitie-ID"
+
+#: ../gramps/plugins/textreport/notelinkreport.py:90
+msgid "Link Type"
+msgstr "Koppelingstype"
+
+#: ../gramps/plugins/textreport/notelinkreport.py:96
+msgid "Links To"
+msgstr "Verwijst naar"
+
+#: ../gramps/plugins/textreport/notelinkreport.py:126
+msgid "Failed"
+msgstr "Mislukt"
+
 #: ../gramps/plugins/textreport/numberofancestorsreport.py:111
 #, python-format
 msgid "Number of Ancestors for %s"
@@ -18456,10 +19069,229 @@ msgstr ""
 msgid "Place Report"
 msgstr "Locatieverslag"
 
+#: ../gramps/plugins/textreport/placereport.py:136
+msgid "Please select at least one place before running this."
+msgstr "Selecteer ten minste één locatie voordat u dit uitvoert."
+
+#: ../gramps/plugins/textreport/placereport.py:188
+#, python-format
+msgid "Gramps ID: %s "
+msgstr "Gramps-ID: %s "
+
+#: ../gramps/plugins/textreport/placereport.py:207
+#, python-format
+msgctxt "places"
+msgid "All Names: %s"
+msgstr "Alle namen: %s"
+
+#: ../gramps/plugins/textreport/placereport.py:235
+msgid "Events that happened at this place"
+msgstr "Gebeurtenissen die op deze plaats hebben plaatsgevonden"
+
+#: ../gramps/plugins/textreport/placereport.py:241
+#: ../gramps/plugins/textreport/placereport.py:327
+msgid "Type of Event"
+msgstr "Type gebeurtenis"
+
+#: ../gramps/plugins/textreport/placereport.py:289
+#, python-format
+msgid "%(persons)s and %(name)s (%(id)s)"
+msgstr "%(persons)s en %(name)s (%(id)s)"
+
+#: ../gramps/plugins/textreport/placereport.py:321
+msgid "People associated with this place"
+msgstr "Personen geassocieerd aan deze locatie"
+
+#: ../gramps/plugins/textreport/placereport.py:362
+#, python-format
+msgid "%(father)s (%(father_id)s) and %(mother)s (%(mother_id)s)"
+msgstr "%(father)s (%(father_id)s) en %(mother)s (%(mother_id)s)"
+
+#: ../gramps/plugins/textreport/placereport.py:477
+msgid "Select using filter"
+msgstr "Selecteer met behulp van filter"
+
+#: ../gramps/plugins/textreport/placereport.py:478
+msgid "Select places using a filter"
+msgstr "Selecteer locaties met een filter"
+
+#: ../gramps/plugins/textreport/placereport.py:485
+msgid "Select places individually"
+msgstr "Selecteer locaties afzonderlijk"
+
+#: ../gramps/plugins/textreport/placereport.py:486
+msgid "List of places to report on"
+msgstr "Locatielijst om over te rapporteren"
+
+#: ../gramps/plugins/textreport/placereport.py:489
+msgid "Center on"
+msgstr "Centreer op"
+
+#: ../gramps/plugins/textreport/placereport.py:491
+msgid "If report is event or person centered"
+msgstr "Of het verslag een gebeurtenis of een persoon centraal stelt"
+
+#: ../gramps/plugins/textreport/recordsreport.py:194
+#, python-format
+msgid "%(number)s. "
+msgstr "%(number)s. "
+
+#: ../gramps/plugins/textreport/recordsreport.py:245
+msgid "Number of ranks to display"
+msgstr "Aantal te tonen rangen"
+
+#: ../gramps/plugins/textreport/recordsreport.py:248
+msgid "Use call name"
+msgstr "Gebruik roepnaam"
+
+#: ../gramps/plugins/textreport/recordsreport.py:251
+msgid "Don't use call name"
+msgstr "Gebruik geen roepnaam"
+
+#: ../gramps/plugins/textreport/recordsreport.py:252
+msgid "Replace first names with call name"
+msgstr "Vervang voornamen door roepnaam"
+
+#: ../gramps/plugins/textreport/recordsreport.py:256
+msgid "Underline call name in first names / add call name to first name"
+msgstr "Onderstreep naam in voornamen / voeg naam toe aan voornaam"
+
+#: ../gramps/plugins/textreport/recordsreport.py:264
+msgid "Footer text"
+msgstr "Voettekst"
+
+#: ../gramps/plugins/textreport/recordsreport.py:368
+#: ../gramps/plugins/textreport/simplebooktitle.py:204
+msgid "The style used for the footer."
+msgstr "De stijl die wordt gebruikt voor de voettekst."
+
 #: ../gramps/plugins/textreport/summary.py:97
 #: ../gramps/plugins/textreport/textplugins.gpr.py:365
 msgid "Database Summary Report"
 msgstr "Database-overzichtsverslag"
+
+#: ../gramps/plugins/textreport/summary.py:186
+#, python-format
+msgid "Number of individuals: %d"
+msgstr "Aantal individuen: %d"
+
+#: ../gramps/plugins/textreport/summary.py:190
+#, python-format
+msgid "Males: %d"
+msgstr "Mannelijk: %d"
+
+#: ../gramps/plugins/textreport/summary.py:194
+#, python-format
+msgid "Females: %d"
+msgstr "Vrouwelijk: %d"
+
+#: ../gramps/plugins/textreport/summary.py:198
+#, python-format
+msgid "Individuals with other gender: %d"
+msgstr "Personen met ander geslacht: %d"
+
+#: ../gramps/plugins/textreport/summary.py:202
+#, python-format
+msgid "Individuals with unknown gender: %d"
+msgstr "Personen met onbekend geslacht: %d"
+
+#: ../gramps/plugins/textreport/summary.py:206
+#, python-format
+msgid "Incomplete names: %d"
+msgstr "Onvolledige namen: %d"
+
+#: ../gramps/plugins/textreport/summary.py:211
+#, python-format
+msgid "Individuals missing birth dates: %d"
+msgstr "Personen die geboortedatums missen: %d"
+
+#: ../gramps/plugins/textreport/summary.py:216
+#, python-format
+msgid "Disconnected individuals: %d"
+msgstr "Personen zonder verwantschap: %d"
+
+#: ../gramps/plugins/textreport/summary.py:220
+#, python-format
+msgid "Unique surnames: %d"
+msgstr "Unieke achternamen: %d"
+
+#: ../gramps/plugins/textreport/summary.py:224
+#, python-format
+msgid "Individuals with media objects: %d"
+msgstr "Personen met media-objecten: %d"
+
+#: ../gramps/plugins/textreport/summary.py:237
+#, python-format
+msgid "Number of families: %d"
+msgstr "Aantal gezinnen: %d"
+
+#: ../gramps/plugins/textreport/summary.py:246
+msgid "Event Information"
+msgstr "Informatie van een gebeurtenis"
+
+#: ../gramps/plugins/textreport/summary.py:251
+#, python-format
+msgid "Number of events: %d"
+msgstr "Aantal gebeurtenissen: %d"
+
+#: ../gramps/plugins/textreport/summary.py:260
+msgid "Place Information"
+msgstr "Informatie van een locatie"
+
+#: ../gramps/plugins/textreport/summary.py:265
+#, python-format
+msgid "Number of places: %d"
+msgstr "Aantal locaties: %d"
+
+#: ../gramps/plugins/textreport/summary.py:274
+msgid "Source Information"
+msgstr "Informatie van een bron"
+
+#: ../gramps/plugins/textreport/summary.py:279
+#, python-format
+msgid "Number of sources: %d"
+msgstr "Aantal bronnen: %d"
+
+#: ../gramps/plugins/textreport/summary.py:288
+msgid "Citation Information"
+msgstr "Citaatinformatie"
+
+#: ../gramps/plugins/textreport/summary.py:293
+#, python-format
+msgid "Number of citations: %d"
+msgstr "Aantal citaten: %d"
+
+#: ../gramps/plugins/textreport/summary.py:302
+msgid "Repository Information"
+msgstr "Informatie van Opslagplaats"
+
+#: ../gramps/plugins/textreport/summary.py:307
+#, python-format
+msgid "Number of repositories: %d"
+msgstr "Aantal opslagplaatsen: %d"
+
+#: ../gramps/plugins/textreport/summary.py:341
+#, python-format
+msgid "Number of unique media objects: %d"
+msgstr "Aantal unieke media-objecten: %d"
+
+#: ../gramps/plugins/textreport/summary.py:345
+#, python-format
+msgid "Total size of media objects: %s MB"
+msgstr "Totale grootte van media-objecten: %s MB"
+
+#: ../gramps/plugins/textreport/summary.py:363
+msgid "Note Information"
+msgstr "Informatie van een notitie"
+
+#: ../gramps/plugins/textreport/summary.py:368
+#, python-format
+msgid "Number of notes: %d"
+msgstr "Aantal notities: %d"
+
+#: ../gramps/plugins/textreport/summary.py:398
+msgid "Whether to count private data"
+msgstr "Of privégegevens moeten worden geteld"
 
 #: ../gramps/plugins/textreport/tableofcontents.py:72
 #: ../gramps/plugins/textreport/textplugins.gpr.py:389
@@ -18470,6 +19302,28 @@ msgstr "Inhoudsopgave"
 #: ../gramps/plugins/textreport/textplugins.gpr.py:271
 msgid "Tag Report"
 msgstr "Labelverslag"
+
+#: ../gramps/plugins/textreport/tagreport.py:114
+msgid "You must first create a tag before running this report."
+msgstr "U moet eerst een label maken voordat u dit verslag uitvoert."
+
+#: ../gramps/plugins/textreport/tagreport.py:124
+#, python-format
+msgid "Tag Report for %s Items"
+msgstr "Labelverslag voor %s items"
+
+#: ../gramps/plugins/textreport/tagreport.py:680
+msgid "Email Address"
+msgstr "E-mailadres"
+
+#: ../gramps/plugins/textreport/tagreport.py:765
+#: ../gramps/plugins/view/sourceview.py:87
+msgid "Publication Information"
+msgstr "Publicatie-informatie"
+
+#: ../gramps/plugins/textreport/tagreport.py:926
+msgid "The tag to use for the report"
+msgstr "Het label die voor het verslag moet worden gebruikt"
 
 #: ../gramps/plugins/textreport/textplugins.gpr.py:38
 msgid "Ahnentafel Report"

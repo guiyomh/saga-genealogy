@@ -10949,6 +10949,11 @@ msgstr "Покажи"
 msgid "Media Object"
 msgstr "Медиен обект"
 
+#: ../gramps/gui/configure.py:1645
+#: ../gramps/plugins/textreport/indivcomplete.py:394
+msgid "Relationship to home person"
+msgstr "Роднинска връзка с основното лице"
+
 #: ../gramps/gui/configure.py:2521 ../gramps/gui/configure.py:2551
 #: ../gramps/gui/configure.py:2578 ../gramps/gui/dbloader.py:362
 #: ../gramps/gui/dbloader.py:399 ../gramps/gui/editors/edittaglist.py:122
@@ -11135,6 +11140,12 @@ msgstr "Индекс"
 msgid "Cannot edit this reference"
 msgstr "Тази отпратка не може да се редактира"
 
+#: ../gramps/gui/editors/displaytabs/gallerytab.py:274
+#: ../gramps/gui/editors/editperson.py:1087
+#: ../gramps/plugins/textreport/indivcomplete.py:624
+msgid "Non existing media found in the Gallery"
+msgstr "В галерията е открита несъществуваща медия"
+
 #: ../gramps/gui/editors/displaytabs/surnametab.py:82
 #: ../gramps/plugins/lib/libgedcom.py:754
 #, fuzzy
@@ -11166,6 +11177,28 @@ msgstr "Оригинално време"
 msgid "Filter"
 msgstr "Филтър"
 
+#: ../gramps/gui/filters/sidebar/_citationsidebarfilter.py:121
+#: ../gramps/plugins/gramplet/citations.py:103
+#: ../gramps/plugins/textreport/tagreport.py:835
+#: ../gramps/plugins/view/citationlistview.py:99
+#, fuzzy
+msgid "Volume/Page"
+msgstr "_Том/Страница:"
+
+#: ../gramps/gui/filters/sidebar/_eventsidebarfilter.py:114
+#: ../gramps/plugins/textreport/tagreport.py:355
+#, fuzzy
+msgid "Participants"
+msgstr "Главни участници"
+
+#: ../gramps/gui/filters/sidebar/_familysidebarfilter.py:136
+#: ../gramps/gui/widgets/reorderfam.py:104
+#: ../gramps/plugins/textreport/tagreport.py:272
+#: ../gramps/plugins/view/familyview.py:84
+#: ../gramps/plugins/webreport/person.py:1640
+msgid "Relationship"
+msgstr "Роднинска връзка"
+
 #: ../gramps/gui/filters/sidebar/_personsidebarfilter.py:167
 #: ../gramps/plugins/drawreport/statisticschart.py:404
 #: ../gramps/plugins/export/exportcsv.py:428
@@ -11178,6 +11211,18 @@ msgstr "Място на раждане"
 #: ../gramps/plugins/export/exportcsv.py:434
 msgid "Death place"
 msgstr "Място на смъртта"
+
+#: ../gramps/gui/glade/mergeperson.glade:192
+#: ../gramps/plugins/textreport/recordsreport.py:292
+#, fuzzy
+msgid "Person 1"
+msgstr "Лице"
+
+#: ../gramps/gui/glade/mergeperson.glade:206
+#: ../gramps/plugins/textreport/recordsreport.py:290
+#, fuzzy
+msgid "Person 2"
+msgstr "Лице"
 
 #: ../gramps/gui/glade/styleeditor.glade:613
 #: ../gramps/plugins/drawreport/fanchart.py:817
@@ -11202,6 +11247,16 @@ msgstr "Цитат"
 #: ../gramps/plugins/view/pedigreeview.py:1889
 msgid "Spouses"
 msgstr "Съпрузи"
+
+#: ../gramps/gui/merge/mergeperson.py:269
+#: ../gramps/gui/selectors/selectperson.py:112
+#: ../gramps/gui/widgets/reorderfam.py:104
+#: ../gramps/plugins/gramplet/children.py:112
+#: ../gramps/plugins/lib/libpersonview.py:106
+#: ../gramps/plugins/textreport/familygroup.py:580
+#: ../gramps/plugins/view/relview.py:1649
+msgid "Spouse"
+msgstr "Съпруг/а"
 
 #: ../gramps/gui/merge/mergeperson.py:371 ../gramps/plugins/tool/verify.py:802
 msgid "Warning"
@@ -13057,6 +13112,31 @@ msgstr ""
 "Базата от данни не може да бъде запазена защото нямате права за писане във "
 "файла. Моля осигурете си права за писане във файла и опитайте отново."
 
+#: ../gramps/plugins/gramplet/coordinates.py:103
+#: ../gramps/plugins/textreport/tagreport.py:166
+#: ../gramps/plugins/textreport/tagreport.py:254
+#: ../gramps/plugins/textreport/tagreport.py:343
+#: ../gramps/plugins/textreport/tagreport.py:425
+#: ../gramps/plugins/textreport/tagreport.py:506
+#: ../gramps/plugins/textreport/tagreport.py:578
+#: ../gramps/plugins/textreport/tagreport.py:662
+#: ../gramps/plugins/textreport/tagreport.py:747
+#: ../gramps/plugins/textreport/tagreport.py:829
+msgid "Id"
+msgstr "индекс"
+
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:792
+#: ../gramps/plugins/textreport/familygroup.py:793
+#, fuzzy
+msgid "Family Notes"
+msgstr "Сем. бележки"
+
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1304
+#: ../gramps/plugins/gramplet/gramplet.gpr.py:1315
+#: ../gramps/plugins/textreport/recordsreport.py:139
+msgid "Records"
+msgstr "Рекорди"
+
 #: ../gramps/plugins/gramplet/gramplet.gpr.py:1305
 #: ../gramps/plugins/textreport/textplugins.gpr.py:436
 msgid "Shows some interesting records about people and families"
@@ -13071,6 +13151,13 @@ msgstr "Показва някои интересни рекорди за хор�
 msgid "Generation %d"
 msgstr "Поколение %d"
 
+#: ../gramps/plugins/gramplet/statsgramplet.py:96
+#: ../gramps/plugins/textreport/summary.py:334
+#: ../gramps/plugins/webreport/statistics.py:110
+#, fuzzy
+msgid "less than 1"
+msgstr "по-малко от"
+
 #: ../gramps/plugins/gramplet/statsgramplet.py:144
 #: ../gramps/plugins/graph/gvfamilylines.py:335
 #: ../gramps/plugins/textreport/summary.py:127
@@ -13083,12 +13170,25 @@ msgstr "Поколение %d"
 msgid "Individuals"
 msgstr "Лица"
 
+#: ../gramps/plugins/gramplet/statsgramplet.py:184
+#: ../gramps/plugins/textreport/summary.py:232
+#: ../gramps/plugins/webreport/statistics.py:144
+#: ../gramps/plugins/webreport/statistics.py:254
+msgid "Family Information"
+msgstr "Семейна информация"
+
 #: ../gramps/plugins/gramplet/statsgramplet.py:193
 #: ../gramps/plugins/importer/importxml.py:353
 #: ../gramps/plugins/textreport/summary.py:321
 #: ../gramps/plugins/webreport/statistics.py:157
 msgid "Media Objects"
 msgstr "Медийни обекти"
+
+#: ../gramps/plugins/gramplet/statsgramplet.py:220
+#: ../gramps/plugins/textreport/summary.py:350
+#: ../gramps/plugins/webreport/statistics.py:179
+msgid "Missing Media Objects"
+msgstr "Липсващи медийни обекти"
 
 #: ../gramps/plugins/graph/graphplugins.gpr.py:37
 msgid "Family Lines Graph"
@@ -17862,6 +17962,110 @@ msgstr "Тя сключва брак и с %(spouse)s%(endnotes)s."
 msgid "Also relationship with %(spouse)s%(endnotes)s."
 msgstr "Връзка и с %(spouse)s%(endnotes)s."
 
+#: ../gramps/plugins/lib/librecords.py:65
+msgid "Youngest living person"
+msgstr "Най-младото живо лице"
+
+#: ../gramps/plugins/lib/librecords.py:66
+msgid "Oldest living person"
+msgstr "Най-старото живо лице"
+
+#: ../gramps/plugins/lib/librecords.py:67
+msgid "Person died at youngest age"
+msgstr "Лице починало най-младо"
+
+#: ../gramps/plugins/lib/librecords.py:68
+msgid "Person died at oldest age"
+msgstr "Лице починало най-старо"
+
+#: ../gramps/plugins/lib/librecords.py:69
+msgid "Person married at youngest age"
+msgstr "Лице бракосъчетало се най-младо"
+
+#: ../gramps/plugins/lib/librecords.py:70
+msgid "Person married at oldest age"
+msgstr "Лице бракосъчетало се най-старо"
+
+#: ../gramps/plugins/lib/librecords.py:71
+msgid "Person divorced at youngest age"
+msgstr "Лице развело се най-младо"
+
+#: ../gramps/plugins/lib/librecords.py:72
+msgid "Person divorced at oldest age"
+msgstr "Лице развело най-старо"
+
+#: ../gramps/plugins/lib/librecords.py:73
+msgid "Youngest father"
+msgstr "Най-млад баща"
+
+#: ../gramps/plugins/lib/librecords.py:74
+msgid "Youngest mother"
+msgstr "Най-млада майка"
+
+#: ../gramps/plugins/lib/librecords.py:75
+msgid "Oldest father"
+msgstr "Най-стар баща"
+
+#: ../gramps/plugins/lib/librecords.py:76
+msgid "Oldest mother"
+msgstr "Най-стара майка"
+
+#: ../gramps/plugins/lib/librecords.py:77
+#, fuzzy
+msgid "Father with most children"
+msgstr "Двойка с най-много деца"
+
+#: ../gramps/plugins/lib/librecords.py:78
+#, fuzzy
+msgid "Mother with most children"
+msgstr "Двойка с най-много деца"
+
+#: ../gramps/plugins/lib/librecords.py:79
+#, fuzzy
+msgid "Father with most grandchildren"
+msgstr "Двойка с най-много деца"
+
+#: ../gramps/plugins/lib/librecords.py:80
+#, fuzzy
+msgid "Mother with most grandchildren"
+msgstr "Двойка с най-много деца"
+
+#: ../gramps/plugins/lib/librecords.py:81
+msgid "Couple with most children"
+msgstr "Двойка с най-много деца"
+
+#: ../gramps/plugins/lib/librecords.py:82
+msgid "Living couple married most recently"
+msgstr "Жива двойка женена най-скоро"
+
+#: ../gramps/plugins/lib/librecords.py:83
+msgid "Living couple married most long ago"
+msgstr "Жива двойка женена най-отдавна"
+
+#: ../gramps/plugins/lib/librecords.py:84
+msgid "Shortest past marriage"
+msgstr "Най-къс брак"
+
+#: ../gramps/plugins/lib/librecords.py:85
+msgid "Longest past marriage"
+msgstr "Най-дълъг брак"
+
+#: ../gramps/plugins/lib/librecords.py:86
+#, fuzzy
+msgid "Couple with smallest age difference"
+msgstr "Двойка с най-много деца"
+
+#: ../gramps/plugins/lib/librecords.py:87
+#, fuzzy
+msgid "Couple with biggest age difference"
+msgstr "Максимална разлика във възрастта на братята/сестрите"
+
+#. Translators: used in French+Russian, ignore otherwise
+#: ../gramps/plugins/lib/librecords.py:655
+#, fuzzy, python-format
+msgid "\"%(callname)s\" (%(firstname)s)"
+msgstr "%(name1)s и %(name2)s"
+
 #: ../gramps/plugins/lib/libtreebase.py:777
 #, fuzzy
 msgid "Top Left"
@@ -17899,6 +18103,17 @@ msgstr "%(person)s е %(relationship)s на %(active_person)s."
 #: ../gramps/plugins/tool/verify.py:1510
 msgid "Unknown gender"
 msgstr "Неизвестен пол"
+
+#: ../gramps/plugins/quickview/linkreferences.py:54
+#: ../gramps/plugins/textreport/notelinkreport.py:123
+msgid "Ok"
+msgstr ""
+
+#: ../gramps/plugins/quickview/linkreferences.py:59
+#: ../gramps/plugins/textreport/notelinkreport.py:128
+#, fuzzy
+msgid "Internet"
+msgstr "Интернет"
 
 #: ../gramps/plugins/rel/relplugins.gpr.py:34
 #, fuzzy
@@ -18070,6 +18285,162 @@ msgstr "Указва дали след името да има един праз�
 #: ../gramps/plugins/textreport/textplugins.gpr.py:61
 msgid "Birthday and Anniversary Report"
 msgstr "Доклад за рождените дни и годишнините"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:82
+#, fuzzy
+msgid "My Birthday Report"
+msgstr "Доклад за рождените дни и годишнините"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:84
+msgid "✝"
+msgstr ""
+
+#: ../gramps/plugins/textreport/birthdayreport.py:248
+#, python-format
+msgid "Relationships shown are to %s"
+msgstr "Показаните връзки се отнасят за %s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:371
+#, fuzzy, python-format
+msgid "* %(person)s, birth %(relation)s"
+msgstr "%(person)s, родено%(relation)s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:378
+#, fuzzy, python-brace-format
+msgid "* {year}{person}{dead}, {age}{relation}"
+msgid_plural "* {year}{person}{dead}, {age}{relation}"
+msgstr[0] "%(person)s, %(age)d%(relation)s"
+msgstr[1] "%(person)s, %(age)d%(relation)s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:461
+#, fuzzy, python-format
+msgid ""
+"⚭ %(spouse)s and\n"
+" %(person)s, wedding"
+msgstr ""
+"%(spouse)s и\n"
+" %(person)s, венчавка"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:469
+#, fuzzy, python-brace-format
+msgid ""
+"⚭ {year}{spouse}{deadtxt2} and\n"
+" {person}{deadtxt1}, {nyears}"
+msgid_plural ""
+"⚭ {year}{spouse}{deadtxt2} and\n"
+" {person}{deadtxt1}, {nyears}"
+msgstr[0] ""
+"%(spouse)s и\n"
+" %(person)s, %(nyears)d"
+msgstr[1] ""
+"%(nyears)d годишнина\n"
+"от брака на\n"
+"%(spouse)s и\n"
+" %(person)s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:521
+#, fuzzy, python-brace-format
+msgid "✝ {person}, death {relation}"
+msgstr "%(person)s, %(age)d%(relation)s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:526
+#, fuzzy, python-brace-format
+msgid "✝ {year}{person}, {age}{relation}"
+msgid_plural "✝ {year}{person}, {age}{relation}"
+msgstr[0] "%(person)s, %(age)d%(relation)s"
+msgstr[1] "%(person)s, %(age)d%(relation)s"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:561
+#: ../gramps/plugins/textreport/familygroup.py:722
+#: ../gramps/plugins/textreport/indivcomplete.py:1101
+msgid "Select the filter to be applied to the report."
+msgstr "Изберете филтър, който да бъде приложен към доклада."
+
+#: ../gramps/plugins/textreport/birthdayreport.py:570
+msgid "Title text"
+msgstr "Заглавен текст"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:571
+#, fuzzy
+msgid "Title of report"
+msgstr "Заглавие на календара"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:575
+#, fuzzy
+msgid "First line of text at bottom of report"
+msgstr "Първият ред с текст в дъното на календара"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:579
+#, fuzzy
+msgid "Second line of text at bottom of report"
+msgstr "Вторият ред с текст в дъното на календара"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:586
+#, fuzzy
+msgid "Third line of text at bottom of report"
+msgstr "Третият ред с текст в дъното на календара"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:597
+#, fuzzy
+msgid "Include only living people in the report"
+msgstr "Включване само на живи хора в календара"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:602
+#, fuzzy
+msgid "Dead Symbol"
+msgstr "Мъртва майка"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:603
+msgid "This will show after name to indicate that person is dead"
+msgstr ""
+
+#: ../gramps/plugins/textreport/birthdayreport.py:610
+#, fuzzy
+msgid "Show event year"
+msgstr "_Нов тип на събитието:"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:611
+#, fuzzy
+msgid "Prints the year the event took place in the report"
+msgstr "Определя какви хора са включени в доклада"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:616
+#: ../gramps/plugins/textreport/birthdayreport.py:617
+#, fuzzy
+msgid "Year of report"
+msgstr "Доклад Календар"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:652
+#, fuzzy
+msgid "Include death anniversaries"
+msgstr "Включва годишнините"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:653
+#, fuzzy
+msgid "Whether to include anniversaries of death"
+msgstr "Дали да се включват изображенията."
+
+#: ../gramps/plugins/textreport/birthdayreport.py:658
+#: ../gramps/plugins/textreport/indivcomplete.py:1196
+#, fuzzy
+msgid "Whether to include relationships to the center person"
+msgstr "Включване на роднински връзки с основното лице"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:742
+msgid "Title text style"
+msgstr "Стил за текста на заглавието"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:748
+msgid "Data text display"
+msgstr "Текст за съответната дата"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:753
+msgid "Day text style"
+msgstr "Стил за текста на дните"
+
+#: ../gramps/plugins/textreport/birthdayreport.py:760
+msgid "Month text style"
+msgstr "Стил за текста на месеците"
 
 #: ../gramps/plugins/textreport/custombooktext.py:93
 #: ../gramps/plugins/textreport/custombooktext.py:95
@@ -18656,17 +19027,274 @@ msgstr "Всички прародители на %s на които им лип�
 msgid "The style used for the subtitle."
 msgstr "Стилът на подзаглавието."
 
+#: ../gramps/plugins/textreport/familygroup.py:414
+#, fuzzy, python-format
+msgid "Relationship: %s"
+msgstr "_Семейна връзка:"
+
+#: ../gramps/plugins/textreport/familygroup.py:515
+msgctxt "acronym for male"
+msgid "M"
+msgstr "М"
+
+#: ../gramps/plugins/textreport/familygroup.py:517
+msgctxt "acronym for female"
+msgid "F"
+msgstr "Ж"
+
+#: ../gramps/plugins/textreport/familygroup.py:519
+msgctxt "acronym for other"
+msgid "X"
+msgstr ""
+
+#: ../gramps/plugins/textreport/familygroup.py:521
+#, python-format
+msgctxt "acronym for unknown"
+msgid "%dU"
+msgstr "%dU"
+
+#: ../gramps/plugins/textreport/familygroup.py:628
+#, python-format
+msgid "Family Group Report - Generation %d"
+msgstr "Семеен Групов Доклад - Поколение %d"
+
 #: ../gramps/plugins/textreport/familygroup.py:630
 #: ../gramps/plugins/textreport/familygroup.py:682
 #: ../gramps/plugins/textreport/textplugins.gpr.py:199
 msgid "Family Group Report"
 msgstr "Доклад за семейна група"
 
+#: ../gramps/plugins/textreport/familygroup.py:726
+msgid "Center Family"
+msgstr "Основно семейство"
+
+#: ../gramps/plugins/textreport/familygroup.py:727
+#, fuzzy
+msgid "The center family for the filter"
+msgstr "Централното семейство за доклада"
+
+#: ../gramps/plugins/textreport/familygroup.py:731
+#, fuzzy
+msgid "Recursive (down)"
+msgstr "Рекурсивно"
+
+#: ../gramps/plugins/textreport/familygroup.py:733
+msgid "Create reports for all descendants of this family."
+msgstr "Създаване на доклади за всички наследници на това семейство."
+
+#: ../gramps/plugins/textreport/familygroup.py:762
+msgid "Parent Marriage"
+msgstr "Брак на родителите"
+
+#: ../gramps/plugins/textreport/familygroup.py:763
+msgid "Whether to include marriage information for parents."
+msgstr "Дали да се включва информация за брака на родителите."
+
+#: ../gramps/plugins/textreport/familygroup.py:766
+msgid "Parent Events"
+msgstr "Събития за родителите"
+
+#: ../gramps/plugins/textreport/familygroup.py:767
+msgid "Whether to include events for parents."
+msgstr "Дали да се включват събитията за родителите."
+
+#: ../gramps/plugins/textreport/familygroup.py:770
+msgid "Parent Addresses"
+msgstr "Адреси на родителите"
+
+#: ../gramps/plugins/textreport/familygroup.py:771
+msgid "Whether to include addresses for parents."
+msgstr "Дали да се включват адресите за родителите."
+
+#: ../gramps/plugins/textreport/familygroup.py:774
+msgid "Parent Notes"
+msgstr "Бележки за родителите"
+
+#: ../gramps/plugins/textreport/familygroup.py:775
+msgid "Whether to include notes for parents."
+msgstr "Дали да се включват бележки за родителите."
+
+#: ../gramps/plugins/textreport/familygroup.py:778
+msgid "Parent Attributes"
+msgstr "Признаци на родителя"
+
+#: ../gramps/plugins/textreport/familygroup.py:782
+msgid "Alternate Parent Names"
+msgstr "Заместващи имената на родителите"
+
+#: ../gramps/plugins/textreport/familygroup.py:783
+msgid "Whether to include alternate names for parents."
+msgstr "Дали да се включват алтернативните имена за родителите."
+
+#: ../gramps/plugins/textreport/familygroup.py:794
+#, fuzzy
+msgid "Whether to include notes for families."
+msgstr "Дали да се включват бележки за родителите."
+
+#: ../gramps/plugins/textreport/familygroup.py:797
+msgid "Dates of Relatives"
+msgstr "Дати на роднините"
+
+#: ../gramps/plugins/textreport/familygroup.py:799
+msgid "Whether to include dates for relatives (father, mother, spouse)."
+msgstr "Дали да се включват дати за роднините (баща, майка, съпруг/а)."
+
+#: ../gramps/plugins/textreport/familygroup.py:803
+msgid "Children Marriages"
+msgstr "Сватби на децата"
+
+#: ../gramps/plugins/textreport/familygroup.py:804
+msgid "Whether to include marriage information for children."
+msgstr "Дали да се включва информация за брака на децата."
+
+#: ../gramps/plugins/textreport/familygroup.py:808
+msgid "Generation numbers (recursive only)"
+msgstr "Брой на поколенията (само рекурсивно)"
+
+#: ../gramps/plugins/textreport/familygroup.py:811
+msgid "Whether to include the generation on each report (recursive only)."
+msgstr "Дали да се включат поколенията във всеки доклад (само рекурсивно)."
+
+#: ../gramps/plugins/textreport/familygroup.py:815
+msgid "Print fields for missing information"
+msgstr "Отпечатва полета за липсващата информация"
+
+#: ../gramps/plugins/textreport/familygroup.py:816
+msgid "Whether to include fields for missing information."
+msgstr "Дали да се включват полета за липсващата информация."
+
+#: ../gramps/plugins/textreport/familygroup.py:914
+msgid "The style used for the parent's name"
+msgstr "Стил на текста използван за името на родителите"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:209
+#, fuzzy, python-format
+msgid "%(str1)s in %(str2)s. "
+msgstr "%(part1)s — %(part2)s"
+
+#. Translators: e.g. (a stepfather): John Smith, relationship: Step
+#: ../gramps/plugins/textreport/indivcomplete.py:267
+#, python-format
+msgid "%(parent-name)s, relationship: %(rel-type)s"
+msgstr ""
+
+#: ../gramps/plugins/textreport/indivcomplete.py:327
+msgid "Alternate Parents"
+msgstr "Размяна на родители"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:468
+#: ../gramps/plugins/webreport/person.py:1621
+msgid "Associations"
+msgstr "Връзки"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:613
+msgid "Images"
+msgstr "Изображения"
+
 #: ../gramps/plugins/textreport/indivcomplete.py:860
 #: ../gramps/plugins/textreport/indivcomplete.py:883
 #: ../gramps/plugins/textreport/textplugins.gpr.py:225
 msgid "Complete Individual Report"
 msgstr "Пълен личен доклад"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:983
+#, fuzzy
+msgid "(image)"
+msgstr "Картина"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1110
+msgid "List events chronologically"
+msgstr "Изброява събитията хронологически"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1111
+msgid "Whether to sort events into chronological order."
+msgstr "Дали да се показват събитията в хронологически ред."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1118
+msgid "Use name of person as title"
+msgstr "Използвай името на лецето за заглавие"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1121
+msgid ""
+"Whether the title should be the name of the person, or 'Complete Individual "
+"Report'"
+msgstr ""
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1150
+#, fuzzy
+msgid "Include Notes"
+msgstr "Включване на бележките"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1151
+#, fuzzy
+msgid "Whether to include Person and Family Notes."
+msgstr "Дали да се включват другите имена."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1154
+msgid "Include Source Information"
+msgstr "Включва информация за източника"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1155
+msgid "Whether to cite sources."
+msgstr "Дали да се цитират източниците."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1180
+#, fuzzy
+msgid "Include Tags"
+msgstr "Включване на дати"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1181
+#, fuzzy
+msgid "Whether to include tags."
+msgstr "Дали да се включват изображенията."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1184
+#, fuzzy
+msgid "Include Attributes"
+msgstr "Включване на признаците"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1188
+#, fuzzy
+msgid "Include Census Events"
+msgstr "Включване на събитията"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1189
+#, fuzzy
+msgid "Whether to include Census Events."
+msgstr "Дали да се включват събитията."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1201
+msgid "Sections"
+msgstr "Раздели"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1204
+msgid "Event groups"
+msgstr "Групи събития"
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1205
+msgid "Check if a separate section is required."
+msgstr "Проверява дали има нужда от допълнителна секция."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1278
+msgid "The style used for the spouse's name."
+msgstr "Стилът използван за името на съпругът/ата."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1297
+#: ../gramps/plugins/textreport/notelinkreport.py:226
+#: ../gramps/plugins/textreport/placereport.py:589
+#: ../gramps/plugins/textreport/tagreport.py:996
+msgid "The basic style used for table headings."
+msgstr "Основният стил, използван за заглавията на таблиците."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1307
+#, fuzzy
+msgid "The style used for image notes."
+msgstr "Стилът използван за заглавието."
+
+#: ../gramps/plugins/textreport/indivcomplete.py:1317
+#, fuzzy
+msgid "The style used for image descriptions."
+msgstr "Използваният стил за всеки раздел."
 
 #: ../gramps/plugins/textreport/kinshipreport.py:134
 #, python-format
@@ -18711,6 +19339,32 @@ msgstr "Включване на лели/чичовци/племенници"
 msgid "Whether to include aunts/uncles/nephews/nieces"
 msgstr "Дали да се включват лели/чичовци/племенници"
 
+#: ../gramps/plugins/textreport/notelinkreport.py:74
+#: ../gramps/plugins/textreport/notelinkreport.py:110
+#, fuzzy
+msgid "Note Link Check Report"
+msgstr "Доклад Край на родовата линия"
+
+#: ../gramps/plugins/textreport/notelinkreport.py:84
+#, fuzzy
+msgid "Note ID"
+msgstr "Бележка"
+
+#: ../gramps/plugins/textreport/notelinkreport.py:90
+#, fuzzy
+msgid "Link Type"
+msgstr "Представка за връзката"
+
+#: ../gramps/plugins/textreport/notelinkreport.py:96
+#, fuzzy
+msgid "Links To"
+msgstr "Уеб връзки"
+
+#: ../gramps/plugins/textreport/notelinkreport.py:126
+#, fuzzy
+msgid "Failed"
+msgstr "Провал"
+
 #: ../gramps/plugins/textreport/numberofancestorsreport.py:111
 #, python-format
 msgid "Number of Ancestors for %s"
@@ -18739,10 +19393,243 @@ msgstr ""
 msgid "Place Report"
 msgstr "Доклад за място"
 
+#: ../gramps/plugins/textreport/placereport.py:136
+msgid "Please select at least one place before running this."
+msgstr ""
+
+#: ../gramps/plugins/textreport/placereport.py:188
+#, python-format
+msgid "Gramps ID: %s "
+msgstr "Gramps индекс: %s "
+
+#: ../gramps/plugins/textreport/placereport.py:207
+#, fuzzy, python-format
+msgctxt "places"
+msgid "All Names: %s"
+msgstr "Име на мястото:"
+
+#: ../gramps/plugins/textreport/placereport.py:235
+msgid "Events that happened at this place"
+msgstr "Събития, случили се на това място"
+
+#: ../gramps/plugins/textreport/placereport.py:241
+#: ../gramps/plugins/textreport/placereport.py:327
+msgid "Type of Event"
+msgstr "Тип на събитие"
+
+#: ../gramps/plugins/textreport/placereport.py:289
+#, fuzzy, python-format
+msgid "%(persons)s and %(name)s (%(id)s)"
+msgstr "%(father)s и %(mother)s (%(id)s)"
+
+#: ../gramps/plugins/textreport/placereport.py:321
+msgid "People associated with this place"
+msgstr "Хора, свързани с това място"
+
+#: ../gramps/plugins/textreport/placereport.py:362
+#, fuzzy, python-format
+msgid "%(father)s (%(father_id)s) and %(mother)s (%(mother_id)s)"
+msgstr "%(father)s и %(mother)s (%(id)s)"
+
+#: ../gramps/plugins/textreport/placereport.py:477
+msgid "Select using filter"
+msgstr "Избиране с използване на филтър"
+
+#: ../gramps/plugins/textreport/placereport.py:478
+msgid "Select places using a filter"
+msgstr "Избиране на места с използване на филтър"
+
+#: ../gramps/plugins/textreport/placereport.py:485
+msgid "Select places individually"
+msgstr "Поотделно избиране на места"
+
+#: ../gramps/plugins/textreport/placereport.py:486
+msgid "List of places to report on"
+msgstr "Списък с местата за изготвяне на доклад"
+
+#: ../gramps/plugins/textreport/placereport.py:489
+#, fuzzy
+msgid "Center on"
+msgstr "Централно лице"
+
+#: ../gramps/plugins/textreport/placereport.py:491
+msgid "If report is event or person centered"
+msgstr ""
+
+#: ../gramps/plugins/textreport/recordsreport.py:194
+#, python-format
+msgid "%(number)s. "
+msgstr ""
+
+#: ../gramps/plugins/textreport/recordsreport.py:245
+#, fuzzy
+msgid "Number of ranks to display"
+msgstr "Максимален брой години _между децата"
+
+#: ../gramps/plugins/textreport/recordsreport.py:248
+msgid "Use call name"
+msgstr "Използва прякор"
+
+#: ../gramps/plugins/textreport/recordsreport.py:251
+msgid "Don't use call name"
+msgstr "Не се използва прякор"
+
+#: ../gramps/plugins/textreport/recordsreport.py:252
+#, fuzzy
+msgid "Replace first names with call name"
+msgstr "Заменя първото име с прякора"
+
+#: ../gramps/plugins/textreport/recordsreport.py:256
+#, fuzzy
+msgid "Underline call name in first names / add call name to first name"
+msgstr "Подчертава прякора в първото име / добавя прякора към първото име"
+
+#: ../gramps/plugins/textreport/recordsreport.py:264
+#, fuzzy
+msgid "Footer text"
+msgstr "Въведете текст"
+
+#: ../gramps/plugins/textreport/recordsreport.py:368
+#: ../gramps/plugins/textreport/simplebooktitle.py:204
+msgid "The style used for the footer."
+msgstr "Стилът на долния колонтитул."
+
 #: ../gramps/plugins/textreport/summary.py:97
 #: ../gramps/plugins/textreport/textplugins.gpr.py:365
 msgid "Database Summary Report"
 msgstr "Резюме на базата от данни"
+
+#: ../gramps/plugins/textreport/summary.py:186
+#, python-format
+msgid "Number of individuals: %d"
+msgstr "Брой на лицата: %d"
+
+#: ../gramps/plugins/textreport/summary.py:190
+#, python-format
+msgid "Males: %d"
+msgstr "Мъже: %d"
+
+#: ../gramps/plugins/textreport/summary.py:194
+#, python-format
+msgid "Females: %d"
+msgstr "Жени: %d"
+
+#: ../gramps/plugins/textreport/summary.py:198
+#, fuzzy, python-format
+#| msgid "Individuals with unknown gender: %d"
+msgid "Individuals with other gender: %d"
+msgstr "Лица с неизвестен пол: %d"
+
+#: ../gramps/plugins/textreport/summary.py:202
+#, python-format
+msgid "Individuals with unknown gender: %d"
+msgstr "Лица с неизвестен пол: %d"
+
+#: ../gramps/plugins/textreport/summary.py:206
+#, fuzzy, python-format
+msgid "Incomplete names: %d"
+msgstr "Лица с непълни имена: %d"
+
+#: ../gramps/plugins/textreport/summary.py:211
+#, python-format
+msgid "Individuals missing birth dates: %d"
+msgstr "Лица с липсващи дати на раждане: %d"
+
+#: ../gramps/plugins/textreport/summary.py:216
+#, python-format
+msgid "Disconnected individuals: %d"
+msgstr "Несвързани лица: %d"
+
+#: ../gramps/plugins/textreport/summary.py:220
+#, python-format
+msgid "Unique surnames: %d"
+msgstr "Уникални фамилии: %d"
+
+#: ../gramps/plugins/textreport/summary.py:224
+#, python-format
+msgid "Individuals with media objects: %d"
+msgstr "Лица с медийни обекти: %d"
+
+#: ../gramps/plugins/textreport/summary.py:237
+#, python-format
+msgid "Number of families: %d"
+msgstr "Брой на семействата: %d"
+
+#: ../gramps/plugins/textreport/summary.py:246
+#, fuzzy
+msgid "Event Information"
+msgstr "Системна информация"
+
+#: ../gramps/plugins/textreport/summary.py:251
+#, fuzzy, python-format
+msgid "Number of events: %d"
+msgstr "Брой бракове"
+
+#: ../gramps/plugins/textreport/summary.py:260
+#, fuzzy
+msgid "Place Information"
+msgstr "Формат на хартията"
+
+#: ../gramps/plugins/textreport/summary.py:265
+#, fuzzy, python-format
+msgid "Number of places: %d"
+msgstr "Брой на лицата"
+
+#: ../gramps/plugins/textreport/summary.py:274
+#, fuzzy
+msgid "Source Information"
+msgstr "<b>Споделена информация</b>"
+
+#: ../gramps/plugins/textreport/summary.py:279
+#, fuzzy, python-format
+msgid "Number of sources: %d"
+msgstr "Брой на семействата"
+
+#: ../gramps/plugins/textreport/summary.py:288
+#, fuzzy
+#| msgid "Publication Information"
+msgid "Citation Information"
+msgstr "Информация за публикацията"
+
+#: ../gramps/plugins/textreport/summary.py:293
+#, fuzzy, python-format
+msgid "Number of citations: %d"
+msgstr "Брой поколения:"
+
+#: ../gramps/plugins/textreport/summary.py:302
+#, fuzzy
+msgid "Repository Information"
+msgstr "<b> Информация за връзка</b>"
+
+#: ../gramps/plugins/textreport/summary.py:307
+#, fuzzy, python-format
+msgid "Number of repositories: %d"
+msgstr "Търсене за хранилища"
+
+#: ../gramps/plugins/textreport/summary.py:341
+#, python-format
+msgid "Number of unique media objects: %d"
+msgstr "Брой уникални медийни обекти: %d"
+
+#: ../gramps/plugins/textreport/summary.py:345
+#, fuzzy, python-format
+msgid "Total size of media objects: %s MB"
+msgstr "Максимален размер на медия обектите"
+
+#: ../gramps/plugins/textreport/summary.py:363
+#, fuzzy
+msgid "Note Information"
+msgstr "Системна информация"
+
+#: ../gramps/plugins/textreport/summary.py:368
+#, fuzzy, python-format
+msgid "Number of notes: %d"
+msgstr "Брой бракове"
+
+#: ../gramps/plugins/textreport/summary.py:398
+#, fuzzy
+msgid "Whether to count private data"
+msgstr "Дали да се включват поверителните обекти"
 
 #: ../gramps/plugins/textreport/tableofcontents.py:72
 #: ../gramps/plugins/textreport/textplugins.gpr.py:389
@@ -18754,6 +19641,30 @@ msgstr ""
 #, fuzzy
 msgid "Tag Report"
 msgstr "Доклад"
+
+#: ../gramps/plugins/textreport/tagreport.py:114
+msgid "You must first create a tag before running this report."
+msgstr ""
+
+#: ../gramps/plugins/textreport/tagreport.py:124
+#, fuzzy, python-format
+msgid "Tag Report for %s Items"
+msgstr "Доклад за маркери за %s елемента"
+
+#: ../gramps/plugins/textreport/tagreport.py:680
+#, fuzzy
+msgid "Email Address"
+msgstr "_Копиране адреса на ел. поща"
+
+#: ../gramps/plugins/textreport/tagreport.py:765
+#: ../gramps/plugins/view/sourceview.py:87
+msgid "Publication Information"
+msgstr "Информация за публикацията"
+
+#: ../gramps/plugins/textreport/tagreport.py:926
+#, fuzzy
+msgid "The tag to use for the report"
+msgstr "Маркерът, който да се използва за доклада"
 
 #: ../gramps/plugins/textreport/textplugins.gpr.py:38
 msgid "Ahnentafel Report"

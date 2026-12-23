@@ -168,12 +168,21 @@ oracle:
     python3 -I port/tools/oracle/asciidoc_fixture.py
     python3 -I port/tools/oracle/htmldoc_fixture.py
     python3 -I port/tools/oracle/numberofancestors_fixture.py
+    python3 -I port/tools/oracle/csvtab_fixture.py
     python3 -I port/tools/oracle/ancestorreport_fixture.py
     python3 -I port/tools/oracle/descendreport_fixture.py
     python3 -I port/tools/oracle/detancestralreport_fixture.py
     python3 -I port/tools/oracle/detdescendantreport_fixture.py
     python3 -I port/tools/oracle/endoflinereport_fixture.py
     python3 -I port/tools/oracle/kinshipreport_fixture.py
+    python3 -I port/tools/oracle/summary_fixture.py
+    python3 -I port/tools/oracle/notelinkreport_fixture.py
+    python3 -I port/tools/oracle/familygroup_fixture.py
+    python3 -I port/tools/oracle/indivcomplete_fixture.py
+    python3 -I port/tools/oracle/recordsreport_fixture.py
+    python3 -I port/tools/oracle/placereport_fixture.py
+    port/tools/oracle/.venv/bin/python -I port/tools/oracle/tagreport_fixture.py
+    port/tools/oracle/.venv/bin/python -I port/tools/oracle/birthdayreport_fixture.py
     python3 -I port/tools/oracle/libnarrate_fixture.py
     port/tools/oracle/.venv/bin/python -I port/tools/oracle/timeline_fixture.py
     python3 -I port/tools/oracle/check_fixture.py
