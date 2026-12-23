@@ -417,7 +417,7 @@ impl ReportForm {
             .collect()
     }
 
-    /// The paper of an export: the size chosen, the report's last orientation and margins (Gramps' defaults: portrait, margins of 2.54 cm).
+    /// The paper of an export: the size chosen, the report's last orientation and margins (Gramps' defaults: portrait, margins of 2.54 cm, 1 cm for a chart).
     pub fn paper(&self, choice: &ExportChoice) -> PaperChoice {
         let handler = self.options.handler.as_ref();
         let sizes = paper_sizes();
@@ -425,6 +425,8 @@ impl ReportForm {
             .map(|h| h.margins.clone())
             .filter(|m| m.len() == 4)
             .unwrap_or_else(|| vec![2.54; 4]);
+        let margins =
+            saga_reports::drawreport::output::report_margins(self.pdata.category, &margins);
         PaperChoice {
             size: sizes
                 .iter()
