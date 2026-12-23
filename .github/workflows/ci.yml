@@ -20,8 +20,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
+      # The tests compare files byte for byte: Git must not turn their line ends into CRLF, here and in upstream/.
+      - if: runner.os == 'Windows'
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -35,6 +40,7 @@ jobs:
         run: xcodebuild -downloadComponent MetalToolchain
       # The tests read Gramps' example trees and data from upstream/, which git ignores.
       - run: port/tools/fetch-upstream.sh
+        shell: bash
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace --no-fail-fast
@@ -48,13 +54,10 @@ jobs:
         with:
           command: check licenses
 
+  # These checks only read text: one system is enough.
   ledger:
-    name: Port ledger (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+    name: Port ledger
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
