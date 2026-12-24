@@ -1,6 +1,6 @@
 # Stage 9: the first public release
 
-Status: draft, written on 2026-12-24 while stage 8 was being finished, at the user's request, to begin what does not touch the book editor. The questions at the end are open. `docs/cadrage.md` gives the stage: packages for the chosen platforms, site, documentation, translations.
+Status: draft, written on 2026-12-24 while stage 8 was being finished, at the user's request, to begin what does not touch the book editor. The questions at the end are open, but for Apple's signature. `docs/cadrage.md` gives the stage: packages for the chosen platforms, site, documentation, translations.
 
 ## Done ahead of the stage
 
@@ -42,6 +42,6 @@ The user has not asked yet for the documentation and the site.
 ## Questions for the user
 
 1. **The platforms of the first version.** Proposal: macOS (Apple processors) and Linux; Windows in a later version.
-2. **Apple's signature.** Without it, macOS refuses the downloaded application until the user allows it in System Settings > Privacy & Security. With it, Saga opens at once; it takes an Apple Developer Program membership, 99 dollars a year. `bundle.sh` signs with the certificate that `SAGA_SIGN_IDENTITY` names; sending the application to Apple (notarization) is still to write.
+2. **Apple's signature**: decided by the user on 2026-12-24, no paid membership. macOS refuses the downloaded application until the user allows it, once, in System Settings > Privacy & Security ("Open Anyway"): the README and the download page have to show how.
 3. **The version number.** Proposal: 0.1.0.
 4. **The domain and the name.** `sagagenealogy.org` was free on 2026-12-21. SAGA GIS, a mapping program, already has the package name `saga` in Debian, hence `saga-genealogy` here. The identifier `io.github.guiyomh.saga` does not depend on the domain; it is hard to change once Saga is published.

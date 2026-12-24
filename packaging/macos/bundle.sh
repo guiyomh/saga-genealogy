@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Make target/package/Saga.app from the release build of saga-app; with --dmg, also the disk image Saga-<version>.dmg.
 #
-# The bundle is signed for this Mac only ("ad hoc"), unless SAGA_SIGN_IDENTITY names a "Developer ID Application" certificate of the keychain. Without it, macOS refuses to open the copy another person downloads until they allow it in the system settings.
+# The bundle is signed without a certificate ("ad hoc"), which Apple's processors require: Saga does not pay for Apple's membership (port/plans/etape-9.md). macOS refuses the copy a person downloads until they allow it in System Settings > Privacy & Security.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
@@ -36,13 +36,7 @@ plutil -lint "$app/Contents/Info.plist"
 cp packaging/macos/Saga.icns packaging/macos/SagaDocument.icns "$example" LICENSE NOTICE crates/saga-chart/fonts/*-OFL.txt "$app/Contents/Resources/"
 packaging/licenses/third-party.py "$app/Contents/Resources/THIRD-PARTY.txt"
 
-identity=${SAGA_SIGN_IDENTITY:--}
-options=()
-if [ "$identity" != - ]; then
-    # What Apple's notarization asks for.
-    options=(--options runtime --timestamp)
-fi
-codesign --force --sign "$identity" ${options[@]+"${options[@]}"} "$app"
+codesign --force --sign - "$app"
 codesign --verify --strict --verbose "$app"
 echo "$app"
 
