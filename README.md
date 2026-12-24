@@ -2,7 +2,7 @@
 
 Saga Genealogy is a free and open-source genealogy program. It ports the core of Gramps (data model, file formats, calculations and tests) to Rust, unchanged in behaviour, and gives it an entirely new, modern user interface.
 
-Your data stays on your computer, in open formats (GEDCOM and Gramps XML). A file that goes from Gramps to Saga and back loses nothing.
+Your data stays on your computer, in open formats (GEDCOM and Gramps XML). A complete Gramps XML export (`.gramps`) goes from Gramps 6.0 to Saga and back without losing data. It holds the paths of your media files, not the files themselves; the `.gpkg` packages of Gramps, which include them, are not supported yet.
 
 ## Status
 
