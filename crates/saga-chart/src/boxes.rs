@@ -185,7 +185,7 @@ pub fn text(spans: Vec<Span>, line_height: f32) -> Node {
     };
     let base = spans.first().map_or_else(
         || RunStyle::new(FontId::InterRegular, 10.0, Color::BLACK),
-        &style,
+        style,
     );
     let mut p = Paragraph::new(base);
     p.line_height = Some(line_height);
