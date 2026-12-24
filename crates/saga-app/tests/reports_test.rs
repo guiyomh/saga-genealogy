@@ -890,7 +890,11 @@ async fn workspace_on_example(
     workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
     let view = workspace.read_with(&cx, |ws, _| ws.reports_view().clone());
     let options = options_file(&dir);
-    view.update(&mut cx, |v, _| v.options_file = options);
+    view.update(&mut cx, |v, _| {
+        v.options_file = options;
+        // A test never opens the print dialog of the computer it runs on.
+        v.printer = |_| false;
+    });
     (workspace, cx, dir, view)
 }
 
@@ -898,8 +902,7 @@ async fn workspace_on_example(
 #[gpui::test]
 async fn print_writes_a_pdf_to_open(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, view) = workspace_on_example(cx, "reports-print").await;
-    // A system without a print dialog: the PDF viewer.
-    view.update(&mut cx, |v, _| v.printer = |_| false);
+    // The test's system has no print dialog: the PDF viewer.
     workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Reports, cx));
     view.update_in(&mut cx, |v, window, cx| v.open("family_group", window, cx));
     cx.run_until_parked();
@@ -1045,5 +1048,12 @@ async fn a_chart_waits_for_its_mosaic(cx: &mut TestAppContext) {
         assert!(v.exporting);
     });
     cx.run_until_parked();
-    view.read_with(&cx, |v, _| assert!(matches!(v.exported, Some(Ok(_)))));
+    view.read_with(&cx, |v, _| {
+        assert!(
+            matches!(v.exported, Some(Ok(_))),
+            "{:?} {}",
+            v.exported,
+            v.exporting
+        )
+    });
 }
