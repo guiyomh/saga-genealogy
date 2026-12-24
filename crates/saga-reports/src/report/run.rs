@@ -32,6 +32,7 @@ use crate::textreport::{
     kinshipreport, notelinkreport, numberofancestorsreport, placereport, recordsreport,
     simplebooktitle, summary, tableofcontents, tagreport,
 };
+use crate::themed::{self, Surroundings};
 
 /// Where and how a report is written.
 pub struct Output<'a> {
@@ -375,12 +376,13 @@ pub struct BookFailure {
     pub messages: (String, String),
 }
 
-/// The making of a book of `cl_book`: each item's options given to its menu, the style sheets of the items making the book's, and the reports written one after the other in one document of `format` on `paper`, with a page break between two. A drawn report stops the book (`port/notes.md`, M8).
+/// The making of a book of `cl_book`: each item's options given to its menu, the style sheets of the items making the book's, and the reports written one after the other in one document of `format` on `paper`, with a page break between two. A drawn report stops the book (`port/notes.md`, M8). In PDF, the pages of a book that has a look of Saga's are those of its theme (`crate::themed`), which takes the words and the maps from `around`.
 pub fn write_book_file(
     database: &DbGeneric,
     book: &mut Book,
     format: &str,
     paper: &PaperChoice,
+    around: &Surroundings,
     filename: &str,
 ) -> Result<(), BookFailure> {
     let user_data = saga_calc::config::user_dirs().user_data.clone();
@@ -388,6 +390,21 @@ pub fn write_book_file(
         item: None,
         messages: (message, String::new()),
     })?;
+    if let Some(look) = book.look.filter(|_| format == "pdf") {
+        return themed::write(
+            database,
+            book,
+            look,
+            &paper_style(paper),
+            &item_writer,
+            around,
+            filename,
+        )
+        .map_err(|e| BookFailure {
+            item: Some(e.item).filter(|i| !i.is_empty()),
+            messages: messages(e.error),
+        });
+    }
     let name_formats = tree_name_formats(&database.name_formats);
     let creator = database.get_researcher().get_name().to_owned();
     let mut failed = None;

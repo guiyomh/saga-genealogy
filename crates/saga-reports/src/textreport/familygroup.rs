@@ -706,6 +706,7 @@ impl FamilyGroup<'_> {
             self.tr("Family Group Report")
         };
         let couple = self.couple_name(&family)?;
+        doc.about("family", family_handle);
         doc.set_heading(&title, &couple, &super::foot(&|s: &str| self.tr(s)));
         doc.start_paragraph("FGR-Title", None);
         let mark = IndexMark::new(&title, INDEX_TYPE_TOC, 1);

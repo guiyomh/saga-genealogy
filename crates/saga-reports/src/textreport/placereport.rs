@@ -132,6 +132,7 @@ impl PlaceReport<'_> {
                 .sgettext("All Names: %s", "places")
                 .replacen("%s", &place_names, 1),
         );
+        doc.about("place", handle);
         doc.start_paragraph("PLC-PlaceTitle", None);
         let place_title = saga_calc::display_place::displayer()
             .display(self.db, Some(&place), None, self.place_format)
@@ -287,6 +288,7 @@ impl PlaceReport<'_> {
                 }
             }
 
+            doc.about("event", evt_handle);
             Self::write_row(doc, [&date, &event_type, &people, &descr]);
         }
 
@@ -378,6 +380,7 @@ impl PlaceReport<'_> {
                         Some(event) => self.event_texts(&event),
                         None => (String::new(), String::new(), String::new()),
                     };
+                doc.about("event", evt_handle);
                 Self::write_row(doc, [&people, &event_type, &descr, &date]);
                 people = String::new(); // do not repeat the name on the next event
             }

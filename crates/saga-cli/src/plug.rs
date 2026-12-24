@@ -830,6 +830,11 @@ pub fn cl_book(
         &mut book,
         &clr.format,
         &clr.paper,
+        // The command line keeps no map: a book whose sheets show one has its places on a plain ground.
+        &saga_reports::themed::Surroundings {
+            word: &saga_usecases::i18n::word_in,
+            tile: &|_, _, _| None,
+        },
         &filename,
     );
     if let Err(failure) = result {

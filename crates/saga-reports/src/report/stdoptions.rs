@@ -87,7 +87,7 @@ fn config_name_format() -> i64 {
 }
 
 /// `preferences.date-format`.
-fn config_date_format() -> i64 {
+pub(crate) fn config_date_format() -> i64 {
     saga_calc::config::config()
         .get("preferences.date-format")
         .ok()

@@ -216,6 +216,7 @@ impl IndivCompleteReport<'_> {
         doc.start_row();
         self.write_cell(doc, &column_1, None, None, "IDS-Normal", 1);
         doc.start_cell("IDS-NormalCell", 1);
+        doc.about("event", event.handle.as_deref().unwrap_or(""));
         doc.start_paragraph("IDS-Normal", None);
         doc.write_text(&column_2, None, false);
         if !endnotes.is_empty() {
@@ -696,6 +697,7 @@ impl IndivCompleteReport<'_> {
             };
             doc.start_row();
             doc.start_cell("IDS-NormalCell", 2);
+            doc.about("family", family_handle);
             let (text, mark) = match spouse_id.filter(|h| !h.is_empty()) {
                 Some(spouse_id) => {
                     let spouse = self.get_person(spouse_id)?;
@@ -892,6 +894,7 @@ impl IndivCompleteReport<'_> {
         };
         let mark1 = IndexMark::new(&title1, INDEX_TYPE_TOC, 1);
         let subject = self.display(&person)?;
+        doc.about("person", person.handle.as_deref().unwrap_or(""));
         super::heading(
             doc,
             &|s: &str| self.tr(s),

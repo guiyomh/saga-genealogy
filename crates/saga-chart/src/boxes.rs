@@ -10,7 +10,8 @@ use std::rc::Rc;
 
 use crate::scene::{Color, Fill, Image, Item, Link, Path, Point, Rect, Stroke, translate};
 use crate::text::{FontId, MM_PER_PT};
-use crate::typeset::{Line, Paragraph, Run, RunStyle, Script, TextAlign, lay_paragraph};
+pub use crate::typeset::TextAlign;
+use crate::typeset::{Line, Paragraph, Run, RunStyle, Script, lay_paragraph};
 
 /// A piece of text in one style.
 #[derive(Debug, Clone)]
@@ -357,6 +358,12 @@ impl Node {
             Rc::make_mut(p).first = first;
         }
         self
+    }
+
+    /// The height the box takes in `width`, its margins counted.
+    pub fn height_in(&self, width: f32) -> f32 {
+        let width = self.width.unwrap_or(width - self.outer().0);
+        self.lay(width, None).height + self.outer().1
     }
 
     fn outer(&self) -> (f32, f32) {
@@ -863,15 +870,21 @@ pub fn paginate(
                     n.margin[0]
                 };
                 let laid = n.lay(w, None);
-                let next = if n.with_next {
-                    rest.get(1).map_or(0.0, |f| {
-                        let fw = f.width.unwrap_or(inner);
-                        let whole = f.lay(fw, None).height;
-                        f.margin[0] + whole.min(90.0)
-                    })
-                } else {
-                    0.0
-                };
+                // The headings that follow, then the start of what they are the title of: the whole of it when it is never cut.
+                let mut next = 0.0;
+                let mut at = 0;
+                while rest[at].with_next && at + 1 < rest.len() {
+                    next += rest[at].margin[2];
+                    at += 1;
+                    let f = &rest[at];
+                    let tall = f.lay(f.width.unwrap_or(inner), None).height;
+                    let shown = if f.with_next || (f.whole && tall < (floor - top) * 0.7) {
+                        tall
+                    } else {
+                        tall.min(90.0)
+                    };
+                    next += f.margin[0] + shown;
+                }
                 if y + above + laid.height + next <= floor + 0.01 {
                     let x = left
                         + n.margin[3]
@@ -887,7 +900,13 @@ pub fn paginate(
                     placed += 1;
                     continue;
                 }
-                let cut = n.cut(w, floor - y - above, floor - start);
+                // A heading that fits, but not what follows it, goes on with it: there is nothing to cut.
+                let fits = y + above + laid.height <= floor + 0.01;
+                let cut = if fits && placed > 0 {
+                    None
+                } else {
+                    n.cut(w, floor - y - above, floor - start)
+                };
                 match cut {
                     Some((a, b)) => {
                         page.add(a.lay(w, None), left + a.margin[3], y + above);
@@ -966,6 +985,18 @@ mod tests {
         let (pages, marks) = paginate(&[sheet(body)], 100.0, 100.0);
         assert_eq!(pages.len(), 2);
         assert_eq!(marks, vec![("title".to_owned(), 1)]);
+    }
+
+    #[test]
+    fn a_heading_is_not_cut_from_what_follows() {
+        let body = vec![
+            space(10.0, 40.0),
+            line("title").bottom(20.0).with_next().mark("title"),
+            space(10.0, 25.0).whole().mark("figure"),
+        ];
+        let (pages, marks) = paginate(&[sheet(body)], 100.0, 100.0);
+        assert_eq!(pages.len(), 2);
+        assert!(marks.iter().all(|(_, page)| *page == 1), "{marks:?}");
     }
 
     #[test]

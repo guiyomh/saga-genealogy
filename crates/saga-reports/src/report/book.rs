@@ -7,6 +7,7 @@
 //! - The file is read with `saga_calc::minixml`, which stops at the first error as the SAX parser does; a file that is not UTF-8 is not read (Gramps tries the system's encoding, UTF-8 on Saga's systems). The errors Gramps lets escape `parse` (a margin number out of range, an option outside an item) come back as [`BookList::new`]'s error.
 //! - `Book(obj, exact_copy)` is not ported: it copies books in Gramps' book dialog; Saga's editor (`saga_app::books`) changes the book itself.
 //! - Gramps can lose books: quotes in a name make a file it cannot read, and it saves a list it read in part. Saga escapes the quotes, writes the file beside the old one before it takes its place, and says when the list is not whole ([`BookList::is_whole`]).
+//! - A book has a look of Saga's own ([`Book::look`]), written in a `<theme>` element Gramps' parser passes over; a book without one is written as Gramps writes it.
 //! - [`write_book`] writes the items one after the other; Gramps builds every report before it writes any, prints the error of one it cannot build and then fails on the missing report. Saga's reports are built as they are written, so either error stops the book with the item's name and the report's messages.
 
 use std::collections::BTreeMap;
@@ -26,6 +27,7 @@ use crate::docgen::{StyleSheet, StyleSheetList, TextDoc};
 use crate::menu::Menu;
 use crate::options::OptionListCollection;
 use crate::registry::{self, PluginData};
+use crate::themed::{BookLook, Records, Theme};
 use crate::tr;
 
 /// `_UNSUPPORTED`: the category of an item whose plugin is no longer supported. Every report Saga registers is supported.
@@ -163,6 +165,8 @@ pub struct Book {
     paper_format: Option<String>,
     paper_output: Option<String>,
     item_list: Vec<BookItem>,
+    /// The look of the pages in PDF, Saga's own; `None` for the look of Saga's other reports.
+    pub look: Option<BookLook>,
 }
 
 impl Book {
@@ -462,6 +466,14 @@ impl BookList {
                 b_f += &format!("      <style name=\"{style}\"/>\n");
                 b_f += "    </item>\n";
             }
+            if let Some(look) = &book.look {
+                b_f += &format!(
+                    "    <theme name=\"{}\" map=\"{}\" records=\"{}\"/>\n",
+                    look.theme.id(),
+                    i64::from(look.map),
+                    look.records.id()
+                );
+            }
             if let Some(paper) = book.get_paper_name().filter(|p| !p.is_empty()) {
                 b_f += &format!("    <paper name=\"{paper}\"/>\n");
             }
@@ -553,6 +565,7 @@ struct BookParser {
     b_p_margins: Option<Vec<f64>>,
     b_p_format: Option<String>,
     b_p_output: Option<String>,
+    look: Option<BookLook>,
 }
 
 fn attr<'a>(attrs: &'a [(String, String)], name: &str) -> Result<&'a str, ParseError> {
@@ -605,6 +618,15 @@ impl BookParser {
                 self.b_p_margins = None;
                 self.b_p_format = None;
                 self.b_p_output = None;
+                self.look = None;
+            }
+            // An unknown theme (of a later Saga) leaves the book its plain look.
+            "theme" => {
+                self.look = Theme::from_id(attr(attrs, "name")?).map(|theme| BookLook {
+                    theme,
+                    map: attr(attrs, "map").is_ok_and(|v| v == "1"),
+                    records: Records::from_id(attr(attrs, "records").unwrap_or_default()),
+                });
             }
             "item" => {
                 // An item Gramps cannot find has no options class: its end tag raises `AttributeError`, which `parse` catches.
@@ -682,6 +704,7 @@ impl BookParser {
             }
             "book" => {
                 let mut book = self.book.take().ok_or(ParseError::Caught)?;
+                book.look = self.look.take();
                 if let Some(name) = self.b_p_name.as_deref().filter(|n| !n.is_empty()) {
                     book.set_paper_name(name);
                 }

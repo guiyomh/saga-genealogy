@@ -203,7 +203,9 @@ pub fn get_person_mark(
     } else {
         format!("{name} ({birth} - {death})")
     };
-    Ok(Some(IndexMark::new(&key, INDEX_TYPE_ALP, 1)))
+    let mut mark = IndexMark::new(&key, INDEX_TYPE_ALP, 1);
+    mark.handle = person.handle.clone();
+    Ok(Some(mark))
 }
 
 /// `get_address_str(addr)`: the non-empty parts of an address, joined by the translation of "%(str1)s, %(str2)s".

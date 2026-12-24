@@ -12,8 +12,10 @@ use saga_reports::report::book::{Book, BookItem, BookList, book_item};
 use saga_reports::report::constants::CATEGORY_TEXT;
 use saga_reports::report::run;
 use saga_reports::report::subject::subject;
+use saga_reports::themed::Surroundings;
 
 use crate::i18n::tr;
+use crate::osm_map::{self, TileId};
 use crate::reports::{self, Active, ExportChoice, ReportForm};
 
 /// The file of the books, in the user data directory.
@@ -248,18 +250,29 @@ impl Job {
             &self.choice,
             &book.get_margins().unwrap_or_else(|| vec![2.54; 4]),
         );
-        run::write_book_file(&db, &mut book, &self.choice.format, &paper, filename).map_err(
-            |failure| {
-                let messages = reports::joined(failure.messages);
-                match failure.item {
-                    Some(item) => format!(
-                        "{}\n{messages}",
-                        tr("Failed to make '%s' report.").replacen("%s", &item, 1)
-                    ),
-                    None => messages,
-                }
-            },
+        let tiles = osm_map::default_cache();
+        let around = Surroundings {
+            word: &saga_usecases::i18n::word_in,
+            tile: &|z, x, y| osm_map::fetch(&tiles, TileId { z, x, y }),
+        };
+        run::write_book_file(
+            &db,
+            &mut book,
+            &self.choice.format,
+            &paper,
+            &around,
+            filename,
         )
+        .map_err(|failure| {
+            let messages = reports::joined(failure.messages);
+            match failure.item {
+                Some(item) => format!(
+                    "{}\n{messages}",
+                    tr("Failed to make '%s' report.").replacen("%s", &item, 1)
+                ),
+                None => messages,
+            }
+        })
     }
 }
 
