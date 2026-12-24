@@ -7,6 +7,8 @@
 use std::path::{Path, PathBuf};
 
 use saga_calc::ReadDb;
+use saga_calc::tool::duplicaterecords::subjects;
+use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::citationbase::CitationBase;
 use saga_model::datebase::get_date;
@@ -15,9 +17,11 @@ use saga_model::mediaref::{MediaRef, Rect};
 use saga_model::notebase::NoteBase;
 use saga_usecases::media::{MediaPaths, valid_rectangle};
 
-use crate::i18n::{gramps, tr};
+use crate::i18n::tr;
 use crate::imageutil;
+use crate::list_view::{DetailLine, RecordLink, object_line};
 use crate::sheet::{CitationLine, MediaLine, PersonCard, card, citations};
+use crate::source_list::subject_card;
 use crate::thumbnails::{SIZE_NORMAL, Thumbnails};
 
 /// The cached thumbnail of a media line, without making it.
@@ -84,6 +88,15 @@ pub struct DocPerson {
     pub rect: Option<Rect>,
 }
 
+/// A citation of the document: its line, and what it proves, the events, people and families that use it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DocCitation {
+    pub handle: Handle,
+    pub saga_id: String,
+    pub line: CitationLine,
+    pub subjects: Vec<RecordLink>,
+}
+
 /// Where the file of a document is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FileState {
@@ -96,7 +109,7 @@ pub enum FileState {
 }
 
 /// The document view's data.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Document {
     pub handle: Handle,
     pub saga_id: String,
@@ -105,18 +118,18 @@ pub struct Document {
     pub mime: String,
     pub date: String,
     pub file: FileState,
-    /// The media's citations, then those of the references.
-    pub citations: Vec<CitationLine>,
+    /// The media's citations, those of the references, then those the media is the image of (a Saga addition: Gramps' editor lists the last ones among the references only).
+    pub citations: Vec<DocCitation>,
     pub people: Vec<DocPerson>,
     /// The transcription: the media's first note of type Transcript, else its first note; its handle and text.
     pub transcription: Option<(Handle, String)>,
-    /// The other objects that refer to it: kind and Gramps ID.
-    pub used_by: Vec<String>,
+    /// The other objects that refer to it, but for the people and citations above.
+    pub used_by: Vec<DetailLine>,
 }
 
 impl Document {
     /// The document of a media object, or `None` when the tree has no such media.
-    pub fn build(db: &dyn ReadDb, paths: &MediaPaths, handle: &str) -> Option<Self> {
+    pub fn build(db: &DbGeneric, paths: &MediaPaths, handle: &str) -> Option<Self> {
         let media = db.get_media_from_handle(handle).ok()?;
         let path = media.get_path().clone();
         let file = match paths.full_path(&path) {
@@ -129,6 +142,7 @@ impl Document {
         };
         let mut people = Vec::new();
         let mut citation_handles: Vec<Handle> = media.get_citation_list().clone();
+        let mut image_of: Vec<Handle> = Vec::new();
         let mut used_by = Vec::new();
         for (class, owner) in db.find_backlink_handles(handle, None) {
             if class == "Person" {
@@ -151,11 +165,37 @@ impl Document {
                         rect: valid_rectangle(media_ref.get_rectangle()),
                     });
                 }
+            } else if class == "Citation" {
+                if !image_of.contains(&owner) {
+                    image_of.push(owner);
+                }
             } else {
-                let saga_id = saga_id_of(db, &class, &owner).unwrap_or_default();
-                used_by.push(format!("{} {saga_id}", gramps(&class)).trim().to_owned());
+                used_by.push(object_line(db, &class, &owner));
             }
         }
+        for handle in image_of {
+            if !citation_handles.contains(&handle) {
+                citation_handles.push(handle);
+            }
+        }
+        let citations = citation_handles
+            .iter()
+            .filter_map(|handle| {
+                Some(DocCitation {
+                    handle: handle.clone(),
+                    saga_id: db
+                        .get_citation_from_handle(handle)
+                        .ok()?
+                        .saga_id
+                        .unwrap_or_default(),
+                    line: citations(db, std::slice::from_ref(handle)).pop()?,
+                    subjects: subjects(db, handle)
+                        .iter()
+                        .filter_map(subject_card)
+                        .collect(),
+                })
+            })
+            .collect();
         let transcription = saga_usecases::transcription::transcript(db, handle)
             .or_else(|| {
                 let first = media.get_note_list().first()?;
@@ -170,7 +210,7 @@ impl Document {
             mime: media.get_mime_type().clone(),
             date: get_date(&media),
             file,
-            citations: citations(db, &citation_handles),
+            citations,
             people,
             transcription,
             used_by,
@@ -226,16 +266,5 @@ impl Document {
             parts.push(self.saga_id.clone());
         }
         parts.join(" · ")
-    }
-}
-
-fn saga_id_of(db: &dyn ReadDb, class: &str, handle: &str) -> Option<String> {
-    match class {
-        "Family" => db.get_family_from_handle(handle).ok()?.saga_id,
-        "Event" => db.get_event_from_handle(handle).ok()?.saga_id,
-        "Place" => db.get_place_from_handle(handle).ok()?.saga_id,
-        "Source" => db.get_source_from_handle(handle).ok()?.saga_id,
-        "Citation" => db.get_citation_from_handle(handle).ok()?.saga_id,
-        _ => None,
     }
 }

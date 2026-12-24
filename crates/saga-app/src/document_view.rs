@@ -13,12 +13,14 @@ use gpui::{
     Window, div, img, point, prelude::*, px, rgb, rgba, size,
 };
 use image::{DynamicImage, Frame};
+use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
 use saga_model::mediaref::Rect;
 use saga_usecases::transcription::Known;
 
 use crate::document::Document;
 use crate::i18n::{gramps, tr};
+use crate::list_view::record_card;
 use crate::reading::{Reading, ReadingEvent};
 use crate::selection::{self, RESIZE_RATIO};
 use crate::sheet::MediaLine;
@@ -54,6 +56,8 @@ pub enum DocumentEvent {
     /// Show the document at this index of the strip.
     Show(usize),
     OpenPerson(Handle),
+    /// Open an object of the panel: a citation, what it proves, or another object that uses the document.
+    Open(ObjKey, Handle),
     /// Save a person's region: on their reference at `ref_index`, or on a new reference.
     SaveRegion {
         person: Handle,
@@ -967,6 +971,33 @@ impl DocumentView {
         strip
     }
 
+    /// The name of an object, which a click opens. An object that only has an editor is plain text in a tree that cannot be written.
+    fn object_link(
+        &self,
+        id: String,
+        text: String,
+        (key, handle): (ObjKey, Handle),
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        let opens = self.writable || matches!(key, ObjKey::Person | ObjKey::Family | ObjKey::Event);
+        div()
+            .id(SharedString::from(id.clone()))
+            .debug_selector(move || id)
+            .text_size(px(14.))
+            .font_weight(FontWeight::MEDIUM)
+            .when(opens, |d| {
+                d.role(Role::Link)
+                    .aria_label(text.clone())
+                    .text_color(rgb(theme::ACCENT))
+                    .cursor_pointer()
+                    .hover(|d| d.underline())
+                    .on_click(cx.listener(move |_, _, _, cx| {
+                        cx.emit(DocumentEvent::Open(key, handle.clone()))
+                    }))
+            })
+            .child(text)
+    }
+
     fn render_aside(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let cap = |text: String| {
             div()
@@ -1014,8 +1045,8 @@ impl DocumentView {
             );
         }
         let levels = crate::editor::confidence_labels();
-        for citation in &doc.citations {
-            let level = usize::try_from(citation.confidence)
+        for (i, citation) in doc.citations.iter().enumerate() {
+            let level = usize::try_from(citation.line.confidence)
                 .ok()
                 .and_then(|l| levels.get(l).cloned())
                 .unwrap_or_default();
@@ -1023,15 +1054,31 @@ impl DocumentView {
                 div()
                     .flex()
                     .flex_col()
-                    .text_size(px(14.))
-                    .child(citation.text.clone())
+                    .child(self.object_link(
+                        format!("document-citation-{i}"),
+                        citation.line.text.clone(),
+                        (ObjKey::Citation, citation.handle.clone()),
+                        cx,
+                    ))
                     .child(
                         div()
                             .text_size(px(12.))
                             .text_color(rgb(theme::MUTED))
-                            .child(format!("{}: {level}", gramps("Confidence"))),
+                            .child(format!(
+                                "{} · {}: {level}",
+                                citation.saga_id,
+                                gramps("Confidence")
+                            )),
                     ),
             );
+            for (j, card) in citation.subjects.iter().enumerate() {
+                let (key, handle) = card.target.clone();
+                sources = sources.child(
+                    record_card(format!("document-subject-{i}-{j}"), card).on_click(cx.listener(
+                        move |_, _, _, cx| cx.emit(DocumentEvent::Open(key, handle.clone())),
+                    )),
+                );
+            }
         }
         body = body.child(sources);
 
@@ -1197,19 +1244,30 @@ impl DocumentView {
         );
 
         if !doc.used_by.is_empty() {
-            body = body.child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap_1()
-                    .child(cap(tr("Used by")))
-                    .child(
-                        div()
-                            .text_size(px(13.))
-                            .text_color(rgb(0x3d474f))
-                            .child(doc.used_by.join(" · ")),
-                    ),
-            );
+            let mut uses = div().flex().flex_col().gap_2().child(cap(tr("Used by")));
+            for (i, line) in doc.used_by.iter().enumerate() {
+                let Some(target) = line.target.clone() else {
+                    continue;
+                };
+                uses = uses.child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .child(self.object_link(
+                            format!("document-use-{i}"),
+                            line.text.clone(),
+                            target,
+                            cx,
+                        ))
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .text_color(rgb(theme::MUTED))
+                                .child(line.note.clone()),
+                        ),
+                );
+            }
+            body = body.child(uses);
         }
 
         div()

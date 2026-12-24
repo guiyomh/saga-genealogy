@@ -4468,6 +4468,13 @@ impl Workspace {
                 self.section = Section::Person;
                 self.select(handle, cx);
             }
+            DocumentEvent::Open(key, handle) => {
+                // An editor opens over the document; a sheet takes its place.
+                if *key == ObjKey::Person || self.tree.as_ref().is_some_and(|t| t.readonly) {
+                    self.close_document(cx);
+                }
+                self.open_object(*key, handle, window, cx);
+            }
             DocumentEvent::SaveRegion {
                 person,
                 ref_index,

@@ -573,6 +573,52 @@ pub fn obj_key(class: &str) -> Option<ObjKey> {
     ObjKey::from_class_name(class)
 }
 
+/// A card drawn, without what a click on it does.
+pub(crate) fn record_card(id: String, card: &RecordLink) -> gpui::Stateful<gpui::Div> {
+    div()
+        .id(SharedString::from(id.clone()))
+        .debug_selector(move || id)
+        .role(Role::Link)
+        .aria_label(format!("{}, {}", card.title, card.note))
+        .flex()
+        .items_center()
+        .gap_3()
+        .px_3()
+        .py_2()
+        .rounded(px(10.))
+        .bg(rgb(theme::BG))
+        .cursor_pointer()
+        .hover(|d| d.bg(rgb(theme::ACCENT_TINT)))
+        .child(
+            svg()
+                .path(crate::assets::icon(card.icon))
+                .size(px(18.))
+                .flex_none()
+                .text_color(rgb(theme::ACCENT)),
+        )
+        .child(
+            div()
+                .flex()
+                .flex_col()
+                .min_w_0()
+                .child(
+                    div()
+                        .text_size(px(13.))
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(rgb(theme::INK))
+                        .child(card.title.clone()),
+                )
+                .when(!card.note.is_empty(), |d| {
+                    d.child(
+                        div()
+                            .text_size(px(12.))
+                            .text_color(rgb(theme::MUTED))
+                            .child(card.note.clone()),
+                    )
+                }),
+        )
+}
+
 // ---- Detail helpers ------------------------------------------------------
 
 /// The lines of the objects that refer to `handle` (Gramps' backlinks gramplets, gramps/plugins/gramplet/backlinks.py): the object's navigation label and its kind, at most [`DETAIL_LINES`], with the count of all. `classes` limits them to these classes.
@@ -2750,53 +2796,9 @@ impl ListView {
         }
         for (index, card) in record.cards.iter().enumerate() {
             let (key, target) = card.target.clone();
-            panel = panel.child(
-                div()
-                    .id(("record-card", index))
-                    .debug_selector(move || format!("record-card-{index}"))
-                    .role(Role::Link)
-                    .aria_label(format!("{}, {}", card.title, card.note))
-                    .flex()
-                    .items_center()
-                    .gap_3()
-                    .px_3()
-                    .py_2()
-                    .rounded(px(10.))
-                    .bg(rgb(theme::BG))
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::ACCENT_TINT)))
-                    .child(
-                        svg()
-                            .path(crate::assets::icon(card.icon))
-                            .size(px(18.))
-                            .flex_none()
-                            .text_color(rgb(theme::ACCENT)),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .min_w_0()
-                            .child(
-                                div()
-                                    .text_size(px(13.))
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .text_color(rgb(theme::INK))
-                                    .child(card.title.clone()),
-                            )
-                            .when(!card.note.is_empty(), |d| {
-                                d.child(
-                                    div()
-                                        .text_size(px(12.))
-                                        .text_color(rgb(theme::MUTED))
-                                        .child(card.note.clone()),
-                                )
-                            }),
-                    )
-                    .on_click(cx.listener(move |_, _, _, cx| {
-                        cx.emit(ListEvent::Open(key, target.clone()))
-                    })),
-            );
+            panel = panel.child(record_card(format!("record-card-{index}"), card).on_click(
+                cx.listener(move |_, _, _, cx| cx.emit(ListEvent::Open(key, target.clone()))),
+            ));
         }
         let open = self.details_open;
         panel = panel.child(
