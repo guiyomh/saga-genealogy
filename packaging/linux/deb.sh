@@ -27,6 +27,8 @@ install -Dm644 packaging/icons/saga-document.svg "$root/usr/share/icons/hicolor/
 install -Dm644 "$example" "$root/usr/share/saga-genealogy/example.gramps"
 install -Dm644 -t "$root/usr/share/doc/saga-genealogy" LICENSE crates/saga-chart/fonts/*-OFL.txt
 install -Dm644 NOTICE "$root/usr/share/doc/saga-genealogy/copyright"
+packaging/licenses/third-party.py "$work/THIRD-PARTY.txt"
+install -Dm644 -t "$root/usr/share/doc/saga-genealogy" "$work/THIRD-PARTY.txt"
 
 # The libraries the programs are linked to; saga-app loads the graphics driver's when it starts.
 mkdir -p "$work/debian"

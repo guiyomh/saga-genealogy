@@ -8,13 +8,15 @@ Status: draft, written on 2026-12-24 while stage 8 was being finished, at the us
 - **`.saga` files**: they have an icon of their own, a page with Saga's logo, and open in Saga on a double-click, on macOS and Linux. On macOS the system sends the file to the application, running or not (`saga_app::app::open_asked_tree`).
 - **Linux**: `packaging/linux/deb.sh` makes a package for Debian and Ubuntu, with the application, the command line, the menu entry, the file type and the icons.
 - **The example tree** is in both packages, so the button of the welcome screen works in an installed Saga.
+- **The licences of the libraries** are in both packages, as `THIRD-PARTY.txt`, made from `Cargo.lock` by `packaging/licenses/third-party.py`. A library without any licence text to give stops the packaging.
 - **Continuous integration**: `.github/workflows/package.yml` makes both packages and opens files with the installed application, when the packaging changes. It publishes nothing.
 
 The icons of macOS are drawn from the SVG files by `packaging/icons/make-icns.py`, to run again when the logo changes.
 
 ## Can be done now, beside stage 8
 
-- **The licences of the libraries**: a package distributes some 500 crates, whose licences ask that their text comes with it. Make the file from `Cargo.lock` when packaging. The packages must not be published without it.
+The user has not asked yet for the documentation and the site.
+
 - **The README** says that there is nothing to use yet: to rewrite with what Saga does and how to install it.
 - **User documentation**, for the parts that no longer change: import, sources, media, exports.
 - **The site**: one page and the documentation, once the domain is chosen.

@@ -8,6 +8,11 @@ on:
       - "packaging/**"
       - ".github/workflows/package.yml"
 
+# A new push makes the packages of the last one useless.
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

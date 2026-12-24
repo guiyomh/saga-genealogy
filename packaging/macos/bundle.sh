@@ -34,6 +34,7 @@ cp target/release/saga-app "$app/Contents/MacOS/"
 sed "s/@VERSION@/$version/" packaging/macos/Info.plist > "$app/Contents/Info.plist"
 plutil -lint "$app/Contents/Info.plist"
 cp packaging/macos/Saga.icns packaging/macos/SagaDocument.icns "$example" LICENSE NOTICE crates/saga-chart/fonts/*-OFL.txt "$app/Contents/Resources/"
+packaging/licenses/third-party.py "$app/Contents/Resources/THIRD-PARTY.txt"
 
 identity=${SAGA_SIGN_IDENTITY:--}
 options=()
