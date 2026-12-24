@@ -85,6 +85,11 @@ fn saga_columns(style_name: &str) -> Option<Vec<f32>> {
         "Saga-Facts" => vec![20.0, 17.0, 63.0],
         "Saga-Children" => vec![5.0, 95.0],
         "Saga-ChildFacts" => vec![16.0, 18.0, 66.0],
+        // A photograph, the gap, and who it shows; a child's is on the other side.
+        "Saga-Portrait" => vec![33.0, 4.0, 63.0],
+        "Saga-ChildPortrait" => vec![86.0, 14.0],
+        // What is in the document, and its page.
+        "Saga-Toc" => vec![90.0, 10.0],
         _ => return None,
     })
 }
@@ -102,6 +107,9 @@ fn saga_paragraph(style_name: &str) -> Option<(RunStyle, f32, f32)> {
         "Saga-Index" => (style(FontId::PoppinsSemiBold, 10.0, FIR), 2.0, 0.0),
         "Saga-Child" => (style(FontId::InterSemiBold, 10.0, INK), 2.0, 1.0),
         "Saga-Gap" => (style(FontId::InterRegular, 3.0, INK), 0.0, 0.0),
+        "Saga-TocPart" => (style(FontId::PoppinsSemiBold, 11.0, FIR), 5.0, 1.0),
+        "Saga-TocLine" => (style(FontId::PoppinsMedium, 10.0, FIR), 1.1, 1.0),
+        "Saga-TocSub" => (style(FontId::InterRegular, 9.5, INK), 1.3, 1.2),
         _ => return None,
     })
 }
@@ -111,7 +119,7 @@ fn dress(p: &mut Paragraph, style_name: &str) {
     if let Some((base, before, after)) = saga_paragraph(style_name) {
         *p = Paragraph::new(base);
         (p.space_before, p.space_after) = (before, after);
-        p.keep_with_next = style_name == "Saga-Child";
+        p.keep_with_next = matches!(style_name, "Saga-Child" | "Saga-TocPart");
         return;
     }
     match role(style_name) {
@@ -474,6 +482,8 @@ impl PdfDoc {
     /// The pages of what `write` writes in a new document of the same styles and paper: `__generate_toc`, `__generate_index`.
     fn generate(&self, write: impl FnOnce(&mut PdfDoc)) -> Vec<Vec<Item>> {
         let mut doc = PdfDoc::new(&self.base.get_style_sheet(), self.base.paper.clone());
+        // The copy of the style sheet has lost its name.
+        doc.look = self.look;
         doc.toc_title = self.toc_title.clone();
         doc.index_title = self.index_title.clone();
         write(&mut doc);
@@ -852,7 +862,7 @@ impl TextDoc for PdfDoc {
             "Saga-Partner" => Some(MUTED),
             _ => None,
         };
-        let line = matches!(style_name, "Saga-ChildRow");
+        let line = matches!(style_name, "Saga-ChildRow" | "Saga-TocRow");
         let bare = self.look && matches!(style_name, "IDS-TableHead" | "EOL_GenerationCell");
         if let Some(t) = self.tables.last_mut() {
             t.cell = Some(Cell {
@@ -1043,6 +1053,62 @@ fn increment_pages(toc: &mut Toc, index: &mut Index, start_page: usize, offset: 
     }
 }
 
+/// The table of contents in Saga's look: a part in fir green, its entries under it, each over a thin rule with its page at the right margin. A part whose first entry is on its page has no number, and is written once when it comes again (several family sheets).
+fn compose_toc(toc: &Toc, doc: &mut PdfDoc) {
+    let mut part = None;
+    let mut open = false;
+    for (index, (mark, page_nr)) in toc.iter().enumerate() {
+        let heads = mark.level == 1
+            && toc
+                .get(index + 1)
+                .is_some_and(|(next, nr)| next.level > 1 && nr == page_nr);
+        if heads {
+            if part == Some(&mark.key) {
+                continue;
+            }
+            if std::mem::take(&mut open) {
+                doc.end_table();
+            }
+            part = Some(&mark.key);
+            doc.start_paragraph("Saga-TocPart", None);
+            doc.write_page_link(&mark.key, *page_nr);
+            doc.end_paragraph();
+            continue;
+        }
+        if !std::mem::replace(&mut open, true) {
+            doc.start_table("toc", "Saga-Toc");
+        }
+        let style_name = if mark.level == 1 {
+            part = None;
+            "Saga-TocLine"
+        } else {
+            "Saga-TocSub"
+        };
+        doc.start_row();
+        doc.start_cell("Saga-TocRow", 1);
+        doc.start_paragraph(style_name, None);
+        if let Some(p) = doc.paragraph.as_mut() {
+            p.left = 4.0 * (mark.level.clamp(1, 3) - 1) as f32;
+        }
+        doc.write_page_link(&mark.key, *page_nr);
+        doc.end_paragraph();
+        doc.end_cell();
+        doc.start_cell("Saga-TocRow", 1);
+        // In the type of the entry, so that both are on one line.
+        doc.start_paragraph(style_name, None);
+        if let Some(p) = doc.paragraph.as_mut() {
+            p.align = TextAlign::Right;
+        }
+        doc.write_page_link(&page_nr.to_string(), *page_nr);
+        doc.end_paragraph();
+        doc.end_cell();
+        doc.end_row();
+    }
+    if open {
+        doc.end_table();
+    }
+}
+
 /// `write_toc`: the table of contents.
 pub fn write_toc(toc: &Toc, doc: &mut PdfDoc) {
     if toc.is_empty() {
@@ -1054,6 +1120,9 @@ pub fn write_toc(toc: &Toc, doc: &mut PdfDoc) {
     doc.write_text(&title, None, false);
     doc.end_paragraph();
 
+    if doc.look {
+        return compose_toc(toc, doc);
+    }
     doc.start_table("toc", "TOC-Table");
     for (mark, page_nr) in toc {
         doc.start_row();
@@ -1654,9 +1723,55 @@ mod tests {
         );
     }
 
+    /// Several family sheets: their title once, then a line for each, its page at the right margin.
+    #[test]
+    fn the_table_of_contents_in_sagas_look_groups_the_sheets_of_a_report() {
+        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        doc.set_toc_title("Contents");
+        doc.insert_toc();
+        for couple in ["Alpha", "Beta"] {
+            doc.page_break();
+            marked(&mut doc, "Sheet", INDEX_TYPE_TOC, 1);
+            marked(&mut doc, couple, INDEX_TYPE_TOC, 2);
+        }
+        doc.page_break();
+        marked(&mut doc, "Tree", INDEX_TYPE_TOC, 1);
+        // A part that begins before its first entry keeps its number.
+        doc.page_break();
+        marked(&mut doc, "Records", INDEX_TYPE_TOC, 1);
+        doc.page_break();
+        marked(&mut doc, "Oldest", INDEX_TYPE_TOC, 2);
+        let texts = texts_of(&page_lines(&doc));
+        assert_eq!(
+            texts[0],
+            vec![
+                "Contents",
+                "Sheet",
+                "Alpha 2",
+                "Beta 3",
+                "Tree 4",
+                "Records 5",
+                "Oldest 6",
+                "1 / 6"
+            ]
+        );
+        for item in doc.pages()[0].layers[0].items.iter() {
+            if let Item::Text(run) = item
+                && run.shaped.text.parse::<usize>().is_ok()
+                && run.link.is_some()
+            {
+                let bounds = run.bounds();
+                assert!((bounds.x + bounds.width - 190.0).abs() < 1.0, "{bounds:?}");
+            }
+        }
+    }
+
+    /// With a style sheet of the user's: its styles.
     #[test]
     fn the_table_of_contents_gives_each_mark_its_level_and_page() {
-        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        let mut sheet = toc_sheet();
+        sheet.set_name("mine");
+        let mut doc = PdfDoc::new(&sheet, None);
         doc.set_toc_title("Contents");
         doc.insert_toc();
         for (key, level) in [("Alpha", 1), ("Beta", 2), ("Gamma", 3), ("Delta", 4)] {

@@ -1,6 +1,6 @@
 //! Port of gramps/plugins/textreport/familygroup.py: for each family the filter chooses, a table of each parent (events, parents, addresses, notes, attributes, alternate names), of their relationship, and of their children, down through the descendants' families when recursive.
 //!
-//! Deviations (`port/notes.md`, M8): the options read the database through a lookup of a family by Gramps ID ([`FamilyOfId`]), as `FamilyGroupOptions` keeps the database; a filter's matches come in handle order, where Gramps gives them in the order of a Python `set` (`GenericFilter.apply`). `CacheProxyDb` only caches reads and is not ported.
+//! Deviations (`port/notes.md`, M8): the options read the database through a lookup of a family by Gramps ID ([`FamilyOfId`]), as `FamilyGroupOptions` keeps the database; a filter's matches come in handle order, where Gramps gives them in the order of a Python `set` (`GenericFilter.apply`). `CacheProxyDb` only caches reads and is not ported. Photographs of the parents and children are an option of Saga ([`PHOTOS`]).
 
 use std::rc::Rc;
 
@@ -23,7 +23,7 @@ use saga_model::sagatype::SagaType;
 
 use super::{preferences_name_format, value_of};
 use crate::docgen::paragraphstyle::ParaSet;
-use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
+use crate::docgen::textdoc::{Crop, INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{
     FONT_SANS_SERIF, FONT_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet,
     TableCellStyle, TableStyle,
@@ -35,9 +35,12 @@ use crate::report::options::OptionsClass;
 use crate::report::reportbase::{ReportBase, ReportLocale, report_locale};
 use crate::report::stdoptions;
 use crate::report::utils::{
-    get_address_str, get_family_filters, get_gender_symbol, get_person_mark,
+    MediaFiles, get_address_str, get_family_filters, get_gender_symbol, get_person_mark,
 };
 use crate::tr;
+
+/// The option that shows photographs: Saga's own, at the user's request (`port/notes.md`, M8).
+pub const PHOTOS: &str = "incPhotos";
 
 /// A family as `FamilyGroupOptions.__update_filters` reads it from its database (`self.__db`): its father, its mother and its Gramps ID.
 #[derive(Debug, Clone, Default)]
@@ -65,13 +68,18 @@ struct Settings {
     inc_rel_dates: bool,
     inc_chi_mar: bool,
     include_attrs: bool,
+    photos: bool,
     place_format: i64,
 }
+
+/// A photograph to put in the document: its file and the part of it to show.
+type Photo = (String, Option<Crop>);
 
 /// `FamilyGroup`.
 struct FamilyGroup<'a> {
     db: &'a dyn ReadDb,
     locale: &'a ReportLocale,
+    media: &'a MediaFiles<'a>,
     s: Settings,
 }
 
@@ -103,6 +111,42 @@ impl FamilyGroup<'_> {
 
     fn mark(&self, person: &Person) -> Result<Option<IndexMark>, ReportError> {
         get_person_mark(self.db, Some(person)).map_err(report_error)
+    }
+
+    /// The first image of a person's gallery whose file is there, when the report shows photographs. A missing file is reported, as `insert_image` does.
+    fn photo(&self, person: &Person) -> Result<Option<Photo>, ReportError> {
+        if !self.s.photos {
+            return Ok(None);
+        }
+        for media_ref in &person.media_list {
+            let handle = media_ref.r#ref.as_deref().unwrap_or("");
+            let media = self
+                .db
+                .get_media_from_handle(handle)
+                .map_err(report_error)?;
+            if !media.get_mime_type().starts_with("image") {
+                continue;
+            }
+            let filename = (self.media.path_full)(self.db, media.get_path());
+            if std::path::Path::new(&filename).exists() {
+                let crop = media_ref.get_rectangle().map(|r| r.map(i64::from));
+                return Ok(Some((filename, crop)));
+            }
+            (self.media.warn)(
+                &tr("Could not add photo to page"),
+                &tr("%(str1)s: %(str2)s")
+                    .replace("%(str1)s", &filename)
+                    .replace("%(str2)s", &tr("File does not exist")),
+            );
+        }
+        Ok(None)
+    }
+
+    /// A photograph within `w` by `h` centimetres.
+    fn add_photo(doc: &mut dyn TextDoc, photo: Option<&Photo>, align: &str, w: f64, h: f64) {
+        if let Some((filename, crop)) = photo {
+            doc.add_media(filename, align, w, h, "", None, *crop);
+        }
     }
 
     /// `self._(self._get_type(attr.get_type()))`.
@@ -334,6 +378,7 @@ impl FamilyGroup<'_> {
         doc.start_table(table_name, "FGR-ParentTable");
         doc.start_row();
         doc.start_cell("FGR-ParentHead", 3);
+        Self::add_photo(doc, self.photo(&person)?.as_ref(), "right", 3.0, 3.0);
         doc.start_paragraph("FGR-ParentName", None);
         let mark = self.mark(&person)?;
         doc.write_text(&name, mark.as_ref(), false);
@@ -556,6 +601,7 @@ impl FamilyGroup<'_> {
         let name = self.display(&person)?;
         let mark = self.mark(&person)?;
         doc.start_cell("FGR-ChildName", 3);
+        Self::add_photo(doc, self.photo(&person)?.as_ref(), "right", 2.0, 2.0);
         doc.start_paragraph("FGR-ChildText", None);
         doc.write_text(&name, mark.as_ref(), false);
         if self.s.saga_ids {
@@ -664,7 +710,13 @@ impl FamilyGroup<'_> {
         doc.start_paragraph("FGR-Title", None);
         let mark = IndexMark::new(&title, INDEX_TYPE_TOC, 1);
         doc.write_text(&title, Some(&mark), false);
-        let mark = IndexMark::new(&family_toc_name, INDEX_TYPE_TOC, 2);
+        // Gramps' name for the table of contents is in the interface's language; Saga's is the title's, in the report's.
+        let toc_name = if doc.has_saga_look() && !couple.is_empty() {
+            &couple
+        } else {
+            &family_toc_name
+        };
+        let mark = IndexMark::new(toc_name, INDEX_TYPE_TOC, 2);
         doc.write_text("", Some(&mark), false);
         doc.end_paragraph();
 
@@ -917,9 +969,28 @@ impl FamilyGroup<'_> {
         person: &Person,
         facts: &[[String; 4]],
     ) -> Result<(), ReportError> {
+        let photo = self.photo(person)?;
+        if photo.is_some() {
+            // The photograph beside who they are, their parents included; the facts under it.
+            doc.start_table("Portrait", "Saga-Portrait");
+            doc.start_row();
+            doc.start_cell("Saga-Cell", 1);
+            Self::add_photo(doc, photo.as_ref(), "left", 2.5, 3.2);
+            doc.end_cell();
+            Self::lines_cell(doc, 1, &[]);
+            doc.start_cell("Saga-Cell", 1);
+        }
         Self::line(doc, "Saga-Caption", &self.spouse_word(person, family), None);
         let name = self.name_with_id(self.display(person)?, person.saga_id.as_ref());
         Self::line(doc, "Saga-Name", &name, self.mark(person)?.as_ref());
+        if photo.is_some() {
+            self.parentage(doc, person)?;
+            doc.end_cell();
+            doc.end_row();
+            doc.end_table();
+            Self::line(doc, "Saga-Gap", "", None);
+            Self::line(doc, "Saga-Gap", "", None);
+        }
         if !facts.is_empty() {
             doc.start_table("Facts", "Saga-Spouse");
             for [label, date, place, detail] in facts {
@@ -934,6 +1005,9 @@ impl FamilyGroup<'_> {
                 doc.end_row();
             }
             doc.end_table();
+        }
+        if photo.is_some() {
+            return Ok(());
         }
         self.parentage(doc, person)
     }
@@ -1083,6 +1157,13 @@ impl FamilyGroup<'_> {
         doc.end_cell();
 
         doc.start_cell("Saga-ChildRow", 1);
+        let photo = self.photo(&person)?;
+        // With photographs, every child leaves them their column, so that the dates and places stay in line.
+        if self.s.photos {
+            doc.start_table("Portrait", "Saga-ChildPortrait");
+            doc.start_row();
+            doc.start_cell("Saga-Cell", 1);
+        }
         let name = self.name_with_id(self.display(&person)?, person.saga_id.as_ref());
         let name = format!("{} {name}", get_gender_symbol(&person));
         Self::line(
@@ -1136,6 +1217,15 @@ impl FamilyGroup<'_> {
             }
         }
         doc.end_table();
+        if self.s.photos {
+            doc.end_cell();
+            doc.start_cell("Saga-Cell", 1);
+            Self::line(doc, "Saga-Gap", "", None);
+            Self::add_photo(doc, photo.as_ref(), "right", 2.0, 2.4);
+            doc.end_cell();
+            doc.end_row();
+            doc.end_table();
+        }
         Self::line(doc, "Saga-Gap", "", None);
         doc.end_cell();
         doc.end_row();
@@ -1143,12 +1233,23 @@ impl FamilyGroup<'_> {
     }
 }
 
-/// `FamilyGroup(database, options, user)` then `write_report`, into `doc`. `name_formats` are the tree's name formats.
+/// `FamilyGroup(database, options, user)` then `write_report`, into `doc`. `name_formats` are the tree's name formats. Photographs are read from the tree's media path in the process's environment.
 pub fn write_report(
     database: &dyn ReadDb,
     menu: &Menu,
     name_formats: &[NameFormat],
     doc: &mut dyn TextDoc,
+) -> Result<(), ReportError> {
+    write_report_with_media(database, menu, name_formats, doc, &MediaFiles::process())
+}
+
+/// [`write_report`], with the media files and the warnings of `media`.
+pub fn write_report_with_media(
+    database: &dyn ReadDb,
+    menu: &Menu,
+    name_formats: &[NameFormat],
+    doc: &mut dyn TextDoc,
+    media: &MediaFiles,
 ) -> Result<(), ReportError> {
     let trans = value_of(menu, "trans").py_str();
     let name_format = preferences_name_format();
@@ -1182,13 +1283,19 @@ pub fn write_report(
             inc_rel_dates: flag("incRelDates"),
             inc_chi_mar: flag("incChiMar"),
             include_attrs: flag("incattrs"),
+            photos: flag(PHOTOS),
             place_format: value_of(menu, "place_format").as_int().unwrap_or(-1),
         };
 
         stdoptions::run_name_format_option(&mut base, menu);
         let locale = base.locale.as_ref().expect("set above");
 
-        let report = FamilyGroup { db, locale, s };
+        let report = FamilyGroup {
+            db,
+            locale,
+            media,
+            s,
+        };
 
         // `write_report`.
         let flist = db.get_handles_sorted(ObjKey::Family, &locale.locale);
@@ -1384,6 +1491,15 @@ impl OptionsClass for FamilyGroupOptions {
         ] {
             add_bool(menu, &category_name, name, label, value, help);
         }
+
+        add_bool(
+            menu,
+            &category_name,
+            PHOTOS,
+            "Photographs of the people",
+            false,
+            "Whether to show the first photograph of the parents and of the children.",
+        );
 
         let category_name = tr("Include (2)");
         stdoptions::add_saga_id_option(menu, &category_name, false);

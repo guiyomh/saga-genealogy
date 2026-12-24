@@ -210,6 +210,57 @@ fn the_pdf_names_the_spouses_and_their_parents() {
     );
 }
 
+/// The pictures of the sheet of a family in the PDF, and the warnings, its media files taken from `folder`.
+fn pdf_photos(family: &str, photos: bool, folder: &str) -> (usize, usize) {
+    use saga_chart::scene::Item;
+    use saga_reports::report::utils::MediaFiles;
+
+    fn images(items: &[Item]) -> usize {
+        let count = |item: &Item| match item {
+            Item::Image { .. } => 1,
+            Item::Clip { items, .. } => images(items),
+            _ => 0,
+        };
+        items.iter().map(count).sum()
+    }
+
+    setup();
+    let class = options_class();
+    let mut options = ReportOptions::menu_report("family_group", "Example", &class);
+    options
+        .menu
+        .set_value("family_id", PyValue::Str(family.into()));
+    options
+        .menu
+        .set_value(familygroup::PHOTOS, PyValue::Bool(photos));
+    let mut sheet = StyleSheet::new();
+    class.make_default_style(&mut sheet);
+    let mut doc = saga_reports::docgen::pdfdoc::PdfDoc::new(&sheet, None);
+    let warnings = std::cell::Cell::new(0);
+    let media = MediaFiles {
+        path_full: &|_, path| format!("{folder}/{path}"),
+        warn: &|_, _| warnings.set(warnings.get() + 1),
+    };
+    familygroup::write_report_with_media(example_db(), &options.menu, &[], &mut doc, &media)
+        .unwrap();
+    let pages = doc.pages();
+    let layers = pages.iter().flat_map(|page| &page.layers);
+    (
+        layers.map(|layer| images(&layer.items)).sum(),
+        warnings.get(),
+    )
+}
+
+/// The user's option, off as long as it is not asked for.
+#[test]
+fn the_pdf_shows_photographs_when_asked() {
+    let folder = "../../upstream/example/gramps";
+    assert_eq!(pdf_photos("F0017", false, folder), (0, 0));
+    assert_eq!(pdf_photos("F0017", true, folder), (4, 0));
+    // Every missing file is reported (one of the four has two), and the sheet written without them.
+    assert_eq!(pdf_photos("F0017", true, "nowhere"), (0, 5));
+}
+
 /// A child is on one page: their name and what is written of them.
 #[test]
 fn the_pdf_does_not_cut_a_child() {

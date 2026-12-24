@@ -72,7 +72,9 @@ fn marks(id: &str) -> Vec<Mark> {
                 let (x, w) = if i % 3 == 0 { (12., 44.) } else { (20., 30.) };
                 let ink = if i % 3 == 0 { Ink::Strong } else { Ink::Text };
                 page.push(mark(x, y, w, 2.5, ink));
-                page.push(mark(82., y, 6., 2.5, ink));
+                if i % 3 != 0 {
+                    page.push(mark(82., y, 6., 2.5, ink));
+                }
             }
         }
         "alphabetical_index" => {

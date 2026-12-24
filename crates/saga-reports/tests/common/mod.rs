@@ -241,6 +241,7 @@ pub fn menu_json(menu: &Menu) -> Value {
                 json!({
                     "category": category,
                     "options": menu.get_option_names(category).iter()
+                        .filter(|n| n.as_str() != saga_reports::textreport::familygroup::PHOTOS)
                         .map(|n| option_json(n, menu.get_option(category, n).unwrap()))
                         .collect::<Vec<_>>(),
                 })

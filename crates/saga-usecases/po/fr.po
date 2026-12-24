@@ -4449,3 +4449,11 @@ msgstr "Listes et chiffres"
 #. Saga: the books
 msgid "Saga cannot put this report in a book yet."
 msgstr "Saga ne peut pas encore mettre ce rapport dans un livre."
+
+#. Saga: the photographs of the Family Group report
+msgid "Photographs of the people"
+msgstr "Photos des personnes"
+
+#. Saga: the photographs of the Family Group report
+msgid "Whether to show the first photograph of the parents and of the children."
+msgstr "Affiche la première photo des parents et des enfants."
