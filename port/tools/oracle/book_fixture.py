@@ -4,6 +4,7 @@
 - `lists`: synthetic `books.xml` files, each read by `BookList` (the books it keeps, their items with their options and style, their paper settings) and written back by `BookList.save`.
 - `styles`: the style sheet `append_styles` builds for the items of a book.
 - `runs`: books made as `cl_book` (gramps/cli/plug/__init__.py) makes them, on a recording `TextDoc` and on the plain text `AsciiDoc`: each item's report built, its styles appended, then the reports written one after the other with a page break between them. An item whose report cannot be built is recorded as `["build", item, m1, m2]` (Gramps prints the `ReportError` and then fails on the missing report); one that fails while it writes as `["write", item, m1, m2]` (Gramps prints "Failed to make '%s' report." and the messages).
+- `subjects`: `get_subject` of the options class of every book item, with chosen options.
 """
 
 import json
@@ -279,9 +280,38 @@ def runs(db):
     return out
 
 
+# What the subjects are asked with: every book item with its defaults and the person I0044, then the options that make another subject.
+SUBJECTS = {
+    "family_descend_chart,BKI": [{"pid": "F0017"}],
+    "birthday_report": [{"pid": "I0044", "filter": 0}, {"pid": "I0044", "filter": 1}],
+    "records": [{"pid": "I0044", "filter": 2}],
+    "place_report": [{"places": ""}, {"places": "P0001 P0005"}, {"filter": 1, "places": "P0001"}],
+    "simple_book_title": [{"title": "The Garners"}, {"title": ""}],
+    "tag_report": [{"tag": "ToDo"}],
+    "custom_text": [{"top": ["", "x"], "mid": ["Middle", "y"], "bot": ["Bottom"]}, {"top": ["Top"]}, {"top": [""], "mid": [""], "bot": [""]}],
+}
+
+
+def subjects(db):
+    """`option_class.get_subject()` of the book items Gramps registers."""
+    from gramps.gen.plug import BasePluginManager  # noqa: PLC0415
+    from gramps.gen.plug.report._book import BookItem  # noqa: PLC0415
+
+    out = []
+    for pdata in sorted(BasePluginManager.get_instance().get_reg_bookitems(), key=lambda p: p.id):
+        for options in SUBJECTS.get(pdata.id, [{"pid": "I0044"}]):
+            item = BookItem(db, pdata.id)
+            menu = item.option_class.menu
+            known = {k: v for k, v in options.items() if menu.get_option_by_name(k)}
+            for name, value in known.items():
+                menu.get_option_by_name(name).set_value(value)
+            out.append({"item": pdata.id, "options": [[k, *typed(v)] for k, v in known.items()], "subject": item.option_class.get_subject()})
+    return out
+
+
 def main():
     db = open_example()
-    record = {"lists": lists(db), "runs_xml": RUN_BOOKS, "styles": styles(db), "runs": runs(db)}
+    record = {"lists": lists(db), "runs_xml": RUN_BOOKS, "styles": styles(db), "runs": runs(db), "subjects": subjects(db)}
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     out = DATA_DIR / "book.json"
     out.write_text(compact_dumps(record), encoding="utf-8")

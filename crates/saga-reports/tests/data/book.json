@@ -1722,5 +1722,273 @@
    "txt": null,
    "error": ["build", "descend_report", "Person I9999 is not in the Database", ""]
   }
+ ],
+ "subjects": [
+  {
+   "item": "alphabetical_index",
+   "options": [],
+   "subject": "Entire Book"
+  },
+  {
+   "item": "ancestor_chart,BKI",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "ancestor_report",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "birthday_report",
+   "options": [
+    ["pid", "str", "I0044"],
+    ["filter", "int", 0]
+   ],
+   "subject": "Entire Database"
+  },
+  {
+   "item": "birthday_report",
+   "options": [
+    ["pid", "str", "I0044"],
+    ["filter", "int", 1]
+   ],
+   "subject": "Descendants of Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "calendar",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Entire Database"
+  },
+  {
+   "item": "custom_text",
+   "options": [
+    [
+     "top",
+     "list",
+     [
+      ["str", ""],
+      ["str", "x"]
+     ]
+    ],
+    [
+     "mid",
+     "list",
+     [
+      ["str", "Middle"],
+      ["str", "y"]
+     ]
+    ],
+    [
+     "bot",
+     "list",
+     [
+      ["str", "Bottom"]
+     ]
+    ]
+   ],
+   "subject": "Middle"
+  },
+  {
+   "item": "custom_text",
+   "options": [
+    [
+     "top",
+     "list",
+     [
+      ["str", "Top"]
+     ]
+    ]
+   ],
+   "subject": "Top"
+  },
+  {
+   "item": "custom_text",
+   "options": [
+    [
+     "top",
+     "list",
+     [
+      ["str", ""]
+     ]
+    ],
+    [
+     "mid",
+     "list",
+     [
+      ["str", ""]
+     ]
+    ],
+    [
+     "bot",
+     "list",
+     [
+      ["str", ""]
+     ]
+    ]
+   ],
+   "subject": ""
+  },
+  {
+   "item": "descend_chart,BKI",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "descend_report",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "det_ancestor_report",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "det_descendant_report",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "endofline_report",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "family_descend_chart,BKI",
+   "options": [
+    ["pid", "str", "F0017"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr and Martel, Luella Jacques"
+  },
+  {
+   "item": "family_group",
+   "options": [],
+   "subject": "FAMILY"
+  },
+  {
+   "item": "fan_chart",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "indiv_complete",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "kinship_report",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "notelinkreport",
+   "options": [],
+   "subject": "Entire Database"
+  },
+  {
+   "item": "number_of_ancestors",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "place_report",
+   "options": [
+    ["places", "str", ""]
+   ],
+   "subject": ""
+  },
+  {
+   "item": "place_report",
+   "options": [
+    ["places", "str", "P0001 P0005"]
+   ],
+   "subject": "WV, USA + GA, USA"
+  },
+  {
+   "item": "place_report",
+   "options": [
+    ["filter", "int", 1],
+    ["places", "str", "P0001"]
+   ],
+   "subject": "WV, USA"
+  },
+  {
+   "item": "records",
+   "options": [
+    ["pid", "str", "I0044"],
+    ["filter", "int", 2]
+   ],
+   "subject": "Descendant Families of Garner von Zieliński, Lewis Anderson Sr"
+  },
+  {
+   "item": "simple_book_title",
+   "options": [
+    ["title", "str", "The Garners"]
+   ],
+   "subject": "The Garners"
+  },
+  {
+   "item": "simple_book_title",
+   "options": [
+    ["title", "str", ""]
+   ],
+   "subject": ""
+  },
+  {
+   "item": "statistics_chart",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Entire Database"
+  },
+  {
+   "item": "summary",
+   "options": [],
+   "subject": "Entire Database"
+  },
+  {
+   "item": "table_of_contents",
+   "options": [],
+   "subject": "Entire Book"
+  },
+  {
+   "item": "tag_report",
+   "options": [
+    ["tag", "str", "ToDo"]
+   ],
+   "subject": "ToDo"
+  },
+  {
+   "item": "timeline",
+   "options": [
+    ["pid", "str", "I0044"]
+   ],
+   "subject": "Entire Database"
+  }
  ]
 }

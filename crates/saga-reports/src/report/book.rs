@@ -322,6 +322,8 @@ pub struct BookList {
     pub file: String,
     bookmap: BTreeMap<String, Book>,
     needs_saving: Option<bool>,
+    /// The file was missing, or read to its end without an error.
+    whole: bool,
 }
 
 impl BookList {
@@ -336,9 +338,11 @@ impl BookList {
             file,
             bookmap: BTreeMap::new(),
             needs_saving: None,
+            whole: true,
         };
-        if let Ok(text) = std::fs::read_to_string(&list.file) {
-            list.parse_text(&text, make_item)?;
+        match std::fs::read_to_string(&list.file) {
+            Ok(text) => list.parse_text(&text, make_item)?,
+            Err(e) => list.whole = e.kind() == std::io::ErrorKind::NotFound,
         }
         Ok(list)
     }
@@ -349,7 +353,13 @@ impl BookList {
             file: file.to_owned(),
             bookmap: BTreeMap::new(),
             needs_saving: None,
+            whole: true,
         }
+    }
+
+    /// Whether every book of the file was read (Saga): a list that is not whole, saved, loses the books after the error. Gramps says nothing and loses them.
+    pub fn is_whole(&self) -> bool {
+        self.whole
     }
 
     /// `delete_book`.
@@ -401,8 +411,11 @@ impl BookList {
     pub fn to_xml(&self) -> String {
         let mut b_f = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n");
         for (name, book) in &self.bookmap {
-            let dbname = escape(book.get_dbname());
-            b_f += &format!("  <book name=\"{}\" database=\"{dbname}\">\n", escape(name));
+            let dbname = escape_attr(book.get_dbname());
+            b_f += &format!(
+                "  <book name=\"{}\" database=\"{dbname}\">\n",
+                escape_attr(name)
+            );
             for item in book.get_item_list() {
                 b_f += &format!(
                     "    <item name=\"{}\" trans_name=\"{}\">\n",
@@ -424,7 +437,7 @@ impl BookList {
                                 b_f += &format!(
                                     "        <listitem number=\"{list_index}\" type=\"{}\" value=\"{}\"/>\n",
                                     type_name(v),
-                                    escape(&v.py_str()).replace('"', "&quot;")
+                                    escape_attr(&v.py_str())
                                 );
                             }
                             b_f += "      </option>\n";
@@ -434,7 +447,7 @@ impl BookList {
                                 "      <option name=\"{}\" type=\"{}\" value=\"{}\"/>\n",
                                 escape(option_name),
                                 type_name(option_value),
-                                escape(&option_value.py_str()).replace('"', "&quot;")
+                                escape_attr(&option_value.py_str())
                             );
                         }
                     }
@@ -468,7 +481,7 @@ impl BookList {
                 b_f += &format!("    <format name=\"{format}\"/>\n");
             }
             if let Some(output) = book.get_output().filter(|o| !o.is_empty()) {
-                b_f += &format!("    <output name=\"{}\"/>\n", escape(output));
+                b_f += &format!("    <output name=\"{}\"/>\n", escape_attr(output));
             }
             b_f += "  </book>\n";
         }
@@ -478,7 +491,8 @@ impl BookList {
 
     /// `parse`, on the text of the file: the books are set as their end tags are read; at the first error Gramps' `parse` catches (`IOError`, `ValueError`, `SAXParseException`, `KeyError`, `AttributeError`) the books read so far stay and `Ok` is returned; an error Gramps lets escape is returned as its exception's name.
     pub fn parse_text(&mut self, text: &str, make_item: &ItemMaker) -> Result<(), String> {
-        let (events, _error) = minixml::events(text);
+        let (events, error) = minixml::events(text);
+        self.whole = false;
         let mut parser = BookParser::default();
         for event in events {
             let result = match event {
@@ -491,6 +505,7 @@ impl BookList {
                 Err(ParseError::Escapes(name)) => return Err(name),
             }
         }
+        self.whole = error.is_none();
         Ok(())
     }
 }
@@ -500,6 +515,11 @@ fn escape(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
+}
+
+/// [`escape`], and `"`. Gramps escapes the quotes of the option values only: a book whose name, tree or output has one makes a file that cannot be read again, which loses the books from there on; Saga escapes them everywhere.
+fn escape_attr(text: &str) -> String {
+    escape(text).replace('"', "&quot;")
 }
 
 /// How an error of the parser ends `parse`.

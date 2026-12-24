@@ -8,9 +8,10 @@ use saga_reports::docgen::recording::RecordingTextDoc;
 use saga_reports::docgen::{Doc, PAPER_PORTRAIT, PaperStyle, StyleSheet};
 use saga_reports::registry::get_reg_bookitems;
 use saga_reports::report::book::{
-    Book, BookItem, BookList, WriteItem, append_styles, prepare_book, write_book,
+    Book, BookItem, BookList, WriteItem, append_styles, book_item, prepare_book, write_book,
 };
 use saga_reports::report::options::{OptionsClass, report_collection};
+use saga_reports::report::subject::subject;
 use saga_reports::textreport::{
     descendreport, endoflinereport, kinshipreport, numberofancestorsreport, summary,
 };
@@ -254,4 +255,104 @@ fn books_are_made_as_gramps_makes_them() {
         }
     }
     report("books", &failures);
+}
+
+/// A value the fixture types.
+fn untyped(kind: &Value, value: &Value) -> PyValue {
+    match kind.as_str() {
+        Some("list") => PyValue::List(
+            value
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|v| untyped(&v[0], &v[1]))
+                .collect(),
+        ),
+        Some("int") => PyValue::Int(value.as_i64().unwrap()),
+        Some("str") => PyValue::Str(value.as_str().unwrap().to_owned()),
+        other => panic!("{other:?}"),
+    }
+}
+
+/// `get_subject` of every book item Saga makes, with the options of the fixture.
+#[test]
+fn the_subjects_of_the_items_are_gramps_ones() {
+    let record = fixture("book.json");
+    let db = example_db();
+    let formats = saga_reports::report::reportbase::tree_name_formats(&db.name_formats);
+    saga_calc::display_name::displayer().set_name_format(&formats);
+    let mut failures = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+    for case in record["subjects"].as_array().expect("subjects") {
+        let id = case["item"].as_str().unwrap();
+        let Some(mut item) = book_item(db, id, "") else {
+            failures.push(format!("{id}: not made"));
+            continue;
+        };
+        seen.insert(id.to_owned());
+        let options = case["options"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| {
+                (
+                    row[0].as_str().unwrap().to_owned(),
+                    untyped(&row[1], &row[2]),
+                )
+            })
+            .collect();
+        item.update_options(&options);
+        item.apply_options();
+        let saga = subject(db, &item);
+        if Some(saga.as_str()) != case["subject"].as_str() {
+            failures.push(format!(
+                "{id} {}: gramps {}, saga {saga:?}",
+                case["options"], case["subject"]
+            ));
+        }
+    }
+    for pdata in get_reg_bookitems().iter().filter(|p| p.implemented()) {
+        if !seen.contains(pdata.id) {
+            failures.push(format!("{}: no subject recorded", pdata.id));
+        }
+    }
+    report("subjects", &failures);
+}
+
+/// A person who is not in the tree gives an empty subject; Gramps fails on them.
+#[test]
+fn an_item_about_nobody_has_no_subject() {
+    let db = example_db();
+    let mut item = book_item(db, "descend_report", "").unwrap();
+    let options = [("pid".to_owned(), PyValue::Str("I9999".to_owned()))];
+    item.update_options(&options.into_iter().collect());
+    item.apply_options();
+    assert_eq!(subject(db, &item), "");
+}
+
+/// A name with quotes, or a file read in part: Gramps writes a file it cannot read again, and says nothing of the books it leaves out.
+#[test]
+fn a_book_list_loses_no_book_in_silence() {
+    let mut list = BookList::empty("unused.xml");
+    for name in ["The \"Garner\" book", "Zoé & <co>"] {
+        let mut book = Book::new();
+        book.set_name(name);
+        book.set_dbname("/a \"tree\"/x.saga");
+        list.set_book(name, book);
+    }
+    let again = read_list(Some(&list.to_xml())).unwrap();
+    assert!(again.is_whole());
+    assert_eq!(again.get_book_names(), list.get_book_names());
+    assert_eq!(
+        again.get_book("Zoé & <co>").unwrap().get_dbname(),
+        "/a \"tree\"/x.saga"
+    );
+    let record = fixture("book.json");
+    for case in record["lists"].as_array().unwrap() {
+        let name = case["name"].as_str().unwrap();
+        if case["escapes"].is_null() {
+            let whole = read_list(case["xml"].as_str()).unwrap().is_whole();
+            assert_eq!(whole, ["full", "no_file"].contains(&name), "{name}");
+        }
+    }
 }

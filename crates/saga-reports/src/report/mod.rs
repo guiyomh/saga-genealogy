@@ -9,6 +9,7 @@ pub mod paper;
 pub mod reportbase;
 pub mod run;
 pub mod stdoptions;
+pub mod subject;
 pub mod utils;
 
 /// `ReportError` of gramps/gen/errors.py: a report cannot be made, with a message and a detail.
