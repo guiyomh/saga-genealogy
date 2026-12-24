@@ -1,0 +1,35 @@
+# Tidy up after an import
+
+[Guide](README.md) · [Français](../fr/ranger-apres-import.md)
+
+A GEDCOM file often brings untidy sources, and places written as one piece of text. Two tools put them in order. Each shows a preview: nothing is written before you click **Apply**, and everything is undone in one go.
+
+## Tidy the sources
+
+After an import, each record may have become a source of its own, whose title holds a link to the archive's website. The tool turns them into an orderly library: one repository per archive, one source per register, one citation per record.
+
+1. Open **Tools**, then **Normalise sources from web links**.
+2. Click **Preview**.
+3. Untick what you want to leave as it is, then click **Apply**.
+
+![The preview of the tidied sources](../images/en/normalise-sources.webp)
+
+Saga recognises the links of the French departmental archives of the Aisne, Loire-Atlantique, the Morbihan, the Nord, the Oise, the Seine-Maritime and the Vendée, of the State Archives of Belgium and of Geneanet. Other links are left as they are.
+
+Do this **before** you [download the images of records](records-and-media.md): it is what gives each citation the link to its record.
+
+## Tidy the places
+
+"Laon, 02408, Aisne, Picardie, France" is one piece of text. The tool turns it into nested places (Laon, in the Aisne, in France), finds the communes on Wikidata with their official name and coordinates, and joins duplicate places.
+
+1. Open **Tools**, then **Normalise places**.
+2. Ask for the preview. This needs the Internet; only the names and codes of the places are sent to Wikidata, never the people.
+3. Check the doubtful merges, which start unticked, then click **Apply**.
+
+Places with coordinates then appear on a map, in **Places** and on people's sheets.
+
+## Check the tree
+
+- **Verify the Data** reports what seems impossible or rare: a mother aged 70, a death before a birth.
+- **Find database loop** finds people who would be their own ancestor.
+- **Check and Repair Database** repairs broken links. Leave ticked the backup it offers to make first.
