@@ -3252,6 +3252,14 @@ msgstr "Le service d'archives n'a pas répondu : %s"
 msgid "Records"
 msgstr "Actes"
 
+#. Saga
+msgid "Could not take the image of the PDF"
+msgstr "Impossible de récupérer l'image du PDF"
+
+#. Saga
+msgid "no scan was found in it."
+msgstr "aucune image d'acte n'y a été trouvée."
+
 msgid "Image already attached"
 msgstr "Image déjà jointe"
 

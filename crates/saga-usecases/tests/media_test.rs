@@ -89,6 +89,68 @@ fn add_the_images_of_a_record() {
     std::fs::remove_file(copy).unwrap();
 }
 
+/// The PDF an archive prints in place of a download: its scan becomes a file and a media object, as a record's image. Another PDF of the same name does not replace it.
+#[test]
+fn the_scan_of_a_pdf_is_an_image_of_the_record() {
+    use saga_model::mediabase::MediaBase;
+    use saga_model::tagbase::TagBase;
+    let dir = std::env::temp_dir().join(format!("saga-pdf-{}", std::process::id()));
+    let base = dir.join("media");
+    std::fs::create_dir_all(&base).unwrap();
+    let mut db = example_db();
+    db.set_mediapath(Some(&base.to_string_lossy()));
+    let citation = db
+        .iter_citations()
+        .filter_map(Result::ok)
+        .find(|c| c.get_media_list().is_empty())
+        .and_then(|c| c.handle)
+        .expect("a citation without images");
+    let media_of = |db: &DbGeneric| -> Vec<saga_model::media::Media> {
+        let citation = db.get_citation_from_handle(&citation).unwrap();
+        let handles = citation.get_media_list().iter();
+        handles
+            .map(|r| db.get_media_from_handle(r.r#ref.as_ref().unwrap()).unwrap())
+            .collect()
+    };
+    let print = |scan: &[u8]| {
+        let file = dir.join("print.PDF");
+        let mut pdf = format!(
+            "%PDF-1.7\n1 0 obj\n<</Subtype /Image /Width 9 /Height 9 /Filter /DCTDecode /Length {}>>\nstream\n",
+            scan.len()
+        )
+        .into_bytes();
+        pdf.extend(scan);
+        pdf.extend(b"\nendstream\nendobj\n");
+        std::fs::write(&file, pdf).unwrap();
+        file
+    };
+    let first = b"\xff\xd8 first \xff\xd9";
+    let second = b"\xff\xd8 second \xff\xd9";
+    let file = print(first);
+    media::add_citation_files(&mut db, &citation, std::slice::from_ref(&file)).unwrap();
+    // The same PDF again adds nothing.
+    let again = media::add_citation_files(&mut db, &citation, &[file]);
+    assert_eq!(again.unwrap(), None);
+    media::add_citation_files(&mut db, &citation, &[print(second)]).unwrap();
+    let found = media_of(&db);
+    let names: Vec<_> = found
+        .iter()
+        .map(|m| Path::new(&m.path).file_name().unwrap().to_str().unwrap())
+        .collect();
+    assert_eq!(names, ["print.jpg", "print-2.jpg"]);
+    for (media, scan) in found.iter().zip([&first[..], &second[..]]) {
+        assert_eq!(std::fs::read(base.join(&media.path)).unwrap(), scan);
+        assert_eq!(media.mime, "image/jpeg");
+        assert_eq!(media.get_tag_list().len(), 1);
+    }
+    // A PDF without a scan is said, and changes nothing.
+    let empty = dir.join("empty.pdf");
+    std::fs::write(&empty, b"%PDF-1.7\n").unwrap();
+    assert!(media::add_citation_files(&mut db, &citation, &[empty]).is_err());
+    assert_eq!(media_of(&db).len(), 2);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
 /// An empty rectangle or the whole image is no region.
 #[test]
 fn regions() {

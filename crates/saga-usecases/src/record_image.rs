@@ -9,7 +9,9 @@ use saga_calc::tool::normalizesources::site_of;
 use saga_calc::tool::recordimage::RecordImage;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
+use saga_model::citation::Citation;
 use saga_model::datebase::DateBase;
+use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
 use saga_model::tagbase::TagBase;
 
@@ -65,7 +67,7 @@ fn record_tag(db: &DbGeneric) -> Option<Handle> {
 }
 
 /// [`record_tag`], added to the tree when it has none.
-fn ensure_record_tag(
+pub(crate) fn ensure_record_tag(
     db: &mut DbGeneric,
     trans: &mut saga_db::txn::DbTxn,
 ) -> Result<Option<Handle>, SaveError> {
@@ -124,6 +126,87 @@ pub fn tag_records(db: &mut DbGeneric) -> Saved {
     })
 }
 
+/// The title of the image of a citation's record: its source and its page.
+fn record_title(db: &DbGeneric, citation: &Citation) -> Option<String> {
+    let source = citation
+        .source_handle
+        .as_deref()
+        .and_then(|h| db.get_source_from_handle(h).ok())
+        .map(|s| s.title.replace('\n', " "))
+        .unwrap_or_default();
+    let title = [source.as_str(), citation.page.as_str()]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(", ");
+    (!title.is_empty()).then_some(title)
+}
+
+/// Write the scans of a PDF printed from an archive's site as JPEG files, in the folder of the citation's archive ([`image_path`]), under the name of the PDF: the media objects to add, titled and dated as [`keep`] does. A file of that name with another content is never replaced nor taken for this one.
+pub(crate) fn pdf_media(
+    db: &DbGeneric,
+    citation: &Citation,
+    pdf: &Path,
+) -> Result<Vec<Media>, SaveError> {
+    let failed = |text: String| SaveError::Dialog {
+        title: tr("Could not take the image of the PDF"),
+        text: format!("{}: {text}", pdf.display()),
+    };
+    let bytes = std::fs::read(pdf).map_err(|error| failed(error.to_string()))?;
+    let images = crate::pdf_image::jpeg_images(&bytes);
+    if images.is_empty() {
+        return Err(failed(tr("no scan was found in it.")));
+    }
+    let paths = MediaPaths::of(db);
+    let links = saga_calc::tool::duplicaterecords::addresses(db, citation);
+    let link = links
+        .iter()
+        .find(|link| site_of(link).is_some())
+        .or(links.first())
+        .map(String::as_str)
+        .unwrap_or_default();
+    let stem = pdf.file_stem().unwrap_or_default().to_string_lossy();
+    let mut found = Vec::new();
+    let mut number = 1;
+    for image in images {
+        let file = loop {
+            let name = match number {
+                1 => format!("{stem}.jpg"),
+                n => format!("{stem}-{n}.jpg"),
+            };
+            number += 1;
+            let file = image_path(&paths, link, &name);
+            match std::fs::read(&file) {
+                Ok(there) if there == image => break file,
+                Ok(_) => continue,
+                Err(_) if file.exists() => continue,
+                Err(_) => {}
+            }
+            write_file(&file, &image)
+                .map_err(|error| failed(format!("{}: {error}", file.display())))?;
+            break file;
+        };
+        if let Some(mut media) = crate::media::media_for_file(&paths, &file) {
+            if let Some(title) = record_title(db, citation) {
+                media.desc = title;
+            }
+            media.set_date_object(citation.get_date_object().clone());
+            found.push(media);
+        }
+    }
+    Ok(found)
+}
+
+/// Write a file whole: nobody sees half of it under its name.
+fn write_file(file: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    if let Some(dir) = file.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let part = file.with_extension("part");
+    std::fs::write(&part, bytes)?;
+    std::fs::rename(&part, file)
+}
+
 /// What keeping an image did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Kept {
@@ -160,12 +243,7 @@ pub fn keep(
     if !file.exists() {
         let write = || -> std::io::Result<()> {
             let bytes = bytes.ok_or(std::io::ErrorKind::NotFound)?;
-            if let Some(dir) = file.parent() {
-                std::fs::create_dir_all(dir)?;
-            }
-            let part = file.with_extension("part");
-            std::fs::write(&part, bytes)?;
-            std::fs::rename(&part, &file)
+            write_file(&file, bytes)
         };
         write().map_err(|error| SaveError::Dialog {
             title: tr("Could not download the record's image"),
@@ -187,20 +265,7 @@ pub fn keep(
     if already {
         return Ok(Kept::Already);
     }
-    let source = owner
-        .source_handle
-        .as_deref()
-        .and_then(|h| db.get_source_from_handle(h).ok())
-        .map(|s| s.title.replace('\n', " "))
-        .unwrap_or_default();
-    media.desc = [source.as_str(), owner.page.as_str()]
-        .into_iter()
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(", ");
-    if media.desc.is_empty() {
-        media.desc = file_name.to_owned();
-    }
+    media.desc = record_title(db, &owner).unwrap_or_else(|| file_name.to_owned());
     media.set_date_object(owner.get_date_object().clone());
     let msg = tr("Add Media Object (%s)").replace("%s", &media.desc);
     db.with_txn(&msg, |db, trans| {
