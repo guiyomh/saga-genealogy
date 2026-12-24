@@ -299,3 +299,61 @@ fn sheet_map_holds_the_places_of_the_events() {
     );
     assert!(s.places.iter().all(|p| !p.kinds().is_empty()));
 }
+
+/// "Records" holds the media of the events and of their citations, each once with its events, apart from the person's own media (a Saga addition).
+#[test]
+fn records_are_the_media_of_the_events_and_their_citations() {
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let before = sheet(&db, "I0044");
+    let shown = before.all_media();
+    let media: Vec<String> = db
+        .iter_media()
+        .filter_map(|m| m.ok()?.handle)
+        .filter(|h| shown.iter().all(|line| line.handle != *h))
+        .take(2)
+        .collect();
+    let reference = |handle: &String| {
+        let mut media_ref = saga_model::mediaref::MediaRef::new();
+        media_ref.r#ref = Some(handle.clone());
+        media_ref
+    };
+    let mut birth = db
+        .get_event_from_handle(&before.vitals[0].event.handle)
+        .unwrap();
+    let mut death = db
+        .get_event_from_handle(&before.vitals[1].event.handle)
+        .unwrap();
+    let mut citation = db
+        .get_citation_from_handle(&birth.citation_list[0])
+        .unwrap();
+    // One image on the citation of the birth and on the death, another on the death only.
+    citation.media_list.push(reference(&media[0]));
+    death
+        .media_list
+        .extend([reference(&media[0]), reference(&media[1])]);
+    db.with_txn("test", |db, trans| {
+        db.commit_citation(&mut citation, trans, None);
+        db.commit_event(&mut birth, trans, None);
+        db.commit_event(&mut death, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    let after = sheet(&db, "I0044");
+    assert_eq!(after.media, before.media);
+    let events = |handle: &String| {
+        let mut found = after.records.iter().filter(|r| r.line.handle == *handle);
+        let record = found.next().unwrap();
+        assert!(found.next().is_none());
+        record.events.clone()
+    };
+    assert_eq!(
+        events(&media[0]),
+        ["Birth, 1855-06-21", "Death, 1911-06-28"]
+    );
+    assert_eq!(events(&media[1]), ["Death, 1911-06-28"]);
+    assert_eq!(
+        after.all_media().len(),
+        after.media.len() + after.records.len()
+    );
+}

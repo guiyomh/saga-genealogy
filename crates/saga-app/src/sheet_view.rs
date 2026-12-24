@@ -985,7 +985,7 @@ fn render_media(
     nav: Option<&MediaNav>,
     edit: Option<&SheetEdit>,
 ) -> Option<impl IntoElement> {
-    if sheet.media.is_empty() && edit.is_none() {
+    if sheet.media.is_empty() && sheet.records.is_empty() && edit.is_none() {
         return None;
     }
     let mut media = section("sheet-media", tr("Photos and documents"));
@@ -1010,41 +1010,72 @@ fn render_media(
     }
     let mut grid = div().flex().flex_wrap().gap_4();
     for (index, item) in sheet.media.iter().enumerate() {
-        let thumb = nav.and_then(|nav| (nav.thumb)(item));
-        let mut card = div()
-            .id(SharedString::from(format!("sheet-media-{index}")))
-            .role(Role::Button)
-            .aria_label(item.title.clone())
-            .w(px(220.))
-            .flex()
-            .flex_col()
-            .gap_1()
-            .child(thumbnail(thumb, 220., 120.))
-            // A media without a title of its own is titled by its path: it is written once.
-            .when(item.title != item.path, |d| {
-                d.child(
-                    div()
-                        .text_size(px(14.))
-                        .font_weight(FontWeight::MEDIUM)
-                        .text_color(rgb(theme::INK))
-                        .line_clamp(2)
-                        .child(item.title.clone()),
-                )
-            })
-            .child(
-                div()
-                    .text_size(px(12.))
-                    .text_color(rgb(colors::MUTED_2))
-                    .line_clamp(2)
-                    .child(item.path.clone()),
-            );
-        if let Some(nav) = nav {
-            card = card.cursor_pointer().on_click((nav.open)(index));
-        }
-        grid = grid.child(card);
+        grid = grid.child(media_card(index, item, &item.path, nav));
     }
     media = media.child(grid);
+    if !sheet.records.is_empty() {
+        let mut grid = div().flex().flex_wrap().gap_4();
+        for (i, record) in sheet.records.iter().enumerate() {
+            let events = record.events.join(" · ");
+            // Their place in `PersonSheet::all_media`, after the person's own.
+            let index = sheet.media.len() + i;
+            grid = grid.child(media_card(index, &record.line, &events, nav));
+        }
+        media = media.child(
+            div()
+                .id("sheet-records")
+                .debug_selector(|| "sheet-records".to_owned())
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(caption(tr("Records")))
+                .child(grid),
+        );
+    }
     Some(media)
+}
+
+/// A media of the sheet: its thumbnail, its title and a note under it; a click opens it in the document view.
+fn media_card(
+    index: usize,
+    item: &MediaLine,
+    note: &str,
+    nav: Option<&MediaNav>,
+) -> impl IntoElement {
+    let thumb = nav.and_then(|nav| (nav.thumb)(item));
+    let selector = format!("sheet-media-{index}");
+    let mut card = div()
+        .id(SharedString::from(selector.clone()))
+        .debug_selector(move || selector)
+        .role(Role::Button)
+        .aria_label(item.title.clone())
+        .w(px(220.))
+        .flex()
+        .flex_col()
+        .gap_1()
+        .child(thumbnail(thumb, 220., 120.))
+        // A media without a title of its own is titled by its path: it is written once.
+        .when(item.title != note, |d| {
+            d.child(
+                div()
+                    .text_size(px(14.))
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(rgb(theme::INK))
+                    .line_clamp(2)
+                    .child(item.title.clone()),
+            )
+        })
+        .child(
+            div()
+                .text_size(px(12.))
+                .text_color(rgb(colors::MUTED_2))
+                .line_clamp(2)
+                .child(note.to_owned()),
+        );
+    if let Some(nav) = nav {
+        card = card.cursor_pointer().on_click((nav.open)(index));
+    }
+    card
 }
 
 fn render_families(

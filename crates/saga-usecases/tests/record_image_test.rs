@@ -91,3 +91,82 @@ fn an_image_on_the_disk_is_attached_as_it_is() {
         Kept::Already
     );
 }
+
+/// The image kept has the tag "Record", made once, or the tree's own tag of that name in another case; undone with the image.
+#[test]
+fn a_kept_image_has_the_tag_of_records() {
+    let dir = TempDir::new("record-image-tag");
+    let mut db = example_db();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let citations: Vec<String> = db
+        .iter_citations()
+        .filter_map(|c| c.ok()?.handle)
+        .take(2)
+        .collect();
+    let before = db.get_number_of_tags();
+    for (citation, name) in citations.iter().zip(["a.jpg", "b.jpg"]) {
+        record_image::keep(&mut db, citation, LINK, name, Some(b"\xFF\xD8\xFF")).unwrap();
+        let owner = db.get_citation_from_handle(citation).unwrap();
+        let media = owner.media_list.last().unwrap().r#ref.clone().unwrap();
+        let tag = db.get_tag_from_name("Record").unwrap().unwrap();
+        let tags = db.get_media_from_handle(&media).unwrap().tag_list;
+        assert_eq!(tags, [tag.handle.unwrap()]);
+    }
+    assert_eq!(db.get_number_of_tags(), before + 1);
+    db.undo().unwrap();
+    db.undo().unwrap();
+    assert_eq!(db.get_number_of_tags(), before);
+
+    let mut own = saga_usecases::edit::new_tag(&db, "record");
+    saga_usecases::edit::save_new_tag(&mut db, &mut own).unwrap();
+    record_image::keep(&mut db, &citations[0], LINK, "a.jpg", None).unwrap();
+    assert_eq!(db.get_number_of_tags(), before + 1);
+}
+
+/// The media of the citations of events get the tag at once, and those of the citations of other objects do not; one transaction, undone at once; a second time changes nothing.
+#[test]
+fn the_records_of_the_tree_are_tagged_at_once() {
+    let mut db = example_db();
+    let citation_of = |db: &saga_db::DbGeneric, event: bool| {
+        db.iter_citations()
+            .filter_map(Result::ok)
+            .find(|c| {
+                let h = c.handle.as_deref().unwrap();
+                c.media_list.is_empty()
+                    && event != db.find_backlink_handles(h, Some(&["Event"])).is_empty()
+            })
+            .unwrap()
+    };
+    let media: Vec<String> = db
+        .iter_media()
+        .filter_map(|m| m.ok()?.handle)
+        .filter(|h| db.find_backlink_handles(h, Some(&["Citation"])).is_empty())
+        .take(2)
+        .collect();
+    let mut owners = [citation_of(&db, true), citation_of(&db, false)];
+    let before = record_image::untagged_records(&db);
+    db.with_txn("test", |db, trans| {
+        for (owner, media) in owners.iter_mut().zip(&media) {
+            let mut media_ref = saga_model::mediaref::MediaRef::new();
+            media_ref.r#ref = Some(media.clone());
+            owner.media_list.push(media_ref);
+            db.commit_citation(owner, trans, None);
+        }
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    let records = record_image::untagged_records(&db);
+    assert_eq!(records.len(), before.len() + 1);
+    assert!(records.contains(&media[0]) && !records.contains(&media[1]));
+
+    assert!(record_image::tag_records(&mut db).unwrap().is_some());
+    let tag = db.get_tag_from_name("Record").unwrap().unwrap();
+    let tag = tag.handle.unwrap();
+    let tags =
+        |db: &saga_db::DbGeneric, i: usize| db.get_media_from_handle(&media[i]).unwrap().tag_list;
+    assert!(tags(&db, 0).contains(&tag) && !tags(&db, 1).contains(&tag));
+    assert_eq!(record_image::tag_records(&mut db).unwrap(), None);
+    db.undo().unwrap();
+    assert!(!tags(&db, 0).contains(&tag));
+    assert!(db.get_tag_from_name("Record").unwrap().is_none());
+}

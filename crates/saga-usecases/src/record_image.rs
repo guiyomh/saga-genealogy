@@ -1,16 +1,19 @@
 //! Keeping the image of a citation's record: a Saga addition (`port/plans/record-image.md`, `port/notes.md`, M7).
 //!
-//! [`attach`] and [`keep`] keep an image already fetched, or already on the disk, (`saga_calc::tool::recordimage`) under the media base path, in a folder named after the archive, as a media object referenced by the citation (`GalleryTab.add_button_clicked` of gramps/gui/editors/displaytabs/gallerytab.py, as the person's gallery does), in one transaction.
+//! [`attach`] and [`keep`] keep an image already fetched, or already on the disk, (`saga_calc::tool::recordimage`) under the media base path, in a folder named after the archive, as a media object referenced by the citation (`GalleryTab.add_button_clicked` of gramps/gui/editors/displaytabs/gallerytab.py, as the person's gallery does), in one transaction. The media object gets the tag "Record" ([`record_tag`]); [`tag_records`] gives it to those already in the tree.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 use saga_calc::tool::normalizesources::site_of;
 use saga_calc::tool::recordimage::RecordImage;
 use saga_db::generic::DbGeneric;
+use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
 use saga_model::mediabase::MediaBase;
+use saga_model::tagbase::TagBase;
 
-use crate::edit::{SaveError, Saved};
+use crate::edit::{SaveError, Saved, new_tag};
 use crate::i18n::tr;
 use crate::media::MediaPaths;
 
@@ -52,6 +55,75 @@ pub fn image_path(paths: &MediaPaths, link: &str, file_name: &str) -> PathBuf {
         .join(safe_name(file_name))
 }
 
+/// The tag of the records' media: the one the tree has under that name, whatever its case.
+fn record_tag(db: &DbGeneric) -> Option<Handle> {
+    let name = tr("Record").to_lowercase();
+    db.iter_tags()
+        .filter_map(Result::ok)
+        .find(|tag| tag.get_name().trim().to_lowercase() == name)
+        .and_then(|tag| tag.handle)
+}
+
+/// [`record_tag`], added to the tree when it has none.
+fn ensure_record_tag(
+    db: &mut DbGeneric,
+    trans: &mut saga_db::txn::DbTxn,
+) -> Result<Option<Handle>, SaveError> {
+    if let Some(handle) = record_tag(db) {
+        return Ok(Some(handle));
+    }
+    let mut tag = new_tag(db, &tr("Record"));
+    db.add(&mut tag, trans, true)?;
+    Ok(tag.handle)
+}
+
+/// The media of records without the tag "Record": those a citation of an event refers to.
+pub fn untagged_records(db: &DbGeneric) -> Vec<Handle> {
+    let tag = record_tag(db);
+    let mut seen = HashSet::new();
+    let mut found = Vec::new();
+    for citation in db.iter_citations().filter_map(Result::ok) {
+        let mut media: Vec<Handle> = citation
+            .media_list
+            .iter()
+            .filter_map(|r| r.r#ref.clone())
+            .filter(|h| !seen.contains(h))
+            .collect();
+        media.retain(|h| {
+            db.get_media_from_handle(h)
+                .is_ok_and(|m| tag.as_ref().is_none_or(|t| !m.get_tag_list().contains(t)))
+        });
+        let of_event = !media.is_empty()
+            && citation
+                .handle
+                .as_deref()
+                .is_some_and(|h| !db.find_backlink_handles(h, Some(&["Event"])).is_empty());
+        if of_event {
+            found.extend(media.into_iter().filter(|h| seen.insert(h.clone())));
+        }
+    }
+    found
+}
+
+/// Give the tag "Record" to the media of [`untagged_records`], in one transaction.
+pub fn tag_records(db: &mut DbGeneric) -> Saved {
+    let records = untagged_records(db);
+    if records.is_empty() {
+        return Ok(None);
+    }
+    let msg = tr("Tag the images of records (%d)").replace("%d", &records.len().to_string());
+    db.with_txn(&msg, |db, trans| {
+        if let Some(tag) = ensure_record_tag(db, trans)? {
+            for handle in &records {
+                let mut media = db.get_media_from_handle(handle)?;
+                media.add_tag(tag.clone());
+                db.commit_media(&mut media, trans, None);
+            }
+        }
+        Ok(Some(msg.clone()))
+    })
+}
+
 /// What keeping an image did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Kept {
@@ -75,7 +147,7 @@ pub fn attach(db: &mut DbGeneric, citation: &str, link: &str, image: &RecordImag
     }
 }
 
-/// Keep the image of the citation `citation`'s record: the file (left as it is when one of that name is there; `bytes` may be `None` then), a media object titled after the source and the page, with the citation's date, and a reference from the citation; one transaction, "Add Media Object (title)". No media object is added when the citation already refers to one of that file.
+/// Keep the image of the citation `citation`'s record: the file (left as it is when one of that name is there; `bytes` may be `None` then), a media object titled after the source and the page, with the citation's date and the tag "Record", and a reference from the citation; one transaction, "Add Media Object (title)". No media object is added when the citation already refers to one of that file.
 pub fn keep(
     db: &mut DbGeneric,
     citation: &str,
@@ -132,6 +204,9 @@ pub fn keep(
     media.set_date_object(owner.get_date_object().clone());
     let msg = tr("Add Media Object (%s)").replace("%s", &media.desc);
     db.with_txn(&msg, |db, trans| {
+        if let Some(tag) = ensure_record_tag(db, trans)? {
+            media.add_tag(tag);
+        }
         db.add_media(&mut media, trans, true)?;
         let mut media_ref = saga_model::mediaref::MediaRef::new();
         media_ref.r#ref = media.handle.clone();
