@@ -1,8 +1,14 @@
 name: Packages
 
-# Makes the packages and tries them, without publishing them. It takes long: only when the packaging changes, or by hand.
+# Makes the packages and tries them, without publishing them. It takes long: only when the packaging changes, by hand, or for a release (release.yml).
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      keep:
+        description: Keep the packages as artifacts, for the job that publishes them
+        type: boolean
+        default: false
   pull_request:
     paths:
       - "packaging/**"
@@ -10,7 +16,7 @@ on:
 
 # A new push makes the packages of the last one useless.
 concurrency:
-  group: package-${{ github.ref }}
+  group: package-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -25,6 +31,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      # Saga shows the branch it was built from; a release has none.
+      - if: inputs.keep
+        run: git checkout --detach
       - uses: dtolnay/rust-toolchain@stable
       - run: xcodebuild -downloadComponent MetalToolchain
       - run: port/tools/fetch-upstream.sh
@@ -53,12 +62,22 @@ jobs:
           lsappinfo list | grep '"Saga"'
           open "$RUNNER_TEMP/deux.saga"
           wait_for "$RUNNER_TEMP/deux.sagalock"
+      - uses: actions/upload-artifact@v4
+        if: inputs.keep
+        with:
+          name: package-macos
+          path: target/package/Saga-*.dmg
+          if-no-files-found: error
+          retention-days: 1
 
   linux:
     name: Debian package
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Saga shows the branch it was built from; a release has none.
+      - if: inputs.keep
+        run: git checkout --detach
       - uses: dtolnay/rust-toolchain@stable
       - run: |
           sudo apt-get update
@@ -74,3 +93,10 @@ jobs:
           touch "$RUNNER_TEMP/tree.saga"
           test "$(xdg-mime query filetype "$RUNNER_TEMP/tree.saga")" = application/x-saga-tree
           test "$(xdg-mime query default application/x-saga-tree)" = io.github.guiyomh.saga.desktop
+      - uses: actions/upload-artifact@v4
+        if: inputs.keep
+        with:
+          name: package-linux
+          path: target/package/saga-genealogy_*.deb
+          if-no-files-found: error
+          retention-days: 1

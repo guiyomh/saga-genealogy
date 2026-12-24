@@ -23,6 +23,8 @@ fi
 
 # The oldest macOS of Info.plist: the linker writes it in the program.
 export MACOSX_DEPLOYMENT_TARGET=11.0
+# The commit is shown in About.
+export SAGA_COMMIT="${SAGA_COMMIT-$(git rev-parse --short HEAD)}"
 cargo build --release --locked -p saga-app
 version=$(cargo pkgid -p saga-app | sed 's/.*[#@]//')
 

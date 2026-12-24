@@ -1,0 +1,52 @@
+name: Release
+
+# Makes the packages, tries them, and puts them in a draft release named after the version of Cargo.toml. A draft is seen only by those who can write to the repository, and has no tag: publishing it, on GitHub's page, creates the tag. Run by hand.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    uses: ./.github/workflows/package.yml
+    with:
+      keep: true
+
+  draft:
+    name: Draft release
+    needs: packages
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Make the draft
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          tag=v$version
+          ls packages/Saga-"$version".dmg packages/saga-genealogy_"$version"_*.deb
+          (cd packages && sha256sum ./* > ../SHA256SUMS)
+          # A draft of the same version is replaced; a published release never is.
+          state=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          case $state in
+            true) gh release delete "$tag" --yes ;;
+            false) echo "$tag is published already: give Cargo.toml a new version" >&2; exit 1 ;;
+          esac
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Saga $version" --notes-file packaging/release-notes.md packages/* SHA256SUMS
+      - name: Delete the artifacts, which anyone signed in to GitHub could download
+        if: always()
+        run: |
+          gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].id' |
+            while read -r id; do gh api -X DELETE "repos/$GH_REPO/actions/artifacts/$id"; done

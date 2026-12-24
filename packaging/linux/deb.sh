@@ -11,6 +11,8 @@ if [ ! -f "$example" ]; then
     exit 1
 fi
 
+# The commit is shown in About.
+export SAGA_COMMIT="${SAGA_COMMIT-$(git rev-parse --short HEAD)}"
 cargo build --release --locked -p saga-app -p saga-cli
 version=$(cargo pkgid -p saga-app | sed 's/.*[#@]//')
 architecture=$(dpkg --print-architecture)
