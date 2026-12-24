@@ -5419,7 +5419,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Open the tree at `path` on a background thread; the window stays responsive.
+    /// Open the tree at `path` in place of the open one, after a question when that would lose unsaved input.
     pub fn open_path(
         &mut self,
         path: PathBuf,
@@ -5430,6 +5430,57 @@ impl Workspace {
         if self.tree.as_ref().is_some_and(|tree| tree.path == path) || self.importing.is_some() {
             return;
         }
+        // A forced lock follows a question about the same tree, which came after this one.
+        if !force_unlock && self.has_unsaved_input(cx) {
+            return self.ask_before_replacing(path, window, cx);
+        }
+        self.read_path(path, force_unlock, window, cx)
+    }
+
+    /// Whether an editor, shown or kept as a draft, holds something that opening another tree would lose; never when the preferences say not to ask.
+    fn has_unsaved_input(&self, cx: &gpui::App) -> bool {
+        !crate::preferences::get_bool("interface.dont-ask")
+            && self
+                .editors
+                .iter()
+                .map(|(_, editor, _)| editor)
+                .chain(self.drafts.values())
+                .any(|editor| self.data_has_changed(editor, cx))
+    }
+
+    /// Ask before the tree at `path` takes the place of one with unsaved input.
+    fn ask_before_replacing(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        let name = path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &tr("Open %s without saving?").replace("%s", &name),
+            Some(&tr(
+                "What you typed in the open tree and did not save will be lost.",
+            )),
+            &[tr("Open without saving").as_str(), tr("Cancel").as_str()],
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(0) = answer.await {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    this.read_path(path, false, window, cx)
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// Read the tree at `path` on a background thread, then show it.
+    fn read_path(
+        &mut self,
+        path: PathBuf,
+        force_unlock: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         self.opening = Some(path.clone());
         self.status =
             SharedString::from(tr("Opening %s…").replace("%s", &path.display().to_string()));
