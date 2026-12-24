@@ -905,3 +905,91 @@ async fn duplicate_records_are_merged_after_a_choice(cx: &mut TestAppContext) {
     workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
     assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
 }
+
+/// A click on a citation of "Find duplicate records" shows what it cites: the images of its record, else its web page.
+#[gpui::test]
+async fn a_duplicate_record_opens_what_it_cites(cx: &mut TestAppContext) {
+    use saga_calc::tool::duplicaterecords::GroupKind;
+    use saga_model::citation::Citation;
+    use saga_model::mediaref::MediaRef;
+    let dir = TempDir::new("tools-records-view");
+    let path = example_saga(&dir.file("example.saga"));
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    let source = db.iter_sources().next().unwrap().unwrap().handle;
+    let mut event = db.iter_events().next().unwrap().unwrap();
+    event.citation_list.clear();
+    let mut media = Vec::new();
+    db.with_txn("test", |db, trans| {
+        for (page, link) in [
+            ("view 62", None),
+            ("view 63", None),
+            ("jean martin", Some("https://example.org/jean")),
+            ("jean martin", Some("https://example.org/jean")),
+        ] {
+            let mut citation = Citation {
+                page: page.into(),
+                source_handle: source.clone(),
+                ..Citation::default()
+            };
+            if let Some(link) = link {
+                let mut note = Note::new(link);
+                citation
+                    .note_list
+                    .push(db.add_note(&mut note, trans, true)?);
+            } else {
+                let file = dir.file(&format!("{page}.png"));
+                image::DynamicImage::new_rgb8(4, 2).save(&file).unwrap();
+                let mut object = saga_model::media::Media::new();
+                object.path = file.to_string_lossy().into_owned();
+                object.mime = "image/png".into();
+                let handle = db.add_media(&mut object, trans, true)?;
+                media.push(handle.clone());
+                let mut reference = MediaRef::new();
+                reference.r#ref = Some(handle);
+                citation.media_list.push(reference);
+            }
+            let handle = db.add_citation(&mut citation, trans, true)?;
+            if link.is_none() {
+                event.citation_list.push(handle);
+            }
+        }
+        db.commit_event(&mut event, trans, None);
+        Ok::<_, saga_db::DbError>(())
+    })
+    .unwrap();
+    db.close().unwrap();
+
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::DuplicateRecords, cx));
+    workspace.update(&mut cx, |ws, cx| {
+        ws.run_tool_step(ToolRequest::RecordsSearch, cx)
+    });
+    let mut click = |kind: GroupKind, page: &str| {
+        let row = tools.update(&mut cx, |v, cx| {
+            v.records_kind = kind;
+            cx.notify();
+            let model = v.records.as_ref().unwrap();
+            model.rows(kind).iter().position(|row| match row {
+                saga_app::tools::RecordsRow::Citation(g, c) => {
+                    model.groups[*g].citations[*c].page.place == page
+                }
+                _ => false,
+            })
+        });
+        cx.run_until_parked();
+        let id: &'static str = Box::leak(format!("records-view-{}", row.unwrap()).into_boxed_str());
+        let at = cx.debug_bounds(id).unwrap().center();
+        cx.simulate_click(at, Modifiers::none());
+        cx.run_until_parked();
+    };
+    click(GroupKind::SameLink, "jean martin");
+    click(GroupKind::Pages, "view 63");
+    assert_eq!(cx.opened_url().as_deref(), Some("https://example.org/jean"));
+    workspace.read_with(&cx, |ws, cx| {
+        let view = ws.document().expect("the viewer is open").read(cx);
+        assert_eq!(view.document.handle, media[1]);
+        assert_eq!((view.index, view.strip.len()), (1, 2));
+    });
+}

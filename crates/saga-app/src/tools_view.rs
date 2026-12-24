@@ -158,6 +158,8 @@ pub enum ToolsEvent {
     Run(Vec<ToolRequest>),
     /// Open an object (a double click on a row).
     Open(ObjKey, Handle),
+    /// See what this citation cites: its images, else its web page, else the citation itself.
+    ViewCitation(Handle),
     /// Open the family with this Gramps ID (`FindLoop.rowactivated_cb`).
     OpenFamily(String),
     /// Show the person with this Gramps ID in the tree view.
@@ -2521,9 +2523,23 @@ impl ToolsView {
                     held.push(tr("%d images").replace("%d", &citation.media.to_string()));
                 }
                 let open = citation.handle.clone();
+                let view = citation.handle.clone();
                 line.pl(px(32.))
                     .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .child(div().flex_1().min_w_0().truncate().child(text.join(" · ")))
+                    .child(
+                        div()
+                            .id(SharedString::from(format!("records-view-{index}")))
+                            .debug_selector(move || format!("records-view-{index}"))
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .cursor_pointer()
+                            .hover(|d| d.underline().text_color(rgb(theme::ACCENT)))
+                            .child(text.join(" · "))
+                            .on_click(cx.listener(move |_, _, _, cx| {
+                                cx.emit(ToolsEvent::ViewCitation(view.clone()))
+                            })),
+                    )
                     .child(muted(held.join(" · ")).flex_none())
                     .child(
                         small(

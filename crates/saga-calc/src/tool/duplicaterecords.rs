@@ -246,7 +246,7 @@ impl Candidate {
 }
 
 /// The web addresses in the notes of a citation.
-fn addresses(db: &DbGeneric, citation: &Citation) -> Vec<String> {
+pub fn addresses(db: &DbGeneric, citation: &Citation) -> Vec<String> {
     let mut found: Vec<String> = citation
         .note_list
         .iter()

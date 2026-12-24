@@ -4251,6 +4251,7 @@ impl Workspace {
                 .detach();
             }
             ToolsEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
+            ToolsEvent::ViewCitation(handle) => self.view_citation(handle, window, cx),
             ToolsEvent::OpenFamily(id) => {
                 if let Some(handle) = saga_id(self, ObjKey::Family, id) {
                     self.open_object(ObjKey::Family, &handle, window, cx);
@@ -4466,6 +4467,33 @@ impl Workspace {
         window.focus(&focus, cx);
         self.document = Some(view);
         cx.notify();
+    }
+
+    /// What a citation cites: the images of its record in the viewer, on its own; without an image, its first web address in the browser; without either, its editor.
+    fn view_citation(&mut self, handle: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let Ok(citation) = tree.db.get_citation_from_handle(handle) else {
+            return;
+        };
+        let (pages, at) = crate::record_image::pages(&tree.db, &citation);
+        let lines: Vec<_> = pages
+            .into_iter()
+            .filter_map(|(_, media)| {
+                let mut media_ref = saga_model::mediaref::MediaRef::new();
+                media_ref.r#ref = Some(media);
+                document::media_line(&tree.db, &media_ref)
+            })
+            .collect();
+        if !lines.is_empty() {
+            return self.open_document(lines, at, None, window, cx);
+        }
+        let links = saga_calc::tool::duplicaterecords::addresses(&tree.db, &citation);
+        match links.first() {
+            Some(link) => cx.open_url(link),
+            None => self.open_object(ObjKey::Citation, handle, window, cx),
+        }
     }
 
     /// Close the document view.
