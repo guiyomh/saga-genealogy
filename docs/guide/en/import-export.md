@@ -1,0 +1,41 @@
+# Import and export
+
+[Guide](README.md) · [Français](../fr/importer-exporter.md)
+
+![The Import and export screen](../images/en/import-export.webp)
+
+## Bring an existing tree
+
+First ask your current program or website to export your tree in one of these formats:
+
+| File | Where it comes from | Good to know |
+|---|---|---|
+| `.gramps` | Gramps | The most complete: the whole tree goes into Saga |
+| `.ged` (GEDCOM) | Geneanet, Heredis and almost every program | The common exchange format; each program puts more or less detail in it |
+| `.gw` | GeneWeb | |
+
+Gramps' `.gpkg` packages are not read yet: in Gramps, export as Gramps XML instead.
+
+Then, in Saga:
+
+1. On the welcome screen, click **Import…**, or drop the file in the dashed frame.
+2. Choose where to save the new tree.
+3. Read the report: what the file brought, then the points to examine.
+4. Click **Open the imported tree**.
+
+**Always start by importing into a new tree.** In **Import and export**, the choice **Into this tree** adds the file to the open tree: this is useful to join a branch, but such an import cannot be undone. Make a [backup](settings-and-backups.md#back-up-your-tree) first.
+
+A tree file holds the location of the photographs, not the photographs. Copy their folder to the computer too, then tell Saga where it is: see [Where the images are](records-and-media.md#where-the-images-are).
+
+After an import, two pages will help: [Tidy up after an import](tidy-after-import.md) and [Find and merge duplicates](duplicates.md).
+
+## Export your tree
+
+1. Open **Import and export**. The export is on the right.
+2. Choose the format: **Gramps XML** for a complete copy or to go to Gramps, **GEDCOM 5.5.1** for a website or another program.
+3. Choose the content: the whole tree, or only the ancestors of the person shown.
+4. Click **Export…**.
+
+**Before you publish or send a tree**, tick **Do not include living people** and **Do not include records marked private**. These boxes are not ticked at first: without them, the file holds everyone, the living included.
+
+For Geneanet, choose GEDCOM 5.5.1, keep the witnesses as associations and leave out living people.

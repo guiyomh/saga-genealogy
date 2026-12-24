@@ -1,0 +1,50 @@
+# Réglages et sauvegardes
+
+[Guide](README.md) · [English](../en/settings-and-backups.md)
+
+Les Préférences s'ouvrent avec ⌘, sur Mac et Ctrl+, sur Linux.
+
+## Sauvegarder votre arbre
+
+Saga enregistre chaque changement tout de suite : il n'y a pas de bouton « Enregistrer » pour l'arbre.
+
+Il fait aussi des sauvegardes. Par défaut, quand vous fermez un arbre qui a changé, une copie datée est écrite à côté de lui. Dans les Préférences, page **Arbre familial**, vous pouvez en demander plus souvent, ou les mettre dans un autre dossier.
+
+![Les réglages des sauvegardes](../images/fr/backups.webp)
+
+Une sauvegarde sur le même disque ne protège pas d'une panne. De temps en temps, copiez sur un disque externe :
+
+- le fichier de l'arbre (`.saga`), une fois l'arbre fermé ;
+- une sauvegarde (`.gramps`), que Gramps sait lire aussi ;
+- le dossier de vos photos et de vos actes : les sauvegardes ne contiennent pas les images.
+
+**Pour reprendre une sauvegarde**, importez son fichier `.gramps` dans un nouvel arbre : voir [Importer et exporter](importer-exporter.md).
+
+## Changer la langue
+
+Dans les Préférences, page **Général**, décochez **Suivre la langue du système** et choisissez une langue. Le changement s'applique au prochain lancement. Les textes propres à Saga n'existent pour l'instant qu'en français et en anglais ; ceux qui viennent de Gramps sont traduits dans plus de trente langues.
+
+## Choisir l'écriture des noms et des dates
+
+Dans les Préférences, page **Données**, choisissez comment s'affichent les noms et les dates, par exemple `9 juin 1893` au lieu de `1893-06-09`.
+
+## « Enlever le verrou ? »
+
+Saga verrouille un arbre pendant qu'il est ouvert, avec un petit fichier `.sagalock` posé à côté. Si l'ordinateur s'est arrêté brusquement, le verrou reste, et Saga vous interroge à l'ouverture suivante.
+
+- Si l'arbre n'est ouvert nulle part ailleurs, choisissez **Enlever le verrou**.
+- S'il est ouvert dans une autre fenêtre ou sur un autre ordinateur, choisissez **Annuler** : l'ouvrir deux fois peut l'abîmer.
+
+## Ce que Saga envoie sur Internet
+
+Votre arbre reste sur votre ordinateur. Saga ne va sur Internet que pour :
+
+- télécharger les images des actes, quand vous le demandez ;
+- afficher les médias dont l'adresse est sur le web, dès que vous ouvrez **Media** (sauf ceux des sites d'archives) ;
+- afficher les cartes, qui viennent d'OpenStreetMap ;
+- chercher des lieux sur Wikidata, avec leur nom et leur code seulement ;
+- télécharger le modèle de lecture, si vous le demandez.
+
+## Un problème, une idée ?
+
+Écrivez-nous sur la [page des tickets](https://github.com/guiyomh/saga-genealogy/issues). Ne joignez pas votre arbre : cette page est publique.

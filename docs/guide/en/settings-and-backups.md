@@ -1,0 +1,50 @@
+# Settings and backups
+
+[Guide](README.md) · [Français](../fr/reglages-et-sauvegardes.md)
+
+The Preferences open with ⌘, on a Mac and Ctrl+, on Linux.
+
+## Back up your tree
+
+Saga saves every change at once: there is no "Save" button for the tree.
+
+It also makes backups. By default, when you close a tree that has changed, a dated copy is written next to it. In the Preferences, on the **Family Tree** page, you can ask for more frequent ones, or put them in another folder.
+
+![The backup settings](../images/en/backups.webp)
+
+A backup on the same disk does not protect you from a failure. From time to time, copy to an external disk:
+
+- the file of the tree (`.saga`), once the tree is closed;
+- a backup (`.gramps`), which Gramps can read too;
+- the folder of your photographs and records: the backups do not hold the images.
+
+**To go back to a backup**, import its `.gramps` file into a new tree: see [Import and export](import-export.md).
+
+## Change the language
+
+In the Preferences, on the **General** page, untick **Follow the system's language** and choose a language. The change applies the next time Saga starts. For now, Saga's own texts exist in French and English only; those that come from Gramps are translated into more than thirty languages.
+
+## Choose how names and dates are written
+
+In the Preferences, on the **Data** page, choose how names and dates are shown, for example `9 June 1893` instead of `1893-06-09`.
+
+## "Break lock?"
+
+Saga locks a tree while it is open, with a small `.sagalock` file beside it. If the computer stopped suddenly, the lock stays, and Saga asks you about it the next time.
+
+- If the tree is not open anywhere else, choose **Break lock**.
+- If it is open in another window or on another computer, choose **Cancel**: opening it twice can damage it.
+
+## What Saga sends over the Internet
+
+Your tree stays on your computer. Saga goes to the Internet only to:
+
+- download the images of records, when you ask for them;
+- show the media whose address is on the web, as soon as you open **Media** (except those of the archives' sites);
+- show the maps, which come from OpenStreetMap;
+- look places up on Wikidata, with their name and code only;
+- download the reading model, if you ask for it.
+
+## A problem, an idea?
+
+Write to us on the [issues page](https://github.com/guiyomh/saga-genealogy/issues). Do not attach your tree: that page is public.

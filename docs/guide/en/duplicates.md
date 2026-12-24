@@ -1,0 +1,50 @@
+# Find and merge duplicates
+
+[Guide](README.md) · [Français](../fr/doublons.md)
+
+Duplicates mostly come from an import, or appear when two branches meet. Saga looks for them and proposes them; it merges nothing without your agreement.
+
+## Duplicate people
+
+1. Open **Tools**, then **Find Possible Duplicate People**.
+2. Keep the **Low** threshold to find the most pairs, then click **Run the search**. **High** shows only the strongest matches.
+3. Choose a pair. The panel on the right says why Saga proposes it: what is the same, and what differs.
+
+![The pairs of people to examine](../images/en/duplicate-people.webp)
+
+4. Click **Compare and merge…**. At the top, choose the person to keep as the base; the coloured lines are those that differ.
+5. For the events, sources and media of the other person, choose **+ Add** or **Ignore**. When Saga writes **duplicate?**, it is often the same event: compare, then **Ignore** avoids having it twice.
+6. Click **Merge**.
+
+![Two people compared](../images/en/merge-people.webp)
+
+The parents, spouses and children of both people are attached to the one that stays, and the name not kept becomes an alternate name.
+
+To merge two people Saga did not pair, open the sheet of one of them and click **Merge with…**. This is sometimes needed: "Jean-Baptiste" and "Jean Baptiste", for example, are not always paired.
+
+**Two people of the same name are not always the same person.** In the past, a child was often given the name of a brother or sister who died young. When in doubt, do not merge.
+
+## Duplicate records
+
+One record can be cited several times: for the birth, for the father, for the mother…
+
+1. Open **Tools**, then **Find duplicate records**, and click **Search**.
+2. Go through the tabs:
+
+| Tab | What it shows |
+|---|---|
+| **Same record** | The same source, view, number, year and kind of record |
+| **Same link** | Citations that lead to the same web page |
+| **Record over several views** | A record cited view by view; the citation kept names all the views |
+| **To check** | The same number, but something else differs or is missing |
+| **Number missing** | The same view, without a record number: a view can hold several records |
+
+3. Tick the citations that really are the same record, then click **Merge**. Their notes, images and links go to the first one ticked.
+
+![Duplicate records](../images/en/duplicate-records.webp)
+
+Prefer this tool to **Merge Citations**, which merges at once, without a preview, all the citations of the same source and page.
+
+## Go back
+
+A merge is a single change: ⌘Z on a Mac or Ctrl+Z on Linux undoes it, as long as the tree stays open.

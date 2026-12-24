@@ -1,92 +1,97 @@
-# Saga Genealogy
+<p align="center">
+  <img src="crates/saga-app/assets/icons/saga-logo.svg" alt="" width="112">
+</p>
 
-Saga Genealogy is a free and open-source genealogy program. It ports the core of Gramps (data model, file formats, calculations and tests) to Rust, unchanged in behaviour, and gives it an entirely new, modern user interface.
+<h1 align="center">Saga Genealogy</h1>
 
-Your data stays on your computer, in open formats (GEDCOM and Gramps XML). A complete Gramps XML export (`.gramps`) goes from Gramps 6.0 to Saga and back without losing data. It holds the paths of your media files, not the files themselves; the `.gpkg` packages of Gramps, which include them, are not supported yet.
+<p align="center">Your family's history, on your own computer.</p>
 
-## Status
+<p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
 
-Saga can be used from its source code, on macOS and Linux. No version is published yet: the first release is in preparation ([port/plans/etape-9.md](port/plans/etape-9.md)). Until then, keep a copy of your tree in another format, such as a Gramps XML export.
+![A person's sheet in Saga](docs/guide/images/en/person.webp)
 
-What works today:
+Saga is a free program for Mac and Linux to build your family tree and keep the proof of what you find.
 
-- **Trees**: people, families, events, places, sources, media and notes, with undo and redo; a tree is one `.saga` file.
-- **Exchange**: import of Gramps XML, GEDCOM and GeneWeb files; export to Gramps XML and GEDCOM.
-- **Reports and charts**: Gramps' text reports, and Saga's own ancestor, descendant, fan and other charts, as PDF among other formats.
-- **Books**: several reports in one PDF, in one of three themes (Album, Récit, Lignées).
-- **Records**: the image of a record beside its source, and a first reading of its handwriting by a model that runs on your computer. That model is a separate download under its own licence, which allows research or evaluation only.
-- **Command line**: `saga`, with the options of the `gramps` command for the parts that are ported.
+- **Your tree is yours.** It is a file on your computer: no account, no subscription.
+- **Bring what you already have** from Geneanet, Gramps or another genealogy program, and leave just as easily.
+- **Tidy up**: find people and records entered twice, and put sources and places in order.
+- **Keep the records**: fetch their images from several French departmental archives, and read old handwriting with a little help.
+- **Share it**: wall charts, sheets and complete family books, ready to print.
 
-What does not:
+## Download and install
 
-- Windows: the code compiles there, but it is not supported.
-- Some of Gramps' import and export formats (CSV, vCard and others), and its third-party plugins.
-- Saga's own texts exist in English and French only. The terms that come from Gramps have its translations.
+> **The first version, 0.1.0, is in preparation.** It is not available for download yet: it will appear on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
-Progress is tracked unit by unit in [port/ledger.md](port/ledger.md). The project framing (vision, method, architecture and roadmap) is in [docs/cadrage.md](docs/cadrage.md), in French.
-
-## Install
-
-Nothing is published yet, so you build the package yourself, after the steps of [Getting started](#getting-started).
-
-**macOS**, on a Mac with an Apple processor: `packaging/macos/bundle.sh` makes `target/package/Saga.app`, to move to the Applications folder; with `--dmg`, it makes a disk image too. Saga is not signed with a paid Apple certificate, so macOS refuses to open a copy that was downloaded. To allow it, once:
-
-1. Open Saga, and close the warning.
-2. Open System Settings, then Privacy & Security.
-3. Near the bottom, next to the message about Saga, click Open Anyway, and confirm.
-
-**Debian and Ubuntu**: `packaging/linux/deb.sh` makes a `.deb` package in `target/package/`.
-
-Both packages open `.saga` files with a double-click.
-
-## Getting started
-
-Requirements: a recent stable Rust toolchain, Python 3, git, [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) and, optionally, [just](https://github.com/casey/just) to run the project commands of the `justfile`.
-
-Fetch the pinned Gramps reference into `upstream/` (it is never committed), with `just fetch-upstream` or:
-
-```bash
-port/tools/fetch-upstream.sh
-```
-
-Run the checks that continuous integration runs, with `just check` or by hand:
-
-```bash
-cargo fmt --all --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-cargo deny check licenses
-python3 port/tools/ledger-check.py
-python3 port/tools/po-check.py
-python3 port/tools/layers-check.py
-```
-
-## Run from source
-
-The application is the crate `saga-app`, on [GPUI](https://gpui.rs) and gpui-component. Run it, optionally with a tree to open:
-
-```bash
-cargo run --release -p saga-app -- path/to/tree.saga
-```
-
-Building it needs, on macOS, Xcode with its Metal Toolchain, which compiles GPUI's shaders (`xcodebuild -downloadComponent MetalToolchain`); on Linux, the development packages of X11, Wayland, xkbcommon, fontconfig and FreeType (the list continuous integration installs is in `.github/workflows/ci.yml`). `RUST_LOG` sets what the application logs, for example `RUST_LOG=debug`.
-
-## Repository layout
-
-| Path | Content |
+| Your computer | The file to choose |
 |---|---|
-| `crates/` | The Rust crates of Saga |
-| `packaging/` | What makes the packages: macOS bundle, Debian package, icons |
-| `port/upstream.md` | The pinned Gramps version |
-| `port/ledger.md`, `port/ledger/units/` | The port ledger: one line per Gramps unit |
-| `port/notes.md` | Decisions, pitfalls and every deviation from Gramps |
-| `port/tools/` | Scripts that fetch `upstream/` and maintain the ledger |
-| `port/plans/` | Work plans of each stage |
-| `docs/` | Project documents |
-| `upstream/` | Gramps 6.0.8, fetched locally, never modified |
+| Mac with an Apple processor (M1 or later) | `Saga-0.1.0.dmg` |
+| Ubuntu 24.04 or later, Debian 13 or later | `saga-genealogy_0.1.0_amd64.deb` |
 
-Contributions are welcome under the same license. Read [CLAUDE.md](CLAUDE.md) and the rules in [.claude/rules/](.claude/rules/) first: they apply to humans and agents alike.
+**On a Mac**, drag Saga to the Applications folder. The first time, macOS refuses to open it: go to **System Settings**, **Privacy & Security**, then click **Open Anyway**.
+
+**On Ubuntu and Debian**, run `sudo apt install ./saga-genealogy_0.1.0_amd64.deb` in the folder of the file.
+
+[Installation step by step](docs/guide/en/install.md)
+
+## First steps
+
+![Saga's welcome screen](docs/guide/images/en/welcome.webp)
+
+**You are starting from scratch.** Click **New Family Tree…**, choose where to save the file, then **+ Add the first person**. From their sheet, **Add…** gives them parents, a spouse, children and events.
+
+**You already have a tree.** Export it from your program or website as GEDCOM (`.ged`) or Gramps XML (`.gramps`), then click **Import…** in Saga.
+
+**You just want to look.** Click **Open the demonstration tree**: a fictional family of 2,157 people, for you to try anything on.
+
+[First steps in detail](docs/guide/en/first-steps.md) · [Import and export](docs/guide/en/import-export.md)
+
+## The essentials
+
+### Remove duplicates
+
+In **Tools**, **Find Possible Duplicate People** proposes pairs that look alike. You compare them side by side, choose what to keep, and merge. A mistake? Undo it. **Find duplicate records** does the same for records.
+
+![Two people compared before a merge](docs/guide/images/en/merge-people.webp)
+
+[Find and merge duplicates](docs/guide/en/duplicates.md) · [Tidy up after an import](docs/guide/en/tidy-after-import.md)
+
+### Download records and media
+
+In **Sources**, choose a record and click **Download the record's image**, or tick several to fetch them together. This works with the archives of the Aisne, the Morbihan, the Nord and the Seine-Maritime; the site of Loire-Atlantique may refuse. You can add images from anywhere else by hand.
+
+![A record and its image](docs/guide/images/en/record-image.webp)
+
+[Records and media](docs/guide/en/records-and-media.md)
+
+### Print a chart or a book
+
+In **Reports**, choose a chart, a sheet or a list, and export it as PDF. **+ New book** puts together a family book, with its cover and table of contents.
+
+![A fan chart](docs/guide/images/en/fan-chart.webp)
+
+[Reports, charts and books](docs/guide/en/reports-and-books.md)
+
+### Protect your work
+
+Saga saves each change at once, and makes a backup when you close a tree that has changed. Still, copy your tree and your images to another disk from time to time.
+
+[Settings and backups](docs/guide/en/settings-and-backups.md)
+
+**[Read the whole guide](docs/guide/en/README.md)**
+
+## Good to know
+
+- Saga is young: keep a copy of your tree in another format, for example a `.gramps` export.
+- There is no version yet for Windows, nor for Macs with an Intel processor.
+- An exported tree holds living people too, unless you tick the box that leaves them out. Think of it before you publish or send it.
+- The model that reads old handwriting is a separate download, whose licence allows research and evaluation only.
+
+A problem, an idea? Write on the [issues page](https://github.com/guiyomh/saga-genealogy/issues), without attaching your tree: that page is public.
+
+## Contribute
+
+Saga is written in Rust, and its core comes from [Gramps](https://gramps-project.org). To build it from its source code or take part, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-Saga is licensed under the GNU Affero General Public License, version 3 ([LICENSE](LICENSE)). It derives from Gramps, which is licensed under the GNU General Public License, version 2 or later; see [NOTICE](NOTICE).
+Saga is free software, under the GNU Affero General Public License, version 3 ([LICENSE](LICENSE)). It derives from Gramps, which is licensed under the GNU General Public License, version 2 or later; see [NOTICE](NOTICE).
