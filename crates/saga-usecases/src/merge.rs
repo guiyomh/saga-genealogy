@@ -2,7 +2,7 @@
 //!
 //! D10 follows gramps/plugins/tool/finddupes.py (`DuplicatePeopleTool.on_merge_ok_clicked`, `DuplicatePeopleToolMatches.redraw`) over `saga_calc::tool::finddupes::DuplicatePeople`. D11 follows gramps/gui/merge/mergeperson.py (`MergePerson.__init__`, `on_handle1_toggled`, `display`, `cb_merge`) over `saga_calc::merge::MergePersonQuery`, and D11 bis gramps/gui/merge/mergefamily.py (`MergeFamily.__init__`, `on_handle1_toggled`, `cb_merge`) over `saga_calc::merge::MergeFamilyQuery`.
 //!
-//! Saga additions (`port/notes.md`, M7, batch 12): the "why this pair" comparison of D10, the pairs sorted by score, and the "Add?" rows of D11 and D11 bis, where an item of the object that goes can be left out of the merge: it is removed from a copy of that object before the query runs, so it is not combined and stays in the tree, unlinked.
+//! Saga additions (`port/notes.md`, M7, batch 12): the "why this pair" comparison of D10, the pairs sorted by score, and the "Add?" rows of D11 and D11 bis, where an item of the object that goes can be left out of the merge (an event is at first, when the object that stays has one that already says all it does): it is removed from a copy of that object before the query runs, so it is not combined and stays in the tree, unlinked.
 
 use std::collections::HashSet;
 
@@ -14,9 +14,11 @@ use saga_calc::tool::finddupes::{DuplicatePeople, get_surnames};
 use saga_db::generic::{DbError, DbGeneric};
 use saga_model::baseobj::{Equivalence, Handle};
 use saga_model::event::Event;
+use saga_model::eventref::EventRef;
 use saga_model::family::Family;
 use saga_model::person::Person;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::sagatype::SagaType;
 use saga_model::secondaryobj::SecondaryObject;
 
 use crate::edit::{SaveError, Warning};
@@ -316,12 +318,14 @@ pub struct AddItem {
     pub counted_once: bool,
     /// An event of the same type is on the other side: perhaps the same event.
     pub maybe_duplicate: bool,
-    /// "+ Add" (the default, Gramps' merge) or "Ignore".
+    /// "+ Add" (Gramps' merge) or "Ignore". "+ Add" at first, but for an event the merge would only repeat (`repeats`).
     pub add: bool,
 }
 
 /// The lists the "Add?" rows read, common to people and families.
 struct Lists<'a> {
+    /// `birth_ref_index` and `death_ref_index`, -1 for a family.
+    vital: [i64; 2],
     events: &'a [saga_model::eventref::EventRef],
     citations: &'a [Handle],
     media: &'a [saga_model::mediaref::MediaRef],
@@ -334,6 +338,7 @@ struct Lists<'a> {
 impl<'a> Lists<'a> {
     fn of_person(p: &'a Person) -> Self {
         Lists {
+            vital: [p.birth_ref_index, p.death_ref_index],
             events: &p.event_ref_list,
             citations: &p.citation_list,
             media: &p.media_list,
@@ -346,6 +351,7 @@ impl<'a> Lists<'a> {
 
     fn of_family(f: &'a Family) -> Self {
         Lists {
+            vital: [-1, -1],
             events: &f.event_ref_list,
             citations: &f.citation_list,
             media: &f.media_list,
@@ -470,6 +476,56 @@ fn url_label(u: &saga_model::url::Url) -> String {
     }
 }
 
+/// Whether the date of `kept` says all that the date of `gone` does: the same date, or the same with its day, or month and day, or no date in `gone`. The text a date was typed or imported from (`Date.text`) does not count.
+fn date_covers(kept: &Event, gone: &Event) -> bool {
+    let (kept, gone) = (&kept.date, &gone.date);
+    if kept.is_equal(gone) || (gone.is_empty() && gone.get_text().is_empty()) {
+        return true;
+    }
+    let part = |kept: i64, gone: i64| gone == 0 || gone == kept;
+    [kept, gone]
+        .iter()
+        .all(|d| d.get_modifier() == Default::default() && !d.get_slash())
+        && kept.get_quality() == gone.get_quality()
+        && kept.get_calendar() == gone.get_calendar()
+        && kept.get_new_year() == gone.get_new_year()
+        && kept.get_year() == gone.get_year()
+        && part(kept.get_month(), gone.get_month())
+        && part(kept.get_day(), gone.get_day())
+}
+
+fn all_in<T: PartialEq>(gone: &[T], kept: &[T]) -> bool {
+    gone.iter().all(|x| kept.contains(x))
+}
+
+/// Whether the event of `gone` only repeats the one of `kept`: the same type and role, and nothing in it or in its reference (date, place, description, sources, notes, media, attributes, tags, privacy) that `kept` does not have. Leaving it out of the merge then loses nothing.
+fn repeats(db: &dyn ReadDb, gone: &EventRef, kept: &EventRef) -> bool {
+    let event = |r: &EventRef| {
+        r.r#ref
+            .as_ref()
+            .and_then(|h| db.get_event_from_handle(h).ok())
+    };
+    let (Some(g), Some(k)) = (event(gone), event(kept)) else {
+        return false;
+    };
+    let text_in = |gone: &str, kept: &str| gone.trim().is_empty() || gone.trim() == kept.trim();
+    gone.role.eq_type(&kept.role)
+        && (!gone.private || kept.private)
+        && all_in(&gone.citation_list, &kept.citation_list)
+        && all_in(&gone.note_list, &kept.note_list)
+        && all_in(&gone.attribute_list, &kept.attribute_list)
+        && g.r#type.eq_type(&k.r#type)
+        && (!g.private || k.private)
+        && date_covers(&k, &g)
+        && (g.place.is_empty() || g.place == k.place)
+        && text_in(&g.description, &k.description)
+        && all_in(&g.citation_list, &k.citation_list)
+        && all_in(&g.note_list, &k.note_list)
+        && all_in(&g.media_list, &k.media_list)
+        && all_in(&g.attribute_list, &k.attribute_list)
+        && all_in(&g.tag_list, &k.tag_list)
+}
+
 /// The items of `goes` against `stays`.
 fn add_items(db: &dyn ReadDb, goes: &Lists, stays: &Lists) -> Vec<AddItem> {
     let item = |kind, index, label, counted_once| AddItem {
@@ -491,6 +547,19 @@ fn add_items(db: &dyn ReadDb, goes: &Lists, stays: &Lists) -> Vec<AddItem> {
         let once = found_in(stays.events, r);
         let mut it = item(ItemKind::Event, i, label, once);
         it.maybe_duplicate = !once && kind.is_some_and(|k| kept_types.contains(&k));
+        // The birth and the death of the one that goes are left out only for the birth and the death of the one that stays.
+        let vital_kept = |j: usize| {
+            goes.vital
+                .iter()
+                .zip(&stays.vital)
+                .all(|(g, s)| *g != i as i64 || *s == j as i64)
+        };
+        it.add = !it.maybe_duplicate
+            || !stays
+                .events
+                .iter()
+                .enumerate()
+                .any(|(j, k)| vital_kept(j) && repeats(db, r, k));
         items.push(it);
     }
     for (i, h) in goes.citations.iter().enumerate() {

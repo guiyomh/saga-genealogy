@@ -13,7 +13,7 @@ Duplicates mostly come from an import, or appear when two branches meet. Saga lo
 ![The pairs of people to examine](../images/en/duplicate-people.webp)
 
 4. Click **Compare and merge…**. At the top, choose the person to keep as the base; the coloured lines are those that differ.
-5. For the events, sources and media of the other person, choose **+ Add** or **Ignore**. When Saga writes **duplicate?**, it is often the same event: compare, then **Ignore** avoids having it twice.
+5. For the events, sources and media of the other person, choose **+ Add** or **Ignore**. When Saga writes **duplicate?**, it is often the same event, and **Ignore** avoids having it twice. Saga chooses **Ignore** by itself when the event kept already says everything; otherwise, for example when the other has a source of its own, compare and choose.
 6. Click **Merge**.
 
 ![Two people compared](../images/en/merge-people.webp)
