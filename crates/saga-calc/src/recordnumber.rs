@@ -44,6 +44,89 @@ pub fn split(page: &str) -> Page {
     }
 }
 
+/// The view or folio in a place ("vue 62", "vues 62-63"): its first number, or its first two when they are a short range, with where they are in the text.
+static VIEW: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(\d+)(?:\s*[-–]\s*(\d+))?").expect("the pattern compiles"));
+
+struct View {
+    span: std::ops::Range<usize>,
+    first: u64,
+    last: u64,
+}
+
+fn view_in(place: &str) -> Option<View> {
+    let found = VIEW.captures(place)?;
+    let digits = found.get(1)?;
+    let first: u64 = digits.as_str().parse().ok()?;
+    let range = found
+        .get(2)
+        .and_then(|m| Some((m.end(), m.as_str().parse::<u64>().ok()?)))
+        .filter(|(_, last)| *last > first && *last - first < 20);
+    let (end, last) = range.unwrap_or((digits.end(), first));
+    Some(View {
+        span: digits.start()..end,
+        first,
+        last,
+    })
+}
+
+/// The first view of a page: 62 in "vue 62, acte n° 5" and in "vue 62-63".
+pub fn view(page: &str) -> Option<u64> {
+    view_in(&split(page).place).map(|v| v.first)
+}
+
+/// The page of one record written over views that follow each other: "vue 62-63, acte n° 5" for "vue 62, acte n° 5" and "vue 63". None when the pages are on one view, on views that do not follow, or name two records.
+pub fn join_views(pages: &[&str]) -> Option<String> {
+    let mut number: Option<String> = None;
+    let mut views = Vec::new();
+    let mut around: Option<(String, String)> = None;
+    for page in pages {
+        let page = split(page);
+        if let Some(n) = &page.number {
+            let n = key(n);
+            if number.as_ref().is_some_and(|other| *other != n) {
+                return None;
+            }
+            number = Some(n);
+        }
+        let view = view_in(&page.place)?;
+        let text = (
+            page.place[..view.span.start].to_lowercase(),
+            page.place[view.span.end..].to_lowercase(),
+        );
+        if around.as_ref().is_some_and(|other| *other != text) {
+            return None;
+        }
+        around = Some(text);
+        views.push((view.first, view.last));
+    }
+    views.sort_unstable();
+    let (first, mut last) = *views.first()?;
+    if views.iter().all(|v| *v == views[0]) {
+        return None;
+    }
+    for (from, to) in views {
+        if from > last + 1 {
+            return None;
+        }
+        last = last.max(to);
+    }
+    // The page that has the number, in its own words.
+    let page = pages
+        .iter()
+        .find(|p| split(p).number.is_some())
+        .or(pages.first())?;
+    let place = split(page).place;
+    let old = &place[view_in(&place)?.span];
+    let numbered = NUMBER.captures(page).and_then(|c| c.name("all"));
+    let at = VIEW.find_iter(page).find(|m| {
+        page[m.start()..].starts_with(old)
+            && numbered.is_none_or(|n| m.end() <= n.start() || m.start() >= n.end())
+    })?;
+    let (before, after) = (&page[..at.start()], &page[at.start() + old.len()..]);
+    Some(format!("{before}{first}-{last}{after}"))
+}
+
 /// Write a page: `wording` is the interface's "record no. {n}". A number that [`split`] could not read back ("3/4") is written as it is.
 pub fn join(place: &str, number: &str, wording: &str) -> String {
     let (place, number) = (place.trim(), number.trim());
@@ -116,6 +199,35 @@ mod tests {
         assert_eq!(read(&page), ("vue 122".into(), Some("3".into())));
         assert_eq!(join("vue 122", " ", "acte n° {n}"), "vue 122");
         assert_eq!(join("", "3", "record no. {n}"), "record no. 3");
+    }
+
+    #[test]
+    fn view_is_not_the_number_of_the_record() {
+        assert_eq!(view("vue 62, acte n° 5"), Some(62));
+        assert_eq!(view("acte 12, vue 7"), Some(7));
+        assert_eq!(view("vue 62-63"), Some(62));
+        assert_eq!(view("acte n° 5"), None);
+        assert_eq!(view("jean martin"), None);
+    }
+
+    #[test]
+    fn join_views_writes_a_range() {
+        let join = |pages: &[&str]| join_views(pages);
+        assert_eq!(join(&["vue 63", "vue 62"]).as_deref(), Some("vue 62-63"));
+        assert_eq!(
+            join(&["vue 62", "vue 63, acte n° 5"]).as_deref(),
+            Some("vue 62-63, acte n° 5")
+        );
+        assert_eq!(
+            join(&["acte 5, vue 5", "vue 6"]).as_deref(),
+            Some("acte 5, vue 5-6")
+        );
+        assert_eq!(join(&["vue 62-63", "vue 64"]).as_deref(), Some("vue 62-64"));
+        // One view, views apart, two records, two volumes.
+        assert_eq!(join(&["vue 62", "vue 62"]), None);
+        assert_eq!(join(&["vue 62", "vue 64"]), None);
+        assert_eq!(join(&["vue 62, acte 1", "vue 63, acte 2"]), None);
+        assert_eq!(join(&["vol. A, vue 62", "vol. B, vue 63"]), None);
     }
 
     #[test]

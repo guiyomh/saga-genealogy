@@ -58,32 +58,9 @@ pub fn pages(
     let Some(first) = own.first().cloned() else {
         return (own, 0);
     };
-    let events = |handle: &str| {
-        let mut events = db.find_backlink_handles(handle, Some(&["Event"]));
-        events.sort();
-        events.dedup();
-        events
-    };
-    let about = citation.handle.as_deref().map(events).unwrap_or_default();
-    let mut found = vec![(crate::sheet::view_number(&citation.page), own)];
-    if let Some(event) = about
-        .first()
-        .and_then(|(_, h)| db.get_event_from_handle(h).ok())
-    {
-        for handle in &event.citation_list {
-            if Some(handle) == citation.handle.as_ref() || events(handle) != about {
-                continue;
-            }
-            if let Ok(other) = db.get_citation_from_handle(handle)
-                && other.source_handle == citation.source_handle
-            {
-                found.push((crate::sheet::view_number(&other.page), images(db, &other)));
-            }
-        }
-    }
-    found.sort_by_key(|(view, _)| *view);
+    let record = saga_calc::tool::duplicaterecords::record_citations(db, citation);
     let mut pages: Vec<(PathBuf, String)> = Vec::new();
-    for page in found.into_iter().flat_map(|(_, images)| images) {
+    for page in record.iter().flat_map(|c| images(db, c)) {
         // The same file twice is one page.
         if pages.iter().all(|(file, _)| *file != page.0) {
             pages.push(page);

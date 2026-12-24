@@ -725,10 +725,16 @@ pub fn run(
             let model = RecordsModel::new(duplicaterecords::find(&tree.db));
             view.update(cx, |v, cx| {
                 // The first kind that has something to show.
-                v.records_kind = [GroupKind::Same, GroupKind::Doubtful, GroupKind::NoNumber]
-                    .into_iter()
-                    .find(|kind| model.count(*kind) > 0)
-                    .unwrap_or(GroupKind::Same);
+                v.records_kind = [
+                    GroupKind::Same,
+                    GroupKind::SameLink,
+                    GroupKind::Pages,
+                    GroupKind::Doubtful,
+                    GroupKind::NoNumber,
+                ]
+                .into_iter()
+                .find(|kind| model.count(*kind) > 0)
+                .unwrap_or(GroupKind::Same);
                 v.records = Some(model);
                 v.messages.remove(&tool);
                 cx.notify();
@@ -2340,6 +2346,8 @@ impl ToolsView {
         let mut tabs = div().flex().flex_wrap().gap_2();
         for (index, (which, title)) in [
             (GroupKind::Same, tr("Same record")),
+            (GroupKind::SameLink, tr("Same link")),
+            (GroupKind::Pages, tr("Record over several views")),
             (GroupKind::Doubtful, tr("To check")),
             (GroupKind::NoNumber, tr("Number missing")),
         ]
@@ -2360,6 +2368,12 @@ impl ToolsView {
         }
         let help = match kind {
             GroupKind::Same => tr("The same source, view, number, year and kind of record."),
+            GroupKind::SameLink => {
+                tr("The same page of a web site, by its link: citing it once is enough.")
+            }
+            GroupKind::Pages => tr(
+                "The same source and the same events, on views that follow each other. The citation kept names all the views, with their images and links.",
+            ),
             GroupKind::Doubtful => tr(
                 "The same number, but the view, the year, the date or the kind of record differs or is not known.",
             ),
@@ -2514,7 +2528,7 @@ impl ToolsView {
                     .child(
                         small(
                             format!("records-open-{index}"),
-                            if citation.page.number.is_none() {
+                            if citation.page.number.is_none() && group.kind != GroupKind::SameLink {
                                 tr("+ record no.")
                             } else {
                                 tr("Edit")

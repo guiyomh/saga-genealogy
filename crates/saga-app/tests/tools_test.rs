@@ -881,6 +881,8 @@ async fn duplicate_records_are_merged_after_a_choice(cx: &mut TestAppContext) {
     let model = tools.read_with(&cx, |v, _| v.records.clone().unwrap());
     assert_eq!(model.count(GroupKind::Same), 1);
     assert_eq!(model.count(GroupKind::NoNumber), 1);
+    // The example's record over two pages is proposed, and not ticked.
+    assert_eq!(model.count(GroupKind::Pages), 1);
     assert_eq!(model.lists().len(), 1);
     assert_eq!(model.lists()[0].len(), 2);
 
@@ -894,11 +896,12 @@ async fn duplicate_records_are_merged_after_a_choice(cx: &mut TestAppContext) {
         ws.run_tool_step(ToolRequest::RecordsMerge(lists), cx)
     });
     assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before - 2);
-    // The search was made again: nothing is left.
-    assert!(
-        tools.read_with(&cx, |v, _| v.records.as_ref().unwrap().groups.is_empty()
-            && v.messages.contains_key(&ToolId::DuplicateRecords))
-    );
+    // The search was made again: only what was not chosen is left.
+    tools.read_with(&cx, |v, _| {
+        let groups = &v.records.as_ref().unwrap().groups;
+        assert!(groups.iter().all(|g| g.kind == GroupKind::Pages));
+        assert!(v.messages.contains_key(&ToolId::DuplicateRecords));
+    });
     workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
     assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
 }

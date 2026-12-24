@@ -3915,8 +3915,8 @@ msgid "Find duplicate records"
 msgstr "Chercher les actes en double"
 
 #. Saga
-msgid "Finds the citations that name the same record, by its number, year and kind, and merges those you choose."
-msgstr "Trouve les citations qui désignent le même acte, d'après son numéro, son année et son type, et fusionne celles que vous choisissez."
+msgid "Finds the citations that name the same record or the same web page, and the records cited view by view, and merges those you choose."
+msgstr "Trouve les citations qui désignent le même acte ou la même page web, et les actes cités vue par vue, et fusionne celles que vous choisissez."
 
 #. Saga
 msgid "Merge duplicate records"
@@ -3933,6 +3933,22 @@ msgstr "Rien n'est écrit tant que vous ne fusionnez pas. Les notes, images et l
 #. Saga
 msgid "Same record"
 msgstr "Même acte"
+
+#. Saga
+msgid "Same link"
+msgstr "Même lien"
+
+#. Saga
+msgid "Record over several views"
+msgstr "Acte sur plusieurs vues"
+
+#. Saga
+msgid "The same page of a web site, by its link: citing it once is enough."
+msgstr "Même page d'un site web, d'après son lien : une seule citation suffit."
+
+#. Saga
+msgid "The same source and the same events, on views that follow each other. The citation kept names all the views, with their images and links."
+msgstr "Même source et mêmes événements, sur des vues qui se suivent. La citation gardée nomme toutes les vues, avec leurs images et leurs liens."
 
 #. Saga
 msgid "Number missing"

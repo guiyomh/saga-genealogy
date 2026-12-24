@@ -4,7 +4,7 @@
 //!
 //! [`find`] writes nothing: it gives groups of citations, those that are surely one record and those the user must look at. [`merge`] merges the citations chosen, all in one transaction, so one undo takes everything back.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use saga_date::date::Date;
 use saga_db::dbconst::ObjKey;
@@ -79,6 +79,10 @@ pub struct CitedRecord {
 pub enum GroupKind {
     /// The same view, number, kind and year: one record.
     Same,
+    /// The same page of a web site, by its link: one reference.
+    SameLink,
+    /// Views that follow each other, for the same events: one record over several pages.
+    Pages,
     /// The same number, but the view, the kind, the year or the date differs or is not known.
     Doubtful,
     /// The same view, and a number is missing.
@@ -241,6 +245,91 @@ impl Candidate {
     }
 }
 
+/// The web addresses in the notes of a citation.
+fn addresses(db: &DbGeneric, citation: &Citation) -> Vec<String> {
+    let mut found: Vec<String> = citation
+        .note_list
+        .iter()
+        .filter_map(|h| db.get_note_from_handle(h).ok())
+        .flat_map(|note| {
+            let text = note.get();
+            super::normalizesources::find_urls(&text)
+                .into_iter()
+                .map(|(start, end)| text[start..end].to_owned())
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    found.sort();
+    found.dedup();
+    found
+}
+
+/// The citations of the record that `citation` names, in the order of the views, itself included: those of the same source for exactly the same events. A record written over two pages often has a citation for each.
+pub fn record_citations(db: &DbGeneric, citation: &Citation) -> Vec<Citation> {
+    let events = |handle: &str| {
+        let mut events = db.find_backlink_handles(handle, Some(&["Event"]));
+        events.sort();
+        events.dedup();
+        events
+    };
+    let about = citation.handle.as_deref().map(events).unwrap_or_default();
+    let mut found = vec![citation.clone()];
+    if let Some(event) = about
+        .first()
+        .and_then(|(_, h)| db.get_event_from_handle(h).ok())
+    {
+        for handle in &event.citation_list {
+            if found.iter().any(|c| c.handle.as_ref() == Some(handle)) || events(handle) != about {
+                continue;
+            }
+            if let Ok(other) = db.get_citation_from_handle(handle)
+                && other.source_handle == citation.source_handle
+            {
+                found.push(other);
+            }
+        }
+    }
+    found.sort_by_key(|c| recordnumber::view(&c.page));
+    found
+}
+
+/// The records of a source written over views that follow each other, a citation for each: "vue 62" and "vue 63". Those that share their number are found by it.
+fn page_runs(db: &DbGeneric, citations: &[Citation]) -> Vec<Vec<Citation>> {
+    let mut seen: HashSet<Handle> = HashSet::new();
+    let mut runs = Vec::new();
+    for citation in citations {
+        let known = citation.handle.as_ref().is_none_or(|h| seen.contains(h));
+        if known || recordnumber::view(&citation.page).is_none() {
+            continue;
+        }
+        let record = record_citations(db, citation);
+        seen.extend(record.iter().filter_map(|c| c.handle.clone()));
+        let mut run: Vec<Citation> = Vec::new();
+        for next in record {
+            if recordnumber::view(&next.page).is_none() {
+                continue;
+            }
+            let joined = |run: &[Citation]| {
+                let mut pages: Vec<&str> = run.iter().map(|c| c.page.as_str()).collect();
+                pages.push(&next.page);
+                recordnumber::join_views(&pages).is_some()
+            };
+            if !run.is_empty() && !joined(&run) {
+                runs.push(std::mem::take(&mut run));
+            }
+            run.push(next);
+        }
+        runs.push(run);
+    }
+    runs.retain(|run| {
+        run.len() > 1
+            && run
+                .iter()
+                .any(|c| recordnumber::split(&c.page).number.is_none())
+    });
+    runs
+}
+
 /// The parts of `items` linked by `linked`, each in the order of `items`.
 fn components(
     items: &[Candidate],
@@ -306,6 +395,7 @@ fn source_groups(
     citations: Vec<Citation>,
     groups: &mut Vec<RecordGroup>,
 ) {
+    let runs = page_runs(db, &citations);
     // Only the citations that share a number or a view with another need their subjects read.
     let mut numbers: BTreeMap<String, Vec<Citation>> = BTreeMap::new();
     let mut views: BTreeMap<String, Vec<Citation>> = BTreeMap::new();
@@ -327,9 +417,12 @@ fn source_groups(
     let mut push = |kind: GroupKind, items: &[Candidate], part: &[usize]| {
         let mut citations: Vec<CitedRecord> =
             part.iter().map(|&i| items[i].record.clone()).collect();
-        citations.sort_by(|a, b| {
-            (a.page.number.is_none(), &a.saga_id).cmp(&(b.page.number.is_none(), &b.saga_id))
-        });
+        // The pages of a record stay in the order of the views.
+        if kind != GroupKind::Pages {
+            citations.sort_by(|a, b| {
+                (a.page.number.is_none(), &a.saga_id).cmp(&(b.page.number.is_none(), &b.saga_id))
+            });
+        }
         groups.push(RecordGroup {
             kind,
             source: source.clone(),
@@ -359,9 +452,36 @@ fn source_groups(
         if list.iter().all(numbered) {
             continue;
         }
+        // Not a view of a register but a page of a web site, "jean martin": its link says which one, as two people can have the same name.
+        if recordnumber::view(&list[0].page).is_none() {
+            let mut by_link: BTreeMap<Vec<String>, Vec<Citation>> = BTreeMap::new();
+            for citation in &list {
+                by_link
+                    .entry(addresses(db, citation))
+                    .or_default()
+                    .push(citation.clone());
+            }
+            let unlinked = by_link.remove(&Vec::new()).is_some();
+            for same in by_link.into_values().filter(|l| l.len() > 1) {
+                let items = candidates(db, same);
+                for part in components(&items, Candidate::dates_agree) {
+                    if part.len() > 1 {
+                        push(GroupKind::SameLink, &items, &part);
+                    }
+                }
+            }
+            if !unlinked {
+                continue;
+            }
+        }
         let items = candidates(db, list);
         let part: Vec<usize> = (0..items.len()).collect();
         push(GroupKind::NoNumber, &items, &part);
+    }
+    for run in runs {
+        let items = candidates(db, run);
+        let part: Vec<usize> = (0..items.len()).collect();
+        push(GroupKind::Pages, &items, &part);
     }
 }
 
@@ -388,7 +508,7 @@ fn candidates(db: &DbGeneric, citations: Vec<Citation>) -> Vec<Candidate> {
 
 /// Merge each list of citations into its first one, all in the transaction `name`: the number of citations merged away.
 ///
-/// The one kept gets the notes, images, attributes, tags and references of the others, as `Citation.merge` combines them. Gramps' merge loses the page and the date of the citation that goes: here a number or a date the one kept lacks is taken from the others. Two notes with the same text, type and privacy become one; the other is removed from the tree when nothing else uses it.
+/// The one kept gets the notes, images, attributes, tags and references of the others, as `Citation.merge` combines them. Gramps' merge loses the page and the date of the citation that goes: here a number or a date the one kept lacks is taken from the others. Views that follow each other are the pages of one record: the first view is kept, and its page names them all, "vue 62-63". Two notes with the same text, type and privacy become one; the other is removed from the tree when nothing else uses it.
 pub fn merge(db: &mut DbGeneric, lists: &[Vec<Handle>], name: &str) -> Result<usize, MergeError> {
     db.with_txn(name, |db, trans| {
         // A citation can be in two lists: once merged away, the one kept stands for it.
@@ -404,6 +524,17 @@ pub fn merge(db: &mut DbGeneric, lists: &[Vec<Handle>], name: &str) -> Result<us
                 if !left.contains(&handle) {
                     left.push(handle);
                 }
+            }
+            let mut pages: Vec<(Option<u64>, String, Handle)> = Vec::new();
+            for handle in &left {
+                let page = db.get_citation_from_handle(handle)?.page;
+                pages.push((recordnumber::view(&page), page, handle.clone()));
+            }
+            pages.sort_by_key(|(view, ..)| *view);
+            let texts: Vec<&str> = pages.iter().map(|(_, page, _)| page.as_str()).collect();
+            let joined = recordnumber::join_views(&texts);
+            if joined.is_some() {
+                left = pages.into_iter().map(|(.., handle)| handle).collect();
             }
             let Some((kept, others)) = left.split_first() else {
                 continue;
@@ -447,7 +578,10 @@ pub fn merge(db: &mut DbGeneric, lists: &[Vec<Handle>], name: &str) -> Result<us
                     true
                 }
             });
-            if !dropped.is_empty() {
+            if let Some(page) = &joined {
+                citation.page = page.clone();
+            }
+            if joined.is_some() || !dropped.is_empty() {
                 db.commit_citation(&mut citation, trans, None);
                 for note in dropped {
                     if db.find_backlink_handles(&note, None).is_empty() {
