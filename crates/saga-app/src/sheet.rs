@@ -110,6 +110,8 @@ pub struct RecordMedia {
     pub line: MediaLine,
     /// The events it is about, "Birth, 1855-06-21", in the order of the sheet.
     pub events: Vec<String>,
+    /// Where it is in the source, "view 4, record no. 5": the page of its first citation; empty for a media of an event only.
+    pub page: String,
 }
 
 /// Whether a media object is the image of a record: a citation refers to it.
@@ -168,17 +170,31 @@ fn record_media(db: &dyn ReadDb, events: &[EventLine]) -> Vec<RecordMedia> {
             .citation_list
             .iter()
             .filter_map(|h| db.get_citation_from_handle(h).ok())
-            .flat_map(|citation| citation.media_list);
-        for media_ref in event.media_list.iter().cloned().chain(of_citations) {
+            .flat_map(|citation| {
+                let page = citation.page.trim().to_owned();
+                citation
+                    .media_list
+                    .into_iter()
+                    .map(move |r| (r, page.clone()))
+            });
+        let of_event = event.media_list.iter().map(|r| (r.clone(), String::new()));
+        for (media_ref, page) in of_event.chain(of_citations) {
             let Some(media) = crate::document::media_line(db, &media_ref) else {
                 continue;
             };
             match records.iter_mut().find(|r| r.line.handle == media.handle) {
-                Some(record) if record.events.contains(&label) => {}
-                Some(record) => record.events.push(label.clone()),
+                Some(record) => {
+                    if !record.events.contains(&label) {
+                        record.events.push(label.clone());
+                    }
+                    if record.page.is_empty() {
+                        record.page = page;
+                    }
+                }
                 None => records.push(RecordMedia {
                     line: media,
                     events: vec![label.clone()],
+                    page,
                 }),
             }
         }

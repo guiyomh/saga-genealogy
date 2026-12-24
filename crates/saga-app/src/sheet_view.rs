@@ -1016,10 +1016,16 @@ fn render_media(
     if !sheet.records.is_empty() {
         let mut grid = div().flex().flex_wrap().gap_4();
         for (i, record) in sheet.records.iter().enumerate() {
-            let events = record.events.join(" · ");
+            let note = record
+                .events
+                .iter()
+                .chain(Some(&record.page).filter(|page| !page.is_empty()))
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(" · ");
             // Their place in `PersonSheet::all_media`, after the person's own.
             let index = sheet.media.len() + i;
-            grid = grid.child(media_card(index, &record.line, &events, nav));
+            grid = grid.child(media_card(index, &record.line, &note, nav));
         }
         media = media.child(
             div()

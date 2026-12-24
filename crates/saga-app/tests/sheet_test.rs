@@ -329,6 +329,7 @@ fn records_are_the_media_of_the_events_and_their_citations() {
         .unwrap();
     // One image on the citation of the birth and on the death, another on the death only.
     citation.media_list.push(reference(&media[0]));
+    citation.page = "view 4".to_owned();
     death
         .media_list
         .extend([reference(&media[0]), reference(&media[1])]);
@@ -352,6 +353,14 @@ fn records_are_the_media_of_the_events_and_their_citations() {
         ["Birth, 1855-06-21", "Death, 1911-06-28"]
     );
     assert_eq!(events(&media[1]), ["Death, 1911-06-28"]);
+    let page = |handle: &String| {
+        let record = after.records.iter().find(|r| r.line.handle == *handle);
+        record.unwrap().page.clone()
+    };
+    assert_eq!(
+        (page(&media[0]).as_str(), page(&media[1]).as_str()),
+        ("view 4", "")
+    );
     assert_eq!(
         after.all_media().len(),
         after.media.len() + after.records.len()
