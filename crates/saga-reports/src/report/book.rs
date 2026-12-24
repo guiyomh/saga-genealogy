@@ -16,14 +16,15 @@ use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
 use saga_calc::minixml::{self, Event};
 use saga_calc::pyvalue::PyValue;
+use saga_db::DbGeneric;
 
 use super::ReportError;
 use super::constants::book_categories;
-use super::options::{OptionsClass, ReportOptions};
+use super::options::{OptionsClass, ReportOptions, report_collection};
 use crate::docgen::{StyleSheet, StyleSheetList, TextDoc};
 use crate::menu::Menu;
 use crate::options::OptionListCollection;
-use crate::registry::PluginData;
+use crate::registry::{self, PluginData};
 use crate::tr;
 
 /// `_UNSUPPORTED`: the category of an item whose plugin is no longer supported. Every report Saga registers is supported.
@@ -135,6 +136,17 @@ impl BookItem {
             }
         }
     }
+}
+
+/// `BookItem(dbase, name)` for the book items Saga makes: the report registered as a book item under `name`, with its options and their values saved in `options_file` (`report_options.xml`). `None` for a report Saga does not make, which stops the reading of the book list as an unknown item stops Gramps'.
+pub fn book_item(database: &DbGeneric, name: &str, options_file: &str) -> Option<BookItem> {
+    let pdata = registry::get_reg_bookitems()
+        .into_iter()
+        .find(|p| p.id == name && p.implemented())?;
+    let class = registry::options_class(database, pdata)?;
+    let db_name = database.get_dbname().unwrap_or_default();
+    let collection = report_collection(options_file).ok()?;
+    BookItem::new(&db_name, pdata, class, collection).map(|(item, _)| item)
 }
 
 /// `Book`: a named list of items, the tree it was made for, and the paper settings of the book dialog.

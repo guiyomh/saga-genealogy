@@ -10,13 +10,12 @@ use saga_calc::display_name::displayer;
 use saga_calc::pyvalue::PyValue;
 use saga_db::DbGeneric;
 use saga_model::primaryobj::BasicPrimaryObject;
-use saga_reports::docgen::PaperStyle;
 use saga_reports::docgen::asciidoc::AsciiDocOptions;
 use saga_reports::docgen::{PAPER_LANDSCAPE, PAPER_PORTRAIT, StyleSheet, StyleSheetList};
 use saga_reports::drawreport::output::{DRAW_FORMATS, PaperChoice};
 use saga_reports::menu::OptionKind;
 use saga_reports::registry::PluginData;
-use saga_reports::report::book::{BOOK_FORMATS, Book, BookItem};
+use saga_reports::report::book::{BOOK_FORMATS, Book};
 use saga_reports::report::constants::{
     CATEGORY_BOOK, CATEGORY_DRAW, CATEGORY_GRAPHVIZ, CATEGORY_TEXT,
 };
@@ -24,8 +23,7 @@ use saga_reports::report::options::{
     DocOptions, OptionsClass, ReportOptions, report_collection, report_options_file,
 };
 use saga_reports::report::paper::paper_sizes;
-use saga_reports::report::reportbase::tree_name_formats;
-use saga_reports::textreport::{self, TEXT_FORMATS};
+use saga_reports::textreport::TEXT_FORMATS;
 
 use crate::tr;
 
@@ -805,17 +803,6 @@ impl OptionsClass for BookOptions {
     fn add_menu_options(&self, _menu: &mut saga_reports::menu::Menu) {}
 }
 
-/// `BookItem(dbase, name)` for the book items Saga makes: the report registered as a book item under `name`, with its options and their saved values. `None` for a report Saga does not make, which stops the reading of the book list as an unknown item stops Gramps'.
-pub fn book_item(database: &DbGeneric, name: &str) -> Option<BookItem> {
-    let pdata = saga_reports::registry::get_reg_bookitems()
-        .into_iter()
-        .find(|p| p.id == name && p.implemented())?;
-    let class = saga_reports::registry::options_class(database, pdata)?;
-    let db_name = database.get_dbname().unwrap_or_default();
-    let collection = report_collection(&report_options_file()).ok()?;
-    BookItem::new(&db_name, pdata, class, collection).map(|(item, _)| item)
-}
-
 /// `cl_book(database, name, book, options_str_dict)`: make the book, or show its options. Each item's options are given to its menu, the style sheets of the items make the book's, and the reports are written one after the other in one document, with a page break between two. A report that fails prints Gramps' "Failed to make '%s' report." and its messages, and the document is not written. Saga writes books in PDF and puts text reports in them; a drawn report stops the book (`port/notes.md`, M8).
 pub fn cl_book(
     database: &DbGeneric,
@@ -837,58 +824,23 @@ pub fn cl_book(
     if clr.show.is_some() {
         return;
     }
-    let user_data = saga_calc::config::user_dirs().user_data.clone();
-    let style = match saga_reports::report::book::prepare_book(&mut book, &user_data) {
-        Ok(style) => style,
-        Err(message) => {
-            let _ = writeln!(err, "{message}");
-            return;
-        }
-    };
-    let name_formats = tree_name_formats(&database.name_formats);
-    let [left, right, top, bottom] = clr.paper.margins;
-    let paper = PaperStyle::new(
-        &clr.paper.size,
-        clr.paper.orientation,
-        left,
-        right,
-        top,
-        bottom,
-    );
-    let creator = database.get_researcher().get_name().to_owned();
     let filename = clr.option_class.get_output().unwrap_or_default().to_owned();
-    let write_of = |item: &BookItem| {
-        if item.report_category == CATEGORY_TEXT {
-            saga_reports::report::run::text_writer(item.reportclass)
-        } else {
-            None
-        }
-    };
-    let mut failed = String::new();
-    let result = textreport::write_document(
+    let result = saga_reports::report::run::write_book_file(
+        database,
+        &mut book,
         &clr.format,
-        &style,
-        &paper,
-        None,
-        "",
-        &creator,
+        &clr.paper,
         &filename,
-        &mut |doc| {
-            saga_reports::report::book::write_book(database, &book, &name_formats, &write_of, doc)
-                .map_err(|e| {
-                    failed = e.item;
-                    e.error
-                })
-        },
     );
-    if let Err((msg1, msg2)) = result {
-        if !failed.is_empty() {
+    if let Err(failure) = result {
+        if let Some(item) = &failure.item {
             let _ = writeln!(
                 err,
                 "{}",
-                tr("Failed to make '%s' report.").replacen("%s", &failed, 1)
+                tr("Failed to make '%s' report.").replacen("%s", item, 1)
             );
         }
+        let (msg1, msg2) = failure.messages;
         let _ = writeln!(err, "{msg1}");
         if !msg2.is_empty() {
             let _ = writeln!(err, "{msg2}");
