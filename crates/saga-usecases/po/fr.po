@@ -4457,3 +4457,7 @@ msgstr "Photos des personnes"
 #. Saga: the photographs of the Family Group report
 msgid "Whether to show the first photograph of the parents and of the children."
 msgstr "Affiche la première photo des parents et des enfants."
+
+#. Saga: printing a report through the system's print dialog
+msgid "The print window is open."
+msgstr "La fenêtre d'impression est ouverte."

@@ -35,6 +35,7 @@ use saga_reports::report::options::report_options_file;
 
 use crate::editor::{Picker, button, chip, link, object_choices};
 use crate::i18n::tr;
+use crate::printing::Printer;
 use crate::reports::{self, Active, ReportForm};
 use crate::shell::Workspace;
 use crate::{fonts, theme};
@@ -99,8 +100,12 @@ pub struct ReportsView {
     pub laying_out: bool,
     /// An export is being written.
     pub exporting: bool,
-    /// The last export was for printing: a PDF in the temporary folder, opened in the system's viewer.
+    /// The last export was for printing: a PDF in the temporary folder.
     pub printed: bool,
+    /// The system's print dialog is open.
+    pub printing: bool,
+    /// What opens the print dialog; the tests put their own.
+    pub printer: Printer,
     /// The file of the saved options (`report_options.xml`).
     pub options_file: String,
     /// The books, and the one on screen.
@@ -130,6 +135,8 @@ impl ReportsView {
             laying_out: false,
             exporting: false,
             printed: false,
+            printing: false,
+            printer: crate::printing::system,
             options_file: report_options_file(),
             books: books::BooksState::default(),
             for_tree: None,
@@ -336,9 +343,9 @@ impl ReportsView {
         self.write(path, choice, open, cx);
     }
 
-    /// "Print…": GPUI cannot print, so the report is written as a PDF in the temporary folder and opened in the system's viewer (Preview on macOS), from which it is printed.
+    /// "Print…": GPUI cannot print, so the report is written as a PDF in the temporary folder, on which the system's print dialog is opened ([`Self::hand_over`]).
     pub fn print(&mut self, cx: &mut Context<Self>) {
-        if !self.ready() {
+        if !self.ready() || self.printing {
             return;
         }
         let (Some(form), Some(choice)) = (&self.form, &self.choice) else {
@@ -350,6 +357,31 @@ impl ReportsView {
         if let Some(path) = self.print_file(&name, cx) {
             self.write(path, Some(choice), true, cx);
         }
+    }
+
+    /// A document just written, given to the system: the print dialog when it is for printing, else the viewer of its format. Without a print dialog, the PDF viewer, from which it is printed.
+    fn hand_over(&mut self, path: PathBuf, cx: &mut Context<Self>) {
+        if !self.printed {
+            cx.open_with_system(&path);
+            return;
+        }
+        self.printing = true;
+        let printer = self.printer;
+        cx.spawn(async move |this, cx| {
+            let file = path.clone();
+            let shown = cx.background_spawn(async move { printer(&file) }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.printing = false;
+                if !shown {
+                    cx.open_with_system(&path);
+                } else if this.printed {
+                    // Printed or not, the system's dialog has said it.
+                    this.exported = None;
+                }
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// The file a document called `name` is printed from, in the temporary folder.
@@ -401,7 +433,7 @@ impl ReportsView {
             let _ = this.update(cx, |this, cx| {
                 this.exporting = false;
                 if result.is_ok() && open {
-                    cx.open_with_system(&path);
+                    this.hand_over(path, cx);
                 }
                 this.exported = Some(result.map(|()| filename));
                 cx.notify();
@@ -916,7 +948,9 @@ impl ReportsView {
                         .items_center()
                         .justify_between()
                         .gap_3()
-                        .child(div().flex_1().min_w_0().child(if self.printed {
+                        .child(div().flex_1().min_w_0().child(if self.printing {
+                            tr("The print window is open.")
+                        } else if self.printed {
                             tr("Opened in the PDF viewer: print it from there.")
                         } else {
                             tr("Saved to %s").replace("%s", file)

@@ -329,7 +329,8 @@ impl ReportsView {
 
     /// "Print…" of the book on screen, as for a report.
     fn print_book(&mut self, cx: &mut Context<Self>) {
-        let (true, Some(name)) = (self.book_ready(), self.books.name.clone()) else {
+        let (true, Some(name)) = (self.book_ready() && !self.printing, self.books.name.clone())
+        else {
             return;
         };
         if let Some(path) = self.print_file(&name, cx) {
@@ -359,7 +360,7 @@ impl ReportsView {
             let _ = this.update(cx, |this, cx| {
                 this.exporting = false;
                 if result.is_ok() && open {
-                    cx.open_with_system(&path);
+                    this.hand_over(path, cx);
                 }
                 this.exported = Some(result.map(|()| filename));
                 cx.notify();

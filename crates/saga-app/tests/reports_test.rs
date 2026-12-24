@@ -898,6 +898,8 @@ async fn workspace_on_example(
 #[gpui::test]
 async fn print_writes_a_pdf_to_open(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, view) = workspace_on_example(cx, "reports-print").await;
+    // A system without a print dialog: the PDF viewer.
+    view.update(&mut cx, |v, _| v.printer = |_| false);
     workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Reports, cx));
     view.update_in(&mut cx, |v, window, cx| v.open("family_group", window, cx));
     cx.run_until_parked();
@@ -922,6 +924,31 @@ async fn print_writes_a_pdf_to_open(cx: &mut TestAppContext) {
     cx.simulate_click(print.center(), Modifiers::none());
     cx.run_until_parked();
     assert!(std::fs::read(&file).unwrap().starts_with(b"%PDF"));
+}
+
+/// With a print dialog, it is opened on the PDF, and nothing is left to say once it closes.
+#[gpui::test]
+async fn print_opens_the_dialog_of_the_system(cx: &mut TestAppContext) {
+    static PRINTED: std::sync::Mutex<Vec<std::path::PathBuf>> = std::sync::Mutex::new(Vec::new());
+    let (workspace, mut cx, _dir, view) = workspace_on_example(cx, "reports-dialog").await;
+    view.update(&mut cx, |v, _| {
+        v.printer = |path| {
+            assert!(std::fs::read(path).unwrap().starts_with(b"%PDF"));
+            PRINTED.lock().unwrap().push(path.to_owned());
+            true
+        }
+    });
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Reports, cx));
+    view.update_in(&mut cx, |v, window, cx| v.open("summary", window, cx));
+    cx.run_until_parked();
+    let print = cx.debug_bounds("reports-print").expect("Print…");
+    cx.simulate_click(print.center(), Modifiers::none());
+    cx.run_until_parked();
+    assert_eq!(PRINTED.lock().unwrap().len(), 1);
+    view.read_with(&cx, |v, _| {
+        assert!(!v.printing);
+        assert!(v.exported.is_none(), "{:?}", v.exported);
+    });
 }
 
 /// "Reports" on a person's sheet: the list of reports, the next report opening on that person.
