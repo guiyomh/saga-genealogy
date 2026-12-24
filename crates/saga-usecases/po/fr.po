@@ -3270,9 +3270,13 @@ msgstr "Rapports"
 msgid "Reset"
 msgstr "Réinitialiser"
 
-#. Saga: choose another person, family or media object for a report option
-msgid "Change"
-msgstr "Changer"
+#. Saga: choose another person for a report option
+msgid "Choose another person…"
+msgstr "Choisir une autre personne…"
+
+#. Saga: choose another family for a report option
+msgid "Choose another family…"
+msgstr "Choisir une autre famille…"
 
 #. Saga: a report whose options cannot be read on this tree
 msgid "This report cannot be made on this tree."

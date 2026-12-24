@@ -294,3 +294,31 @@ async fn a_book_opens_at_its_top(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(cx.debug_bounds("book-name").unwrap().top() > gpui::px(0.));
 }
+
+/// The family of a Family Group report comes before the filters named after it, with a button to choose another, and nothing goes out of its card in a narrow window.
+#[gpui::test]
+async fn the_family_of_an_item_is_chosen_first(cx: &mut TestAppContext) {
+    let dir = TempDir::new("books-family");
+    let (view, mut cx) = open_reports(&dir, cx).await;
+    let cx = &mut cx;
+    cx.simulate_resize(gpui::size(gpui::px(900.), gpui::px(3000.)));
+    view.update_in(cx, |v, window, cx| {
+        v.new_book(window, cx);
+        v.add_item("family_group", cx);
+        v.set_up_item(0, window, cx);
+    });
+    cx.run_until_parked();
+    let change = cx.debug_bounds("option-family_id-change").unwrap();
+    let card = cx.debug_bounds("reports-heading").unwrap();
+    for i in 0..4 {
+        let filter = cx
+            .debug_bounds(Box::leak(format!("option-filter-{i}").into_boxed_str()))
+            .unwrap();
+        assert!(change.top() < filter.top());
+        assert!(filter.right() <= card.right(), "{i}: {filter:?} {card:?}");
+    }
+    assert!(change.right() <= card.right(), "{change:?} {card:?}");
+    cx.simulate_click(change.center(), Modifiers::none());
+    cx.run_until_parked();
+    view.read_with(cx, |v, _| assert!(v.is_picking()));
+}

@@ -594,6 +594,11 @@ impl ReportsView {
         cx.notify();
     }
 
+    /// Whether the search of a person, family or other object is open.
+    pub fn is_picking(&self) -> bool {
+        self.picking.is_some()
+    }
+
     /// The search found an object: it is the option's value, or is added to it.
     fn picked(&mut self, gid: Handle, window: &mut Window, cx: &mut Context<Self>) {
         let Some((picking, _)) = self.picking.take() else {
@@ -951,95 +956,102 @@ impl ReportsView {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let available = option.get_available();
-        let widget =
-            match &option.kind {
-                OptionKind::Boolean => {
-                    let on = option.get_value().truth();
-                    let key = name.to_owned();
-                    return row(
-                        None,
-                        check(
-                            format!("option-{name}"),
-                            reports::wording(option.get_label()),
-                            on,
+        let widget = match &option.kind {
+            OptionKind::Boolean => {
+                let on = option.get_value().truth();
+                let key = name.to_owned();
+                return row(
+                    None,
+                    check(
+                        format!("option-{name}"),
+                        reports::wording(option.get_label()),
+                        on,
+                    )
+                    .when(available, |d| {
+                        d.on_click(cx.listener(move |this, _, _, cx| {
+                            this.apply(&key, PyValue::Bool(!on), cx)
+                        }))
+                    })
+                    .into_any_element(),
+                    &reports::wording(option.get_help()),
+                    available,
+                );
+            }
+            OptionKind::EnumeratedList(_)
+            | OptionKind::Filter { .. }
+            | OptionKind::Style { .. } => self.render_choices(name, option, available, cx),
+            OptionKind::String | OptionKind::Number { .. } => self.render_field(name),
+            OptionKind::Color => div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .child(
+                    div()
+                        .size(px(22.))
+                        .rounded(px(6.))
+                        .border_1()
+                        .border_color(rgb(theme::LINE))
+                        .bg(rgb(crate::preferences::parse_hex(
+                            &option.get_value().py_str(),
                         )
-                        .when(available, |d| {
-                            d.on_click(cx.listener(move |this, _, _, cx| {
-                                this.apply(&key, PyValue::Bool(!on), cx)
-                            }))
-                        })
-                        .into_any_element(),
-                        &reports::wording(option.get_help()),
-                        available,
-                    );
-                }
-                OptionKind::EnumeratedList(_)
-                | OptionKind::Filter { .. }
-                | OptionKind::Style { .. } => self.render_choices(name, option, available, cx),
-                OptionKind::String | OptionKind::Number { .. } => self.render_field(name),
-                OptionKind::Color => div()
+                        .unwrap_or(0xffffff))),
+                )
+                .child(self.render_field(name))
+                .into_any_element(),
+            OptionKind::Text => div()
+                .w_full()
+                .children(self.texts.get(name).map(Textarea::new))
+                .into_any_element(),
+            OptionKind::Person | OptionKind::Family | OptionKind::Media | OptionKind::Note => {
+                let text = labels
+                    .get(name)
+                    .cloned()
+                    .unwrap_or_else(|| option.get_value().py_str());
+                let key = name.to_owned();
+                let change = match option.kind {
+                    OptionKind::Person => tr("Choose another person…"),
+                    OptionKind::Family => tr("Choose another family…"),
+                    _ => tr("Change…"),
+                };
+                div()
                     .flex()
-                    .items_center()
-                    .gap_2()
+                    .flex_col()
+                    .gap_1()
                     .child(
                         div()
-                            .size(px(22.))
-                            .rounded(px(6.))
-                            .border_1()
-                            .border_color(rgb(theme::LINE))
-                            .bg(rgb(crate::preferences::parse_hex(
-                                &option.get_value().py_str(),
-                            )
-                            .unwrap_or(0xffffff))),
+                            .flex()
+                            .flex_wrap()
+                            .items_center()
+                            .gap_3()
+                            .child(div().min_w_0().text_size(px(14.)).child(text))
+                            .when(available, |d| {
+                                d.child(
+                                    button(format!("option-{name}-change"), change, false)
+                                        .max_w_full()
+                                        .on_click(cx.listener(move |this, _, window, cx| {
+                                            this.start_picking(
+                                                Picking::One(key.clone()),
+                                                window,
+                                                cx,
+                                            )
+                                        })),
+                                )
+                            }),
                     )
-                    .child(self.render_field(name))
-                    .into_any_element(),
-                OptionKind::Text => div()
-                    .w_full()
-                    .children(self.texts.get(name).map(Textarea::new))
-                    .into_any_element(),
-                OptionKind::Person | OptionKind::Family | OptionKind::Media | OptionKind::Note => {
-                    let text = labels
-                        .get(name)
-                        .cloned()
-                        .unwrap_or_else(|| option.get_value().py_str());
+                    .children(self.render_picker(name, cx))
+                    .into_any_element()
+            }
+            OptionKind::PersonList | OptionKind::PlaceList | OptionKind::SurnameColor => {
+                self.render_list_option(name, option, labels, available, cx)
+            }
+            OptionKind::BooleanList { descriptions } => {
+                let ticks = reports::boolean_list(option.get_value(), descriptions.len());
+                let mut line = div().flex().flex_col().gap_1();
+                for (i, description) in descriptions.iter().enumerate() {
                     let key = name.to_owned();
-                    div()
-                        .flex()
-                        .flex_col()
-                        .gap_1()
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap_3()
-                                .child(div().text_size(px(14.)).child(text))
-                                .when(available, |d| {
-                                    d.child(
-                                        link(format!("option-{name}-change"), tr("Change"))
-                                            .on_click(cx.listener(move |this, _, window, cx| {
-                                                this.start_picking(
-                                                    Picking::One(key.clone()),
-                                                    window,
-                                                    cx,
-                                                )
-                                            })),
-                                    )
-                                }),
-                        )
-                        .children(self.render_picker(name, cx))
-                        .into_any_element()
-                }
-                OptionKind::PersonList | OptionKind::PlaceList | OptionKind::SurnameColor => {
-                    self.render_list_option(name, option, labels, available, cx)
-                }
-                OptionKind::BooleanList { descriptions } => {
-                    let ticks = reports::boolean_list(option.get_value(), descriptions.len());
-                    let mut line = div().flex().flex_col().gap_1();
-                    for (i, description) in descriptions.iter().enumerate() {
-                        let key = name.to_owned();
-                        let ticks = ticks.clone();
-                        line = line.child(
+                    let ticks = ticks.clone();
+                    line =
+                        line.child(
                             check(format!("option-{name}-{i}"), description.clone(), ticks[i])
                                 .when(available, |d| {
                                     d.on_click(cx.listener(move |this, _, _, cx| {
@@ -1049,11 +1061,11 @@ impl ReportsView {
                                     }))
                                 }),
                         );
-                    }
-                    line.into_any_element()
                 }
-                OptionKind::Destination { .. } => self.render_field(name),
-            };
+                line.into_any_element()
+            }
+            OptionKind::Destination { .. } => self.render_field(name),
+        };
         row(
             Some(reports::wording(option.get_label())),
             widget,
@@ -1363,14 +1375,20 @@ impl ReportsView {
             for (i, (item, text)) in items.into_iter().enumerate() {
                 let on = item.py_eq(value);
                 let key = name.to_owned();
-                line = line.child(chip(format!("option-{name}-{i}"), text, on).when(
-                    available,
-                    |d| {
-                        d.on_click(
-                            cx.listener(move |this, _, _, cx| this.apply(&key, item.clone(), cx)),
-                        )
-                    },
-                ));
+                let id = format!("option-{name}-{i}");
+                line =
+                    line.child(
+                        chip(id.clone(), text, on)
+                            .debug_selector(move || id)
+                            // A long text (a filter named after a family) goes over lines, inside its card.
+                            .max_w_full()
+                            .rounded(px(16.))
+                            .when(available, |d| {
+                                d.on_click(cx.listener(move |this, _, _, cx| {
+                                    this.apply(&key, item.clone(), cx)
+                                }))
+                            }),
+                    );
             }
             return line.into_any_element();
         }

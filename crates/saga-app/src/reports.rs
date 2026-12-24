@@ -419,6 +419,12 @@ impl ReportForm {
                     .into_iter()
                     .filter(|name| !gv.contains(name) || GRAPH_OPTIONS.contains(&name.as_str()))
                     .collect::<Vec<_>>();
+                // The person or family first: the filters after it are named after it.
+                let (mut names, others): (Vec<_>, Vec<_>) = names.into_iter().partition(|name| {
+                    self.option(name)
+                        .is_some_and(|o| matches!(o.kind, OptionKind::Person | OptionKind::Family))
+                });
+                names.extend(others);
                 (category, names)
             })
             .filter(|(_, names)| !names.is_empty())
