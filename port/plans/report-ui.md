@@ -22,7 +22,7 @@ Books (`_bookdialog.py`: an editor to compose, reorder and set each item) come i
 
 ## Steps
 
-The plan is done: steps 1 to 3, 5 and 6 (`port/notes.md`, M8, "Report interface, steps 1 and 2", "step 3", "step 5" and "step 6"); step 4 was dropped. Books remain for a later batch.
+The plan is done: steps 1 to 3, 5 and 6 (`port/notes.md`, M8, "Report interface, steps 1 and 2", "step 3", "step 5" and "step 6"); step 4 was dropped. The books came after, with batch 14 of `port/plans/etape-8.md` (`port/notes.md`, M8, "the book editor").
 
 1. `saga-app` depends on `saga-reports` and `saga-chart`, and switches its fonts to `saga-chart`'s copy (`port/plans/etape-8.md`, question 3). The Reports section and its list (`reports.rs`, the model without GPUI; `reports_view.rs`).
 2. The options column: a widget per option type, read from and saved to `report_options.xml`, Reset.

@@ -8,6 +8,7 @@ pub mod about;
 pub mod app;
 pub mod assets;
 pub mod association_form;
+pub mod books;
 pub mod build_label;
 pub mod callman;
 pub mod checkout;

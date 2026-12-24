@@ -5,7 +5,8 @@
 //! Deviations (`port/notes.md`, M8):
 //! - Gramps finds a book item's report and options class through its plugin manager; Saga's options classes read the database (a person by Gramps ID, the tree's tags), so the caller gives a maker ([`ItemMaker`]) that builds the item of a report id, and none for a report Saga does not make yet: the list stops there, as Gramps' parser stops at an item it cannot build.
 //! - The file is read with `saga_calc::minixml`, which stops at the first error as the SAX parser does; a file that is not UTF-8 is not read (Gramps tries the system's encoding, UTF-8 on Saga's systems). The errors Gramps lets escape `parse` (a margin number out of range, an option outside an item) come back as [`BookList::new`]'s error.
-//! - `Book(obj, exact_copy)` is not ported: it copies books in the book dialog of the interface.
+//! - `Book(obj, exact_copy)` is not ported: it copies books in Gramps' book dialog; Saga's editor (`saga_app::books`) changes the book itself.
+//! - Gramps can lose books: quotes in a name make a file it cannot read, and it saves a list it read in part. Saga escapes the quotes, writes the file beside the old one before it takes its place, and says when the list is not whole ([`BookList::is_whole`]).
 //! - [`write_book`] writes the items one after the other; Gramps builds every report before it writes any, prints the error of one it cannot build and then fails on the missing report. Saga's reports are built as they are written, so either error stops the book with the item's name and the report's messages.
 
 use std::collections::BTreeMap;
@@ -402,9 +403,14 @@ impl BookList {
         self.needs_saving
     }
 
-    /// `save`: the list written to its file.
+    /// `save`: the list written to its file, through a file beside it that takes its place once written, so that a failure keeps the books (Gramps writes over the file).
     pub fn save(&self) -> std::io::Result<()> {
-        std::fs::write(&self.file, self.to_xml())
+        if let Some(folder) = std::path::Path::new(&self.file).parent() {
+            std::fs::create_dir_all(folder)?;
+        }
+        let part = format!("{}.part", self.file);
+        std::fs::write(&part, self.to_xml())?;
+        std::fs::rename(&part, &self.file)
     }
 
     /// The text `save` writes.

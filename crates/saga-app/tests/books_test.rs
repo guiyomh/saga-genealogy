@@ -1,0 +1,270 @@
+//! The books of the Reports section (`saga_app::books`, `saga_app::reports_view::books`), after Gramps' book dialog (gramps/gui/plug/report/_bookdialog.py): a book made, set up, saved to `books.xml` and written in PDF.
+
+mod common;
+
+use common::{TempDir, example_db, example_saga};
+use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
+use saga_app::books::{self, Books};
+use saga_app::reports::Active;
+use saga_app::reports_view::ReportsView;
+use saga_app::session;
+use saga_app::shell::{Section, Workspace};
+use saga_calc::pyvalue::PyValue;
+use saga_reports::report::constants::CATEGORY_TEXT;
+
+fn path(dir: &TempDir, name: &str) -> String {
+    dir.file(name).to_string_lossy().into_owned()
+}
+
+/// `draw_avail_list`: the text reports and the book items, by name; no drawn report, which Saga cannot put in a book.
+#[test]
+fn the_available_items_are_the_text_ones() {
+    saga_app::i18n::init_language("en_US");
+    let items = books::available();
+    let names: Vec<String> = items.iter().map(|p| p.name()).collect();
+    let mut sorted = names.clone();
+    sorted.sort();
+    assert_eq!(names, sorted);
+    assert!(items.iter().all(|p| p.category == CATEGORY_TEXT));
+    for id in ["simple_book_title", "table_of_contents", "descend_report"] {
+        assert!(items.iter().any(|p| p.id == id), "{id}");
+    }
+}
+
+/// `_initialize_options`: a new item is about the active person when the last person of its report is not in the tree, else about the last person.
+#[test]
+fn a_new_item_is_about_the_active_person() {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("books-new-item");
+    let options = path(&dir, "report_options.xml");
+    let db = example_db();
+    let person = db.get_person_from_saga_id("I0044").unwrap().unwrap();
+    let active = Active {
+        person: person.handle.clone(),
+        family: None,
+    };
+    let item = books::new_item(&db, "descend_report", &active, &options).unwrap();
+    assert_eq!(item.options_dict()["pid"].py_str(), "I0044");
+    let row = books::row(&db, &item);
+    assert!(row.subject.contains("Lewis Anderson"), "{row:?}");
+    assert_eq!(row.warning, None);
+    // The last person of the report.
+    let mut form = saga_app::reports::ReportForm::open(
+        &db,
+        saga_app::reports::report("descend_report").unwrap(),
+        &Active::default(),
+        &options,
+    )
+    .unwrap();
+    form.set_value("pid", PyValue::Str("I0001".to_owned()));
+    form.save().unwrap();
+    let item = books::new_item(&db, "descend_report", &active, &options).unwrap();
+    assert_eq!(item.options_dict()["pid"].py_str(), "I0001");
+}
+
+/// The names of the books: free for a new one, never empty, never that of another book.
+#[test]
+fn a_book_never_takes_the_name_of_another() {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("books-names");
+    let db = example_db();
+    let mut books = Books::open(&db, &path(&dir, "books.xml"), "");
+    assert_eq!(books.add_book(), "New Book");
+    assert_eq!(books.add_book(), "New Book 2");
+    assert!(books.rename("New Book 2", " ").is_err());
+    assert!(books.rename("New Book 2", "New Book").is_err());
+    assert_eq!(
+        books.rename("New Book 2", " Zoé \"1\" ").unwrap(),
+        "Zoé \"1\""
+    );
+    books.save().unwrap();
+    let again = Books::open(&db, &path(&dir, "books.xml"), "");
+    assert!(!again.damaged());
+    assert_eq!(again.list.get_book_names(), ["New Book", "Zoé \"1\""]);
+}
+
+/// A file with a report nobody knows is read up to it, as in Gramps; before Saga writes it again, it keeps a copy, so that no book is lost.
+#[test]
+fn a_file_read_in_part_is_copied_before_it_is_written() {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("books-damaged");
+    let file = path(&dir, "books.xml");
+    let text = "<booklist><book name=\"A\" database=\"\"/><book name=\"B\" database=\"\"><item name=\"an_addon\"/></book><book name=\"C\" database=\"\"/></booklist>";
+    std::fs::write(&file, text).unwrap();
+    let db = example_db();
+    let mut books = Books::open(&db, &file, "");
+    assert!(books.damaged());
+    assert_eq!(books.list.get_book_names(), ["A"]);
+    books.add_book();
+    books.save().unwrap();
+    let copy = books.copy.clone().unwrap();
+    assert_eq!(std::fs::read_to_string(&copy).unwrap(), text);
+    // Once.
+    books.save().unwrap();
+    assert_eq!(books.copy, Some(copy));
+    assert!(!Books::open(&db, &file, "").damaged());
+}
+
+async fn open_reports(
+    dir: &TempDir,
+    cx: &mut TestAppContext,
+) -> (Entity<ReportsView>, VisualTestContext) {
+    cx.update(|cx| {
+        gpui_component::init(cx);
+        saga_app::i18n::init_language("en_US");
+    });
+    let tree = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    cx.simulate_resize(gpui::size(gpui::px(1600.), gpui::px(3000.)));
+    let view = workspace.read_with(&cx, |ws, _| ws.reports_view().clone());
+    let (options, books) = (path(dir, "report_options.xml"), path(dir, "books.xml"));
+    view.update(&mut cx, |v, _| {
+        v.options_file = options;
+        v.books.file = Some(books);
+    });
+    let tree = session::open_tree(&tree, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Reports, cx));
+    cx.run_until_parked();
+    (view, cx)
+}
+
+fn click(cx: &mut VisualTestContext, id: &'static str) {
+    let bounds = cx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}"));
+    cx.simulate_click(bounds.center(), Modifiers::default());
+    cx.run_until_parked();
+}
+
+fn names(view: &Entity<ReportsView>, cx: &VisualTestContext) -> Vec<String> {
+    view.read_with(cx, |v, _| {
+        v.books.rows.iter().map(|r| r.name.clone()).collect()
+    })
+}
+
+/// A book from its first click to its PDF: made, named, filled, ordered, set up, written, then deleted; the file follows each change.
+#[gpui::test]
+async fn a_book_is_made_on_the_screen(cx: &mut TestAppContext) {
+    let dir = TempDir::new("books-screen");
+    let (view, mut cx) = open_reports(&dir, cx).await;
+    let cx = &mut cx;
+    let saved = || std::fs::read_to_string(dir.file("books.xml")).unwrap();
+    click(cx, "book-new");
+    assert_eq!(
+        view.read_with(cx, |v, _| v.books.name().map(str::to_owned)),
+        Some("New Book".to_owned())
+    );
+    assert!(!view.read_with(cx, |v, _| v.book_ready()));
+    // The name is typed in its field.
+    click(cx, "book-name");
+    cx.simulate_input(" of Lewis");
+    cx.run_until_parked();
+    assert!(saved().contains("of Lewis"), "{}", saved());
+
+    click(cx, "book-add-descend_report");
+    click(cx, "book-add-simple_book_title");
+    click(cx, "book-add-table_of_contents");
+    assert_eq!(
+        names(&view, cx),
+        ["Descendant Report", "Title Page", "Table Of Contents"]
+    );
+    click(cx, "book-item-up-1");
+    click(cx, "book-item-up-2");
+    assert_eq!(
+        names(&view, cx),
+        ["Title Page", "Table Of Contents", "Descendant Report"]
+    );
+    // The ends of the list do not move.
+    click(cx, "book-item-up-0");
+    click(cx, "book-item-down-2");
+    click(cx, "book-item-down-0");
+    click(cx, "book-item-remove-0");
+    assert_eq!(names(&view, cx), ["Title Page", "Descendant Report"]);
+
+    // Set up an item: the book keeps its options, not the report's own file.
+    click(cx, "book-item-setup-1");
+    assert!(cx.debug_bounds("reports-export").is_none());
+    view.update(cx, |v, cx| {
+        v.set_option("pid", PyValue::Str("I0044".to_owned()), cx);
+        v.set_option("gen", PyValue::Int(3), cx);
+    });
+    cx.run_until_parked();
+    assert!(saved().contains("name=\"gen\" type=\"int\" value=\"3\""));
+    assert!(!dir.file("report_options.xml").exists());
+    click(cx, "book-back");
+    let row = view.read_with(cx, |v, _| v.books.rows[1].clone());
+    assert!(row.subject.contains("Lewis Anderson"), "{row:?}");
+
+    click(cx, "export-paper-A3");
+    assert!(saved().contains("<paper name=\"A3\"/>"));
+    let file = dir.file("book.pdf");
+    view.update(cx, |v, cx| v.write_book(file.clone(), false, cx));
+    cx.run_until_parked();
+    assert_eq!(
+        view.read_with(cx, |v, _| v.exported.clone()),
+        Some(Ok(file.to_string_lossy().into_owned()))
+    );
+    assert!(std::fs::read(&file).unwrap().starts_with(b"%PDF"));
+
+    // Opened again, the book is the same.
+    view.update_in(cx, |v, window, cx| {
+        v.show_overview(cx);
+        let name = v.books.books.as_ref().unwrap().list.get_book_names()[0].clone();
+        v.open_book(&name, window, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(names(&view, cx), ["Title Page", "Descendant Report"]);
+    assert_eq!(
+        view.read_with(cx, |v, _| v.choice.as_ref().unwrap().paper.clone()),
+        "A3"
+    );
+    assert_eq!(view.read_with(cx, |v, _| v.books.other_tree.clone()), None);
+
+    click(cx, "book-delete");
+    assert!(saved().contains("of Lewis"));
+    click(cx, "book-delete-confirm");
+    assert!(!saved().contains("<book "));
+    assert_eq!(
+        view.read_with(cx, |v, _| v.books.name().map(str::to_owned)),
+        None
+    );
+}
+
+/// A book of another tree says so, its missing people are named and never replaced, a drawn report is flagged, and the export says which report failed.
+#[gpui::test]
+async fn a_book_of_another_tree_keeps_its_people(cx: &mut TestAppContext) {
+    let dir = TempDir::new("books-other-tree");
+    let text = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist><book name=\"Other\" database=\"/other.saga\"><item name=\"descend_report\"><option name=\"pid\" type=\"str\" value=\"I9999\"/><style name=\"default\"/></item><item name=\"fan_chart\"><style name=\"default\"/></item></book></booklist>";
+    std::fs::write(dir.file("books.xml"), text).unwrap();
+    let (view, mut cx) = open_reports(&dir, cx).await;
+    let cx = &mut cx;
+    click(cx, "book-0");
+    view.read_with(cx, |v, _| {
+        assert_eq!(v.books.other_tree.as_deref(), Some("/other.saga"));
+        let warnings: Vec<_> = v.books.rows.iter().map(|r| r.warning.clone()).collect();
+        assert_eq!(warnings[0].as_deref(), Some("Not in this tree: I9999"));
+        assert!(warnings[1].is_some());
+    });
+    // Looking changes nothing.
+    assert_eq!(
+        std::fs::read_to_string(dir.file("books.xml")).unwrap(),
+        text
+    );
+    let file = dir.file("book.pdf");
+    view.update(cx, |v, cx| v.write_book(file.clone(), false, cx));
+    cx.run_until_parked();
+    let error = view
+        .read_with(cx, |v, _| v.exported.clone())
+        .unwrap()
+        .unwrap_err();
+    assert!(error.contains("Descendant Report"), "{error}");
+    assert!(!file.exists());
+}

@@ -10,7 +10,11 @@
 //! - `SurnameColorOption`: the surnames and their colours, each with a colour field and Remove, and Add, which offers the tree's surnames, a new one white (`#ffffff`) as in Gramps;
 //! - `BooleanListOption`: a tick box per item.
 //!
+//! The books are in the same section: see [`books`].
+//!
 //! An option the menu makes unavailable (`avail-changed`) is shown dimmed and cannot be changed. The help of an option is shown under it (Gramps shows it as a tooltip). Each change is given to the menu, then saved to `report_options.xml` (`crate::reports::ReportForm`). Deviations (`port/notes.md`, M8, report interface): Add in a list of people does not ask whether to add the person's spouses (`GuiPersonListOption.__add_person_clicked`); the document options (format, paper, style sheet, file) come with the export.
+
+mod books;
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -98,6 +102,8 @@ pub struct ReportsView {
     pub printed: bool,
     /// The file of the saved options (`report_options.xml`).
     pub options_file: String,
+    /// The books, and the one on screen.
+    pub books: books::BooksState,
     /// The tree the screen belongs to: another tree closes it.
     for_tree: Option<PathBuf>,
 }
@@ -124,6 +130,7 @@ impl ReportsView {
             exporting: false,
             printed: false,
             options_file: report_options_file(),
+            books: books::BooksState::default(),
             for_tree: None,
         }
     }
@@ -143,6 +150,7 @@ impl ReportsView {
     /// Back to the list of reports.
     pub fn overview(&mut self, cx: &mut Context<Self>) {
         self.close_form();
+        self.close_book();
         self.screen = None;
         cx.notify();
     }
@@ -167,6 +175,7 @@ impl ReportsView {
             return;
         };
         self.close_form();
+        self.close_book();
         self.exported = None;
         let file = self.options_file.clone();
         self.form = self
@@ -197,6 +206,8 @@ impl ReportsView {
     /// Back to the list of reports, no report open: the next one opens on the active person.
     pub fn show_overview(&mut self, cx: &mut Context<Self>) {
         self.close_form();
+        self.close_book();
+        self.books.stale = true;
         self.screen = None;
         self.exported = None;
         cx.notify();
@@ -221,6 +232,7 @@ impl ReportsView {
         let before = choice.clone();
         change(choice);
         if *choice != before {
+            self.keep_book_paper(cx);
             self.refresh_layout(cx);
             cx.notify();
         }
@@ -331,17 +343,24 @@ impl ReportsView {
         let (Some(form), Some(choice)) = (&self.form, &self.choice) else {
             return;
         };
-        let name = reports::wording(&form.pdata.name()).replace('/', "-");
+        let name = reports::wording(&form.pdata.name());
+        let mut choice = choice.clone();
+        choice.format = "pdf".to_owned();
+        if let Some(path) = self.print_file(&name, cx) {
+            self.write(path, Some(choice), true, cx);
+        }
+    }
+
+    /// The file a document called `name` is printed from, in the temporary folder.
+    fn print_file(&mut self, name: &str, cx: &mut Context<Self>) -> Option<PathBuf> {
         let folder = std::env::temp_dir().join("saga-print");
         if let Err(error) = std::fs::create_dir_all(&folder) {
             self.exported = Some(Err(format!("{}: {error}", folder.display())));
             cx.notify();
-            return;
+            return None;
         }
-        let mut choice = choice.clone();
-        choice.format = "pdf".to_owned();
         self.printed = true;
-        self.write(folder.join(format!("{name}.pdf")), Some(choice), true, cx);
+        Some(folder.join(format!("{}.pdf", name.replace('/', "-"))))
     }
 
     /// Write the report to `path` as `choice` says, away from the window.
@@ -524,6 +543,10 @@ impl ReportsView {
     }
 
     fn save(&mut self, cx: &mut Context<Self>) {
+        if self.books.item.is_some() {
+            self.save_item(cx);
+            return;
+        }
         if let Some(form) = self.form.as_mut() {
             self.save_error = form
                 .save()
@@ -703,7 +726,7 @@ impl ReportsView {
                 );
             }
         }
-        list
+        list.children(self.render_book_list(cx))
     }
 
     fn render_overview(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -738,18 +761,22 @@ impl ReportsView {
             }
             body = body.child(card);
         }
-        body.into_any_element()
+        body.child(self.render_books_card(cx)).into_any_element()
     }
 
     fn render_form(&self, labels: &HashMap<String, String>, cx: &mut Context<Self>) -> AnyElement {
         let Some(form) = &self.form else {
             return muted(tr("This report cannot be made on this tree.")).into_any_element();
         };
-        let category = reports::grouped()
-            .into_iter()
-            .find(|g| g.category == form.pdata.category)
-            .map(|g| g.label)
-            .unwrap_or_default();
+        let place = match self.books.name() {
+            Some(book) => format!("{} › {book}", tr("Books")),
+            None => reports::grouped()
+                .into_iter()
+                .find(|g| g.category == form.pdata.category)
+                .map(|g| g.label)
+                .unwrap_or_default(),
+        };
+        let of_book = self.books.item.is_some();
         let mut body =
             div().flex().flex_col().gap_4().max_w(px(820.)).child(
                 div()
@@ -766,7 +793,7 @@ impl ReportsView {
                             .flex()
                             .flex_col()
                             .gap_1()
-                            .child(muted(format!("{} › {category}", tr("Reports"))))
+                            .child(muted(format!("{} › {place}", tr("Reports"))))
                             .child(
                                 div()
                                     .font_family(fonts::TITLE)
@@ -784,63 +811,25 @@ impl ReportsView {
                             .child(button("reports-reset", tr("Reset"), false).on_click(
                                 cx.listener(|this, _, window, cx| this.reset(window, cx)),
                             ))
-                            .child(
-                                button("reports-print", tr("Print…"), false)
-                                    .when(!self.ready(), |d| d.opacity(0.45).cursor_default())
-                                    .on_click(cx.listener(|this, _, _, cx| this.print(cx))),
-                            )
-                            .child(
-                                button("reports-export", tr("Export…"), true)
-                                    .when(!self.ready(), |d| d.opacity(0.45).cursor_default())
-                                    .on_click(cx.listener(|this, _, window, cx| {
-                                        this.ask_export(window, cx)
-                                    })),
-                            ),
+                            .when(of_book, |d| d.child(self.back_to_book(cx)))
+                            .when(!of_book, |d| {
+                                d.child(
+                                    button("reports-print", tr("Print…"), false)
+                                        .when(!self.ready(), |d| d.opacity(0.45).cursor_default())
+                                        .on_click(cx.listener(|this, _, _, cx| this.print(cx))),
+                                )
+                                .child(
+                                    button("reports-export", tr("Export…"), true)
+                                        .when(!self.ready(), |d| d.opacity(0.45).cursor_default())
+                                        .on_click(cx.listener(|this, _, window, cx| {
+                                            this.ask_export(window, cx)
+                                        })),
+                                )
+                            }),
                     ),
             );
-        if self.exporting {
-            body = body.child(muted(tr("Exporting…")));
-        }
-        match &self.exported {
-            Some(Ok(file)) => {
-                body = body.child(
-                    div()
-                        .id("reports-exported")
-                        .p_3()
-                        .rounded(px(12.))
-                        .text_size(px(13.))
-                        .bg(rgb(0xe3f1ea))
-                        .flex()
-                        .items_center()
-                        .justify_between()
-                        .gap_3()
-                        .child(div().flex_1().min_w_0().child(if self.printed {
-                            tr("Opened in the PDF viewer: print it from there.")
-                        } else {
-                            tr("Saved to %s").replace("%s", file)
-                        }))
-                        .child({
-                            let path = PathBuf::from(file);
-                            link("reports-open-exported", tr("Open"))
-                                .debug_selector(|| "reports-open-exported".to_owned())
-                                .flex_none()
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .on_click(move |_, _, cx| cx.open_with_system(&path))
-                        }),
-                );
-            }
-            Some(Err(message)) => {
-                body = body.child(
-                    div()
-                        .id("reports-export-error")
-                        .p_3()
-                        .rounded(px(12.))
-                        .text_size(px(13.))
-                        .bg(rgb(0xfbe3df))
-                        .child(message.clone()),
-                );
-            }
-            None => {}
+        if !of_book {
+            body = body.children(self.render_exported());
         }
         for message in form.messages.iter().chain(self.save_error.iter()) {
             body = body.child(
@@ -852,7 +841,9 @@ impl ReportsView {
                     .child(message.clone()),
             );
         }
-        body = body.child(self.render_export(cx));
+        if !of_book {
+            body = body.child(self.render_export(cx));
+        }
         for (category, names) in form.categories() {
             let folded = self.folded.contains(&category);
             let key = category.clone();
@@ -898,6 +889,58 @@ impl ReportsView {
             body = body.child(card);
         }
         body.into_any_element()
+    }
+
+    /// What the last export did: being written, saved to its file, or why it could not be.
+    fn render_exported(&self) -> Vec<AnyElement> {
+        let mut parts = Vec::new();
+        if self.exporting {
+            parts.push(muted(tr("Exporting…")).into_any_element());
+        }
+        match &self.exported {
+            Some(Ok(file)) => {
+                parts.push(
+                    div()
+                        .id("reports-exported")
+                        .p_3()
+                        .rounded(px(12.))
+                        .text_size(px(13.))
+                        .bg(rgb(0xe3f1ea))
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .gap_3()
+                        .child(div().flex_1().min_w_0().child(if self.printed {
+                            tr("Opened in the PDF viewer: print it from there.")
+                        } else {
+                            tr("Saved to %s").replace("%s", file)
+                        }))
+                        .child({
+                            let path = PathBuf::from(file);
+                            link("reports-open-exported", tr("Open"))
+                                .debug_selector(|| "reports-open-exported".to_owned())
+                                .flex_none()
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .on_click(move |_, _, cx| cx.open_with_system(&path))
+                        })
+                        .into_any_element(),
+                );
+            }
+            Some(Err(message)) => {
+                parts.push(
+                    div()
+                        .id("reports-export-error")
+                        .p_3()
+                        .rounded(px(12.))
+                        .text_size(px(13.))
+                        .bg(rgb(0xfbe3df))
+                        .child(message.clone())
+                        .into_any_element(),
+                );
+            }
+            None => {}
+        }
+        parts
     }
 
     fn render_option(
@@ -1044,42 +1087,9 @@ impl ReportsView {
                 })
                 .collect();
         card = card.child(choice_line(tr("Format"), formats));
-        let papers = reports::PAPERS
-            .iter()
-            .map(|paper| {
-                let paper = *paper;
-                chip(
-                    format!("export-paper-{paper}"),
-                    paper.to_owned(),
-                    choice.paper == paper,
-                )
-                .debug_selector(move || format!("export-paper-{paper}"))
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.choose(|c| c.paper = paper.to_owned(), cx)
-                }))
-                .into_any_element()
-            })
-            .collect();
-        card = card.child(choice_line(tr("Paper"), papers));
+        card = card.child(self.paper_line(&reports::PAPERS, choice, cx));
         if !reports::takes_mosaic(form.pdata) {
-            let orientations = [
-                (saga_reports::docgen::PAPER_PORTRAIT, tr("Portrait")),
-                (saga_reports::docgen::PAPER_LANDSCAPE, tr("Landscape")),
-            ]
-            .into_iter()
-            .map(|(value, text)| {
-                chip(
-                    format!("export-orientation-{value}"),
-                    text,
-                    choice.orientation == value,
-                )
-                .on_click(
-                    cx.listener(move |this, _, _, cx| this.choose(|c| c.orientation = value, cx)),
-                )
-                .into_any_element()
-            })
-            .collect();
-            card = card.child(choice_line(tr("Orientation"), orientations));
+            card = card.child(self.orientation_line(choice, cx));
             return card.into_any_element();
         }
         // The lines of the sheets are there from the start, empty and dimmed until the suggestions come, so that nothing moves when they do.
@@ -1196,6 +1206,57 @@ impl ReportsView {
                 }),
         );
         card.into_any_element()
+    }
+
+    /// The papers of an export, by name.
+    fn paper_line(
+        &self,
+        names: &[&str],
+        choice: &reports::ExportChoice,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let papers = names
+            .iter()
+            .map(|paper| {
+                let paper = paper.to_string();
+                let selector = format!("export-paper-{paper}");
+                chip(
+                    format!("export-paper-{paper}"),
+                    paper.clone(),
+                    choice.paper == paper,
+                )
+                .debug_selector(move || selector.clone())
+                .on_click(
+                    cx.listener(move |this, _, _, cx| this.choose(|c| c.paper = paper.clone(), cx)),
+                )
+                .into_any_element()
+            })
+            .collect();
+        choice_line(tr("Paper"), papers)
+    }
+
+    /// The orientation of the pages of an export.
+    fn orientation_line(
+        &self,
+        choice: &reports::ExportChoice,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let orientations = [
+            (saga_reports::docgen::PAPER_PORTRAIT, tr("Portrait")),
+            (saga_reports::docgen::PAPER_LANDSCAPE, tr("Landscape")),
+        ]
+        .into_iter()
+        .map(|(value, text)| {
+            chip(
+                format!("export-orientation-{value}"),
+                text,
+                choice.orientation == value,
+            )
+            .on_click(cx.listener(move |this, _, _, cx| this.choose(|c| c.orientation = value, cx)))
+            .into_any_element()
+        })
+        .collect();
+        choice_line(tr("Orientation"), orientations)
     }
 
     /// The mosaic set by hand: its columns and rows, each with − and +, and the orientation of its sheets.
@@ -1615,11 +1676,18 @@ impl Render for ReportsView {
         if tree != self.for_tree {
             if self.for_tree.is_some() {
                 self.close_form();
+                self.close_book();
                 self.screen = None;
             }
             self.for_tree = tree;
+            self.books.stale = true;
         }
-        let main = if self.screen.is_some() {
+        if self.books.stale {
+            self.read_books(cx);
+        }
+        let main = if self.books.name().is_some() && self.books.item.is_none() {
+            self.render_book(cx)
+        } else if self.screen.is_some() || self.books.item.is_some() {
             let labels = self.labels(cx);
             self.render_form(&labels, cx)
         } else {

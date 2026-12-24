@@ -62,6 +62,7 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "tool-places",
     "report-graph",
     "report-chart",
+    "report-book",
     "report-text",
 ];
 
@@ -107,8 +108,17 @@ mod tests {
     fn every_named_icon_is_built_in() {
         let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let mut missing = Vec::new();
-        for entry in std::fs::read_dir(src).unwrap() {
-            let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        let mut paths = vec![src];
+        while let Some(path) = paths.pop() {
+            if path.is_dir() {
+                paths.extend(
+                    std::fs::read_dir(path)
+                        .unwrap()
+                        .map(|entry| entry.unwrap().path()),
+                );
+                continue;
+            }
+            let text = std::fs::read_to_string(path).unwrap();
             for (start, _) in text.match_indices("assets::icon(\"") {
                 let rest = &text[start + 14..];
                 let name = &rest[..rest.find('"').unwrap()];

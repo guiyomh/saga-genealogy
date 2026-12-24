@@ -4353,3 +4353,83 @@ msgstr "Agrandir"
 #. Saga
 msgid "Image %d"
 msgstr "Image %d"
+
+#. Gramps: the book dialog
+msgid "Books"
+msgstr "Livres"
+
+#. Gramps: the book dialog
+msgid "New Book"
+msgstr "Nouveau livre"
+
+#. Saga: the books
+msgid "+ New book"
+msgstr "+ Nouveau livre"
+
+#. Saga: the books
+msgid "New book"
+msgstr "Nouveau livre"
+
+#. Saga: the books
+msgid "A book puts several reports one after the other in one PDF."
+msgstr "Un livre met plusieurs rapports à la suite dans un seul PDF."
+
+#. Saga: the books
+msgid "A book needs a name."
+msgstr "Un livre doit avoir un nom."
+
+#. Saga: the books
+msgid "Another book has this name."
+msgstr "Un autre livre porte ce nom."
+
+#. Saga: the books
+msgid "Name of the book"
+msgstr "Nom du livre"
+
+#. Saga: the books
+msgid "This book cannot be made on this tree."
+msgstr "Ce livre ne peut pas être fait sur cet arbre."
+
+#. Saga: the books
+msgid "Not in this tree: %s"
+msgstr "Absent de cet arbre : %s"
+
+#. Saga: the books
+msgid "Some books could not be read in %s. Saga will keep a copy of this file before it changes it."
+msgstr "Certains livres de %s n'ont pas pu être lus. Saga gardera une copie de ce fichier avant de le modifier."
+
+#. Saga: the books
+msgid "Some books could not be read. The file that has them was copied to %s."
+msgstr "Certains livres n'ont pas pu être lus. Le fichier qui les contient a été copié dans %s."
+
+#. Saga: the books
+msgid "This book was made with another tree (%s): check the people of its reports, whose IDs may be those of others here."
+msgstr "Ce livre a été fait avec un autre arbre (%s) : vérifiez les personnes de ses rapports, car leurs identifiants peuvent être ceux d'autres personnes ici."
+
+#. Saga: the books
+msgid "Back to the book"
+msgstr "Retour au livre"
+
+#. Saga: the books
+msgid "Delete this book? Its settings cannot be recovered."
+msgstr "Supprimer ce livre ? Ses réglages ne pourront pas être récupérés."
+
+#. Saga: the books
+msgid "Reports of the book"
+msgstr "Rapports du livre"
+
+#. Saga: the books
+msgid "This book is empty. Add reports from the list above: they are printed in the order of the book."
+msgstr "Ce livre est vide. Ajoutez des rapports avec la liste ci-dessus : ils sont imprimés dans l'ordre du livre."
+
+#. Saga: the books
+msgid "Set up"
+msgstr "Configurer"
+
+#. Saga: the books
+msgid "Add a report"
+msgstr "Ajouter un rapport"
+
+#. Saga: the books
+msgid "Saga cannot put this report in a book yet."
+msgstr "Saga ne peut pas encore mettre ce rapport dans un livre."
