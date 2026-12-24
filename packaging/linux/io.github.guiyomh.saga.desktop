@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=Saga
+GenericName=Genealogy
+GenericName[fr]=Généalogie
+Comment=Build and explore your family tree
+Comment[fr]=Construisez et parcourez votre arbre généalogique
+Exec=saga-app %f
+Icon=io.github.guiyomh.saga
+Terminal=false
+Categories=Office;
+Keywords=genealogy;family;tree;ancestors;GEDCOM;
+Keywords[fr]=généalogie;famille;arbre;ancêtres;GEDCOM;
+MimeType=application/x-saga-tree;
+StartupNotify=true
+StartupWMClass=io.github.guiyomh.saga

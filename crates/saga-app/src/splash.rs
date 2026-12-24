@@ -82,6 +82,7 @@ pub fn open(cx: &mut App) -> Task<gpui::Result<WindowHandle<Splash>>> {
     cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
+            app_id: Some(crate::app::APP_ID.to_owned()),
             titlebar: None,
             kind: WindowKind::PopUp,
             is_movable: false,

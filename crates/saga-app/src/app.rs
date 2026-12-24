@@ -2,7 +2,9 @@
 //!
 //! Start-up shows the splash screen at once, reads the preferences and opens the tree given on the command line (or the last one, when `behavior.autoload` is set, as `ArgHandler.handle_args_gui` in gramps/cli/arghandler.py) on a background thread, then opens the main window and closes the splash screen, which stays at least [`splash::MIN_TIME`].
 
+use std::cell::RefCell;
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
@@ -85,21 +87,96 @@ pub struct SagaApp {
 
 impl Global for SagaApp {}
 
-/// Run the application, opening `tree` if given.
+/// The name of the application for the system: the bundle's identifier on macOS, the name of the desktop file and of its icon on Linux (`packaging/`).
+pub const APP_ID: &str = "io.github.guiyomh.saga";
+
+/// The tree the system asked Saga to open, until the main window opens it. Of several files, the last: Saga has one tree open.
+#[derive(Clone, Default)]
+pub struct AskedTree(Rc<RefCell<Option<PathBuf>>>);
+
+impl Global for AskedTree {}
+
+impl AskedTree {
+    pub fn ask(&self, path: PathBuf) {
+        *self.0.borrow_mut() = Some(path);
+    }
+
+    pub fn is_waiting(&self) -> bool {
+        self.0.borrow().is_some()
+    }
+}
+
+/// The path of a `file:` URL, as macOS gives the files to open: `file:///Users/me/Arbre%20famille.saga`.
+pub fn file_url_path(url: &str) -> Option<PathBuf> {
+    let rest = url.strip_prefix("file://")?;
+    let path = &rest.as_bytes()[rest.find('/')?..];
+    let mut decoded = Vec::with_capacity(path.len());
+    let mut at = 0;
+    while at < path.len() {
+        let hex = (path[at] == b'%')
+            .then(|| path.get(at + 1..at + 3))
+            .flatten()
+            .and_then(|digits| std::str::from_utf8(digits).ok())
+            .and_then(|digits| u8::from_str_radix(digits, 16).ok());
+        decoded.push(hex.unwrap_or(path[at]));
+        at += if hex.is_some() { 3 } else { 1 };
+    }
+    String::from_utf8(decoded).ok().map(PathBuf::from)
+}
+
+/// Open the tree the system asked for, if the main window is there to show it.
+pub fn open_asked_tree(cx: &mut App) {
+    if cx.global::<SagaApp>().window.is_none() {
+        return;
+    }
+    let Some(path) = cx
+        .try_global::<AskedTree>()
+        .and_then(|asked| asked.0.borrow_mut().take())
+    else {
+        return;
+    };
+    cx.activate(true);
+    with_workspace(cx, move |ws, window, cx| {
+        // The same file may be named another way: opened again, it would be locked by this very window.
+        let asked = path.canonicalize().ok();
+        let open = ws.tree().and_then(|tree| tree.path.canonicalize().ok());
+        if asked.is_none() || asked != open {
+            ws.open_path(path, false, window, cx)
+        }
+    });
+}
+
+/// Run the application, opening `tree` if given, then the trees the system asks for: macOS sends the file double-clicked in the Finder to the application, where Linux gives it on the command line.
 pub fn run(tree: Option<PathBuf>) {
-    gpui_platform::application()
-        .with_assets(crate::assets::Assets)
-        .run(move |cx: &mut App| {
-            // The language comes from the preferences (D9), else from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
-            crate::preferences::use_file();
-            match crate::preferences::chosen_language() {
-                Some(code) => crate::i18n::init_language(&code),
-                None => crate::i18n::init(),
+    let asked = AskedTree::default();
+    let running: Rc<RefCell<Option<AsyncApp>>> = Rc::default();
+    let application = gpui_platform::application().with_assets(crate::assets::Assets);
+    application.on_open_urls({
+        let (asked, running) = (asked.clone(), running.clone());
+        move |urls| {
+            let Some(path) = urls.iter().rev().find_map(|url| file_url_path(url)) else {
+                return;
+            };
+            asked.ask(path);
+            // Before the start, the main window opens it (`start`).
+            if let Some(cx) = &*running.borrow() {
+                cx.update(open_asked_tree);
             }
-            init(cx);
-            crate::dock::show_logo();
-            start(tree, cx);
-        });
+        }
+    });
+    application.run(move |cx: &mut App| {
+        // The language comes from the preferences (D9), else from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
+        crate::preferences::use_file();
+        match crate::preferences::chosen_language() {
+            Some(code) => crate::i18n::init_language(&code),
+            None => crate::i18n::init(),
+        }
+        init(cx);
+        crate::dock::show_logo();
+        cx.set_global(asked);
+        *running.borrow_mut() = Some(cx.to_async());
+        start(tree, cx);
+    });
 }
 
 /// What every window needs: components, fonts, theme, actions, shortcuts, menus. The translations are chosen before ([`crate::i18n::init`]).
@@ -363,13 +440,19 @@ fn start(argument: Option<PathBuf>, cx: &mut App) {
                 Err(mpsc::TryRecvError::Disconnected) => break None,
             }
         };
-        let window = cx.update(|cx| open_main_window(result, cx));
+        let window = cx.update(|cx| {
+            // The tree the user double-clicked comes in place of the last one.
+            let asked = cx.try_global::<AskedTree>();
+            let result = result.filter(|_| !asked.is_some_and(AskedTree::is_waiting));
+            open_main_window(result, cx)
+        });
         match window.await {
             Ok(_) => {
                 log::info!(
                     "main window open {} ms after start",
                     shown.elapsed().as_millis()
                 );
+                cx.update(open_asked_tree);
                 if let Some(splash) = splash {
                     let _ = splash.update(cx, |view: &mut Splash, _, cx| {
                         view.set_status(tr("Ready"), cx)
@@ -404,6 +487,7 @@ pub fn open_main_window(
     let window = cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
+            app_id: Some(APP_ID.to_owned()),
             // Under this size the views no longer fit (a Saga addition): the rail, the people list and a sheet of one column.
             window_min_size: Some(size(px(MIN_WIDTH), px(MIN_HEIGHT))),
             titlebar: Some(gpui::TitlebarOptions {

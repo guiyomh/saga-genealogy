@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-saga-tree">
+    <comment>Saga family tree</comment>
+    <comment xml:lang="fr">Arbre généalogique Saga</comment>
+    <!-- A tree is an SQLite file; its name tells it from the others. -->
+    <sub-class-of type="application/vnd.sqlite3"/>
+    <icon name="application-x-saga-tree"/>
+    <glob pattern="*.saga"/>
+  </mime-type>
+</mime-info>
