@@ -21,8 +21,8 @@ use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 use gpui::{
-    AnyElement, App, Context, Entity, FontWeight, Role, SharedString, WeakEntity, Window, anchored,
-    deferred, div, prelude::*, px, rgb,
+    AnimationExt, AnyElement, App, Context, Entity, FontWeight, Role, SharedString, WeakEntity,
+    Window, anchored, deferred, div, prelude::*, px, rgb,
 };
 use gpui_component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use saga_calc::pyvalue::PyValue;
@@ -933,7 +933,29 @@ impl ReportsView {
     fn render_exported(&self) -> Vec<AnyElement> {
         let mut parts = Vec::new();
         if self.exporting {
-            parts.push(muted(tr("Exporting…")).into_any_element());
+            let text = match (self.books.name().is_some(), self.printed) {
+                (true, false) => tr("The book is being made…"),
+                (true, true) => tr("The book is being made; the print window will then open…"),
+                (false, false) => tr("The report is being made…"),
+                (false, true) => tr("The report is being made; the print window will then open…"),
+            };
+            parts.push(
+                div()
+                    .id("reports-exporting")
+                    .debug_selector(|| "reports-exporting".to_owned())
+                    .role(Role::Status)
+                    .aria_label(text.clone())
+                    .p_3()
+                    .rounded(px(12.))
+                    .text_size(px(13.))
+                    .bg(rgb(theme::ACCENT_TINT))
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .child(spinner("reports-exporting-spinner", 18.))
+                    .child(div().flex_1().min_w_0().child(text))
+                    .into_any_element(),
+            );
         }
         match &self.exported {
             Some(Ok(file)) => {
@@ -1863,6 +1885,22 @@ fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
         .bg(rgb(theme::PANEL))
         .border_1()
         .border_color(rgb(theme::LINE))
+}
+
+/// A ring that turns while something is being made.
+fn spinner(id: &'static str, size: f32) -> impl IntoElement {
+    gpui::svg()
+        .path(crate::assets::icon("spinner"))
+        .size(px(size))
+        .flex_none()
+        .text_color(rgb(theme::ACCENT))
+        .with_animation(
+            id,
+            gpui::Animation::new(std::time::Duration::from_millis(900)).repeat(),
+            |svg, delta| {
+                svg.with_transformation(gpui::Transformation::rotate(gpui::percentage(delta)))
+            },
+        )
 }
 
 fn muted(text: String) -> gpui::Div {

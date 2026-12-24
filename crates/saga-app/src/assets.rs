@@ -59,6 +59,7 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "tools",
     "collapse",
     "expand",
+    "spinner",
     "birth",
     "baptism",
     "death",

@@ -6,6 +6,16 @@ use std::path::{Path, PathBuf};
 
 use saga_calc::pyvalue::PyValue;
 use saga_db::DbGeneric;
+use saga_model::baseobj::Handle;
+use saga_model::childreftype::ChildRefType;
+use saga_model::family::Family;
+use saga_model::mediabase::MediaBase;
+use saga_model::mediaref::MediaRef;
+use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::privacybase::PrivacyBase;
+use saga_model::refbase::RefBase;
+use saga_model::sagatype::SagaType;
+use saga_model::surnamebase::SurnameBase;
 use saga_reports::menu::OptionKind;
 use saga_reports::registry::{self, PluginData};
 use saga_reports::report::book::{Book, BookItem, BookList, book_item};
@@ -68,6 +78,116 @@ pub fn new_item(db: &DbGeneric, id: &str, active: &Active, options_file: &str) -
     let options = item.option_class.options_dict.clone();
     item.update_options(&options);
     Some(item)
+}
+
+/// Everything a book about a person's family is made of: its name, then its pages, each set on the right people.
+///
+/// The title page; the table of contents; the person's own sheet; the family sheets of their couples, of their parents and of their grandparents; when their parents are known, the list of all the ancestors by birth, then the five nearest generations told; their descendants told; who is who around them; the birthdays of the people they share an ancestor with; the index. A page that would be empty is left out. The options are the defaults of the reports, not the last ones used, which may be about other people.
+pub fn family_book(db: &DbGeneric, gid: &str) -> Option<(String, Vec<BookItem>)> {
+    let person = db.get_person_from_saga_id(gid).ok().flatten()?;
+    let family = |handle: Option<&Handle>| db.get_family_from_handle(handle?).ok();
+    let parents = |handle: Option<&Handle>| {
+        let person = db.get_person_from_handle(handle?).ok()?;
+        family(person.get_main_parents_family_handle())
+    };
+    let couples: Vec<Family> = person
+        .get_family_handle_list()
+        .iter()
+        .filter_map(|h| family(Some(h)))
+        .collect();
+    let above = family(person.get_main_parents_family_handle());
+    let grandparents = above.iter().flat_map(|f| {
+        [
+            parents(f.get_father_handle()),
+            parents(f.get_mother_handle()),
+        ]
+    });
+    let grandparents: Vec<Family> = grandparents.flatten().collect();
+    let has_ancestors = above
+        .as_ref()
+        .is_some_and(|f| f.get_father_handle().is_some() || f.get_mother_handle().is_some());
+    // The list of the ancestors follows the parents by birth only (`ancestorreport`).
+    let by_birth = above.as_ref().is_some_and(|f| {
+        let own = f.get_child_ref_list().iter();
+        own.filter(|c| c.get_reference_handle() == person.handle.as_ref())
+            .any(|c| {
+                let birth = ChildRefType::BIRTH;
+                f.get_father_handle().is_some() && c.get_father_relation().value() == birth
+                    || f.get_mother_handle().is_some() && c.get_mother_relation().value() == birth
+            })
+    });
+    let has_children = couples.iter().any(|f| !f.get_child_ref_list().is_empty());
+    let has_family = above.is_some() || !couples.is_empty();
+
+    let name = person.get_primary_name();
+    let surname = name.get_surname();
+    let full = name.get_regular_name();
+    let title = if surname.is_empty() {
+        full.clone()
+    } else {
+        tr("The %s family").replacen("%s", &surname, 1)
+    };
+    let around = tr("Around %s").replacen("%s", &full, 1);
+    let picture = |media: &[MediaRef]| {
+        let open = media.iter().filter(|m| !m.get_privacy());
+        let objects = open.filter_map(|m| db.get_media_from_handle(m.get_reference_handle()?).ok());
+        objects
+            .filter(|m| !m.get_privacy() && m.get_mime_type().starts_with("image"))
+            .find_map(|m| m.get_saga_id().cloned())
+    };
+    let cover = couples
+        .iter()
+        .find_map(|f| picture(f.get_media_list()))
+        .or_else(|| picture(person.get_media_list()))
+        .unwrap_or_default();
+
+    let text = |value: &str| PyValue::Str(value.to_owned());
+    let page = |id: &str, options: Vec<(&str, PyValue)>| {
+        let mut item = book_item(db, id, "")?;
+        let options = options.into_iter().map(|(k, v)| (k.to_owned(), v));
+        item.update_options(&options.collect());
+        item.apply_options();
+        Some(item)
+    };
+    let about = |id: &str| page(id, vec![("pid", text(gid))]);
+    let mut items = vec![
+        page(
+            "simple_book_title",
+            vec![
+                ("title", text(&title)),
+                ("subtitle", text(&around)),
+                ("imgid", text(&cover)),
+            ],
+        ),
+        page("table_of_contents", Vec::new()),
+        about("indiv_complete"),
+    ];
+    let mut shown = Vec::new();
+    for family in couples.iter().chain(&above).chain(&grandparents) {
+        let Some(id) = family.get_saga_id().filter(|id| !shown.contains(id)) else {
+            continue;
+        };
+        shown.push(id);
+        items.push(page("family_group", vec![("family_id", text(id))]));
+    }
+    if by_birth {
+        items.push(about("ancestor_report"));
+    }
+    if has_ancestors {
+        let near = vec![("pid", text(gid)), ("gen", PyValue::Int(5))];
+        items.push(page("det_ancestor_report", near));
+    }
+    if has_children {
+        items.push(about("det_descendant_report"));
+    }
+    if has_family {
+        items.push(about("kinship_report"));
+        // The last of Gramps' filters around a person: "People with common ancestor with %s".
+        let kin = vec![("pid", text(gid)), ("filter", PyValue::Int(4))];
+        items.push(page("birthday_report", kin));
+    }
+    items.push(page("alphabetical_index", Vec::new()));
+    Some((title, items.into_iter().flatten().collect()))
 }
 
 fn has_person(db: &DbGeneric, gid: &str) -> bool {
@@ -177,17 +297,22 @@ impl Books {
 
     /// A new empty book in the first theme, under a name no other book has: "New Book", "New Book 2"…
     pub fn add_book(&mut self) -> String {
-        let base = tr("New Book");
-        let mut name = base.clone();
+        let name = self.free_name(&tr("New Book"));
+        let mut book = Book::new();
+        book.set_name(&name);
+        book.look = Some(BookLook::default());
+        self.list.set_book(&name, book);
+        name
+    }
+
+    /// `base`, or with a number the first name no book has.
+    pub fn free_name(&self, base: &str) -> String {
+        let mut name = base.to_owned();
         let mut number = 2;
         while self.list.get_book(&name).is_some() {
             name = format!("{base} {number}");
             number += 1;
         }
-        let mut book = Book::new();
-        book.set_name(&name);
-        book.look = Some(BookLook::default());
-        self.list.set_book(&name, book);
         name
     }
 

@@ -3415,10 +3415,6 @@ msgid "Computing the preview…"
 msgstr "Calcul de l'aperçu…"
 
 #. Saga: the export of a report and its mosaic of sheets
-msgid "Exporting…"
-msgstr "Export en cours…"
-
-#. Saga: the export of a report and its mosaic of sheets
 msgid "glue here"
 msgstr "coller ici"
 
@@ -4419,10 +4415,6 @@ msgid "Pages of the book"
 msgstr "Pages du livre"
 
 #. Saga: the books
-msgid "This book is empty. Add its pages: a title page, a table of contents, reports. They are printed in the order of the book."
-msgstr "Ce livre est vide. Ajoutez ses pages : une page de garde, une table des matières, des rapports. Elles sont imprimées dans l'ordre du livre."
-
-#. Saga: the books
 msgid "Set up"
 msgstr "Configurer"
 
@@ -5261,3 +5253,43 @@ msgstr "Images des actes"
 #. Saga: the themes of the books
 msgid "The background of the maps comes from OpenStreetMap: the first export of a book needs the Internet."
 msgstr "Le fond des cartes vient d'OpenStreetMap : le premier export d'un livre a besoin d'Internet."
+
+#. Saga: the themes of the books
+msgid "The %s family"
+msgstr "La famille %s"
+
+#. Saga: the themes of the books
+msgid "Around %s"
+msgstr "Autour de %s"
+
+#. Saga: the themes of the books
+msgid "The book is being made…"
+msgstr "Le livre est en cours de génération…"
+
+#. Saga: the themes of the books
+msgid "The book is being made; the print window will then open…"
+msgstr "Le livre est en cours de génération ; la fenêtre d'impression s'ouvrira ensuite…"
+
+#. Saga: the themes of the books
+msgid "The report is being made…"
+msgstr "Le rapport est en cours de génération…"
+
+#. Saga: the themes of the books
+msgid "The report is being made; the print window will then open…"
+msgstr "Le rapport est en cours de génération ; la fenêtre d'impression s'ouvrira ensuite…"
+
+#. Saga: the themes of the books
+msgid "This book is empty. Add its pages one by one, or let Saga make the book of a person's family: you can then add, remove and move its pages."
+msgstr "Ce livre est vide. Ajoutez ses pages une par une, ou laissez Saga composer le livre de la famille d'une personne : vous pourrez ensuite ajouter, enlever et déplacer des pages."
+
+#. Saga: the themes of the books
+msgid "Make the book from a person"
+msgstr "Composer le livre à partir d'une personne"
+
+#. Saga: the themes of the books
+msgid "Their life, their couple and their children, their parents and grandparents, their ancestors, their descendants, the birthdays of the family and the index."
+msgstr "Sa vie, son couple et ses enfants, ses parents et grands-parents, ses ascendants, ses descendants, les anniversaires de la famille et l'index."
+
+#. Saga: the themes of the books
+msgid "Make the book of %s"
+msgstr "Composer le livre de %s"

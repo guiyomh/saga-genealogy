@@ -4,12 +4,14 @@ mod common;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::books::{self, Books};
+use saga_app::books::{self, Books, family_book};
 use saga_app::reports::Active;
 use saga_app::reports_view::ReportsView;
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_calc::pyvalue::PyValue;
+use saga_model::primaryobj::BasicPrimaryObject;
+use saga_reports::report::book::BookItem;
 use saga_reports::report::constants::CATEGORY_TEXT;
 
 fn path(dir: &TempDir, name: &str) -> String {
@@ -350,4 +352,87 @@ async fn the_look_of_a_book_is_chosen_on_its_screen(cx: &mut TestAppContext) {
     click(cx, "book-theme-simple");
     assert!(!saved().contains("<theme "));
     assert!(cx.debug_bounds("book-map-on").is_none());
+}
+
+/// The book of a person's family: its pages are about them, and one that would be empty is left out.
+#[test]
+fn the_book_of_a_family_has_the_pages_it_can_fill() {
+    saga_app::i18n::init_language("en_US");
+    let db = example_db();
+    let ids = |gid: &str| -> Vec<String> {
+        let (_, items) = family_book(&db, gid).unwrap();
+        items.iter().map(|i| i.get_name().to_owned()).collect()
+    };
+    let (title, items) = family_book(&db, "I0044").unwrap();
+    assert!(title.contains("Garner"), "{title}");
+    assert_eq!(items.first().unwrap().get_name(), "simple_book_title");
+    assert_eq!(items.last().unwrap().get_name(), "alphabetical_index");
+    let value = |item: &BookItem, name: &str| {
+        let option = item.option_class.menu.get_option_by_name(name)?;
+        Some(option.get_value().py_str())
+    };
+    for item in &items {
+        if let Some(pid) = value(item, "pid").filter(|_| item.get_name() != "records") {
+            assert_eq!(pid, "I0044", "{}", item.get_name());
+        }
+    }
+    // Their couple first, then their parents and their grandparents, each once.
+    let families: Vec<String> = items.iter().filter_map(|i| value(i, "family_id")).collect();
+    assert_eq!(families[0], "F0017");
+    assert!(families.len() > 1);
+    let once: std::collections::HashSet<_> = families.iter().collect();
+    assert_eq!(once.len(), families.len());
+    let own = ids("I0044");
+    // Their parents are not known as their parents by birth, whom alone the list of the ancestors follows.
+    assert!(!own.iter().any(|i| i == "ancestor_report"));
+    assert!(ids("I0017").iter().any(|i| i == "ancestor_report"));
+    for id in [
+        "det_ancestor_report",
+        "det_descendant_report",
+        "birthday_report",
+    ] {
+        assert!(own.iter().any(|i| i == id), "{id}");
+    }
+    // Someone without known parents has no pages of ancestors.
+    let top = db
+        .iter_people()
+        .filter_map(Result::ok)
+        .find(|p| p.get_main_parents_family_handle().is_none())
+        .unwrap();
+    let top = ids(top.get_saga_id().unwrap());
+    assert!(
+        !top.iter().any(|i| i.contains("ancestor_report")),
+        "{top:?}"
+    );
+    assert!(family_book(&db, "I9999").is_none());
+}
+
+/// On an empty book, one click makes the book of the active person's family; its pages then change like any others.
+#[gpui::test]
+async fn an_empty_book_is_filled_from_a_person(cx: &mut TestAppContext) {
+    let dir = TempDir::new("books-fill");
+    let (view, mut cx) = open_reports(&dir, cx).await;
+    let cx = &mut cx;
+    click(cx, "book-new");
+    click(cx, "book-fill-other");
+    view.update_in(cx, |v, window, cx| v.fill_book("I0044", window, cx));
+    cx.run_until_parked();
+    let name = view.read_with(cx, |v, _| v.books.name().unwrap().to_owned());
+    assert!(name.contains("Garner"), "{name}");
+    let count = names(&view, cx).len();
+    assert!(count > 8, "{count}");
+    assert!(cx.debug_bounds("book-fill").is_none());
+    assert!(view.read_with(cx, |v, _| v.books.rows.iter().all(|r| r.warning.is_none())));
+    click(cx, "book-item-remove-1");
+    assert_eq!(names(&view, cx).len(), count - 1);
+    // While it is made, the screen says so.
+    let file = dir.file("family.pdf");
+    view.update(cx, |v, cx| v.write_book(file.clone(), false, cx));
+    view.read_with(cx, |v, _| assert!(v.exporting));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("reports-exporting").is_none());
+    assert_eq!(
+        view.read_with(cx, |v, _| v.exported.clone()),
+        Some(Ok(file.to_string_lossy().into_owned()))
+    );
 }

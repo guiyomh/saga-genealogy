@@ -31,6 +31,8 @@ pub struct BooksState {
     pub deleting: bool,
     /// The pages to add are shown, in the place of the pages of the book.
     pub adding: bool,
+    /// The search of the person an empty book is made about, when it is open.
+    choosing: Option<Picker>,
     /// Why the books could not be saved.
     pub save_error: Option<String>,
 }
@@ -85,6 +87,7 @@ impl ReportsView {
         self.books.other_tree = None;
         self.books.deleting = false;
         self.books.adding = false;
+        self.books.choosing = None;
     }
 
     /// `on_open_clicked`: the screen of a book.
@@ -210,6 +213,60 @@ impl ReportsView {
         if let Some(item) = item {
             self.books.adding = false;
             self.change_book(|book| book.append_item(item), cx);
+        }
+    }
+
+    /// The person an empty book is made about at first: the active one, else the home person.
+    fn person_of_book(&self, cx: &App) -> Option<(Handle, String)> {
+        self.with_tree(cx, |db, active| {
+            let gid = reports::person_option_value(db, active, "")?;
+            let label = reports::person_label(db, &gid)?;
+            Some((gid, label))
+        })
+        .flatten()
+    }
+
+    /// Open the search of the person the book is made about.
+    fn choose_person_of_book(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let choices = self.with_tree(cx, |db, _| reports::person_choices(db));
+        let choices = choices.unwrap_or_default();
+        self.books.choosing = Some(Picker::new(choices, tr("Search"), window, cx));
+        cx.notify();
+    }
+
+    /// Fill the empty book on screen with the pages of a book about a person's family, which gives it its name unless it was given one.
+    pub fn fill_book(&mut self, gid: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.books.choosing = None;
+        if !self.books.rows.is_empty() {
+            return;
+        }
+        let made = self.with_tree(cx, |db, _| model::family_book(db, gid));
+        let Some((title, items)) = made.flatten() else {
+            return;
+        };
+        self.change_book(
+            |book| {
+                for item in items {
+                    book.append_item(item);
+                }
+            },
+            cx,
+        );
+        let unnamed = |name: &str| {
+            let rest = name.strip_prefix(tr("New Book").as_str());
+            rest.is_some_and(|r| r.trim().chars().all(|c| c.is_ascii_digit()))
+        };
+        if let Some(books) = self
+            .books
+            .books
+            .as_ref()
+            .filter(|_| self.books.name().is_some_and(unnamed))
+        {
+            let name = books.free_name(&title);
+            self.rename_book(&name, cx);
+            if let Some(field) = self.books.name_field.clone() {
+                field.update(cx, |field, cx| field.set_value(name, window, cx));
+            }
         }
     }
 
@@ -743,9 +800,11 @@ impl ReportsView {
         let theme = self.book_look().map(|l| l.theme);
         let count = self.books.rows.len();
         if count == 0 {
-            card = card.child(muted(tr(
-                "This book is empty. Add its pages: a title page, a table of contents, reports. They are printed in the order of the book.",
-            )));
+            card = card
+                .child(muted(tr(
+                    "This book is empty. Add its pages one by one, or let Saga make the book of a person's family: you can then add, remove and move its pages.",
+                )))
+                .child(self.render_family_book(cx));
         }
         for (i, row) in self.books.rows.iter().enumerate() {
             let action = |id: String, text: String, label: String, on: bool| {
@@ -841,6 +900,61 @@ impl ReportsView {
             );
         }
         card.into_any_element()
+    }
+
+    /// The offer to make the book of a person's family, on an empty book.
+    fn render_family_book(&self, cx: &mut Context<Self>) -> AnyElement {
+        let mut panel = div()
+            .p_4()
+            .rounded(px(12.))
+            .bg(rgb(theme::ACCENT_TINT))
+            .flex()
+            .flex_col()
+            .gap_3()
+            .child(
+                div()
+                    .text_size(px(15.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(tr("Make the book from a person")),
+            )
+            .child(muted(tr(
+                "Their life, their couple and their children, their parents and grandparents, their ancestors, their descendants, the birthdays of the family and the index.",
+            )));
+        if let Some(picker) = &self.books.choosing {
+            return panel
+                .child(div().w(px(360.)).child(picker.render(
+                    "book-person-pick",
+                    &[],
+                    |this: &mut ReportsView, (gid, _), window, cx| this.fill_book(&gid, window, cx),
+                    cx,
+                )))
+                .child(
+                    link("book-person-cancel", tr("Cancel")).on_click(cx.listener(
+                        |this, _, _, cx| {
+                            this.books.choosing = None;
+                            cx.notify();
+                        },
+                    )),
+                )
+                .into_any_element();
+        }
+        let mut line = div().flex().flex_wrap().items_center().gap_2();
+        if let Some((gid, label)) = self.person_of_book(cx) {
+            let text = tr("Make the book of %s").replacen("%s", &label, 1);
+            line = line.child(button("book-fill", text, true).on_click(
+                cx.listener(move |this, _, window, cx| this.fill_book(&gid, window, cx)),
+            ));
+        }
+        panel = panel.child(
+            line.child(
+                button("book-fill-other", tr("Choose another person…"), false)
+                    .bg(rgb(theme::PANEL))
+                    .on_click(
+                        cx.listener(|this, _, window, cx| this.choose_person_of_book(window, cx)),
+                    ),
+            ),
+        );
+        panel.into_any_element()
     }
 
     /// `avail_tree`: the pages to add, drawn small, by kind; a click adds one at the end of the book.
