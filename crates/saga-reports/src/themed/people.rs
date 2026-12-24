@@ -135,9 +135,12 @@ pub struct People<'a> {
     known: RefCell<HashMap<String, Option<Rc<Person>>>>,
 }
 
+/// The path of an image and the part of it that is shown.
+type Crop = (String, Option<[i64; 4]>);
+
 /// The photographs already read, shared by the reports of a book.
 #[derive(Default)]
-pub struct Photos(RefCell<HashMap<(String, Option<[i64; 4]>), Option<Photo>>>);
+pub struct Photos(RefCell<HashMap<Crop, Option<Photo>>>);
 
 impl Photos {
     pub fn get(&self, path: &str, crop: Option<[i64; 4]>) -> Option<Photo> {

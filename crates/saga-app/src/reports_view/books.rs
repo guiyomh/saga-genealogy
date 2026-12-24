@@ -5,6 +5,7 @@
 use super::*;
 use crate::books::{self as model, Books, Row};
 use saga_reports::report::book::{Book, BookItem};
+use saga_reports::themed::{BookLook, Records, Theme};
 
 /// The books of the section and the one on screen.
 #[derive(Default)]
@@ -301,6 +302,16 @@ impl ReportsView {
         }
     }
 
+    /// The look of the book on screen; `None` is the simple one.
+    pub fn book_look(&self) -> Option<BookLook> {
+        self.books.book()?.look
+    }
+
+    /// Give the book on screen a look.
+    pub fn set_book_look(&mut self, look: Option<BookLook>, cx: &mut Context<Self>) {
+        self.change_book(|book| book.look = look, cx);
+    }
+
     /// Whether the book on screen can be written: it has reports (`on_book_ok_clicked`), and no export runs.
     pub fn book_ready(&self) -> bool {
         !self.exporting && !self.books.rows.is_empty()
@@ -589,6 +600,7 @@ impl ReportsView {
         body = body
             .children(self.render_exported())
             .children(self.book_warnings())
+            .child(self.render_look(cx))
             .child(if self.books.adding {
                 self.render_available(cx)
             } else {
@@ -609,6 +621,107 @@ impl ReportsView {
         body.into_any_element()
     }
 
+    /// The theme of the book, and what it adds to the sheets of people.
+    fn render_look(&self, cx: &mut Context<Self>) -> AnyElement {
+        let look = self.book_look();
+        let themes = [
+            (Some(Theme::Album), tr("Album"), tr("Photographs first")),
+            (Some(Theme::Recit), tr("Story"), tr("A book to read")),
+            (
+                Some(Theme::Lignees),
+                tr("Lineages"),
+                tr("The family as diagrams"),
+            ),
+            (None, tr("Simple"), tr("Without a theme")),
+        ];
+        let tiles = themes.into_iter().map(|(theme, name, detail)| {
+            let on = look.map(|l| l.theme) == theme;
+            let id = format!("book-theme-{}", theme.map_or("simple", Theme::id));
+            let selector = id.clone();
+            div()
+                .id(SharedString::from(id))
+                .debug_selector(move || selector.clone())
+                .role(Role::Button)
+                .aria_label(format!("{name}: {detail}"))
+                .flex_1()
+                .min_w(px(140.))
+                .p_2()
+                .flex()
+                .items_center()
+                .gap_3()
+                .rounded(px(10.))
+                .border_2()
+                .border_color(rgb(if on { theme::ACCENT } else { theme::LINE }))
+                .cursor_pointer()
+                .when(on, |d| d.bg(rgb(theme::ACCENT_TINT)))
+                .when(!on, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    let kept = this.book_look().unwrap_or_default();
+                    this.set_book_look(theme.map(|theme| BookLook { theme, ..kept }), cx)
+                }))
+                .child(pages::drawn_page("simple_book_title", theme, 44.))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .child(
+                            div()
+                                .text_size(px(15.))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child(name),
+                        )
+                        .child(muted(detail)),
+                )
+        });
+        let mut card = card("book-look")
+            .child(crate::editor::label(tr("Theme of the book")))
+            .child(div().flex().flex_wrap().gap_2().children(tiles));
+        if let Some(look) = look {
+            let option =
+                |id: &str, text: String, on: bool, new: BookLook, cx: &mut Context<Self>| {
+                    let selector = id.to_owned();
+                    chip(id.to_owned(), text, on)
+                        .debug_selector(move || selector.clone())
+                        .on_click(
+                            cx.listener(move |this, _, _, cx| this.set_book_look(Some(new), cx)),
+                        )
+                        .into_any_element()
+                };
+            let map = |on: bool| BookLook { map: on, ..look };
+            let maps = vec![
+                option("book-map-off", tr("Without"), !look.map, map(false), cx),
+                option(
+                    "book-map-on",
+                    tr("With the places of their life"),
+                    look.map,
+                    map(true),
+                    cx,
+                ),
+            ];
+            let kinds = Records::ALL.into_iter().map(|records| {
+                let text = match records {
+                    Records::None => tr("Without"),
+                    Records::Together => tr("Several on a page"),
+                    Records::PagePerRecord => tr("One on each page"),
+                };
+                let id = format!("book-records-{}", records.id());
+                let new = BookLook { records, ..look };
+                option(&id, text, look.records == records, new, cx)
+            });
+            let kinds = kinds.collect();
+            card = card
+                .child(muted(tr("In the complete individual reports:")))
+                .child(choice_line(tr("Map"), maps))
+                .child(choice_line(tr("Images of the records"), kinds));
+            if look.map {
+                card = card.child(muted(tr(
+                    "The background of the maps comes from OpenStreetMap: the first export of a book needs the Internet.",
+                )));
+            }
+        }
+        card.into_any_element()
+    }
+
     /// The reports of the book, in their order.
     fn render_items(&self, cx: &mut Context<Self>) -> AnyElement {
         let mut card = card("book-items").child(
@@ -627,6 +740,7 @@ impl ReportsView {
                     )),
                 ),
         );
+        let theme = self.book_look().map(|l| l.theme);
         let count = self.books.rows.len();
         if count == 0 {
             card = card.child(muted(tr(
@@ -659,7 +773,7 @@ impl ReportsView {
                             .text_color(rgb(theme::MUTED))
                             .child((i + 1).to_string()),
                     )
-                    .child(pages::drawn_page(&row.id, 34.))
+                    .child(pages::drawn_page(&row.id, theme, 34.))
                     .child(
                         div()
                             .flex_1()
@@ -752,6 +866,7 @@ impl ReportsView {
                     )),
                 ),
         );
+        let theme = self.book_look().map(|l| l.theme);
         for (kind, reports) in pages::kinds() {
             let tiles = reports.into_iter().map(|pdata| {
                 let id = pdata.id;
@@ -761,7 +876,7 @@ impl ReportsView {
                     .debug_selector(move || format!("book-add-{id}"))
                     .role(Role::Button)
                     .aria_label(name.clone())
-                    .w(px(136.))
+                    .w(px(148.))
                     .p_2()
                     .flex()
                     .flex_col()
@@ -771,7 +886,7 @@ impl ReportsView {
                     .cursor_pointer()
                     .hover(|d| d.bg(rgb(theme::ACCENT_TINT)))
                     .on_click(cx.listener(move |this, _, _, cx| this.add_item(id, cx)))
-                    .child(pages::drawn_page(id, 100.))
+                    .child(pages::drawn_page(id, theme, 120.))
                     .child(
                         div()
                             .w_full()

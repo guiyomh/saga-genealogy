@@ -267,7 +267,7 @@ fn read(
             map: look.map,
             records: look.records != Records::None,
         };
-        reader.pages(&class, &doc.blocks, menu)
+        reader.pages(class, &doc.blocks, menu)
     });
     let chapter = chapter(&pages, &words, look.theme);
     for (name, value) in before {

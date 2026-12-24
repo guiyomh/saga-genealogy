@@ -160,7 +160,7 @@ fn banded(cx: &Cx, band: Node, body: Vec<Node>) -> Sheet {
 /// The band of a list: its title and what it tells.
 fn band(cx: &Cx, title: &str, detail: &str, ground: Color) -> Node {
     let ink = if ground == ORANGE { N } else { WHITE };
-    let mut lines = vec![TITLE.color(ink).fitted(title, inner(cx), 2).t(title)];
+    let mut lines = vec![TITLE.color(ink).fitted(title, inner(cx), 1).t(title)];
     if !detail.is_empty() {
         lines.push(BODY.size(18.0).color(ink).t(detail).top(8.0));
     }
@@ -1176,7 +1176,7 @@ fn family(cx: &Cx, family: &Family) -> Sheet {
     let names: Vec<String> = family.partners.iter().map(surname).collect();
     let title = names.join(" – ");
     let all = inner(cx);
-    let mut top = TITLE.size(60.0).fitted(&title, all, 2).t(&title);
+    let mut top = TITLE.size(60.0).fitted(&title, all, 1).t(&title);
     top = top.bottom(28.0).whole().with_next();
     for partner in &family.partners {
         top = top.mark(format!("f:{}", partner.person.handle));
@@ -1997,6 +1997,9 @@ fn tag(cx: &Cx, grids: &[Grid]) -> Vec<Node> {
     body
 }
 
+/// A row of figures: its height, the share and the colours of each block, the size of the figures.
+type Blocks<'a> = (f32, &'a [(f32, Hue)], f32);
+
 fn summary(cx: &Cx, groups: &Groups<(String, String)>) -> Vec<Node> {
     let mut body = Vec::new();
     // The first figure of each group in blocks of several sizes; the others in lists.
@@ -2004,7 +2007,7 @@ fn summary(cx: &Cx, groups: &Groups<(String, String)>) -> Vec<Node> {
         .iter()
         .filter_map(|(_, lines)| lines.first().filter(|l| !l.1.is_empty()));
     let all = inner(cx);
-    let plan: [(f32, &[(f32, Hue)], f32); 5] = [
+    let plan: [Blocks; 5] = [
         (190.0, &[(4.0, FULL), (2.0, GREEN)], 130.0),
         (150.0, &[(2.0, SAND), (4.0, hue(N, WHITE, WHITE))], 78.0),
         (124.0, &[(3.0, BLUE), (3.0, ASH)], 62.0),

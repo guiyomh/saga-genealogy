@@ -533,10 +533,8 @@ fn chapter_lines(cx: &Cx, chapter: &Chapter, number: &str, below: f32) -> Vec<No
         )
         .with_next(),
     ];
-    if chapter.parts.is_empty() {
-        if !chapter.detail.is_empty() {
-            out.push(NOTE.t(&chapter.detail).left(58.0));
-        }
+    if chapter.parts.is_empty() && !chapter.detail.is_empty() {
+        out.push(NOTE.t(&chapter.detail).left(58.0));
     }
     for (name, _, mark) in &chapter.parts {
         let at = page(mark);

@@ -332,3 +332,22 @@ async fn the_family_of_an_item_is_chosen_first(cx: &mut TestAppContext) {
     cx.run_until_parked();
     view.read_with(cx, |v, _| assert!(v.is_picking()));
 }
+
+/// A new book starts in the first theme; its look is chosen on its screen and saved with it.
+#[gpui::test]
+async fn the_look_of_a_book_is_chosen_on_its_screen(cx: &mut TestAppContext) {
+    let dir = TempDir::new("books-look");
+    let (_, mut cx) = open_reports(&dir, cx).await;
+    let cx = &mut cx;
+    let saved = || std::fs::read_to_string(dir.file("books.xml")).unwrap();
+    click(cx, "book-new");
+    assert!(saved().contains(r#"<theme name="album" map="0" records="none"/>"#));
+    click(cx, "book-map-on");
+    click(cx, "book-records-page");
+    click(cx, "book-theme-lignees");
+    assert!(saved().contains(r#"<theme name="lignees" map="1" records="page"/>"#));
+    // The simple look has neither map nor records.
+    click(cx, "book-theme-simple");
+    assert!(!saved().contains("<theme "));
+    assert!(cx.debug_bounds("book-map-on").is_none());
+}

@@ -884,6 +884,8 @@ pub fn paginate(
             let start = y;
             // The margin above the first box of a page that goes on is not wanted.
             let mut placed = 0;
+            // A run of headings no page holds is cut as late as possible.
+            let mut loose = false;
             while !rest.is_empty() {
                 let n = &rest[0];
                 let w = n.width.unwrap_or(inner - n.outer().0);
@@ -908,6 +910,12 @@ pub fn paginate(
                     };
                     next += f.margin[0] + shown;
                 }
+                let fits = y + above + laid.height <= floor + 0.01;
+                loose |= placed == 0 && fits;
+                if loose {
+                    next = 0.0;
+                }
+                loose &= n.with_next;
                 if y + above + laid.height + next <= floor + 0.01 {
                     let x = left
                         + n.margin[3]
@@ -924,7 +932,6 @@ pub fn paginate(
                     continue;
                 }
                 // A heading that fits, but not what follows it, goes on with it: there is nothing to cut.
-                let fits = y + above + laid.height <= floor + 0.01;
                 let cut = if fits && placed > 0 {
                     None
                 } else {
@@ -1029,6 +1036,25 @@ mod tests {
             foot: None,
         };
         assert_eq!(paginate(&[sheet], 100.0, 100.0).0.len(), 1);
+    }
+
+    #[test]
+    fn a_run_no_page_holds_is_cut_as_late_as_possible() {
+        let part = || {
+            let part = column(vec![space(10.0, 30.0)]);
+            part.background(Color::BLACK).whole().with_next()
+        };
+        let sheet = Sheet {
+            margins: [5.0; 4],
+            background: None,
+            body: (0..4).map(|i| part().mark(i.to_string())).collect(),
+            head: None,
+            foot: None,
+        };
+        let (pages, marks) = paginate(&[sheet], 100.0, 100.0);
+        assert_eq!(pages.len(), 2);
+        let at: Vec<usize> = marks.iter().map(|(_, page)| *page).collect();
+        assert_eq!(at, [0, 0, 0, 1]);
     }
 
     #[test]

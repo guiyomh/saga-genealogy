@@ -5201,3 +5201,63 @@ msgstr "%s ancêtres sur %s"
 #. Saga: the themes of the books
 msgid "Their parents"
 msgstr "Leurs parents"
+
+#. Saga: the themes of the books
+msgid "Album"
+msgstr "Album"
+
+#. Saga: the themes of the books
+msgid "Photographs first"
+msgstr "Les photos d'abord"
+
+#. Saga: the themes of the books
+msgid "Story"
+msgstr "Récit"
+
+#. Saga: the themes of the books
+msgid "A book to read"
+msgstr "Un livre à lire"
+
+#. Saga: the themes of the books
+msgid "Lineages"
+msgstr "Lignées"
+
+#. Saga: the themes of the books
+msgid "The family as diagrams"
+msgstr "La famille en schémas"
+
+#. Saga: the themes of the books
+msgid "Simple"
+msgstr "Simple"
+
+#. Saga: the themes of the books
+msgid "Without a theme"
+msgstr "Sans thème"
+
+#. Saga: the themes of the books
+msgid "Theme of the book"
+msgstr "Thème du livre"
+
+#. Saga: the themes of the books
+msgid "With the places of their life"
+msgstr "Avec les lieux de leur vie"
+
+#. Saga: the themes of the books
+msgid "Several on a page"
+msgstr "Plusieurs par page"
+
+#. Saga: the themes of the books
+msgid "One on each page"
+msgstr "Un par page"
+
+#. Saga: the themes of the books
+msgid "In the complete individual reports:"
+msgstr "Dans les fiches individuelles complètes :"
+
+#. Saga: the themes of the books
+msgid "Images of the records"
+msgstr "Images des actes"
+
+#. Saga: the themes of the books
+msgid "The background of the maps comes from OpenStreetMap: the first export of a book needs the Internet."
+msgstr "Le fond des cartes vient d'OpenStreetMap : le premier export d'un livre a besoin d'Internet."

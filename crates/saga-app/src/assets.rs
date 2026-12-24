@@ -1,4 +1,4 @@
-//! The images Saga draws with `gpui::svg`, built into the binary: the icons of the rail's sections, of the fold buttons and of the sheet (a Saga addition; Gramps draws its own icon theme).
+//! The images built into the binary: the icons of the rail's sections, of the fold buttons and of the sheet, drawn with `gpui::svg` (a Saga addition; Gramps draws its own icon theme), and the small pictures of the pages of a book in each theme, made from the book of `example.gramps`.
 
 use std::borrow::Cow;
 
@@ -10,7 +10,40 @@ macro_rules! icons {
     };
 }
 
-/// Every built-in asset, by path.
+macro_rules! book_pages {
+    ($($name:literal),* $(,)?) => {
+        &[$(
+            (concat!("book-pages/album/", $name, ".png"), include_bytes!(concat!("../assets/book-pages/album/", $name, ".png"))),
+            (concat!("book-pages/recit/", $name, ".png"), include_bytes!(concat!("../assets/book-pages/recit/", $name, ".png"))),
+            (concat!("book-pages/lignees/", $name, ".png"), include_bytes!(concat!("../assets/book-pages/lignees/", $name, ".png"))),
+        )*]
+    };
+}
+
+/// The pages of a book, by the report that makes them and by theme.
+const BOOK_PAGES: &[(&str, &[u8])] = book_pages![
+    "simple_book_title",
+    "table_of_contents",
+    "custom_text",
+    "alphabetical_index",
+    "family_group",
+    "indiv_complete",
+    "ancestor_report",
+    "det_ancestor_report",
+    "descend_report",
+    "det_descendant_report",
+    "kinship_report",
+    "birthday_report",
+    "number_of_ancestors",
+    "endofline_report",
+    "place_report",
+    "records",
+    "notelinkreport",
+    "tag_report",
+    "summary",
+];
+
+/// Every icon, by path.
 const ASSETS: &[(&str, &[u8])] = icons![
     "person",
     "family",
@@ -73,6 +106,7 @@ impl AssetSource for Assets {
     fn load(&self, path: &str) -> gpui::Result<Option<Cow<'static, [u8]>>> {
         Ok(ASSETS
             .iter()
+            .chain(BOOK_PAGES)
             .find(|(p, _)| *p == path)
             .map(|(_, bytes)| Cow::Borrowed(*bytes)))
     }
@@ -80,6 +114,7 @@ impl AssetSource for Assets {
     fn list(&self, path: &str) -> gpui::Result<Vec<SharedString>> {
         Ok(ASSETS
             .iter()
+            .chain(BOOK_PAGES)
             .filter(|(p, _)| p.starts_with(path))
             .map(|(p, _)| SharedString::from(*p))
             .collect())
@@ -89,6 +124,13 @@ impl AssetSource for Assets {
 /// The path of an icon of `icons/sections`.
 pub fn icon(name: &str) -> SharedString {
     SharedString::from(format!("icons/sections/{name}.svg"))
+}
+
+/// The path of the picture of a report's page in a theme of the books, when there is one.
+pub fn book_page(theme: &str, report: &str) -> Option<SharedString> {
+    let path = format!("book-pages/{theme}/{report}.png");
+    let known = BOOK_PAGES.iter().any(|(p, _)| *p == path);
+    known.then(|| SharedString::from(path))
 }
 
 #[cfg(test)]

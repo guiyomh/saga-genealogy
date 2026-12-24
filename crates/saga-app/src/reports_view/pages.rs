@@ -1,7 +1,8 @@
-//! The pages a book can take, drawn small: what a title page, a table of contents or a report looks like once printed, so that a page is chosen by eye. A Saga addition: Gramps' book dialog lists the names of the reports.
+//! The pages a book can take, shown small: what a title page, a table of contents or a report looks like once printed, so that a page is chosen by eye. A page of a theme is a picture of the page itself (`crate::assets::book_page`); one of the simple look is drawn here. A Saga addition: Gramps' book dialog lists the names of the reports.
 
 use super::*;
 use saga_reports::registry::PluginData;
+use saga_reports::themed::Theme;
 
 /// The width and height of a drawn page, in the units of its marks: an A4 sheet.
 const PAGE: (f32, f32) = (100., 141.);
@@ -219,9 +220,14 @@ fn marks(id: &str) -> Vec<Mark> {
     page
 }
 
-/// The page of a report, `width` pixels wide.
-pub(super) fn drawn_page(id: &str, width: f32) -> gpui::Div {
+/// The page of a report in a theme, or in the simple look, `width` pixels wide.
+pub(super) fn drawn_page(id: &str, theme: Option<Theme>, width: f32) -> gpui::Div {
     let scale = width / PAGE.0;
+    let picture = theme.and_then(|t| crate::assets::book_page(t.id(), id));
+    let marks = match picture {
+        Some(_) => Vec::new(),
+        None => marks(id),
+    };
     div()
         .relative()
         .flex_none()
@@ -232,7 +238,8 @@ pub(super) fn drawn_page(id: &str, width: f32) -> gpui::Div {
         .border_color(rgb(theme::LINE))
         .rounded(px(3.))
         .overflow_hidden()
-        .children(marks(id).into_iter().map(|m| {
+        .children(picture.map(|path| gpui::img(path).size_full()))
+        .children(marks.into_iter().map(|m| {
             // A mark is never thinner than a pixel, or it would vanish on a small page.
             let (w, h) = ((m.w * scale).max(1.), (m.h * scale).max(1.));
             div()
@@ -305,6 +312,10 @@ mod tests {
                 shown += 1;
                 let marks = marks(pdata.id);
                 assert_ne!(marks.len(), other, "{} has no drawing", pdata.id);
+                for theme in Theme::ALL {
+                    let picture = crate::assets::book_page(theme.id(), pdata.id);
+                    assert!(picture.is_some(), "{} has no picture", pdata.id);
+                }
                 for m in marks {
                     assert!(
                         m.x >= 0. && m.y >= 0. && m.x + m.w <= PAGE.0 && m.y + m.h <= PAGE.1,

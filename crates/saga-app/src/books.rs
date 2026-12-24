@@ -12,7 +12,7 @@ use saga_reports::report::book::{Book, BookItem, BookList, book_item};
 use saga_reports::report::constants::CATEGORY_TEXT;
 use saga_reports::report::run;
 use saga_reports::report::subject::subject;
-use saga_reports::themed::Surroundings;
+use saga_reports::themed::{BookLook, Surroundings};
 
 use crate::i18n::tr;
 use crate::osm_map::{self, TileId};
@@ -175,7 +175,7 @@ impl Books {
         self.list.save()
     }
 
-    /// A new empty book, under a name no other book has: "New Book", "New Book 2"…
+    /// A new empty book in the first theme, under a name no other book has: "New Book", "New Book 2"…
     pub fn add_book(&mut self) -> String {
         let base = tr("New Book");
         let mut name = base.clone();
@@ -186,6 +186,7 @@ impl Books {
         }
         let mut book = Book::new();
         book.set_name(&name);
+        book.look = Some(BookLook::default());
         self.list.set_book(&name, book);
         name
     }
