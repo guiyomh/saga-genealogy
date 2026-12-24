@@ -471,6 +471,11 @@ fn the_pages_of_a_record_are_one_card() {
     assert_eq!(new[record].line.path, media[1].path);
     let more: Vec<_> = new[record].more.iter().map(|(l, p)| (&l.path, p)).collect();
     assert_eq!(more, [(&media[0].path, &"view 63".to_owned())]);
+    assert_eq!(new[record].note(), "Birth, 1855-06-21 · view 9 · view 63");
+    // One citation with both images says its views once.
+    let mut both = new[record].clone();
+    both.more[0].1 = both.page.clone();
+    assert_eq!(both.note(), "Birth, 1855-06-21 · view 9");
     let other = new.iter().find(|r| r.page == "view 1").unwrap();
     assert!(other.more.is_empty());
     assert_eq!(after.records.len(), before.records.len() + 2);

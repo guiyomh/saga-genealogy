@@ -118,6 +118,20 @@ pub struct RecordMedia {
     pub about: (Vec<Handle>, Option<Handle>),
 }
 
+impl RecordMedia {
+    /// The line under its image: its events, then the places of its pages in the source, each written once.
+    pub fn note(&self) -> String {
+        let pages = std::iter::once(&self.page).chain(self.more.iter().map(|(_, page)| page));
+        let mut parts: Vec<&str> = Vec::new();
+        for part in self.events.iter().chain(pages) {
+            if !part.is_empty() && !parts.contains(&part.as_str()) {
+                parts.push(part);
+            }
+        }
+        parts.join(" · ")
+    }
+}
+
 /// Join the pages of a record: the images that one source gives for the same events, in the order of their views. An image there twice, as two media objects of one file, is one page.
 fn join_pages(records: Vec<RecordMedia>) -> Vec<RecordMedia> {
     let mut joined: Vec<Vec<RecordMedia>> = Vec::new();
