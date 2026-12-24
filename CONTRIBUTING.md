@@ -51,6 +51,8 @@ python3 port/tools/po-check.py
 python3 port/tools/layers-check.py
 ```
 
+Continuous integration does not build or test Saga when a pull request only changes Markdown files and `docs/` (`.github/code-changed.sh`).
+
 ## Build the packages
 
 - **macOS**, on a Mac with an Apple processor: `packaging/macos/bundle.sh` makes `target/package/Saga.app`; with `--dmg`, it makes a disk image too.
