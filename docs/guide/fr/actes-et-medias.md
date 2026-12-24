@@ -1,0 +1,79 @@
+# Les actes et les médias
+
+[Guide](README.md) · [English](../en/records-and-media.md)
+
+## Télécharger l'image d'un acte
+
+Quand une citation contient le lien d'un acte sur le site d'un service d'archives pris en charge, Saga peut en récupérer l'image et la garder dans votre arbre.
+
+1. Ouvrez **Sources**, et dépliez le dépôt puis le registre.
+2. Choisissez l'acte. À droite, cliquez sur **Télécharger l'image de l'acte**.
+
+![Un acte et son image](../images/fr/record-image.webp)
+
+**Voir aux archives** ouvre la page de l'acte dans votre navigateur.
+
+| Archives départementales | Téléchargement par Saga |
+|---|---|
+| Aisne, Morbihan, Seine-Maritime | Oui |
+| Nord | Oui, 10 images au plus à la fois |
+| Loire-Atlantique | Oui, mais le site peut refuser |
+| Oise, Vendée | Non : enregistrez l'image depuis votre navigateur, puis ajoutez-la à la main |
+
+Si vous n'avez pas de liens dans vos citations, commencez par [ranger les sources](ranger-apres-import.md#ranger-les-sources).
+
+## Télécharger plusieurs actes à la fois
+
+1. Dans **Sources**, cochez des actes, des registres ou un dépôt entier.
+2. Cliquez sur **Télécharger les images**. Le nombre entre parenthèses est celui des images à récupérer.
+
+![Plusieurs actes cochés](../images/fr/download-images.webp)
+
+C'est lent exprès : Saga attend quelques secondes entre deux demandes pour ne pas surcharger les sites des archives. Vous pouvez continuer à travailler pendant ce temps, ou arrêter : ce qui est fait reste fait. À la fin, un résumé donne les actes qui ont échoué.
+
+Vérifiez les conditions de réutilisation de chaque service d'archives avant de publier une image.
+
+## Récupérer les images restées sur le web
+
+Un arbre importé peut contenir des médias qui ne sont que des adresses web. Dans **Media**, **Télécharger les images web** les enregistre sur votre ordinateur, avec les mêmes pauses. Ce bouton n'apparaît que s'il y a des images à récupérer.
+
+## Ajouter vos photos et documents
+
+- **À une personne** : sur sa fiche, sous **Photos et documents**, cliquez sur **+ Document**.
+- **À un acte** : ouvrez la citation avec **Édition**, puis **+ Ajouter une image**. Vous pouvez en mettre plusieurs, et choisir le PDF fourni par un service d'archives : Saga en extrait l'image.
+- **À l'arbre** : dans **Media**, cliquez sur **+ Ajouter des fichiers**. Vous les rattacherez ensuite.
+
+![Les médias de l'arbre](../images/fr/media.webp)
+
+Les images d'actes liées aux évènements d'une personne apparaissent sur sa fiche, dans le groupe **Actes**. Dans **Media**, **Étiqueter les images d'actes** leur donne l'étiquette « Acte », pour les distinguer des photos.
+
+![Les actes sur la fiche d'une personne](../images/fr/person-records.webp)
+
+Sur une photo de groupe, ouvrez l'image et encadrez chaque personne : Saga saura qui est où.
+
+## Où sont les images
+
+Saga ne copie pas les fichiers que vous ajoutez : il retient leur emplacement. **Si vous déplacez ou renommez un fichier, Saga ne le trouve plus.** Dans **Media**, le filtre **Fichier introuvable** montre ceux qui manquent.
+
+Le plus simple est de tout garder dans un seul dossier :
+
+1. Rangez vos photos et documents dans un dossier, par exemple `Généalogie`.
+2. Dans les Préférences, page **Arbre familial**, choisissez-le comme **Chemin relatif vers les médias**.
+
+Les images que Saga télécharge vont aussi dans ce dossier, dans un sous-dossier par service d'archives. Sans ce réglage, elles vont dans votre dossier Images.
+
+## Lire l'écriture ancienne
+
+Saga peut proposer une première lecture d'un acte manuscrit, que vous corrigez ensuite. La lecture se fait sur votre ordinateur : aucune image n'est envoyée sur Internet.
+
+**Avant la première fois**, il faut télécharger le modèle de lecture (4,2 Go) : Préférences, page **Lecture des actes**, puis **Installer**. Ce modèle n'est pas fait par Saga, et sa licence n'autorise que la recherche et l'évaluation, sans usage commercial. Il n'a été essayé que sur un Mac avec un processeur Apple.
+
+![L'installation du modèle de lecture](../images/fr/reading-model.webp)
+
+1. Ouvrez l'image d'un acte, puis cliquez sur **Lire l'écriture**.
+2. Encadrez un seul acte : sur une double page, le modèle peut oublier un côté.
+3. Complétez ce que vous savez déjà de l'acte (noms, lieu, année) : cela aide le modèle.
+4. Après environ une demi-minute, corrigez le texte. Vérifiez surtout les noms, les dates et les âges : c'est là que le modèle se trompe le plus.
+5. Cliquez sur **Garder la transcription**. Elle est enregistrée avec l'image.
+
+![L'image d'un acte et sa transcription](../images/fr/media-panel.webp)

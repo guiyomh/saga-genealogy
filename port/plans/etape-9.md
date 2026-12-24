@@ -17,10 +17,10 @@ The icons of macOS are drawn from the SVG files by `packaging/icons/make-icns.py
 
 ## Can be done now, beside stage 8
 
-The user has not asked yet for the documentation and the site.
+The user asked on 2026-12-24 for a README and a guide for users, with screenshots, in English and in French. The site is not asked for yet.
 
-- **The README** (done): it says what Saga does, what it does not, and how to build and install a package. To complete with the download links once a version is published.
-- **User documentation**, for the parts that no longer change: import, sources, media, exports.
+- **The README** (done, `README.md` and `README.fr.md`): for users, how to install Saga and begin. Development is in `CONTRIBUTING.md`. Once a version is published, remove the notes that say it is in preparation, here and in the two installation pages of the guide.
+- **User documentation** (done, `docs/guide/`): installation, first steps, import and export, duplicates, sources and places, records and media, reports and books, settings and backups.
 - **The site**: one page and the documentation, once the domain is chosen.
 
 ## Must wait
