@@ -38,6 +38,8 @@ pub struct MediaList {
     not_found: usize,
     /// The media of the last load with an image on the web.
     web: usize,
+    /// The media of records of the last load without the tag "Record".
+    to_tag: usize,
 }
 
 impl MediaList {
@@ -50,6 +52,7 @@ impl MediaList {
             unattached: 0,
             not_found: 0,
             web: 0,
+            to_tag: 0,
         }
     }
 }
@@ -124,6 +127,7 @@ impl ListModel for MediaList {
         self.unattached = 0;
         self.not_found = 0;
         self.web = 0;
+        self.to_tag = saga_usecases::record_image::untagged_records(db).len();
         let rows: Vec<Row> = db
             .iter_media()
             .filter_map(Result::ok)
@@ -316,6 +320,10 @@ impl ListModel for MediaList {
 
     fn web_images(&self) -> usize {
         self.web
+    }
+
+    fn records_to_tag(&self) -> usize {
+        self.to_tag
     }
 
     fn adds_files(&self) -> bool {

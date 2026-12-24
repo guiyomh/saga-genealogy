@@ -3378,6 +3378,13 @@ impl Workspace {
             }
             ListEvent::DownloadImages => self.download_images(window, cx),
             ListEvent::DownloadWebImages => self.download_web_images(window, cx),
+            ListEvent::TagRecords => {
+                if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
+                    let result = saga_usecases::record_image::tag_records(&mut tree.db);
+                    self.saved(result, window, cx);
+                    self.refresh_media_editors(cx);
+                }
+            }
             ListEvent::StopImages if self.section == Section::Media => {
                 if let Some(batch) = &mut self.web_batch {
                     batch.stopping = true;
@@ -4343,7 +4350,7 @@ impl Workspace {
             return;
         };
         let mut lines: Vec<sheet::MediaLine> = Vec::new();
-        lines.extend(self.sheet.iter().flat_map(|s| s.media.iter().cloned()));
+        lines.extend(self.sheet.iter().flat_map(|s| s.all_media()));
         lines.extend(self.family.iter().flat_map(|f| f.media.iter().cloned()));
         // The pictures of the tree's boxes, with "Show images".
         if self.section == Section::Tree {
@@ -6249,7 +6256,7 @@ impl Workspace {
                             }))
                         };
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
-                        let open = Self::media_open(sheet.media.clone(), Some(person.clone()), cx);
+                        let open = Self::media_open(sheet.all_media(), Some(person.clone()), cx);
                         let media = MediaNav {
                             thumb: &thumb,
                             open: &open,

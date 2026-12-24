@@ -104,6 +104,48 @@ pub struct MediaLine {
     pub rect: Option<saga_model::mediaref::Rect>,
 }
 
+/// A media object of the events shown, or of their citations: the image of a record, most often (a Saga addition).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordMedia {
+    pub line: MediaLine,
+    /// The events it is about, "Birth, 1855-06-21", in the order of the sheet.
+    pub events: Vec<String>,
+}
+
+/// The media of the events and of their citations, each once, in the order of the events.
+fn record_media(db: &dyn ReadDb, events: &[EventLine]) -> Vec<RecordMedia> {
+    let mut records: Vec<RecordMedia> = Vec::new();
+    for line in events {
+        let Ok(event) = db.get_event_from_handle(&line.handle) else {
+            continue;
+        };
+        let label = if line.date.is_empty() {
+            line.type_name.clone()
+        } else {
+            format!("{}, {}", line.type_name, line.date)
+        };
+        let of_citations = event
+            .citation_list
+            .iter()
+            .filter_map(|h| db.get_citation_from_handle(h).ok())
+            .flat_map(|citation| citation.media_list);
+        for media_ref in event.media_list.iter().cloned().chain(of_citations) {
+            let Some(media) = crate::document::media_line(db, &media_ref) else {
+                continue;
+            };
+            match records.iter_mut().find(|r| r.line.handle == media.handle) {
+                Some(record) if record.events.contains(&label) => {}
+                Some(record) => record.events.push(label.clone()),
+                None => records.push(RecordMedia {
+                    line: media,
+                    events: vec![label.clone()],
+                }),
+            }
+        }
+    }
+    records
+}
+
 /// A family where the person is a child: the parents, their marriage and the siblings.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParentFamily {
@@ -168,6 +210,8 @@ pub struct PersonSheet {
     pub events: Vec<EventLine>,
     pub associations: Vec<Association>,
     pub media: Vec<MediaLine>,
+    /// The media of the events and of their citations, under "Records".
+    pub records: Vec<RecordMedia>,
     pub notes: Vec<String>,
     pub parents: Vec<ParentFamily>,
     pub unions: Vec<Union>,
@@ -487,6 +531,12 @@ fn vitals(db: &dyn ReadDb, person: &Person, handle: &str) -> Vec<VitalLine> {
 }
 
 impl PersonSheet {
+    /// Every media the sheet shows: the person's, then those of the records.
+    pub fn all_media(&self) -> Vec<MediaLine> {
+        let records = self.records.iter().map(|r| &r.line);
+        self.media.iter().chain(records).cloned().collect()
+    }
+
     /// The sheet of the person `handle`.
     pub fn build(db: &dyn ReadDb, handle: &str) -> Option<Self> {
         let person = db.get_person_from_handle(handle).ok()?;
@@ -588,6 +638,7 @@ impl PersonSheet {
             .iter()
             .filter_map(|media_ref| crate::document::media_line(db, media_ref))
             .collect();
+        let records = record_media(db, &events);
         let notes = person
             .note_list
             .iter()
@@ -657,6 +708,7 @@ impl PersonSheet {
             events,
             associations,
             media,
+            records,
             notes,
             parents,
             unions,

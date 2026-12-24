@@ -260,6 +260,10 @@ pub trait ListModel {
     fn web_images(&self) -> usize {
         0
     }
+    /// How many media of records have no tag "Record" yet (the media list).
+    fn records_to_tag(&self) -> usize {
+        0
+    }
     /// "+ New" adds files (the media list) rather than opening an editor.
     fn adds_files(&self) -> bool {
         false
@@ -776,6 +780,8 @@ pub enum ListEvent {
     DownloadImages,
     /// Download the images of the media at a URL into the media folder (`crate::web_media`).
     DownloadWebImages,
+    /// Give the tag "Record" to the media of records without it (`saga_usecases::record_image::tag_records`).
+    TagRecords,
     /// Stop the batch of images after the one under way.
     StopImages,
     /// Take off the summary of the batch.
@@ -1598,6 +1604,7 @@ impl ListView {
                     .children(self.render_rules(cx))
                     // Among the filters, which wrap: the first line has no room beside the detail panel.
                     .children(self.render_download_images(cx))
+                    .children(self.render_tag_records(cx))
                     .child(div().flex_1())
                     .child(
                         div().w(px(240.)).child(
@@ -1630,6 +1637,20 @@ impl ListView {
         Some(
             crate::editor::button("list-download-images", text, false)
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(ListEvent::DownloadImages)))
+                .into_any_element(),
+        )
+    }
+
+    /// "Tag the images of records (12)", in the media list, when some have no tag.
+    fn render_tag_records(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let count = self.model.records_to_tag();
+        if !self.writable || count == 0 {
+            return None;
+        }
+        let text = tr("Tag the images of records (%d)").replace("%d", &count.to_string());
+        Some(
+            crate::editor::button("list-tag-records", text, false)
+                .on_click(cx.listener(|_, _, _, cx| cx.emit(ListEvent::TagRecords)))
                 .into_any_element(),
         )
     }

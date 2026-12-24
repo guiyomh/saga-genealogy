@@ -646,3 +646,85 @@ async fn a_text_read_is_kept_in_the_tree(cx: &mut TestAppContext) {
         assert!(ws.preferences().is_some());
     });
 }
+
+/// The image of the birth's citation is on the sheet, under "Records", with its thumbnail, and opens after the person's own media; the media screen tags it, once.
+#[gpui::test]
+async fn the_records_of_a_person_open_and_are_tagged(cx: &mut TestAppContext) {
+    use saga_app::list_view::ListEvent;
+    use saga_app::shell::Section;
+
+    init(cx);
+    let dir = TempDir::new("media-records");
+    let path = example_tree(&dir, true);
+    let mut db = saga_db::DbGeneric::load(&path, false).unwrap();
+    let birth = saga_app::sheet::PersonSheet::build(&db, GARNER)
+        .unwrap()
+        .vitals[0]
+        .event
+        .handle
+        .clone();
+    let birth = db.get_event_from_handle(&birth).unwrap();
+    let mut citation = db
+        .get_citation_from_handle(&birth.citation_list[0])
+        .unwrap();
+    let own = db.get_person_from_handle(GARNER).unwrap().media_list;
+    let image = db
+        .iter_media()
+        .filter_map(Result::ok)
+        .find(|m| {
+            m.mime.starts_with("image")
+                && own.iter().all(|r| r.r#ref != m.handle)
+                && example_media().join(&m.path).is_file()
+        })
+        .and_then(|m| m.handle)
+        .unwrap();
+    let mut media_ref = saga_model::mediaref::MediaRef::new();
+    media_ref.r#ref = Some(image.clone());
+    citation.add_media_reference(media_ref);
+    db.with_txn("test", |db, trans| {
+        db.commit_citation(&mut citation, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    db.close().unwrap();
+
+    let (workspace, mut cx) = workspace(cx, &path, dir.file("thumb")).await;
+    assert!(cx.debug_bounds("sheet-records").is_some());
+    let (lines, own) = workspace.read_with(&cx, |ws, _| {
+        let sheet = ws.sheet().unwrap();
+        assert!(sheet.media.iter().all(|line| line.handle != image));
+        (sheet.all_media(), sheet.media.len())
+    });
+    let at = lines.iter().position(|l| l.handle == image).unwrap();
+    assert!(at >= own);
+    let paths = workspace.read_with(&cx, |ws, _| MediaPaths::of(&ws.tree().unwrap().db));
+    let thumbs = workspace.read_with(&cx, |ws, _| ws.thumbnails().clone());
+    assert!(saga_app::document::thumb(&paths, &thumbs, &lines[at]).is_some());
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_document(lines, at, Some(GARNER.to_owned()), window, cx)
+    });
+    let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
+    assert_eq!(view.read_with(&cx, |v, _| v.document.handle.clone()), image);
+    view.update(&mut cx, |_, cx| {
+        cx.emit(saga_app::document_view::DocumentEvent::Close)
+    });
+
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Media, cx));
+    cx.run_until_parked();
+    let list = workspace.read_with(&cx, |ws, _| ws.list(Section::Media).unwrap().clone());
+    assert!(list.read_with(&cx, |v, _| v.model().records_to_tag()) > 0);
+    list.update(&mut cx, |_, cx| cx.emit(ListEvent::TagRecords));
+    cx.run_until_parked();
+    assert_eq!(list.read_with(&cx, |v, _| v.model().records_to_tag()), 0);
+    workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let tag = db
+            .get_tag_from_name("Record")
+            .unwrap()
+            .unwrap()
+            .handle
+            .unwrap();
+        let media = db.get_media_from_handle(&image).unwrap();
+        assert!(media.tag_list.contains(&tag));
+    });
+}

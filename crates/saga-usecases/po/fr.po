@@ -5293,3 +5293,11 @@ msgstr "Sa vie, son couple et ses enfants, ses parents et grands-parents, ses as
 #. Saga: the themes of the books
 msgid "Make the book of %s"
 msgstr "Composer le livre de %s"
+
+#. Saga: the tag of the media of records
+msgid "Record"
+msgstr "Acte"
+
+#. Saga: the tag of the media of records
+msgid "Tag the images of records (%d)"
+msgstr "Étiqueter les images d'actes (%d)"
