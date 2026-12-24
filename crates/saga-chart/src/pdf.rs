@@ -23,7 +23,7 @@ use krilla::text::{Font, GlyphId, Tag};
 
 use crate::page::{Page, Transform};
 use crate::scene::{Color, Fill, ImageFormat, Item, Link, Path, PathCmd, Rect, Stroke, TextRun};
-use crate::text::{FontId, Glyph};
+use crate::text::{FONTS, FontId, Glyph};
 
 /// Points in a millimetre.
 const PT_PER_MM: f32 = 72.0 / 25.4;
@@ -105,7 +105,7 @@ fn kstroke(s: &Stroke) -> KStroke {
     }
 }
 
-struct Fonts([Font; 10]);
+struct Fonts([Font; FONTS]);
 
 impl Fonts {
     fn new() -> Self {
