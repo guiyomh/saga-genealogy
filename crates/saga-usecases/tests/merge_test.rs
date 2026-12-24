@@ -185,7 +185,7 @@ fn merge_a_second_record(edit: impl FnOnce(&mut Event)) -> (bool, bool, usize) {
         .iter()
         .filter(|e| {
             let event = db.get_event_from_handle(e).unwrap();
-            event.r#type.to_string() == "Birth"
+            event.r#type == "Birth"
         })
         .count();
     (item.add, item.maybe_duplicate, births)
