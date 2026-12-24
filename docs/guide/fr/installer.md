@@ -8,7 +8,8 @@
 |---|---|
 | Mac avec un processeur Apple (M1 ou plus récent), macOS 11 ou plus récent | `Saga-0.1.0.dmg` |
 | Ubuntu 24.04 ou plus récent, Debian 13 ou plus récent, processeur Intel ou AMD | `saga-genealogy_0.1.0_amd64.deb` |
-| Mac avec un processeur Intel, Windows | Pas encore de version |
+| Windows 10 ou 11, processeur Intel ou AMD | `Saga-0.1.0-setup.exe` |
+| Mac avec un processeur Intel | Pas encore de version |
 
 Pour connaître le processeur de votre Mac : menu Pomme, puis **À propos de ce Mac**.
 
@@ -20,6 +21,14 @@ Pour connaître le processeur de votre Mac : menu Pomme, puis **À propos de ce 
 4. En bas de la page, à côté du message qui parle de Saga, cliquez sur **Ouvrir quand même**, puis confirmez.
 
 Cette autorisation se donne une seule fois.
+
+## Sur Windows
+
+1. Ouvrez le fichier `Saga-0.1.0-setup.exe` téléchargé.
+2. Windows affiche une fenêtre bleue, « Windows a protégé votre ordinateur ». C'est normal, car Saga est gratuit et n'est pas signé avec un certificat payant. Cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
+3. Suivez l'installateur. Il ne demande pas de mot de passe d'administrateur.
+
+Saga apparaît ensuite dans le menu Démarrer, et un double-clic sur un fichier `.saga` l'ouvre.
 
 ## Sur Ubuntu et Debian
 
@@ -38,6 +47,6 @@ Sur l'écran d'accueil, **Ouvrir l'arbre de démonstration** ouvre une famille f
 ## Mettre à jour et désinstaller
 
 - **Mettre à jour** : installez la nouvelle version par-dessus l'ancienne. Vos arbres sont des fichiers à part, l'installation n'y touche pas.
-- **Désinstaller** : sur Mac, mettez Saga à la corbeille ; sur Ubuntu et Debian, tapez `sudo apt remove saga-genealogy`. Vos arbres restent sur l'ordinateur.
+- **Désinstaller** : sur Mac, mettez Saga à la corbeille ; sur Windows, ouvrez **Paramètres**, **Applications**, puis désinstallez Saga ; sur Ubuntu et Debian, tapez `sudo apt remove saga-genealogy`. Vos arbres restent sur l'ordinateur.
 
 Ensuite : [Premiers pas](premiers-pas.md).

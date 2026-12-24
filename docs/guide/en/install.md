@@ -8,7 +8,8 @@
 |---|---|
 | Mac with an Apple processor (M1 or later), macOS 11 or later | `Saga-0.1.0.dmg` |
 | Ubuntu 24.04 or later, Debian 13 or later, Intel or AMD processor | `saga-genealogy_0.1.0_amd64.deb` |
-| Mac with an Intel processor, Windows | No version yet |
+| Windows 10 or 11, Intel or AMD processor | `Saga-0.1.0-setup.exe` |
+| Mac with an Intel processor | No version yet |
 
 To see which processor your Mac has: Apple menu, then **About This Mac**.
 
@@ -20,6 +21,14 @@ To see which processor your Mac has: Apple menu, then **About This Mac**.
 4. Near the bottom, next to the message about Saga, click **Open Anyway**, and confirm.
 
 You only do this once.
+
+## On Windows
+
+1. Open the `Saga-0.1.0-setup.exe` file you downloaded.
+2. Windows shows a blue window, "Windows protected your PC". This is expected, as Saga is free and is not signed with a paid certificate. Click **More info**, then **Run anyway**.
+3. Follow the installer. It asks for no administrator's password.
+
+Saga then appears in the Start menu, and a double-click on a `.saga` file opens it.
 
 ## On Ubuntu and Debian
 
@@ -38,6 +47,6 @@ On the welcome screen, **Open the demonstration tree** opens a fictional family 
 ## Update and uninstall
 
 - **Update**: install the new version over the old one. Your trees are separate files, which the installation does not touch.
-- **Uninstall**: on a Mac, move Saga to the Trash; on Ubuntu and Debian, type `sudo apt remove saga-genealogy`. Your trees stay on the computer.
+- **Uninstall**: on a Mac, move Saga to the Trash; on Windows, open **Settings**, **Apps**, then uninstall Saga; on Ubuntu and Debian, type `sudo apt remove saga-genealogy`. Your trees stay on the computer.
 
 Next: [First steps](first-steps.md).

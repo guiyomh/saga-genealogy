@@ -391,7 +391,7 @@ impl ReportsView {
             return None;
         }
         self.printed = true;
-        Some(folder.join(format!("{}.pdf", saga_model::path::file_name(&name))))
+        Some(folder.join(format!("{}.pdf", saga_model::path::file_name(name))))
     }
 
     /// Write the report to `path` as `choice` says, away from the window.

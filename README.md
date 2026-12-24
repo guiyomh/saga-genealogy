@@ -10,7 +10,7 @@
 
 ![A person's sheet in Saga](docs/guide/images/en/person.webp)
 
-Saga is a free program for Mac and Linux to build your family tree and keep the proof of what you find.
+Saga is a free program for Mac, Windows and Linux to build your family tree and keep the proof of what you find.
 
 - **Your tree is yours.** It is a file on your computer: no account, no subscription.
 - **Bring what you already have** from Geneanet, Gramps or another genealogy program, and leave just as easily.
@@ -25,9 +25,12 @@ Saga is a free program for Mac and Linux to build your family tree and keep the 
 | Your computer | The file to choose |
 |---|---|
 | Mac with an Apple processor (M1 or later) | `Saga-0.1.0.dmg` |
+| Windows 10 or 11 | `Saga-0.1.0-setup.exe` |
 | Ubuntu 24.04 or later, Debian 13 or later | `saga-genealogy_0.1.0_amd64.deb` |
 
 **On a Mac**, drag Saga to the Applications folder. The first time, macOS refuses to open it: go to **System Settings**, **Privacy & Security**, then click **Open Anyway**.
+
+**On Windows**, open the file. The first time, Windows warns you: click **More info**, then **Run anyway**.
 
 **On Ubuntu and Debian**, run `sudo apt install ./saga-genealogy_0.1.0_amd64.deb` in the folder of the file.
 
@@ -82,7 +85,7 @@ Saga saves each change at once, and makes a backup when you close a tree that ha
 ## Good to know
 
 - Saga is young: keep a copy of your tree in another format, for example a `.gramps` export.
-- There is no version yet for Windows, nor for Macs with an Intel processor.
+- There is no version yet for Macs with an Intel processor.
 - An exported tree holds living people too, unless you tick the box that leaves them out. Think of it before you publish or send it.
 - The model that reads old handwriting is a separate download, whose licence allows research and evaluation only.
 

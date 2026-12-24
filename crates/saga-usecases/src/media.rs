@@ -36,10 +36,7 @@ impl MediaPaths {
     pub fn of(db: &DbGeneric) -> Self {
         MediaPaths {
             mediapath: db.get_mediapath(),
-            save_path: db
-                .get_save_path()
-                .and_then(Path::parent)
-                .map(|p| path::text(p)),
+            save_path: db.get_save_path().and_then(Path::parent).map(path::text),
             env: FileEnv::from_process(),
         }
     }

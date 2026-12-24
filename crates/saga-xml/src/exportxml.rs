@@ -181,7 +181,7 @@ impl<'a> GrampsXmlWriter<'a> {
             _ => {
                 return Err(ExportError::Write(
                     tr("No directory"),
-                    tr("There is no directory %s.\n\nPlease select another directory or create it.").replace("%s", &base),
+                    tr("There is no directory %s.\n\nPlease select another directory or create it.").replace("%s", base),
                 ));
             }
         }

@@ -379,7 +379,7 @@ impl ReportsView {
         let (true, Some(name)) = (self.book_ready(), self.books.name()) else {
             return;
         };
-        let name = saga_model::path::file_name(&name);
+        let name = saga_model::path::file_name(name);
         let directory = crate::shell::dirs_home();
         let path = cx.prompt_for_new_path(&directory, Some(&format!("{name}.pdf")));
         cx.spawn_in(window, async move |this, cx| {

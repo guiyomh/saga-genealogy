@@ -141,7 +141,6 @@ jobs:
           Start-Process $tree
           $lock = [IO.Path]::ChangeExtension($tree, "sagalock")
           foreach ($i in 1..60) { if (Test-Path $lock) { break }; Start-Sleep 1 }
-          Get-Process saga-app | Format-List Path, MainWindowTitle, ProductVersion
           if (-not (Test-Path $lock)) { Get-ChildItem $env:RUNNER_TEMP; throw "Saga did not open the tree" }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           Start-Sleep 5
@@ -149,6 +148,12 @@ jobs:
           $image = [Drawing.Bitmap]::new($screen.Width, $screen.Height)
           [Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
           $image.Save("$env:RUNNER_TEMP\screen.png")
+          $process = Get-Process saga-app
+          $process | Format-List Path, MainWindowTitle, ProductVersion
+          if (-not $process.MainWindowTitle) { throw "Saga shows no window" }
+          # A window that draws nothing has one colour.
+          $colours = foreach ($x in 1..60) { foreach ($y in 1..40) { $image.GetPixel($x * $screen.Width / 61, $y * $screen.Height / 41).Name } }
+          $colours | Group-Object | Sort-Object Count -Descending | Select-Object -First 12 Count, Name | Format-Table
           Stop-Process -Name saga-app
       - name: The uninstaller leaves nothing of Saga
         shell: pwsh

@@ -418,7 +418,7 @@ impl ConfigManager {
                 "[Errno 2] No such file or directory: ''".to_owned(),
             ));
         }
-        if let Err(err) = fs::create_dir_all(&head)
+        if let Err(err) = fs::create_dir_all(head)
             && !Path::new(&head).is_dir()
         {
             return Err(ConfigError::Os(err.to_string()));
