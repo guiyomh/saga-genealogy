@@ -37,6 +37,8 @@ cargo run --release -p saga-app -- path/to/tree.saga
 
 The command line is the crate `saga-cli`, whose program is `saga`. It takes the options of the `gramps` command for the parts that are ported.
 
+`saga mcp <tree>` lets an AI assistant read a tree, and change nothing. After `cargo build --release -p saga-cli`, declare it with `claude mcp add saga -- <repository>/target/release/saga mcp <tree>.saga` in Claude Code, or `gemini mcp add -s user saga <repository>/target/release/saga mcp <tree>.saga` in Gemini CLI. What the assistant reads is sent to the company that runs it: the living people and the private records are left out, unless `--with-living` or `--with-private` is added.
+
 ## Check your changes
 
 Run what continuous integration runs, with `just check` or by hand:

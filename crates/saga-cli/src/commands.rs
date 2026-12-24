@@ -1,6 +1,6 @@
-//! Saga's own commands: `saga export`, `saga person find`, `saga person add`, `saga person edit`, `saga transcribe`, and `saga completions`, which writes the script a shell completes them with. A Saga addition, read by clap.
+//! Saga's own commands: `saga export`, `saga person find`, `saga person add`, `saga person edit`, `saga transcribe`, `saga mcp`, which lets an AI assistant read a tree (`crate::mcp`), and `saga completions`, which writes the script a shell completes them with. A Saga addition, read by clap.
 //!
-//! The first word decides: one of [`NAMES`] is a command, anything else is Gramps' command line (`crate::argparser`), unchanged. A tree is a `.saga` file or the title of a recent tree, as for `-O`; a tree that is open elsewhere is refused, even for reading. The results go to standard output, the errors to standard error; the exit code is 0, 1 for a failure and 2 for a command line that does not parse.
+//! The first word decides: one of [`NAMES`] is a command, anything else is Gramps' command line (`crate::argparser`), unchanged. A tree is a `.saga` file or the title of a recent tree, as for `-O`; a tree that is open elsewhere is refused, even for reading, except by `saga mcp`, which reads a copy. The results go to standard output, the errors to standard error; the exit code is 0, 1 for a failure and 2 for a command line that does not parse.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -22,7 +22,7 @@ use saga_usecases::tree::{self, OpenError};
 use crate::clidbman::{CliDbManager, find_locker_name};
 
 /// The first words that are commands.
-pub const NAMES: &[&str] = &["completions", "export", "person", "transcribe"];
+pub const NAMES: &[&str] = &["completions", "export", "mcp", "person", "transcribe"];
 
 #[derive(Debug, Parser)]
 #[command(name = "saga", disable_help_subcommand = true)]
@@ -35,6 +35,10 @@ struct Cli {
 enum Command {
     /// Export a family tree to a GEDCOM or Gramps XML file
     Export(ExportArgs),
+    /// Let an AI assistant read a family tree: a Model Context Protocol server on standard input and output
+    ///
+    /// The assistant starts this command itself; see its documentation to declare it. It can change nothing, and the tree may stay open in Saga. What the assistant reads is sent to the company that runs it. The living people and the records marked private are left out unless asked for.
+    Mcp(McpArgs),
     /// Find, add or edit people
     #[command(subcommand)]
     Person(PersonCommand),
@@ -47,6 +51,19 @@ enum Command {
         /// The shell
         shell: Shell,
     },
+}
+
+#[derive(Debug, Args)]
+struct McpArgs {
+    /// The .saga file, or the title of a recent tree
+    #[arg(value_hint = ValueHint::FilePath)]
+    tree: String,
+    /// Show the living people too
+    #[arg(long)]
+    with_living: bool,
+    /// Show the records marked private too
+    #[arg(long)]
+    with_private: bool,
 }
 
 #[derive(Debug, Args)]
@@ -230,6 +247,7 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
     };
     let result = match cli.command {
         Command::Export(args) => export(args, out),
+        Command::Mcp(args) => mcp(&args, out),
         Command::Transcribe(args) => transcribe(&args, out, err),
         Command::Completions { shell } => {
             // Into memory first: `generate` panics when it cannot write, as in a closed pipe.
@@ -315,6 +333,16 @@ fn write<R>(
     let result = result?;
     closed.map_err(|error| Failure(1, error.to_string()))?;
     Ok(result)
+}
+
+fn mcp(args: &McpArgs, out: &mut dyn Write) -> Result<(), Failure> {
+    let path = tree_path(&args.tree)?;
+    let shown = crate::mcp::Shown {
+        living: args.with_living,
+        private: args.with_private,
+    };
+    crate::mcp::serve(&path, shown, &mut std::io::stdin().lock(), out)
+        .map_err(|error| Failure(1, error.to_string()))
 }
 
 fn export(args: ExportArgs, out: &mut dyn Write) -> Result<(), Failure> {

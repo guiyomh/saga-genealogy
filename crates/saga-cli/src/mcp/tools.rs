@@ -1,0 +1,963 @@
+//! The tools of `saga mcp`: what an assistant can ask of a tree, and the JSON it gets. Each reads [`Tree::db`], which shows only what the assistant may see.
+
+use std::collections::{HashSet, VecDeque};
+use std::io::Cursor;
+use std::path::Path;
+
+use base64::Engine;
+use image::codecs::jpeg::JpegEncoder;
+use image::{DynamicImage, ImageDecoder, ImageReader};
+use saga_calc::ReadDb;
+use saga_calc::remotemedia::is_remote;
+use saga_calc::utils_db::{
+    FallbackEvent, family_name, get_birth_or_fallback, get_death_or_fallback,
+    get_participant_from_event,
+};
+use saga_calc::{display_name, display_place, recordnumber, string};
+use saga_db::DbError;
+use saga_model::attribute::AttributeRoot;
+use saga_model::baseobj::Handle;
+use saga_model::citation::Citation;
+use saga_model::datebase::get_date;
+use saga_model::event::Event;
+use saga_model::eventref::EventRef;
+use saga_model::family::Family;
+use saga_model::media::Media;
+use saga_model::mediaref::MediaRef;
+use saga_model::name::Name;
+use saga_model::person::Person;
+use saga_usecases::labels::{gender_name, place_of, years};
+use saga_usecases::media::MediaPaths;
+use saga_usecases::person::search_people;
+use saga_usecases::transcription::transcript;
+use serde_json::{Map, Value, json};
+
+use super::Shown;
+
+/// The most items of a list in one answer, and how many unless asked.
+const MOST_ITEMS: usize = 200;
+const ITEMS: usize = 50;
+/// The most generations and people of `list_relatives`.
+const MOST_GENERATIONS: u64 = 20;
+const MOST_RELATIVES: usize = 500;
+/// The longest side of an image sent, in pixels: about what the assistants keep of a larger one.
+const IMAGE_SIDE: u32 = 1568;
+const JPEG_QUALITY: u8 = 85;
+
+/// What the tools read.
+pub struct Tree<'a> {
+    pub db: &'a dyn ReadDb,
+    pub paths: &'a MediaPaths,
+    pub title: &'a str,
+    pub shown: Shown,
+    /// The people of the tree the assistant does not see.
+    pub people_left_out: usize,
+}
+
+/// Why a tool has no answer: a sentence for the assistant.
+struct Refusal(String);
+
+impl From<DbError> for Refusal {
+    fn from(error: DbError) -> Self {
+        Refusal(error.to_string())
+    }
+}
+
+type Answer = Result<Value, Refusal>;
+
+const NAMES: [&str; 10] = [
+    "tree_summary",
+    "search_people",
+    "get_person",
+    "list_relatives",
+    "get_family",
+    "get_event",
+    "list_citations",
+    "get_citation",
+    "list_media",
+    "get_media",
+];
+
+pub fn exists(name: &str) -> bool {
+    NAMES.contains(&name)
+}
+
+/// `tools/list`: always in the same order.
+pub fn list() -> Vec<Value> {
+    let id = |what: &str| json!({"type": "string", "description": what});
+    let paged = |mut properties: Value| {
+        properties["offset"] =
+            json!({"type": "integer", "minimum": 0, "description": "How many items to skip"});
+        properties["limit"] =
+            json!({"type": "integer", "minimum": 1, "maximum": MOST_ITEMS, "default": ITEMS});
+        properties
+    };
+    let tool = |name: &str,
+                title: &str,
+                description: &str,
+                properties: Value,
+                required: &[&str]| {
+        json!({
+            "name": name,
+            "title": title,
+            "description": description,
+            "inputSchema": {"type": "object", "properties": properties, "required": required},
+            "annotations": {"title": title, "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false},
+        })
+    };
+    vec![
+        tool(
+            NAMES[0],
+            "Summary of the tree",
+            "The title of the tree, how many people, families, events, sources, citations and media it has, its home person, and whether living people or private records are left out. Start here.",
+            json!({}),
+            &[],
+        ),
+        tool(
+            NAMES[1],
+            "Search people",
+            "The people whose name holds every word of a text, in any case, with their ID and years. Accents count: try other spellings when nothing is found.",
+            paged(
+                json!({"text": {"type": "string", "description": "Words of the given name or the surname"}}),
+            ),
+            &["text"],
+        ),
+        tool(
+            NAMES[2],
+            "Read a person",
+            "All the tree knows of a person: names, events with their citations, parents, siblings, partners, children, media, citations, notes and attributes.",
+            json!({"id": id("The ID of the person, such as I0044")}),
+            &["id"],
+        ),
+        tool(
+            NAMES[3],
+            "List ancestors or descendants",
+            "The ancestors or descendants of a person, generation by generation, with their birth and death and how many citations support each: 0 is an event without a source, null an event the tree does not have.",
+            json!({
+                "id": id("The ID of the person, such as I0044"),
+                "direction": {"type": "string", "enum": ["ancestors", "descendants"]},
+                "generations": {"type": "integer", "minimum": 1, "maximum": MOST_GENERATIONS, "default": 4},
+            }),
+            &["id", "direction"],
+        ),
+        tool(
+            NAMES[4],
+            "Read a family",
+            "A family: the partners, their children, its events with their citations, its media, citations and notes.",
+            json!({"id": id("The ID of the family, such as F0017")}),
+            &["id"],
+        ),
+        tool(
+            NAMES[5],
+            "Read an event",
+            "An event: its type, date, place, participants with their roles, citations, media and notes.",
+            json!({"id": id("The ID of the event, such as E0012")}),
+            &["id"],
+        ),
+        tool(
+            NAMES[6],
+            "List citations",
+            "The citations of the tree, with their source, page, record number and how many images they have.",
+            paged(json!({
+                "text": {"type": "string", "description": "Only those whose source or page holds this text, in any case"},
+                "only": {"type": "string", "enum": ["without_image", "without_record_number", "unused"], "description": "without_image: no media attached; without_record_number: no number of record in the page; unused: nothing refers to it"},
+            })),
+            &[],
+        ),
+        tool(
+            NAMES[7],
+            "Read a citation",
+            "A citation: its source, page, record number, date, confidence, media, notes, and the events and people it supports.",
+            json!({"id": id("The ID of the citation, such as C0012")}),
+            &["id"],
+        ),
+        tool(
+            NAMES[8],
+            "List media",
+            "The media of the tree: images of records, photos, documents.",
+            paged(json!({
+                "text": {"type": "string", "description": "Only those whose title or file name holds this text, in any case"},
+                "only": {"type": "string", "enum": ["without_citation", "unused", "missing_file", "without_transcription"], "description": "without_citation: no citation has it; unused: nothing refers to it; missing_file: its file is not on the disk; without_transcription: no transcription is kept"},
+            })),
+            &[],
+        ),
+        tool(
+            NAMES[9],
+            "Read a media object",
+            "A media object: its title, date, what refers to it, its notes and its transcription; and the image itself when asked. To read handwriting, ask for the whole image first, then for regions of it, which come larger.",
+            json!({
+                "id": id("The ID of the media object, such as O0003"),
+                "image": {"type": "boolean", "default": false, "description": "Send the image too"},
+                "region": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 100}, "minItems": 4, "maxItems": 4, "description": "With image: the part to send, as [left, top, right, bottom] in percent of the image"},
+            }),
+            &["id"],
+        ),
+    ]
+}
+
+/// An answer that says why there is none, which the assistant reads.
+pub fn failure(message: &str) -> Value {
+    json!({"content": [{"type": "text", "text": message}], "isError": true})
+}
+
+/// The result of `tools/call`.
+pub fn call(tree: &Tree<'_>, name: &str, arguments: &Value) -> Value {
+    let mut picture = None;
+    let answer = match name {
+        "tree_summary" => tree.summary(),
+        "search_people" => tree.search(arguments),
+        "get_person" => tree.person(arguments),
+        "list_relatives" => tree.relatives(arguments),
+        "get_family" => tree.family(arguments),
+        "get_event" => tree.event(arguments),
+        "list_citations" => tree.citations(arguments),
+        "get_citation" => tree.citation(arguments),
+        "list_media" => tree.media_list(arguments),
+        "get_media" => tree.media(arguments, &mut picture),
+        _ => Err(Refusal(format!("Unknown tool: {name}"))),
+    };
+    match answer {
+        Ok(value) => {
+            let mut content = vec![json!({"type": "text", "text": value.to_string()})];
+            content.extend(
+                picture
+                    .map(|data| json!({"type": "image", "data": data, "mimeType": "image/jpeg"})),
+            );
+            json!({"content": content, "isError": false})
+        }
+        Err(Refusal(message)) => failure(&message),
+    }
+}
+
+fn text_of(arguments: &Value, key: &str) -> Result<String, Refusal> {
+    arguments[key]
+        .as_str()
+        .map(|text| text.trim().to_owned())
+        .filter(|text| !text.is_empty())
+        .ok_or_else(|| Refusal(format!("Give “{key}”.")))
+}
+
+/// One of the values of `only`, `None` when it is not given.
+fn only<'a>(arguments: &'a Value, values: &[&str]) -> Result<Option<&'a str>, Refusal> {
+    match &arguments["only"] {
+        Value::Null => Ok(None),
+        value => value
+            .as_str()
+            .filter(|value| values.contains(value))
+            .map(Some)
+            .ok_or_else(|| Refusal(format!("“only” is one of: {}.", values.join(", ")))),
+    }
+}
+
+/// The items of one page of a list, with the count of all.
+fn page(items: &[Handle], arguments: &Value, mut item: impl FnMut(&Handle) -> Answer) -> Answer {
+    let number = |key: &str| {
+        arguments[key]
+            .as_u64()
+            .and_then(|n| usize::try_from(n).ok())
+    };
+    let offset = number("offset").unwrap_or(0);
+    let limit = number("limit").unwrap_or(ITEMS).clamp(1, MOST_ITEMS);
+    let shown = items
+        .iter()
+        .skip(offset)
+        .take(limit)
+        .map(&mut item)
+        .collect::<Result<Vec<_>, _>>()?;
+    let next = offset.saturating_add(shown.len());
+    let mut answer = json!({"total": items.len(), "items": shown});
+    if next < items.len() {
+        answer["next_offset"] = json!(next);
+    }
+    Ok(answer)
+}
+
+/// An object without its fields that say nothing: null, "" and [].
+fn object<const N: usize>(fields: [(&str, Value); N]) -> Value {
+    let says = |value: &Value| match value {
+        Value::Null => false,
+        Value::String(text) => !text.is_empty(),
+        Value::Array(items) => !items.is_empty(),
+        _ => true,
+    };
+    let fields = fields.into_iter().filter(|(_, value)| says(value));
+    Value::Object(
+        fields
+            .map(|(key, value)| (key.to_owned(), value))
+            .collect::<Map<_, _>>(),
+    )
+}
+
+fn id_of(id: Option<&String>) -> &str {
+    id.map(String::as_str).unwrap_or_default()
+}
+
+fn full_name(name: &Name) -> String {
+    display_name::displayer()
+        .display_name(Some(name))
+        .unwrap_or_default()
+}
+
+fn attributes<A: AttributeRoot>(list: &[A]) -> Value
+where
+    A::Type: std::fmt::Display,
+{
+    list.iter()
+        .map(|a| json!({"type": a.get_type().to_string(), "value": a.get_value()}))
+        .collect()
+}
+
+fn holds(text: &str, words: &str) -> bool {
+    text.to_lowercase().contains(words)
+}
+
+impl Tree<'_> {
+    fn summary(&self) -> Answer {
+        let db = self.db;
+        let home = match db.get_default_person()? {
+            Some(person) => self.who(&person),
+            None => Value::Null,
+        };
+        Ok(object([
+            ("title", json!(self.title)),
+            ("home_person", home),
+            ("people", json!(db.get_number_of_people())),
+            ("families", json!(db.get_number_of_families())),
+            ("events", json!(db.get_number_of_events())),
+            ("places", json!(db.get_number_of_places())),
+            ("sources", json!(db.get_number_of_sources())),
+            ("citations", json!(db.get_number_of_citations())),
+            ("media", json!(db.get_number_of_media())),
+            ("living_people_shown", json!(self.shown.living)),
+            ("private_records_shown", json!(self.shown.private)),
+            ("people_left_out", json!(self.people_left_out)),
+        ]))
+    }
+
+    fn search(&self, arguments: &Value) -> Answer {
+        let found = search_people(self.db, &text_of(arguments, "text")?).map_err(Refusal)?;
+        let handles: Vec<Handle> = found.into_iter().filter_map(|p| p.handle).collect();
+        page(&handles, arguments, |h| self.who_is(h))
+    }
+
+    /// A person in short.
+    fn who(&self, person: &Person) -> Value {
+        object([
+            ("id", json!(id_of(person.saga_id.as_ref()))),
+            ("name", json!(full_name(&person.primary_name))),
+            ("years", json!(years(self.db, person))),
+        ])
+    }
+
+    fn who_is(&self, handle: &str) -> Answer {
+        Ok(self.who(&self.db.get_person_from_handle(handle)?))
+    }
+
+    fn who_are<'h>(&self, handles: impl IntoIterator<Item = &'h Handle>) -> Answer {
+        handles
+            .into_iter()
+            .filter(|h| !h.is_empty())
+            .map(|h| self.who_is(h))
+            .collect()
+    }
+
+    fn notes(&self, handles: &[Handle]) -> Answer {
+        let mut notes = Vec::new();
+        for handle in handles {
+            let note = self.db.get_note_from_handle(handle)?;
+            notes.push(json!({"type": note.get_type().to_string(), "text": note.get()}));
+        }
+        Ok(Value::Array(notes))
+    }
+
+    /// A citation in short.
+    fn cited(&self, handle: &str) -> Answer {
+        let citation = self.db.get_citation_from_handle(handle)?;
+        Ok(object([
+            ("id", json!(id_of(citation.saga_id.as_ref()))),
+            ("source", json!(self.source_title(&citation)?)),
+            ("page", json!(citation.page)),
+            (
+                "record_number",
+                json!(recordnumber::split(&citation.page).number),
+            ),
+            ("images", json!(citation.media_list.len())),
+        ]))
+    }
+
+    fn cited_all(&self, handles: &[Handle]) -> Answer {
+        handles.iter().map(|h| self.cited(h)).collect()
+    }
+
+    fn source_title(&self, citation: &Citation) -> Result<String, Refusal> {
+        match citation.source_handle.as_deref() {
+            Some(handle) if !handle.is_empty() => Ok(self.db.get_source_from_handle(handle)?.title),
+            _ => Ok(String::new()),
+        }
+    }
+
+    /// The media objects of references, in short.
+    fn media_of(&self, references: &[MediaRef]) -> Answer {
+        let handles = references.iter().filter_map(|r| r.r#ref.as_ref());
+        handles.map(|h| self.pictured(h)).collect()
+    }
+
+    /// A media object in short.
+    fn pictured(&self, handle: &str) -> Answer {
+        let media = self.db.get_media_from_handle(handle)?;
+        Ok(object([
+            ("id", json!(id_of(media.saga_id.as_ref()))),
+            ("title", json!(media.desc)),
+            ("type", json!(media.mime)),
+            ("date", json!(get_date(&media))),
+        ]))
+    }
+
+    fn event_of(&self, event: &Event) -> Answer {
+        Ok(object([
+            ("id", json!(id_of(event.saga_id.as_ref()))),
+            ("type", json!(event.r#type.to_string())),
+            ("date", json!(get_date(event))),
+            ("place", json!(place_of(self.db, event))),
+            ("description", json!(event.description)),
+            ("citations", self.cited_all(&event.citation_list)?),
+            ("media", self.media_of(&event.media_list)?),
+            ("notes", self.notes(&event.note_list)?),
+            ("attributes", attributes(&event.attribute_list)),
+        ]))
+    }
+
+    fn events(&self, references: &[EventRef]) -> Answer {
+        let mut events = Vec::new();
+        for reference in references {
+            let Some(handle) = &reference.r#ref else {
+                continue;
+            };
+            let mut event = self.event_of(&self.db.get_event_from_handle(handle)?)?;
+            event["role"] = json!(reference.role.to_string());
+            events.push(event);
+        }
+        Ok(Value::Array(events))
+    }
+
+    fn person(&self, arguments: &Value) -> Answer {
+        let id = text_of(arguments, "id")?;
+        let person = self
+            .db
+            .get_person_from_saga_id(&id)?
+            .ok_or_else(|| self.nothing("person", &id))?;
+        let own = person.handle.clone().unwrap_or_default();
+        let mut parents = Vec::new();
+        for handle in &person.parent_family_list {
+            let family = self.db.get_family_from_handle(handle)?;
+            let children = family
+                .child_ref_list
+                .iter()
+                .filter_map(|c| c.r#ref.as_ref());
+            parents.push(object([
+                ("family", json!(id_of(family.saga_id.as_ref()))),
+                (
+                    "parents",
+                    self.who_are(family.father_handle.iter().chain(&family.mother_handle))?,
+                ),
+                ("siblings", self.who_are(children.filter(|c| **c != own))?),
+            ]));
+        }
+        let mut families = Vec::new();
+        for handle in &person.family_list {
+            let family = self.db.get_family_from_handle(handle)?;
+            let partners = family.father_handle.iter().chain(&family.mother_handle);
+            families.push(object([
+                ("family", json!(id_of(family.saga_id.as_ref()))),
+                ("relationship", json!(family.r#type.to_string())),
+                ("partner", self.who_are(partners.filter(|p| **p != own))?),
+                (
+                    "children",
+                    self.who_are(
+                        family
+                            .child_ref_list
+                            .iter()
+                            .filter_map(|c| c.r#ref.as_ref()),
+                    )?,
+                ),
+                ("events", self.events(&family.event_ref_list)?),
+            ]));
+        }
+        let mut associations = Vec::new();
+        for reference in &person.person_ref_list {
+            let Some(handle) = &reference.r#ref else {
+                continue;
+            };
+            associations.push(json!({"relation": reference.rel, "person": self.who_is(handle)?}));
+        }
+        Ok(object([
+            ("id", json!(id_of(person.saga_id.as_ref()))),
+            ("name", json!(full_name(&person.primary_name))),
+            (
+                "other_names",
+                person.alternate_names.iter().map(full_name).collect(),
+            ),
+            ("nickname", json!(person.primary_name.nick)),
+            ("gender", json!(gender_name(person.gender))),
+            ("events", self.events(&person.event_ref_list)?),
+            ("parents", Value::Array(parents)),
+            ("families", Value::Array(families)),
+            ("associations", Value::Array(associations)),
+            ("citations", self.cited_all(&person.citation_list)?),
+            ("media", self.media_of(&person.media_list)?),
+            ("notes", self.notes(&person.note_list)?),
+            ("attributes", attributes(&person.attribute_list)),
+        ]))
+    }
+
+    fn nothing(&self, what: &str, id: &str) -> Refusal {
+        let mut message = format!("No {what} with the ID “{id}”.");
+        if !(self.shown.living && self.shown.private) {
+            message +=
+                " It may be one of the records left out: the living people and what is private.";
+        }
+        Refusal(message)
+    }
+
+    /// A birth or a death, with the number of its citations; null when there is none.
+    fn vital(&self, found: Option<FallbackEvent>) -> Value {
+        found.map_or(Value::Null, |found| {
+            json!({
+                "type": found.event.r#type.to_string(),
+                "date": get_date(&found.event),
+                "place": place_of(self.db, &found.event),
+                "citations": found.event.citation_list.len(),
+            })
+        })
+    }
+
+    fn relatives(&self, arguments: &Value) -> Answer {
+        let id = text_of(arguments, "id")?;
+        let up = match arguments["direction"].as_str() {
+            Some("ancestors") => true,
+            Some("descendants") => false,
+            _ => {
+                return Err(Refusal(
+                    "“direction” is ancestors or descendants.".to_owned(),
+                ));
+            }
+        };
+        let most = arguments["generations"]
+            .as_u64()
+            .unwrap_or(4)
+            .clamp(1, MOST_GENERATIONS);
+        let first = self
+            .db
+            .get_person_from_saga_id(&id)?
+            .ok_or_else(|| self.nothing("person", &id))?;
+        let mut seen: HashSet<Handle> = first.handle.iter().cloned().collect();
+        let mut next = VecDeque::from([(first, 0)]);
+        let mut people = Vec::new();
+        let mut cut = false;
+        while let Some((person, generation)) = next.pop_front() {
+            if generation > 0 {
+                if people.len() == MOST_RELATIVES {
+                    cut = true;
+                    break;
+                }
+                let mut one = self.who(&person);
+                one["generation"] = json!(generation);
+                one["birth"] = self.vital(get_birth_or_fallback(self.db, &person, None)?);
+                one["death"] = self.vital(get_death_or_fallback(self.db, &person, None)?);
+                people.push(one);
+            }
+            if generation == most {
+                continue;
+            }
+            for handle in if up {
+                &person.parent_family_list
+            } else {
+                &person.family_list
+            } {
+                let family = self.db.get_family_from_handle(handle)?;
+                let related: Vec<Handle> = if up {
+                    family
+                        .father_handle
+                        .into_iter()
+                        .chain(family.mother_handle)
+                        .collect()
+                } else {
+                    family
+                        .child_ref_list
+                        .into_iter()
+                        .filter_map(|c| c.r#ref)
+                        .collect()
+                };
+                for handle in related {
+                    if !handle.is_empty() && seen.insert(handle.clone()) {
+                        next.push_back((self.db.get_person_from_handle(&handle)?, generation + 1));
+                    }
+                }
+            }
+        }
+        let mut answer = json!({"total": people.len(), "people": people});
+        if cut {
+            answer["incomplete"] = json!(format!(
+                "Only the first {MOST_RELATIVES} are given: ask for fewer generations, or from another person."
+            ));
+        }
+        Ok(answer)
+    }
+
+    fn family(&self, arguments: &Value) -> Answer {
+        let id = text_of(arguments, "id")?;
+        let family: Family = self
+            .db
+            .get_family_from_saga_id(&id)?
+            .ok_or_else(|| self.nothing("family", &id))?;
+        Ok(object([
+            ("id", json!(id_of(family.saga_id.as_ref()))),
+            ("relationship", json!(family.r#type.to_string())),
+            ("father", self.who_are(&family.father_handle)?),
+            ("mother", self.who_are(&family.mother_handle)?),
+            (
+                "children",
+                self.who_are(
+                    family
+                        .child_ref_list
+                        .iter()
+                        .filter_map(|c| c.r#ref.as_ref()),
+                )?,
+            ),
+            ("events", self.events(&family.event_ref_list)?),
+            ("citations", self.cited_all(&family.citation_list)?),
+            ("media", self.media_of(&family.media_list)?),
+            ("notes", self.notes(&family.note_list)?),
+            ("attributes", attributes(&family.attribute_list)),
+        ]))
+    }
+
+    fn event(&self, arguments: &Value) -> Answer {
+        let id = text_of(arguments, "id")?;
+        let event = self
+            .db
+            .get_event_from_saga_id(&id)?
+            .ok_or_else(|| self.nothing("event", &id))?;
+        let handle = event.handle.clone().unwrap_or_default();
+        let mut participants = Vec::new();
+        for (class, owner) in self
+            .db
+            .find_backlink_handles(&handle, Some(&["Person", "Family"]))
+        {
+            let references = if class == "Person" {
+                self.db.get_person_from_handle(&owner)?.event_ref_list
+            } else {
+                self.db.get_family_from_handle(&owner)?.event_ref_list
+            };
+            for reference in references
+                .iter()
+                .filter(|r| r.r#ref.as_deref() == Some(&*handle))
+            {
+                let mut one = self.referrer(&class, &owner)?;
+                one["role"] = json!(reference.role.to_string());
+                participants.push(one);
+            }
+        }
+        let mut answer = self.event_of(&event)?;
+        answer["participants"] = Value::Array(participants);
+        Ok(answer)
+    }
+
+    /// An object that refers to another: its class, its ID and what it is.
+    fn referrer(&self, class: &str, handle: &str) -> Answer {
+        let db = self.db;
+        let (id, label) = match class {
+            "Person" => {
+                let person = db.get_person_from_handle(handle)?;
+                (person.saga_id, full_name(&person.primary_name))
+            }
+            "Family" => {
+                let family = db.get_family_from_handle(handle)?;
+                let name = family_name(&family, db, None).unwrap_or_default();
+                (family.saga_id, name)
+            }
+            "Event" => {
+                let event = db.get_event_from_handle(handle)?;
+                let who = get_participant_from_event(db, handle, true).unwrap_or_default();
+                let date = get_date(&event);
+                let parts = [event.r#type.to_string(), who, date];
+                let said: Vec<_> = parts.into_iter().filter(|part| !part.is_empty()).collect();
+                (event.saga_id, said.join(", "))
+            }
+            "Place" => {
+                let place = db.get_place_from_handle(handle)?;
+                let name = display_place::displayer()
+                    .display(db, Some(&place), None, -1)
+                    .unwrap_or_default();
+                (place.saga_id, name)
+            }
+            "Source" => {
+                let source = db.get_source_from_handle(handle)?;
+                (source.saga_id, source.title)
+            }
+            "Citation" => {
+                let citation = db.get_citation_from_handle(handle)?;
+                let source = self.source_title(&citation)?;
+                (citation.saga_id, format!("{source}, {}", citation.page))
+            }
+            "Media" => {
+                let media = db.get_media_from_handle(handle)?;
+                (media.saga_id, media.desc)
+            }
+            _ => (None, String::new()),
+        };
+        Ok(object([
+            ("class", json!(class)),
+            ("id", json!(id.unwrap_or_default())),
+            ("label", json!(label)),
+        ]))
+    }
+
+    fn referrers(&self, handle: &str) -> Answer {
+        let found = self.db.find_backlink_handles(handle, None);
+        found
+            .iter()
+            .map(|(class, h)| self.referrer(class, h))
+            .collect()
+    }
+
+    fn citations(&self, arguments: &Value) -> Answer {
+        let only = only(
+            arguments,
+            &["without_image", "without_record_number", "unused"],
+        )?;
+        let text = arguments["text"]
+            .as_str()
+            .unwrap_or_default()
+            .trim()
+            .to_lowercase();
+        let mut found = Vec::new();
+        for citation in self.db.iter_citations() {
+            let citation = citation?;
+            let handle = citation.handle.clone().unwrap_or_default();
+            let kept = match only {
+                Some("without_image") => citation.media_list.is_empty(),
+                Some("without_record_number") => {
+                    recordnumber::split(&citation.page).number.is_none()
+                }
+                Some(_) => self.db.find_backlink_handles(&handle, None).is_empty(),
+                None => true,
+            };
+            if kept
+                && (text.is_empty()
+                    || holds(&citation.page, &text)
+                    || holds(&self.source_title(&citation)?, &text))
+            {
+                found.push((citation.saga_id.unwrap_or_default(), handle));
+            }
+        }
+        found.sort();
+        let handles: Vec<Handle> = found.into_iter().map(|(_, handle)| handle).collect();
+        page(&handles, arguments, |h| self.cited(h))
+    }
+
+    fn citation(&self, arguments: &Value) -> Answer {
+        let id = text_of(arguments, "id")?;
+        let citation = self
+            .db
+            .get_citation_from_saga_id(&id)?
+            .ok_or_else(|| self.nothing("citation", &id))?;
+        let source = match citation.source_handle.as_deref() {
+            Some(handle) if !handle.is_empty() => {
+                let source = self.db.get_source_from_handle(handle)?;
+                object([
+                    ("id", json!(id_of(source.saga_id.as_ref()))),
+                    ("title", json!(source.title)),
+                    ("author", json!(source.author)),
+                    ("publication", json!(source.pubinfo)),
+                    ("notes", self.notes(&source.note_list)?),
+                ])
+            }
+            _ => Value::Null,
+        };
+        let confidence = string::conf_strings()
+            .into_iter()
+            .find(|(level, _)| *level == citation.confidence)
+            .map(|(_, name)| name);
+        Ok(object([
+            ("id", json!(id_of(citation.saga_id.as_ref()))),
+            ("source", source),
+            ("page", json!(citation.page)),
+            (
+                "record_number",
+                json!(recordnumber::split(&citation.page).number),
+            ),
+            ("date", json!(get_date(&citation))),
+            ("confidence", json!(confidence)),
+            (
+                "supports",
+                self.referrers(&citation.handle.clone().unwrap_or_default())?,
+            ),
+            ("media", self.media_of(&citation.media_list)?),
+            ("notes", self.notes(&citation.note_list)?),
+            ("attributes", attributes(&citation.attribute_list)),
+        ]))
+    }
+
+    /// The file of a media object, `None` for a web address or a file that is not there.
+    fn file(&self, media: &Media) -> Option<String> {
+        let path = self.paths.full_path(&media.path).ok()?;
+        (!is_remote(&path) && Path::new(&path).is_file()).then_some(path)
+    }
+
+    fn media_list(&self, arguments: &Value) -> Answer {
+        let only = only(
+            arguments,
+            &[
+                "without_citation",
+                "unused",
+                "missing_file",
+                "without_transcription",
+            ],
+        )?;
+        let text = arguments["text"]
+            .as_str()
+            .unwrap_or_default()
+            .trim()
+            .to_lowercase();
+        let mut found = Vec::new();
+        for media in self.db.iter_media() {
+            let media = media?;
+            let handle = media.handle.clone().unwrap_or_default();
+            let kept = match only {
+                Some("without_citation") => {
+                    media.citation_list.is_empty()
+                        && self
+                            .db
+                            .find_backlink_handles(&handle, Some(&["Citation"]))
+                            .is_empty()
+                }
+                Some("unused") => self.db.find_backlink_handles(&handle, None).is_empty(),
+                Some("missing_file") => !is_remote(&media.path) && self.file(&media).is_none(),
+                Some(_) => transcript(self.db, &handle).is_none(),
+                None => true,
+            };
+            if kept
+                && (text.is_empty() || holds(&media.desc, &text) || holds(file_name(&media), &text))
+            {
+                found.push((media.saga_id.unwrap_or_default(), handle));
+            }
+        }
+        found.sort();
+        let handles: Vec<Handle> = found.into_iter().map(|(_, handle)| handle).collect();
+        page(&handles, arguments, |h| self.pictured(h))
+    }
+
+    fn media(&self, arguments: &Value, picture: &mut Option<String>) -> Answer {
+        let id = text_of(arguments, "id")?;
+        let media = self
+            .db
+            .get_media_from_saga_id(&id)?
+            .ok_or_else(|| self.nothing("media object", &id))?;
+        let handle = media.handle.clone().unwrap_or_default();
+        let file = self.file(&media);
+        let place = if is_remote(&media.path) {
+            "on the web, not downloaded: Saga can download it, in Media"
+        } else if file.is_some() {
+            "on this computer"
+        } else {
+            "missing"
+        };
+        let mut image = None;
+        if arguments["image"].as_bool() == Some(true) || !arguments["region"].is_null() {
+            let region = region(&arguments["region"])?;
+            // Why there is no image is told beside what is known.
+            match file.as_deref().map(|file| jpeg(file, region)) {
+                Some(Ok(data)) => *picture = Some(data),
+                Some(Err(error)) => {
+                    image = Some(format!("This file is not an image Saga reads: {error}"))
+                }
+                None => image = Some("The image is not on this computer.".to_owned()),
+            }
+        }
+        let transcription = transcript(self.db, &handle);
+        let mut notes = media.note_list.clone();
+        notes.retain(|note| transcription.as_ref().and_then(|t| t.handle.as_ref()) != Some(note));
+        Ok(object([
+            ("id", json!(id_of(media.saga_id.as_ref()))),
+            ("title", json!(media.desc)),
+            ("type", json!(media.mime)),
+            ("date", json!(get_date(&media))),
+            ("file_name", json!(file_name(&media))),
+            ("file", json!(place)),
+            ("image_error", json!(image)),
+            ("used_by", self.referrers(&handle)?),
+            ("citations", self.cited_all(&media.citation_list)?),
+            ("transcription", json!(transcription.map(|note| note.get()))),
+            ("notes", self.notes(&notes)?),
+            ("attributes", attributes(&media.attribute_list)),
+        ]))
+    }
+}
+
+/// The name of a media's file without its folders, which would tell where the user keeps their files; a web address as it is.
+fn file_name(media: &Media) -> &str {
+    if is_remote(&media.path) {
+        return &media.path;
+    }
+    media.path.rsplit(['/', '\\']).next().unwrap_or_default()
+}
+
+/// `region`: `None` for the whole image.
+fn region(value: &Value) -> Result<Option<[f64; 4]>, Refusal> {
+    if value.is_null() {
+        return Ok(None);
+    }
+    let wrong = || {
+        Refusal(
+            "“region” is [left, top, right, bottom], in percent of the image, from 0 to 100."
+                .to_owned(),
+        )
+    };
+    let numbers: Option<Vec<f64>> = value
+        .as_array()
+        .and_then(|items| items.iter().map(Value::as_f64).collect());
+    let region: [f64; 4] = numbers.and_then(|n| n.try_into().ok()).ok_or_else(wrong)?;
+    let [left, top, right, bottom] = region;
+    let inside = region.iter().all(|n| (0.0..=100.0).contains(n));
+    if inside && left < right && top < bottom {
+        Ok(Some(region))
+    } else {
+        Err(wrong())
+    }
+}
+
+/// The image of a file, turned as its header says, cut to the region, reduced to [`IMAGE_SIDE`], in JPEG and base64.
+fn jpeg(file: &str, region: Option<[f64; 4]>) -> image::ImageResult<String> {
+    let mut decoder = ImageReader::open(file)?
+        .with_guessed_format()?
+        .into_decoder()?;
+    let orientation = decoder.orientation()?;
+    let mut image = DynamicImage::from_decoder(decoder)?;
+    image.apply_orientation(orientation);
+    if let Some([left, top, right, bottom]) = region {
+        let (width, height) = (f64::from(image.width()), f64::from(image.height()));
+        // Within the image, and at least a pixel: `region` checked the bounds.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let part = |from: f64, to: f64, side: f64| {
+            let start = (from / 100.0 * side).floor().min(side - 1.0);
+            let length = (to / 100.0 * side).ceil() - start;
+            (start as u32, length.max(1.0) as u32)
+        };
+        let (x, wide) = part(left, right, width);
+        let (y, high) = part(top, bottom, height);
+        image = image.crop_imm(x, y, wide, high);
+    }
+    if image.width().max(image.height()) > IMAGE_SIDE {
+        image = image.resize(
+            IMAGE_SIDE,
+            IMAGE_SIDE,
+            image::imageops::FilterType::Lanczos3,
+        );
+    }
+    let mut data = Cursor::new(Vec::new());
+    image
+        .to_rgb8()
+        .write_with_encoder(JpegEncoder::new_with_quality(&mut data, JPEG_QUALITY))?;
+    Ok(base64::engine::general_purpose::STANDARD.encode(data.into_inner()))
+}

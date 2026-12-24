@@ -5745,9 +5745,11 @@ dependencies = [
 name = "saga-cli"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "clap",
  "clap_complete",
  "flate2",
+ "image",
  "indexmap",
  "saga-calc",
  "saga-db",

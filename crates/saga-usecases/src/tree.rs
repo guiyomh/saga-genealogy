@@ -134,6 +134,12 @@ pub fn read(path: &Path, force_unlock: bool) -> Result<DbGeneric, OpenError> {
     DbGeneric::load(path, true).map_err(load_error)
 }
 
+/// A copy in memory of the tree at `path`, for reading it while it is open in the application: the lock does not refuse it, for nothing is written, not even the caches a tree writes back when it closes. What is saved afterwards is not in the copy.
+pub fn snapshot(path: &Path) -> Result<DbGeneric, OpenError> {
+    check(path, true)?;
+    DbGeneric::load_snapshot(path).map_err(load_error)
+}
+
 /// The checks of `CLIManager._read_recent_file`: the tree exists and is not locked, unless its lock is to be broken.
 fn check(path: &Path, force_unlock: bool) -> Result<(), OpenError> {
     if !path.is_file() {
