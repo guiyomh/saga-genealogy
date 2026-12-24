@@ -325,7 +325,7 @@ fn add_address(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<Re
     this.addresses.push(Address::new(), None, window, cx);
 }
 
-/// The images of a citation's record, when it has some.
+/// The images of a citation's record, on the citation's own, when it has some.
 fn picture_of(
     db: &DbGeneric,
     record: &Record,
@@ -334,11 +334,15 @@ fn picture_of(
     let Record::Citation(citation) = record else {
         return None;
     };
-    let files: Vec<_> = crate::record_image::images(db, citation)
-        .into_iter()
-        .map(|(file, _)| file)
-        .collect();
-    (!files.is_empty()).then(|| cx.new(|cx| RecordPicture::new(files, cx)))
+    let (pages, at) = crate::record_image::pages(db, citation);
+    let files: Vec<_> = pages.into_iter().map(|(file, _)| file).collect();
+    (!files.is_empty()).then(|| {
+        cx.new(|cx| {
+            let mut picture = RecordPicture::new(files, cx);
+            picture.show(at, cx);
+            picture
+        })
+    })
 }
 
 impl RecordEditor {

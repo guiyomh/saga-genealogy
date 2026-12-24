@@ -132,6 +132,13 @@ impl RecordMedia {
     }
 }
 
+/// The number of the view in a citation's page: 62 in "view 62, record no. 5".
+pub(crate) fn view_number(page: &str) -> Option<u64> {
+    page.split(|c: char| !c.is_ascii_digit())
+        .filter(|digits| !digits.is_empty())
+        .find_map(|digits| digits.parse().ok())
+}
+
 /// Join the pages of a record: the images that one source gives for the same events, in the order of their views. An image there twice, as two media objects of one file, is one page.
 fn join_pages(records: Vec<RecordMedia>) -> Vec<RecordMedia> {
     let mut joined: Vec<Vec<RecordMedia>> = Vec::new();
@@ -145,17 +152,10 @@ fn join_pages(records: Vec<RecordMedia>) -> Vec<RecordMedia> {
             None => joined.push(vec![record]),
         }
     }
-    // "view 62, record no. 5": 62.
-    let view = |record: &RecordMedia| {
-        let digits = record.page.split(|c: char| !c.is_ascii_digit());
-        digits
-            .filter(|d| !d.is_empty())
-            .find_map(|d| d.parse::<u64>().ok())
-    };
     joined
         .into_iter()
         .filter_map(|mut pages| {
-            pages.sort_by_key(view);
+            pages.sort_by_key(|p| view_number(&p.page));
             let mut pages = pages.into_iter();
             let mut first = pages.next()?;
             first.more = pages.map(|p| (p.line, p.page)).collect();
