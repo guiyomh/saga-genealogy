@@ -168,7 +168,7 @@ fn photo_is_the_first_image_media() {
     let mut photos = 0;
     for person in db.iter_people().filter_map(Result::ok) {
         let sheet = PersonSheet::build(&db, person.handle.as_deref().unwrap()).unwrap();
-        let photo = saga_app::sheet_view::photo_line(&sheet);
+        let photo = sheet.portrait.as_ref();
         match sheet.media.first() {
             Some(first) if first.mime.starts_with("image") => {
                 assert_eq!(photo, Some(first));
@@ -356,4 +356,51 @@ fn records_are_the_media_of_the_events_and_their_citations() {
         after.all_media().len(),
         after.media.len() + after.records.len()
     );
+}
+
+/// A record the person has a region on is shown once, under "Records", cropped to the region, and is not their portrait; a photograph of an event stays with the person's own media.
+#[test]
+fn a_record_framed_on_the_person_is_shown_once() {
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let before = sheet(&db, "I0044");
+    let mut person = db.get_person_from_handle(&before.card.handle).unwrap();
+    let mut birth = db
+        .get_event_from_handle(&before.vitals[0].event.handle)
+        .unwrap();
+    let mut citation = db
+        .get_citation_from_handle(&birth.citation_list[0])
+        .unwrap();
+    let shown = before.all_media();
+    let record = db
+        .iter_media()
+        .filter_map(Result::ok)
+        .find(|m| {
+            m.mime.starts_with("image")
+                && shown.iter().all(|l| Some(&l.handle) != m.handle.as_ref())
+        })
+        .and_then(|m| m.handle)
+        .unwrap();
+    let mut reference = saga_model::mediaref::MediaRef::new();
+    reference.r#ref = Some(record.clone());
+    citation.media_list.push(reference.clone());
+    birth.media_list.push(person.media_list[0].clone());
+    // The frame drawn on the record comes first among the person's media.
+    reference.rect = Some([10, 20, 60, 80]);
+    person.media_list.insert(0, reference);
+    db.with_txn("test", |db, trans| {
+        db.commit_citation(&mut citation, trans, None);
+        db.commit_event(&mut birth, trans, None);
+        db.commit_person(&mut person, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    let after = sheet(&db, "I0044");
+    assert_eq!(after.media, before.media);
+    assert_eq!(after.portrait, before.portrait);
+    let all = after.all_media();
+    let lines: Vec<_> = all.iter().filter(|l| l.handle == record).collect();
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0].rect, Some([10, 20, 60, 80]));
+    assert_eq!(all.len(), before.all_media().len() + 1);
 }

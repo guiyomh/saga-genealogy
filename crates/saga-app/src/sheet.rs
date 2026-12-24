@@ -112,6 +112,46 @@ pub struct RecordMedia {
     pub events: Vec<String>,
 }
 
+/// Whether a media object is the image of a record: a citation refers to it.
+fn is_record(db: &dyn ReadDb, media: &str) -> bool {
+    !db.find_backlink_handles(media, Some(&["Citation"]))
+        .is_empty()
+}
+
+/// The photo that stands for a person: their first media, when it is an image, as in Gramps' relationship view (`write_person`); the images of records are passed over, a frame drawn on one does not make it a portrait (a Saga addition).
+pub fn portrait(db: &dyn ReadDb, person: &Person) -> Option<MediaLine> {
+    person
+        .media_list
+        .iter()
+        .filter(|r| r.r#ref.as_deref().is_some_and(|h| !is_record(db, h)))
+        .find_map(|r| crate::document::media_line(db, r))
+        .filter(crate::document::is_image)
+}
+
+/// The person's media `own` and those of the events and of their citations, each on one side only: the media of a citation is a record, cropped to the person's region when they have one on it; one of an event only, such as a photograph, stays with the person's own when it is there.
+fn split_media(
+    db: &dyn ReadDb,
+    events: &[EventLine],
+    mut own: Vec<MediaLine>,
+) -> (Vec<MediaLine>, Vec<RecordMedia>) {
+    let mut records = record_media(db, events);
+    records.retain_mut(|record| {
+        let at = |line: &&MediaLine| line.handle == record.line.handle;
+        if !own.iter().any(|line| at(&line)) {
+            return true;
+        }
+        if !is_record(db, &record.line.handle) {
+            return false;
+        }
+        if let Some(rect) = own.iter().filter(at).find_map(|line| line.rect) {
+            record.line.rect = Some(rect);
+        }
+        true
+    });
+    own.retain(|line| records.iter().all(|r| r.line.handle != line.handle));
+    (own, records)
+}
+
 /// The media of the events and of their citations, each once, in the order of the events.
 fn record_media(db: &dyn ReadDb, events: &[EventLine]) -> Vec<RecordMedia> {
     let mut records: Vec<RecordMedia> = Vec::new();
@@ -209,6 +249,9 @@ pub struct PersonSheet {
     pub sourcing: Sourcing,
     pub events: Vec<EventLine>,
     pub associations: Vec<Association>,
+    /// The photo of the header ([`portrait`]).
+    pub portrait: Option<MediaLine>,
+    /// The person's media, without those shown under "Records".
     pub media: Vec<MediaLine>,
     /// The media of the events and of their citations, under "Records".
     pub records: Vec<RecordMedia>,
@@ -638,7 +681,8 @@ impl PersonSheet {
             .iter()
             .filter_map(|media_ref| crate::document::media_line(db, media_ref))
             .collect();
-        let records = record_media(db, &events);
+        let (media, records) = split_media(db, &events, media);
+        let portrait = portrait(db, &person);
         let notes = person
             .note_list
             .iter()
@@ -707,6 +751,7 @@ impl PersonSheet {
             sourcing,
             events,
             associations,
+            portrait,
             media,
             records,
             notes,

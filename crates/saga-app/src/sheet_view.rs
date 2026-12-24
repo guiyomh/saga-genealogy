@@ -1409,17 +1409,9 @@ fn render_notes(sheet: &PersonSheet, edit: Option<&SheetEdit>) -> Option<impl In
     Some(notes)
 }
 
-/// The person's photo, as Gramps' relationship view finds it (`write_person` of gramps/plugins/view/relview.py): the thumbnail of the first media of the person, with its region, when it is an image.
+/// The person's photo: the thumbnail of `crate::sheet::portrait`, with its region.
 fn photo(sheet: &PersonSheet, media: Option<&MediaNav>) -> Option<PathBuf> {
-    (media?.thumb)(photo_line(sheet)?)
-}
-
-/// The media line of the person's photo: their first media, when it is an image.
-pub fn photo_line(sheet: &PersonSheet) -> Option<&MediaLine> {
-    sheet
-        .media
-        .first()
-        .filter(|line| crate::document::is_image(line))
+    (media?.thumb)(sheet.portrait.as_ref()?)
 }
 
 /// The header's badges: the ID, the Sosa number, the relationship to the home person and the civil status, on one line under the header, across the sheet, wrapping when it is narrow.
