@@ -443,6 +443,8 @@ pub struct Workspace {
     /// The download of the web images (`crate::web_media`), and how many there were.
     pub web_batch: Option<crate::web_media::WebBatch>,
     pub(crate) web_batches: usize,
+    /// What downloads its images; a test gives its own answers. Its pace is `image_pace`.
+    pub web_request: crate::web_media::FetchWeb,
     image_batches: usize,
     /// What makes its requests, and its pace; a test gives its own.
     pub image_requests: image_batch::Requests,
@@ -636,6 +638,7 @@ impl Workspace {
             image_batch: None,
             web_batch: None,
             web_batches: 0,
+            web_request: Arc::new(saga_net::remote_media::download),
             image_batches: 0,
             image_requests: image_batch::Requests::default(),
             image_pace: Pace::default(),

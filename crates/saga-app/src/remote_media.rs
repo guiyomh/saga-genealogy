@@ -23,13 +23,6 @@ pub fn failed(url: &str) -> bool {
         .unwrap_or(false)
 }
 
-/// Try again the URLs whose download failed.
-pub fn forget_failures() {
-    if let Ok(mut set) = FAILED.lock() {
-        *set = None;
-    }
-}
-
 fn mark_failed(url: &str) {
     if let Ok(mut set) = FAILED.lock() {
         set.get_or_insert_with(HashSet::new).insert(url.to_owned());
@@ -44,15 +37,18 @@ pub fn fetch(thumb_dir: &Path, url: &str) -> Result<PathBuf, String> {
     if failed(url) {
         return Err(format!("{url}: failed earlier"));
     }
-    download(thumb_dir, url).inspect_err(|err| {
-        log::warn!("Could not download {url}: {err}");
-        mark_failed(url);
-    })
+    saga_net::remote_media::download(url)
+        .map_err(|error| crate::record_image::error_text(&error))
+        .and_then(|bytes| store(thumb_dir, url, &bytes))
+        .inspect_err(|err| {
+            log::warn!("Could not download {url}: {err}");
+            mark_failed(url);
+        })
 }
 
-fn download(thumb_dir: &Path, url: &str) -> Result<PathBuf, String> {
-    let bytes = saga_net::remote_media::download(url)?;
-    let format = image::guess_format(&bytes).map_err(|_| "not an image".to_owned())?;
+/// Keep the image downloaded from a URL as its copy.
+pub fn store(thumb_dir: &Path, url: &str, bytes: &[u8]) -> Result<PathBuf, String> {
+    let format = image::guess_format(bytes).map_err(|_| "not an image".to_owned())?;
     let ext = format
         .extensions_str()
         .first()
@@ -62,7 +58,7 @@ fn download(thumb_dir: &Path, url: &str) -> Result<PathBuf, String> {
     let stem = md5_hex(url.as_bytes());
     let path = dir.join(format!("{stem}.{ext}"));
     let part = dir.join(format!("{stem}.part"));
-    std::fs::write(&part, &bytes).map_err(|e| e.to_string())?;
+    std::fs::write(&part, bytes).map_err(|e| e.to_string())?;
     std::fs::rename(&part, &path).map_err(|e| e.to_string())?;
     Ok(path)
 }

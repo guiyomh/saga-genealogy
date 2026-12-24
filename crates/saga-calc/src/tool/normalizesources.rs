@@ -137,6 +137,11 @@ pub fn site(key: &str) -> Option<&'static Site> {
     SITES.iter().find(|site| site.key == key)
 }
 
+/// The host of a link, in lower case.
+pub fn host_of(url: &str) -> Option<String> {
+    split_url(url).map(|parts| parts.host.to_lowercase())
+}
+
 /// The site a link belongs to: the one [`parse_link`] recognises, else the one of its host, whatever the link shows.
 pub fn site_of(url: &str) -> Option<&'static Site> {
     parse_link(url).map(|link| link.site).or_else(|| {

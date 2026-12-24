@@ -167,13 +167,7 @@ impl ImageBatch {
                 .replace("%(total)d", &total.to_string());
             let note = match &self.wait {
                 _ if self.stopping => tr("Stopping…"),
-                Some((wait, why)) => {
-                    let text = match why {
-                        Why::Site => tr("Next request in %d s, to spare the archive"),
-                        Why::SlowDown => tr("The archive asks to slow down: %d s"),
-                    };
-                    text.replace("%d", &wait.as_secs_f32().ceil().to_string())
-                }
+                Some((wait, why)) => wait_text(*wait, *why),
                 None => String::new(),
             };
             (title, note)
@@ -210,15 +204,29 @@ impl ImageBatch {
         BatchLine {
             title,
             note,
-            hint: self.running().then(|| {
-                tr("This is slow on purpose: Saga waits between two requests, so as not to overload the archives' sites.")
-            }),
+            hint: self.running().then(slow_text),
             share: done as f32 / total.max(1) as f32,
             running: self.running(),
             stopping: self.stopping,
             problems: self.problems.clone(),
         }
     }
+}
+
+/// Why a batch waits, and for how long.
+pub fn wait_text(wait: Duration, why: Why) -> String {
+    let text = match why {
+        Why::Site => tr("Next request in %d s, to spare the archive"),
+        Why::SlowDown => tr("The archive asks to slow down: %d s"),
+    };
+    text.replace("%d", &wait.as_secs_f32().ceil().to_string())
+}
+
+/// Why a batch takes long.
+pub fn slow_text() -> String {
+    tr(
+        "This is slow on purpose: Saga waits between two requests, so as not to overload the archives' sites.",
+    )
 }
 
 /// The name of a citation in the summary: its source's title and its page.

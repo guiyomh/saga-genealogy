@@ -3,6 +3,8 @@
 mod common;
 
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, TestAppContext, VisualTestContext};
@@ -10,6 +12,8 @@ use saga_app::list_view::ListEvent;
 use saga_app::shell::{Section, Workspace};
 use saga_app::thumbnails::Thumbnails;
 use saga_app::{remote_media, session};
+use saga_calc::tool::recordimage::ImageError;
+use saga_calc::tool::recordimagebatch::Left;
 use saga_db::generic::DbGeneric;
 use saga_model::media::Media;
 use saga_reports::report::utils::process_media_path_full;
@@ -144,4 +148,109 @@ fn reports_read_the_cache() {
     assert_eq!(process_media_path_full(&db, url), url);
     let copy = cache(url, 10);
     assert_eq!(process_media_path_full(&db, url), copy.to_string_lossy());
+}
+
+/// Ask for the web images of a tree, the network being `answer`; the addresses asked with the second of each, and the batch at its end. The media screen, which makes thumbnails, is not opened.
+async fn batch(
+    cx: &mut TestAppContext,
+    path: &Path,
+    answer: impl Fn(&str) -> Result<Vec<u8>, ImageError> + Send + Sync + 'static,
+) -> (Vec<(u64, String)>, saga_app::web_media::WebBatch) {
+    cx.update(gpui_component::init);
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    let opened = session::open_tree(path, false).unwrap();
+    let asked: Arc<Mutex<Vec<String>>> = Arc::default();
+    let log = asked.clone();
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.web_request = Arc::new(move |url| {
+            log.lock().unwrap().push(url.to_owned());
+            answer(url)
+        });
+        ws.set_tree(opened, window, cx);
+        ws.download_web_images(window, cx);
+    });
+    let mut times = Vec::new();
+    for second in 0..600 {
+        cx.run_until_parked();
+        times.extend(asked.lock().unwrap().drain(..).map(|url| (second, url)));
+        let batch = workspace.read_with(&cx, |ws, _| ws.web_batch.clone().unwrap());
+        if batch.ended {
+            return (times, batch);
+        }
+        cx.executor().advance_clock(Duration::from_secs(1));
+    }
+    panic!("the batch does not end");
+}
+
+/// Two archives: the Nord, 10 images at most, and the Aisne, 5 s between two requests.
+const NORD: &str = "https://archivesdepartementales.lenord.fr/image";
+const AISNE: &str = "https://archives.aisne.fr/image";
+
+fn numbered(site: &str, count: usize) -> Vec<(String, String)> {
+    (1..=count)
+        .map(|n| (format!("Page {n}"), format!("{site}/{n}.png")))
+        .collect()
+}
+
+fn tree_of(dir: &TempDir, media: &[(String, String)]) -> PathBuf {
+    let media: Vec<(&str, &str)> = media.iter().map(|(t, u)| (&**t, &**u)).collect();
+    tree(dir, &media)
+}
+
+fn png() -> Vec<u8> {
+    let mut out = std::io::Cursor::new(Vec::new());
+    image::RgbImage::from_pixel(2, 2, image::Rgb([1, 2, 3]))
+        .write_to(&mut out, image::ImageFormat::Png)
+        .unwrap();
+    out.into_inner()
+}
+
+/// The archives are spared as by the batch of record images: a wait between two requests, longer when their robots.txt asks, and at most 10 images from the Nord.
+#[gpui::test]
+async fn web_images_spare_the_archives(cx: &mut TestAppContext) {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("web-pace");
+    let mut media = numbered(NORD, 12);
+    media.extend(numbered(AISNE, 3));
+    let (asked, batch) = batch(cx, &tree_of(&dir, &media), |_| Ok(png())).await;
+    let seconds = |site: &str| -> Vec<u64> {
+        asked
+            .iter()
+            .filter(|(_, url)| url.starts_with(site))
+            .map(|(second, _)| *second)
+            .collect()
+    };
+    let (nord, aisne) = (seconds(NORD), seconds(AISNE));
+    assert_eq!((nord.len(), aisne.len()), (10, 3));
+    assert!(nord.windows(2).all(|w| w[1] > w[0]), "{nord:?}");
+    assert!(aisne.windows(2).all(|w| w[1] - w[0] >= 5), "{aisne:?}");
+    assert_eq!(batch.kept, 13);
+    assert_eq!(batch.left, [Left::Limit, Left::Limit]);
+    let line = batch.line();
+    assert!(
+        line.note
+            .contains("left for another batch, to spare the archive: 2")
+    );
+}
+
+/// A site that refuses is not asked again.
+#[gpui::test]
+async fn web_images_leave_a_site_that_refuses(cx: &mut TestAppContext) {
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("web-refused");
+    let site = "https://photos.example";
+    let path = tree_of(&dir, &numbered(site, 3));
+    let (asked, batch) = batch(cx, &path, |_| Err(ImageError::Refused(403))).await;
+    assert_eq!(asked.len(), 1);
+    assert_eq!((batch.kept, batch.problems.len()), (0, 1));
+    assert_eq!(batch.left, [Left::Stopped, Left::Stopped]);
 }
