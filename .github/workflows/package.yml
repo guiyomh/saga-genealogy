@@ -31,8 +31,9 @@ jobs:
       - run: packaging/macos/bundle.sh --dmg
       - name: The icons are readable
         run: |
-          iconutil -c iconset -o "$RUNNER_TEMP/Saga.iconset" packaging/macos/Saga.icns
-          iconutil -c iconset -o "$RUNNER_TEMP/SagaDocument.iconset" packaging/macos/SagaDocument.icns
+          for icon in packaging/macos/*.icns; do
+            iconutil -c iconset -o "$RUNNER_TEMP/$(basename "$icon" .icns).iconset" "$icon"
+          done
       - name: The disk image holds the application
         run: |
           hdiutil attach -quiet -mountpoint "$RUNNER_TEMP/dmg" target/package/Saga-*.dmg
@@ -48,10 +49,10 @@ jobs:
           mdls -name kMDItemContentType "$RUNNER_TEMP/Un arbre.saga" || true
           wait_for() { for _ in $(seq 60); do [ -e "$1" ] && return; sleep 1; done; echo "$1 did not come"; ls -la "$RUNNER_TEMP"; return 1; }
           open "$RUNNER_TEMP/Un arbre.saga"
-          wait_for "$RUNNER_TEMP/Un arbre.saga.lock"
+          wait_for "$RUNNER_TEMP/Un arbre.sagalock"
           lsappinfo list | grep '"Saga"'
           open "$RUNNER_TEMP/deux.saga"
-          wait_for "$RUNNER_TEMP/deux.saga.lock"
+          wait_for "$RUNNER_TEMP/deux.sagalock"
 
   linux:
     name: Debian package

@@ -4,6 +4,9 @@
 /target
 # Real family trees and other personal data: never committed
 /private
+*.saga
+*.sagalock
+*.saga.lock
 # Python caches from the port tools
 __pycache__/
 *.pyc

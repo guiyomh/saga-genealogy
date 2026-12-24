@@ -136,7 +136,7 @@ fn test1_cli() {
     assert_eq!(output.status.code(), Some(0), "test1b_cli: {output:?}");
     assert!(example_copy.is_file(), "example exported");
     assert!(
-        !cwd.join("Test: test1_cli.saga.lock").exists(),
+        !cwd.join("Test: test1_cli.sagalock").exists(),
         "lock removed"
     );
 

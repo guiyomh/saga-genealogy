@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the macOS icons, packaging/macos/Saga.icns and SagaDocument.icns, from the SVG files.
+"""Draw the macOS icons, packaging/macos/Saga.icns, SagaDocument.icns and SagaLock.icns, from the SVG files.
 
 Run it when the logo changes, and commit what it writes. It needs rsvg-convert (`brew install librsvg`, `apt install librsvg2-bin`).
 """
@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LOGO = ROOT / "crates/saga-app/assets/icons/saga-logo.svg"
 DOCUMENT = ROOT / "packaging/icons/saga-document.svg"
+LOCK = ROOT / "packaging/icons/saga-lock.svg"
 OUT = ROOT / "packaging/macos"
 
 # The type of each image of an .icns file that holds a PNG, and its size in pixels.
@@ -48,6 +49,7 @@ def main() -> None:
     assert square in logo
     (OUT / "Saga.icns").write_bytes(icns(logo.replace(square, margin, 1)))
     (OUT / "SagaDocument.icns").write_bytes(icns(DOCUMENT.read_text()))
+    (OUT / "SagaLock.icns").write_bytes(icns(LOCK.read_text()))
 
 
 if __name__ == "__main__":

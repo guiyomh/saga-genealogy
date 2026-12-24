@@ -1,6 +1,6 @@
 //! Port of gramps/gen/db/utils.py, for `.saga` files
 //!
-//! A Gramps family tree is a directory, holding the database, a `name.txt` with its title, a `database.txt` with its backend and, while it is open for writing, a `lock` file. A Saga family tree is one `.saga` file (`port/notes.md`, M5): its title is in its metadata, its backend is always SQLite, and its lock is a file beside it, `family.saga.lock`, holding `user@host` as Gramps' lock does. `make_database` and `open_database` become [`create_database`] and [`open_database`], on a path rather than a backend name or a tree title; `lookup_family_tree` and `get_dbid_from_path` have no counterpart (the recent files of `crate::recentfiles` give the titles, and there is one backend). `import_as_dict` and `import_from_filename` take the importers by extension, which `saga-db` cannot see (they are in `saga-xml` and `saga-gedcom`), and `import_as_dict` the ID prefixes, which Gramps reads from the preferences (`saga-calc`).
+//! A Gramps family tree is a directory, holding the database, a `name.txt` with its title, a `database.txt` with its backend and, while it is open for writing, a `lock` file. A Saga family tree is one `.saga` file (`port/notes.md`, M5): its title is in its metadata, its backend is always SQLite, and its lock is a file beside it, `family.sagalock`, holding `user@host` as Gramps' lock does. `make_database` and `open_database` become [`create_database`] and [`open_database`], on a path rather than a backend name or a tree title; `lookup_family_tree` and `get_dbid_from_path` have no counterpart (the recent files of `crate::recentfiles` give the titles, and there is one backend). `import_as_dict` and `import_from_filename` take the importers by extension, which `saga-db` cannot see (they are in `saga-xml` and `saga-gedcom`), and `import_as_dict` the ID prefixes, which Gramps reads from the preferences (`saga-calc`).
 
 use std::path::{Path, PathBuf};
 
@@ -9,24 +9,39 @@ use crate::generic::{DbError, DbGeneric};
 /// The extension of a Saga family tree.
 pub const SAGA_EXTENSION: &str = "saga";
 
-/// `DBLOCKFN`, as a suffix: the lock of `family.saga` is `family.saga.lock`.
-pub const LOCK_SUFFIX: &str = ".lock";
+/// `DBLOCKFN`, as a suffix: the lock of `family.saga` is `family.sagalock`. An extension of its own, for which the systems can show an icon (`packaging/`).
+pub const LOCK_SUFFIX: &str = "lock";
 
-/// The lock file of a tree: the tree's path with [`LOCK_SUFFIX`].
-pub fn lock_path(tree: &Path) -> PathBuf {
+/// The suffix of the lock until 2026-12-24: `family.saga.lock`. Such a lock, left or held by an earlier Saga, still locks the tree.
+const FORMER_LOCK_SUFFIX: &str = ".lock";
+
+fn with_suffix(tree: &Path, suffix: &str) -> PathBuf {
     let mut name = tree.as_os_str().to_owned();
-    name.push(LOCK_SUFFIX);
+    name.push(suffix);
     PathBuf::from(name)
+}
+
+/// The lock file of a tree: the tree's path with [`LOCK_SUFFIX`], or the one an earlier Saga wrote, when it is there.
+pub fn lock_path(tree: &Path) -> PathBuf {
+    let former = with_suffix(tree, FORMER_LOCK_SUFFIX);
+    if former.is_file() {
+        former
+    } else {
+        with_suffix(tree, LOCK_SUFFIX)
+    }
 }
 
 /// `clear_lock_file`: remove the tree's lock, if any.
 pub fn clear_lock_file(tree: &Path) {
-    let _ = std::fs::remove_file(lock_path(tree));
+    for suffix in [LOCK_SUFFIX, FORMER_LOCK_SUFFIX] {
+        let _ = std::fs::remove_file(with_suffix(tree, suffix));
+    }
 }
 
 /// `write_lock_file`: write `user@host` in the tree's lock.
 pub fn write_lock_file(tree: &Path) -> std::io::Result<()> {
-    std::fs::write(lock_path(tree), lock_owner())
+    clear_lock_file(tree);
+    std::fs::write(with_suffix(tree, LOCK_SUFFIX), lock_owner())
 }
 
 /// What `write_lock_file` writes: `user@host`, or `user` when the host is unknown. The user is `$USER` (Gramps tries `os.getlogin()` first, which needs the C library), else `noUSER`; the host is `$HOSTNAME`, else `/etc/hostname`, else what `uname -n` prints (Gramps reads `os.uname()`).

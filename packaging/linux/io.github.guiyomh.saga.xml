@@ -8,4 +8,10 @@
     <icon name="application-x-saga-tree"/>
     <glob pattern="*.saga"/>
   </mime-type>
+  <mime-type type="application/x-saga-lock">
+    <comment>Lock of an open Saga family tree</comment>
+    <comment xml:lang="fr">Verrou d'un arbre Saga ouvert</comment>
+    <icon name="application-x-saga-lock"/>
+    <glob pattern="*.sagalock"/>
+  </mime-type>
 </mime-info>

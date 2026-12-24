@@ -80,6 +80,26 @@
 				</array>
 			</dict>
 		</dict>
+		<!-- The lock of an open tree: an icon only, as no application opens it. -->
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>io.github.guiyomh.saga.lock</string>
+			<key>UTTypeDescription</key>
+			<string>Lock of an open Saga family tree</string>
+			<key>UTTypeIconFile</key>
+			<string>SagaLock</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>sagalock</string>
+				</array>
+			</dict>
+		</dict>
 	</array>
 </dict>
 </plist>

@@ -44,7 +44,7 @@ impl Session {
         let (mut out, mut err) = (Vec::new(), Vec::new());
         let code = saga_cli::commands::run(&argv, &mut out, &mut err);
         assert!(
-            !self.dir.join("family.saga.lock").exists() || err_is_lock(&err),
+            !self.dir.join("family.sagalock").exists() || err_is_lock(&err),
             "the lock is removed: {args:?}"
         );
         (
@@ -256,7 +256,7 @@ fn a_tree_open_elsewhere_is_refused() {
     let s = Session::new("locked");
     let tree = s.tree();
     let before = s.db().get_number_of_people();
-    let lock = s.path("family.saga.lock");
+    let lock = s.path("family.sagalock");
     std::fs::write(&lock, "someone@mac").unwrap();
     let ged = s.path("out.ged");
     for args in [

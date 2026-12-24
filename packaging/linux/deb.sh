@@ -24,6 +24,7 @@ install -Dm644 packaging/linux/$id.desktop "$root/usr/share/applications/$id.des
 install -Dm644 packaging/linux/$id.xml "$root/usr/share/mime/packages/$id.xml"
 install -Dm644 crates/saga-app/assets/icons/saga-logo.svg "$root/usr/share/icons/hicolor/scalable/apps/$id.svg"
 install -Dm644 packaging/icons/saga-document.svg "$root/usr/share/icons/hicolor/scalable/mimetypes/application-x-saga-tree.svg"
+install -Dm644 packaging/icons/saga-lock.svg "$root/usr/share/icons/hicolor/scalable/mimetypes/application-x-saga-lock.svg"
 install -Dm644 "$example" "$root/usr/share/saga-genealogy/example.gramps"
 install -Dm644 -t "$root/usr/share/doc/saga-genealogy" LICENSE crates/saga-chart/fonts/*-OFL.txt
 install -Dm644 NOTICE "$root/usr/share/doc/saga-genealogy/copyright"

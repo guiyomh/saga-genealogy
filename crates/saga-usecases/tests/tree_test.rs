@@ -82,6 +82,24 @@ fn missing_and_locked_trees() {
     clear_lock_file(&path);
 }
 
+/// The lock is `family.sagalock`. One an earlier Saga wrote, `family.saga.lock`, still locks the tree, and breaking it leaves none.
+#[test]
+fn the_lock_of_an_earlier_saga_still_locks() {
+    let dir = TempDir::new("former-lock");
+    let (path, _) = tree::create(&dir.file("family")).unwrap();
+    let former = dir.file("family.saga.lock");
+    std::fs::write(&former, "someone@somewhere").unwrap();
+    assert_eq!(
+        tree::open(&path, false).unwrap_err(),
+        OpenError::Locked(path.clone())
+    );
+    let mut opened = tree::open(&path, true).unwrap();
+    assert!(!former.exists());
+    assert!(dir.file("family.sagalock").is_file());
+    opened.db.close().unwrap();
+    assert!(!dir.file("family.sagalock").exists());
+}
+
 /// The preferences give an opened tree its ID formats and, when it is empty, its owner. A read-only tree has them while it is open, and its file is not written to.
 #[test]
 fn the_preferences_and_a_read_only_tree() {
