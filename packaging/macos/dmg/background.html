@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- The background of the disk image's window, 660 by 480 points; make-background.js draws it. Finder puts the two icons over it (settings.py): their centres are at (180, 206) and (480, 206), their names under them. -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Poppins; font-weight: 600; src: url(../../../crates/saga-chart/fonts/Poppins-SemiBold.ttf); }
+  @font-face { font-family: Inter; src: url(../../../crates/saga-chart/fonts/InterVariable.ttf); font-weight: 100 900; }
+  html, body { margin: 0; }
+  body { width: 660px; height: 480px; overflow: hidden; position: relative; background: linear-gradient(#ffffff, #e6f0ed); }
+  svg { position: absolute; inset: 0; }
+  h1 { position: absolute; top: 24px; width: 100%; margin: 0; text-align: center; font: 600 34px/1.1 Poppins; color: #0f6a62; }
+  .what { position: absolute; top: 67px; width: 100%; margin: 0; text-align: center; font: 500 14px/1.4 Inter; color: #56635d; }
+  .how { position: absolute; top: 312px; width: 100%; margin: 0; text-align: center; font: 500 13px/1.55 Inter; color: #33413b; }
+  .first { position: absolute; margin: 0; bottom: 22px; left: 40px; right: 40px; white-space: nowrap; box-sizing: border-box; padding: 11px 10px; border-radius: 12px; background: rgba(255, 255, 255, .75); border: 1px solid #cfdfda; text-align: center; font: 500 12px/1.6 Inter; color: #33413b; }
+  .first b { font-weight: 650; }
+  .first span { color: #56635d; }
+  .how span { color: #56635d; }
+</style>
+<svg viewBox="0 0 660 480" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- A family tree on each side, from the edges. -->
+  <g stroke="#0f6a62" stroke-opacity=".13" stroke-width="3" transform="translate(0 -30)">
+    <path d="M-10 338H34V282M34 282H12V236M34 282H64V236M12 236V206M64 236V196"/>
+    <g fill="#0f6a62" fill-opacity=".13" stroke="none">
+      <circle cx="34" cy="310" r="7"/><circle cx="12" cy="200" r="6"/><circle cx="64" cy="190" r="6"/>
+    </g>
+    <path d="M670 338H626V282M626 282H648V236M626 282H596V236M648 236V206M596 236V196"/>
+    <g fill="#0f6a62" fill-opacity=".13" stroke="none">
+      <circle cx="626" cy="310" r="7"/><circle cx="648" cy="200" r="6"/><circle cx="596" cy="190" r="6"/>
+    </g>
+  </g>
+  <!-- From Saga to Applications. -->
+  <g transform="translate(0 -30)">
+  <path d="M262 236C300 214 352 214 392 232" stroke="#0f6a62" stroke-width="4"/>
+  <path d="M379 217 394 233 373 240" stroke="#0f6a62" stroke-width="4"/>
+  <circle cx="262" cy="236" r="6.5" fill="#0f6a62"/>
+  </g>
+</svg>
+<h1>Saga</h1>
+<p class="what">Genealogy · Généalogie</p>
+<p class="how">Drag Saga to the Applications folder<br><span>Glissez Saga dans le dossier Applications</span></p>
+<p class="first"><b>First opening:</b> System Settings › Privacy &amp; Security › Open Anyway<br><span><b>Première ouverture :</b> Réglages Système › Confidentialité et sécurité › Ouvrir quand même</span></p>

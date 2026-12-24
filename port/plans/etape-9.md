@@ -4,7 +4,7 @@ Status: draft, written on 2026-12-24 while stage 8 was being finished, at the us
 
 ## Done ahead of the stage
 
-- **macOS**: `packaging/macos/bundle.sh` makes `Saga.app`, and with `--dmg` the disk image to drag it from. The Dock and the menu bar say "Saga". The program inside stays `saga-app`, since `Saga` and the command `saga` are one name on a disk that ignores case.
+- **macOS**: `packaging/macos/bundle.sh` makes `Saga.app`, and with `--dmg` the disk image to drag it from. Its window has a drawn background, which also says how to allow the first opening (`packaging/macos/dmg/`: the page `background.html`, drawn by `make-background.js`, and the window's `settings.py`, for dmgbuild). The Dock and the menu bar say "Saga". The program inside stays `saga-app`, since `Saga` and the command `saga` are one name on a disk that ignores case.
 - **`.saga` files**: they have an icon of their own, a page with Saga's logo, and open in Saga on a double-click, on macOS and Linux. On macOS the system sends the file to the application, running or not (`saga_app::app::open_asked_tree`).
 - **Linux**: `packaging/linux/deb.sh` makes a package for Debian and Ubuntu, with the application, the command line, the menu entry, the file type and the icons.
 - **Windows**: `packaging/windows/installer.sh` makes an installer with NSIS, for one person and without an administrator, with the application, the command line, the file types and the icons. It is not signed: a certificate is paid, like Apple's.

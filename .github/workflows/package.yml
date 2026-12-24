@@ -47,6 +47,9 @@ jobs:
         run: |
           hdiutil attach -quiet -mountpoint "$RUNNER_TEMP/dmg" target/package/Saga-*.dmg
           codesign --verify --strict "$RUNNER_TEMP/dmg/Saga.app"
+          test -L "$RUNNER_TEMP/dmg/Applications"
+          test -s "$RUNNER_TEMP/dmg/.background.tiff"
+          test -s "$RUNNER_TEMP/dmg/.DS_Store"
           hdiutil detach -quiet "$RUNNER_TEMP/dmg"
       # A tree that is open has its lock beside it.
       - name: Opening a .saga file opens it in Saga
