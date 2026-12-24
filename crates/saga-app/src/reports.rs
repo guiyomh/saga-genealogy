@@ -43,6 +43,15 @@ const WORDING: &[(&str, &str)] = &[
     ("Person 1", "Person"),
     ("Person 2", "Person, continued"),
     ("Graphviz Layout", "Graph layout"),
+    // The option leaves the deaths in.
+    (
+        "Include only living people",
+        "Births and marriages of living people only",
+    ),
+    (
+        "Include only living people in the report",
+        "Leaves out the births of the dead, and the marriages when one of the couple is dead. The deaths have their own option.",
+    ),
     ("Gramps ID", "ID"),
     ("Show Gramps ID", "Show the IDs"),
     ("Whether to show Gramps ID", "Whether to show the IDs"),

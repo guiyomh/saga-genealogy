@@ -68,7 +68,7 @@ fn pdf_lines(changes: &[(&str, saga_calc::pyvalue::PyValue)]) -> Vec<String> {
     lines
 }
 
-/// Saga's page: a line for each event, in columns, the oldest of a day first, without the lines nobody has written.
+/// Saga's page, with the options as they are first: the births of the dead are in it. A line for each event, in columns, the oldest of a day first, without the lines nobody has written.
 #[test]
 fn the_pdf_sets_the_events_in_columns() {
     use saga_calc::pyvalue::PyValue;
@@ -77,8 +77,6 @@ fn the_pdf_sets_the_events_in_columns() {
         ("trans", PyValue::Str("fr".into())),
         ("pid", PyValue::Str("I0044".into())),
         ("filter", PyValue::Int(0)),
-        ("alive", PyValue::Bool(false)),
-        ("death_anniversaries", PyValue::Bool(true)),
     ]);
     let text = lines.join("\n");
     for line in [
@@ -101,6 +99,7 @@ fn birthdayreport_menu_is_gramps_menu() {
     let record = fixture("birthdayreport.json");
     let mut failures = Vec::new();
     let mut options = ReportOptions::menu_report("birthday_report", "Example", &class());
+    common::gramps_letters(&mut options.menu);
     let saga = menu_json(&options.menu);
     let gramps = &record["menu"]["initial"];
     if *gramps != saga {

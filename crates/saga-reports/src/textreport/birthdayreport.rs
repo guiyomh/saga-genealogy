@@ -904,7 +904,8 @@ impl OptionsClass for BirthdayOptions {
 
         stdoptions::add_private_data_option(menu, &category_name, true);
 
-        let mut alive = MenuOption::boolean(&tr("Include only living people"), true);
+        // Off, where Gramps has it on: with it, a family tree gets the deaths of its dead but not their births (`port/notes.md`, M8).
+        let mut alive = MenuOption::boolean(&tr("Include only living people"), false);
         alive.set_help(&tr("Include only living people in the report"));
         menu.add_option(&category_name, "alive", alive);
 

@@ -4461,3 +4461,11 @@ msgstr "Affiche la première photo des parents et des enfants."
 #. Saga: printing a report through the system's print dialog
 msgid "The print window is open."
 msgstr "La fenêtre d'impression est ouverte."
+
+#. Saga: the living people option of the birthday report and the calendar
+msgid "Births and marriages of living people only"
+msgstr "Naissances et mariages des vivants seulement"
+
+#. Saga: the living people option of the birthday report
+msgid "Leaves out the births of the dead, and the marriages when one of the couple is dead. The deaths have their own option."
+msgstr "Laisse de côté les naissances des défunts, et les mariages quand l'un des deux est décédé. Les décès ont leur propre option."
