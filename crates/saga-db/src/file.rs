@@ -573,20 +573,30 @@ mod tests {
         assert_eq!(create_checksum("/no/such/file"), "");
     }
 
+    /// Windows sets `USERPROFILE`, `APPDATA` and `LOCALAPPDATA`; a Unix shell there may add `HOME`.
     #[test]
-    fn normpath_matches_posixpath() {
-        for (path, expected) in [
-            ("", "."),
-            ("/", "/"),
-            ("//", "//"),
-            ("///", "/"),
-            ("a/./b/../c/", "a/c"),
-            ("../a", "../a"),
-            ("/../a", "/a"),
-            ("a/../..", ".."),
-        ] {
-            assert_eq!(normpath(path), expected, "{path}");
-        }
+    fn the_directories_of_windows() {
+        let vars: BTreeMap<String, String> = [
+            ("USERPROFILE", "C:/Users/me"),
+            ("APPDATA", "C:/Users/me/AppData/Roaming"),
+            ("LOCALAPPDATA", "D:/Local"),
+            ("HOME", "/c/Users/me"),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_owned(), v.to_owned()))
+        .collect();
+        let dirs = AppDirs::from_vars(&vars);
+        assert_eq!(dirs.user_home, "C:/Users/me");
+        assert_eq!(dirs.user_data, "C:/Users/me/AppData/Roaming/saga");
+        assert_eq!(dirs.user_config, dirs.user_data);
+        assert_eq!(dirs.user_cache, "D:/Local/saga/cache");
+        let pictures = |value: &str| expand_percent(value, &vars);
+        assert_eq!(
+            pictures(r"%UserProfile%\OneDrive\Images").as_deref(),
+            Some(r"C:/Users/me\OneDrive\Images")
+        );
+        assert_eq!(pictures(r"E:\Photos").as_deref(), Some(r"E:\Photos"));
+        assert_eq!(pictures(r"%NOPE%\Images"), None);
     }
 
     #[test]

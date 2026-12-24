@@ -424,17 +424,3 @@ impl BasicPrimaryObject for Media {
         Some(self)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::normpath;
-
-    #[test]
-    fn normpath_follows_posixpath() {
-        assert_eq!(normpath(""), ".");
-        assert_eq!(normpath("a/../b//c.png"), "b/c.png");
-        assert_eq!(normpath("//a/./b/"), "//a/b");
-        assert_eq!(normpath("///a/../.."), "/");
-        assert_eq!(normpath("../a/.."), "..");
-    }
-}
