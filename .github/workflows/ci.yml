@@ -14,8 +14,26 @@ env:
   CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
+  # Whether anything but texts for people changed: building and testing Saga takes half an hour, and no source or test reads these files.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          # The merge commit of a pull request against its base; on main, what the push added.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: .github/code-changed.sh "$BASE" >> "$GITHUB_OUTPUT"
+
   rust:
     name: Rust (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.code != 'false'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -31,6 +49,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      # The dependencies compiled by an earlier run. Only main writes the cache: every pull request can read it, and theirs would push it out of the 10 GB GitHub gives.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-on-failure: true
       # saga-app builds GPUI (port/plans/etape-7.md): on Linux its X11, Wayland and font libraries, on macOS Xcode's Metal Toolchain for its shaders.
       - if: runner.os == 'Linux'
         run: |
