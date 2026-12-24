@@ -278,7 +278,7 @@ async fn a_book_opens_at_its_top(cx: &mut TestAppContext) {
     cx.simulate_resize(gpui::size(gpui::px(1600.), gpui::px(600.)));
     cx.run_until_parked();
     let before = cx.debug_bounds("overview-books").unwrap().top();
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: gpui::point(gpui::px(1000.), gpui::px(300.)),
         delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-5000.))),
         ..Default::default()
