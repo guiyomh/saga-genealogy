@@ -213,46 +213,7 @@ pub fn person_places(
     places
 }
 
-/// The zoom and centre, in pixels of the world map at that zoom, that show every point in `width` by `height` pixels, with a margin; the zoom from `osm_map::MIN_ZOOM - 3` (a continent) to 14 (a town).
-pub fn fit(points: &[(f64, f64)], width: f64, height: f64) -> (u8, f64, f64) {
-    fit_within(points, width, height, 14)
-}
-
-/// `fit`, at most at `max_zoom`.
-pub fn fit_within(points: &[(f64, f64)], width: f64, height: f64, max_zoom: u8) -> (u8, f64, f64) {
-    let margin = 48.;
-    let min_zoom = osm_map::MIN_ZOOM.saturating_sub(3);
-    let max_zoom = max_zoom.max(min_zoom);
-    if points.is_empty() {
-        let (x, y) = osm_map::world(46.6, 2.4, 5);
-        return (5, x * TILE, y * TILE);
-    }
-    let mut zoom = max_zoom;
-    loop {
-        let projected: Vec<(f64, f64)> = points
-            .iter()
-            .map(|&(lat, long)| osm_map::world(lat, long, zoom))
-            .collect();
-        let min_x = projected.iter().map(|p| p.0).fold(f64::INFINITY, f64::min) * TILE;
-        let max_x = projected
-            .iter()
-            .map(|p| p.0)
-            .fold(f64::NEG_INFINITY, f64::max)
-            * TILE;
-        let min_y = projected.iter().map(|p| p.1).fold(f64::INFINITY, f64::min) * TILE;
-        let max_y = projected
-            .iter()
-            .map(|p| p.1)
-            .fold(f64::NEG_INFINITY, f64::max)
-            * TILE;
-        let fits = max_x - min_x <= (width - 2. * margin).max(1.)
-            && max_y - min_y <= (height - 2. * margin).max(1.);
-        if fits || zoom == min_zoom {
-            return (zoom, (min_x + max_x) / 2., (min_y + max_y) / 2.);
-        }
-        zoom -= 1;
-    }
-}
+pub use saga_calc::tilemap::{fit, fit_within};
 
 /// What the map tells its list.
 #[derive(Debug, Clone, PartialEq)]

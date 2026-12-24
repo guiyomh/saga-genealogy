@@ -32,6 +32,7 @@ pub mod soundex;
 pub mod sourcing;
 pub mod string;
 pub mod symbols;
+pub mod tilemap;
 pub mod tool;
 pub mod unittest;
 pub mod utils_config;
