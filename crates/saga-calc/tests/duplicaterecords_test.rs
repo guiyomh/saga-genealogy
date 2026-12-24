@@ -168,7 +168,16 @@ fn a_missing_number_shows_the_view_and_an_empty_page_nothing() {
 /// Gramps' "Merge Citations" makes one citation of those that have no page (2,824 of them in its example tree); this tool proposes none.
 #[test]
 fn the_example_tree_has_no_duplicate_record() {
-    assert_eq!(find(common::shared_example_db()), []);
+    let groups = find(common::shared_example_db());
+    // Two pages that follow each other, for one birth, are proposed as one record: nothing else is.
+    let ids: Vec<(GroupKind, Vec<&str>)> = groups
+        .iter()
+        .map(|g| {
+            let ids = g.citations.iter().map(|c| c.saga_id.as_str()).collect();
+            (g.kind, ids)
+        })
+        .collect();
+    assert_eq!(ids, [(GroupKind::Pages, vec!["C2844", "C2845"])]);
 }
 
 #[test]
@@ -237,4 +246,68 @@ fn a_merge_across_sources_is_refused_and_leaves_nothing() {
     let c = t.citation("vue 1, acte n° 3");
     assert!(merge(&mut t.db, &[vec![a, b, c]], "Merge").is_err());
     assert_eq!(t.db.get_number_of_citations(), 3);
+}
+
+/// A page of a web site cited again and again is one reference; two people of the same name have two links.
+#[test]
+fn the_same_link_is_the_same_page() {
+    let mut t = Tree::new();
+    let cited: Vec<Handle> = (0..5).map(|_| t.citation("jean martin")).collect();
+    for (citation, link) in cited.iter().zip([0, 0, 2, 2, 5]) {
+        t.note(
+            citation,
+            &format!("https://example.org/tree?p=jean&oc={link}"),
+        );
+    }
+    let mut expected = [
+        (GroupKind::SameLink, sorted(&[&cited[0], &cited[1]])),
+        (GroupKind::SameLink, sorted(&[&cited[2], &cited[3]])),
+    ];
+    let mut found = shape(&find(&t.db));
+    found.sort_by(|a, b| a.1.cmp(&b.1));
+    expected.sort_by(|a, b| a.1.cmp(&b.1));
+    assert_eq!(found, expected);
+    // A view of a register holds several records: the same link says nothing there.
+    let a = t.citation("vue 122");
+    let b = t.citation("vue 122");
+    t.note(&a, "https://example.org/ark/122");
+    t.note(&b, "https://example.org/ark/122");
+    let found = shape(&find(&t.db));
+    assert!(found.contains(&(GroupKind::NoNumber, sorted(&[&a, &b]))));
+}
+
+/// A record over two views, a citation for each, becomes one citation that names both.
+#[test]
+fn a_record_over_several_views_becomes_one_citation() {
+    let mut t = Tree::new();
+    let second = t.citation("vue 63");
+    let first = t.citation("vue 62");
+    let far = t.citation("vue 70");
+    let other = t.citation("vue 64");
+    t.person("Jean", EventType::MARRIAGE, 1837, &[&second, &first, &far]);
+    t.person("Paul", EventType::MARRIAGE, 1837, &[&other]);
+    let link_1 = t.note(&first, "https://example.org/62");
+    let link_2 = t.note(&second, "https://example.org/63");
+    let groups = find(&t.db);
+    assert_eq!(groups.len(), 1);
+    assert_eq!(groups[0].kind, GroupKind::Pages);
+    let list: Vec<Handle> = groups[0]
+        .citations
+        .iter()
+        .map(|c| c.handle.clone())
+        .collect();
+    assert_eq!(list, [first.clone(), second.clone()]);
+
+    // Whatever the order asked, the first view is the one kept.
+    merge(&mut t.db, &[vec![second.clone(), first.clone()]], "Merge").unwrap();
+    let kept = t.db.get_citation_from_handle(&first).unwrap();
+    assert_eq!(kept.page, "vue 62-63");
+    assert_eq!(kept.note_list, [link_1, link_2]);
+    assert!(t.db.get_citation_from_handle(&second).is_err());
+    assert_eq!(find(&t.db), []);
+    assert!(t.db.undo().unwrap());
+    assert_eq!(
+        t.db.get_citation_from_handle(&first).unwrap().page,
+        "vue 62"
+    );
 }

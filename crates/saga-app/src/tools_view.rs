@@ -158,6 +158,8 @@ pub enum ToolsEvent {
     Run(Vec<ToolRequest>),
     /// Open an object (a double click on a row).
     Open(ObjKey, Handle),
+    /// See what this citation cites: its images, else its web page, else the citation itself.
+    ViewCitation(Handle),
     /// Open the family with this Gramps ID (`FindLoop.rowactivated_cb`).
     OpenFamily(String),
     /// Show the person with this Gramps ID in the tree view.
@@ -725,10 +727,16 @@ pub fn run(
             let model = RecordsModel::new(duplicaterecords::find(&tree.db));
             view.update(cx, |v, cx| {
                 // The first kind that has something to show.
-                v.records_kind = [GroupKind::Same, GroupKind::Doubtful, GroupKind::NoNumber]
-                    .into_iter()
-                    .find(|kind| model.count(*kind) > 0)
-                    .unwrap_or(GroupKind::Same);
+                v.records_kind = [
+                    GroupKind::Same,
+                    GroupKind::SameLink,
+                    GroupKind::Pages,
+                    GroupKind::Doubtful,
+                    GroupKind::NoNumber,
+                ]
+                .into_iter()
+                .find(|kind| model.count(*kind) > 0)
+                .unwrap_or(GroupKind::Same);
                 v.records = Some(model);
                 v.messages.remove(&tool);
                 cx.notify();
@@ -2340,6 +2348,8 @@ impl ToolsView {
         let mut tabs = div().flex().flex_wrap().gap_2();
         for (index, (which, title)) in [
             (GroupKind::Same, tr("Same record")),
+            (GroupKind::SameLink, tr("Same link")),
+            (GroupKind::Pages, tr("Record over several views")),
             (GroupKind::Doubtful, tr("To check")),
             (GroupKind::NoNumber, tr("Number missing")),
         ]
@@ -2360,6 +2370,12 @@ impl ToolsView {
         }
         let help = match kind {
             GroupKind::Same => tr("The same source, view, number, year and kind of record."),
+            GroupKind::SameLink => {
+                tr("The same page of a web site, by its link: citing it once is enough.")
+            }
+            GroupKind::Pages => tr(
+                "The same source and the same events, on views that follow each other. The citation kept names all the views, with their images and links.",
+            ),
             GroupKind::Doubtful => tr(
                 "The same number, but the view, the year, the date or the kind of record differs or is not known.",
             ),
@@ -2507,14 +2523,28 @@ impl ToolsView {
                     held.push(tr("%d images").replace("%d", &citation.media.to_string()));
                 }
                 let open = citation.handle.clone();
+                let view = citation.handle.clone();
                 line.pl(px(32.))
                     .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .child(div().flex_1().min_w_0().truncate().child(text.join(" · ")))
+                    .child(
+                        div()
+                            .id(SharedString::from(format!("records-view-{index}")))
+                            .debug_selector(move || format!("records-view-{index}"))
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .cursor_pointer()
+                            .hover(|d| d.underline().text_color(rgb(theme::ACCENT)))
+                            .child(text.join(" · "))
+                            .on_click(cx.listener(move |_, _, _, cx| {
+                                cx.emit(ToolsEvent::ViewCitation(view.clone()))
+                            })),
+                    )
                     .child(muted(held.join(" · ")).flex_none())
                     .child(
                         small(
                             format!("records-open-{index}"),
-                            if citation.page.number.is_none() {
+                            if citation.page.number.is_none() && group.kind != GroupKind::SameLink {
                                 tr("+ record no.")
                             } else {
                                 tr("Edit")

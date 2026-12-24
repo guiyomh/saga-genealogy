@@ -218,11 +218,7 @@ impl Pedigree {
             sourcing,
             has_parents,
             kin: Kin::of(db, person),
-            photo: person
-                .media_list
-                .first()
-                .and_then(|r| crate::document::media_line(db, r))
-                .filter(crate::document::is_image),
+            photo: sheet::portrait(db, person),
             tag_color: tag_color(db, person),
             parents_marriage: parent_family.as_ref().and_then(|f| marriage_date(db, f)),
         });

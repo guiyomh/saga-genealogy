@@ -303,14 +303,14 @@ fn document_of_example() {
             .any(|p| p.person.handle == GARNER && p.ref_index == 1)
     );
     assert!(
-        doc.used_by.iter().any(|u| u.starts_with("Place")),
+        doc.used_by.iter().any(|u| u.note == "Place"),
         "{:?}",
         doc.used_by
     );
     // O0000, the scanned birth record: its source's citation, nobody's picture.
     let microfilm = Document::build(&tree.db, &paths, "b39fe1cfc1305ac4a21").unwrap();
     assert!(microfilm.people.is_empty());
-    assert!(microfilm.used_by.iter().any(|u| u.starts_with("Source")));
+    assert!(microfilm.used_by.iter().any(|u| u.note == "Source"));
     tree.close();
 
     let dir = TempDir::new("media-document-found");
@@ -681,6 +681,7 @@ async fn the_records_of_a_person_open_and_are_tagged(cx: &mut TestAppContext) {
     let mut media_ref = saga_model::mediaref::MediaRef::new();
     media_ref.r#ref = Some(image.clone());
     citation.add_media_reference(media_ref);
+    let cited = citation.handle.clone().unwrap();
     db.with_txn("test", |db, trans| {
         db.commit_citation(&mut citation, trans, None);
         Ok::<(), saga_db::DbError>(())
@@ -700,11 +701,41 @@ async fn the_records_of_a_person_open_and_are_tagged(cx: &mut TestAppContext) {
     let paths = workspace.read_with(&cx, |ws, _| MediaPaths::of(&ws.tree().unwrap().db));
     let thumbs = workspace.read_with(&cx, |ws, _| ws.thumbnails().clone());
     assert!(saga_app::document::thumb(&paths, &thumbs, &lines[at]).is_some());
-    workspace.update_in(&mut cx, |ws, window, cx| {
-        ws.open_document(lines, at, Some(GARNER.to_owned()), window, cx)
-    });
+    // A click on the record opens it alone, not among the other records and photos.
+    let card: &'static str = Box::leak(format!("sheet-media-{at}").into_boxed_str());
+    let middle = cx.debug_bounds("sheet-records").unwrap().center();
+    let window = cx.update(|window, _| window.viewport_size());
+    if middle.y > window.height {
+        cx.simulate_event(gpui::ScrollEvent {
+            position: gpui::point(window.width / 2., window.height / 2.),
+            delta: gpui::ScrollDelta::Pixels(gpui::point(
+                gpui::px(0.),
+                window.height / 2. - middle.y,
+            )),
+            ..Default::default()
+        });
+        cx.run_until_parked();
+    }
+    let place = cx.debug_bounds(card).unwrap().center();
+    cx.simulate_click(place, gpui::Modifiers::default());
     let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
-    assert_eq!(view.read_with(&cx, |v, _| v.document.handle.clone()), image);
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.document.handle, image);
+        assert_eq!(v.strip.len(), 1);
+        // The panel shows the citation the record is the image of, and the birth it proves.
+        let citations = &v.document.citations;
+        let shown = citations.iter().find(|c| c.handle == cited).unwrap();
+        assert!(shown.subjects.iter().any(|s| s.note.starts_with("Birth")));
+        assert!(v.document.used_by.iter().all(|u| u.note != "Citation"));
+    });
+    // A click on the citation opens its editor over the document.
+    assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_none()));
+    let place = cx.debug_bounds("document-citation-0").unwrap().center();
+    cx.simulate_click(place, gpui::Modifiers::default());
+    workspace.read_with(&cx, |ws, _| {
+        assert!(ws.editor().is_some());
+        assert!(ws.document().is_some());
+    });
     view.update(&mut cx, |_, cx| {
         cx.emit(saga_app::document_view::DocumentEvent::Close)
     });

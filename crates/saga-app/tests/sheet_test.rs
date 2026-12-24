@@ -168,7 +168,7 @@ fn photo_is_the_first_image_media() {
     let mut photos = 0;
     for person in db.iter_people().filter_map(Result::ok) {
         let sheet = PersonSheet::build(&db, person.handle.as_deref().unwrap()).unwrap();
-        let photo = saga_app::sheet_view::photo_line(&sheet);
+        let photo = sheet.portrait.as_ref();
         match sheet.media.first() {
             Some(first) if first.mime.starts_with("image") => {
                 assert_eq!(photo, Some(first));
@@ -329,6 +329,7 @@ fn records_are_the_media_of_the_events_and_their_citations() {
         .unwrap();
     // One image on the citation of the birth and on the death, another on the death only.
     citation.media_list.push(reference(&media[0]));
+    citation.page = "view 4".to_owned();
     death
         .media_list
         .extend([reference(&media[0]), reference(&media[1])]);
@@ -352,8 +353,135 @@ fn records_are_the_media_of_the_events_and_their_citations() {
         ["Birth, 1855-06-21", "Death, 1911-06-28"]
     );
     assert_eq!(events(&media[1]), ["Death, 1911-06-28"]);
+    let page = |handle: &String| {
+        let record = after.records.iter().find(|r| r.line.handle == *handle);
+        record.unwrap().page.clone()
+    };
+    assert_eq!(
+        (page(&media[0]).as_str(), page(&media[1]).as_str()),
+        ("view 4", "")
+    );
     assert_eq!(
         after.all_media().len(),
         after.media.len() + after.records.len()
     );
+}
+
+/// A record the person has a region on is shown once, under "Records", cropped to the region, and is not their portrait; a photograph of an event stays with the person's own media.
+#[test]
+fn a_record_framed_on_the_person_is_shown_once() {
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let before = sheet(&db, "I0044");
+    let mut person = db.get_person_from_handle(&before.card.handle).unwrap();
+    let mut birth = db
+        .get_event_from_handle(&before.vitals[0].event.handle)
+        .unwrap();
+    let mut citation = db
+        .get_citation_from_handle(&birth.citation_list[0])
+        .unwrap();
+    let shown = before.all_media();
+    let record = db
+        .iter_media()
+        .filter_map(Result::ok)
+        .find(|m| {
+            m.mime.starts_with("image")
+                && shown.iter().all(|l| Some(&l.handle) != m.handle.as_ref())
+        })
+        .and_then(|m| m.handle)
+        .unwrap();
+    let mut reference = saga_model::mediaref::MediaRef::new();
+    reference.r#ref = Some(record.clone());
+    citation.media_list.push(reference.clone());
+    birth.media_list.push(person.media_list[0].clone());
+    // The frame drawn on the record comes first among the person's media.
+    reference.rect = Some([10, 20, 60, 80]);
+    person.media_list.insert(0, reference);
+    db.with_txn("test", |db, trans| {
+        db.commit_citation(&mut citation, trans, None);
+        db.commit_event(&mut birth, trans, None);
+        db.commit_person(&mut person, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    let after = sheet(&db, "I0044");
+    assert_eq!(after.media, before.media);
+    assert_eq!(after.portrait, before.portrait);
+    let all = after.all_media();
+    let lines: Vec<_> = all.iter().filter(|l| l.handle == record).collect();
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0].rect, Some([10, 20, 60, 80]));
+    assert_eq!(all.len(), before.all_media().len() + 1);
+    // The document view shows a record alone, and the person's own media together.
+    let at = all.iter().position(|l| l.handle == record).unwrap();
+    assert_eq!(after.viewer(at), (vec![all[at].clone()], 0));
+    assert_eq!(after.viewer(0), (after.media.clone(), 0));
+}
+
+/// Two citations of one source for the same event are the pages of one record: one card, opened with its pages in the order of the views. The same file twice is one page, and another source is another record.
+#[test]
+fn the_pages_of_a_record_are_one_card() {
+    use saga_model::citation::Citation;
+    use saga_model::mediaref::MediaRef;
+
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let before = sheet(&db, "I0044");
+    let mut birth = db
+        .get_event_from_handle(&before.vitals[0].event.handle)
+        .unwrap();
+    let sources: Vec<String> = db
+        .iter_sources()
+        .filter_map(|s| s.ok()?.handle)
+        .take(2)
+        .collect();
+    let mut media: Vec<_> = (0..4)
+        .map(|i| {
+            let mut media = saga_model::media::Media::new();
+            // The third is the file of the first.
+            media.path = format!("view-{}.jpg", i % 3 % 2 + i / 3 * 2);
+            media.mime = "image/jpeg".to_owned();
+            media
+        })
+        .collect();
+    assert_eq!(media[0].path, media[2].path);
+    db.with_txn("test", |db, trans| {
+        // The second page comes first in the event.
+        for (i, (view, source)) in [("view 63", 0), ("view 9", 0), ("view 63", 0), ("view 1", 1)]
+            .into_iter()
+            .enumerate()
+        {
+            let handle = db.add_media(&mut media[i], trans, true)?;
+            let mut reference = MediaRef::new();
+            reference.r#ref = Some(handle);
+            let mut citation = Citation::new();
+            citation.source_handle = Some(sources[source].clone());
+            citation.page = view.to_owned();
+            citation.media_list.push(reference);
+            let handle = db.add_citation(&mut citation, trans, true)?;
+            birth.citation_list.push(handle);
+        }
+        db.commit_event(&mut birth, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    let after = sheet(&db, "I0044");
+    let new = &after.records[..];
+    let record = new.iter().position(|r| r.page == "view 9").unwrap();
+    assert_eq!(new[record].line.path, media[1].path);
+    let more: Vec<_> = new[record].more.iter().map(|(l, p)| (&l.path, p)).collect();
+    assert_eq!(more, [(&media[0].path, &"view 63".to_owned())]);
+    assert_eq!(new[record].note(), "Birth, 1855-06-21 · view 9 · view 63");
+    // One citation with both images says its views once.
+    let mut both = new[record].clone();
+    both.more[0].1 = both.page.clone();
+    assert_eq!(both.note(), "Birth, 1855-06-21 · view 9");
+    let other = new.iter().find(|r| r.page == "view 1").unwrap();
+    assert!(other.more.is_empty());
+    assert_eq!(after.records.len(), before.records.len() + 2);
+    let (pages, at) = after.viewer(after.media.len() + record);
+    let paths: Vec<_> = pages.iter().map(|l| &l.path).collect();
+    assert_eq!((paths, at), (vec![&media[1].path, &media[0].path], 0));
+    // Their thumbnails are all made.
+    assert!(pages.iter().all(|page| after.all_media().contains(page)));
 }

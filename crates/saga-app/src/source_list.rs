@@ -131,7 +131,7 @@ fn count_key(count: usize) -> String {
 }
 
 /// The card of an event, a person or a family that uses a citation: it opens the person when there is only one. The other objects are in "Used by".
-fn subject_card(subject: &Subject) -> Option<RecordLink> {
+pub(crate) fn subject_card(subject: &Subject) -> Option<RecordLink> {
     let own = ObjKey::from_class_name(&subject.class)?;
     let target = match subject.people.as_slice() {
         [] => return None,

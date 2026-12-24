@@ -69,6 +69,10 @@ pub struct NewRepository;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DownloadImage(pub String);
 
+/// Add these files to the images of the citation, the other pages of its record: the workspace does it (`saga_usecases::media::add_citation_files`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AddImages(pub Vec<std::path::PathBuf>);
+
 /// The place editor's name or enclosing places changed: the workspace computes the title again (`EditPlace.update_title`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PlaceChanged;
@@ -184,6 +188,7 @@ pub struct RecordEditor {
 impl EventEmitter<EditorEvent> for RecordEditor {}
 impl EventEmitter<NewRepository> for RecordEditor {}
 impl EventEmitter<DownloadImage> for RecordEditor {}
+impl EventEmitter<AddImages> for RecordEditor {}
 impl EventEmitter<SectionRequest> for RecordEditor {}
 impl EventEmitter<PlaceChanged> for RecordEditor {}
 
@@ -320,7 +325,7 @@ fn add_address(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<Re
     this.addresses.push(Address::new(), None, window, cx);
 }
 
-/// The images of a citation's record, when it has some.
+/// The images of a citation's record, on the citation's own, when it has some.
 fn picture_of(
     db: &DbGeneric,
     record: &Record,
@@ -329,11 +334,15 @@ fn picture_of(
     let Record::Citation(citation) = record else {
         return None;
     };
-    let files: Vec<_> = crate::record_image::images(db, citation)
-        .into_iter()
-        .map(|(file, _)| file)
-        .collect();
-    (!files.is_empty()).then(|| cx.new(|cx| RecordPicture::new(files, cx)))
+    let (pages, at) = crate::record_image::pages(db, citation);
+    let files: Vec<_> = pages.into_iter().map(|(file, _)| file).collect();
+    (!files.is_empty()).then(|| {
+        cx.new(|cx| {
+            let mut picture = RecordPicture::new(files, cx);
+            picture.show(at, cx);
+            picture
+        })
+    })
 }
 
 impl RecordEditor {
@@ -870,6 +879,33 @@ impl RecordEditor {
             }));
         }
         Some(row)
+    }
+
+    /// "+ Add an image": the files of the other pages of the record, or of its first one. A citation is added to the tree before its images.
+    fn render_add_image(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
+        self.citation()?;
+        Some(
+            button(
+                "record-add-image",
+                format!("+ {}", tr("Add an image")),
+                false,
+            )
+            .debug_selector(|| "record-add-image".to_owned())
+            .on_click(cx.listener(|_, _, _, cx| {
+                let paths = cx.prompt_for_paths(gpui::PathPromptOptions {
+                    files: true,
+                    directories: false,
+                    multiple: true,
+                    prompt: Some(tr("Add").into()),
+                });
+                cx.spawn(async move |this, cx| {
+                    if let Ok(Ok(Some(files))) = paths.await {
+                        let _ = this.update(cx, |_, cx| cx.emit(AddImages(files)));
+                    }
+                })
+                .detach();
+            })),
+        )
     }
 
     /// The page of the citation, from the place and the number typed.
@@ -1587,6 +1623,9 @@ impl RecordEditor {
         let fields = self
             .render_fields(cx)
             .children(self.render_links(cx))
+            .when(self.picture.is_none(), |d| {
+                d.child(div().flex().children(self.render_add_image(cx)))
+            })
             .child(label(gramps("Confidence")))
             .child(row)
             .child(label(gramps("Source")))
@@ -1608,7 +1647,16 @@ impl RecordEditor {
             .flex()
             .gap_6()
             .items_start()
-            .child(div().flex_1().min_w_0().child(picture.clone()))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(picture.clone())
+                    .child(div().flex().children(self.render_add_image(cx))),
+            )
             .child(div().w(px(420.)).flex_none().child(fields))
             .into_any_element()
     }

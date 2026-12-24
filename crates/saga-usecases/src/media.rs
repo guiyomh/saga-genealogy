@@ -16,6 +16,7 @@ use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::{MediaRef, Rect};
 use saga_model::sagatype::SagaType;
+use saga_model::tagbase::TagBase;
 
 use crate::edit::{self, SaveError, Saved};
 use crate::i18n::tr;
@@ -150,7 +151,22 @@ pub fn add_citation_files(db: &mut DbGeneric, citation: &str, files: &[PathBuf])
     };
     let mut known = Vec::new();
     let mut new: Vec<Media> = Vec::new();
-    for media in files.iter().filter_map(|f| media_for_file(&paths, f)) {
+    let mut chosen: Vec<Media> = Vec::new();
+    // The scans taken from a PDF are images of records: they get the tag "Record".
+    let mut scans: Vec<String> = Vec::new();
+    for file in files {
+        let is_pdf = file
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("pdf"));
+        if is_pdf {
+            let media = record_image::pdf_media(db, &owner, file)?;
+            scans.extend(media.iter().map(|m| m.get_path().clone()));
+            chosen.extend(media);
+        } else {
+            chosen.extend(media_for_file(&paths, file));
+        }
+    }
+    for media in chosen {
         let there = db
             .iter_media()
             .filter_map(Result::ok)
@@ -175,6 +191,11 @@ pub fn add_citation_files(db: &mut DbGeneric, citation: &str, files: &[PathBuf])
     };
     db.with_txn(&msg, |db, trans| {
         for m in &mut new {
+            if scans.contains(m.get_path())
+                && let Some(tag) = record_image::ensure_record_tag(db, trans)?
+            {
+                m.add_tag(tag);
+            }
             db.add_media(m, trans, true)?;
             known.extend(m.handle.clone());
         }

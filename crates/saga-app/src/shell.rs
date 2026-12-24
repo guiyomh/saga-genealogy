@@ -46,7 +46,9 @@ use crate::note_editor::NoteEditor;
 use crate::pedigree::Pedigree;
 use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
 use crate::reading::ReadingEvent;
-use crate::record_editor::{DownloadImage, NewRepository, PlaceChanged, Record, RecordEditor};
+use crate::record_editor::{
+    AddImages, DownloadImage, NewRepository, PlaceChanged, Record, RecordEditor,
+};
 use crate::reorder_editor::ReorderEditor;
 use crate::reports_view::ReportsView;
 use crate::search::{self, Kind, SearchIndex, SearchRule};
@@ -1813,6 +1815,24 @@ impl Workspace {
             |this, editor, request: &DownloadImage, window, cx| {
                 if let Some(citation) = editor.read(cx).citation().cloned() {
                     this.download_record_image(citation, request.0.clone(), window, cx);
+                }
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &AddImages, window, cx| {
+                let citation = editor.read(cx).citation().cloned();
+                let (Some(citation), Some(tree)) =
+                    (citation, this.tree.as_mut().filter(|t| !t.readonly))
+                else {
+                    return;
+                };
+                let result =
+                    saga_usecases::media::add_citation_files(&mut tree.db, &citation, &request.0);
+                if this.saved(result, window, cx) {
+                    this.refresh_citation_editors(&citation, cx);
                 }
             },
         )
@@ -4231,6 +4251,7 @@ impl Workspace {
                 .detach();
             }
             ToolsEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
+            ToolsEvent::ViewCitation(handle) => self.view_citation(handle, window, cx),
             ToolsEvent::OpenFamily(id) => {
                 if let Some(handle) = saga_id(self, ObjKey::Family, id) {
                     self.open_object(ObjKey::Family, &handle, window, cx);
@@ -4448,6 +4469,33 @@ impl Workspace {
         cx.notify();
     }
 
+    /// What a citation cites: the images of its record in the viewer, on its own; without an image, its first web address in the browser; without either, its editor.
+    fn view_citation(&mut self, handle: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let Ok(citation) = tree.db.get_citation_from_handle(handle) else {
+            return;
+        };
+        let (pages, at) = crate::record_image::pages(&tree.db, &citation);
+        let lines: Vec<_> = pages
+            .into_iter()
+            .filter_map(|(_, media)| {
+                let mut media_ref = saga_model::mediaref::MediaRef::new();
+                media_ref.r#ref = Some(media);
+                document::media_line(&tree.db, &media_ref)
+            })
+            .collect();
+        if !lines.is_empty() {
+            return self.open_document(lines, at, None, window, cx);
+        }
+        let links = saga_calc::tool::duplicaterecords::addresses(&tree.db, &citation);
+        match links.first() {
+            Some(link) => cx.open_url(link),
+            None => self.open_object(ObjKey::Citation, handle, window, cx),
+        }
+    }
+
     /// Close the document view.
     pub fn close_document(&mut self, cx: &mut Context<Self>) {
         self.document = None;
@@ -4467,6 +4515,13 @@ impl Workspace {
                 self.close_document(cx);
                 self.section = Section::Person;
                 self.select(handle, cx);
+            }
+            DocumentEvent::Open(key, handle) => {
+                // An editor opens over the document; a sheet takes its place.
+                if *key == ObjKey::Person || self.tree.as_ref().is_some_and(|t| t.readonly) {
+                    self.close_document(cx);
+                }
+                self.open_object(*key, handle, window, cx);
             }
             DocumentEvent::SaveRegion {
                 person,
@@ -4569,15 +4624,15 @@ impl Workspace {
         cx.notify();
     }
 
-    /// What a click on the media of the sheet or the family does, and their thumbnails.
-    fn media_open(
-        lines: Vec<sheet::MediaLine>,
+    /// What a click on the media at an index of the sheet or the family does: open the document view on what `viewer` gives, the media it goes through and the place of the one clicked.
+    fn media_open<'a>(
+        viewer: impl Fn(usize) -> (Vec<sheet::MediaLine>, usize) + 'a,
         person: Option<Handle>,
         cx: &Context<Self>,
-    ) -> Box<dyn Fn(usize) -> Navigate> {
+    ) -> Box<dyn Fn(usize) -> Navigate + 'a> {
         let entity = cx.entity().downgrade();
         Box::new(move |index: usize| -> Navigate {
-            let lines = lines.clone();
+            let (lines, index) = viewer(index);
             let person = person.clone();
             let entity = entity.clone();
             Box::new(move |_, window, cx| {
@@ -6110,7 +6165,7 @@ impl Workspace {
                                 }));
                             (edit, delete, merge)
                         });
-                        let open = Self::media_open(family.media.clone(), None, cx);
+                        let open = Self::media_open(|i| (family.media.clone(), i), None, cx);
                         let media = MediaNav {
                             thumb: &thumb,
                             open: &open,
@@ -6256,7 +6311,7 @@ impl Workspace {
                             }))
                         };
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
-                        let open = Self::media_open(sheet.all_media(), Some(person.clone()), cx);
+                        let open = Self::media_open(|i| sheet.viewer(i), Some(person.clone()), cx);
                         let media = MediaNav {
                             thumb: &thumb,
                             open: &open,

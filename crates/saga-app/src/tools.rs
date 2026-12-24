@@ -123,7 +123,7 @@ pub const TOOLS: [ToolInfo; 13] = [
         id: ToolId::DuplicateRecords,
         saga_id: "duplicaterecords",
         name: "Find duplicate records",
-        description: "Finds the citations that name the same record, by its number, year and kind, and merges those you choose.",
+        description: "Finds the citations that name the same record or the same web page, and the records cited view by view, and merges those you choose.",
         category: Category::Processing,
     },
     ToolInfo {
@@ -893,7 +893,7 @@ impl RecordsModel {
                 if before
                     .get(&(group.kind, &citation.handle))
                     .copied()
-                    .unwrap_or(group.kind == GroupKind::Same)
+                    .unwrap_or(matches!(group.kind, GroupKind::Same | GroupKind::SameLink))
                 {
                     ticked.insert((g, citation.handle.clone()));
                 }

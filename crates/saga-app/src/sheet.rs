@@ -110,6 +110,91 @@ pub struct RecordMedia {
     pub line: MediaLine,
     /// The events it is about, "Birth, 1855-06-21", in the order of the sheet.
     pub events: Vec<String>,
+    /// Where it is in the source, "view 4, record no. 5": the page of its first citation; empty for a media of an event only.
+    pub page: String,
+    /// The next pages of the same record, each with its place in the source.
+    pub more: Vec<(MediaLine, String)>,
+    /// The handles of `events`, and the source of the first citation: what tells the pages of one record.
+    pub about: (Vec<Handle>, Option<Handle>),
+}
+
+impl RecordMedia {
+    /// The line under its image: its events, then the places of its pages in the source, each written once.
+    pub fn note(&self) -> String {
+        let pages = std::iter::once(&self.page).chain(self.more.iter().map(|(_, page)| page));
+        let mut parts: Vec<&str> = Vec::new();
+        for part in self.events.iter().chain(pages) {
+            if !part.is_empty() && !parts.contains(&part.as_str()) {
+                parts.push(part);
+            }
+        }
+        parts.join(" · ")
+    }
+}
+
+/// Join the pages of a record: the images that one source gives for the same events, in the order of their views. An image there twice, as two media objects of one file, is one page.
+fn join_pages(records: Vec<RecordMedia>) -> Vec<RecordMedia> {
+    let mut joined: Vec<Vec<RecordMedia>> = Vec::new();
+    for record in records {
+        let same = |pages: &&mut Vec<RecordMedia>| {
+            record.about.1.is_some() && pages[0].about == record.about
+        };
+        match joined.iter_mut().find(same) {
+            Some(pages) if pages.iter().any(|p| p.line.path == record.line.path) => {}
+            Some(pages) => pages.push(record),
+            None => joined.push(vec![record]),
+        }
+    }
+    joined
+        .into_iter()
+        .filter_map(|mut pages| {
+            pages.sort_by_key(|p| saga_calc::recordnumber::view(&p.page));
+            let mut pages = pages.into_iter();
+            let mut first = pages.next()?;
+            first.more = pages.map(|p| (p.line, p.page)).collect();
+            Some(first)
+        })
+        .collect()
+}
+
+/// Whether a media object is the image of a record: a citation refers to it.
+fn is_record(db: &dyn ReadDb, media: &str) -> bool {
+    !db.find_backlink_handles(media, Some(&["Citation"]))
+        .is_empty()
+}
+
+/// The photo that stands for a person: their first media, when it is an image, as in Gramps' relationship view (`write_person`); the images of records are passed over, a frame drawn on one does not make it a portrait (a Saga addition).
+pub fn portrait(db: &dyn ReadDb, person: &Person) -> Option<MediaLine> {
+    person
+        .media_list
+        .iter()
+        .filter(|r| r.r#ref.as_deref().is_some_and(|h| !is_record(db, h)))
+        .find_map(|r| crate::document::media_line(db, r))
+        .filter(crate::document::is_image)
+}
+
+/// The person's media `own` and those of the events and of their citations, each on one side only: the media of a citation is a record, cropped to the person's region when they have one on it; one of an event only, such as a photograph, stays with the person's own when it is there.
+fn split_media(
+    db: &dyn ReadDb,
+    events: &[EventLine],
+    mut own: Vec<MediaLine>,
+) -> (Vec<MediaLine>, Vec<RecordMedia>) {
+    let mut records = record_media(db, events);
+    records.retain_mut(|record| {
+        let at = |line: &&MediaLine| line.handle == record.line.handle;
+        if !own.iter().any(|line| at(&line)) {
+            return true;
+        }
+        if !is_record(db, &record.line.handle) {
+            return false;
+        }
+        if let Some(rect) = own.iter().filter(at).find_map(|line| line.rect) {
+            record.line.rect = Some(rect);
+        }
+        true
+    });
+    own.retain(|line| records.iter().all(|r| r.line.handle != line.handle));
+    (own, join_pages(records))
 }
 
 /// The media of the events and of their citations, each once, in the order of the events.
@@ -128,17 +213,43 @@ fn record_media(db: &dyn ReadDb, events: &[EventLine]) -> Vec<RecordMedia> {
             .citation_list
             .iter()
             .filter_map(|h| db.get_citation_from_handle(h).ok())
-            .flat_map(|citation| citation.media_list);
-        for media_ref in event.media_list.iter().cloned().chain(of_citations) {
+            .flat_map(|citation| {
+                let page = citation.page.trim().to_owned();
+                let source = citation.source_handle.clone();
+                citation
+                    .media_list
+                    .into_iter()
+                    .map(move |r| (r, page.clone(), source.clone()))
+            });
+        let of_event = event
+            .media_list
+            .iter()
+            .map(|r| (r.clone(), String::new(), None));
+        for (media_ref, page, source) in of_event.chain(of_citations) {
             let Some(media) = crate::document::media_line(db, &media_ref) else {
                 continue;
             };
             match records.iter_mut().find(|r| r.line.handle == media.handle) {
-                Some(record) if record.events.contains(&label) => {}
-                Some(record) => record.events.push(label.clone()),
+                Some(record) => {
+                    if !record.events.contains(&label) {
+                        record.events.push(label.clone());
+                    }
+                    if !record.about.0.contains(&line.handle) {
+                        record.about.0.push(line.handle.clone());
+                    }
+                    if record.about.1.is_none() {
+                        record.about.1 = source;
+                    }
+                    if record.page.is_empty() {
+                        record.page = page;
+                    }
+                }
                 None => records.push(RecordMedia {
                     line: media,
                     events: vec![label.clone()],
+                    page,
+                    more: Vec::new(),
+                    about: (vec![line.handle.clone()], source),
                 }),
             }
         }
@@ -209,6 +320,9 @@ pub struct PersonSheet {
     pub sourcing: Sourcing,
     pub events: Vec<EventLine>,
     pub associations: Vec<Association>,
+    /// The photo of the header ([`portrait`]).
+    pub portrait: Option<MediaLine>,
+    /// The person's media, without those shown under "Records".
     pub media: Vec<MediaLine>,
     /// The media of the events and of their citations, under "Records".
     pub records: Vec<RecordMedia>,
@@ -531,10 +645,31 @@ fn vitals(db: &dyn ReadDb, person: &Person, handle: &str) -> Vec<VitalLine> {
 }
 
 impl PersonSheet {
-    /// Every media the sheet shows: the person's, then those of the records.
+    /// Every media the sheet shows: the person's, the first page of each record, then their next pages.
     pub fn all_media(&self) -> Vec<MediaLine> {
         let records = self.records.iter().map(|r| &r.line);
-        self.media.iter().chain(records).cloned().collect()
+        let more = self.records.iter().flat_map(|r| &r.more).map(|(l, _)| l);
+        self.media
+            .iter()
+            .chain(records)
+            .chain(more)
+            .cloned()
+            .collect()
+    }
+
+    /// What the document view goes through from the media at `index` of [`Self::all_media`], and its place there: a record opens with its own pages only, as its neighbours are other records; one of the person's own media opens among them.
+    pub fn viewer(&self, index: usize) -> (Vec<MediaLine>, usize) {
+        match index
+            .checked_sub(self.media.len())
+            .and_then(|i| self.records.get(i))
+        {
+            Some(record) => {
+                let more = record.more.iter().map(|(line, _)| line);
+                let pages = std::iter::once(&record.line).chain(more);
+                (pages.cloned().collect(), 0)
+            }
+            None => (self.media.clone(), index),
+        }
     }
 
     /// The sheet of the person `handle`.
@@ -638,7 +773,8 @@ impl PersonSheet {
             .iter()
             .filter_map(|media_ref| crate::document::media_line(db, media_ref))
             .collect();
-        let records = record_media(db, &events);
+        let (media, records) = split_media(db, &events, media);
+        let portrait = portrait(db, &person);
         let notes = person
             .note_list
             .iter()
@@ -707,6 +843,7 @@ impl PersonSheet {
             sourcing,
             events,
             associations,
+            portrait,
             media,
             records,
             notes,

@@ -11,6 +11,7 @@ pub mod i18n;
 pub mod labels;
 pub mod media;
 pub mod merge;
+pub mod pdf_image;
 pub mod person;
 pub mod record_image;
 pub mod settings;
