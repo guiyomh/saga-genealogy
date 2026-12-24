@@ -89,6 +89,11 @@ impl Moment {
     pub fn is(&self, kind: i32) -> bool {
         self.kind == kind
     }
+
+    /// The number of its type in `EventType`.
+    pub fn code(&self) -> i32 {
+        self.kind
+    }
 }
 
 /// The sheet of a person.
@@ -98,6 +103,8 @@ pub struct Life {
     /// "Mother of Julie": who they are for the home person of the tree.
     pub relation: String,
     pub name_sources: String,
+    /// The age at the death, in years, when it is sure.
+    pub age: Option<i64>,
     pub parents: [Option<Rc<Person>>; 2],
     /// The lines under the name.
     pub facts: Vec<(String, String)>,
@@ -201,8 +208,12 @@ pub struct PlaceCard {
 
 #[derive(Debug, Clone, Default)]
 pub struct PlaceEvent {
+    /// The number of its type in `EventType`.
+    pub code: i32,
     pub year: String,
     pub date: String,
+    /// The day and the month, when the date is a day.
+    pub day: String,
     pub kind: String,
     pub who: String,
     pub people: Vec<Rc<Person>>,
@@ -503,6 +514,7 @@ impl Reader<'_> {
             }
         }
         life.relation = self.relation(&person);
+        life.age = self.age(&life);
         life.facts = self.facts(&life);
         if self.map {
             life.stops = stops(&life);
@@ -694,7 +706,13 @@ impl Reader<'_> {
             ]),
             String::new(),
         );
-        add(w.died(person.gender), person.death.clone(), self.age(life));
+        add(
+            w.died(person.gender),
+            person.death.clone(),
+            life.age.map_or(String::new(), |years| {
+                format!(", {}", w.with("at the age of %s", &years.to_string()))
+            }),
+        );
         let trades: Vec<&str> = life
             .moments
             .iter()
@@ -707,8 +725,8 @@ impl Reader<'_> {
         facts
     }
 
-    /// ", at 72": the age at the death, when both dates are days.
-    fn age(&self, life: &Life) -> String {
+    /// The age at the death, when both dates are days.
+    fn age(&self, life: &Life) -> Option<i64> {
         let day = |event_ref: Option<&saga_model::eventref::EventRef>| {
             use saga_model::datebase::DateBase;
             let event = self.people.event(event_ref?.r#ref.as_ref())?;
@@ -716,21 +734,10 @@ impl Reader<'_> {
             let sure = date.get_modifier() == saga_date::date::Modifier::None;
             Some(date.get_ymd()).filter(|(y, m, d)| sure && *y != 0 && *m != 0 && *d != 0)
         };
-        let Some(record) = self.people.record(&life.person.handle) else {
-            return String::new();
-        };
-        let (Some(birth), Some(death)) = (day(record.get_birth_ref()), day(record.get_death_ref()))
-        else {
-            return String::new();
-        };
+        let record = self.people.record(&life.person.handle)?;
+        let (birth, death) = (day(record.get_birth_ref())?, day(record.get_death_ref())?);
         let years = death.0 - birth.0 - i64::from((death.1, death.2) < (birth.1, birth.2));
-        if years < 2 {
-            return String::new();
-        }
-        format!(
-            ", {}",
-            self.words.with("at the age of %s", &years.to_string())
-        )
+        (years > 1).then_some(years)
     }
 
     /// The images of the records of a life: those of its events, and of the sources they cite.
@@ -1263,8 +1270,10 @@ impl Reader<'_> {
                 } else {
                     names.join(&format!(" {} ", self.words.t("and")))
                 },
+                code: event.r#type.value(),
                 year: fact.year,
                 date: fact.date,
+                day: fact.day,
                 kind: self.people.locale.tr(&event.r#type.xml_str()),
                 people,
             });

@@ -6,7 +6,9 @@ mod album;
 mod kit;
 pub mod model;
 pub mod people;
+mod recit;
 pub mod record;
+mod told;
 pub mod words;
 
 use std::collections::HashMap;
@@ -266,7 +268,7 @@ fn read(
         };
         reader.pages(&class, &doc.blocks, menu)
     });
-    let chapter = chapter(&pages, &words);
+    let chapter = chapter(&pages, &words, look.theme);
     for (name, value) in before {
         menu.set_value(name, value);
     }
@@ -288,12 +290,12 @@ fn couple(family: &model::Family, words: &Words) -> String {
 }
 
 /// What the table of contents says of an item; `None` for the cover and the table itself.
-fn chapter(pages: &[Page], words: &Words) -> Option<Chapter> {
+fn chapter(pages: &[Page], words: &Words, theme: Theme) -> Option<Chapter> {
     let first = pages.first()?;
     if matches!(first, Page::Cover { .. } | Page::Contents) {
         return None;
     }
-    let (title, detail, icon, person) = heading(first, words);
+    let (title, detail, icon, person) = heading(first, words, theme);
     let mut chapter = Chapter {
         title,
         detail,
@@ -333,15 +335,26 @@ fn chapter(pages: &[Page], words: &Words) -> Option<Chapter> {
 }
 
 /// The title of a page, the line under it, its drawing and the person it starts from.
-fn heading(page: &Page, words: &Words) -> (String, String, Icon, Option<Rc<Person>>) {
+fn heading(page: &Page, words: &Words, theme: Theme) -> (String, String, Icon, Option<Rc<Person>>) {
+    // What each theme calls some of the pages.
+    let own = |album: &'static str, recit: &'static str, lignees: &'static str| match theme {
+        Theme::Album => album,
+        Theme::Recit => recit,
+        Theme::Lignees => lignees,
+    };
     let generations = |n: usize| words.count("One generation", "%s generations", n);
     let up = |of: &Person| words.with("The ancestors of %s", &of.first);
     let down = |of: &Person| words.with("The descendants of %s", &of.first);
     match page {
         Page::Cover { title, .. } => (title.clone(), String::new(), Icon::Page, None),
-        Page::Contents => (words.t("Contents"), String::new(), Icon::Index, None),
+        Page::Contents => (
+            words.t(own("Contents", "The chapters", "Contents")),
+            String::new(),
+            Icon::Index,
+            None,
+        ),
         Page::Index => (
-            words.t("Index"),
+            words.t(own("Index", "Index of the names", "Index")),
             words.t("Every name in the book"),
             Icon::Index,
             None,
@@ -414,7 +427,16 @@ fn heading(page: &Page, words: &Words) -> (String, String, Icon, Option<Rc<Perso
                 .map(|(name, _)| words.t(name))
                 .collect::<Vec<_>>();
             let detail = words.with("%s, month by month", &named.join(", "));
-            (words.t("The anniversaries"), detail, Icon::Calendar, None)
+            (
+                words.t(own(
+                    "The anniversaries",
+                    "The family almanac",
+                    "The anniversaries",
+                )),
+                detail,
+                Icon::Calendar,
+                None,
+            )
         }
         Page::Counts { of, .. } => (
             words.t("How many ancestors?"),
@@ -444,7 +466,7 @@ fn heading(page: &Page, words: &Words) -> (String, String, Icon, Option<Rc<Perso
             None,
         ),
         Page::Notes(_) => (
-            words.t("The notes"),
+            words.t(own("The notes", "Notes and memories", "The notes")),
             words.t("And what they speak of"),
             Icon::Page,
             None,
@@ -455,7 +477,11 @@ fn heading(page: &Page, words: &Words) -> (String, String, Icon, Option<Rc<Perso
             (name.clone(), detail, Icon::Tag, None)
         }
         Page::Summary { .. } => (
-            words.t("The tree in figures"),
+            words.t(own(
+                "The tree in figures",
+                "The family in figures",
+                "The tree in figures",
+            )),
             String::new(),
             Icon::Figures,
             None,
@@ -534,7 +560,10 @@ fn lay_out(
             };
             let mut first = true;
             for page in &part.pages {
-                let mut made = album::sheets(page, &cx);
+                let mut made = match look.theme {
+                    Theme::Album | Theme::Lignees => album::sheets(page, &cx),
+                    Theme::Recit => recit::sheets(page, &cx),
+                };
                 if first && let Some(node) = made.first_mut().and_then(|s| s.body.first_mut()) {
                     *node = node.clone().mark(format!("t:{i}"));
                     first = false;

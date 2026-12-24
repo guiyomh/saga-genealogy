@@ -92,7 +92,7 @@ fn head(cx: &Cx, title: &str, detail: &str) -> Node {
 }
 
 fn headed(cx: &Cx, page: &Page) -> Node {
-    let (title, detail, ..) = heading(page, &cx.words);
+    let (title, detail, ..) = heading(page, &cx.words, cx.look.theme);
     head(cx, &title, &detail)
 }
 
@@ -386,7 +386,7 @@ fn cover(
 }
 
 fn contents(cx: &Cx, page: &Page) -> Sheet {
-    let (title, ..) = heading(page, &cx.words);
+    let (title, ..) = heading(page, &cx.words, cx.look.theme);
     let mut body = vec![TITLE.size(46.0).t(&title).bottom(40.0).with_next()];
     let lines: usize = cx.chapters.iter().map(|c| 1 + c.parts.len()).sum();
     let large = lines <= 9;
@@ -665,7 +665,10 @@ fn sheet_of(cx: &Cx, life: &Life) -> Vec<Sheet> {
         TITLE
             .size(46.0)
             .fitted(&person.name, room, 3)
-            .spans(prose(TITLE.size(46.0).fitted(&person.name, room, 3)).cited(&person.name, ""))
+            .spans(
+                prose(TITLE.size(46.0).fitted(&person.name, room, 3))
+                    .cited(&person.name, &life.name_sources),
+            )
             .bottom(14.0),
     );
     for (label, value) in &life.facts {
@@ -1253,18 +1256,8 @@ fn place(cx: &Cx, place: &PlaceCard) -> Sheet {
     if !place.region.is_empty() {
         lines.push(BODY.size(18.0).t(&place.region));
     }
-    if let Some((lat, long)) = place.coordinates {
-        let of = |v: f64, plus: &str, minus: &str| {
-            let sep = if w.code.starts_with("en") { "." } else { "," };
-            let number = format!("{:.2}", v.abs()).replace('.', sep);
-            format!("{number}° {}", w.t(if v < 0.0 { minus } else { plus }))
-        };
-        let text = format!(
-            "{} · {}",
-            of(lat, "north", "south"),
-            of(long, "east", "west")
-        );
-        lines.push(BODY.size(14.0).t(&text).top(8.0));
+    if let Some(at) = place.coordinates {
+        lines.push(BODY.size(14.0).t(&cx.coordinates(at)).top(8.0));
     }
     let band = row(vec![pin(150.0, G, TINT), column(lines).gap(4.0).flex(1.0)])
         .gap(28.0)
@@ -1409,7 +1402,7 @@ fn notes(cx: &Cx, page: &Page, grid: &Grid) -> Sheet {
 }
 
 fn tag(cx: &Cx, page: &Page, name: &str, grids: &[Grid]) -> Sheet {
-    let (_, detail, ..) = heading(page, &cx.words);
+    let (_, detail, ..) = heading(page, &cx.words, cx.look.theme);
     let mut body = vec![
         row(vec![
             icon(Icon::Tag, 44.0, G),

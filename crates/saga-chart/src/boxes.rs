@@ -429,8 +429,11 @@ impl Node {
         let taken: f32 = widths.iter().sum();
         let flex: f32 = children.iter().map(|c| c.flex).sum();
         if flex > 0.0 {
-            // What stretches keeps a fourth of the row at least.
-            let least = if taken > room * 0.75 {
+            // What stretches keeps a fourth of the row at least, unless it is only drawn: the dots of a line.
+            let drawn = |c: &Node| c.flex <= 0.0 || matches!(c.kind, Kind::Draw(_));
+            let least = if children.iter().all(drawn) {
+                0.0
+            } else if taken > room * 0.75 {
                 room * 0.25
             } else {
                 0.0
@@ -985,6 +988,16 @@ mod tests {
         let (pages, marks) = paginate(&[sheet(body)], 100.0, 100.0);
         assert_eq!(pages.len(), 2);
         assert_eq!(marks, vec![("title".to_owned(), 1)]);
+    }
+
+    #[test]
+    fn the_dots_of_a_line_leave_the_room_to_the_texts() {
+        let cells = [
+            space(80.0, 1.0),
+            draw(1.0, 1.0, |_, _| Vec::new()).flex(1.0),
+            space(15.0, 1.0),
+        ];
+        assert_eq!(Node::shares(&cells, 0.0, 100.0), [80.0, 5.0, 15.0]);
     }
 
     #[test]

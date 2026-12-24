@@ -4834,3 +4834,361 @@ msgstr "Mariage : %s"
 #. Saga: the themes of the books
 msgid "Married on %s"
 msgstr "Mariés le %s"
+
+#. Saga: the themes of the books
+msgid "The chapters"
+msgstr "Table des chapitres"
+
+#. Saga: the themes of the books
+msgid "Index of the names"
+msgstr "Index des noms"
+
+#. Saga: the themes of the books
+msgid "The family almanac"
+msgstr "Almanach de la famille"
+
+#. Saga: the themes of the books
+msgid "Notes and memories"
+msgstr "Notes et souvenirs"
+
+#. Saga: the themes of the books
+msgid "The family in figures"
+msgstr "La famille en chiffres"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "zero"
+msgstr "zéro"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "one"
+msgstr "un"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "two"
+msgstr "deux"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "three"
+msgstr "trois"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "four"
+msgstr "quatre"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "five"
+msgstr "cinq"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "six"
+msgstr "six"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "seven"
+msgstr "sept"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "eight"
+msgstr "huit"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "nine"
+msgstr "neuf"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "ten"
+msgstr "dix"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "eleven"
+msgstr "onze"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "twelve"
+msgstr "douze"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "thirteen"
+msgstr "treize"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "fourteen"
+msgstr "quatorze"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "fifteen"
+msgstr "quinze"
+
+#. Saga: the themes of the books
+msgctxt "number"
+msgid "sixteen"
+msgstr "seize"
+
+#. Saga: the themes of the books
+msgid "p. %s"
+msgstr "p. %s"
+
+#. Saga: the themes of the books
+msgctxt "place"
+msgid "%s in %s"
+msgstr "%s à %s"
+
+#. Saga: the themes of the books
+msgctxt "place"
+msgid "%s, in %s"
+msgstr "%s, à %s"
+
+#. Saga: the themes of the books
+msgctxt "day"
+msgid "%s on %s"
+msgstr "%s le %s"
+
+#. Saga: the themes of the books
+msgctxt "label"
+msgid "%s: %s"
+msgstr "%s : %s"
+
+#. Saga: the themes of the books
+msgid "He is the son of %s"
+msgstr "Il est le fils de %s"
+
+#. Saga: the themes of the books
+msgid "She is the daughter of %s"
+msgstr "Elle est la fille de %s"
+
+#. Saga: the themes of the books
+msgid "Child of %s"
+msgstr "Enfant de %s"
+
+#. Saga: the themes of the books
+msgid "He is the son of %s and %s"
+msgstr "Il est le fils de %s et de %s"
+
+#. Saga: the themes of the books
+msgid "She is the daughter of %s and %s"
+msgstr "Elle est la fille de %s et de %s"
+
+#. Saga: the themes of the books
+msgid "Child of %s and %s"
+msgstr "Enfant de %s et de %s"
+
+#. Saga: the themes of the books
+msgid "%s is born"
+msgstr "%s naît"
+
+#. Saga: the themes of the books
+msgid "%s dies"
+msgstr "%s meurt"
+
+#. Saga: the themes of the books
+msgctxt "male"
+msgid "%s is baptised"
+msgstr "%s est baptisé"
+
+#. Saga: the themes of the books
+msgctxt "female"
+msgid "%s is baptised"
+msgstr "%s est baptisée"
+
+#. Saga: the themes of the books
+msgid "%s is baptised"
+msgstr "%s reçoit le baptême"
+
+#. Saga: the themes of the books
+msgctxt "male"
+msgid "%s is buried"
+msgstr "%s est inhumé"
+
+#. Saga: the themes of the books
+msgctxt "female"
+msgid "%s is buried"
+msgstr "%s est inhumée"
+
+#. Saga: the themes of the books
+msgid "%s is buried"
+msgstr "%s repose"
+
+#. Saga: the themes of the books
+msgid "%s marries %s"
+msgstr "%s épouse %s"
+
+#. Saga: the themes of the books
+msgid "They marry"
+msgstr "Ils se marient"
+
+#. Saga: the themes of the books
+msgid "Union with %s"
+msgstr "Union avec %s"
+
+#. Saga: the themes of the books
+msgid "One child is born of the union with %s"
+msgstr "Un enfant naît de l’union avec %s"
+
+#. Saga: the themes of the books
+msgid "%s children are born of the union with %s"
+msgstr "%s enfants naissent de l’union avec %s"
+
+#. Saga: the themes of the books
+msgid "One child is born of this union"
+msgstr "Un enfant naît de cette union"
+
+#. Saga: the themes of the books
+msgid "%s children are born of this union"
+msgstr "%s enfants naissent de cette union"
+
+#. Saga: the themes of the books
+msgid "One child is born to %s"
+msgstr "%s a un enfant"
+
+#. Saga: the themes of the books
+msgid "%s children are born to %s"
+msgstr "%s enfants naissent de %s"
+
+#. Saga: the themes of the books
+msgid "The ancestors"
+msgstr "Les ancêtres"
+
+#. Saga: the themes of the books
+msgid "The descendants"
+msgstr "Les descendants"
+
+#. Saga: the themes of the books
+msgid "Kinship"
+msgstr "Parenté"
+
+#. Saga: the themes of the books
+msgid "Anniversaries"
+msgstr "Anniversaires"
+
+#. Saga: the themes of the books
+msgid "The records"
+msgstr "Les records"
+
+#. Saga: the themes of the books
+msgctxt "of the tree"
+msgid "Summary"
+msgstr "Résumé"
+
+#. Saga: the themes of the books
+msgid "With %s"
+msgstr "Avec %s"
+
+#. Saga: the themes of the books
+msgid "Where %s lived"
+msgstr "Carte des lieux où vécut %s"
+
+#. Saga: the themes of the books
+msgid "Papers and documents"
+msgstr "Pièces et documents"
+
+#. Saga: the themes of the books
+msgctxt "male"
+msgid "born"
+msgstr "né"
+
+#. Saga: the themes of the books
+msgctxt "female"
+msgid "born"
+msgstr "née"
+
+#. Saga: the themes of the books
+msgid "born"
+msgstr "naissance"
+
+#. Saga: the themes of the books
+msgctxt "male"
+msgid "dead"
+msgstr "mort"
+
+#. Saga: the themes of the books
+msgctxt "female"
+msgid "dead"
+msgstr "morte"
+
+#. Saga: the themes of the books
+msgid "dead"
+msgstr "décès"
+
+#. Saga: the themes of the books
+msgctxt "in the almanac"
+msgid "wedding"
+msgstr "mariage"
+
+#. Saga: the themes of the books
+msgctxt "in the almanac"
+msgid "death"
+msgstr "décès"
+
+#. Saga: the themes of the books
+msgid "Of the %s ancestors %s can have in these generations, %s have been found."
+msgstr "Sur les %s ancêtres que %s peut avoir dans ces générations, %s ont été retrouvés."
+
+#. Saga: the themes of the books
+msgctxt "a column"
+msgid "Generation"
+msgstr "Génération"
+
+#. Saga: the themes of the books
+msgctxt "ancestors"
+msgid "Known"
+msgstr "Connus"
+
+#. Saga: the themes of the books
+msgctxt "ancestors"
+msgid "Possible"
+msgstr "Possibles"
+
+#. Saga: the themes of the books
+msgid "Together"
+msgstr "Ensemble"
+
+#. Saga: the themes of the books
+msgid "%s is born here"
+msgstr "%s y naît"
+
+#. Saga: the themes of the books
+msgid "%s dies here"
+msgstr "%s y meurt"
+
+#. Saga: the themes of the books
+msgid "%s marry here"
+msgstr "%s s’y marient"
+
+#. Saga: the themes of the books
+msgctxt "male"
+msgid "%s is buried here"
+msgstr "%s y est inhumé"
+
+#. Saga: the themes of the books
+msgctxt "female"
+msgid "%s is buried here"
+msgstr "%s y est inhumée"
+
+#. Saga: the themes of the books
+msgid "%s is buried here"
+msgstr "%s y repose"
+
+#. Saga: the themes of the books
+msgid "then %s"
+msgstr "puis %s"
+
+#. Saga: the themes of the books
+msgctxt "year"
+msgid "%s in %s"
+msgstr "%s en %s"

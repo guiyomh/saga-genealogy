@@ -57,6 +57,8 @@ pub enum FontId {
     InterMedium,
     /// Source Serif 4, cut for text: the Récit theme.
     SerifText,
+    /// Source Serif 4 at weight 600, cut for text: names, and what a note has in bold.
+    SerifSemiBold,
     /// Source Serif 4 Italic, cut for text.
     SerifItalic,
     /// Source Serif 4, cut for large titles.
@@ -74,7 +76,7 @@ pub enum FontId {
 }
 
 /// The number of fonts.
-pub(crate) const FONTS: usize = 19;
+pub(crate) const FONTS: usize = 20;
 
 impl FontId {
     pub const ALL: [FontId; FONTS] = [
@@ -90,6 +92,7 @@ impl FontId {
         FontId::NotoSansSymbols2,
         FontId::InterMedium,
         FontId::SerifText,
+        FontId::SerifSemiBold,
         FontId::SerifItalic,
         FontId::SerifDisplay,
         FontId::SerifDisplayItalic,
@@ -106,7 +109,8 @@ impl FontId {
             | FontId::PoppinsSemiBold
             | FontId::ArchivoSemiBold
             | FontId::ArchivoBold
-            | FontId::ArchivoTitle => &[
+            | FontId::ArchivoTitle
+            | FontId::SerifSemiBold => &[
                 FontId::InterSemiBold,
                 FontId::NotoSansHebrew,
                 FontId::NotoSansArabic,
@@ -145,6 +149,7 @@ impl FontId {
             | FontId::InterItalic
             | FontId::InterSemiBoldItalic => "Inter",
             FontId::SerifText
+            | FontId::SerifSemiBold
             | FontId::SerifItalic
             | FontId::SerifDisplay
             | FontId::SerifDisplayItalic => "Source Serif 4",
@@ -178,6 +183,7 @@ impl FontId {
             FontId::InterSemiBold
             | FontId::InterSemiBoldItalic
             | FontId::PoppinsSemiBold
+            | FontId::SerifSemiBold
             | FontId::ArchivoSemiBold => 600,
             FontId::ArchivoBold => 700,
             FontId::ArchivoTitle => 800,
@@ -199,7 +205,7 @@ impl FontId {
     pub(crate) fn data(self) -> &'static [u8] {
         match self {
             FontId::InterRegular | FontId::InterMedium | FontId::InterSemiBold => INTER,
-            FontId::SerifText | FontId::SerifDisplay => SOURCE_SERIF,
+            FontId::SerifText | FontId::SerifSemiBold | FontId::SerifDisplay => SOURCE_SERIF,
             FontId::SerifItalic | FontId::SerifDisplayItalic => SOURCE_SERIF_ITALIC,
             FontId::ArchivoRegular
             | FontId::ArchivoSemiBold
@@ -222,6 +228,7 @@ impl FontId {
             FontId::InterSemiBold | FontId::InterSemiBoldItalic => &[(b"wght", 600.0)],
             FontId::InterMedium => &[(b"wght", 500.0)],
             FontId::SerifText | FontId::SerifItalic => &[(b"wght", 400.0), (b"opsz", 13.0)],
+            FontId::SerifSemiBold => &[(b"wght", 600.0), (b"opsz", 13.0)],
             FontId::SerifDisplay | FontId::SerifDisplayItalic => {
                 &[(b"wght", 400.0), (b"opsz", 40.0)]
             }

@@ -55,6 +55,21 @@ impl Cx<'_> {
         })
     }
 
+    /// "47,26° nord · 0,08° ouest".
+    pub fn coordinates(&self, (lat, long): (f64, f64)) -> String {
+        let w = &self.words;
+        let of = |v: f64, plus: &str, minus: &str| {
+            let sep = if w.code.starts_with("en") { "." } else { "," };
+            let number = format!("{:.2}", v.abs()).replace('.', sep);
+            format!("{number}° {}", w.t(if v < 0.0 { minus } else { plus }))
+        };
+        format!(
+            "{} · {}",
+            of(lat, "north", "south"),
+            of(long, "east", "west")
+        )
+    }
+
     pub fn link_to(&self, person: &Person) -> Option<Link> {
         self.page_of(&person.handle).map(Link::Page)
     }
@@ -189,6 +204,8 @@ impl Prose {
         if !sources.is_empty() {
             let mut span = self.plain.span(sources);
             span.raised = true;
+            // Beside a title, the numbers stay small.
+            span.size = span.size.min(24.0);
             span.color = self.note;
             spans.push(span);
         }
