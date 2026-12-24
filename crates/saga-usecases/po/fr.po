@@ -5192,3 +5192,12 @@ msgstr "puis %s"
 msgctxt "year"
 msgid "%s in %s"
 msgstr "%s en %s"
+
+#. Saga: the themes of the books
+msgctxt "count"
+msgid "%s ancestors of %s"
+msgstr "%s ancêtres sur %s"
+
+#. Saga: the themes of the books
+msgid "Their parents"
+msgstr "Leurs parents"

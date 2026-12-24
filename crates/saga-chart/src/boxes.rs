@@ -79,6 +79,7 @@ pub struct Node {
     between: bool,
     itself: Option<Place>,
     whole: bool,
+    apart: bool,
     with_next: bool,
     page_wide: bool,
     marks: Vec<String>,
@@ -121,6 +122,7 @@ fn node(kind: Kind) -> Node {
         between: false,
         itself: None,
         whole: false,
+        apart: false,
         with_next: false,
         page_wide: false,
         marks: Vec::new(),
@@ -329,6 +331,11 @@ impl Node {
         self.whole = true;
         self
     }
+    /// A row whose children go over a page break each on its own: two lists side by side.
+    pub fn apart(mut self) -> Node {
+        self.apart = true;
+        self
+    }
     /// Stay on the page of the next box: a heading.
     pub fn with_next(mut self) -> Node {
         self.with_next = true;
@@ -526,9 +533,11 @@ impl Node {
             moved.height = inside;
             content = moved;
         }
-        let tall = height
-            .unwrap_or(content.height + self.pad[0] + self.pad[2])
-            .max(self.min_height);
+        let tall = height.unwrap_or(content.height + self.pad[0] + self.pad[2]);
+        if height.is_none() && tall < self.min_height {
+            // The children stand in the whole of the least height.
+            return self.lay(width, Some(self.min_height));
+        }
         let mut out = Laid {
             height: tall,
             ..Laid::default()
@@ -710,7 +719,7 @@ impl Node {
                 None
             }
             Kind::Row(children) => {
-                if tall <= page {
+                if tall <= page && !self.apart {
                     return None;
                 }
                 let widths = Node::shares(children, self.gap, inner);
@@ -722,10 +731,21 @@ impl Node {
                         firsts.push(c);
                         seconds.push(blank);
                     } else {
-                        let (a, b) = c.cut(w, room - c.margin[0], page)?;
-                        firsts.push(a);
-                        seconds.push(b);
+                        match c.cut(w, room - c.margin[0], page) {
+                            Some((a, b)) => {
+                                firsts.push(a);
+                                seconds.push(b);
+                            }
+                            None if self.apart => {
+                                firsts.push(blank);
+                                seconds.push(c);
+                            }
+                            None => return None,
+                        }
                     }
+                }
+                if firsts.iter().all(|f| f.lay(1.0, None).items.is_empty()) {
+                    return None;
                 }
                 halves(Kind::Row(firsts), Kind::Row(seconds))
             }
@@ -926,6 +946,14 @@ pub fn paginate(
             }
             marks.extend(page.marks.into_iter().map(|(m, _)| (m, index)));
             pages.push(page.items);
+            // The room left after the last box does not open a page.
+            while let Some(n) = rest.first() {
+                let laid = n.lay(n.width.unwrap_or(inner), None);
+                if !laid.items.is_empty() || !laid.marks.is_empty() {
+                    break;
+                }
+                rest.remove(0);
+            }
             if rest.is_empty() {
                 break;
             }
@@ -988,6 +1016,32 @@ mod tests {
         let (pages, marks) = paginate(&[sheet(body)], 100.0, 100.0);
         assert_eq!(pages.len(), 2);
         assert_eq!(marks, vec![("title".to_owned(), 1)]);
+    }
+
+    #[test]
+    fn the_room_after_the_last_box_opens_no_page() {
+        let full = || column(vec![space(10.0, 90.0)]).background(Color::BLACK);
+        let sheet = Sheet {
+            margins: [5.0; 4],
+            background: None,
+            body: vec![full(), space(1.0, 30.0)],
+            head: None,
+            foot: None,
+        };
+        assert_eq!(paginate(&[sheet], 100.0, 100.0).0.len(), 1);
+    }
+
+    #[test]
+    fn two_lists_side_by_side_go_on_over_a_page_break() {
+        let list = |n: usize| {
+            let item = || column(vec![space(10.0, 30.0)]).background(Color::BLACK);
+            column((0..n).map(|_| item()).collect()).width(20.0)
+        };
+        let both = row(vec![list(3), list(1)]);
+        assert!(both.cut(50.0, 70.0, 100.0).is_none());
+        let (a, b) = both.apart().cut(50.0, 70.0, 100.0).unwrap();
+        assert_eq!(a.height_in(50.0), 60.0);
+        assert_eq!(b.height_in(50.0), 30.0);
     }
 
     #[test]

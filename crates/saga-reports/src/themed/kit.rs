@@ -205,7 +205,7 @@ impl Prose {
             let mut span = self.plain.span(sources);
             span.raised = true;
             // Beside a title, the numbers stay small.
-            span.size = span.size.min(24.0);
+            span.size = span.size.min(30.0);
             span.color = self.note;
             spans.push(span);
         }

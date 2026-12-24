@@ -131,6 +131,8 @@ pub struct Sources {
 #[derive(Debug, Clone, Default)]
 pub struct Partner {
     pub person: Rc<Person>,
+    /// When the report gives them.
+    pub parents: [Option<Rc<Person>>; 2],
     pub sources: String,
     pub rows: Vec<Row>,
 }
@@ -279,6 +281,8 @@ pub enum Page {
         of: Rc<Person>,
         /// The generation, how many ancestors are known and how many there could be.
         rows: Vec<(String, usize, usize)>,
+        /// Who is known in each generation above, from the father's side; the first seven at most.
+        tree: Vec<Vec<bool>>,
     },
     Ends {
         of: Rc<Person>,
@@ -315,6 +319,22 @@ pub fn para(text: &str) -> Para {
         }],
         ..Para::default()
     }
+}
+
+/// The numbers of the sources of a row, and what is under its first line.
+pub fn beside(rows: &[Row], label: &str) -> (String, Vec<Para>) {
+    let Some(row) = rows.iter().find(|r| r.label == label) else {
+        return (String::new(), Vec::new());
+    };
+    let first = row.lines.first();
+    let numbers: Vec<String> = first
+        .iter()
+        .flat_map(|p| &p.pieces)
+        .filter(|p| p.raised)
+        .map(|p| p.text.clone())
+        .collect();
+    let more = row.lines.iter().skip(1).cloned().collect();
+    (numbers.join(", "), more)
 }
 
 /// What reads the pages of a report.
@@ -415,10 +435,14 @@ impl Reader<'_> {
                 groups: self.kinship(blocks),
                 of,
             },
-            "NumberOfAncestorsReport" => Page::Counts {
-                rows: self.counts(blocks),
-                of,
-            },
+            "NumberOfAncestorsReport" => {
+                let rows = self.counts(blocks);
+                Page::Counts {
+                    tree: self.known_above(&of.handle, rows.len().saturating_sub(1)),
+                    rows,
+                    of,
+                }
+            }
             "EndOfLineReport" => Page::Ends {
                 groups: self.ends(blocks),
                 of,
@@ -926,9 +950,9 @@ impl Reader<'_> {
             .map(|p| (*p).clone())
             .collect();
         if !parents.is_empty() {
-            let names: Vec<Rc<Person>> =
-                self.people.parents(handle).into_iter().flatten().collect();
-            let names: Vec<&str> = names.iter().map(|p| p.name.as_str()).collect();
+            partner.parents = self.people.parents(handle);
+            let names = partner.parents.iter().flatten();
+            let names: Vec<&str> = names.map(|p| p.name.as_str()).collect();
             let row = if names.is_empty() {
                 Row {
                     label: String::new(),
@@ -1175,6 +1199,23 @@ impl Reader<'_> {
                 Some((label, *found.first()?, possible))
             })
             .collect()
+    }
+
+    /// The known ancestors of `count` generations, at their places.
+    fn known_above(&self, handle: &str, count: usize) -> Vec<Vec<bool>> {
+        let mut row = vec![Some(handle.to_owned())];
+        let mut out = Vec::new();
+        for _ in 0..count.min(7) {
+            row = row
+                .iter()
+                .flat_map(|handle| match handle {
+                    Some(h) => self.people.parents(h).map(|p| p.map(|p| p.handle.clone())),
+                    None => [None, None],
+                })
+                .collect();
+            out.push(row.iter().map(Option::is_some).collect());
+        }
+        out
     }
 
     fn ends(&self, blocks: &[Block]) -> Groups<(Option<Rc<Person>>, String, Vec<String>)> {

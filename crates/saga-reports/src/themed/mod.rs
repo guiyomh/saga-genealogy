@@ -4,6 +4,7 @@
 
 mod album;
 mod kit;
+mod lignees;
 pub mod model;
 pub mod people;
 mod recit;
@@ -438,12 +439,24 @@ fn heading(page: &Page, words: &Words, theme: Theme) -> (String, String, Icon, O
                 None,
             )
         }
-        Page::Counts { of, .. } => (
-            words.t("How many ancestors?"),
-            words.with("The known ancestors of %s, by generation", &of.first),
-            Icon::Figures,
-            Some(of.clone()),
-        ),
+        Page::Counts { of, rows, .. } => {
+            let above = rows.get(1..).unwrap_or_default();
+            let known: usize = above.iter().map(|r| r.1).sum();
+            let possible = above.iter().fold(0usize, |n, r| n.saturating_add(r.2));
+            let title = match theme {
+                Theme::Lignees => words.fill(
+                    "%s ancestors of %s|count",
+                    &[&known.to_string(), &possible.to_string()],
+                ),
+                _ => words.t("How many ancestors?"),
+            };
+            (
+                title,
+                words.with("The known ancestors of %s, by generation", &of.first),
+                Icon::Figures,
+                Some(of.clone()),
+            )
+        }
         Page::Ends { of, .. } => (
             words.t("Where the trail ends"),
             words.with("The ancestors of %s whose parents are not known", &of.first),
@@ -561,8 +574,9 @@ fn lay_out(
             let mut first = true;
             for page in &part.pages {
                 let mut made = match look.theme {
-                    Theme::Album | Theme::Lignees => album::sheets(page, &cx),
+                    Theme::Album => album::sheets(page, &cx),
                     Theme::Recit => recit::sheets(page, &cx),
+                    Theme::Lignees => lignees::sheets(page, &cx),
                 };
                 if first && let Some(node) = made.first_mut().and_then(|s| s.body.first_mut()) {
                     *node = node.clone().mark(format!("t:{i}"));

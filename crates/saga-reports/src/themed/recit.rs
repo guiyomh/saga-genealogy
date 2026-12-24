@@ -13,7 +13,7 @@ use super::kit::{
 };
 use super::model::{
     Anniversary, Child, Entry, Family, Grid, Groups, Kind, Life, Page, Partner, PlaceCard, Row,
-    Sources, dates,
+    Sources, beside, dates,
 };
 use super::people::{Fact, Gender, Person, Photo, joined};
 use super::record::Para;
@@ -366,7 +366,7 @@ pub fn sheets(page: &Page, cx: &Cx) -> Vec<Sheet> {
             vec![sheet(cx, &part, 48.0, body)]
         }
         Page::Calendar { months, lines, .. } => calendar(cx, page, months, lines, &part),
-        Page::Counts { of, rows } => vec![counts(cx, page, of, rows, &part)],
+        Page::Counts { of, rows, .. } => vec![counts(cx, page, of, rows, &part)],
         Page::Ends { groups, .. } => {
             let mut body = vec![headed(cx, page)];
             for (person, name, path) in groups.iter().flat_map(|g| &g.1) {
@@ -1068,22 +1068,6 @@ fn family(cx: &Cx, family: &Family, part: &str) -> Sheet {
     }
     body.extend(sourced(&family.sources));
     sheet(cx, part, 44.0, body)
-}
-
-/// The numbers of the sources of a row, and what is under its first line.
-fn beside(rows: &[Row], label: &str) -> (String, Vec<Para>) {
-    let Some(row) = rows.iter().find(|r| r.label == label) else {
-        return (String::new(), Vec::new());
-    };
-    let first = row.lines.first();
-    let numbers: Vec<String> = first
-        .iter()
-        .flat_map(|p| &p.pieces)
-        .filter(|p| p.raised)
-        .map(|p| p.text.clone())
-        .collect();
-    let more = row.lines.iter().skip(1).cloned().collect();
-    (numbers.join(", "), more)
 }
 
 /// The two lives in sentences, their wedding between them, then what the report adds.
