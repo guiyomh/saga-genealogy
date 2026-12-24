@@ -4415,20 +4415,36 @@ msgid "Delete this book? Its settings cannot be recovered."
 msgstr "Supprimer ce livre ? Ses réglages ne pourront pas être récupérés."
 
 #. Saga: the books
-msgid "Reports of the book"
-msgstr "Rapports du livre"
+msgid "Pages of the book"
+msgstr "Pages du livre"
 
 #. Saga: the books
-msgid "This book is empty. Add reports from the list above: they are printed in the order of the book."
-msgstr "Ce livre est vide. Ajoutez des rapports avec la liste ci-dessus : ils sont imprimés dans l'ordre du livre."
+msgid "This book is empty. Add its pages: a title page, a table of contents, reports. They are printed in the order of the book."
+msgstr "Ce livre est vide. Ajoutez ses pages : une page de garde, une table des matières, des rapports. Elles sont imprimées dans l'ordre du livre."
 
 #. Saga: the books
 msgid "Set up"
 msgstr "Configurer"
 
 #. Saga: the books
-msgid "Add a report"
-msgstr "Ajouter un rapport"
+msgid "+ Add a page"
+msgstr "+ Ajouter une page"
+
+#. Saga: the pages to add to a book
+msgid "Choose a page to add"
+msgstr "Choisir une page à ajouter"
+
+#. Saga: the pages to add to a book, the title page, table of contents and the like
+msgid "To put the book together"
+msgstr "Pour composer le livre"
+
+#. Saga: the pages to add to a book, the reports on people
+msgid "People and families"
+msgstr "Individus et familles"
+
+#. Saga: the pages to add to a book, the other reports
+msgid "Lists and figures"
+msgstr "Listes et chiffres"
 
 #. Saga: the books
 msgid "Saga cannot put this report in a book yet."

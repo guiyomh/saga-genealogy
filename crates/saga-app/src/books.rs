@@ -79,6 +79,8 @@ fn has_family(db: &DbGeneric, gid: &str) -> bool {
 /// An item of a book as the screen shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
+    /// The report's name in the registry.
+    pub id: String,
     pub name: String,
     pub subject: String,
     /// What stops the item: a report Saga cannot put in a book, or people who are not in the tree.
@@ -109,6 +111,7 @@ pub fn row(db: &DbGeneric, item: &BookItem) -> Row {
             .then(|| tr("Not in this tree: %s").replacen("%s", &missing.join(", "), 1))
     };
     Row {
+        id: item.get_name().to_owned(),
         name: item.get_translated_name().to_owned(),
         subject: subject(db, item),
         warning,

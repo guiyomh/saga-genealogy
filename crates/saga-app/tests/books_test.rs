@@ -169,9 +169,19 @@ async fn a_book_is_made_on_the_screen(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(saved().contains("of Lewis"), "{}", saved());
 
-    click(cx, "book-add-descend_report");
-    click(cx, "book-add-simple_book_title");
-    click(cx, "book-add-table_of_contents");
+    // "Add a page" shows the pages in the place of those of the book; a click on one adds it and comes back.
+    click(cx, "book-add");
+    assert!(cx.debug_bounds("book-add").is_none());
+    click(cx, "book-add-cancel");
+    assert!(cx.debug_bounds("book-add-descend_report").is_none());
+    for page in [
+        "book-add-descend_report",
+        "book-add-simple_book_title",
+        "book-add-table_of_contents",
+    ] {
+        click(cx, "book-add");
+        click(cx, page);
+    }
     assert_eq!(
         names(&view, cx),
         ["Descendant Report", "Title Page", "Table Of Contents"]

@@ -1,6 +1,6 @@
 //! The books of the Reports section: their list, and the screen that sets up one (gramps/gui/plug/report/_bookdialog.py, `BookSelector`, `BookItemDialog` and `BookDialog`; the model is `crate::books`).
 //!
-//! Gramps' dialog has two lists, the available items and those of the book, with buttons that act on the line selected, and three more dialogs to open, set up and make a book. Saga shows the books in the list of the section; a book opens beside it: its name, its reports in their order, each with its subject and its own Move up, Move down, Set up and Remove, the reports that can be added, and the paper of the PDF. A report is set up on the screen of the reports, whose changes go into the book. Every change is saved at once; Delete asks first.
+//! Gramps' dialog has two lists, the available items and those of the book, with buttons that act on the line selected, and three more dialogs to open, set up and make a book. Saga shows the books in the list of the section; a book opens beside it: its name, its reports in their order, each with its subject and its own Move up, Move down, Set up and Remove, the pages that can be added, drawn small (`super::pages`), and the paper of the PDF. A report is set up on the screen of the reports, whose changes go into the book. Every change is saved at once; Delete asks first.
 
 use super::*;
 use crate::books::{self as model, Books, Row};
@@ -28,6 +28,8 @@ pub struct BooksState {
     pub other_tree: Option<String>,
     /// Delete was asked for, not confirmed yet.
     pub deleting: bool,
+    /// The pages to add are shown, in the place of the pages of the book.
+    pub adding: bool,
     /// Why the books could not be saved.
     pub save_error: Option<String>,
 }
@@ -81,6 +83,7 @@ impl ReportsView {
         self.books.name_error = None;
         self.books.other_tree = None;
         self.books.deleting = false;
+        self.books.adding = false;
     }
 
     /// `on_open_clicked`: the screen of a book.
@@ -204,6 +207,7 @@ impl ReportsView {
             })
             .flatten();
         if let Some(item) = item {
+            self.books.adding = false;
             self.change_book(|book| book.append_item(item), cx);
         }
     }
@@ -584,9 +588,11 @@ impl ReportsView {
         body = body
             .children(self.render_exported())
             .children(self.book_warnings())
-            // Before the reports of the book, so that what is clicked to add one stays under the pointer.
-            .child(self.render_available(cx))
-            .child(self.render_items(cx));
+            .child(if self.books.adding {
+                self.render_available(cx)
+            } else {
+                self.render_items(cx)
+            });
         if let Some(choice) = &self.choice {
             let mut papers = reports::PAPERS.to_vec();
             if !papers.contains(&choice.paper.as_str()) {
@@ -604,11 +610,26 @@ impl ReportsView {
 
     /// The reports of the book, in their order.
     fn render_items(&self, cx: &mut Context<Self>) -> AnyElement {
-        let mut card = card("book-items").child(crate::editor::label(tr("Reports of the book")));
+        let mut card = card("book-items").child(
+            div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .gap_3()
+                .child(crate::editor::label(tr("Pages of the book")))
+                .child(
+                    button("book-add", tr("+ Add a page"), true).on_click(cx.listener(
+                        |this, _, _, cx| {
+                            this.books.adding = true;
+                            cx.notify();
+                        },
+                    )),
+                ),
+        );
         let count = self.books.rows.len();
         if count == 0 {
             card = card.child(muted(tr(
-                "This book is empty. Add reports from the list above: they are printed in the order of the book.",
+                "This book is empty. Add its pages: a title page, a table of contents, reports. They are printed in the order of the book.",
             )));
         }
         for (i, row) in self.books.rows.iter().enumerate() {
@@ -637,6 +658,7 @@ impl ReportsView {
                             .text_color(rgb(theme::MUTED))
                             .child((i + 1).to_string()),
                     )
+                    .child(pages::drawn_page(&row.id, 34.))
                     .child(
                         div()
                             .flex_1()
@@ -706,23 +728,63 @@ impl ReportsView {
         card.into_any_element()
     }
 
-    /// `avail_tree`: the reports to add, each with a click.
+    /// `avail_tree`: the pages to add, drawn small, by kind; a click adds one at the end of the book.
     fn render_available(&self, cx: &mut Context<Self>) -> AnyElement {
-        let chips = model::available().into_iter().map(|pdata| {
-            let id = pdata.id;
-            chip(
-                format!("book-add-{id}"),
-                format!("+ {}", reports::wording(&pdata.name())),
-                false,
-            )
-            .role(Role::Button)
-            .debug_selector(move || format!("book-add-{id}"))
-            .on_click(cx.listener(move |this, _, _, cx| this.add_item(id, cx)))
-        });
-        card("book-available")
-            .child(crate::editor::label(tr("Add a report")))
-            .child(div().flex().flex_wrap().gap_2().children(chips))
-            .into_any_element()
+        let mut card = card("book-available").child(
+            div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .gap_3()
+                .child(
+                    div()
+                        .text_size(px(16.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(tr("Choose a page to add")),
+                )
+                .child(
+                    button("book-add-cancel", tr("Cancel"), false).on_click(cx.listener(
+                        |this, _, _, cx| {
+                            this.books.adding = false;
+                            cx.notify();
+                        },
+                    )),
+                ),
+        );
+        for (kind, reports) in pages::kinds() {
+            let tiles = reports.into_iter().map(|pdata| {
+                let id = pdata.id;
+                let name = reports::wording(&pdata.name());
+                div()
+                    .id(SharedString::from(format!("book-add-{id}")))
+                    .debug_selector(move || format!("book-add-{id}"))
+                    .role(Role::Button)
+                    .aria_label(name.clone())
+                    .w(px(136.))
+                    .p_2()
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .gap_2()
+                    .rounded(px(10.))
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::ACCENT_TINT)))
+                    .on_click(cx.listener(move |this, _, _, cx| this.add_item(id, cx)))
+                    .child(pages::drawn_page(id, 100.))
+                    .child(
+                        div()
+                            .w_full()
+                            .text_center()
+                            .text_size(px(13.))
+                            .line_height(px(17.))
+                            .child(name),
+                    )
+            });
+            card = card
+                .child(crate::editor::label(kind))
+                .child(div().flex().flex_wrap().gap_2().children(tiles));
+        }
+        card.into_any_element()
     }
 }
 
