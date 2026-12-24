@@ -7,6 +7,7 @@ use std::fs;
 use common::TempDir;
 use saga_app::build_label::{full, lines};
 use saga_app::checkout::{Checkout, read};
+use saga_app::splash::version_line;
 
 fn checkout(branch: Option<&str>, worktree: Option<&str>) -> Checkout {
     Checkout {
@@ -53,6 +54,14 @@ fn a_development_build_shows_its_branch_and_a_release_its_version() {
     let version = env!("CARGO_PKG_VERSION");
     assert_eq!(lines(&checkout(None, None)), [version]);
     assert_eq!(full(&checkout(None, None)), format!("Saga {version}"));
+    assert_eq!(
+        version_line(&checkout(None, None)),
+        format!("Version {version}")
+    );
+    assert_ne!(
+        version_line(&checkout(Some("main"), None)),
+        version_line(&checkout(None, None))
+    );
     assert_eq!(lines(&checkout(Some("main"), None)), ["main"]);
     let linked = checkout(Some("topic"), Some("cli-commands"));
     assert_eq!(lines(&linked), ["topic", "cli-commands"]);

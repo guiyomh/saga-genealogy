@@ -220,7 +220,10 @@ fn deferred(value: &str) -> String {
 }
 
 /// What importing gramps/gen/config.py does: a manager on `INIFILE` with every preference registered, an older preference file read if this version has none, then the user's file loaded and fixed.
+///
+/// Before that, Saga copies the version directory of an earlier Saga when this version has none ([`bring_former_version`]).
 pub fn configman(dirs: &UserDirs) -> ConfigManager {
+    bring_former_version(dirs);
     let mut cm = ConfigManager::new(&dirs.inifile, Some("plugins"));
     register_all(&mut cm, dirs);
     if !Path::new(&cm.filename).exists() {
@@ -267,6 +270,43 @@ pub fn configman(dirs: &UserDirs) -> ConfigManager {
         let _ = cm.set("database.backend", "sqlite");
     }
     cm
+}
+
+/// Copy the files of the latest earlier version directory (the preferences, the interface language, the settings of the views, the custom filters) when this version has no directory yet. A Saga addition: Gramps takes only its preferences file from an earlier version, by names that lose the zero of `saga00` (`port/notes.md`, M9). The earlier directory stays as it is.
+fn bring_former_version(dirs: &UserDirs) {
+    let number = |name: &str| {
+        name.strip_prefix(APP_DIR)
+            .filter(|digits| !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
+            .and_then(|digits| digits.parse::<u32>().ok())
+    };
+    let here = Path::new(&dirs.version_dir);
+    let (Some(current), Some(parent)) = (number(&version_dir_name()), here.parent()) else {
+        return;
+    };
+    if here.exists() {
+        return;
+    }
+    let former = std::fs::read_dir(parent)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| Some((number(entry.file_name().to_str()?)?, entry.path())))
+        .filter(|(version, path)| *version < current && path.is_dir())
+        .max();
+    let Some((_, former)) = former else {
+        return;
+    };
+    let Ok(files) = std::fs::read_dir(former) else {
+        return;
+    };
+    if std::fs::create_dir_all(here).is_err() {
+        return;
+    }
+    for file in files.flatten() {
+        if file.path().is_file() {
+            let _ = std::fs::copy(file.path(), here.join(file.file_name()));
+        }
+    }
 }
 
 /// `load_previous`: read the preference file of an earlier version, if it exists.

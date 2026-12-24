@@ -682,7 +682,15 @@ mod tests {
                 media(&db, &env),
                 normpath(&abspath(&format!("{user_plugins}/test_var")))
             );
-            assert_eq!(user_plugins, "/home/u/.local/share/saga/saga00/plugins");
+            let version = concat!(
+                "saga",
+                env!("CARGO_PKG_VERSION_MAJOR"),
+                env!("CARGO_PKG_VERSION_MINOR")
+            );
+            assert_eq!(
+                user_plugins,
+                format!("/home/u/.local/share/saga/{version}/plugins")
+            );
             db.set_mediapath(Some("{VERSION}/test_var"));
             assert_eq!(
                 media(&db, &env),

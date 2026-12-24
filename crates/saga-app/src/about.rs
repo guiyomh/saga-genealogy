@@ -44,7 +44,7 @@ impl AboutInfo {
         }
     }
 
-    /// "0.0.0 · commit 35ee4c0", or the version alone.
+    /// "0.1.0 · commit 35ee4c0", or the version alone.
     pub fn version_text(&self) -> String {
         match &self.commit {
             Some(commit) => format!("{} · {} {}", self.version, tr("commit"), commit),
@@ -151,7 +151,7 @@ pub fn render(
                     div()
                         .text_size(px(13.))
                         .text_color(rgb(theme::MUTED))
-                        .child(splash::version_line()),
+                        .child(splash::version_line(&crate::build_label::checkout())),
                 ),
         )
         .child(
