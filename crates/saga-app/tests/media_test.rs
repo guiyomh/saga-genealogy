@@ -700,11 +700,28 @@ async fn the_records_of_a_person_open_and_are_tagged(cx: &mut TestAppContext) {
     let paths = workspace.read_with(&cx, |ws, _| MediaPaths::of(&ws.tree().unwrap().db));
     let thumbs = workspace.read_with(&cx, |ws, _| ws.thumbnails().clone());
     assert!(saga_app::document::thumb(&paths, &thumbs, &lines[at]).is_some());
-    workspace.update_in(&mut cx, |ws, window, cx| {
-        ws.open_document(lines, at, Some(GARNER.to_owned()), window, cx)
-    });
+    // A click on the record opens it alone, not among the other records and photos.
+    let card: &'static str = Box::leak(format!("sheet-media-{at}").into_boxed_str());
+    let middle = cx.debug_bounds("sheet-records").unwrap().center();
+    let window = cx.update(|window, _| window.viewport_size());
+    if middle.y > window.height {
+        cx.simulate_event(gpui::ScrollEvent {
+            position: gpui::point(window.width / 2., window.height / 2.),
+            delta: gpui::ScrollDelta::Pixels(gpui::point(
+                gpui::px(0.),
+                window.height / 2. - middle.y,
+            )),
+            ..Default::default()
+        });
+        cx.run_until_parked();
+    }
+    let place = cx.debug_bounds(card).unwrap().center();
+    cx.simulate_click(place, gpui::Modifiers::default());
     let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
-    assert_eq!(view.read_with(&cx, |v, _| v.document.handle.clone()), image);
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.document.handle, image);
+        assert_eq!(v.strip.len(), 1);
+    });
     view.update(&mut cx, |_, cx| {
         cx.emit(saga_app::document_view::DocumentEvent::Close)
     });

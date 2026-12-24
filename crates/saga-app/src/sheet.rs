@@ -596,6 +596,17 @@ impl PersonSheet {
         self.media.iter().chain(records).cloned().collect()
     }
 
+    /// What the document view goes through from the media at `index` of [`Self::all_media`], and its place there: a record opens alone, as its neighbours are other records; one of the person's own media opens among them.
+    pub fn viewer(&self, index: usize) -> (Vec<MediaLine>, usize) {
+        match index
+            .checked_sub(self.media.len())
+            .and_then(|i| self.records.get(i))
+        {
+            Some(record) => (vec![record.line.clone()], 0),
+            None => (self.media.clone(), index),
+        }
+    }
+
     /// The sheet of the person `handle`.
     pub fn build(db: &dyn ReadDb, handle: &str) -> Option<Self> {
         let person = db.get_person_from_handle(handle).ok()?;

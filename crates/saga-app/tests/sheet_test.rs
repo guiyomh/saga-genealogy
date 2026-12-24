@@ -412,4 +412,8 @@ fn a_record_framed_on_the_person_is_shown_once() {
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0].rect, Some([10, 20, 60, 80]));
     assert_eq!(all.len(), before.all_media().len() + 1);
+    // The document view shows a record alone, and the person's own media together.
+    let at = all.iter().position(|l| l.handle == record).unwrap();
+    assert_eq!(after.viewer(at), (vec![all[at].clone()], 0));
+    assert_eq!(after.viewer(0), (after.media.clone(), 0));
 }

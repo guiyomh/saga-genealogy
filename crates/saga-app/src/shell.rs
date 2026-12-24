@@ -4569,15 +4569,15 @@ impl Workspace {
         cx.notify();
     }
 
-    /// What a click on the media of the sheet or the family does, and their thumbnails.
-    fn media_open(
-        lines: Vec<sheet::MediaLine>,
+    /// What a click on the media at an index of the sheet or the family does: open the document view on what `viewer` gives, the media it goes through and the place of the one clicked.
+    fn media_open<'a>(
+        viewer: impl Fn(usize) -> (Vec<sheet::MediaLine>, usize) + 'a,
         person: Option<Handle>,
         cx: &Context<Self>,
-    ) -> Box<dyn Fn(usize) -> Navigate> {
+    ) -> Box<dyn Fn(usize) -> Navigate + 'a> {
         let entity = cx.entity().downgrade();
         Box::new(move |index: usize| -> Navigate {
-            let lines = lines.clone();
+            let (lines, index) = viewer(index);
             let person = person.clone();
             let entity = entity.clone();
             Box::new(move |_, window, cx| {
@@ -6110,7 +6110,7 @@ impl Workspace {
                                 }));
                             (edit, delete, merge)
                         });
-                        let open = Self::media_open(family.media.clone(), None, cx);
+                        let open = Self::media_open(|i| (family.media.clone(), i), None, cx);
                         let media = MediaNav {
                             thumb: &thumb,
                             open: &open,
@@ -6256,7 +6256,7 @@ impl Workspace {
                             }))
                         };
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
-                        let open = Self::media_open(sheet.all_media(), Some(person.clone()), cx);
+                        let open = Self::media_open(|i| sheet.viewer(i), Some(person.clone()), cx);
                         let media = MediaNav {
                             thumb: &thumb,
                             open: &open,
