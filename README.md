@@ -44,11 +44,16 @@ cargo run --release -p saga-app -- path/to/tree.saga
 
 Building it needs, on macOS, Xcode with its Metal Toolchain, which compiles GPUI's shaders (`xcodebuild -downloadComponent MetalToolchain`); on Linux, the development packages of X11, Wayland, xkbcommon, fontconfig and FreeType (the list continuous integration installs is in `.github/workflows/ci.yml`). `RUST_LOG` sets what the application logs, for example `RUST_LOG=debug`.
 
+## Packages
+
+`packaging/macos/bundle.sh` makes `target/package/Saga.app` (with `--dmg`, a disk image too), and `packaging/linux/deb.sh` a package for Debian and Ubuntu. Both need `upstream/`, for the example tree. Nothing is published yet ([port/plans/etape-9.md](port/plans/etape-9.md)).
+
 ## Repository layout
 
 | Path | Content |
 |---|---|
 | `crates/` | The Rust crates of Saga |
+| `packaging/` | What makes the packages: macOS bundle, Debian package, icons |
 | `port/upstream.md` | The pinned Gramps version |
 | `port/ledger.md`, `port/ledger/units/` | The port ledger: one line per Gramps unit |
 | `port/notes.md` | Decisions, pitfalls and every deviation from Gramps |

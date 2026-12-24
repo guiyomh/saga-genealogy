@@ -77,6 +77,14 @@ chart-gallery:
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=timeline,filter=1,pid=I0104,of=target/chart-gallery/timeline"
     SAGAHOME=target/chart-gallery/home target/debug/saga -i upstream/data/tests/example.gramps -a report -p "name=calendar,year=1990,country=2,papero=1,of=target/chart-gallery/calendar"
 
+# Make target/package/Saga.app on macOS (pass --dmg for the disk image too)
+bundle *args:
+    packaging/macos/bundle.sh {{args}}
+
+# Make the Debian and Ubuntu package in target/package/
+deb:
+    packaging/linux/deb.sh
+
 # Regenerate the test tables recorded from the Gramps code in upstream/
 oracle:
     python3 port/tools/oracle/gcalendar_fixture.py

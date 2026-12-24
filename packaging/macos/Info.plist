@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- bundle.sh puts the version of Cargo.toml in place of @VERSION@. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>io.github.guiyomh.saga</string>
+	<key>CFBundleName</key>
+	<string>Saga</string>
+	<key>CFBundleDisplayName</key>
+	<string>Saga</string>
+	<key>CFBundleExecutable</key>
+	<string>saga-app</string>
+	<key>CFBundleIconFile</key>
+	<string>Saga</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleShortVersionString</key>
+	<string>@VERSION@</string>
+	<key>CFBundleVersion</key>
+	<string>@VERSION@</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>11.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.reference</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 The Saga Genealogy contributors. GNU AGPL v3.</string>
+	<!-- The languages of the system's own windows (Open, Save): Saga's are embedded in the program. -->
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>fr</string>
+	</array>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Saga family tree</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleTypeIconFile</key>
+			<string>SagaDocument</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>io.github.guiyomh.saga.tree</string>
+			</array>
+		</dict>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>io.github.guiyomh.saga.tree</string>
+			<key>UTTypeDescription</key>
+			<string>Saga family tree</string>
+			<key>UTTypeIconFile</key>
+			<string>SagaDocument</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+				<string>public.content</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>saga</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/x-saga-tree</string>
+				</array>
+			</dict>
+		</dict>
+		<!-- The lock of an open tree: an icon only, as no application opens it. -->
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>io.github.guiyomh.saga.lock</string>
+			<key>UTTypeDescription</key>
+			<string>Lock of an open Saga family tree</string>
+			<key>UTTypeIconFile</key>
+			<string>SagaLock</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>sagalock</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

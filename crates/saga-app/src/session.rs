@@ -452,14 +452,28 @@ pub fn demo_path() -> PathBuf {
         .join("Example.saga")
 }
 
-/// Gramps' `example.gramps`, which the demonstration tree copies: beside the program, else in the source tree's `upstream/` it was built from. `None` when neither is there.
+/// Gramps' `example.gramps`, which the demonstration tree copies: where the packages put it (`packaging/`), else in the source tree's `upstream/` it was built from. `None` when neither is there.
 pub fn demo_source() -> Option<PathBuf> {
-    let beside = std::env::current_exe()
+    let installed = std::env::current_exe()
         .ok()
-        .and_then(|exe| exe.parent().map(|dir| dir.join("example.gramps")));
+        .map(|exe| installed_demo_sources(&exe))
+        .unwrap_or_default();
     let built =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/example/gramps/example.gramps");
-    beside.into_iter().chain([built]).find(|p| p.is_file())
+    installed.into_iter().chain([built]).find(|p| p.is_file())
+}
+
+/// Where an installed Saga, whose program is `exe`, may have `example.gramps`: beside the program, in the resources of a macOS bundle, in `share/saga-genealogy` on Linux.
+pub fn installed_demo_sources(exe: &Path) -> Vec<PathBuf> {
+    let Some(dir) = exe.parent() else {
+        return Vec::new();
+    };
+    let above = dir.parent().unwrap_or(dir);
+    vec![
+        dir.join("example.gramps"),
+        above.join("Resources/example.gramps"),
+        above.join("share/saga-genealogy/example.gramps"),
+    ]
 }
 
 /// Whether the tree at `path` is of a format older than this version of Saga reads.

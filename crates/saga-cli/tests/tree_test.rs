@@ -111,7 +111,7 @@ fn import_into_a_new_tree_then_export_it() {
     assert_eq!(code, 0, "{err}");
     assert!(Path::new(&s.path("family.saga")).is_file(), ".saga added");
     assert!(
-        !Path::new(&s.path("family.saga.lock")).exists(),
+        !Path::new(&s.path("family.sagalock")).exists(),
         "lock removed at the end"
     );
     assert_eq!(
@@ -207,7 +207,7 @@ fn a_locked_tree_is_refused() {
             .0,
         0
     );
-    std::fs::write(s.path("tree.saga.lock"), "someone@somewhere").expect("lock");
+    std::fs::write(s.path("tree.sagalock"), "someone@somewhere").expect("lock");
 
     let (code, _, err) = s.run(&["-O", &s.path("tree.saga"), "-e", &s.path("out.ged")], &[]);
     assert_eq!(code, 1);
@@ -232,7 +232,7 @@ fn a_locked_tree_is_refused() {
         &[],
     );
     assert_eq!(code, 0, "{err}");
-    assert!(!Path::new(&s.path("tree.saga.lock")).exists());
+    assert!(!Path::new(&s.path("tree.sagalock")).exists());
 }
 
 /// `-C` refuses a tree that exists, by path or by title, with Gramps' message; `-O` refuses what does not exist, and a file that is not a Saga tree.

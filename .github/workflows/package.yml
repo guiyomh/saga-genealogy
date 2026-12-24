@@ -1,0 +1,76 @@
+name: Packages
+
+# Makes the packages and tries them, without publishing them. It takes long: only when the packaging changes, or by hand.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "packaging/**"
+      - ".github/workflows/package.yml"
+
+# A new push makes the packages of the last one useless.
+concurrency:
+  group: package-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  macos:
+    name: macOS bundle
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: xcodebuild -downloadComponent MetalToolchain
+      - run: port/tools/fetch-upstream.sh
+      - run: packaging/macos/bundle.sh --dmg
+      - name: The icons are readable
+        run: |
+          for icon in packaging/macos/*.icns; do
+            iconutil -c iconset -o "$RUNNER_TEMP/$(basename "$icon" .icns).iconset" "$icon"
+          done
+      - name: The disk image holds the application
+        run: |
+          hdiutil attach -quiet -mountpoint "$RUNNER_TEMP/dmg" target/package/Saga-*.dmg
+          codesign --verify --strict "$RUNNER_TEMP/dmg/Saga.app"
+          hdiutil detach -quiet "$RUNNER_TEMP/dmg"
+      # A tree that is open has its lock beside it.
+      - name: Opening a .saga file opens it in Saga
+        run: |
+          cp -R target/package/Saga.app /Applications/
+          /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/Saga.app
+          cargo run --release --locked -p saga-cli -- -C "$RUNNER_TEMP/Un arbre.saga" -i upstream/data/tests/example.gramps
+          cp "$RUNNER_TEMP/Un arbre.saga" "$RUNNER_TEMP/deux.saga"
+          mdls -name kMDItemContentType "$RUNNER_TEMP/Un arbre.saga" || true
+          wait_for() { for _ in $(seq 60); do [ -e "$1" ] && return; sleep 1; done; echo "$1 did not come"; ls -la "$RUNNER_TEMP"; return 1; }
+          open "$RUNNER_TEMP/Un arbre.saga"
+          wait_for "$RUNNER_TEMP/Un arbre.sagalock"
+          lsappinfo list | grep '"Saga"'
+          open "$RUNNER_TEMP/deux.saga"
+          wait_for "$RUNNER_TEMP/deux.sagalock"
+
+  linux:
+    name: Debian package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libfontconfig1-dev libfreetype-dev desktop-file-utils xdg-utils libfile-mimeinfo-perl
+      - run: port/tools/fetch-upstream.sh
+      - run: packaging/linux/deb.sh
+      - name: The package installs, and .saga files are Saga's
+        run: |
+          # Without a desktop, xdg-mime reads the types by name with libfile-mimeinfo-perl's `mimetype` only.
+          desktop-file-validate packaging/linux/*.desktop
+          sudo apt-get install -y ./target/package/saga-genealogy_*.deb
+          saga --version
+          touch "$RUNNER_TEMP/tree.saga"
+          test "$(xdg-mime query filetype "$RUNNER_TEMP/tree.saga")" = application/x-saga-tree
+          test "$(xdg-mime query default application/x-saga-tree)" = io.github.guiyomh.saga.desktop
