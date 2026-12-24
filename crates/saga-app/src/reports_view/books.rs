@@ -22,7 +22,7 @@ pub struct BooksState {
     /// The items of the book on screen, as they are shown.
     pub rows: Vec<Row>,
     /// The field of the book's name, and why the name typed is not taken.
-    name_field: Option<Entity<InputState>>,
+    pub(super) name_field: Option<Entity<InputState>>,
     pub name_error: Option<String>,
     /// The other tree the book was made with.
     pub other_tree: Option<String>,
@@ -459,7 +459,7 @@ impl ReportsView {
         card.children(self.book_warnings())
             .child(
                 div().flex().child(
-                    button("overview-new-book", tr("New book"), false)
+                    button("overview-new-book", tr("+ New book"), false)
                         .on_click(cx.listener(|this, _, window, cx| this.new_book(window, cx))),
                 ),
             )

@@ -1704,7 +1704,16 @@ impl Render for ReportsView {
             .child(self.render_list(cx))
             .child(
                 div()
-                    .id("reports-main")
+                    // An id for each screen, which so opens at its top and not where another was scrolled to.
+                    .id(SharedString::from(format!(
+                        "reports-main-{}-{}-{}",
+                        self.screen.unwrap_or_default(),
+                        self.books
+                            .name_field
+                            .as_ref()
+                            .map_or(0, |f| f.entity_id().as_u64()),
+                        self.books.item.map_or(0, |i| i + 1)
+                    )))
                     .flex()
                     .flex_col()
                     .flex_1()

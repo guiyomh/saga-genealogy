@@ -268,3 +268,29 @@ async fn a_book_of_another_tree_keeps_its_people(cx: &mut TestAppContext) {
     assert!(error.contains("Descendant Report"), "{error}");
     assert!(!file.exists());
 }
+
+/// A book opened from the foot of the overview, where the books are, shows its top.
+#[gpui::test]
+async fn a_book_opens_at_its_top(cx: &mut TestAppContext) {
+    let dir = TempDir::new("books-scroll");
+    let (view, mut cx) = open_reports(&dir, cx).await;
+    let cx = &mut cx;
+    cx.simulate_resize(gpui::size(gpui::px(1600.), gpui::px(600.)));
+    cx.run_until_parked();
+    let before = cx.debug_bounds("overview-books").unwrap().top();
+    cx.simulate_event(gpui::ScrollWheelEvent {
+        position: gpui::point(gpui::px(1000.), gpui::px(300.)),
+        delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-5000.))),
+        ..Default::default()
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("overview-books").unwrap().top() < before);
+    view.update_in(cx, |v, window, cx| {
+        v.new_book(window, cx);
+        for _ in 0..12 {
+            v.add_item("summary", cx);
+        }
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("book-name").unwrap().top() > gpui::px(0.));
+}

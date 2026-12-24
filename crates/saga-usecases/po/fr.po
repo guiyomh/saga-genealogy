@@ -4367,10 +4367,6 @@ msgid "+ New book"
 msgstr "+ Nouveau livre"
 
 #. Saga: the books
-msgid "New book"
-msgstr "Nouveau livre"
-
-#. Saga: the books
 msgid "A book puts several reports one after the other in one PDF."
 msgstr "Un livre met plusieurs rapports à la suite dans un seul PDF."
 
