@@ -849,4 +849,33 @@ async fn a_citation_shows_the_images_of_its_record(cx: &mut TestAppContext) {
     });
     assert_eq!(saved.page, "view 122, record no. 3");
     assert_eq!(saved.media_list.len(), 2);
+
+    // "+ Add an image": the next page of the record, from a file, is shown at once and kept by a save.
+    let file = dir.file("next.png");
+    image::DynamicImage::new_rgb8(40, 20).save(&file).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_object(ObjKey::Citation, &citation, window, cx)
+    });
+    cx.run_until_parked();
+    let button = cx.debug_bounds("record-add-image").unwrap().center();
+    cx.simulate_click(button, gpui::Modifiers::default());
+    let chosen = file.clone();
+    cx.simulate_path_prompt_response(move |options| {
+        assert!(options.multiple);
+        Some(vec![chosen])
+    });
+    cx.run_until_parked();
+    let editor = record(&workspace, &cx);
+    let picture = editor.read_with(&cx, |e, _| e.picture.clone().unwrap());
+    assert_eq!(picture.read_with(&cx, |p, _| p.files().len()), 3);
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_field("number", "4", window, cx)
+    });
+    save(&editor, &mut cx);
+    let saved = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        db.get_citation_from_handle(&citation).unwrap()
+    });
+    assert_eq!(saved.page, "view 122, record no. 4");
+    assert_eq!(saved.media_list.len(), 3);
 }

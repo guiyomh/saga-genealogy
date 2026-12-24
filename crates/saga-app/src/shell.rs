@@ -46,7 +46,9 @@ use crate::note_editor::NoteEditor;
 use crate::pedigree::Pedigree;
 use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
 use crate::reading::ReadingEvent;
-use crate::record_editor::{DownloadImage, NewRepository, PlaceChanged, Record, RecordEditor};
+use crate::record_editor::{
+    AddImages, DownloadImage, NewRepository, PlaceChanged, Record, RecordEditor,
+};
 use crate::reorder_editor::ReorderEditor;
 use crate::reports_view::ReportsView;
 use crate::search::{self, Kind, SearchIndex, SearchRule};
@@ -1813,6 +1815,24 @@ impl Workspace {
             |this, editor, request: &DownloadImage, window, cx| {
                 if let Some(citation) = editor.read(cx).citation().cloned() {
                     this.download_record_image(citation, request.0.clone(), window, cx);
+                }
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, request: &AddImages, window, cx| {
+                let citation = editor.read(cx).citation().cloned();
+                let (Some(citation), Some(tree)) =
+                    (citation, this.tree.as_mut().filter(|t| !t.readonly))
+                else {
+                    return;
+                };
+                let result =
+                    saga_usecases::media::add_citation_files(&mut tree.db, &citation, &request.0);
+                if this.saved(result, window, cx) {
+                    this.refresh_citation_editors(&citation, cx);
                 }
             },
         )
