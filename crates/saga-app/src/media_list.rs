@@ -5,6 +5,7 @@
 use std::path::Path;
 
 use saga_calc::filters::{GenericFilter, Namespace};
+use saga_calc::tool::recordimagebatch::is_archive;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
@@ -150,6 +151,8 @@ impl ListModel for MediaList {
                                     .push((handle.clone(), local, "image/".to_owned()));
                             }
                         }
+                        // The archives are asked by "Download the web images" only, at its pace.
+                        None if is_archive(&media.path) => {}
                         None if !remote_media::failed(&media.path) => self.missing.push((
                             handle.clone(),
                             media.path.clone(),

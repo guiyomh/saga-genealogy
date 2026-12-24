@@ -3,7 +3,7 @@
 use std::time::{Duration, Instant};
 
 use saga_calc::tool::recordimagebatch::{
-    Batch, Left, Outcome, Pace, Step, Why, batch_site, web_site,
+    Batch, Left, Outcome, Pace, Step, Why, batch_site, is_archive, web_site,
 };
 
 const S: Duration = Duration::from_secs(1);
@@ -206,4 +206,7 @@ fn sites_of_web_media() {
         site("https://Photos.example/a.jpg?t=1"),
         ("photos.example".to_owned(), 50)
     );
+    assert!(is_archive("https://etatcivil-archives.vendee.fr/a.jpg"));
+    assert!(!is_archive("https://gw.geneanet.org/a.jpg"));
+    assert!(!is_archive("https://photos.example/a.jpg"));
 }

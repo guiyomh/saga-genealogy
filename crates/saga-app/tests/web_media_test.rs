@@ -8,7 +8,8 @@ use std::time::Duration;
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, TestAppContext, VisualTestContext};
-use saga_app::list_view::ListEvent;
+use saga_app::list_view::{ListEvent, ListModel};
+use saga_app::media_list::MediaList;
 use saga_app::shell::{Section, Workspace};
 use saga_app::thumbnails::Thumbnails;
 use saga_app::{remote_media, session};
@@ -253,4 +254,22 @@ async fn web_images_leave_a_site_that_refuses(cx: &mut TestAppContext) {
     assert_eq!(asked.len(), 1);
     assert_eq!((batch.kept, batch.problems.len()), (0, 1));
     assert_eq!(batch.left, [Left::Stopped, Left::Stopped]);
+}
+
+/// The thumbnails of the media screen ask nothing of an archive: they come from the cache.
+#[test]
+fn thumbnails_do_not_ask_the_archives() {
+    let missing = |name: &str, url: &str| {
+        let dir = TempDir::new(name);
+        let db = DbGeneric::load(&tree(&dir, &[("Page", url)]), true).unwrap();
+        let mut list = MediaList::new(Thumbnails::from_config());
+        list.load(&db);
+        assert_eq!(list.web_images(), 1);
+        list.missing_thumbs().is_some()
+    };
+    let archive = format!("{NORD}/thumbnail.png");
+    assert!(!missing("web-thumb-archive", &archive));
+    assert!(missing("web-thumb-other", "https://photos.example/t.png"));
+    cache(&archive, 50);
+    assert!(missing("web-thumb-cached", &archive));
 }

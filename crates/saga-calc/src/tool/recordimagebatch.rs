@@ -44,6 +44,11 @@ pub fn web_site(url: &str) -> (String, usize) {
     (key.unwrap_or_default(), OTHER_SITES)
 }
 
+/// Whether a URL is on the site of an archive, which is asked only by a batch: every site of [`super::normalizesources::SITES`] but Geneanet.
+pub fn is_archive(url: &str) -> bool {
+    site_of(url).is_some_and(|site| site.key != "geneanet")
+}
+
 /// The times of a batch.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pace {
