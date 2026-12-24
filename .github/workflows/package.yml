@@ -56,11 +56,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - run: |
           sudo apt-get update
-          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libfontconfig1-dev libfreetype-dev desktop-file-utils xdg-utils
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libfontconfig1-dev libfreetype-dev desktop-file-utils xdg-utils libfile-mimeinfo-perl
       - run: port/tools/fetch-upstream.sh
       - run: packaging/linux/deb.sh
       - name: The package installs, and .saga files are Saga's
         run: |
+          # Without a desktop, xdg-mime reads the types by name with libfile-mimeinfo-perl's `mimetype` only.
           desktop-file-validate packaging/linux/*.desktop
           sudo apt-get install -y ./target/package/saga-genealogy_*.deb
           saga --version
