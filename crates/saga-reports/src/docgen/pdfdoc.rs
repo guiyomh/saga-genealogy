@@ -90,6 +90,9 @@ fn saga_columns(style_name: &str) -> Option<Vec<f32>> {
         "Saga-ChildPortrait" => vec![86.0, 14.0],
         // What is in the document, and its page.
         "Saga-Toc" => vec![90.0, 10.0],
+        // A day and its events: a symbol, who, the year, the years since.
+        "Saga-Days" => vec![8.0, 92.0],
+        "Saga-DayEvents" => vec![5.0, 69.0, 12.0, 14.0],
         _ => return None,
     })
 }
@@ -107,6 +110,15 @@ fn saga_paragraph(style_name: &str) -> Option<(RunStyle, f32, f32)> {
         "Saga-Index" => (style(FontId::PoppinsSemiBold, 10.0, FIR), 2.0, 0.0),
         "Saga-Child" => (style(FontId::InterSemiBold, 10.0, INK), 2.0, 1.0),
         "Saga-Gap" => (style(FontId::InterRegular, 3.0, INK), 0.0, 0.0),
+        "Saga-Legend" => (style(FontId::InterRegular, 9.0, MUTED), 0.0, 1.0),
+        "Saga-Day" => (style(FontId::InterSemiBold, 9.5, FIR), 0.9, 0.9),
+        "Saga-Birth" => (style(FontId::InterSemiBold, 9.5, FIR), 0.9, 0.9),
+        "Saga-Wedding" => (style(FontId::InterSemiBold, 9.5, FEMALE), 0.9, 0.9),
+        "Saga-Death" => (style(FontId::InterSemiBold, 9.5, MUTED), 0.9, 0.9),
+        "Saga-Who" => (style(FontId::InterRegular, 9.5, INK), 0.9, 0.9),
+        "Saga-Holiday" => (style(FontId::InterSemiBold, 9.5, FIR), 0.9, 0.9),
+        "Saga-Years" => (style(FontId::InterRegular, 9.5, MUTED), 0.9, 0.9),
+        "Saga-RoundYears" => (style(FontId::InterSemiBold, 9.5, FIR), 0.9, 0.9),
         "Saga-TocPart" => (style(FontId::PoppinsSemiBold, 11.0, FIR), 5.0, 1.0),
         "Saga-TocLine" => (style(FontId::PoppinsMedium, 10.0, FIR), 1.1, 1.0),
         "Saga-TocSub" => (style(FontId::InterRegular, 9.5, INK), 1.3, 1.2),
@@ -120,6 +132,9 @@ fn dress(p: &mut Paragraph, style_name: &str) {
         *p = Paragraph::new(base);
         (p.space_before, p.space_after) = (before, after);
         p.keep_with_next = matches!(style_name, "Saga-Child" | "Saga-TocPart");
+        if matches!(style_name, "Saga-Years" | "Saga-RoundYears") {
+            p.align = TextAlign::Right;
+        }
         return;
     }
     match role(style_name) {
@@ -862,7 +877,7 @@ impl TextDoc for PdfDoc {
             "Saga-Partner" => Some(MUTED),
             _ => None,
         };
-        let line = matches!(style_name, "Saga-ChildRow" | "Saga-TocRow");
+        let line = matches!(style_name, "Saga-ChildRow" | "Saga-TocRow" | "Saga-DayRow");
         let bare = self.look && matches!(style_name, "IDS-TableHead" | "EOL_GenerationCell");
         if let Some(t) = self.tables.last_mut() {
             t.cell = Some(Cell {

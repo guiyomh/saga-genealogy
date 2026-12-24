@@ -32,6 +32,66 @@ fn birthdayreport_writes_what_gramps_writes() {
     report("birthdayreport", &failures);
 }
 
+/// The lines of the report in the PDF, on its default styles: the texts of each line, left to right.
+fn pdf_lines(changes: &[(&str, saga_calc::pyvalue::PyValue)]) -> Vec<String> {
+    use saga_chart::scene::Item;
+
+    saga_db::clock::set_fixed(Some(1_775_692_800.0));
+    let class = class();
+    let mut options = ReportOptions::menu_report("birthday_report", "Example", &class);
+    for (option, value) in changes {
+        options.menu.set_value(option, value.clone());
+    }
+    let mut sheet = StyleSheet::new();
+    class.make_default_style(&mut sheet);
+    let formats = tree_name_formats(&example_db().name_formats);
+    let mut doc = saga_reports::docgen::pdfdoc::PdfDoc::new(&sheet, None);
+    write_report(example_db(), &options.menu, &formats, &mut doc).unwrap();
+    let mut lines = Vec::new();
+    for page in doc.pages() {
+        let mut words: Vec<(f32, f32, String)> = page.layers[0]
+            .items
+            .iter()
+            .filter_map(|item| match item {
+                Item::Text(run) => Some((run.origin.y, run.bounds().x, run.shaped.text.clone())),
+                _ => None,
+            })
+            .collect();
+        words.sort_by(|a, b| a.0.total_cmp(&b.0));
+        for line in words.chunk_by(|a, b| b.0 - a.0 < 0.5) {
+            let mut line = line.to_vec();
+            line.sort_by(|a, b| a.1.total_cmp(&b.1));
+            let texts: Vec<String> = line.into_iter().map(|w| w.2).collect();
+            lines.push(texts.join(" "));
+        }
+    }
+    lines
+}
+
+/// Saga's page: a line for each event, in columns, the oldest of a day first, without the lines nobody has written.
+#[test]
+fn the_pdf_sets_the_events_in_columns() {
+    use saga_calc::pyvalue::PyValue;
+
+    let lines = pdf_lines(&[
+        ("trans", PyValue::Str("fr".into())),
+        ("pid", PyValue::Str("I0044".into())),
+        ("filter", PyValue::Int(0)),
+        ("alive", PyValue::Bool(false)),
+        ("death_anniversaries", PyValue::Bool(true)),
+    ]);
+    let text = lines.join("\n");
+    for line in [
+        "° Naissance · × Mariage · † Décès",
+        "3 ° Nichols, Elizabeth † 1711 315 ans",
+        "× Garner, Eugene Stanley † et Reed, Frances Lucille (Babe) † 1921 105 ans",
+        "† Jankowski, Robert 1943 83 ans",
+    ] {
+        assert!(lines.iter().any(|l| l == line), "{line}\n{text}");
+    }
+    assert!(!text.contains("---"), "{text}");
+}
+
 #[test]
 fn birthdayreport_menu_is_gramps_menu() {
     // As the oracle: the clock fixed (the year of the report, the date format's examples), the tree's name formats given to the name displayer.

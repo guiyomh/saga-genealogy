@@ -169,11 +169,14 @@ fn marks(id: &str) -> Vec<Mark> {
         }
         "birthday_report" => {
             page.extend(heading());
-            for i in 0..4 {
-                let y = 34. + i as f32 * 25.;
-                page.push(mark(12., y, 16., 18., Ink::Tint));
-                page.push(mark(12., y, 16., 5., Ink::Accent));
-                page.extend(text(36., y + 4., 50., 2));
+            for day in 0..4 {
+                let y = 34. + day as f32 * 24.;
+                page.push(mark(12., y, 5., 5., Ink::Accent));
+                for i in 0..3 {
+                    let y = y + 1. + i as f32 * 6.;
+                    page.push(mark(24., y, 34. - i as f32 * 5., 2.5, Ink::Text));
+                    page.push(mark(76., y, 12., 2.5, Ink::Text));
+                }
             }
         }
         "records" => {

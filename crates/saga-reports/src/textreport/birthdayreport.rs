@@ -24,7 +24,7 @@ use crate::docgen::{
     FONT_SERIF, FontStyle, GraphicsStyle, PARA_ALIGN_CENTER, PARA_ALIGN_LEFT, PARA_ALIGN_RIGHT,
     ParagraphStyle, StyleSheet,
 };
-use crate::drawreport::ancestortree::report_error;
+use crate::drawreport::ancestortree::{BORN, DIED, MARR, report_error};
 use crate::drawreport::calendarreport::{
     URL_HOMEPAGE, capitalize, countries, days_in_month, footer_line, format_named, saga_title,
 };
@@ -71,8 +71,40 @@ struct BirthdayReport<'a> {
     calendar: BTreeMap<(i64, i64), Vec<DayItem>>,
 }
 
-/// An item of a day: its text and the person it is about (none for a holiday).
-type DayItem = (String, Option<Person>);
+/// An item of a day: its text, the person it is about (none for a holiday), and what the text says, for the documents with Saga's look.
+type DayItem = (String, Option<Person>, Fact);
+
+/// What is remembered on a day, in the order of a day of one year.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Kind {
+    Holiday,
+    Birth,
+    Wedding,
+    Death,
+}
+
+impl Kind {
+    /// Its symbol, as in the trees, and the style that colours it.
+    fn symbol(self) -> (&'static str, &'static str) {
+        match self {
+            Kind::Holiday => ("", "Saga-Death"),
+            Kind::Birth => (BORN, "Saga-Birth"),
+            Kind::Wedding => (MARR, "Saga-Wedding"),
+            Kind::Death => (DIED, "Saga-Death"),
+        }
+    }
+}
+
+/// An item of a day in its parts.
+#[derive(Debug, Clone)]
+struct Fact {
+    kind: Kind,
+    /// Who it is about, or the holiday.
+    who: String,
+    /// The year of the event and the years since; none for a holiday.
+    years: Option<(i64, i64)>,
+    relation: String,
+}
 
 /// The arguments of a `make_my_style` call: name, description, size, justified, italic, bold, indent.
 type StyleSpec = (
@@ -118,11 +150,18 @@ impl BirthdayReport<'_> {
     }
 
     /// `add_day_item`: add an item to a day.
-    fn add_day_item(&mut self, text: String, month: i64, day: i64, person: Option<Person>) {
+    fn add_day_item(
+        &mut self,
+        text: String,
+        month: i64,
+        day: i64,
+        person: Option<Person>,
+        fact: Fact,
+    ) {
         self.calendar
             .entry((month, day))
             .or_default()
-            .push((text, person));
+            .push((text, person, fact));
     }
 
     /// `__get_holidays`: the holidays of the country and year.
@@ -140,7 +179,13 @@ impl BirthdayReport<'_> {
             for day in 1..32_u32 {
                 for holiday_name in holiday_table.get_holidays(month, day).to_vec() {
                     let text = self.locale.tr(&holiday_name);
-                    self.add_day_item(text, i64::from(month), i64::from(day), None);
+                    let fact = Fact {
+                        kind: Kind::Holiday,
+                        who: text.clone(),
+                        years: None,
+                        relation: String::new(),
+                    };
+                    self.add_day_item(text, i64::from(month), i64::from(day), None, fact);
                 }
             }
         }
@@ -282,7 +327,13 @@ impl BirthdayReport<'_> {
                             ],
                         )
                     };
-                    self.add_day_item(text, month, day, Some(person.clone()));
+                    let fact = Fact {
+                        kind: Kind::Birth,
+                        who: with_dead(&short_name, deadtxt),
+                        years: Some((year, nyears)),
+                        relation: bare_relation(&comment),
+                    };
+                    self.add_day_item(text, month, day, Some(person.clone()), fact);
                 }
             }
             if self.anniversaries {
@@ -362,7 +413,18 @@ impl BirthdayReport<'_> {
                                 ],
                             );
                             if (self.alive && alive1 && alive2) || !self.alive {
-                                self.add_day_item(text, month, day, Some(spouse.clone()));
+                                let who = self
+                                    .locale
+                                    .tr("%(father)s and %(mother)s")
+                                    .replace("%(father)s", &with_dead(&short_name, deadtxt1))
+                                    .replace("%(mother)s", &with_dead(&spouse_name, deadtxt2));
+                                let fact = Fact {
+                                    kind: Kind::Wedding,
+                                    who,
+                                    years: Some((year, nyears)),
+                                    relation: String::new(),
+                                };
+                                self.add_day_item(text, month, day, Some(spouse.clone()), fact);
                             }
                         }
                     }
@@ -403,7 +465,13 @@ impl BirthdayReport<'_> {
                         ],
                     )
                 };
-                self.add_day_item(text, month, day, Some(person.clone()));
+                let fact = Fact {
+                    kind: Kind::Death,
+                    who: short_name.clone(),
+                    years: Some((year, nyears)),
+                    relation: bare_relation(&comment),
+                };
+                self.add_day_item(text, month, day, Some(person.clone()), fact);
             }
         }
         Ok(())
@@ -434,7 +502,9 @@ impl BirthdayReport<'_> {
             (&self.text3, "BIR-Text3style", None),
         ] {
             let text = footer_line(text, title, &|t: &str| locale.tr(t));
-            if text.trim().is_empty() {
+            // The lines nobody has written say nothing the title and the foot of the page do not.
+            let default = title.map(|t| saga_title(locale.tr(t)));
+            if text.trim().is_empty() || doc.has_saga_look() && default.as_ref() == Some(&text) {
                 continue;
             }
             doc.start_paragraph(style, None);
@@ -457,8 +527,15 @@ impl BirthdayReport<'_> {
             doc.write_text(&text, mark.as_ref(), false);
             doc.end_paragraph();
         }
+        if doc.has_saga_look() {
+            self.write_legend(doc);
+        }
         for month in 1..=12 {
-            self.print_page(doc, month)?;
+            if doc.has_saga_look() {
+                self.compose_month(doc, month)?;
+            } else {
+                self.print_page(doc, month)?;
+            }
         }
         Ok(())
     }
@@ -475,7 +552,7 @@ impl BirthdayReport<'_> {
         doc.end_paragraph();
         for day in 1..=days_in_month(self.year, month) {
             let mut started_day = false;
-            for (p, p_obj) in self.calendar.get(&(month, day)).into_iter().flatten() {
+            for (p, p_obj, _) in self.calendar.get(&(month, day)).into_iter().flatten() {
                 let mark = get_person_mark(self.database, p_obj.as_ref()).map_err(report_error)?;
                 let p = p.replace('\n', " ");
                 if !started_day {
@@ -490,6 +567,125 @@ impl BirthdayReport<'_> {
             }
         }
         Ok(())
+    }
+}
+
+/// A name and the symbol of the dead, set apart from it; Gramps' own symbol is written as that of the legend.
+fn with_dead(name: &str, dead: &str) -> String {
+    format!("{name} {}", dead.replace(DEADTXT, DIED))
+        .trim_end()
+        .to_owned()
+}
+
+/// The relationship of a comment, " --- <relationship>".
+fn bare_relation(comment: &str) -> String {
+    comment.strip_prefix(" --- ").unwrap_or(comment).to_owned()
+}
+
+/// The report as Saga composes it for the documents with its look (`port/notes.md`, M8): what `print_page` writes, a line for each event in columns, the oldest of a day first.
+impl BirthdayReport<'_> {
+    /// A cell of one line, or an empty one.
+    fn cell(doc: &mut dyn TextDoc, cell: &str, style: &str, text: &str, mark: Option<&IndexMark>) {
+        doc.start_cell(cell, 1);
+        doc.start_paragraph(style, None);
+        doc.write_text(text, mark, false);
+        doc.end_paragraph();
+        doc.end_cell();
+    }
+
+    /// What each symbol used stands for.
+    fn write_legend(&self, doc: &mut dyn TextDoc) {
+        let kinds: std::collections::BTreeSet<Kind> =
+            self.calendar.values().flatten().map(|i| i.2.kind).collect();
+        let legend: Vec<String> = [
+            (Kind::Birth, "Birth"),
+            (Kind::Wedding, "Marriage"),
+            (Kind::Death, "Death"),
+        ]
+        .into_iter()
+        .filter(|(kind, _)| kinds.contains(kind))
+        .map(|(kind, name)| format!("{} {}", kind.symbol().0, self.locale.tr(name)))
+        .collect();
+        if !legend.is_empty() {
+            doc.start_paragraph("Saga-Legend", None);
+            doc.write_text(&legend.join("   ·   "), None, false);
+            doc.end_paragraph();
+        }
+    }
+
+    /// A month, when something is remembered in it: each day a row, which a page break does not cut.
+    fn compose_month(&self, doc: &mut dyn TextDoc, month: i64) -> Result<(), ReportError> {
+        // The days of the year only, as `print_page`.
+        let days: Vec<_> = self
+            .calendar
+            .range((month, 1)..=(month, days_in_month(self.year, month)))
+            .collect();
+        if days.is_empty() {
+            return Ok(());
+        }
+        let dd = self.locale.ldd.base();
+        doc.start_paragraph("BIR-Monthstyle", None);
+        doc.write_text(
+            &capitalize(&dd.ds.long_months[month as usize].to_string()),
+            None,
+            false,
+        );
+        doc.end_paragraph();
+        doc.start_table("Days", "Saga-Days");
+        for ((_, day), items) in days {
+            let mut items: Vec<&DayItem> = items.iter().collect();
+            items.sort_by_key(|(_, _, fact)| (fact.years.map(|(year, _)| year), fact.kind));
+            doc.start_row();
+            Self::cell(doc, "Saga-DayRow", "Saga-Day", &day.to_string(), None);
+            doc.start_cell("Saga-DayRow", 1);
+            doc.start_table("Events", "Saga-DayEvents");
+            for (_, person, fact) in items {
+                let mark = get_person_mark(self.database, person.as_ref()).map_err(report_error)?;
+                self.compose_fact(doc, fact, mark.as_ref());
+            }
+            doc.end_table();
+            doc.end_cell();
+            doc.end_row();
+        }
+        doc.end_table();
+        Ok(())
+    }
+
+    /// An event: its symbol, who, the year, the years since; the fiftieth and the following fifties stand out.
+    fn compose_fact(&self, doc: &mut dyn TextDoc, fact: &Fact, mark: Option<&IndexMark>) {
+        doc.start_row();
+        let (symbol, style) = fact.kind.symbol();
+        Self::cell(doc, "Saga-Cell", style, symbol, None);
+        let holiday = fact.kind == Kind::Holiday;
+        doc.start_cell("Saga-Cell", 1);
+        doc.start_paragraph(if holiday { "Saga-Holiday" } else { "Saga-Who" }, None);
+        doc.write_text(&fact.who, mark, false);
+        doc.end_paragraph();
+        if !fact.relation.is_empty() {
+            doc.start_paragraph("Saga-Detail", None);
+            doc.write_text(&fact.relation, None, false);
+            doc.end_paragraph();
+        }
+        doc.end_cell();
+        let (mut year, mut since, mut style) = (String::new(), String::new(), "Saga-Years");
+        if let Some((event_year, nyears)) = fact.years {
+            if self.showyear {
+                year = event_year.to_string();
+            }
+            if nyears != 0 {
+                since = self
+                    .locale
+                    .translation
+                    .ngettext("{number_of} year", "{number_of} years", nyears)
+                    .replace("{number_of}", &nyears.to_string());
+            }
+            if nyears > 0 && nyears % 50 == 0 {
+                style = "Saga-RoundYears";
+            }
+        }
+        Self::cell(doc, "Saga-Cell", "Saga-Years", &year, None);
+        Self::cell(doc, "Saga-Cell", style, &since, None);
+        doc.end_row();
     }
 }
 
