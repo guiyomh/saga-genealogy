@@ -44,6 +44,8 @@ pub(crate) const GROUND: u32 = 0x16201f;
 pub(crate) const GROUND_LINE: u32 = 0x26312f;
 pub(crate) const GROUND_TEXT: u32 = 0xe7ecea;
 pub(crate) const GROUND_MUTED: u32 = 0x9fb0ab;
+/// The frame of a person on the picture: an orange that shows on white paper as on the black edge of a scan.
+const FRAME: u32 = 0xd9480f;
 
 /// What the document view asks of the workspace.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -728,9 +730,9 @@ impl DocumentView {
                             .top(top)
                             .w(width)
                             .h(height)
-                            .border_2()
+                            .border(px(3.))
                             .rounded(px(4.))
-                            .border_color(rgb(if selected { theme::ACCENT } else { 0xffffff }))
+                            .border_color(rgb(if selected { theme::ACCENT } else { FRAME }))
                             .when(selected, |d| d.bg(rgba(0x0f6a6224))),
                     )
                     .child(
@@ -742,8 +744,8 @@ impl DocumentView {
                             .rounded(px(5.))
                             .text_size(px(11.))
                             .font_weight(FontWeight::SEMIBOLD)
-                            .bg(rgb(if selected { theme::ACCENT } else { 0xfffdf8 }))
-                            .text_color(rgb(if selected { 0xffffff } else { 0x3d474f }))
+                            .bg(rgb(if selected { theme::ACCENT } else { FRAME }))
+                            .text_color(rgb(0xffffff))
                             .child(person.person.name.clone()),
                     );
             }
