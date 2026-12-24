@@ -17,7 +17,7 @@ The icons of macOS are drawn from the SVG files by `packaging/icons/make-icns.py
 
 The user has not asked yet for the documentation and the site.
 
-- **The README** says that there is nothing to use yet: to rewrite with what Saga does and how to install it.
+- **The README** (done): it says what Saga does, what it does not, and how to build and install a package. To complete with the download links once a version is published.
 - **User documentation**, for the parts that no longer change: import, sources, media, exports.
 - **The site**: one page and the documentation, once the domain is chosen.
 
