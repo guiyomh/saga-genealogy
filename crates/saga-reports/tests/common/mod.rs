@@ -246,7 +246,17 @@ pub fn menu_json(menu: &Menu) -> Value {
                     "category": category,
                     "options": menu.get_option_names(category).iter()
                         .filter(|n| n.as_str() != saga_reports::textreport::familygroup::PHOTOS)
-                        .map(|n| option_json(n, menu.get_option(category, n).unwrap()))
+                        .map(|n| {
+                            let option = menu.get_option(category, n).unwrap();
+                            // Who the birthday report includes is a tick box in Gramps (`port/notes.md`, M8).
+                            if n == "alive" && matches!(option.kind, OptionKind::EnumeratedList(_)) {
+                                let mut gramps =
+                                    MenuOption::boolean("Include only living people", true);
+                                gramps.set_help("Include only living people in the report");
+                                return option_json(n, &gramps);
+                            }
+                            option_json(n, option)
+                        })
                         .collect::<Vec<_>>(),
                 })
             })

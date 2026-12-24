@@ -5,8 +5,8 @@ mod common;
 use std::rc::Rc;
 
 use common::{
-    compare_text_runs, example_db, fixture, menu_json, numbers, option_json, paragraph_styles_json,
-    py_value, report,
+    compare_text_runs_on, example_db, fixture, menu_json, numbers, option_json,
+    paragraph_styles_json, py_value, report,
 };
 use saga_reports::docgen::StyleSheet;
 use saga_reports::report::options::{OptionsClass, ReportOptions};
@@ -21,10 +21,59 @@ fn class() -> BirthdayOptions {
     }))
 }
 
+/// A run of Gramps with living people only, without the death anniversaries Gramps leaves in, and without the days that had nothing else (`port/notes.md`, M8).
+fn without_deaths(run: &mut Value) {
+    // The paragraphs, each a start, a text and an end.
+    let mut paragraphs: Vec<Vec<Value>> = run["calls"]
+        .as_array()
+        .unwrap()
+        .chunks(3)
+        .map(<[Value]>::to_vec)
+        .collect();
+    paragraphs
+        .retain(|p| p[0][1] != "BIR-Datastyle" || !p[1][1].as_str().unwrap().starts_with('✝'));
+    let kept = |i: usize| {
+        paragraphs[i][0][1] != "BIR-Daystyle"
+            || paragraphs
+                .get(i + 1)
+                .is_some_and(|p| p[0][1] == "BIR-Datastyle")
+    };
+    let calls: Vec<Value> = (0..paragraphs.len())
+        .filter(|&i| kept(i))
+        .flat_map(|i| paragraphs[i].clone())
+        .collect();
+    let text = run["txt"].as_str().unwrap().to_owned();
+    let mut blocks: Vec<&str> = text.split("\n\n").collect();
+    blocks.retain(|b| !b.trim_start().starts_with('✝'));
+    let day = |b: &str| b.trim().parse::<u32>().is_ok();
+    let blocks: Vec<&str> = (0..blocks.len())
+        .filter(|&i| {
+            !day(blocks[i])
+                || blocks
+                    .get(i + 1)
+                    .is_some_and(|b| b.starts_with("    ") && !day(b))
+        })
+        .map(|i| blocks[i])
+        .collect();
+    let mut text = blocks.join("\n\n");
+    if !text.ends_with('\n') {
+        text.push('\n');
+    }
+    run["txt"] = Value::String(text);
+    run["calls"] = Value::Array(calls);
+}
+
 #[test]
 fn birthdayreport_writes_what_gramps_writes() {
-    let failures = compare_text_runs(
-        "birthdayreport.json",
+    let mut record = fixture("birthdayreport.json");
+    for run in record["runs"].as_array_mut().unwrap() {
+        if run["changes"]["alive"].is_null() && !run["calls"].is_null() {
+            without_deaths(run);
+        }
+    }
+    let failures = compare_text_runs_on(
+        example_db(),
+        &record["runs"],
         &class(),
         "birthday_report",
         &write_report,
@@ -88,6 +137,19 @@ fn the_pdf_sets_the_events_in_columns() {
         assert!(lines.iter().any(|l| l == line), "{line}\n{text}");
     }
     assert!(!text.contains("---"), "{text}");
+    // Living people only: no one dead, not even their deaths.
+    let living = pdf_lines(&[
+        ("trans", PyValue::Str("fr".into())),
+        ("pid", PyValue::Str("I0044".into())),
+        ("filter", PyValue::Int(0)),
+        ("alive", PyValue::Bool(true)),
+    ]);
+    assert!(living.iter().all(|l| !l.contains('†')), "{living:?}");
+    assert!(
+        living
+            .iter()
+            .any(|l| l.ends_with("Garner, Francis William 1945 81 ans"))
+    );
 }
 
 #[test]

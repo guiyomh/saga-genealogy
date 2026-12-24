@@ -440,7 +440,7 @@ impl BirthdayReport<'_> {
                 None => None,
             };
             if let Some(death_date) =
-                death_date.filter(|d| self.death_anniversaries && d.is_valid())
+                death_date.filter(|d| self.death_anniversaries && !self.alive && d.is_valid())
             {
                 let death_date = gregorian(&death_date);
                 let year = death_date.get_year();
@@ -904,9 +904,13 @@ impl OptionsClass for BirthdayOptions {
 
         stdoptions::add_private_data_option(menu, &category_name, true);
 
-        // Off, where Gramps has it on: with it, a family tree gets the deaths of its dead but not their births (`port/notes.md`, M8).
-        let mut alive = MenuOption::boolean(&tr("Include only living people"), false);
-        alive.set_help(&tr("Include only living people in the report"));
+        // Gramps has a tick box, "Include only living people", which is on and leaves the deaths in: the deaths of a family tree without its births. Saga asks who to include, everyone first (`port/notes.md`, M8); the values are those of the tick box, so that saved options are read.
+        let mut alive = MenuOption::enumerated_list(&tr("People to include"), PyValue::Bool(false));
+        alive.add_item(PyValue::Bool(false), &tr("Everyone"));
+        alive.add_item(PyValue::Bool(true), &tr("Living people only"));
+        alive.set_help(&tr(
+            "Living people only: their birthdays, and the anniversaries of the couples still alive.",
+        ));
         menu.add_option(&category_name, "alive", alive);
 
         stdoptions::add_saga_id_option(menu, &category_name, false);
