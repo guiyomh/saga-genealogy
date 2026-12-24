@@ -29,7 +29,7 @@ pub type Exit = i32;
 
 /// `os.path.splitext(fname)[-1][1:].lower()`.
 fn extension(fname: &str) -> String {
-    let base = fname.rsplit('/').next().unwrap_or(fname);
+    let base = saga_model::path::basename(fname);
     let stem_start = base.len() - base.trim_start_matches('.').len();
     match base[stem_start..].rfind('.') {
         Some(i) => base[stem_start + i + 1..].to_lowercase(),

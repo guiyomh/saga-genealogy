@@ -9,6 +9,8 @@ use std::io::Write as _;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
+use saga_model::path;
+
 use crate::pyvalue::{PyType, PyValue};
 
 /// The Python exception `ConfigManager` raises.
@@ -166,7 +168,7 @@ impl std::fmt::Debug for ConfigManager {
 impl ConfigManager {
     /// `ConfigManager(filename, plugins)`.
     pub fn new(filename: &str, plugins: Option<&str>) -> Self {
-        let (config_path, _) = split_path(&saga_db::file::abspath(filename));
+        let config_path = path::dirname(&saga_db::file::abspath(filename)).to_owned();
         let mut manager = ConfigManager {
             cb_id: 0,
             config_path,
@@ -195,7 +197,9 @@ impl ConfigManager {
                 let (mut dir, mut ininame) = if path.is_empty() {
                     (String::new(), String::new())
                 } else {
-                    split_path(&saga_db::file::abspath(&path))
+                    let path = saga_db::file::abspath(&path);
+                    let (dir, name) = path::split(&path);
+                    (dir.to_owned(), name.to_owned())
                 };
                 if !ininame.ends_with(".ini") {
                     ininame = format!("{name}.ini");
@@ -408,7 +412,7 @@ impl ConfigManager {
             return Ok(());
         }
         // `os.makedirs(head)`: only an existing directory is not an error.
-        let (head, _) = split_path(filename);
+        let (head, _) = path::split(filename);
         if head.is_empty() {
             return Err(ConfigError::Os(
                 "[Errno 2] No such file or directory: ''".to_owned(),
@@ -666,22 +670,6 @@ fn strftime_now() -> String {
     )
 }
 
-/// `os.path.split` (POSIX).
-fn split_path(path: &str) -> (String, String) {
-    match path.rfind('/') {
-        Some(i) => {
-            let head = &path[..=i];
-            let head = if head.chars().all(|c| c == '/') {
-                head
-            } else {
-                head.trim_end_matches('/')
-            };
-            (head.to_owned(), path[i + 1..].to_owned())
-        }
-        None => (String::new(), path.to_owned()),
-    }
-}
-
 /// Python's `str.strip()`.
 pub(crate) fn py_strip(text: &str) -> &str {
     text.trim_matches(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c))
@@ -869,15 +857,5 @@ mod tests {
         assert!(RawConfigParser::read("key=1\n").is_err());
         assert!(RawConfigParser::read("[a]\nk=1\nk=2\n").is_err());
         assert!(RawConfigParser::read("[a]\nnovalue\n").is_err());
-    }
-
-    #[test]
-    fn split_path_is_posix() {
-        assert_eq!(
-            split_path("/a/b.ini"),
-            ("/a".to_owned(), "b.ini".to_owned())
-        );
-        assert_eq!(split_path("/b.ini"), ("/".to_owned(), "b.ini".to_owned()));
-        assert_eq!(split_path("b.ini"), (String::new(), "b.ini".to_owned()));
     }
 }

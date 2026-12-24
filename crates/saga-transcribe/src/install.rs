@@ -4,7 +4,7 @@
 
 use std::fmt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::atomic::AtomicBool;
 
 use crate::Model;
@@ -280,7 +280,7 @@ fn unpack(archive: &Path, dir: &Path) -> Result<(), InstallError> {
         Some(root) if cfg!(windows) => Path::new(&root).join("System32").join("tar.exe"),
         _ => PathBuf::from("tar"),
     };
-    let output = Command::new(&tar)
+    let output = crate::background(&tar)
         .arg("-xf")
         .arg(archive)
         .arg("-C")

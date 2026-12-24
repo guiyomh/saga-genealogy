@@ -379,10 +379,8 @@ impl ReportsView {
         let (true, Some(name)) = (self.book_ready(), self.books.name()) else {
             return;
         };
-        let name = name.replace('/', "-");
-        let directory = std::env::var_os("HOME")
-            .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from("."));
+        let name = saga_model::path::file_name(&name);
+        let directory = crate::shell::dirs_home();
         let path = cx.prompt_for_new_path(&directory, Some(&format!("{name}.pdf")));
         cx.spawn_in(window, async move |this, cx| {
             if let Ok(Ok(Some(path))) = path.await {
@@ -419,7 +417,7 @@ impl ReportsView {
         self.exporting = true;
         self.exported = None;
         cx.notify();
-        let filename = path.to_string_lossy().into_owned();
+        let filename = saga_model::path::text(&path);
         cx.spawn(async move |this, cx| {
             let file = filename.clone();
             let result = cx

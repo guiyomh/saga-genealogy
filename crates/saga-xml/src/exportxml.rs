@@ -107,22 +107,6 @@ fn get_iso_date(date: Dmy) -> String {
     }
 }
 
-/// `os.path.dirname` (POSIX).
-fn dirname(path: &str) -> String {
-    match path.rfind('/') {
-        None => String::new(),
-        Some(i) => {
-            let head = &path[..=i];
-            let trimmed = head.trim_end_matches('/');
-            if trimmed.is_empty() {
-                head.to_owned()
-            } else {
-                trimmed.to_owned()
-            }
-        }
-    }
-}
-
 /// The civil date (year, month, day) of the clock, in UTC.
 fn today() -> (i64, i64, i64) {
     let days = (clock::time() as i64).div_euclid(86_400);
@@ -179,12 +163,13 @@ impl<'a> GrampsXmlWriter<'a> {
 
     /// `write`: write the database to the file `filename`.
     pub fn write(&mut self, filename: &str) -> Result<(), ExportError> {
-        let base = dirname(filename);
-        let base_dir = if base.is_empty() { "." } else { base.as_str() };
+        let base = saga_model::path::dirname(filename);
+        let base_dir = if base.is_empty() { "." } else { base };
         let meta = std::fs::metadata(base_dir);
         match meta {
             Ok(m) if m.is_dir() => {
-                if m.permissions().readonly() {
+                // On Windows, a folder such as Documents has this attribute, and is written all the same.
+                if !cfg!(windows) && m.permissions().readonly() {
                     return Err(ExportError::Write(
                         tr("Failure writing %s").replace("%s", filename),
                         tr(
@@ -1333,11 +1318,16 @@ impl<'a> GrampsXmlWriter<'a> {
         } else {
             format!(" checksum=\"{}\"", obj.checksum)
         };
-        let mut path = obj.path.clone();
+        // Gramps writes `/` on Windows too, so that another system finds the files of a package.
+        let mut path = saga_model::path::from_system(&obj.path);
         if self.strip_photos == 1 {
-            path = path.rsplit('/').next().unwrap_or("").to_owned();
+            path = saga_model::path::basename(&path).to_owned();
         } else if self.strip_photos == 2 && saga_db::file::isabs(&path) {
-            path = path[1..].to_owned();
+            path = saga_model::path::splitdrive(&path)
+                .1
+                .get(1..)
+                .unwrap_or_default()
+                .to_owned();
         }
         self.w(&format!(
             "{}<file src=\"{}\" mime=\"{}\"{checksum_text}{desc_text}/>\n",

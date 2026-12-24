@@ -323,10 +323,8 @@ impl ReportsView {
         let (Some(form), Some(choice)) = (&self.form, &self.choice) else {
             return;
         };
-        let name = reports::wording(&form.pdata.name()).replace('/', "-");
-        let directory = std::env::var_os("HOME")
-            .map(std::path::PathBuf::from)
-            .unwrap_or_else(|| std::path::PathBuf::from("."));
+        let name = saga_model::path::file_name(&reports::wording(&form.pdata.name()));
+        let directory = crate::shell::dirs_home();
         let path = cx.prompt_for_new_path(&directory, Some(&format!("{name}.{}", choice.format)));
         cx.spawn_in(window, async move |this, cx| {
             if let Ok(Ok(Some(path))) = path.await {
@@ -362,7 +360,7 @@ impl ReportsView {
     /// A document just written, given to the system: the print dialog when it is for printing, else the viewer of its format. Without a print dialog, the PDF viewer, from which it is printed.
     fn hand_over(&mut self, path: PathBuf, cx: &mut Context<Self>) {
         if !self.printed {
-            cx.open_with_system(&path);
+            cx.open_with_system(&saga_model::path::to_system(&path));
             return;
         }
         self.printing = true;
@@ -373,7 +371,7 @@ impl ReportsView {
             let _ = this.update(cx, |this, cx| {
                 this.printing = false;
                 if !shown {
-                    cx.open_with_system(&path);
+                    cx.open_with_system(&saga_model::path::to_system(&path));
                 } else if this.printed {
                     // Printed or not, the system's dialog has said it.
                     this.exported = None;
@@ -393,7 +391,7 @@ impl ReportsView {
             return None;
         }
         self.printed = true;
-        Some(folder.join(format!("{}.pdf", name.replace('/', "-"))))
+        Some(folder.join(format!("{}.pdf", saga_model::path::file_name(&name))))
     }
 
     /// Write the report to `path` as `choice` says, away from the window.
@@ -416,7 +414,7 @@ impl ReportsView {
         let pdata = form.pdata;
         let values = form.values();
         let options_file = self.options_file.clone();
-        let filename = path.to_string_lossy().into_owned();
+        let filename = saga_model::path::text(&path);
         cx.notify();
         cx.spawn(async move |this, cx| {
             let file = filename.clone();
@@ -983,7 +981,9 @@ impl ReportsView {
                                 .debug_selector(|| "reports-open-exported".to_owned())
                                 .flex_none()
                                 .font_weight(FontWeight::SEMIBOLD)
-                                .on_click(move |_, _, cx| cx.open_with_system(&path))
+                                .on_click(move |_, _, cx| {
+                                    cx.open_with_system(&saga_model::path::to_system(&path))
+                                })
                         })
                         .into_any_element(),
                 );

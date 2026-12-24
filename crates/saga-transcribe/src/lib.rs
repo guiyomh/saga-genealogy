@@ -132,7 +132,7 @@ impl Model {
         } else {
             format!("{}\n\nContext: {context}", USER_PROMPT.trim_end())
         };
-        let child = Command::new(&self.program)
+        let child = background(&self.program)
             .arg("--model")
             .arg(&self.weights)
             .arg("--mmproj")
@@ -159,6 +159,19 @@ impl Model {
         }
         Ok(transcription)
     }
+}
+
+/// A program run without a window: on Windows, a program of the console opens one otherwise.
+pub(crate) fn background(program: &Path) -> Command {
+    #[allow(unused_mut)]
+    let mut command = Command::new(program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    command
 }
 
 /// The files of `dir` and, `depth` levels down, of its folders. A folder that cannot be read has none.

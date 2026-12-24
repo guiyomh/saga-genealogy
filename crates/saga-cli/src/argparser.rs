@@ -99,12 +99,8 @@ pub struct ArgParser {
 
 /// `os.path.abspath(os.path.expanduser(path))`.
 pub fn abs_user_path(path: &str) -> String {
-    let expanded = match path.strip_prefix('~') {
-        Some(rest) if rest.is_empty() || rest.starts_with('/') => {
-            format!("{}{rest}", std::env::var("HOME").unwrap_or_default())
-        }
-        _ => path.to_owned(),
-    };
+    let home = saga_db::file::process_home();
+    let expanded = saga_model::path::expanduser(path, home.as_deref());
     saga_db::file::abspath(&expanded)
 }
 

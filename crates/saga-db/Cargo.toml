@@ -21,3 +21,7 @@ serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 [dev-dependencies]
 saga-xml = { path = "../saga-xml" }
+
+# The user's pictures folder, which OneDrive may have moved; Saga had this version already, through GPUI.
+[target.'cfg(windows)'.dependencies]
+windows-registry = "0.6"

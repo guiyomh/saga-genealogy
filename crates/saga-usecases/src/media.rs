@@ -15,6 +15,7 @@ use saga_model::attrtype::AttributeType;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::{MediaRef, Rect};
+use saga_model::path;
 use saga_model::sagatype::SagaType;
 use saga_model::tagbase::TagBase;
 
@@ -38,7 +39,7 @@ impl MediaPaths {
             save_path: db
                 .get_save_path()
                 .and_then(Path::parent)
-                .map(|p| p.to_string_lossy().into_owned()),
+                .map(|p| path::text(p)),
             env: FileEnv::from_process(),
         }
     }
@@ -62,7 +63,7 @@ pub fn is_valid_type(mime: &str) -> bool {
 
 /// A media object for a file, as `MediaView.drag_data_received` makes it: checksum, path relative to the media base path when that directory exists, MIME type, and the file name without its extension as title. `None` for a type Gramps does not take.
 pub fn media_for_file(paths: &MediaPaths, file: &Path) -> Option<Media> {
-    let name = file.to_string_lossy().into_owned();
+    let name = path::text(file);
     let mime = saga_xml::mime::get_type(&name);
     if !is_valid_type(&mime) {
         return None;
@@ -78,7 +79,7 @@ pub fn media_for_file(paths: &MediaPaths, file: &Path) -> Option<Media> {
     {
         path = saga_db::file::relative_path(&name, &base);
     }
-    let basename = path.rsplit('/').next().unwrap_or(&path).to_owned();
+    let basename = path::basename(&path).to_owned();
     // `os.path.splitext`: the extension starts at the last dot that is not the first character.
     let root = match basename.rfind('.') {
         Some(i) if i > 0 => basename[..i].to_owned(),
@@ -264,7 +265,7 @@ pub fn save_web_image(
     // A file name holds 255 bytes at most.
     let title: String = title.chars().take(60).collect();
     let stem = record_image::safe_name(&title);
-    let checksum = saga_db::file::create_checksum(&source.to_string_lossy());
+    let checksum = saga_db::file::create_checksum(&path::text(source));
     let mut number = 1;
     let file = loop {
         let name = match number {
@@ -281,7 +282,7 @@ pub fn save_web_image(
             std::fs::rename(&part, &file)?;
             break file;
         }
-        if saga_db::file::create_checksum(&file.to_string_lossy()) == checksum {
+        if saga_db::file::create_checksum(&path::text(&file)) == checksum {
             break file;
         }
         number += 1;

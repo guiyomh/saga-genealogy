@@ -403,7 +403,7 @@ impl MediaEditor {
         let mime = if path == *self.base.get_path() {
             self.base.get_mime_type().clone()
         } else {
-            saga_xml::mime::get_type(&saga_db::file::find_file(&full.to_string_lossy()))
+            saga_xml::mime::get_type(&saga_db::file::find_file(&saga_model::path::text(&full)))
         };
         (mime.starts_with("image/") && full.is_file()).then_some(full)
     }
@@ -508,7 +508,7 @@ impl MediaEditor {
             of.iter()
                 .map(|file| {
                     thumbs
-                        .get_thumbnail_path(&file.to_string_lossy(), None, None, SIZE_NORMAL)
+                        .get_thumbnail_path(&saga_model::path::text(file), None, None, SIZE_NORMAL)
                         .file()
                         .map(Path::to_owned)
                 })
@@ -889,7 +889,7 @@ impl MediaEditor {
 
     /// A file chosen in the file dialog: its path relative to the media base path, and its checksum (`_update_addmedia`, `update_checksum`).
     pub fn choose_file(&mut self, chosen: &Path, window: &mut Window, cx: &mut Context<Self>) {
-        let full = chosen.to_string_lossy().into_owned();
+        let full = saga_model::path::text(chosen);
         self.checksum = Some(saga_db::file::create_checksum(&saga_db::file::normpath(
             &full,
         )));
@@ -971,7 +971,7 @@ impl Render for MediaEditor {
             })
             .flatten();
         if let Some(local) = &local {
-            info = file_info(&self.paths, &local.to_string_lossy());
+            info = file_info(&self.paths, &saga_model::path::text(local));
         }
         let mime = if path.starts_with("http://") || path.starts_with("https://") {
             saga_xml::mime::REMOTE_MIME.to_owned()
@@ -1026,53 +1026,53 @@ impl Render for MediaEditor {
             .child(self.date.clone())
             .child(self.tags.render(cx))
             .children(self.render_transcription(cx));
-        let file = div()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .pt_3()
-            .border_t_1()
-            .border_color(rgb(theme::LINE))
-            .child(label(tr("File")))
-            .child(Input::new(&self.path))
-            .child(
-                div()
-                    .id("media-type")
-                    .role(Role::Status)
-                    .aria_label(mime.clone())
-                    .text_size(px(12.))
-                    .text_color(rgb(theme::MUTED))
-                    .child(format!(
-                        "{} · {mime}",
-                        tr("Path relative to the media folder")
-                    )),
-            )
-            .child(
-                div()
-                    .id("media-file")
-                    .text_size(px(12.))
-                    .text_color(rgb(if info.found { theme::MUTED } else { 0x8a1f1f }))
-                    .child(facts.join(" · ")),
-            )
-            .child(
-                div()
-                    .flex()
-                    .flex_wrap()
-                    .gap_x_4()
-                    .gap_y_1()
-                    .child(
-                        link("media-choose", tr("Choose another file…")).on_click(
+        let file =
+            div()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .pt_3()
+                .border_t_1()
+                .border_color(rgb(theme::LINE))
+                .child(label(tr("File")))
+                .child(Input::new(&self.path))
+                .child(
+                    div()
+                        .id("media-type")
+                        .role(Role::Status)
+                        .aria_label(mime.clone())
+                        .text_size(px(12.))
+                        .text_color(rgb(theme::MUTED))
+                        .child(format!(
+                            "{} · {mime}",
+                            tr("Path relative to the media folder")
+                        )),
+                )
+                .child(
+                    div()
+                        .id("media-file")
+                        .text_size(px(12.))
+                        .text_color(rgb(if info.found { theme::MUTED } else { 0x8a1f1f }))
+                        .child(facts.join(" · ")),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .gap_x_4()
+                        .gap_y_1()
+                        .child(link("media-choose", tr("Choose another file…")).on_click(
                             cx.listener(|this, _, window, cx| this.pick_file(window, cx)),
-                        ),
-                    )
-                    .when(info.found, |d| {
-                        let full = full.clone();
-                        d.child(
-                            link("media-reveal", tr("Show in Finder"))
-                                .on_click(cx.listener(move |_, _, _, cx| cx.reveal_path(&full))),
-                        )
-                    }),
-            );
+                        ))
+                        .when(info.found, |d| {
+                            let full = full.clone();
+                            d.child(link("media-reveal", tr("Show in Finder")).on_click(
+                                cx.listener(move |_, _, _, cx| {
+                                    cx.reveal_path(&saga_model::path::to_system(&full))
+                                }),
+                            ))
+                        }),
+                );
         let framed = (!self.framed.is_empty()).then(|| {
             div()
                 .flex()

@@ -71,22 +71,11 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// `os.path.expanduser`.
-fn expanduser(path: &str) -> String {
-    match path.strip_prefix('~') {
-        Some(rest) if rest.is_empty() || rest.starts_with('/') => match std::env::var("HOME") {
-            Ok(home) => format!("{}{rest}", home.trim_end_matches('/')),
-            Err(_) => path.to_owned(),
-        },
-        _ => path.to_owned(),
-    }
-}
-
 impl FilterList {
     /// `FilterList(file)`.
     pub fn new(file: &str) -> Self {
         FilterList {
-            file: expanduser(file),
+            file: saga_model::path::expanduser(file, saga_db::file::process_home().as_deref()),
             filter_namespaces: Mutex::new(Vec::new()),
             cached: Mutex::new(HashMap::new()),
             messages: Mutex::new(Vec::new()),

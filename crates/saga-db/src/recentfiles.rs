@@ -23,20 +23,7 @@ thread_local! {
 
 /// Saga's user data directory (`USER_DATA`), from the process environment.
 pub fn user_data_dir() -> PathBuf {
-    let var = |name: &str| std::env::var(name).ok().filter(|v| !v.is_empty());
-    if let Some(home) = crate::file::home_var(&std::env::vars().collect()) {
-        return Path::new(&home).join("saga");
-    }
-    if cfg!(windows)
-        && let Some(appdata) = var("APPDATA")
-    {
-        return Path::new(&appdata).join("saga");
-    }
-    let data = var("XDG_DATA_HOME").map_or_else(
-        || Path::new(&var("HOME").unwrap_or_default()).join(".local/share"),
-        PathBuf::from,
-    );
-    data.join("saga")
+    PathBuf::from(crate::file::AppDirs::from_vars(&std::env::vars().collect()).user_data)
 }
 
 /// `GRAMPS_FILENAME`: the file of the list, unless [`set_path_override`] gave another for this thread.

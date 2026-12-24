@@ -27,9 +27,7 @@ use crate::thumbnails::{SIZE_NORMAL, Thumbnails};
 /// The cached thumbnail of a media line, without making it.
 pub fn thumb(paths: &MediaPaths, thumbs: &Thumbnails, line: &MediaLine) -> Option<PathBuf> {
     let full = if crate::remote_media::wants_image(&line.path, &line.mime) {
-        crate::remote_media::cached(&thumbs.thumb_dir, &line.path)?
-            .to_string_lossy()
-            .into_owned()
+        saga_model::path::text(&crate::remote_media::cached(&thumbs.thumb_dir, &line.path)?)
     } else {
         paths.full_path(&line.path).ok()?
     };
@@ -43,7 +41,7 @@ pub fn make_thumbs(paths: &MediaPaths, thumbs: &Thumbnails, lines: &[MediaLine])
         // A Saga addition: the image of a URL comes from its downloaded copy (`crate::remote_media`).
         let full = if crate::remote_media::wants_image(&line.path, &line.mime) {
             match crate::remote_media::fetch(&thumbs.thumb_dir, &line.path) {
-                Ok(local) => local.to_string_lossy().into_owned(),
+                Ok(local) => saga_model::path::text(&local),
                 Err(_) => continue,
             }
         } else {
