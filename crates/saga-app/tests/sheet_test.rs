@@ -417,3 +417,66 @@ fn a_record_framed_on_the_person_is_shown_once() {
     assert_eq!(after.viewer(at), (vec![all[at].clone()], 0));
     assert_eq!(after.viewer(0), (after.media.clone(), 0));
 }
+
+/// Two citations of one source for the same event are the pages of one record: one card, opened with its pages in the order of the views. The same file twice is one page, and another source is another record.
+#[test]
+fn the_pages_of_a_record_are_one_card() {
+    use saga_model::citation::Citation;
+    use saga_model::mediaref::MediaRef;
+
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let before = sheet(&db, "I0044");
+    let mut birth = db
+        .get_event_from_handle(&before.vitals[0].event.handle)
+        .unwrap();
+    let sources: Vec<String> = db
+        .iter_sources()
+        .filter_map(|s| s.ok()?.handle)
+        .take(2)
+        .collect();
+    let mut media: Vec<_> = (0..4)
+        .map(|i| {
+            let mut media = saga_model::media::Media::new();
+            // The third is the file of the first.
+            media.path = format!("view-{}.jpg", i % 3 % 2 + i / 3 * 2);
+            media.mime = "image/jpeg".to_owned();
+            media
+        })
+        .collect();
+    assert_eq!(media[0].path, media[2].path);
+    db.with_txn("test", |db, trans| {
+        // The second page comes first in the event.
+        for (i, (view, source)) in [("view 63", 0), ("view 9", 0), ("view 63", 0), ("view 1", 1)]
+            .into_iter()
+            .enumerate()
+        {
+            let handle = db.add_media(&mut media[i], trans, true)?;
+            let mut reference = MediaRef::new();
+            reference.r#ref = Some(handle);
+            let mut citation = Citation::new();
+            citation.source_handle = Some(sources[source].clone());
+            citation.page = view.to_owned();
+            citation.media_list.push(reference);
+            let handle = db.add_citation(&mut citation, trans, true)?;
+            birth.citation_list.push(handle);
+        }
+        db.commit_event(&mut birth, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    let after = sheet(&db, "I0044");
+    let new = &after.records[..];
+    let record = new.iter().position(|r| r.page == "view 9").unwrap();
+    assert_eq!(new[record].line.path, media[1].path);
+    let more: Vec<_> = new[record].more.iter().map(|(l, p)| (&l.path, p)).collect();
+    assert_eq!(more, [(&media[0].path, &"view 63".to_owned())]);
+    let other = new.iter().find(|r| r.page == "view 1").unwrap();
+    assert!(other.more.is_empty());
+    assert_eq!(after.records.len(), before.records.len() + 2);
+    let (pages, at) = after.viewer(after.media.len() + record);
+    let paths: Vec<_> = pages.iter().map(|l| &l.path).collect();
+    assert_eq!((paths, at), (vec![&media[1].path, &media[0].path], 0));
+    // Their thumbnails are all made.
+    assert!(pages.iter().all(|page| after.all_media().contains(page)));
+}

@@ -1019,7 +1019,9 @@ fn render_media(
             let note = record
                 .events
                 .iter()
-                .chain(Some(&record.page).filter(|page| !page.is_empty()))
+                .chain(Some(&record.page))
+                .chain(record.more.iter().map(|(_, page)| page))
+                .filter(|text| !text.is_empty())
                 .cloned()
                 .collect::<Vec<_>>()
                 .join(" · ");

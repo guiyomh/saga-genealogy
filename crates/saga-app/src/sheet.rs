@@ -112,6 +112,42 @@ pub struct RecordMedia {
     pub events: Vec<String>,
     /// Where it is in the source, "view 4, record no. 5": the page of its first citation; empty for a media of an event only.
     pub page: String,
+    /// The next pages of the same record, each with its place in the source.
+    pub more: Vec<(MediaLine, String)>,
+    /// The handles of `events`, and the source of the first citation: what tells the pages of one record.
+    pub about: (Vec<Handle>, Option<Handle>),
+}
+
+/// Join the pages of a record: the images that one source gives for the same events, in the order of their views. An image there twice, as two media objects of one file, is one page.
+fn join_pages(records: Vec<RecordMedia>) -> Vec<RecordMedia> {
+    let mut joined: Vec<Vec<RecordMedia>> = Vec::new();
+    for record in records {
+        let same = |pages: &&mut Vec<RecordMedia>| {
+            record.about.1.is_some() && pages[0].about == record.about
+        };
+        match joined.iter_mut().find(same) {
+            Some(pages) if pages.iter().any(|p| p.line.path == record.line.path) => {}
+            Some(pages) => pages.push(record),
+            None => joined.push(vec![record]),
+        }
+    }
+    // "view 62, record no. 5": 62.
+    let view = |record: &RecordMedia| {
+        let digits = record.page.split(|c: char| !c.is_ascii_digit());
+        digits
+            .filter(|d| !d.is_empty())
+            .find_map(|d| d.parse::<u64>().ok())
+    };
+    joined
+        .into_iter()
+        .filter_map(|mut pages| {
+            pages.sort_by_key(view);
+            let mut pages = pages.into_iter();
+            let mut first = pages.next()?;
+            first.more = pages.map(|p| (p.line, p.page)).collect();
+            Some(first)
+        })
+        .collect()
 }
 
 /// Whether a media object is the image of a record: a citation refers to it.
@@ -151,7 +187,7 @@ fn split_media(
         true
     });
     own.retain(|line| records.iter().all(|r| r.line.handle != line.handle));
-    (own, records)
+    (own, join_pages(records))
 }
 
 /// The media of the events and of their citations, each once, in the order of the events.
@@ -172,13 +208,17 @@ fn record_media(db: &dyn ReadDb, events: &[EventLine]) -> Vec<RecordMedia> {
             .filter_map(|h| db.get_citation_from_handle(h).ok())
             .flat_map(|citation| {
                 let page = citation.page.trim().to_owned();
+                let source = citation.source_handle.clone();
                 citation
                     .media_list
                     .into_iter()
-                    .map(move |r| (r, page.clone()))
+                    .map(move |r| (r, page.clone(), source.clone()))
             });
-        let of_event = event.media_list.iter().map(|r| (r.clone(), String::new()));
-        for (media_ref, page) in of_event.chain(of_citations) {
+        let of_event = event
+            .media_list
+            .iter()
+            .map(|r| (r.clone(), String::new(), None));
+        for (media_ref, page, source) in of_event.chain(of_citations) {
             let Some(media) = crate::document::media_line(db, &media_ref) else {
                 continue;
             };
@@ -186,6 +226,12 @@ fn record_media(db: &dyn ReadDb, events: &[EventLine]) -> Vec<RecordMedia> {
                 Some(record) => {
                     if !record.events.contains(&label) {
                         record.events.push(label.clone());
+                    }
+                    if !record.about.0.contains(&line.handle) {
+                        record.about.0.push(line.handle.clone());
+                    }
+                    if record.about.1.is_none() {
+                        record.about.1 = source;
                     }
                     if record.page.is_empty() {
                         record.page = page;
@@ -195,6 +241,8 @@ fn record_media(db: &dyn ReadDb, events: &[EventLine]) -> Vec<RecordMedia> {
                     line: media,
                     events: vec![label.clone()],
                     page,
+                    more: Vec::new(),
+                    about: (vec![line.handle.clone()], source),
                 }),
             }
         }
@@ -590,19 +638,29 @@ fn vitals(db: &dyn ReadDb, person: &Person, handle: &str) -> Vec<VitalLine> {
 }
 
 impl PersonSheet {
-    /// Every media the sheet shows: the person's, then those of the records.
+    /// Every media the sheet shows: the person's, the first page of each record, then their next pages.
     pub fn all_media(&self) -> Vec<MediaLine> {
         let records = self.records.iter().map(|r| &r.line);
-        self.media.iter().chain(records).cloned().collect()
+        let more = self.records.iter().flat_map(|r| &r.more).map(|(l, _)| l);
+        self.media
+            .iter()
+            .chain(records)
+            .chain(more)
+            .cloned()
+            .collect()
     }
 
-    /// What the document view goes through from the media at `index` of [`Self::all_media`], and its place there: a record opens alone, as its neighbours are other records; one of the person's own media opens among them.
+    /// What the document view goes through from the media at `index` of [`Self::all_media`], and its place there: a record opens with its own pages only, as its neighbours are other records; one of the person's own media opens among them.
     pub fn viewer(&self, index: usize) -> (Vec<MediaLine>, usize) {
         match index
             .checked_sub(self.media.len())
             .and_then(|i| self.records.get(i))
         {
-            Some(record) => (vec![record.line.clone()], 0),
+            Some(record) => {
+                let more = record.more.iter().map(|(line, _)| line);
+                let pages = std::iter::once(&record.line).chain(more);
+                (pages.cloned().collect(), 0)
+            }
             None => (self.media.clone(), index),
         }
     }
