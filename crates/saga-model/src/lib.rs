@@ -40,6 +40,7 @@ pub mod nametype;
 pub mod note;
 pub mod notebase;
 pub mod notetype;
+pub mod path;
 pub mod person;
 pub mod personref;
 pub mod place;

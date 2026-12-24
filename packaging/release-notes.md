@@ -12,6 +12,12 @@ Saga is not signed with a paid Apple certificate, so macOS refuses to open it th
 2. Open System Settings, then Privacy & Security.
 3. Near the bottom, next to the message about Saga, click Open Anyway, and confirm.
 
+## Windows
+
+For Windows 10 or 11, on an Intel or AMD processor. Open `Saga-*-setup.exe`: it installs Saga for you alone, and asks for no administrator's password.
+
+Saga is not signed with a paid certificate, so Windows warns you the first time. In the blue window, click More info, then Run anyway.
+
 ## Debian and Ubuntu
 
 For Ubuntu 24.04 or later, and Debian 13 or later, on an Intel or AMD processor:

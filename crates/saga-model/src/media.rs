@@ -43,38 +43,6 @@ impl Default for Media {
     }
 }
 
-/// `posixpath.normpath`: "." and empty components dropped, ".." resolved where it can be, one leading "/" kept (two when the path starts with exactly two); "." for an empty result.
-pub(crate) fn normpath(path: &str) -> String {
-    if path.is_empty() {
-        return ".".to_owned();
-    }
-    let initial_slashes = if path.starts_with("//") && !path.starts_with("///") {
-        2
-    } else if path.starts_with('/') {
-        1
-    } else {
-        0
-    };
-    let mut comps: Vec<&str> = Vec::new();
-    for comp in path.split('/') {
-        if comp.is_empty() || comp == "." {
-            continue;
-        }
-        if comp != ".." || (initial_slashes == 0 && comps.is_empty()) || comps.last() == Some(&"..")
-        {
-            comps.push(comp);
-        } else if !comps.is_empty() {
-            comps.pop();
-        }
-    }
-    let result = format!("{}{}", "/".repeat(initial_slashes), comps.join("/"));
-    if result.is_empty() {
-        ".".to_owned()
-    } else {
-        result
-    }
-}
-
 impl Media {
     pub fn new() -> Self {
         Self {
@@ -133,11 +101,11 @@ impl Media {
 
     /// `set_path`: a local path (no scheme, or `file:`) is normalized, a URL is kept as given. The scheme is that of `urlparse`, as `Url` reads it (`url::url_scheme`).
     ///
-    /// Gramps normalizes with `os.path.normpath`, which is `ntpath` on Windows; Saga always uses the POSIX rules. See `port/notes.md`, M2.
+    /// On Windows, Gramps writes `\` between the folders, Saga `/`. See [`crate::path`].
     pub fn set_path(&mut self, path: &str) {
         let scheme = url_scheme(path);
         if scheme.is_empty() || scheme == "file" {
-            self.path = normpath(path);
+            self.path = crate::path::normpath(path);
         } else {
             self.path = path.to_owned();
         }
@@ -454,19 +422,5 @@ impl BasicPrimaryObject for Media {
     }
     fn as_note_base_mut(&mut self) -> Option<&mut dyn NoteBase> {
         Some(self)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::normpath;
-
-    #[test]
-    fn normpath_follows_posixpath() {
-        assert_eq!(normpath(""), ".");
-        assert_eq!(normpath("a/../b//c.png"), "b/c.png");
-        assert_eq!(normpath("//a/./b/"), "//a/b");
-        assert_eq!(normpath("///a/../.."), "/");
-        assert_eq!(normpath("../a/.."), "..");
     }
 }

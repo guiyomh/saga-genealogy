@@ -148,7 +148,7 @@ impl ListModel for MediaList {
                     // A Saga addition: the image of a URL, from its downloaded copy (`crate::remote_media`).
                     match remote_media::cached(&self.thumbs.thumb_dir, &media.path) {
                         Some(local) => {
-                            let local = local.to_string_lossy().into_owned();
+                            let local = saga_model::path::text(&local);
                             thumb = self.thumbs.cached(&local, None, SIZE_NORMAL);
                             if thumb.is_none() {
                                 self.missing
@@ -217,10 +217,7 @@ impl ListModel for MediaList {
                 .into_iter()
                 .filter_map(|(handle, full, mime)| {
                     let full = if remote_media::is_remote(&full) {
-                        remote_media::fetch(&thumbs.thumb_dir, &full)
-                            .ok()?
-                            .to_string_lossy()
-                            .into_owned()
+                        saga_model::path::text(&remote_media::fetch(&thumbs.thumb_dir, &full).ok()?)
                     } else {
                         full
                     };

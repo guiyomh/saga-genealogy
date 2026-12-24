@@ -107,3 +107,77 @@ jobs:
           path: target/package/saga-genealogy_*.deb
           if-no-files-found: error
           retention-days: 1
+
+  windows:
+    name: Windows installer
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The files of the package keep their line ends.
+      - run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+      # Saga shows the branch it was built from; a release has none.
+      - if: inputs.keep
+        run: git checkout --detach
+      - uses: dtolnay/rust-toolchain@stable
+      - name: NSIS, which makes the installer
+        run: |
+          [ -e "/c/Program Files (x86)/NSIS/makensis.exe" ] || choco install nsis --yes --no-progress
+      - run: port/tools/fetch-upstream.sh
+      - run: packaging/windows/installer.sh
+      # As on macOS: a tree that is open has its lock beside it.
+      - name: The installer installs Saga, and opening a .saga file opens it in Saga
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $setup = Get-Item target/package/Saga-*-setup.exe
+          if ((Start-Process $setup -ArgumentList "/S" -Wait -PassThru).ExitCode -ne 0) { throw "the installer failed" }
+          $saga = "$env:LOCALAPPDATA\Programs\Saga"
+          & "$saga\saga.exe" --version
+          if ($LASTEXITCODE -ne 0) { throw "the command line does not start" }
+          $tree = "$env:RUNNER_TEMP\Un arbre é.saga"
+          & "$saga\saga.exe" -C $tree -i upstream/data/tests/example.gramps
+          Start-Process $tree
+          $lock = [IO.Path]::ChangeExtension($tree, "sagalock")
+          foreach ($i in 1..60) { if (Test-Path $lock) { break }; Start-Sleep 1 }
+          if (-not (Test-Path $lock)) { Get-ChildItem $env:RUNNER_TEMP; throw "Saga did not open the tree" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Start-Sleep 5
+          $screen = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $image = [Drawing.Bitmap]::new($screen.Width, $screen.Height)
+          [Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
+          $image.Save("$env:RUNNER_TEMP\screen.png")
+          $process = Get-Process saga-app
+          $process | Format-List Path, MainWindowTitle, ProductVersion
+          if (-not $process.MainWindowTitle) { throw "Saga shows no window" }
+          # A window that draws nothing has one colour.
+          $colours = foreach ($x in 1..60) { foreach ($y in 1..40) { $image.GetPixel($x * $screen.Width / 61, $y * $screen.Height / 41).Name } }
+          $colours | Group-Object | Sort-Object Count -Descending | Select-Object -First 12 Count, Name | Format-Table
+          Stop-Process -Name saga-app
+      - name: The uninstaller leaves nothing of Saga
+        shell: pwsh
+        run: |
+          $saga = "$env:LOCALAPPDATA\Programs\Saga"
+          Start-Process "$saga\uninstall.exe" -ArgumentList "/S" -Wait
+          # It goes on from a copy of itself.
+          foreach ($i in 1..30) { if (-not (Test-Path $saga)) { break }; Start-Sleep 1 }
+          if (Test-Path $saga) { Get-ChildItem $saga; throw "files are left" }
+          if (Test-Path "HKCU:\Software\Classes\.saga") { throw "the file type is left" }
+      - uses: actions/upload-artifact@v4
+        if: always() && !inputs.keep
+        with:
+          name: windows-screen
+          path: ${{ runner.temp }}/screen.png
+          if-no-files-found: ignore
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: inputs.keep
+        with:
+          name: package-windows
+          path: target/package/Saga-*-setup.exe
+          if-no-files-found: error
+          retention-days: 1

@@ -1,4 +1,4 @@
-//! Gives Saga the branch and the worktree it is built from.
+//! Gives Saga the branch and the worktree it is built from, and its program its icon on Windows.
 
 use std::path::{Path, PathBuf};
 
@@ -10,6 +10,8 @@ fn main() {
     println!("cargo::rerun-if-changed=src/checkout.rs");
     let manifest_dir = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap());
     checkout_names(&manifest_dir);
+    #[cfg(windows)]
+    windows_resources(&manifest_dir);
 }
 
 /// `SAGA_BRANCH` and `SAGA_WORKTREE`, for `saga_app::build_label`. A release is built from a tag or an archive, which have no branch.
@@ -26,4 +28,29 @@ fn checkout_names(manifest_dir: &Path) {
     if let Some(worktree) = checkout.worktree {
         println!("cargo::rustc-env=SAGA_WORKTREE={worktree}");
     }
+}
+
+/// The icon of the program, which GPUI also gives its windows, and its name.
+#[cfg(windows)]
+fn windows_resources(manifest_dir: &Path) {
+    let folder = manifest_dir.join("../../packaging/windows");
+    let resources = folder.join("saga.rc");
+    println!("cargo::rerun-if-changed={}", resources.display());
+    println!(
+        "cargo::rerun-if-changed={}",
+        folder.join("Saga.ico").display()
+    );
+    let version = |part: &str| std::env::var(format!("CARGO_PKG_VERSION{part}")).unwrap();
+    let macros = [
+        format!("SAGA_MAJOR={}", version("_MAJOR")),
+        format!("SAGA_MINOR={}", version("_MINOR")),
+        format!("SAGA_PATCH={}", version("_PATCH")),
+        format!("SAGA_VERSION=\"{}\"", version("")),
+    ];
+    embed_resource::compile(
+        &resources,
+        embed_resource::ParamsMacrosAndIncludeDirs(macros, [&folder]),
+    )
+    .manifest_required()
+    .unwrap();
 }

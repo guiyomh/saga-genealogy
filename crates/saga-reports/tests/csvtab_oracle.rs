@@ -42,7 +42,11 @@ fn csvtab_writes_what_gramps_writes() {
         if name != run["filename"].as_str().unwrap() {
             failures.push(format!("{index}: file {name}, Gramps {}", run["filename"]));
         }
-        let expected: Vec<u8> = serde_json::from_value(run["bytes"].clone()).unwrap();
+        let mut expected: Vec<u8> = serde_json::from_value(run["bytes"].clone()).unwrap();
+        if cfg!(windows) {
+            // `utf_8_sig`: recorded on Linux, where Gramps writes no mark.
+            expected.splice(0..0, *b"\xEF\xBB\xBF");
+        }
         let bytes = std::fs::read(written).unwrap();
         if bytes != expected {
             failures.push(format!(

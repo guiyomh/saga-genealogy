@@ -47,20 +47,13 @@ impl Paths {
     fn new(dir: &Path) -> Self {
         let root = root();
         Paths {
-            dir: dir.to_string_lossy().into_owned(),
-            data: root
-                .join("crates/saga-cli/tests/data")
-                .to_string_lossy()
-                .into_owned(),
-            example: root
-                .join("upstream/example/gramps/data.gramps")
-                .to_string_lossy()
-                .into_owned(),
-            legacy: root
-                .join("crates/saga-gedcom/tests/data/header/legacy.ged")
-                .to_string_lossy()
-                .into_owned(),
-            root: root.to_string_lossy().into_owned(),
+            dir: saga_model::path::text(dir),
+            data: saga_model::path::text(&root.join("crates/saga-cli/tests/data")),
+            example: saga_model::path::text(&root.join("upstream/example/gramps/data.gramps")),
+            legacy: saga_model::path::text(
+                &root.join("crates/saga-gedcom/tests/data/header/legacy.ged"),
+            ),
+            root: saga_model::path::text(&root),
         }
     }
 
@@ -419,12 +412,7 @@ fn files_under(dir: &Path, base: &Path, out: &mut Vec<String>) {
         if path.is_dir() {
             files_under(&path, base, out);
         } else {
-            out.push(
-                path.strip_prefix(base)
-                    .unwrap()
-                    .to_string_lossy()
-                    .into_owned(),
-            );
+            out.push(saga_model::path::text(path.strip_prefix(base).unwrap()));
         }
     }
 }
@@ -464,7 +452,7 @@ fn config_options_match_gramps() {
             String::from_utf8(bytes)
                 .unwrap()
                 .replace(&inifile, "$INIFILE")
-                .replace(&home.to_string_lossy().into_owned(), "$HOME")
+                .replace(&saga_model::path::text(home), "$HOME")
         };
         let (stdout, stderr) = (norm(out), norm(err));
         let mut got =

@@ -31,7 +31,12 @@ pub(crate) fn safe_name(name: &str) -> String {
             }
         })
         .collect();
-    let cleaned = cleaned.trim().trim_start_matches('.').to_owned();
+    let mut cleaned = cleaned.trim().trim_start_matches('.');
+    if cfg!(windows) {
+        // Windows drops them from a name, which is then another.
+        cleaned = cleaned.trim_end_matches(['.', ' ']);
+    }
+    let cleaned = cleaned.to_owned();
     if cleaned.is_empty() {
         "image".to_owned()
     } else {
