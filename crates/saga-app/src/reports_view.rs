@@ -973,7 +973,7 @@ impl ReportsView {
                         } else if self.printed {
                             tr("Opened in the PDF viewer: print it from there.")
                         } else {
-                            tr("Saved to %s").replace("%s", file)
+                            tr("Saved to %s").replace("%s", &saga_model::path::shown(file))
                         }))
                         .child({
                             let path = PathBuf::from(file);

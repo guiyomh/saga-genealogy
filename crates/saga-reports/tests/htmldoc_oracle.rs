@@ -87,7 +87,7 @@ fn htmldoc_writes_what_gramps_writes() {
         let name = case["name"].as_str().unwrap();
         let settings = &case["settings"];
         let dir = temp_dir(name);
-        let dir_str = dir.to_str().unwrap().to_owned();
+        let dir_str = saga_model::path::text(&dir);
         std::fs::create_dir(dir.join("media")).unwrap();
         std::fs::write(dir.join("media/photo.png"), b"synthetic png bytes").unwrap();
         std::fs::write(dir.join("media/scan.jpg"), b"synthetic jpeg bytes").unwrap();

@@ -678,14 +678,21 @@ mod tests {
     #[test]
     fn media_of_the_former_default_directory_are_found() {
         let dir = std::env::temp_dir().join(format!("saga-former-media-{}", std::process::id()));
-        let at = |rest: &str| dir.join(rest).to_string_lossy().into_owned();
+        let at = |rest: &str| path::text(&dir.join(rest));
         let write = |rest: &str| {
             let file = dir.join(rest);
             std::fs::create_dir_all(file.parent().unwrap()).unwrap();
             std::fs::write(file, b"x").unwrap();
         };
         write(".local/share/gramps/Archives/old.jpg");
-        let env = FileEnv::from_vars([("HOME".to_owned(), at(""))].into());
+        let mut env = FileEnv::from_vars([("HOME".to_owned(), at(""))].into());
+        // Never one on Windows; what follows is the same with one.
+        let former_data = at(".local/share/gramps");
+        assert_eq!(
+            env.former_data,
+            (!cfg!(windows)).then(|| former_data.clone())
+        );
+        env.former_data = Some(former_data);
         let full = |mpath: Option<&str>, name: &str| {
             expand_media_path_full(mpath, name, None, &env).unwrap()
         };

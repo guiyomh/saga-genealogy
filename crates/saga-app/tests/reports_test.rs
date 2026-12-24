@@ -520,7 +520,7 @@ async fn the_screen_exports_its_report(cx: &mut TestAppContext) {
     assert!(std::fs::read(&file).unwrap().starts_with(b"%PDF"));
     view.read_with(&cx, |v, _| {
         assert!(!v.exporting);
-        assert_eq!(v.exported, Some(Ok(file.to_string_lossy().into_owned())));
+        assert_eq!(v.exported, Some(Ok(saga_model::path::text(&file))));
     });
     // The banner has a link that opens the file in the system's viewer.
     assert!(cx.debug_bounds("reports-open-exported").is_some());
