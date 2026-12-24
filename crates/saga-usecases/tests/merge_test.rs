@@ -6,8 +6,10 @@ use std::collections::HashSet;
 
 use common::example_db;
 use saga_calc::tool::finddupes::{DuplicatePeople, THRESHOLDS};
+use saga_date::Date;
 use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
+use saga_model::event::Event;
 use saga_model::family::Family;
 use saga_model::person::Person;
 use saga_usecases::edit::SaveError;
@@ -143,6 +145,80 @@ fn merge_with_an_ignored_event_then_undo() {
     let back = db.get_person_from_handle(&h(&gone)).unwrap();
     assert_eq!(event_handles(&back), gone_events);
     assert_eq!(db.get_person_from_handle(&h(&kept)).unwrap(), kept);
+}
+
+/// Merge into I1469 a second record of them whose birth is changed by `edit`, and give the "+ Add" the dialog starts with for the birth, its "duplicate?", and the number of births after the merge.
+fn merge_a_second_record(edit: impl FnOnce(&mut Event)) -> (bool, bool, usize) {
+    let mut db = example_db();
+    let mut kept = person(&db, "I1469");
+    let mut birth = db.get_event_from_handle(&event_handles(&kept)[0]).unwrap();
+    assert_eq!(birth.r#type.to_string(), "Birth");
+    let mut txn = db.transaction_begin("", true);
+    birth.date = Date::from_ymd(1828, 10, 8);
+    birth.description.clear();
+    db.commit(&mut birth, &mut txn, None);
+    birth.handle = None;
+    birth.saga_id = None;
+    edit(&mut birth);
+    let birth_handle = db.add(&mut birth, &mut txn, true).unwrap();
+    let mut second = Person::new();
+    second.primary_name = kept.primary_name.clone();
+    second.gender = kept.gender;
+    let mut reference = kept.event_ref_list[0].clone();
+    reference.r#ref = Some(birth_handle);
+    second.event_ref_list = vec![reference];
+    second.birth_ref_index = 0;
+    let second = db.add(&mut second, &mut txn, true).unwrap();
+    db.commit(&mut kept, &mut txn, None);
+    db.transaction_commit(&mut txn).unwrap();
+
+    let m = PersonMerge::new(&db, &h(&kept), &second).unwrap();
+    let item = m
+        .items()
+        .iter()
+        .find(|i| i.kind == ItemKind::Event)
+        .unwrap()
+        .clone();
+    m.execute(&mut db).unwrap();
+    let after = db.get_person_from_handle(&h(&kept)).unwrap();
+    let births = event_handles(&after)
+        .iter()
+        .filter(|e| {
+            let event = db.get_event_from_handle(e).unwrap();
+            event.r#type == "Birth"
+        })
+        .count();
+    (item.add, item.maybe_duplicate, births)
+}
+
+/// An event that only repeats one of the person kept, or says less, is ignored at first: the merge keeps one birth.
+#[test]
+fn an_event_that_repeats_a_kept_one_is_ignored_at_first() {
+    assert_eq!(merge_a_second_record(|_| {}), (false, true, 1), "the same");
+    let vaguer = |e: &mut Event| {
+        e.date = Date::from_ymd(1828, 10, 0);
+        // As a GEDCOM file gives it.
+        e.date.set_text_value("OCT 1828");
+        e.place.clear();
+        e.citation_list.clear();
+    };
+    assert_eq!(merge_a_second_record(vaguer), (false, true, 1), "vaguer");
+    let typed = |e: &mut Event| e.date.set_text_value("8 OCT 1828");
+    assert_eq!(merge_a_second_record(typed), (false, true, 1), "typed");
+}
+
+/// An event that says anything more is added at first, as Gramps does: the merge loses nothing by itself.
+#[test]
+fn an_event_that_says_more_is_added_at_first() {
+    let added = (true, true, 2);
+    let day = |e: &mut Event| e.date = Date::from_ymd(1828, 10, 9);
+    assert_eq!(merge_a_second_record(day), added, "another day");
+    let source = |e: &mut Event| e.citation_list.push("another".to_owned());
+    assert_eq!(merge_a_second_record(source), added, "another source");
+    let text = |e: &mut Event| e.description = "At home".to_owned();
+    assert_eq!(merge_a_second_record(text), added, "a description");
+    let private = |e: &mut Event| e.private = true;
+    assert_eq!(merge_a_second_record(private), added, "private");
 }
 
 /// Gramps' `MergePersonQuery` refuses to merge two spouses: the "Cannot merge people" dialog, and nothing changes.

@@ -13,7 +13,7 @@ Les doublons arrivent surtout après un import, ou quand deux branches se rejoig
 ![Les paires de personnes à examiner](../images/fr/duplicate-people.webp)
 
 4. Cliquez sur **Comparer et fusionner…**. En haut, choisissez la personne à garder comme base ; les lignes en couleur sont celles qui diffèrent.
-5. Pour les évènements, les sources et les médias de l'autre personne, choisissez **+ Ajouter** ou **Ignorer**. Quand Saga écrit **doublon ?**, c'est souvent le même évènement : comparez, puis **Ignorer** évite de l'avoir deux fois.
+5. Pour les évènements, les sources et les médias de l'autre personne, choisissez **+ Ajouter** ou **Ignorer**. Quand Saga écrit **doublon ?**, c'est souvent le même évènement, et **Ignorer** évite de l'avoir deux fois. Saga choisit **Ignorer** de lui-même quand l'évènement gardé dit déjà tout ; sinon, par exemple si l'autre a sa propre source, comparez et choisissez.
 6. Cliquez sur **Fusionner**.
 
 ![La comparaison de deux personnes](../images/fr/merge-people.webp)
