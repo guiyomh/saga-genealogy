@@ -8,6 +8,47 @@ use super::basedoc::Doc;
 pub const URL_PATTERN: &str =
     r#"(((https?|mailto):)(//([^ /?#"]*))?([^ ?#"]*)(\?([^ #"]*))?(#([^ "]*))?)"#;
 
+/// The byte ranges of `text` that `URL_PATTERN` matches, found by hand: a scheme `http:`, `https:` or `mailto:`, an optional `//` and host, a path, an optional query and an optional fragment.
+pub fn url_spans(text: &str) -> Vec<std::ops::Range<usize>> {
+    let b = text.as_bytes();
+    let n = b.len();
+    let span = |mut j: usize, stop: &[u8]| {
+        while j < n && !stop.contains(&b[j]) {
+            j += 1;
+        }
+        j
+    };
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < n {
+        let rest = &b[i..];
+        let scheme = if rest.starts_with(b"https:") {
+            6
+        } else if rest.starts_with(b"http:") {
+            5
+        } else if rest.starts_with(b"mailto:") {
+            7
+        } else {
+            i += 1;
+            continue;
+        };
+        let mut j = i + scheme;
+        if b[j..].starts_with(b"//") {
+            j = span(j + 2, b" /?#\"");
+        }
+        j = span(j, b" ?#\"");
+        if j < n && b[j] == b'?' {
+            j = span(j + 1, b" #\"");
+        }
+        if j < n && b[j] == b'#' {
+            j = span(j + 1, b" \"");
+        }
+        out.push(i..j);
+        i = j;
+    }
+    out
+}
+
 /// Alphabetical index.
 pub const INDEX_TYPE_ALP: i64 = 0;
 /// Table of contents.

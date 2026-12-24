@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use crate::page::{Layer, Margins, Page, Transform};
-use crate::scene::{Align, Color, Fill, Image, Item, Path, Point, Rect, Stroke, TextRun};
+use crate::scene::{Align, Color, Fill, Image, Item, Link, Path, Point, Rect, Stroke, TextRun};
 use crate::text::{self, FontId, MM_PER_PT, ShapedText};
 
 /// The vertical place of a run.
@@ -30,6 +30,8 @@ pub struct RunStyle {
     pub script: Script,
     /// A colour behind the text.
     pub highlight: Option<Color>,
+    /// Where a click on the text goes.
+    pub link: Option<Link>,
 }
 
 impl RunStyle {
@@ -42,6 +44,7 @@ impl RunStyle {
             strike: false,
             script: Script::Normal,
             highlight: None,
+            link: None,
         }
     }
 
@@ -440,12 +443,9 @@ fn draw_part(items: &mut Vec<Item>, shaped: &ShapedText, style: &RunStyle, x: f3
             Fill::solid(h),
         ));
     }
-    items.push(Item::Text(TextRun::at(
-        Point::new(x, y),
-        shaped.clone(),
-        style.color,
-        Align::Start,
-    )));
+    let mut run = TextRun::at(Point::new(x, y), shaped.clone(), style.color, Align::Start);
+    run.link = style.link;
+    items.push(Item::Text(run));
     let rule = |items: &mut Vec<Item>, at: f32| {
         let mut path = Path::new();
         path.move_to(Point::new(x, at))

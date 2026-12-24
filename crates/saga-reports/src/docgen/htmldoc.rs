@@ -17,7 +17,7 @@ use super::paperstyle::PaperStyle;
 use super::paragraphstyle::ParagraphStyle;
 use super::stylesheet::StyleSheet;
 use super::tablestyle::TableStyle;
-use super::textdoc::{Crop, IndexMark, TextDoc};
+use super::textdoc::{Crop, IndexMark, TextDoc, url_spans};
 use crate::libs::libhtml::{Html, Item, Kw};
 use crate::libs::libhtmlbackend::{HtmlBackend, basename, join, process_spaces};
 use crate::tr;
@@ -38,50 +38,15 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Writes an image for the report: `(source, destination, width, height, crop)`, as Gramps' `resize_to_jpeg`.
 pub type ImageWriter = Box<dyn Fn(&Path, &Path, u32, u32, Option<Crop>) -> std::io::Result<()>>;
 
-/// `re.sub(URL_PATTERN, _CLICKABLE, text)`: every URL of `text` made a link. `URL_PATTERN` (`textdoc.py`) is matched by hand: a scheme `http:`, `https:` or `mailto:`, an optional `//` and host, a path, an optional query and an optional fragment.
+/// `re.sub(URL_PATTERN, _CLICKABLE, text)`: every URL of `text` made a link.
 pub fn make_clickable(text: &str) -> String {
-    let b = text.as_bytes();
-    let n = b.len();
-    let span = |mut j: usize, stop: &[u8]| {
-        while j < n && !stop.contains(&b[j]) {
-            j += 1;
-        }
-        j
-    };
     let mut out = String::new();
-    let mut i = 0;
     let mut last = 0;
-    while i < n {
-        let rest = &b[i..];
-        let scheme = if rest.starts_with(b"https:") {
-            6
-        } else if rest.starts_with(b"http:") {
-            5
-        } else if rest.starts_with(b"mailto:") {
-            7
-        } else {
-            0
-        };
-        if scheme == 0 {
-            i += 1;
-            continue;
-        }
-        let mut j = i + scheme;
-        if b[j..].starts_with(b"//") {
-            j = span(j + 2, b" /?#\"");
-        }
-        j = span(j, b" ?#\"");
-        if j < n && b[j] == b'?' {
-            j = span(j + 1, b" #\"");
-        }
-        if j < n && b[j] == b'#' {
-            j = span(j + 1, b" \"");
-        }
-        let url = &text[i..j];
-        out.push_str(&text[last..i]);
+    for span in url_spans(text) {
+        let url = &text[span.clone()];
+        out.push_str(&text[last..span.start]);
         out.push_str(&format!("<a href=\"{url}\">{url}</a>"));
-        i = j;
-        last = j;
+        last = span.end;
     }
     out.push_str(&text[last..]);
     out

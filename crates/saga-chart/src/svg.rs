@@ -354,6 +354,7 @@ mod tests {
                 origin: Point::new(0.0, 0.0),
                 shaped: shape("Lewis", font, 10.0),
                 color: Color::BLACK,
+                link: None,
             };
             write_text(&mut out, &run, SvgOptions::default(), "");
         }
