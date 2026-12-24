@@ -103,10 +103,10 @@ pub enum Report {
     Left(Left),
 }
 
-/// A citation without its image, and why: a line of the summary.
+/// A citation, or a media, without its image, and why: a line of the summary.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Problem {
-    pub citation: Handle,
+    pub object: Handle,
     pub label: String,
     pub reason: String,
 }

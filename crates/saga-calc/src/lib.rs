@@ -25,6 +25,7 @@ pub mod pyconv;
 pub mod pyvalue;
 pub mod recordnumber;
 pub mod relationship;
+pub mod remotemedia;
 pub mod sagalocale;
 pub mod sort;
 pub mod soundex;

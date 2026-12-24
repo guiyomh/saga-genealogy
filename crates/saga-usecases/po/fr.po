@@ -4481,3 +4481,15 @@ msgstr "Seulement les vivants"
 #. Saga: who the birthday report includes
 msgid "Living people only: their birthdays, and the anniversaries of the couples still alive."
 msgstr "Seulement les vivants : leurs naissances, et les mariages des couples encore en vie."
+
+#. Saga: the media at a URL
+msgid "Download the web images (%d)"
+msgstr "Télécharger les images web (%d)"
+
+#. Saga: the media at a URL
+msgid "kept in %s"
+msgstr "rangées dans %s"
+
+#. Saga: the media at a URL
+msgid "Web address"
+msgstr "Adresse web"

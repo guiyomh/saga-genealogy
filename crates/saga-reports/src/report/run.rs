@@ -25,6 +25,7 @@ use crate::report::book::{self, Book, BookItem};
 use crate::report::constants::CATEGORY_TEXT;
 use crate::report::options::DocOptions;
 use crate::report::reportbase::tree_name_formats;
+use crate::report::utils::local_copy;
 use crate::textreport::{
     self, alphabeticalindex, ancestorreport, birthdayreport, custombooktext, descendreport,
     detancestralreport, detdescendantreport, endoflinereport, familygroup, indivcomplete,
@@ -123,7 +124,7 @@ pub fn drawing(
             let image_of = |path: &str| {
                 let full = saga_db::file::media_path_full(database, path, None, &env)
                     .unwrap_or_else(|_| path.to_owned());
-                crate::graph::image_file(&full)
+                crate::graph::image_file(&local_copy(full))
             };
             let chart = if reportclass == "AncestorTree" {
                 ancestortree::run(database, menu, &name_formats, &image_of).map(
@@ -189,8 +190,10 @@ pub fn drawing(
             let mut graph = crate::graph::GraphCollector::default();
             // Saga's thumbnail of a media file is the file itself, read when the graph is drawn.
             let full = |path: &str| {
-                saga_db::file::media_path_full(database, path, None, &env)
-                    .unwrap_or_else(|_| path.to_owned())
+                local_copy(
+                    saga_db::file::media_path_full(database, path, None, &env)
+                        .unwrap_or_else(|_| path.to_owned()),
+                )
             };
             let run = if reportclass == "FamilyLinesReport" {
                 familylines::run(
@@ -207,8 +210,10 @@ pub fn drawing(
                     menu,
                     &name_formats,
                     &|path: &str, _rectangle: Option<_>| {
-                        saga_db::file::media_path_full(database, path, None, &env)
-                            .unwrap_or_default()
+                        local_copy(
+                            saga_db::file::media_path_full(database, path, None, &env)
+                                .unwrap_or_default(),
+                        )
                     },
                     &mut graph,
                 )

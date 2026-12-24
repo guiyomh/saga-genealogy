@@ -15,7 +15,7 @@ use crate::i18n::tr;
 use crate::media::MediaPaths;
 
 /// A file or folder name without the characters file systems refuse.
-fn safe_name(name: &str) -> String {
+pub(crate) fn safe_name(name: &str) -> String {
     let cleaned: String = name
         .chars()
         .map(|c| {

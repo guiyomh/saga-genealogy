@@ -8,35 +8,11 @@ use std::sync::Mutex;
 
 use saga_db::file::md5_hex;
 
+pub use saga_calc::remotemedia::{cached, is_remote, remote_dir};
+pub use saga_usecases::media::wants_image;
+
 /// The URLs whose download failed in this run.
 static FAILED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
-
-/// Whether a media path is an http(s) URL.
-pub fn is_remote(path: &str) -> bool {
-    path.starts_with("http://") || path.starts_with("https://")
-}
-
-/// Whether to fetch a media's image: a URL whose MIME type is an image, Gramps' `REMOTE_MIME`, or "unknown" (as GeneWeb and some GEDCOM imports leave it).
-pub fn wants_image(path: &str, mime: &str) -> bool {
-    is_remote(path)
-        && (mime.starts_with("image/") || mime == saga_xml::mime::REMOTE_MIME || mime == "unknown")
-}
-
-/// The folder of the downloaded copies, under the thumbnail cache.
-pub fn remote_dir(thumb_dir: &Path) -> PathBuf {
-    thumb_dir.join("remote")
-}
-
-/// The downloaded copy of a URL, if there is one.
-pub fn cached(thumb_dir: &Path, url: &str) -> Option<PathBuf> {
-    let dir = remote_dir(thumb_dir);
-    let stem = md5_hex(url.as_bytes());
-    image::ImageFormat::all()
-        .filter(|f| f.reading_enabled())
-        .filter_map(|f| f.extensions_str().first().copied())
-        .map(|ext| dir.join(format!("{stem}.{ext}")))
-        .find(|p| p.is_file())
-}
 
 /// Whether the download of a URL failed earlier in this run.
 pub fn failed(url: &str) -> bool {
@@ -45,6 +21,13 @@ pub fn failed(url: &str) -> bool {
         .ok()
         .and_then(|set| set.as_ref().map(|s| s.contains(url)))
         .unwrap_or(false)
+}
+
+/// Try again the URLs whose download failed.
+pub fn forget_failures() {
+    if let Ok(mut set) = FAILED.lock() {
+        *set = None;
+    }
 }
 
 fn mark_failed(url: &str) {
