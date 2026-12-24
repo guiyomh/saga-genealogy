@@ -72,7 +72,8 @@ jobs:
 
   linux:
     name: Debian package
-    runs-on: ubuntu-latest
+    # Not the latest: a program needs the C library of the system it was built on, or a later one. This one opens it to Ubuntu 24.04 and Debian 13.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       # Saga shows the branch it was built from; a release has none.
@@ -90,6 +91,9 @@ jobs:
           desktop-file-validate packaging/linux/*.desktop
           sudo apt-get install -y ./target/package/saga-genealogy_*.deb
           saga --version
+          # The C library the package asks for is not later than Debian 13's.
+          libc=$(dpkg-deb -f target/package/saga-genealogy_*.deb Depends | sed -n 's/.*libc6 (>= \([0-9.]*\)).*/\1/p')
+          dpkg --compare-versions "$libc" le 2.41
           touch "$RUNNER_TEMP/tree.saga"
           test "$(xdg-mime query filetype "$RUNNER_TEMP/tree.saga")" = application/x-saga-tree
           test "$(xdg-mime query default application/x-saga-tree)" = io.github.guiyomh.saga.desktop
