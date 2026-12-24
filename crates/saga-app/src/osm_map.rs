@@ -7,15 +7,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use saga_calc::utils_place::{LatLon, conv_lat_lon};
+pub use saga_calc::tilemap::{MIN_ZOOM, Placed, TILE, TileId, decimal, tiles, tiles_around, world};
 
-/// The size of a tile, in pixels.
-pub const TILE: f64 = 256.;
 /// The size of the map in the panel, in pixels.
 pub const WIDTH: f64 = 300.;
 pub const HEIGHT: f64 = 200.;
-/// The zoom levels offered: a region to a street.
-pub const MIN_ZOOM: u8 = 5;
+/// The zoom levels offered go from a region (`MIN_ZOOM`) to a street.
 pub const MAX_ZOOM: u8 = 17;
 /// The zoom first shown: a commune and its neighbours.
 pub const ZOOM: u8 = 12;
@@ -24,80 +21,6 @@ pub const MAX_AGE: Duration = Duration::from_secs(30 * 24 * 3600);
 /// The attribution the tiles require, and where it leads.
 pub const ATTRIBUTION: &str = "© OpenStreetMap contributors";
 pub const COPYRIGHT_URL: &str = "https://www.openstreetmap.org/copyright";
-
-/// A tile: zoom, column and row.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct TileId {
-    pub z: u8,
-    pub x: u32,
-    pub y: u32,
-}
-
-/// A tile of the map, and where its top left corner falls in the map, in pixels.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Placed {
-    pub id: TileId,
-    pub left: f64,
-    pub top: f64,
-}
-
-/// A place's coordinates as decimal degrees, from the texts Gramps keeps (any format `conv_lat_lon` reads); `None` when they do not convert.
-pub fn decimal(lat: &str, long: &str) -> Option<(f64, f64)> {
-    if lat.trim().is_empty() || long.trim().is_empty() {
-        return None;
-    }
-    match conv_lat_lon(lat, long, "D.D8") {
-        Ok(LatLon::Pair(Some(lat), Some(long))) => Some((lat.parse().ok()?, long.parse().ok()?)),
-        _ => None,
-    }
-}
-
-/// The position of a point on the world map at `zoom`, in tile units (Web Mercator, as the tiles are drawn).
-pub fn world(lat: f64, long: f64, zoom: u8) -> (f64, f64) {
-    let n = f64::from(1u32 << zoom);
-    let lat = lat.clamp(-85.0511, 85.0511).to_radians();
-    let x = (long + 180.) / 360. * n;
-    let y = (1. - (lat.tan() + 1. / lat.cos()).ln() / std::f64::consts::PI) / 2. * n;
-    (x, y)
-}
-
-/// The tiles of a map of `width` by `height` pixels centred on a point, each with its place in the map.
-pub fn tiles(lat: f64, long: f64, zoom: u8, width: f64, height: f64) -> Vec<Placed> {
-    let (x, y) = world(lat, long, zoom);
-    tiles_around(x * TILE, y * TILE, zoom, width, height)
-}
-
-/// The tiles of a map of `width` by `height` pixels centred on a point of the world map at `zoom`, given in pixels.
-pub fn tiles_around(
-    centre_x: f64,
-    centre_y: f64,
-    zoom: u8,
-    width: f64,
-    height: f64,
-) -> Vec<Placed> {
-    let n = 1i64 << zoom;
-    let left = centre_x - width / 2.;
-    let top = centre_y - height / 2.;
-    let first_x = (left / TILE).floor() as i64;
-    let last_x = ((left + width) / TILE).ceil() as i64 - 1;
-    let first_y = ((top / TILE).floor() as i64).max(0);
-    let last_y = (((top + height) / TILE).ceil() as i64 - 1).min(n - 1);
-    let mut placed = Vec::new();
-    for ty in first_y..=last_y {
-        for tx in first_x..=last_x {
-            placed.push(Placed {
-                id: TileId {
-                    z: zoom,
-                    x: tx.rem_euclid(n) as u32,
-                    y: ty as u32,
-                },
-                left: tx as f64 * TILE - left,
-                top: ty as f64 * TILE - top,
-            });
-        }
-    }
-    placed
-}
 
 /// The place on openstreetmap.org, with a marker.
 pub fn osm_url(lat: f64, long: f64, zoom: u8) -> String {

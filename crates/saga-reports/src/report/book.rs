@@ -5,7 +5,9 @@
 //! Deviations (`port/notes.md`, M8):
 //! - Gramps finds a book item's report and options class through its plugin manager; Saga's options classes read the database (a person by Gramps ID, the tree's tags), so the caller gives a maker ([`ItemMaker`]) that builds the item of a report id, and none for a report Saga does not make yet: the list stops there, as Gramps' parser stops at an item it cannot build.
 //! - The file is read with `saga_calc::minixml`, which stops at the first error as the SAX parser does; a file that is not UTF-8 is not read (Gramps tries the system's encoding, UTF-8 on Saga's systems). The errors Gramps lets escape `parse` (a margin number out of range, an option outside an item) come back as [`BookList::new`]'s error.
-//! - `Book(obj, exact_copy)` is not ported: it copies books in the book dialog of the interface.
+//! - `Book(obj, exact_copy)` is not ported: it copies books in Gramps' book dialog; Saga's editor (`saga_app::books`) changes the book itself.
+//! - Gramps can lose books: quotes in a name make a file it cannot read, and it saves a list it read in part. Saga escapes the quotes, writes the file beside the old one before it takes its place, and says when the list is not whole ([`BookList::is_whole`]).
+//! - A book has a look of Saga's own ([`Book::look`]), written in a `<theme>` element Gramps' parser passes over; a book without one is written as Gramps writes it.
 //! - [`write_book`] writes the items one after the other; Gramps builds every report before it writes any, prints the error of one it cannot build and then fails on the missing report. Saga's reports are built as they are written, so either error stops the book with the item's name and the report's messages.
 
 use std::collections::BTreeMap;
@@ -16,14 +18,16 @@ use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
 use saga_calc::minixml::{self, Event};
 use saga_calc::pyvalue::PyValue;
+use saga_db::DbGeneric;
 
 use super::ReportError;
 use super::constants::book_categories;
-use super::options::{OptionsClass, ReportOptions};
+use super::options::{OptionsClass, ReportOptions, report_collection};
 use crate::docgen::{StyleSheet, StyleSheetList, TextDoc};
 use crate::menu::Menu;
 use crate::options::OptionListCollection;
-use crate::registry::PluginData;
+use crate::registry::{self, PluginData};
+use crate::themed::{BookLook, Records, Theme};
 use crate::tr;
 
 /// `_UNSUPPORTED`: the category of an item whose plugin is no longer supported. Every report Saga registers is supported.
@@ -137,6 +141,17 @@ impl BookItem {
     }
 }
 
+/// `BookItem(dbase, name)` for the book items Saga makes: the report registered as a book item under `name`, with its options and their values saved in `options_file` (`report_options.xml`). `None` for a report Saga does not make, which stops the reading of the book list as an unknown item stops Gramps'.
+pub fn book_item(database: &DbGeneric, name: &str, options_file: &str) -> Option<BookItem> {
+    let pdata = registry::get_reg_bookitems()
+        .into_iter()
+        .find(|p| p.id == name && p.implemented())?;
+    let class = registry::options_class(database, pdata)?;
+    let db_name = database.get_dbname().unwrap_or_default();
+    let collection = report_collection(options_file).ok()?;
+    BookItem::new(&db_name, pdata, class, collection).map(|(item, _)| item)
+}
+
 /// `Book`: a named list of items, the tree it was made for, and the paper settings of the book dialog.
 #[derive(Default)]
 pub struct Book {
@@ -150,6 +165,8 @@ pub struct Book {
     paper_format: Option<String>,
     paper_output: Option<String>,
     item_list: Vec<BookItem>,
+    /// The look of the pages in PDF, Saga's own; `None` for the look of Saga's other reports.
+    pub look: Option<BookLook>,
 }
 
 impl Book {
@@ -310,6 +327,8 @@ pub struct BookList {
     pub file: String,
     bookmap: BTreeMap<String, Book>,
     needs_saving: Option<bool>,
+    /// The file was missing, or read to its end without an error.
+    whole: bool,
 }
 
 impl BookList {
@@ -324,9 +343,11 @@ impl BookList {
             file,
             bookmap: BTreeMap::new(),
             needs_saving: None,
+            whole: true,
         };
-        if let Ok(text) = std::fs::read_to_string(&list.file) {
-            list.parse_text(&text, make_item)?;
+        match std::fs::read_to_string(&list.file) {
+            Ok(text) => list.parse_text(&text, make_item)?,
+            Err(e) => list.whole = e.kind() == std::io::ErrorKind::NotFound,
         }
         Ok(list)
     }
@@ -337,7 +358,13 @@ impl BookList {
             file: file.to_owned(),
             bookmap: BTreeMap::new(),
             needs_saving: None,
+            whole: true,
         }
+    }
+
+    /// Whether every book of the file was read (Saga): a list that is not whole, saved, loses the books after the error. Gramps says nothing and loses them.
+    pub fn is_whole(&self) -> bool {
+        self.whole
     }
 
     /// `delete_book`.
@@ -380,17 +407,25 @@ impl BookList {
         self.needs_saving
     }
 
-    /// `save`: the list written to its file.
+    /// `save`: the list written to its file, through a file beside it that takes its place once written, so that a failure keeps the books (Gramps writes over the file).
     pub fn save(&self) -> std::io::Result<()> {
-        std::fs::write(&self.file, self.to_xml())
+        if let Some(folder) = std::path::Path::new(&self.file).parent() {
+            std::fs::create_dir_all(folder)?;
+        }
+        let part = format!("{}.part", self.file);
+        std::fs::write(&part, self.to_xml())?;
+        std::fs::rename(&part, &self.file)
     }
 
     /// The text `save` writes.
     pub fn to_xml(&self) -> String {
         let mut b_f = String::from("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<booklist>\n");
         for (name, book) in &self.bookmap {
-            let dbname = escape(book.get_dbname());
-            b_f += &format!("  <book name=\"{}\" database=\"{dbname}\">\n", escape(name));
+            let dbname = escape_attr(book.get_dbname());
+            b_f += &format!(
+                "  <book name=\"{}\" database=\"{dbname}\">\n",
+                escape_attr(name)
+            );
             for item in book.get_item_list() {
                 b_f += &format!(
                     "    <item name=\"{}\" trans_name=\"{}\">\n",
@@ -412,7 +447,7 @@ impl BookList {
                                 b_f += &format!(
                                     "        <listitem number=\"{list_index}\" type=\"{}\" value=\"{}\"/>\n",
                                     type_name(v),
-                                    escape(&v.py_str()).replace('"', "&quot;")
+                                    escape_attr(&v.py_str())
                                 );
                             }
                             b_f += "      </option>\n";
@@ -422,7 +457,7 @@ impl BookList {
                                 "      <option name=\"{}\" type=\"{}\" value=\"{}\"/>\n",
                                 escape(option_name),
                                 type_name(option_value),
-                                escape(&option_value.py_str()).replace('"', "&quot;")
+                                escape_attr(&option_value.py_str())
                             );
                         }
                     }
@@ -430,6 +465,14 @@ impl BookList {
                 let style = item.get_style_name().unwrap_or("None");
                 b_f += &format!("      <style name=\"{style}\"/>\n");
                 b_f += "    </item>\n";
+            }
+            if let Some(look) = &book.look {
+                b_f += &format!(
+                    "    <theme name=\"{}\" map=\"{}\" records=\"{}\"/>\n",
+                    look.theme.id(),
+                    i64::from(look.map),
+                    look.records.id()
+                );
             }
             if let Some(paper) = book.get_paper_name().filter(|p| !p.is_empty()) {
                 b_f += &format!("    <paper name=\"{paper}\"/>\n");
@@ -456,7 +499,7 @@ impl BookList {
                 b_f += &format!("    <format name=\"{format}\"/>\n");
             }
             if let Some(output) = book.get_output().filter(|o| !o.is_empty()) {
-                b_f += &format!("    <output name=\"{}\"/>\n", escape(output));
+                b_f += &format!("    <output name=\"{}\"/>\n", escape_attr(output));
             }
             b_f += "  </book>\n";
         }
@@ -466,7 +509,8 @@ impl BookList {
 
     /// `parse`, on the text of the file: the books are set as their end tags are read; at the first error Gramps' `parse` catches (`IOError`, `ValueError`, `SAXParseException`, `KeyError`, `AttributeError`) the books read so far stay and `Ok` is returned; an error Gramps lets escape is returned as its exception's name.
     pub fn parse_text(&mut self, text: &str, make_item: &ItemMaker) -> Result<(), String> {
-        let (events, _error) = minixml::events(text);
+        let (events, error) = minixml::events(text);
+        self.whole = false;
         let mut parser = BookParser::default();
         for event in events {
             let result = match event {
@@ -479,6 +523,7 @@ impl BookList {
                 Err(ParseError::Escapes(name)) => return Err(name),
             }
         }
+        self.whole = error.is_none();
         Ok(())
     }
 }
@@ -488,6 +533,11 @@ fn escape(text: &str) -> String {
     text.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
+}
+
+/// [`escape`], and `"`. Gramps escapes the quotes of the option values only: a book whose name, tree or output has one makes a file that cannot be read again, which loses the books from there on; Saga escapes them everywhere.
+fn escape_attr(text: &str) -> String {
+    escape(text).replace('"', "&quot;")
 }
 
 /// How an error of the parser ends `parse`.
@@ -515,6 +565,7 @@ struct BookParser {
     b_p_margins: Option<Vec<f64>>,
     b_p_format: Option<String>,
     b_p_output: Option<String>,
+    look: Option<BookLook>,
 }
 
 fn attr<'a>(attrs: &'a [(String, String)], name: &str) -> Result<&'a str, ParseError> {
@@ -567,6 +618,15 @@ impl BookParser {
                 self.b_p_margins = None;
                 self.b_p_format = None;
                 self.b_p_output = None;
+                self.look = None;
+            }
+            // An unknown theme (of a later Saga) leaves the book its plain look.
+            "theme" => {
+                self.look = Theme::from_id(attr(attrs, "name")?).map(|theme| BookLook {
+                    theme,
+                    map: attr(attrs, "map").is_ok_and(|v| v == "1"),
+                    records: Records::from_id(attr(attrs, "records").unwrap_or_default()),
+                });
             }
             "item" => {
                 // An item Gramps cannot find has no options class: its end tag raises `AttributeError`, which `parse` catches.
@@ -644,6 +704,7 @@ impl BookParser {
             }
             "book" => {
                 let mut book = self.book.take().ok_or(ParseError::Caught)?;
+                book.look = self.look.take();
                 if let Some(name) = self.b_p_name.as_deref().filter(|n| !n.is_empty()) {
                     book.set_paper_name(name);
                 }

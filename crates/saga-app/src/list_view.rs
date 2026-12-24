@@ -256,6 +256,10 @@ pub trait ListModel {
     fn rule_filter(&self, _rules: &[(usize, String)]) -> Option<GenericFilter> {
         None
     }
+    /// How many media have an image on the web, to download into the media folder (the media list).
+    fn web_images(&self) -> usize {
+        0
+    }
     /// "+ New" adds files (the media list) rather than opening an editor.
     fn adds_files(&self) -> bool {
         false
@@ -770,6 +774,8 @@ pub enum ListEvent {
     Checked,
     /// Download the images of the citations ticked (`crate::image_batch`).
     DownloadImages,
+    /// Download the images of the media at a URL into the media folder (`crate::web_media`).
+    DownloadWebImages,
     /// Stop the batch of images after the one under way.
     StopImages,
     /// Take off the summary of the batch.
@@ -1602,10 +1608,22 @@ impl ListView {
             )
     }
 
-    /// "Download the images (12)", when rows ticked have images to download and no batch runs.
+    /// "Download the images (12)", when rows ticked have images to download and no batch runs; "Download the web images (149)" in the media list.
     fn render_download_images(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let running = self.batch.as_ref().is_some_and(|b| b.running);
-        if !self.writable || running || self.images_ready == 0 {
+        if !self.writable || running {
+            return None;
+        }
+        let web = self.model.web_images();
+        if web > 0 {
+            let text = tr("Download the web images (%d)").replace("%d", &web.to_string());
+            return Some(
+                crate::editor::button("list-download-web", text, false)
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(ListEvent::DownloadWebImages)))
+                    .into_any_element(),
+            );
+        }
+        if self.images_ready == 0 {
             return None;
         }
         let text = tr("Download the images (%d)").replace("%d", &self.images_ready.to_string());
@@ -1616,8 +1634,12 @@ impl ListView {
         )
     }
 
-    /// The batch of images: its progress with "Stop", then its summary with the citations that failed, a click opening each.
+    /// The batch of images: its progress with "Stop", then its summary with the citations, or the media, that failed, a click opening each.
     fn render_batch(&self, batch: &BatchLine, cx: &mut Context<Self>) -> impl IntoElement {
+        let kind = match self.model.key() {
+            ObjKey::Media => ObjKey::Media,
+            _ => ObjKey::Citation,
+        };
         let action = if batch.stopping {
             None
         } else if batch.running {
@@ -1694,7 +1716,7 @@ impl ListView {
                         .flex()
                         .flex_col()
                         .children(batch.problems.iter().enumerate().map(|(i, problem)| {
-                            let citation = problem.citation.clone();
+                            let object = problem.object.clone();
                             div()
                                 .id(("list-batch-problem", i))
                                 .role(Role::Link)
@@ -1702,7 +1724,7 @@ impl ListView {
                                 .cursor_pointer()
                                 .hover(|d| d.bg(rgb(theme::HOVER)))
                                 .on_click(cx.listener(move |_, _, _, cx| {
-                                    cx.emit(ListEvent::Open(ObjKey::Citation, citation.clone()))
+                                    cx.emit(ListEvent::Open(kind, object.clone()))
                                 }))
                                 .child(format!("{} · {}", problem.label, problem.reason))
                         })),

@@ -374,7 +374,7 @@ impl OpenEditor {
 
 /// The main window's view.
 pub struct Workspace {
-    tree: Option<Tree>,
+    pub(crate) tree: Option<Tree>,
     /// The left rail shows only the sections' icons (a Saga addition).
     rail_collapsed: bool,
     /// The people list is folded into a thin strip (a Saga addition).
@@ -440,6 +440,11 @@ pub struct Workspace {
     exchange: Entity<ExchangePanel>,
     /// The batch of record images running, or the last one until its summary is closed.
     image_batch: Option<ImageBatch>,
+    /// The download of the web images (`crate::web_media`), and how many there were.
+    pub web_batch: Option<crate::web_media::WebBatch>,
+    pub(crate) web_batches: usize,
+    /// What downloads its images; a test gives its own answers. Its pace is `image_pace`.
+    pub web_request: crate::web_media::FetchWeb,
     image_batches: usize,
     /// What makes its requests, and its pace; a test gives its own.
     pub image_requests: image_batch::Requests,
@@ -631,6 +636,9 @@ impl Workspace {
             thumb_generation: 0,
             exchange,
             image_batch: None,
+            web_batch: None,
+            web_batches: 0,
+            web_request: Arc::new(saga_net::remote_media::download),
             image_batches: 0,
             image_requests: image_batch::Requests::default(),
             image_pace: Pace::default(),
@@ -3369,6 +3377,17 @@ impl Workspace {
                 }
             }
             ListEvent::DownloadImages => self.download_images(window, cx),
+            ListEvent::DownloadWebImages => self.download_web_images(window, cx),
+            ListEvent::StopImages if self.section == Section::Media => {
+                if let Some(batch) = &mut self.web_batch {
+                    batch.stopping = true;
+                }
+                self.show_web_batch(cx);
+            }
+            ListEvent::CloseImages if self.section == Section::Media => {
+                self.web_batch.take_if(|batch| batch.ended);
+                self.show_web_batch(cx);
+            }
             ListEvent::StopImages => {
                 if let Some(batch) = &mut self.image_batch {
                     batch.stopping = true;
@@ -3823,7 +3842,7 @@ impl Workspace {
         self.update_image_batch(id, cx, |batch| {
             if let Report::Failed(reason) = &report {
                 batch.problems.push(Problem {
-                    citation: citation.to_owned(),
+                    object: citation.to_owned(),
                     label,
                     reason: reason.clone(),
                 });
@@ -5187,6 +5206,7 @@ impl Workspace {
     pub fn set_tree(&mut self, tree: Tree, window: &mut Window, cx: &mut Context<Self>) {
         self.close_current();
         self.show_image_batch(cx);
+        self.show_web_batch(cx);
         // The lists hold the rows, the selection and the rules of the tree just closed.
         self.refresh_section(cx);
         window.set_window_title(&format!("{} — Saga", tree.title));
@@ -5306,6 +5326,7 @@ impl Workspace {
         }
         // A batch of images stops with its tree.
         self.image_batch = None;
+        self.web_batch = None;
         self.editors.clear();
         self.drafts.clear();
         self.opened.clear();
@@ -5326,6 +5347,7 @@ impl Workspace {
     pub fn close_tree(&mut self, cx: &mut Context<Self>) {
         self.close_current();
         self.show_image_batch(cx);
+        self.show_web_batch(cx);
         crate::preferences::clear_name_formats();
         self.search
             .update(cx, |panel, cx| panel.set_index(None, cx));

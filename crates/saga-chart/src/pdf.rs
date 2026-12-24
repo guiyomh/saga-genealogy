@@ -1,12 +1,19 @@
 //! The PDF writer, through `krilla`: vector throughout, the fonts embedded as subsets, one PDF page per page.
 //!
+//! A text with a link (`scene::Link`) gets a link annotation over its box: an address, opened by the reader, or a page of the document. The words of a link that follow each other on a line share one annotation.
+//!
 //! The glyphs drawn are the ones `text::shape` measured, so the PDF shows exactly the text the layout sized.
 
 use std::ops::Range;
 
 use krilla::Document;
+use krilla::action::LinkAction;
+use krilla::annotation::{LinkAnnotation, Target};
 use krilla::color::rgb;
-use krilla::geom::{PathBuilder, Point as KPoint, Size as KSize, Transform as KTransform};
+use krilla::destination::XyzDestination;
+use krilla::geom::{
+    PathBuilder, Point as KPoint, Rect as KRect, Size as KSize, Transform as KTransform,
+};
 use krilla::image::Image as KImage;
 use krilla::num::NormalizedF32;
 use krilla::page::PageSettings;
@@ -14,9 +21,9 @@ use krilla::paint::{Fill as KFill, FillRule, LineCap, LineJoin, Stroke as KStrok
 use krilla::surface::Surface;
 use krilla::text::{Font, GlyphId, Tag};
 
-use crate::page::Page;
-use crate::scene::{Color, Fill, ImageFormat, Item, Path, PathCmd, Rect, Stroke, TextRun};
-use crate::text::{FontId, Glyph};
+use crate::page::{Page, Transform};
+use crate::scene::{Color, Fill, ImageFormat, Item, Link, Path, PathCmd, Rect, Stroke, TextRun};
+use crate::text::{FONTS, FontId, Glyph};
 
 /// Points in a millimetre.
 const PT_PER_MM: f32 = 72.0 / 25.4;
@@ -98,7 +105,7 @@ fn kstroke(s: &Stroke) -> KStroke {
     }
 }
 
-struct Fonts([Font; 10]);
+struct Fonts([Font; FONTS]);
 
 impl Fonts {
     fn new() -> Self {
@@ -179,8 +186,62 @@ fn draw_item(surface: &mut Surface, item: &Item, fonts: &Fonts) {
     }
 }
 
+/// The boxes of the linked texts of `items`, on the page, the words of one link side by side in one box. The text of a rotated group has no box: only text documents have links.
+fn linked(items: &[Item], t: &Transform, out: &mut Vec<(Rect, Link)>) {
+    for item in items {
+        match item {
+            Item::Text(run) => {
+                let Some(link) = run.link else { continue };
+                let b = run.bounds();
+                let rect = Rect::new(
+                    b.x * t.scale + t.tx,
+                    b.y * t.scale + t.ty,
+                    b.width * t.scale,
+                    b.height * t.scale,
+                );
+                match out.last_mut() {
+                    Some((last, l))
+                        if *l == link
+                            && (last.y - rect.y).abs() < 0.01
+                            && rect.x >= last.x
+                            && rect.x - last.right() < rect.height * 2.0 =>
+                    {
+                        *last = last.union(&rect);
+                    }
+                    _ => out.push((rect, link)),
+                }
+            }
+            Item::Clip { items, .. }
+            | Item::Group {
+                rotate: None,
+                items,
+                ..
+            } => linked(items, t, out),
+            _ => {}
+        }
+    }
+}
+
+/// An address as a PDF holds it, in ASCII: the other characters, and spaces, as `%` and their bytes.
+fn ascii_uri(url: &str) -> String {
+    url.bytes()
+        .map(|b| {
+            if b.is_ascii_graphic() {
+                char::from(b).to_string()
+            } else {
+                format!("%{b:02X}")
+            }
+        })
+        .collect()
+}
+
 /// The pages as one PDF document.
 pub fn write(pages: &[Page]) -> Result<Vec<u8>, String> {
+    write_linked(pages, &[])
+}
+
+/// [`write`], with the addresses `urls` that the links of the texts name (`Link::Url`). A link to an address or a page that is not there is left out.
+pub fn write_linked(pages: &[Page], urls: &[String]) -> Result<Vec<u8>, String> {
     let fonts = Fonts::new();
     let mut document = Document::new();
     for page in pages {
@@ -211,6 +272,29 @@ pub fn write(pages: &[Page]) -> Result<Vec<u8>, String> {
         }
         surface.pop();
         surface.finish();
+        let mut links = Vec::new();
+        for layer in &page.layers {
+            linked(&layer.items, &layer.transform, &mut links);
+        }
+        for (rect, link) in links {
+            let target = match link {
+                Link::Url(n) => urls
+                    .get(n)
+                    .map(|url| Target::Action(LinkAction::new(ascii_uri(url)).into())),
+                Link::Page(n) => (n < pages.len()).then(|| {
+                    Target::Destination(XyzDestination::new(n, KPoint::from_xy(0.0, 0.0)).into())
+                }),
+            };
+            let rect = KRect::from_xywh(
+                rect.x * PT_PER_MM,
+                rect.y * PT_PER_MM,
+                rect.width * PT_PER_MM,
+                rect.height * PT_PER_MM,
+            );
+            if let (Some(target), Some(rect)) = (target, rect) {
+                kpage.add_annotation(LinkAnnotation::new(rect, target).into());
+            }
+        }
         kpage.finish();
     }
     document.finish().map_err(|e| format!("{e:?}"))

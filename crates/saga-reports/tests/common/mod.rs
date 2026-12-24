@@ -61,6 +61,10 @@ fn saga_ids(value: Value) -> Value {
 
 /// Give the display formats of a tree's menu Gramps' letters, "b.", "d." and "m.", where Saga's defaults have symbols (`port/notes.md`, M8).
 pub fn gramps_letters(menu: &mut Menu) {
+    // The birthday report of Gramps starts with the living people only.
+    if menu.get_option_by_name("death_anniversaries").is_some() {
+        menu.set_value("alive", PyValue::Bool(true));
+    }
     let letters = |text: &str| {
         let text = text.replace("° $b", "b. $b").replace("† $d", "d. $d");
         PyValue::Str(text.replace("× $m", "m. $m"))
@@ -241,7 +245,18 @@ pub fn menu_json(menu: &Menu) -> Value {
                 json!({
                     "category": category,
                     "options": menu.get_option_names(category).iter()
-                        .map(|n| option_json(n, menu.get_option(category, n).unwrap()))
+                        .filter(|n| n.as_str() != saga_reports::textreport::familygroup::PHOTOS)
+                        .map(|n| {
+                            let option = menu.get_option(category, n).unwrap();
+                            // Who the birthday report includes is a tick box in Gramps (`port/notes.md`, M8).
+                            if n == "alive" && matches!(option.kind, OptionKind::EnumeratedList(_)) {
+                                let mut gramps =
+                                    MenuOption::boolean("Include only living people", true);
+                                gramps.set_help("Include only living people in the report");
+                                return option_json(n, &gramps);
+                            }
+                            option_json(n, option)
+                        })
                         .collect::<Vec<_>>(),
                 })
             })
@@ -303,6 +318,7 @@ pub fn run_text_report_on(
     let formats = saga_reports::report::reportbase::tree_name_formats(&db.name_formats);
     saga_calc::display_name::displayer().set_name_format(&formats);
     let mut options = ReportOptions::menu_report(name, "Example", class);
+    gramps_letters(&mut options.menu);
     if let Some(changes) = changes.as_object() {
         for (option, value) in changes {
             options.menu.set_value(option, py_value(value));

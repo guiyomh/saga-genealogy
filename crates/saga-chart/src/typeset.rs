@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use crate::page::{Layer, Margins, Page, Transform};
-use crate::scene::{Align, Color, Fill, Image, Item, Path, Point, Rect, Stroke, TextRun};
+use crate::scene::{Align, Color, Fill, Image, Item, Link, Path, Point, Rect, Stroke, TextRun};
 use crate::text::{self, FontId, MM_PER_PT, ShapedText};
 
 /// The vertical place of a run.
@@ -30,6 +30,8 @@ pub struct RunStyle {
     pub script: Script,
     /// A colour behind the text.
     pub highlight: Option<Color>,
+    /// Where a click on the text goes.
+    pub link: Option<Link>,
 }
 
 impl RunStyle {
@@ -42,6 +44,7 @@ impl RunStyle {
             strike: false,
             script: Script::Normal,
             highlight: None,
+            link: None,
         }
     }
 
@@ -102,6 +105,8 @@ pub struct Paragraph {
     pub runs: Vec<Run>,
     /// The style of an empty line, and of the paragraph's line height when it has no text.
     pub base: RunStyle,
+    /// The distance from one line to the next, the text in its middle; that of the fonts without one.
+    pub line_height: Option<f32>,
     /// Text set in the first line's indent (a number), the first line itself starting at the left margin.
     pub leader: Option<Run>,
     pub align: TextAlign,
@@ -126,6 +131,7 @@ impl Paragraph {
         Paragraph {
             runs: Vec::new(),
             base,
+            line_height: None,
             leader: None,
             align: TextAlign::Left,
             left: 0.0,
@@ -230,11 +236,12 @@ pub struct PageSetup {
 }
 
 /// A line laid out: its items relative to its top left, its height.
-struct Line {
-    items: Vec<Item>,
-    height: f32,
+#[derive(Debug, Clone)]
+pub(crate) struct Line {
+    pub(crate) items: Vec<Item>,
+    pub(crate) height: f32,
     /// The character offset of the paragraph's text where the line starts.
-    start: usize,
+    pub(crate) start: usize,
 }
 
 /// A word or a space of a paragraph, its parts shaped.
@@ -440,12 +447,9 @@ fn draw_part(items: &mut Vec<Item>, shaped: &ShapedText, style: &RunStyle, x: f3
             Fill::solid(h),
         ));
     }
-    items.push(Item::Text(TextRun::at(
-        Point::new(x, y),
-        shaped.clone(),
-        style.color,
-        Align::Start,
-    )));
+    let mut run = TextRun::at(Point::new(x, y), shaped.clone(), style.color, Align::Start);
+    run.link = style.link;
+    items.push(Item::Text(run));
     let rule = |items: &mut Vec<Item>, at: f32| {
         let mut path = Path::new();
         path.move_to(Point::new(x, at))
@@ -461,7 +465,7 @@ fn draw_part(items: &mut Vec<Item>, shaped: &ShapedText, style: &RunStyle, x: f3
 }
 
 /// A paragraph's lines in `width` (its margins inside it), each with its items placed from the paragraph's left edge.
-fn lay_paragraph(p: &Paragraph, width: f32) -> Vec<Line> {
+pub(crate) fn lay_paragraph(p: &Paragraph, width: f32) -> Vec<Line> {
     lay_narrowed(p, width, (0, 0.0))
 }
 
@@ -486,7 +490,11 @@ fn lay_narrowed(p: &Paragraph, width: f32, beside: (usize, f32)) -> Vec<Line> {
     let count = fillings.len();
     let mut lines = Vec::with_capacity(count);
     for (k, line) in fillings.iter().enumerate() {
-        let (height, ascent) = line_metrics(line, &p.base);
+        let (mut height, mut ascent) = line_metrics(line, &p.base);
+        if let Some(leading) = p.line_height {
+            ascent += (leading - height) / 2.0;
+            height = leading;
+        }
         let indent = if k == 0 { first } else { 0.0 };
         let taken = if k < beside.0 { beside.1 } else { 0.0 };
         let avail = inner - indent - taken;

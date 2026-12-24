@@ -8,35 +8,11 @@ use std::sync::Mutex;
 
 use saga_db::file::md5_hex;
 
+pub use saga_calc::remotemedia::{cached, is_remote, remote_dir};
+pub use saga_usecases::media::wants_image;
+
 /// The URLs whose download failed in this run.
 static FAILED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
-
-/// Whether a media path is an http(s) URL.
-pub fn is_remote(path: &str) -> bool {
-    path.starts_with("http://") || path.starts_with("https://")
-}
-
-/// Whether to fetch a media's image: a URL whose MIME type is an image, Gramps' `REMOTE_MIME`, or "unknown" (as GeneWeb and some GEDCOM imports leave it).
-pub fn wants_image(path: &str, mime: &str) -> bool {
-    is_remote(path)
-        && (mime.starts_with("image/") || mime == saga_xml::mime::REMOTE_MIME || mime == "unknown")
-}
-
-/// The folder of the downloaded copies, under the thumbnail cache.
-pub fn remote_dir(thumb_dir: &Path) -> PathBuf {
-    thumb_dir.join("remote")
-}
-
-/// The downloaded copy of a URL, if there is one.
-pub fn cached(thumb_dir: &Path, url: &str) -> Option<PathBuf> {
-    let dir = remote_dir(thumb_dir);
-    let stem = md5_hex(url.as_bytes());
-    image::ImageFormat::all()
-        .filter(|f| f.reading_enabled())
-        .filter_map(|f| f.extensions_str().first().copied())
-        .map(|ext| dir.join(format!("{stem}.{ext}")))
-        .find(|p| p.is_file())
-}
 
 /// Whether the download of a URL failed earlier in this run.
 pub fn failed(url: &str) -> bool {
@@ -61,15 +37,18 @@ pub fn fetch(thumb_dir: &Path, url: &str) -> Result<PathBuf, String> {
     if failed(url) {
         return Err(format!("{url}: failed earlier"));
     }
-    download(thumb_dir, url).inspect_err(|err| {
-        log::warn!("Could not download {url}: {err}");
-        mark_failed(url);
-    })
+    saga_net::remote_media::download(url)
+        .map_err(|error| crate::record_image::error_text(&error))
+        .and_then(|bytes| store(thumb_dir, url, &bytes))
+        .inspect_err(|err| {
+            log::warn!("Could not download {url}: {err}");
+            mark_failed(url);
+        })
 }
 
-fn download(thumb_dir: &Path, url: &str) -> Result<PathBuf, String> {
-    let bytes = saga_net::remote_media::download(url)?;
-    let format = image::guess_format(&bytes).map_err(|_| "not an image".to_owned())?;
+/// Keep the image downloaded from a URL as its copy.
+pub fn store(thumb_dir: &Path, url: &str, bytes: &[u8]) -> Result<PathBuf, String> {
+    let format = image::guess_format(bytes).map_err(|_| "not an image".to_owned())?;
     let ext = format
         .extensions_str()
         .first()
@@ -79,7 +58,7 @@ fn download(thumb_dir: &Path, url: &str) -> Result<PathBuf, String> {
     let stem = md5_hex(url.as_bytes());
     let path = dir.join(format!("{stem}.{ext}"));
     let part = dir.join(format!("{stem}.part"));
-    std::fs::write(&part, &bytes).map_err(|e| e.to_string())?;
+    std::fs::write(&part, bytes).map_err(|e| e.to_string())?;
     std::fs::rename(&part, &path).map_err(|e| e.to_string())?;
     Ok(path)
 }

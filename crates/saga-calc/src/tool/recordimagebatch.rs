@@ -7,7 +7,7 @@ use std::hash::{BuildHasher, RandomState};
 use std::ops::RangeInclusive;
 use std::time::{Duration, Instant};
 
-use super::normalizesources::site_of;
+use super::normalizesources::{host_of, site_of};
 
 /// The archives a batch asks, by the key of their site ([`super::normalizesources::SITES`]), with the most images it takes from each. The terms of the Nord forbid mass downloads without a number: 10 is Saga's choice. The Vendée, which refuses Saga, and the Oise, which publishes no manifest, are not there.
 const BATCH_SITES: &[(&str, usize)] = &[
@@ -29,6 +29,24 @@ const CRAWL_DELAYS: &[(&str, Duration)] = &[
 pub fn batch_site(link: &str) -> Option<(&'static str, usize)> {
     let key = site_of(link)?.key;
     BATCH_SITES.iter().copied().find(|(k, _)| *k == key)
+}
+
+/// The most images a batch of web media takes from a site that is not in [`BATCH_SITES`]: Saga's choice, as for most archives.
+const OTHER_SITES: usize = 50;
+
+/// The site of the image of a web media, and the most images to take from it: those of [`batch_site`]; for the others, their key or their host.
+pub fn web_site(url: &str) -> (String, usize) {
+    if let Some((key, limit)) = batch_site(url) {
+        return (key.to_owned(), limit);
+    }
+    let key = site_of(url).map(|site| site.key.to_owned());
+    let key = key.or_else(|| host_of(url));
+    (key.unwrap_or_default(), OTHER_SITES)
+}
+
+/// Whether a URL is on the site of an archive, which is asked only by a batch: every site of [`super::normalizesources::SITES`] but Geneanet.
+pub fn is_archive(url: &str) -> bool {
+    site_of(url).is_some_and(|site| site.key != "geneanet")
 }
 
 /// The times of a batch.

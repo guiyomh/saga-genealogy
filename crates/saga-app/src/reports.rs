@@ -23,6 +23,7 @@ use saga_reports::drawreport::output::MosaicChoice;
 use saga_reports::drawreport::output::PaperChoice;
 use saga_reports::menu::{MenuOption, OptionKind};
 use saga_reports::registry::{self, PluginData};
+use saga_reports::report::book::BookItem;
 use saga_reports::report::constants::{CATEGORY_GRAPHVIZ, standalone_categories};
 use saga_reports::report::options::{OptionsClass, ReportOptions, report_collection};
 use saga_reports::report::paper::paper_sizes;
@@ -42,6 +43,11 @@ const WORDING: &[(&str, &str)] = &[
     ("Person 1", "Person"),
     ("Person 2", "Person, continued"),
     ("Graphviz Layout", "Graph layout"),
+    // The option of the calendar, which leaves the deaths in.
+    (
+        "Include only living people",
+        "Births and marriages of living people only",
+    ),
     ("Gramps ID", "ID"),
     ("Show Gramps ID", "Show the IDs"),
     ("Whether to show Gramps ID", "Whether to show the IDs"),
@@ -215,7 +221,7 @@ pub struct Layout {
 }
 
 /// The report's two messages, joined.
-fn joined((first, second): (String, String)) -> String {
+pub(crate) fn joined((first, second): (String, String)) -> String {
     if second.is_empty() {
         first
     } else {
@@ -281,6 +287,21 @@ pub fn chart_texts() -> ChartTexts {
     }
 }
 
+/// The paper of a document: the size and orientation chosen, with these margins (left, right, top, bottom, in cm).
+pub(crate) fn paper_choice(choice: &ExportChoice, margins: &[f64]) -> PaperChoice {
+    let sizes = paper_sizes();
+    let margin = |i: usize| margins.get(i).copied().unwrap_or(2.54);
+    PaperChoice {
+        size: sizes
+            .iter()
+            .find(|p| p.get_name() == choice.paper)
+            .unwrap_or(&sizes[0])
+            .clone(),
+        orientation: choice.orientation,
+        margins: [margin(0), margin(1), margin(2), margin(3)],
+    }
+}
+
 /// A suggested mosaic, chosen.
 pub fn mosaic_choice(mosaic: &tile::Mosaic) -> MosaicChoice {
     MosaicChoice {
@@ -339,6 +360,28 @@ impl ReportForm {
         Some(form)
     }
 
+    /// The options of an item of a book, with the values the book keeps (`BookItemDialog`, whose `is_from_saved_book` keeps the people of the book).
+    pub fn of_item(db: &DbGeneric, item: &BookItem) -> Option<ReportForm> {
+        let pdata = registry::get_reg_bookitems()
+            .into_iter()
+            .find(|p| p.id == item.get_name())?;
+        let class = registry::options_class(db, pdata)?;
+        let db_name = db.get_dbname().unwrap_or_default();
+        let mut options = new_options(pdata, &db_name, class.as_ref());
+        for (name, value) in item.options_dict() {
+            if options.menu.get_option_by_name(name).is_some() {
+                options.menu.set_value(name, value.clone());
+            }
+        }
+        options.parse_user_options();
+        Some(ReportForm {
+            pdata,
+            class,
+            options,
+            messages: Vec::new(),
+        })
+    }
+
     /// `GuiPersonOption.__init__` and `GuiFamilyOption.__initialize_family` (without `override`): each person option takes the active person, else its saved value, else the home person, else the first person; each family option the active family, else the first family of the active person, else its saved value, else the first family of the home person, else the first family.
     fn set_people(&mut self, db: &DbGeneric, active: &Active) {
         for name in self.options.menu.get_all_option_names() {
@@ -381,6 +424,12 @@ impl ReportForm {
                     .into_iter()
                     .filter(|name| !gv.contains(name) || GRAPH_OPTIONS.contains(&name.as_str()))
                     .collect::<Vec<_>>();
+                // The person or family first: the filters after it are named after it.
+                let (mut names, others): (Vec<_>, Vec<_>) = names.into_iter().partition(|name| {
+                    self.option(name)
+                        .is_some_and(|o| matches!(o.kind, OptionKind::Person | OptionKind::Family))
+                });
+                names.extend(others);
                 (category, names)
             })
             .filter(|(_, names)| !names.is_empty())
@@ -420,22 +469,13 @@ impl ReportForm {
     /// The paper of an export: the size chosen, the report's last orientation and margins (Gramps' defaults: portrait, margins of 2.54 cm, 1 cm for a chart).
     pub fn paper(&self, choice: &ExportChoice) -> PaperChoice {
         let handler = self.options.handler.as_ref();
-        let sizes = paper_sizes();
         let margins = handler
             .map(|h| h.margins.clone())
             .filter(|m| m.len() == 4)
             .unwrap_or_else(|| vec![2.54; 4]);
         let margins =
             saga_reports::drawreport::output::report_margins(self.pdata.category, &margins);
-        PaperChoice {
-            size: sizes
-                .iter()
-                .find(|p| p.get_name() == choice.paper)
-                .unwrap_or(&sizes[0])
-                .clone(),
-            orientation: choice.orientation,
-            margins: [margins[0], margins[1], margins[2], margins[3]],
-        }
+        paper_choice(choice, &margins)
     }
 
     /// The report's last style sheet, else its default one.
@@ -572,7 +612,7 @@ impl ReportForm {
     }
 }
 
-fn person_option_value(db: &DbGeneric, active: &Active, saved: &str) -> Option<String> {
+pub(crate) fn person_option_value(db: &DbGeneric, active: &Active, saved: &str) -> Option<String> {
     let person = active
         .person
         .as_ref()
@@ -583,7 +623,7 @@ fn person_option_value(db: &DbGeneric, active: &Active, saved: &str) -> Option<S
     person.get_saga_id().cloned()
 }
 
-fn family_option_value(db: &DbGeneric, active: &Active, saved: &str) -> Option<String> {
+pub(crate) fn family_option_value(db: &DbGeneric, active: &Active, saved: &str) -> Option<String> {
     let saved_family = db
         .get_family_from_saga_id(saved)
         .ok()

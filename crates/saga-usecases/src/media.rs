@@ -6,14 +6,20 @@
 
 use std::path::{Path, PathBuf};
 
+use saga_calc::remotemedia::is_remote;
 use saga_db::file::{FileEnv, expand_media_path_full};
 use saga_db::generic::DbGeneric;
+use saga_model::attrbase::AttributeRootBase;
+use saga_model::attribute::Attribute;
+use saga_model::attrtype::AttributeType;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::{MediaRef, Rect};
+use saga_model::sagatype::SagaType;
 
 use crate::edit::{self, SaveError, Saved};
 use crate::i18n::tr;
+use crate::record_image;
 
 /// What the full path of a media file depends on: the tree's media base path, its directory, and the environment.
 #[derive(Debug, Clone)]
@@ -178,6 +184,125 @@ pub fn add_citation_files(db: &mut DbGeneric, citation: &str, files: &[PathBuf])
             owner.add_media_reference(media_ref);
         }
         db.commit_citation(&mut owner, trans, None);
+        Ok(Some(msg.clone()))
+    })
+}
+
+/// Whether a media's image can be fetched: a URL whose MIME type is an image, Gramps' `REMOTE_MIME`, or "unknown" (as GeneWeb and some GEDCOM imports leave it).
+pub fn wants_image(path: &str, mime: &str) -> bool {
+    is_remote(path)
+        && (mime.starts_with("image/") || mime == saga_xml::mime::REMOTE_MIME || mime == "unknown")
+}
+
+/// A media whose image is on the web.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WebMedia {
+    pub handle: String,
+    pub url: String,
+    pub title: String,
+}
+
+/// The media whose image is on the web ([`wants_image`]).
+pub fn web_media(db: &DbGeneric) -> Vec<WebMedia> {
+    db.iter_media()
+        .filter_map(Result::ok)
+        .filter(|m| wants_image(&m.path, &m.mime))
+        .filter_map(|m| {
+            Some(WebMedia {
+                handle: m.handle?,
+                url: m.path,
+                title: m.desc,
+            })
+        })
+        .collect()
+}
+
+/// The image of a web media, in the media folder: the file, and what the media object takes from it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WebImage {
+    pub handle: String,
+    pub url: String,
+    pub file: PathBuf,
+    pub path: String,
+    pub mime: String,
+    pub checksum: String,
+}
+
+/// Copy the downloaded image `source` of a web media into the media folder, in the folder of its site as the images of records ([`record_image::image_path`]), named after the media's title. A file of that name is used when it is the same image; another image gets a number. It reads no tree, so that it runs on a background thread.
+pub fn save_web_image(
+    paths: &MediaPaths,
+    web: &WebMedia,
+    source: &Path,
+) -> std::io::Result<WebImage> {
+    let extension = source.extension().unwrap_or_default().to_string_lossy();
+    let title = web.title.trim();
+    let title = match title.rsplit_once('.') {
+        Some((stem, end)) if end.eq_ignore_ascii_case(&extension) => stem,
+        _ => title,
+    };
+    // A file name holds 255 bytes at most.
+    let title: String = title.chars().take(60).collect();
+    let stem = record_image::safe_name(&title);
+    let checksum = saga_db::file::create_checksum(&source.to_string_lossy());
+    let mut number = 1;
+    let file = loop {
+        let name = match number {
+            1 => format!("{stem}.{extension}"),
+            n => format!("{stem} ({n}).{extension}"),
+        };
+        let file = record_image::image_path(paths, &web.url, &name);
+        if !file.exists() {
+            if let Some(dir) = file.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            let part = file.with_extension("part");
+            std::fs::copy(source, &part)?;
+            std::fs::rename(&part, &file)?;
+            break file;
+        }
+        if saga_db::file::create_checksum(&file.to_string_lossy()) == checksum {
+            break file;
+        }
+        number += 1;
+    };
+    let media = media_for_file(paths, &file).ok_or(std::io::ErrorKind::InvalidData)?;
+    Ok(WebImage {
+        handle: web.handle.clone(),
+        url: web.url.clone(),
+        file,
+        path: media.path,
+        mime: media.mime,
+        checksum: media.checksum,
+    })
+}
+
+/// The files take the place of the URLs of their media, in one transaction; the URL is kept as an attribute, "Web address". A media whose path changed meanwhile is left as it is; `None` when all did.
+pub fn keep_web_images(db: &mut DbGeneric, images: &[WebImage]) -> Saved {
+    let changed: Vec<Media> = images
+        .iter()
+        .filter_map(|image| {
+            let mut media = db.get_media_from_handle(&image.handle).ok()?;
+            if media.path != image.url {
+                return None;
+            }
+            media.path = image.path.clone();
+            media.mime = image.mime.clone();
+            media.checksum = image.checksum.clone();
+            let mut address = Attribute::new();
+            address.r#type = AttributeType::from_string(&tr("Web address"));
+            address.value = image.url.clone();
+            media.attribute_list_mut().push(address);
+            Some(media)
+        })
+        .collect();
+    if changed.is_empty() {
+        return Ok(None);
+    }
+    let msg = tr("Download the web images (%d)").replace("%d", &changed.len().to_string());
+    db.with_txn(&msg, |db, trans| {
+        for mut media in changed {
+            db.commit_media(&mut media, trans, None);
+        }
         Ok(Some(msg.clone()))
     })
 }

@@ -132,13 +132,18 @@ pub fn user_dirs() -> &'static UserDirs {
     })
 }
 
-/// The variables of a test process: `SAGAHOME`, when it is not given, an empty directory of the process.
+/// The variables of a test process: the cache in an empty directory of the process, and `SAGAHOME` too when it is not given.
 #[cfg(any(test, feature = "test-home"))]
 fn test_vars(mut vars: BTreeMap<String, String>) -> BTreeMap<String, String> {
+    let home = std::env::temp_dir().join(format!("saga-test-home-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&home);
+    let _ = std::fs::create_dir_all(&home);
+    // The cache does not follow `SAGAHOME`.
+    vars.insert(
+        "XDG_CACHE_HOME".to_owned(),
+        home.join("cache").to_string_lossy().into_owned(),
+    );
     if home_var(&vars).is_none() {
-        let home = std::env::temp_dir().join(format!("saga-test-home-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&home);
-        let _ = std::fs::create_dir_all(&home);
         vars.insert("SAGAHOME".to_owned(), home.to_string_lossy().into_owned());
     }
     vars.remove("SAFEMODE");

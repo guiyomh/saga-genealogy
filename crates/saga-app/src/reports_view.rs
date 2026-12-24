@@ -10,14 +10,19 @@
 //! - `SurnameColorOption`: the surnames and their colours, each with a colour field and Remove, and Add, which offers the tree's surnames, a new one white (`#ffffff`) as in Gramps;
 //! - `BooleanListOption`: a tick box per item.
 //!
+//! The books are in the same section: see [`books`].
+//!
 //! An option the menu makes unavailable (`avail-changed`) is shown dimmed and cannot be changed. The help of an option is shown under it (Gramps shows it as a tooltip). Each change is given to the menu, then saved to `report_options.xml` (`crate::reports::ReportForm`). Deviations (`port/notes.md`, M8, report interface): Add in a list of people does not ask whether to add the person's spouses (`GuiPersonListOption.__add_person_clicked`); the document options (format, paper, style sheet, file) come with the export.
+
+mod books;
+mod pages;
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 use gpui::{
-    AnyElement, App, Context, Entity, FontWeight, Role, SharedString, WeakEntity, Window, anchored,
-    deferred, div, prelude::*, px, rgb,
+    AnimationExt, AnyElement, App, Context, Entity, FontWeight, Role, SharedString, WeakEntity,
+    Window, anchored, deferred, div, prelude::*, px, rgb,
 };
 use gpui_component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use saga_calc::pyvalue::PyValue;
@@ -30,6 +35,7 @@ use saga_reports::report::options::report_options_file;
 
 use crate::editor::{Picker, button, chip, link, object_choices};
 use crate::i18n::tr;
+use crate::printing::Printer;
 use crate::reports::{self, Active, ReportForm};
 use crate::shell::Workspace;
 use crate::{fonts, theme};
@@ -94,10 +100,16 @@ pub struct ReportsView {
     pub laying_out: bool,
     /// An export is being written.
     pub exporting: bool,
-    /// The last export was for printing: a PDF in the temporary folder, opened in the system's viewer.
+    /// The last export was for printing: a PDF in the temporary folder.
     pub printed: bool,
+    /// The system's print dialog is open.
+    pub printing: bool,
+    /// What opens the print dialog; the tests put their own.
+    pub printer: Printer,
     /// The file of the saved options (`report_options.xml`).
     pub options_file: String,
+    /// The books, and the one on screen.
+    pub books: books::BooksState,
     /// The tree the screen belongs to: another tree closes it.
     for_tree: Option<PathBuf>,
 }
@@ -123,7 +135,10 @@ impl ReportsView {
             laying_out: false,
             exporting: false,
             printed: false,
+            printing: false,
+            printer: crate::printing::system,
             options_file: report_options_file(),
+            books: books::BooksState::default(),
             for_tree: None,
         }
     }
@@ -143,6 +158,7 @@ impl ReportsView {
     /// Back to the list of reports.
     pub fn overview(&mut self, cx: &mut Context<Self>) {
         self.close_form();
+        self.close_book();
         self.screen = None;
         cx.notify();
     }
@@ -167,6 +183,7 @@ impl ReportsView {
             return;
         };
         self.close_form();
+        self.close_book();
         self.exported = None;
         let file = self.options_file.clone();
         self.form = self
@@ -197,6 +214,8 @@ impl ReportsView {
     /// Back to the list of reports, no report open: the next one opens on the active person.
     pub fn show_overview(&mut self, cx: &mut Context<Self>) {
         self.close_form();
+        self.close_book();
+        self.books.stale = true;
         self.screen = None;
         self.exported = None;
         cx.notify();
@@ -221,6 +240,7 @@ impl ReportsView {
         let before = choice.clone();
         change(choice);
         if *choice != before {
+            self.keep_book_paper(cx);
             self.refresh_layout(cx);
             cx.notify();
         }
@@ -323,25 +343,57 @@ impl ReportsView {
         self.write(path, choice, open, cx);
     }
 
-    /// "Print…": GPUI cannot print, so the report is written as a PDF in the temporary folder and opened in the system's viewer (Preview on macOS), from which it is printed.
+    /// "Print…": GPUI cannot print, so the report is written as a PDF in the temporary folder, on which the system's print dialog is opened ([`Self::hand_over`]).
     pub fn print(&mut self, cx: &mut Context<Self>) {
-        if !self.ready() {
+        if !self.ready() || self.printing {
             return;
         }
         let (Some(form), Some(choice)) = (&self.form, &self.choice) else {
             return;
         };
-        let name = reports::wording(&form.pdata.name()).replace('/', "-");
+        let name = reports::wording(&form.pdata.name());
+        let mut choice = choice.clone();
+        choice.format = "pdf".to_owned();
+        if let Some(path) = self.print_file(&name, cx) {
+            self.write(path, Some(choice), true, cx);
+        }
+    }
+
+    /// A document just written, given to the system: the print dialog when it is for printing, else the viewer of its format. Without a print dialog, the PDF viewer, from which it is printed.
+    fn hand_over(&mut self, path: PathBuf, cx: &mut Context<Self>) {
+        if !self.printed {
+            cx.open_with_system(&path);
+            return;
+        }
+        self.printing = true;
+        let printer = self.printer;
+        cx.spawn(async move |this, cx| {
+            let file = path.clone();
+            let shown = cx.background_spawn(async move { printer(&file) }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.printing = false;
+                if !shown {
+                    cx.open_with_system(&path);
+                } else if this.printed {
+                    // Printed or not, the system's dialog has said it.
+                    this.exported = None;
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// The file a document called `name` is printed from, in the temporary folder.
+    fn print_file(&mut self, name: &str, cx: &mut Context<Self>) -> Option<PathBuf> {
         let folder = std::env::temp_dir().join("saga-print");
         if let Err(error) = std::fs::create_dir_all(&folder) {
             self.exported = Some(Err(format!("{}: {error}", folder.display())));
             cx.notify();
-            return;
+            return None;
         }
-        let mut choice = choice.clone();
-        choice.format = "pdf".to_owned();
         self.printed = true;
-        self.write(folder.join(format!("{name}.pdf")), Some(choice), true, cx);
+        Some(folder.join(format!("{}.pdf", name.replace('/', "-"))))
     }
 
     /// Write the report to `path` as `choice` says, away from the window.
@@ -381,7 +433,7 @@ impl ReportsView {
             let _ = this.update(cx, |this, cx| {
                 this.exporting = false;
                 if result.is_ok() && open {
-                    cx.open_with_system(&path);
+                    this.hand_over(path, cx);
                 }
                 this.exported = Some(result.map(|()| filename));
                 cx.notify();
@@ -524,6 +576,10 @@ impl ReportsView {
     }
 
     fn save(&mut self, cx: &mut Context<Self>) {
+        if self.books.item.is_some() {
+            self.save_item(cx);
+            return;
+        }
         if let Some(form) = self.form.as_mut() {
             self.save_error = form
                 .save()
@@ -569,6 +625,11 @@ impl ReportsView {
             .unwrap_or_default();
         self.picking = Some((picking, Picker::new(choices, tr("Search"), window, cx)));
         cx.notify();
+    }
+
+    /// Whether the search of a person, family or other object is open.
+    pub fn is_picking(&self) -> bool {
+        self.picking.is_some()
     }
 
     /// The search found an object: it is the option's value, or is added to it.
@@ -703,7 +764,7 @@ impl ReportsView {
                 );
             }
         }
-        list
+        list.children(self.render_book_list(cx))
     }
 
     fn render_overview(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -738,18 +799,22 @@ impl ReportsView {
             }
             body = body.child(card);
         }
-        body.into_any_element()
+        body.child(self.render_books_card(cx)).into_any_element()
     }
 
     fn render_form(&self, labels: &HashMap<String, String>, cx: &mut Context<Self>) -> AnyElement {
         let Some(form) = &self.form else {
             return muted(tr("This report cannot be made on this tree.")).into_any_element();
         };
-        let category = reports::grouped()
-            .into_iter()
-            .find(|g| g.category == form.pdata.category)
-            .map(|g| g.label)
-            .unwrap_or_default();
+        let place = match self.books.name() {
+            Some(book) => format!("{} › {book}", tr("Books")),
+            None => reports::grouped()
+                .into_iter()
+                .find(|g| g.category == form.pdata.category)
+                .map(|g| g.label)
+                .unwrap_or_default(),
+        };
+        let of_book = self.books.item.is_some();
         let mut body =
             div().flex().flex_col().gap_4().max_w(px(820.)).child(
                 div()
@@ -766,7 +831,7 @@ impl ReportsView {
                             .flex()
                             .flex_col()
                             .gap_1()
-                            .child(muted(format!("{} › {category}", tr("Reports"))))
+                            .child(muted(format!("{} › {place}", tr("Reports"))))
                             .child(
                                 div()
                                     .font_family(fonts::TITLE)
@@ -784,63 +849,25 @@ impl ReportsView {
                             .child(button("reports-reset", tr("Reset"), false).on_click(
                                 cx.listener(|this, _, window, cx| this.reset(window, cx)),
                             ))
-                            .child(
-                                button("reports-print", tr("Print…"), false)
-                                    .when(!self.ready(), |d| d.opacity(0.45).cursor_default())
-                                    .on_click(cx.listener(|this, _, _, cx| this.print(cx))),
-                            )
-                            .child(
-                                button("reports-export", tr("Export…"), true)
-                                    .when(!self.ready(), |d| d.opacity(0.45).cursor_default())
-                                    .on_click(cx.listener(|this, _, window, cx| {
-                                        this.ask_export(window, cx)
-                                    })),
-                            ),
+                            .when(of_book, |d| d.child(self.back_to_book(cx)))
+                            .when(!of_book, |d| {
+                                d.child(
+                                    button("reports-print", tr("Print…"), false)
+                                        .when(!self.ready(), |d| d.opacity(0.45).cursor_default())
+                                        .on_click(cx.listener(|this, _, _, cx| this.print(cx))),
+                                )
+                                .child(
+                                    button("reports-export", tr("Export…"), true)
+                                        .when(!self.ready(), |d| d.opacity(0.45).cursor_default())
+                                        .on_click(cx.listener(|this, _, window, cx| {
+                                            this.ask_export(window, cx)
+                                        })),
+                                )
+                            }),
                     ),
             );
-        if self.exporting {
-            body = body.child(muted(tr("Exporting…")));
-        }
-        match &self.exported {
-            Some(Ok(file)) => {
-                body = body.child(
-                    div()
-                        .id("reports-exported")
-                        .p_3()
-                        .rounded(px(12.))
-                        .text_size(px(13.))
-                        .bg(rgb(0xe3f1ea))
-                        .flex()
-                        .items_center()
-                        .justify_between()
-                        .gap_3()
-                        .child(div().flex_1().min_w_0().child(if self.printed {
-                            tr("Opened in the PDF viewer: print it from there.")
-                        } else {
-                            tr("Saved to %s").replace("%s", file)
-                        }))
-                        .child({
-                            let path = PathBuf::from(file);
-                            link("reports-open-exported", tr("Open"))
-                                .debug_selector(|| "reports-open-exported".to_owned())
-                                .flex_none()
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .on_click(move |_, _, cx| cx.open_with_system(&path))
-                        }),
-                );
-            }
-            Some(Err(message)) => {
-                body = body.child(
-                    div()
-                        .id("reports-export-error")
-                        .p_3()
-                        .rounded(px(12.))
-                        .text_size(px(13.))
-                        .bg(rgb(0xfbe3df))
-                        .child(message.clone()),
-                );
-            }
-            None => {}
+        if !of_book {
+            body = body.children(self.render_exported());
         }
         for message in form.messages.iter().chain(self.save_error.iter()) {
             body = body.child(
@@ -852,7 +879,9 @@ impl ReportsView {
                     .child(message.clone()),
             );
         }
-        body = body.child(self.render_export(cx));
+        if !of_book {
+            body = body.child(self.render_export(cx));
+        }
         for (category, names) in form.categories() {
             let folded = self.folded.contains(&category);
             let key = category.clone();
@@ -900,6 +929,82 @@ impl ReportsView {
         body.into_any_element()
     }
 
+    /// What the last export did: being written, saved to its file, or why it could not be.
+    fn render_exported(&self) -> Vec<AnyElement> {
+        let mut parts = Vec::new();
+        if self.exporting {
+            let text = match (self.books.name().is_some(), self.printed) {
+                (true, false) => tr("The book is being made…"),
+                (true, true) => tr("The book is being made; the print window will then open…"),
+                (false, false) => tr("The report is being made…"),
+                (false, true) => tr("The report is being made; the print window will then open…"),
+            };
+            parts.push(
+                div()
+                    .id("reports-exporting")
+                    .debug_selector(|| "reports-exporting".to_owned())
+                    .role(Role::Status)
+                    .aria_label(text.clone())
+                    .p_3()
+                    .rounded(px(12.))
+                    .text_size(px(13.))
+                    .bg(rgb(theme::ACCENT_TINT))
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .child(spinner("reports-exporting-spinner", 18.))
+                    .child(div().flex_1().min_w_0().child(text))
+                    .into_any_element(),
+            );
+        }
+        match &self.exported {
+            Some(Ok(file)) => {
+                parts.push(
+                    div()
+                        .id("reports-exported")
+                        .p_3()
+                        .rounded(px(12.))
+                        .text_size(px(13.))
+                        .bg(rgb(0xe3f1ea))
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .gap_3()
+                        .child(div().flex_1().min_w_0().child(if self.printing {
+                            tr("The print window is open.")
+                        } else if self.printed {
+                            tr("Opened in the PDF viewer: print it from there.")
+                        } else {
+                            tr("Saved to %s").replace("%s", file)
+                        }))
+                        .child({
+                            let path = PathBuf::from(file);
+                            link("reports-open-exported", tr("Open"))
+                                .debug_selector(|| "reports-open-exported".to_owned())
+                                .flex_none()
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .on_click(move |_, _, cx| cx.open_with_system(&path))
+                        })
+                        .into_any_element(),
+                );
+            }
+            Some(Err(message)) => {
+                parts.push(
+                    div()
+                        .id("reports-export-error")
+                        .p_3()
+                        .rounded(px(12.))
+                        .text_size(px(13.))
+                        .bg(rgb(0xfbe3df))
+                        .child(message.clone())
+                        .into_any_element(),
+                );
+            }
+            None => {}
+        }
+        parts
+    }
+
     fn render_option(
         &self,
         name: &str,
@@ -908,95 +1013,102 @@ impl ReportsView {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let available = option.get_available();
-        let widget =
-            match &option.kind {
-                OptionKind::Boolean => {
-                    let on = option.get_value().truth();
-                    let key = name.to_owned();
-                    return row(
-                        None,
-                        check(
-                            format!("option-{name}"),
-                            reports::wording(option.get_label()),
-                            on,
+        let widget = match &option.kind {
+            OptionKind::Boolean => {
+                let on = option.get_value().truth();
+                let key = name.to_owned();
+                return row(
+                    None,
+                    check(
+                        format!("option-{name}"),
+                        reports::wording(option.get_label()),
+                        on,
+                    )
+                    .when(available, |d| {
+                        d.on_click(cx.listener(move |this, _, _, cx| {
+                            this.apply(&key, PyValue::Bool(!on), cx)
+                        }))
+                    })
+                    .into_any_element(),
+                    &reports::wording(option.get_help()),
+                    available,
+                );
+            }
+            OptionKind::EnumeratedList(_)
+            | OptionKind::Filter { .. }
+            | OptionKind::Style { .. } => self.render_choices(name, option, available, cx),
+            OptionKind::String | OptionKind::Number { .. } => self.render_field(name),
+            OptionKind::Color => div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .child(
+                    div()
+                        .size(px(22.))
+                        .rounded(px(6.))
+                        .border_1()
+                        .border_color(rgb(theme::LINE))
+                        .bg(rgb(crate::preferences::parse_hex(
+                            &option.get_value().py_str(),
                         )
-                        .when(available, |d| {
-                            d.on_click(cx.listener(move |this, _, _, cx| {
-                                this.apply(&key, PyValue::Bool(!on), cx)
-                            }))
-                        })
-                        .into_any_element(),
-                        &reports::wording(option.get_help()),
-                        available,
-                    );
-                }
-                OptionKind::EnumeratedList(_)
-                | OptionKind::Filter { .. }
-                | OptionKind::Style { .. } => self.render_choices(name, option, available, cx),
-                OptionKind::String | OptionKind::Number { .. } => self.render_field(name),
-                OptionKind::Color => div()
+                        .unwrap_or(0xffffff))),
+                )
+                .child(self.render_field(name))
+                .into_any_element(),
+            OptionKind::Text => div()
+                .w_full()
+                .children(self.texts.get(name).map(Textarea::new))
+                .into_any_element(),
+            OptionKind::Person | OptionKind::Family | OptionKind::Media | OptionKind::Note => {
+                let text = labels
+                    .get(name)
+                    .cloned()
+                    .unwrap_or_else(|| option.get_value().py_str());
+                let key = name.to_owned();
+                let change = match option.kind {
+                    OptionKind::Person => tr("Choose another person…"),
+                    OptionKind::Family => tr("Choose another family…"),
+                    _ => tr("Change…"),
+                };
+                div()
                     .flex()
-                    .items_center()
-                    .gap_2()
+                    .flex_col()
+                    .gap_1()
                     .child(
                         div()
-                            .size(px(22.))
-                            .rounded(px(6.))
-                            .border_1()
-                            .border_color(rgb(theme::LINE))
-                            .bg(rgb(crate::preferences::parse_hex(
-                                &option.get_value().py_str(),
-                            )
-                            .unwrap_or(0xffffff))),
+                            .flex()
+                            .flex_wrap()
+                            .items_center()
+                            .gap_3()
+                            .child(div().min_w_0().text_size(px(14.)).child(text))
+                            .when(available, |d| {
+                                d.child(
+                                    button(format!("option-{name}-change"), change, false)
+                                        .max_w_full()
+                                        .on_click(cx.listener(move |this, _, window, cx| {
+                                            this.start_picking(
+                                                Picking::One(key.clone()),
+                                                window,
+                                                cx,
+                                            )
+                                        })),
+                                )
+                            }),
                     )
-                    .child(self.render_field(name))
-                    .into_any_element(),
-                OptionKind::Text => div()
-                    .w_full()
-                    .children(self.texts.get(name).map(Textarea::new))
-                    .into_any_element(),
-                OptionKind::Person | OptionKind::Family | OptionKind::Media | OptionKind::Note => {
-                    let text = labels
-                        .get(name)
-                        .cloned()
-                        .unwrap_or_else(|| option.get_value().py_str());
+                    .children(self.render_picker(name, cx))
+                    .into_any_element()
+            }
+            OptionKind::PersonList | OptionKind::PlaceList | OptionKind::SurnameColor => {
+                self.render_list_option(name, option, labels, available, cx)
+            }
+            OptionKind::BooleanList { descriptions } => {
+                let ticks = reports::boolean_list(option.get_value(), descriptions.len());
+                let mut line = div().flex().flex_col().gap_1();
+                for (i, description) in descriptions.iter().enumerate() {
                     let key = name.to_owned();
-                    div()
-                        .flex()
-                        .flex_col()
-                        .gap_1()
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap_3()
-                                .child(div().text_size(px(14.)).child(text))
-                                .when(available, |d| {
-                                    d.child(
-                                        link(format!("option-{name}-change"), tr("Change"))
-                                            .on_click(cx.listener(move |this, _, window, cx| {
-                                                this.start_picking(
-                                                    Picking::One(key.clone()),
-                                                    window,
-                                                    cx,
-                                                )
-                                            })),
-                                    )
-                                }),
-                        )
-                        .children(self.render_picker(name, cx))
-                        .into_any_element()
-                }
-                OptionKind::PersonList | OptionKind::PlaceList | OptionKind::SurnameColor => {
-                    self.render_list_option(name, option, labels, available, cx)
-                }
-                OptionKind::BooleanList { descriptions } => {
-                    let ticks = reports::boolean_list(option.get_value(), descriptions.len());
-                    let mut line = div().flex().flex_col().gap_1();
-                    for (i, description) in descriptions.iter().enumerate() {
-                        let key = name.to_owned();
-                        let ticks = ticks.clone();
-                        line = line.child(
+                    let ticks = ticks.clone();
+                    line =
+                        line.child(
                             check(format!("option-{name}-{i}"), description.clone(), ticks[i])
                                 .when(available, |d| {
                                     d.on_click(cx.listener(move |this, _, _, cx| {
@@ -1006,11 +1118,11 @@ impl ReportsView {
                                     }))
                                 }),
                         );
-                    }
-                    line.into_any_element()
                 }
-                OptionKind::Destination { .. } => self.render_field(name),
-            };
+                line.into_any_element()
+            }
+            OptionKind::Destination { .. } => self.render_field(name),
+        };
         row(
             Some(reports::wording(option.get_label())),
             widget,
@@ -1044,42 +1156,9 @@ impl ReportsView {
                 })
                 .collect();
         card = card.child(choice_line(tr("Format"), formats));
-        let papers = reports::PAPERS
-            .iter()
-            .map(|paper| {
-                let paper = *paper;
-                chip(
-                    format!("export-paper-{paper}"),
-                    paper.to_owned(),
-                    choice.paper == paper,
-                )
-                .debug_selector(move || format!("export-paper-{paper}"))
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.choose(|c| c.paper = paper.to_owned(), cx)
-                }))
-                .into_any_element()
-            })
-            .collect();
-        card = card.child(choice_line(tr("Paper"), papers));
+        card = card.child(self.paper_line(&reports::PAPERS, choice, cx));
         if !reports::takes_mosaic(form.pdata) {
-            let orientations = [
-                (saga_reports::docgen::PAPER_PORTRAIT, tr("Portrait")),
-                (saga_reports::docgen::PAPER_LANDSCAPE, tr("Landscape")),
-            ]
-            .into_iter()
-            .map(|(value, text)| {
-                chip(
-                    format!("export-orientation-{value}"),
-                    text,
-                    choice.orientation == value,
-                )
-                .on_click(
-                    cx.listener(move |this, _, _, cx| this.choose(|c| c.orientation = value, cx)),
-                )
-                .into_any_element()
-            })
-            .collect();
-            card = card.child(choice_line(tr("Orientation"), orientations));
+            card = card.child(self.orientation_line(choice, cx));
             return card.into_any_element();
         }
         // The lines of the sheets are there from the start, empty and dimmed until the suggestions come, so that nothing moves when they do.
@@ -1198,6 +1277,57 @@ impl ReportsView {
         card.into_any_element()
     }
 
+    /// The papers of an export, by name.
+    fn paper_line(
+        &self,
+        names: &[&str],
+        choice: &reports::ExportChoice,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let papers = names
+            .iter()
+            .map(|paper| {
+                let paper = paper.to_string();
+                let selector = format!("export-paper-{paper}");
+                chip(
+                    format!("export-paper-{paper}"),
+                    paper.clone(),
+                    choice.paper == paper,
+                )
+                .debug_selector(move || selector.clone())
+                .on_click(
+                    cx.listener(move |this, _, _, cx| this.choose(|c| c.paper = paper.clone(), cx)),
+                )
+                .into_any_element()
+            })
+            .collect();
+        choice_line(tr("Paper"), papers)
+    }
+
+    /// The orientation of the pages of an export.
+    fn orientation_line(
+        &self,
+        choice: &reports::ExportChoice,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let orientations = [
+            (saga_reports::docgen::PAPER_PORTRAIT, tr("Portrait")),
+            (saga_reports::docgen::PAPER_LANDSCAPE, tr("Landscape")),
+        ]
+        .into_iter()
+        .map(|(value, text)| {
+            chip(
+                format!("export-orientation-{value}"),
+                text,
+                choice.orientation == value,
+            )
+            .on_click(cx.listener(move |this, _, _, cx| this.choose(|c| c.orientation = value, cx)))
+            .into_any_element()
+        })
+        .collect();
+        choice_line(tr("Orientation"), orientations)
+    }
+
     /// The mosaic set by hand: its columns and rows, each with − and +, and the orientation of its sheets.
     fn mosaic_by_hand(&self, mosaic: &MosaicChoice, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let step = |id: &'static str,
@@ -1302,14 +1432,20 @@ impl ReportsView {
             for (i, (item, text)) in items.into_iter().enumerate() {
                 let on = item.py_eq(value);
                 let key = name.to_owned();
-                line = line.child(chip(format!("option-{name}-{i}"), text, on).when(
-                    available,
-                    |d| {
-                        d.on_click(
-                            cx.listener(move |this, _, _, cx| this.apply(&key, item.clone(), cx)),
-                        )
-                    },
-                ));
+                let id = format!("option-{name}-{i}");
+                line =
+                    line.child(
+                        chip(id.clone(), text, on)
+                            .debug_selector(move || id)
+                            // A long text (a filter named after a family) goes over lines, inside its card.
+                            .max_w_full()
+                            .rounded(px(16.))
+                            .when(available, |d| {
+                                d.on_click(cx.listener(move |this, _, _, cx| {
+                                    this.apply(&key, item.clone(), cx)
+                                }))
+                            }),
+                    );
             }
             return line.into_any_element();
         }
@@ -1615,11 +1751,18 @@ impl Render for ReportsView {
         if tree != self.for_tree {
             if self.for_tree.is_some() {
                 self.close_form();
+                self.close_book();
                 self.screen = None;
             }
             self.for_tree = tree;
+            self.books.stale = true;
         }
-        let main = if self.screen.is_some() {
+        if self.books.stale {
+            self.read_books(cx);
+        }
+        let main = if self.books.name().is_some() && self.books.item.is_none() {
+            self.render_book(cx)
+        } else if self.screen.is_some() || self.books.item.is_some() {
             let labels = self.labels(cx);
             self.render_form(&labels, cx)
         } else {
@@ -1636,7 +1779,16 @@ impl Render for ReportsView {
             .child(self.render_list(cx))
             .child(
                 div()
-                    .id("reports-main")
+                    // An id for each screen, which so opens at its top and not where another was scrolled to.
+                    .id(SharedString::from(format!(
+                        "reports-main-{}-{}-{}",
+                        self.screen.unwrap_or_default(),
+                        self.books
+                            .name_field
+                            .as_ref()
+                            .map_or(0, |f| f.entity_id().as_u64()),
+                        self.books.item.map_or(0, |i| i + 1)
+                    )))
                     .flex()
                     .flex_col()
                     .flex_1()
@@ -1733,6 +1885,22 @@ fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
         .bg(rgb(theme::PANEL))
         .border_1()
         .border_color(rgb(theme::LINE))
+}
+
+/// A ring that turns while something is being made.
+fn spinner(id: &'static str, size: f32) -> impl IntoElement {
+    gpui::svg()
+        .path(crate::assets::icon("spinner"))
+        .size(px(size))
+        .flex_none()
+        .text_color(rgb(theme::ACCENT))
+        .with_animation(
+            id,
+            gpui::Animation::new(std::time::Duration::from_millis(900)).repeat(),
+            |svg, delta| {
+                svg.with_transformation(gpui::Transformation::rotate(gpui::percentage(delta)))
+            },
+        )
 }
 
 fn muted(text: String) -> gpui::Div {

@@ -15,6 +15,7 @@ pub mod registry;
 pub mod report;
 pub mod tabbed;
 pub mod textreport;
+pub mod themed;
 
 /// `_ = glocale.translation.gettext`.
 pub(crate) fn tr(msgid: &str) -> String {

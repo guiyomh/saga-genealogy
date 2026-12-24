@@ -27,12 +27,27 @@ fn same_in_french(path: &Path) -> HashSet<String> {
         .collect()
 }
 
+/// The files of a folder and of the folders in it.
+fn files(folder: &Path) -> Vec<std::path::PathBuf> {
+    std::fs::read_dir(folder)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .flat_map(|path| {
+            if path.is_dir() {
+                files(&path)
+            } else {
+                vec![path]
+            }
+        })
+        .collect()
+}
+
 /// The strings the sources of a crate pass to `tr`, `gramps` and `menu_label`, with the function.
 fn interface_strings(krate: &Path) -> Vec<(String, String)> {
     let src = krate.join("src");
     let mut found = Vec::new();
-    for entry in std::fs::read_dir(src).unwrap() {
-        let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+    for file in files(&src) {
+        let text = std::fs::read_to_string(file).unwrap();
         for function in ["tr", "gramps", "menu_label"] {
             let call = format!("{function}(\"");
             for (start, _) in text.match_indices(&call) {

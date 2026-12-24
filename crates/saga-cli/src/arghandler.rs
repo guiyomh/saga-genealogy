@@ -557,7 +557,11 @@ impl ArgHandler {
                 let db = &self.db;
                 let mut book_list =
                     match saga_reports::report::book::BookList::new("books.xml", &|item| {
-                        crate::plug::book_item(db, item)
+                        saga_reports::report::book::book_item(
+                            db,
+                            item,
+                            &saga_reports::report::options::report_options_file(),
+                        )
                     }) {
                         Ok(list) => list,
                         Err(exception) => {

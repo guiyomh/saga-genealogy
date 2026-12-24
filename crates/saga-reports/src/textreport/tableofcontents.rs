@@ -29,10 +29,18 @@ pub fn write_report(
     doc.set_rtl_doc(locale.locale.rtl_locale);
 
     let mark = IndexMark::new(&locale.tr("Table Of Contents"), INDEX_TYPE_TOC, 1);
-    doc.start_paragraph("TOC-Title", None);
-    doc.write_text("", Some(&mark), false);
-    doc.end_paragraph();
-    doc.set_toc_title(&locale.tr("Contents"));
+    let mut title = locale.tr("Contents");
+    if doc.has_saga_look() {
+        // Saga's table of contents does not list itself, and has the user's word in French (Gramps has "Contenus").
+        if title == "Contenus" {
+            title = "Sommaire".to_owned();
+        }
+    } else {
+        doc.start_paragraph("TOC-Title", None);
+        doc.write_text("", Some(&mark), false);
+        doc.end_paragraph();
+    }
+    doc.set_toc_title(&title);
     doc.insert_toc();
     Ok(())
 }

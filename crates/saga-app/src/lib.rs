@@ -8,6 +8,7 @@ pub mod about;
 pub mod app;
 pub mod assets;
 pub mod association_form;
+pub mod books;
 pub mod build_label;
 pub mod callman;
 pub mod checkout;
@@ -44,6 +45,7 @@ pub mod person_editor;
 pub mod place_list;
 pub mod place_map;
 pub mod preferences;
+pub mod printing;
 pub mod reading;
 pub mod reading_model;
 pub mod record_editor;
@@ -70,6 +72,7 @@ pub mod tools;
 pub mod tools_view;
 pub mod tree_settings;
 pub mod tree_view;
+pub mod web_media;
 pub mod welcome;
 
 /// Install the logger. GPUI logs through the `log` crate and prints nothing without one (`port/plans/etape-6-framework.md`). `RUST_LOG` chooses the levels; by default, warnings, and information from Saga.

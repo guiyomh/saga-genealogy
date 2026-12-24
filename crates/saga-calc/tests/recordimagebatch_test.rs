@@ -2,7 +2,9 @@
 
 use std::time::{Duration, Instant};
 
-use saga_calc::tool::recordimagebatch::{Batch, Left, Outcome, Pace, Step, Why, batch_site};
+use saga_calc::tool::recordimagebatch::{
+    Batch, Left, Outcome, Pace, Step, Why, batch_site, is_archive, web_site,
+};
 
 const S: Duration = Duration::from_secs(1);
 
@@ -186,4 +188,25 @@ fn the_sites_of_a_batch() {
         batch_site("https://www.geneanet.org/registres/view/1000001/12"),
         None
     );
+}
+
+/// The web media of an archive follow its rules; another site is known by its host.
+#[test]
+fn sites_of_web_media() {
+    let site = |url| web_site(url);
+    assert_eq!(
+        site("https://archivesdepartementales.lenord.fr/a.jpg"),
+        ("ad59".to_owned(), 10)
+    );
+    assert_eq!(
+        site("https://archives.aisne.fr/a.jpg"),
+        ("ad02".to_owned(), 50)
+    );
+    assert_eq!(
+        site("https://Photos.example/a.jpg?t=1"),
+        ("photos.example".to_owned(), 50)
+    );
+    assert!(is_archive("https://etatcivil-archives.vendee.fr/a.jpg"));
+    assert!(!is_archive("https://gw.geneanet.org/a.jpg"));
+    assert!(!is_archive("https://photos.example/a.jpg"));
 }

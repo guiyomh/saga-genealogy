@@ -21,14 +21,18 @@ use crate::drawreport::{
 };
 use crate::graph::{familylines, hourglass, relgraph};
 use crate::menu::Menu;
+use crate::report::book::{self, Book, BookItem};
+use crate::report::constants::CATEGORY_TEXT;
 use crate::report::options::DocOptions;
 use crate::report::reportbase::tree_name_formats;
+use crate::report::utils::local_copy;
 use crate::textreport::{
     self, alphabeticalindex, ancestorreport, birthdayreport, custombooktext, descendreport,
     detancestralreport, detdescendantreport, endoflinereport, familygroup, indivcomplete,
     kinshipreport, notelinkreport, numberofancestorsreport, placereport, recordsreport,
     simplebooktitle, summary, tableofcontents, tagreport,
 };
+use crate::themed::{self, Surroundings};
 
 /// Where and how a report is written.
 pub struct Output<'a> {
@@ -121,7 +125,7 @@ pub fn drawing(
             let image_of = |path: &str| {
                 let full = saga_db::file::media_path_full(database, path, None, &env)
                     .unwrap_or_else(|_| path.to_owned());
-                crate::graph::image_file(&full)
+                crate::graph::image_file(&local_copy(full))
             };
             let chart = if reportclass == "AncestorTree" {
                 ancestortree::run(database, menu, &name_formats, &image_of).map(
@@ -187,8 +191,10 @@ pub fn drawing(
             let mut graph = crate::graph::GraphCollector::default();
             // Saga's thumbnail of a media file is the file itself, read when the graph is drawn.
             let full = |path: &str| {
-                saga_db::file::media_path_full(database, path, None, &env)
-                    .unwrap_or_else(|_| path.to_owned())
+                local_copy(
+                    saga_db::file::media_path_full(database, path, None, &env)
+                        .unwrap_or_else(|_| path.to_owned()),
+                )
             };
             let run = if reportclass == "FamilyLinesReport" {
                 familylines::run(
@@ -205,8 +211,10 @@ pub fn drawing(
                     menu,
                     &name_formats,
                     &|path: &str, _rectangle: Option<_>| {
-                        saga_db::file::media_path_full(database, path, None, &env)
-                            .unwrap_or_default()
+                        local_copy(
+                            saga_db::file::media_path_full(database, path, None, &env)
+                                .unwrap_or_default(),
+                        )
                     },
                     &mut graph,
                 )
@@ -333,6 +341,12 @@ pub fn text_writer(reportclass: &str) -> Option<&'static WriteTextReport> {
     })
 }
 
+/// The paper of a text document.
+fn paper_style(paper: &PaperChoice) -> PaperStyle {
+    let [left, right, top, bottom] = paper.margins;
+    PaperStyle::new(&paper.size, paper.orientation, left, right, top, bottom)
+}
+
 /// The text part of `cl_report`: the document of the chosen format, with the chosen style sheet, the paper and the document options, written by the report.
 fn write_text_report(
     database: &DbGeneric,
@@ -341,15 +355,7 @@ fn write_text_report(
     write: &WriteTextReport,
 ) -> Result<(), (String, String)> {
     let name_formats = tree_name_formats(&database.name_formats);
-    let [left, right, top, bottom] = out.paper.margins;
-    let paper = PaperStyle::new(
-        &out.paper.size,
-        out.paper.orientation,
-        left,
-        right,
-        top,
-        bottom,
-    );
+    let paper = paper_style(out.paper);
     let creator = database.get_researcher().get_name().to_owned();
     textreport::write_document(
         out.format,
@@ -361,4 +367,71 @@ fn write_text_report(
         out.filename,
         &mut |doc| write(database, menu, &name_formats, doc),
     )
+}
+
+/// Why a book was not written: the item that failed, by its translated name (none when the book itself or its file did), and the two messages.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BookFailure {
+    pub item: Option<String>,
+    pub messages: (String, String),
+}
+
+/// The making of a book of `cl_book`: each item's options given to its menu, the style sheets of the items making the book's, and the reports written one after the other in one document of `format` on `paper`, with a page break between two. A drawn report stops the book (`port/notes.md`, M8). In PDF, the pages of a book that has a look of Saga's are those of its theme (`crate::themed`), which takes the words and the maps from `around`.
+pub fn write_book_file(
+    database: &DbGeneric,
+    book: &mut Book,
+    format: &str,
+    paper: &PaperChoice,
+    around: &Surroundings,
+    filename: &str,
+) -> Result<(), BookFailure> {
+    let user_data = saga_calc::config::user_dirs().user_data.clone();
+    let style = book::prepare_book(book, &user_data).map_err(|message| BookFailure {
+        item: None,
+        messages: (message, String::new()),
+    })?;
+    if let Some(look) = book.look.filter(|_| format == "pdf") {
+        return themed::write(
+            database,
+            book,
+            look,
+            &paper_style(paper),
+            &item_writer,
+            around,
+            filename,
+        )
+        .map_err(|e| BookFailure {
+            item: Some(e.item).filter(|i| !i.is_empty()),
+            messages: messages(e.error),
+        });
+    }
+    let name_formats = tree_name_formats(&database.name_formats);
+    let creator = database.get_researcher().get_name().to_owned();
+    let mut failed = None;
+    let result = textreport::write_document(
+        format,
+        &style,
+        &paper_style(paper),
+        None,
+        "",
+        &creator,
+        filename,
+        &mut |doc| {
+            book::write_book(database, book, &name_formats, &item_writer, doc).map_err(|e| {
+                failed = Some(e.item);
+                e.error
+            })
+        },
+    );
+    result.map_err(|messages| BookFailure {
+        item: failed,
+        messages,
+    })
+}
+
+/// The `write_report` of a book item: that of a text report.
+pub fn item_writer(item: &BookItem) -> Option<&'static WriteTextReport> {
+    (item.report_category == CATEGORY_TEXT)
+        .then(|| text_writer(item.reportclass))
+        .flatten()
 }

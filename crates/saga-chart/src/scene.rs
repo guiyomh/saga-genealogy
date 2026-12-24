@@ -361,6 +361,17 @@ pub struct TextRun {
     pub origin: Point,
     pub shaped: ShapedText,
     pub color: Color,
+    /// Where a click on the text goes, in a PDF; the SVG ignores it.
+    pub link: Option<Link>,
+}
+
+/// Where a click on a text goes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Link {
+    /// An address of the document's list of addresses, by its index (`pdf::write_linked`).
+    Url(usize),
+    /// A page of the document, by its index.
+    Page(usize),
 }
 
 /// How a text line is placed on its anchor.
@@ -384,6 +395,7 @@ impl TextRun {
             origin: Point::new(x, anchor.y),
             shaped,
             color,
+            link: None,
         }
     }
 

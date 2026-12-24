@@ -1,6 +1,6 @@
 //! The embedded fonts, shaping and measurement.
 //!
-//! Charts use two families, both under the SIL Open Font License 1.1 (`fonts/*-OFL.txt`): Poppins for names and titles, Inter for dates, places and other details. Inter Italic gives the italic of text documents. Inter draws the characters Poppins lacks (Cyrillic, Greek), Noto Sans Hebrew and Noto Sans Arabic, under the same licence, the characters both lack, and Noto Sans Symbols and Symbols 2 the genealogical symbols Gramps writes (all but `⊛`); Chinese, Japanese and Korean have no fallback yet (`port/notes.md`, M8). Text is shaped once with `rustybuzz`; the same glyphs and advances serve the layout (what is measured) and the writers (what is printed), so a box is never too narrow for its text.
+//! Charts use two families, both under the SIL Open Font License 1.1 (`fonts/*-OFL.txt`): Poppins for names and titles, Inter for dates, places and other details. Inter Italic gives the italic of text documents. The themes of the books (`saga_reports::themed`) add Source Serif 4 and Archivo, under the same licence. Inter draws the characters Poppins lacks (Cyrillic, Greek), Noto Sans Hebrew and Noto Sans Arabic, under the same licence, the characters both lack, and Noto Sans Symbols and Symbols 2 the genealogical symbols Gramps writes (all but `⊛`); Chinese, Japanese and Korean have no fallback yet (`port/notes.md`, M8). Text is shaped once with `rustybuzz`; the same glyphs and advances serve the layout (what is measured) and the writers (what is printed), so a box is never too narrow for its text.
 //!
 //! Lengths are in millimetres, font sizes in points.
 
@@ -17,6 +17,9 @@ pub(crate) static INTER: &[u8] = include_bytes!("../fonts/InterVariable.ttf");
 pub(crate) static INTER_ITALIC: &[u8] = include_bytes!("../fonts/InterVariable-Italic.ttf");
 pub(crate) static POPPINS_MEDIUM: &[u8] = include_bytes!("../fonts/Poppins-Medium.ttf");
 pub(crate) static POPPINS_SEMIBOLD: &[u8] = include_bytes!("../fonts/Poppins-SemiBold.ttf");
+pub(crate) static SOURCE_SERIF: &[u8] = include_bytes!("../fonts/SourceSerif4.ttf");
+pub(crate) static SOURCE_SERIF_ITALIC: &[u8] = include_bytes!("../fonts/SourceSerif4-Italic.ttf");
+pub(crate) static ARCHIVO: &[u8] = include_bytes!("../fonts/Archivo.ttf");
 pub(crate) static NOTO_HEBREW: &[u8] = include_bytes!("../fonts/NotoSansHebrew.ttf");
 pub(crate) static NOTO_ARABIC: &[u8] = include_bytes!("../fonts/NotoSansArabic.ttf");
 pub(crate) static NOTO_SYMBOLS: &[u8] = include_bytes!("../fonts/NotoSansSymbols.ttf");
@@ -50,10 +53,33 @@ pub enum FontId {
     NotoSansSymbols,
     /// Noto Sans Symbols 2: the symbols Noto Sans Symbols lacks (`☠`, `⚬`…).
     NotoSansSymbols2,
+    /// Inter at weight 500: the values of the Album theme.
+    InterMedium,
+    /// Source Serif 4, cut for text: the Récit theme.
+    SerifText,
+    /// Source Serif 4 at weight 600, cut for text: names, and what a note has in bold.
+    SerifSemiBold,
+    /// Source Serif 4 Italic, cut for text.
+    SerifItalic,
+    /// Source Serif 4, cut for large titles.
+    SerifDisplay,
+    /// Source Serif 4 Italic, cut for large text.
+    SerifDisplayItalic,
+    /// Archivo at weight 400: the Lignées theme.
+    ArchivoRegular,
+    /// Archivo at weight 600.
+    ArchivoSemiBold,
+    /// Archivo at weight 700: names.
+    ArchivoBold,
+    /// Archivo ExtraBold (800), narrowed to 78 %: titles and numbers.
+    ArchivoTitle,
 }
 
+/// The number of fonts.
+pub(crate) const FONTS: usize = 20;
+
 impl FontId {
-    pub const ALL: [FontId; 10] = [
+    pub const ALL: [FontId; FONTS] = [
         FontId::InterRegular,
         FontId::InterSemiBold,
         FontId::InterItalic,
@@ -64,13 +90,42 @@ impl FontId {
         FontId::NotoSansArabic,
         FontId::NotoSansSymbols,
         FontId::NotoSansSymbols2,
+        FontId::InterMedium,
+        FontId::SerifText,
+        FontId::SerifSemiBold,
+        FontId::SerifItalic,
+        FontId::SerifDisplay,
+        FontId::SerifDisplayItalic,
+        FontId::ArchivoRegular,
+        FontId::ArchivoSemiBold,
+        FontId::ArchivoBold,
+        FontId::ArchivoTitle,
     ];
 
-    /// The fonts tried, in order, for a character this font lacks: Inter for Poppins (which has no Cyrillic or Greek), at the nearest weight, then Noto Sans Hebrew and Arabic, then Noto Sans Symbols and Symbols 2.
+    /// The fonts tried, in order, for a character this font lacks: Inter for the others (Poppins has no Cyrillic or Greek), at the nearest weight, then Noto Sans Hebrew and Arabic, then Noto Sans Symbols and Symbols 2.
     pub fn fallbacks(self) -> &'static [FontId] {
         match self {
-            FontId::PoppinsMedium | FontId::PoppinsSemiBold => &[
+            FontId::PoppinsMedium
+            | FontId::PoppinsSemiBold
+            | FontId::ArchivoSemiBold
+            | FontId::ArchivoBold
+            | FontId::ArchivoTitle
+            | FontId::SerifSemiBold => &[
                 FontId::InterSemiBold,
+                FontId::NotoSansHebrew,
+                FontId::NotoSansArabic,
+                FontId::NotoSansSymbols,
+                FontId::NotoSansSymbols2,
+            ],
+            FontId::SerifText | FontId::SerifDisplay | FontId::ArchivoRegular => &[
+                FontId::InterRegular,
+                FontId::NotoSansHebrew,
+                FontId::NotoSansArabic,
+                FontId::NotoSansSymbols,
+                FontId::NotoSansSymbols2,
+            ],
+            FontId::SerifItalic | FontId::SerifDisplayItalic => &[
+                FontId::InterItalic,
                 FontId::NotoSansHebrew,
                 FontId::NotoSansArabic,
                 FontId::NotoSansSymbols,
@@ -89,9 +144,19 @@ impl FontId {
     pub fn family(self) -> &'static str {
         match self {
             FontId::InterRegular
+            | FontId::InterMedium
             | FontId::InterSemiBold
             | FontId::InterItalic
             | FontId::InterSemiBoldItalic => "Inter",
+            FontId::SerifText
+            | FontId::SerifSemiBold
+            | FontId::SerifItalic
+            | FontId::SerifDisplay
+            | FontId::SerifDisplayItalic => "Source Serif 4",
+            FontId::ArchivoRegular
+            | FontId::ArchivoSemiBold
+            | FontId::ArchivoBold
+            | FontId::ArchivoTitle => "Archivo",
             FontId::PoppinsMedium | FontId::PoppinsSemiBold => "Poppins",
             FontId::NotoSansHebrew => "Noto Sans Hebrew",
             FontId::NotoSansArabic => "Noto Sans Arabic",
@@ -108,21 +173,44 @@ impl FontId {
             | FontId::NotoSansHebrew
             | FontId::NotoSansArabic
             | FontId::NotoSansSymbols
-            | FontId::NotoSansSymbols2 => 400,
-            FontId::PoppinsMedium => 500,
-            FontId::InterSemiBold | FontId::InterSemiBoldItalic | FontId::PoppinsSemiBold => 600,
+            | FontId::NotoSansSymbols2
+            | FontId::SerifText
+            | FontId::SerifItalic
+            | FontId::SerifDisplay
+            | FontId::SerifDisplayItalic
+            | FontId::ArchivoRegular => 400,
+            FontId::PoppinsMedium | FontId::InterMedium => 500,
+            FontId::InterSemiBold
+            | FontId::InterSemiBoldItalic
+            | FontId::PoppinsSemiBold
+            | FontId::SerifSemiBold
+            | FontId::ArchivoSemiBold => 600,
+            FontId::ArchivoBold => 700,
+            FontId::ArchivoTitle => 800,
         }
     }
 
     /// Whether the font is italic, for SVG text.
     pub fn italic(self) -> bool {
-        matches!(self, FontId::InterItalic | FontId::InterSemiBoldItalic)
+        matches!(
+            self,
+            FontId::InterItalic
+                | FontId::InterSemiBoldItalic
+                | FontId::SerifItalic
+                | FontId::SerifDisplayItalic
+        )
     }
 
     /// The font file.
     pub(crate) fn data(self) -> &'static [u8] {
         match self {
-            FontId::InterRegular | FontId::InterSemiBold => INTER,
+            FontId::InterRegular | FontId::InterMedium | FontId::InterSemiBold => INTER,
+            FontId::SerifText | FontId::SerifSemiBold | FontId::SerifDisplay => SOURCE_SERIF,
+            FontId::SerifItalic | FontId::SerifDisplayItalic => SOURCE_SERIF_ITALIC,
+            FontId::ArchivoRegular
+            | FontId::ArchivoSemiBold
+            | FontId::ArchivoBold
+            | FontId::ArchivoTitle => ARCHIVO,
             FontId::InterItalic | FontId::InterSemiBoldItalic => INTER_ITALIC,
             FontId::PoppinsMedium => POPPINS_MEDIUM,
             FontId::PoppinsSemiBold => POPPINS_SEMIBOLD,
@@ -133,11 +221,21 @@ impl FontId {
         }
     }
 
-    /// The variation coordinates of a variable font (the weight axis of Inter and Noto Sans Symbols).
+    /// The variation coordinates of a variable font (weight, width and optical size).
     pub(crate) fn variations(self) -> &'static [(&'static [u8; 4], f32)] {
         match self {
             FontId::InterRegular | FontId::InterItalic => &[(b"wght", 400.0)],
             FontId::InterSemiBold | FontId::InterSemiBoldItalic => &[(b"wght", 600.0)],
+            FontId::InterMedium => &[(b"wght", 500.0)],
+            FontId::SerifText | FontId::SerifItalic => &[(b"wght", 400.0), (b"opsz", 13.0)],
+            FontId::SerifSemiBold => &[(b"wght", 600.0), (b"opsz", 13.0)],
+            FontId::SerifDisplay | FontId::SerifDisplayItalic => {
+                &[(b"wght", 400.0), (b"opsz", 40.0)]
+            }
+            FontId::ArchivoRegular => &[(b"wght", 400.0), (b"wdth", 100.0)],
+            FontId::ArchivoSemiBold => &[(b"wght", 600.0), (b"wdth", 100.0)],
+            FontId::ArchivoBold => &[(b"wght", 700.0), (b"wdth", 100.0)],
+            FontId::ArchivoTitle => &[(b"wght", 800.0), (b"wdth", 78.0)],
             FontId::NotoSansSymbols => &[(b"wght", 400.0)],
             FontId::PoppinsMedium
             | FontId::PoppinsSemiBold
@@ -152,8 +250,8 @@ impl FontId {
     }
 }
 
-fn faces() -> &'static [Face<'static>; 10] {
-    static FACES: OnceLock<[Face<'static>; 10]> = OnceLock::new();
+fn faces() -> &'static [Face<'static>; FONTS] {
+    static FACES: OnceLock<[Face<'static>; FONTS]> = OnceLock::new();
     FACES.get_or_init(|| {
         FontId::ALL.map(|id| {
             let mut face = Face::from_slice(id.data(), 0).expect("an embedded font parses");

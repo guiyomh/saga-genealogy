@@ -5,6 +5,7 @@
 use std::path::Path;
 
 use saga_calc::filters::{GenericFilter, Namespace};
+use saga_calc::tool::recordimagebatch::is_archive;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
@@ -35,6 +36,8 @@ pub struct MediaList {
     /// The counts of the last load: not attached, file not found.
     unattached: usize,
     not_found: usize,
+    /// The media of the last load with an image on the web.
+    web: usize,
 }
 
 impl MediaList {
@@ -46,6 +49,7 @@ impl MediaList {
             missing: Vec::new(),
             unattached: 0,
             not_found: 0,
+            web: 0,
         }
     }
 }
@@ -119,6 +123,7 @@ impl ListModel for MediaList {
         self.missing.clear();
         self.unattached = 0;
         self.not_found = 0;
+        self.web = 0;
         let rows: Vec<Row> = db
             .iter_media()
             .filter_map(Result::ok)
@@ -135,6 +140,7 @@ impl ListModel for MediaList {
                 self.not_found += usize::from(!found);
                 let mut thumb = None;
                 if remote_media::wants_image(&media.path, &media.mime) {
+                    self.web += 1;
                     // A Saga addition: the image of a URL, from its downloaded copy (`crate::remote_media`).
                     match remote_media::cached(&self.thumbs.thumb_dir, &media.path) {
                         Some(local) => {
@@ -145,6 +151,8 @@ impl ListModel for MediaList {
                                     .push((handle.clone(), local, "image/".to_owned()));
                             }
                         }
+                        // The archives are asked by "Download the web images" only, at its pace.
+                        None if is_archive(&media.path) => {}
                         None if !remote_media::failed(&media.path) => self.missing.push((
                             handle.clone(),
                             media.path.clone(),
@@ -304,6 +312,10 @@ impl ListModel for MediaList {
 
     fn new_label(&self) -> Option<String> {
         Some(tr("+ Add files"))
+    }
+
+    fn web_images(&self) -> usize {
+        self.web
     }
 
     fn adds_files(&self) -> bool {

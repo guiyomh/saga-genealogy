@@ -2,8 +2,11 @@
 //!
 //! Deviations (`port/notes.md`, M8): `insert_image` takes the media's full path, which the caller computes with `saga_db::file::media_path_full` (it needs the `DbGeneric` and the environment); its warning is returned. `get_person_filters` and `get_family_filters` take the name to show, which the caller computes with the name displayer and format of the report.
 
+use std::path::Path;
+
 use saga_calc::dbread::ReadDb;
 use saga_calc::filters::{GenericFilter, Namespace, custom_filters, rules};
+use saga_calc::remotemedia;
 use saga_calc::symbols::Symbols;
 use saga_db::DbError;
 use saga_model::family::Family;
@@ -21,15 +24,28 @@ pub struct MediaFiles<'a> {
     pub warn: &'a dyn Fn(&str, &str),
 }
 
+/// The file a report reads for the media path `full`: the downloaded copy of a URL when there is one (a Saga addition, `port/notes.md`, M8), else `full`.
+pub fn local_copy(full: String) -> String {
+    if !remotemedia::is_remote(&full) {
+        return full;
+    }
+    let thumb_dir = Path::new(&saga_calc::config::user_dirs().thumb_dir);
+    remotemedia::cached(thumb_dir, &full).map_or(full, |p| p.to_string_lossy().into_owned())
+}
+
 /// `media_path_full(database, filename)` of gramps/gen/utils/file.py with the environment `env`: a URL or an absolute path unchanged, else the file under the tree's media path (`os.path.join`). Saga's `ReadDb` does not give the database's directory, so a relative media path is taken from the user's home, as Gramps does for a database without one.
 pub fn media_path_full_in(db: &dyn ReadDb, filename: &str, env: &saga_db::file::FileEnv) -> String {
     saga_db::file::expand_media_path_full(db.get_mediapath().as_deref(), filename, None, env)
         .unwrap_or_else(|_| filename.to_owned())
 }
 
-/// [`media_path_full_in`] in the process's environment.
+/// [`media_path_full_in`] in the process's environment, a URL giving its [`local_copy`].
 pub fn process_media_path_full(db: &dyn ReadDb, filename: &str) -> String {
-    media_path_full_in(db, filename, &saga_db::file::FileEnv::from_process())
+    local_copy(media_path_full_in(
+        db,
+        filename,
+        &saga_db::file::FileEnv::from_process(),
+    ))
 }
 
 /// The command line's `User.warn`: the title and the warning, each on its line.
@@ -187,7 +203,9 @@ pub fn get_person_mark(
     } else {
         format!("{name} ({birth} - {death})")
     };
-    Ok(Some(IndexMark::new(&key, INDEX_TYPE_ALP, 1)))
+    let mut mark = IndexMark::new(&key, INDEX_TYPE_ALP, 1);
+    mark.handle = person.handle.clone();
+    Ok(Some(mark))
 }
 
 /// `get_address_str(addr)`: the non-empty parts of an address, joined by the translation of "%(str1)s, %(str2)s".

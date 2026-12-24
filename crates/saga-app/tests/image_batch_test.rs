@@ -241,7 +241,7 @@ async fn a_batch_downloads_the_images_of_a_source(cx: &mut TestAppContext) {
         let count = |r: &Report| batch.reports.iter().filter(|x| *x == r).count();
         assert_eq!((count(&Report::Added), count(&Report::OnDisk)), (3, 1));
         assert_eq!(batch.problems.len(), 1);
-        assert_eq!(batch.problems[0].citation, citations[4]);
+        assert_eq!(batch.problems[0].object, citations[4]);
         assert_eq!(batch.problems[0].label, "Synthetic register, view 4");
     });
     assert_eq!(std::fs::read(&present).unwrap(), b"\xFF\xD8\xFFkept");

@@ -2,10 +2,12 @@
 //!
 //! The calls of a report build the blocks of [`saga_chart::typeset`] from the report's style sheet, as `libcairodoc` builds its `GtkDocParagraph`s and `GtkDocTable`s: paragraph styles give the alignment, the margins, the first indent, the space above and below, the padding, the borders and the background; table styles the width and the columns; cell styles the padding and the borders. `close` lays the blocks out on the paper and writes the PDF. The look is Saga's: Gramps' sans-serif, serif and monospace faces are all set in Inter, italic in Inter Italic, headings (paragraphs with a header level) in Poppins in fir green, and pages are numbered at the foot (`port/notes.md`, M8).
 //!
+//! Web addresses are links: those of the text, and those of a link of a styled note; so are the lines of the table of contents and the page numbers of the index, which go to their page. Gramps' PDF has none (`port/notes.md`, M8).
+//!
 //! The table of contents and the alphabetical index are made as `cairodoc`'s `CairoDocgen.run` makes them: the body is laid out on pages, the index marks of the text found on theirs, then the table of contents and the index are written (`write_toc`, `write_index`) and laid out on pages of their own, which take the place of the page where `insert_toc` and `insert_index` put them; when they take more than one page, the page numbers after them move on and they are written again.
 
 use saga_chart::page::Margins;
-use saga_chart::scene::{Color, Image};
+use saga_chart::scene::{Color, Image, Link};
 use saga_chart::text::FontId;
 use saga_chart::typeset::{
     self, Bar, Block, Borders, Cell, PageSetup, Paragraph, Picture, Run, RunStyle, Running, Script,
@@ -26,7 +28,7 @@ use super::paragraphstyle::{
     PARA_ALIGN_CENTER, PARA_ALIGN_JUSTIFY, PARA_ALIGN_RIGHT, ParagraphStyle,
 };
 use super::stylesheet::StyleSheet;
-use super::textdoc::{Crop, INDEX_TYPE_ALP, INDEX_TYPE_TOC, IndexMark, TextDoc};
+use super::textdoc::{Crop, INDEX_TYPE_ALP, INDEX_TYPE_TOC, IndexMark, TextDoc, url_spans};
 
 /// Fir green, the colour of headings.
 const FIR: Color = Color::hex(0x0f6a62);
@@ -83,6 +85,14 @@ fn saga_columns(style_name: &str) -> Option<Vec<f32>> {
         "Saga-Facts" => vec![20.0, 17.0, 63.0],
         "Saga-Children" => vec![5.0, 95.0],
         "Saga-ChildFacts" => vec![16.0, 18.0, 66.0],
+        // A photograph, the gap, and who it shows; a child's is on the other side.
+        "Saga-Portrait" => vec![33.0, 4.0, 63.0],
+        "Saga-ChildPortrait" => vec![86.0, 14.0],
+        // What is in the document, and its page.
+        "Saga-Toc" => vec![90.0, 10.0],
+        // A day and its events: a symbol, who, the year, the years since.
+        "Saga-Days" => vec![8.0, 92.0],
+        "Saga-DayEvents" => vec![5.0, 69.0, 12.0, 14.0],
         _ => return None,
     })
 }
@@ -100,6 +110,18 @@ fn saga_paragraph(style_name: &str) -> Option<(RunStyle, f32, f32)> {
         "Saga-Index" => (style(FontId::PoppinsSemiBold, 10.0, FIR), 2.0, 0.0),
         "Saga-Child" => (style(FontId::InterSemiBold, 10.0, INK), 2.0, 1.0),
         "Saga-Gap" => (style(FontId::InterRegular, 3.0, INK), 0.0, 0.0),
+        "Saga-Legend" => (style(FontId::InterRegular, 9.0, MUTED), 0.0, 1.0),
+        "Saga-Day" => (style(FontId::InterSemiBold, 9.5, FIR), 0.9, 0.9),
+        "Saga-Birth" => (style(FontId::InterSemiBold, 9.5, FIR), 0.9, 0.9),
+        "Saga-Wedding" => (style(FontId::InterSemiBold, 9.5, FEMALE), 0.9, 0.9),
+        "Saga-Death" => (style(FontId::InterSemiBold, 9.5, MUTED), 0.9, 0.9),
+        "Saga-Who" => (style(FontId::InterRegular, 9.5, INK), 0.9, 0.9),
+        "Saga-Holiday" => (style(FontId::InterSemiBold, 9.5, FIR), 0.9, 0.9),
+        "Saga-Years" => (style(FontId::InterRegular, 9.5, MUTED), 0.9, 0.9),
+        "Saga-RoundYears" => (style(FontId::InterSemiBold, 9.5, FIR), 0.9, 0.9),
+        "Saga-TocPart" => (style(FontId::PoppinsSemiBold, 11.0, FIR), 5.0, 1.0),
+        "Saga-TocLine" => (style(FontId::PoppinsMedium, 10.0, FIR), 1.1, 1.0),
+        "Saga-TocSub" => (style(FontId::InterRegular, 9.5, INK), 1.3, 1.2),
         _ => return None,
     })
 }
@@ -109,7 +131,10 @@ fn dress(p: &mut Paragraph, style_name: &str) {
     if let Some((base, before, after)) = saga_paragraph(style_name) {
         *p = Paragraph::new(base);
         (p.space_before, p.space_after) = (before, after);
-        p.keep_with_next = style_name == "Saga-Child";
+        p.keep_with_next = matches!(style_name, "Saga-Child" | "Saga-TocPart");
+        if matches!(style_name, "Saga-Years" | "Saga-RoundYears") {
+            p.align = TextAlign::Right;
+        }
         return;
     }
     match role(style_name) {
@@ -311,6 +336,10 @@ pub struct PdfDoc {
     underline: usize,
     /// What each anchor of the blocks stands for, by its number.
     anchors: Vec<Anchored>,
+    /// The addresses the links of the text name (`Link::Url`).
+    urls: Vec<String>,
+    /// The address of the open `start_link`, if it is one a reader opens.
+    link: Option<Link>,
     /// `toc_title`, which the table of contents report sets.
     pub toc_title: String,
     /// `index_title`, which the alphabetical index report sets.
@@ -333,6 +362,8 @@ impl PdfDoc {
             superscript: 0,
             underline: 0,
             anchors: Vec::new(),
+            urls: Vec::new(),
+            link: None,
             toc_title: String::new(),
             index_title: String::new(),
         }
@@ -466,6 +497,8 @@ impl PdfDoc {
     /// The pages of what `write` writes in a new document of the same styles and paper: `__generate_toc`, `__generate_index`.
     fn generate(&self, write: impl FnOnce(&mut PdfDoc)) -> Vec<Vec<Item>> {
         let mut doc = PdfDoc::new(&self.base.get_style_sheet(), self.base.paper.clone());
+        // The copy of the style sheet has lost its name.
+        doc.look = self.look;
         doc.toc_title = self.toc_title.clone();
         doc.index_title = self.index_title.clone();
         write(&mut doc);
@@ -554,7 +587,49 @@ impl PdfDoc {
         if self.underline > 0 {
             style.underline = true;
         }
+        if self.link.is_some() {
+            style.color = FIR;
+            style.link = self.link;
+        }
         Some(style)
+    }
+
+    /// The link to `url`; `None` for what is not a web or mail address (a `gramps://` link goes to an object of the tree, which a PDF does not hold).
+    fn link_to(&mut self, url: &str) -> Option<Link> {
+        let url = url.trim();
+        let (_, rest) = ["https:", "http:", "mailto:"]
+            .iter()
+            .find_map(|s| Some((s, url.strip_prefix(s)?)))?;
+        if rest.trim_start_matches('/').is_empty() {
+            return None;
+        }
+        let n = self.urls.iter().position(|u| u == url).unwrap_or_else(|| {
+            self.urls.push(url.to_owned());
+            self.urls.len() - 1
+        });
+        Some(Link::Url(n))
+    }
+
+    /// The addresses of a text without a link of its own, by character: `(start, end, link)`. The punctuation that ends a sentence is not part of an address, though `URL_PATTERN` takes it.
+    fn addresses(&mut self, text: &str) -> Vec<(usize, usize, Link)> {
+        let mut out = Vec::new();
+        for span in url_spans(text) {
+            let line = text[span.clone()].split(char::is_whitespace).next();
+            let url = without_punctuation(line.unwrap_or_default());
+            if let Some(link) = self.link_to(url) {
+                let start = text[..span.start].chars().count();
+                out.push((start, start + url.chars().count(), link));
+            }
+        }
+        out
+    }
+
+    /// Text that goes to a page of the document, in the open paragraph.
+    fn write_page_link(&mut self, text: &str, page_nr: usize) {
+        if let Some(mut style) = self.current_style() {
+            style.link = page_nr.checked_sub(1).map(Link::Page);
+            self.push_run(text, style);
+        }
     }
 
     fn push_run(&mut self, text: &str, style: RunStyle) {
@@ -578,7 +653,15 @@ impl PdfDoc {
             return;
         };
         let chars: Vec<char> = text.chars().collect();
+        let addresses = if base.link.is_none() {
+            self.addresses(text)
+        } else {
+            Vec::new()
+        };
         let mut cuts = vec![0, chars.len()];
+        for &(s, e, _) in &addresses {
+            cuts.extend([s, e]);
+        }
         for tag in tags {
             for &(s, e) in &tag.ranges {
                 cuts.push((s.max(0) as usize).min(chars.len()));
@@ -593,6 +676,11 @@ impl PdfDoc {
                 continue;
             }
             let mut style = base;
+            if let Some(&(_, _, link)) = addresses.iter().find(|a| a.0 <= s && e <= a.1) {
+                style.underline = true;
+                style.color = FIR;
+                style.link = Some(link);
+            }
             for tag in tags {
                 if !tag
                     .ranges
@@ -627,6 +715,11 @@ impl PdfDoc {
                     8 => {
                         style.underline = true;
                         style.color = FIR;
+                        if let Some(StyleValue::Str(url)) = value
+                            && let Some(link) = self.link_to(url)
+                        {
+                            style.link = Some(link);
+                        }
                     }
                     9 => style.strike = true,
                     10 => style.script = Script::Sub,
@@ -655,7 +748,8 @@ impl Doc for PdfDoc {
         Ok(())
     }
     fn close(&mut self) -> std::io::Result<()> {
-        let bytes = saga_chart::pdf::write(&self.pages()).map_err(std::io::Error::other)?;
+        let bytes = saga_chart::pdf::write_linked(&self.pages(), &self.urls)
+            .map_err(std::io::Error::other)?;
         std::fs::write(&self.filename, bytes)
     }
 }
@@ -783,7 +877,7 @@ impl TextDoc for PdfDoc {
             "Saga-Partner" => Some(MUTED),
             _ => None,
         };
-        let line = matches!(style_name, "Saga-ChildRow");
+        let line = matches!(style_name, "Saga-ChildRow" | "Saga-TocRow" | "Saga-DayRow");
         let bare = self.look && matches!(style_name, "IDS-TableHead" | "EOL_GenerationCell");
         if let Some(t) = self.tables.last_mut() {
             t.cell = Some(Cell {
@@ -813,9 +907,7 @@ impl TextDoc for PdfDoc {
     }
     fn write_text(&mut self, text: &str, mark: Option<&IndexMark>, _links: bool) {
         self.add_mark(mark);
-        if let Some(style) = self.current_style() {
-            self.push_run(text, style);
-        }
+        self.write_tagged(text, &[]);
     }
     fn write_markup(&mut self, text: &str, s_tags: &[StyledTextTag], mark: Option<&IndexMark>) {
         self.add_mark(mark);
@@ -915,10 +1007,12 @@ impl TextDoc for PdfDoc {
         // A picture written inside a paragraph comes before it, as Gramps' cairo document places it as a block of its own.
         self.push_block(Block::Picture(picture));
     }
-    fn start_link(&mut self, _link: &str) {
+    fn start_link(&mut self, link: &str) {
         self.underline += 1;
+        self.link = self.link_to(link);
     }
     fn stop_link(&mut self) {
+        self.link = None;
         self.underline = self.underline.saturating_sub(1);
     }
     fn start_underline(&mut self) {
@@ -974,6 +1068,62 @@ fn increment_pages(toc: &mut Toc, index: &mut Index, start_page: usize, offset: 
     }
 }
 
+/// The table of contents in Saga's look: a part in fir green, its entries under it, each over a thin rule with its page at the right margin. A part whose first entry is on its page has no number, and is written once when it comes again (several family sheets).
+fn compose_toc(toc: &Toc, doc: &mut PdfDoc) {
+    let mut part = None;
+    let mut open = false;
+    for (index, (mark, page_nr)) in toc.iter().enumerate() {
+        let heads = mark.level == 1
+            && toc
+                .get(index + 1)
+                .is_some_and(|(next, nr)| next.level > 1 && nr == page_nr);
+        if heads {
+            if part == Some(&mark.key) {
+                continue;
+            }
+            if std::mem::take(&mut open) {
+                doc.end_table();
+            }
+            part = Some(&mark.key);
+            doc.start_paragraph("Saga-TocPart", None);
+            doc.write_page_link(&mark.key, *page_nr);
+            doc.end_paragraph();
+            continue;
+        }
+        if !std::mem::replace(&mut open, true) {
+            doc.start_table("toc", "Saga-Toc");
+        }
+        let style_name = if mark.level == 1 {
+            part = None;
+            "Saga-TocLine"
+        } else {
+            "Saga-TocSub"
+        };
+        doc.start_row();
+        doc.start_cell("Saga-TocRow", 1);
+        doc.start_paragraph(style_name, None);
+        if let Some(p) = doc.paragraph.as_mut() {
+            p.left = 4.0 * (mark.level.clamp(1, 3) - 1) as f32;
+        }
+        doc.write_page_link(&mark.key, *page_nr);
+        doc.end_paragraph();
+        doc.end_cell();
+        doc.start_cell("Saga-TocRow", 1);
+        // In the type of the entry, so that both are on one line.
+        doc.start_paragraph(style_name, None);
+        if let Some(p) = doc.paragraph.as_mut() {
+            p.align = TextAlign::Right;
+        }
+        doc.write_page_link(&page_nr.to_string(), *page_nr);
+        doc.end_paragraph();
+        doc.end_cell();
+        doc.end_row();
+    }
+    if open {
+        doc.end_table();
+    }
+}
+
 /// `write_toc`: the table of contents.
 pub fn write_toc(toc: &Toc, doc: &mut PdfDoc) {
     if toc.is_empty() {
@@ -985,6 +1135,9 @@ pub fn write_toc(toc: &Toc, doc: &mut PdfDoc) {
     doc.write_text(&title, None, false);
     doc.end_paragraph();
 
+    if doc.look {
+        return compose_toc(toc, doc);
+    }
     doc.start_table("toc", "TOC-Table");
     for (mark, page_nr) in toc {
         doc.start_row();
@@ -995,12 +1148,12 @@ pub fn write_toc(toc: &Toc, doc: &mut PdfDoc) {
             _ => "TOC-Heading3",
         };
         doc.start_paragraph(style_name, None);
-        doc.write_text(&mark.key, None, false);
+        doc.write_page_link(&mark.key, *page_nr);
         doc.end_paragraph();
         doc.end_cell();
         doc.start_cell("TOC-Cell", 1);
         doc.start_paragraph(style_name, None);
-        doc.write_text(&page_nr.to_string(), None, false);
+        doc.write_page_link(&page_nr.to_string(), *page_nr);
         doc.end_paragraph();
         doc.end_cell();
         doc.end_row();
@@ -1029,13 +1182,41 @@ pub fn write_index(index: &Index, doc: &mut PdfDoc) {
         doc.end_cell();
         doc.start_cell("IDX-Cell", 1);
         doc.start_paragraph("IDX-Entry", None);
-        let pages: Vec<String> = pages.iter().map(|p| p.to_string()).collect();
-        doc.write_text(&pages.join(", "), None, false);
+        // The comma goes with the number before it.
+        for (i, page_nr) in pages.iter().enumerate() {
+            let last = i + 1 == pages.len();
+            doc.write_page_link(
+                &format!("{page_nr}{}", if last { "" } else { "," }),
+                *page_nr,
+            );
+            if !last {
+                doc.write_text(" ", None, false);
+            }
+        }
         doc.end_paragraph();
         doc.end_cell();
         doc.end_row();
     }
     doc.end_table();
+}
+
+/// An address without the punctuation after it: the marks that end a sentence, a closing quote, and a closing bracket the address does not open.
+fn without_punctuation(url: &str) -> &str {
+    let mut url = url;
+    while let Some(c) = url.chars().next_back() {
+        let unopened = |open: char| url.matches(open).count() < url.matches(c).count();
+        let cut = match c {
+            '.' | ',' | ';' | ':' | '!' | '?' | '\'' | '’' | '”' | '»' | '>' | '…' => true,
+            ')' => unopened('('),
+            ']' => unopened('['),
+            _ => false,
+        };
+        if !cut {
+            break;
+        }
+        url = &url[..url.len() - c.len_utf8()];
+    }
+    url
 }
 
 /// The text of a flowed note part, and for each character offset of the part (and its end) the offset in the result.
@@ -1440,9 +1621,172 @@ mod tests {
         doc.end_paragraph();
     }
 
+    /// The linked texts of the document, page by page: the text and its link.
+    fn links(doc: &PdfDoc) -> Vec<Vec<(String, Link)>> {
+        doc.pages()
+            .iter()
+            .map(|page| {
+                page.layers[0]
+                    .items
+                    .iter()
+                    .filter_map(|item| match item {
+                        Item::Text(run) => Some((run.shaped.text.clone(), run.link?)),
+                        _ => None,
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn web_addresses_are_links() {
+        let mut doc = PdfDoc::new(&sheet(), None);
+        doc.start_paragraph("Normal", None);
+        doc.write_text(
+            "See https://archives.example.org/reg?id=1#v2, (http://a.example/x_(y)) or mailto:me@a.example. Not http: alone.",
+            None,
+            false,
+        );
+        doc.end_paragraph();
+        let words: Vec<(String, Link)> = links(&doc).concat();
+        assert_eq!(
+            words,
+            vec![
+                (
+                    "https://archives.example.org/reg?id=1#v2".to_owned(),
+                    Link::Url(0)
+                ),
+                ("http://a.example/x_(y)".to_owned(), Link::Url(1)),
+                ("mailto:me@a.example".to_owned(), Link::Url(2)),
+            ]
+        );
+        assert_eq!(doc.urls[1], "http://a.example/x_(y)");
+    }
+
+    #[test]
+    fn the_links_of_a_styled_note_go_to_their_address() {
+        let mut doc = PdfDoc::new(&sheet(), None);
+        let link = |value: &str, from: i64, to: i64| json!({"_class": "StyledTextTag", "name": {"_class": "StyledTextTagType", "value": 8, "string": ""}, "value": value, "ranges": [[from, to]]});
+        // The second link goes to an object of the tree, which the document does not hold.
+        let note = json!({
+            "_class": "StyledText",
+            "string": "the parish register of Lewis",
+            "tags": [link("https://archives.example.org/é 1", 4, 19), link("gramps://Person/handle/x", 23, 28)]
+        });
+        replay(
+            &mut doc,
+            &[json!([
+                "write_styled_note",
+                note,
+                0,
+                "Normal",
+                false,
+                false
+            ])],
+        )
+        .unwrap();
+        let words: Vec<(String, Link)> = links(&doc).concat();
+        assert_eq!(
+            words,
+            vec![
+                ("parish".to_owned(), Link::Url(0)),
+                ("register".to_owned(), Link::Url(0))
+            ]
+        );
+        let bytes = saga_chart::pdf::write_linked(&doc.pages(), &doc.urls).unwrap();
+        let count = |what: &str| {
+            bytes
+                .windows(what.len())
+                .filter(|w| *w == what.as_bytes())
+                .count()
+        };
+        // One annotation for the two words, its address in ASCII.
+        assert_eq!(count("/Subtype/Link"), 1);
+        assert_eq!(count("(https://archives.example.org/%C3%A9%201)"), 1);
+    }
+
+    #[test]
+    fn the_table_of_contents_and_the_index_go_to_their_pages() {
+        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        doc.set_toc_title("Contents");
+        doc.set_index_title("Index");
+        doc.insert_toc();
+        doc.page_break();
+        marked(&mut doc, "Alpha", INDEX_TYPE_TOC, 1);
+        marked(&mut doc, "Lewis", INDEX_TYPE_ALP, 1);
+        doc.page_break();
+        marked(&mut doc, "Beta", INDEX_TYPE_TOC, 1);
+        marked(&mut doc, "Lewis", INDEX_TYPE_ALP, 1);
+        doc.page_break();
+        doc.insert_index();
+        let pages = links(&doc);
+        assert_eq!(
+            pages[0],
+            vec![
+                ("Alpha".to_owned(), Link::Page(1)),
+                ("2".to_owned(), Link::Page(1)),
+                ("Beta".to_owned(), Link::Page(2)),
+                ("3".to_owned(), Link::Page(2)),
+            ]
+        );
+        assert_eq!(
+            pages[3],
+            vec![
+                ("2,".to_owned(), Link::Page(1)),
+                ("3".to_owned(), Link::Page(2))
+            ]
+        );
+    }
+
+    /// Several family sheets: their title once, then a line for each, its page at the right margin.
+    #[test]
+    fn the_table_of_contents_in_sagas_look_groups_the_sheets_of_a_report() {
+        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        doc.set_toc_title("Contents");
+        doc.insert_toc();
+        for couple in ["Alpha", "Beta"] {
+            doc.page_break();
+            marked(&mut doc, "Sheet", INDEX_TYPE_TOC, 1);
+            marked(&mut doc, couple, INDEX_TYPE_TOC, 2);
+        }
+        doc.page_break();
+        marked(&mut doc, "Tree", INDEX_TYPE_TOC, 1);
+        // A part that begins before its first entry keeps its number.
+        doc.page_break();
+        marked(&mut doc, "Records", INDEX_TYPE_TOC, 1);
+        doc.page_break();
+        marked(&mut doc, "Oldest", INDEX_TYPE_TOC, 2);
+        let texts = texts_of(&page_lines(&doc));
+        assert_eq!(
+            texts[0],
+            vec![
+                "Contents",
+                "Sheet",
+                "Alpha 2",
+                "Beta 3",
+                "Tree 4",
+                "Records 5",
+                "Oldest 6",
+                "1 / 6"
+            ]
+        );
+        for item in doc.pages()[0].layers[0].items.iter() {
+            if let Item::Text(run) = item
+                && run.shaped.text.parse::<usize>().is_ok()
+                && run.link.is_some()
+            {
+                let bounds = run.bounds();
+                assert!((bounds.x + bounds.width - 190.0).abs() < 1.0, "{bounds:?}");
+            }
+        }
+    }
+
+    /// With a style sheet of the user's: its styles.
     #[test]
     fn the_table_of_contents_gives_each_mark_its_level_and_page() {
-        let mut doc = PdfDoc::new(&toc_sheet(), None);
+        let mut sheet = toc_sheet();
+        sheet.set_name("mine");
+        let mut doc = PdfDoc::new(&sheet, None);
         doc.set_toc_title("Contents");
         doc.insert_toc();
         for (key, level) in [("Alpha", 1), ("Beta", 2), ("Gamma", 3), ("Delta", 4)] {

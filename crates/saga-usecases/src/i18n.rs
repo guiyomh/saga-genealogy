@@ -1,7 +1,7 @@
 //! The translation of the strings of the use cases and of the interface: Saga's strings are English msgids; where the wording is Gramps' own, the msgid is Gramps' and the Gramps catalogue of `saga-i18n` translates it, otherwise Saga's catalogue in `po/` does. The interface chooses the language (`saga_app::i18n`); until it does, the strings are Gramps' (the command line). See `port/notes.md`, M7.
 
 use std::collections::BTreeMap;
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use saga_i18n::{Catalogue, Translation};
 
@@ -67,6 +67,29 @@ pub fn tr(msgid: &str) -> String {
 /// The Gramps translation of a Gramps msgid, for strings that must stay Gramps' own.
 pub fn gramps(msgid: &str) -> String {
     saga_i18n::glocale().gettext(msgid, "")
+}
+
+/// A text of Saga's in the language of a locale code, whatever the interface speaks: a book is written in the language of its reports. Gramps' catalogue is read when Saga's has nothing, and the text stays in English when neither has. What follows a `|` in `msgid` is its context ("Born|female"), which is not shown.
+pub fn word_in(code: &str, msgid: &str) -> String {
+    static CATALOGUES: OnceLock<Mutex<BTreeMap<String, Arc<Option<Catalogue>>>>> = OnceLock::new();
+    let (text, context) = msgid.split_once('|').unwrap_or((msgid, ""));
+    let saga = CATALOGUES
+        .get_or_init(Mutex::default)
+        .lock()
+        .ok()
+        .map(|mut known| {
+            known
+                .entry(code.to_owned())
+                .or_insert_with(|| Arc::new(saga_catalogue(code).ok().flatten()))
+                .clone()
+        });
+    if let Some(Some(saga)) = saga.as_deref() {
+        let translated = saga.gettext(text, context);
+        if translated != text {
+            return translated;
+        }
+    }
+    gramps_catalogue(code).map_or_else(|| text.to_owned(), |c| c.gettext(text, context))
 }
 
 #[cfg(test)]

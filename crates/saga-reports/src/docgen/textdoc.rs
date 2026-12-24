@@ -8,6 +8,47 @@ use super::basedoc::Doc;
 pub const URL_PATTERN: &str =
     r#"(((https?|mailto):)(//([^ /?#"]*))?([^ ?#"]*)(\?([^ #"]*))?(#([^ "]*))?)"#;
 
+/// The byte ranges of `text` that `URL_PATTERN` matches, found by hand: a scheme `http:`, `https:` or `mailto:`, an optional `//` and host, a path, an optional query and an optional fragment.
+pub fn url_spans(text: &str) -> Vec<std::ops::Range<usize>> {
+    let b = text.as_bytes();
+    let n = b.len();
+    let span = |mut j: usize, stop: &[u8]| {
+        while j < n && !stop.contains(&b[j]) {
+            j += 1;
+        }
+        j
+    };
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < n {
+        let rest = &b[i..];
+        let scheme = if rest.starts_with(b"https:") {
+            6
+        } else if rest.starts_with(b"http:") {
+            5
+        } else if rest.starts_with(b"mailto:") {
+            7
+        } else {
+            i += 1;
+            continue;
+        };
+        let mut j = i + scheme;
+        if b[j..].starts_with(b"//") {
+            j = span(j + 2, b" /?#\"");
+        }
+        j = span(j, b" ?#\"");
+        if j < n && b[j] == b'?' {
+            j = span(j + 1, b" #\"");
+        }
+        if j < n && b[j] == b'#' {
+            j = span(j + 1, b" \"");
+        }
+        out.push(i..j);
+        i = j;
+    }
+    out
+}
+
 /// Alphabetical index.
 pub const INDEX_TYPE_ALP: i64 = 0;
 /// Table of contents.
@@ -23,6 +64,8 @@ pub struct IndexMark {
     pub key: String,
     pub r#type: i64,
     pub level: i64,
+    /// The person an entry of the index is about: Saga's own, for the pages of a themed book.
+    pub handle: Option<String>,
 }
 
 impl IndexMark {
@@ -32,6 +75,7 @@ impl IndexMark {
             key: key.to_owned(),
             r#type: itype,
             level,
+            handle: None,
         }
     }
 }
@@ -143,6 +187,8 @@ pub trait TextDoc: Doc {
     fn stop_underline(&mut self) {}
     /// What the report about to be written is (its name) and is about (a person, or nothing), and the line for the foot of its pages; the reports say it before their title. Saga's own, for the PDF, which sets them apart in the title and recalls them on the next pages; the other formats ignore it.
     fn set_heading(&mut self, _kind: &str, _subject: &str, _footer: &str) {}
+    /// The object ("person", "family" or "event") the report writes about from here on. Saga's own, for the pages of a themed book; the other documents ignore it.
+    fn about(&mut self, _kind: &'static str, _handle: &str) {}
     /// Whether the document has Saga's look and draws the styles named `Saga-…`, which no style sheet holds: a report may then compose its content for it (the family group report does); otherwise it writes Gramps' calls.
     fn has_saga_look(&self) -> bool {
         false

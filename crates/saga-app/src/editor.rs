@@ -74,10 +74,11 @@ pub fn label(text: String) -> impl IntoElement {
 }
 
 /// A button of the footer or a list.
-pub fn button(id: &'static str, text: String, primary: bool) -> Stateful<gpui::Div> {
+pub fn button(id: impl Into<SharedString>, text: String, primary: bool) -> Stateful<gpui::Div> {
+    let id: SharedString = id.into();
     div()
-        .id(id)
-        .debug_selector(|| id.to_owned())
+        .id(id.clone())
+        .debug_selector(move || id.to_string())
         .role(Role::Button)
         .aria_label(text.clone())
         .px_4()
