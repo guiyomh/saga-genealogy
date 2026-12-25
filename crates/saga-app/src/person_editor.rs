@@ -27,13 +27,13 @@ use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 use saga_usecases::edit;
-use saga_usecases::event_form::{self, EventForm};
+use saga_usecases::event_form::EventForm;
 use saga_usecases::person_form::{self, PersonForm};
 
 use crate::editor::{EditorEvent, text_input, value};
 use crate::event_block::{
     Choices, DeathState, EventBlock, EventPage, NoteRow, OpenEvent, OpenNote, blank_event,
-    note_rows,
+    note_rows, refresh_notes,
 };
 use crate::form_page::{Entry, FormPage};
 use crate::i18n::{gramps, tr};
@@ -116,10 +116,10 @@ pub struct PersonEditor {
     pub(crate) notes: Vec<NoteRow>,
     pub(crate) title: String,
     pub(crate) error: Option<(String, String)>,
-    /// Over another editor, in a frame of its own, and not in place of the sheet.
-    pub nested: bool,
-    /// Opened from the sheet, to which it goes back.
-    pub from_sheet: bool,
+    /// What the link before the bar says: where it goes back.
+    pub back: String,
+    /// Whether "Save and add another" is offered.
+    pub another: bool,
     pub scroll: ScrollHandle,
     pub(crate) focus: FocusHandle,
     /// What the page showed when it opened, to say whether something changed.
@@ -147,17 +147,13 @@ impl FormPage for PersonEditor {
         cx.notify();
     }
     fn back_label(&self) -> String {
-        if self.from_sheet {
-            tr("‹ Back to the sheet")
-        } else {
-            tr("‹ Back")
-        }
+        self.back.clone()
     }
     fn is_changed(&self, cx: &App) -> bool {
         self.opened != self.state(cx)
     }
     fn adds_another(&self) -> bool {
-        self.added
+        self.another
     }
     fn focus(&self) -> &FocusHandle {
         &self.focus
@@ -309,8 +305,8 @@ impl PersonEditor {
             notes,
             title,
             error: None,
-            nested: false,
-            from_sheet: false,
+            back: tr("‹ Back"),
+            another: added,
             scroll: ScrollHandle::new(),
             focus,
             opened: String::new(),
@@ -489,21 +485,7 @@ impl PersonEditor {
             .iter_mut()
             .flat_map(|b| b.notes.iter_mut())
             .chain(self.notes.iter_mut());
-        for row in rows {
-            let Some(note) = row
-                .handle
-                .as_ref()
-                .and_then(|h| db.get_note_from_handle(h).ok())
-            else {
-                continue;
-            };
-            if row.value(cx) == row.original {
-                row.text
-                    .update(cx, |s, cx| s.set_value(note.get(), window, cx));
-            }
-            row.original = note.get();
-            row.plain = event_form::is_plain(&note);
-        }
+        refresh_notes(rows, db, window, cx);
         if !changed {
             self.opened = self.state(cx);
         }

@@ -1,4 +1,4 @@
-//! The drawing of the page that edits a person (`crate::person_editor`): the bar with Cancel and Save, the parts of the form in one card that scrolls, and the list of the parts beside it. Over another editor, the form is drawn in the frame of the editors instead.
+//! The drawing of the page that edits a person (`crate::person_editor`): the bar with Cancel and Save, the parts of the form in one card that scrolls, and the list of the parts beside it.
 
 use gpui::{
     AnyElement, App, Context, InteractiveElement, IntoElement, ParentElement, Render,
@@ -7,7 +7,7 @@ use gpui::{
 use gpui_component::input::Input;
 use saga_model::person::Person;
 
-use crate::editor::{chip, error_banner, frame};
+use crate::editor::chip;
 use crate::form_page::{
     FormPage, action, column, field, folded_title, render_block, render_note, row, small_field,
     wrap,
@@ -175,18 +175,6 @@ impl Render for PersonEditor {
         for i in 0..self.blocks.len() {
             let note = self.date_note(i, cx);
             self.blocks[i].date.update(cx, |date, _| date.note = note);
-        }
-        let error = error_banner(&self.error).map(IntoElement::into_any_element);
-        if self.nested {
-            let badge = div().children(self.private_badge()).into_any_element();
-            let body = div()
-                .flex()
-                .flex_col()
-                .gap(px(28.))
-                .children(error)
-                .children(self.sections(cx))
-                .into_any_element();
-            return frame(self.title.clone(), badge, body, self.is_new(), cx).into_any_element();
         }
         self.render_page(self.sections(cx), window, cx)
             .into_any_element()

@@ -406,6 +406,8 @@ pub struct SheetEdit<'a> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FamilyEdit {
     Family(Handle),
+    /// A family, on one of its events.
+    Event(Handle, Handle),
     Parents,
     Spouse,
     /// The Reorder Relationships dialog.
@@ -1243,7 +1245,7 @@ fn own_event(
     let edit_with = || {
         edit.map(|edit| match family {
             // A family event is edited with its family, as Gramps' EditFamily does.
-            Some(family) => (edit.family)(FamilyEdit::Family(family.clone())),
+            Some(family) => (edit.family)(FamilyEdit::Event(family.clone(), event.handle.clone())),
             None => (edit.event)(Some(event.handle.clone())),
         })
     };

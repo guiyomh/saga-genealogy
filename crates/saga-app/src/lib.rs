@@ -25,6 +25,7 @@ pub mod event_list;
 pub mod exchange_view;
 pub mod family;
 pub mod family_editor;
+mod family_editor_view;
 pub mod family_view;
 pub mod fonts;
 pub mod form_page;

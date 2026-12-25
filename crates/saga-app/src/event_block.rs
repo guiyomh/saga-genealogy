@@ -1,11 +1,11 @@
-//! The state of an event on a page that edits a person (`crate::person_editor`): its date, its place, its sources, the people present and its notes, and the [`EventForm`] they give. A Saga addition: Gramps edits an event in a window of its own (`EditEventRef`).
+//! The state of an event on a page that edits a person (`crate::person_editor`) or a union (`crate::family_editor`): its date, its place, its sources, the people present and its notes, and the [`EventForm`] they give. A Saga addition: Gramps edits an event in a window of its own (`EditEventRef`).
 //!
 //! What a field holds is what is saved: a place or a source that the tree does not have is made, and the page says so under the field.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use gpui::{App, AppContext, Context, Entity, EventEmitter, SharedString, Window};
+use gpui::{AnyElement, App, AppContext, Context, Entity, EventEmitter, SharedString, Window};
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 use saga_calc::tool::normalizesources::{self, LinkSource};
 use saga_db::generic::DbGeneric;
@@ -43,6 +43,19 @@ pub trait EventPage: Sized + EventEmitter<OpenEvent> + EventEmitter<OpenNote> + 
     fn choices(&self) -> &Choices;
     /// Whether someone cannot be added to the people present: they have the event already.
     fn has_event(&self, person: &Handle) -> bool;
+    /// The first line of a block: its type, where it can be chosen.
+    fn type_line(&self, _block: usize, _cx: &mut Context<Self>) -> Option<AnyElement> {
+        None
+    }
+    /// Whether a block can be deleted from the page.
+    fn can_delete(&self, _block: usize) -> bool {
+        false
+    }
+    /// Delete a block: at once when it is new, else when the page is saved.
+    fn delete_block(&mut self, block: usize, cx: &mut Context<Self>) {
+        self.blocks_mut()[block].remove = true;
+        cx.notify();
+    }
 
     /// Unfold a block, or fold it.
     fn set_open(&mut self, block: usize, open: bool, cx: &mut Context<Self>) {
@@ -333,6 +346,30 @@ pub fn note_rows<P: 'static>(
         .collect()
 }
 
+/// Reload the rows the note editor saved: a text changed here stays.
+pub fn refresh_notes<'a, P: 'static>(
+    rows: impl Iterator<Item = &'a mut NoteRow>,
+    db: &DbGeneric,
+    window: &mut Window,
+    cx: &mut Context<P>,
+) {
+    for row in rows {
+        let Some(note) = row
+            .handle
+            .as_ref()
+            .and_then(|h| db.get_note_from_handle(h).ok())
+        else {
+            continue;
+        };
+        if row.value(cx) == row.original {
+            row.text
+                .update(cx, |s, cx| s.set_value(note.get(), window, cx));
+        }
+        row.original = note.get();
+        row.plain = event_form::is_plain(&note);
+    }
+}
+
 /// A source the event has.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CitationRow {
@@ -460,7 +497,16 @@ pub struct EventBlock {
     /// The person whose event it is, who is not among the people present.
     owner: Option<Handle>,
     pub types: &'static [i32],
+    /// What its title says, in place of its type.
+    pub heading: Option<String>,
     pub base: Event,
+    /// The type chosen, with the field of its name when it has one of its own.
+    pub kind: EventType,
+    pub custom: Entity<InputState>,
+    /// There is an event even when nothing else is said of it.
+    pub always: bool,
+    /// The event is to be deleted when the page is saved.
+    pub remove: bool,
     pub open: bool,
     pub date: Entity<DateInput>,
     /// The date as it was loaded: an untouched date is saved as it is.
@@ -497,6 +543,23 @@ impl EventBlock {
         window: &mut Window,
         cx: &mut Context<P>,
     ) -> Self {
+        let mut block = Self::blank(base, owner, key, types, window, cx);
+        block.load(db, window, cx);
+        // What is known shows at once; a baptism or a burial, less often edited, on demand.
+        block.open = block.is_known()
+            && (types == person_form::BIRTH_TYPES || types == person_form::DEATH_TYPES);
+        block
+    }
+
+    /// A block for a new event, `base`, with empty fields.
+    pub fn blank<P: EventPage>(
+        base: Event,
+        owner: Option<&Handle>,
+        key: String,
+        types: &'static [i32],
+        window: &mut Window,
+        cx: &mut Context<P>,
+    ) -> Self {
         let key = SharedString::from(key);
         let date = cx.new(|cx| DateInput::new(base.get_date_object(), key.clone(), window, cx));
         cx.observe(&date, |_, _, cx| cx.notify()).detach();
@@ -518,10 +581,15 @@ impl EventBlock {
         )
         .detach();
         let is_death = types == person_form::DEATH_TYPES;
-        let mut block = EventBlock {
+        EventBlock {
             key,
             owner: owner.cloned(),
             types,
+            heading: None,
+            kind: base.get_type().clone(),
+            custom: text_input(window, cx, base.get_type().custom_string(), tr("Its name")),
+            always: false,
+            remove: false,
             open: false,
             date_before: date.read(cx).fields(cx),
             date,
@@ -546,12 +614,7 @@ impl EventBlock {
             notes: Vec::new(),
             death: is_death.then_some(DeathState::NotKnown),
             base,
-        };
-        block.load(db, window, cx);
-        // What is known shows at once; a baptism or a burial, less often edited, on demand.
-        block.open = block.is_known()
-            && (types == person_form::BIRTH_TYPES || types == person_form::DEATH_TYPES);
-        block
+        }
     }
 
     /// Show the event `base` in the fields.
@@ -626,6 +689,12 @@ impl EventBlock {
         let date_typed = self.date.read(cx).fields(cx) != self.date_before;
         let place_typed = value(&self.place, cx) != self.place_before;
         let new = !self.is_known();
+        if self.event_type(cx) == *self.base.get_type() {
+            self.kind = event.get_type().clone();
+            let name = self.kind.custom_string().to_owned();
+            self.custom
+                .update(cx, |s, cx| s.set_value(name, window, cx));
+        }
         self.base = event;
         if !date_typed {
             let date = self.base.get_date_object().clone();
@@ -650,7 +719,33 @@ impl EventBlock {
     }
 
     pub fn title(&self) -> String {
-        self.base.get_type().to_string()
+        self.heading
+            .clone()
+            .unwrap_or_else(|| self.kind.to_string())
+    }
+
+    /// The type of the event as the page shows it: an untouched one stays as it is, and a name that Gramps knows is its type.
+    pub fn event_type(&self, cx: &App) -> EventType {
+        let name = value(&self.custom, cx);
+        if !self.kind.is_custom()
+            || (self.kind == *self.base.get_type() && name == self.kind.custom_string())
+        {
+            return self.kind.clone();
+        }
+        EventType::from_string(name.trim())
+    }
+
+    /// Choose the type; `name` is that of a type of one's own.
+    pub fn set_kind<P: 'static>(
+        &mut self,
+        kind: EventType,
+        window: &mut Window,
+        cx: &mut Context<P>,
+    ) {
+        let name = kind.custom_string().to_owned();
+        self.custom
+            .update(cx, |s, cx| s.set_value(name, window, cx));
+        self.kind = kind;
     }
 
     /// Whether a field holds something.
@@ -679,10 +774,13 @@ impl EventBlock {
 
     /// Whether there is an event once saved.
     fn stays(&self, cx: &App) -> bool {
+        if self.remove {
+            return false;
+        }
         match self.death {
             Some(DeathState::NotKnown) => false,
             Some(_) => true,
-            None => self.is_known() || self.is_filled(cx),
+            None => self.always || self.is_known() || self.is_filled(cx),
         }
     }
 
@@ -701,6 +799,9 @@ impl EventBlock {
 
     /// The line beside the title of a folded block.
     pub fn summary(&self, cx: &App) -> String {
+        if self.remove {
+            return tr("will be deleted when you save");
+        }
         if !self.stays(cx) {
             return tr("nothing noted");
         }
@@ -752,6 +853,10 @@ impl EventBlock {
             });
         }
         let mut event = self.base.clone();
+        let kind = self.event_type(cx);
+        if kind != *event.get_type() {
+            event.set_type(kind);
+        }
         let fields = self.date.read(cx).fields(cx);
         if self.death == Some(DeathState::Undated) {
             if !event.get_date_object().is_empty() {

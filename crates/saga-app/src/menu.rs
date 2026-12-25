@@ -42,7 +42,7 @@ pub(crate) fn list(id: String, items: Vec<(bool, AnyElement)>) -> Stateful<gpui:
         .id(SharedString::from(id))
         .occlude()
         .min_w(px(180.))
-        .max_h(px(320.))
+        .max_h(px(400.))
         .overflow_y_scroll()
         .p_1()
         .flex()

@@ -25,9 +25,19 @@ Sur la fiche d'une personne, le bouton **Ajouter…** propose un évènement, un
 
 ![Le menu Ajouter d'une fiche](../images/fr/add-menu.webp)
 
-- **Les parents** : choisissez **Parents**. La fenêtre de la famille s'ouvre ; cherchez le père et la mère parmi les personnes de l'arbre, ou créez-les.
+- **Les parents** : choisissez **Parents**. Cherchez le père et la mère parmi les personnes de l'arbre, ou créez-les avec **Nouvelle personne…** : leur page s'ouvre, puis vous ramène à l'union. Un parent inconnu reste vide.
 - **Les frères et sœurs** : ajoutez-les comme enfants dans cette même famille.
 - **Un conjoint et des enfants** : choisissez **Union**.
+
+Dans les trois cas, la page de l'union s'ouvre. Pour la retrouver plus tard, cliquez sur le crayon de l'union, sur la fiche de l'un des conjoints.
+
+![La page qui modifie une union](../images/fr/edit-union.webp)
+
+- **Union** : choisissez son type (mariage, union libre, PACS…), puis sa date, son lieu et sa source.
+- **+ Ajouter un évènement** : des bans, un contrat de mariage, une séparation, un divorce…
+- **Enfants** : cherchez une personne de l'arbre, ou créez-la. **Enfant du couple** ouvre son lien avec chacun des parents, pour un enfant adopté par exemple.
+
+Rien n'entre dans l'arbre avant **Enregistrer**, sauf une nouvelle personne, ajoutée dès que vous enregistrez sa page.
 
 ## Modifier une personne
 
@@ -44,7 +54,7 @@ Sur la fiche, le bouton **Modifier** ouvre la page de la personne : son état ci
 
 ## Ajouter un autre évènement
 
-1. Choisissez **Ajouter…**, puis **Évènement** ; ou cliquez sur le crayon d'un évènement qui existe déjà. Un mariage se modifie avec sa famille.
+1. Choisissez **Ajouter…**, puis **Évènement** ; ou cliquez sur le crayon d'un évènement qui existe déjà. Un mariage se modifie sur la page de l'union.
 2. Choisissez le type, la date et le lieu. Une date peut être exacte, ou « vers », « avant », « après », « entre ».
 3. À droite, cherchez la source d'où vient l'information, ou créez-la avec **Nouvelle source…**.
 

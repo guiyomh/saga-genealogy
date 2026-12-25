@@ -183,7 +183,7 @@ fn spouse_of<'a>(family: &'a Family, person: &str) -> Option<&'a Handle> {
     }
 }
 
-fn birth_of(db: &dyn ReadDb, person: &Person) -> Option<saga_model::event::Event> {
+pub(crate) fn birth_of(db: &dyn ReadDb, person: &Person) -> Option<saga_model::event::Event> {
     Some(get_birth_or_fallback(db, person, None).ok()??.event)
 }
 

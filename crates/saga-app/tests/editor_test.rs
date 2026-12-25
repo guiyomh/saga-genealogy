@@ -7,23 +7,25 @@ use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};
 use saga_app::datefield::{self, Qualifier};
 use saga_app::editor::{EditorEvent, EventEditor, EventRequest};
 use saga_app::event_block::{EventPage, OpenNote};
-use saga_app::family_editor::{FamilyEditor, FamilyRequest, Slot};
+use saga_app::family_editor::{FamilyEditor, Slot, UNION};
 use saga_app::form_page::FormPage;
 use saga_app::person_editor::PersonEditor;
 use saga_app::record_editor::{NewRepository, Record, RecordEditor};
 use saga_app::reorder_editor::List;
 use saga_app::session;
-use saga_app::shell::{OpenEditor, Workspace};
+use saga_app::shell::{OpenEditor, Section, Workspace};
 use saga_date::date::{Modifier, Quality};
 use saga_model::citationbase::CitationBase;
 use saga_model::eventbase::EventBase;
 use saga_model::eventtype::EventType;
+use saga_model::familyreltype::FamilyRelType;
 use saga_model::notebase::NoteBase;
 use saga_model::person::Person;
 use saga_model::placebase::PlaceBase;
 use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 use saga_usecases::edit::EventTarget;
+use saga_usecases::family_form::UnionKind;
 
 fn init(cx: &mut TestAppContext) {
     cx.update(|cx| {
@@ -570,7 +572,7 @@ fn family_editor(workspace: &Entity<Workspace>, cx: &VisualTestContext) -> Entit
     })
 }
 
-/// "Add the father" of the tree's menu: the family editor with the person editor over it, the guessed surname, the new father back in the family, one new family; then a family's children reordered, and a family event added from the family editor and kept when the family is saved.
+/// "Add the father" of the tree's menu: the page of the union with that of the new person over it, the guessed surname, the new father back in the family, one new family; then a family's children reordered and an event added, saved together.
 #[gpui::test]
 async fn families(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, _home) = open(cx, "editor-family").await;
@@ -647,20 +649,12 @@ async fn families(cx: &mut TestAppContext) {
     let family = family_editor(&workspace, &cx);
     family.update(&mut cx, |e, cx| e.move_child(0, 2, cx));
 
-    // A marriage added from the family editor stays when the family is saved.
-    family.update(&mut cx, |_, cx| cx.emit(FamilyRequest::Event(None)));
-    cx.run_until_parked();
-    assert_eq!(workspace.read_with(&cx, |ws, _| ws.editor_depth()), 2);
-    let event = event_editor(&workspace, &cx);
-    event.update_in(&mut cx, |e, window, cx| {
-        e.set_type(EventType::MARRIAGE, cx);
-        e.set_date_text("1901", window, cx);
+    // Another marriage is written on the page itself.
+    family.update_in(&mut cx, |e, window, cx| {
+        e.add_event(EventType::from_value(EventType::MARRIAGE), window, cx);
+        let added = e.blocks.len() - 1;
+        e.set_date(added, "1901", window, cx);
     });
-    event.update(&mut cx, |_, cx| {
-        cx.emit(EditorEvent::Save { another: false })
-    });
-    cx.run_until_parked();
-    assert_eq!(workspace.read_with(&cx, |ws, _| ws.editor_depth()), 1);
     family.update(&mut cx, |_, cx| {
         cx.emit(EditorEvent::Save { another: false })
     });
@@ -683,6 +677,204 @@ async fn families(cx: &mut TestAppContext) {
             big.get_event_ref_list().len() + 1
         );
     });
+}
+
+/// Adding the parents of someone: the father made on his own page, over the union and back to it with what was typed; the type of the union in its list, its date, a separation; one save, one Undo.
+#[gpui::test]
+async fn parents_on_the_page(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, _home) = open(cx, "editor-union").await;
+    let counts = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            [db.get_number_of_families(), db.get_number_of_events()]
+        })
+    };
+    let (orphan, other) = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let mut alone = db.iter_people().filter_map(Result::ok).filter(|p| {
+            p.get_parent_family_handle_list().is_empty() && p.get_family_handle_list().is_empty()
+        });
+        let mut next = || alone.next().unwrap().handle.unwrap();
+        (next(), next())
+    });
+    let before = counts(&cx);
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.add_parents(&orphan, window, cx);
+    });
+    cx.run_until_parked();
+    if cx.has_pending_prompt() {
+        cx.simulate_prompt_answer("Close");
+        cx.run_until_parked();
+    }
+    let family = family_editor(&workspace, &cx);
+    family.read_with(&cx, |e, cx| {
+        assert!(
+            e.title().starts_with("Add the parents of "),
+            "{}",
+            e.title()
+        );
+        assert!(!e.is_changed(cx));
+        assert!(!e.adds_another());
+        assert!(e.blocks[UNION].open, "the union is open from the start");
+        assert_eq!(
+            e.union_kind(),
+            UnionKind::Unknown,
+            "not a marriage by default"
+        );
+    });
+
+    // What is typed stays while the father is made on his page.
+    click("family-union-type", &mut cx);
+    click("family-union-type-1", &mut cx);
+    family.update_in(&mut cx, |e, window, cx| {
+        e.set_date(UNION, "10 April 1920", window, cx)
+    });
+    click("family-father-new", &mut cx);
+    assert_eq!(workspace.read_with(&cx, |ws, _| ws.editor_depth()), 2);
+    let father = person_editor(&workspace, &cx);
+    assert!(
+        cx.debug_bounds("person-back").is_some(),
+        "the whole page of a person, not a window"
+    );
+    father.update_in(&mut cx, |e, window, cx| {
+        assert!(!e.adds_another());
+        e.set_field("given", "Paul", window, cx);
+        e.set_field("surname", "Synthetic", window, cx);
+    });
+    // Another section, then the parents again: both pages come back.
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tree, cx));
+    assert_eq!(workspace.read_with(&cx, |ws, _| ws.editor_depth()), 0);
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.add_parent(&orphan, Slot::Father, window, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(person_editor(&workspace, &cx), father);
+    save(&father, &mut cx);
+    assert_eq!(family_editor(&workspace, &cx), family);
+    family.read_with(&cx, |e, cx| {
+        let (handle, _) = e.father.as_ref().expect("the new father");
+        assert_eq!(e.member(handle).unwrap().given, "Paul");
+        assert_eq!(e.union_kind(), UnionKind::Unmarried);
+        assert!(e.is_changed(cx));
+    });
+
+    // A name typed and not chosen holds the save back; the mother is chosen in the list.
+    let name = workspace.read_with(&cx, |ws, _| {
+        saga_app::family_editor::person_label(&ws.tree().unwrap().db, &other)
+    });
+    let id = name
+        .rsplit('(')
+        .next()
+        .unwrap()
+        .trim_end_matches(')')
+        .to_owned();
+    family.update_in(&mut cx, |e, window, cx| {
+        e.search(Slot::Mother, &id, window, cx)
+    });
+    save(&family, &mut cx);
+    assert!(family.read_with(&cx, |e, _| e.error().is_some()));
+    click("family-mother-0", &mut cx);
+    assert_eq!(
+        family.read_with(&cx, |e, _| e.mother.clone().unwrap().0),
+        other
+    );
+
+    // A separation, one event more; an event added by mistake goes at once.
+    family.update(&mut cx, |e, cx| e.go_to(2, cx));
+    click("family-event-add", &mut cx);
+    click("family-event-add-7", &mut cx);
+    family.update_in(&mut cx, |e, window, cx| {
+        assert_eq!(e.blocks[1].title(), "Separation");
+        e.set_date(1, "1930", window, cx);
+        e.add_event(EventType::from_value(EventType::DIVORCE), window, cx);
+        e.delete_block(2, cx);
+        assert_eq!(e.blocks.len(), 2);
+    });
+    let before = [before[0], counts(&cx)[1]];
+    save(&family, &mut cx);
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(ws.editor_depth(), 0);
+        let db = &ws.tree().unwrap().db;
+        let child = db.get_person_from_handle(&orphan).unwrap();
+        let handle = &child.get_parent_family_handle_list()[0];
+        let saved = db.get_family_from_handle(handle).unwrap();
+        assert_eq!(saved.get_mother_handle(), Some(&other));
+        assert_eq!(saved.get_relationship().value(), FamilyRelType::UNMARRIED);
+        let events = saga_usecases::family_form::events_of(db, &saved);
+        let types: Vec<String> = events.iter().map(|e| e.get_type().to_string()).collect();
+        assert_eq!(types, ["Union", "Separation"]);
+        assert_eq!(ws.undo_labels().0.as_deref(), Some("Undo Add Family"));
+    });
+    assert_eq!(counts(&cx), [before[0] + 1, before[1] + 2]);
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    cx.run_until_parked();
+    assert_eq!(counts(&cx), before);
+}
+
+/// A union of the tree: nothing changes until something is typed; an event deleted waits for the save and can be kept; what the page does not show stays.
+#[gpui::test]
+async fn a_union_of_the_tree(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, _home) = open(cx, "editor-union-tree").await;
+    let base = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        db.iter_families()
+            .filter_map(Result::ok)
+            .find(|f| {
+                !f.get_event_ref_list().is_empty()
+                    && f.get_father_handle().is_some()
+                    && f.get_mother_handle().is_some()
+            })
+            .expect("a couple with an event")
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_family(base.handle.clone(), window, cx)
+    });
+    let family = family_editor(&workspace, &cx);
+    family.update_in(&mut cx, |e, window, cx| {
+        e.add_event(EventType::from_value(EventType::DIVORCE), window, cx)
+    });
+    save(&family, &mut cx);
+    let read = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            db.get_family_from_handle(base.handle.as_ref().unwrap())
+                .unwrap()
+        })
+    };
+    let edit = |cx: &mut VisualTestContext| {
+        workspace.update_in(cx, |ws, window, cx| {
+            ws.edit_family(base.handle.clone(), window, cx)
+        });
+        cx.run_until_parked();
+        family_editor(&workspace, cx)
+    };
+    let base = read(&cx);
+    let family = edit(&mut cx);
+    family.read_with(&cx, |e, cx| {
+        assert!(!e.is_changed(cx));
+        assert_eq!(e.blocks.len(), base.get_event_ref_list().len());
+    });
+    save(&family, &mut cx);
+    assert_eq!(read(&cx), base, "saved as it is");
+
+    let family = edit(&mut cx);
+    family.update(&mut cx, |e, cx| {
+        e.delete_block(1, cx);
+        assert!(e.is_changed(cx));
+        e.blocks[1].remove = false;
+        assert!(!e.is_changed(cx), "kept");
+        e.delete_block(1, cx);
+    });
+    save(&family, &mut cx);
+    let now = read(&cx);
+    assert_eq!(
+        now.get_event_ref_list().len(),
+        base.get_event_ref_list().len() - 1
+    );
+    assert_eq!(now.attribute_list, base.attribute_list);
+    assert_eq!(now.citation_list, base.citation_list);
+    assert_eq!(now.media_list, base.media_list);
+    assert_eq!(now.saga_id, base.saga_id);
 }
 
 fn record_editor(workspace: &Entity<Workspace>, cx: &VisualTestContext) -> Entity<RecordEditor> {

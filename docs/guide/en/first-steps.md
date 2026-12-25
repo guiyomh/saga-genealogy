@@ -25,9 +25,19 @@ On a person's sheet, the **Add…** button offers an event, a union, parents, an
 
 ![The Add menu of a sheet](../images/en/add-menu.webp)
 
-- **Parents**: choose **Parents**. The family window opens; look for the father and mother among the people of the tree, or create them.
+- **Parents**: choose **Parents**. Look for the father and mother among the people of the tree, or create them with **New person…**: their page opens, then brings you back to the union. An unknown parent stays empty.
 - **Brothers and sisters**: add them as children of that same family.
 - **A spouse and children**: choose **Union**.
+
+In all three cases, the page of the union opens. To find it again later, click the pencil of the union, on the sheet of either spouse.
+
+![The page that edits a union](../images/en/edit-union.webp)
+
+- **Union**: choose its type (marriage, free union, PACS…), then its date, its place and its source.
+- **+ Add an event**: banns, a marriage contract, a separation, a divorce…
+- **Children**: search a person of the tree, or create them. **Child of the couple** opens their relationship to each parent, for an adopted child for example.
+
+Nothing enters the tree before **Save**, except a new person, added as soon as you save their page.
 
 ## Edit a person
 
@@ -44,7 +54,7 @@ On the right, **On this page** shows what is sourced, what is still to be source
 
 ## Add another event
 
-1. Choose **Add…**, then **Event**; or click the pencil of an existing event. A marriage is edited with its family.
+1. Choose **Add…**, then **Event**; or click the pencil of an existing event. A marriage is edited on the page of the union.
 2. Choose the type, date and place. A date can be exact, or "about", "before", "after", "between".
 3. On the right, look for the source of the information, or create it with **New source…**.
 

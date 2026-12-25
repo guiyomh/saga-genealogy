@@ -104,7 +104,7 @@ pub fn data_has_changed<T: BaseObject>(
 }
 
 /// The object as the database holds it: `EditPrimary.original`.
-fn original_of<T: DbObject + BasicPrimaryObject>(db: &DbGeneric, obj: &T) -> Option<T> {
+pub(crate) fn original_of<T: DbObject + BasicPrimaryObject>(db: &DbGeneric, obj: &T) -> Option<T> {
     let handle = obj.get_handle()?;
     db.get_from_handle(handle).ok()
 }

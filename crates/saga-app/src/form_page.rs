@@ -144,6 +144,29 @@ pub(crate) fn render_block<P: EventPage>(
     )
     .into_any_element();
     let mut actions = Vec::new();
+    if block.remove {
+        let keep = action(
+            format!("{key}-keep"),
+            tr("Keep it"),
+            cx,
+            move |this: &mut P, _, cx| {
+                this.blocks_mut()[index].remove = false;
+                cx.notify();
+            },
+        );
+        return region(block, vec![keep.into_any_element()], false, Vec::new(), cx);
+    }
+    if page.can_delete(index) {
+        actions.push(
+            action(
+                format!("{key}-delete"),
+                tr("Delete"),
+                cx,
+                move |this: &mut P, _, cx| this.delete_block(index, cx),
+            )
+            .into_any_element(),
+        );
+    }
     if let (true, Some(event)) = (open, block.base.handle.clone()) {
         actions.push(
             action(
@@ -156,7 +179,24 @@ pub(crate) fn render_block<P: EventPage>(
         );
     }
     actions.push(toggle);
-    let summary = (!open).then(|| block.summary(cx));
+    let fields = if open {
+        render_fields(page, index, block, cx)
+    } else {
+        Vec::new()
+    };
+    region(block, actions, light != Light::Empty || open, fields, cx)
+}
+
+/// The part of an event: its title, with what it holds when it is folded, and its fields.
+fn region(
+    block: &EventBlock,
+    actions: Vec<AnyElement>,
+    lit: bool,
+    fields: Vec<AnyElement>,
+    cx: &App,
+) -> AnyElement {
+    let key = block.key.clone();
+    let summary = fields.is_empty().then(|| block.summary(cx));
     div()
         .id(key.clone())
         .debug_selector(move || key.to_string())
@@ -165,13 +205,8 @@ pub(crate) fn render_block<P: EventPage>(
         .flex()
         .flex_col()
         .gap_2()
-        .child(folded_title(
-            block.title(),
-            light != Light::Empty || open,
-            summary,
-            actions,
-        ))
-        .when(open, |d| d.children(render_fields(page, index, block, cx)))
+        .child(folded_title(block.title(), lit, summary, actions))
+        .children(fields)
         .into_any_element()
 }
 
@@ -183,6 +218,7 @@ pub(crate) fn render_fields<P: EventPage>(
 ) -> Vec<AnyElement> {
     let key = block.key.clone();
     let mut rows = Vec::new();
+    rows.extend(page.type_line(index, cx));
     if let Some(state) = block.death {
         let choices = [
             (DeathState::Dead, tr("Deceased")),
@@ -889,6 +925,7 @@ pub trait FormPage: EventPage + EventEmitter<EditorEvent> {
         let title = wrap()
             .child(
                 div()
+                    .max_w_full()
                     .font_family(fonts::TITLE)
                     .text_size(px(26.))
                     .font_weight(FontWeight::SEMIBOLD)

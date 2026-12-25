@@ -1,4 +1,4 @@
-//! The events of the forms that edit a person ([`crate::person_form`]) on one page: each as it is to be ([`EventForm`]), with its new sources, the people present and its notes, written in the transaction of the form.
+//! The events of the forms that edit a person ([`crate::person_form`]) or a union ([`crate::family_form`]) on one page: each as it is to be ([`EventForm`]), with its new sources, the people present and its notes, written in the transaction of the form.
 
 use saga_calc::tool::normalizesources::{self, Wording};
 use saga_db::generic::{DbError, DbGeneric, DbObject};

@@ -998,22 +998,20 @@ async fn the_rail_shows_the_logo(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("rail-build").is_none());
 }
 
-/// The family editor keeps its right column inside the dialog, and the dialog grows with the window.
+/// The page of a union takes the place of what was shown, and grows with the window.
 #[gpui::test]
-async fn the_family_editor_fits(cx: &mut TestAppContext) {
+async fn the_page_of_a_union_fits(cx: &mut TestAppContext) {
     let size = gpui::size(gpui::px(1440.), gpui::px(900.));
     let (workspace, mut cx, _dir, _home) =
         open_sized(cx, "overlay-family-editor-fits", Some(size)).await;
     workspace.update_in(&mut cx, |ws, window, cx| ws.edit_family(None, window, cx));
     cx.run_until_parked();
-    let editor = cx.debug_bounds("editor").expect("the family editor");
-    assert!(editor.size.width > gpui::px(1000.), "{editor:?}");
-    let events = cx
-        .debug_bounds("section-events")
-        .expect("the events section");
+    let page = cx.debug_bounds("editor").expect("the page of the union");
+    assert!(page.size.width > gpui::px(1000.), "{page:?}");
+    let children = cx.debug_bounds("family-children").expect("the children");
     assert!(
-        events.right() <= editor.right(),
-        "{events:?} out of {editor:?}"
+        children.right() <= page.right(),
+        "{children:?} out of {page:?}"
     );
 }
 

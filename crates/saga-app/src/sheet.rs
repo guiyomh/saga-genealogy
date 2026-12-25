@@ -457,7 +457,7 @@ pub fn note_links(note: &saga_model::note::Note) -> Vec<String> {
 }
 
 /// The descriptions of a person's occupation events, each once.
-fn occupations(db: &dyn ReadDb, person: &Person) -> Vec<String> {
+pub(crate) fn occupations(db: &dyn ReadDb, person: &Person) -> Vec<String> {
     use saga_model::eventtype::EventType;
     let mut found: Vec<String> = Vec::new();
     for event in person

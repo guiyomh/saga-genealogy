@@ -5750,3 +5750,87 @@ msgstr "Sur cette page"
 
 msgid "Sex"
 msgstr "Sexe"
+
+msgid "Keep it"
+msgstr "Le garder"
+
+msgid "will be deleted when you save"
+msgstr "sera supprimé à l'enregistrement"
+
+msgid "Its name"
+msgstr "Son nom"
+
+msgid "Search a person to add"
+msgstr "Chercher une personne à ajouter"
+
+msgid "Separation"
+msgstr "Séparation"
+
+msgid "The parents"
+msgstr "Les parents"
+
+msgid "The couple"
+msgstr "Le couple"
+
+msgid "The type has no name yet"
+msgstr "Le type n'a pas encore de nom"
+
+msgid "Write the name of this type, or choose another one in the list."
+msgstr "Écrivez le nom de ce type, ou choisissez-en un autre dans la liste."
+
+msgid "aged %(one)s and %(two)s"
+msgstr "à %(one)s et %(two)s"
+
+msgid "Free union"
+msgstr "Union libre"
+
+msgid "PACS or civil union"
+msgstr "PACS ou union civile"
+
+msgid "Other…"
+msgstr "Autre…"
+
+msgid "Nobody of this name in the tree"
+msgstr "Personne de ce nom dans l'arbre"
+
+msgid "Change"
+msgstr "Changer"
+
+msgid "Take off, without anyone in their place"
+msgstr "Retirer, sans mettre personne à la place"
+
+msgid "+ Add an event"
+msgstr "+ Ajouter un évènement"
+
+msgid "banns, marriage contract, separation, divorce…"
+msgstr "bans, contrat de mariage, séparation, divorce…"
+
+msgid "father: %(father)s · mother: %(mother)s"
+msgstr "père : %(father)s · mère : %(mother)s"
+
+msgid "Child of the couple"
+msgstr "Enfant du couple"
+
+msgid "Relationship to %s"
+msgstr "Lien avec %s"
+
+msgid "Relationship to the father"
+msgstr "Lien avec le père"
+
+msgid "Relationship to the mother"
+msgstr "Lien avec la mère"
+
+msgid "‹ Back to the union"
+msgstr "‹ Retour à l'union"
+
+msgid "Edit the union of %(one)s and %(two)s"
+msgstr "Modifier l'union de %(one)s et %(two)s"
+
+msgid "Edit the union of %s"
+msgstr "Modifier l'union de %s"
+
+msgid "Add a union to %s"
+msgstr "Ajouter une union à %s"
+
+msgid "Add the parents of %s"
+msgstr "Ajouter les parents de %s"
