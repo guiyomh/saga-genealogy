@@ -56,7 +56,9 @@ jobs:
         run: |
           cp -R target/package/Saga.app /Applications/
           /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f /Applications/Saga.app
-          cargo run --release --locked -p saga-cli -- -C "$RUNNER_TEMP/Un arbre.saga" -i upstream/data/tests/example.gramps
+          saga=/Applications/Saga.app/Contents/MacOS/saga
+          "$saga" --version
+          "$saga" -C "$RUNNER_TEMP/Un arbre.saga" -i upstream/data/tests/example.gramps
           cp "$RUNNER_TEMP/Un arbre.saga" "$RUNNER_TEMP/deux.saga"
           mdls -name kMDItemContentType "$RUNNER_TEMP/Un arbre.saga" || true
           wait_for() { for _ in $(seq 60); do [ -e "$1" ] && return; sleep 1; done; echo "$1 did not come"; ls -la "$RUNNER_TEMP"; return 1; }
@@ -65,6 +67,12 @@ jobs:
           lsappinfo list | grep '"Saga"'
           open "$RUNNER_TEMP/deux.saga"
           wait_for "$RUNNER_TEMP/deux.sagalock"
+      - name: The command line of the application answers an AI assistant
+        run: |
+          request='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"test","version":"1"}}}'
+          answer=$(printf '%s\n' "$request" | /Applications/Saga.app/Contents/MacOS/saga mcp "$RUNNER_TEMP/Un arbre.saga")
+          echo "$answer"
+          grep -q '"serverInfo"' <<< "$answer"
       - uses: actions/upload-artifact@v4
         if: inputs.keep
         with:

@@ -37,7 +37,7 @@ cargo run --release -p saga-app -- path/to/tree.saga
 
 The command line is the crate `saga-cli`, whose program is `saga`. It takes the options of the `gramps` command for the parts that are ported.
 
-`saga mcp <tree>` lets an AI assistant read a tree. After `cargo build --release -p saga-cli`, declare it with `claude mcp add saga -- <repository>/target/release/saga mcp <tree>.saga` in Claude Code, or `gemini mcp add -s user saga <repository>/target/release/saga mcp <tree>.saga` in Gemini CLI. What the assistant reads is sent to the company that runs it: the living people and the private records are left out, unless `--with-living` or `--with-private` is added.
+`saga mcp <tree>` lets an AI assistant read a tree. After `cargo build --release -p saga-cli`, declare it with `claude mcp add saga -- <repository>/target/release/saga mcp <tree>.saga` in Claude Code, or `gemini mcp add -s user saga <repository>/target/release/saga mcp <tree>.saga` in Gemini CLI. The packages hold the same program: the guide (`docs/guide/en/ai-assistant.md`) gives its place on each system. What the assistant reads is sent to the company that runs it: the living people and the private records are left out, unless `--with-living` or `--with-private` is added.
 
 With `--write` the assistant can also change the tree, which must then be closed in Saga. Each change is prepared and shown first; `save_changes` alone writes, and the assistant's program asks you before it. Do not allow that tool once and for all, nor run Gemini CLI with `--trust` or `--yolo` on it: nothing would be asked any more. The tree is copied before the first change of each session, beside its file or in the folder of the backups.
 
