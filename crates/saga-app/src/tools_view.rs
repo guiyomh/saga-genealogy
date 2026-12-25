@@ -1207,6 +1207,9 @@ impl ToolsView {
             tr("Invalid birth and death event names"),
             tr("Media whose file is missing"),
             tr("Empty objects, duplicated IDs and bad alternate place names"),
+            tr(
+                "Then the indexes, the references and the statistics of the given names, made again",
+            ),
         ];
         let mut list = div().flex().flex_col().gap_1().text_size(px(14.));
         for bullet in bullets {
@@ -1381,7 +1384,7 @@ impl ToolsView {
         ))
     }
 
-    fn render_verify(&self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
+    fn render_verify(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
         let tool = ToolId::Verify;
         let running = self.running.as_ref().is_some_and(|r| r.tool == tool);
         // verify.glade: the spin buttons of each page, in order.
@@ -1509,7 +1512,7 @@ impl ToolsView {
             .flex()
             .flex_col()
             .gap_4()
-            .when(!running, |d| d.children(self.render_loops(info, cx)))
+            .when(!running, |d| d.children(self.render_loops(cx)))
             .child(self.render_verify_results(running, cx));
         div()
             .flex()
@@ -1557,6 +1560,7 @@ impl ToolsView {
         panel = panel.child(
             div()
                 .flex()
+                .flex_wrap()
                 .items_center()
                 .gap_2()
                 .px_3()
@@ -1734,7 +1738,7 @@ impl ToolsView {
     }
 
     /// The loops found with the inconsistencies: a line when there is none, else a warning, the rows of Gramps' list, and what to do with the one chosen.
-    fn render_loops(&self, info: &TreeInfo, cx: &mut Context<Self>) -> Option<gpui::Div> {
+    fn render_loops(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
         let rows = self.loops.as_ref()?;
         let block = div().flex().flex_col().flex_none().gap_3();
         if rows.is_empty() {
@@ -1757,20 +1761,16 @@ impl ToolsView {
             .len();
         let block = block.child(banner(
             true,
-            Some(
-                tr("%(people)d people searched · %(loops)d loops")
-                    .replace("%(people)d", &info.people.to_string())
-                    .replace("%(loops)d", &loops.to_string()),
-            ),
+            Some(tr("Loops found: %d").replace("%d", &loops.to_string())),
             tr("A loop makes a person their own ancestor. It is almost always a wrong link, often after a merge or an import."),
         ));
         let columns = [
-            (String::new(), 0.06),
-            (saga_i18n::own("Gramps ID"), 0.1),
-            (gramps("Parent"), 0.27),
-            (saga_i18n::own("Gramps ID"), 0.1),
-            (gramps("Child"), 0.27),
-            (tr("Family ID"), 0.2),
+            (String::new(), 0.05),
+            (saga_i18n::own("Gramps ID"), 0.15),
+            (gramps("Parent"), 0.24),
+            (saga_i18n::own("Gramps ID"), 0.15),
+            (gramps("Child"), 0.24),
+            (tr("Family ID"), 0.17),
         ];
         let mut table = card("loop-table")
             .p_0()
@@ -1802,32 +1802,32 @@ impl ToolsView {
                         }
                         cx.notify();
                     }))
-                    .child(div().w(gpui::relative(0.06)).child(row.loop_number.clone()))
+                    .child(div().w(gpui::relative(0.05)).child(row.loop_number.clone()))
                     .child(
                         div()
-                            .w(gpui::relative(0.1))
+                            .w(gpui::relative(0.15))
                             .child(id_text(row.parent_id.clone())),
                     )
                     .child(
                         div()
-                            .w(gpui::relative(0.27))
+                            .w(gpui::relative(0.24))
                             .font_weight(FontWeight::MEDIUM)
                             .child(row.parent_name.clone()),
                     )
                     .child(
                         div()
-                            .w(gpui::relative(0.1))
+                            .w(gpui::relative(0.15))
                             .child(id_text(row.child_id.clone())),
                     )
                     .child(
                         div()
-                            .w(gpui::relative(0.27))
+                            .w(gpui::relative(0.24))
                             .font_weight(FontWeight::MEDIUM)
                             .child(row.child_name.clone()),
                     )
                     .child(
                         div()
-                            .w(gpui::relative(0.2))
+                            .w(gpui::relative(0.17))
                             .child(id_text(row.family_id.clone())),
                     ),
             );
@@ -3368,7 +3368,7 @@ impl Render for ToolsView {
             (Screen::Overview, Some(_)) => self.render_overview(cx),
             (Screen::Tool(tool), Some(info)) => match tool {
                 ToolId::Check => self.render_check(info, cx),
-                ToolId::Verify => self.render_verify(info, cx),
+                ToolId::Verify => self.render_verify(cx),
                 ToolId::RemoveUnused => self.render_unused(info, cx),
                 ToolId::NormalizeNames => self.render_names(info, cx),
                 ToolId::NormalizeSources => self.render_normalize(info, cx),

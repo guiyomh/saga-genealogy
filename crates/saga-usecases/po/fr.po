@@ -67,9 +67,6 @@ msgstr "%s Mo"
 msgid "%(objects)d objects referenced by nothing · %(marked)d marked"
 msgstr "%(objects)d objets rattachés à rien · %(marked)d marqués"
 
-msgid "%(people)d people searched · %(loops)d loops"
-msgstr "%(people)d personnes parcourues · %(loops)d boucles"
-
 msgid "%(warnings)d warnings · %(marked)d marked"
 msgstr "%(warnings)d avertissements · %(marked)d marqués"
 
@@ -3962,6 +3959,14 @@ msgstr "Noms à réécrire : %d."
 #. Saga
 msgid "1 person"
 msgstr "1 individu"
+
+#. Saga
+msgid "Loops found: %d"
+msgstr "Boucles trouvées : %d"
+
+#. Saga
+msgid "Then the indexes, the references and the statistics of the given names, made again"
+msgstr "Puis les index, les références et les statistiques des prénoms, refaits à la fin"
 
 #. Saga
 msgid "Tidy the sources"
