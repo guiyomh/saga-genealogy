@@ -3805,6 +3805,10 @@ msgid "Only when the tree changed since its last automatic backup."
 msgstr "Seulement quand l'arbre a changé depuis sa dernière sauvegarde automatique."
 
 #. Saga
+msgid "Saga keeps the last %d automatic backups of a tree and removes the older ones."
+msgstr "Saga garde les %d dernières sauvegardes automatiques d'un arbre et supprime les plus anciennes."
+
+#. Saga
 msgid "aged %s"
 msgstr "à %s"
 

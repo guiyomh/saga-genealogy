@@ -18,7 +18,7 @@ Une sauvegarde sur le même disque ne protège pas d'une panne. De temps en temp
 - ou une sauvegarde, qui est elle aussi un fichier `.saga`, avec la date dans son nom ;
 - le dossier de vos photos et de vos actes : les sauvegardes ne contiennent pas les images.
 
-**Pour reprendre une sauvegarde**, ouvrez-la comme n'importe quel arbre. Saga garde toutes les sauvegardes : supprimez de temps en temps les plus anciennes, car chacune pèse autant que l'arbre. Pour un fichier que Gramps sait lire, [exportez l'arbre](importer-exporter.md).
+**Pour reprendre une sauvegarde**, ouvrez-la comme n'importe quel arbre. Saga garde les dix dernières sauvegardes automatiques d'un arbre et supprime les plus anciennes. Il ne supprime ni une sauvegarde que vous avez rouverte, ni celles de **Réparer l'arbre**. Pour un fichier que Gramps sait lire, [exportez l'arbre](importer-exporter.md).
 
 ## Changer la langue
 

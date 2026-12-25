@@ -153,7 +153,7 @@ fn a_backup_is_a_tree() {
     assert_eq!(backup.extension().unwrap(), "saga");
     // The time of the name is to the second: a second backup never replaces the first.
     let name = backup.file_stem().unwrap().to_string_lossy().into_owned();
-    assert!(db.save_copy(&backup, &name).is_err());
+    assert!(db.save_copy(&backup, &name, None).is_err());
     let copy = DbGeneric::load(&backup, true).unwrap();
     assert_eq!(copy.get_dbname(), Some(name));
     assert_ne!(copy.get_dbname(), db.get_dbname());
@@ -163,6 +163,54 @@ fn a_backup_is_a_tree() {
             copy.iter_raw_data(key).collect::<Vec<_>>(),
             db.iter_raw_data(key).collect::<Vec<_>>()
         );
+    }
+    db.close().unwrap();
+}
+
+/// Ten automatic backups of a tree are kept, the last ones. Nothing else goes: neither the tree, nor the backup of a repair, another tree's backups, a backup used since, one that is open, or a file of the user's with such a name.
+#[test]
+fn the_oldest_automatic_backups_go() {
+    let now = std::time::SystemTime::now();
+    let secs = now.duration_since(std::time::UNIX_EPOCH).unwrap();
+    let at = |i: u64| saga_db::clock::set_fixed(Some((secs.as_secs() + i) as f64));
+    let dir = TempDir::new("tools-autobackup");
+    let path = example_saga(&dir.file("example.saga"));
+    let other = dir.file("other.saga");
+    std::fs::copy(&path, &other).unwrap();
+    let mut db = DbGeneric::load(&path, false).unwrap();
+
+    at(0);
+    let repair = tools::backup(&mut db, &path, "Example").unwrap();
+    at(1);
+    let used = tools::autobackup(&mut db, &path, "Example").unwrap();
+    std::fs::File::options()
+        .write(true)
+        .open(&used)
+        .unwrap()
+        .set_modified(now + std::time::Duration::from_secs(3600))
+        .unwrap();
+    at(2);
+    let open = tools::autobackup(&mut db, &path, "Example").unwrap();
+    saga_db::utils::write_lock_file(&open).unwrap();
+    // The other tree has the same name and the same folder.
+    let mut twin = DbGeneric::load(&other, false).unwrap();
+    at(3);
+    let twins = tools::autobackup(&mut twin, &other, "Example").unwrap();
+    twin.close().unwrap();
+    let mine = dir.file("Example-2020-01-01-00-00-00.saga");
+    std::fs::copy(&other, &mine).unwrap();
+
+    let backups: Vec<_> = (10..22)
+        .map(|i| {
+            at(i);
+            tools::autobackup(&mut db, &path, "Example").unwrap()
+        })
+        .collect();
+    saga_db::clock::set_fixed(None);
+    let kept: Vec<bool> = backups.iter().map(|b| b.exists()).collect();
+    assert_eq!(kept, [vec![false; 2], vec![true; 10]].concat());
+    for file in [&path, &other, &repair, &used, &open, &twins, &mine] {
+        assert!(file.exists(), "{}", file.display());
     }
     db.close().unwrap();
 }

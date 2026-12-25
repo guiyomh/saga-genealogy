@@ -1430,12 +1430,20 @@ impl Preferences {
             ))
             .child(row(
                 tr("Autobackup"),
-                choices(
-                    "pref-autobackup",
-                    numbered(&AUTOBACKUPS, get_int("database.autobackup")),
-                    cx,
-                    |this, i, cx| this.set_number("database.autobackup", i as i64, cx),
-                ),
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(choices(
+                        "pref-autobackup",
+                        numbered(&AUTOBACKUPS, get_int("database.autobackup")),
+                        cx,
+                        |this, i, cx| this.set_number("database.autobackup", i as i64, cx),
+                    ))
+                    .child(hint(
+                        tr("Saga keeps the last %d automatic backups of a tree and removes the older ones.")
+                            .replace("%d", &crate::tools::AUTOBACKUPS_KEPT.to_string()),
+                    )),
             ))
             .into_any_element()
     }

@@ -18,7 +18,7 @@ A backup on the same disk does not protect you from a failure. From time to time
 - or a backup, which is a `.saga` file too, with the date in its name;
 - the folder of your photographs and records: the backups do not hold the images.
 
-**To go back to a backup**, open it like any tree. Saga keeps every backup: delete the oldest ones from time to time, since each is as large as the tree. For a file that Gramps can read, [export the tree](import-export.md).
+**To go back to a backup**, open it like any tree. Saga keeps the last ten automatic backups of a tree and removes the older ones. It removes neither a backup that you opened again, nor those of **Repair the tree**. For a file that Gramps can read, [export the tree](import-export.md).
 
 ## Change the language
 

@@ -5374,7 +5374,7 @@ impl Workspace {
             return None;
         }
         self.backed_up.1 = tree.db.has_changed;
-        match crate::tools::backup(&mut tree.db, &tree.path, &tree.title) {
+        match crate::tools::autobackup(&mut tree.db, &tree.path, &tree.title) {
             Ok(path) => {
                 self.status = SharedString::from(
                     tr("Backup saved: %s").replace("%s", &path.display().to_string()),
