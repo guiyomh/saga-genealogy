@@ -247,43 +247,57 @@ pub struct WebImage {
     pub checksum: String,
 }
 
-/// Copy the downloaded image `source` of a web media into the media folder, in the folder of its site as the images of records ([`record_image::image_path`]), named after the media's title. A file of that name is used when it is the same image; another image gets a number. It reads no tree, so that it runs on a background thread.
+/// Write an image into the media folder, in the folder of its site as the images of records ([`record_image::image_path`]), named after its title. A file of that name is used when it is the same image (`checksum`); another image gets a number.
+pub(crate) fn write_image(
+    paths: &MediaPaths,
+    url: &str,
+    title: &str,
+    extension: &str,
+    checksum: &str,
+    write: impl Fn(&Path) -> std::io::Result<()>,
+) -> std::io::Result<PathBuf> {
+    let title = title.trim();
+    let title = match title.rsplit_once('.') {
+        Some((stem, end)) if end.eq_ignore_ascii_case(extension) => stem,
+        _ => title,
+    };
+    // A file name holds 255 bytes at most.
+    let title: String = title.chars().take(60).collect();
+    let stem = record_image::safe_name(&title);
+    let mut number = 1;
+    loop {
+        let name = match number {
+            1 => format!("{stem}.{extension}"),
+            n => format!("{stem} ({n}).{extension}"),
+        };
+        let file = record_image::image_path(paths, url, &name);
+        if !file.exists() {
+            if let Some(dir) = file.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            let part = file.with_extension("part");
+            write(&part)?;
+            std::fs::rename(&part, &file)?;
+            return Ok(file);
+        }
+        if saga_db::file::create_checksum(&path::text(&file)) == checksum {
+            return Ok(file);
+        }
+        number += 1;
+    }
+}
+
+/// Copy the downloaded image `source` of a web media into the media folder ([`write_image`]). It reads no tree, so that it runs on a background thread.
 pub fn save_web_image(
     paths: &MediaPaths,
     web: &WebMedia,
     source: &Path,
 ) -> std::io::Result<WebImage> {
     let extension = source.extension().unwrap_or_default().to_string_lossy();
-    let title = web.title.trim();
-    let title = match title.rsplit_once('.') {
-        Some((stem, end)) if end.eq_ignore_ascii_case(&extension) => stem,
-        _ => title,
-    };
-    // A file name holds 255 bytes at most.
-    let title: String = title.chars().take(60).collect();
-    let stem = record_image::safe_name(&title);
     let checksum = saga_db::file::create_checksum(&path::text(source));
-    let mut number = 1;
-    let file = loop {
-        let name = match number {
-            1 => format!("{stem}.{extension}"),
-            n => format!("{stem} ({n}).{extension}"),
-        };
-        let file = record_image::image_path(paths, &web.url, &name);
-        if !file.exists() {
-            if let Some(dir) = file.parent() {
-                std::fs::create_dir_all(dir)?;
-            }
-            let part = file.with_extension("part");
-            std::fs::copy(source, &part)?;
-            std::fs::rename(&part, &file)?;
-            break file;
-        }
-        if saga_db::file::create_checksum(&path::text(&file)) == checksum {
-            break file;
-        }
-        number += 1;
-    };
+    let file = write_image(paths, &web.url, &web.title, &extension, &checksum, |part| {
+        std::fs::copy(source, part).map(drop)
+    })?;
     let media = media_for_file(paths, &file).ok_or(std::io::ErrorKind::InvalidData)?;
     Ok(WebImage {
         handle: web.handle.clone(),

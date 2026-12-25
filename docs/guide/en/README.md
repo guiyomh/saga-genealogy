@@ -13,6 +13,7 @@ This guide is for anyone who wants to research their family with Saga. You need 
 | [Tidy up after an import](tidy-after-import.md) | The sources and places of an imported tree |
 | [Records and media](records-and-media.md) | Downloading the images of records, adding photographs, reading old handwriting |
 | [Reports, charts and books](reports-and-books.md) | Printing a tree, a sheet or a family book |
+| [Work with an AI assistant](ai-assistant.md) | Asking Claude to search your tree, read a record and prepare corrections |
 | [Settings and backups](settings-and-backups.md) | Protecting your work, choosing the language, unlocking a tree |
 
 The Moreau family of the screenshots is made up, and so are its records.

@@ -1,0 +1,52 @@
+0 HEAD
+1 SOUR SAGA
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 SUBM @SUBM@
+0 @SUBM@ SUBM
+1 NAME Saga
+0 @I1@ INDI
+1 NAME Jean /Durand/
+1 SEX M
+1 BIRT
+2 DATE 5 APR 1872
+2 SOUR @S1@
+3 PAGE vue 12
+1 OBJE
+2 FORM jpg
+2 TITL Portrait
+2 FILE https://gw.geneanet.org/public/img/media/deposits/aa/bb/200/medium.jpg?t=1
+1 FAMC @F1@
+1 FAMS @F2@
+0 @I2@ INDI
+1 NAME Jean /Durand/
+1 SEX M
+1 BIRT
+2 DATE 3 MAY 1920
+0 @I3@ INDI
+1 NAME Léa /Petit/
+1 SEX F
+1 FAMS @F2@
+0 @I4@ INDI
+1 NAME Paul /Durand/
+1 SEX M
+1 FAMS @F1@
+0 @I5@ INDI
+1 NAME Zoé /Durand/
+1 SEX F
+0 @I6@ INDI
+1 NAME Zoé /Durand/
+1 SEX F
+0 @F1@ FAM
+1 HUSB @I4@
+1 CHIL @I1@
+0 @F2@ FAM
+1 HUSB @I1@
+1 WIFE @I3@
+1 MARR
+2 DATE 1 JUN 1895
+0 @S1@ SOUR
+1 TITL Registre des naissances
+0 TRLR

@@ -61,3 +61,21 @@ jobs:
       - run: python3 port/tools/ledger-check.py
       - run: python3 port/tools/po-check.py
       - run: python3 port/tools/layers-check.py
+
+  # The one check that main asks of a pull request. The tests can't be it: skipped for a change of texts, they never report under their own name, and the pull request would wait for ever.
+  passed:
+    name: CI passed
+    if: always()
+    needs: [changes, rust, licenses, ledger]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
+          RUST: ${{ needs.rust.result }}
+          LICENSES: ${{ needs.licenses.result }}
+          LEDGER: ${{ needs.ledger.result }}
+        run: |
+          echo "changes: $CHANGES (code=$CODE), rust: $RUST, licenses: $LICENSES, ledger: $LEDGER"
+          [ "$CHANGES $LICENSES $LEDGER" = "success success success" ]
+          [ "$RUST" = success ] || [ "$RUST $CODE" = "skipped false" ]

@@ -6,7 +6,22 @@ Saga ports the core of Gramps 6.0.8 (data model, file formats, calculations and 
 
 ## Report a problem
 
-Write on the [issues page](https://github.com/guiyomh/saga-genealogy/issues). Give the version of Saga, your system, what you did and what happened. Never attach a real family tree: the page is public.
+Write on the [issues page](https://github.com/guiyomh/saga-genealogy/issues), in English or in French: a form asks for what is needed. Never attach a real family tree: the page is public. A security problem is reported in private: see [SECURITY.md](SECURITY.md).
+
+Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Propose a change
+
+1. For anything larger than a small correction, open an issue first, so that you do not work for nothing: Saga follows Gramps wherever nobody decided otherwise, and some parts are already in work.
+2. Fork the repository, make a branch, and keep one subject per pull request.
+3. [Set up](#set-up) and [check your changes](#check-your-changes). A correction comes with a test that fails without it.
+4. Open the pull request against `main`. You can write it in English or in French; the code, the comments and the commit messages are in English.
+
+`main` is protected: a change enters it through a pull request, once the check "CI passed" is green. For your first pull request, continuous integration may wait for the maintainer to start it. Only the maintainer merges.
+
+You may work with an AI assistant. You answer for what you send: read it, run it, and be able to explain it.
+
+Not a developer? Reporting a problem, correcting the guide or trying Saga on Windows and Linux helps as much.
 
 ## Set up
 
@@ -37,7 +52,7 @@ cargo run --release -p saga-app -- path/to/tree.saga
 
 The command line is the crate `saga-cli`, whose program is `saga`. It takes the options of the `gramps` command for the parts that are ported.
 
-`saga mcp <tree>` lets an AI assistant read a tree. After `cargo build --release -p saga-cli`, declare it with `claude mcp add saga -- <repository>/target/release/saga mcp <tree>.saga` in Claude Code, or `gemini mcp add -s user saga <repository>/target/release/saga mcp <tree>.saga` in Gemini CLI. What the assistant reads is sent to the company that runs it: the living people and the private records are left out, unless `--with-living` or `--with-private` is added.
+`saga mcp <tree>` lets an AI assistant read a tree. After `cargo build --release -p saga-cli`, declare it with `claude mcp add saga -- <repository>/target/release/saga mcp <tree>.saga` in Claude Code, or `gemini mcp add -s user saga <repository>/target/release/saga mcp <tree>.saga` in Gemini CLI. The packages hold the same program: the guide (`docs/guide/en/ai-assistant.md`) gives its place on each system. What the assistant reads is sent to the company that runs it: the living people and the private records are left out, unless `--with-living` or `--with-private` is added.
 
 With `--write` the assistant can also change the tree, which must then be closed in Saga. Each change is prepared and shown first; `save_changes` alone writes, and the assistant's program asks you before it. Do not allow that tool once and for all, nor run Gemini CLI with `--trust` or `--yolo` on it: nothing would be asked any more. The tree is copied before the first change of each session, beside its file or in the folder of the backups.
 
@@ -68,7 +83,7 @@ python3 port/tools/layers-check.py
 
 A pull request is tested on Linux only. When a change depends on the system (paths, files, windows), run "Three systems" by hand on its branch, from the Actions page or with `gh workflow run platforms.yml --ref <branch>`.
 
-The tests are skipped when only Markdown files and `docs/` change (`.github/code-changed.sh`).
+The tests are skipped when only Markdown files and `docs/` change (`.github/code-changed.sh`). The job "CI passed" sums up the others, skipped tests included: it is the only check that `main` requires, so a new job of `ci.yml` must be added to what it needs.
 
 ![The steps of the tests](docs/images/ci-tests.png)
 
@@ -100,7 +115,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 
 ## Rules
 
-Read [CLAUDE.md](CLAUDE.md) and the rules in [.claude/rules/](.claude/rules/) first: they apply to humans and agents alike.
+Read [CLAUDE.md](CLAUDE.md) and the rules in [.claude/rules/](.claude/rules/) first: they apply to humans and agents alike. Where they speak of "the user", read the maintainer: ask in the issue or in the pull request.
 
 What users read (`README.md`, `docs/guide/`) exists in English and in French. Change both; if you only write one of the two languages, say so in your pull request. The screenshots show an invented family: never use a real tree for them.
 
