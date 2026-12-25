@@ -168,23 +168,14 @@ pub struct OptionListCollection {
     pub flavour: Flavour,
 }
 
-/// `os.path.expanduser`.
-fn expanduser(path: &str) -> String {
-    if let Some(rest) = path.strip_prefix('~') {
-        if rest.is_empty() || rest.starts_with('/') {
-            if let Ok(home) = std::env::var("HOME") {
-                return format!("{home}{rest}");
-            }
-        }
-    }
-    path.to_owned()
-}
-
 impl OptionListCollection {
     /// `OptionListCollection(filename)`: read the file if it exists. A file that is not well formed keeps what was read before the error, as Gramps' SAX handler does.
     pub fn new(filename: &str, flavour: Flavour, docgen_names: &[&str]) -> Result<Self, String> {
         let mut collection = OptionListCollection {
-            filename: expanduser(filename),
+            filename: saga_model::path::expanduser(
+                filename,
+                saga_db::file::process_home().as_deref(),
+            ),
             option_list_map: IndexMap::new(),
             docgen_names: docgen_names.iter().map(|s| (*s).to_owned()).collect(),
             flavour,
@@ -351,7 +342,7 @@ impl OptionListCollection {
             *out += &format!("  <style name=\"{}\"/>\n", escxml(style));
         }
         if let Some(output) = option_list.output.as_deref().filter(|s| !s.is_empty()) {
-            let base = output.rsplit('/').next().unwrap_or(output);
+            let base = saga_model::path::basename(output);
             *out += &format!("  <output name=\"{}\"/>\n", escxml(base));
         }
     }

@@ -6410,10 +6410,8 @@ fn file_name(path: &std::path::Path) -> String {
 }
 
 /// The user's home directory, where New… proposes to save.
-fn dirs_home() -> PathBuf {
-    std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("."))
+pub(crate) fn dirs_home() -> PathBuf {
+    saga_db::file::process_home().map_or_else(|| PathBuf::from("."), PathBuf::from)
 }
 
 impl Render for Workspace {

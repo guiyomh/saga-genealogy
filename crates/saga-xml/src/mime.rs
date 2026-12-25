@@ -39,7 +39,7 @@ pub fn get_type(filename: &str) -> String {
     if filename.starts_with("http://") || filename.starts_with("https://") {
         return REMOTE_MIME.to_owned();
     }
-    let base = filename.rsplit('/').next().unwrap_or(filename);
+    let base = saga_model::path::basename(filename);
     let ext = match base.rfind('.') {
         Some(i) if i > 0 || !base.starts_with('.') => &base[i + 1..],
         _ => "",

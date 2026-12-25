@@ -44,11 +44,11 @@ pub fn write_lock_file(tree: &Path) -> std::io::Result<()> {
     std::fs::write(with_suffix(tree, LOCK_SUFFIX), lock_owner())
 }
 
-/// What `write_lock_file` writes: `user@host`, or `user` when the host is unknown. The user is `$USER` (Gramps tries `os.getlogin()` first, which needs the C library), else `noUSER`; the host is `$HOSTNAME`, else `/etc/hostname`, else what `uname -n` prints (Gramps reads `os.uname()`).
+/// What `write_lock_file` writes: `user@host`, or `user` when the host is unknown. The user is `$USER`, or `%USERNAME%` on Windows (Gramps tries `os.getlogin()` first, which needs the C library), else `noUSER`; the host is `$HOSTNAME`, or `%COMPUTERNAME%` on Windows, else `/etc/hostname`, else what `uname -n` prints (Gramps reads `os.uname()`).
 pub fn lock_owner() -> String {
-    let user = std::env::var("USER")
-        .ok()
-        .filter(|u| !u.is_empty())
+    let user = ["USER", "USERNAME"]
+        .iter()
+        .find_map(|name| std::env::var(name).ok().filter(|u| !u.is_empty()))
         .unwrap_or_else(|| "noUSER".to_owned());
     match host_name() {
         Some(host) => format!("{user}@{host}"),
@@ -58,8 +58,10 @@ pub fn lock_owner() -> String {
 
 fn host_name() -> Option<String> {
     let clean = |s: String| Some(s.trim().to_owned()).filter(|s| !s.is_empty());
-    if let Some(host) = std::env::var("HOSTNAME").ok().and_then(clean) {
-        return Some(host);
+    for name in ["HOSTNAME", "COMPUTERNAME"] {
+        if let Some(host) = std::env::var(name).ok().and_then(clean) {
+            return Some(host);
+        }
     }
     if let Some(host) = std::fs::read_to_string("/etc/hostname")
         .ok()

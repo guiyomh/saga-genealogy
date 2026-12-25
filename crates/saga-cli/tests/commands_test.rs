@@ -339,9 +339,17 @@ fn completion_scripts_work_in_their_shells() {
         assert_eq!(saga_cli::commands::run(&argv, &mut out, &mut err), 0);
         let path = dir.join(shell);
         std::fs::write(&path, out).unwrap();
-        path.to_string_lossy().into_owned()
+        saga_model::path::text(&path)
     };
     let shell = |program: &str, args: &[&str]| -> Option<String> {
+        // Windows has a `bash` that only starts a Linux, which may not be installed.
+        let works = std::process::Command::new(program)
+            .args(["-c", "exit 0"])
+            .output()
+            .is_ok_and(|output| output.status.success());
+        if !works {
+            return None;
+        }
         let output = std::process::Command::new(program)
             .args(args)
             .output()

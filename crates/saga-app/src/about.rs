@@ -85,7 +85,7 @@ pub fn system() -> String {
     let (name, release) = match std::env::consts::OS {
         "macos" => ("macOS", command("sw_vers", "-productVersion")),
         "linux" => ("Linux", command("uname", "-r")),
-        "windows" => ("Windows", None),
+        "windows" => ("Windows", windows_version()),
         other => (other, command("uname", "-r")),
     };
     let arch = match (std::env::consts::OS, std::env::consts::ARCH) {
@@ -97,6 +97,26 @@ pub fn system() -> String {
         Some(release) => format!("{name} {release} · {arch}"),
         None => format!("{name} · {arch}"),
     }
+}
+
+/// The version of Windows, `11 (26100)`: its own name for itself in the registry still says 10.
+#[cfg(windows)]
+fn windows_version() -> Option<String> {
+    let build = windows_registry::LOCAL_MACHINE
+        .open(r"SOFTWARE\Microsoft\Windows NT\CurrentVersion")
+        .and_then(|key| key.get_string("CurrentBuildNumber"))
+        .ok()?;
+    let name = if build.parse::<u32>().ok()? >= 22_000 {
+        "11"
+    } else {
+        "10"
+    };
+    Some(format!("{name} ({build})"))
+}
+
+#[cfg(not(windows))]
+fn windows_version() -> Option<String> {
+    None
 }
 
 /// The interface language, by its name in that language's catalogue (`SagaLocale.get_language_string`), and the catalogue that translates it: Gramps' for its own strings, Saga's for the others.

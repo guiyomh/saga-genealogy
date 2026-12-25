@@ -1,6 +1,6 @@
 //! Port of gramps/gen/utils/file.py
 //!
-//! File and folder utilities: media paths, relative paths, checksums. Paths follow the POSIX rules of Python's `posixpath` on every system (`os.path.normpath`, `os.path.isabs`, `os.path.join`), as Gramps runs them on Linux and macOS.
+//! File and folder utilities: media paths, relative paths, checksums. The rules of the paths are [`saga_model::path`]'s.
 //!
 //! Deviations (`port/notes.md`, M3): Gramps reads its environment from `gramps/gen/const.py` (`USER_HOME`, `USER_PICTURES`, `ENV`); here the caller passes it as a [`FileEnv`], which [`FileEnv::from_process`] builds the way `const.py` does, from `SAGAHOME` (`GRAMPSHOME` in Gramps) or `HOME`, with Saga's directories in place of Gramps'. The database's save path, `db.get_save_path()`, is an argument, since the in-memory database has no directory. `get_empty_tempdir` and `rm_tempdir` are not ported: nothing in the file formats uses them. `create_checksum` computes MD5 itself, as `hashlib.md5` does.
 
@@ -8,6 +8,9 @@ use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::Read;
 use std::path::Path;
+
+use saga_model::path;
+pub use saga_model::path::{isabs, join, normpath};
 
 use crate::generic::DbGeneric;
 
@@ -27,47 +30,115 @@ pub struct FileEnv {
     pub vars: BTreeMap<String, String>,
 }
 
+/// The user's directories that gramps/gen/const.py computes and the rest follows from.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AppDirs {
+    /// `USER_HOME`.
+    pub user_home: String,
+    /// `USER_DATA`.
+    pub user_data: String,
+    /// `USER_CONFIG`.
+    pub user_config: String,
+    /// `USER_CACHE`.
+    pub user_cache: String,
+}
+
+impl AppDirs {
+    /// The directories for the given environment variables, named `saga` where Gramps' are named `gramps`: in `SAGAHOME`; else, with `USERPROFILE`, which Windows sets, in `APPDATA`; else in the XDG directories GLib gives (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` or their defaults in `HOME`). `SAFEMODE` gives the configuration directory.
+    ///
+    /// Deviation: on Windows the cache is in `LOCALAPPDATA`, where GLib gives the directory of Internet Explorer's cache, which Windows empties.
+    pub fn from_vars(vars: &BTreeMap<String, String>) -> Self {
+        let var = |name: &str| {
+            vars.get(name)
+                .filter(|dir| !dir.is_empty())
+                .map(|dir| path::from_system(dir))
+        };
+        let home = home_dir(vars).unwrap_or_default();
+        let xdg = |name: &str, default: &str| {
+            join(&[
+                &var(name).unwrap_or_else(|| join(&[&home, default])),
+                "saga",
+            ])
+        };
+        let profile = var("USERPROFILE");
+        let (user_home, user_data, user_config) = if let Some(saga_home) = home_var(vars) {
+            let saga_home = path::from_system(&saga_home);
+            let data = join(&[&saga_home, "saga"]);
+            (saga_home, data.clone(), data)
+        } else if let Some(profile) = &profile {
+            let roaming = var("APPDATA").unwrap_or_else(|| join(&[profile, "AppData", "Roaming"]));
+            let data = join(&[&roaming, "saga"]);
+            (profile.clone(), data.clone(), data)
+        } else {
+            (
+                home.clone(),
+                xdg("XDG_DATA_HOME", ".local/share"),
+                xdg("XDG_CONFIG_HOME", ".config"),
+            )
+        };
+        let user_cache = match &profile {
+            Some(profile) if var("XDG_CACHE_HOME").is_none() => {
+                let local =
+                    var("LOCALAPPDATA").unwrap_or_else(|| join(&[profile, "AppData", "Local"]));
+                join(&[&local, "saga", "cache"])
+            }
+            _ => xdg("XDG_CACHE_HOME", ".cache"),
+        };
+        AppDirs {
+            user_home,
+            user_data,
+            user_config: vars
+                .get("SAFEMODE")
+                .map_or(user_config, |dir| path::from_system(dir)),
+            user_cache,
+        }
+    }
+}
+
+/// The user's home directory, for `~`: `USERPROFILE` on Windows, where `HOME` is that of a Unix shell if there is one; `HOME` elsewhere.
+pub fn home_dir(vars: &BTreeMap<String, String>) -> Option<String> {
+    let names: &[&str] = if cfg!(windows) {
+        &["USERPROFILE", "HOME"]
+    } else {
+        &["HOME"]
+    };
+    names
+        .iter()
+        .find_map(|name| vars.get(*name).filter(|dir| !dir.is_empty()))
+        .map(|dir| path::from_system(dir))
+}
+
+/// [`home_dir`] of this process.
+pub fn process_home() -> Option<String> {
+    home_dir(&std::env::vars().collect())
+}
+
 impl FileEnv {
-    /// The environment of this process, as gramps/gen/const.py reads it on Linux and macOS: `USER_HOME` from `SAGAHOME`, else `HOME` with the XDG directories GLib gives (`XDG_DATA_HOME`, `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` or their defaults); `USER_PICTURES` is the user's pictures directory, as GLib gives it: `XDG_PICTURES_DIR` of `user-dirs.dirs` in the configuration directory, else `Pictures` in `HOME`. `vars` holds the variables of `os.environ` and the directories of `const.ENV` that do not depend on the installation (`ROOT_DIR`, `GLADE_DIR`, `PLUGINS_DIR`, `DATA_DIR` and `IMAGE_DIR` are left out).
+    /// The environment of this process, as gramps/gen/const.py reads it: `USER_HOME` as [`AppDirs`] gives it; `USER_PICTURES` is the user's pictures directory, as GLib gives it: on Windows the one of the system, which may be in OneDrive, elsewhere `XDG_PICTURES_DIR` of `user-dirs.dirs` in the configuration directory, else `Pictures` in the home directory. `vars` holds the variables of `os.environ` and the directories of `const.ENV` that do not depend on the installation (`ROOT_DIR`, `GLADE_DIR`, `PLUGINS_DIR`, `DATA_DIR` and `IMAGE_DIR` are left out).
     pub fn from_process() -> Self {
         let vars: BTreeMap<String, String> = std::env::vars().collect();
-        let home = vars.get("HOME").cloned().unwrap_or_default();
-        let config = match vars.get("XDG_CONFIG_HOME") {
-            Some(dir) if !dir.is_empty() => dir.clone(),
-            _ => join(&[&home, ".config"]),
-        };
+        let pictures = system_pictures(&vars);
         let mut env = Self::from_vars(vars);
-        if let Ok(dirs) = std::fs::read_to_string(join(&[&config, "user-dirs.dirs"]))
-            && let Some(pictures) = xdg_pictures(&dirs, &home)
-        {
+        if let Some(pictures) = pictures {
             env.user_pictures = pictures;
         }
         env
     }
 
-    /// [`FileEnv::from_process`] on the given environment variables, without reading `user-dirs.dirs`.
+    /// [`FileEnv::from_process`] on the given environment variables, without asking the system for the pictures directory.
     pub fn from_vars(vars: BTreeMap<String, String>) -> Self {
-        let home = vars.get("HOME").cloned().unwrap_or_default();
-        let xdg = |name: &str, default: &str| match vars.get(name) {
-            Some(dir) if !dir.is_empty() => dir.clone(),
-            _ => join(&[&home, default]),
-        };
-        let (user_home, user_data, mut user_config) = match home_var(&vars) {
-            Some(saga_home) => {
-                let data = join(&[&saga_home, "saga"]);
-                (saga_home, data.clone(), data)
-            }
-            None => (
-                home.clone(),
-                join(&[&xdg("XDG_DATA_HOME", ".local/share"), "saga"]),
-                join(&[&xdg("XDG_CONFIG_HOME", ".config"), "saga"]),
-            ),
-        };
-        let user_cache = join(&[&xdg("XDG_CACHE_HOME", ".cache"), "saga"]);
-        if let Some(safe) = vars.get("SAFEMODE") {
-            user_config = safe.clone();
-        }
-        let former_data = join(&[&xdg("XDG_DATA_HOME", ".local/share"), "gramps"]);
+        let home = home_dir(&vars).unwrap_or_default();
+        let AppDirs {
+            user_home,
+            user_data,
+            user_config,
+            user_cache,
+        } = AppDirs::from_vars(&vars);
+        // Saga never kept anything there on Windows.
+        let former_data = (!cfg!(windows)).then(|| match vars.get("XDG_DATA_HOME") {
+            Some(dir) if !dir.is_empty() => join(&[dir, "gramps"]),
+            _ => join(&[&home, ".local/share", "gramps"]),
+        });
         let version_dir_name = concat!(
             "saga",
             env!("CARGO_PKG_VERSION_MAJOR"),
@@ -96,10 +167,52 @@ impl FileEnv {
         Self {
             user_home,
             user_pictures: join(&[&home, "Pictures"]),
-            former_data: Some(former_data),
+            former_data,
             vars,
         }
     }
+}
+
+/// The pictures directory the system names, if it does.
+#[cfg(not(windows))]
+fn system_pictures(vars: &BTreeMap<String, String>) -> Option<String> {
+    let home = home_dir(vars).unwrap_or_default();
+    let config = match vars.get("XDG_CONFIG_HOME") {
+        Some(dir) if !dir.is_empty() => dir.clone(),
+        _ => join(&[&home, ".config"]),
+    };
+    let dirs = std::fs::read_to_string(join(&[&config, "user-dirs.dirs"])).ok()?;
+    xdg_pictures(&dirs, &home)
+}
+
+/// The pictures directory the system names, which the user or OneDrive may have moved: the registry has it, with variables such as `%USERPROFILE%`.
+#[cfg(windows)]
+fn system_pictures(vars: &BTreeMap<String, String>) -> Option<String> {
+    let folders = r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders";
+    let value = windows_registry::CURRENT_USER
+        .open(folders)
+        .and_then(|key| key.get_string("My Pictures"))
+        .ok()?;
+    let value = path::from_system(&expand_percent(&value, vars)?);
+    isabs(&value).then_some(value)
+}
+
+/// The value with its `%NAME%` replaced; `None` when a variable is missing. The names ignore case.
+#[cfg_attr(not(any(windows, test)), allow(dead_code))]
+fn expand_percent(value: &str, vars: &BTreeMap<String, String>) -> Option<String> {
+    let mut out = String::new();
+    let mut rest = value;
+    while let Some((before, after)) = rest.split_once('%') {
+        let (name, after) = after.split_once('%')?;
+        out.push_str(before);
+        out.push_str(
+            vars.iter()
+                .find(|(key, _)| key.eq_ignore_ascii_case(name))
+                .map(|(_, value)| value)?,
+        );
+        rest = after;
+    }
+    Some(out + rest)
 }
 
 /// The directory that holds Saga's own in place of the user's home: `SAGAHOME`, where Gramps reads `GRAMPSHOME` (`port/notes.md`, M9).
@@ -107,6 +220,7 @@ pub fn home_var(vars: &BTreeMap<String, String>) -> Option<String> {
     vars.get("SAGAHOME").filter(|dir| !dir.is_empty()).cloned()
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 /// `XDG_PICTURES_DIR` of a `user-dirs.dirs` file: an absolute path, or one under `$HOME`.
 fn xdg_pictures(dirs: &str, home: &str) -> Option<String> {
     let value = dirs
@@ -120,71 +234,15 @@ fn xdg_pictures(dirs: &str, home: &str) -> Option<String> {
     }
 }
 
-/// `os.path.isabs` (POSIX).
-pub fn isabs(path: &str) -> bool {
-    path.starts_with('/')
-}
-
-/// `os.path.join` (POSIX): a later absolute part restarts the path.
-pub fn join(parts: &[&str]) -> String {
-    let mut path = String::new();
-    for (i, part) in parts.iter().enumerate() {
-        if i == 0 || isabs(part) {
-            path = (*part).to_owned();
-        } else if path.is_empty() || path.ends_with('/') {
-            path.push_str(part);
-        } else {
-            path.push('/');
-            path.push_str(part);
-        }
-    }
-    path
-}
-
-/// `os.path.normpath` (POSIX).
-pub fn normpath(path: &str) -> String {
-    if path.is_empty() {
-        return ".".to_owned();
-    }
-    // POSIX allows one or two leading slashes, but treats three or more as one.
-    let initial = if path.starts_with('/') {
-        if path.starts_with("//") && !path.starts_with("///") {
-            2
-        } else {
-            1
-        }
-    } else {
-        0
-    };
-    let mut comps: Vec<&str> = Vec::new();
-    for comp in path.split('/') {
-        if comp.is_empty() || comp == "." {
-            continue;
-        }
-        if comp != ".." || (initial == 0 && comps.is_empty()) || comps.last() == Some(&"..") {
-            comps.push(comp);
-        } else if !comps.is_empty() {
-            comps.pop();
-        }
-    }
-    let mut result = "/".repeat(initial);
-    result.push_str(&comps.join("/"));
-    if result.is_empty() {
-        ".".to_owned()
-    } else {
-        result
-    }
-}
-
-/// `os.path.abspath` (POSIX), against the current directory.
-pub fn abspath(path: &str) -> String {
-    if isabs(path) {
-        normpath(path)
+/// `os.path.abspath`, against the current directory.
+pub fn abspath(name: &str) -> String {
+    if isabs(name) {
+        normpath(name)
     } else {
         let cwd = std::env::current_dir()
-            .map(|p| p.to_string_lossy().into_owned())
+            .map(|p| path::text(&p))
             .unwrap_or_default();
-        normpath(&join(&[&cwd, path]))
+        normpath(&join(&[&cwd, name]))
     }
 }
 
@@ -206,32 +264,17 @@ pub fn find_folder(filename: &str) -> String {
     }
 }
 
-/// `os.path.expanduser`, for a leading `~` alone or followed by a slash.
-fn expanduser(path: &str, env: &FileEnv) -> String {
-    if path == "~" || path.starts_with("~/") {
-        let home = env.vars.get("HOME").cloned().unwrap_or_default();
-        let home = home.trim_end_matches('/');
-        let rest = &path[1..];
-        if home.is_empty() {
-            format!("/{}", rest.trim_start_matches('/'))
-        } else {
-            format!("{home}{rest}")
-        }
-    } else {
-        path.to_owned()
-    }
-}
-
 /// `get_new_filename`: the first `folder/Untitled_<n>.<ext>` that is not a file.
 pub fn get_new_filename(ext: &str, folder: Option<&str>, env: &FileEnv) -> String {
     let folder = folder.unwrap_or("~/");
+    let home = home_dir(&env.vars).unwrap_or_default();
     let name = |ix: u64| {
-        expanduser(
+        path::expanduser(
             &format!(
                 "{folder}/{}{ix}{}{ext}",
                 NEW_NAME_PATTERN.0, NEW_NAME_PATTERN.1
             ),
-            env,
+            Some(&home),
         )
     };
     let mut ix = 1;
@@ -248,12 +291,19 @@ pub fn relative_path(original: &str, base: &str) -> String {
     }
     let original = normpath(original);
     let base = normpath(base);
+    let ((base_drive, base), (drive, target)) =
+        (path::splitdrive(&base), path::splitdrive(&original));
+    if !base_drive.eq_ignore_ascii_case(drive) {
+        return original;
+    }
+    // Windows ignores the case of the names.
+    let same = |a: &str, b: &str| a == b || (cfg!(windows) && a.to_lowercase() == b.to_lowercase());
     let base_list: Vec<&str> = base.split('/').filter(|s| !s.is_empty()).collect();
-    let target_list: Vec<&str> = original.split('/').filter(|s| !s.is_empty()).collect();
+    let target_list: Vec<&str> = target.split('/').filter(|s| !s.is_empty()).collect();
     let common = base_list
         .iter()
         .zip(&target_list)
-        .take_while(|(a, b)| a == b)
+        .take_while(|(a, b)| same(a, b))
         .count();
     let mut rel_list: Vec<&str> = vec![".."; base_list.len() - common];
     rel_list.extend(&target_list[common..]);
@@ -401,25 +451,27 @@ pub fn search_for(name: &str) -> bool {
     } else {
         name.split_whitespace().next().unwrap_or("")
     };
-    let path = std::env::var("PATH").unwrap_or_default();
-    path.split(':')
-        .any(|dir| is_executable(&join(&[dir, name])))
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    std::env::split_paths(&path).any(|dir| is_executable(&join(&[&path::text(&dir), name])))
 }
 
 /// `where_is`: the first executable of that name in `PATH` and the usual binary directories, or "". Gramps scans a set, in no fixed order; this scans `PATH` first.
 pub fn where_is(name: &str) -> String {
-    let path = std::env::var("PATH").unwrap_or_default();
+    let path = std::env::var_os("PATH").unwrap_or_default();
     let mut dirs: Vec<String> = Vec::new();
-    for dir in path.split(':').map(str::to_owned).chain(
-        [
-            "/bin",
-            "/usr/bin",
-            "/usr/local/bin",
-            "/opt/local/bin",
-            "/opt/bin",
-        ]
-        .map(String::from),
-    ) {
+    for dir in std::env::split_paths(&path)
+        .map(|dir| path::text(&dir))
+        .chain(
+            [
+                "/bin",
+                "/usr/bin",
+                "/usr/local/bin",
+                "/opt/local/bin",
+                "/opt/bin",
+            ]
+            .map(String::from),
+        )
+    {
         if !dirs.contains(&dir) {
             dirs.push(dir);
         }
@@ -521,20 +573,30 @@ mod tests {
         assert_eq!(create_checksum("/no/such/file"), "");
     }
 
+    /// Windows sets `USERPROFILE`, `APPDATA` and `LOCALAPPDATA`; a Unix shell there may add `HOME`.
     #[test]
-    fn normpath_matches_posixpath() {
-        for (path, expected) in [
-            ("", "."),
-            ("/", "/"),
-            ("//", "//"),
-            ("///", "/"),
-            ("a/./b/../c/", "a/c"),
-            ("../a", "../a"),
-            ("/../a", "/a"),
-            ("a/../..", ".."),
-        ] {
-            assert_eq!(normpath(path), expected, "{path}");
-        }
+    fn the_directories_of_windows() {
+        let vars: BTreeMap<String, String> = [
+            ("USERPROFILE", "C:/Users/me"),
+            ("APPDATA", "C:/Users/me/AppData/Roaming"),
+            ("LOCALAPPDATA", "D:/Local"),
+            ("HOME", "/c/Users/me"),
+        ]
+        .into_iter()
+        .map(|(k, v)| (k.to_owned(), v.to_owned()))
+        .collect();
+        let dirs = AppDirs::from_vars(&vars);
+        assert_eq!(dirs.user_home, "C:/Users/me");
+        assert_eq!(dirs.user_data, "C:/Users/me/AppData/Roaming/saga");
+        assert_eq!(dirs.user_config, dirs.user_data);
+        assert_eq!(dirs.user_cache, "D:/Local/saga/cache");
+        let pictures = |value: &str| expand_percent(value, &vars);
+        assert_eq!(
+            pictures(r"%UserProfile%\OneDrive\Images").as_deref(),
+            Some(r"C:/Users/me\OneDrive\Images")
+        );
+        assert_eq!(pictures(r"E:\Photos").as_deref(), Some(r"E:\Photos"));
+        assert_eq!(pictures(r"%NOPE%\Images"), None);
     }
 
     #[test]
@@ -616,14 +678,21 @@ mod tests {
     #[test]
     fn media_of_the_former_default_directory_are_found() {
         let dir = std::env::temp_dir().join(format!("saga-former-media-{}", std::process::id()));
-        let at = |rest: &str| dir.join(rest).to_string_lossy().into_owned();
+        let at = |rest: &str| path::text(&dir.join(rest));
         let write = |rest: &str| {
             let file = dir.join(rest);
             std::fs::create_dir_all(file.parent().unwrap()).unwrap();
             std::fs::write(file, b"x").unwrap();
         };
         write(".local/share/gramps/Archives/old.jpg");
-        let env = FileEnv::from_vars([("HOME".to_owned(), at(""))].into());
+        let mut env = FileEnv::from_vars([("HOME".to_owned(), at(""))].into());
+        // Never one on Windows; what follows is the same with one.
+        let former_data = at(".local/share/gramps");
+        assert_eq!(
+            env.former_data,
+            (!cfg!(windows)).then(|| former_data.clone())
+        );
+        env.former_data = Some(former_data);
         let full = |mpath: Option<&str>, name: &str| {
             expand_media_path_full(mpath, name, None, &env).unwrap()
         };

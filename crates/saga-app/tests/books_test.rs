@@ -222,7 +222,7 @@ async fn a_book_is_made_on_the_screen(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(
         view.read_with(cx, |v, _| v.exported.clone()),
-        Some(Ok(file.to_string_lossy().into_owned()))
+        Some(Ok(saga_model::path::text(&file)))
     );
     assert!(std::fs::read(&file).unwrap().starts_with(b"%PDF"));
 
@@ -433,6 +433,6 @@ async fn an_empty_book_is_filled_from_a_person(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("reports-exporting").is_none());
     assert_eq!(
         view.read_with(cx, |v, _| v.exported.clone()),
-        Some(Ok(file.to_string_lossy().into_owned()))
+        Some(Ok(saga_model::path::text(&file)))
     );
 }

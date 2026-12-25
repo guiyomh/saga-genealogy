@@ -148,7 +148,10 @@ fn reports_read_the_cache() {
     let db = DbGeneric::load(&tree(&dir, &[("Report", url)]), true).unwrap();
     assert_eq!(process_media_path_full(&db, url), url);
     let copy = cache(url, 10);
-    assert_eq!(process_media_path_full(&db, url), copy.to_string_lossy());
+    assert_eq!(
+        process_media_path_full(&db, url),
+        saga_model::path::text(&copy)
+    );
 }
 
 /// Ask for the web images of a tree, the network being `answer`; the addresses asked with the second of each, and the batch at its end. The media screen, which makes thumbnails, is not opened.

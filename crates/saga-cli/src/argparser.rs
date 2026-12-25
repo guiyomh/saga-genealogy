@@ -99,22 +99,31 @@ pub struct ArgParser {
 
 /// `os.path.abspath(os.path.expanduser(path))`.
 pub fn abs_user_path(path: &str) -> String {
-    let expanded = match path.strip_prefix('~') {
-        Some(rest) if rest.is_empty() || rest.starts_with('/') => {
-            format!("{}{rest}", std::env::var("HOME").unwrap_or_default())
-        }
-        _ => path.to_owned(),
-    };
+    let home = saga_db::file::process_home();
+    let expanded = saga_model::path::expanduser(path, home.as_deref());
     saga_db::file::abspath(&expanded)
 }
 
-/// Python's `OSError.strerror`: the system's message without Rust's ` (os error N)`.
-fn strerror(err: &std::io::Error) -> String {
-    let text = err.to_string();
-    match text.rfind(" (os error ") {
-        Some(i) => text[..i].to_owned(),
-        None => text,
+/// Python's `OSError.strerror` and `OSError.errno`: the system's message without Rust's ` (os error N)`, and its number. Opening a file on Windows, Python gives the names and numbers of C, not those of the system.
+fn os_error(err: &std::io::Error) -> (String, String) {
+    if cfg!(windows) {
+        let known = match err.kind() {
+            std::io::ErrorKind::NotFound => Some(("No such file or directory", "2")),
+            std::io::ErrorKind::PermissionDenied => Some(("Permission denied", "13")),
+            _ => None,
+        };
+        if let Some((text, number)) = known {
+            return (text.to_owned(), number.to_owned());
+        }
     }
+    let mut text = err.to_string();
+    if let Some(end) = text.rfind(" (os error ") {
+        text.truncate(end);
+    }
+    let number = err
+        .raw_os_error()
+        .map_or("None".to_owned(), |n| n.to_string());
+    (text, number)
 }
 
 impl ArgParser {
@@ -192,14 +201,11 @@ impl ArgParser {
                         let probe = std::fs::File::create(&abs_name)
                             .and_then(|_| std::fs::remove_file(&abs_name));
                         if let Err(e) = probe {
+                            let (strerr, errno) = os_error(&e);
                             let message =
                                 tr("WARNING: %(strerr)s (errno=%(errno)s):\nWARNING: %(name)s\n")
-                                    .replace("%(strerr)s", &strerror(&e))
-                                    .replace(
-                                        "%(errno)s",
-                                        &e.raw_os_error()
-                                            .map_or("None".to_owned(), |n| n.to_string()),
-                                    )
+                                    .replace("%(strerr)s", &strerr)
+                                    .replace("%(errno)s", &errno)
                                     .replace("%(name)s", &abs_name);
                             let _ = writeln!(out, "{message}");
                             self.exit = Some(1);

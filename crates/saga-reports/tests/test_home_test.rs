@@ -7,6 +7,6 @@ fn report_tests_read_their_own_empty_preferences() {
     }
     let dirs = saga_calc::config::user_dirs();
     let own = std::env::temp_dir().join(format!("saga-test-home-{}", std::process::id()));
-    assert_eq!(dirs.user_home, own.to_string_lossy(), "{dirs:?}");
+    assert_eq!(dirs.user_home, saga_model::path::text(&own), "{dirs:?}");
     assert!(saga_reports::report::options::report_options_file().starts_with(&dirs.user_home));
 }

@@ -10,7 +10,7 @@
 
 ![La fiche d'une personne dans Saga](docs/guide/images/fr/person.webp)
 
-Saga est un logiciel gratuit, pour Mac et Linux, qui sert à construire votre arbre généalogique et à garder la preuve de ce que vous trouvez.
+Saga est un logiciel gratuit, pour Mac, Windows et Linux, qui sert à construire votre arbre généalogique et à garder la preuve de ce que vous trouvez.
 
 - **Votre arbre est à vous.** C'est un fichier sur votre ordinateur : ni compte, ni abonnement.
 - **Reprenez ce que vous avez déjà** dans Geneanet, Gramps ou un autre logiciel, et repartez aussi facilement.
@@ -25,9 +25,12 @@ Saga est un logiciel gratuit, pour Mac et Linux, qui sert à construire votre ar
 | Votre ordinateur | Le fichier à choisir |
 |---|---|
 | Mac à processeur Apple (M1 ou plus récent) | `Saga-0.1.0.dmg` |
+| Windows 10 ou 11 | `Saga-0.1.0-setup.exe` |
 | Ubuntu 24.04 ou plus récent, Debian 13 ou plus récent | `saga-genealogy_0.1.0_amd64.deb` |
 
 **Sur Mac**, glissez Saga dans le dossier Applications. La première fois, macOS refuse de l'ouvrir : allez dans **Réglages Système**, **Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même**.
+
+**Sur Windows**, ouvrez le fichier. La première fois, Windows vous avertit : cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 
 **Sur Ubuntu et Debian**, tapez `sudo apt install ./saga-genealogy_0.1.0_amd64.deb` dans le dossier du fichier.
 
@@ -82,7 +85,7 @@ Saga enregistre chaque changement aussitôt, et fait une sauvegarde quand vous f
 ## Bon à savoir
 
 - Saga est jeune : gardez une copie de votre arbre dans un autre format, par exemple un export `.gramps`.
-- Il n'y a pas encore de version pour Windows, ni pour les Mac à processeur Intel.
+- Il n'y a pas encore de version pour les Mac à processeur Intel.
 - Un arbre exporté contient aussi les personnes vivantes, sauf si vous cochez la case qui les écarte. Pensez-y avant de le publier ou de l'envoyer.
 - Le modèle qui lit l'écriture ancienne se télécharge à part ; sa licence ne permet que la recherche et l'évaluation.
 

@@ -36,7 +36,7 @@ jobs:
         run: |
           version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
           tag=v$version
-          ls packages/Saga-"$version".dmg packages/saga-genealogy_"$version"_*.deb
+          ls packages/Saga-"$version".dmg packages/saga-genealogy_"$version"_*.deb packages/Saga-"$version"-setup.exe
           (cd packages && sha256sum ./* > ../SHA256SUMS)
           # A draft of the same version is replaced; a published release never is.
           state=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || echo none)
