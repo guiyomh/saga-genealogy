@@ -47,9 +47,8 @@ objc2 = "0.6"
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSCell", "NSControl", "NSDockTile", "NSImage", "NSImageView", "NSResponder", "NSView"] }
 objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSData"] }
 
-# The language and the region of the system, and its version; GPUI already depends on these versions, so this adds no crate.
+# The version of the system; GPUI already depends on these versions, so this adds no crate.
 [target.'cfg(windows)'.dependencies]
-sys-locale = "0.3"
 windows-registry = "0.6"
 
 # The icon of the program (`packaging/windows/saga.rc`), with the crate GPUI uses for its own resources.

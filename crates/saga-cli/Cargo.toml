@@ -14,10 +14,13 @@ name = "saga"
 path = "src/main.rs"
 
 [dependencies]
+# The images an assistant asks for (`saga mcp`), reduced and sent as text. The version and formats of `saga-app`.
+base64 = "0.22"
 # Reads Saga's own commands (`src/commands.rs`); Gramps' options keep the port of `getopt`.
 clap = { version = "4.6", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions"] }
 # Writes the completion scripts of these commands (`saga completions`).
 clap_complete = "4.6"
+image = { version = "=0.25.9", default-features = false, features = ["bmp", "gif", "jpeg", "png", "tiff", "webp"] }
 indexmap = "2"
 saga-calc = { path = "../saga-calc" }
 saga-db = { path = "../saga-db" }
@@ -28,9 +31,9 @@ saga-net = { path = "../saga-net" }
 saga-reports = { path = "../saga-reports" }
 saga-transcribe = { path = "../saga-transcribe" }
 saga-usecases = { path = "../saga-usecases" }
+serde_json = { version = "1", features = ["preserve_order"] }
 
 [dev-dependencies]
 saga-calc = { path = "../saga-calc", features = ["test-home"] }
 saga-db = { path = "../saga-db" }
 flate2 = "1"
-serde_json = { version = "1", features = ["preserve_order"] }

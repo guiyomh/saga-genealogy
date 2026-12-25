@@ -5442,3 +5442,7 @@ msgstr "Image"
 #. Saga: add the images from Geneanet
 msgid "another year on Geneanet: %s"
 msgstr "autre année sur Geneanet : %s"
+
+#. Saga: the changes of an AI assistant
+msgid "Attach %s"
+msgstr "Joindre %s"

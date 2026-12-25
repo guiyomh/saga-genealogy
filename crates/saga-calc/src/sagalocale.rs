@@ -400,6 +400,11 @@ pub fn set_saga_locale(locale: SagaLocale) -> bool {
     FIRST.set(locale).is_ok()
 }
 
+/// Read and write dates in the language of `code` from now on (`saga_date::datehandler::set_lang`).
+pub fn set_date_language(code: &str) {
+    saga_date::datehandler::set_lang(code);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
