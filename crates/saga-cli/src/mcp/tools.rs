@@ -15,6 +15,7 @@ use saga_calc::utils_db::{
 };
 use saga_calc::{display_name, display_place, recordnumber, string};
 use saga_db::DbError;
+use saga_db::dbconst::ObjKey;
 use saga_model::attribute::AttributeRoot;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
@@ -26,6 +27,8 @@ use saga_model::media::Media;
 use saga_model::mediaref::MediaRef;
 use saga_model::name::Name;
 use saga_model::person::Person;
+use saga_model::src::Source;
+use saga_usecases::assistant::Object;
 use saga_usecases::labels::{gender_name, place_of, years};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::person::search_people;
@@ -55,7 +58,7 @@ pub struct Tree<'a> {
 }
 
 /// Why a tool has no answer: a sentence for the assistant.
-struct Refusal(String);
+pub struct Refusal(pub String);
 
 impl From<DbError> for Refusal {
     fn from(error: DbError) -> Self {
@@ -63,9 +66,9 @@ impl From<DbError> for Refusal {
     }
 }
 
-type Answer = Result<Value, Refusal>;
+pub type Answer = Result<Value, Refusal>;
 
-const NAMES: [&str; 10] = [
+const NAMES: [&str; 12] = [
     "tree_summary",
     "search_people",
     "get_person",
@@ -76,13 +79,15 @@ const NAMES: [&str; 10] = [
     "get_citation",
     "list_media",
     "get_media",
+    "search_places",
+    "search_sources",
 ];
 
 pub fn exists(name: &str) -> bool {
     NAMES.contains(&name)
 }
 
-/// `tools/list`: always in the same order.
+/// The tools that read, for `tools/list`: always in the same order.
 pub fn list() -> Vec<Value> {
     let id = |what: &str| json!({"type": "string", "description": what});
     let paged = |mut properties: Value| {
@@ -192,6 +197,22 @@ pub fn list() -> Vec<Value> {
             }),
             &["id"],
         ),
+        tool(
+            NAMES[10],
+            "Search places",
+            "The places of the tree whose full name holds a text, in any case, with their ID.",
+            paged(json!({"text": {"type": "string", "description": "A part of the name"}})),
+            &["text"],
+        ),
+        tool(
+            NAMES[11],
+            "Search sources",
+            "The sources of the tree (registers, censuses, books…) whose title or author holds a text, in any case, with their ID; all of them without a text.",
+            paged(
+                json!({"text": {"type": "string", "description": "A part of the title or the author"}}),
+            ),
+            &[],
+        ),
     ]
 }
 
@@ -214,6 +235,8 @@ pub fn call(tree: &Tree<'_>, name: &str, arguments: &Value) -> Value {
         "get_citation" => tree.citation(arguments),
         "list_media" => tree.media_list(arguments),
         "get_media" => tree.media(arguments, &mut picture),
+        "search_places" => tree.places(arguments),
+        "search_sources" => tree.sources(arguments),
         _ => Err(Refusal(format!("Unknown tool: {name}"))),
     };
     match answer {
@@ -229,7 +252,7 @@ pub fn call(tree: &Tree<'_>, name: &str, arguments: &Value) -> Value {
     }
 }
 
-fn text_of(arguments: &Value, key: &str) -> Result<String, Refusal> {
+pub fn text_of(arguments: &Value, key: &str) -> Result<String, Refusal> {
     arguments[key]
         .as_str()
         .map(|text| text.trim().to_owned())
@@ -764,14 +787,7 @@ impl Tree<'_> {
             .ok_or_else(|| self.nothing("citation", &id))?;
         let source = match citation.source_handle.as_deref() {
             Some(handle) if !handle.is_empty() => {
-                let source = self.db.get_source_from_handle(handle)?;
-                object([
-                    ("id", json!(id_of(source.saga_id.as_ref()))),
-                    ("title", json!(source.title)),
-                    ("author", json!(source.author)),
-                    ("publication", json!(source.pubinfo)),
-                    ("notes", self.notes(&source.note_list)?),
-                ])
+                self.source(&self.db.get_source_from_handle(handle)?)?
             }
             _ => Value::Null,
         };
@@ -797,6 +813,94 @@ impl Tree<'_> {
             ("notes", self.notes(&citation.note_list)?),
             ("attributes", attributes(&citation.attribute_list)),
         ]))
+    }
+
+    fn source(&self, source: &Source) -> Answer {
+        Ok(object([
+            ("id", json!(id_of(source.saga_id.as_ref()))),
+            ("title", json!(source.title)),
+            ("author", json!(source.author)),
+            ("publication", json!(source.pubinfo)),
+            ("notes", self.notes(&source.note_list)?),
+        ]))
+    }
+
+    fn sources(&self, arguments: &Value) -> Answer {
+        let text = arguments["text"].as_str().unwrap_or_default();
+        let text = text.trim().to_lowercase();
+        let mut found = Vec::new();
+        for source in self.db.iter_sources() {
+            let source = source?;
+            if holds(&source.title, &text) || holds(&source.author, &text) {
+                found.push((source.title, source.handle.unwrap_or_default()));
+            }
+        }
+        found.sort();
+        let handles: Vec<Handle> = found.into_iter().map(|(_, handle)| handle).collect();
+        page(&handles, arguments, |h| {
+            self.source(&self.db.get_source_from_handle(h)?)
+        })
+    }
+
+    fn places(&self, arguments: &Value) -> Answer {
+        let text = text_of(arguments, "text")?.to_lowercase();
+        let mut found = Vec::new();
+        for place in self.db.iter_places() {
+            let place = place?;
+            let name = display_place::displayer()
+                .display(self.db, Some(&place), None, -1)
+                .unwrap_or_default();
+            if holds(&name, &text) {
+                found.push((name, place.handle.unwrap_or_default()));
+            }
+        }
+        found.sort();
+        let handles: Vec<Handle> = found.into_iter().map(|(_, handle)| handle).collect();
+        page(&handles, arguments, |h| {
+            let place = self.db.get_place_from_handle(h)?;
+            Ok(object([
+                ("id", json!(id_of(place.saga_id.as_ref()))),
+                ("type", json!(place.place_type.to_string())),
+                ("name", self.referrer("Place", h)?["label"].take()),
+            ]))
+        })
+    }
+
+    /// All the assistant may see of an object: the answer of the tool that reads it.
+    pub fn show(&self, what: &Object) -> Answer {
+        let arguments = json!({"id": what.id});
+        match what.class {
+            ObjKey::Person => self.person(&arguments),
+            ObjKey::Family => self.family(&arguments),
+            ObjKey::Event => self.event(&arguments),
+            ObjKey::Citation => self.citation(&arguments),
+            ObjKey::Media => self.media(&arguments, &mut None),
+            _ => match self.db.get_source_from_saga_id(&what.id)? {
+                Some(source) => self.source(&source),
+                None => Err(self.nothing("source", &what.id)),
+            },
+        }
+    }
+
+    /// An object in short: its class, its ID and what it is; refused when the assistant does not see it.
+    pub fn name(&self, what: &Object) -> Answer {
+        let (db, id) = (self.db, what.id.as_str());
+        let (class, handle) = match what.class {
+            ObjKey::Person => ("Person", db.get_person_from_saga_id(id)?.map(|o| o.handle)),
+            ObjKey::Family => ("Family", db.get_family_from_saga_id(id)?.map(|o| o.handle)),
+            ObjKey::Event => ("Event", db.get_event_from_saga_id(id)?.map(|o| o.handle)),
+            ObjKey::Place => ("Place", db.get_place_from_saga_id(id)?.map(|o| o.handle)),
+            ObjKey::Source => ("Source", db.get_source_from_saga_id(id)?.map(|o| o.handle)),
+            ObjKey::Citation => (
+                "Citation",
+                db.get_citation_from_saga_id(id)?.map(|o| o.handle),
+            ),
+            _ => ("Media", db.get_media_from_saga_id(id)?.map(|o| o.handle)),
+        };
+        match handle.flatten() {
+            Some(handle) => self.referrer(class, &handle),
+            None => Err(self.nothing(&class.to_lowercase(), id)),
+        }
     }
 
     /// The file of a media object, `None` for a web address or a file that is not there.

@@ -2,6 +2,7 @@
 
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use base64::Engine;
 use image::{DynamicImage, GenericImageView, Rgb, RgbImage};
@@ -23,6 +24,22 @@ const ALL: Shown = Shown {
     private: true,
 };
 
+/// The tree of Gramps' example, imported once for all the tests.
+fn example() -> &'static [u8] {
+    static TREE: OnceLock<Vec<u8>> = OnceLock::new();
+    TREE.get_or_init(|| {
+        let dir = std::env::temp_dir().join(format!("saga-mcp-{}-example", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("directory");
+        let example =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/example.gramps");
+        let tree = dir.join("family.saga");
+        exchange::import_new_db(&example, &tree, Box::new(NoUser)).expect("import example.gramps");
+        let bytes = std::fs::read(&tree).expect("tree");
+        let _ = std::fs::remove_dir_all(&dir);
+        bytes
+    })
+}
+
 /// A directory for one test, with a tree of Gramps' example (`upstream/data/tests/example.gramps`); removed when dropped.
 struct Session {
     dir: PathBuf,
@@ -35,10 +52,7 @@ impl Session {
         std::fs::create_dir_all(&dir).expect("directory");
         recentfiles::set_path_override(Some(dir.join("recent-files.json")));
         let session = Session { dir };
-        let example =
-            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/example.gramps");
-        exchange::import_new_db(&example, &session.tree(), Box::new(NoUser))
-            .expect("import example.gramps");
+        std::fs::write(session.tree(), example()).expect("tree");
         session
     }
 
@@ -48,11 +62,16 @@ impl Session {
 
     /// The answers to messages sent one after the other.
     fn talk(&self, shown: Shown, messages: &[Value]) -> Vec<Value> {
+        self.talk_as(shown, false, messages)
+    }
+
+    fn talk_as(&self, shown: Shown, write: bool, messages: &[Value]) -> Vec<Value> {
         let input: String = messages.iter().map(|m| format!("{m}\n")).collect();
         let mut out = Vec::new();
         serve(
             &self.tree(),
             shown,
+            write,
             &mut BufReader::new(input.as_bytes()),
             &mut out,
         )
@@ -83,6 +102,34 @@ impl Session {
         result["content"][0]["text"].as_str().unwrap().to_owned()
     }
 
+    /// Prepare changes, then save them all in one call, in one run of the server. The answers to the preparations, and the result of the save.
+    fn write(&self, changes: &[(&str, Value)]) -> (Vec<Value>, Value) {
+        let mut messages: Vec<Value> = changes
+            .iter()
+            .map(|(name, arguments)| call(name, arguments.clone()))
+            .collect();
+        let prepared: Vec<Value> = self
+            .talk_as(ALL, true, &messages)
+            .iter()
+            .map(|answer| {
+                assert_eq!(answer["result"]["isError"], json!(false), "{answer}");
+                said(&answer["result"])
+            })
+            .collect();
+        messages.push(accept(&prepared));
+        let mut answers = self.talk_as(ALL, true, &messages);
+        (prepared, answers.pop().unwrap()["result"].take())
+    }
+
+    /// The copies of the tree made before the first change.
+    fn copies(&self) -> Vec<PathBuf> {
+        let files = std::fs::read_dir(&self.dir).unwrap();
+        files
+            .map(|file| file.unwrap().path())
+            .filter(|path| path.extension().is_some_and(|e| e == "saga") && *path != self.tree())
+            .collect()
+    }
+
     /// Change the tree as the application does: opened for writing, one transaction.
     fn change(&self, work: impl FnOnce(&mut DbGeneric, &mut saga_db::txn::DbTxn)) {
         let mut opened = tree::open(&self.tree(), false).unwrap();
@@ -108,7 +155,17 @@ fn call(name: &str, arguments: Value) -> Value {
     json!({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": arguments}})
 }
 
+/// The call that saves changes as they were prepared.
+fn accept(prepared: &[Value]) -> Value {
+    let changes: Vec<Value> = prepared
+        .iter()
+        .map(|p| json!({"number": p["number"], "change": p["change"]}))
+        .collect();
+    call("save_changes", json!({"changes": changes}))
+}
+
 fn said(result: &Value) -> Value {
+    assert_eq!(result["isError"], json!(false), "{result}");
     serde_json::from_str(result["content"][0]["text"].as_str().unwrap()).unwrap()
 }
 
@@ -168,7 +225,7 @@ fn both_ways_of_the_protocol_are_answered() {
     // A line that is not JSON does not stop the server.
     let mut out = Vec::new();
     let mut input = BufReader::new(&b"not json\n\n{\"id\":1,\"method\":\"ping\"}"[..]);
-    serve(&s.tree(), ALL, &mut input, &mut out).unwrap();
+    serve(&s.tree(), ALL, false, &mut input, &mut out).unwrap();
     let out = String::from_utf8(out).unwrap();
     assert!(out.contains("-32700") && out.lines().count() == 2, "{out}");
 }
@@ -183,7 +240,7 @@ fn every_tool_is_there_and_only_reads() {
         &[json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})],
     );
     let tools = list[0]["result"]["tools"].as_array().unwrap().clone();
-    assert_eq!(tools.len(), 10);
+    assert_eq!(tools.len(), 12);
     let first = |tool: &str| {
         let list = s.ask(ALL, tool, json!({"limit": 1}));
         list["items"][0]["id"].clone()
@@ -196,6 +253,7 @@ fn every_tool_is_there_and_only_reads() {
             "get_person" => json!({"id": "I0044"}),
             "list_relatives" => json!({"id": "I0044", "direction": "ancestors"}),
             "get_family" => json!({"id": "F0017"}),
+            "search_places" => json!({"text": "usa"}),
             "get_event" => json!({"id": "E0000"}),
             "get_citation" => json!({"id": first("list_citations")}),
             "get_media" => json!({"id": first("list_media")}),
@@ -546,4 +604,304 @@ fn a_tree_that_cannot_be_read_is_told() {
     assert_eq!(answers.len(), 3);
     assert_eq!(answers[0]["result"]["isError"], json!(true));
     assert_eq!(answers[2]["result"], json!({}));
+}
+
+/// Without `--write` the tools that change the tree are neither listed nor answered; with it, only the one that saves says that it writes, and Claude Code asks the user before it whatever they allowed.
+#[test]
+fn the_tools_that_write_are_asked_for() {
+    let s = Session::new("asked");
+    let list = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"});
+    let answers = s.talk(ALL, &[list.clone(), call("add_person", json!({}))]);
+    assert_eq!(len(&answers[0]["result"]["tools"]), 12);
+    assert_eq!(answers[1]["error"]["code"], json!(-32602));
+    let answers = s.talk_as(ALL, true, &[list]);
+    let tools = answers[0]["result"]["tools"].as_array().unwrap();
+    assert_eq!(tools.len(), 27);
+    let writing: Vec<&Value> = tools
+        .iter()
+        .filter(|tool| tool["annotations"]["readOnlyHint"] != json!(true))
+        .collect();
+    assert_eq!(writing.len(), 1);
+    assert_eq!(writing[0]["name"], json!("save_changes"));
+    assert_eq!(
+        writing[0]["_meta"]["anthropic/requiresUserInteraction"],
+        json!(true)
+    );
+}
+
+/// Preparing writes nothing; saving makes what was shown, once the tree was copied.
+#[test]
+fn a_change_is_shown_then_saved() {
+    let s = Session::new("save");
+    let before = std::fs::read(s.tree()).unwrap();
+    let person =
+        s.ask(ALL, "search_people", json!({"text": "Lewis", "limit": 1}))["items"][0]["id"].clone();
+    let source = s.ask(ALL, "search_sources", json!({"limit": 1}))["items"][0]["id"].clone();
+    let place = s.ask(ALL, "search_places", json!({"text": "a", "limit": 1}))["items"][0].clone();
+    let mut changes = vec![
+        (
+            "add_event",
+            json!({"to": {"class": "person", "id": person}, "type": "census", "date": "1850-03-12", "place": place["id"]}),
+        ),
+        ("edit_person", json!({"id": person, "given": "Louis"})),
+        (
+            "add_person",
+            json!({"given": "Jeanne", "surname": "Martin", "gender": "female", "birth": {"date": "1801"}}),
+        ),
+        (
+            "add_citation",
+            json!({"source": source, "page": "vue 12", "record_number": "3", "confidence": "high", "supports": [{"class": "person", "id": person}]}),
+        ),
+    ];
+    let (prepared, result) = s.write(&changes);
+    let text = |i: usize| prepared[i]["change"].as_str().unwrap().to_owned();
+    assert!(
+        text(0).starts_with("Add an event: type “Census”"),
+        "{}",
+        text(0)
+    );
+    assert!(
+        text(0).contains(place["name"].as_str().unwrap()),
+        "{}",
+        text(0)
+    );
+    assert!(text(1).contains("Louis") && text(1).contains(" → "));
+    assert!(
+        text(2).contains("Martin") && text(2).contains("1801"),
+        "{}",
+        text(2)
+    );
+    assert_eq!(result["isError"], json!(false), "{result}");
+    let result = said(&result);
+    let id = |i: usize| result["saved"][i]["id"].clone();
+    let event = s.ask(ALL, "get_event", json!({"id": id(0)}));
+    assert_eq!(event["date"], json!("1850-03-12"));
+    assert_eq!(event["participants"][0]["id"], person);
+    let citation = s.ask(ALL, "get_citation", json!({"id": id(3)}));
+    assert_eq!(citation["record_number"], json!("3"));
+    assert_eq!(citation["supports"][0]["id"], person);
+    let read = s.ask(ALL, "get_person", json!({"id": person}));
+    assert!(
+        read["name"].as_str().unwrap().contains("Louis"),
+        "{}",
+        read["name"]
+    );
+    // The copy is the tree as it was.
+    let copies = s.copies();
+    assert_eq!(copies.len(), 1);
+    assert_eq!(
+        result["copy_of_the_tree_before"],
+        json!(copies[0].display().to_string())
+    );
+    assert_eq!(std::fs::read(&copies[0]).unwrap(), before);
+    assert!(!saga_db::utils::lock_path(&s.tree()).exists());
+
+    // The rest of what can be changed, on what was just added.
+    let image = s.dir.join("record.png");
+    RgbImage::new(4, 4).save(&image).unwrap();
+    changes = vec![
+        (
+            "add_family",
+            json!({"mother": id(2), "add_children": [person], "relationship": "married"}),
+        ),
+        (
+            "add_participant",
+            json!({"event": id(0), "person": id(2), "role": "witness"}),
+        ),
+        ("edit_event", json!({"id": id(0), "date": "1851"})),
+        (
+            "edit_citation",
+            json!({"id": id(3), "record_number": "4", "date": "1850"}),
+        ),
+        (
+            "add_media",
+            json!({"file": image, "title": "Acte", "to": {"class": "citation", "id": id(3)}}),
+        ),
+        (
+            "attach",
+            json!({"what": {"class": "citation", "id": id(3)}, "to": {"class": "event", "id": id(0)}}),
+        ),
+        ("add_source", json!({"title": "Registre"})),
+    ];
+    let (prepared, result) = s.write(&changes);
+    assert_eq!(result["isError"], json!(false), "{result}");
+    assert_eq!(prepared[2]["before"]["date"], json!("1850-03-12"));
+    assert_eq!(prepared[2]["after"]["date"], json!("1851"));
+    let saved = said(&result);
+    let event = s.ask(ALL, "get_event", json!({"id": id(0)}));
+    assert_eq!(len(&event["participants"]), 2);
+    assert_eq!(event["date"], json!("1851"));
+    assert_eq!(event["citations"][0]["id"], id(3));
+    let citation = s.ask(ALL, "get_citation", json!({"id": id(3)}));
+    assert_eq!(citation["record_number"], json!("4"));
+    assert_eq!(citation["media"][0]["title"], json!("Acte"));
+    let family = s.ask(ALL, "get_family", json!({"id": saved["saved"][0]["id"]}));
+    assert_eq!(family["children"][0]["id"], person);
+    let media = saved["saved"][4]["id"].clone();
+    let (_, result) = s.write(&[
+        (
+            "save_transcription",
+            json!({"media": media, "text": "L'an mil huit cent"}),
+        ),
+        ("edit_media", json!({"id": media, "title": "Naissance"})),
+        (
+            "edit_family",
+            json!({"id": saved["saved"][0]["id"], "relationship": "Unmarried"}),
+        ),
+    ]);
+    assert_eq!(result["isError"], json!(false), "{result}");
+    let media = s.ask(ALL, "get_media", json!({"id": media}));
+    assert_eq!(media["transcription"], json!("L'an mil huit cent"));
+    assert_eq!(media["title"], json!("Naissance"));
+}
+
+/// Nothing is written while the tree is open in the application, when it has changed since, or when the text the user reads is not Saga's.
+#[test]
+fn a_save_that_is_not_what_was_shown_is_refused() {
+    let s = Session::new("refuse");
+    let edit = call("edit_event", json!({"id": "E0000", "description": "Vu"}));
+    let prepared = said(&s.talk_as(ALL, true, std::slice::from_ref(&edit))[0]["result"]);
+    let save = accept(std::slice::from_ref(&prepared));
+    let refusal = |answers: &[Value]| {
+        let result = &answers.last().unwrap()["result"];
+        assert_eq!(result["isError"], json!(true), "{result}");
+        result["content"][0]["text"].as_str().unwrap().to_owned()
+    };
+    let before = std::fs::read(s.tree()).unwrap();
+
+    let open = tree::open(&s.tree(), false).unwrap();
+    let text = refusal(&s.talk_as(ALL, true, &[edit.clone(), save.clone()]));
+    assert!(text.contains("open in Saga"), "{text}");
+    drop(open);
+    saga_db::utils::clear_lock_file(&s.tree());
+
+    let mut other = save.clone();
+    other["params"]["arguments"]["changes"][0]["change"] = json!("Edit an event: nothing much");
+    let text = refusal(&s.talk_as(ALL, true, &[edit.clone(), other]));
+    assert!(
+        text.contains(prepared["change"].as_str().unwrap()),
+        "{text}"
+    );
+    assert_eq!(std::fs::read(s.tree()).unwrap(), before);
+
+    let answers = s.talk_as(
+        ALL,
+        true,
+        &[
+            edit.clone(),
+            call("get_event", json!({"id": "E0000"})),
+            save.clone(),
+            save,
+            call("get_event", json!({"id": "E0000"})),
+        ],
+    );
+    assert_eq!(answers[2]["result"]["isError"], json!(false), "{answers:?}");
+    assert!(refusal(&answers[..4]).contains("saved already"));
+    assert_eq!(said(&answers[4]["result"])["description"], json!("Vu"));
+    assert_eq!(s.copies().len(), 1);
+
+    // Prepared before the change of another, saved after it.
+    let mut stale = std::io::Cursor::new(Vec::new());
+    let tree = s.tree();
+    struct Later<'a> {
+        lines: Vec<String>,
+        change: Option<Box<dyn FnOnce() + 'a>>,
+    }
+    impl std::io::Read for Later<'_> {
+        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+            if self.lines.is_empty() {
+                return Ok(0);
+            }
+            if self.lines.len() == 1
+                && let Some(change) = self.change.take()
+            {
+                change();
+            }
+            let line = self.lines.remove(0);
+            buf[..line.len()].copy_from_slice(line.as_bytes());
+            Ok(line.len())
+        }
+    }
+    let edit = call("edit_event", json!({"id": "E0000", "description": "Lu"}));
+    let prepared = said(&s.talk_as(ALL, true, std::slice::from_ref(&edit))[0]["result"]);
+    let later = Later {
+        lines: vec![format!("{edit}\n"), format!("{}\n", accept(&[prepared]))],
+        change: Some(Box::new(|| {
+            s.change(|db, txn| {
+                let mut event: saga_model::event::Event =
+                    db.get_from_saga_id("E0000").unwrap().unwrap();
+                event.description = "Encore".to_owned();
+                db.commit(&mut event, txn, None);
+            })
+        })),
+    };
+    serve(&tree, ALL, true, &mut BufReader::new(later), &mut stale).unwrap();
+    let out = String::from_utf8(stale.into_inner()).unwrap();
+    assert!(
+        out.lines().last().unwrap().contains("has changed since"),
+        "{out}"
+    );
+}
+
+/// What cannot be understood, what the assistant does not see and what changes nothing is refused when it is prepared.
+#[test]
+fn a_change_that_makes_no_sense_is_refused() {
+    let s = Session::new("nonsense");
+    let hidden = Shown::default();
+    let living = {
+        let all = s.ask(ALL, "search_people", json!({"text": "a", "limit": 200}));
+        let ids: Vec<Value> = all["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["id"].clone())
+            .collect();
+        let reads: Vec<Value> = ids
+            .iter()
+            .map(|id| call("get_person", json!({"id": id})))
+            .collect();
+        let answers = s.talk(hidden, &reads);
+        let hidden = answers
+            .iter()
+            .position(|a| a["result"]["isError"] == json!(true));
+        ids[hidden.expect("a living person")].clone()
+    };
+    let refused = |shown: Shown, name: &str, arguments: Value| {
+        let answers = s.talk_as(shown, true, &[call(name, arguments)]);
+        let result = &answers[0]["result"];
+        assert_eq!(result["isError"], json!(true), "{result}");
+        result["content"][0]["text"].as_str().unwrap().to_owned()
+    };
+    let text = refused(hidden, "edit_person", json!({"id": living, "given": "X"}));
+    assert!(text.contains("left out"), "{text}");
+    let attach = json!({"to": {"class": "person", "id": living}, "type": "Census"});
+    refused(hidden, "add_event", attach);
+    let event = |key: &str, value: &str| {
+        let mut arguments = json!({"id": "E0000"});
+        arguments[key] = json!(value);
+        refused(ALL, "edit_event", arguments)
+    };
+    assert!(event("type", "Birht").contains("not a type"));
+    assert!(event("date", "one day").contains("not understood"));
+    assert!(event("place", "P99999").contains("No place"));
+    assert!(event("dates", "1850").contains("no “dates”"));
+    let same = s.ask(ALL, "get_event", json!({"id": "E0000"}))["type"].clone();
+    assert!(event("type", same.as_str().unwrap()).contains("changes nothing"));
+    let file = json!({"file": "/nowhere/record.png", "to": {"class": "event", "id": "E0000"}});
+    assert!(refused(ALL, "add_media", file).contains("not a file"));
+    assert!(refused(ALL, "save_changes", json!({"changes": []})).contains("changes"));
+}
+
+/// Someone the assistant would not see once saved is prepared all the same, and it is told.
+#[test]
+fn a_new_living_person_is_said_to_be_hidden() {
+    let s = Session::new("newborn");
+    let add = call(
+        "add_person",
+        json!({"given": "Zoe", "surname": "Martin", "birth": {"date": "2020"}}),
+    );
+    let answers = s.talk_as(Shown::default(), true, &[add]);
+    let answer = said(&answers[0]["result"]);
+    assert!(answer["hidden"].is_string(), "{answer}");
+    assert!(answer["change"].as_str().unwrap().contains("Zoe, Martin"));
 }

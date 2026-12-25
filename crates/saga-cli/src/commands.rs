@@ -1,6 +1,6 @@
-//! Saga's own commands: `saga export`, `saga person find`, `saga person add`, `saga person edit`, `saga transcribe`, `saga mcp`, which lets an AI assistant read a tree (`crate::mcp`), and `saga completions`, which writes the script a shell completes them with. A Saga addition, read by clap.
+//! Saga's own commands: `saga export`, `saga person find`, `saga person add`, `saga person edit`, `saga transcribe`, `saga mcp`, which lets an AI assistant read a tree and change it (`crate::mcp`), and `saga completions`, which writes the script a shell completes them with. A Saga addition, read by clap.
 //!
-//! The first word decides: one of [`NAMES`] is a command, anything else is Gramps' command line (`crate::argparser`), unchanged. A tree is a `.saga` file or the title of a recent tree, as for `-O`; a tree that is open elsewhere is refused, even for reading, except by `saga mcp`, which reads a copy. The results go to standard output, the errors to standard error; the exit code is 0, 1 for a failure and 2 for a command line that does not parse.
+//! The first word decides: one of [`NAMES`] is a command, anything else is Gramps' command line (`crate::argparser`), unchanged. A tree is a `.saga` file or the title of a recent tree, as for `-O`; a tree that is open elsewhere is refused, even for reading, except by `saga mcp`, which reads a copy, and writes only when the tree is closed. The results go to standard output, the errors to standard error; the exit code is 0, 1 for a failure and 2 for a command line that does not parse.
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -35,9 +35,9 @@ struct Cli {
 enum Command {
     /// Export a family tree to a GEDCOM or Gramps XML file
     Export(ExportArgs),
-    /// Let an AI assistant read a family tree: a Model Context Protocol server on standard input and output
+    /// Let an AI assistant read a family tree, and change it with --write: a Model Context Protocol server on standard input and output
     ///
-    /// The assistant starts this command itself; see its documentation to declare it. It can change nothing, and the tree may stay open in Saga. What the assistant reads is sent to the company that runs it. The living people and the records marked private are left out unless asked for.
+    /// The assistant starts this command itself; see its documentation to declare it. It reads while the tree is open in Saga. With --write it can also change the tree, closed in Saga: it shows what would change, and the assistant asks before saving. What the assistant reads is sent to the company that runs it. The living people and the records marked private are left out unless asked for.
     Mcp(McpArgs),
     /// Find, add or edit people
     #[command(subcommand)]
@@ -64,6 +64,9 @@ struct McpArgs {
     /// Show the records marked private too
     #[arg(long)]
     with_private: bool,
+    /// Let the assistant change the tree too, after showing each change to you
+    #[arg(long)]
+    write: bool,
 }
 
 #[derive(Debug, Args)]
@@ -341,7 +344,7 @@ fn mcp(args: &McpArgs, out: &mut dyn Write) -> Result<(), Failure> {
         living: args.with_living,
         private: args.with_private,
     };
-    crate::mcp::serve(&path, shown, &mut std::io::stdin().lock(), out)
+    crate::mcp::serve(&path, shown, args.write, &mut std::io::stdin().lock(), out)
         .map_err(|error| Failure(1, error.to_string()))
 }
 

@@ -140,6 +140,36 @@ pub fn snapshot(path: &Path) -> Result<DbGeneric, OpenError> {
     DbGeneric::load_snapshot(path).map_err(load_error)
 }
 
+/// A [`snapshot`] that can be changed, to see what a change would do: the file never is.
+pub fn rehearsal(path: &Path) -> Result<DbGeneric, OpenError> {
+    let mut db = snapshot(path)?;
+    db.readonly = false;
+    Ok(db)
+}
+
+/// Copy the file of a tree before something else than the application changes it, and return the copy: `<name>-<date>.saga`, a tree that opens like another, in the folder of the preferences for the backups (`database.backup-path`), or beside the tree while that is Gramps' default, the home folder. The caller holds the tree open, so that nothing writes to it meanwhile.
+pub fn safety_copy(path: &Path) -> std::io::Result<PathBuf> {
+    let config = saga_calc::config::config();
+    let text = |value: Option<&str>| value.map(str::to_owned);
+    let default = config.get_default("database.backup-path").ok();
+    let default = default.and_then(|value| text(value.as_str()));
+    let chosen = config.get("database.backup-path").ok();
+    let chosen = chosen
+        .and_then(|value| text(value.as_str()))
+        .filter(|dir| !dir.is_empty() && Some(dir) != default.as_ref())
+        .map(PathBuf::from);
+    let dir = chosen.unwrap_or_else(|| path.parent().unwrap_or(Path::new("")).to_owned());
+    let stem = format!("{}-{}", file_title(path), saga_db::clock::file_stamp());
+    let mut copy = dir.join(format!("{stem}.{SAGA_EXTENSION}"));
+    let mut number = 2;
+    while copy.exists() {
+        copy = dir.join(format!("{stem} ({number}).{SAGA_EXTENSION}"));
+        number += 1;
+    }
+    std::fs::copy(path, &copy)?;
+    Ok(copy)
+}
+
 /// The checks of `CLIManager._read_recent_file`: the tree exists and is not locked, unless its lock is to be broken.
 fn check(path: &Path, force_unlock: bool) -> Result<(), OpenError> {
     if !path.is_file() {
