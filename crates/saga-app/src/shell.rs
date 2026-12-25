@@ -592,13 +592,12 @@ impl Workspace {
         })
         .detach();
         cx.on_app_quit(|this, _| {
-            if crate::preferences::get_bool("database.backup-on-exit") {
-                this.autobackup();
-            }
-            this.close_current();
+            this.leave();
             async {}
         })
         .detach();
+        // Closing the last window quits too, but the workspace goes with its window, before the application says that it quits.
+        cx.on_release(|this, _| this.leave()).detach();
         Workspace {
             rail_collapsed: false,
             list_collapsed: false,
@@ -5354,6 +5353,14 @@ impl Workspace {
         self.refresh_exchange(cx);
         cx.defer(app::set_menus);
         cx.notify();
+    }
+
+    /// Leave Saga: the backup on exit, then the tree closes and its lock goes. Nothing is left to do the second time.
+    fn leave(&mut self) {
+        if crate::preferences::get_bool("database.backup-on-exit") {
+            self.autobackup();
+        }
+        self.close_current();
     }
 
     /// An automatic backup when its time has come (`preferences`, "Autobackup").
