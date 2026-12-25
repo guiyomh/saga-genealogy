@@ -430,7 +430,15 @@ impl FamilyEditor {
             .notes
             .iter()
             .enumerate()
-            .map(|(i, note)| render_note(format!("family-note-{i}"), note, cx))
+            .filter(|(_, n)| !n.off)
+            .map(|(i, note)| {
+                render_note(
+                    format!("family-note-{i}"),
+                    note,
+                    cx,
+                    move |page: &mut Self| &mut page.notes[i],
+                )
+            })
             .collect();
         column()
             .child(title_of_size(gramps("Notes"), 19., vec![add]))

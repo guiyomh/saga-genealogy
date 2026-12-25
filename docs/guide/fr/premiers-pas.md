@@ -48,6 +48,7 @@ Sur la fiche, le bouton **Modifier** ouvre la page de la personne : son état ci
 - **Le lieu** : écrivez les premières lettres, puis choisissez-le dans la liste. Un lieu que l'arbre n'a pas est créé à l'enregistrement.
 - **La source** : copiez l'adresse de l'acte dans votre navigateur, puis cliquez sur **Coller un lien**. Saga reconnaît le site, le registre et la vue. Vous pouvez aussi chercher une source de l'arbre, ou ajouter une image de l'acte avec **+ Image**.
 - **+ Témoin**, ou **+ Parrain, marraine** pour un baptême : cherchez la personne dans l'arbre, ou créez-la par son nom.
+- **Retirer**, à côté d'une profession, d'un autre nom, d'une source, d'une note ou d'un attribut, enlève la ligne ; **Supprimer** efface une naissance, un baptême ou une inhumation. Pour un décès, choisissez **Pas de décès connu**.
 - **Publique** ou **Privée**, en bas de la page : une fiche privée est laissée de côté dans un export sans données privées.
 
 À droite, **Sur cette page** montre ce qui est sourcé, ce qui reste à sourcer et ce qui est vide ; un clic mène à la partie choisie. Rien n'entre dans l'arbre avant **Enregistrer**. **Retour à la fiche** garde ce que vous avez écrit tant que l'arbre reste ouvert : cliquez de nouveau sur **Modifier** pour le retrouver.

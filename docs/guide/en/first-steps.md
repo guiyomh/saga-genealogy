@@ -48,6 +48,7 @@ On the sheet, the **Edit** button opens the page of the person: their civil stat
 - **The place**: type its first letters, then choose it in the list. A place the tree does not have is created when you save.
 - **The source**: copy the address of the record in your browser, then click **Paste a link**. Saga recognises the site, the register and the view. You can also search a source of the tree, or add an image of the record with **+ Image**.
 - **+ Witness**, or **+ Godfather, godmother** for a baptism: search the person in the tree, or create them by their name.
+- **Take off**, beside an occupation, another name, a source, a note or an attribute, removes the line; **Delete** erases a birth, a baptism or a burial. For a death, choose **No known death**.
 - **Public** or **Private**, at the bottom of the page: a private record is left out of an export without private data.
 
 On the right, **On this page** shows what is sourced, what is still to be sourced and what is empty; a click leads to that part. Nothing enters the tree before **Save**. **Back to the sheet** keeps what you wrote as long as the tree stays open: click **Edit** again to find it.

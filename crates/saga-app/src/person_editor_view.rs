@@ -7,10 +7,10 @@ use gpui::{
 use gpui_component::input::Input;
 use saga_model::person::Person;
 
-use crate::editor::chip;
+use crate::editor::{chip, value};
 use crate::form_page::{
-    FormPage, action, column, field, folded_title, render_block, render_note, row, small_field,
-    wrap,
+    FormPage, action, column, field, folded_title, hint, render_block, render_note, row,
+    small_field, wrap,
 };
 use crate::i18n::{gramps, tr};
 use crate::person_editor::{BIRTH, DEATH, PersonEditor};
@@ -30,7 +30,7 @@ impl PersonEditor {
                 .on_click(cx.listener(move |this, _, _, cx| this.set_gender(gender, cx)))
         });
         let occupations = column()
-            .children(self.occupations.iter().map(|o| field(&o.text, 420.)))
+            .children((0..self.occupations.len()).map(|i| self.render_occupation(i, cx)))
             .child(div().flex().child(action(
                 "person-occupation-new".into(),
                 tr("+ Occupation"),
@@ -40,10 +40,16 @@ impl PersonEditor {
         let mut names = column();
         if self.more_names {
             let others = column()
-                .children(self.names.iter().map(|n| {
+                .children(self.names.iter().enumerate().map(|(i, n)| {
                     wrap()
                         .child(field(&n.given, 200.))
                         .child(field(&n.surname, 212.))
+                        .child(action(
+                            format!("person-name-off-{i}"),
+                            tr("Take off"),
+                            cx,
+                            move |this: &mut Self, _, cx| this.remove_name(i, cx),
+                        ))
                 }))
                 .child(div().flex().child(action(
                     "person-name-new".into(),
@@ -96,6 +102,36 @@ impl PersonEditor {
             .into_any_element()
     }
 
+    /// An occupation, with the button that takes it off, or what will become of it.
+    fn render_occupation(&self, index: usize, cx: &mut Context<Self>) -> gpui::Div {
+        let occupation = &self.occupations[index];
+        if occupation.remove {
+            let name = occupation.base.get_description();
+            return wrap()
+                .child(hint(format!(
+                    "{name} · {}",
+                    tr("will be deleted when you save")
+                )))
+                .child(action(
+                    format!("person-occupation-keep-{index}"),
+                    tr("Keep it"),
+                    cx,
+                    move |this: &mut Self, _, cx| this.keep_occupation(index, cx),
+                ));
+        }
+        let alone = self.occupations.len() == 1 && value(&occupation.text, cx).is_empty();
+        wrap()
+            .child(field(&occupation.text, 420.))
+            .children((!alone).then(|| {
+                action(
+                    format!("person-occupation-off-{index}"),
+                    tr("Take off"),
+                    cx,
+                    move |this: &mut Self, _, cx| this.remove_occupation(index, cx),
+                )
+            }))
+    }
+
     /// After the preview of a date: the day of the week, and the age of the person at their death or burial.
     fn date_note(&self, index: usize, cx: &App) -> String {
         let date = self.blocks[index].date.read(cx).date(cx);
@@ -124,7 +160,15 @@ impl PersonEditor {
                 self.notes
                     .iter()
                     .enumerate()
-                    .map(|(i, note)| render_note(format!("person-note-{i}"), note, cx)),
+                    .filter(|(_, n)| !n.off)
+                    .map(|(i, note)| {
+                        render_note(
+                            format!("person-note-{i}"),
+                            note,
+                            cx,
+                            move |page: &mut Self| &mut page.notes[i],
+                        )
+                    }),
             )
             .into_any_element()
     }

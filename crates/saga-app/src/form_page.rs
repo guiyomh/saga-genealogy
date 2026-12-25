@@ -265,11 +265,13 @@ pub(crate) fn render_fields<P: EventPage>(
         };
         rows.push(row(label, render_people(page, index, block, cx)).into_any_element());
     }
-    for (i, note) in block.notes.iter().enumerate() {
+    for (i, note) in block.notes.iter().enumerate().filter(|(_, n)| !n.off) {
         rows.push(
             row(
                 gramps("Note"),
-                render_note(format!("{key}-note-{i}"), note, cx),
+                render_note(format!("{key}-note-{i}"), note, cx, move |page: &mut P| {
+                    &mut page.blocks_mut()[index].notes[i]
+                }),
             )
             .into_any_element(),
         );
@@ -586,8 +588,21 @@ pub(crate) fn render_note<P: EventPage>(
     id: String,
     note: &NoteRow,
     cx: &mut Context<P>,
+    find: impl Fn(&mut P) -> &mut NoteRow + 'static,
 ) -> AnyElement {
-    match &note.handle {
+    let filled = note.handle.is_some() || !note.value(cx).trim().is_empty();
+    let off = filled.then(|| {
+        action(
+            format!("{id}-off"),
+            tr("Take off"),
+            cx,
+            move |page: &mut P, _, cx| {
+                find(page).off = true;
+                cx.notify();
+            },
+        )
+    });
+    let text = match &note.handle {
         Some(handle) if !note.plain => {
             let handle = handle.clone();
             div()
@@ -605,7 +620,14 @@ pub(crate) fn render_note<P: EventPage>(
                 .into_any_element()
         }
         _ => Textarea::new(&note.text).into_any_element(),
-    }
+    };
+    div()
+        .flex()
+        .items_start()
+        .gap_2()
+        .child(div().flex_1().min_w_0().child(text))
+        .children(off)
+        .into_any_element()
 }
 
 pub(crate) fn will_be_created(name: &str) -> String {
