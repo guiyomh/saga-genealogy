@@ -400,6 +400,9 @@ async fn the_sheet_tells_the_relationship_with_someone(cx: &mut TestAppContext) 
         ws.select(&home, cx);
     });
     cx.run_until_parked();
+    let more = cx.debug_bounds("sheet-more").expect("the menu");
+    cx.simulate_click(more.center(), Modifiers::none());
+    cx.run_until_parked();
     let link = cx.debug_bounds("sheet-relationship").expect("the link");
     cx.simulate_click(link.center(), Modifiers::none());
     cx.run_until_parked();
@@ -419,7 +422,9 @@ async fn the_sheet_tells_the_relationship_with_someone(cx: &mut TestAppContext) 
     cx.simulate_click(back.center(), Modifiers::none());
     cx.run_until_parked();
     assert!(workspace.read_with(&cx, |ws, _| ws.relationship_view().is_none()));
-    assert!(cx.debug_bounds("sheet-relationship").is_some());
+    // Back on the sheet, its menu closed.
+    assert!(cx.debug_bounds("sheet-more").is_some());
+    assert!(cx.debug_bounds("sheet-relationship").is_none());
     // Another section, or another person, leaves the screen too.
     workspace.update_in(&mut cx, |ws, window, cx| {
         ws.open_relationship(&home, window, cx)

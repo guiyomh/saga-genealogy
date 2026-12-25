@@ -31,10 +31,12 @@ use crate::document::{self, Document};
 use crate::document_view::{DocumentEvent, DocumentView};
 use crate::dupes_view::{DupesEvent, DupesView};
 use crate::editor::{EditorEvent, EventEditor, EventRequest, SectionRequest, Sections};
+use crate::event_block::{EventPage, OpenEvent, OpenNote};
 use crate::exchange_view::{ExchangeEvent, ExchangePanel, Job};
 use crate::family::{self, FamilySheet, family_of};
-use crate::family_editor::{FamilyEditor, FamilyRequest, Slot};
+use crate::family_editor::{FamilyEditor, FamilyRequest, Slot, UNION};
 use crate::family_view;
+use crate::form_page::FormPage;
 use crate::i18n::{gramps, tr};
 use crate::image_batch::{self, ImageBatch, Problem, Report, Wanted};
 use crate::list_view::{ListEvent, ListModel, ListView};
@@ -44,7 +46,7 @@ use crate::merge_view::{
 };
 use crate::note_editor::NoteEditor;
 use crate::pedigree::Pedigree;
-use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
+use crate::person_editor::PersonEditor;
 use crate::reading::ReadingEvent;
 use crate::record_editor::{
     AddImages, DownloadImage, NewRepository, PlaceChanged, Record, RecordEditor,
@@ -221,7 +223,6 @@ pub enum OpenEditor {
 /// An editor with sections, to which a nested editor gives back what it saved.
 #[derive(Clone)]
 pub enum SectionOwner {
-    Family(Entity<FamilyEditor>),
     Record(Entity<RecordEditor>),
     Media(Entity<MediaEditor>),
     Note(Entity<NoteEditor>),
@@ -231,10 +232,6 @@ impl SectionOwner {
     /// Run `f` on the owner's sections.
     fn update(&self, cx: &mut gpui::App, f: impl FnOnce(&mut dyn SectionsDyn)) {
         match self {
-            SectionOwner::Family(e) => e.update(cx, |e, cx| {
-                f(e);
-                cx.notify();
-            }),
             SectionOwner::Record(e) => e.update(cx, |e, cx| {
                 f(e);
                 cx.notify();
@@ -271,7 +268,7 @@ impl<T: Sections> SectionsDyn for T {
 pub enum Return {
     /// Nowhere: the editor is not nested.
     None,
-    /// A new person, into a slot of the family editor.
+    /// A new person, on a page of their own, into a slot of the page of the union.
     Slot(Entity<FamilyEditor>, Slot),
     /// A saved event: the person editor's events are reloaded.
     PersonEvents(Entity<PersonEditor>),
@@ -287,6 +284,8 @@ pub enum Return {
     Repository(Entity<RecordEditor>),
     /// A saved note: the person editor's notes are reloaded.
     Notes(Entity<PersonEditor>),
+    /// A saved note: the notes of the union's page are reloaded.
+    FamilyNotes(Entity<FamilyEditor>),
     /// A saved citation, note or media: added to the section of its kind, or relabelled there.
     Refs(SectionOwner, ObjKey),
 }
@@ -325,16 +324,8 @@ impl OpenEditor {
                 });
                 format!("{:?} {:?} {:?}", e.event(cx), e.role, citation)
             }
-            OpenEditor::Person(e) => {
-                let e = e.read(cx);
-                let vitals: Vec<_> = e
-                    .vital_events(cx)
-                    .into_iter()
-                    .map(|v| (v.event, v.new_place))
-                    .collect();
-                format!("{:?} {:?} {vitals:?}", e.person(cx), e.new_note(cx))
-            }
-            OpenEditor::Family(e) => format!("{:?}", e.read(cx).family(cx)),
+            OpenEditor::Person(e) => e.read(cx).state(cx),
+            OpenEditor::Family(e) => e.read(cx).state(cx),
             OpenEditor::Record(e) => {
                 let e = e.read(cx);
                 format!("{:?} {:?}", e.result(cx), e.note_text(cx))
@@ -384,6 +375,14 @@ pub struct Workspace {
     list_collapsed: bool,
     /// The menu of the sheet's "Add…" is open.
     sheet_add_open: bool,
+    /// Whether the menu "•••" of the sheet is open.
+    sheet_more_open: bool,
+    /// Whether the life on the sheet shows the events of the close family.
+    sheet_with_family: bool,
+    /// Where the sheet is scrolled: back at its top when another person is shown.
+    pub sheet_scroll: gpui::ScrollHandle,
+    /// Where the associations of the sheet were last drawn, scrolled to when the menu "Add…" opens their form.
+    sheet_associations: std::rc::Rc<std::cell::Cell<gpui::Bounds<gpui::Pixels>>>,
     /// The sheet's name form, when open (`crate::name_form`).
     name_form: Option<crate::name_form::NameForm>,
     /// The sheet's association form, when open (`crate::association_form`).
@@ -425,6 +424,8 @@ pub struct Workspace {
     editors: Vec<(String, OpenEditor, Return)>,
     /// The editors closed without Cancel or Save, by key: kept in memory for the session.
     drafts: HashMap<String, OpenEditor>,
+    /// The new person's page open over the page of a union kept as a draft, by the key of that draft.
+    drafts_over: HashMap<String, (String, OpenEditor, Return)>,
     /// What each editor open or kept as a draft showed when it opened, for `EditPrimary.data_has_changed`.
     opened: HashMap<gpui::EntityId, String>,
     /// The time of the last automatic backup, and the number of transactions of the open tree then (`autobackup_time`, `prev_has_changed`).
@@ -602,6 +603,10 @@ impl Workspace {
             rail_collapsed: false,
             list_collapsed: false,
             sheet_add_open: false,
+            sheet_more_open: false,
+            sheet_with_family: true,
+            sheet_associations: Default::default(),
+            sheet_scroll: gpui::ScrollHandle::new(),
             name_form: None,
             association_form: None,
             preferences: None,
@@ -631,6 +636,7 @@ impl Workspace {
             status: SharedString::default(),
             editors: Vec::new(),
             drafts: HashMap::new(),
+            drafts_over: HashMap::new(),
             opened: HashMap::new(),
             backed_up: (Instant::now(), 0),
             search,
@@ -730,6 +736,7 @@ impl Workspace {
         if self.busy() {
             return;
         }
+        self.put_page_aside(cx);
         self.section = Section::Exchange;
         if exchange::Format::of(&file).is_none() {
             let failure = exchange::ImportFailure::UnknownFormat(file);
@@ -776,6 +783,7 @@ impl Workspace {
             cancellable,
         };
         self.exchange.update(cx, |panel, cx| panel.start(job, cx));
+        self.put_page_aside(cx);
         self.section = Section::Exchange;
         cx.defer(app::set_menus);
         cx.notify();
@@ -1099,6 +1107,7 @@ impl Workspace {
         if self.tree.is_none() {
             return;
         }
+        self.put_page_aside(cx);
         self.section = Section::Search;
         self.search
             .update(cx, |panel, cx| panel.focus_query(window, cx));
@@ -1408,8 +1417,13 @@ impl Workspace {
             self.editors.clear();
         }
         self.drafts.remove(&key);
+        let over = self
+            .drafts_over
+            .remove(&key)
+            .filter(|(_, _, back)| matches!((back, &editor), (Return::Slot(of, _), OpenEditor::Family(e)) if of == e));
         self.note_opened(&editor, cx);
         self.editors.push((key, editor, Return::None));
+        self.editors.extend(over);
         cx.notify();
     }
 
@@ -1453,7 +1467,8 @@ impl Workspace {
             || crate::preferences::get_bool("interface.dont-ask")
             || !self.data_has_changed(editor, cx)
         {
-            return self.close_editor(keep, cx);
+            self.close_editor(keep, cx);
+            return self.focus_page(window, cx);
         }
         let editor = editor.clone();
         let label = |text: &str| tr(text).replace('_', "");
@@ -1474,14 +1489,17 @@ impl Workspace {
             let Ok(answer) = answer.await else {
                 return;
             };
-            let _ = this.update(cx, |this, cx| {
+            let _ = this.update_in(cx, |this, window, cx| {
                 // The editor may have been closed, or covered, while the question was shown.
                 if this.editor().map(OpenEditor::id) != Some(editor.id()) {
                     return;
                 }
                 match answer {
                     0 => editor.save(cx),
-                    2 => this.close_editor(false, cx),
+                    2 => {
+                        this.close_editor(false, cx);
+                        this.focus_page(window, cx);
+                    }
                     _ => {}
                 }
             });
@@ -1508,12 +1526,18 @@ impl Workspace {
             .iter()
             .map(|(_, e, _)| e.id())
             .chain(self.drafts.values().map(OpenEditor::id))
+            .chain(self.drafts_over.values().map(|(_, e, _)| e.id()))
             .collect();
         self.opened.retain(|id, _| kept.contains(id));
     }
 
     /// Close the editor shown after a save, and give what it saved back to the editor under it.
-    fn editor_saved(&mut self, saved: Saved, cx: &mut Context<Self>) -> Return {
+    fn editor_saved(
+        &mut self,
+        saved: Saved,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Return {
         let back = self
             .editors
             .pop()
@@ -1530,6 +1554,7 @@ impl Workspace {
                         | Return::FamilyEvents(_)
                         | Return::Citations(_)
                         | Return::Notes(_)
+                        | Return::FamilyNotes(_)
                 ) && !self.data_has_changed(under, cx)
             })
             .cloned();
@@ -1547,17 +1572,11 @@ impl Workspace {
             }
             (Return::PersonEvents(person), Saved::Event) => {
                 let db = &tree.db;
-                person.update(cx, |e, cx| {
-                    e.refresh_events(db);
-                    cx.notify();
-                });
+                person.update(cx, |e, cx| e.refresh_events(db, window, cx));
             }
             (Return::FamilyEvents(family), Saved::Event) => {
                 let db = &tree.db;
-                family.update(cx, |e, cx| {
-                    e.refresh_events(db);
-                    cx.notify();
-                });
+                family.update(cx, |e, cx| e.refresh_events(db, window, cx));
             }
             (Return::Place(event), Saved::Record(handle, label)) => {
                 event.update(cx, |e, cx| e.add_place((handle, label), cx));
@@ -1582,7 +1601,11 @@ impl Workspace {
             }
             (Return::Notes(person), Saved::Record(..)) => {
                 let db = &tree.db;
-                person.update(cx, |e, cx| e.refresh_notes(db, cx));
+                person.update(cx, |e, cx| e.refresh_notes(db, window, cx));
+            }
+            (Return::FamilyNotes(family), Saved::Record(..)) => {
+                let db = &tree.db;
+                family.update(cx, |e, cx| e.refresh_notes(db, window, cx));
             }
             _ => {}
         }
@@ -1590,6 +1613,7 @@ impl Workspace {
             let state = under.state(cx);
             self.opened.insert(under.id(), state);
         }
+        self.focus_page(window, cx);
         cx.notify();
         back
     }
@@ -1719,14 +1743,12 @@ impl Workspace {
                         let db = &tree.db;
                         for (_, editor, _) in &this.editors {
                             match editor {
-                                OpenEditor::Person(e) => e.update(cx, |e, cx| {
-                                    e.refresh_events(db);
-                                    cx.notify();
-                                }),
-                                OpenEditor::Family(e) => e.update(cx, |e, cx| {
-                                    e.refresh_events(db);
-                                    cx.notify();
-                                }),
+                                OpenEditor::Person(e) => {
+                                    e.update(cx, |e, cx| e.refresh_events(db, window, cx))
+                                }
+                                OpenEditor::Family(e) => {
+                                    e.update(cx, |e, cx| e.refresh_events(db, window, cx))
+                                }
                                 _ => {}
                             }
                         }
@@ -1929,7 +1951,7 @@ impl Workspace {
             return;
         };
         let label = crate::editor::first_line(&note.get());
-        self.editor_saved(Saved::Record(handle, label), cx);
+        self.editor_saved(Saved::Record(handle, label), window, cx);
         self.saved(result, window, cx);
     }
 
@@ -2083,7 +2105,7 @@ impl Workspace {
             return;
         };
         let label = media.get_description().clone();
-        self.editor_saved(Saved::Record(handle, label), cx);
+        self.editor_saved(Saved::Record(handle, label), window, cx);
         self.saved(result, window, cx);
     }
 
@@ -2218,7 +2240,7 @@ impl Workspace {
         let Some((handle, label)) = saved else {
             return;
         };
-        self.editor_saved(Saved::Record(handle, label), cx);
+        self.editor_saved(Saved::Record(handle, label), window, cx);
         self.saved(result, window, cx);
     }
 
@@ -2340,7 +2362,7 @@ impl Workspace {
         self.push_editor(key, OpenEditor::Event(entity), back, cx);
     }
 
-    /// Open the person editor on a person of the tree, or on a new one (`EditPerson`).
+    /// Open the page that edits a person of the tree, or a new one (`EditPerson`).
     pub fn edit_person(
         &mut self,
         person: Option<Handle>,
@@ -2352,10 +2374,89 @@ impl Workspace {
                 .tree
                 .as_ref()
                 .and_then(|t| t.db.get_person_from_handle(handle).ok()),
-            None => Some(edit::empty_person()),
+            None => {
+                // A new person put aside comes back, as the draft of a person of the tree does.
+                let key = "person:new".to_owned();
+                if let Some(draft) = self.drafts.get(&key).cloned() {
+                    return self.show_editor(key, draft, cx);
+                }
+                Some(edit::empty_person())
+            }
         };
         if let Some(object) = object {
             self.open_person(object, Return::None, window, cx);
+        }
+    }
+
+    /// Edit an event of a person from their sheet: on the page of the person for one the page shows (birth, baptism, death, burial), in the event editor for the others.
+    pub fn edit_event_of(
+        &mut self,
+        person: &Handle,
+        event: Option<Handle>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let block = event
+            .as_ref()
+            .zip(self.tree.as_ref())
+            .and_then(|(event, t)| {
+                let object = t.db.get_person_from_handle(person).ok()?;
+                crate::person_editor::block_of(&t.db, &object, event)
+            });
+        let Some(block) = block else {
+            return self.edit_event(EventTarget::Person(person.clone()), event, window, cx);
+        };
+        self.edit_person(Some(person.clone()), window, cx);
+        if let Some(OpenEditor::Person(editor)) = self.editor().cloned() {
+            editor.update(cx, |e, cx| {
+                e.go_to(crate::person_editor::section_of(block), cx)
+            });
+        }
+    }
+
+    /// The number of pages among the editors: a person or a union, which takes the place of what is shown, and over a union the new person made for it.
+    fn page_count(&self) -> usize {
+        let mut editors = self.editors.iter();
+        match editors.next() {
+            Some((_, OpenEditor::Person(_) | OpenEditor::Family(_), Return::None)) => {}
+            _ => return 0,
+        }
+        match editors.next() {
+            Some((_, OpenEditor::Person(_), Return::Slot(..))) => 2,
+            _ => 1,
+        }
+    }
+
+    /// Something else is shown in place of the pages: the first one is kept as a draft, with the new person over it.
+    fn put_page_aside(&mut self, cx: &mut Context<Self>) {
+        let pages = self.page_count();
+        if pages > 0 {
+            self.editors.truncate(pages);
+            if pages == 2
+                && let Some(over) = self.editors.pop()
+            {
+                self.drafts_over.insert(self.editors[0].0.clone(), over);
+            }
+            self.close_editor(true, cx);
+        }
+    }
+
+    /// The keyboard goes to the page shown, for Escape and ⌘↵.
+    fn focus_page(&self, window: &mut Window, cx: &mut Context<Self>) {
+        let focus = match self.editor() {
+            Some(OpenEditor::Person(e)) => e.read(cx).focus.clone(),
+            Some(OpenEditor::Family(e)) => e.read(cx).focus.clone(),
+            _ => return,
+        };
+        window.focus(&focus, cx);
+    }
+
+    /// What the link of a page says: where it goes back.
+    fn back_label(&self) -> String {
+        if self.section == Section::Person {
+            tr("‹ Back to the sheet")
+        } else {
+            tr("‹ Back")
         }
     }
 
@@ -2379,19 +2480,30 @@ impl Workspace {
             && let Some(draft) = self.drafts.get(&key).cloned()
         {
             self.show_editor(key, draft, cx);
-            return;
+            return self.focus_page(window, cx);
         }
         let title = if person.handle.is_some() {
-            format!(
-                "{} · {}",
-                tr("Edit Person"),
-                sheet::card(&tree.db, &person).name
-            )
+            tr("Edit %s").replace("%s", &full_name(&person))
         } else {
             tr("New Person")
         };
         let db = &tree.db;
-        let entity = cx.new(|cx| PersonEditor::new(db, person, title, window, cx));
+        let people = people_choices(tree);
+        let another =
+            person.handle.is_none() && matches!(back, Return::None | Return::Slot(_, Slot::Child));
+        let back_label = match &back {
+            Return::Slot(..) => tr("‹ Back to the union"),
+            _ if person.handle.is_some() => self.back_label(),
+            _ => tr("‹ Back"),
+        };
+        let entity = cx.new(|cx| {
+            let mut editor = PersonEditor::new(db, person, people, title, window, cx);
+            editor.another = another;
+            editor.back = back_label;
+            // Escape and ⌘↵ reach the page as soon as it opens.
+            window.focus(&editor.focus, cx);
+            editor
+        });
         cx.subscribe_in(
             &entity,
             window,
@@ -2455,6 +2567,12 @@ impl Workspace {
         let Some(tree) = &self.tree else {
             return;
         };
+        if let Some((block, title, text)) = editor.read(cx).unfinished_block(cx) {
+            return editor.update(cx, |e, cx| {
+                e.set_error(title, text, cx);
+                e.go_to(crate::person_editor::section_of(block), cx);
+            });
+        }
         let mut person = editor.read(cx).person(cx);
         if let Err(error) = edit::check_person(&tree.db, &mut person) {
             return self.refused(&OpenEditor::Person(editor.clone()), error, window, cx);
@@ -2479,7 +2597,7 @@ impl Workspace {
         self.save_person_now(editor, another, window, cx);
     }
 
-    /// Save the person editor's person, its new note first (`EditNote` has its own transaction).
+    /// Save everything the person editor holds, in one transaction.
     pub fn save_person_now(
         &mut self,
         editor: &Entity<PersonEditor>,
@@ -2490,38 +2608,15 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return;
         };
-        let open = OpenEditor::Person(editor.clone());
-        let mut person = editor.read(cx).person(cx);
-        let note_text = editor.read(cx).new_note(cx);
-        if let Err(error) = edit::check_person(&tree.db, &mut person) {
-            return self.refused(&open, error, window, cx);
+        let form = editor.read(cx).form(cx);
+        let (handle, result) = saga_usecases::person_form::save(&mut tree.db, form);
+        if let Err(error) = result {
+            return self.refused(&OpenEditor::Person(editor.clone()), error, window, cx);
         }
-        if !note_text.is_empty() {
-            let mut note = saga_model::note::Note::default();
-            note.set(&note_text);
-            match edit::save_note(&mut tree.db, &mut note) {
-                Ok(_) => {
-                    if let Some(handle) = note.handle.clone() {
-                        saga_model::notebase::NoteBase::add_note(&mut person, handle);
-                    }
-                }
-                Err(error) => return self.refused(&open, error, window, cx),
-            }
-        }
-        // The birth and death of a new person.
-        for vital in editor.read(cx).vital_events(cx) {
-            if let Err(error) = edit::save_vital_event(&mut tree.db, &mut person, vital) {
-                return self.refused(&open, error, window, cx);
-            }
-        }
-        let result = edit::save_person(&mut tree.db, &mut person);
-        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
-            return self.refused(&open, error, window, cx);
-        }
-        let Some(handle) = person.handle.clone() else {
+        let Some(handle) = handle else {
             return;
         };
-        let back = self.editor_saved(Saved::Person(handle.clone()), cx);
+        let back = self.editor_saved(Saved::Person(handle.clone()), window, cx);
         if !self.saved(result, window, cx) {
             return;
         }
@@ -2995,7 +3090,7 @@ impl Workspace {
         if let Err(error @ edit::SaveError::Dialog { .. }) = result {
             return self.refused(&OpenEditor::Event(editor.clone()), error, window, cx);
         }
-        let back = self.editor_saved(Saved::Event, cx);
+        let back = self.editor_saved(Saved::Event, window, cx);
         if self.saved(result, window, cx) && another {
             self.open_event(target, None, back, window, cx);
         }
@@ -3017,6 +3112,25 @@ impl Workspace {
         };
         if let Some(object) = object {
             self.open_family(object, window, cx);
+        }
+    }
+
+    /// Open the page of a union on one of its events.
+    fn edit_family_event(
+        &mut self,
+        family: &Handle,
+        event: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.edit_family(Some(family.clone()), window, cx);
+        if let Some(OpenEditor::Family(editor)) = self.editor().cloned() {
+            editor.update(cx, |e, cx| {
+                // The union is open, at the top of the page.
+                if let Some(block) = e.block_of(event).filter(|b| *b != UNION) {
+                    e.go_to(block + 1, cx);
+                }
+            });
         }
     }
 
@@ -3178,36 +3292,49 @@ impl Workspace {
         if tree.readonly {
             return None;
         }
-        let key = format!("family:{}", family.handle.as_deref().unwrap_or("new"));
-        if family.handle.is_some()
+        // The new family of someone: its draft comes back when it is asked for again.
+        let seeds: Vec<&str> = [family.get_father_handle(), family.get_mother_handle()]
+            .into_iter()
+            .flatten()
+            .chain(
+                family
+                    .get_child_ref_list()
+                    .iter()
+                    .filter_map(|r| r.r#ref.as_ref()),
+            )
+            .map(String::as_str)
+            .collect();
+        let new = family.handle.is_none();
+        let key = match &family.handle {
+            Some(handle) => format!("family:{handle}"),
+            None => format!("family:new:{}", seeds.join(":")),
+        };
+        if !(new && seeds.is_empty())
             && let Some(draft) = self.drafts.get(&key).cloned()
         {
             self.show_editor(key, draft.clone(), cx);
+            self.focus_page(window, cx);
             return match draft {
                 OpenEditor::Family(e) => Some(e),
                 _ => None,
             };
         }
-        let title = match &family.handle {
-            Some(_) => format!(
-                "{} · {}",
-                tr("Edit Family"),
-                saga_calc::utils_db::family_name(&family, &tree.db, None).unwrap_or_default()
-            ),
-            None => tr("New Family"),
+        let title = family_title(&tree.db, &family);
+        let back = if new && seeds.is_empty() {
+            tr("‹ Back")
+        } else {
+            self.back_label()
         };
-        let people: Vec<(Handle, String)> = tree
-            .people
-            .iter()
-            .map(|p| {
-                (
-                    p.row.handle.clone(),
-                    format!("{} ({})", p.label, p.row.saga_id),
-                )
-            })
-            .collect();
+        let another = new && seeds.is_empty();
+        let people = people_choices(tree);
         let db = &tree.db;
-        let entity = cx.new(|cx| FamilyEditor::new(db, family, people, title, window, cx));
+        let entity = cx.new(|cx| {
+            let mut editor = FamilyEditor::new(db, family, people, title, window, cx);
+            editor.back = back;
+            editor.another = another;
+            window.focus(&editor.focus, cx);
+            editor
+        });
         cx.subscribe_in(
             &entity,
             window,
@@ -3227,9 +3354,27 @@ impl Workspace {
         cx.subscribe_in(
             &entity,
             window,
-            |this, editor, request: &SectionRequest, window, cx| {
-                let owner = SectionOwner::Family(editor.clone());
-                this.section_request(owner, request.clone(), window, cx)
+            |this, editor, event: &OpenEvent, window, cx| {
+                if let Some(handle) = editor.read(cx).handle() {
+                    let back = Return::FamilyEvents(editor.clone());
+                    let target = EventTarget::Family(handle);
+                    this.open_event(target, event.0.clone(), back, window, cx);
+                }
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, note: &OpenNote, window, cx| {
+                let object = this
+                    .tree
+                    .as_ref()
+                    .and_then(|t| t.db.get_note_from_handle(&note.0).ok());
+                if let Some(object) = object {
+                    let back = Return::FamilyNotes(editor.clone());
+                    this.open_record(Record::Note(object), back, window, cx);
+                }
             },
         )
         .detach();
@@ -3237,7 +3382,7 @@ impl Workspace {
         Some(entity)
     }
 
-    /// Open the person editor over the family editor for a new father, mother or child, with the name Gramps guesses.
+    /// Open the page of a new father, mother or child over that of the union, with the name Gramps guesses. One already open there, brought back with a draft, stays.
     pub fn new_family_member(
         &mut self,
         editor: &Entity<FamilyEditor>,
@@ -3248,6 +3393,9 @@ impl Workspace {
         let Some(tree) = &self.tree else {
             return;
         };
+        if self.page_count() == 2 {
+            return;
+        }
         let family = editor.read(cx).family(cx);
         let person = match slot {
             Slot::Father => edit::new_father(&tree.db, &family),
@@ -3266,10 +3414,18 @@ impl Workspace {
     ) {
         match request {
             FamilyRequest::NewPerson(slot) => self.new_family_member(editor, slot, window, cx),
-            FamilyRequest::ParentChosen => {
+            FamilyRequest::Chosen(slot) => {
                 let Some(tree) = &self.tree else {
                     return;
                 };
+                let db = &tree.db;
+                editor.update(cx, |e, cx| {
+                    e.refresh_members(db);
+                    cx.notify();
+                });
+                if slot == Slot::Child {
+                    return;
+                }
                 let family = editor.read(cx).family(cx);
                 if let Some(warning) = edit::check_for_existing_family(
                     &tree.db,
@@ -3285,21 +3441,6 @@ impl Workspace {
                         &[tr("Close").as_str()],
                         cx,
                     ));
-                }
-            }
-            FamilyRequest::ChildAdded => {
-                if let Some(tree) = &self.tree {
-                    let db = &tree.db;
-                    editor.update(cx, |e, cx| {
-                        e.refresh_children(db);
-                        cx.notify();
-                    });
-                }
-            }
-            FamilyRequest::Event(event) => {
-                if let Some(handle) = editor.read(cx).handle() {
-                    let back = Return::FamilyEvents(editor.clone());
-                    self.open_event(EventTarget::Family(handle), event, back, window, cx);
                 }
             }
         }
@@ -3321,12 +3462,18 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return;
         };
-        let mut family = editor.read(cx).family(cx);
-        let result = edit::save_family(&mut tree.db, &mut family);
-        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+        if let Some((section, title, text)) = editor.read(cx).unfinished(cx) {
+            return editor.update(cx, |e, cx| {
+                e.set_error(title, text, cx);
+                e.go_to(section, cx);
+            });
+        }
+        let form = editor.read(cx).form(cx);
+        let result = saga_usecases::family_form::save(&mut tree.db, form);
+        if let Err(error) = result {
             return self.refused(&OpenEditor::Family(editor.clone()), error, window, cx);
         }
-        self.editor_saved(Saved::Family, cx);
+        self.editor_saved(Saved::Family, window, cx);
         if self.saved(result, window, cx) && another {
             self.edit_family(None, window, cx);
         }
@@ -3340,6 +3487,7 @@ impl Workspace {
     /// Show a section of the rail: its view is built for the active person.
     pub fn set_section(&mut self, section: Section, cx: &mut Context<Self>) {
         if self.section_enabled(section) && (self.tree.is_some() || section.without_tree()) {
+            self.put_page_aside(cx);
             self.merges.dupes_shown = false;
             self.relationship = None;
             self.section = section;
@@ -3960,6 +4108,7 @@ impl Workspace {
             .detach();
             self.merges.dupes = Some((path, view));
         }
+        self.put_page_aside(cx);
         self.section = Section::Tools;
         self.merges.dupes_shown = true;
         cx.notify();
@@ -4332,6 +4481,7 @@ impl Workspace {
 
     /// Show a family in the family view.
     pub fn show_family(&mut self, handle: &str, cx: &mut Context<Self>) {
+        self.put_page_aside(cx);
         self.family_handle = Some(handle.to_owned());
         self.section = Section::Family;
         self.refresh_section(cx);
@@ -4430,17 +4580,26 @@ impl Workspace {
         }
         let paths = MediaPaths::of(&tree.db);
         let thumbs = self.thumbs.clone();
-        lines.retain(|line| {
-            document::thumb(&paths, &thumbs, line).is_none() && crate::document::is_image(line)
-        });
-        if lines.is_empty() {
+        // The sheet's pictures again, at the size it draws them.
+        let mut large: Vec<_> = self.sheet.iter().flat_map(|s| s.all_media()).collect();
+        for (lines, size) in [
+            (&mut lines, crate::thumbnails::SIZE_NORMAL),
+            (&mut large, crate::thumbnails::SIZE_SHEET),
+        ] {
+            lines.retain(|line| {
+                document::thumb_of_size(&paths, &thumbs, line, size).is_none()
+                    && crate::document::is_image(line)
+            });
+        }
+        if lines.is_empty() && large.is_empty() {
             return;
         }
         self.thumb_generation += 1;
         let generation = self.thumb_generation;
-        let task = cx
-            .background_executor()
-            .spawn(async move { document::make_thumbs(&paths, &thumbs, &lines) });
+        let task = cx.background_executor().spawn(async move {
+            document::make_thumbs(&paths, &thumbs, &lines, crate::thumbnails::SIZE_NORMAL)
+                + document::make_thumbs(&paths, &thumbs, &large, crate::thumbnails::SIZE_SHEET)
+        });
         cx.spawn(async move |this, cx| {
             let made = task.await;
             if made > 0 {
@@ -4777,6 +4936,7 @@ impl Workspace {
 
     /// Show a person's sheet, from the list or a link: it joins the history, after the current position.
     pub fn select(&mut self, handle: &str, cx: &mut Context<Self>) {
+        self.put_page_aside(cx);
         if self.show(handle, cx) {
             self.history.truncate(self.history_pos + 1);
             if self.history.last().map(String::as_str) != Some(handle) {
@@ -4808,6 +4968,7 @@ impl Workspace {
             self.name_form = None;
             self.association_form = None;
             self.relationship = None;
+            self.sheet_scroll.set_offset(gpui::Point::default());
         }
         self.selected = Some(handle.to_owned());
         self.sheet = Some(sheet);
@@ -4831,6 +4992,7 @@ impl Workspace {
 
     /// Go > Back.
     pub fn go_back(&mut self, cx: &mut Context<Self>) {
+        self.put_page_aside(cx);
         if self.history_pos > 0 {
             self.history_pos -= 1;
             let handle = self.history[self.history_pos].clone();
@@ -4840,6 +5002,7 @@ impl Workspace {
 
     /// Go > Forward.
     pub fn go_forward(&mut self, cx: &mut Context<Self>) {
+        self.put_page_aside(cx);
         if self.history_pos + 1 < self.history.len() {
             self.history_pos += 1;
             let handle = self.history[self.history_pos].clone();
@@ -5328,6 +5491,7 @@ impl Workspace {
         });
         self.editors.clear();
         self.drafts.clear();
+        self.drafts_over.clear();
         self.opened.clear();
         self.backed_up = (Instant::now(), tree.db.has_changed);
         self.tree = Some(tree);
@@ -5418,7 +5582,7 @@ impl Workspace {
             .sheet
             .as_ref()
             .filter(|sheet| wanted && sheet.card.handle == handle)
-            .and_then(|sheet| sheet.relationship.as_ref());
+            .and_then(|sheet| sheet.relationship());
         Some(match relation {
             Some((text, _)) => format!("{label} ({})", text.trim()),
             None => label,
@@ -5440,6 +5604,7 @@ impl Workspace {
         self.web_batch = None;
         self.editors.clear();
         self.drafts.clear();
+        self.drafts_over.clear();
         self.opened.clear();
         self.items.clear();
         self.filtered.clear();
@@ -5494,6 +5659,7 @@ impl Workspace {
                 .iter()
                 .map(|(_, editor, _)| editor)
                 .chain(self.drafts.values())
+                .chain(self.drafts_over.values().map(|(_, editor, _)| editor))
                 .any(|editor| self.data_has_changed(editor, cx))
     }
 
@@ -6164,6 +6330,12 @@ impl Workspace {
         )
     }
 
+    /// Close the two menus of the sheet's header.
+    fn close_sheet_menus(&mut self) {
+        self.sheet_add_open = false;
+        self.sheet_more_open = false;
+    }
+
     fn render_person(&self, cx: &mut Context<Self>) -> impl IntoElement {
         if let Some(sheet) = &self.sheet {
             let places = sheet.places.clone();
@@ -6293,29 +6465,27 @@ impl Workspace {
                         let edit_event = |event: Option<Handle>| -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
-                                this.edit_event(
-                                    EventTarget::Person(person.clone()),
-                                    event.clone(),
-                                    window,
-                                    cx,
-                                )
+                                this.close_sheet_menus();
+                                this.edit_event_of(&person, event.clone(), window, cx)
                             }))
                         };
                         let edit_person = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.edit_person(Some(person.clone()), window, cx)
                             }))
                         };
                         let edit_family = |what: sheet_view::FamilyEdit| -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 match &what {
                                     sheet_view::FamilyEdit::Family(h) => {
                                         this.edit_family(Some(h.clone()), window, cx)
+                                    }
+                                    sheet_view::FamilyEdit::Event(h, event) => {
+                                        this.edit_family_event(h, event, window, cx)
                                     }
                                     sheet_view::FamilyEdit::Parents => {
                                         this.add_parents(&person, window, cx);
@@ -6332,46 +6502,54 @@ impl Workspace {
                         let merge_person = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.merge_with(PickerKind::Person, &person, window, cx)
                             }))
                         };
                         let add_media = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.add_person_media(&person, window, cx)
                             }))
                         };
                         let association = |index: Option<usize>| -> Navigate {
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                if this.sheet_add_open {
+                                    let mut offset = this.sheet_scroll.offset();
+                                    offset.y += this.sheet_scroll.bounds().top()
+                                        - this.sheet_associations.get().top();
+                                    this.sheet_scroll.set_offset(offset);
+                                }
+                                this.close_sheet_menus();
                                 this.open_association_form(index, window, cx)
                             }))
                         };
                         let delete = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.ask_delete_person(person.clone(), window, cx)
                             }))
                         };
                         let set_home = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.set_home_person(&person, cx)
                             }))
                         };
                         let name = |index: Option<usize>| -> Navigate {
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.open_name_form(index, window, cx)
                             }))
                         };
                         let toggle_add = || -> Navigate {
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
-                                this.sheet_add_open = !this.sheet_add_open;
+                                let open = !this.sheet_add_open;
+                                this.close_sheet_menus();
+                                this.sheet_add_open = open;
                                 cx.notify();
                             }))
                         };
@@ -6395,27 +6573,52 @@ impl Workspace {
                             toggle_add: &toggle_add,
                             close_add: &close_add,
                         };
-                        let in_tree: Navigate = {
+                        let in_tree = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
+                                this.close_sheet_menus();
                                 this.select(&person, cx);
                                 this.set_section(Section::Tree, cx);
                             }))
                         };
-                        let reports: Navigate = {
+                        let reports = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
+                                this.close_sheet_menus();
                                 this.select(&person, cx);
                                 this.set_section(Section::Reports, cx);
                                 this.reports.update(cx, |view, cx| view.show_overview(cx));
                             }))
                         };
-                        let relationship: Navigate = {
+                        let relationship = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.open_relationship(&person, window, cx)
                             }))
+                        };
+                        let toggle_more = || -> Navigate {
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                let open = !this.sheet_more_open;
+                                this.close_sheet_menus();
+                                this.sheet_more_open = open;
+                                cx.notify();
+                            }))
+                        };
+                        let more = self.sheet_more_open.then(|| -> sheet_view::MouseDownOut {
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                this.sheet_more_open = false;
+                                cx.notify();
+                            }))
+                        });
+                        let toggle_family: Navigate =
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                this.sheet_with_family = !this.sheet_with_family;
+                                cx.notify();
+                            }));
+                        let paths = self.tree.as_ref().map(|t| MediaPaths::of(&t.db));
+                        let thumb = |line: &sheet::MediaLine| {
+                            document::sheet_thumb(paths.as_ref()?, &self.thumbs, line)
                         };
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
                         let open = Self::media_open(|i| sheet.viewer(i), Some(person.clone()), cx);
@@ -6430,9 +6633,15 @@ impl Workspace {
                             writable.then_some(&edit),
                             Some(&media),
                             sheet_view::SheetFrame {
-                                in_tree: Some(in_tree),
-                                reports: Some(reports),
-                                relationship: Some(relationship),
+                                in_tree: &in_tree,
+                                reports: &reports,
+                                relationship: &relationship,
+                                toggle_more: &toggle_more,
+                                more,
+                                with_family: self.sheet_with_family,
+                                toggle_family,
+                                scroll: &self.sheet_scroll,
+                                associations: &self.sheet_associations,
                                 name_form,
                                 association_form,
                                 width: self.content_width(),
@@ -6478,7 +6687,16 @@ impl Render for Workspace {
             .duplicates()
             .filter(|_| self.merges.dupes_shown && self.tree.is_some())
             .cloned();
-        let body = if self.section == Section::Exchange {
+        let pages = self.page_count();
+        let page = pages.checked_sub(1).map(|top| self.editors[top].1.view());
+        let body = if let Some(page) = page {
+            div()
+                .flex_1()
+                .min_w_0()
+                .h_full()
+                .child(page)
+                .into_any_element()
+        } else if self.section == Section::Exchange {
             self.exchange.clone().into_any_element()
         } else if let Some(dupes) = dupes {
             dupes.into_any_element()
@@ -6520,7 +6738,12 @@ impl Render for Workspace {
         } else {
             welcome::render(self, cx).into_any_element()
         };
-        let editor = self.editor().map(OpenEditor::view);
+        // A page is the body itself; what it opens is drawn over it.
+        let editor = self
+            .editors
+            .get(pages..)
+            .and_then(|editors| editors.last())
+            .map(|(_, editor, _)| editor.view());
         let document = self.document.clone();
         div()
             .id("workspace")
@@ -6578,6 +6801,59 @@ impl Render for Workspace {
             .children(self.merges.picker.clone())
             .children(self.preferences.clone())
     }
+}
+
+/// The names of a person in reading order, the surname in capitals: "Henri Auguste MOREAU".
+fn full_name(person: &saga_model::person::Person) -> String {
+    let name = &person.primary_name;
+    let surname = saga_model::surnamebase::SurnameBase::get_surname(name).to_uppercase();
+    let parts = [name.get_first_name().trim(), surname.trim()];
+    let text = parts
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    if text.is_empty() { tr("Unknown") } else { text }
+}
+
+/// The title of the page of a union: that of a couple, of the parents to add to someone, or of someone's new union.
+fn family_title(db: &saga_db::DbGeneric, family: &saga_model::family::Family) -> String {
+    let name = |handle: Option<&Handle>| {
+        let person = db.get_person_from_handle(handle?).ok()?;
+        Some(full_name(&person))
+    };
+    let couple = (
+        name(family.get_father_handle()),
+        name(family.get_mother_handle()),
+    );
+    let child = family.get_child_ref_list().first();
+    match (family.handle.is_some(), couple) {
+        (true, (Some(one), Some(two))) => tr("Edit the union of %(one)s and %(two)s")
+            .replace("%(one)s", &one)
+            .replace("%(two)s", &two),
+        (true, (Some(one), None) | (None, Some(one))) => {
+            tr("Edit the union of %s").replace("%s", &one)
+        }
+        (true, _) => tr("Edit Family"),
+        (false, (Some(one), _) | (_, Some(one))) => tr("Add a union to %s").replace("%s", &one),
+        (false, _) => match child.and_then(|r| name(r.r#ref.as_ref())) {
+            Some(child) => tr("Add the parents of %s").replace("%s", &child),
+            None => tr("New Family"),
+        },
+    }
+}
+
+/// The people of the tree, as the fields that search one name them.
+fn people_choices(tree: &Tree) -> Vec<(Handle, String)> {
+    tree.people
+        .iter()
+        .map(|p| {
+            (
+                p.row.handle.clone(),
+                format!("{} ({})", p.label, p.row.saga_id),
+            )
+        })
+        .collect()
 }
 
 /// The role of the reference of `target` to the event.

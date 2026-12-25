@@ -39,7 +39,7 @@ Un arbre importé peut contenir des médias qui ne sont que des adresses web. Da
 
 ## Ajouter vos photos et documents
 
-- **À une personne** : sur sa fiche, sous **Photos et documents**, cliquez sur **+ Document**.
+- **À une personne** : sur sa fiche, sous **Photos et actes**, cliquez sur **+ Document**.
 - **À un acte** : ouvrez la citation avec **Édition**, puis **+ Ajouter une image**. Vous pouvez en mettre plusieurs, et choisir le PDF fourni par un service d'archives : Saga en extrait l'image.
 - **À l'arbre** : dans **Media**, cliquez sur **+ Ajouter des fichiers**. Vous les rattacherez ensuite.
 

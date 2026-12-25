@@ -3,6 +3,8 @@
 mod common;
 
 use common::example_db;
+use saga_app::home_link::{HomeLink, Side};
+use saga_app::life::{self, LifeWhat};
 use saga_app::sheet::{PersonSheet, Sourcing, sourcing_of};
 use saga_db::DbGeneric;
 
@@ -21,7 +23,8 @@ fn home_person_sheet() {
     assert_eq!(s.card.years, "1855–1911");
     assert_eq!(s.gender_name, "male");
     assert_eq!(s.sosa.as_ref().map(|s| s.number), Some(1));
-    assert_eq!(s.relationship, None);
+    assert_eq!(s.relationship(), None);
+    assert_eq!(s.home_link, HomeLink::Home);
 
     let names: Vec<(&str, &str, bool)> = s
         .names
@@ -56,6 +59,7 @@ fn home_person_sheet() {
         vitals,
         [
             ("Birth", "1855-06-21", "Great Falls, MT, USA"),
+            ("Marriage", "1875-04-01", "Paragould, Greene, AR, USA"),
             ("Death", "1911-06-28", "Twin Falls, Twin Falls, ID, USA"),
             ("Burial", "1911-07-01", "Twin Falls, Twin Falls, ID, USA"),
         ]
@@ -123,7 +127,7 @@ fn sosa_and_relationship() {
     assert_eq!(father.sosa.unwrap().of.name, home.card.name);
     let child = PersonSheet::build(&db, &home.unions[0].children[0].handle).unwrap();
     assert_eq!(child.sosa, None);
-    let (relationship, of) = child.relationship.unwrap();
+    let (relationship, of) = child.relationship().unwrap();
     assert_eq!(relationship, "son");
     assert_eq!(of.handle, home.card.handle);
 }
@@ -206,7 +210,7 @@ fn vitals_icons_and_age_at_death() {
     for person in db.iter_people().filter_map(Result::ok) {
         let sheet = PersonSheet::build(&db, person.handle.as_deref().unwrap()).unwrap();
         for vital in &sheet.vitals {
-            assert!(["birth", "baptism", "death", "burial"].contains(&vital.icon));
+            assert!(["birth", "baptism", "marriage", "death", "burial"].contains(&vital.icon));
             if vital.icon != "death" {
                 assert_eq!(vital.age, None);
             }
@@ -219,31 +223,250 @@ fn vitals_icons_and_age_at_death() {
     assert!(aged > 0);
 }
 
-/// The marriages of the civil status: one per family that has a marriage or an event standing for it, with the spouse, their parents and their death.
+/// The age at death in the header is in whole years, as in the timeline: someone who dies before their birthday has not turned that age. Gramps rounds to the nearest year.
+#[test]
+fn the_age_at_death_is_not_rounded_up() {
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let death = sheet(&db, "I0044").vitals[2].event.handle.clone();
+    let mut event = db.get_event_from_handle(&death).unwrap();
+    // Born on 1855-06-21.
+    event.date = date("1912-05-01");
+    saga_usecases::edit::save_event(&mut db, &mut event).unwrap();
+    let sheet = sheet(&db, "I0044");
+    assert_eq!(sheet.vitals[2].age.as_deref(), Some("aged 56 years"));
+}
+
+/// The marriages of the civil status: one per family that has a marriage or an event standing for it; each union says who the spouse was, their parents and their death.
 #[test]
 fn marriages_in_the_civil_status() {
     let db = example_db();
     let home = sheet(&db, "I0044");
-    assert_eq!(home.marriages.len(), 1);
-    let marriage = &home.marriages[0];
-    assert_eq!(marriage.family, home.unions[0].handle);
-    let spouse = marriage.spouse.as_ref().unwrap();
-    assert_eq!(Some(&spouse.card), home.unions[0].spouse.as_ref());
+    let icons: Vec<&str> = home.vitals.iter().map(|v| v.icon).collect();
+    assert_eq!(icons, ["birth", "marriage", "death", "burial"]);
     let mut with_parents = 0;
     for person in db.iter_people().filter_map(Result::ok) {
         let sheet = PersonSheet::build(&db, person.handle.as_deref().unwrap()).unwrap();
-        assert!(sheet.marriages.len() <= sheet.unions.len());
-        for marriage in &sheet.marriages {
-            assert!(sheet.unions.iter().any(|u| u.handle == marriage.family));
-            with_parents += usize::from(
-                marriage
-                    .spouse
-                    .as_ref()
-                    .is_some_and(|s| s.father.is_some() || s.mother.is_some()),
-            );
+        let marriages = sheet.vitals.iter().filter(|v| v.icon == "marriage").count();
+        assert!(marriages <= sheet.unions.len());
+        for union in &sheet.unions {
+            let summary = union.summary.as_ref();
+            assert_eq!(summary.map(|s| &s.card), union.spouse.as_ref());
+            with_parents +=
+                usize::from(summary.is_some_and(|s| s.father.is_some() || s.mother.is_some()));
         }
     }
     assert!(with_parents > 0);
+}
+
+/// A marriage counts in the light: without a source it keeps the civil status from being complete, with one it does not (the user's decision of 2026-12-25).
+#[test]
+fn a_marriage_counts_in_the_light() {
+    let mut db = example_db();
+    let before = sheet(&db, "I0044");
+    let source = db
+        .get_event_from_handle(&before.vitals[0].event.handle)
+        .unwrap()
+        .citation_list;
+    let mut cite = |index: usize, citations: Vec<String>| {
+        let mut event = db
+            .get_event_from_handle(&before.vitals[index].event.handle)
+            .unwrap();
+        event.citation_list = citations;
+        saga_usecases::edit::save_event(&mut db, &mut event).unwrap();
+        sheet(&db, "I0044").sourcing
+    };
+    for index in [0, 2, 3] {
+        cite(index, source.clone());
+    }
+    assert_eq!(cite(1, Vec::new()), Sourcing::Partial);
+    assert_eq!(cite(1, source.clone()), Sourcing::Complete);
+}
+
+fn date(text: &str) -> saga_date::Date {
+    saga_date::datehandler::parse(text)
+}
+
+/// The age at an event: exact between two full dates, an interval when a date does not say the day, "about" for an approximate one, nothing before the birth or without a year.
+#[test]
+fn the_age_at_an_event() {
+    saga_app::i18n::init_language("en_US");
+    let age = |birth: &str, at: &str| life::age(&date(birth), &date(at));
+    assert_eq!(age("1872-04-15", "1905-05-14").as_deref(), Some("33 years"));
+    assert_eq!(age("1872-04-15", "1905-04-14").as_deref(), Some("32 years"));
+    assert_eq!(age("1872-04-15", "1901").as_deref(), Some("28–29 years"));
+    assert_eq!(
+        age("1872", "1901-06").as_deref(),
+        Some("28–29 years"),
+        "a year of birth alone"
+    );
+    assert_eq!(
+        age("1872-04-15", "1872-05").as_deref(),
+        Some("under 1 year")
+    );
+    assert_eq!(age("1872-04-15", "1873-05-01").as_deref(), Some("1 year"));
+    assert_eq!(
+        age("about 1872", "1901-06-01").as_deref(),
+        Some("about 28–29 years")
+    );
+    assert_eq!(age("1872-04-15", "1850"), None);
+    assert_eq!(age("1872-04-15", "after 1900"), None);
+    assert_eq!(age("", "1900"), None);
+}
+
+/// The life: every event of the sheet once, in its order, with the marriage's spouse and family; and among them those of the close family, during the person's life only.
+#[test]
+fn the_life_holds_every_event_once_and_the_close_family() {
+    saga_app::i18n::init_language("en_US");
+    let db = example_db();
+    let s = sheet(&db, "I0044");
+    let own: Vec<usize> = s
+        .life
+        .iter()
+        .filter_map(|line| match &line.what {
+            LifeWhat::Own { event, .. } => Some(*event),
+            LifeWhat::Relative { .. } => None,
+        })
+        .collect();
+    assert_eq!(own, (0..s.events.len()).collect::<Vec<_>>());
+    let marriage = s
+        .life
+        .iter()
+        .find(|line| {
+            matches!(
+                &line.what,
+                LifeWhat::Own {
+                    icon: "marriage",
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    let LifeWhat::Own { family, spouse, .. } = &marriage.what else {
+        unreachable!()
+    };
+    assert_eq!(family.as_ref(), Some(&s.unions[0].handle));
+    assert_eq!(spouse, &s.unions[0].spouse);
+    assert_eq!(marriage.year, "1875");
+    assert_eq!(marriage.age.as_deref(), Some("19 years"));
+    assert_eq!(s.life[0].age, None, "no age at the birth");
+
+    let relatives: Vec<&str> = s
+        .life
+        .iter()
+        .filter_map(|line| match &line.what {
+            LifeWhat::Relative { text, .. } => Some(text.as_str()),
+            LifeWhat::Own { .. } => None,
+        })
+        .collect();
+    assert!(relatives.contains(&"Birth of a son,"), "{relatives:?}");
+    for line in &s.life {
+        if matches!(line.what, LifeWhat::Relative { .. }) {
+            let year: i32 = line.year.parse().unwrap();
+            assert!((1855..=1911).contains(&year), "{line:?}");
+        }
+    }
+    // Someone with an event without a date: it comes last.
+    for person in db.iter_people().filter_map(Result::ok) {
+        let s = PersonSheet::build(&db, person.handle.as_deref().unwrap()).unwrap();
+        let undated: Vec<bool> = s
+            .life
+            .iter()
+            .map(|line| match &line.what {
+                LifeWhat::Own { event, .. } => s.events[*event].sort_value == 0,
+                LifeWhat::Relative { .. } => false,
+            })
+            .collect();
+        assert!(undated.windows(2).all(|w| w[0] <= w[1]));
+        let own = undated.len()
+            - s.life
+                .iter()
+                .filter(|l| matches!(l.what, LifeWhat::Relative { .. }))
+                .count();
+        assert_eq!(own, s.events.len());
+    }
+}
+
+/// The link with the home person: up to them for an ancestor, by the common ancestor for the others, a sentence alone for the home person and for someone without a link.
+#[test]
+fn the_link_with_the_home_person() {
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let home = sheet(&db, "I0044");
+    let steps = |s: &PersonSheet| match &s.home_link {
+        HomeLink::Related { steps, .. } => steps.clone(),
+        other => panic!("{other:?}"),
+    };
+
+    // A grandmother: herself, the parent, the home person.
+    let side = home
+        .grandparents
+        .iter()
+        .find(|g| g.family.mother.is_some())
+        .unwrap();
+    let handle = &side.family.mother.as_ref().unwrap().handle;
+    let grandmother = PersonSheet::build(&db, handle).unwrap();
+    let list = steps(&grandmother);
+    let number = grandmother.sosa.as_ref().unwrap().number;
+    assert_eq!(grandmother.sosa.as_ref().unwrap().generation(), 3);
+    assert_eq!(
+        list.iter().map(|s| s.sosa).collect::<Vec<_>>(),
+        [Some(number), Some(number / 2), Some(1)]
+    );
+    assert_eq!(list[0].card.handle, *handle);
+    assert_eq!(list[2].card, home.card);
+    // A child of this line is not its mother's by birth in the example.
+    assert_eq!(list[0].relation, "stepgrandmother");
+    let parent = PersonSheet::build(&db, &list[1].card.handle).unwrap();
+    assert_eq!(
+        Some(list[1].relation.as_str()),
+        parent.relationship().map(|(text, _)| text),
+        "the words of the calculator all along the line"
+    );
+    assert!(list.iter().all(|s| !s.common));
+    let HomeLink::Related { side: of, .. } = &grandmother.home_link else {
+        unreachable!()
+    };
+    assert_eq!(*of, Some(side.side));
+    assert!([Side::Father, Side::Mother].contains(&side.side));
+
+    // A sibling's line turns at a parent.
+    let sibling = &home.parents[0].siblings[0];
+    let list = steps(&PersonSheet::build(&db, &sibling.handle).unwrap());
+    assert_eq!(list.len(), 3);
+    assert_eq!(list[0].card, *sibling);
+    assert!(list[1].common && !list[0].common && !list[2].common);
+    assert!([Some(2), Some(3)].contains(&list[1].sosa));
+
+    // A child is under the home person, who ends the list.
+    let child = &home.unions[0].children[0];
+    let list = steps(&PersonSheet::build(&db, &child.handle).unwrap());
+    assert_eq!(list.len(), 2);
+    assert_eq!(list[1].card, home.card);
+
+    // Every kind of link ends at the home person.
+    let mut unrelated = 0;
+    for person in db.iter_people().filter_map(Result::ok).take(400) {
+        let s = PersonSheet::build(&db, person.handle.as_deref().unwrap()).unwrap();
+        match &s.home_link {
+            HomeLink::Related { steps, .. } if !steps.is_empty() => {
+                assert_eq!(steps[0].card, s.card);
+                assert_eq!(steps.last().unwrap().card, home.card);
+                assert!(steps.iter().filter(|s| s.common).count() <= 1);
+                for step in &steps[1..steps.len() - 1] {
+                    let other = PersonSheet::build(&db, &step.card.handle).unwrap();
+                    let word = other.relationship().map(|(text, _)| text.to_owned());
+                    assert_eq!(word.as_deref(), Some(step.relation.as_str()));
+                }
+            }
+            HomeLink::Unrelated(_) => unrelated += 1,
+            _ => {}
+        }
+    }
+    assert!(unrelated > 0);
+
+    db.set_default_person_handle(None);
+    assert_eq!(sheet(&db, "I0044").home_link, HomeLink::NoHome);
 }
 
 /// The sheet's map: the places with coordinates of the person's events, then of the person's families' events, each once, with the kinds of the events held there (`GeoPerson._createmap_for_one_person`).
@@ -322,7 +545,7 @@ fn records_are_the_media_of_the_events_and_their_citations() {
         .get_event_from_handle(&before.vitals[0].event.handle)
         .unwrap();
     let mut death = db
-        .get_event_from_handle(&before.vitals[1].event.handle)
+        .get_event_from_handle(&before.vitals[2].event.handle)
         .unwrap();
     let mut citation = db
         .get_citation_from_handle(&birth.citation_list[0])

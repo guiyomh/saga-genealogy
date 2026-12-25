@@ -14,7 +14,7 @@ use crate::image_batch::{BatchLine, Problem, slow_text, wait_text};
 use crate::record_image::error_text;
 use crate::remote_media;
 use crate::shell::{Section, Workspace};
-use crate::thumbnails::{SIZE_LARGE, SIZE_NORMAL, Thumbnails};
+use crate::thumbnails::{SIZE_LARGE, SIZE_NORMAL, SIZE_SHEET, Thumbnails};
 
 /// Downloads the image at a URL.
 pub type FetchWeb = Arc<dyn Fn(&str) -> Result<Vec<u8>, ImageError> + Send + Sync>;
@@ -157,7 +157,7 @@ pub fn clean_cache(thumbs: &Thumbnails, urls: &[String]) {
         let Some(copy) = remote_media::cached(&thumbs.thumb_dir, url) else {
             continue;
         };
-        for size in [SIZE_NORMAL, SIZE_LARGE] {
+        for size in [SIZE_NORMAL, SIZE_LARGE, SIZE_SHEET] {
             let _ = std::fs::remove_file(thumbs.build_thumb_path(
                 &saga_model::path::text(&copy),
                 None,

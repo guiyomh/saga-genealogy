@@ -976,6 +976,9 @@ async fn the_sheet_opens_the_reports_on_its_person(cx: &mut TestAppContext) {
         ws.set_section(Section::Person, cx);
     });
     cx.run_until_parked();
+    let more = cx.debug_bounds("sheet-more").expect("•••");
+    cx.simulate_click(more.center(), Modifiers::none());
+    cx.run_until_parked();
     let reports = cx.debug_bounds("sheet-reports").expect("Reports");
     cx.simulate_click(reports.center(), Modifiers::none());
     cx.run_until_parked();

@@ -7,7 +7,7 @@ use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 
 use crate::dbread::ReadDb;
-use crate::utils_db::{get_birth_or_fallback, get_death_or_fallback};
+use crate::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
 
 /// How well the vital events are sourced.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,13 +38,15 @@ pub enum Vital {
     Birth,
     /// A baptism or a christening.
     Baptism,
+    /// The marriage of one of their families, or the event standing for it (`get_marriage_or_fallback`): a decision of the user, 2026-12-25.
+    Marriage,
     /// The death, or the event standing for it (`get_death_or_fallback`).
     Death,
     /// A burial or a cremation.
     Burial,
 }
 
-/// The vital events of a person, with their kind; an event counts once.
+/// The vital events of a person, with their kind, the marriages of all their families between the baptism and the death; an event counts once.
 pub fn vital_events(db: &dyn ReadDb, person: &Person) -> Vec<(Vital, Event)> {
     let mut found: Vec<(Vital, Event)> = Vec::new();
     let mut push = |kind: Vital, event: Event| {
@@ -66,6 +68,13 @@ pub fn vital_events(db: &dyn ReadDb, person: &Person) -> Vec<(Vital, Event)> {
     }
     if let Some(event) = primary_of(&[EventType::BAPTISM, EventType::CHRISTEN]) {
         push(Vital::Baptism, event);
+    }
+    for family in person.get_family_handle_list() {
+        if let Ok(family) = db.get_family_from_handle(family)
+            && let Some(marriage) = get_marriage_or_fallback(db, &family, None).ok().flatten()
+        {
+            push(Vital::Marriage, marriage.event);
+        }
     }
     if let Some(death) = get_death_or_fallback(db, person, None).ok().flatten() {
         push(Vital::Death, death.event);

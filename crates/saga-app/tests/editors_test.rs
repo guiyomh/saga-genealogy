@@ -5,7 +5,7 @@ mod common;
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};
 use saga_app::editor::{EditorEvent, SectionRequest};
-use saga_app::family_editor::{FamilyEditor, next_relation};
+use saga_app::family_editor::FamilyEditor;
 use saga_app::media_editor::{MediaEditor, framed, region_text};
 use saga_app::note_editor::{NoteEditor, edit_styled, note_types};
 use saga_app::record_editor::{Record, RecordEditor};
@@ -147,21 +147,6 @@ fn note_styles_follow_the_text() {
     assert!(!offered.contains(&NoteType::FAMILY));
 }
 
-/// D17: a click on a child's relationship goes from birth to adopted.
-#[test]
-fn next_child_relation() {
-    let db = example_db();
-    let family = db
-        .iter_families()
-        .filter_map(Result::ok)
-        .find(|f| f.get_child_ref_list().len() >= 3)
-        .unwrap();
-    assert_eq!(
-        next_relation(family.get_child_ref_list()[0].get_father_relation()).value(),
-        ChildRefType::ADOPTED
-    );
-}
-
 // ---- The editors in the window ------------------------------------------
 
 fn init(cx: &mut TestAppContext) {
@@ -247,8 +232,11 @@ async fn family_editor_from_the_list(cx: &mut TestAppContext) {
         _ => panic!("no family editor"),
     });
     let child = editor.read_with(&cx, |e, _| e.children[0].0.r#ref.clone().unwrap());
-    assert!(editor.read_with(&cx, |e, _| e.child_row(&child).is_some()));
-    editor.update(&mut cx, |e, cx| e.cycle_relation(0, true, cx));
+    assert!(editor.read_with(&cx, |e, _| e.member(&child).is_some()));
+    editor.update(&mut cx, |e, cx| {
+        let adopted = ChildRefType::from_value(ChildRefType::ADOPTED);
+        e.set_relation(0, true, adopted, cx)
+    });
     save(&editor, &mut cx);
     workspace.read_with(&cx, |ws, _| {
         assert!(ws.editor().is_none());
@@ -473,20 +461,17 @@ fn undo_label_is(workspace: &Entity<Workspace>, cx: &VisualTestContext, label: &
     );
 }
 
-/// A note made from the family editor's notes section comes back into that section.
+/// A note made from a source's notes section comes back into that section.
 #[gpui::test]
 async fn new_note_from_a_section(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir) = open(cx, "editors-section").await;
-    let handle = first(&workspace, &cx, ObjKey::Family);
+    let handle = first(&workspace, &cx, ObjKey::Source);
     workspace.update_in(&mut cx, |ws, window, cx| {
-        ws.open_object(ObjKey::Family, &handle, window, cx)
+        ws.open_object(ObjKey::Source, &handle, window, cx)
     });
-    let family: Entity<FamilyEditor> = workspace.read_with(&cx, |ws, _| match ws.editor() {
-        Some(OpenEditor::Family(e)) => e.clone(),
-        _ => panic!("no family editor"),
-    });
-    family.update(&mut cx, |_, cx| {
-        cx.emit(SectionRequest::New(ObjKey::Note, NoteType::FAMILY))
+    let source = record(&workspace, &cx);
+    source.update(&mut cx, |_, cx| {
+        cx.emit(SectionRequest::New(ObjKey::Note, NoteType::SOURCE))
     });
     cx.run_until_parked();
     assert_eq!(workspace.read_with(&cx, |ws, _| ws.editor_depth()), 2);
@@ -496,21 +481,21 @@ async fn new_note_from_a_section(cx: &mut TestAppContext) {
     });
     assert_eq!(
         note.read_with(&cx, |e, cx| e.note(cx).get_type().value()),
-        NoteType::FAMILY
+        NoteType::SOURCE
     );
     note.update_in(&mut cx, |e, window, cx| {
-        e.set_text("Witnesses: synthetic.", window, cx)
+        e.set_text("A synthetic note.", window, cx)
     });
     save(&note, &mut cx);
     assert_eq!(workspace.read_with(&cx, |ws, _| ws.editor_depth()), 1);
-    save(&family, &mut cx);
+    save(&source, &mut cx);
     workspace.read_with(&cx, |ws, _| {
         let db = &ws.tree().unwrap().db;
-        let f = db.get_family_from_handle(&handle).unwrap();
+        let s = db.get_source_from_handle(&handle).unwrap();
         let last = db
-            .get_note_from_handle(f.note_list.last().unwrap())
+            .get_note_from_handle(s.note_list.last().unwrap())
             .unwrap();
-        assert_eq!(last.get(), "Witnesses: synthetic.");
+        assert_eq!(last.get(), "A synthetic note.");
     });
 }
 

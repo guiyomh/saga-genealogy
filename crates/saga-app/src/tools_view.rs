@@ -891,7 +891,11 @@ pub(crate) fn banner(warning: bool, title: Option<String>, text: String) -> gpui
 }
 
 /// A check box with its label.
-fn checkbox(id: impl Into<SharedString>, text: String, on: bool) -> gpui::Stateful<gpui::Div> {
+pub(crate) fn checkbox(
+    id: impl Into<SharedString>,
+    text: String,
+    on: bool,
+) -> gpui::Stateful<gpui::Div> {
     let id = id.into();
     let selector = id.to_string();
     div()
