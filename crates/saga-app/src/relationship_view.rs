@@ -386,7 +386,7 @@ impl Render for RelationshipView {
                     .child(text.clone()),
             );
         }
-        let title = tr("Relationship to %(person_name)s").replace("%(person_name)s", &self.name);
+        let title = tr("Relationship with %(person_name)s").replace("%(person_name)s", &self.name);
         div()
             .id("relationship")
             .role(Role::Main)

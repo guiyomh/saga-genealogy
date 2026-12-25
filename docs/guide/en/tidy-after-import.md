@@ -12,6 +12,8 @@ An import often mixes "MOREAU", "Moreau" and "moreau". The tool writes them all 
 2. For the surnames, then for the given names, choose **Capital + lowercase**, **UPPERCASE**, **lowercase** or **Do not change**.
 3. Click **Preview**, untick what you want to leave as it is, then click **Apply**.
 
+![The preview of the tidied names](../images/en/tidy-names.webp)
+
 With **Capital + lowercase**, "DE LA TOUR" becomes "de La Tour", and "McDonald" stays as it is. An accent missing in capitals does not come back: "HELENE" becomes "Helene".
 
 ## Tidy the sources

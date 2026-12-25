@@ -12,6 +12,8 @@ Un import mélange souvent « MOREAU », « Moreau » et « moreau ». L'outil l
 2. Pour les noms, puis pour les prénoms, choisissez **Capitale + minuscules**, **MAJUSCULES**, **minuscules** ou **Ne pas changer**.
 3. Cliquez sur **Aperçu**, décochez ce que vous voulez laisser tel quel, puis cliquez sur **Appliquer**.
 
+![L'aperçu des noms rangés](../images/fr/tidy-names.webp)
+
 Avec **Capitale + minuscules**, « DE LA TOUR » devient « de La Tour », et « McDonald » reste tel quel. Un accent absent des majuscules ne revient pas : « HELENE » devient « Helene ».
 
 ## Ranger les sources

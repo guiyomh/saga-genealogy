@@ -4025,6 +4025,10 @@ msgid "Relationship with…"
 msgstr "Lien de parenté avec…"
 
 #. Saga
+msgid "Relationship with %(person_name)s"
+msgstr "Lien de parenté avec %(person_name)s"
+
+#. Saga
 msgid "Find duplicate records"
 msgstr "Chercher les actes en double"
 
