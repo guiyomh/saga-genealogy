@@ -369,6 +369,15 @@ impl DbGeneric {
         Ok(db)
     }
 
+    /// The tree at `path` as it is now, copied in memory and read-only: no lock is written, and one that is there is left alone, since nothing the copy does reaches the file (`crate::sqlite::SqliteStorage::snapshot`).
+    pub fn load_snapshot(path: &Path) -> Result<Self, DbError> {
+        let storage = crate::sqlite::SqliteStorage::snapshot(path)?;
+        let mut db = Self::with_storage(Box::new(storage));
+        db.readonly = true;
+        db.save_path = Some(path.to_owned());
+        Ok(db)
+    }
+
     /// `make_database` then `load` of a new tree: create the `.saga` file, with `title` in its metadata (Gramps writes it in `name.txt`), and open it. Refuses an existing file.
     pub fn create(path: &Path, title: &str) -> Result<Self, DbError> {
         let storage = crate::sqlite::SqliteStorage::create(path)?;

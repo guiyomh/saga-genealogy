@@ -1,0 +1,599 @@
+//! The changes an AI assistant can make to a tree (`saga mcp --write`, `port/notes.md`, M9). A Saga addition.
+//!
+//! A [`Change`] names the objects by their IDs, so that it can first be made on a copy of the tree ([`crate::tree::rehearsal`]), shown to the user, then made again on the tree itself. Nothing is deleted, merged or detached by these changes. The refusals written here are read by the assistant: they are in English.
+
+use saga_db::dbconst::ObjKey;
+use saga_db::generic::{DbError, DbGeneric, DbObject};
+use saga_db::id::create_id;
+use saga_model::baseobj::Handle;
+use saga_model::childref::ChildRef;
+use saga_model::citation::Citation;
+use saga_model::citationbase::CitationBase;
+use saga_model::datebase::{self, DateBase};
+use saga_model::event::Event;
+use saga_model::eventbase::EventBase;
+use saga_model::eventref::EventRef;
+use saga_model::eventroletype::EventRoleType;
+use saga_model::family::Family;
+use saga_model::familyreltype::FamilyRelType;
+use saga_model::media::Media;
+use saga_model::mediabase::MediaBase;
+use saga_model::mediaref::MediaRef;
+use saga_model::person::Person;
+use saga_model::place::Place;
+use saga_model::sagatype::SagaType;
+use saga_model::src::Source;
+
+use crate::edit::{self, EventTarget, SaveError, gid};
+use crate::i18n::tr;
+use crate::labels::record_page;
+use crate::media::{MediaPaths, media_for_file};
+use crate::person::{self, PersonEdit};
+use crate::transcription;
+
+/// An object of the tree: its class and its ID.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Object {
+    pub class: ObjKey,
+    pub id: String,
+}
+
+impl Object {
+    pub fn new(class: ObjKey, id: &str) -> Self {
+        Object {
+            class,
+            id: id.to_owned(),
+        }
+    }
+}
+
+/// What to write in an event: `None` leaves the field as it is.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct EventEdit {
+    /// A type Saga or the tree knows, in English or in the user's language.
+    pub kind: Option<String>,
+    pub date: Option<String>,
+    /// The ID of a place of the tree.
+    pub place: Option<String>,
+    pub description: Option<String>,
+}
+
+/// What to write in a citation: `None` leaves the field as it is.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct CitationEdit {
+    pub page: Option<String>,
+    /// The number of the record, kept in the page (`saga_calc::recordnumber`).
+    pub record_number: Option<String>,
+    pub date: Option<String>,
+    pub confidence: Option<i64>,
+}
+
+/// Who is in a family, by their IDs: `None` and an empty list leave it as it is.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FamilyEdit {
+    pub father: Option<String>,
+    pub mother: Option<String>,
+    pub add_children: Vec<String>,
+    pub relationship: Option<String>,
+}
+
+/// One change of a tree.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Change {
+    AddPerson(PersonEdit),
+    EditPerson {
+        person: String,
+        edit: PersonEdit,
+    },
+    AddFamily(FamilyEdit),
+    EditFamily {
+        family: String,
+        edit: FamilyEdit,
+    },
+    /// An event of a person or a family.
+    AddEvent {
+        owner: Object,
+        role: Option<String>,
+        edit: EventEdit,
+        citations: Vec<String>,
+    },
+    EditEvent {
+        event: String,
+        edit: EventEdit,
+    },
+    /// A person who took part in an event, a witness for example.
+    AddParticipant {
+        event: String,
+        person: String,
+        role: String,
+    },
+    AddSource {
+        title: String,
+        author: String,
+        publication: String,
+    },
+    AddCitation {
+        source: String,
+        edit: CitationEdit,
+        /// The people, families and events it proves.
+        supports: Vec<Object>,
+    },
+    EditCitation {
+        citation: String,
+        edit: CitationEdit,
+    },
+    EditMedia {
+        media: String,
+        title: Option<String>,
+        date: Option<String>,
+    },
+    SaveTranscription {
+        media: String,
+        text: String,
+    },
+    /// A file of this computer, added to a person, a family, an event or a citation.
+    AddMedia {
+        file: String,
+        title: Option<String>,
+        to: Object,
+    },
+    /// A citation or a media object of the tree, added to another object.
+    Attach {
+        what: Object,
+        to: Object,
+    },
+}
+
+impl Change {
+    /// The object it changes; `None` when it adds one.
+    pub fn target(&self) -> Option<Object> {
+        Some(match self {
+            Change::EditPerson { person, .. } => Object::new(ObjKey::Person, person),
+            Change::EditFamily { family, .. } => Object::new(ObjKey::Family, family),
+            Change::EditEvent { event, .. } | Change::AddParticipant { event, .. } => {
+                Object::new(ObjKey::Event, event)
+            }
+            Change::EditCitation { citation, .. } => Object::new(ObjKey::Citation, citation),
+            Change::EditMedia { media, .. } | Change::SaveTranscription { media, .. } => {
+                Object::new(ObjKey::Media, media)
+            }
+            Change::Attach { to, .. } => to.clone(),
+            _ => return None,
+        })
+    }
+
+    /// The other objects of the tree it names.
+    pub fn others(&self) -> Vec<Object> {
+        let people = |edit: &PersonEdit| {
+            let places = [&edit.birth.place, &edit.death.place];
+            let places = places.into_iter().flatten();
+            places
+                .map(|id| Object::new(ObjKey::Place, id))
+                .collect::<Vec<_>>()
+        };
+        let family = |edit: &FamilyEdit| {
+            let people = edit.father.iter().chain(&edit.mother);
+            people
+                .chain(&edit.add_children)
+                .map(|id| Object::new(ObjKey::Person, id))
+                .collect::<Vec<_>>()
+        };
+        let place = |edit: &EventEdit| {
+            let place = edit.place.iter();
+            place
+                .map(|id| Object::new(ObjKey::Place, id))
+                .collect::<Vec<_>>()
+        };
+        match self {
+            Change::AddPerson(edit) | Change::EditPerson { edit, .. } => people(edit),
+            Change::AddFamily(edit) | Change::EditFamily { edit, .. } => family(edit),
+            Change::AddEvent {
+                owner,
+                edit,
+                citations,
+                ..
+            } => {
+                let mut others = vec![owner.clone()];
+                others.extend(place(edit));
+                others.extend(citations.iter().map(|id| Object::new(ObjKey::Citation, id)));
+                others
+            }
+            Change::EditEvent { edit, .. } => place(edit),
+            Change::AddParticipant { person, .. } => vec![Object::new(ObjKey::Person, person)],
+            Change::AddCitation {
+                source, supports, ..
+            } => {
+                let mut others = vec![Object::new(ObjKey::Source, source)];
+                others.extend(supports.iter().cloned());
+                others
+            }
+            Change::AddMedia { to, .. } => vec![to.clone()],
+            Change::Attach { what, .. } => vec![what.clone()],
+            Change::AddSource { .. }
+            | Change::EditCitation { .. }
+            | Change::EditMedia { .. }
+            | Change::SaveTranscription { .. } => Vec::new(),
+        }
+    }
+}
+
+fn refused(message: String) -> SaveError {
+    SaveError::Dialog {
+        title: message,
+        text: String::new(),
+    }
+}
+
+/// The object with this ID.
+fn find<T: DbObject>(db: &DbGeneric, id: &str) -> Result<T, SaveError> {
+    db.get_from_saga_id(id)?
+        .ok_or_else(|| refused(format!("No {:?} with the ID “{id}”.", T::KEY)))
+}
+
+fn handle_of<T: DbObject>(db: &DbGeneric, id: &str) -> Result<Handle, SaveError> {
+    Ok(find::<T>(db, id)?.handle().cloned().unwrap_or_default())
+}
+
+/// A type by its name, in English or in the user's language, in any case; a name neither Saga nor the tree (`known`) has is refused, for a misspelt type would quietly become a new one.
+fn type_named<T: SagaType>(name: &str, known: &[String]) -> Result<T, SaveError> {
+    let same = |other: &str| other.to_lowercase() == name.trim().to_lowercase();
+    if let Some(xml) = T::get_standard_xml().into_iter().find(|xml| same(xml)) {
+        return Ok(T::from_xml_str(xml));
+    }
+    let names = T::get_standard_names();
+    if let Some(name) = names.iter().chain(known).find(|name| same(name)) {
+        return Ok(T::from_string(name));
+    }
+    Err(refused(format!(
+        "“{name}” is not a type Saga knows: {}.",
+        T::get_standard_xml().join(", ")
+    )))
+}
+
+/// Write a date as typed, in place of the old one with its quality and calendar.
+fn write_date(object: &mut dyn DateBase, text: &str) -> Result<(), SaveError> {
+    object.set_date_object(Default::default());
+    datebase::set_date(object, text);
+    if text.trim().is_empty() || !datebase::get_date_valid(object) {
+        return Err(refused(format!("The date “{text}” is not understood.")));
+    }
+    Ok(())
+}
+
+fn write_event(db: &DbGeneric, event: &mut Event, edit: &EventEdit) -> Result<(), SaveError> {
+    if let Some(kind) = &edit.kind {
+        event.set_type(type_named(kind, &db.get_event_types())?);
+    }
+    if let Some(date) = &edit.date {
+        write_date(event, date)?;
+    }
+    if let Some(place) = &edit.place {
+        event.place = handle_of::<Place>(db, place)?;
+    }
+    if let Some(description) = &edit.description {
+        event.description = description.trim().to_owned();
+    }
+    Ok(())
+}
+
+fn write_citation(citation: &mut Citation, edit: &CitationEdit) -> Result<(), SaveError> {
+    if let Some(page) = &edit.page {
+        citation.page = page.trim().to_owned();
+    }
+    if let Some(number) = &edit.record_number {
+        let place = saga_calc::recordnumber::split(&citation.page).place;
+        citation.page = record_page(&citation.page, &place, number);
+    }
+    if let Some(date) = &edit.date {
+        write_date(citation, date)?;
+    }
+    if let Some(confidence) = edit.confidence {
+        citation.confidence = confidence;
+    }
+    Ok(())
+}
+
+fn write_family(db: &DbGeneric, family: &mut Family, edit: &FamilyEdit) -> Result<(), SaveError> {
+    for (id, place, name) in [
+        (&edit.father, &mut family.father_handle, "father"),
+        (&edit.mother, &mut family.mother_handle, "mother"),
+    ] {
+        let Some(id) = id else { continue };
+        if place.as_ref().is_some_and(|h| !h.is_empty()) {
+            return Err(refused(format!(
+                "The family has a {name} already: to put someone else, the user does it in Saga."
+            )));
+        }
+        *place = Some(handle_of::<Person>(db, id)?);
+    }
+    for id in &edit.add_children {
+        let handle = handle_of::<Person>(db, id)?;
+        let there = |c: &ChildRef| c.r#ref.as_ref() == Some(&handle);
+        if family.child_ref_list.iter().any(there) {
+            return Err(refused(format!("{id} is a child of the family already.")));
+        }
+        let mut child = ChildRef::new();
+        child.r#ref = Some(handle);
+        family.child_ref_list.push(child);
+    }
+    if let Some(relationship) = &edit.relationship {
+        family.set_relationship(type_named::<FamilyRelType>(
+            relationship,
+            &db.get_family_relation_types(),
+        )?);
+    }
+    Ok(())
+}
+
+/// Load the object, let `work` change it, and commit it.
+fn with_object<T: DbObject>(
+    db: &mut DbGeneric,
+    trans: &mut saga_db::DbTxn,
+    handle: &str,
+    work: impl FnOnce(&mut T),
+) -> Result<(), DbError> {
+    let mut object: T = db.get_from_handle(handle)?;
+    work(&mut object);
+    db.commit(&mut object, trans, None);
+    Ok(())
+}
+
+/// The handle of an object that can hold what [`refer`] adds, checked before the transaction.
+fn holder(db: &DbGeneric, object: &Object, what: ObjKey) -> Result<Handle, SaveError> {
+    match (object.class, what) {
+        (ObjKey::Person, _) => handle_of::<Person>(db, &object.id),
+        (ObjKey::Family, _) => handle_of::<Family>(db, &object.id),
+        (ObjKey::Event, _) => handle_of::<Event>(db, &object.id),
+        (ObjKey::Citation, ObjKey::Media) => handle_of::<Citation>(db, &object.id),
+        (ObjKey::Media, ObjKey::Citation) => handle_of::<Media>(db, &object.id),
+        _ => Err(refused(format!(
+            "A {what:?} cannot be added to a {:?}.",
+            object.class
+        ))),
+    }
+}
+
+/// Add to an object ([`holder`]) a reference to a citation or a media object, unless it has one.
+fn refer(
+    db: &mut DbGeneric,
+    trans: &mut saga_db::DbTxn,
+    class: ObjKey,
+    owner: &str,
+    what: ObjKey,
+    handle: &Handle,
+) -> Result<(), DbError> {
+    fn picture(object: &mut dyn MediaBase, handle: &Handle) {
+        if !object.has_media_reference(handle) {
+            let mut media_ref = MediaRef::new();
+            media_ref.r#ref = Some(handle.clone());
+            object.add_media_reference(media_ref);
+        }
+    }
+    let cite = |object: &mut dyn CitationBase| {
+        object.add_citation(handle.clone());
+    };
+    match (class, what) {
+        (ObjKey::Person, ObjKey::Citation) => with_object::<Person>(db, trans, owner, |o| cite(o)),
+        (ObjKey::Person, _) => with_object::<Person>(db, trans, owner, |o| picture(o, handle)),
+        (ObjKey::Family, ObjKey::Citation) => with_object::<Family>(db, trans, owner, |o| cite(o)),
+        (ObjKey::Family, _) => with_object::<Family>(db, trans, owner, |o| picture(o, handle)),
+        (ObjKey::Event, ObjKey::Citation) => with_object::<Event>(db, trans, owner, |o| cite(o)),
+        (ObjKey::Event, _) => with_object::<Event>(db, trans, owner, |o| picture(o, handle)),
+        (ObjKey::Media, _) => with_object::<Media>(db, trans, owner, |o| cite(o)),
+        (_, _) => with_object::<Citation>(db, trans, owner, |o| picture(o, handle)),
+    }
+}
+
+/// Make a change, and return the object added or changed. All of it is made, or nothing.
+pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
+    let done = |class: ObjKey, id: String| Ok(Object { class, id });
+    match change {
+        Change::AddPerson(edit) => {
+            let prepared = person::prepare(db, None, edit)?;
+            done(ObjKey::Person, gid(&person::save(db, prepared)?))
+        }
+        Change::EditPerson { person: id, edit } => {
+            let prepared = person::prepare(db, Some(find(db, id)?), edit)?;
+            done(ObjKey::Person, gid(&person::save(db, prepared)?))
+        }
+        Change::AddFamily(edit) => {
+            let mut family = Family {
+                handle: Some(create_id()),
+                ..Family::default()
+            };
+            write_family(db, &mut family, edit)?;
+            let (father, mother) = (family.get_father_handle(), family.get_mother_handle());
+            if let Some(warning) = edit::check_for_existing_family(db, father, mother, None, true) {
+                return Err(refused(warning.text));
+            }
+            edit::save_family(db, &mut family)?;
+            done(ObjKey::Family, gid(&family))
+        }
+        Change::EditFamily { family: id, edit } => {
+            let mut family: Family = find(db, id)?;
+            write_family(db, &mut family, edit)?;
+            edit::save_family(db, &mut family)?;
+            done(ObjKey::Family, gid(&family))
+        }
+        Change::AddEvent {
+            owner,
+            role,
+            edit,
+            citations,
+        } => {
+            let handle = holder(db, owner, ObjKey::Event)?;
+            let (target, usual) = match owner.class {
+                ObjKey::Person => (EventTarget::Person(handle), EventRoleType::PRIMARY),
+                ObjKey::Family => (EventTarget::Family(handle), EventRoleType::FAMILY),
+                _ => {
+                    return Err(refused(
+                        "An event belongs to a person or a family.".to_owned(),
+                    ));
+                }
+            };
+            let role = match role {
+                Some(role) => type_named(role, &db.get_event_roles())?,
+                None => EventRoleType::from_value(usual),
+            };
+            let mut event = Event::new();
+            write_event(db, &mut event, edit)?;
+            for id in citations {
+                event.add_citation(handle_of::<Citation>(db, id)?);
+            }
+            edit::save_event_for(db, &target, &mut event, role, None)?;
+            done(ObjKey::Event, gid(&event))
+        }
+        Change::EditEvent { event: id, edit } => {
+            let mut event: Event = find(db, id)?;
+            write_event(db, &mut event, edit)?;
+            edit::save_event(db, &mut event)?;
+            done(ObjKey::Event, id.clone())
+        }
+        Change::AddParticipant {
+            event,
+            person,
+            role,
+        } => {
+            let handle = handle_of::<Event>(db, event)?;
+            let role: EventRoleType = type_named(role, &db.get_event_roles())?;
+            let mut who: Person = find(db, person)?;
+            let there = |r: &EventRef| r.r#ref.as_ref() == Some(&handle);
+            if who.event_ref_list.iter().any(there) {
+                return Err(refused(format!("{person} takes part in {event} already.")));
+            }
+            let mut event_ref = EventRef::new();
+            event_ref.r#ref = Some(handle);
+            event_ref.set_role(role);
+            who.add_event_ref(event_ref);
+            db.with_txn(&tr("Modify Event"), |db, trans| -> Result<(), DbError> {
+                db.set_birth_death_index(&mut who)?;
+                db.commit(&mut who, trans, None);
+                Ok(())
+            })?;
+            done(ObjKey::Event, event.clone())
+        }
+        Change::AddSource {
+            title,
+            author,
+            publication,
+        } => {
+            let mut source = Source::new();
+            source.title = title.trim().to_owned();
+            source.author = author.trim().to_owned();
+            source.pubinfo = publication.trim().to_owned();
+            edit::save_source(db, &mut source)?;
+            done(ObjKey::Source, gid(&source))
+        }
+        Change::AddCitation {
+            source,
+            edit,
+            supports,
+        } => {
+            let mut citation = Citation::new();
+            citation.source_handle = Some(handle_of::<Source>(db, source)?);
+            write_citation(&mut citation, edit)?;
+            let mut holders = Vec::new();
+            for object in supports {
+                holders.push((object.class, holder(db, object, ObjKey::Citation)?));
+            }
+            let msg = tr("Add Citation (%s)").replace("%s", &citation.page);
+            db.with_txn(&msg, |db, trans| -> Result<(), DbError> {
+                let handle = db.add(&mut citation, trans, true)?;
+                for (class, owner) in &holders {
+                    refer(db, trans, *class, owner, ObjKey::Citation, &handle)?;
+                }
+                Ok(())
+            })?;
+            done(ObjKey::Citation, gid(&citation))
+        }
+        Change::EditCitation { citation: id, edit } => {
+            let mut citation: Citation = find(db, id)?;
+            write_citation(&mut citation, edit)?;
+            edit::save_citation(db, &mut citation)?;
+            done(ObjKey::Citation, id.clone())
+        }
+        Change::EditMedia {
+            media: id,
+            title,
+            date,
+        } => {
+            let mut media: Media = find(db, id)?;
+            if let Some(title) = title {
+                media.desc = title.trim().to_owned();
+            }
+            if let Some(date) = date {
+                write_date(&mut media, date)?;
+            }
+            // Not `edit::save_media`, which refuses a media object whose file is missing.
+            let msg = tr("Edit Media Object (%s)").replace("%s", &media.desc);
+            db.with_txn(&msg, |db, trans| -> Result<(), DbError> {
+                db.commit(&mut media, trans, None);
+                Ok(())
+            })?;
+            done(ObjKey::Media, id.clone())
+        }
+        Change::SaveTranscription { media, text } => {
+            let handle = handle_of::<Media>(db, media)?;
+            transcription::keep(db, &handle, text)?;
+            done(ObjKey::Media, media.clone())
+        }
+        Change::AddMedia { file, title, to } => {
+            let mut media = new_media(db, file)?;
+            if let Some(title) = title {
+                media.desc = title.trim().to_owned();
+            }
+            let owner = holder(db, to, ObjKey::Media)?;
+            let msg = tr("Add Media Object (%s)").replace("%s", &media.desc);
+            db.with_txn(&msg, |db, trans| -> Result<(), DbError> {
+                let handle = db.add(&mut media, trans, true)?;
+                refer(db, trans, to.class, &owner, ObjKey::Media, &handle)
+            })?;
+            done(ObjKey::Media, gid(&media))
+        }
+        Change::Attach { what, to } => {
+            let owner = holder(db, to, what.class)?;
+            let handle = match what.class {
+                ObjKey::Citation => handle_of::<Citation>(db, &what.id)?,
+                ObjKey::Media => handle_of::<Media>(db, &what.id)?,
+                _ => {
+                    return Err(refused(
+                        "Only a citation or a media object is attached.".to_owned(),
+                    ));
+                }
+            };
+            let msg = tr("Attach %s").replace("%s", &what.id);
+            db.with_txn(&msg, |db, trans| {
+                refer(db, trans, to.class, &owner, what.class, &handle)
+            })?;
+            done(to.class, to.id.clone())
+        }
+    }
+}
+
+/// The media object of a file the tree does not have yet. A PDF is left to the application, which takes its scans out of it.
+fn new_media(db: &DbGeneric, file: &str) -> Result<Media, SaveError> {
+    let path = std::path::Path::new(file);
+    if !path.is_absolute() || !path.is_file() {
+        return Err(refused(format!(
+            "“{file}” is not a file: give its whole path."
+        )));
+    }
+    if path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("pdf"))
+    {
+        return Err(refused(
+            "A PDF is added in Saga, which takes the images out of it.".to_owned(),
+        ));
+    }
+    let media = media_for_file(&MediaPaths::of(db), path)
+        .ok_or_else(|| refused(format!("Saga does not take this file: “{file}”.")))?;
+    let same = |m: &Media| m.path == media.path || m.checksum == media.checksum;
+    if let Some(there) = db.iter_media().filter_map(Result::ok).find(same) {
+        return Err(refused(format!(
+            "The tree has this file already: it is {}. Attach it.",
+            gid(&there)
+        )));
+    }
+    Ok(media)
+}

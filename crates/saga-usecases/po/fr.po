@@ -5834,3 +5834,7 @@ msgstr "Ajouter une union à %s"
 
 msgid "Add the parents of %s"
 msgstr "Ajouter les parents de %s"
+
+#. Saga: the changes of an AI assistant
+msgid "Attach %s"
+msgstr "Joindre %s"

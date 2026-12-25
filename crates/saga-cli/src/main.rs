@@ -4,6 +4,6 @@
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let code = saga_cli::run(args, &mut std::io::stdout(), &mut std::io::stderr());
+    let code = saga_cli::run_program(args, &mut std::io::stdout(), &mut std::io::stderr());
     std::process::exit(code);
 }
