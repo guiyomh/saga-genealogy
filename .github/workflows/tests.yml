@@ -1,0 +1,55 @@
+name: Tests
+
+# Builds and tests Saga on the systems given. Called by ci.yml, platforms.yml and release.yml.
+on:
+  workflow_call:
+    inputs:
+      systems:
+        description: The GitHub runners to test on, as a JSON list
+        type: string
+        default: '["ubuntu-latest", "macos-latest", "windows-latest"]'
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # The debug information of the many test programs fills the disk of the Linux runner.
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  rust:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.systems) }}
+    steps:
+      # The tests compare files byte for byte: Git must not turn their line ends into CRLF, here and in upstream/.
+      - if: runner.os == 'Windows'
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      # The dependencies compiled by an earlier run. Only main writes the cache: every pull request can read it, and theirs would push it out of the 10 GB GitHub gives.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-on-failure: true
+      # saga-app builds GPUI (port/plans/etape-7.md): on Linux its X11, Wayland and font libraries, on macOS Xcode's Metal Toolchain for its shaders.
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libfontconfig1-dev libfreetype-dev
+      - if: runner.os == 'macOS'
+        run: xcodebuild -downloadComponent MetalToolchain
+      # The tests read Gramps' example trees and data from upstream/, which git ignores.
+      - run: port/tools/fetch-upstream.sh
+        shell: bash
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace --no-fail-fast

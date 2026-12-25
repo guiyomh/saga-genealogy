@@ -5,13 +5,13 @@ on:
     branches: [main]
   pull_request:
 
+# A new push to a pull request makes the run of the last one useless. Each push to main runs to its end.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
-
-env:
-  CARGO_TERM_COLOR: always
-  # The debug information of the many test programs fills the disk of the Linux runner.
-  CARGO_PROFILE_DEV_DEBUG: 0
 
 jobs:
   # Whether anything but texts for people changed: building and testing Saga takes half an hour, and no source or test reads these files.
@@ -30,43 +30,14 @@ jobs:
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: .github/code-changed.sh "$BASE" >> "$GITHUB_OUTPUT"
 
+  # Linux only: the Mac and Windows tests take up to twice as long and rarely find anything more. They run each night and before a release (platforms.yml, release.yml).
   rust:
-    name: Rust (${{ matrix.os }})
+    name: Rust
     needs: changes
     if: needs.changes.outputs.code != 'false'
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    steps:
-      # The tests compare files byte for byte: Git must not turn their line ends into CRLF, here and in upstream/.
-      - if: runner.os == 'Windows'
-        run: |
-          git config --global core.autocrlf false
-          git config --global core.longpaths true
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: rustfmt, clippy
-      # The dependencies compiled by an earlier run. Only main writes the cache: every pull request can read it, and theirs would push it out of the 10 GB GitHub gives.
-      - uses: Swatinem/rust-cache@v2
-        with:
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-          cache-on-failure: true
-      # saga-app builds GPUI (port/plans/etape-7.md): on Linux its X11, Wayland and font libraries, on macOS Xcode's Metal Toolchain for its shaders.
-      - if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libfontconfig1-dev libfreetype-dev
-      - if: runner.os == 'macOS'
-        run: xcodebuild -downloadComponent MetalToolchain
-      # The tests read Gramps' example trees and data from upstream/, which git ignores.
-      - run: port/tools/fetch-upstream.sh
-        shell: bash
-      - run: cargo fmt --all --check
-      - run: cargo clippy --workspace --all-targets -- -D warnings
-      - run: cargo test --workspace --no-fail-fast
+    uses: ./.github/workflows/tests.yml
+    with:
+      systems: '["ubuntu-latest"]'
 
   licenses:
     name: Dependency licenses
