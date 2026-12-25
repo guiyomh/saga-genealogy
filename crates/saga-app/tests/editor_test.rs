@@ -225,6 +225,54 @@ fn person_editor(workspace: &Entity<Workspace>, cx: &VisualTestContext) -> Entit
     })
 }
 
+/// Another tree in place of the open one, as a double-click asks for it: what was typed and not saved is lost only after a question.
+#[gpui::test]
+async fn opening_another_tree_asks_before_losing_input(cx: &mut TestAppContext) {
+    cx.executor().allow_parking();
+    let (workspace, mut cx, dir, home) = open(cx, "editor-replace").await;
+    let first = workspace.read_with(&cx, |ws, _| ws.tree().unwrap().path.clone());
+    let second = dir.file("second.saga");
+    std::fs::copy(&first, &second).unwrap();
+    let path =
+        |cx: &VisualTestContext| workspace.read_with(cx, |ws, _| ws.tree().unwrap().path.clone());
+    let ask = |cx: &mut VisualTestContext| {
+        workspace.update_in(cx, |ws, window, cx| {
+            ws.open_path(second.clone(), false, window, cx)
+        });
+        cx.run_until_parked();
+    };
+
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_person(Some(home), window, cx)
+    });
+    person_editor(&workspace, &cx).update_in(&mut cx, |e, window, cx| {
+        e.set_field("given", "Typed", window, cx)
+    });
+    ask(&mut cx);
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Cancel");
+    cx.run_until_parked();
+    assert_eq!(path(&cx), first);
+    assert_eq!(workspace.read_with(&cx, |ws, _| ws.editor_depth()), 1);
+
+    // A draft counts too.
+    workspace.update(&mut cx, |ws, cx| ws.close_editor(true, cx));
+    assert_eq!(workspace.read_with(&cx, |ws, _| ws.draft_count()), 1);
+    ask(&mut cx);
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Open without saving");
+    for _ in 0..1000 {
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(20));
+        cx.run_until_parked();
+        if path(&cx) == second {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    panic!("the second tree is not open");
+}
+
 /// A new person's birth and death blocks: the date, a place of the tree chosen from the search, or a new place by its name; the save makes the events and the birth and death references.
 #[gpui::test]
 async fn new_person_birth_and_death(cx: &mut TestAppContext) {

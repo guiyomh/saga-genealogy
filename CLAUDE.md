@@ -9,6 +9,8 @@ The rules live in `.claude/rules/`, one file per topic: `architecture.md`, `port
 | Path | What it is |
 |---|---|
 | `docs/cadrage.md` | Project framing: vision, method, architecture, roadmap (in French) |
+| `README.md`, `docs/guide/` | What the users of Saga read, in English and in French |
+| `CONTRIBUTING.md` | How to build Saga and take part |
 | `docs/architecture.md` | The layers, the crates and where new code goes |
 | `upstream/` | Gramps 6.0.8, the specification. Read only; recreate with `just fetch-upstream` |
 | `port/upstream.md` | The pinned Gramps version and commit |

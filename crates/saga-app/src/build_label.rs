@@ -24,7 +24,7 @@ pub fn lines(checkout: &Checkout) -> Vec<String> {
     }
 }
 
-/// The same in full, for the tooltip: "Saga 0.0.0 · branch main · worktree cli-commands".
+/// The same in full, for the tooltip: "Saga 0.1.0 · branch main · worktree cli-commands".
 pub fn full(checkout: &Checkout) -> String {
     let mut text = format!("Saga {}", env!("CARGO_PKG_VERSION"));
     if let Some(branch) = &checkout.branch {

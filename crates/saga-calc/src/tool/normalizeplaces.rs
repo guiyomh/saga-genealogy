@@ -1807,57 +1807,6 @@ fn merge_into(
     Ok(())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn keys_ignore_case_accents_and_punctuation() {
-        assert_eq!(key("Béthisy Saint Martin"), key("Béthisy-Saint-Martin"));
-        assert_eq!(key("St Hernec"), key("Saint-Hernec"));
-        assert_eq!(key("FRANCE"), "france");
-        assert_ne!(key("Béthisy-Saint-Pierre"), key("Béthisy-Saint-Martin"));
-    }
-
-    #[test]
-    fn edit_distance() {
-        assert_eq!(distance("brouniere", "bronniere"), 1);
-        assert_eq!(distance("abc", "abc"), 0);
-        assert_eq!(distance("", "ab"), 2);
-    }
-
-    #[test]
-    fn earliest_link_opens_towards_the_past() {
-        let ymd = |year| {
-            Some(Ymd {
-                year,
-                month: 0,
-                day: 0,
-            })
-        };
-        let links = order_parents(vec![
-            ParentLink {
-                key: "France".into(),
-                start: ymd(1790),
-                end: None,
-            },
-            ParentLink {
-                key: "Picardie".into(),
-                start: ymd(1960),
-                end: ymd(2016),
-            },
-            ParentLink {
-                key: "Hauts".into(),
-                start: ymd(2016),
-                end: None,
-            },
-        ]);
-        let keys: Vec<&str> = links.iter().map(|l| l.key.as_str()).collect();
-        assert_eq!(keys, ["Hauts", "Picardie", "France"]);
-        assert_eq!(links[2].start, None);
-    }
-}
-
 // ---- Suggesting ------------------------------------------------------------------
 
 /// A place Wikidata suggests for what the place editor holds: what the editor fills in when it is chosen.
@@ -2088,4 +2037,55 @@ pub fn places_by_item(db: &DbGeneric) -> BTreeMap<String, Handle> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn keys_ignore_case_accents_and_punctuation() {
+        assert_eq!(key("Béthisy Saint Martin"), key("Béthisy-Saint-Martin"));
+        assert_eq!(key("St Hernec"), key("Saint-Hernec"));
+        assert_eq!(key("FRANCE"), "france");
+        assert_ne!(key("Béthisy-Saint-Pierre"), key("Béthisy-Saint-Martin"));
+    }
+
+    #[test]
+    fn edit_distance() {
+        assert_eq!(distance("brouniere", "bronniere"), 1);
+        assert_eq!(distance("abc", "abc"), 0);
+        assert_eq!(distance("", "ab"), 2);
+    }
+
+    #[test]
+    fn earliest_link_opens_towards_the_past() {
+        let ymd = |year| {
+            Some(Ymd {
+                year,
+                month: 0,
+                day: 0,
+            })
+        };
+        let links = order_parents(vec![
+            ParentLink {
+                key: "France".into(),
+                start: ymd(1790),
+                end: None,
+            },
+            ParentLink {
+                key: "Picardie".into(),
+                start: ymd(1960),
+                end: ymd(2016),
+            },
+            ParentLink {
+                key: "Hauts".into(),
+                start: ymd(2016),
+                end: None,
+            },
+        ]);
+        let keys: Vec<&str> = links.iter().map(|l| l.key.as_str()).collect();
+        assert_eq!(keys, ["Hauts", "Picardie", "France"]);
+        assert_eq!(links[2].start, None);
+    }
 }

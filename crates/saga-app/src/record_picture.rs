@@ -228,7 +228,7 @@ impl RecordPicture {
         let Some(file) = self.files.get(self.index).cloned() else {
             return;
         };
-        let path = file.to_string_lossy().into_owned();
+        let path = saga_model::path::text(&file);
         let task = cx
             .background_executor()
             .spawn(async move { render_image(&path, gray) });

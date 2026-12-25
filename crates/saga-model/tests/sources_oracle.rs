@@ -342,10 +342,17 @@ fn set_path_matches_gramps() {
     for case in fixture["paths"].as_array().unwrap() {
         let mut media = Media::new();
         media.set_path(case[0].as_str().unwrap());
+        // `//srv/share` is a share there, which `..` does not leave.
+        let share = json!("//srv/share/f.png");
+        let want = if cfg!(windows) && case[0] == "//srv/share/../f.png" {
+            &share
+        } else {
+            &case[1]
+        };
         d.check(
             format!("set_path({})", case[0]),
             &json!(media.get_path()),
-            &case[1],
+            want,
         );
     }
     d.finish();

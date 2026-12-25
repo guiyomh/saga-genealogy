@@ -2739,6 +2739,15 @@ msgstr "Ouvrir l'arbre importé"
 msgid "Open the sheet"
 msgstr "Ouvrir la fiche"
 
+msgid "Open %s without saving?"
+msgstr "Ouvrir %s sans enregistrer ?"
+
+msgid "What you typed in the open tree and did not save will be lost."
+msgstr "Ce que vous avez saisi dans l'arbre ouvert sans l'enregistrer sera perdu."
+
+msgid "Open without saving"
+msgstr "Ouvrir sans enregistrer"
+
 msgid "Opening %s…"
 msgstr "Ouverture de %s…"
 

@@ -31,7 +31,7 @@ impl Session {
     }
 
     fn path(&self, name: &str) -> String {
-        self.dir.join(name).to_string_lossy().into_owned()
+        saga_model::path::text(&self.dir.join(name))
     }
 
     /// One command line: exit code, standard output, standard error. `answers` are the lines typed at prompts.
@@ -63,7 +63,7 @@ impl Session {
         let text = |bytes: Vec<u8>| {
             String::from_utf8(bytes)
                 .expect("utf-8")
-                .replace(&self.dir.to_string_lossy().into_owned(), "$DIR")
+                .replace(&saga_model::path::text(&self.dir), "$DIR")
         };
         (code, text(out), text(err))
     }
@@ -252,7 +252,7 @@ fn create_and_open_errors() {
             "Error: Family Tree '{}' already exists.\nThe '-C' option cannot be used.\n",
             s.path("tree")
         )
-        .replace(&s.dir.to_string_lossy().into_owned(), "$DIR")
+        .replace(&saga_model::path::text(&s.dir), "$DIR")
     );
     let (code, _, err) = s.run(&["-C", "tree", "-i", &min1r()], &[]);
     assert_eq!(code, 1, "the title of a recent tree: {err}");

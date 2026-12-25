@@ -6,9 +6,9 @@ fn lookup<'a>(table: &'a [(&'a str, &'a str)], key: &str) -> Option<&'a str> {
     table.iter().find(|(k, _)| *k == key).map(|(_, v)| *v)
 }
 
-/// `os.path.splitext` of a POSIX path.
+/// `os.path.splitext`.
 pub fn splitext(path: &str) -> (String, String) {
-    let sep = path.rfind('/').map_or(0, |i| i + 1);
+    let sep = path.len() - saga_model::path::basename(path).len();
     let name = &path[sep..];
     let leading = name.len() - name.trim_start_matches('.').len();
     match name[leading..].rfind('.') {

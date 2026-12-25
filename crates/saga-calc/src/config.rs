@@ -10,8 +10,11 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
-use saga_db::file::{home_var, join};
+#[cfg(any(test, feature = "test-home"))]
+use saga_db::file::home_var;
+use saga_db::file::{AppDirs, join};
 use saga_i18n::glocale;
+use saga_model::path;
 
 use crate::configmanager::ConfigManager;
 use crate::pyvalue::PyValue;
@@ -63,33 +66,12 @@ impl UserDirs {
 
     /// The directories for the given environment variables.
     pub fn from_vars(vars: &BTreeMap<String, String>) -> Self {
-        let var = |name: &str| vars.get(name).cloned();
-        let home = var("HOME").unwrap_or_default();
-        // GLib's user directories: the XDG variables, or their defaults.
-        let glib = |name: &str, default: &str| match vars.get(name) {
-            Some(dir) if !dir.is_empty() => dir.clone(),
-            _ => join(&[&home, default]),
-        };
-        let (user_home, user_data, mut user_config) = if let Some(saga_home) = home_var(vars) {
-            let data = join(&[&saga_home, APP_DIR]);
-            (saga_home, data.clone(), data)
-        } else if let Some(profile) = var("USERPROFILE") {
-            let data = match var("APPDATA") {
-                Some(appdata) => join(&[&appdata, APP_DIR]),
-                None => join(&[&profile, "AppData", "Roaming", APP_DIR]),
-            };
-            (profile, data.clone(), data)
-        } else {
-            (
-                home.clone(),
-                join(&[&glib("XDG_DATA_HOME", ".local/share"), APP_DIR]),
-                join(&[&glib("XDG_CONFIG_HOME", ".config"), APP_DIR]),
-            )
-        };
-        let user_cache = join(&[&glib("XDG_CACHE_HOME", ".cache"), APP_DIR]);
-        if let Some(safe) = var("SAFEMODE") {
-            user_config = safe;
-        }
+        let AppDirs {
+            user_home,
+            user_data,
+            user_config,
+            user_cache,
+        } = AppDirs::from_vars(vars);
         let version_dir = join(&[&user_config, &version_dir_name()]);
         let user_data_version = join(&[&user_data, &version_dir_name()]);
         UserDirs {
@@ -220,7 +202,10 @@ fn deferred(value: &str) -> String {
 }
 
 /// What importing gramps/gen/config.py does: a manager on `INIFILE` with every preference registered, an older preference file read if this version has none, then the user's file loaded and fixed.
+///
+/// Before that, Saga copies the version directory of an earlier Saga when this version has none ([`bring_former_version`]).
 pub fn configman(dirs: &UserDirs) -> ConfigManager {
+    bring_former_version(dirs);
     let mut cm = ConfigManager::new(&dirs.inifile, Some("plugins"));
     register_all(&mut cm, dirs);
     if !Path::new(&cm.filename).exists() {
@@ -228,19 +213,10 @@ pub fn configman(dirs: &UserDirs) -> ConfigManager {
         if Path::new(&keys).exists() {
             let _ = cm.load(Some(&keys), true);
         }
-        let (fullpath, previous) = match cm.filename.rsplit_once('/') {
-            Some((dir, _)) => match dir.rsplit_once('/') {
-                Some((parent, name)) => (parent.to_owned(), name.to_owned()),
-                None => (String::new(), dir.to_owned()),
-            },
-            None => (String::new(), String::new()),
-        };
-        let filename = cm
-            .filename
-            .rsplit('/')
-            .next()
-            .unwrap_or_default()
-            .to_owned();
+        let (dir, filename) = path::split(&cm.filename);
+        let (fullpath, previous) = path::split(dir);
+        let (fullpath, previous) = (fullpath.to_owned(), previous.to_owned());
+        let filename = filename.to_owned();
         let oldpath = join(&[&dirs.user_home, &format!(".{APP_DIR}")]);
         if let Some(digits) = previous.strip_prefix(APP_DIR) {
             let digits: String = digits.chars().take_while(char::is_ascii_digit).collect();
@@ -267,6 +243,43 @@ pub fn configman(dirs: &UserDirs) -> ConfigManager {
         let _ = cm.set("database.backend", "sqlite");
     }
     cm
+}
+
+/// Copy the files of the latest earlier version directory (the preferences, the interface language, the settings of the views, the custom filters) when this version has no directory yet. A Saga addition: Gramps takes only its preferences file from an earlier version, by names that lose the zero of `saga00` (`port/notes.md`, M9). The earlier directory stays as it is.
+fn bring_former_version(dirs: &UserDirs) {
+    let number = |name: &str| {
+        name.strip_prefix(APP_DIR)
+            .filter(|digits| !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
+            .and_then(|digits| digits.parse::<u32>().ok())
+    };
+    let here = Path::new(&dirs.version_dir);
+    let (Some(current), Some(parent)) = (number(&version_dir_name()), here.parent()) else {
+        return;
+    };
+    if here.exists() {
+        return;
+    }
+    let former = std::fs::read_dir(parent)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| Some((number(entry.file_name().to_str()?)?, entry.path())))
+        .filter(|(version, path)| *version < current && path.is_dir())
+        .max();
+    let Some((_, former)) = former else {
+        return;
+    };
+    let Ok(files) = std::fs::read_dir(former) else {
+        return;
+    };
+    if std::fs::create_dir_all(here).is_err() {
+        return;
+    }
+    for file in files.flatten() {
+        if file.path().is_file() {
+            let _ = std::fs::copy(file.path(), here.join(file.file_name()));
+        }
+    }
 }
 
 /// `load_previous`: read the preference file of an earlier version, if it exists.

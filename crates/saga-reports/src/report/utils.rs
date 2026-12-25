@@ -30,7 +30,7 @@ pub fn local_copy(full: String) -> String {
         return full;
     }
     let thumb_dir = Path::new(&saga_calc::config::user_dirs().thumb_dir);
-    remotemedia::cached(thumb_dir, &full).map_or(full, |p| p.to_string_lossy().into_owned())
+    remotemedia::cached(thumb_dir, &full).map_or(full, |p| saga_model::path::text(&p))
 }
 
 /// `media_path_full(database, filename)` of gramps/gen/utils/file.py with the environment `env`: a URL or an absolute path unchanged, else the file under the tree's media path (`os.path.join`). Saga's `ReadDb` does not give the database's directory, so a relative media path is taken from the user's home, as Gramps does for a database without one.

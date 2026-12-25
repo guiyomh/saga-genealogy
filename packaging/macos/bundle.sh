@@ -23,6 +23,8 @@ fi
 
 # The oldest macOS of Info.plist: the linker writes it in the program.
 export MACOSX_DEPLOYMENT_TARGET=11.0
+# The commit is shown in About.
+export SAGA_COMMIT="${SAGA_COMMIT-$(git rev-parse --short HEAD)}"
 cargo build --release --locked -p saga-app
 version=$(cargo pkgid -p saga-app | sed 's/.*[#@]//')
 
@@ -41,10 +43,14 @@ codesign --verify --strict --verbose "$app"
 echo "$app"
 
 if $make_dmg; then
-    folder=$(mktemp -d)
-    trap 'rm -rf "$folder"' EXIT
-    cp -R "$app" "$folder/"
-    ln -s /Applications "$folder/Applications"
-    hdiutil create -quiet -ov -format UDZO -volname Saga -srcfolder "$folder" "$out/Saga-$version.dmg"
-    echo "$out/Saga-$version.dmg"
+    # dmgbuild sets the window without the Finder, which GitHub's machines do not let a script drive.
+    tools=$out/dmgbuild
+    if [ ! -x "$tools/bin/dmgbuild" ]; then
+        python3 -m venv "$tools"
+        "$tools/bin/pip" install --quiet --disable-pip-version-check dmgbuild==2.0.0 ds_store==1.3.4 mac_alias==2.2.4
+    fi
+    dmg=$out/Saga-$version.dmg
+    rm -f "$dmg"
+    "$tools/bin/dmgbuild" -s packaging/macos/dmg/settings.py -D app="$app" -D folder=packaging/macos/dmg "Saga Genealogy" "$dmg"
+    echo "$dmg"
 fi

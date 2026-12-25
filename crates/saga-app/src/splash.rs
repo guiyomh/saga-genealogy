@@ -12,8 +12,9 @@ use gpui::{
     WindowOptions, div, img, prelude::*, px, relative, rgb, size,
 };
 
+use crate::checkout::Checkout;
 use crate::i18n::tr;
-use crate::{fonts, theme};
+use crate::{build_label, fonts, theme};
 
 /// The shortest time the splash screen stays, so that it does not flash on a fast start and can be seen (three seconds, at the user's request).
 pub const MIN_TIME: Duration = Duration::from_millis(3000);
@@ -24,9 +25,14 @@ pub const BAR_PERIOD: Duration = Duration::from_millis(1300);
 /// The width and height of the splash window.
 pub const SIZE: (f32, f32) = (560., 340.);
 
-/// "Version 0.0.0 · development".
-pub fn version_line() -> String {
-    tr("Version %s · development").replace("%s", env!("CARGO_PKG_VERSION"))
+/// "Version 0.1.0", with "· development" for a build made on a branch: a release is built from a tag or an archive.
+pub fn version_line(checkout: &Checkout) -> String {
+    let version = env!("CARGO_PKG_VERSION");
+    if checkout.branch.is_some() {
+        tr("Version %s · development").replace("%s", version)
+    } else {
+        format!("{} {version}", tr("Version"))
+    }
 }
 
 /// Saga's logo, from the D0 mockup: a fir green rounded square with a white three-node pedigree fork.
@@ -164,7 +170,7 @@ impl Render for Splash {
                                         div()
                                             .text_size(px(13.))
                                             .text_color(rgb(colors::VERSION))
-                                            .child(version_line()),
+                                            .child(version_line(&build_label::checkout())),
                                     ),
                             ),
                     )

@@ -187,11 +187,7 @@ pub fn basename(path: &str) -> String {
 
 /// `os.path.dirname(filename)`.
 pub fn dirname(path: &str) -> String {
-    match path.rfind('/') {
-        Some(0) => "/".to_owned(),
-        Some(pos) => path[..pos].trim_end_matches('/').to_owned(),
-        None => String::new(),
-    }
+    saga_model::path::dirname(path).to_owned()
 }
 
 impl GedcomParser {
@@ -256,7 +252,7 @@ impl GedcomParser {
         let fullpath = std::path::PathBuf::from(saga_db::file::abspath(filename));
         let geddir = fullpath
             .parent()
-            .map(|p| p.to_string_lossy().into_owned())
+            .map(saga_model::path::text)
             .unwrap_or_default();
         let attrs = PERSONALCONSTANTATTRIBUTES
             .iter()
@@ -625,8 +621,7 @@ impl GedcomParser {
 
     /// `__find_file`: `(found, path)` of a media file, looked for where the GEDCOM file is and in the media directory.
     pub fn find_file(&self, fullname: &str, altpath: &str) -> (bool, String) {
-        let sep = std::path::MAIN_SEPARATOR_STR;
-        let mut fullname = fullname.replace('\\', sep);
+        let mut fullname = fullname.replace('\\', "/");
         if Path::new(&fullname).is_file() {
             return (true, fullname);
         }
@@ -634,15 +629,7 @@ impl GedcomParser {
         if chars.len() > 3 && chars[1] == ':' {
             fullname = chars[2..].iter().collect();
         }
-        let join = |a: &str, b: &str| -> String {
-            if b.starts_with('/') {
-                b.to_owned()
-            } else if a.is_empty() || a.ends_with('/') {
-                format!("{a}{b}")
-            } else {
-                format!("{a}/{b}")
-            }
-        };
+        let join = |a: &str, b: &str| saga_model::path::join(&[a, b]);
         let other = join(altpath, &fullname);
         if Path::new(&other).is_file() {
             return (true, other);

@@ -158,8 +158,11 @@ pub fn clean_cache(thumbs: &Thumbnails, urls: &[String]) {
             continue;
         };
         for size in [SIZE_NORMAL, SIZE_LARGE, SIZE_SHEET] {
-            let _ =
-                std::fs::remove_file(thumbs.build_thumb_path(&copy.to_string_lossy(), None, size));
+            let _ = std::fs::remove_file(thumbs.build_thumb_path(
+                &saga_model::path::text(&copy),
+                None,
+                size,
+            ));
         }
         if let Err(error) = std::fs::remove_file(&copy) {
             log::warn!("{}: {error}", copy.display());

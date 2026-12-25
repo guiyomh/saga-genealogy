@@ -46,7 +46,7 @@ fn setup() {
 fn thumbnail(path: &str, rectangle: Option<Rect>, size: i64) -> String {
     let upstream = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream");
     let upstream = std::fs::canonicalize(upstream).unwrap();
-    let upstream = upstream.to_string_lossy().into_owned();
+    let upstream = saga_model::path::text(&upstream);
     let vars = BTreeMap::from([
         ("SAGA_RESOURCES".to_owned(), upstream.clone()),
         ("HOME".to_owned(), "/nonexistent".to_owned()),

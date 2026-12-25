@@ -259,7 +259,7 @@ impl HtmlBackend {
         let filename = self.getf();
         let dir = Path::new(&filename)
             .parent()
-            .map(|p| p.to_string_lossy().into_owned())
+            .map(saga_model::path::text)
             .unwrap_or_default();
         join(&dir, &self.datadir())
     }
@@ -267,18 +267,12 @@ impl HtmlBackend {
 
 /// `os.path.join(a, b)` for two relative-or-absolute parts.
 pub fn join(a: &str, b: &str) -> String {
-    if a.is_empty() || b.starts_with('/') {
-        b.to_owned()
-    } else if a.ends_with('/') {
-        format!("{a}{b}")
-    } else {
-        format!("{a}/{b}")
-    }
+    saga_model::path::join(&[a, b])
 }
 
 /// `os.path.basename`.
 pub fn basename(path: &str) -> &str {
-    path.rsplit('/').next().unwrap_or(path)
+    saga_model::path::basename(path)
 }
 
 impl Backend for HtmlBackend {

@@ -5689,8 +5689,9 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "saga-app"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
+ "embed-resource",
  "env_logger",
  "gpui",
  "gpui-component",
@@ -5713,11 +5714,13 @@ dependencies = [
  "saga-usecases",
  "saga-xml",
  "serde_json",
+ "sys-locale",
+ "windows-registry",
 ]
 
 [[package]]
 name = "saga-calc"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "icu_collator",
  "icu_locale_core",
@@ -5735,7 +5738,7 @@ dependencies = [
 
 [[package]]
 name = "saga-chart"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "krilla",
  "rustybuzz",
@@ -5743,7 +5746,7 @@ dependencies = [
 
 [[package]]
 name = "saga-cli"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "clap",
  "clap_complete",
@@ -5763,7 +5766,7 @@ dependencies = [
 
 [[package]]
 name = "saga-date"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "regex",
  "saga-i18n",
@@ -5772,7 +5775,7 @@ dependencies = [
 
 [[package]]
 name = "saga-db"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "indexmap",
  "jiff 1.1.1",
@@ -5783,11 +5786,12 @@ dependencies = [
  "saga-model",
  "saga-xml",
  "serde_json",
+ "windows-registry",
 ]
 
 [[package]]
 name = "saga-gedcom"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "indexmap",
  "regex",
@@ -5801,11 +5805,11 @@ dependencies = [
 
 [[package]]
 name = "saga-i18n"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "saga-model"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "indexmap",
  "regex",
@@ -5816,7 +5820,7 @@ dependencies = [
 
 [[package]]
 name = "saga-net"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "saga-calc",
  "saga-db",
@@ -5827,7 +5831,7 @@ dependencies = [
 
 [[package]]
 name = "saga-reports"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "indexmap",
  "saga-calc",
@@ -5842,14 +5846,14 @@ dependencies = [
 
 [[package]]
 name = "saga-transcribe"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "rustix",
 ]
 
 [[package]]
 name = "saga-usecases"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "log",
  "saga-calc",
@@ -5864,7 +5868,7 @@ dependencies = [
 
 [[package]]
 name = "saga-xml"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "flate2",
  "indexmap",

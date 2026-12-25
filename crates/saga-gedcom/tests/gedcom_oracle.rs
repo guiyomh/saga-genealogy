@@ -15,10 +15,7 @@ const FIXED_TIME: f64 = 1775692800.0;
 /// The repository, as Python's `Path.resolve()` gives it.
 fn root() -> String {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-    root.canonicalize()
-        .expect("repository root")
-        .to_string_lossy()
-        .into_owned()
+    saga_model::path::text(&root.canonicalize().expect("repository root"))
 }
 
 /// The recorded cases: `tests/data/gedcom`, or the directory `SAGA_GEDCOM_FIXTURES` names, for files that stay out of the repository (a real tree in `private/`).
@@ -145,7 +142,7 @@ fn export_text(db: &DbGeneric, name: &str) -> String {
         .join(format!("saga-gedcom-{}-{name}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let target = dir.join("export.ged");
-    let target_str = target.to_string_lossy().into_owned();
+    let target_str = saga_model::path::text(&target);
     let outcome = export_data_with(db, &target_str, GedcomOptions::gramps());
     assert!(outcome.ok, "{name}: export failed: {:?}", outcome.errors);
     let text = std::fs::read_to_string(&target).expect("export");
