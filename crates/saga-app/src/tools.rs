@@ -29,6 +29,7 @@ use saga_calc::tool::wikidata::{LookupState, PauseReason, Stage};
 use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
 use saga_db::file::FileEnv;
+use saga_db::generic::DbError;
 use saga_model::baseobj::Handle;
 use serde_json::{Value, json};
 
@@ -283,27 +284,32 @@ pub fn run_check(db: &mut DbGeneric, env: FileEnv) -> Result<CheckOutcome, ToolE
     })
 }
 
-/// The name of a backup, as `ViewManager.__backup` writes it: `<tree name>-<%Y-%m-%d-%H-%M-%S>.gramps`. The time is UTC, as Saga's other times (`port/notes.md`, M2); a path separator in the name becomes a hyphen.
-pub fn backup_name(title: &str, secs: i64) -> String {
-    let days = secs.div_euclid(86_400);
-    let rest = secs.rem_euclid(86_400);
-    // 2440588 is the serial day number of 1970-01-01.
-    let (y, m, d) = saga_date::gcalendar::gregorian_ymd(2_440_588 + days);
-    let name = title.replace(['/', '\\'], "-");
+/// The name of a backup without its extension, as `ViewManager.__backup` writes it: `<tree name>-<%Y-%m-%d-%H-%M-%S>`, in the user's time zone; a path separator in the name becomes a hyphen.
+pub fn backup_name(title: &str) -> String {
     format!(
-        "{name}-{y:04}-{m:02}-{d:02}-{:02}-{:02}-{:02}.gramps",
-        rest / 3600,
-        rest / 60 % 60,
-        rest % 60
+        "{}-{}",
+        title.replace(['/', '\\'], "-"),
+        saga_db::clock::strftime("%Y-%m-%d-%H-%M-%S")
     )
 }
 
-/// `ViewManager.__backup`: the whole tree in Gramps XML, compressed (`database.compress-backup`), without any proxy. It goes in the folder of the preferences (`database.backup-path`); while that setting is Gramps' default, the home folder, Saga writes it next to the tree's file.
-pub fn backup(db: &DbGeneric, tree_path: &Path, title: &str) -> Result<PathBuf, Vec<String>> {
-    let dir = crate::preferences::backup_path()
+/// The folder of the backups: the one of the preferences (`database.backup-path`) or, while that setting is Gramps' default, the home folder, the folder of the tree's file.
+fn backup_dir(tree_path: &Path) -> PathBuf {
+    crate::preferences::backup_path()
         .or_else(|| tree_path.parent().map(Path::to_path_buf))
-        .unwrap_or_else(|| PathBuf::from("."));
-    let path = dir.join(backup_name(title, saga_db::clock::time() as i64));
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
+/// The backup before a repair: a copy of the tree in a `.saga` file, which opens as any tree, under the name of its file so that nobody takes it for the original (user's request; Gramps writes its XML, `port/notes.md`, M9).
+pub fn backup_copy(db: &mut DbGeneric, tree_path: &Path, title: &str) -> Result<PathBuf, DbError> {
+    let name = backup_name(title);
+    let path = backup_dir(tree_path).join(format!("{name}.saga"));
+    db.save_copy(&path, &name).map(|()| path)
+}
+
+/// `ViewManager.__backup`, for the automatic backups: the whole tree in Gramps XML, compressed (`database.compress-backup`), without any proxy, in the folder of the backups.
+pub fn backup(db: &DbGeneric, tree_path: &Path, title: &str) -> Result<PathBuf, Vec<String>> {
+    let path = backup_dir(tree_path).join(format!("{}.gramps", backup_name(title)));
     let choice = ExportChoice {
         format: ExportFormat::GrampsXml,
         compress: true,

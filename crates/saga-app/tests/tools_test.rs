@@ -139,10 +139,12 @@ fn check_gives_the_report_of_saga_calc() {
 /// `ViewManager.__backup`: `<name>-<time>.gramps` next to the tree, the whole tree in Gramps XML.
 #[test]
 fn backup_writes_the_whole_tree_next_to_it() {
+    saga_db::clock::set_fixed(Some(1_775_692_800.0));
     assert_eq!(
-        backup_name("Example/Tree", 1_775_692_800),
-        "Example-Tree-2026-04-09-00-00-00.gramps"
+        backup_name("Example/Tree"),
+        "Example-Tree-2026-04-09-00-00-00"
     );
+    saga_db::clock::set_fixed(None);
     let dir = TempDir::new("tools-backup");
     let path = example_saga(&dir.file("example.saga"));
     let db = DbGeneric::load(&path, true).unwrap();
@@ -165,6 +167,33 @@ fn backup_writes_the_whole_tree_next_to_it() {
         copy.get_number_of(ObjKey::Family),
         db.get_number_of(ObjKey::Family)
     );
+}
+
+/// The backup before a repair is a tree of its own, that opens, holds the same objects and the bookmarks not written yet, and says by its name that it is a backup.
+#[test]
+fn the_backup_before_a_repair_is_a_tree() {
+    let dir = TempDir::new("tools-backup-copy");
+    let path = example_saga(&dir.file("example.saga"));
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    let person = db.get_person_handles().remove(0);
+    db.bookmarks.insert(0, person);
+    let backup = tools::backup_copy(&mut db, &path, "Example").unwrap();
+    assert_eq!(backup.parent(), path.parent());
+    assert_eq!(backup.extension().unwrap(), "saga");
+    // The time of the name is to the second: a second backup never replaces the first.
+    let name = backup.file_stem().unwrap().to_string_lossy().into_owned();
+    assert!(db.save_copy(&backup, &name).is_err());
+    let copy = DbGeneric::load(&backup, true).unwrap();
+    assert_eq!(copy.get_dbname(), Some(name));
+    assert_ne!(copy.get_dbname(), db.get_dbname());
+    assert_eq!(copy.bookmarks.get(), db.bookmarks.get());
+    for key in saga_db::dbconst::ALL_KEYS {
+        assert_eq!(
+            copy.iter_raw_data(key).collect::<Vec<_>>(),
+            db.iter_raw_data(key).collect::<Vec<_>>()
+        );
+    }
+    db.close().unwrap();
 }
 
 /// `VerifyResults`: the results of `Verify.run_the_tool` grouped by message, the marks, and the marks file.

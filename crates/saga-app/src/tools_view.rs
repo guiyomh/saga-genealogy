@@ -54,7 +54,7 @@ use saga_usecases::exchange::type_name;
 /// A step of a tool's run, done by [`run`].
 #[derive(Debug, Clone, PartialEq)]
 pub enum ToolRequest {
-    /// Write the Gramps XML backup next to the tree.
+    /// Copy the tree in a `.saga` file next to it.
     Backup,
     /// "Check and Repair Database".
     Check,
@@ -580,7 +580,8 @@ pub fn run(
     };
     match request {
         ToolRequest::Backup => {
-            let result = tools::backup(&tree.db, &tree.path, &tree.title).map_err(|e| e.join("\n"));
+            let result = tools::backup_copy(&mut tree.db, &tree.path, &tree.title)
+                .map_err(|e| e.to_string());
             outcome.go_on = result.is_ok();
             view.update(cx, |v, cx| {
                 v.backup_result = Some(result);

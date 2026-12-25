@@ -15,10 +15,10 @@ It also makes backups. By default, when you close a tree that has changed, a dat
 A backup on the same disk does not protect you from a failure. From time to time, copy to an external disk:
 
 - the file of the tree (`.saga`), once the tree is closed;
-- a backup (`.gramps`), which Gramps can read too;
+- an automatic backup (`.gramps`), which Gramps can read too;
 - the folder of your photographs and records: the backups do not hold the images.
 
-**To go back to a backup**, import its `.gramps` file into a new tree: see [Import and export](import-export.md).
+**To go back to an automatic backup**, import its `.gramps` file into a new tree: see [Import and export](import-export.md). The backup made by **Repair the tree** is a `.saga` file: open it like any tree.
 
 ## Change the language
 

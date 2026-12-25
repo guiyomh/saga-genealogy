@@ -747,6 +747,26 @@ impl Storage for SqliteStorage {
         self.error.borrow_mut().take()
     }
 
+    /// `VACUUM INTO`, which reads one state of the open tree, where a copy of its file could take half a change.
+    fn save_copy(&self, path: &Path) -> Result<(), DbError> {
+        if path.exists() {
+            return Err(DbError::Storage(format!("{}: file exists", path.display())));
+        }
+        let result = path
+            .to_str()
+            .ok_or_else(|| DbError::Storage(format!("{}: unreadable name", path.display())))
+            .and_then(|name| {
+                self.conn()
+                    .and_then(|conn| conn.execute("VACUUM INTO ?1", [name]))
+                    .map_err(storage_error)
+            });
+        if result.is_err() {
+            // Half a copy must not pass for a backup.
+            let _ = std::fs::remove_file(path);
+        }
+        result.map(|_| ())
+    }
+
     fn close(&mut self) {
         if let Some(conn) = self.conn.take() {
             if !conn.is_autocommit() {

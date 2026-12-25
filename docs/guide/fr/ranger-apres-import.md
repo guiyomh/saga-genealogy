@@ -46,4 +46,4 @@ Dans **Outils**, sous **Contrôler l'arbre** :
 
 - **Chercher les incohérences** signale ce qui paraît impossible ou rare : une mère de 70 ans, un décès avant une naissance, quelqu'un qui serait son propre ancêtre. Il ne modifie rien.
 - **Supprimer les éléments inutilisés** liste les évènements, sources, lieux, médias et notes que plus rien n'utilise, et supprime ceux que vous choisissez.
-- **Réparer l'arbre** corrige les liens cassés et reconstruit les index du fichier. Laissez cochée la sauvegarde qu'il propose de faire avant.
+- **Réparer l'arbre** corrige les liens cassés et reconstruit les index du fichier. Laissez cochée la sauvegarde qu'il propose de faire avant : c'est une copie de l'arbre, datée, que vous pouvez ouvrir.

@@ -46,4 +46,4 @@ In **Tools**, under **Check the tree**:
 
 - **Find inconsistencies** reports what seems impossible or rare: a mother aged 70, a death before a birth, someone who would be their own ancestor. It changes nothing.
 - **Remove unused items** lists the events, sources, places, media and notes that nothing uses any more, and removes those you choose.
-- **Repair the tree** repairs broken links and rebuilds the indexes of the file. Leave ticked the backup it offers to make first.
+- **Repair the tree** repairs broken links and rebuilds the indexes of the file. Leave ticked the backup it offers to make first: it is a dated copy of the tree, which you can open.

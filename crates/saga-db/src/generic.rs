@@ -561,6 +561,26 @@ impl DbGeneric {
         self.storage.take_error().map(DbError::Storage)
     }
 
+    /// Write the whole tree in a new file at `path`, a tree of its own named `title`, while this one stays open. A Saga addition.
+    pub fn save_copy(&mut self, path: &Path, title: &str) -> Result<(), DbError> {
+        if !self.readonly {
+            // The bookmarks and the like are only written at close.
+            self.set_all_metadata();
+        }
+        if let Some(err) = self.take_storage_error() {
+            return Err(err);
+        }
+        self.storage.save_copy(path)?;
+        let mut copy = crate::sqlite::SqliteStorage::open(path, false)?;
+        copy.set_metadata(NAME_KEY, &Value::from(title));
+        let error = copy.take_error();
+        copy.close();
+        match error.or_else(|| copy.take_error()) {
+            Some(err) => Err(DbError::Storage(err)),
+            None => Ok(()),
+        }
+    }
+
     /// `close`: write the attributes into the metadata, close the storage, then remove the lock of a tree opened for writing (Gramps removes it whatever the mode). Returns the first storage error, if any.
     pub fn close(&mut self) -> Result<(), DbError> {
         if !self.readonly {
