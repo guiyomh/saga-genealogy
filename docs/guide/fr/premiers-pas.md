@@ -13,11 +13,11 @@ L'écran d'accueil propose de partir d'un arbre vide, d'ouvrir un arbre existant
 
    ![Un arbre vide](../images/fr/empty-tree.webp)
 
-3. Remplissez le prénom, le nom, le genre, la naissance et le décès. Laissez vide ce que vous ne savez pas. Puis **Enregistrer**.
+3. Remplissez le nom, les prénoms, la naissance et le décès. Laissez vide ce que vous ne savez pas. Puis **Enregistrer**.
 
    ![La fiche d'une nouvelle personne](../images/fr/new-person.webp)
 
-Cette première personne devient la **souche de l'arbre** : c'est à partir d'elle que Saga compte les numéros Sosa et les liens de parenté. Pour en choisir une autre, ouvrez sa fiche et cliquez sur **Définir comme souche**.
+Cette première personne devient la **souche de l'arbre** : c'est à partir d'elle que Saga compte les numéros Sosa et les liens de parenté. Pour en choisir une autre, ouvrez sa fiche, cliquez sur **•••**, puis sur **Définir comme souche**. Chaque fiche montre, sous **Lien avec la souche**, les personnes qui mènent de l'une à l'autre.
 
 ## Ajouter la famille
 
@@ -25,23 +25,46 @@ Sur la fiche d'une personne, le bouton **Ajouter…** propose un évènement, un
 
 ![Le menu Ajouter d'une fiche](../images/fr/add-menu.webp)
 
-- **Les parents** : choisissez **Parents**. La fenêtre de la famille s'ouvre ; cherchez le père et la mère parmi les personnes de l'arbre, ou créez-les.
+- **Les parents** : choisissez **Parents**. Cherchez le père et la mère parmi les personnes de l'arbre, ou créez-les avec **Nouvelle personne…** : leur page s'ouvre, puis vous ramène à l'union. Un parent inconnu reste vide.
 - **Les frères et sœurs** : ajoutez-les comme enfants dans cette même famille.
 - **Un conjoint et des enfants** : choisissez **Union**.
 
-## Ajouter un évènement et sa source
+Dans les trois cas, la page de l'union s'ouvre. Pour la retrouver plus tard, cliquez sur le crayon de l'union, sur la fiche de l'un des conjoints.
 
-1. Choisissez **Ajouter…**, puis **Évènement** ; ou cliquez sur le crayon d'un évènement qui existe déjà.
+![La page qui modifie une union](../images/fr/edit-union.webp)
+
+- **Union** : choisissez son type (mariage, union libre, PACS…), puis sa date, son lieu et sa source.
+- **+ Ajouter un évènement** : des bans, un contrat de mariage, une séparation, un divorce…
+- **Enfants** : cherchez une personne de l'arbre, ou créez-la. **Enfant du couple** ouvre son lien avec chacun des parents, pour un enfant adopté par exemple.
+
+Rien n'entre dans l'arbre avant **Enregistrer**, sauf une nouvelle personne, ajoutée dès que vous enregistrez sa page.
+
+## Modifier une personne
+
+Sur la fiche, le bouton **Modifier** ouvre la page de la personne : son état civil, sa naissance, son baptême, son décès, son inhumation, ses notes et ses attributs. Le crayon de l'un de ces évènements, dans **Sa vie**, ouvre la même page au bon endroit.
+
+![La page qui modifie une personne](../images/fr/edit-person.webp)
+
+- **Le lieu** : écrivez les premières lettres, puis choisissez-le dans la liste. Un lieu que l'arbre n'a pas est créé à l'enregistrement.
+- **La source** : copiez l'adresse de l'acte dans votre navigateur, puis cliquez sur **Coller un lien**. Saga reconnaît le site, le registre et la vue. Vous pouvez aussi chercher une source de l'arbre, ou ajouter une image de l'acte avec **+ Image**.
+- **+ Témoin**, ou **+ Parrain, marraine** pour un baptême : cherchez la personne dans l'arbre, ou créez-la par son nom.
+- **Publique** ou **Privée**, en bas de la page : une fiche privée est laissée de côté dans un export sans données privées.
+
+À droite, **Sur cette page** montre ce qui est sourcé, ce qui reste à sourcer et ce qui est vide ; un clic mène à la partie choisie. Rien n'entre dans l'arbre avant **Enregistrer**. **Retour à la fiche** garde ce que vous avez écrit tant que l'arbre reste ouvert : cliquez de nouveau sur **Modifier** pour le retrouver.
+
+## Ajouter un autre évènement
+
+1. Choisissez **Ajouter…**, puis **Évènement** ; ou cliquez sur le crayon d'un évènement qui existe déjà. Un mariage se modifie sur la page de l'union.
 2. Choisissez le type, la date et le lieu. Une date peut être exacte, ou « vers », « avant », « après », « entre ».
 3. À droite, cherchez la source d'où vient l'information, ou créez-la avec **Nouvelle source…**.
 
-![L'évènement d'une naissance, avec sa source](../images/fr/event-editor.webp)
-
 Notez la source dès le début : c'est elle qui vous dira, dans deux ans, d'où venait cette date. Dans la liste des personnes, une pastille montre où vous en êtes :
 
-- **verte** : tout l'état civil (naissance, baptême, décès, inhumation) a une source ;
+- **verte** : tout l'état civil (naissance, baptême, mariage, décès, inhumation) a une source ;
 - **jaune** : une partie seulement ;
 - **rouge** : aucune source, tout reste à rechercher.
+
+Sur la fiche, l'encart placé sous les boutons donne le détail, acte par acte. Plus bas, **Sa vie** range les évènements par date, et **+ Acte** apparaît à côté de ceux qui n'ont pas de source. Décochez **Avec sa famille** pour masquer les naissances et les décès des proches.
 
 ## Trouver son chemin
 

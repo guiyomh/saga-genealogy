@@ -623,8 +623,18 @@ fn kept_because(source: &Source) -> Option<String> {
     (!held.is_empty()).then(|| held.join(", "))
 }
 
+/// Whether a Repository is that of a site: by its name, or by its home page.
+fn is_site(repo: &Repository, site: &Site) -> bool {
+    let home = site.home.trim_end_matches('/');
+    repo.name == site.name
+        || repo
+            .urls
+            .iter()
+            .any(|url| url.path.trim_end_matches('/') == home)
+}
+
 /// The register key a Source holds in its `ARK` or `Register` attribute.
-fn register_of(source: &Source) -> Option<String> {
+pub fn register_of(source: &Source) -> Option<String> {
     source
         .attribute_list
         .iter()
@@ -649,13 +659,7 @@ pub fn build_plan(db: &DbGeneric, wording: Wording) -> Result<NormalizePlan, DbE
         let repo = repo?;
         let handle = repo.handle.clone().unwrap_or_default();
         for site in SITES {
-            let home = site.home.trim_end_matches('/');
-            if repo.name == site.name
-                || repo
-                    .urls
-                    .iter()
-                    .any(|url| url.path.trim_end_matches('/') == home)
-            {
+            if is_site(&repo, site) {
                 plan.repositories
                     .entry(site.key.to_owned())
                     .or_insert_with(|| existing(&handle, &repo.saga_id));
@@ -1211,18 +1215,7 @@ fn write(db: &mut DbGeneric, plan: &NormalizePlan, trans: &mut DbTxn) -> Result<
             let repo = match repositories.get(site.key) {
                 Some(handle) => handle.clone(),
                 None => {
-                    let mut repo = Repository::new();
-                    repo.set_name(site.name.to_owned());
-                    repo.set_type(RepositoryType::from_value(if site.website {
-                        RepositoryType::WEBSITE
-                    } else {
-                        RepositoryType::ARCHIVE
-                    }));
-                    let mut url = Url::new();
-                    url.set_path(site.home.to_owned());
-                    url.set_type(UrlType::from_value(UrlType::WEB_HOME));
-                    repo.urls.push(url);
-                    let handle = db.add_repository(&mut repo, trans, true)?;
+                    let handle = add_site(db, site, trans)?;
                     repositories.insert(site.key, handle.clone());
                     applied.repositories += 1;
                     handle
@@ -1230,26 +1223,12 @@ fn write(db: &mut DbGeneric, plan: &NormalizePlan, trans: &mut DbTxn) -> Result<
             };
             let source = match registers.get(&planned.link.register) {
                 Some(handle) => {
-                    let mut source = db.get_source_from_handle(handle)?;
-                    if !source
-                        .reporef_list
-                        .iter()
-                        .any(|r| r.r#ref.as_deref() == Some(repo.as_str()))
-                    {
-                        source.add_repo_reference(repo_ref(&repo));
-                        db.commit_source(&mut source, trans, None);
-                    }
+                    keep_in(db, handle, &repo, trans)?;
                     handle.clone()
                 }
                 None => {
-                    let mut source = Source::new();
-                    source.title = plan.register_title(&planned.link);
-                    let mut attr = SrcAttribute::new();
-                    attr.r#type = SrcAttributeType::from_string(planned.link.kind.attribute());
-                    attr.value = planned.link.register.clone();
-                    source.attribute_list.push(attr);
-                    source.add_repo_reference(repo_ref(&repo));
-                    let handle = db.add_source(&mut source, trans, true)?;
+                    let title = plan.register_title(&planned.link);
+                    let handle = add_register(db, &planned.link, title, &repo, trans)?;
                     registers.insert(planned.link.register.clone(), handle.clone());
                     applied.sources += 1;
                     handle
@@ -1294,6 +1273,157 @@ fn write(db: &mut DbGeneric, plan: &NormalizePlan, trans: &mut DbTxn) -> Result<
     }
     db.request_rebuild();
     Ok(applied)
+}
+
+/// Add the Repository of a site.
+fn add_site(db: &mut DbGeneric, site: &Site, trans: &mut DbTxn) -> Result<Handle, DbError> {
+    let mut repo = Repository::new();
+    repo.set_name(site.name.to_owned());
+    repo.set_type(RepositoryType::from_value(if site.website {
+        RepositoryType::WEBSITE
+    } else {
+        RepositoryType::ARCHIVE
+    }));
+    let mut url = Url::new();
+    url.set_path(site.home.to_owned());
+    url.set_type(UrlType::from_value(UrlType::WEB_HOME));
+    repo.urls.push(url);
+    db.add_repository(&mut repo, trans, true)
+}
+
+/// Say that a Source is in a Repository, unless it does already.
+fn keep_in(db: &mut DbGeneric, source: &str, repo: &str, trans: &mut DbTxn) -> Result<(), DbError> {
+    let mut source = db.get_source_from_handle(source)?;
+    if !source
+        .reporef_list
+        .iter()
+        .any(|r| r.r#ref.as_deref() == Some(repo))
+    {
+        source.add_repo_reference(repo_ref(repo));
+        db.commit_source(&mut source, trans, None);
+    }
+    Ok(())
+}
+
+/// Add the Source of a link's register.
+fn add_register(
+    db: &mut DbGeneric,
+    link: &Link,
+    title: String,
+    repo: &str,
+    trans: &mut DbTxn,
+) -> Result<Handle, DbError> {
+    let mut source = Source::new();
+    source.title = title;
+    let mut attr = SrcAttribute::new();
+    attr.r#type = SrcAttributeType::from_string(link.kind.attribute());
+    attr.value = link.register.clone();
+    source.attribute_list.push(attr);
+    source.add_repo_reference(repo_ref(repo));
+    db.add_source(&mut source, trans, true)
+}
+
+/// What a link pasted by the user cites.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LinkSource {
+    /// The site's name, or the host of a link not recognised.
+    pub site: String,
+    /// The register's key; `None` for a link not recognised.
+    pub register: Option<String>,
+    /// The page of the Citation: the view, or the person of a Geneanet tree.
+    pub page: String,
+}
+
+/// What a link cites, or `None` when the text is not a web address.
+pub fn link_source(url: &str, wording: &Wording) -> Option<LinkSource> {
+    match parse_link(url) {
+        Some(link) => {
+            let planned = PlannedLink::new(link, "", wording);
+            Some(LinkSource {
+                site: planned.link.site.name.to_owned(),
+                register: Some(planned.link.register),
+                page: planned.page,
+            })
+        }
+        None => Some(LinkSource {
+            site: host_of(url)?,
+            register: None,
+            page: String::new(),
+        }),
+    }
+}
+
+/// Add the Citation of a link pasted by the user, in the shape a run gives: the site is a Repository, the register a Source, the view the page, and the link a note. Those the tree has are used again. `context` is what the record is about ("Laon, 1893"), for the title of a new register. The Source of a link not recognised has the name of its host.
+pub fn cite_link(
+    db: &mut DbGeneric,
+    url: &str,
+    wording: Wording,
+    context: Option<&str>,
+    trans: &mut DbTxn,
+) -> Result<Option<Citation>, DbError> {
+    let Some(shown) = link_source(url, &wording) else {
+        return Ok(None);
+    };
+    let sources: Vec<Source> = db.iter_objects::<Source>().collect::<Result<_, _>>()?;
+    let source = match parse_link(url) {
+        Some(link) => {
+            let known = db
+                .iter_objects::<Repository>()
+                .collect::<Result<Vec<_>, _>>()?
+                .into_iter()
+                .find(|repo| is_site(repo, link.site))
+                .and_then(|repo| repo.handle);
+            let repo = match known {
+                Some(handle) => handle,
+                None => add_site(db, link.site, trans)?,
+            };
+            let known = sources
+                .into_iter()
+                .find(|source| register_of(source).as_ref() == Some(&link.register))
+                .and_then(|source| source.handle);
+            match known {
+                Some(handle) => {
+                    keep_in(db, &handle, &repo, trans)?;
+                    handle
+                }
+                None => {
+                    let title = NormalizePlan {
+                        wording,
+                        moves: Vec::new(),
+                        unrecognised: Vec::new(),
+                        repositories: BTreeMap::new(),
+                        registers: BTreeMap::new(),
+                        contexts: context
+                            .map(|text| (link.register.clone(), text.to_owned()))
+                            .into_iter()
+                            .collect(),
+                    }
+                    .register_title(&link);
+                    add_register(db, &link, title, &repo, trans)?
+                }
+            }
+        }
+        None => match sources
+            .into_iter()
+            .find(|source| source.title == shown.site)
+            .and_then(|source| source.handle)
+        {
+            Some(handle) => handle,
+            None => {
+                let mut source = Source::new();
+                source.title = shown.site;
+                db.add_source(&mut source, trans, true)?
+            }
+        },
+    };
+    let mut note = link_note(url, url);
+    let note = db.add_note(&mut note, trans, true)?;
+    let mut citation = Citation::new();
+    citation.source_handle = Some(source);
+    citation.page = shown.page;
+    citation.note_list.push(note);
+    db.add_citation(&mut citation, trans, true)?;
+    Ok(Some(citation))
 }
 
 fn repo_ref(repo: &str) -> RepoRef {

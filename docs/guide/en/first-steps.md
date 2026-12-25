@@ -13,11 +13,11 @@ From the welcome screen you can start an empty tree, open an existing one or imp
 
    ![An empty tree](../images/en/empty-tree.webp)
 
-3. Fill in the given name, surname, gender, birth and death. Leave out what you do not know. Then click **Save**.
+3. Fill in the surname, given names, birth and death. Leave out what you do not know. Then click **Save**.
 
    ![The form of a new person](../images/en/new-person.webp)
 
-This first person becomes the **home person**: Saga counts the Sosa numbers and the relationships from them. To choose another, open their sheet and click **Set Home Person**.
+This first person becomes the **home person**: Saga counts the Sosa numbers and the relationships from them. To choose another, open their sheet, click **•••**, then **Set Home Person**. Each sheet shows, under **Link with the home person**, the people who lead from one to the other.
 
 ## Add the family
 
@@ -25,23 +25,46 @@ On a person's sheet, the **Add…** button offers an event, a union, parents, an
 
 ![The Add menu of a sheet](../images/en/add-menu.webp)
 
-- **Parents**: choose **Parents**. The family window opens; look for the father and mother among the people of the tree, or create them.
+- **Parents**: choose **Parents**. Look for the father and mother among the people of the tree, or create them with **New person…**: their page opens, then brings you back to the union. An unknown parent stays empty.
 - **Brothers and sisters**: add them as children of that same family.
 - **A spouse and children**: choose **Union**.
 
-## Add an event and its source
+In all three cases, the page of the union opens. To find it again later, click the pencil of the union, on the sheet of either spouse.
 
-1. Choose **Add…**, then **Event**; or click the pencil of an existing event.
+![The page that edits a union](../images/en/edit-union.webp)
+
+- **Union**: choose its type (marriage, free union, PACS…), then its date, its place and its source.
+- **+ Add an event**: banns, a marriage contract, a separation, a divorce…
+- **Children**: search a person of the tree, or create them. **Child of the couple** opens their relationship to each parent, for an adopted child for example.
+
+Nothing enters the tree before **Save**, except a new person, added as soon as you save their page.
+
+## Edit a person
+
+On the sheet, the **Edit** button opens the page of the person: their civil status, birth, baptism, death, burial, notes and attributes. The pencil of one of these events, in **Their life**, opens the same page at the right place.
+
+![The page that edits a person](../images/en/edit-person.webp)
+
+- **The place**: type its first letters, then choose it in the list. A place the tree does not have is created when you save.
+- **The source**: copy the address of the record in your browser, then click **Paste a link**. Saga recognises the site, the register and the view. You can also search a source of the tree, or add an image of the record with **+ Image**.
+- **+ Witness**, or **+ Godfather, godmother** for a baptism: search the person in the tree, or create them by their name.
+- **Public** or **Private**, at the bottom of the page: a private record is left out of an export without private data.
+
+On the right, **On this page** shows what is sourced, what is still to be sourced and what is empty; a click leads to that part. Nothing enters the tree before **Save**. **Back to the sheet** keeps what you wrote as long as the tree stays open: click **Edit** again to find it.
+
+## Add another event
+
+1. Choose **Add…**, then **Event**; or click the pencil of an existing event. A marriage is edited on the page of the union.
 2. Choose the type, date and place. A date can be exact, or "about", "before", "after", "between".
 3. On the right, look for the source of the information, or create it with **New source…**.
 
-![The event of a birth, with its source](../images/en/event-editor.webp)
-
 Note the source from the start: two years from now, it will tell you where that date came from. In the list of people, a dot shows how far you are:
 
-- **green**: the whole civil status (birth, baptism, death, burial) has a source;
+- **green**: the whole civil status (birth, baptism, marriage, death, burial) has a source;
 - **yellow**: only part of it does;
 - **red**: no source, everything is still to be researched.
+
+On the sheet, the box under the buttons gives the detail, record by record. Further down, **Their life** sorts the events by date, and **+ Record** appears beside those without a source. Untick **With their family** to hide the births and deaths of the close family.
 
 ## Find your way around
 

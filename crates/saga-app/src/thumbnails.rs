@@ -16,10 +16,14 @@ use crate::imageutil;
 pub const SIZE_NORMAL: i32 = 0;
 /// `SIZE_LARGE`.
 pub const SIZE_LARGE: i32 = 1;
+/// The size of the person sheet's pictures, under `sheet` (a Saga addition): Gramps' sizes are blurred at the size the sheet draws them.
+pub const SIZE_SHEET: i32 = 2;
 /// `THUMBSCALE`: the longest side of a normal thumbnail, in pixels.
 pub const THUMBSCALE: f64 = 96.0;
 /// `THUMBSCALE_LARGE`.
 pub const THUMBSCALE_LARGE: f64 = 180.0;
+/// The longest side of a picture of the person sheet: twice its size there, for a Retina screen.
+pub const THUMBSCALE_SHEET: f64 = 480.0;
 /// `REMOTE_MIME`.
 pub use saga_xml::mime::REMOTE_MIME;
 
@@ -75,12 +79,12 @@ impl Thumbnails {
         }
     }
 
-    /// `THUMB_NORMAL` or `THUMB_LARGE`.
+    /// `THUMB_NORMAL` or `THUMB_LARGE`; `sheet` for Saga's own size.
     pub fn size_dir(&self, size: i32) -> PathBuf {
-        self.thumb_dir.join(if size == SIZE_LARGE {
-            "large"
-        } else {
-            "normal"
+        self.thumb_dir.join(match size {
+            SIZE_LARGE => "large",
+            SIZE_SHEET => "sheet",
+            _ => "normal",
         })
     }
 
@@ -229,12 +233,14 @@ fn image_thumb(
             height = img.height();
         }
     }
-    let thumbscale = if size == SIZE_LARGE {
-        THUMBSCALE_LARGE
-    } else {
-        THUMBSCALE
+    let longest = f64::from(width.max(height));
+    let thumbscale = match size {
+        SIZE_LARGE => THUMBSCALE_LARGE,
+        // A picture smaller than that is not enlarged.
+        SIZE_SHEET => THUMBSCALE_SHEET.min(longest),
+        _ => THUMBSCALE,
     };
-    let scale = thumbscale / f64::from(width.max(height));
+    let scale = thumbscale / longest;
     let scaled_width = ((f64::from(width) * scale) as u32).max(1);
     let scaled_height = ((f64::from(height) * scale) as u32).max(1);
     let scaled = img.resize_exact(scaled_width, scaled_height, FilterType::Triangle);

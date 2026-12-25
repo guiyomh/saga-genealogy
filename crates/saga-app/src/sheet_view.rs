@@ -1,16 +1,19 @@
-//! The person sheet of the D1 mockup, drawn: a header (name, ID, Sosa number, relationship to the home person, civil status), one scrolling page (names, civil status, events, associations, media) and, on the right, the families and the notes. Every person on it is a link to their sheet.
-//!
-//! Read only in batch 2: the add and edit controls of the mockup come with editing, in batch 4.
+//! The person sheet, drawn: one page on one panel, in the order of the design the user approved on 2026-12-25 ("D"; `port/notes.md`, M9). Who the person is, with the light of their civil status; their family up to the grandparents; their life on a line of time; their places; their photos and records; their link with the home person; their names, associations and notes. Every person on it is a link to their sheet.
 
+use std::cell::Cell;
 use std::path::PathBuf;
+use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, FontWeight, ObjectFit, Role, SharedString, Stateful, Window,
-    anchored, deferred, div, img, prelude::*, px, rgb, svg,
+    AnyElement, App, Bounds, ClickEvent, FontWeight, ObjectFit, Pixels, Role, SharedString,
+    Stateful, Window, anchored, canvas, deferred, div, img, prelude::*, px, rgb, svg,
 };
 use saga_model::baseobj::Handle;
+use saga_model::person::Person;
 
+use crate::home_link::{HomeLink, Side};
 use crate::i18n::{gramps, tr};
+use crate::life::{LifeLine, LifeWhat};
 use crate::sheet::{
     CitationLine, EventLine, MediaLine, PersonCard, PersonSheet, Sourcing, SpouseSummary,
 };
@@ -45,7 +48,7 @@ pub fn thumbnail(path: Option<PathBuf>, width: f32, height: f32) -> AnyElement {
     }
 }
 
-/// Colours of D1 that the other screens do not use.
+/// Colours of the sheet that the other screens do not use.
 pub(crate) mod colors {
     pub const SUBTLE: u32 = 0xf7f8f6;
     pub const RULE: u32 = 0xe3e6e2;
@@ -83,35 +86,6 @@ pub(crate) fn caption(text: String) -> impl IntoElement {
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(rgb(colors::MUTED_2))
         .child(text.to_uppercase())
-}
-
-pub(crate) fn section_title(text: String) -> impl IntoElement {
-    div()
-        .flex()
-        .items_center()
-        .gap_3()
-        .mb_2()
-        .child(
-            div()
-                .font_family(fonts::TITLE)
-                .text_size(px(20.))
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(rgb(theme::INK))
-                .child(text),
-        )
-        .child(div().flex_1().h(px(1.)).bg(rgb(colors::RULE)))
-}
-
-pub(crate) fn section(id: &'static str, title: String) -> Stateful<gpui::Div> {
-    div()
-        .id(id)
-        .debug_selector(move || id.to_owned())
-        .role(Role::Region)
-        .aria_label(title.clone())
-        .flex()
-        .flex_col()
-        .gap_2()
-        .child(section_title(title))
 }
 
 /// A link to a person: their name, in the accent colour.
@@ -327,7 +301,7 @@ pub(crate) fn participants_line(
     Some(line)
 }
 
-/// The names, as D1 lists them: the type, the name, then its date and where it appears; each has its edit button, and "+ Name" adds one. `form` is the open name form (`crate::name_form`), with the index of the name it edits (`None` for a new one): it takes the place of that name.
+/// The names, : the type, the name, then its date and where it appears; each has its edit button, and "+ Name" adds one. `form` is the open name form (`crate::name_form`), with the index of the name it edits (`None` for a new one): it takes the place of that name.
 fn render_names(
     sheet: &PersonSheet,
     edit: Option<&SheetEdit>,
@@ -337,45 +311,10 @@ fn render_names(
         Some((at, element)) => (Some(at), Some(element)),
         None => (None, None),
     };
-    let mut names = div()
-        .id("sheet-names")
-        .debug_selector(|| "sheet-names".to_owned())
-        .role(Role::Region)
-        .aria_label(tr("Names"))
-        .flex()
-        .flex_col()
-        .gap_2()
-        .child(
-            div()
-                .flex()
-                .items_center()
-                .gap_3()
-                .mb_2()
-                .child(
-                    div()
-                        .font_family(fonts::TITLE)
-                        .text_size(px(20.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(theme::INK))
-                        .child(tr("Names")),
-                )
-                .child(div().flex_1().h(px(1.)).bg(rgb(colors::RULE)))
-                .children(edit.filter(|_| form_at.is_none()).map(|edit| {
-                    div()
-                        .id("sheet-add-name")
-                        .debug_selector(|| "sheet-add-name".to_owned())
-                        .role(Role::Button)
-                        .aria_label(tr("+ Name"))
-                        .px_1()
-                        .rounded_md()
-                        .text_size(px(13.))
-                        .text_color(rgb(theme::ACCENT))
-                        .cursor_pointer()
-                        .hover(|d| d.bg(rgb(theme::HOVER)))
-                        .on_click((edit.name)(None))
-                        .child(tr("+ Name"))
-                })),
-        );
+    let add = edit.filter(|_| form_at.is_none()).map(|edit| {
+        text_action("sheet-add-name", tr("+ Name"), (edit.name)(None)).into_any_element()
+    });
+    let mut names = part("sheet-names", tr("Names"), add.into_iter().collect());
     for (i, name) in sheet.names.iter().enumerate() {
         if form_at == Some(Some(i))
             && let Some(form) = form.take()
@@ -439,288 +378,6 @@ fn render_names(
     names
 }
 
-/// A card of the civil status, as D1 draws it: the kind with its icon, the date, the place (and what follows it), the sources, then what the card adds (the spouse of a marriage), and the edit button.
-fn civil_card(
-    key: &str,
-    icon: &str,
-    kind: String,
-    event: &EventLine,
-    after_place: Option<String>,
-    extra: Option<AnyElement>,
-    on_edit: Option<Navigate>,
-) -> impl IntoElement {
-    let mut middle = div().flex_1().min_w(px(220.)).flex().flex_col().gap_2();
-    if let Some(extra) = extra {
-        middle = middle.child(extra);
-    }
-    if event.citations.is_empty() {
-        middle = middle.child(citations_line(
-            SharedString::from(format!("{key}-conf")),
-            &event.citations,
-        ));
-    }
-    for (k, citation) in event.citations.iter().enumerate() {
-        // "Source: …", as D1 words it, with the confidence of the citation.
-        middle = middle.child(
-            div()
-                .flex()
-                .items_start()
-                .gap_2()
-                .text_size(px(13.))
-                .text_color(rgb(colors::TEXT_2))
-                .child(
-                    svg()
-                        .path(crate::assets::icon("source"))
-                        .mt(px(2.))
-                        .size(px(14.))
-                        .flex_none()
-                        .text_color(rgb(colors::MUTED_2)),
-                )
-                .child(div().flex_1().min_w_0().child(linked_text(
-                    SharedString::from(format!("{key}-source{k}")),
-                    format!("{} {}", tr("Source:"), citation.text),
-                )))
-                .children(record_links(
-                    SharedString::from(format!("{key}-record{k}")),
-                    &citation.links,
-                ))
-                .child(div().mt(px(2.)).child(confidence_bars(
-                    SharedString::from(format!("{key}-conf{k}")),
-                    Some(citation.confidence),
-                ))),
-        );
-    }
-    let place = [Some(event.place.clone()), after_place]
-        .into_iter()
-        .flatten()
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(", ");
-    div()
-        .id(SharedString::from(key.to_owned()))
-        .flex()
-        .flex_wrap()
-        .items_start()
-        .gap_x_5()
-        .gap_y_3()
-        .p_4()
-        .rounded(px(14.))
-        .bg(rgb(colors::SUBTLE))
-        .child(
-            div()
-                .w(px(200.))
-                .flex_none()
-                .flex()
-                .flex_col()
-                .gap_1()
-                .child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_2()
-                        .child(
-                            div()
-                                .size(px(28.))
-                                .flex_none()
-                                .rounded(px(8.))
-                                .bg(rgb(theme::ACCENT_TINT))
-                                .flex()
-                                .items_center()
-                                .justify_center()
-                                .child(
-                                    svg()
-                                        .path(crate::assets::icon(icon))
-                                        .size(px(16.))
-                                        .text_color(rgb(theme::ACCENT)),
-                                ),
-                        )
-                        .child(caption(kind)),
-                )
-                .child(
-                    div()
-                        .text_size(px(17.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(theme::INK))
-                        .child(if event.date_words.is_empty() {
-                            event.date.clone()
-                        } else {
-                            event.date_words.clone()
-                        }),
-                )
-                .children(event.gregorian.as_ref().map(|(calendar, gregorian)| {
-                    div()
-                        .text_size(px(13.))
-                        .text_color(rgb(colors::MUTED_2))
-                        .child(format!("{calendar} · {gregorian}"))
-                }))
-                .child(
-                    div()
-                        .text_size(px(13.))
-                        .text_color(rgb(colors::TEXT_2))
-                        .child(place),
-                ),
-        )
-        .child(middle)
-        .children(on_edit.map(|on_edit| {
-            square_edit_button(
-                SharedString::from(format!("{key}-edit")),
-                tr("Edit event"),
-                on_edit,
-            )
-        }))
-}
-
-/// The spouse of a marriage in its civil status card: "with" the spouse, their occupation and parents, their death; a click opens their sheet.
-fn spouse_box(key: &str, spouse: &SpouseSummary, nav: &dyn Fn(Handle) -> Navigate) -> AnyElement {
-    let card = &spouse.card;
-    let mut parents = div()
-        .flex()
-        .flex_wrap()
-        .gap_x_1()
-        .text_size(px(13.))
-        .text_color(rgb(colors::TEXT_2));
-    if let Some(occupation) = &spouse.occupation {
-        parents = parents.child(occupation.clone());
-    }
-    let named: Vec<(usize, &PersonCard)> = [&spouse.father, &spouse.mother]
-        .into_iter()
-        .enumerate()
-        .filter_map(|(p, c)| c.as_ref().map(|c| (p, c)))
-        .collect();
-    if !named.is_empty() {
-        if spouse.occupation.is_some() {
-            parents = parents.child("·");
-        }
-        parents = parents.child(match card.gender {
-            g if g == saga_model::person::Person::MALE => tr("son of"),
-            g if g == saga_model::person::Person::FEMALE => tr("daughter of"),
-            _ => tr("child of"),
-        });
-        for (n, (p, parent)) in named.iter().enumerate() {
-            if n > 0 {
-                parents = parents.child(tr("and"));
-            }
-            parents = parents.child(person_link(
-                SharedString::from(format!("{key}-parent{p}")),
-                parent,
-                nav,
-            ));
-        }
-    }
-    div()
-        .flex()
-        .flex_col()
-        .gap_0p5()
-        .px_3()
-        .py_2()
-        .rounded(px(10.))
-        .bg(rgb(theme::PANEL))
-        .border_l_3()
-        .border_color(rgb(theme::gender_color(card.gender)))
-        .child(
-            div()
-                .id(SharedString::from(format!("{key}-spouse")))
-                .debug_selector({
-                    let key = key.to_owned();
-                    move || format!("{key}-spouse")
-                })
-                .flex()
-                .items_baseline()
-                .gap_2()
-                .cursor_pointer()
-                .on_click(nav(card.handle.clone()))
-                .child(
-                    div()
-                        .text_size(px(12.))
-                        .text_color(rgb(colors::MUTED_2))
-                        .child(tr("with")),
-                )
-                .child(
-                    div()
-                        .text_size(px(15.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(theme::ACCENT))
-                        .child(card.name.clone()),
-                )
-                .child(
-                    div()
-                        .flex_1()
-                        .text_size(px(12.))
-                        .text_color(rgb(colors::MUTED_2))
-                        .child(card.years.clone()),
-                )
-                .child(div().text_color(rgb(colors::MUTED_2)).child("›")),
-        )
-        .when(spouse.occupation.is_some() || !named.is_empty(), |d| {
-            d.child(parents)
-        })
-        .children(spouse.death.as_ref().map(|death| {
-            div()
-                .text_size(px(13.))
-                .text_color(rgb(colors::TEXT_2))
-                .child(format!("† {death}"))
-        }))
-        .into_any_element()
-}
-
-fn render_vitals(
-    sheet: &PersonSheet,
-    nav: &dyn Fn(Handle) -> Navigate,
-    edit: Option<&SheetEdit>,
-) -> impl IntoElement {
-    let mut vitals = section("sheet-vitals", tr("Civil status"));
-    if sheet.vitals.is_empty() && sheet.marriages.is_empty() {
-        vitals = vitals.child(
-            div()
-                .text_size(px(14.))
-                .text_color(rgb(theme::MUTED))
-                .child(tr("No birth or death is recorded.")),
-        );
-    }
-    // The marriages come after the birth and baptism, before the death and burial.
-    let split = sheet
-        .vitals
-        .iter()
-        .position(|v| v.icon == "death" || v.icon == "burial")
-        .unwrap_or(sheet.vitals.len());
-    let vital = |i: usize| {
-        let vital = &sheet.vitals[i];
-        civil_card(
-            &format!("vital{i}"),
-            vital.icon,
-            vital.kind.clone(),
-            &vital.event,
-            vital.age.clone(),
-            None,
-            edit.map(|edit| (edit.event)(Some(vital.event.handle.clone()))),
-        )
-        .into_any_element()
-    };
-    for i in 0..split {
-        vitals = vitals.child(vital(i));
-    }
-    for (k, marriage) in sheet.marriages.iter().enumerate() {
-        let key = format!("marriage{k}");
-        vitals = vitals.child(civil_card(
-            &key,
-            "marriage",
-            marriage.event.type_name.clone(),
-            &marriage.event,
-            None,
-            marriage
-                .spouse
-                .as_ref()
-                .map(|spouse| spouse_box(&key, spouse, nav)),
-            // A family event is edited with its family, as Gramps' EditFamily does.
-            edit.map(|edit| (edit.family)(FamilyEdit::Family(marriage.family.clone()))),
-        ));
-    }
-    for i in split..sheet.vitals.len() {
-        vitals = vitals.child(vital(i));
-    }
-    vitals
-}
-
 /// The editing actions of the sheet, when the tree can be changed: open the D7 editor on an event (or a new one), open the person editor.
 pub struct SheetEdit<'a> {
     pub event: &'a dyn Fn(Option<Handle>) -> Navigate,
@@ -749,39 +406,12 @@ pub struct SheetEdit<'a> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FamilyEdit {
     Family(Handle),
+    /// A family, on one of its events.
+    Event(Handle, Handle),
     Parents,
     Spouse,
     /// The Reorder Relationships dialog.
     Reorder,
-}
-
-/// The edit button of a civil status card, as D1 draws it: a square with a pencil.
-fn square_edit_button(id: SharedString, label: String, on_click: Navigate) -> impl IntoElement {
-    let selector = id.to_string();
-    div()
-        .id(id)
-        .debug_selector(move || selector.clone())
-        .role(Role::Button)
-        .aria_label(label)
-        .size(px(34.))
-        .flex_none()
-        .ml_auto()
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded(px(9.))
-        .bg(rgb(theme::PANEL))
-        .border_1()
-        .border_color(rgb(0xd5dadf))
-        .cursor_pointer()
-        .hover(|d| d.bg(rgb(theme::HOVER)))
-        .on_click(on_click)
-        .child(
-            svg()
-                .path(crate::assets::icon("edit"))
-                .size(px(15.))
-                .text_color(rgb(theme::ACCENT)),
-        )
 }
 
 fn edit_button(id: SharedString, label: String, on_click: Navigate) -> impl IntoElement {
@@ -792,114 +422,12 @@ fn edit_button(id: SharedString, label: String, on_click: Navigate) -> impl Into
         .role(Role::Button)
         .aria_label(label)
         .flex_none()
-        .px_2()
+        .p_1p5()
         .rounded_md()
-        .text_size(px(13.))
-        .text_color(rgb(theme::ACCENT))
         .cursor_pointer()
         .hover(|d| d.bg(rgb(theme::HOVER)))
         .on_click(on_click)
-        .child("✎")
-}
-
-fn render_events(
-    sheet: &PersonSheet,
-    nav: &dyn Fn(Handle) -> Navigate,
-    edit: Option<&SheetEdit>,
-) -> impl IntoElement {
-    let mut events = section("sheet-events", gramps("Events"));
-    for (i, event) in sheet.events.iter().enumerate() {
-        let key = format!("ev{i}");
-        let mut title = div().flex().flex_wrap().gap_x_1().text_size(px(15.)).child(
-            div()
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(rgb(theme::INK))
-                .child(event.type_name.clone()),
-        );
-        if !event.place.is_empty() {
-            title = title.child(
-                div()
-                    .min_w_0()
-                    .max_w_full()
-                    .text_color(rgb(colors::TEXT_2))
-                    .child(format!("· {}", event.place)),
-            );
-        }
-        if let Some(role) = &event.role {
-            title = title.child(
-                div()
-                    .text_color(rgb(colors::MUTED_2))
-                    .child(format!("({role})")),
-            );
-        }
-        events = events.child(
-            div()
-                .id(SharedString::from(key.clone()))
-                .role(Role::ListItem)
-                .flex()
-                .gap_5()
-                .px_4()
-                .py_3()
-                .rounded(px(12.))
-                .hover(|d| d.bg(rgb(colors::SUBTLE)))
-                .child(
-                    div()
-                        .w(px(100.))
-                        .flex_none()
-                        .text_right()
-                        .text_size(px(14.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(theme::INK))
-                        .child(event.date.clone()),
-                )
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .flex()
-                        .flex_col()
-                        .gap_1()
-                        .child(title)
-                        .when(!event.description.is_empty(), |d| {
-                            d.child(
-                                div()
-                                    .text_size(px(13.))
-                                    .text_color(rgb(colors::TEXT_2))
-                                    .child(event.description.clone()),
-                            )
-                        })
-                        .children(participants_line(event, &key, nav))
-                        .child(citations_line(
-                            SharedString::from(format!("{key}-conf")),
-                            &event.citations,
-                        )),
-                )
-                .children(edit.map(|edit| {
-                    edit_button(
-                        SharedString::from(format!("{key}-edit")),
-                        tr("Edit event"),
-                        (edit.event)(Some(event.handle.clone())),
-                    )
-                })),
-        );
-    }
-    if let Some(edit) = edit {
-        events = events.child(
-            div()
-                .id("sheet-event-add")
-                .role(Role::Button)
-                .aria_label(tr("Add an event…"))
-                .px_4()
-                .py_2()
-                .text_size(px(14.))
-                .text_color(rgb(theme::ACCENT))
-                .cursor_pointer()
-                .hover(|d| d.underline())
-                .on_click((edit.event)(None))
-                .child(tr("Add an event…")),
-        );
-    }
-    events
+        .child(icon("edit", 14., theme::MUTED))
 }
 
 /// The associations; with `edit`, each has its edit button and "+ Association" adds one. `form` is the open association form (`crate::association_form`), with the index of the association it edits (`None` for a new one): it takes the place of that association, or comes last.
@@ -908,7 +436,7 @@ fn render_associations(
     nav: &dyn Fn(Handle) -> Navigate,
     edit: Option<&SheetEdit>,
     form: Option<(Option<usize>, AnyElement)>,
-) -> Option<impl IntoElement> {
+) -> Option<Stateful<gpui::Div>> {
     if sheet.associations.is_empty() && edit.is_none() {
         return None;
     }
@@ -916,26 +444,19 @@ fn render_associations(
         Some((at, element)) => (Some(at), Some(element)),
         None => (None, None),
     };
-    let mut associations = section("sheet-associations", tr("Associations"));
-    if let Some(edit) = edit.filter(|_| form_at.is_none()) {
-        associations = associations.child(
-            div().flex().child(
-                div()
-                    .id("sheet-add-association")
-                    .debug_selector(|| "sheet-add-association".to_owned())
-                    .role(Role::Button)
-                    .aria_label(tr("+ Association"))
-                    .px_1()
-                    .rounded_md()
-                    .text_size(px(13.))
-                    .text_color(rgb(theme::ACCENT))
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .on_click((edit.association)(None))
-                    .child(tr("+ Association")),
-            ),
-        );
-    }
+    let add = edit.filter(|_| form_at.is_none()).map(|edit| {
+        text_action(
+            "sheet-add-association",
+            tr("+ Association"),
+            (edit.association)(None),
+        )
+        .into_any_element()
+    });
+    let mut associations = part(
+        "sheet-associations",
+        tr("Associations"),
+        add.into_iter().collect(),
+    );
     for (i, association) in sheet.associations.iter().enumerate() {
         if form_at == Some(Some(association.index))
             && let Some(form) = form.take()
@@ -988,25 +509,16 @@ fn render_media(
     if sheet.media.is_empty() && sheet.records.is_empty() && edit.is_none() {
         return None;
     }
-    let mut media = section("sheet-media", tr("Photos and documents"));
-    if let Some(edit) = edit {
-        media = media.child(
-            div().flex().child(
-                div()
-                    .id("sheet-add-media")
-                    .debug_selector(|| "sheet-add-media".to_owned())
-                    .role(Role::Button)
-                    .aria_label(tr("+ Document"))
-                    .px_1()
-                    .rounded_md()
-                    .text_size(px(13.))
-                    .text_color(rgb(theme::ACCENT))
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .on_click((edit.add_media)())
-                    .child(tr("+ Document")),
-            ),
-        );
+    let add = edit.map(|edit| {
+        text_action("sheet-add-media", tr("+ Document"), (edit.add_media)()).into_any_element()
+    });
+    let mut media = part(
+        "sheet-media",
+        tr("Photos and records"),
+        add.into_iter().collect(),
+    );
+    if sheet.media.is_empty() && sheet.records.is_empty() {
+        media = media.child(small_text(tr("No document yet.")));
     }
     let mut grid = div().flex().flex_wrap().gap_4();
     for (index, item) in sheet.media.iter().enumerate() {
@@ -1034,7 +546,10 @@ fn render_media(
     Some(media)
 }
 
-/// A media of the sheet: its thumbnail, its title and a note under it; a click opens it in the document view.
+/// The height of the pictures of "Photos and records".
+const TILE: f32 = 150.;
+
+/// A media of the sheet: its picture, as wide as its shape asks, its title and a note under it; a click opens it in the document view.
 fn media_card(
     index: usize,
     item: &MediaLine,
@@ -1043,605 +558,52 @@ fn media_card(
 ) -> impl IntoElement {
     let thumb = nav.and_then(|nav| (nav.thumb)(item));
     let selector = format!("sheet-media-{index}");
+    // The text takes the width of the picture, without widening the card.
+    let line = |size: f32, text: String| {
+        div()
+            .w_0()
+            .min_w_full()
+            .text_size(px(size))
+            .line_clamp(2)
+            .child(text)
+    };
     let mut card = div()
         .id(SharedString::from(selector.clone()))
         .debug_selector(move || selector)
         .role(Role::Button)
         .aria_label(item.title.clone())
-        .w(px(220.))
+        .min_w(px(120.))
         .flex()
         .flex_col()
         .gap_1()
-        .child(thumbnail(thumb, 220., 120.))
+        .child(match thumb {
+            Some(path) => div()
+                .flex()
+                .child(
+                    img(path)
+                        .h(px(TILE))
+                        .max_w(px(280.))
+                        .rounded(px(8.))
+                        .object_fit(ObjectFit::Cover),
+                )
+                .into_any_element(),
+            None => thumbnail(None, TILE, TILE),
+        })
         // A media without a title of its own is titled by its path: it is written once.
         .when(item.title != note, |d| {
             d.child(
-                div()
-                    .text_size(px(14.))
+                line(14., item.title.clone())
                     .font_weight(FontWeight::MEDIUM)
-                    .text_color(rgb(theme::INK))
-                    .line_clamp(2)
-                    .child(item.title.clone()),
+                    .text_color(rgb(theme::INK)),
             )
         })
-        .child(
-            div()
-                .text_size(px(12.))
-                .text_color(rgb(colors::MUTED_2))
-                .line_clamp(2)
-                .child(note.to_owned()),
-        );
+        .child(line(12., note.to_owned()).text_color(rgb(colors::MUTED_2)));
     if let Some(nav) = nav {
         card = card.cursor_pointer().on_click((nav.open)(index));
     }
     card
 }
 
-fn render_families(
-    sheet: &PersonSheet,
-    nav: &dyn Fn(Handle) -> Navigate,
-    family_nav: &dyn Fn(Handle) -> Navigate,
-    edit: Option<&SheetEdit>,
-) -> impl IntoElement {
-    let mut panel = div()
-        .id("sheet-families")
-        .role(Role::Complementary)
-        .aria_label(gramps("Families"))
-        .flex()
-        .flex_col()
-        .gap_3()
-        .p_4()
-        .rounded(px(14.))
-        .bg(rgb(theme::PANEL))
-        .child(caption(gramps("Families")));
-    for (f, family) in sheet.parents.iter().enumerate() {
-        let mut cards = div().flex().gap_2();
-        for (p, parent) in [&family.father, &family.mother].into_iter().enumerate() {
-            if let Some(parent) = parent {
-                cards = cards.child(person_card(
-                    SharedString::from(format!("par{f}-{p}")),
-                    parent,
-                    true,
-                    nav,
-                ));
-            }
-        }
-        let mut siblings = div()
-            .flex()
-            .flex_wrap()
-            .gap_x_1()
-            .text_size(px(12.))
-            .text_color(rgb(colors::TEXT_2));
-        if !family.marriage.is_empty() {
-            // A long place wraps inside the panel instead of running out of it.
-            siblings = siblings.child(
-                div()
-                    .id(SharedString::from(format!("parents{f}-marriage")))
-                    .debug_selector(move || format!("parents{f}-marriage"))
-                    .min_w_0()
-                    .max_w_full()
-                    .child(format!("⚭ {}", family.marriage)),
-            );
-        }
-        if !family.siblings.is_empty() {
-            siblings = siblings.child(format!("· {}", tr("siblings:")));
-            for (s, sibling) in family.siblings.iter().enumerate() {
-                siblings = siblings.child(person_link(
-                    SharedString::from(format!("sib{f}-{s}")),
-                    sibling,
-                    nav,
-                ));
-            }
-        }
-        panel = panel.child(
-            div()
-                .flex()
-                .flex_col()
-                .gap_1p5()
-                .child(
-                    div()
-                        .flex()
-                        .justify_between()
-                        .child(
-                            div()
-                                .text_size(px(12.))
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_color(rgb(colors::MUTED_2))
-                                .child(tr("Parents")),
-                        )
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .child(family_link(
-                                    SharedString::from(format!("parfam{f}")),
-                                    &family.handle,
-                                    family_nav,
-                                ))
-                                .children(edit.map(|edit| {
-                                    edit_button(
-                                        SharedString::from(format!("parfam{f}-edit")),
-                                        tr("Edit Family"),
-                                        (edit.family)(FamilyEdit::Family(family.handle.clone())),
-                                    )
-                                })),
-                        ),
-                )
-                .child(cards)
-                .child(siblings),
-        );
-    }
-    for (u, union) in sheet.unions.iter().enumerate() {
-        let mut block = div()
-            .flex()
-            .flex_col()
-            .gap_1p5()
-            .pt_3()
-            .border_t_1()
-            .border_color(rgb(0xeceeec))
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .child(
-                        div()
-                            .px_2()
-                            .rounded(px(6.))
-                            .bg(rgb(theme::ACCENT_TINT))
-                            .text_size(px(11.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(rgb(colors::CHIP_TEXT))
-                            .child(tr("Union %d").replace("%d", &(u + 1).to_string())),
-                    )
-                    .child(
-                        div()
-                            .flex_1()
-                            .text_size(px(12.))
-                            .text_color(rgb(colors::MUTED_2))
-                            .child(union.relationship.clone()),
-                    )
-                    .child(family_link(
-                        SharedString::from(format!("unionfam{u}")),
-                        &union.handle,
-                        family_nav,
-                    ))
-                    .children(edit.map(|edit| {
-                        edit_button(
-                            SharedString::from(format!("unionfam{u}-edit")),
-                            tr("Edit Family"),
-                            (edit.family)(FamilyEdit::Family(union.handle.clone())),
-                        )
-                    })),
-            );
-        if let Some(spouse) = &union.spouse {
-            block = block.child(person_card(
-                SharedString::from(format!("sp{u}")),
-                spouse,
-                false,
-                nav,
-            ));
-        }
-        if !union.marriage.is_empty() {
-            block = block.child(
-                div()
-                    .min_w_0()
-                    .max_w_full()
-                    .text_size(px(12.))
-                    .text_color(rgb(colors::TEXT_2))
-                    .child(format!("⚭ {}", union.marriage)),
-            );
-        }
-        let mut kids = div()
-            .ml_3()
-            .pl_2()
-            .border_l_2()
-            .border_color(rgb(0xcfd6d2))
-            .flex()
-            .flex_col();
-        for (k, child) in union.children.iter().enumerate() {
-            kids = kids.child(
-                div()
-                    .id(SharedString::from(format!("kid{u}-{k}")))
-                    .role(Role::Link)
-                    .aria_label(format!("{} {}", child.name, child.years))
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .px_2()
-                    .py_0p5()
-                    .rounded(px(7.))
-                    .text_size(px(13.))
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .on_click(nav(child.handle.clone()))
-                    .child(
-                        div()
-                            .size(px(7.))
-                            .rounded_full()
-                            .bg(rgb(theme::gender_color(child.gender))),
-                    )
-                    .child(
-                        div()
-                            .flex_1()
-                            .text_color(rgb(theme::INK))
-                            .child(child.name.clone()),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(12.))
-                            .text_color(rgb(colors::MUTED_2))
-                            .child(child.years.clone()),
-                    ),
-            );
-        }
-        panel = panel.child(block.when(!union.children.is_empty(), |d| d.child(kids)));
-    }
-    if sheet.parents.is_empty() && sheet.unions.is_empty() {
-        panel = panel.child(
-            div()
-                .text_size(px(13.))
-                .text_color(rgb(theme::MUTED))
-                .child(tr("No family is recorded.")),
-        );
-    }
-    if let Some(edit) = edit {
-        let action = |id: &'static str, text: String, what: FamilyEdit| {
-            div()
-                .id(id)
-                .role(Role::Button)
-                .aria_label(text.clone())
-                .text_size(px(13.))
-                .text_color(rgb(theme::ACCENT))
-                .cursor_pointer()
-                .hover(|d| d.underline())
-                .on_click((edit.family)(what))
-                .child(text)
-        };
-        panel = panel.child(
-            div()
-                .flex()
-                .gap_4()
-                .pt_2()
-                .child(action(
-                    "sheet-add-parents",
-                    tr("Add parents…"),
-                    FamilyEdit::Parents,
-                ))
-                .child(action(
-                    "sheet-add-spouse",
-                    tr("Add a spouse…"),
-                    FamilyEdit::Spouse,
-                ))
-                .when(sheet.parents.len() > 1 || sheet.unions.len() > 1, |d| {
-                    d.child(action("sheet-reorder", tr("Reorder…"), FamilyEdit::Reorder))
-                }),
-        );
-    }
-    panel
-}
-
-/// The map of the person's places, between the families and the notes: after Gramps' Geography view of one person (gramps/plugins/view/geoperson.py).
-fn render_map(sheet: &PersonSheet, map: Option<AnyElement>) -> Option<impl IntoElement> {
-    if sheet.places.is_empty() {
-        return None;
-    }
-    let map = map?;
-    Some(
-        div()
-            .id("sheet-map")
-            .debug_selector(|| "sheet-map".to_owned())
-            .role(Role::Complementary)
-            .aria_label(gramps("Places"))
-            .flex()
-            .flex_col()
-            .gap_3()
-            .p_4()
-            .rounded(px(14.))
-            .bg(rgb(theme::PANEL))
-            .child(caption(format!(
-                "{} · {}",
-                gramps("Places"),
-                sheet.places.len()
-            )))
-            .child(
-                div()
-                    .h(px(240.))
-                    .flex()
-                    .rounded(px(10.))
-                    .overflow_hidden()
-                    .border_1()
-                    .border_color(rgb(theme::LINE))
-                    .child(map),
-            ),
-    )
-}
-
-fn render_notes(sheet: &PersonSheet, edit: Option<&SheetEdit>) -> Option<impl IntoElement> {
-    if sheet.notes.is_empty() && edit.is_none() {
-        return None;
-    }
-    let mut notes = div()
-        .id("sheet-notes")
-        .role(Role::Complementary)
-        .aria_label(gramps("Notes"))
-        .flex()
-        .flex_col()
-        .gap_3()
-        .p_4()
-        .rounded(px(14.))
-        .bg(rgb(theme::PANEL))
-        .child(
-            div()
-                .flex()
-                .justify_between()
-                .items_center()
-                .child(caption(gramps("Notes")))
-                .children(edit.map(|edit| {
-                    div()
-                        .id("sheet-add-note-link")
-                        .debug_selector(|| "sheet-add-note-link".to_owned())
-                        .role(Role::Button)
-                        .aria_label(tr("+ Note"))
-                        .px_1()
-                        .rounded_md()
-                        .text_size(px(13.))
-                        .text_color(rgb(theme::ACCENT))
-                        .cursor_pointer()
-                        .hover(|d| d.bg(rgb(theme::HOVER)))
-                        .on_click((edit.person)())
-                        .child(tr("+ Note"))
-                })),
-        );
-    for (i, note) in sheet.notes.iter().enumerate() {
-        notes = notes.child(
-            div()
-                .text_size(px(14.))
-                .line_height(px(21.))
-                .text_color(rgb(colors::TEXT_2))
-                .child(linked_text(
-                    SharedString::from(format!("sheet-note-{i}")),
-                    note.clone(),
-                )),
-        );
-    }
-    Some(notes)
-}
-
-/// The person's photo: the thumbnail of `crate::sheet::portrait`, with its region.
-fn photo(sheet: &PersonSheet, media: Option<&MediaNav>) -> Option<PathBuf> {
-    (media?.thumb)(sheet.portrait.as_ref()?)
-}
-
-/// The header's badges: the ID, the Sosa number, the relationship to the home person and the civil status, on one line under the header, across the sheet, wrapping when it is narrow.
-fn render_badges(sheet: &PersonSheet, nav: &dyn Fn(Handle) -> Navigate) -> impl IntoElement {
-    let chip = || {
-        div()
-            .flex()
-            .items_center()
-            .gap_1p5()
-            .px_2p5()
-            .py_0p5()
-            .rounded(px(8.))
-            .border_1()
-            .text_size(px(14.))
-    };
-    let mut badges = div()
-        .flex()
-        .flex_wrap()
-        .items_center()
-        .gap_3()
-        .id("sheet-badges")
-        .debug_selector(|| "sheet-badges".to_owned())
-        .child(
-            chip()
-                .bg(rgb(theme::ACCENT_TINT))
-                .border_color(rgb(colors::CHIP_BORDER))
-                .text_color(rgb(colors::CHIP_TEXT))
-                .child(
-                    div()
-                        .text_size(px(11.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child("ID"),
-                )
-                .child(sheet.saga_id.clone())
-                .child({
-                    let id = sheet.saga_id.clone();
-                    div()
-                        .id("sheet-copy-id")
-                        .debug_selector(|| "sheet-copy-id".to_owned())
-                        .role(Role::Button)
-                        .aria_label(tr("Copy the ID"))
-                        .ml_1()
-                        .p_0p5()
-                        .rounded(px(5.))
-                        .bg(rgb(theme::PANEL))
-                        .cursor_pointer()
-                        .hover(|d| d.bg(rgb(theme::HOVER)))
-                        .on_click(move |_, _, cx| {
-                            cx.write_to_clipboard(gpui::ClipboardItem::new_string(id.clone()))
-                        })
-                        .child(
-                            svg()
-                                .path(crate::assets::icon("copy"))
-                                .size(px(13.))
-                                .text_color(rgb(colors::CHIP_TEXT)),
-                        )
-                }),
-        );
-    if let Some(sosa) = &sheet.sosa {
-        let mut badge = chip()
-            .bg(rgb(theme::PANEL))
-            .border_color(rgb(theme::LINE))
-            .text_color(rgb(colors::TEXT_2))
-            .child(
-                div()
-                    .text_size(px(11.))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(rgb(colors::CHIP_TEXT))
-                    .child("SOSA"),
-            )
-            .child(
-                div()
-                    .text_color(rgb(theme::INK))
-                    .child(sosa.number.to_string()),
-            );
-        if sosa.number > 1 {
-            badge = badge
-                .child(tr("of"))
-                .child(person_link("sosa-of".into(), &sosa.of, nav));
-        }
-        badges = badges.child(badge);
-        if sosa.number == 1 {
-            // The home person, said at once (a Saga addition): Gramps marks it only in its views' Home button.
-            badges = badges.child(
-                chip()
-                    .id("sheet-home-tag")
-                    .debug_selector(|| "sheet-home-tag".to_owned())
-                    .bg(rgb(theme::ACCENT))
-                    .border_color(rgb(theme::ACCENT))
-                    .text_color(rgb(theme::PANEL))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child("⌂")
-                    .child(tr("Home person of the tree")),
-            );
-        }
-    }
-    if let Some((relationship, of)) = &sheet.relationship {
-        badges = badges.child(
-            div()
-                .flex()
-                .gap_1()
-                .text_size(px(14.))
-                .text_color(rgb(colors::TEXT_2))
-                .child(relationship.clone())
-                .child(tr("of"))
-                .child(person_link("relationship-of".into(), of, nav)),
-        );
-    }
-    let sourcing = sheet.sourcing;
-    badges = badges.child(
-        chip()
-            .id("civil-status")
-            .debug_selector(|| "civil-status".to_owned())
-            .role(Role::Status)
-            .aria_label(sourcing_label(sourcing))
-            .bg(rgb(theme::PANEL))
-            .border_color(rgb(theme::LINE))
-            .text_color(rgb(sourcing_color(sourcing)))
-            .child(
-                div()
-                    .text_size(px(11.))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(tr("Civil status").to_uppercase()),
-            )
-            .child(
-                div()
-                    .size(px(10.))
-                    .flex_none()
-                    .rounded_full()
-                    .bg(rgb(sourcing_color(sourcing))),
-            )
-            .child(match sourcing {
-                Sourcing::Complete => tr("complete"),
-                Sourcing::Partial => tr("partial"),
-                Sourcing::None => tr("no source"),
-            })
-            .when(!sheet.vitals.is_empty(), |d| {
-                let cited = sheet
-                    .vitals
-                    .iter()
-                    .filter(|v| !v.event.citations.is_empty())
-                    .count();
-                d.child(div().text_color(rgb(colors::TEXT_2)).child(format!(
-                            "· {}",
-                            tr("%(cited)d/%(total)d sourced")
-                                .replace("%(cited)d", &cited.to_string())
-                                .replace("%(total)d", &sheet.vitals.len().to_string())
-                        )))
-            }),
-    );
-    badges
-}
-
-/// The header: the photo or the initials, the name, the gender and the years.
-fn render_header(sheet: &PersonSheet, photo: Option<PathBuf>) -> impl IntoElement {
-    let initials: String = sheet
-        .card
-        .name
-        .split([' ', ','])
-        .filter_map(|w| w.chars().next())
-        .filter(|c| c.is_alphabetic())
-        .take(2)
-        .collect();
-    div()
-        .flex()
-        .items_center()
-        .gap_5()
-        .child(
-            div()
-                .size(px(88.))
-                .flex_none()
-                .rounded(px(18.))
-                .bg(rgb(0xdfe9e6))
-                .flex()
-                .items_center()
-                .justify_center()
-                .font_family(fonts::TITLE)
-                .text_size(px(30.))
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(rgb(theme::gender_color(sheet.card.gender)))
-                .overflow_hidden()
-                .map(|d| match photo {
-                    Some(path) => d.child(
-                        gpui::img(path)
-                            .size(px(88.))
-                            .object_fit(gpui::ObjectFit::Contain),
-                    ),
-                    // No photo: the initials, and the word "Photo" saying where it goes, as D1 draws it.
-                    None => d.flex_col().gap_0p5().child(initials).child(
-                        div()
-                            .text_size(px(11.))
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_color(rgb(theme::MUTED))
-                            .child(gramps("Photo")),
-                    ),
-                }),
-        )
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .flex()
-                .flex_col()
-                .gap_1()
-                .child(
-                    div()
-                        .id("sheet-name")
-                        .role(Role::Heading)
-                        .font_family(fonts::TITLE)
-                        .text_size(px(34.))
-                        .line_height(px(38.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(theme::INK))
-                        .child(sheet.card.name.clone()),
-                )
-                .child(
-                    div()
-                        .text_size(px(15.))
-                        .text_color(rgb(colors::TEXT_2))
-                        .child(
-                            [sheet.gender_name.clone(), sheet.card.years.clone()]
-                                .into_iter()
-                                .filter(|s| !s.is_empty())
-                                .collect::<Vec<_>>()
-                                .join(" · "),
-                        ),
-                ),
-        )
-}
-
-/// The whole sheet: header, page and side column.
 /// A link to the family view of a family.
 pub(crate) fn family_link(
     id: SharedString,
@@ -1660,11 +622,23 @@ pub(crate) fn family_link(
         .child(tr("Family view ›"))
 }
 
-/// What the workspace adds around the sheet: "Show in the tree", the open name form with the index of the name it edits, and the width the sheet has.
-pub struct SheetFrame {
-    pub in_tree: Option<Navigate>,
+/// What the workspace adds around the sheet: where its menu goes, the open forms, and the width the sheet has.
+pub struct SheetFrame<'a> {
+    /// "Show in the tree".
+    pub in_tree: &'a dyn Fn() -> Navigate,
     /// "Reports": the Reports section, on this person.
-    pub reports: Option<Navigate>,
+    pub reports: &'a dyn Fn() -> Navigate,
+    /// Opens or closes the menu "•••".
+    pub toggle_more: &'a dyn Fn() -> Navigate,
+    /// When that menu is open, what closes it on a click outside.
+    pub more: Option<MouseDownOut>,
+    /// Whether the life shows the events of the close family, and what changes it.
+    pub with_family: bool,
+    pub toggle_family: Navigate,
+    /// Where the page is scrolled, and where its associations are drawn, which the menu "Add…" scrolls to.
+    pub scroll: &'a gpui::ScrollHandle,
+    pub associations: &'a Rc<Cell<Bounds<Pixels>>>,
+    /// The open name form, with the index of the name it edits.
     pub name_form: Option<(Option<usize>, AnyElement)>,
     /// The open association form, with the index of the association it edits.
     pub association_form: Option<(Option<usize>, AnyElement)>,
@@ -1703,59 +677,1339 @@ fn header_button(id: &'static str, primary: bool) -> Stateful<gpui::Div> {
         })
 }
 
-/// The actions of the header, as D1 draws them: "Show in the tree", "Edit", and "Add…" with its menu; under them, "Merge with…", "Set Home Person" and "Delete Person…".
-fn render_actions(
-    sheet: &PersonSheet,
-    in_tree: Option<Navigate>,
-    reports: Option<Navigate>,
+/// A link to a person with the mark of their gender before it and their years after it.
+fn person_row(id: SharedString, card: &PersonCard, nav: &dyn Fn(Handle) -> Navigate) -> gpui::Div {
+    let square = card.gender == Person::MALE;
+    let selector = id.to_string();
+    div()
+        .flex()
+        .items_start()
+        .gap_2()
+        .text_size(px(14.))
+        .line_height(px(20.))
+        .child(
+            div()
+                .mt(px(6.))
+                .size(px(8.))
+                .flex_none()
+                .rounded(px(if square { 1.5 } else { 4. }))
+                .bg(rgb(theme::gender_color(card.gender))),
+        )
+        .child(
+            div()
+                .min_w_0()
+                .flex()
+                .flex_wrap()
+                .gap_x_1p5()
+                .child(
+                    div()
+                        .debug_selector(move || selector.clone())
+                        .min_w_0()
+                        .max_w_full()
+                        .child(person_link(id, card, nav)),
+                )
+                .child(
+                    div()
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(card.years.clone()),
+                ),
+        )
+}
+
+/// A text of the page's second line: muted and small.
+fn small_text(text: String) -> gpui::Div {
+    div()
+        .min_w_0()
+        .max_w_full()
+        .text_size(px(13.))
+        .text_color(rgb(colors::MUTED_2))
+        .child(text)
+}
+
+/// An action written as a link, "+ Event".
+pub(crate) fn text_action(
+    id: impl Into<SharedString>,
+    text: String,
+    on_click: Navigate,
+) -> Stateful<gpui::Div> {
+    let id = id.into();
+    let selector = id.to_string();
+    div()
+        .id(id)
+        .debug_selector(move || selector.clone())
+        .role(Role::Button)
+        .aria_label(text.clone())
+        .flex_none()
+        .px_1()
+        .rounded_md()
+        .text_size(px(13.))
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(rgb(theme::ACCENT))
+        .cursor_pointer()
+        .hover(|d| d.bg(rgb(theme::HOVER)))
+        .on_click(on_click)
+        .child(text)
+}
+
+/// The title of a part of the page, a rule after it, then its actions.
+fn part_title(text: String, actions: Vec<AnyElement>) -> gpui::Div {
+    title_of_size(text, 20., actions)
+}
+
+/// The title of a block of the family: smaller, since it shares the width of the page with another.
+fn block_title(text: String, actions: Vec<AnyElement>) -> gpui::Div {
+    title_of_size(text, 18., actions)
+}
+
+pub(crate) fn title_of_size(text: String, size: f32, actions: Vec<AnyElement>) -> gpui::Div {
+    div()
+        .flex()
+        .items_center()
+        .gap_3()
+        .mb_2()
+        .child(
+            div()
+                .min_w_0()
+                .font_family(fonts::TITLE)
+                .text_size(px(size))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(rgb(theme::ACCENT))
+                .child(text),
+        )
+        .child(
+            div()
+                .flex_1()
+                .min_w(px(12.))
+                .h(px(1.))
+                .bg(rgb(colors::RULE)),
+        )
+        .children(actions)
+}
+
+/// A part of the page.
+fn part(id: &'static str, title: String, actions: Vec<AnyElement>) -> Stateful<gpui::Div> {
+    div()
+        .id(id)
+        .debug_selector(move || id.to_owned())
+        .role(Role::Region)
+        .aria_label(title.clone())
+        .flex()
+        .flex_col()
+        .gap_2()
+        .child(part_title(title, actions))
+}
+
+fn icon(name: &str, size: f32, color: u32) -> impl IntoElement {
+    svg()
+        .path(crate::assets::icon(name))
+        .size(px(size))
+        .flex_none()
+        .text_color(rgb(color))
+}
+
+/// A family of the page: a couple with a click to its view and its editor, their marriage, then the children under it.
+struct FamilyBlock<'a> {
+    /// What its elements are named after: `parents0`, `union0`, `grandparents0`.
+    key: String,
+    title: String,
+    handle: &'a Handle,
+    couple: Vec<&'a PersonCard>,
+    /// Under the couple: who the spouse was.
+    summary: Option<AnyElement>,
+    marriage: String,
+    /// What the children are to the person: "Siblings", "Uncles and aunts".
+    caption: Option<String>,
+    children: &'a [PersonCard],
+}
+
+fn render_family(
+    block: FamilyBlock,
+    nav: &dyn Fn(Handle) -> Navigate,
+    family_nav: &dyn Fn(Handle) -> Navigate,
     edit: Option<&SheetEdit>,
-) -> impl IntoElement {
-    let link = |id: &'static str, text: String, on_click: Navigate| {
+) -> AnyElement {
+    let key = block.key;
+    let mut actions = vec![
+        family_link(
+            SharedString::from(format!("{key}-view")),
+            block.handle,
+            family_nav,
+        )
+        .into_any_element(),
+    ];
+    if let Some(edit) = edit {
+        actions.push(
+            edit_button(
+                SharedString::from(format!("{key}-edit")),
+                tr("Edit Family"),
+                (edit.family)(FamilyEdit::Family(block.handle.clone())),
+            )
+            .into_any_element(),
+        );
+    }
+    let mut lines = div().flex().flex_col().gap_1();
+    for (p, card) in block.couple.into_iter().enumerate() {
+        lines = lines.child(person_row(
+            SharedString::from(format!("{key}-person{p}")),
+            card,
+            nav,
+        ));
+    }
+    let mut under = div()
+        .pl_4()
+        .flex()
+        .flex_col()
+        .gap_1()
+        .children(block.summary);
+    if !block.marriage.is_empty() {
+        let selector = format!("{key}-marriage");
+        under = under.child(
+            small_text(format!("⚭ {}", block.marriage)).debug_selector(move || selector.clone()),
+        );
+    }
+    if !block.children.is_empty() {
+        under = under.children(block.caption.map(small_text));
+        for (c, child) in block.children.iter().enumerate() {
+            under = under.child(person_row(
+                SharedString::from(format!("{key}-child{c}")),
+                child,
+                nav,
+            ));
+        }
+    }
+    div()
+        .flex()
+        .flex_col()
+        .child(block_title(block.title, actions))
+        .child(lines.child(under))
+        .into_any_element()
+}
+
+/// Who a spouse was: their occupation and parents, their death.
+fn spouse_summary(
+    key: &str,
+    spouse: &SpouseSummary,
+    nav: &dyn Fn(Handle) -> Navigate,
+) -> Option<AnyElement> {
+    let named: Vec<(usize, &PersonCard)> = [&spouse.father, &spouse.mother]
+        .into_iter()
+        .enumerate()
+        .filter_map(|(p, c)| c.as_ref().map(|c| (p, c)))
+        .collect();
+    if spouse.occupation.is_none() && named.is_empty() && spouse.death.is_none() {
+        return None;
+    }
+    let mut line = div()
+        .flex()
+        .flex_wrap()
+        .gap_x_1()
+        .text_size(px(13.))
+        .text_color(rgb(colors::TEXT_2))
+        .children(spouse.occupation.clone());
+    if !named.is_empty() {
+        if spouse.occupation.is_some() {
+            line = line.child("·");
+        }
+        line = line.child(match spouse.card.gender {
+            Person::MALE => tr("son of"),
+            Person::FEMALE => tr("daughter of"),
+            _ => tr("child of"),
+        });
+        for (n, (p, parent)) in named.iter().enumerate() {
+            if n > 0 {
+                line = line.child(tr("and"));
+            }
+            line = line.child(person_link(
+                SharedString::from(format!("{key}-parent{p}")),
+                parent,
+                nav,
+            ));
+        }
+    }
+    Some(
         div()
-            .id(id)
-            .debug_selector(move || id.to_owned())
-            .role(Role::Button)
-            .aria_label(text.clone())
-            .px_2()
-            .rounded_md()
-            .text_size(px(13.))
-            .text_color(rgb(theme::ACCENT))
-            .cursor_pointer()
-            .hover(|d| d.bg(rgb(theme::HOVER)))
-            .on_click(on_click)
+            .flex()
+            .flex_col()
+            .when(spouse.occupation.is_some() || !named.is_empty(), |d| {
+                d.child(line)
+            })
+            .children(
+                spouse
+                    .death
+                    .as_ref()
+                    .map(|death| small_text(format!("† {death}"))),
+            )
+            .into_any_element(),
+    )
+}
+
+/// The family: the parents with the siblings and the unions with the children, then the grandparents with the uncles and aunts, in two columns when the page is wide.
+fn render_families(
+    sheet: &PersonSheet,
+    nav: &dyn Fn(Handle) -> Navigate,
+    family_nav: &dyn Fn(Handle) -> Navigate,
+    edit: Option<&SheetEdit>,
+    wide: bool,
+) -> impl IntoElement {
+    let couple = |family: &'_ crate::sheet::ParentFamily| -> Vec<PersonCard> {
+        [&family.father, &family.mother]
+            .into_iter()
+            .flatten()
+            .cloned()
+            .collect()
+    };
+    let empty = |title: String, text: String| {
+        div()
+            .flex()
+            .flex_col()
+            .child(block_title(title, Vec::new()))
+            .child(small_text(text))
+            .into_any_element()
+    };
+    let numbered = |title: String, index: usize, count: usize| {
+        if count > 1 {
+            format!("{title} {}", index + 1)
+        } else {
+            title
+        }
+    };
+
+    let mut parents: Vec<AnyElement> = Vec::new();
+    for (f, family) in sheet.parents.iter().enumerate() {
+        let cards = couple(family);
+        parents.push(render_family(
+            FamilyBlock {
+                key: format!("parents{f}"),
+                title: numbered(tr("Parents"), f, sheet.parents.len()),
+                handle: &family.handle,
+                couple: cards.iter().collect(),
+                summary: None,
+                marriage: family.marriage.clone(),
+                caption: Some(tr("Siblings")),
+                children: &family.siblings,
+            },
+            nav,
+            family_nav,
+            edit,
+        ));
+    }
+    if parents.is_empty() {
+        parents.push(empty(tr("Parents"), tr("No parents are recorded.")));
+    }
+
+    let mut unions: Vec<AnyElement> = Vec::new();
+    for (u, union) in sheet.unions.iter().enumerate() {
+        let key = format!("union{u}");
+        let title = match (sheet.unions.len(), union.children.is_empty()) {
+            (1, true) => tr("Union"),
+            (1, false) => tr("Union and children"),
+            _ => tr("Union %d").replace("%d", &(u + 1).to_string()),
+        };
+        let marriage = [union.relationship.clone(), union.marriage.clone()]
+            .into_iter()
+            .filter(|s| !s.is_empty())
+            .collect::<Vec<_>>()
+            .join(" · ");
+        unions.push(render_family(
+            FamilyBlock {
+                title,
+                handle: &union.handle,
+                couple: union.spouse.iter().collect(),
+                summary: union
+                    .summary
+                    .as_ref()
+                    .and_then(|summary| spouse_summary(&key, summary, nav)),
+                marriage,
+                caption: None,
+                children: &union.children,
+                key,
+            },
+            nav,
+            family_nav,
+            edit,
+        ));
+    }
+    if unions.is_empty() {
+        unions.push(empty(tr("Union"), tr("No union is recorded.")));
+    }
+
+    let mut grandparents: Vec<AnyElement> = Vec::new();
+    for (g, side) in sheet.grandparents.iter().enumerate() {
+        let cards = couple(&side.family);
+        if cards.is_empty() {
+            continue;
+        }
+        grandparents.push(render_family(
+            FamilyBlock {
+                key: format!("grandparents{g}"),
+                title: match side.side {
+                    Side::Father => tr("Paternal grandparents"),
+                    Side::Mother => tr("Maternal grandparents"),
+                },
+                handle: &side.family.handle,
+                couple: cards.iter().collect(),
+                summary: None,
+                marriage: side.family.marriage.clone(),
+                caption: Some(tr("Uncles and aunts")),
+                children: &side.family.siblings,
+            },
+            nav,
+            family_nav,
+            edit,
+        ));
+    }
+
+    let column = |blocks: Vec<AnyElement>| {
+        div()
+            .flex_1()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .gap_6()
+            .children(blocks)
+    };
+    let row = || {
+        div()
+            .flex()
+            .gap_x_8()
+            .gap_y_6()
+            .when(!wide, |d| d.flex_col())
+    };
+    let mut families = div()
+        .id("sheet-families")
+        .debug_selector(|| "sheet-families".to_owned())
+        .role(Role::Region)
+        .aria_label(gramps("Families"))
+        .flex()
+        .flex_col()
+        .gap_6()
+        .child(
+            row()
+                .child(column(parents).debug_selector(|| "sheet-parents".to_owned()))
+                .child(column(unions).debug_selector(|| "sheet-unions".to_owned())),
+        );
+    if !grandparents.is_empty() {
+        // One side alone keeps its half of the page.
+        let alone = grandparents.len() == 1 && wide;
+        families = families.child(
+            row()
+                .children(grandparents.into_iter().map(|block| column(vec![block])))
+                .when(alone, |d| d.child(div().flex_1().min_w_0())),
+        );
+    }
+    if let Some(edit) = edit {
+        let action = |id: &'static str, text: String, what: FamilyEdit| {
+            text_action(id, text, (edit.family)(what))
+        };
+        families = families.child(
+            div()
+                .flex()
+                .flex_wrap()
+                .gap_x_4()
+                .child(action(
+                    "sheet-family-parents",
+                    tr("Add parents…"),
+                    FamilyEdit::Parents,
+                ))
+                .child(action(
+                    "sheet-family-spouse",
+                    tr("Add a spouse…"),
+                    FamilyEdit::Spouse,
+                ))
+                .when(sheet.parents.len() > 1 || sheet.unions.len() > 1, |d| {
+                    d.child(action("sheet-reorder", tr("Reorder…"), FamilyEdit::Reorder))
+                }),
+        );
+    }
+    families
+}
+
+/// The sources of an event of the timeline, each with its confidence and the links to its record.
+fn event_sources(key: &str, event: &EventLine) -> Vec<AnyElement> {
+    if event.citations.is_empty() {
+        return vec![
+            div()
+                .flex()
+                .items_center()
+                .gap_1p5()
+                .text_size(px(13.))
+                .text_color(rgb(colors::NONE_TEXT))
+                .child(icon("search", 13., colors::NONE_TEXT))
+                .child(tr("No source: to be researched"))
+                .into_any_element(),
+        ];
+    }
+    event
+        .citations
+        .iter()
+        .enumerate()
+        .map(|(k, citation)| {
+            div()
+                .flex()
+                .items_start()
+                .gap_1p5()
+                .text_size(px(13.))
+                .text_color(rgb(colors::MUTED_2))
+                .child(div().mt(px(3.)).child(icon("source", 13., colors::MUTED_2)))
+                .child(
+                    div()
+                        .min_w_0()
+                        .flex()
+                        .flex_wrap()
+                        .items_center()
+                        .gap_x_2()
+                        .child(div().min_w_0().max_w_full().child(linked_text(
+                            SharedString::from(format!("{key}-source{k}")),
+                            citation.text.clone(),
+                        )))
+                        .children(record_links(
+                            SharedString::from(format!("{key}-record{k}")),
+                            &citation.links,
+                        ))
+                        .child(confidence_bars(
+                            SharedString::from(format!("{key}-conf{k}")),
+                            Some(citation.confidence),
+                        )),
+                )
+                .into_any_element()
+        })
+        .collect()
+}
+
+/// An event of the person or of one of their families on the timeline.
+fn own_event(
+    sheet: &PersonSheet,
+    line: &LifeWhat,
+    nav: &dyn Fn(Handle) -> Navigate,
+    media: Option<&MediaNav>,
+    edit: Option<&SheetEdit>,
+) -> gpui::Div {
+    let LifeWhat::Own {
+        event: index,
+        family,
+        spouse,
+        records,
+        ..
+    } = line
+    else {
+        return div();
+    };
+    let event = &sheet.events[*index];
+    let key = format!("ev{index}");
+    let mut title = div()
+        .flex()
+        .flex_wrap()
+        .gap_x_1()
+        .text_size(px(16.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_color(rgb(theme::INK))
+        .child(event.type_name.clone());
+    if let Some(spouse) = spouse {
+        let selector = format!("{key}-spouse");
+        title =
+            title
+                .child(tr("with"))
+                .child(
+                    div()
+                        .debug_selector(move || selector.clone())
+                        .child(person_link(
+                            SharedString::from(format!("{key}-spouse")),
+                            spouse,
+                            nav,
+                        )),
+                );
+    }
+    if let Some(role) = &event.role {
+        title = title.child(
+            div()
+                .font_weight(FontWeight::NORMAL)
+                .text_color(rgb(colors::MUTED_2))
+                .child(format!("({role})")),
+        );
+    }
+    let date = if event.date_words.is_empty() {
+        event.date.clone()
+    } else {
+        event.date_words.clone()
+    };
+    let gregorian = event
+        .gregorian
+        .as_ref()
+        .map(|(calendar, gregorian)| format!("{calendar} · {gregorian}"));
+    let when = [Some(date), gregorian, Some(event.place.clone())]
+        .into_iter()
+        .flatten()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" · ");
+    let edit_with = || {
+        edit.map(|edit| match family {
+            // A family event is edited with its family, as Gramps' EditFamily does.
+            Some(family) => (edit.family)(FamilyEdit::Event(family.clone(), event.handle.clone())),
+            None => (edit.event)(Some(event.handle.clone())),
+        })
+    };
+    let text = |text: String| {
+        div()
+            .text_size(px(14.))
+            .text_color(rgb(colors::TEXT_2))
             .child(text)
     };
-    let mut buttons = div().flex().items_center().gap_2();
-    if let Some(in_tree) = in_tree {
-        buttons = buttons.child(
-            header_button("sheet-in-tree", false)
-                .aria_label(tr("Show in the tree"))
-                .on_click(in_tree)
-                .child(tr("Show in the tree")),
+    let images = records
+        .iter()
+        .filter_map(|r| {
+            let nav = media?;
+            let path = (nav.thumb)(&sheet.records[*r].line)?;
+            let selector = format!("{key}-image{r}");
+            Some(
+                div()
+                    .id(SharedString::from(selector.clone()))
+                    .debug_selector(move || selector.clone())
+                    .role(Role::Button)
+                    .aria_label(sheet.records[*r].line.title.clone())
+                    .flex_none()
+                    .rounded(px(8.))
+                    .overflow_hidden()
+                    .border_1()
+                    .border_color(rgb(theme::LINE))
+                    .cursor_pointer()
+                    // Its place in `PersonSheet::all_media`, after the person's own.
+                    .on_click((nav.open)(sheet.media.len() + r))
+                    .child(
+                        img(path)
+                            .h(px(96.))
+                            .max_w(px(190.))
+                            .object_fit(ObjectFit::Cover),
+                    ),
+            )
+        })
+        .collect::<Vec<_>>();
+    div()
+        .flex()
+        .flex_wrap()
+        .items_start()
+        .gap_3()
+        .child(
+            div()
+                .flex_1()
+                .min_w(px(220.))
+                .flex()
+                .flex_col()
+                .gap_0p5()
+                .child(title)
+                .when(!when.is_empty(), |d| d.child(text(when)))
+                .when(!event.description.is_empty(), |d| {
+                    d.child(text(event.description.clone()))
+                })
+                .children(participants_line(event, &key, nav))
+                .children(event_sources(&key, event)),
+        )
+        .children(images)
+        .when(event.citations.is_empty(), |d| {
+            d.children(edit_with().map(|on_click| {
+                let selector = format!("{key}-add-source");
+                div()
+                    .id(SharedString::from(selector.clone()))
+                    .debug_selector(move || selector.clone())
+                    .role(Role::Button)
+                    .aria_label(tr("+ Record"))
+                    .flex_none()
+                    .px_3()
+                    .py_1()
+                    .rounded(px(9.))
+                    .border_1()
+                    .border_color(rgb(0xd5dadf))
+                    .text_size(px(13.))
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(rgb(theme::INK))
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                    .on_click(on_click)
+                    .child(tr("+ Record"))
+            }))
+        })
+        .children(edit_with().map(|on_click| {
+            edit_button(
+                SharedString::from(format!("{key}-edit")),
+                tr("Edit event"),
+                on_click,
+            )
+        }))
+}
+
+/// "Their life": the events on a line of time, those of the close family among them when `with_family`.
+fn render_life(
+    sheet: &PersonSheet,
+    nav: &dyn Fn(Handle) -> Navigate,
+    media: Option<&MediaNav>,
+    edit: Option<&SheetEdit>,
+    with_family: bool,
+    toggle_family: Navigate,
+) -> impl IntoElement {
+    let mut actions = vec![
+        crate::tools_view::checkbox("sheet-with-family", tr("With their family"), with_family)
+            .flex_none()
+            .on_click(toggle_family)
+            .into_any_element(),
+    ];
+    if let Some(edit) = edit {
+        actions.push(
+            text_action("sheet-event-add", tr("+ Event"), (edit.event)(None)).into_any_element(),
         );
     }
-    if let Some(reports) = reports {
-        buttons = buttons.child(
-            header_button("sheet-reports", false)
-                .aria_label(tr("Reports"))
-                .on_click(reports)
-                .child(tr("Reports")),
+    let mut life = part("sheet-life", tr("Their life"), actions);
+    let lines: Vec<(usize, &LifeLine)> = sheet
+        .life
+        .iter()
+        .enumerate()
+        .filter(|(_, line)| with_family || matches!(line.what, LifeWhat::Own { .. }))
+        .collect();
+    if lines.is_empty() {
+        return life.child(small_text(tr("No event is recorded.")));
+    }
+    let last = lines.len() - 1;
+    let mut list = div().flex().flex_col();
+    for (n, (index, line)) in lines.into_iter().enumerate() {
+        let own = matches!(line.what, LifeWhat::Own { .. });
+        // The middle of the mark, where the line of time starts and stops.
+        let middle = if own { 18. } else { 11. };
+        let mark = match &line.what {
+            LifeWhat::Own { icon: name, .. } => div()
+                .size(px(36.))
+                .rounded_full()
+                .bg(rgb(theme::ACCENT))
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(icon(name, 18., theme::PANEL)),
+            LifeWhat::Relative { .. } => div()
+                .mt(px(5.))
+                .ml(px(12.))
+                .size(px(12.))
+                .rounded_full()
+                .bg(rgb(theme::PANEL))
+                .border_2()
+                .border_color(rgb(0x9aa5a0)),
+        };
+        let rail = div()
+            .relative()
+            .w(px(36.))
+            .flex_none()
+            .child(
+                div()
+                    .absolute()
+                    .left(px(17.))
+                    .w(px(2.))
+                    .bg(rgb(colors::RULE))
+                    .top(px(if n == 0 { middle } else { 0. }))
+                    .map(|d| {
+                        if n == last {
+                            d.h(px(if n == 0 { 0. } else { middle }))
+                        } else {
+                            d.bottom_0()
+                        }
+                    }),
+            )
+            .child(mark);
+        let content = match &line.what {
+            what @ LifeWhat::Own { .. } => own_event(sheet, what, nav, media, edit).pt_1(),
+            LifeWhat::Relative { text, person } => div()
+                .flex()
+                .flex_wrap()
+                .gap_x_1()
+                .text_size(px(14.))
+                .line_height(px(22.))
+                .text_color(rgb(colors::MUTED_2))
+                .child(text.clone())
+                .child(person_link(
+                    SharedString::from(format!("life{index}-person")),
+                    person,
+                    nav,
+                )),
+        };
+        let selector = format!("life{index}");
+        list = list.child(
+            div()
+                .id(SharedString::from(selector.clone()))
+                .debug_selector(move || selector.clone())
+                .role(Role::ListItem)
+                .flex()
+                .gap_4()
+                .child(
+                    div()
+                        .w(px(108.))
+                        .flex_none()
+                        .flex()
+                        .flex_col()
+                        .items_end()
+                        .whitespace_nowrap()
+                        .text_right()
+                        .pb_2p5()
+                        .when(own, |d| d.pt_1())
+                        .child(
+                            div()
+                                .text_size(px(if own { 16. } else { 14. }))
+                                .line_height(px(22.))
+                                .when(own, |d| d.font_weight(FontWeight::SEMIBOLD))
+                                .text_color(rgb(if own { theme::INK } else { colors::MUTED_2 }))
+                                .child(line.year.clone()),
+                        )
+                        .children(line.age.clone().map(|age| {
+                            div()
+                                .text_size(px(12.))
+                                .line_height(px(16.))
+                                .text_color(rgb(colors::MUTED_2))
+                                .child(age)
+                        })),
+                )
+                .child(rail)
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .pb(px(if own { 24. } else { 16. }))
+                        .child(content),
+                ),
         );
     }
-    let mut links = div().flex().justify_end().gap_1();
+    life = life.child(list);
+    life
+}
+
+/// "Their places": the map of the person's places, after Gramps' Geography view of one person (gramps/plugins/view/geoperson.py), with the list of the places and what took place there.
+fn render_places(
+    sheet: &PersonSheet,
+    map: Option<AnyElement>,
+    wide: bool,
+) -> Option<impl IntoElement> {
+    if sheet.place_lines.is_empty() && sheet.places.is_empty() {
+        return None;
+    }
+    let map = map.filter(|_| !sheet.places.is_empty()).map(|map| {
+        div()
+            .id("sheet-map")
+            .debug_selector(|| "sheet-map".to_owned())
+            .h(px(300.))
+            .when(wide, |d| d.flex_1().min_w_0())
+            .flex()
+            .rounded(px(10.))
+            .overflow_hidden()
+            .border_1()
+            .border_color(rgb(theme::LINE))
+            .child(map)
+    });
+    let mut list = div()
+        .id("sheet-places")
+        .debug_selector(|| "sheet-places".to_owned())
+        .flex()
+        .flex_col()
+        .when(wide && map.is_some(), |d| {
+            d.w(px(280.))
+                .flex_none()
+                .max_h(px(300.))
+                .overflow_y_scroll()
+        });
+    for (p, place) in sheet.place_lines.iter().enumerate() {
+        list = list.child(
+            div()
+                .flex()
+                .flex_col()
+                .gap_0p5()
+                .py_2()
+                .when(p > 0, |d| d.border_t_1().border_color(rgb(0xeceeec)))
+                .child(
+                    div()
+                        .text_size(px(14.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(theme::ACCENT))
+                        .child(place.title.clone()),
+                )
+                .children(place.events.iter().map(|(name, kind, year)| {
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .text_size(px(13.))
+                        .text_color(rgb(colors::TEXT_2))
+                        .child(icon(name, 14., theme::ACCENT))
+                        .child(format!("{kind} {year}"))
+                })),
+        );
+    }
+    Some(
+        part("sheet-where", tr("Their places"), Vec::new()).child(
+            div()
+                .flex()
+                .gap_6()
+                .when(!wide, |d| d.flex_col())
+                .children(map)
+                .child(list),
+        ),
+    )
+}
+
+/// A relationship without the article the French calculator puts before it, for a list: "le grand-père" is "grand-père" there.
+pub fn without_article(relation: &str) -> &str {
+    if !crate::i18n::current_language().starts_with("fr") {
+        return relation;
+    }
+    ["le ", "la ", "l'", "l’"]
+        .iter()
+        .find_map(|article| relation.strip_prefix(article))
+        .unwrap_or(relation)
+}
+
+/// "Link with the home person": what the person is to them, then everyone from one to the other.
+fn render_home_link(
+    sheet: &PersonSheet,
+    nav: &dyn Fn(Handle) -> Navigate,
+    in_tree: Navigate,
+) -> impl IntoElement {
+    let section = part(
+        "sheet-home-link",
+        tr("Link with the home person"),
+        vec![text_action("sheet-link-in-tree", tr("Show in the tree"), in_tree).into_any_element()],
+    );
+    let sentence = || {
+        div()
+            .flex()
+            .flex_wrap()
+            .gap_x_1()
+            .text_size(px(14.))
+            .text_color(rgb(colors::TEXT_2))
+    };
+    let (relationship, home, side, steps) = match &sheet.home_link {
+        HomeLink::NoHome => {
+            return section.child(sentence().child(tr("The tree has no home person yet.")));
+        }
+        HomeLink::Home => {
+            return section.child(sentence().child(tr("This is the home person of the tree.")));
+        }
+        HomeLink::Unrelated(home) => {
+            return section.child(
+                sentence()
+                    .child(tr("No relationship is known with the home person,"))
+                    .child(person_link("link-home".into(), home, nav)),
+            );
+        }
+        HomeLink::Related {
+            relationship,
+            home,
+            side,
+            steps,
+        } => (relationship, home, side, steps),
+    };
+    let capital = |text: &str| {
+        let mut letters = text.chars();
+        letters
+            .next()
+            .map(|first| first.to_uppercase().chain(letters).collect::<String>())
+            .unwrap_or_default()
+    };
+    let last = steps.len().saturating_sub(1);
+    let mut list = div().flex().flex_col();
+    for (s, step) in steps.iter().enumerate() {
+        let end = s == 0 || s == last;
+        let selector = format!("link{s}");
+        let relation = if s == last {
+            tr("Home person of the tree")
+        } else if step.common {
+            format!(
+                "{} · {}",
+                capital(without_article(&step.relation)),
+                tr("common ancestor")
+            )
+        } else {
+            capital(without_article(&step.relation))
+        };
+        list = list.child(
+            div()
+                .debug_selector(move || selector.clone())
+                .flex()
+                .items_center()
+                .gap_3()
+                .pl_3()
+                .pr_4()
+                .rounded(px(8.))
+                .when(s == 0, |d| d.bg(rgb(0xecf4f2)))
+                .child(
+                    div()
+                        .relative()
+                        .w(px(14.))
+                        .min_h(px(40.))
+                        .self_stretch()
+                        .flex_none()
+                        .flex()
+                        .items_center()
+                        .child(
+                            div()
+                                .absolute()
+                                .left(px(6.))
+                                .w(px(2.))
+                                .bg(rgb(0xcfd6d2))
+                                .top(gpui::relative(if s == 0 { 0.5 } else { 0. }))
+                                .bottom(gpui::relative(if s == last { 0.5 } else { 0. })),
+                        )
+                        .child(
+                            div()
+                                .relative()
+                                .size(px(14.))
+                                .rounded_full()
+                                .border_2()
+                                .border_color(rgb(theme::ACCENT))
+                                .bg(rgb(if end { theme::ACCENT } else { theme::PANEL })),
+                        ),
+                )
+                .child(div().flex_1().min_w_0().child(person_row(
+                    SharedString::from(format!("link{s}-person")),
+                    &step.card,
+                    nav,
+                )))
+                .child(
+                    div()
+                        .w(gpui::relative(0.3))
+                        .text_size(px(13.))
+                        .text_color(rgb(colors::TEXT_2))
+                        .child(relation),
+                )
+                .child(
+                    div()
+                        .w(px(84.))
+                        .flex_none()
+                        .text_right()
+                        .text_size(px(13.))
+                        .text_color(rgb(colors::MUTED_2))
+                        .children(step.sosa.map(|number| format!("Sosa {number}"))),
+                ),
+        );
+    }
+    section
+        .child(
+            sentence()
+                .child(
+                    div()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(theme::INK))
+                        .child(capital(relationship)),
+                )
+                .child(tr("of the home person,"))
+                .child(person_link("link-home".into(), home, nav))
+                .children(side.map(|side| {
+                    let side = match side {
+                        Side::Father => tr("on their father's side"),
+                        Side::Mother => tr("on their mother's side"),
+                    };
+                    format!("({side})")
+                })),
+        )
+        .child(list)
+}
+
+fn render_notes(sheet: &PersonSheet, edit: Option<&SheetEdit>) -> Option<impl IntoElement> {
+    if sheet.notes.is_empty() && edit.is_none() {
+        return None;
+    }
+    let mut notes = part(
+        "sheet-notes",
+        gramps("Notes"),
+        edit.map(|edit| {
+            text_action("sheet-add-note-link", tr("+ Note"), (edit.person)()).into_any_element()
+        })
+        .into_iter()
+        .collect(),
+    );
+    if sheet.notes.is_empty() {
+        notes = notes.child(small_text(tr("No note yet.")));
+    }
+    for (i, note) in sheet.notes.iter().enumerate() {
+        notes = notes.child(
+            div()
+                .text_size(px(14.))
+                .line_height(px(21.))
+                .text_color(rgb(colors::TEXT_2))
+                .child(linked_text(
+                    SharedString::from(format!("sheet-note-{i}")),
+                    note.clone(),
+                )),
+        );
+    }
+    Some(notes)
+}
+
+/// The header's chips: the Sosa number and the generation, or the home person, then the gender and the ID with its copy button.
+fn render_badges(sheet: &PersonSheet) -> impl IntoElement {
+    let chip = |tinted: bool| {
+        div()
+            .flex()
+            .items_center()
+            .gap_1()
+            .h(px(26.))
+            .px_2p5()
+            .rounded(px(7.))
+            .text_size(px(13.))
+            .font_weight(FontWeight::MEDIUM)
+            .map(|d| {
+                if tinted {
+                    d.bg(rgb(theme::ACCENT_TINT))
+                        .text_color(rgb(colors::CHIP_TEXT))
+                } else {
+                    d.bg(rgb(0xeff1ee)).text_color(rgb(colors::TEXT_2))
+                }
+            })
+    };
+    let mut badges = div()
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap_2()
+        .id("sheet-badges")
+        .debug_selector(|| "sheet-badges".to_owned());
+    if let Some(sosa) = &sheet.sosa {
+        badges = badges.child(chip(true).child(format!("Sosa {}", sosa.number)));
+        badges = if sosa.number == 1 {
+            // The home person, said at once (a Saga addition): Gramps marks it only in its views' Home button.
+            badges.child(
+                chip(true)
+                    .id("sheet-home-tag")
+                    .debug_selector(|| "sheet-home-tag".to_owned())
+                    .bg(rgb(theme::ACCENT))
+                    .text_color(rgb(theme::PANEL))
+                    .child("⌂")
+                    .child(tr("Home person of the tree")),
+            )
+        } else {
+            badges.child(
+                chip(false)
+                    .child(tr("Generation %s").replace("%s", &sosa.generation().to_string())),
+            )
+        };
+    }
+    let id = sheet.saga_id.clone();
+    badges
+        .child(chip(false).child(sheet.gender_name.clone()))
+        .child(
+            chip(false).child(sheet.saga_id.clone()).child(
+                div()
+                    .id("sheet-copy-id")
+                    .debug_selector(|| "sheet-copy-id".to_owned())
+                    .role(Role::Button)
+                    .aria_label(tr("Copy the ID"))
+                    .p_0p5()
+                    .rounded(px(5.))
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::PANEL)))
+                    .on_click(move |_, _, cx| {
+                        cx.write_to_clipboard(gpui::ClipboardItem::new_string(id.clone()))
+                    })
+                    .child(icon("copy", 13., colors::MUTED_2)),
+            ),
+        )
+}
+
+/// The person's photo (`crate::sheet::portrait`), or their initials.
+fn render_portrait(sheet: &PersonSheet, media: Option<&MediaNav>) -> impl IntoElement {
+    let photo = media.and_then(|media| (media.thumb)(sheet.portrait.as_ref()?));
+    let frame = div()
+        .w(px(150.))
+        .h(px(if photo.is_some() { 216. } else { 150. }))
+        .flex_none()
+        .rounded(px(10.))
+        .overflow_hidden()
+        .bg(rgb(0xdfe9e6))
+        .flex()
+        .items_center()
+        .justify_center();
+    if let Some(path) = photo {
+        // Whole, on the colour of the frame: a face is not cut.
+        return frame.child(
+            img(path)
+                .w(px(150.))
+                .h(px(216.))
+                .object_fit(ObjectFit::Contain),
+        );
+    }
+    let initials: String = sheet
+        .card
+        .name
+        .split([' ', ','])
+        .filter_map(|w| w.chars().next())
+        .filter(|c| c.is_alphabetic())
+        .take(2)
+        .collect();
+    frame
+        .flex_col()
+        .gap_0p5()
+        .font_family(fonts::TITLE)
+        .text_size(px(42.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_color(rgb(theme::gender_color(sheet.card.gender)))
+        .child(initials)
+        // The word "Photo" says where it goes.
+        .child(
+            div()
+                .text_size(px(12.))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(rgb(theme::MUTED))
+                .child(gramps("Photo")),
+        )
+}
+
+/// Who the person is: their names, the surname in capitals on its line, their chips, their birth, their death and their occupations.
+fn render_identity(sheet: &PersonSheet) -> impl IntoElement {
+    let name = |text: String| {
+        div()
+            .font_family(fonts::TITLE)
+            .text_size(px(32.))
+            .line_height(px(40.))
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_color(rgb(theme::INK))
+            .child(text)
+    };
+    let fact = |name: &str, text: String| {
+        div()
+            .flex()
+            .items_start()
+            .gap_2p5()
+            .text_size(px(15.))
+            .line_height(px(22.))
+            .text_color(rgb(colors::TEXT_2))
+            .child(div().mt(px(3.)).child(icon(name, 16., theme::ACCENT)))
+            .child(div().flex_1().min_w_0().child(text))
+    };
+    let surname = [sheet.surnames.to_uppercase(), sheet.suffix.clone()]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    let nameless = sheet.given.is_empty() && surname.is_empty();
+    div()
+        .flex()
+        .flex_col()
+        .gap_1p5()
+        .child(
+            div()
+                .id("sheet-name")
+                .debug_selector(|| "sheet-name".to_owned())
+                .role(Role::Heading)
+                .when(!sheet.given.is_empty(), |d| {
+                    d.child(name(sheet.given.clone()))
+                })
+                .when(!surname.is_empty(), |d| d.child(name(surname)))
+                .when(nameless, |d| d.child(name(sheet.card.name.clone()))),
+        )
+        .child(div().my_1().child(render_badges(sheet)))
+        .children(sheet.birth_text.clone().map(|text| fact("birth", text)))
+        .children(sheet.death_text.clone().map(|text| fact("death", text)))
+        .when(!sheet.occupations.is_empty(), |d| {
+            d.child(fact("person", sheet.occupations.join(", ")))
+        })
+}
+
+/// The light of the civil status, under the buttons: how much of it is sourced, then each of its events.
+fn render_civil_status(sheet: &PersonSheet) -> impl IntoElement {
+    let sourcing = sheet.sourcing;
+    let dot = |color: u32, size: f32| {
+        div()
+            .size(px(size))
+            .flex_none()
+            .rounded_full()
+            .bg(rgb(color))
+    };
+    let cited = sheet
+        .vitals
+        .iter()
+        .filter(|v| !v.event.citations.is_empty())
+        .count();
+    let mut card = div()
+        .id("civil-status")
+        .debug_selector(|| "civil-status".to_owned())
+        .role(Role::Status)
+        .aria_label(sourcing_label(sourcing))
+        .w_full()
+        .flex()
+        .flex_col()
+        .gap_1p5()
+        .p_3()
+        .rounded(px(10.))
+        .bg(rgb(colors::SUBTLE))
+        .border_1()
+        .border_color(rgb(theme::LINE))
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap_2()
+                .child(dot(sourcing_color(sourcing), 12.))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .text_size(px(14.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(theme::INK))
+                        .child(match sourcing {
+                            Sourcing::Complete => tr("Civil status sourced"),
+                            Sourcing::Partial => tr("Civil status partial"),
+                            Sourcing::None => tr("Civil status unsourced"),
+                        }),
+                )
+                .when(!sheet.vitals.is_empty(), |d| {
+                    d.child(
+                        small_text(
+                            tr("%(cited)d/%(total)d sourced")
+                                .replace("%(cited)d", &cited.to_string())
+                                .replace("%(total)d", &sheet.vitals.len().to_string()),
+                        )
+                        .flex_none(),
+                    )
+                }),
+        );
+    if sheet.vitals.is_empty() {
+        return card.child(small_text(tr("No birth or death is recorded.")));
+    }
+    card = card.child(div().h(px(1.)).bg(rgb(colors::RULE)));
+    for (i, vital) in sheet.vitals.iter().enumerate() {
+        let sourced = !vital.event.citations.is_empty();
+        let (text, color, dot_color) = if sourced {
+            (tr("With a source"), colors::TEXT_2, theme::ACCENT)
+        } else {
+            (tr("To be researched"), colors::NONE_TEXT, colors::NONE)
+        };
+        card = card.child(
+            div()
+                .debug_selector(move || format!("vital{i}"))
+                .flex()
+                .items_center()
+                .gap_2()
+                .text_size(px(13.))
+                .text_color(rgb(colors::TEXT_2))
+                .child(icon(vital.icon, 14., colors::MUTED_2))
+                .child(div().flex_1().min_w_0().child(vital.kind.clone()))
+                .child(div().text_color(rgb(color)).child(text))
+                .child(dot(dot_color, 8.)),
+        );
+    }
+    card
+}
+
+/// The buttons of the page: "Edit", "Add…" with its menu, and "•••" with the rest.
+fn render_actions(
+    sheet: &PersonSheet,
+    frame: &mut SheetFrame<'_>,
+    edit: Option<&SheetEdit>,
+) -> impl IntoElement {
+    let mut buttons = div().flex().items_center().justify_end().gap_2();
     if let Some(edit) = edit {
         buttons = buttons
             .child(
                 header_button("sheet-edit-person", false)
                     .aria_label(tr("Edit Person…"))
                     .on_click((edit.person)())
-                    .child(
-                        svg()
-                            .path(crate::assets::icon("edit"))
-                            .size(px(14.))
-                            .text_color(rgb(theme::ACCENT)),
-                    )
-                    .child(tr("Edit")),
+                    .child(icon("edit", 14., theme::ACCENT))
+                    .child(saga_usecases::i18n::word_in(
+                        &crate::i18n::current_language(),
+                        "Edit|button",
+                    )),
             )
             .child(
                 div()
@@ -1764,41 +2018,123 @@ fn render_actions(
                         header_button("sheet-add", true)
                             .aria_label(tr("Add…"))
                             .on_click((edit.toggle_add)())
-                            .child(tr("Add…"))
-                            .child(
-                                svg()
-                                    .path(crate::assets::icon("chevron-down"))
-                                    .size(px(14.))
-                                    .text_color(rgb(theme::PANEL)),
-                            ),
+                            .child(tr("Add…")),
                     )
                     .when(edit.add_open, |d| d.child(render_add_menu(edit))),
             );
-        links = links.child(link(
-            "sheet-merge-person",
-            tr("Merge with…"),
-            (edit.merge)(),
-        ));
-        if sheet.sosa.as_ref().is_none_or(|s| s.number != 1) {
-            links = links.child(link(
+    }
+    let menu = frame.more.take();
+    buttons.child(
+        div()
+            .relative()
+            .child(
+                header_button("sheet-more", false)
+                    .aria_label(tr("Other actions"))
+                    .on_click((frame.toggle_more)())
+                    .child("•••"),
+            )
+            .children(menu.map(|close| render_more_menu(sheet, frame, edit, close))),
+    )
+}
+
+/// The frame of the menus of the header, under their button.
+fn header_menu(id: &'static str, close: MouseDownOut, items: Vec<AnyElement>) -> impl IntoElement {
+    let menu = div()
+        .id(id)
+        .debug_selector(move || id.to_owned())
+        .occlude()
+        .role(Role::Menu)
+        .w(px(300.))
+        .p_1p5()
+        .flex()
+        .flex_col()
+        .rounded(px(12.))
+        .bg(rgb(theme::PANEL))
+        .border_1()
+        .border_color(rgb(theme::LINE))
+        .shadow_lg()
+        .on_mouse_down_out(close)
+        .children(items);
+    div().absolute().top_full().right_0().child(
+        deferred(
+            anchored()
+                .anchor(gpui::Anchor::TopRight)
+                .snap_to_window()
+                .child(div().mt_1().child(menu)),
+        )
+        .with_priority(1),
+    )
+}
+
+/// The menu "•••": the tree, the reports, the home person, the merge, then the deletion, apart and in red. A tree open for reading only offers the first two.
+fn render_more_menu(
+    sheet: &PersonSheet,
+    frame: &SheetFrame,
+    edit: Option<&SheetEdit>,
+    close: MouseDownOut,
+) -> impl IntoElement {
+    let item = |id: &'static str, text: String, color: u32, on_click: Navigate| {
+        div()
+            .id(id)
+            .debug_selector(move || id.to_owned())
+            .role(Role::MenuItem)
+            .aria_label(text.clone())
+            .px_4()
+            .py_2()
+            .rounded(px(8.))
+            .text_size(px(14.))
+            .text_color(rgb(color))
+            .cursor_pointer()
+            .hover(|d| d.bg(rgb(theme::HOVER)))
+            .on_click(on_click)
+            .child(text)
+            .into_any_element()
+    };
+    let mut items = vec![
+        item(
+            "sheet-in-tree",
+            tr("Show in the tree"),
+            theme::INK,
+            (frame.in_tree)(),
+        ),
+        item(
+            "sheet-reports",
+            tr("Reports"),
+            theme::INK,
+            (frame.reports)(),
+        ),
+    ];
+    if let Some(edit) = edit {
+        if sheet.home_link != HomeLink::Home {
+            items.push(item(
                 "sheet-set-home",
-                format!("⌂ {}", crate::shell::menu_label("Set _Home Person")),
+                crate::shell::menu_label("Set _Home Person"),
+                theme::INK,
                 (edit.set_home)(),
             ));
         }
-        // Delete, also in Edit > Delete Person… (a Saga addition on the sheet): Gramps asks first (`delete_person_question`).
-        links = links.child(
-            link("sheet-delete-person", tr("Delete Person…"), (edit.delete)())
-                .text_color(rgb(theme::DANGER)),
+        items.push(item(
+            "sheet-merge-person",
+            tr("Merge with…"),
+            theme::INK,
+            (edit.merge)(),
+        ));
+        items.push(
+            div()
+                .my_1()
+                .h(px(1.))
+                .bg(rgb(colors::RULE))
+                .into_any_element(),
         );
+        // Delete, also in Edit > Delete Person… (a Saga addition on the sheet): Gramps asks first (`delete_person_question`).
+        items.push(item(
+            "sheet-delete-person",
+            tr("Delete Person…"),
+            theme::DANGER,
+            (edit.delete)(),
+        ));
     }
-    div()
-        .flex()
-        .flex_col()
-        .items_end()
-        .gap_2()
-        .child(buttons)
-        .child(links)
+    header_menu("sheet-more-menu", close, items)
 }
 
 /// The menu of "Add…": what can be added to the person, each with a line saying what it is.
@@ -1830,83 +2166,91 @@ fn render_add_menu(edit: &SheetEdit) -> impl IntoElement {
                     .text_color(rgb(theme::MUTED))
                     .child(detail),
             )
+            .into_any_element()
     };
-    let menu = div()
-        .id("sheet-add-menu")
-        .occlude()
-        .role(Role::Menu)
-        .w(px(300.))
-        .p_1p5()
-        .flex()
-        .flex_col()
-        .rounded(px(12.))
-        .bg(rgb(theme::PANEL))
-        .border_1()
-        .border_color(rgb(theme::LINE))
-        .shadow_lg()
-        .on_mouse_down_out((edit.close_add)())
-        .child(item(
+    let items = vec![
+        item(
             "sheet-add-event",
             tr("Event"),
             tr("birth, occupation, census…"),
             (edit.event)(None),
-        ))
-        .child(item(
+        ),
+        item(
             "sheet-add-union",
             tr("Union"),
             tr("marriage, spouse, children"),
             (edit.family)(FamilyEdit::Spouse),
-        ))
-        .child(item(
+        ),
+        item(
             "sheet-add-parents",
             tr("Parents"),
             tr("father, mother, siblings"),
             (edit.family)(FamilyEdit::Parents),
-        ))
-        .child(item(
+        ),
+        item(
             "sheet-menu-association",
             tr("Association"),
             tr("godparent, witness, friend…"),
             (edit.association)(None),
-        ))
-        .child(item(
+        ),
+        item(
             "sheet-add-note",
             gramps("Note"),
             tr("research note"),
             (edit.person)(),
-        ));
-    div().absolute().top_full().right_0().child(
-        deferred(
-            anchored()
-                .anchor(gpui::Anchor::TopRight)
-                .snap_to_window()
-                .child(div().mt_1().child(menu)),
-        )
-        .with_priority(1),
-    )
+        ),
+    ];
+    header_menu("sheet-add-menu", (edit.close_add)(), items)
 }
 
-/// The content width from which the sheet has two columns, the families column at the right of the main one; under it, the families column goes below.
+/// The content width from which the sheet has two columns: the families side by side, the places beside their map, the light at the right of the name; under it, they go one below the other.
 pub const TWO_COLUMNS: f32 = 920.;
 
-/// The sheet; `nav` opens a person's sheet, `family_nav` a family's view; `width` is the width the sheet has, for its layout.
+/// The sheet; `nav` opens a person's sheet, `family_nav` a family's view.
 pub fn render(
     sheet: &PersonSheet,
     nav: &dyn Fn(Handle) -> Navigate,
     family_nav: &dyn Fn(Handle) -> Navigate,
     edit: Option<&SheetEdit>,
     media: Option<&MediaNav>,
-    frame: SheetFrame,
+    mut frame: SheetFrame,
 ) -> AnyElement {
+    let wide = frame.width >= TWO_COLUMNS;
+    let actions = render_actions(sheet, &mut frame, edit).into_any_element();
+    let link_in_tree = (frame.in_tree)();
     let SheetFrame {
-        in_tree,
-        reports,
         name_form,
         association_form,
-        width,
         map,
+        with_family,
+        toggle_family,
+        scroll,
+        associations,
+        ..
     } = frame;
-    let wide = width >= TWO_COLUMNS;
+    let identity = div()
+        .flex()
+        .gap_x_7()
+        .gap_y_5()
+        .when(!wide, |d| d.flex_col())
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .gap_7()
+                .child(render_portrait(sheet, media))
+                .child(div().flex_1().min_w_0().child(render_identity(sheet))),
+        )
+        .child(
+            div()
+                .when(wide, |d| d.w(px(280.)).flex_none())
+                .flex()
+                .flex_col()
+                .gap_4()
+                .child(actions)
+                .child(render_civil_status(sheet)),
+        );
     div()
         .id("sheet")
         .role(Role::Main)
@@ -1915,69 +2259,48 @@ pub fn render(
         .h_full()
         .min_w_0()
         .overflow_y_scroll()
+        .track_scroll(scroll)
         .flex()
         .flex_col()
-        .gap_4()
         .px_7()
         .py_5()
         .child(
             div()
+                .debug_selector(|| "sheet-page".to_owned())
+                .flex_none()
                 .flex()
-                .flex_wrap()
-                .items_start()
-                .gap_y_2()
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w(px(300.))
-                        .child(render_header(sheet, photo(sheet, media))),
+                .flex_col()
+                .gap_9()
+                .px_8()
+                .pt_7()
+                .pb_9()
+                .rounded(px(14.))
+                .bg(rgb(theme::PANEL))
+                .child(identity.pb_8().border_b_1().border_color(rgb(colors::RULE)))
+                .child(render_families(sheet, nav, family_nav, edit, wide))
+                .child(render_life(
+                    sheet,
+                    nav,
+                    media,
+                    edit,
+                    with_family,
+                    toggle_family,
+                ))
+                .children(render_places(sheet, map, wide))
+                .children(render_media(sheet, media, edit))
+                .child(render_home_link(sheet, nav, link_in_tree))
+                .child(render_names(sheet, edit, name_form))
+                .children(
+                    render_associations(sheet, nav, edit, association_form).map(|part| {
+                        let drawn = associations.clone();
+                        part.relative().child(
+                            canvas(move |bounds, _, _| drawn.set(bounds), |_, _, _, _| {})
+                                .absolute()
+                                .size_full(),
+                        )
+                    }),
                 )
-                .child(render_actions(sheet, in_tree, reports, edit)),
-        )
-        // Under the photo's width and its gap: aligned with the name.
-        .child(div().pl(px(108.)).child(render_badges(sheet, nav)))
-        .child(
-            div()
-                .id("sheet-columns")
-                .flex()
-                .gap_5()
-                .map(|d| if wide { d.items_start() } else { d.flex_col() })
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .flex()
-                        .flex_col()
-                        .gap_9()
-                        .px_8()
-                        .pt_7()
-                        .pb_9()
-                        .rounded(px(14.))
-                        .bg(rgb(theme::PANEL))
-                        .child(render_names(sheet, edit, name_form))
-                        .child(render_vitals(sheet, nav, edit))
-                        .child(render_events(sheet, nav, edit))
-                        .children(render_associations(sheet, nav, edit, association_form))
-                        .children(render_media(sheet, media, edit)),
-                )
-                .child(
-                    div()
-                        .id("sheet-aside")
-                        .debug_selector(|| "sheet-aside".to_owned())
-                        .map(|d| {
-                            if wide {
-                                d.w(px(380.)).flex_none()
-                            } else {
-                                d.w_full()
-                            }
-                        })
-                        .flex()
-                        .flex_col()
-                        .gap_5()
-                        .child(render_families(sheet, nav, family_nav, edit))
-                        .children(render_map(sheet, map))
-                        .children(render_notes(sheet, edit)),
-                ),
+                .children(render_notes(sheet, edit)),
         )
         .into_any_element()
 }

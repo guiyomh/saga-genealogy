@@ -67,6 +67,8 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "copy",
     "source",
     "edit",
+    "lock",
+    "lock-open",
     "chevron-down",
     "marriage",
     "male",
