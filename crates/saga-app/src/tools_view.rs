@@ -580,8 +580,8 @@ pub fn run(
     };
     match request {
         ToolRequest::Backup => {
-            let result = tools::backup_copy(&mut tree.db, &tree.path, &tree.title)
-                .map_err(|e| e.to_string());
+            let result =
+                tools::backup(&mut tree.db, &tree.path, &tree.title).map_err(|e| e.to_string());
             outcome.go_on = result.is_ok();
             view.update(cx, |v, cx| {
                 v.backup_result = Some(result);

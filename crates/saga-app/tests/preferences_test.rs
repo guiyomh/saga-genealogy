@@ -612,7 +612,11 @@ async fn the_automatic_backup(cx: &mut TestAppContext) {
         .update(&mut cx, |ws, _| ws.autobackup())
         .expect("a backup");
     assert_eq!(backup.parent(), Some(folder.as_path()));
-    assert!(backup.exists());
+    let copy = saga_db::DbGeneric::load(&backup, true).unwrap();
+    let events = |db: &saga_db::DbGeneric| db.get_number_of(saga_db::dbconst::ObjKey::Event);
+    ws.read_with(&cx, |ws, _| {
+        assert_eq!(events(&copy), events(&ws.tree().unwrap().db))
+    });
     assert_eq!(ws.update(&mut cx, |ws, _| ws.autobackup()), None);
 }
 

@@ -3,7 +3,7 @@
 //! What each tool computes or repairs is `saga_calc::tool`'s; this module ports what Gramps' windows add around it:
 //! - the list of the tools, Saga's own since M9 (Gramps has the Tools dialog of gramps/gui/plug/_dialogs.py and the registrations of gramps/plugins/tool/tools.gpr.py);
 //! - `CheckReport` of gramps/plugins/tool/check.py, whose text [`report_cards`] splits into cards;
-//! - `ViewManager.__backup` of gramps/gui/viewmanager.py, the Gramps XML backup, which Saga writes before a repair ([`backup`]);
+//! - `ViewManager.__backup` of gramps/gui/viewmanager.py, the backup, which Saga writes as a copy of the tree ([`backup`]);
 //! - `VerifyResults` of gramps/plugins/tool/verify.py: the warnings grouped by message, the marks, Mark all, Unmark all, Invert, Hide marked, and `load_ignored` and `save_ignored` ([`VerifyModel`], [`load_ignored`], [`save_ignored`]);
 //! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`UnusedModel`]);
 //! - the groups of "Find duplicate records", a Saga addition ([`RecordsModel`] over `saga_calc::tool::duplicaterecords`);
@@ -34,7 +34,6 @@ use saga_model::baseobj::Handle;
 use serde_json::{Value, json};
 
 use crate::i18n::{gramps, tr};
-use saga_usecases::exchange::{self, Content, ExportChoice, ExportFormat};
 
 // ---- The tools and their categories ------------------------------------
 
@@ -300,26 +299,11 @@ fn backup_dir(tree_path: &Path) -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
-/// The backup before a repair: a copy of the tree in a `.saga` file, which opens as any tree, under the name of its file so that nobody takes it for the original (user's request; Gramps writes its XML, `port/notes.md`, M9).
-pub fn backup_copy(db: &mut DbGeneric, tree_path: &Path, title: &str) -> Result<PathBuf, DbError> {
+/// A backup, before a repair or automatic (`ViewManager.__backup`): a copy of the tree in a `.saga` file, which opens as any tree, under the name of its file so that nobody takes it for the original (user's request; Gramps writes its XML, `port/notes.md`, M9).
+pub fn backup(db: &mut DbGeneric, tree_path: &Path, title: &str) -> Result<PathBuf, DbError> {
     let name = backup_name(title);
     let path = backup_dir(tree_path).join(format!("{name}.saga"));
     db.save_copy(&path, &name).map(|()| path)
-}
-
-/// `ViewManager.__backup`, for the automatic backups: the whole tree in Gramps XML, compressed (`database.compress-backup`), without any proxy, in the folder of the backups.
-pub fn backup(db: &DbGeneric, tree_path: &Path, title: &str) -> Result<PathBuf, Vec<String>> {
-    let path = backup_dir(tree_path).join(format!("{}.gramps", backup_name(title)));
-    let choice = ExportChoice {
-        format: ExportFormat::GrampsXml,
-        compress: true,
-        witnesses: true,
-        content: Content::Whole,
-        hide_living: false,
-        private: false,
-    };
-    let mut user = saga_db::user::NoUser;
-    exchange::export_tree(db, &path, &choice, &mut user).map(|report| report.path)
 }
 
 // ---- Verify the data ---------------------------------------------------

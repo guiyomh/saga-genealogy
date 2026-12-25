@@ -20,11 +20,9 @@ use saga_calc::tool::verify::{Verify, VerifyOptions};
 use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
 use saga_db::file::FileEnv;
-use saga_db::user::NoUser;
 use saga_model::event::Event;
 use saga_model::family::Family;
 use saga_model::note::Note;
-use saga_usecases::exchange;
 
 /// The file environment of Gramps' launcher: `SAGA_RESOURCES` is the Gramps checkout, where the examples' media are.
 fn file_env() -> FileEnv {
@@ -136,48 +134,21 @@ fn check_gives_the_report_of_saga_calc() {
     saga_db::clock::set_fixed(None);
 }
 
-/// `ViewManager.__backup`: `<name>-<time>.gramps` next to the tree, the whole tree in Gramps XML.
+/// `ViewManager.__backup`: `<name>-<time>` next to the tree. The backup is a tree of its own, that opens, holds the same objects and the bookmarks not written yet, and says by its name that it is a backup.
 #[test]
-fn backup_writes_the_whole_tree_next_to_it() {
+fn a_backup_is_a_tree() {
     saga_db::clock::set_fixed(Some(1_775_692_800.0));
     assert_eq!(
         backup_name("Example/Tree"),
         "Example-Tree-2026-04-09-00-00-00"
     );
     saga_db::clock::set_fixed(None);
-    let dir = TempDir::new("tools-backup");
-    let path = example_saga(&dir.file("example.saga"));
-    let db = DbGeneric::load(&path, true).unwrap();
-    let backup = tools::backup(&db, &path, "Example").unwrap();
-    assert_eq!(backup.parent(), path.parent());
-    assert!(
-        backup
-            .file_name()
-            .unwrap()
-            .to_string_lossy()
-            .starts_with("Example-")
-    );
-    let mut copy = DbGeneric::new();
-    exchange::import_file(&mut copy, &backup, None, Box::new(NoUser)).unwrap();
-    assert_eq!(
-        copy.get_number_of(ObjKey::Person),
-        db.get_number_of(ObjKey::Person)
-    );
-    assert_eq!(
-        copy.get_number_of(ObjKey::Family),
-        db.get_number_of(ObjKey::Family)
-    );
-}
-
-/// The backup before a repair is a tree of its own, that opens, holds the same objects and the bookmarks not written yet, and says by its name that it is a backup.
-#[test]
-fn the_backup_before_a_repair_is_a_tree() {
     let dir = TempDir::new("tools-backup-copy");
     let path = example_saga(&dir.file("example.saga"));
     let mut db = DbGeneric::load(&path, false).unwrap();
     let person = db.get_person_handles().remove(0);
     db.bookmarks.insert(0, person);
-    let backup = tools::backup_copy(&mut db, &path, "Example").unwrap();
+    let backup = tools::backup(&mut db, &path, "Example").unwrap();
     assert_eq!(backup.parent(), path.parent());
     assert_eq!(backup.extension().unwrap(), "saga");
     // The time of the name is to the second: a second backup never replaces the first.

@@ -5369,20 +5369,20 @@ impl Workspace {
     /// `ViewManager.autobackup`: a backup of the open tree, only when it changed since the last one. The time asleep does not count, so Gramps' delay after a wake-up is not needed.
     pub fn autobackup(&mut self) -> Option<PathBuf> {
         self.backed_up.0 = Instant::now();
-        let tree = self.tree.as_ref()?;
+        let tree = self.tree.as_mut()?;
         if tree.db.has_changed <= self.backed_up.1 {
             return None;
         }
         self.backed_up.1 = tree.db.has_changed;
-        match crate::tools::backup(&tree.db, &tree.path, &tree.title) {
+        match crate::tools::backup(&mut tree.db, &tree.path, &tree.title) {
             Ok(path) => {
                 self.status = SharedString::from(
                     tr("Backup saved: %s").replace("%s", &path.display().to_string()),
                 );
                 Some(path)
             }
-            Err(errors) => {
-                log::error!("automatic backup: {}", errors.join("; "));
+            Err(error) => {
+                log::error!("automatic backup: {error}");
                 self.status = SharedString::from(tr("Error saving backup data"));
                 None
             }

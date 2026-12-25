@@ -15,10 +15,10 @@ Il fait aussi des sauvegardes. Par défaut, quand vous fermez un arbre qui a cha
 Une sauvegarde sur le même disque ne protège pas d'une panne. De temps en temps, copiez sur un disque externe :
 
 - le fichier de l'arbre (`.saga`), une fois l'arbre fermé ;
-- une sauvegarde automatique (`.gramps`), que Gramps sait lire aussi ;
+- ou une sauvegarde, qui est elle aussi un fichier `.saga`, avec la date dans son nom ;
 - le dossier de vos photos et de vos actes : les sauvegardes ne contiennent pas les images.
 
-**Pour reprendre une sauvegarde automatique**, importez son fichier `.gramps` dans un nouvel arbre : voir [Importer et exporter](importer-exporter.md). La sauvegarde faite par **Réparer l'arbre** est un fichier `.saga` : ouvrez-la comme n'importe quel arbre.
+**Pour reprendre une sauvegarde**, ouvrez-la comme n'importe quel arbre. Saga garde toutes les sauvegardes : supprimez de temps en temps les plus anciennes, car chacune pèse autant que l'arbre. Pour un fichier que Gramps sait lire, [exportez l'arbre](importer-exporter.md).
 
 ## Changer la langue
 
