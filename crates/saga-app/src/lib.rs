@@ -36,6 +36,7 @@ pub mod home_link;
 pub mod i18n;
 pub mod image_batch;
 pub mod imageutil;
+pub mod joint_editing;
 pub mod libformatting;
 pub mod life;
 pub mod list_view;

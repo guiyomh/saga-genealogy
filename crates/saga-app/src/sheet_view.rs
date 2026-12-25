@@ -632,6 +632,8 @@ pub struct SheetFrame<'a> {
     pub toggle_more: &'a dyn Fn() -> Navigate,
     /// When that menu is open, what closes it on a click outside.
     pub more: Option<MouseDownOut>,
+    /// Someone else is editing the person: "Edit" and "Add…" are shown, but closed.
+    pub locked: bool,
     /// Whether the life shows the events of the close family, and what changes it.
     pub with_family: bool,
     pub toggle_family: Navigate,
@@ -2022,6 +2024,33 @@ fn render_actions(
                     )
                     .when(edit.add_open, |d| d.child(render_add_menu(edit))),
             );
+    }
+    if frame.locked {
+        let closed = |id: &'static str, text: String| {
+            div()
+                .id(id)
+                .debug_selector(move || id.to_owned())
+                .role(Role::Button)
+                .aria_label(tr("%s (locked)").replace("%s", &text))
+                .flex()
+                .items_center()
+                .gap_1p5()
+                .px_4()
+                .py_1p5()
+                .rounded(px(10.))
+                .border_1()
+                .border_color(rgb(0xd5dadf))
+                .bg(rgb(theme::BG))
+                .text_size(px(14.))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(rgb(theme::MUTED))
+                .child(icon("lock", 14., theme::MUTED))
+                .child(text)
+        };
+        let edit = saga_usecases::i18n::word_in(&crate::i18n::current_language(), "Edit|button");
+        buttons = buttons
+            .child(closed("sheet-edit-locked", edit.to_string()))
+            .child(closed("sheet-add-locked", tr("Add…")));
     }
     let menu = frame.more.take();
     buttons.child(

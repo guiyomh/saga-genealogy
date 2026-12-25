@@ -6,6 +6,7 @@
 
 pub mod bookmarks;
 pub mod callback;
+pub mod changes;
 pub mod clock;
 pub mod commit;
 pub mod dbconst;

@@ -5,9 +5,11 @@ use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use serde_json::json;
+
 use super::client::{Entry, GuestEvent, Membership, Visit};
 use super::server::{Guest, Host, HostEvent};
-use super::{ShareError, parse_address, show_address};
+use super::{Lock, Refusal, ShareError, parse_address, show_address};
 
 const WAIT: Duration = Duration::from_secs(20);
 
@@ -96,7 +98,7 @@ impl Guesting {
 
     fn tree(&self) -> Vec<u8> {
         self.next(|event| match event {
-            GuestEvent::Tree(path) => Some(std::fs::read(path).unwrap()),
+            GuestEvent::Tree { path, .. } => Some(std::fs::read(path).unwrap()),
             _ => None,
         })
     }
@@ -198,6 +200,132 @@ fn a_code_is_blocked_after_five_wrong_tries() {
     shared.host.renew(&state.id).unwrap();
     let code = shared.host.guests()[0].code.clone().unwrap();
     with_code(&shared, &code).tree();
+}
+
+/// The interface of the owner: it writes what `count` guests' changes ask, unless they hold a record of another.
+fn writes(shared: &Shared, count: usize) {
+    let host = &shared.host;
+    for _ in 0..count {
+        let proposal = loop {
+            if let HostEvent::Change(proposal) = shared.events.recv_timeout(WAIT).unwrap() {
+                break proposal;
+            }
+        };
+        assert!(proposal.take());
+        let handle = proposal.change["handle"].as_str().unwrap().to_owned();
+        let by = Some(&*proposal.guest);
+        let answer = host.start_change(by, vec![handle]);
+        proposal.answer(answer.map(|()| host.end_change(by, Some(&proposal.change))));
+    }
+}
+
+fn handles(names: &[&str]) -> Vec<String> {
+    names.iter().map(|name| (*name).to_owned()).collect()
+}
+
+#[test]
+fn everyone_hears_of_a_change_in_order() {
+    let shared = share(Vec::new());
+    let (one, two) = (shared.invite(), shared.invite());
+    let (first, second) = (with_code(&shared, &one), with_code(&shared, &two));
+    first.tree();
+    second.tree();
+    let change = |handle: &str| json!({"handle": handle});
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            assert_eq!(first.visit.change(&change("a")), Ok(1));
+            assert_eq!(second.visit.change(&change("b")), Ok(2));
+        });
+        writes(&shared, 2);
+    });
+    // The owner's own.
+    shared.host.start_change(None, handles(&["c"])).unwrap();
+    assert_eq!(shared.host.end_change(None, Some(&change("c"))), 3);
+    for guest in [&first, &second] {
+        let told: Vec<_> = (0..3)
+            .map(|_| {
+                guest.next(|event| match event {
+                    GuestEvent::Change { number, change, .. } => Some((number, change)),
+                    _ => None,
+                })
+            })
+            .collect();
+        assert_eq!(told, [(1, change("a")), (2, change("b")), (3, change("c"))]);
+    }
+    // A copy says what it holds.
+    shared.host.changed();
+    let number = first.next(|event| match event {
+        GuestEvent::Tree { number, .. } => Some(number),
+        _ => None,
+    });
+    assert_eq!(number, 3);
+}
+
+#[test]
+fn what_someone_edits_is_held_for_them() {
+    let shared = share(Vec::new());
+    let host = &shared.host;
+    let (one, two) = (shared.invite(), shared.invite());
+    let (first, second) = (with_code(&shared, &one), with_code(&shared, &two));
+    first.tree();
+    second.tree();
+    let name = "Marie-Anne".to_owned();
+    assert_eq!(first.visit.hold(&handles(&["a", "b"])), Ok(0));
+    let locked = Refusal::Locked(name.clone());
+    assert_eq!(
+        second.visit.hold(&handles(&["b", "c"])),
+        Err(locked.clone())
+    );
+    assert_eq!(host.hold(handles(&["a"])), Err(locked.clone()));
+    assert_eq!(host.start_change(None, handles(&["a"])), Err(locked));
+    let seen = second.next(|event| match event {
+        GuestEvent::Locks(locks) => locks.into_iter().next(),
+        _ => None,
+    });
+    let wanted = Lock {
+        id: host.guests()[0].id.clone(),
+        name,
+        handles: handles(&["a", "b"]),
+    };
+    assert_eq!(seen, wanted);
+    // Other records are free, and the ones given back too.
+    assert_eq!(second.visit.hold(&handles(&["c"])), Ok(0));
+    assert_eq!(first.visit.hold(&[]), Ok(0));
+    assert_eq!(host.hold(handles(&["a"])), Ok(()));
+    let owner = Refusal::Locked("Anne".to_owned());
+    assert_eq!(first.visit.hold(&handles(&["a"])), Err(owner));
+    // Who leaves holds nothing.
+    second.visit.leave();
+    while host.locks().len() > 1 {
+        shared.events.recv_timeout(WAIT).unwrap();
+    }
+    assert_eq!(host.hold(handles(&["a", "c"])), Ok(()));
+}
+
+#[test]
+fn a_guest_who_only_reads_changes_nothing() {
+    let shared = share(Vec::new());
+    let guest = with_code(&shared, &shared.invite());
+    guest.tree();
+    assert_eq!(guest.visit.hold(&handles(&["a"])), Ok(0));
+    let id = shared.host.guests()[0].id.clone();
+    shared.host.allow(&id, false);
+    guest.next(|event| (event == GuestEvent::Rights(false)).then_some(()));
+    assert!(shared.host.locks().is_empty());
+    let change = json!({"handle": "a"});
+    assert_eq!(guest.visit.change(&change), Err(Refusal::ReadOnly));
+    assert_eq!(guest.visit.hold(&handles(&["a"])), Err(Refusal::ReadOnly));
+    let saved = shared.host.saved_guests()[0].to_json();
+    assert_eq!(saved["write"], false);
+    // The interface does not answer: the change is not written later.
+    shared.host.allow(&id, true);
+    assert_eq!(guest.visit.change(&change), Err(Refusal::Busy));
+    let late = loop {
+        if let HostEvent::Change(late) = shared.events.recv_timeout(WAIT).unwrap() {
+            break late;
+        }
+    };
+    assert!(!late.take());
 }
 
 /// A server that stops answering, and comes back at the same address.

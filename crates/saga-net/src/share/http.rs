@@ -8,7 +8,9 @@ use super::invalid;
 
 const MAX_HEAD: u64 = 16 * 1024;
 /// The body of a request; an answer has the limit its reader gives.
-const MAX_REQUEST: u64 = 64 * 1024;
+const MAX_REQUEST: u64 = 16 * 1024 * 1024;
+/// The number of the last change a copy of the tree holds.
+const CHANGE_HEADER: &str = "saga-change";
 
 pub(super) struct Request {
     pub method: String,
@@ -16,12 +18,18 @@ pub(super) struct Request {
     pub body: Value,
 }
 
-/// The first line and the length of the body.
-fn read_head(reader: &mut impl BufRead) -> io::Result<(String, u64)> {
+struct Head {
+    first: String,
+    /// The length of the body.
+    length: u64,
+    change: u64,
+}
+
+fn read_head(reader: &mut impl BufRead) -> io::Result<Head> {
     let mut head = reader.take(MAX_HEAD);
     let mut first = String::new();
     head.read_line(&mut first)?;
-    let mut length = 0;
+    let (mut length, mut change) = (0, 0);
     loop {
         let mut line = String::new();
         if head.read_line(&mut line)? == 0 {
@@ -29,12 +37,19 @@ fn read_head(reader: &mut impl BufRead) -> io::Result<(String, u64)> {
         }
         let line = line.trim_end();
         if line.is_empty() {
-            return Ok((first.trim_end().to_owned(), length));
+            return Ok(Head {
+                first: first.trim_end().to_owned(),
+                length,
+                change,
+            });
         }
-        if let Some((name, value)) = line.split_once(':')
-            && name.eq_ignore_ascii_case("content-length")
-        {
-            length = value.trim().parse().map_err(|_| invalid("bad length"))?;
+        if let Some((name, value)) = line.split_once(':') {
+            let number = || value.trim().parse().map_err(|_| invalid("not a number"));
+            if name.eq_ignore_ascii_case("content-length") {
+                length = number()?;
+            } else if name.eq_ignore_ascii_case(CHANGE_HEADER) {
+                change = number()?;
+            }
         }
     }
 }
@@ -51,7 +66,7 @@ fn read_body(reader: &mut impl Read, length: u64, limit: u64) -> io::Result<Vec<
 }
 
 pub(super) fn read_request(reader: &mut impl BufRead) -> io::Result<Request> {
-    let (first, length) = read_head(reader)?;
+    let Head { first, length, .. } = read_head(reader)?;
     let mut words = first.split(' ');
     let (Some(method), Some(path)) = (words.next(), words.next()) else {
         return Err(invalid("not a request"));
@@ -64,27 +79,23 @@ pub(super) fn read_request(reader: &mut impl BufRead) -> io::Result<Request> {
     })
 }
 
-pub(super) fn respond(
-    stream: &mut impl Write,
-    status: u16,
-    kind: &str,
-    body: &[u8],
-) -> io::Result<()> {
+/// A copy of the tree, which holds the changes up to the number `change`.
+pub(super) fn respond_tree(stream: &mut impl Write, change: u64, tree: &[u8]) -> io::Result<()> {
     let head = format!(
-        "HTTP/1.1 {status} -\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-        body.len()
+        "HTTP/1.1 200 -\r\nContent-Type: application/x-saga-tree\r\n{CHANGE_HEADER}: {change}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        tree.len()
     );
     stream.write_all(head.as_bytes())?;
-    stream.write_all(body)
+    stream.write_all(tree)
 }
 
 pub(super) fn respond_json(stream: &mut impl Write, status: u16, body: &Value) -> io::Result<()> {
-    respond(
-        stream,
-        status,
-        "application/json",
-        body.to_string().as_bytes(),
-    )
+    let body = body.to_string();
+    let head = format!(
+        "HTTP/1.1 {status} -\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        body.len()
+    );
+    stream.write_all((head + &body).as_bytes())
 }
 
 pub(super) fn start_events(stream: &mut impl Write) -> io::Result<()> {
@@ -115,15 +126,28 @@ pub(super) fn ask(
     stream.write_all((head + &body).as_bytes())
 }
 
-/// The head of an answer: its status and the length of its body.
-pub(super) fn read_status(reader: &mut impl BufRead) -> io::Result<(u16, u64)> {
-    let (first, length) = read_head(reader)?;
-    let status = first
+/// The head of an answer.
+pub(super) struct Answer {
+    pub status: u16,
+    /// The length of the body.
+    pub length: u64,
+    /// For a copy of the tree, the number of the last change it holds.
+    pub change: u64,
+}
+
+pub(super) fn read_answer(reader: &mut impl BufRead) -> io::Result<Answer> {
+    let head = read_head(reader)?;
+    let status = head
+        .first
         .strip_prefix("HTTP/1.1 ")
         .and_then(|rest| rest.get(..3))
         .and_then(|status| status.parse().ok())
         .ok_or_else(|| invalid("not an HTTP answer"))?;
-    Ok((status, length))
+    Ok(Answer {
+        status,
+        length: head.length,
+        change: head.change,
+    })
 }
 
 /// The body of an answer in JSON.

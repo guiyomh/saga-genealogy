@@ -299,7 +299,7 @@ enum Saved {
 }
 
 impl OpenEditor {
-    fn id(&self) -> gpui::EntityId {
+    pub(crate) fn id(&self) -> gpui::EntityId {
         match self {
             OpenEditor::Event(e) => e.entity_id(),
             OpenEditor::Person(e) => e.entity_id(),
@@ -312,7 +312,7 @@ impl OpenEditor {
     }
 
     /// What the editor would save, as text to compare (`self.obj.serialize()`).
-    fn state(&self, cx: &gpui::App) -> String {
+    pub(crate) fn state(&self, cx: &gpui::App) -> String {
         match self {
             OpenEditor::Event(e) => {
                 let e = e.read(cx);
@@ -383,9 +383,9 @@ pub struct Workspace {
     /// Where the associations of the sheet were last drawn, scrolled to when the menu "Add…" opens their form.
     sheet_associations: std::rc::Rc<std::cell::Cell<gpui::Bounds<gpui::Pixels>>>,
     /// The sheet's name form, when open (`crate::name_form`).
-    name_form: Option<crate::name_form::NameForm>,
+    pub(crate) name_form: Option<crate::name_form::NameForm>,
     /// The sheet's association form, when open (`crate::association_form`).
-    association_form: Option<crate::association_form::AssociationForm>,
+    pub(crate) association_form: Option<crate::association_form::AssociationForm>,
     /// The Preferences window (D9), when open.
     preferences: Option<Entity<crate::preferences::Preferences>>,
     /// The window's width at the last render, for the layout of the sheet and the family view.
@@ -398,7 +398,7 @@ pub struct Workspace {
     /// The list's rows: the filtered people under their surname groups.
     items: Vec<ListItem>,
     list_scroll: UniformListScrollHandle,
-    selected: Option<String>,
+    pub(crate) selected: Option<String>,
     /// The sheet of the selected person.
     sheet: Option<PersonSheet>,
     /// The map of the sheet: the places of the person's events.
@@ -415,16 +415,16 @@ pub struct Workspace {
     /// The family the family view shows: the one chosen, else the active person's (`family_of`).
     family_handle: Option<Handle>,
     family: Option<FamilySheet>,
-    tree_view: Entity<TreeView>,
+    pub(crate) tree_view: Entity<TreeView>,
     /// The generations the tree view shows.
     generations: usize,
     status: SharedString,
     /// The editors open, one over the other, with the key of their draft and where what they save goes back; the last is shown.
-    editors: Vec<(String, OpenEditor, Return)>,
+    pub(crate) editors: Vec<(String, OpenEditor, Return)>,
     /// The editors closed without Cancel or Save, by key: kept in memory for the session.
-    drafts: HashMap<String, OpenEditor>,
+    pub(crate) drafts: HashMap<String, OpenEditor>,
     /// The new person's page open over the page of a union kept as a draft, by the key of that draft.
-    drafts_over: HashMap<String, (String, OpenEditor, Return)>,
+    pub(crate) drafts_over: HashMap<String, (String, OpenEditor, Return)>,
     /// What each editor open or kept as a draft showed when it opened, for `EditPrimary.data_has_changed`.
     opened: HashMap<gpui::EntityId, String>,
     /// The time of the last automatic backup, and the number of transactions of the open tree then (`autobackup_time`, `prev_has_changed`).
@@ -469,7 +469,7 @@ pub struct Workspace {
     /// The Reports section (`crate::reports_view`).
     reports: Entity<ReportsView>,
     /// The find duplicates screen (D10), the merge dialog (D11, D11 bis) and the "Merge with…" search.
-    merges: Merges,
+    pub(crate) merges: Merges,
 }
 
 /// Where an import goes.
@@ -801,6 +801,9 @@ impl Workspace {
         match new_path {
             Some(path) => Some(Target::New(saga_usecases::tree::saga_path(&path))),
             None => {
+                if self.only_at_host(cx) {
+                    return None;
+                }
                 let tree = self.tree.as_ref()?;
                 if tree.readonly {
                     return None;
@@ -1083,6 +1086,9 @@ impl Workspace {
 
     /// Give the open tree a new title (`rename_database`): its metadata, the recent list, the window's title.
     pub fn rename_tree(&mut self, title: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if self.only_at_host(cx) {
+            return;
+        }
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -1629,6 +1635,13 @@ impl Workspace {
         if tree.readonly {
             return;
         }
+        let key = format!("reorder:{person}");
+        if !self.hold_for(&key, window, cx) {
+            return;
+        }
+        let Some(tree) = &self.tree else {
+            return;
+        };
         let Some(reorder) = crate::reorder::Reorder::new(&tree.db, person) else {
             return;
         };
@@ -1644,18 +1657,22 @@ impl Workspace {
             |this, editor, event: &EditorEvent, window, cx| match event {
                 EditorEvent::Cancel | EditorEvent::Dismiss => this.close_editor(false, cx),
                 EditorEvent::Save { .. } => {
+                    if this.refuse_stale(&OpenEditor::Reorder(editor.clone()), window, cx) {
+                        return;
+                    }
                     let Some(tree) = &mut this.tree else {
                         return;
                     };
                     let mut person = editor.read(cx).reorder.result();
                     let result = edit::save_reorder(&mut tree.db, &mut person);
-                    this.close_editor(false, cx);
-                    this.saved(result, window, cx);
+                    if this.saved(result, window, cx) {
+                        this.close_editor(false, cx);
+                    }
                 }
             },
         )
         .detach();
-        self.show_editor(format!("reorder:{person}"), OpenEditor::Reorder(entity), cx);
+        self.show_editor(key, OpenEditor::Reorder(entity), cx);
     }
 
     /// Delete a family, after Gramps' question (`FamilyView.remove`).
@@ -1774,9 +1791,9 @@ impl Workspace {
         if let Record::Note(note) = record {
             return self.open_note(note, back, window, cx);
         }
-        let Some(tree) = &self.tree else {
+        if self.tree.is_none() {
             return;
-        };
+        }
         let handle = match &record {
             Record::Source(o) => o.handle.clone(),
             Record::Citation(o) => o.handle.clone(),
@@ -1800,6 +1817,12 @@ impl Workspace {
         };
         let title = if new { kind.1 } else { kind.2 };
         let key = format!("record:{}:{}", kind.0, handle.as_deref().unwrap_or("new"));
+        if !self.hold_for(&key, window, cx) {
+            return;
+        }
+        let Some(tree) = &self.tree else {
+            return;
+        };
         if handle.is_some()
             && matches!(back, Return::None)
             && let Some(draft) = self.drafts.get(&key).cloned()
@@ -1851,6 +1874,9 @@ impl Workspace {
             &entity,
             window,
             |this, editor, request: &AddImages, window, cx| {
+                if this.only_at_host(cx) {
+                    return;
+                }
                 let citation = editor.read(cx).citation().cloned();
                 let (Some(citation), Some(tree)) =
                     (citation, this.tree.as_mut().filter(|t| !t.readonly))
@@ -1897,6 +1923,12 @@ impl Workspace {
             return;
         }
         let key = format!("note:{}", note.handle.as_deref().unwrap_or("new"));
+        if !self.hold_for(&key, window, cx) {
+            return;
+        }
+        let Some(tree) = &self.tree else {
+            return;
+        };
         if note.handle.is_some()
             && matches!(back, Return::None)
             && let Some(draft) = self.drafts.get(&key).cloned()
@@ -1942,12 +1974,15 @@ impl Workspace {
             }
             EditorEvent::Save { .. } => {}
         }
+        if self.refuse_stale(&OpenEditor::Note(editor.clone()), window, cx) {
+            return;
+        }
         let Some(tree) = &mut self.tree else {
             return;
         };
         let mut note = editor.read(cx).note(cx);
         let result = edit::save_note(&mut tree.db, &mut note);
-        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+        if let Err(error) = result {
             return self.refused(&OpenEditor::Note(editor.clone()), error, window, cx);
         }
         let Some(handle) = note.handle.clone() else {
@@ -1973,6 +2008,12 @@ impl Workspace {
             return;
         }
         let key = format!("media:{}", media.handle.as_deref().unwrap_or("new"));
+        if !self.hold_for(&key, window, cx) {
+            return;
+        }
+        let Some(tree) = &self.tree else {
+            return;
+        };
         if media.handle.is_some()
             && matches!(back, Return::None)
             && let Some(draft) = self.drafts.get(&key).cloned()
@@ -2021,6 +2062,9 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if matches!(request, MediaRequest::AddImages(..)) && self.only_at_host(cx) {
+            return;
+        }
         let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
             return;
         };
@@ -2092,6 +2136,9 @@ impl Workspace {
             }
             EditorEvent::Save { .. } => {}
         }
+        if self.refuse_stale(&OpenEditor::Media(editor.clone()), window, cx) {
+            return;
+        }
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -2101,7 +2148,7 @@ impl Workspace {
         };
         let paths = MediaPaths::of(&tree.db);
         let result = edit::save_media(&mut tree.db, &mut media, &path, &paths);
-        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+        if let Err(error) = result {
             return self.refused(&OpenEditor::Media(editor.clone()), error, window, cx);
         }
         let Some(handle) = media.handle.clone() else {
@@ -2190,6 +2237,9 @@ impl Workspace {
             }
             EditorEvent::Save { .. } => {}
         }
+        if self.refuse_stale(&OpenEditor::Record(editor.clone()), window, cx) {
+            return;
+        }
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -2237,7 +2287,7 @@ impl Workspace {
                 (r, o.handle.clone().map(|h| (h, o.get())))
             }
         };
-        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+        if let Err(error) = result {
             return self.refused(&open, error, window, cx);
         }
         let Some((handle, label)) = saved else {
@@ -2276,6 +2326,12 @@ impl Workspace {
             EventTarget::Person(h) | EventTarget::Family(h) => h.clone(),
         };
         let key = format!("event:{}:{owner}", event.as_deref().unwrap_or("new"));
+        if !self.hold_for(&key, window, cx) {
+            return;
+        }
+        let Some(tree) = &self.tree else {
+            return;
+        };
         if matches!(back, Return::None)
             && let Some(draft) = self.drafts.get(&key).cloned()
         {
@@ -2478,6 +2534,12 @@ impl Workspace {
             return;
         }
         let key = format!("person:{}", person.handle.as_deref().unwrap_or("new"));
+        if !self.hold_for(&key, window, cx) {
+            return;
+        }
+        let Some(tree) = &self.tree else {
+            return;
+        };
         if person.handle.is_some()
             && matches!(back, Return::None)
             && let Some(draft) = self.drafts.get(&key).cloned()
@@ -2567,6 +2629,9 @@ impl Workspace {
             }
             EditorEvent::Save { another } => another,
         };
+        if self.refuse_stale(&OpenEditor::Person(editor.clone()), window, cx) {
+            return;
+        }
         let Some(tree) = &self.tree else {
             return;
         };
@@ -2848,6 +2913,10 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let held = self.selected.clone().into_iter().collect();
+        if !self.hold(held, window, cx) {
+            return;
+        }
         let Some(person) = self.selected_person() else {
             return;
         };
@@ -2940,6 +3009,9 @@ impl Workspace {
 
     /// "+ Document" of the sheet: the platform's file dialog, then the files in the person's gallery.
     pub fn add_person_media(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if self.only_at_host(cx) {
+            return;
+        }
         let paths = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
@@ -2965,6 +3037,9 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.only_at_host(cx) {
+            return;
+        }
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -2984,6 +3059,10 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let held = self.selected.clone().into_iter().collect();
+        if !self.hold(held, window, cx) {
+            return;
+        }
         let Some(person) = self.selected_person() else {
             return;
         };
@@ -3083,6 +3162,9 @@ impl Workspace {
             }
             EditorEvent::Save { another } => another,
         };
+        if self.refuse_stale(&OpenEditor::Event(editor.clone()), window, cx) {
+            return;
+        }
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -3090,7 +3172,7 @@ impl Workspace {
         let target = editor.read(cx).target.clone();
         let role = editor.read(cx).role.clone();
         let result = edit::save_event_for(&mut tree.db, &target, &mut object, role, citation);
-        if let Err(error @ edit::SaveError::Dialog { .. }) = result {
+        if let Err(error) = result {
             return self.refused(&OpenEditor::Event(editor.clone()), error, window, cx);
         }
         let back = self.editor_saved(Saved::Event, window, cx);
@@ -3312,6 +3394,10 @@ impl Workspace {
             Some(handle) => format!("family:{handle}"),
             None => format!("family:new:{}", seeds.join(":")),
         };
+        if !self.hold_for(&key, window, cx) {
+            return None;
+        }
+        let tree = self.tree.as_ref()?;
         if !(new && seeds.is_empty())
             && let Some(draft) = self.drafts.get(&key).cloned()
         {
@@ -3462,6 +3548,9 @@ impl Workspace {
             }
             EditorEvent::Save { another } => another,
         };
+        if self.refuse_stale(&OpenEditor::Family(editor.clone()), window, cx) {
+            return;
+        }
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -3584,6 +3673,9 @@ impl Workspace {
 
     /// Delete an object from a list, after Gramps' questions (`saga_usecases::delete::delete_question`; an event through [`Self::delete_event`]), or add media files ("+ Add files", `saga_usecases::media::add_files`); each one transaction.
     fn list_request(&mut self, event: &ListEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if matches!(event, ListEvent::AddFiles) && self.only_at_host(cx) {
+            return;
+        }
         let Some(tree) = &self.tree else {
             return;
         };
@@ -3733,6 +3825,9 @@ impl Workspace {
             ObjKey::Repository => Record::Repository(saga_model::repo::Repository::new()),
             ObjKey::Note => Record::Note(saga_model::note::Note::new("")),
             ObjKey::Media => {
+                if self.only_at_host(cx) {
+                    return;
+                }
                 return self.open_media(saga_model::media::Media::new(), Return::None, window, cx);
             }
             // An event without a person or family comes with batch 10.
@@ -3776,6 +3871,9 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.only_at_host(cx) {
+            return;
+        }
         if self.tree.as_ref().is_none_or(|t| t.readonly) {
             return;
         }
@@ -3832,6 +3930,9 @@ impl Workspace {
 
     /// "Download the images": those of the citations ticked in the sources screen, one at a time, at the pace of `saga_calc::tool::recordimagebatch`. An image already on the disk is attached without a download.
     pub fn download_images(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.only_at_host(cx) {
+            return;
+        }
         if self.image_batch.as_ref().is_some_and(ImageBatch::running) {
             return;
         }
@@ -4234,6 +4335,9 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if !self.hold_merged(&model, window, cx) {
+            return;
+        }
         let view = cx.new(|_| MergeView::new(model, pair));
         cx.subscribe_in(&view, window, |this, _, event: &MergeEvent, window, cx| {
             this.merge_event(*event, window, cx);
@@ -5076,12 +5180,18 @@ impl Workspace {
             }
             PreferencesEvent::SetHome(handle) => self.set_home_person(&handle, cx),
             PreferencesEvent::NameFormats(formats) => {
+                if self.only_at_host(cx) {
+                    return;
+                }
                 if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
                     settings::set_name_formats(&mut tree.db, &formats);
                 }
                 return;
             }
             PreferencesEvent::MediaPath(path) => {
+                if self.only_at_host(cx) {
+                    return;
+                }
                 if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
                     settings::set_media_path(&mut tree.db, path.as_deref());
                     let photos = MediaPaths::of(&tree.db);
@@ -5112,6 +5222,9 @@ impl Workspace {
 
     /// "Set Home Person" (`settings::set_home_person`), then go to them. Only on a writable tree.
     pub fn set_home_person(&mut self, handle: &str, cx: &mut Context<Self>) {
+        if self.only_at_host(cx) {
+            return;
+        }
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -5218,7 +5331,7 @@ impl Workspace {
 
     /// Edit > Undo.
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(tree) = &mut self.tree else {
+        let Some(tree) = self.tree.as_mut().filter(|tree| !tree.readonly) else {
             return;
         };
         let label = edit::undo_label(&tree.db);
@@ -5231,7 +5344,7 @@ impl Workspace {
 
     /// Edit > Redo.
     pub fn redo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(tree) = &mut self.tree else {
+        let Some(tree) = self.tree.as_mut().filter(|tree| !tree.readonly) else {
             return;
         };
         let label = edit::redo_label(&tree.db);
@@ -5273,13 +5386,21 @@ impl Workspace {
 
     fn db_error(&mut self, error: &saga_db::DbError, window: &mut Window, cx: &mut Context<Self>) {
         log::error!("database error: {error}");
+        let text = match error {
+            saga_db::DbError::Changed => {
+                tr("Someone else has changed this since: it cannot be undone here any more.")
+            }
+            error => error.to_string(),
+        };
         drop(window.prompt(
             PromptLevel::Critical,
             &tr("The change could not be saved"),
-            Some(&error.to_string()),
+            Some(&text),
             &[tr("Close").as_str()],
             cx,
         ));
+        // What cannot be undone any more is forgotten.
+        cx.defer(app::set_menus);
     }
 
     /// Delete the active person, after Gramps' question (`ListView.remove_selected_objects`).
@@ -5461,6 +5582,7 @@ impl Workspace {
         self.opened.clear();
         self.backed_up = (Instant::now(), tree.db.has_changed);
         self.tree = Some(tree);
+        self.share_again();
         let text = self.filter.read(cx).value().to_lowercase();
         self.apply_filter(&text);
         if let Some(start) = start {
@@ -5499,6 +5621,10 @@ impl Workspace {
     /// `ViewManager.autobackup`: a backup of the open tree, only when it changed since the last one. The time asleep does not count, so Gramps' delay after a wake-up is not needed.
     pub fn autobackup(&mut self) -> Option<PathBuf> {
         self.backed_up.0 = Instant::now();
+        // The tree visited has its backups on its own computer.
+        if self.collaboration.visiting().is_some() {
+            return None;
+        }
         let tree = self.tree.as_ref()?;
         if tree.db.has_changed <= self.backed_up.1 {
             return None;
@@ -6104,6 +6230,7 @@ impl Workspace {
         range: Range<usize>,
         cx: &mut Context<Self>,
     ) -> Vec<gpui::AnyElement> {
+        let locks = self.others_locks();
         let Some(tree) = &self.tree else {
             return Vec::new();
         };
@@ -6140,6 +6267,8 @@ impl Workspace {
                         .or_insert_with(|| sheet::list_extras(&tree.db, &handle))
                         .clone();
                     let is_selected = self.selected.as_deref() == Some(handle.as_str());
+                    let lock = locks.iter().find(|lock| lock.handles.contains(&handle));
+                    let mark = lock.map(|lock| self.lock_mark(lock, 18.));
                     let given = if row.row.given_name.is_empty() {
                         row.label.clone()
                     } else {
@@ -6187,6 +6316,7 @@ impl Workspace {
                                 .whitespace_nowrap()
                                 .child(given),
                         )
+                        .children(mark)
                         .child(
                             div()
                                 .text_size(px(12.))
@@ -6300,6 +6430,12 @@ impl Workspace {
     }
 
     fn render_person(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let locked = match (self.section, &self.family, &self.sheet) {
+            (Section::Family, Some(family), _) => self.edited_by(ObjKey::Family, &family.handle),
+            (Section::Family | Section::Tree, ..) => None,
+            (_, _, Some(sheet)) => self.edited_by(ObjKey::Person, &sheet.card.handle),
+            _ => None,
+        };
         if let Some(sheet) = &self.sheet {
             let places = sheet.places.clone();
             self.person_map.update(cx, |map, cx| {
@@ -6378,11 +6514,17 @@ impl Workspace {
             .flex()
             .flex_col()
             .child(toolbar)
+            .children(
+                locked
+                    .as_ref()
+                    .map(|lock| self.render_locked(lock).into_any_element()),
+            )
             .child(match self.section {
                 Section::Family => match &self.family {
                     Some(family) => {
                         let handle = family.handle.clone();
-                        let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
+                        let writable =
+                            self.tree.as_ref().is_some_and(|t| !t.readonly) && locked.is_none();
                         let edit: Option<(Navigate, Navigate, Navigate)> = writable.then(|| {
                             let other = handle.clone();
                             let merging = handle.clone();
@@ -6576,7 +6718,8 @@ impl Workspace {
                         let thumb = |line: &sheet::MediaLine| {
                             document::sheet_thumb(paths.as_ref()?, &self.thumbs, line)
                         };
-                        let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
+                        let writable =
+                            self.tree.as_ref().is_some_and(|t| !t.readonly) && locked.is_none();
                         let open = Self::media_open(|i| sheet.viewer(i), Some(person.clone()), cx);
                         let media = MediaNav {
                             thumb: &thumb,
@@ -6593,6 +6736,7 @@ impl Workspace {
                                 reports: &reports,
                                 toggle_more: &toggle_more,
                                 more,
+                                locked: locked.is_some(),
                                 with_family: self.sheet_with_family,
                                 toggle_family,
                                 scroll: &self.sheet_scroll,

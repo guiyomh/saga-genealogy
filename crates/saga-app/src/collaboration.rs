@@ -1,30 +1,38 @@
 //! A tree shared with other computers of the local network (a Saga addition, `port/notes.md`, M9): this window shares its tree, or shows the one another computer shares. What passes between them is `saga_net::share`; how it looks is `crate::collaboration_view`.
 //!
-//! The guest's window shows a copy of the tree's file, read-only, in the cache; a new copy takes its place each time the tree changes, and it is deleted at the end of the visit.
+//! The guest's window shows a copy of the tree's file, in the cache, deleted at the end of the visit. The changes of the others are written on it as they come (`crate::joint_editing`); a new copy, read when the connection comes back or when a tool changed the whole tree, only gives what differs.
 
+use std::cell::RefCell;
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::mpsc::{self, Receiver};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use gpui::{Context, Entity, PromptLevel, Window};
 use gpui_component::input::{InputEvent, InputState};
+use saga_db::changes::{Change, ObjectChange};
+use saga_db::sqlite::SqliteStorage;
 use saga_net::share::client::{Entry, GuestEvent, Membership, Visit};
 use saga_net::share::server::{Guest, Host, HostEvent};
-use saga_net::share::{self, ShareError};
+use saga_net::share::{self, Lock, ShareError};
 use serde_json::{Map, Value, json};
 
 use crate::editor::{text_input, value};
 use crate::i18n::tr;
+use crate::joint_editing::{Holding, Link};
 use crate::session;
 use crate::shell::Workspace;
 
 /// Between two looks at what the other computers did.
-const POLL: Duration = Duration::from_millis(100);
-/// The looks between two checks that the shared tree has changed.
-const CHANGE_POLLS: usize = 10;
+const POLL: Duration = Duration::from_millis(25);
+/// The looks between two checks of what is edited here, of the settings of the shared tree, and of the typing.
+const HOLD_POLLS: usize = 4;
+const CHANGE_POLLS: usize = 40;
+const TYPING_POLLS: usize = 200;
 /// The looks during which a message stays.
-const TOAST_POLLS: usize = 70;
+const TOAST_POLLS: usize = 280;
 
 /// What is kept from one session to the next, in `sharing.json` of the user's data: it holds keys, so only the user may read it.
 #[derive(Debug, Default)]
@@ -111,13 +119,15 @@ pub(crate) struct Sharing {
     pub(crate) host: Arc<Host>,
     path: PathBuf,
     pub(crate) title: String,
-    /// `DbGeneric::has_changed` at the last look.
-    changes: Option<u64>,
+    /// What is not told change by change, at the last look (`DbGeneric::shared_settings`).
+    settings: Option<Value>,
 }
 
 /// This window visits the tree of another computer.
 pub(crate) struct Visiting {
-    visit: Visit,
+    pub(crate) visit: Rc<Visit>,
+    pub(crate) events: Rc<Receiver<GuestEvent>>,
+    pub(crate) link: Rc<RefCell<Link>>,
     dir: PathBuf,
     /// The address as it is shown.
     pub(crate) address: String,
@@ -130,7 +140,15 @@ pub(crate) struct Visiting {
     /// The tree is shown.
     pub(crate) shown: bool,
     /// The copy being read; an older one that ends its reading is dropped.
-    reading: Option<PathBuf>,
+    pub(crate) reading: Option<PathBuf>,
+    /// The changes to write once the copy is read, with their number and who made them.
+    pending: VecDeque<(u64, String, Change)>,
+    /// The number of the last change written on the copy.
+    pub(crate) number: u64,
+    /// The guest may change the tree.
+    pub(crate) write: bool,
+    /// Who is editing what, this guest too.
+    pub(crate) locks: Vec<Lock>,
 }
 
 impl Visiting {
@@ -167,6 +185,13 @@ pub enum CollaborationDialog {
     },
 }
 
+/// A copy of the visited tree as it was read.
+enum Copy {
+    Tree(Box<session::PreparedTree>),
+    /// What to change in the one shown.
+    Differences(Vec<ObjectChange>),
+}
+
 /// The state of the collaboration of a window.
 pub struct Collaboration {
     store: Store,
@@ -182,10 +207,12 @@ pub struct Collaboration {
     pub(crate) invited: Entity<InputState>,
     pub(crate) join_address: Entity<InputState>,
     pub(crate) join_code: Entity<InputState>,
+    /// What the editors of this window hold.
+    pub(crate) holding: Holding,
     /// The number of the sharing or visit: what comes from an earlier one is dropped.
     session: usize,
-    /// The tree of the visit is taking the place of the one shown: the visit goes on.
-    replacing: bool,
+    /// The tree visited has just been shown.
+    first: bool,
 }
 
 impl Collaboration {
@@ -216,8 +243,9 @@ impl Collaboration {
             invited,
             join_address,
             join_code,
+            holding: Holding::default(),
             session: 0,
-            replacing: false,
+            first: false,
         }
     }
 
@@ -427,7 +455,8 @@ impl Workspace {
         let Some(tree) = &self.tree else {
             return;
         };
-        let (path, title, changes) = (tree.path.clone(), tree.title.clone(), tree.db.has_changed);
+        let (path, title) = (tree.path.clone(), tree.title.clone());
+        let settings = tree.db.shared_settings();
         let Some(name) = self.take_name(cx) else {
             return;
         };
@@ -455,9 +484,10 @@ impl Workspace {
             host,
             path,
             title,
-            changes: Some(changes),
+            settings: Some(settings),
         });
-        self.follow(events, Self::host_event, window, cx);
+        self.watch_tree();
+        self.follow(Rc::new(events), Self::host_event, window, cx);
         self.show_collaboration(
             Some(CollaborationDialog::Manage { renaming: false }),
             window,
@@ -468,7 +498,7 @@ impl Workspace {
     /// Look at the events of a sharing or a visit until another one begins.
     fn follow<E: 'static>(
         &mut self,
-        events: Receiver<E>,
+        events: Rc<Receiver<E>>,
         apply: fn(&mut Self, E, &mut Window, &mut Context<Self>),
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -481,7 +511,8 @@ impl Workspace {
                 cx.background_executor().timer(POLL).await;
                 polls += 1;
                 let going = this.update_in(cx, |this, window, cx| {
-                    for event in events.try_iter() {
+                    // One at a time: what an event does may read the next ones.
+                    while let Ok(event) = events.try_recv() {
                         if this.collaboration.session == session {
                             apply(this, event, window, cx);
                         }
@@ -489,8 +520,14 @@ impl Workspace {
                     if this.collaboration.session != session {
                         return false;
                     }
+                    if polls % HOLD_POLLS == 0 {
+                        this.hold_what_is_edited(cx);
+                    }
                     if polls % CHANGE_POLLS == 0 {
-                        this.tell_changes();
+                        this.tell_settings();
+                    }
+                    if polls % TYPING_POLLS == 0 {
+                        this.watch_typing(cx);
                     }
                     this.age_toast(cx);
                     true
@@ -503,7 +540,7 @@ impl Workspace {
         .detach();
     }
 
-    fn toast(&mut self, text: String, cx: &mut Context<Self>) {
+    pub(crate) fn toast(&mut self, text: String, cx: &mut Context<Self>) {
         self.collaboration.toast = Some(text);
         self.collaboration.toast_polls = TOAST_POLLS;
         cx.notify();
@@ -519,18 +556,17 @@ impl Workspace {
         }
     }
 
-    /// Tell the guests when the tree has changed since the last look.
-    fn tell_changes(&mut self) {
+    /// Tell the guests when the settings of the tree have changed since the last look, or the whole tree by an import, which closes it meanwhile.
+    fn tell_settings(&mut self) {
         let Role::Host(sharing) = &mut self.collaboration.role else {
             return;
         };
-        // During an import the tree is closed: told once it is back.
-        let changes = self.tree.as_ref().map(|tree| tree.db.has_changed);
-        if changes != sharing.changes {
-            if changes.is_some() {
+        let settings = self.tree.as_ref().map(|tree| tree.db.shared_settings());
+        if settings != sharing.settings {
+            if settings.is_some() {
                 sharing.host.changed();
             }
-            sharing.changes = changes;
+            sharing.settings = settings;
         }
     }
 
@@ -550,6 +586,8 @@ impl Workspace {
                 let path = sharing.path.clone();
                 self.collaboration.store.keep_guests(&path, &guests);
             }
+            HostEvent::Locks => {}
+            HostEvent::Change(proposal) => self.write_proposal(&proposal, cx),
         }
         cx.notify();
     }
@@ -572,6 +610,14 @@ impl Workspace {
     pub(crate) fn renew_guest(&mut self, id: &str, cx: &mut Context<Self>) {
         if let Some(host) = self.collaboration.sharing() {
             self.collaboration.error = host.renew(id).err().map(|error| error.to_string());
+        }
+        cx.notify();
+    }
+
+    /// Let a guest change the tree, or only read it.
+    pub fn allow_guest(&mut self, id: &str, write: bool, cx: &mut Context<Self>) {
+        if let Some(host) = self.collaboration.sharing() {
+            host.allow(id, write);
         }
         cx.notify();
     }
@@ -683,8 +729,11 @@ impl Workspace {
                 let _ = tx.send(event);
             }),
         );
+        let events = Rc::new(events);
         self.collaboration.role = Role::Guest(Visiting {
-            visit,
+            visit: Rc::new(visit),
+            events: Rc::clone(&events),
+            link: Rc::default(),
             dir,
             address: share::show_address(&address).to_owned(),
             member,
@@ -693,12 +742,21 @@ impl Workspace {
             lost: false,
             shown: false,
             reading: None,
+            pending: VecDeque::new(),
+            number: 0,
+            write: true,
+            locks: Vec::new(),
         });
         self.follow(events, Self::guest_event, window, cx);
         self.show_collaboration(Some(CollaborationDialog::Connecting), window, cx);
     }
 
-    fn guest_event(&mut self, event: GuestEvent, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn guest_event(
+        &mut self,
+        event: GuestEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let Role::Guest(visit) = &mut self.collaboration.role else {
             return;
         };
@@ -707,31 +765,113 @@ impl Workspace {
                 log::info!("shared tree: {error:?}");
                 visit.waiting = true;
                 visit.lost = true;
+                visit.link.borrow_mut().cut = true;
+                visit.locks.clear();
+                self.collaboration.holding.lost();
+                self.set_rights(cx);
             }
             GuestEvent::Member(member) => {
                 visit.member = Some(member.clone());
                 self.collaboration.store.keep_membership(member);
             }
-            GuestEvent::People(people) => {
-                visit.waiting = false;
-                visit.people = people;
-            }
-            GuestEvent::Tree(path) => {
-                visit.waiting = false;
+            GuestEvent::People(people) => visit.people = people,
+            GuestEvent::Tree { path, number } => {
                 visit.reading = Some(path.clone());
-                self.read_copy(path, window, cx);
+                self.read_copy(path, number, window, cx);
+            }
+            GuestEvent::Change {
+                number,
+                name,
+                change,
+                ..
+            } => match Change::from_json(&change) {
+                Some(change) => {
+                    visit.pending.push_back((number, name, change));
+                    self.write_pending(cx);
+                }
+                None => visit.visit.restart(),
+            },
+            GuestEvent::Locks(locks) => visit.locks = locks,
+            GuestEvent::Rights(write) => {
+                let told = visit.shown && write != visit.write;
+                visit.write = write;
+                self.set_rights(cx);
+                if told {
+                    let text = if write {
+                        tr("You can change this tree now.")
+                    } else {
+                        tr("You can only read this tree now.")
+                    };
+                    self.toast(text, cx);
+                }
             }
             GuestEvent::Ended(error) => self.visit_ended(&error, window, cx),
         }
         cx.notify();
     }
 
-    /// Read a copy of the tree on a background thread, then show it.
-    fn read_copy(&mut self, path: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+    /// Write the changes of the others that wait for the copy of the tree.
+    fn write_pending(&mut self, cx: &mut Context<Self>) {
+        let Role::Guest(visit) = &mut self.collaboration.role else {
+            return;
+        };
+        if visit.reading.is_some() || !visit.shown {
+            return;
+        }
+        let mut changes = Vec::new();
+        let mut last = String::new();
+        for (number, name, change) in visit.pending.drain(..) {
+            // The copy may hold it already, and it does when it was made here.
+            let own = visit.link.borrow_mut().own.remove(&number);
+            if number > visit.number && !own {
+                changes.push(change);
+                last = name;
+            }
+            visit.number = visit.number.max(number);
+        }
+        if !changes.is_empty() {
+            self.write_changes(&last, changes, cx);
+        }
+    }
+
+    /// The tree can be changed when the guest may and the connection is there; what is being typed when it is lost stays open.
+    fn set_rights(&mut self, cx: &mut Context<Self>) {
+        let editing = !self.editors.is_empty();
+        let (Role::Guest(visit), Some(tree)) = (&self.collaboration.role, &mut self.tree) else {
+            return;
+        };
+        let readonly = !visit.write || (visit.waiting && !editing);
+        if visit.shown && tree.readonly != readonly {
+            tree.readonly = readonly;
+            self.tree_view
+                .update(cx, |view, _| view.set_writable(!readonly));
+            self.changed(None, cx);
+        }
+    }
+
+    /// Read a copy of the tree on a background thread, then show it, or what differs from the one shown.
+    fn read_copy(
+        &mut self,
+        path: PathBuf,
+        number: u64,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let shown = matches!(&self.collaboration.role, Role::Guest(visit) if visit.shown);
+        let ours = self.tree.as_ref().filter(|_| shown);
+        let ours = ours.map(|tree| tree.path.clone());
         let (tx, rx) = mpsc::channel();
         let file = path.clone();
         std::thread::spawn(move || {
-            let _ = tx.send(session::read_shared_tree(&file));
+            let read = match ours {
+                Some(ours) => SqliteStorage::differences(&ours, &file)
+                    .map(Copy::Differences)
+                    .map_err(|error| error.to_string()),
+                None => session::read_shared_tree(&file)
+                    .map(|tree| Copy::Tree(Box::new(tree)))
+                    .map_err(|error| error.message()),
+            };
+            let _ = tx.send(read);
         });
         cx.spawn_in(window, async move |this, cx| {
             let result = loop {
@@ -747,58 +887,76 @@ impl Workspace {
             };
             let _ = this.update_in(cx, |this, window, cx| {
                 match &mut this.collaboration.role {
-                    Role::Guest(visit) if visit.reading.as_ref() == Some(&path) => {
-                        visit.reading = None;
-                    }
+                    Role::Guest(visit) if visit.reading.as_ref() == Some(&path) => {}
                     _ => {
                         let _ = std::fs::remove_file(&path);
                         return;
                     }
                 }
-                match result.and_then(session::open_prepared) {
-                    Ok(tree) => this.show_copy(tree, window, cx),
-                    Err(error) => {
-                        this.visit_ended(&ShareError::Failed(error.message()), window, cx);
+                let failed = match result {
+                    Ok(Copy::Differences(objects)) => {
+                        this.take_copy(&path, objects, cx);
+                        None
                     }
+                    Ok(Copy::Tree(tree)) => match session::open_prepared(*tree) {
+                        Ok(tree) => {
+                            this.show_copy(tree, window, cx);
+                            None
+                        }
+                        Err(error) => Some(error.message()),
+                    },
+                    Err(error) => Some(error),
+                };
+                match failed {
+                    None => this.copy_taken(number, cx),
+                    Some(error) => this.visit_ended(&ShareError::Failed(error), window, cx),
                 }
             });
         })
         .detach();
     }
 
-    /// Show a copy of the visited tree, in place of the earlier one or of the user's own tree.
-    fn show_copy(&mut self, tree: session::Tree, window: &mut Window, cx: &mut Context<Self>) {
+    /// The copy shown holds the changes up to `number`: go on with the next ones.
+    fn copy_taken(&mut self, number: u64, cx: &mut Context<Self>) {
         let Role::Guest(visit) = &mut self.collaboration.role else {
-            return tree.close();
-        };
-        let first = !std::mem::replace(&mut visit.shown, true);
-        let lost = std::mem::replace(&mut visit.lost, false);
-        let earlier = self.tree.as_ref().map(|tree| tree.path.clone());
-        let selected = self.selected().map(str::to_owned);
-        self.collaboration.replacing = true;
-        self.set_tree(tree, window, cx);
-        self.collaboration.replacing = false;
-        if first {
-            self.show_collaboration(None, window, cx);
-            self.toast(tr("You are connected. You can read the whole tree."), cx);
             return;
-        }
-        if let Some(earlier) = earlier {
-            let _ = std::fs::remove_file(earlier);
-        }
-        let person = saga_db::dbconst::ObjKey::Person;
-        if let Some(selected) = selected
-            && let Some(tree) = &self.tree
-            && tree.db.has_handle(person, &selected)
-        {
-            self.select(&selected, cx);
-        }
-        let text = if lost {
-            tr("The connection is back, and the tree is up to date.")
-        } else {
-            tr("The tree has just changed: it is up to date here.")
         };
-        self.toast(text, cx);
+        visit.reading = None;
+        visit.waiting = false;
+        visit.number = number;
+        let mut link = visit.link.borrow_mut();
+        link.cut = false;
+        // A later change of this computer may have gone with the earlier copy: it is written again when its turn comes.
+        link.own.clear();
+        drop(link);
+        let lost = std::mem::replace(&mut visit.lost, false);
+        let write = visit.write;
+        self.set_rights(cx);
+        if std::mem::replace(&mut self.collaboration.first, false) {
+            let text = if write {
+                tr("You are connected. You can read and change the tree.")
+            } else {
+                tr("You are connected. You can read the whole tree.")
+            };
+            self.toast(text, cx);
+        } else if lost {
+            let text = tr("The connection is back, and the tree is up to date.");
+            self.toast(text, cx);
+        }
+        self.write_pending(cx);
+        cx.notify();
+    }
+
+    /// Show the copy of the visited tree in place of the user's own tree.
+    fn show_copy(&mut self, tree: session::Tree, window: &mut Window, cx: &mut Context<Self>) {
+        // The user's tree closes: a sharing or a visit shown would end with it.
+        self.set_tree(tree, window, cx);
+        if let Role::Guest(visit) = &mut self.collaboration.role {
+            visit.shown = true;
+            self.collaboration.first = true;
+            self.watch_tree();
+            self.show_collaboration(None, window, cx);
+        }
     }
 
     /// The visit is over, and not by the guest.
@@ -831,6 +989,26 @@ impl Workspace {
         }
     }
 
+    /// Leave the shared tree, after a question when that would lose unsaved input.
+    pub(crate) fn ask_before_leaving(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.has_unsaved_input(cx) {
+            return self.leave_shared(window, cx);
+        }
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &tr("Leave this tree without saving?"),
+            Some(&tr("What you typed and did not save will be lost.")),
+            &[tr("Leave without saving").as_str(), tr("Cancel").as_str()],
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(0) = answer.await {
+                let _ = this.update_in(cx, |this, window, cx| this.leave_shared(window, cx));
+            }
+        })
+        .detach();
+    }
+
     /// Leave the shared tree, or stop trying to join it: back to the welcome screen when it is shown.
     pub fn leave_shared(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Role::Guest(visit) = &self.collaboration.role else {
@@ -854,6 +1032,10 @@ impl Workspace {
     pub(crate) fn end_collaboration(&mut self) {
         self.collaboration.session += 1;
         self.collaboration.toast = None;
+        self.collaboration.holding = Holding::default();
+        if let Some(tree) = &mut self.tree {
+            tree.db.set_watch(None);
+        }
         match std::mem::replace(&mut self.collaboration.role, Role::Alone) {
             Role::Alone => {}
             Role::Host(sharing) => {
@@ -868,14 +1050,14 @@ impl Workspace {
         }
     }
 
-    /// The tree has closed: its sharing stops with it, and so does a visit, unless its next copy follows.
+    /// The tree has closed: its sharing stops with it, and so does a visit.
     pub(crate) fn tree_left(&mut self) {
         let own = match &self.collaboration.role {
             Role::Host(_) => true,
             Role::Guest(visit) => visit.shown,
             Role::Alone => false,
         };
-        if own && !self.collaboration.replacing {
+        if own {
             self.collaboration.dialog = None;
             self.end_collaboration();
         }

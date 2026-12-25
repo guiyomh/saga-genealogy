@@ -12,11 +12,15 @@ use std::net::{IpAddr, SocketAddr, UdpSocket};
 use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
 
+use serde_json::{Value, json};
+
 /// Two versions of Saga with other numbers refuse each other.
-pub const PROTOCOL: u16 = 1;
+pub const PROTOCOL: u16 = 2;
 /// The port a shared tree is served on, unless another program has it.
 pub const PORT: u16 = 41790;
 
+/// How long the owner's Saga has to write a change of a guest, who waits for it.
+const WRITE: Duration = Duration::from_secs(3);
 const PING: Duration = Duration::from_secs(3);
 /// Longer than two pings: a connection that says nothing is lost.
 const SILENCE: Duration = Duration::from_secs(8);
@@ -38,6 +42,50 @@ pub enum ShareError {
     Stopped,
     /// The other computer answered something else than expected, or its tree could not be read or kept.
     Failed(String),
+}
+
+/// Why a guest's change is not made, or a record not opened for editing.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Refusal {
+    /// Someone else, by their name, is editing it.
+    Locked(String),
+    /// It is not any more as this computer has it.
+    Changed,
+    /// The guest may only read.
+    ReadOnly,
+    /// The owner's Saga is doing something else.
+    Busy,
+    /// The connection is lost.
+    Cut,
+}
+
+impl Refusal {
+    fn to_json(&self) -> Value {
+        match self {
+            Refusal::Locked(name) => json!({"refused": "locked", "by": name}),
+            Refusal::Changed => json!({"refused": "changed"}),
+            Refusal::ReadOnly => json!({"refused": "read-only"}),
+            Refusal::Busy | Refusal::Cut => json!({"refused": "busy"}),
+        }
+    }
+
+    fn from_json(value: &Value) -> Self {
+        match value["refused"].as_str() {
+            Some("locked") => Refusal::Locked(value["by"].as_str().unwrap_or_default().to_owned()),
+            Some("changed") => Refusal::Changed,
+            Some("read-only") => Refusal::ReadOnly,
+            _ => Refusal::Busy,
+        }
+    }
+}
+
+/// The records someone is editing: nobody else may change them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Lock {
+    /// The guest, or empty for the owner of the tree.
+    pub id: String,
+    pub name: String,
+    pub handles: Vec<String>,
 }
 
 impl From<io::Error> for ShareError {

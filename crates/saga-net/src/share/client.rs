@@ -1,4 +1,4 @@
-//! The side that joins a shared tree: it keeps a copy of the tree's file, read again each time the tree changes, and comes back by itself when the connection is lost.
+//! The side that joins a shared tree: it reads a copy of the tree's file, then hears of each change, and comes back by itself when the connection is lost. A change made here is asked of the other side first ([`Visit::change`]).
 
 use std::io::{self, BufReader, Read};
 use std::net::{Shutdown, TcpStream, ToSocketAddrs};
@@ -10,7 +10,7 @@ use std::time::Duration;
 use serde_json::{Value, json};
 
 use super::secure::{self, Key, SecureStream};
-use super::{SILENCE, ShareError, http, invalid, lock};
+use super::{Lock, Refusal, SILENCE, ShareError, WRITE, http, invalid, lock};
 
 /// Between two tries.
 const RETRY: Duration = Duration::from_secs(2);
@@ -75,7 +75,23 @@ pub enum GuestEvent {
     /// The key and the names to keep, new or not the same as before.
     Member(Membership),
     /// The tree as it is now, in a new file: the reader deletes it once done with it.
-    Tree(PathBuf),
+    Tree {
+        path: PathBuf,
+        /// The number of the last change it surely holds: those told up to it are to be left out, the later ones made.
+        number: u64,
+    },
+    /// Someone changed the tree, this guest perhaps.
+    Change {
+        number: u64,
+        /// The guest, or empty for the owner.
+        by: String,
+        name: String,
+        change: Value,
+    },
+    /// Who is editing what, this guest too.
+    Locks(Vec<Lock>),
+    /// Whether this guest may change the tree.
+    Rights(bool),
     /// Everyone there, the owner first.
     People(Vec<String>),
     /// The visit is over.
@@ -91,6 +107,8 @@ struct Shared {
     retry: bool,
     /// The connection to close when the guest leaves.
     stream: Option<TcpStream>,
+    /// Known once the tree is joined.
+    member: Option<Membership>,
 }
 
 /// A visit to a shared tree. It lasts until [`Visit::leave`], or the end of the value.
@@ -124,6 +142,48 @@ impl Visit {
     pub fn retry(&self) {
         lock(&self.shared.0).retry = true;
         self.shared.1.notify_all();
+    }
+
+    /// Come back as if the connection had been lost: the whole tree is read again.
+    pub fn restart(&self) {
+        let mut shared = lock(&self.shared.0);
+        shared.retry = true;
+        if let Some(stream) = shared.stream.take() {
+            let _ = stream.shutdown(Shutdown::Both);
+        }
+    }
+
+    /// Have the owner's Saga write a change, and wait for it: its number once written.
+    pub fn change(&self, change: &Value) -> Result<u64, Refusal> {
+        self.ask("/changes", change)
+    }
+
+    /// Hold the records being edited here, and no other ones. The number of the last change: this computer must have it before it shows them for editing.
+    pub fn hold(&self, handles: &[String]) -> Result<u64, Refusal> {
+        self.ask("/locks", &json!({"handles": handles}))
+    }
+
+    fn ask(&self, path: &str, body: &Value) -> Result<u64, Refusal> {
+        let member = lock(&self.shared.0).member.clone().ok_or(Refusal::Cut)?;
+        let answer = || -> io::Result<Result<u64, Refusal>> {
+            let stream = dial(&member.address, WRITE / 2)?;
+            // The other side waits for its interface: once, then once more when it began to write.
+            stream.set_read_timeout(Some(WRITE * 2 + WRITE / 2))?;
+            let secure = SecureStream::with_key(stream, &member.id, member.key);
+            let secure = secure.map_err(|_| invalid("not a member"))?;
+            let mut reader = BufReader::new(secure);
+            http::ask(reader.get_mut(), "POST", path, body)?;
+            let head = http::read_answer(&mut reader)?;
+            let answer = http::read_json(&mut reader, head.length)?;
+            Ok(match (head.status, answer["number"].as_u64()) {
+                (200, Some(number)) => Ok(number),
+                _ => Err(Refusal::from_json(&answer)),
+            })
+        };
+        answer().unwrap_or_else(|error| {
+            log::info!("shared tree: {path}: {error}");
+            Err(Refusal::Cut)
+        })
     }
 
     pub fn leave(&self) {
@@ -188,17 +248,18 @@ impl Follower {
     /// One connection, until it is lost.
     fn follow(&mut self) -> Result<std::convert::Infallible, ShareError> {
         let mut member = self.member()?;
+        lock(&self.shared.0).member = Some(member.clone());
         let body = json!({"name": self.name});
         let secure =
             SecureStream::with_key(self.connect(&member.address)?, &member.id, member.key)?;
         let mut reader = BufReader::new(secure);
         http::ask(reader.get_mut(), "POST", "/events", &body)?;
-        match http::read_status(&mut reader)?.0 {
+        match http::read_answer(&mut reader)?.status {
             200 => {}
             403 => return Err(ShareError::Revoked),
             _ => return Err(invalid("unexpected answer").into()),
         }
-        // A change that comes while the tree is read is behind it in the stream: the tree is then read once more.
+        // A change that comes while the tree is read is behind it in the stream.
         self.read_tree(&member)?;
         loop {
             let event = http::next_event(&mut reader)?;
@@ -222,6 +283,33 @@ impl Follower {
                         self.keep(&member);
                     }
                     self.tell(GuestEvent::People(people));
+                }
+                Some("change") => {
+                    let text = |key: &str| event[key].as_str().unwrap_or_default().to_owned();
+                    self.tell(GuestEvent::Change {
+                        number: event["number"].as_u64().unwrap_or(0),
+                        by: text("by"),
+                        name: text("name"),
+                        change: event["change"].clone(),
+                    });
+                }
+                Some("locks") => {
+                    let locks = event["locks"].as_array().into_iter().flatten();
+                    let text = |value: &Value| value.as_str().map(str::to_owned);
+                    let locks = locks.filter_map(|lock| {
+                        let handles = lock["handles"].as_array()?.iter();
+                        Some(Lock {
+                            id: text(&lock["id"])?,
+                            name: text(&lock["name"])?,
+                            handles: handles.filter_map(text).collect(),
+                        })
+                    });
+                    self.tell(GuestEvent::Locks(locks.collect()));
+                }
+                Some("rights") => {
+                    self.tell(GuestEvent::Rights(
+                        event["write"].as_bool().unwrap_or(false),
+                    ));
                 }
                 Some("changed") => self.read_tree(&member)?,
                 Some("revoked") => return Err(ShareError::Revoked),
@@ -250,11 +338,11 @@ impl Follower {
             "/guests",
             &json!({"name": self.name}),
         )?;
-        let (status, length) = http::read_status(&mut reader)?;
-        if status != 200 {
+        let head = http::read_answer(&mut reader)?;
+        if head.status != 200 {
             return Err(ShareError::Code);
         }
-        let mut answer = http::read_json(&mut reader, length)?;
+        let mut answer = http::read_json(&mut reader, head.length)?;
         answer["address"] = address.into();
         let member = Membership::from_json(&answer).ok_or_else(|| invalid("unexpected answer"))?;
         self.keep(&member);
@@ -263,10 +351,14 @@ impl Follower {
 
     /// Copy the tree in a new file.
     fn read_tree(&mut self, member: &Membership) -> Result<(), ShareError> {
-        let stream = dial(&member.address)?;
+        let stream = dial(&member.address, SILENCE)?;
         let mut reader = BufReader::new(SecureStream::with_key(stream, &member.id, member.key)?);
         http::ask(reader.get_mut(), "GET", "/tree", &Value::Null)?;
-        let (status, length) = http::read_status(&mut reader)?;
+        let http::Answer {
+            status,
+            length,
+            change,
+        } = http::read_answer(&mut reader)?;
         if status != 200 {
             return Err(ShareError::Failed("the tree could not be read".to_owned()));
         }
@@ -281,7 +373,10 @@ impl Follower {
                 if self.left() {
                     let _ = std::fs::remove_file(&path);
                 }
-                self.tell(GuestEvent::Tree(path));
+                self.tell(GuestEvent::Tree {
+                    path,
+                    number: change,
+                });
                 Ok(())
             }
             other => {
@@ -294,7 +389,7 @@ impl Follower {
 
     /// A connection that is closed when the guest leaves.
     fn connect(&self, address: &str) -> io::Result<TcpStream> {
-        let stream = dial(address)?;
+        let stream = dial(address, SILENCE)?;
         let mut shared = lock(&self.shared.0);
         if shared.left {
             return Err(io::ErrorKind::ConnectionAborted.into());
@@ -305,13 +400,13 @@ impl Follower {
 }
 
 /// Connect to the first address of a computer that answers.
-fn dial(address: &str) -> io::Result<TcpStream> {
+fn dial(address: &str, wait: Duration) -> io::Result<TcpStream> {
     let mut last = io::Error::from(io::ErrorKind::NotFound);
     let addresses = address
         .to_socket_addrs()
         .map_err(|_| io::Error::from(io::ErrorKind::NotFound))?;
     for address in addresses {
-        match TcpStream::connect_timeout(&address, SILENCE) {
+        match TcpStream::connect_timeout(&address, wait) {
             Ok(stream) => {
                 stream.set_nodelay(true)?;
                 stream.set_read_timeout(Some(SILENCE))?;

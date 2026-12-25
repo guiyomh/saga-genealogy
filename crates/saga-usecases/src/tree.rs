@@ -128,17 +128,17 @@ pub fn open(path: &Path, force_unlock: bool) -> Result<OpenedTree, OpenError> {
     })
 }
 
-/// Open the copy of a tree another computer shares: read-only, and out of the recent list, for the file goes away at the end of the visit.
+/// Open the copy of a tree another computer shares: out of the recent list, for the file goes away at the end of the visit.
 pub fn open_shared(path: &Path) -> Result<OpenedTree, OpenError> {
     check(path, false)?;
-    let mut db = DbGeneric::load(path, true).map_err(load_error)?;
+    let mut db = DbGeneric::load(path, false).map_err(load_error)?;
     apply_preferences(&mut db);
     db.signals().enable_signals();
     let title = db.get_dbname().unwrap_or_default();
     Ok(OpenedTree {
         db,
         title,
-        readonly: true,
+        readonly: false,
     })
 }
 

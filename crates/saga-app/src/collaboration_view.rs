@@ -6,6 +6,7 @@ use gpui::{
 };
 use gpui_component::input::{Input, InputState};
 use gpui_component::tooltip::Tooltip;
+use saga_net::share::Lock;
 use saga_net::share::client::Membership;
 use saga_net::share::server::GuestState;
 
@@ -33,7 +34,7 @@ const PEOPLE: [u32; 6] = [
 const OFFLINE: u32 = 0xa3aaa5;
 
 /// `text` with a person's name in place of `%s`, and in French the elision before a vowel: "l'arbre d'Anne".
-fn with_name(text: &str, name: &str) -> String {
+pub(crate) fn with_name(text: &str, name: &str) -> String {
     let vowel = name
         .chars()
         .next()
@@ -233,6 +234,56 @@ fn main_button(text: String, cx: &mut Context<Workspace>) -> AnyElement {
 }
 
 impl Workspace {
+    /// The mark of someone who is editing a record.
+    pub(crate) fn lock_mark(&self, lock: &Lock, size: f32) -> Div {
+        avatar(&lock.name, self.lock_color(lock), size)
+    }
+
+    fn lock_color(&self, lock: &Lock) -> u32 {
+        let index = match &self.collaboration.role {
+            Role::Host(sharing) => {
+                let guests = sharing.host.guests();
+                guests.iter().position(|g| g.id == lock.id).map(|i| i + 1)
+            }
+            Role::Guest(visit) => visit.people.iter().position(|name| *name == lock.name),
+            Role::Alone => None,
+        };
+        person_color(index.unwrap_or(0))
+    }
+
+    /// Over a person or a union someone else is editing: who, and what one can do meanwhile.
+    pub(crate) fn render_locked(&self, lock: &Lock) -> impl IntoElement {
+        let title = tr("%s is editing this record.").replace("%s", &lock.name);
+        let text = tr("You can read it; it is unlocked as soon as %s has finished.")
+            .replace("%s", &lock.name);
+        div()
+            .id("record-locked")
+            .debug_selector(|| "record-locked".to_owned())
+            .role(AriaRole::Status)
+            .aria_label(format!("{title} {text}"))
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap_3()
+            .mx_7()
+            .mb_3()
+            .px_4()
+            .py_2p5()
+            .rounded(px(12.))
+            .bg(gpui::rgba((self.lock_color(lock) << 8) | 0x1a))
+            .text_size(px(14.))
+            .text_color(rgb(theme::INK))
+            .child(self.lock_mark(lock, 28.))
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .gap_x_1p5()
+                    .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
+                    .child(text),
+            )
+    }
+
     /// The box at the bottom of the rail; an icon that unfolds the rail when it is folded.
     pub(crate) fn render_collaboration_box(
         &self,
@@ -287,7 +338,9 @@ impl Workspace {
                 if cut { Vec::new() } else { visitors(visit) },
                 vec![
                     side_button("collaboration-leave", tr("Leave"), None)
-                        .on_click(act(cx, |this, window, cx| this.leave_shared(window, cx))),
+                        .on_click(act(cx, |this, window, cx| {
+                            this.ask_before_leaving(window, cx)
+                        })),
                 ],
             ),
             _ => {
@@ -370,7 +423,14 @@ impl Workspace {
         } else {
             (
                 with_name(&tr("You are in the tree of %s"), visit.host()),
-                tr("You can read it, not change it yet"),
+                if visit.write {
+                    with_name(
+                        &tr("Your changes are saved on the computer of %s"),
+                        visit.host(),
+                    )
+                } else {
+                    tr("You can read it, not change it")
+                },
             )
         };
         Some(
@@ -456,7 +516,7 @@ impl Workspace {
                     .text_color(rgb(theme::PANEL))
                     .shadow_lg()
                     .child(picture("share", theme::PANEL, 17.))
-                    .child(toast.clone())
+                    .child(div().flex_1().min_w_0().child(toast.clone()))
                     .into_any_element(),
             );
         }
@@ -689,11 +749,11 @@ impl Workspace {
         let privacy = div()
             .text_size(px(13.))
             .text_color(rgb(theme::MUTED))
-            .child(tr("A person you invite sees the whole tree, living people and private records included. They cannot change it yet, nor see the photos."));
+            .child(tr("A person you invite sees the whole tree, living people and private records included. They do not see the photos yet."));
         dialog(
             tr("Sharing of %s").replace("%s", &sharing.title),
             tr("Open to the people you invited, as long as this tree stays open here."),
-            620.,
+            680.,
             [address.into_any_element(), me.into_any_element()]
                 .into_iter()
                 .chain(guests.map(IntoElement::into_any_element))
@@ -819,6 +879,7 @@ fn render_guest(i: usize, guest: &GuestState, cx: &mut Context<Workspace>) -> An
                 .text_color(rgb(theme::INK))
                 .child(code)
         }))
+        .child(render_rights(i, guest, cx))
         .when(!guest.online && guest.code.is_none(), |d| {
             d.child(
                 crate::editor::link(format!("collaboration-renew-{i}"), tr("New code"))
@@ -840,6 +901,46 @@ fn render_guest(i: usize, guest: &GuestState, cx: &mut Context<Workspace>) -> An
                 .child(picture("close", theme::MUTED, 16.)),
         )
         .into_any_element()
+}
+
+/// What a guest may do: change the tree, or only read it.
+fn render_rights(i: usize, guest: &GuestState, cx: &mut Context<Workspace>) -> impl IntoElement {
+    let side = |write: bool, text: String| {
+        let on = guest.write == write;
+        let id = guest.id.clone();
+        let name = if write { "write" } else { "read" };
+        div()
+            .id(SharedString::from(format!("collaboration-{name}-{i}")))
+            .debug_selector(move || format!("collaboration-{name}-{i}"))
+            .role(AriaRole::RadioButton)
+            .aria_label(text.clone())
+            .px_2p5()
+            .py_1()
+            .cursor_pointer()
+            .when(!write, |d| d.border_l_1().border_color(rgb(theme::LINE)))
+            .when(on, |d| {
+                d.bg(rgb(theme::ACCENT_TINT))
+                    .text_color(rgb(theme::ACCENT))
+                    .font_weight(FontWeight::SEMIBOLD)
+            })
+            .when(!on, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
+            .on_click(cx.listener(move |this, _, _, cx| this.allow_guest(&id, write, cx)))
+            .child(text)
+    };
+    div()
+        .id(("collaboration-rights", i))
+        .role(AriaRole::RadioGroup)
+        .aria_label(tr("What %s can do").replace("%s", &guest.name))
+        .flex_none()
+        .flex()
+        .rounded(px(9.))
+        .border_1()
+        .border_color(rgb(theme::LINE))
+        .overflow_hidden()
+        .text_size(px(13.))
+        .text_color(rgb(theme::INK))
+        .child(side(true, tr("Can edit")))
+        .child(side(false, tr("Can view")))
 }
 
 fn render_membership(i: usize, member: &Membership, cx: &mut Context<Workspace>) -> AnyElement {

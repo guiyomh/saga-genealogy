@@ -10,13 +10,18 @@ use std::time::Duration;
 use common::TempDir;
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::collaboration::CollaborationDialog;
+use saga_app::editor::EditorEvent;
 use saga_app::session;
-use saga_app::shell::Workspace;
+use saga_app::shell::{OpenEditor, Workspace};
+use saga_db::DbGeneric;
+use saga_db::changes::Change;
+use saga_db::dbconst::ObjKey;
 use saga_model::person::Person;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 use saga_net::share::client::{Entry, GuestEvent, Visit};
-use saga_net::share::server::Host;
+use saga_net::share::server::{Host, HostEvent};
+use saga_net::share::{Refusal, ShareError};
 
 async fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, VisualTestContext) {
     cx.update(|cx| {
@@ -65,6 +70,31 @@ fn add_person(tree: &mut session::Tree, given: &str) {
     let mut trans = tree.db.transaction_begin("add", false);
     tree.db.add(&mut person, &mut trans, true).unwrap();
     tree.db.transaction_commit(&mut trans).unwrap();
+}
+
+/// What changing the gender of someone changes, on a copy of the tree.
+fn change_gender(db: &mut DbGeneric, handle: &str, gender: i64) -> Change {
+    let mut person = db.get_person_from_handle(handle).unwrap();
+    person.gender = gender;
+    let mut trans = db.transaction_begin("Edit", false);
+    db.commit_person(&mut person, &mut trans, None);
+    let change = Change::of(&trans, false);
+    db.transaction_commit(&mut trans).unwrap();
+    change
+}
+
+/// Give another gender to the person being edited, and save.
+fn save(ws: &Entity<Workspace>, cx: &mut VisualTestContext, gender: i64) {
+    ws.update(cx, |ws, cx| {
+        let Some(OpenEditor::Person(editor)) = ws.editor().cloned() else {
+            panic!("no person edited");
+        };
+        editor.update(cx, |e, cx| {
+            e.set_gender(gender, cx);
+            cx.emit(EditorEvent::Save { another: false });
+        });
+    });
+    cx.run_until_parked();
 }
 
 /// A closed tree with one person.
@@ -136,12 +166,15 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     );
     let next_tree = || {
         loop {
-            if let GuestEvent::Tree(path) = events.recv_timeout(Duration::from_secs(20)).unwrap() {
-                return session::read_shared_tree(&path).unwrap().people.len();
+            if let GuestEvent::Tree { path, .. } =
+                events.recv_timeout(Duration::from_secs(20)).unwrap()
+            {
+                return path;
             }
         }
     };
-    assert_eq!(next_tree(), 2);
+    let copy = next_tree();
+    assert_eq!(session::read_shared_tree(&copy).unwrap().people.len(), 2);
     wait_for(cx, |_| host.people() == ["Anne", "Marie"]);
     wait_for(cx, |cx| cx.debug_bounds("collaboration-toast").is_some());
 
@@ -150,18 +183,109 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
         let louise = ws.tree().unwrap().people[1].row.handle.clone();
         ws.delete_person_now(&louise, window, cx);
     });
-    for _ in 0..30 {
-        cx.executor().advance_clock(Duration::from_millis(100));
-        cx.run_until_parked();
-    }
-    assert_eq!(next_tree(), 1);
+    let next_change = || {
+        loop {
+            if let GuestEvent::Change { change, .. } =
+                events.recv_timeout(Duration::from_secs(20)).unwrap()
+            {
+                return Change::from_json(&change).unwrap();
+            }
+        }
+    };
+    let mut theirs = DbGeneric::load(&copy, false).unwrap();
+    assert!(theirs.apply(&next_change(), false).unwrap());
+    assert_eq!(theirs.get_number_of_people(), 1);
+
+    // What she changes is written here at once, and undone by her alone.
+    let ask = |cx: &mut VisualTestContext, change: &Change| {
+        let change = change.to_json();
+        std::thread::scope(|scope| {
+            let answer = scope.spawn(|| visit.change(&change));
+            wait_for(cx, |_| answer.is_finished());
+            answer.join().unwrap()
+        })
+    };
+    let undo = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.undo_labels().0);
+    let own = undo(cx);
+    let henri = theirs.get_person_handles().remove(0);
+    let change = change_gender(&mut theirs, &henri, 1);
+    assert!(ask(cx, &change).is_ok());
+    let gender = |cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            db.get_person_from_handle(&henri).unwrap().gender
+        })
+    };
+    assert_eq!(gender(cx), 1);
+    assert_eq!(undo(cx), own);
+    next_change();
+    // The same again is made on what is not there any more.
+    assert_eq!(ask(cx, &change), Err(Refusal::Changed));
+
+    // What is edited here is not hers, and what she edits is not ours.
+    ws.update_in(cx, |ws, window, cx| {
+        ws.edit_person(Some(henri.clone()), window, cx)
+    });
+    let change = change_gender(&mut theirs, &henri, 0);
+    let locked = Refusal::Locked("Anne".to_owned());
+    assert_eq!(ask(cx, &change), Err(locked.clone()));
+    assert_eq!(visit.hold(std::slice::from_ref(&henri)), Err(locked));
+    ws.update(cx, |ws, cx| ws.close_editor(false, cx));
+    wait_for(cx, |_| host.locks().is_empty());
+    visit.hold(std::slice::from_ref(&henri)).unwrap();
+    ws.update_in(cx, |ws, window, cx| {
+        ws.select(&henri, cx);
+        ws.edit_person(Some(henri.clone()), window, cx);
+        assert_eq!(ws.editor_depth(), 0);
+    });
+    wait_for(cx, |cx| cx.debug_bounds("record-locked").is_some());
+    assert!(cx.debug_bounds("sheet-edit-locked").is_some());
+    assert!(cx.debug_bounds("sheet-edit-person").is_none());
+    ws.update_in(cx, |ws, window, cx| {
+        ws.delete_person_now(&henri, window, cx)
+    });
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Close");
+    visit.hold(&[]).unwrap();
+    wait_for(cx, |cx| cx.debug_bounds("sheet-edit-person").is_some());
+
+    // Nobody types for a while: free again, and what she changes then is not undone by the save.
+    ws.update_in(cx, |ws, window, cx| {
+        ws.edit_person(Some(henri.clone()), window, cx);
+        ws.watch_typing_for(Duration::from_secs(60), cx);
+        ws.watch_typing_for(Duration::ZERO, cx);
+    });
+    wait_for(cx, |_| host.locks().is_empty());
+    assert!(ask(cx, &change).is_ok());
+    save(&ws, cx, 2);
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Close");
+    assert_eq!(gender(cx), 0);
+    assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 1);
+    ws.update(cx, |ws, cx| ws.close_editor(false, cx));
+
+    // Our own undo of what she changed since is refused, and forgotten.
+    ws.update_in(cx, |ws, window, cx| {
+        ws.edit_person(Some(henri.clone()), window, cx)
+    });
+    save(&ws, cx, 1);
+    next_change();
+    theirs.apply(&next_change(), false).unwrap();
+    wait_for(cx, |_| host.locks().is_empty());
+    assert!(ask(cx, &change_gender(&mut theirs, &henri, 2)).is_ok());
+    ws.update_in(cx, |ws, window, cx| ws.undo(window, cx));
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Close");
+    assert_eq!(gender(cx), 2);
+    assert_eq!(undo(cx), own);
+    theirs.close().unwrap();
 
     // Closing the tree ends the sharing; the next one knows the guest.
     ws.update(cx, |ws, cx| ws.close_tree(cx));
     assert!(ws.read_with(cx, |ws, _| ws.collaboration().sharing().is_none()));
     loop {
         if let GuestEvent::Ended(error) = events.recv_timeout(Duration::from_secs(20)).unwrap() {
-            assert_eq!(error, saga_net::share::ShareError::Stopped);
+            assert_eq!(error, ShareError::Stopped);
             break;
         }
     }
@@ -256,7 +380,9 @@ async fn join_the_tree_of_another_computer(cx: &mut TestAppContext) {
     wait_for(cx, |cx| {
         ws.read_with(cx, |ws, _| ws.collaboration().visiting().is_some())
     });
-    assert_eq!(shown(&ws, cx), Some((vec!["Henri".to_owned()], true)));
+    wait_for(cx, |cx| {
+        shown(&ws, cx) == Some((vec!["Henri".to_owned()], false))
+    });
     // The user's own tree is closed, and the copy is in no list.
     assert!(!session::is_locked(&own));
     assert_eq!(session::recent_trees().len(), recent);
@@ -278,7 +404,11 @@ async fn join_the_tree_of_another_computer(cx: &mut TestAppContext) {
         ws.read_with(cx, |ws, _| ws.selected().map(str::to_owned)),
         selected
     );
-    assert!(!copy.exists());
+    // Still the same file, brought up to date.
+    assert_eq!(
+        ws.read_with(cx, |ws, _| ws.tree().unwrap().path.clone()),
+        copy
+    );
 
     // The other stops: told, back to the welcome screen, nothing left on the disk.
     let copy = ws.read_with(cx, |ws, _| ws.tree().unwrap().path.clone());
@@ -311,4 +441,188 @@ async fn join_the_tree_of_another_computer(cx: &mut TestAppContext) {
         assert!(ws.read_with(cx, |ws, _| ws.collaboration().visiting().is_none()));
         wait_for(cx, |_| host.people() == ["Guillaume"]);
     }
+}
+
+/// The computer that shares the tree, with nobody before it: it writes what the guests change, one after the other.
+fn serve(path: &Path) -> Arc<Host> {
+    let (tx, events) = channel();
+    let tx = Mutex::new(tx);
+    let file = path.to_owned();
+    let host = Host::start(
+        "Guillaume",
+        "Famille Moreau",
+        Vec::new(),
+        0,
+        Box::new(move || saga_usecases::tree::shared_bytes(&file)),
+        Box::new(move |event| {
+            let _ = tx.lock().unwrap().send(event);
+        }),
+    )
+    .unwrap();
+    let (path, server) = (path.to_owned(), Arc::downgrade(&host));
+    std::thread::spawn(move || {
+        let mut db = DbGeneric::load(&path, false).unwrap();
+        while let Ok(event) = events.recv() {
+            let HostEvent::Change(proposal) = event else {
+                continue;
+            };
+            let Some(host) = server.upgrade() else { break };
+            assert!(proposal.take());
+            let change = Change::from_json(&proposal.change).unwrap();
+            let handles = change.objects.iter().map(|o| o.handle.clone()).collect();
+            let by = Some(&*proposal.guest);
+            let answer =
+                host.start_change(by, handles)
+                    .and_then(|()| match db.apply(&change, true) {
+                        Ok(_) => Ok(host.end_change(by, Some(&proposal.change))),
+                        Err(_) => {
+                            host.end_change(by, None);
+                            Err(Refusal::Changed)
+                        }
+                    });
+            proposal.answer(answer);
+        }
+    });
+    host
+}
+
+/// Another guest, with their own copy.
+struct Other {
+    visit: Visit,
+    events: std::sync::mpsc::Receiver<GuestEvent>,
+    db: DbGeneric,
+}
+
+fn visit(host: &Host, dir: &TempDir, name: &str) -> Other {
+    host.invite(name).unwrap();
+    let code = host.guests().last().unwrap().code.clone().unwrap();
+    let dir = dir.file(name);
+    std::fs::create_dir_all(&dir).unwrap();
+    let (tx, events) = channel();
+    let address = format!("127.0.0.1:{}", host.port());
+    let visit = Visit::start(
+        Entry::Code { address, code },
+        name,
+        &dir,
+        Box::new(move |event| {
+            let _ = tx.send(event);
+        }),
+    );
+    let db = loop {
+        if let GuestEvent::Tree { path, .. } = events.recv_timeout(Duration::from_secs(20)).unwrap()
+        {
+            break DbGeneric::load(&path, false).unwrap();
+        }
+    };
+    Other { visit, events, db }
+}
+
+impl Other {
+    fn write_next(&mut self) {
+        loop {
+            if let GuestEvent::Change { change, .. } =
+                self.events.recv_timeout(Duration::from_secs(20)).unwrap()
+            {
+                let change = Change::from_json(&change).unwrap();
+                self.db.apply(&change, false).unwrap();
+                return;
+            }
+        }
+    }
+}
+
+/// Three computers: the one that shares, a window and another guest.
+#[gpui::test]
+async fn edit_the_tree_of_another_computer(cx: &mut TestAppContext) {
+    let dir = TempDir::new("share-edit");
+    let theirs = dir.file("Moreau.saga");
+    let mut tree = session::create_tree(&theirs).unwrap();
+    add_person(&mut tree, "Henri");
+    add_person(&mut tree, "Louise");
+    let handles: Vec<String> = tree.db.get_person_handles();
+    let (henri, louise) = (handles[0].clone(), handles[1].clone());
+    tree.close();
+    let host = serve(&theirs);
+    let mut paul = visit(&host, &dir, "Paul");
+
+    let (ws, mut cx) = window(cx).await;
+    let cx = &mut cx;
+    host.invite("Marie").unwrap();
+    let code = host.guests()[1].code.clone().unwrap();
+    click(cx, "collaboration-join");
+    ws.update_in(cx, |ws, window, cx| {
+        let (a, c) = ws.collaboration().join_fields();
+        let (a, c) = (a.clone(), c.clone());
+        let name = ws.collaboration().name_field().clone();
+        let address = format!("127.0.0.1:{}", host.port());
+        name.update(cx, |state, cx| state.set_value("Marie", window, cx));
+        a.update(cx, |state, cx| state.set_value(address, window, cx));
+        c.update(cx, |state, cx| state.set_value(code, window, cx));
+    });
+    click(cx, "collaboration-ok");
+    wait_for(cx, |cx| {
+        shown(&ws, cx).is_some_and(|(names, _)| names.len() == 2)
+    });
+    let gender = |cx: &mut VisualTestContext, handle: &str| {
+        ws.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            db.get_person_from_handle(handle).unwrap().gender
+        })
+    };
+
+    // A change made here is on the other computers.
+    ws.update_in(cx, |ws, window, cx| {
+        ws.edit_person(Some(henri.clone()), window, cx)
+    });
+    assert_eq!(
+        paul.visit.hold(std::slice::from_ref(&henri)),
+        Err(Refusal::Locked("Marie".to_owned()))
+    );
+    save(&ws, cx, 1);
+    assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 0);
+    paul.write_next();
+    assert_eq!(paul.db.get_person_from_handle(&henri).unwrap().gender, 1);
+    wait_for(cx, |_| host.locks().is_empty());
+
+    // Another guest's comes here, and undoing takes back our own only.
+    let change = change_gender(&mut paul.db, &louise, 0);
+    paul.visit.change(&change.to_json()).unwrap();
+    wait_for(cx, |cx| gender(cx, &louise) == 0);
+    paul.write_next();
+    ws.update_in(cx, |ws, window, cx| ws.undo(window, cx));
+    assert!(!cx.has_pending_prompt());
+    paul.write_next();
+    let get = |db: &DbGeneric, h: &str| db.get_person_from_handle(h).unwrap().gender;
+    assert_ne!(get(&paul.db, &henri), 1);
+    assert_eq!(get(&paul.db, &louise), 0);
+    assert_eq!(gender(cx, &louise), 0);
+
+    // What another edits is locked here.
+    paul.visit.hold(std::slice::from_ref(&louise)).unwrap();
+    ws.update(cx, |ws, cx| ws.select(&louise, cx));
+    wait_for(cx, |cx| cx.debug_bounds("record-locked").is_some());
+    ws.update_in(cx, |ws, window, cx| {
+        ws.edit_person(Some(louise.clone()), window, cx);
+        assert_eq!(ws.editor_depth(), 0);
+    });
+
+    // Only reading, then editing again.
+    let id = host.guests()[1].id.clone();
+    host.allow(&id, false);
+    wait_for(cx, |cx| {
+        shown(&ws, cx).is_some_and(|(_, readonly)| readonly)
+    });
+    host.allow(&id, true);
+    wait_for(cx, |cx| {
+        shown(&ws, cx).is_some_and(|(_, readonly)| !readonly)
+    });
+
+    // All three have the same tree.
+    let stored = |db: &DbGeneric| -> Vec<_> { db.iter_raw_data(ObjKey::Person).collect() };
+    let ours = ws.read_with(cx, |ws, _| stored(&ws.tree().unwrap().db));
+    assert_eq!(ours, stored(&paul.db));
+    let kept = DbGeneric::load_snapshot(&theirs).unwrap();
+    assert_eq!(ours, stored(&kept));
+    paul.db.close().unwrap();
+    host.stop();
 }

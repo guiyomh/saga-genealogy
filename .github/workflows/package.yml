@@ -8,6 +8,11 @@ on:
         description: Keep the packages as artifacts, to try a branch
         type: boolean
         default: false
+      system:
+        description: Make the package of one system only
+        type: choice
+        options: [all, macos, linux, windows]
+        default: all
   workflow_call:
     inputs:
       keep:
@@ -30,9 +35,11 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
 
+# The input `system` is empty for a pull request and for a release, which make them all.
 jobs:
   macos:
     name: macOS bundle
+    if: (inputs.system || 'all') == 'all' || inputs.system == 'macos'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,6 +95,7 @@ jobs:
 
   linux:
     name: Debian package
+    if: (inputs.system || 'all') == 'all' || inputs.system == 'linux'
     # Not the latest: a program needs the C library of the system it was built on, or a later one. This one opens it to Ubuntu 24.04 and Debian 13.
     runs-on: ubuntu-24.04
     steps:
@@ -123,6 +131,7 @@ jobs:
 
   windows:
     name: Windows installer
+    if: (inputs.system || 'all') == 'all' || inputs.system == 'windows'
     runs-on: windows-latest
     defaults:
       run:
@@ -193,4 +202,4 @@ jobs:
           name: package-windows
           path: target/package/Saga-*-setup.exe
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 5
