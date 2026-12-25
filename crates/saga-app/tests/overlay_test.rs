@@ -561,7 +561,7 @@ async fn the_sheet_header_actions(cx: &mut TestAppContext) {
     });
 }
 
-/// A marriage on the timeline: its spouse opens their sheet, its edit button opens the family editor, that of an event of the person the event editor.
+/// A marriage on the timeline: its spouse opens their sheet, its edit button opens the family editor, that of the birth the page of the person.
 #[gpui::test]
 async fn the_marriage_on_the_timeline(cx: &mut TestAppContext) {
     // Tall enough for the timeline to be on screen, where a click can reach it.
@@ -599,7 +599,7 @@ async fn the_marriage_on_the_timeline(cx: &mut TestAppContext) {
     workspace.read_with(&cx, |ws, _| {
         assert!(matches!(
             ws.editor(),
-            Some(saga_app::shell::OpenEditor::Event(_))
+            Some(saga_app::shell::OpenEditor::Person(_))
         ));
     });
     workspace.update(&mut cx, |ws, cx| ws.close_editor(false, cx));

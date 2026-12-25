@@ -1,0 +1,305 @@
+//! The form that edits a person on one page (`saga_usecases::person_form`), on example.gramps: everything in one transaction, taken back by one Undo.
+
+mod common;
+
+use common::example_db;
+use saga_calc::tool::normalizesources::Wording;
+use saga_db::generic::DbGeneric;
+use saga_model::datebase::DateBase;
+use saga_model::event::Event;
+use saga_model::eventbase::EventBase;
+use saga_model::eventroletype::EventRoleType;
+use saga_model::eventtype::EventType;
+use saga_model::note::Note;
+use saga_model::person::Person;
+use saga_model::placebase::PlaceBase;
+use saga_model::sagatype::SagaType;
+use saga_model::surnamebase::SurnameBase;
+use saga_usecases::edit::{SaveError, empty_person};
+use saga_usecases::person_form::{
+    BAPTISM_TYPES, BIRTH_TYPES, BURIAL_TYPES, DEATH_TYPES, EventForm, NewCitation, NewParticipant,
+    NoteForm, PersonForm, Who, find_event, participants, save, split_name,
+};
+
+const LINK: &str = "https://archives.aisne.fr/ark:/63271/vta5241/daogrp/0/45";
+
+fn named(given: &str, surname: &str) -> Person {
+    let mut person = empty_person();
+    person.primary_name.set_first_name(given.to_owned());
+    let mut surnames = person.primary_name.get_surname_list().clone();
+    surnames[0].set_surname(surname.to_owned());
+    person.primary_name.set_surname_list(surnames);
+    person.gender = Person::MALE;
+    person
+}
+
+fn event(kind: i32, date: &str) -> EventForm {
+    let mut event = Event::new();
+    event.set_type(EventType::from_value(kind));
+    saga_model::datebase::set_date(&mut event, date);
+    EventForm {
+        event,
+        ..Default::default()
+    }
+}
+
+fn form(person: Person, events: Vec<EventForm>) -> PersonForm {
+    PersonForm {
+        person,
+        events,
+        notes: Vec::new(),
+        wording: Wording::default(),
+    }
+}
+
+fn saved(db: &mut DbGeneric, form: PersonForm) -> Person {
+    let (handle, result) = save(db, form);
+    assert!(result.unwrap().is_some());
+    db.get_person_from_handle(&handle.unwrap()).unwrap()
+}
+
+/// The numbers of people, events, places, sources, citations, repositories and notes.
+fn counts(db: &DbGeneric) -> [usize; 7] {
+    [
+        db.get_number_of_people(),
+        db.get_number_of_events(),
+        db.get_number_of_places(),
+        db.get_number_of_sources(),
+        db.get_number_of_citations(),
+        db.get_number_of_repositories(),
+        db.get_number_of_notes(),
+    ]
+}
+
+/// A new person with everything the form can add, in one transaction; one Undo takes it all back.
+#[test]
+fn a_new_person_is_one_transaction() {
+    let mut db = example_db();
+    let before = counts(&db);
+    let mut birth = event(EventType::BIRTH, "9 June 1893");
+    birth.new_place = Some("Laon Synthetic".to_owned());
+    birth.citations = vec![NewCitation::Link(LINK.to_owned())];
+    birth.notes = vec![NoteForm {
+        handle: None,
+        text: "Born at home.".to_owned(),
+    }];
+    let mut baptism = event(EventType::BAPTISM, "11 June 1893");
+    baptism.participants = vec![NewParticipant {
+        who: Who::New {
+            given: "Paul".to_owned(),
+            surname: "Synthetic".to_owned(),
+            gender: Person::MALE,
+        },
+        role: EventRoleType::GODPARENT,
+    }];
+    let mut new = form(
+        named("Henri", "Synthetic"),
+        vec![birth, baptism, event(EventType::DEATH, "17 January 1967")],
+    );
+    new.notes = vec![NoteForm {
+        handle: None,
+        text: "A cabinetmaker.".to_owned(),
+    }];
+    let person = saved(&mut db, new);
+    let after = counts(&db);
+    // The person and the godfather; the notes of the person, of the birth and of the link.
+    assert_eq!(
+        after,
+        [
+            before[0] + 2,
+            before[1] + 3,
+            before[2] + 1,
+            before[3] + 1,
+            before[4] + 1,
+            before[5] + 1,
+            before[6] + 3
+        ]
+    );
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    let place = db.get_place_from_handle(birth.get_place_handle()).unwrap();
+    assert_eq!(place.get_name().get_value(), "Laon Synthetic");
+    let citation = db
+        .get_citation_from_handle(&birth.citation_list[0])
+        .unwrap();
+    assert_eq!(citation.page, "view 45");
+    let source = db
+        .get_source_from_handle(citation.source_handle.as_ref().unwrap())
+        .unwrap();
+    assert_eq!(
+        source.title,
+        "Archives départementales de l'Aisne — Laon Synthetic, 1893"
+    );
+    let death = find_event(&db, &person, DEATH_TYPES).unwrap();
+    assert_eq!(death.get_date_object().get_year(), 1967);
+    let baptism = find_event(&db, &person, BAPTISM_TYPES).unwrap();
+    let present = participants(
+        &db,
+        baptism.handle.as_ref().unwrap(),
+        person.handle.as_ref().unwrap(),
+    );
+    assert_eq!(present.len(), 1);
+    assert_eq!(present[0].name, "Synthetic, Paul");
+    assert_eq!(present[0].role.value(), EventRoleType::GODPARENT);
+
+    assert!(db.undo().unwrap());
+    assert_eq!(counts(&db), before);
+}
+
+/// The register and the archive of a link the tree has are used again.
+#[test]
+fn a_known_register_is_used_again() {
+    let mut db = example_db();
+    let mut birth = event(EventType::BIRTH, "1893");
+    birth.citations = vec![NewCitation::Link(LINK.to_owned())];
+    let person = saved(&mut db, form(named("Henri", "Synthetic"), vec![birth]));
+    let before = counts(&db);
+    let mut death = event(EventType::DEATH, "1967");
+    death.citations = vec![NewCitation::Link(LINK.replace("/45", "/46"))];
+    saved(&mut db, form(person, vec![death]));
+    let after = counts(&db);
+    assert_eq!(after[3], before[3], "the source");
+    assert_eq!(after[5], before[5], "the repository");
+    assert_eq!(after[4], before[4] + 1, "the citation");
+}
+
+/// A link of a site Saga does not know is cited too, under the name of its host; a text that is no link is not.
+#[test]
+fn an_unknown_link_is_kept() {
+    let mut db = example_db();
+    let mut birth = event(EventType::BIRTH, "1893");
+    birth.citations = vec![NewCitation::Link("https://records.example/7".to_owned())];
+    let person = saved(&mut db, form(named("Henri", "Synthetic"), vec![birth]));
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    let citation = db
+        .get_citation_from_handle(&birth.citation_list[0])
+        .unwrap();
+    let source = db
+        .get_source_from_handle(citation.source_handle.as_ref().unwrap())
+        .unwrap();
+    assert_eq!(source.title, "records.example");
+    let note: Note = db.get_note_from_handle(&citation.note_list[0]).unwrap();
+    assert_eq!(note.get(), "https://records.example/7");
+}
+
+/// Nothing changed: nothing is written. A person without data is refused, and so is a half-written form: nothing stays of it.
+#[test]
+fn nothing_is_written_without_a_change() {
+    let mut db = example_db();
+    let person = db
+        .get_person_from_handle(&db.get_default_handle().unwrap())
+        .unwrap();
+    let event = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    let same = EventForm {
+        event,
+        ..Default::default()
+    };
+    let (_, result) = save(&mut db, form(person, vec![same]));
+    assert_eq!(result.unwrap(), None);
+
+    let before = counts(&db);
+    let (_, result) = save(&mut db, form(empty_person(), Vec::new()));
+    assert!(matches!(result, Err(SaveError::Dialog { .. })));
+    let mut birth = self::event(EventType::BIRTH, "1893");
+    birth.participants = vec![NewParticipant {
+        who: Who::Tree("no such person".to_owned()),
+        role: EventRoleType::WITNESS,
+    }];
+    let (_, result) = save(&mut db, form(named("Henri", "Synthetic"), vec![birth]));
+    assert!(matches!(result, Err(SaveError::Db(_))));
+    assert_eq!(counts(&db), before);
+}
+
+/// An event removed goes with the references to it; a witness taken off keeps the rest of their events; a note emptied is taken off.
+#[test]
+fn what_is_taken_off() {
+    let mut db = example_db();
+    let mut burial = event(EventType::BURIAL, "1967");
+    burial.notes = vec![NoteForm {
+        handle: None,
+        text: "In the family grave.".to_owned(),
+    }];
+    let witness = db.get_default_handle().unwrap();
+    let refs = |db: &DbGeneric| {
+        db.get_person_from_handle(&witness)
+            .unwrap()
+            .get_event_ref_list()
+            .len()
+    };
+    let events = refs(&db);
+    burial.participants = vec![NewParticipant {
+        who: Who::Tree(witness.clone()),
+        role: EventRoleType::WITNESS,
+    }];
+    let person = saved(
+        &mut db,
+        form(
+            named("Henri", "Synthetic"),
+            vec![burial, event(EventType::DEATH, "1967")],
+        ),
+    );
+    assert_eq!(refs(&db), events + 1);
+    let burial = find_event(&db, &person, BURIAL_TYPES).unwrap();
+    let note = burial.note_list[0].clone();
+    let off = EventForm {
+        event: burial,
+        notes: vec![NoteForm {
+            handle: Some(note),
+            text: String::new(),
+        }],
+        removed_participants: vec![witness.clone()],
+        ..Default::default()
+    };
+    let gone = EventForm {
+        event: find_event(&db, &person, DEATH_TYPES).unwrap(),
+        remove: true,
+        ..Default::default()
+    };
+    let total = db.get_number_of_events();
+    let person = saved(&mut db, form(person, vec![off, gone]));
+    assert_eq!(refs(&db), events);
+    assert_eq!(db.get_number_of_events(), total - 1);
+    assert!(person.get_death_ref().is_none());
+    assert_eq!(person.get_event_ref_list().len(), 1);
+    assert!(
+        find_event(&db, &person, BURIAL_TYPES)
+            .unwrap()
+            .note_list
+            .is_empty()
+    );
+}
+
+/// The image of a record goes with its source.
+#[test]
+fn an_image_goes_with_the_new_source() {
+    let mut db = example_db();
+    let dir = common::TempDir::new("person-form-image");
+    let file = dir.file("record.png");
+    std::fs::write(&file, b"\x89PNG\r\n\x1a\n").unwrap();
+    let mut birth = event(EventType::BIRTH, "1893");
+    birth.citations = vec![NewCitation::Title {
+        title: "A family book".to_owned(),
+        page: "p. 3".to_owned(),
+    }];
+    birth.images = vec![file];
+    let person = saved(&mut db, form(named("Henri", "Synthetic"), vec![birth]));
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    assert!(birth.media_list.is_empty());
+    let citation = db
+        .get_citation_from_handle(&birth.citation_list[0])
+        .unwrap();
+    assert_eq!(citation.page, "p. 3");
+    assert_eq!(citation.media_list.len(), 1);
+}
+
+#[test]
+fn a_typed_name_is_split() {
+    let split = |text: &str| {
+        let (given, surname) = split_name(text);
+        format!("{given}|{surname}")
+    };
+    assert_eq!(split("Paul Louis Delattre"), "Paul Louis|Delattre");
+    assert_eq!(split("Paul DE LA TOUR"), "Paul|DE LA TOUR");
+    assert_eq!(split("Delattre, Paul Louis"), "Paul Louis|Delattre");
+    assert_eq!(split("Delattre"), "|Delattre");
+    assert_eq!(split(" "), "|");
+}

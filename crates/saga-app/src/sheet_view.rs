@@ -725,7 +725,7 @@ fn small_text(text: String) -> gpui::Div {
 }
 
 /// An action written as a link, "+ Event".
-fn text_action(
+pub(crate) fn text_action(
     id: impl Into<SharedString>,
     text: String,
     on_click: Navigate,
@@ -759,7 +759,7 @@ fn block_title(text: String, actions: Vec<AnyElement>) -> gpui::Div {
     title_of_size(text, 18., actions)
 }
 
-fn title_of_size(text: String, size: f32, actions: Vec<AnyElement>) -> gpui::Div {
+pub(crate) fn title_of_size(text: String, size: f32, actions: Vec<AnyElement>) -> gpui::Div {
     div()
         .flex()
         .items_center()

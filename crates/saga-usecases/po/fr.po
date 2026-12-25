@@ -5581,3 +5581,172 @@ msgstr "du côté maternel"
 msgctxt "button"
 msgid "Edit"
 msgstr "Modifier"
+
+#. Saga: the page that edits a person
+msgid "Godmother"
+msgstr "Marraine"
+
+msgid "Paste the link of the record, or search a source"
+msgstr "Collez le lien de l'acte, ou cherchez une source"
+
+msgid "Start typing the name of the place"
+msgstr "Commencez à écrire le nom de la commune"
+
+msgid "Someone of the tree, or someone new"
+msgstr "Nom d'une personne de l'arbre, ou nouvelle"
+
+msgid "nothing noted"
+msgstr "rien de noté"
+
+msgid "without date or place"
+msgstr "sans date ni lieu"
+
+msgid "Edit %s"
+msgstr "Modifier %s"
+
+msgid "de, van…"
+msgstr "de, van…"
+
+msgid "Page, view, number…"
+msgstr "Page, vue, numéro…"
+
+msgid "What you know, what is left to look for"
+msgstr "Ce que vous savez, ce qu'il reste à chercher"
+
+msgid "“%s” is not chosen yet"
+msgstr "« %s » n'est pas encore choisi"
+
+msgid "Choose this person in the list under the field, or empty the field."
+msgstr "Choisissez cette personne dans la liste sous le champ, ou videz le champ."
+
+msgid "Type: height, religion…"
+msgstr "Type : taille, religion…"
+
+msgid "Man"
+msgstr "Homme"
+
+msgid "Woman"
+msgstr "Femme"
+
+msgid "+ Occupation"
+msgstr "+ Profession"
+
+msgid "+ Other name"
+msgstr "+ Autre nom"
+
+msgid "particle"
+msgstr "particule"
+
+msgid "Hide the other names"
+msgstr "Masquer les autres noms"
+
+msgid "+ Nickname, other name, title, particle"
+msgstr "+ Surnom, autre nom, titre, particule"
+
+msgid "Given names"
+msgstr "Prénoms"
+
+msgid "usual"
+msgstr "usuel"
+
+msgid "Occupations"
+msgstr "Professions"
+
+msgid "Fold"
+msgstr "Replier"
+
+msgid "+ Add"
+msgstr "+ Ajouter"
+
+msgid "Modify"
+msgstr "Modifier"
+
+msgid "Edit everything…"
+msgstr "Tout modifier…"
+
+msgid "Deceased"
+msgstr "Décédé"
+
+msgid "Deceased, date unknown"
+msgstr "Décédé, date inconnue"
+
+msgid "No known death"
+msgstr "Pas de décès connu"
+
+msgid "The death noted in the tree will be deleted when you save."
+msgstr "Le décès noté dans l'arbre sera supprimé à l'enregistrement."
+
+msgid "Present"
+msgstr "Présents"
+
+msgid "+ Godfather, godmother"
+msgstr "+ Parrain, marraine"
+
+msgid "+ Witness"
+msgstr "+ Témoin"
+
+msgid "“%s” is not in the tree: it will be created when you save."
+msgstr "« %s » n'est pas dans l'arbre : l'enregistrement va le créer."
+
+msgid "Take off"
+msgstr "Retirer"
+
+msgid "New source"
+msgstr "Nouvelle source"
+
+msgid "+ Other source"
+msgstr "+ Autre source"
+
+msgid "+ Image"
+msgstr "+ Image"
+
+msgid "Paste a link"
+msgstr "Coller un lien"
+
+msgid "new in the tree"
+msgstr "nouvelle dans l'arbre"
+
+msgid "+ New person: %s"
+msgstr "+ Nouvelle personne : %s"
+
+msgid "Open the note"
+msgstr "Ouvrir la note"
+
+msgid "Public"
+msgstr "Publique"
+
+msgid "Private"
+msgstr "Privée"
+
+msgid "This record is left out of an export without private data."
+msgstr "Cette fiche est laissée de côté dans un export sans données privées."
+
+msgid "This record is present in the exports without private data."
+msgstr "Cette fiche est présente dans les exports sans données privées."
+
+msgid "‹ Back to the sheet"
+msgstr "‹ Retour à la fiche"
+
+msgid "‹ Back"
+msgstr "‹ Retour"
+
+msgid "Changes not saved"
+msgstr "Modifications non enregistrées"
+
+msgid "No changes"
+msgstr "Aucune modification"
+
+msgid "sourced"
+msgstr "sourcé"
+
+msgid "to be sourced"
+msgstr "à sourcer"
+
+msgid "empty"
+msgstr "vide"
+
+msgid "On this page"
+msgstr "Sur cette page"
+
+msgid "Sex"
+msgstr "Sexe"

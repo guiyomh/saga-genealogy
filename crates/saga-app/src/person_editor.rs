@@ -1,34 +1,42 @@
-//! The person editor: what Gramps' `EditPerson` (gramps/gui/editors/editperson.py) edits on its main page — the primary name's given name, surname, prefix, call name, nickname, title and suffix, the gender and the Gramps ID — with the events (opened in the D7 editor), the attributes and a new note.
+//! The page that edits a person, in place of their sheet: what Gramps' `EditPerson` (gramps/gui/editors/editperson.py) edits on its main page and in its tabs of names, events, attributes and notes, with the birth, the baptism, the death and the burial written on the page itself (`crate::event_block`). The user's design of 2026-12-25, after the form of Geneanet (`port/notes.md`, M9). Everything is saved in one transaction (`saga_usecases::person_form`).
 //!
-//! A new person also has two blocks, a Saga addition: the birth and the death, each a date and a place of the tree or a new one by its name; the save makes the events, with the person as primary participant (`port/notes.md`, M7).
+//! The marriage and the other events are edited from the sheet. The ID is kept and not shown.
 //!
-//! The given name guesses the gender when the field is left (`_given_focus_out_event`), for a new person of unknown gender only (`should_guess_gender`). A new note is saved first in its own transaction, as Gramps' `EditNote` does inside the person editor.
+//! The given name guesses the gender when the field is left (`_given_focus_out_event`), for a new person of unknown gender only (`should_guess_gender`).
+//!
+//! The drawing is in `crate::person_editor_view`.
 
-use gpui::{Context, Entity, EventEmitter, FontWeight, Role, Window, div, prelude::*, px, rgb};
-use gpui_component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
+use gpui::{App, Context, Entity, EventEmitter, FocusHandle, ScrollHandle, Window};
+use gpui_component::input::{InputEvent, InputState};
 use saga_db::generic::DbGeneric;
 use saga_model::attrbase::AttributeRootBase;
 use saga_model::attribute::{Attribute, AttributeRoot};
 use saga_model::attrtype::AttributeType;
 use saga_model::baseobj::Handle;
+use saga_model::datebase::DateBase;
+use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
+use saga_model::eventtype::EventType;
 use saga_model::genderstats::GenderStats;
+use saga_model::name::Name;
+use saga_model::nametype::NameType;
 use saga_model::notebase::NoteBase;
 use saga_model::person::Person;
-use saga_model::primaryobj::BasicPrimaryObject;
+use saga_model::placebase::PlaceBase;
 use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
+use saga_usecases::edit;
+use saga_usecases::person_form::{self, EventForm, PersonForm, Who};
 
-use crate::date_input::DateInput;
-use crate::editor::{
-    EditorEvent, chip, error_banner, frame, label, link, matches, text_input, value,
+use crate::editor::{EditorEvent, text_input, value};
+use crate::event_block::{
+    Choices, DeathState, EventBlock, NewSource, NewSourceRow, NoteRow, is_link, note_rows,
+    source_named,
 };
 use crate::i18n::{gramps, tr};
-use crate::theme;
-use saga_usecases::edit::{self, VitalEvent};
 
-/// What the person editor asks besides saving: to open the D7 editor on one of the person's events, or on a new one.
+/// The person editor asks to open the event editor on one of the person's events, or on a new one: every field of an event is there.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OpenEvent(pub Option<Handle>);
 
@@ -37,79 +45,123 @@ pub struct OpenEvent(pub Option<Handle>);
 pub struct OpenNote(pub Handle);
 
 /// One row of the attributes.
-struct AttributeRow {
+pub(crate) struct AttributeRow {
     /// The attribute as it was, for its privacy, citations and notes; `None` for a new row.
     base: Option<Attribute>,
-    kind: Entity<InputState>,
-    value: Entity<InputState>,
+    pub(crate) kind: Entity<InputState>,
+    pub(crate) value: Entity<InputState>,
 }
 
-/// The place of a birth or death block: one of the tree, or a new one by its name.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum VitalPlace {
-    Tree(Handle, String),
-    New(String),
+/// An alternate name: "Other name".
+pub(crate) struct NameRow {
+    base: Option<Name>,
+    pub(crate) given: Entity<InputState>,
+    pub(crate) surname: Entity<InputState>,
 }
 
-impl VitalPlace {
-    fn title(&self) -> &str {
-        match self {
-            VitalPlace::Tree(_, title) | VitalPlace::New(title) => title,
-        }
-    }
+/// An occupation: an event whose description is the trade.
+pub(crate) struct OccupationRow {
+    base: Event,
+    pub(crate) text: Entity<InputState>,
 }
 
-/// The birth or the death of a new person: a date and a place.
-pub struct VitalBlock {
-    pub event_type: i32,
-    pub date: Entity<DateInput>,
-    query: Entity<InputState>,
-    pub place: Option<VitalPlace>,
-}
-
-/// Which block: the birth (0) or the death (1).
+/// The blocks, in the order of the page.
 pub const BIRTH: usize = 0;
-pub const DEATH: usize = 1;
+pub const BAPTISM: usize = 1;
+pub const DEATH: usize = 2;
+pub const BURIAL: usize = 3;
+
+/// The parts of the page, as the children of what scrolls: the civil status, the blocks from [`BIRTH`] on, the notes, the attributes and the visibility.
+pub const SECTION_NOTES: usize = 5;
+pub const SECTION_ATTRIBUTES: usize = 6;
+
+/// The part of a block.
+pub fn section_of(block: usize) -> usize {
+    block + 1
+}
+
+/// The block that shows an event of a person, if any.
+pub fn block_of(db: &DbGeneric, person: &Person, event: &str) -> Option<usize> {
+    KINDS.iter().position(|(_, types)| {
+        person_form::find_event(db, person, types)
+            .is_some_and(|found| found.handle.as_deref() == Some(event))
+    })
+}
+
+const KINDS: [(&str, &[i32]); 4] = [
+    ("birth", person_form::BIRTH_TYPES),
+    ("baptism", person_form::BAPTISM_TYPES),
+    ("death", person_form::DEATH_TYPES),
+    ("burial", person_form::BURIAL_TYPES),
+];
 
 /// The person editor.
 pub struct PersonEditor {
-    base: Person,
-    given: Entity<InputState>,
-    surname: Entity<InputState>,
-    prefix: Entity<InputState>,
-    call: Entity<InputState>,
-    nick: Entity<InputState>,
-    title_field: Entity<InputState>,
-    suffix: Entity<InputState>,
-    saga_id: Entity<InputState>,
+    pub(crate) base: Person,
+    pub(crate) given: Entity<InputState>,
+    pub(crate) surname: Entity<InputState>,
+    pub(crate) prefix: Entity<InputState>,
+    pub(crate) call: Entity<InputState>,
+    pub(crate) nick: Entity<InputState>,
+    pub(crate) title_field: Entity<InputState>,
+    pub(crate) suffix: Entity<InputState>,
+    pub(crate) names: Vec<NameRow>,
+    /// The less common names show: at first, when the person has one.
+    pub(crate) more_names: bool,
+    pub(crate) occupations: Vec<OccupationRow>,
     pub gender: i64,
+    pub private: bool,
     should_guess_gender: bool,
     /// The person is new (`added`): not in the tree yet.
     added: bool,
     /// The tree's first-name statistics, for the guess; `None` once the guess no longer applies.
     stats: Option<GenderStats>,
-    /// The person's events: handle and line.
-    events: Vec<(Handle, String)>,
-    attributes: Vec<AttributeRow>,
-    notes: Vec<(Handle, String)>,
-    new_note: Entity<TextareaState>,
-    title: String,
-    error: Option<(String, String)>,
-    /// The birth and death blocks of a new person; empty for a person of the tree.
-    vitals: Vec<VitalBlock>,
-    /// The tree's places with their titles, for the blocks.
-    places: Vec<(Handle, String)>,
+    pub blocks: Vec<EventBlock>,
+    pub(crate) choices: Choices,
+    pub(crate) attributes: Vec<AttributeRow>,
+    pub(crate) notes: Vec<NoteRow>,
+    pub(crate) title: String,
+    pub(crate) error: Option<(String, String)>,
+    /// Over another editor, in a frame of its own, and not in place of the sheet.
+    pub nested: bool,
+    /// Opened from the sheet, to which it goes back.
+    pub from_sheet: bool,
+    pub scroll: ScrollHandle,
+    pub(crate) focus: FocusHandle,
+    /// What the page showed when it opened, to say whether something changed.
+    opened: String,
 }
 
 impl EventEmitter<EditorEvent> for PersonEditor {}
 impl EventEmitter<OpenEvent> for PersonEditor {}
 impl EventEmitter<OpenNote> for PersonEditor {}
 
+fn primary_surname(name: &Name) -> Surname {
+    name.get_surname_list()
+        .iter()
+        .find(|s| s.get_primary())
+        .or_else(|| name.get_surname_list().first())
+        .cloned()
+        .unwrap_or_default()
+}
+
+/// Write the primary surname of a name.
+fn set_primary_surname(name: &mut Name, write: impl FnOnce(&mut Surname)) {
+    let mut surnames = name.get_surname_list().clone();
+    if surnames.is_empty() {
+        surnames.push(Surname::new());
+    }
+    let index = surnames.iter().position(Surname::get_primary).unwrap_or(0);
+    write(&mut surnames[index]);
+    name.set_surname_list(surnames);
+}
+
 impl PersonEditor {
-    /// An editor of `person`, of the tree or new.
+    /// An editor of `person`, of the tree or new. `people` are the tree's, with their names.
     pub fn new(
         db: &DbGeneric,
         mut person: Person,
+        people: Vec<(Handle, String)>,
         title: String,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -119,14 +171,8 @@ impl PersonEditor {
         if added {
             person.handle = Some(saga_db::id::create_id());
         }
-        let name = &person.primary_name;
-        let primary = name
-            .get_surname_list()
-            .iter()
-            .find(|s| s.get_primary())
-            .or_else(|| name.get_surname_list().first())
-            .cloned()
-            .unwrap_or_default();
+        let name = person.primary_name.clone();
+        let primary = primary_surname(&name);
         let given = text_input(window, cx, name.get_first_name(), gramps("Given name"));
         cx.subscribe(&given, |this: &mut Self, state, event: &InputEvent, cx| {
             if let InputEvent::Blur = event {
@@ -134,82 +180,85 @@ impl PersonEditor {
             }
         })
         .detach();
-        let events = event_lines(db, &person);
+        let names: Vec<NameRow> = person
+            .alternate_names
+            .iter()
+            .map(|n| NameRow {
+                base: Some(n.clone()),
+                given: text_input(window, cx, n.get_first_name(), gramps("Given name")),
+                surname: text_input(
+                    window,
+                    cx,
+                    primary_surname(n).get_surname(),
+                    gramps("Surname"),
+                ),
+            })
+            .collect();
+        let more_names = !names.is_empty()
+            || [
+                primary.get_prefix(),
+                name.get_nick_name(),
+                name.get_title(),
+                name.get_suffix(),
+            ]
+            .iter()
+            .any(|s| !s.is_empty());
         let attributes = person
             .get_attribute_list()
             .iter()
             .map(|a| AttributeRow {
                 base: Some(a.clone()),
-                kind: text_input(window, cx, &a.get_type().to_string(), gramps("Attribute")),
+                kind: text_input(window, cx, &a.get_type().to_string(), attribute_hint()),
                 value: text_input(window, cx, a.get_value(), gramps("Value")),
             })
             .collect();
-        let notes = note_lines(db, &person);
-        let new_note = cx.new(|cx| {
-            TextareaState::new(window, cx)
-                .placeholder(tr("Add a note"))
-                .rows(3)
-        });
-        let (vitals, places) = if added {
-            let places = db
-                .iter_places()
-                .filter_map(Result::ok)
-                .filter_map(|p| {
-                    let title = saga_calc::display_place::displayer()
-                        .display(db, Some(&p), None, 0)
-                        .unwrap_or_default();
-                    Some((p.handle.clone()?, title))
-                })
-                .collect();
-            let vitals = [
-                (saga_model::eventtype::EventType::BIRTH, "birth"),
-                (saga_model::eventtype::EventType::DEATH, "death"),
-            ]
-            .into_iter()
-            .map(|(event_type, id)| {
-                let date =
-                    cx.new(|cx| DateInput::new(&saga_date::date::Date::default(), id, window, cx));
-                cx.observe(&date, |_, _, cx| cx.notify()).detach();
-                VitalBlock {
-                    event_type,
-                    date,
-                    query: text_input(window, cx, "", tr("Search a place")),
-                    place: None,
-                }
-            })
+        let mut blocks: Vec<EventBlock> = KINDS
+            .iter()
+            .map(|(key, types)| EventBlock::new(db, &person, key, types, window, cx))
             .collect();
-            (vitals, places)
-        } else {
-            (Vec::new(), Vec::new())
-        };
-        PersonEditor {
-            vitals,
-            places,
-            given,
+        blocks[BIRTH].open |= added;
+        let notes = note_rows(db, person.note_list(), window, cx);
+        let focus = cx.focus_handle();
+        let mut editor = PersonEditor {
+            choices: Choices::new(db, people),
             surname: text_input(window, cx, primary.get_surname(), gramps("Surname")),
-            prefix: text_input(window, cx, primary.get_prefix(), gramps("Prefix")),
+            prefix: text_input(window, cx, primary.get_prefix(), tr("de, van…")),
             call: text_input(window, cx, name.get_call_name(), gramps("Call name")),
             nick: text_input(window, cx, name.get_nick_name(), gramps("Nickname")),
             title_field: text_input(window, cx, name.get_title(), gramps("Title")),
             suffix: text_input(window, cx, name.get_suffix(), gramps("Suffix")),
-            saga_id: text_input(
-                window,
-                cx,
-                person.get_saga_id().map(String::as_str).unwrap_or_default(),
-                gramps("ID"),
-            ),
+            given,
+            names,
+            more_names,
+            occupations: Vec::new(),
             gender: person.gender,
+            private: person.private,
             should_guess_gender: edit::should_guess_gender(&person),
             stats: edit::should_guess_gender(&person).then(|| db.gender_stats.clone()),
-            events,
+            blocks,
             attributes,
             notes,
-            new_note,
             title,
             error: None,
+            nested: false,
+            from_sheet: false,
+            scroll: ScrollHandle::new(),
+            focus,
+            opened: String::new(),
             base: person,
             added,
+        };
+        for event in person_form::events_of(db, &editor.base, &[EventType::OCCUPATION]) {
+            editor.push_occupation(event, window, cx);
         }
+        if editor.occupations.is_empty() {
+            editor.add_occupation(window, cx);
+        }
+        if editor.notes.is_empty() {
+            editor.add_note(None, window, cx);
+        }
+        editor.opened = editor.state(cx);
+        editor
     }
 
     /// `_given_focus_out_event`: guess the gender from the given name, while the person is new and of unknown gender.
@@ -223,178 +272,193 @@ impl PersonEditor {
         }
     }
 
-    /// The birth and death blocks of a new person.
-    pub fn vitals(&self) -> &[VitalBlock] {
-        &self.vitals
+    /// What the page would save, as text to compare.
+    pub fn state(&self, cx: &App) -> String {
+        let typed: Vec<String> = self.blocks.iter().map(|b| value(&b.who, cx)).collect();
+        format!("{:?} {typed:?}", self.form(cx))
     }
 
-    /// Write a block's date, as typed text.
-    pub fn set_vital_date(
+    /// Whether the page holds something the tree does not.
+    pub fn is_changed(&self, cx: &App) -> bool {
+        self.opened != self.state(cx)
+    }
+
+    /// Show a part of the page, its block unfolded.
+    pub fn go_to(&mut self, section: usize, cx: &mut Context<Self>) {
+        if let Some(block) = section.checked_sub(1).filter(|b| *b < self.blocks.len()) {
+            self.set_open(block, true, cx);
+        }
+        self.scroll.scroll_to_top_of_item(section);
+        cx.notify();
+    }
+
+    /// Unfold a block, or fold it.
+    pub fn set_open(&mut self, block: usize, open: bool, cx: &mut Context<Self>) {
+        self.blocks[block].set_open(open, cx);
+        cx.notify();
+    }
+
+    /// Say whether the person is dead.
+    pub fn set_death(&mut self, state: DeathState, cx: &mut Context<Self>) {
+        self.blocks[DEATH].death = Some(state);
+        cx.notify();
+    }
+
+    /// Write a block's date, as typed text; the block unfolds.
+    pub fn set_date(
         &mut self,
         block: usize,
         text: &str,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if let Some(vital) = self.vitals.get(block) {
-            vital
-                .date
-                .update(cx, |date, cx| date.set_text(text, window, cx));
-        }
+        self.set_open(block, true, cx);
+        self.blocks[block]
+            .date
+            .update(cx, |date, cx| date.set_text(text, window, cx));
     }
 
-    /// Write a block's place search, as typed text.
-    pub fn set_vital_query(
+    /// Write a block's place, source or person present, as typing would; the block unfolds.
+    pub fn set_block_field(
         &mut self,
         block: usize,
+        field: &str,
         text: &str,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if let Some(vital) = self.vitals.get(block) {
-            vital
-                .query
-                .update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
-        }
+        self.set_open(block, true, cx);
+        let block = &mut self.blocks[block];
+        let state = match field {
+            "place" => &block.place,
+            "source" => &block.source,
+            _ => {
+                block.show_people = true;
+                &block.who
+            }
+        };
+        state.update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
         cx.notify();
     }
 
-    /// Choose a block's place, or none.
-    pub fn set_vital_place(
+    /// Choose a block's place in the list.
+    pub(crate) fn choose_place(
         &mut self,
         block: usize,
-        place: Option<VitalPlace>,
+        place: (Handle, String),
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if let Some(vital) = self.vitals.get_mut(block) {
-            vital.place = place;
-            vital
-                .query
-                .update(cx, |s, cx| s.set_value(String::new(), window, cx));
-        }
+        let block = &mut self.blocks[block];
+        let title = place.1.clone();
+        block.chosen = Some(place);
+        block
+            .place
+            .update(cx, |s, cx| s.set_value(title, window, cx));
         cx.notify();
     }
 
-    /// The events the blocks make: those with a date or a place.
-    pub fn vital_events(&self, cx: &gpui::App) -> Vec<VitalEvent> {
-        use saga_model::datebase::DateBase;
-        use saga_model::placebase::PlaceBase;
-        self.vitals
-            .iter()
-            .filter_map(|vital| {
-                let date = vital.date.read(cx).date(cx);
-                if date.is_empty() && vital.place.is_none() {
-                    return None;
-                }
-                let mut event = saga_model::event::Event::new();
-                event.set_type(saga_model::eventtype::EventType::from_value(
-                    vital.event_type,
-                ));
-                event.set_date_object(date);
-                let new_place = match &vital.place {
-                    Some(VitalPlace::Tree(handle, _)) => {
-                        event.set_place_handle(handle.clone());
-                        None
-                    }
-                    Some(VitalPlace::New(name)) => Some(name.clone()),
-                    None => None,
-                };
-                Some(VitalEvent { event, new_place })
-            })
-            .collect()
+    /// Add a source to a block, and empty the field.
+    pub(crate) fn add_source(
+        &mut self,
+        block: usize,
+        source: NewSource,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let page = text_input(window, cx, "", tr("Page, view, number…"));
+        let block = &mut self.blocks[block];
+        block.new_sources.push(NewSourceRow { source, page });
+        block.more_source = false;
+        block
+            .source
+            .update(cx, |s, cx| s.set_value(String::new(), window, cx));
+        cx.notify();
     }
 
-    fn render_vital(&self, block: usize, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let vital = &self.vitals[block];
-        let prefix = if block == BIRTH { "birth" } else { "death" };
-        let query = value(&vital.query, cx);
-        let mut choices = div().flex().flex_col();
-        for (i, (handle, title)) in matches(&self.places, &query, 6).into_iter().enumerate() {
-            let choice = VitalPlace::Tree(handle.clone(), title.clone());
-            choices = choices.child(
-                div()
-                    .id(gpui::ElementId::Name(format!("{prefix}-place-{i}").into()))
-                    .debug_selector(move || format!("{prefix}-place-{i}"))
-                    .role(Role::ListBoxOption)
-                    .aria_label(title.clone())
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .text_sm()
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.set_vital_place(block, Some(choice.clone()), window, cx)
-                    }))
-                    .child(title.clone()),
-            );
+    /// The link in a block's source field becomes a source.
+    pub(crate) fn take_link(&mut self, key: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(block) = self.blocks.iter().position(|b| b.key == key) else {
+            return;
+        };
+        let text = value(&self.blocks[block].source, cx);
+        if is_link(&text)
+            && let Some(source) = source_named(&text, &self.choices)
+        {
+            self.add_source(block, source, window, cx);
         }
-        let typed = query.trim().to_owned();
-        let known = self
-            .places
-            .iter()
-            .any(|(_, title)| title.eq_ignore_ascii_case(&typed));
-        if !typed.is_empty() && !known {
-            let choice = VitalPlace::New(typed.clone());
-            choices = choices.child(
-                link(
-                    format!("{prefix}-place-new"),
-                    tr("New place: %s").replace("%s", &typed),
-                )
-                .debug_selector(move || format!("{prefix}-place-new"))
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    this.set_vital_place(block, Some(choice.clone()), window, cx)
-                })),
-            );
-        }
-        let chosen = vital.place.as_ref().map(|p| {
-            let new = matches!(p, VitalPlace::New(_));
-            div()
-                .flex()
-                .items_center()
-                .gap_2()
-                .text_sm()
-                .child(
-                    div()
-                        .text_color(rgb(theme::INK))
-                        .child(p.title().to_owned()),
-                )
-                .when(new, |d| {
-                    d.child(
-                        div()
-                            .text_color(rgb(theme::MUTED))
-                            .child(format!("({})", tr("new place"))),
-                    )
-                })
-                .child(
-                    link(format!("{prefix}-place-clear"), tr("Remove")).on_click(cx.listener(
-                        move |this, _, window, cx| this.set_vital_place(block, None, window, cx),
-                    )),
-                )
+    }
+
+    /// "Paste a link": the text of the clipboard goes in the source field, and a link becomes a source.
+    pub fn paste_source(&mut self, block: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) else {
+            return;
+        };
+        self.set_block_field(block, "source", text.trim(), window, cx);
+        self.take_link(self.blocks[block].key, window, cx);
+    }
+
+    /// Add images of the record to a block.
+    pub fn add_images(
+        &mut self,
+        block: usize,
+        images: Vec<std::path::PathBuf>,
+        cx: &mut Context<Self>,
+    ) {
+        self.blocks[block].images.extend(images);
+        cx.notify();
+    }
+
+    /// Choose the images of a block's record.
+    pub(crate) fn ask_images(&mut self, block: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let paths = cx.prompt_for_paths(gpui::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: true,
+            prompt: Some(tr("Add").into()),
         });
-        let title = saga_model::eventtype::EventType::from_value(vital.event_type).to_string();
-        div()
-            .id(gpui::ElementId::Name(format!("person-{prefix}").into()))
-            .debug_selector(move || format!("person-{prefix}"))
-            .flex()
-            .flex_col()
-            .gap_2()
-            .p_3()
-            .rounded(px(10.))
-            .bg(rgb(theme::BG))
-            .child(
-                div()
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(rgb(theme::INK))
-                    .child(title),
-            )
-            .child(label(gramps("Date")))
-            .child(vital.date.clone())
-            .child(label(gramps("Place")))
-            .children(chosen)
-            .child(Input::new(&vital.query))
-            .child(choices)
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(Ok(Some(paths))) = paths.await {
+                let _ = this.update(cx, |this, cx| this.add_images(block, paths, cx));
+            }
+        })
+        .detach();
+    }
+
+    /// Add someone to a block's event, with the role chosen, and empty the field.
+    pub(crate) fn add_presence(
+        &mut self,
+        block: usize,
+        who: Who,
+        name: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let block = &mut self.blocks[block];
+        block.add_presence(who, name);
+        block
+            .who
+            .update(cx, |s, cx| s.set_value(String::new(), window, cx));
+        cx.notify();
+    }
+
+    /// Add a note to the person, or to a block's event.
+    pub(crate) fn add_note(
+        &mut self,
+        block: Option<usize>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let hint = match block {
+            Some(_) => tr("Add a note"),
+            None => tr("What you know, what is left to look for"),
+        };
+        let row = NoteRow::new(None, hint, window, cx);
+        match block {
+            Some(block) => self.blocks[block].notes.push(row),
+            None => self.notes.push(row),
+        }
+        cx.notify();
     }
 
     /// The refusal of the last save.
@@ -415,7 +479,13 @@ impl PersonEditor {
         cx.notify();
     }
 
-    /// Write a field, as typing would: `given`, `surname`, `call`, `id`.
+    /// Make the person's record private, or public.
+    pub fn set_private(&mut self, private: bool, cx: &mut Context<Self>) {
+        self.private = private;
+        cx.notify();
+    }
+
+    /// Write a field, as typing would: `given`, `surname`, `prefix`, `call`, `nick`, `title`, `suffix`, `occupation` (the first one).
     pub fn set_field(
         &mut self,
         field: &str,
@@ -431,9 +501,32 @@ impl PersonEditor {
             "nick" => &self.nick,
             "title" => &self.title_field,
             "suffix" => &self.suffix,
-            _ => &self.saga_id,
+            _ => &self.occupations[0].text,
         };
         state.update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
+        cx.notify();
+    }
+
+    fn push_occupation(&mut self, base: Event, window: &mut Window, cx: &mut Context<Self>) {
+        let text = text_input(window, cx, base.get_description(), tr("Occupation"));
+        self.occupations.push(OccupationRow { base, text });
+    }
+
+    /// Add an empty occupation.
+    pub fn add_occupation(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let mut event = Event::new();
+        event.set_type(EventType::from_value(EventType::OCCUPATION));
+        self.push_occupation(event, window, cx);
+        cx.notify();
+    }
+
+    /// Add an empty alternate name.
+    pub fn add_name(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.names.push(NameRow {
+            base: None,
+            given: text_input(window, cx, "", gramps("Given name")),
+            surname: text_input(window, cx, "", gramps("Surname")),
+        });
         cx.notify();
     }
 
@@ -441,25 +534,47 @@ impl PersonEditor {
     pub fn add_attribute(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.attributes.push(AttributeRow {
             base: None,
-            kind: text_input(window, cx, "", gramps("Attribute")),
+            kind: text_input(window, cx, "", attribute_hint()),
             value: text_input(window, cx, "", gramps("Value")),
         });
         cx.notify();
     }
 
-    /// Write the new note's text.
+    /// Write an attribute's type and value, as typing would.
+    pub fn set_attribute(
+        &mut self,
+        row: usize,
+        kind: &str,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        for (state, text) in [
+            (&self.attributes[row].kind, kind),
+            (&self.attributes[row].value, text),
+        ] {
+            state.update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
+        }
+        cx.notify();
+    }
+
+    /// Take an attribute off.
+    pub fn remove_attribute(&mut self, row: usize, cx: &mut Context<Self>) {
+        self.attributes.remove(row);
+        cx.notify();
+    }
+
+    /// Write the text of the person's last note, the empty one of a person without notes.
     pub fn set_new_note(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
-        self.new_note
-            .update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
+        if let Some(note) = self.notes.last() {
+            note.text
+                .update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
+        }
     }
 
-    /// The text of the new note.
-    pub fn new_note(&self, cx: &gpui::App) -> String {
-        self.new_note.read(cx).value().trim().to_owned()
-    }
-
-    /// Reload the person's events from the tree, after the D7 editor saved one: the references and the birth and death indexes the save changed.
-    pub fn refresh_events(&mut self, db: &DbGeneric) {
+    /// Reload the person's events from the tree, after the event editor saved one or it was deleted: the references and the birth and death indexes the save changed. What was typed here stays.
+    pub fn refresh_events(&mut self, db: &DbGeneric, window: &mut Window, cx: &mut Context<Self>) {
+        let changed = self.is_changed(cx);
         if let Some(handle) = &self.base.handle
             && let Ok(person) = db.get_person_from_handle(handle)
         {
@@ -468,12 +583,41 @@ impl PersonEditor {
             self.base.birth_ref_index = person.birth_ref_index;
             self.base.death_ref_index = person.death_ref_index;
         }
-        self.events = event_lines(db, &self.base);
+        for block in &mut self.blocks {
+            block.refresh(db, &self.base, window, cx);
+        }
+        if !changed {
+            self.opened = self.state(cx);
+        }
+        cx.notify();
     }
 
-    /// Reload the notes' text, after the note editor saved one.
-    pub fn refresh_notes(&mut self, db: &DbGeneric, cx: &mut Context<Self>) {
-        self.notes = note_lines(db, &self.base);
+    /// Reload the notes the note editor saved: those that were not changed here.
+    pub fn refresh_notes(&mut self, db: &DbGeneric, window: &mut Window, cx: &mut Context<Self>) {
+        let changed = self.is_changed(cx);
+        let rows = self
+            .blocks
+            .iter_mut()
+            .flat_map(|b| b.notes.iter_mut())
+            .chain(self.notes.iter_mut());
+        for row in rows {
+            let Some(note) = row
+                .handle
+                .as_ref()
+                .and_then(|h| db.get_note_from_handle(h).ok())
+            else {
+                continue;
+            };
+            if row.value(cx) == row.original {
+                row.text
+                    .update(cx, |s, cx| s.set_value(note.get(), window, cx));
+            }
+            row.original = note.get();
+            row.plain = person_form::is_plain(&note);
+        }
+        if !changed {
+            self.opened = self.state(cx);
+        }
         cx.notify();
     }
 
@@ -491,8 +635,8 @@ impl PersonEditor {
         self.added
     }
 
-    /// The person as the editor shows it.
-    pub fn person(&self, cx: &gpui::App) -> Person {
+    /// The person as the editor shows it, without its events and new notes.
+    pub fn person(&self, cx: &App) -> Person {
         let mut person = self.base.clone();
         let name = &mut person.primary_name;
         name.set_first_name(value(&self.given, cx));
@@ -500,17 +644,33 @@ impl PersonEditor {
         name.set_nick_name(value(&self.nick, cx));
         name.set_title(value(&self.title_field, cx));
         name.set_suffix(value(&self.suffix, cx));
-        let mut surnames = name.get_surname_list().clone();
-        if surnames.is_empty() {
-            surnames.push(Surname::new());
-        }
-        let index = surnames.iter().position(Surname::get_primary).unwrap_or(0);
-        surnames[index].set_surname(value(&self.surname, cx));
-        surnames[index].set_prefix(value(&self.prefix, cx));
-        name.set_surname_list(surnames);
+        set_primary_surname(name, |surname| {
+            surname.set_surname(value(&self.surname, cx));
+            surname.set_prefix(value(&self.prefix, cx));
+        });
+        person.alternate_names = self
+            .names
+            .iter()
+            .filter_map(|row| {
+                let given = value(&row.given, cx);
+                let surname = value(&row.surname, cx);
+                if given.trim().is_empty() && surname.trim().is_empty() {
+                    return None;
+                }
+                let mut name = row.base.clone().unwrap_or_else(|| {
+                    let mut name = edit::no_name();
+                    name.set_type(NameType::from_value(NameType::AKA));
+                    name
+                });
+                name.set_first_name(given);
+                if primary_surname(&name).get_surname() != surname {
+                    set_primary_surname(&mut name, |s| s.set_surname(surname));
+                }
+                Some(name)
+            })
+            .collect();
         person.gender = self.gender;
-        let gid = value(&self.saga_id, cx);
-        person.set_saga_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
+        person.private = self.private;
         let attributes = self
             .attributes
             .iter()
@@ -521,7 +681,9 @@ impl PersonEditor {
                     return None;
                 }
                 let mut attribute = row.base.clone().unwrap_or_default();
-                attribute.set_type(AttributeType::from_string(kind.trim()));
+                if attribute.get_type().to_string() != kind {
+                    attribute.set_type(AttributeType::from_string(kind.trim()));
+                }
                 attribute.set_value(val);
                 Some(attribute)
             })
@@ -529,186 +691,65 @@ impl PersonEditor {
         person.set_attribute_list(attributes);
         person
     }
-}
 
-/// Reload the notes' text, after the note editor saved one.
-pub fn note_lines(db: &DbGeneric, person: &Person) -> Vec<(Handle, String)> {
-    person
-        .note_list()
-        .iter()
-        .filter_map(|h| Some((h.clone(), db.get_note_from_handle(h).ok()?.get())))
-        .collect()
-}
+    /// The occupations that change. One emptied goes, unless its event says something else.
+    fn occupation_forms(&self, cx: &App) -> Vec<EventForm> {
+        self.occupations
+            .iter()
+            .filter_map(|row| {
+                let text = value(&row.text, cx).trim().to_owned();
+                if text == row.base.get_description().trim() {
+                    return None;
+                }
+                let bare = row.base.get_date_object().is_empty()
+                    && row.base.get_place_handle().is_empty()
+                    && row.base.citation_list.is_empty()
+                    && row.base.note_list.is_empty()
+                    && row.base.media_list.is_empty()
+                    && row.base.attribute_list.is_empty();
+                let mut event = row.base.clone();
+                let remove = text.is_empty() && bare;
+                event.set_description(text);
+                Some(EventForm {
+                    event,
+                    remove,
+                    ..Default::default()
+                })
+            })
+            .collect()
+    }
 
-/// The person's events: handle and "Type date".
-fn event_lines(db: &DbGeneric, person: &Person) -> Vec<(Handle, String)> {
-    person
-        .get_event_ref_list()
-        .iter()
-        .filter_map(|r| {
-            let handle = r.r#ref.clone()?;
-            let event = db.get_event_from_handle(&handle).ok()?;
-            let date = saga_date::datehandler::display(
-                saga_model::datebase::DateBase::get_date_object(&event),
-            );
-            Some((
-                handle,
-                format!("{} {date}", event.get_type()).trim().to_owned(),
-            ))
-        })
-        .collect()
-}
+    /// Everything the page saves.
+    pub fn form(&self, cx: &App) -> PersonForm {
+        let mut events: Vec<EventForm> = self
+            .blocks
+            .iter()
+            .filter_map(|b| b.form(&self.choices, cx))
+            .collect();
+        events.extend(self.occupation_forms(cx));
+        PersonForm {
+            person: self.person(cx),
+            events,
+            notes: self.notes.iter().filter_map(|n| n.form(cx)).collect(),
+            wording: crate::tools::normalize_wording(),
+        }
+    }
 
-impl Render for PersonEditor {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let genders = [
-            (Person::FEMALE, gramps("female")),
-            (Person::MALE, gramps("male")),
-            (Person::OTHER, tr("other")),
-            (Person::UNKNOWN, gramps("unknown")),
-        ];
-        let mut gender_row = div().flex().gap_2();
-        for (gender, text) in genders {
-            gender_row = gender_row.child(
-                chip(format!("gender-{gender}"), text, self.gender == gender)
-                    .on_click(cx.listener(move |this, _, _, cx| this.set_gender(gender, cx))),
-            );
-        }
-        let field = |title: String, state: &Entity<InputState>| {
-            div()
-                .flex_1()
-                .flex()
-                .flex_col()
-                .gap_1()
-                .child(label(title))
-                .child(Input::new(state))
-        };
-        let mut events = div().flex().flex_col().gap_1();
-        for (i, (handle, line)) in self.events.iter().enumerate() {
-            let handle = handle.clone();
-            events = events.child(link(format!("person-event-{i}"), line.clone()).on_click(
-                cx.listener(move |_, _, _, cx| cx.emit(OpenEvent(Some(handle.clone())))),
-            ));
-        }
-        if !self.is_new() {
-            events = events.child(
-                link("person-event-new", tr("Add an event…"))
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(OpenEvent(None)))),
-            );
-        }
-        let mut attributes = div().flex().flex_col().gap_2();
-        for row in &self.attributes {
-            attributes = attributes.child(
-                div()
-                    .flex()
-                    .gap_2()
-                    .child(div().w(px(220.)).child(Input::new(&row.kind)))
-                    .child(div().flex_1().child(Input::new(&row.value))),
-            );
-        }
-        attributes = attributes.child(
-            link("person-attribute-new", tr("Add an attribute"))
-                .on_click(cx.listener(|this, _, window, cx| this.add_attribute(window, cx))),
-        );
-        let mut notes = div().flex().flex_col().gap_2();
-        for (i, (handle, note)) in self.notes.iter().enumerate() {
-            let handle = handle.clone();
-            notes = notes.child(
-                div()
-                    .id(("person-note", i))
-                    .role(Role::Button)
-                    .aria_label(note.clone())
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .on_click(cx.listener(move |_, _, _, cx| cx.emit(OpenNote(handle.clone()))))
-                    .p_2()
-                    .rounded_md()
-                    .bg(rgb(theme::BG))
-                    .text_sm()
-                    .text_color(rgb(theme::INK))
-                    .child(note.clone()),
-            );
-        }
-        notes = notes.child(Textarea::new(&self.new_note));
-        let header = div()
-            .w(px(110.))
-            .child(Input::new(&self.saga_id))
-            .into_any_element();
-        let body = div()
-            .flex()
-            .flex_col()
-            .gap_4()
-            .children(error_banner(&self.error))
-            .child(
-                div()
-                    .flex()
-                    .gap_3()
-                    .child(field(gramps("Given name"), &self.given))
-                    .child(field(gramps("Call name"), &self.call)),
-            )
-            .child(
-                div()
-                    .flex()
-                    .gap_3()
-                    .child(
-                        div()
-                            .w(px(120.))
-                            .child(field(gramps("Prefix"), &self.prefix)),
-                    )
-                    .child(field(gramps("Surname"), &self.surname)),
-            )
-            .child(
-                div()
-                    .flex()
-                    .gap_3()
-                    .child(field(gramps("Title"), &self.title_field))
-                    .child(field(gramps("Suffix"), &self.suffix))
-                    .child(field(gramps("Nickname"), &self.nick)),
-            )
-            .child(label(gramps("Gender")))
-            .child(gender_row)
-            .when(self.vitals.len() == 2, |d| {
-                d.child(
-                    div()
-                        .flex()
-                        .flex_wrap()
-                        .gap_3()
-                        .child(
-                            div()
-                                .flex_1()
-                                .min_w(px(320.))
-                                .child(self.render_vital(BIRTH, cx)),
-                        )
-                        .child(
-                            div()
-                                .flex_1()
-                                .min_w(px(320.))
-                                .child(self.render_vital(DEATH, cx)),
-                        ),
+    /// Why the page cannot be saved yet: a name typed among the people present, that is neither chosen nor made.
+    pub fn unfinished(&self, cx: &App) -> Option<(usize, String, String)> {
+        self.blocks.iter().enumerate().find_map(|(i, block)| {
+            let name = value(&block.who, cx).trim().to_owned();
+            (!name.is_empty()).then(|| {
+                (
+                    i,
+                    tr("“%s” is not chosen yet").replace("%s", &name),
+                    tr("Choose this person in the list under the field, or empty the field."),
                 )
             })
-            .child(
-                div()
-                    .id("person-events")
-                    .role(Role::List)
-                    .flex()
-                    .flex_col()
-                    .gap_1()
-                    .child(label(gramps("Events")))
-                    .child(events),
-            )
-            .child(label(gramps("Attributes")))
-            .child(attributes)
-            .child(
-                div()
-                    .font_weight(FontWeight::NORMAL)
-                    .flex()
-                    .flex_col()
-                    .gap_1()
-                    .child(label(gramps("Notes")))
-                    .child(notes),
-            )
-            .into_any_element();
-        frame(self.title.clone(), header, body, self.is_new(), cx)
+        })
     }
+}
+
+fn attribute_hint() -> String {
+    tr("Type: height, religion…")
 }

@@ -844,36 +844,6 @@ pub fn save_place(db: &mut DbGeneric, place: &mut Place) -> Saved {
     )
 }
 
-/// The event a block makes, with the name of the new place it needs, if any.
-pub struct VitalEvent {
-    pub event: saga_model::event::Event,
-    pub new_place: Option<String>,
-}
-
-/// The birth or death of a new person, from the person editor's blocks (a Saga addition): its new place first, then the event, each in its own transaction as Gramps' editors opened from the person editor save them; the person gets a primary reference to the event, saved with the person.
-pub fn save_vital_event(
-    db: &mut DbGeneric,
-    person: &mut Person,
-    vital: VitalEvent,
-) -> Result<(), SaveError> {
-    let mut event = vital.event;
-    if let Some(name) = vital.new_place {
-        let mut place = Place::new();
-        let mut place_name = saga_model::placename::PlaceName::new();
-        place_name.set_value(name);
-        place.set_name(place_name);
-        save_place(db, &mut place)?;
-        if let Some(handle) = place.handle.clone() {
-            saga_model::placebase::PlaceBase::set_place_handle(&mut event, handle);
-        }
-    }
-    save_event(db, &mut event)?;
-    let mut event_ref = saga_model::eventref::EventRef::new();
-    event_ref.r#ref = event.handle.clone();
-    saga_model::eventbase::EventBase::add_event_ref(person, event_ref);
-    Ok(())
-}
-
 /// `editplacename.validate_iso`. Gramps checks the code with `pycountry` when it is installed and accepts any code otherwise; Saga has no ISO 639 table and accepts any code (`port/notes.md`, M7).
 pub fn validate_iso(_text: &str) -> bool {
     true

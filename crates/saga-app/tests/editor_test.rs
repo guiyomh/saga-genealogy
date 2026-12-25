@@ -273,77 +273,195 @@ async fn opening_another_tree_asks_before_losing_input(cx: &mut TestAppContext) 
     panic!("the second tree is not open");
 }
 
-/// A new person's birth and death blocks: the date, a place of the tree chosen from the search, or a new place by its name; the save makes the events and the birth and death references.
+/// A click on an element of the page, by its debug selector.
+fn click(selector: &'static str, cx: &mut VisualTestContext) {
+    cx.run_until_parked();
+    let bounds = cx
+        .debug_bounds(selector)
+        .unwrap_or_else(|| panic!("no {selector}"));
+    cx.simulate_click(bounds.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+}
+
+/// A new person on the page: their birth with a place of the tree chosen in the search, the link of the record and a witness, their death at a new place, a note, an attribute, private. One Undo takes everything back.
 #[gpui::test]
-async fn new_person_birth_and_death(cx: &mut TestAppContext) {
-    use saga_app::person_editor::{BIRTH, DEATH, VitalPlace};
+async fn new_person_on_the_page(cx: &mut TestAppContext) {
+    use saga_app::person_editor::{BIRTH, DEATH, SECTION_ATTRIBUTES, SECTION_NOTES, section_of};
+    use saga_model::attrbase::AttributeRootBase;
+    use saga_model::attribute::AttributeRoot;
     use saga_model::datebase::DateBase;
-    use saga_model::placebase::PlaceBase;
-    let (workspace, mut cx, _dir, _home) = open(cx, "editor-person-vitals").await;
-    let places = workspace.read_with(&cx, |ws, _| ws.tree().unwrap().db.get_number_of_places());
+    let (workspace, mut cx, _dir, _home) = open(cx, "editor-person-page").await;
+    cx.simulate_resize(gpui::size(gpui::px(1500.), gpui::px(950.)));
+    let counts = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            [
+                db.get_number_of_people(),
+                db.get_number_of_events(),
+                db.get_number_of_places(),
+                db.get_number_of_citations(),
+                db.get_number_of_notes(),
+            ]
+        })
+    };
+    let before = counts(&cx);
     workspace.update_in(&mut cx, |ws, window, cx| ws.edit_person(None, window, cx));
     let editor = person_editor(&workspace, &cx);
-    assert_eq!(editor.read_with(&cx, |e, _| e.vitals().len()), 2);
-    cx.run_until_parked();
-    assert!(cx.debug_bounds("person-birth").is_some());
-    assert!(cx.debug_bounds("person-death").is_some());
+    assert!(!editor.read_with(&cx, |e, cx| e.is_changed(cx)));
     editor.update_in(&mut cx, |e, window, cx| {
         e.set_field("given", "Lewis", window, cx);
         e.set_field("surname", "Testman", window, cx);
         e.set_gender(Person::MALE, cx);
-        e.set_vital_date(BIRTH, "about 1850", window, cx);
-        e.set_vital_query(BIRTH, "Gainesville", window, cx);
-        e.set_vital_date(DEATH, "12 March 1921", window, cx);
-        e.set_vital_query(DEATH, "Nowhere Synthetic", window, cx);
+        e.set_date(BIRTH, "about 1850", window, cx);
+        e.set_block_field(BIRTH, "place", "Gainesville", window, cx);
+        e.set_new_note("A synthetic note.", window, cx);
+        e.go_to(section_of(BIRTH), cx);
     });
-    cx.run_until_parked();
-    // The search offers the tree's places, and a new place by the typed name.
-    let first = cx
-        .debug_bounds("birth-place-0")
-        .expect("a place of the tree");
-    cx.simulate_click(first.center(), gpui::Modifiers::none());
-    let new = cx.debug_bounds("death-place-new").expect("a new place");
-    cx.simulate_click(new.center(), gpui::Modifiers::none());
-    let chosen = editor.read_with(&cx, |e, _| {
-        (
-            e.vitals()[BIRTH].place.clone(),
-            e.vitals()[DEATH].place.clone(),
-        )
+    click("person-birth-place-0", &mut cx);
+    cx.write_to_clipboard(gpui::ClipboardItem::new_string(
+        " https://archives.aisne.fr/ark:/63271/vta5241/daogrp/0/45 ".to_owned(),
+    ));
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.paste_source(BIRTH, window, cx);
+        e.set_block_field(BIRTH, "who", "Ada Synthetic", window, cx);
+        e.go_to(section_of(BIRTH), cx);
     });
-    assert!(matches!(&chosen.0, Some(VitalPlace::Tree(_, title)) if title.contains("Gainesville")));
+    // A name typed and not chosen is not lost: the save says so.
+    save(&editor, &mut cx);
+    assert!(editor.read_with(&cx, |e, _| e.error().is_some()));
+    click("person-birth-who-new", &mut cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_date(DEATH, "12 March 1921", window, cx);
+        e.set_block_field(DEATH, "place", "Nowhere Synthetic", window, cx);
+    });
+    editor.read_with(&cx, |e, cx| {
+        assert!(e.is_changed(cx));
+        assert_eq!(e.blocks[BIRTH].new_sources.len(), 1);
+        assert_eq!(e.blocks[BIRTH].added.len(), 1);
+        assert!(e.blocks[BIRTH].chosen.is_some());
+    });
+    click("person-contents-6", &mut cx);
+    assert_eq!((SECTION_NOTES, SECTION_ATTRIBUTES), (5, 6));
+    click("person-attribute-new", &mut cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_attribute(0, "Eye colour", "green", window, cx)
+    });
+    click("person-private", &mut cx);
+    assert!(editor.read_with(&cx, |e, _| e.private));
+    click("editor-save", &mut cx);
+
     assert_eq!(
-        chosen.1,
-        Some(VitalPlace::New("Nowhere Synthetic".to_owned()))
+        counts(&cx),
+        [
+            before[0] + 2,
+            before[1] + 2,
+            before[2] + 1,
+            before[3] + 1,
+            before[4] + 2
+        ]
     );
-    editor.update(&mut cx, |_, cx| {
-        cx.emit(EditorEvent::Save { another: false })
-    });
-    cx.run_until_parked();
-    workspace.read_with(&cx, |ws, _| {
+    let lewis = workspace.read_with(&cx, |ws, _| {
         assert!(ws.editor().is_none());
         let db = &ws.tree().unwrap().db;
         let person = db.get_person_from_handle(ws.selected().unwrap()).unwrap();
-        let birth = db
-            .get_event_from_handle(person.get_birth_ref().unwrap().r#ref.as_ref().unwrap())
-            .unwrap();
+        assert!(person.private);
+        let attribute = &person.get_attribute_list()[0];
+        assert_eq!(attribute.get_type().to_string(), "Eye colour");
+        assert_eq!(attribute.get_value(), "green");
+        let event = |r: Option<&saga_model::eventref::EventRef>| {
+            db.get_event_from_handle(r.unwrap().r#ref.as_ref().unwrap())
+                .unwrap()
+        };
+        let birth = event(person.get_birth_ref());
         assert_eq!(birth.get_date_object().get_year(), 1850);
-        assert!(!birth.get_place_handle().is_empty());
-        let death = db
-            .get_event_from_handle(person.get_death_ref().unwrap().r#ref.as_ref().unwrap())
-            .unwrap();
+        assert_eq!(birth.get_citation_list().len(), 1);
+        let place = db.get_place_from_handle(birth.get_place_handle()).unwrap();
+        assert!(place.get_name().get_value().contains("Gainesville"));
+        let death = event(person.get_death_ref());
         assert_eq!(death.get_date_object().get_year(), 1921);
         let place = db.get_place_from_handle(death.get_place_handle()).unwrap();
         assert_eq!(place.get_name().get_value(), "Nowhere Synthetic");
-        assert_eq!(db.get_number_of_places(), places + 1);
+        person
     });
 
-    // A person of the tree has no blocks: its events are edited in the event editor.
-    let lewis = workspace.read_with(&cx, |ws, _| ws.selected().unwrap().to_owned());
+    // The same person again: what was saved shows; saying that no death is known deletes it.
+    let handle = lewis.handle.clone().unwrap();
     workspace.update_in(&mut cx, |ws, window, cx| {
-        ws.edit_person(Some(lewis.clone()), window, cx)
+        ws.edit_person(Some(handle.clone()), window, cx)
     });
     let editor = person_editor(&workspace, &cx);
-    assert!(editor.read_with(&cx, |e, _| e.vitals().is_empty()));
+    editor.read_with(&cx, |e, _| {
+        assert_eq!(e.blocks[BIRTH].participants[0].name, "Synthetic, Ada");
+        assert_eq!(e.blocks[BIRTH].citations.len(), 1);
+        assert!(e.blocks[DEATH].open);
+    });
+    click("person-contents-3", &mut cx);
+    click("death-state-2", &mut cx);
+    save(&editor, &mut cx);
+    assert_eq!(counts(&cx)[1], before[1] + 1);
+
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.undo(window, cx);
+        ws.undo(window, cx);
+    });
+    assert_eq!(counts(&cx), before);
+}
+
+/// The page takes the place of the sheet: going elsewhere keeps it as a draft, which comes back; the pencil of a birth opens it on that part, and the one of another event opens the event editor.
+#[gpui::test]
+async fn the_page_and_the_sheet(cx: &mut TestAppContext) {
+    use saga_app::person_editor::{BAPTISM, BIRTH, block_of};
+    use saga_app::shell::Section;
+    let (workspace, mut cx, _dir, home) = open(cx, "editor-page-sheet").await;
+    let (birth, other) = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let person = db.get_person_from_handle(&home).unwrap();
+        let events: Vec<String> = person
+            .get_event_ref_list()
+            .iter()
+            .filter_map(|r| r.r#ref.clone())
+            .collect();
+        (
+            person.get_birth_ref().unwrap().r#ref.clone().unwrap(),
+            events
+                .into_iter()
+                .find(|e| block_of(db, &person, e).is_none()),
+        )
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_event_of(&home, Some(birth), window, cx)
+    });
+    let editor = person_editor(&workspace, &cx);
+    assert!(editor.read_with(&cx, |e, cx| e.blocks[BIRTH].open && !e.is_changed(cx)));
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_date(BAPTISM, "1 May 1900", window, cx)
+    });
+
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tree, cx));
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert!(ws.editor().is_none());
+        assert_eq!(ws.section(), Section::Tree);
+        assert_eq!(ws.draft_count(), 1);
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_person(Some(home.clone()), window, cx)
+    });
+    assert_eq!(person_editor(&workspace, &cx), editor);
+    assert!(editor.read_with(&cx, |e, cx| e.is_changed(cx)));
+
+    // Escape goes back to the sheet and keeps the draft too.
+    cx.run_until_parked();
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_none()));
+
+    if let Some(other) = other {
+        workspace.update_in(&mut cx, |ws, window, cx| {
+            ws.edit_event_of(&home, Some(other), window, cx)
+        });
+        event_editor(&workspace, &cx);
+    }
 }
 
 /// A new person: the given name guesses the gender; an unknown gender asks Gramps' `GenderDialog`; an empty person is refused; the new note is saved and linked.

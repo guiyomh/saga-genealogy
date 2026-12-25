@@ -194,6 +194,19 @@ pub fn written(date: &Date) -> String {
     }
 }
 
+/// The day of the week of a date known to the day.
+pub fn weekday(date: &Date) -> Option<String> {
+    let day = date.get_start_date();
+    if Kind::of(date) != Kind::Exact || day.day == 0 || day.month == 0 || day.year == 0 {
+        return None;
+    }
+    let sdn = date.get_calendar().to_sdn(day.year, day.month, day.day);
+    let strings = DateStrings::new(saga_i18n::glocale().as_ref());
+    // The names start with an empty one, then Sunday.
+    let index = usize::try_from((sdn + 1).rem_euclid(7) + 1).ok()?;
+    strings.long_days.get(index).map(ToString::to_string)
+}
+
 /// For a valid date in another calendar than the Gregorian one: the calendar's name, and the Gregorian date it is, in words.
 pub fn gregorian(date: &Date) -> Option<(String, String)> {
     let calendar = date.get_calendar();
@@ -359,6 +372,8 @@ pub struct DateInput {
     stop_month: i64,
     stop_year: Entity<InputState>,
     open: Option<Menu>,
+    /// What the page adds after the preview: the day of the week, an age.
+    pub note: String,
 }
 
 fn number(n: i64) -> String {
@@ -397,6 +412,7 @@ impl DateInput {
             stop_month: fields.stop.month,
             stop_year: text_input(window, cx, &number(fields.stop.year), tr("Year")),
             open: None,
+            note: String::new(),
         }
     }
 
@@ -801,6 +817,11 @@ impl Render for DateInput {
                     .child(self.parts(true, cx));
             }
         }
+        let text = if preview.1 || preview.0.is_empty() || self.note.is_empty() {
+            preview.0
+        } else {
+            format!("{} · {}", preview.0, self.note)
+        };
         let preview_id = format!("{}-preview", self.id);
         div().flex().flex_col().gap_1().child(row).child(
             div()
@@ -809,7 +830,7 @@ impl Render for DateInput {
                 .text_size(px(13.))
                 .font_weight(FontWeight::MEDIUM)
                 .text_color(rgb(if preview.1 { 0xb42318 } else { theme::ACCENT }))
-                .child(preview.0),
+                .child(text),
         )
     }
 }

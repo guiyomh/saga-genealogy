@@ -13,7 +13,7 @@ L'écran d'accueil propose de partir d'un arbre vide, d'ouvrir un arbre existant
 
    ![Un arbre vide](../images/fr/empty-tree.webp)
 
-3. Remplissez le prénom, le nom, le genre, la naissance et le décès. Laissez vide ce que vous ne savez pas. Puis **Enregistrer**.
+3. Remplissez le nom, les prénoms, la naissance et le décès. Laissez vide ce que vous ne savez pas. Puis **Enregistrer**.
 
    ![La fiche d'une nouvelle personne](../images/fr/new-person.webp)
 
@@ -29,13 +29,24 @@ Sur la fiche d'une personne, le bouton **Ajouter…** propose un évènement, un
 - **Les frères et sœurs** : ajoutez-les comme enfants dans cette même famille.
 - **Un conjoint et des enfants** : choisissez **Union**.
 
-## Ajouter un évènement et sa source
+## Modifier une personne
 
-1. Choisissez **Ajouter…**, puis **Évènement** ; ou cliquez sur le crayon d'un évènement qui existe déjà.
+Sur la fiche, le bouton **Modifier** ouvre la page de la personne : son état civil, sa naissance, son baptême, son décès, son inhumation, ses notes et ses attributs. Le crayon de l'un de ces évènements, dans **Sa vie**, ouvre la même page au bon endroit.
+
+![La page qui modifie une personne](../images/fr/edit-person.webp)
+
+- **Le lieu** : écrivez les premières lettres, puis choisissez-le dans la liste. Un lieu que l'arbre n'a pas est créé à l'enregistrement.
+- **La source** : copiez l'adresse de l'acte dans votre navigateur, puis cliquez sur **Coller un lien**. Saga reconnaît le site, le registre et la vue. Vous pouvez aussi chercher une source de l'arbre, ou ajouter une image de l'acte avec **+ Image**.
+- **+ Témoin**, ou **+ Parrain, marraine** pour un baptême : cherchez la personne dans l'arbre, ou créez-la par son nom.
+- **Publique** ou **Privée**, en bas de la page : une fiche privée est laissée de côté dans un export sans données privées.
+
+À droite, **Sur cette page** montre ce qui est sourcé, ce qui reste à sourcer et ce qui est vide ; un clic mène à la partie choisie. Rien n'entre dans l'arbre avant **Enregistrer**. **Retour à la fiche** garde ce que vous avez écrit tant que l'arbre reste ouvert : cliquez de nouveau sur **Modifier** pour le retrouver.
+
+## Ajouter un autre évènement
+
+1. Choisissez **Ajouter…**, puis **Évènement** ; ou cliquez sur le crayon d'un évènement qui existe déjà. Un mariage se modifie avec sa famille.
 2. Choisissez le type, la date et le lieu. Une date peut être exacte, ou « vers », « avant », « après », « entre ».
 3. À droite, cherchez la source d'où vient l'information, ou créez-la avec **Nouvelle source…**.
-
-![L'évènement d'une naissance, avec sa source](../images/fr/event-editor.webp)
 
 Notez la source dès le début : c'est elle qui vous dira, dans deux ans, d'où venait cette date. Dans la liste des personnes, une pastille montre où vous en êtes :
 

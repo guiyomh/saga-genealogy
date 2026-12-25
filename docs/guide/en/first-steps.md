@@ -13,7 +13,7 @@ From the welcome screen you can start an empty tree, open an existing one or imp
 
    ![An empty tree](../images/en/empty-tree.webp)
 
-3. Fill in the given name, surname, gender, birth and death. Leave out what you do not know. Then click **Save**.
+3. Fill in the surname, given names, birth and death. Leave out what you do not know. Then click **Save**.
 
    ![The form of a new person](../images/en/new-person.webp)
 
@@ -29,13 +29,24 @@ On a person's sheet, the **Add…** button offers an event, a union, parents, an
 - **Brothers and sisters**: add them as children of that same family.
 - **A spouse and children**: choose **Union**.
 
-## Add an event and its source
+## Edit a person
 
-1. Choose **Add…**, then **Event**; or click the pencil of an existing event.
+On the sheet, the **Edit** button opens the page of the person: their civil status, birth, baptism, death, burial, notes and attributes. The pencil of one of these events, in **Their life**, opens the same page at the right place.
+
+![The page that edits a person](../images/en/edit-person.webp)
+
+- **The place**: type its first letters, then choose it in the list. A place the tree does not have is created when you save.
+- **The source**: copy the address of the record in your browser, then click **Paste a link**. Saga recognises the site, the register and the view. You can also search a source of the tree, or add an image of the record with **+ Image**.
+- **+ Witness**, or **+ Godfather, godmother** for a baptism: search the person in the tree, or create them by their name.
+- **Public** or **Private**, at the bottom of the page: a private record is left out of an export without private data.
+
+On the right, **On this page** shows what is sourced, what is still to be sourced and what is empty; a click leads to that part. Nothing enters the tree before **Save**. **Back to the sheet** keeps what you wrote as long as the tree stays open: click **Edit** again to find it.
+
+## Add another event
+
+1. Choose **Add…**, then **Event**; or click the pencil of an existing event. A marriage is edited with its family.
 2. Choose the type, date and place. A date can be exact, or "about", "before", "after", "between".
 3. On the right, look for the source of the information, or create it with **New source…**.
-
-![The event of a birth, with its source](../images/en/event-editor.webp)
 
 Note the source from the start: two years from now, it will tell you where that date came from. In the list of people, a dot shows how far you are:
 
