@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Essai Saga</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d8d4cc, #45423d); --soft: light-dark(#6b665d, #a8a297); --accent: light-dark(#9a4a12, #f0a060); --card: light-dark(#fff, #262421); }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 680px; margin: 0 auto; padding: 32px 20px; background: light-dark(#f7f5f1, #1b1a18); }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 28px 0 8px; }
+  p { margin: 0 0 12px; }
+  .soft { color: var(--soft); font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 12px 0; }
+  .card h2 { margin-top: 0; }
+  label { display: block; font-size: 14px; margin-bottom: 4px; }
+  input, textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
+  button { font: inherit; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; margin-top: 10px; }
+  button.main { background: var(--accent); border-color: var(--accent); color: light-dark(#fff, #1b1a18); }
+  button:disabled { opacity: .45; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .address { font: 600 24px ui-monospace, monospace; user-select: all; }
+  .warn { border-left: 4px solid var(--accent); padding-left: 12px; margin: 12px 0; }
+  #journal { font: 13px/1.6 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+</style>
+<h1>Essai Saga</h1>
+<p class="soft">Trois fiches inventées, partagées entre plusieurs ordinateurs. Vos arbres ne sont pas touchés, et rien n’est gardé après l’essai.</p>
+
+<div id="closed" class="warn" hidden>Le programme est arrêté. Rouvrez « Essai Saga » pour recommencer.</div>
+
+<main id="start" hidden>
+  <div class="card"><label for="name">Nom de cet ordinateur</label><input id="name" maxlength="40" placeholder="Bureau, portable…"></div>
+  <div class="card">
+    <h2>Partager depuis cet ordinateur</h2>
+    <p class="soft">À faire sur un seul ordinateur, le serveur.</p>
+    <button class="main" id="serve">Partager</button>
+    <p id="serve-error" class="warn" hidden></p>
+  </div>
+  <form class="card" id="join">
+    <h2>Rejoindre un autre ordinateur</h2>
+    <label for="address">Adresse affichée sur le serveur</label>
+    <input id="address" placeholder="192.168.1.12" required autocomplete="off">
+    <button class="main">Rejoindre</button>
+  </form>
+</main>
+
+<main id="shared" hidden>
+  <div class="card">
+    <div id="server-info"><p>Sur les autres ordinateurs, tapez cette adresse :</p><div id="addresses" class="address"></div></div>
+    <p id="client-info"></p>
+    <p id="error" class="warn" hidden></p>
+    <p id="people" class="soft"></p>
+    <button id="leave">Arrêter le partage</button>
+  </div>
+  <div id="records"></div>
+</main>
+
+<h2>Journal</h2>
+<div id="journal" class="card"></div>
+<button id="copy">Copier le journal</button> <button id="quit">Quitter l’essai</button>
+
+<script>
+const $ = id => document.getElementById(id);
+const post = (path, body = {}) => fetch(path, {method: "POST", body: JSON.stringify(body)}).then(r => r.json());
+let state = {}, cards = [], role = null;
+
+function text(element, value) { if (element.textContent !== value) element.textContent = value; }
+
+function makeCard(index) {
+  const card = document.createElement("section");
+  card.className = "card";
+  card.innerHTML = `<h2></h2><label></label><textarea rows="2" maxlength="2000"></textarea><p class="soft"></p>
+    <div class="warn" hidden><p></p><button class="mine">Garder ma version</button> <button class="theirs">Prendre l’autre</button></div>
+    <button class="main save">Enregistrer</button>`;
+  const q = s => card.querySelector(s);
+  const area = q("textarea"), label = q("label");
+  area.id = "note" + index; label.htmlFor = area.id; label.textContent = "Note";
+  // `base` is the version the typing started from; null while nothing is typed.
+  const it = {card, area, title: q("h2"), info: q("p.soft"), conflict: q(".warn"), conflictText: q(".warn p"), saveButton: q(".save"), base: null, busy: false};
+  const done = () => { it.base = null; it.conflict.hidden = true; };
+  const save = async () => {
+    it.busy = true; render();
+    try {
+      const answer = await post("save", {index, base: it.base, note: area.value});
+      if (answer.saved) { state.records[index] = answer.saved; done(); }
+      else if (answer.conflict) {
+        state.records[index] = answer.conflict;
+        it.conflictText.textContent = `${answer.conflict.by} a enregistré entre-temps : « ${answer.conflict.note} ». Votre saisie est gardée.`;
+        it.conflict.hidden = false;
+      }
+    } catch { }
+    it.busy = false; render();
+  };
+  area.oninput = () => { it.base ??= state.records[index].version; render(); };
+  it.saveButton.onclick = save;
+  q(".mine").onclick = () => { it.base = state.records[index].version; it.conflict.hidden = true; save(); };
+  q(".theirs").onclick = () => { done(); render(); };
+  $("records").append(card);
+  return it;
+}
+
+function render() {
+  if (role !== state.role) { role = state.role; cards = []; $("records").replaceChildren(); }
+  $("start").hidden = !!role; $("shared").hidden = !role;
+  text($("journal"), state.journal.map(([at, line]) => new Date(at).toLocaleTimeString("fr") + "  " + line).join("\n") || "Rien pour l’instant.");
+  if (!role) return;
+  $("server-info").hidden = role !== "server";
+  text($("addresses"), (state.addresses || []).join("  ou  ") || "aucun réseau local trouvé");
+  text($("client-info"), role === "server" ? "" : state.connected ? `Connecté à ${state.host}.` : `Connexion à ${state.host}… Nouvel essai toutes les 2 secondes.`);
+  $("error").hidden = !state.error; text($("error"), state.error || "");
+  text($("people"), state.connected && state.people.length ? "Connectés : " + state.people.join(", ") : state.records.length ? "Lecture seule : les fiches sont celles d’avant la coupure." : "");
+  text($("leave"), role === "server" ? "Arrêter le partage" : "Quitter le partage");
+  state.records.forEach((record, index) => {
+    const it = cards[index] ??= makeCard(index);
+    text(it.title, record.name);
+    if (it.base === null && it.area.value !== record.note) it.area.value = record.note;
+    const behind = it.base !== null && it.base !== record.version && it.conflict.hidden && !it.busy;
+    text(it.info, behind ? `${record.by} vient de modifier cette fiche.` : record.by ? `Version ${record.version}, par ${record.by}` : "Version 1");
+    it.saveButton.disabled = it.base === null || it.busy || !state.connected || !it.conflict.hidden;
+  });
+}
+
+let stopped = false, failures = 0;
+async function refresh() {
+  if (stopped) return;
+  try {
+    const fresh = await (await fetch("state")).json();
+    // An answer older than a save that has just been made would bring the old note back.
+    (state.records || []).forEach((r, i) => { if (fresh.role === role && fresh.records?.[i]?.version < r.version && state.connected && fresh.connected) fresh.records[i] = r; });
+    state = fresh; failures = 0; render();
+  } catch { if (++failures > 3) return stop(); }
+  setTimeout(refresh, 400);
+}
+function stop() { stopped = true; $("closed").hidden = false; $("start").hidden = $("shared").hidden = $("quit").hidden = true; }
+
+const name = () => $("name").value.trim() || "Sans nom";
+$("serve").onclick = async () => { const {error} = await post("serve", {name: name()}); $("serve-error").hidden = !error; $("serve-error").textContent = error || ""; };
+$("join").onsubmit = event => { event.preventDefault(); post("join", {name: name(), address: $("address").value}); };
+$("leave").onclick = () => post("leave");
+$("quit").onclick = async () => { await post("quit").catch(() => {}); stop(); };
+$("copy").onclick = async () => { await navigator.clipboard.writeText(`Essai Saga, ${state.system}, ${role || "accueil"}\n${$("journal").textContent}`); $("copy").textContent = "Copié"; setTimeout(() => $("copy").textContent = "Copier le journal", 1500); };
+refresh();
+</script>
+</html>
