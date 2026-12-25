@@ -1,4 +1,4 @@
-//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's seven tools in their groups, the report of "Check and Repair Database" as cards and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
+//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's eight tools in their groups, the report of "Check and Repair Database" as cards and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
 
 mod common;
 
@@ -44,7 +44,7 @@ fn init(cx: &mut TestAppContext) {
     });
 }
 
-/// Saga's own list, by decision of the user: seven tools in three groups, in a chosen order.
+/// Saga's own list, by decision of the user: eight tools in three groups, in a chosen order.
 #[test]
 fn the_tools_are_grouped_by_what_one_comes_to_do() {
     saga_app::i18n::init_language("en_US");
@@ -64,7 +64,7 @@ fn the_tools_are_grouped_by_what_one_comes_to_do() {
             group("Duplicates", &["Duplicate people", "Duplicate records"]),
             group(
                 "Tidy after an import",
-                &["Tidy the sources", "Tidy the places"]
+                &["Tidy the names", "Tidy the sources", "Tidy the places"]
             ),
             group(
                 "Check the tree",
@@ -306,6 +306,7 @@ async fn tools_entry_opens_each_screen(cx: &mut TestAppContext) {
         ToolId::Verify,
         ToolId::RemoveUnused,
         ToolId::NormalizeSources,
+        ToolId::NormalizeNames,
         ToolId::NormalizePlaces,
         ToolId::DuplicateRecords,
     ] {
@@ -424,6 +425,64 @@ async fn the_sheet_tells_the_relationship_with_someone(cx: &mut TestAppContext) 
     });
     workspace.update(&mut cx, |ws, cx| ws.select(&father, cx));
     assert!(workspace.read_with(&cx, |ws, _| ws.relationship_view().is_none()));
+}
+
+/// "Tidy the names" from the window: the preview writes nothing, a choice changed makes it again, an unticked writing is left out, Apply writes the rest in one change that Edit > Undo takes back.
+#[gpui::test]
+async fn tidy_names_previews_then_applies(cx: &mut TestAppContext) {
+    use saga_calc::tool::normalizenames::{Case, Options, Part, find};
+    let dir = TempDir::new("tools-names");
+    let path = example_saga(&dir.file("example.saga"));
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let settle = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        for _ in 0..3 {
+            cx.executor()
+                .advance_clock(std::time::Duration::from_millis(100));
+            cx.run_until_parked();
+        }
+    };
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let bounds = cx.debug_bounds(id).unwrap_or_else(|| panic!("{id}"));
+        cx.simulate_click(bounds.center(), Modifiers::none());
+        settle(cx);
+    };
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::NormalizeNames, cx));
+    settle(&mut cx);
+    click(&mut cx, "names-preview");
+    assert_eq!(
+        tools.read_with(&cx, |v, _| v.names.as_ref().unwrap().options),
+        Options::default()
+    );
+    for (part, case) in [(Part::Surname, Case::Upper), (Part::Given, Case::Keep)] {
+        tools.update(&mut cx, |v, cx| v.choose_case(part, case, cx));
+        settle(&mut cx);
+    }
+    let options = Options {
+        surname: Case::Upper,
+        given: Case::Keep,
+    };
+    let expected = workspace.read_with(&cx, |ws, _| find(&ws.tree().unwrap().db, options).unwrap());
+    let model = tools.read_with(&cx, |v, _| v.names.clone().unwrap());
+    assert_eq!(model.options, options);
+    assert_eq!(model.changes, expected);
+    assert!(model.rows(Part::Given).is_empty());
+    assert!(expected.len() > 1);
+    // The tick box and its row are one target.
+    click(&mut cx, "names-tick-0");
+    assert!(!tools.read_with(&cx, |v, _| v.names.as_ref().unwrap().ticked(0)));
+    click(&mut cx, "names-apply");
+    let left = |ws: &Workspace| find(&ws.tree().unwrap().db, options).unwrap();
+    assert_eq!(
+        workspace.read_with(&cx, |ws, _| left(ws)),
+        expected[..1].to_vec()
+    );
+    assert!(tools.read_with(&cx, |v, _| v.names.is_none()
+        && v.messages.contains_key(&ToolId::NormalizeNames)));
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    assert_eq!(workspace.read_with(&cx, |ws, _| left(ws)), expected);
 }
 
 /// "Repair the tree" rebuilds the indexes after the check: the gender statistics, wrong before, are those of the people again, and stay so once the tree is closed.

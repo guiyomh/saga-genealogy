@@ -3900,6 +3900,70 @@ msgid "Duplicate records"
 msgstr "Actes en double"
 
 #. Saga
+msgid "Tidy the names"
+msgstr "Ranger les noms"
+
+#. Saga
+msgid "Writes all the surnames and given names in one way: in uppercase, in lowercase, or with a capital then lowercase."
+msgstr "Écrit tous les noms et prénoms de la même façon : en majuscules, en minuscules, ou avec une capitale puis des minuscules."
+
+#. Saga
+msgid "Reading the names of the tree"
+msgstr "Lecture des noms de l'arbre"
+
+#. Saga
+msgid "Names written"
+msgstr "Noms réécrits"
+
+#. Saga
+msgid "%d people changed. Edit > Undo takes it all back."
+msgstr "Personnes modifiées : %d. Édition > Annuler défait le tout."
+
+#. Saga
+msgid "Surnames"
+msgstr "Noms"
+
+#. Saga
+msgid "Given names"
+msgstr "Prénoms"
+
+#. Saga
+msgid "Capital + lowercase"
+msgstr "Capitale + minuscules"
+
+#. Saga
+msgid "UPPERCASE"
+msgstr "MAJUSCULES"
+
+#. Saga
+msgid "lowercase"
+msgstr "minuscules"
+
+#. Saga
+msgid "Do not change"
+msgstr "Ne pas changer"
+
+#. Saga
+msgid "Nothing is written before you apply. Small words keep their lowercase: “de La Tour”, “d'Artagnan”."
+msgstr "Rien n'est écrit avant d'appliquer. Les petits mots restent en minuscules : « de La Tour », « d'Artagnan »."
+
+#. Saga
+msgid "Untick all"
+msgstr "Tout décocher"
+
+#. Saga
+msgid "They are all written this way already."
+msgstr "Ils sont déjà tous écrits ainsi."
+
+#. Saga
+msgid "Names to rewrite: %d."
+msgstr "Noms à réécrire : %d."
+
+#. Saga
+msgid "1 person"
+msgstr "1 individu"
+
+#. Saga
 msgid "Tidy the sources"
 msgstr "Ranger les sources"
 

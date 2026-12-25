@@ -89,6 +89,7 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "tool-unused",
     "tool-verify",
     "tool-places",
+    "tool-names",
     "report-graph",
     "report-chart",
     "report-book",

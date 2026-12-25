@@ -2,7 +2,17 @@
 
 [Guide](README.md) · [English](../en/tidy-after-import.md)
 
-Un fichier GEDCOM apporte souvent des sources en désordre et des lieux écrits d'un seul tenant. Deux outils les rangent. Chacun montre un aperçu : rien n'est écrit avant que vous cliquiez sur **Appliquer**, et le tout s'annule en une fois.
+Un fichier GEDCOM apporte souvent des noms écrits de plusieurs façons, des sources en désordre et des lieux écrits d'un seul tenant. Trois outils y mettent de l'ordre. Chacun montre un aperçu : rien n'est écrit avant que vous cliquiez sur **Appliquer**, et le tout s'annule en une fois.
+
+## Ranger les noms
+
+Un import mélange souvent « MOREAU », « Moreau » et « moreau ». L'outil les écrit tous de la même façon.
+
+1. Ouvrez **Outils**, puis **Ranger les noms**.
+2. Pour les noms, puis pour les prénoms, choisissez **Capitale + minuscules**, **MAJUSCULES**, **minuscules** ou **Ne pas changer**.
+3. Cliquez sur **Aperçu**, décochez ce que vous voulez laisser tel quel, puis cliquez sur **Appliquer**.
+
+Avec **Capitale + minuscules**, « DE LA TOUR » devient « de La Tour », et « McDonald » reste tel quel. Un accent absent des majuscules ne revient pas : « HELENE » devient « Helene ».
 
 ## Ranger les sources
 

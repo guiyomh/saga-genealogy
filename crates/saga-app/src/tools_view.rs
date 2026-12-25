@@ -7,6 +7,7 @@
 //! - D27, "Remove Unused Objects" (gramps/plugins/tool/removeunused.py, `RemoveUnused`): the seven tables, Find, the marks, a double click opens the object, the marked ones removed in one undoable transaction;
 //! - "Find duplicate records", a Saga addition (`saga_calc::tool::duplicaterecords`): the citations that are surely one record, those to check and those of a view without a number, side by side, each with a tick box; Merge merges those ticked in one undoable transaction;
 //! - "Normalise sources from web links", a Saga addition (`saga_calc::tool::normalizesources`): the preview of what a run creates, changes and removes, repository by repository and register by register, each with a tick box; Apply writes what is ticked in one undoable transaction;
+//! - "Tidy the names", a Saga addition (`saga_calc::tool::normalizenames`): how to write the surnames and the given names, then each writing that changes with what it becomes, with a tick box; Apply writes what is ticked in one undoable transaction;
 //! - "Normalise places", a Saga addition (`saga_calc::tool::normalizeplaces`): the communes looked up on Wikidata on a thread of their own (the tree is read before, on the window's thread), then the preview of the hierarchy, place by place, each place and each merge with a tick box, the doubtful merges unticked; Apply writes what is ticked in one undoable transaction.
 //!
 //! The work runs in the workspace (`crate::shell`), on the window's thread since `DbGeneric` is not `Send`, one step at a time with a pause between steps so that the progress draws; this view shows the state and says what the user asked ([`ToolsEvent`]). [`run`] does one step on the open tree. Deviations are recorded in `port/notes.md`, M7, batch 12.
@@ -23,6 +24,7 @@ use gpui::{
 };
 use saga_calc::tool::duplicaterecords::{self, GroupKind};
 use saga_calc::tool::findloop::{FindLoop, LoopRow};
+use saga_calc::tool::normalizenames::{self as names, Case, Part};
 use saga_calc::tool::normalizeplaces::{self as places, Collected, NodeKind, Resolution};
 use saga_calc::tool::normalizesources::{self, NormalizePlan, TRANSACTION, build_plan};
 use saga_calc::tool::rebuild::rebuild;
@@ -41,9 +43,10 @@ use crate::i18n::{gramps, tr};
 use crate::session::Tree;
 use crate::shell::{Workspace, menu_label};
 use crate::tools::{
-    self, CheckOutcome, NormalizeModel, NormalizeRow, NormalizeTab, PlacesModel, PlacesRow,
-    PlacesTab, RecordsModel, RecordsRow, ToolId, UNUSED_DEFAULTS, UNUSED_LABELS, UnusedModel,
-    VerifyModel, lookup_progress, normalize_wording, places_options, unused_key, verify_key,
+    self, CheckOutcome, NamesModel, NormalizeModel, NormalizeRow, NormalizeTab, PlacesModel,
+    PlacesRow, PlacesTab, RecordsModel, RecordsRow, ToolId, UNUSED_DEFAULTS, UNUSED_LABELS,
+    UnusedModel, VerifyModel, lookup_progress, normalize_wording, places_options, unused_key,
+    verify_key,
 };
 use crate::{fonts, theme};
 use saga_usecases::exchange::type_name;
@@ -69,6 +72,10 @@ pub enum ToolRequest {
     RecordsSearch,
     /// Merge each list of citations into its first one.
     RecordsMerge(Vec<Vec<Handle>>),
+    /// "Tidy the names": compute the preview.
+    NamesPreview(names::Options),
+    /// Write the changes, but those left out.
+    NamesApply(names::Options, names::Excluded),
     /// "Normalise sources from web links": compute the preview.
     NormalizePreview,
     /// Write this plan.
@@ -100,6 +107,7 @@ impl ToolRequest {
             ToolRequest::Verify(_) | ToolRequest::FindLoop => ToolId::Verify,
             ToolRequest::FindUnused(_) | ToolRequest::RemoveUnused(_) => ToolId::RemoveUnused,
             ToolRequest::RecordsSearch | ToolRequest::RecordsMerge(_) => ToolId::DuplicateRecords,
+            ToolRequest::NamesPreview(_) | ToolRequest::NamesApply(..) => ToolId::NormalizeNames,
             ToolRequest::NormalizePreview | ToolRequest::NormalizeApply(_) => {
                 ToolId::NormalizeSources
             }
@@ -119,6 +127,8 @@ impl ToolRequest {
             ToolRequest::Rebuild => tr("Rebuilding the indexes of the tree"),
             ToolRequest::RecordsSearch => tr("Looking for duplicate records"),
             ToolRequest::RecordsMerge(_) => tr(tools::RECORDS_TRANSACTION),
+            ToolRequest::NamesPreview(_) => tr("Reading the names of the tree"),
+            ToolRequest::NamesApply(..) => tr(tools::NAMES_TRANSACTION),
             ToolRequest::NormalizePreview => tr("Looking for web links in the sources"),
             ToolRequest::NormalizeApply(_) => tr(TRANSACTION),
             ToolRequest::PlacesPreview => tr("Reading the places of the tree"),
@@ -223,6 +233,11 @@ pub struct ToolsView {
     /// What the preview's panel lists.
     pub normalize_tab: NormalizeTab,
     normalize_scroll: UniformListScrollHandle,
+    /// How "Tidy the names" writes them, its preview, and the part shown.
+    pub names_options: names::Options,
+    pub names: Option<NamesModel>,
+    pub names_part: Part,
+    names_scroll: UniformListScrollHandle,
     /// The preview of "Normalise places".
     pub places: Option<PlacesModel>,
     pub places_tab: PlacesTab,
@@ -268,6 +283,10 @@ impl ToolsView {
             normalize: None,
             normalize_tab: NormalizeTab::Preview,
             normalize_scroll: UniformListScrollHandle::new(),
+            names_options: names::Options::default(),
+            names: None,
+            names_part: Part::Surname,
+            names_scroll: UniformListScrollHandle::new(),
             places: None,
             places_tab: PlacesTab::Preview,
             places_scroll: UniformListScrollHandle::new(),
@@ -294,6 +313,7 @@ impl ToolsView {
         self.unused = None;
         self.records = None;
         self.normalize = None;
+        self.names = None;
         self.places = None;
         self.places_lookup = None;
         self.messages.clear();
@@ -689,6 +709,45 @@ pub fn run(
                             (
                                 tr("Duplicate records merged"),
                                 tr("%d citations merged into another. Edit > Undo takes it all back.")
+                                    .replace("%d", &count.to_string()),
+                            ),
+                        );
+                        cx.notify();
+                    });
+                }
+                Err(error) => fail(view, error.to_string(), cx),
+            }
+        }
+        ToolRequest::NamesPreview(options) => match names::find(&tree.db, options) {
+            Ok(changes) => view.update(cx, |v, cx| {
+                let model = NamesModel::new(options, changes);
+                // The part shown has something to show, when the other has.
+                if model.rows(v.names_part).is_empty()
+                    && let Some(change) = model.changes.first()
+                {
+                    v.names_part = change.part;
+                }
+                v.names = Some(model);
+                v.messages.remove(&tool);
+                cx.notify();
+            }),
+            Err(error) => fail(view, error.to_string(), cx),
+        },
+        ToolRequest::NamesApply(options, excluded) => {
+            if tree.readonly {
+                return outcome;
+            }
+            let title = tr(tools::NAMES_TRANSACTION);
+            match names::apply(&mut tree.db, options, &excluded, &title) {
+                Ok(count) => {
+                    outcome.changed = Some(title);
+                    view.update(cx, |v, cx| {
+                        v.names = None;
+                        v.messages.insert(
+                            tool,
+                            (
+                                tr("Names written"),
+                                tr("%d people changed. Edit > Undo takes it all back.")
                                     .replace("%d", &count.to_string()),
                             ),
                         );
@@ -2467,6 +2526,238 @@ impl ToolsView {
             .collect()
     }
 
+    /// Ask for the preview of "Tidy the names" with the options shown.
+    fn preview_names(&mut self, cx: &mut Context<Self>) {
+        self.request(vec![ToolRequest::NamesPreview(self.names_options)], cx);
+    }
+
+    /// How to write a part of the names: the preview, when there is one, is made again.
+    pub fn choose_case(&mut self, part: Part, case: Case, cx: &mut Context<Self>) {
+        if self.running.is_some() {
+            return;
+        }
+        match part {
+            Part::Surname => self.names_options.surname = case,
+            Part::Given => self.names_options.given = case,
+        }
+        if self.names.is_some() {
+            self.preview_names(cx);
+        }
+        cx.notify();
+    }
+
+    /// "Tidy the names": how to write each part, Preview, the writings that change with their tick boxes, Apply. A choice changed after the preview makes it again.
+    fn render_names(&self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
+        let tool = ToolId::NormalizeNames;
+        let running = self.running.as_ref().is_some_and(|r| r.tool == tool);
+        let mut intro = card("names-intro")
+            .py_3()
+            .child(div().text_size(px(15.)).child(tool.description()));
+        for (part, title) in [
+            (Part::Surname, tr("Surnames")),
+            (Part::Given, tr("Given names")),
+        ] {
+            let chosen = match part {
+                Part::Surname => self.names_options.surname,
+                Part::Given => self.names_options.given,
+            };
+            let mut choices = div()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap_2()
+                .child(div().w(px(90.)).flex_none().text_size(px(14.)).child(title));
+            for (case, text) in [
+                (Case::Capital, tr("Capital + lowercase")),
+                (Case::Upper, tr("UPPERCASE")),
+                (Case::Lower, tr("lowercase")),
+                (Case::Keep, tr("Do not change")),
+            ] {
+                choices = choices.child(
+                    chip(format!("names-{part:?}-{case:?}"), text, chosen == case).on_click(
+                        cx.listener(move |this, _, _, cx| this.choose_case(part, case, cx)),
+                    ),
+                );
+            }
+            intro = intro.child(choices);
+        }
+        intro = intro.child(
+            div()
+                .flex()
+                .items_center()
+                .gap_3()
+                .child(div().flex_1().min_w_0().child(muted(tr(
+                    "Nothing is written before you apply. Small words keep their lowercase: “de La Tour”, “d'Artagnan”.",
+                ))))
+                .child(
+                    button("names-preview", tr("Preview"), self.names.is_none())
+                        .flex_none()
+                        .on_click(cx.listener(|this, _, _, cx| this.preview_names(cx))),
+                ),
+        );
+        let mut column = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h_0()
+            .gap_4()
+            .child(self.render_heading(tool, None))
+            .children(self.error_banner(tool))
+            .child(intro);
+        if running {
+            return column.children(self.render_progress()).into_any_element();
+        }
+        if let Some((title, text)) = self.messages.get(&tool) {
+            column = column.child(banner(false, Some(title.clone()), text.clone()));
+        }
+        let Some(model) = &self.names else {
+            return column.into_any_element();
+        };
+        let shown = self.names_part;
+        let mut tabs = div().flex().flex_wrap().items_center().gap_2();
+        for (part, title) in [
+            (Part::Surname, tr("Surnames")),
+            (Part::Given, tr("Given names")),
+        ] {
+            tabs = tabs.child(
+                chip(
+                    format!("names-tab-{part:?}"),
+                    format!("{title} · {}", model.rows(part).len()),
+                    shown == part,
+                )
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.names_part = part;
+                    cx.notify();
+                })),
+            );
+        }
+        let all = |on: bool| {
+            cx.listener(move |this: &mut Self, _: &ClickEvent, _, cx| {
+                if let Some(model) = &mut this.names {
+                    model.tick_all(this.names_part, on);
+                    cx.notify();
+                }
+            })
+        };
+        tabs = tabs
+            .child(div().flex_1())
+            .child(small("names-all", tr("Tick all")).on_click(all(true)))
+            .child(small("names-none", tr("Untick all")).on_click(all(false)));
+        let rows = model.rows(shown);
+        let mut panel = card("names-results").flex_1().min_h(px(320.)).p_0().gap_0();
+        panel = if rows.is_empty() {
+            panel.child(
+                div()
+                    .flex_1()
+                    .p_5()
+                    .child(muted(tr("They are all written this way already."))),
+            )
+        } else {
+            panel.child(
+                uniform_list(
+                    "names-rows",
+                    rows.len(),
+                    cx.processor(move |this, range: Range<usize>, _window, cx| {
+                        this.render_names_rows(&rows[range], cx)
+                    }),
+                )
+                .track_scroll(&self.names_scroll)
+                .flex_1(),
+            )
+        };
+        let count = model.count();
+        let enabled = count > 0 && !info.readonly;
+        let apply = ToolRequest::NamesApply(model.options, model.excluded.clone());
+        panel = panel.child(
+            div()
+                .flex()
+                .items_center()
+                .gap_3()
+                .px_3()
+                .py_3()
+                .border_t_1()
+                .border_color(rgb(0xeef0ed))
+                .child(div().flex_1().min_w_0().child(muted(format!(
+                    "{} {}",
+                    tr("Names to rewrite: %d.").replace("%d", &count.to_string()),
+                    tr("Applying is one change, which Edit > Undo takes back.")
+                ))))
+                .child(
+                    button("names-apply", tr("Apply"), enabled)
+                        .flex_none()
+                        .when(!enabled, |d| d.opacity(0.45))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            if enabled {
+                                this.request(vec![apply.clone()], cx);
+                            }
+                        })),
+                ),
+        );
+        column.child(tabs).child(panel).into_any_element()
+    }
+
+    fn render_names_rows(&self, rows: &[usize], cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
+        let Some(model) = &self.names else {
+            return Vec::new();
+        };
+        rows.iter()
+            .filter_map(|&index| Some((index, model.changes.get(index)?)))
+            .map(|(index, change)| {
+                let ticked = model.ticked(index);
+                div()
+                    .id(SharedString::from(format!("names-row-{index}")))
+                    .w_full()
+                    .h(px(ROW))
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .px_3()
+                    .border_b_1()
+                    .border_color(rgb(0xeef0ed))
+                    .text_size(px(14.))
+                    .cursor_pointer()
+                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        if let Some(model) = &mut this.names {
+                            model.toggle(index);
+                            cx.notify();
+                        }
+                    }))
+                    .child(checkbox(
+                        format!("names-tick-{index}"),
+                        String::new(),
+                        ticked,
+                    ))
+                    .child(
+                        div()
+                            .w(gpui::relative(0.38))
+                            .truncate()
+                            .text_color(rgb(theme::MUTED))
+                            .child(change.before.clone()),
+                    )
+                    .child(div().flex_none().text_color(rgb(theme::MUTED)).child("→"))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .truncate()
+                            .when(ticked, |d| d.font_weight(FontWeight::MEDIUM))
+                            .when(!ticked, |d| d.text_color(rgb(theme::MUTED)))
+                            .child(change.after.clone()),
+                    )
+                    .child(
+                        muted(if change.people == 1 {
+                            tr("1 person")
+                        } else {
+                            tr("%d people").replace("%d", &change.people.to_string())
+                        })
+                        .flex_none(),
+                    )
+                    .into_any_element()
+            })
+            .collect()
+    }
+
     /// "Normalise places": what is sent to Wikidata, Use only the answers kept, Preview, the lookup's progress, the numbers of what Apply writes, the hierarchy with its tick boxes, the places left alone, Copy the preview and Apply.
     fn render_places(&self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
         let tool = ToolId::NormalizePlaces;
@@ -3079,6 +3370,7 @@ impl Render for ToolsView {
                 ToolId::Check => self.render_check(info, cx),
                 ToolId::Verify => self.render_verify(info, cx),
                 ToolId::RemoveUnused => self.render_unused(info, cx),
+                ToolId::NormalizeNames => self.render_names(info, cx),
                 ToolId::NormalizeSources => self.render_normalize(info, cx),
                 ToolId::NormalizePlaces => self.render_places(info, cx),
                 ToolId::DuplicateRecords => self.render_records(info, cx),

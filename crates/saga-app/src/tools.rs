@@ -8,6 +8,7 @@
 //! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`UnusedModel`]);
 //! - the groups of "Find duplicate records", a Saga addition ([`RecordsModel`] over `saga_calc::tool::duplicaterecords`);
 //! - the preview of "Normalise sources from web links", a Saga addition ([`NormalizeModel`] over `saga_calc::tool::normalizesources`);
+//! - the preview of "Tidy the names", a Saga addition ([`NamesModel`] over `saga_calc::tool::normalizenames`);
 //! - the preview of "Normalise places", a Saga addition ([`PlacesModel`] over `saga_calc::tool::normalizeplaces`).
 //!
 //! Deviations are recorded in `port/notes.md`, M7, batch 12, and M9.
@@ -19,6 +20,7 @@ use std::path::{Path, PathBuf};
 use saga_calc::tool::ToolError;
 use saga_calc::tool::check::check;
 use saga_calc::tool::duplicaterecords::{GroupKind, RecordGroup};
+use saga_calc::tool::normalizenames::{self, NameChange, Part};
 use saga_calc::tool::normalizeplaces::{self, Options as PlacesOptions};
 use saga_calc::tool::normalizesources::{NormalizePlan, RepositoryView, Summary, Wording};
 use saga_calc::tool::removeunused::{TABLES, UnusedRow};
@@ -61,6 +63,8 @@ pub enum ToolId {
     FindDuplicates,
     /// "Duplicate records", a Saga addition.
     DuplicateRecords,
+    /// "Tidy the names", a Saga addition.
+    NormalizeNames,
     /// "Tidy the sources", a Saga addition.
     NormalizeSources,
     /// "Tidy the places", a Saga addition.
@@ -83,7 +87,7 @@ pub struct ToolInfo {
 }
 
 /// The tools, in the order they are shown.
-pub const TOOLS: [ToolInfo; 7] = [
+pub const TOOLS: [ToolInfo; 8] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         name: "Duplicate people",
@@ -95,6 +99,12 @@ pub const TOOLS: [ToolInfo; 7] = [
         name: "Duplicate records",
         description: "Finds the citations that name the same record or the same web page, and the records cited view by view, and merges those you choose.",
         category: Category::Duplicates,
+    },
+    ToolInfo {
+        id: ToolId::NormalizeNames,
+        name: "Tidy the names",
+        description: "Writes all the surnames and given names in one way: in uppercase, in lowercase, or with a capital then lowercase.",
+        category: Category::Tidy,
     },
     ToolInfo {
         id: ToolId::NormalizeSources,
@@ -152,6 +162,7 @@ impl ToolId {
         match self {
             ToolId::FindDuplicates => "tool-duplicates",
             ToolId::DuplicateRecords => "tool-merge",
+            ToolId::NormalizeNames => "tool-names",
             ToolId::NormalizeSources => "tool-links",
             ToolId::NormalizePlaces => "tool-places",
             ToolId::Check => "tool-check",
@@ -877,6 +888,66 @@ impl RecordsModel {
             })
             .filter(|list| list.len() > 1)
             .collect()
+    }
+}
+
+// ---- Tidy the names ----------------------------------------------------
+
+/// The name of the transaction of "Tidy the names".
+pub const NAMES_TRANSACTION: &str = "Tidy the names";
+
+/// The preview of "Tidy the names": the writings to change, and those unticked.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NamesModel {
+    pub options: normalizenames::Options,
+    pub changes: Vec<NameChange>,
+    pub excluded: normalizenames::Excluded,
+}
+
+impl NamesModel {
+    pub fn new(options: normalizenames::Options, changes: Vec<NameChange>) -> Self {
+        NamesModel {
+            options,
+            changes,
+            excluded: normalizenames::Excluded::new(),
+        }
+    }
+
+    pub fn ticked(&self, index: usize) -> bool {
+        let change = &self.changes[index];
+        !self
+            .excluded
+            .contains(&(change.part, change.before.clone()))
+    }
+
+    pub fn toggle(&mut self, index: usize) {
+        let change = &self.changes[index];
+        let key = (change.part, change.before.clone());
+        if !self.excluded.remove(&key) {
+            self.excluded.insert(key);
+        }
+    }
+
+    /// Tick or untick every writing of a part.
+    pub fn tick_all(&mut self, part: Part, on: bool) {
+        self.excluded.retain(|(p, _)| *p != part);
+        if !on {
+            let keys = self.changes.iter().filter(|c| c.part == part);
+            self.excluded
+                .extend(keys.map(|c| (c.part, c.before.clone())));
+        }
+    }
+
+    /// The rows of a part, indexes into [`NamesModel::changes`].
+    pub fn rows(&self, part: Part) -> Vec<usize> {
+        (0..self.changes.len())
+            .filter(|&i| self.changes[i].part == part)
+            .collect()
+    }
+
+    /// The number of writings that Apply changes.
+    pub fn count(&self) -> usize {
+        self.changes.len() - self.excluded.len()
     }
 }
 
