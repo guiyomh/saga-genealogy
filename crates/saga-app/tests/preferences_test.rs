@@ -568,6 +568,28 @@ async fn the_status_bar(cx: &mut TestAppContext) {
     assert_eq!(label(&cx), format!("{plain} (stepfather)"));
 }
 
+/// Change the open tree: a burial for the person shown.
+fn add_a_burial(cx: &mut VisualTestContext, ws: &gpui::Entity<Workspace>) {
+    let home = ws.read_with(cx, |ws, _| ws.selected().unwrap().to_owned());
+    ws.update_in(cx, |ws, window, cx| {
+        ws.edit_event(
+            saga_usecases::edit::EventTarget::Person(home),
+            None,
+            window,
+            cx,
+        )
+    });
+    ws.update(cx, |ws, cx| {
+        if let Some(saga_app::shell::OpenEditor::Event(e)) = ws.editor().cloned() {
+            e.update(cx, |e, cx| {
+                e.set_type(saga_model::eventtype::EventType::BURIAL, cx);
+                cx.emit(saga_app::editor::EditorEvent::Save { another: false })
+            });
+        }
+    });
+    cx.run_until_parked();
+}
+
 /// `ViewManager.autobackup`: nothing without a change; then a backup in the folder chosen, once.
 #[gpui::test]
 async fn the_automatic_backup(cx: &mut TestAppContext) {
@@ -590,30 +612,39 @@ async fn the_automatic_backup(cx: &mut TestAppContext) {
         Some(std::time::Duration::from_secs(900))
     );
     assert_eq!(ws.update(&mut cx, |ws, _| ws.autobackup()), None);
-    let home = ws.read_with(&cx, |ws, _| ws.selected().unwrap().to_owned());
-    ws.update_in(&mut cx, |ws, window, cx| {
-        ws.edit_event(
-            saga_usecases::edit::EventTarget::Person(home),
-            None,
-            window,
-            cx,
-        )
-    });
-    ws.update(&mut cx, |ws, cx| {
-        if let Some(saga_app::shell::OpenEditor::Event(e)) = ws.editor().cloned() {
-            e.update(cx, |e, cx| {
-                e.set_type(saga_model::eventtype::EventType::BURIAL, cx);
-                cx.emit(saga_app::editor::EditorEvent::Save { another: false })
-            });
-        }
-    });
-    cx.run_until_parked();
+    add_a_burial(&mut cx, &ws);
     let backup = ws
         .update(&mut cx, |ws, _| ws.autobackup())
         .expect("a backup");
     assert_eq!(backup.parent(), Some(folder.as_path()));
-    assert!(backup.exists());
+    let copy = saga_db::DbGeneric::load(&backup, true).unwrap();
+    let events = |db: &saga_db::DbGeneric| db.get_number_of(saga_db::dbconst::ObjKey::Event);
+    ws.read_with(&cx, |ws, _| {
+        assert_eq!(events(&copy), events(&ws.tree().unwrap().db))
+    });
     assert_eq!(ws.update(&mut cx, |ws, _| ws.autobackup()), None);
+}
+
+/// Closing the window, as quitting does, makes the backup on exit, then closes the tree and removes its lock.
+#[gpui::test]
+async fn closing_the_window_closes_the_tree(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-close-window");
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    let folder = dir.file("backups");
+    std::fs::create_dir(&folder).unwrap();
+    let _kept = Setting::new("database.backup-path", folder.display().to_string());
+    let _exit = Setting::new("database.backup-on-exit", true);
+    let path = ws.read_with(&cx, |ws, _| ws.tree().unwrap().path.clone());
+    add_a_burial(&mut cx, &ws);
+    drop(ws);
+    let lock = saga_db::utils::lock_path(&path);
+    assert!(lock.is_file());
+    cx.update(|window, _| window.remove_window());
+    cx.run_until_parked();
+    assert!(!lock.exists());
+    assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);
 }
 
 /// "Use symbols": the birth and death symbols beside the years of the cards.

@@ -3,7 +3,7 @@
 mod common;
 
 use saga_calc::display_name::displayer;
-use saga_calc::tool::check::check;
+use saga_calc::tool::check::{Problem, check, repair, verify};
 use saga_db::file::FileEnv;
 use saga_db::generic::{DbGeneric, DbObject};
 use saga_db::{clock, id};
@@ -16,6 +16,7 @@ use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::repo::Repository;
 use saga_model::src::Source;
+use saga_model::tableobj::TableObject;
 use serde_json::{Map, Value};
 
 const FIXED_TIME: f64 = 1775692800.0;
@@ -56,30 +57,35 @@ fn compare_tables(ours: &Value, theirs: &Value, what: &str) {
     }
 }
 
+/// Fill `db` with the tree the oracle broke on purpose.
+fn break_tree(db: &mut DbGeneric, tree: &Value) {
+    let mut trans = db.transaction_begin("broken tree", false);
+    for item in tree["initial"].as_array().unwrap() {
+        let state = &item[1];
+        match item[0].as_str().unwrap() {
+            "Person" => commit_state::<Person>(db, &mut trans, state),
+            "Family" => commit_state::<Family>(db, &mut trans, state),
+            "Event" => commit_state::<Event>(db, &mut trans, state),
+            "Place" => commit_state::<Place>(db, &mut trans, state),
+            "Source" => commit_state::<Source>(db, &mut trans, state),
+            "Citation" => commit_state::<Citation>(db, &mut trans, state),
+            "Media" => commit_state::<Media>(db, &mut trans, state),
+            "Repository" => commit_state::<Repository>(db, &mut trans, state),
+            "Note" => commit_state::<Note>(db, &mut trans, state),
+            other => panic!("class {other}"),
+        }
+    }
+    db.transaction_commit(&mut trans).unwrap();
+    db.name_formats = tree["name_formats"].as_array().unwrap().clone();
+}
+
 #[test]
 fn check_repairs_the_broken_tree_as_gramps() {
     clock::set_fixed(Some(FIXED_TIME));
     let record = common::fixture("check_oracle.json");
     let tree = &record["tree"];
     let mut db = DbGeneric::new();
-    let mut trans = db.transaction_begin("broken tree", false);
-    for item in tree["initial"].as_array().unwrap() {
-        let state = &item[1];
-        match item[0].as_str().unwrap() {
-            "Person" => commit_state::<Person>(&mut db, &mut trans, state),
-            "Family" => commit_state::<Family>(&mut db, &mut trans, state),
-            "Event" => commit_state::<Event>(&mut db, &mut trans, state),
-            "Place" => commit_state::<Place>(&mut db, &mut trans, state),
-            "Source" => commit_state::<Source>(&mut db, &mut trans, state),
-            "Citation" => commit_state::<Citation>(&mut db, &mut trans, state),
-            "Media" => commit_state::<Media>(&mut db, &mut trans, state),
-            "Repository" => commit_state::<Repository>(&mut db, &mut trans, state),
-            "Note" => commit_state::<Note>(&mut db, &mut trans, state),
-            other => panic!("class {other}"),
-        }
-    }
-    db.transaction_commit(&mut trans).unwrap();
-    db.name_formats = tree["name_formats"].as_array().unwrap().clone();
+    break_tree(&mut db, tree);
 
     let printed = run(&mut db);
     // Saga's words for "Gramps ID" (`port/notes.md`, M9).
@@ -132,4 +138,79 @@ fn check_finds_no_error_in_example_as_gramps() {
             "removed {class}"
         );
     }
+}
+
+/// Saga's verification: it finds what the repair then corrects, and leaves the tree and the application as they were.
+#[test]
+fn verify_changes_nothing_and_finds_what_repair_corrects() {
+    clock::set_fixed(Some(FIXED_TIME));
+    let dir = std::env::temp_dir().join(format!("saga-check-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("broken.saga");
+    let mut db = DbGeneric::create(&path, "Broken").unwrap();
+    break_tree(&mut db, &common::fixture("check_oracle.json")["tree"]);
+    displayer().clear_custom_formats();
+    let state = |db: &DbGeneric| {
+        let formats = displayer().get_name_format(false, false, false).len();
+        (
+            saga_db::dump::dump(db),
+            db.name_formats.clone(),
+            db.get_event_roles(),
+            formats,
+        )
+    };
+    let before = state(&db);
+    let env = FileEnv::from_vars(std::env::vars().collect());
+
+    let found = verify(&mut db, env.clone()).unwrap();
+    assert_eq!(state(&db), before);
+    for (problem, name) in [
+        (Problem::ParentMissing, "a missing parent"),
+        (Problem::ChildMissing, "a missing child"),
+        (Problem::ParentsSwapped, "swapped parents"),
+        (Problem::EmptyRecord, "an empty record"),
+        (Problem::NameFormat, "a name format"),
+        (Problem::NoteLink, "a link of a note"),
+        (Problem::PlaceNames, "the names of a place"),
+        (Problem::ControlCharacters, "control characters"),
+        (Problem::FileMissing, "a missing file"),
+        (Problem::RoleTwice, "a role"),
+    ] {
+        assert!(
+            found.findings.iter().any(|f| f.problem == problem),
+            "{name}: {:#?}",
+            found.findings
+        );
+    }
+
+    let notes: Vec<Note> = db.iter_objects::<Note>().map(Result::unwrap).collect();
+    clock::set_fixed(Some(FIXED_TIME + 1000.));
+    let done = repair(&mut db, env.clone()).unwrap().unwrap();
+    assert_eq!(done.findings, found.findings);
+    assert_eq!(done.text, found.text);
+    // A note without a problem is not touched, its change time included.
+    let wrong: Vec<&str> = done
+        .findings
+        .iter()
+        .filter_map(|f| f.record.as_ref())
+        .map(|(_, handle)| handle.as_str())
+        .collect();
+    for note in notes {
+        let handle = note.handle().unwrap();
+        if !wrong.contains(&handle.as_str()) {
+            assert_eq!(db.get_from_handle::<Note>(handle).unwrap(), note);
+        }
+    }
+
+    let left = verify(&mut db, env).unwrap();
+    assert!(
+        left.findings
+            .iter()
+            .all(|f| f.problem == Problem::FileMissing),
+        "{:#?}",
+        left.findings
+    );
+    db.close().unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
 }

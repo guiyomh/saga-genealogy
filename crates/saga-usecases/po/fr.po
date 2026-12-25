@@ -67,9 +67,6 @@ msgstr "%s Mo"
 msgid "%(objects)d objects referenced by nothing · %(marked)d marked"
 msgstr "%(objects)d objets rattachés à rien · %(marked)d marqués"
 
-msgid "%(people)d people searched · %(loops)d loops"
-msgstr "%(people)d personnes parcourues · %(loops)d boucles"
-
 msgid "%(warnings)d warnings · %(marked)d marked"
 msgstr "%(warnings)d avertissements · %(marked)d marqués"
 
@@ -309,10 +306,6 @@ msgstr "Tous les seconds indices ont été reconstruits."
 msgid "An object is unused when no person, family, event or other object refers to it. Nothing is marked when the results open: mark what to remove. For a media object, only its record is removed, never the file on the disk."
 msgstr "Un objet est inutilisé quand aucune personne, famille, événement ou autre objet ne le cite. Rien n'est marqué à l'ouverture des résultats : marquez ce qu'il faut supprimer. Pour un média, seule la fiche est supprimée, jamais le fichier sur le disque."
 
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Analysis and Exploration"
-msgstr "Analyse et exploration"
-
 msgid "After the merge"
 msgstr "Après la fusion"
 
@@ -389,12 +382,6 @@ msgstr "Arrière-plan relation inconnue"
 #. gramps/gui/configure.py
 msgid "Background for Unmarried"
 msgstr "Arrière-plan couple non marié"
-
-msgid "Backup made first: %s"
-msgstr "Sauvegarde faite avant : %s"
-
-msgid "Backup made: %s"
-msgstr "Sauvegarde faite : %s"
 
 #. gramps/gui/configure.py
 msgid "Baptism"
@@ -712,16 +699,6 @@ msgstr "calculé, selon le format des lieux"
 msgid "Create the tag “%s”"
 msgstr "Créer l’étiquette « %s »"
 
-msgid "Child–family and spouse–family links"
-msgstr "Liens enfant–famille et conjoint–famille"
-
-msgid "Copy the report"
-msgstr "Copier le rapport"
-
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Debug"
-msgstr "Déboguer"
-
 msgid "Children are always combined."
 msgstr "Les enfants sont toujours réunis."
 
@@ -809,13 +786,6 @@ msgstr "copie téléchargée"
 
 msgid "Drop a file here to import it into a new tree"
 msgstr "Déposez un fichier ici pour l'importer dans un nouvel arbre"
-
-#. Gramps: gramps/plugins/tool/mergecitations.glade
-msgid "Don't merge if citation has notes"
-msgstr "Ne pas fusionner si la citation a des notes"
-
-msgid "Done in %s s"
-msgstr "Terminé en %s s"
 
 #. Gramps: gramps/plugins/tool/verify.glade
 msgid "Double-click on a row to view/edit data"
@@ -914,9 +884,6 @@ msgstr "Paramètres de l'environnement"
 msgid "Error in format"
 msgstr "Erreur dans le format"
 
-msgid "Empty objects, duplicated IDs and bad alternate place names"
-msgstr "Objets vides, identifiants en double et noms de lieux alternatifs erronés"
-
 #. Gramps: gramps/gui/editors/editdate.py
 msgid "Estimated"
 msgstr "Estimé(e)"
@@ -935,9 +902,6 @@ msgstr "Enfant existant…"
 
 msgid "Extended: siblings and spouses"
 msgstr "Étendu : frères, sœurs et conjoints"
-
-msgid "Families with no parents or children"
-msgstr "Familles sans parents ni enfants"
 
 #. Gramps: gramps/gui/editors/editfamily.py
 msgid "family"
@@ -966,14 +930,6 @@ msgstr "fichier introuvable"
 #. Gramps: gramps/plugins/tool/findloop.py
 msgid "Family ID"
 msgstr "Identifiant de la famille"
-
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Family Tree Processing"
-msgstr "Modification de l'arbre familial"
-
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Family Tree Repair"
-msgstr "Réparation de l'arbre familial"
 
 msgid "Filter"
 msgstr "Filtrer"
@@ -1024,10 +980,6 @@ msgstr "GEDCOM, Gramps XML, GeneWeb"
 msgid "Gender statistics for name gender guessing have been rebuilt."
 msgstr "Les statistiques du prénom d'après le genre ont été reconstruites."
 
-#. Gramps: gramps/plugins/tool/rebuildgenderstat.py
-msgid "Gender statistics rebuilt"
-msgstr "Statistiques du prénom d'après le genre reconstruites"
-
 #. Gramps' translation
 msgid "Genealogical Symbols"
 msgstr "Symboles généalogiques"
@@ -1046,9 +998,6 @@ msgstr "Parrain"
 
 msgid "godparent, witness, friend…"
 msgstr "parrain, témoin, ami…"
-
-msgid "Goes through the whole tree looking for broken links, references to missing objects, empty families, invalid event names and media whose file is missing, then fixes what it can. The report lists each fix."
-msgstr "Parcourt tout l'arbre à la recherche de liens cassés, de références vers des objets absents, de familles vides, de noms d'événements invalides et de médias dont le fichier manque, puis corrige ce qui peut l'être. Le rapport liste chaque correction."
 
 #. Gramps: gramps/gui/dbman.py
 msgid "Saga believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database."
@@ -1228,9 +1177,6 @@ msgstr "Média : %s"
 msgid "In_vert marks"
 msgstr "In_verser les marques"
 
-msgid "Invalid birth and death event names"
-msgstr "Noms d'événements de naissance et de décès invalides"
-
 #. Gramps: gramps/plugins/tool/findloop.py
 msgid "Looking for possible loop for each person"
 msgstr "Recherche d'une éventuelle boucle pour chaque individu"
@@ -1246,9 +1192,6 @@ msgstr "Âge ma_ximal pour être père"
 #. Gramps: gramps/plugins/tool/verify.glade
 msgid "Ma_ximum age to marry"
 msgstr "Âge ma_ximal pour se marier"
-
-msgid "Make a backup of the tree first"
-msgstr "Faire une sauvegarde de l'arbre avant de commencer"
 
 msgid "Making a backup of the tree…"
 msgstr "Sauvegarde de l'arbre…"
@@ -1288,9 +1231,6 @@ msgstr "Nombre maximal d'années consécutives de _veuvage avant le mariage suiv
 #. Gramps: gramps/plugins/tool/verify.glade
 msgid "Maximum number of years _between children"
 msgstr "Nom_bre maximal d'années entre enfants"
-
-msgid "Media whose file is missing"
-msgstr "Médias dont le fichier manque"
 
 #. Gramps: gramps/plugins/tool/verify.glade
 msgid "Men"
@@ -1688,13 +1628,6 @@ msgstr "Arbres récents"
 msgid "Rebuilding gender statistics for name gender guessing..."
 msgstr "Reconstruction des statistiques du prénom d'après le genre..."
 
-#. Gramps: gramps/plugins/tool/rebuild.py
-msgid "Rebuilding secondary indexes..."
-msgstr "Reconstruire les seconds indices..."
-
-msgid "References to missing people, families, events, places, sources, citations, repositories, media, notes and tags"
-msgstr "Références vers des personnes, familles, événements, lieux, sources, citations, dépôts, médias, notes et étiquettes absents"
-
 #. Gramps: gramps/plugins/tool/finddupes.py
 msgid "Rating"
 msgstr "Évaluation"
@@ -1784,15 +1717,8 @@ msgstr "Dépôts où la trouver"
 msgid "Search a repository"
 msgstr "Chercher un dépôt"
 
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Revision Control"
-msgstr "Contrôle de révision"
-
 msgid "Run again"
 msgstr "Relancer"
-
-msgid "Run the check"
-msgstr "Lancer la vérification"
 
 msgid "Search among"
 msgstr "Chercher parmi"
@@ -1824,10 +1750,6 @@ msgstr "Recherche des dépôts"
 #. Gramps: gramps/plugins/tool/removeunused.glade
 msgid "Search for sources"
 msgstr "Recherche des sources"
-
-#. Gramps: gramps/plugins/tool/rebuild.py
-msgid "Secondary indexes rebuilt"
-msgstr "Seconds indices reconstruits"
 
 #. Gramps: gramps/plugins/tool/relcalc.glade
 msgid "Select a person to determine the relationship"
@@ -2134,12 +2056,6 @@ msgstr "La suppression est une seule modification, qu'Édition > Annuler défait
 msgid "The tool stopped on an error"
 msgstr "L'outil s'est arrêté sur une erreur"
 
-msgid "The tree is read-only: nothing was checked."
-msgstr "L'arbre est en lecture seule : rien n'a été vérifié."
-
-msgid "This tool changes the tree %(tree)s (%(people)d people)."
-msgstr "Cet outil modifie l'arbre %(tree)s (%(people)d personnes)."
-
 msgid "The name not kept becomes an alternate name of the person. Families are always reattached."
 msgstr "Le nom écarté devient un autre nom de la personne. Les familles sont toujours rattachées."
 
@@ -2236,10 +2152,6 @@ msgstr "Version %s · aucun arbre ouvert"
 
 msgid "What may have happened"
 msgstr "Ce qui a pu se passer"
-
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Utilities"
-msgstr "Utilitaires"
 
 #. Gramps: gramps/plugins/tool/finddupes.glade
 msgid "Use soundex codes"
@@ -3845,6 +3757,10 @@ msgid "Only when the tree changed since its last automatic backup."
 msgstr "Seulement quand l'arbre a changé depuis sa dernière sauvegarde automatique."
 
 #. Saga
+msgid "Saga keeps the last %d automatic backups of a tree and removes the older ones."
+msgstr "Saga garde les %d dernières sauvegardes automatiques d'un arbre et supprime les plus anciennes."
+
+#. Saga
 msgid "aged %s"
 msgstr "à %s"
 
@@ -3923,6 +3839,142 @@ msgstr "Voir aux archives"
 #. Saga
 msgid "Details"
 msgstr "Détails"
+
+#. Saga
+msgid "Duplicate people"
+msgstr "Personnes en double"
+
+#. Saga
+msgid "Finds the people who may be the same person, and lets you compare them and merge them pair by pair."
+msgstr "Trouve les personnes qui n'en font peut-être qu'une, et vous laisse les comparer et les fusionner paire par paire."
+
+#. Saga
+msgid "Duplicate records"
+msgstr "Actes en double"
+
+#. Saga
+msgid "Correct the names"
+msgstr "Corriger les noms"
+
+#. Saga
+msgid "Writes all the surnames and given names in one way: in uppercase, in lowercase, or with a capital then lowercase."
+msgstr "Écrit tous les noms et prénoms de la même façon : en majuscules, en minuscules, ou avec une capitale puis des minuscules."
+
+#. Saga
+msgid "Reading the names of the tree"
+msgstr "Lecture des noms de l'arbre"
+
+#. Saga
+msgid "Names written"
+msgstr "Noms réécrits"
+
+#. Saga
+msgid "%d people changed. Edit > Undo takes it all back."
+msgstr "Personnes modifiées : %d. Édition > Annuler défait le tout."
+
+#. Saga
+msgid "Surnames"
+msgstr "Noms"
+
+#. Saga
+msgid "Given names"
+msgstr "Prénoms"
+
+#. Saga
+msgid "Capital + lowercase"
+msgstr "Capitale + minuscules"
+
+#. Saga
+msgid "UPPERCASE"
+msgstr "MAJUSCULES"
+
+#. Saga
+msgid "lowercase"
+msgstr "minuscules"
+
+#. Saga
+msgid "Do not change"
+msgstr "Ne pas changer"
+
+#. Saga
+msgid "Nothing is written before you apply. Small words keep their lowercase: “de La Tour”, “d'Artagnan”."
+msgstr "Rien n'est écrit avant d'appliquer. Les petits mots restent en minuscules : « de La Tour », « d'Artagnan »."
+
+#. Saga
+msgid "Untick all"
+msgstr "Tout décocher"
+
+#. Saga
+msgid "They are all written this way already."
+msgstr "Ils sont déjà tous écrits ainsi."
+
+#. Saga
+msgid "Names to rewrite: %d."
+msgstr "Noms à réécrire : %d."
+
+#. Saga
+msgid "1 person"
+msgstr "1 individu"
+
+#. Saga
+msgid "Loops found: %d"
+msgstr "Boucles trouvées : %d"
+
+#. Saga
+msgid "Tidy the sources"
+msgstr "Ranger les sources"
+
+#. Saga
+msgid "Tidy the places"
+msgstr "Ranger les lieux"
+
+#. Saga
+msgid "Find inconsistencies"
+msgstr "Chercher les incohérences"
+
+#. Saga
+msgid "Lists what seems impossible or rare, such as a death before a birth, and the people who would be their own ancestor. Changes nothing."
+msgstr "Signale ce qui paraît impossible ou rare, comme un décès avant une naissance, et les personnes qui seraient leur propre ancêtre. Ne modifie rien."
+
+#. Saga
+msgid "Remove unused items"
+msgstr "Supprimer les éléments inutilisés"
+
+#. Saga
+msgid "Lists the events, sources, places, media and notes that nothing in the tree uses, and removes those you choose."
+msgstr "Liste les évènements, sources, lieux, médias et notes que rien n'utilise dans l'arbre, et supprime ceux que vous choisissez."
+
+#. Saga
+msgid "Repair the tree"
+msgstr "Réparer l'arbre"
+
+#. Saga
+msgid "Looks for broken links and missing records in the file of the tree, shows you the corrections, and makes them once you agree."
+msgstr "Cherche les liens cassés et les fiches manquantes dans le fichier de l'arbre, vous montre les corrections, et les fait après votre accord."
+
+#. Saga
+msgid "Duplicates"
+msgstr "Doublons"
+
+#. Saga
+msgid "Tidy after an import"
+msgstr "Ranger après un import"
+
+#. Saga
+msgid "Check the tree"
+msgstr "Contrôler l'arbre"
+
+#. Saga
+msgid "Rebuilding the indexes of the tree"
+msgstr "Reconstruction des index de l'arbre"
+
+#. Saga
+msgid "Relationship with…"
+msgstr "Lien de parenté avec…"
+
+#. Saga
+msgid "Relationship with %(person_name)s"
+msgstr "Lien de parenté avec %(person_name)s"
 
 #. Saga
 msgid "Find duplicate records"
@@ -5331,6 +5383,562 @@ msgstr "Acte"
 #. Saga: the tag of the media of records
 msgid "Tag the images of records (%d)"
 msgstr "Étiqueter les images d'actes (%d)"
+
+#. Saga: "Repair the tree"
+msgid "Verifying the tree…"
+msgstr "Vérification de l'arbre…"
+
+#. Saga: "Repair the tree"
+msgid "Correcting the tree…"
+msgstr "Correction de l'arbre…"
+
+#. Saga: "Repair the tree"
+msgid "Links between parents, spouses and children"
+msgstr "Liens entre parents, conjoints et enfants"
+
+#. Saga: "Repair the tree"
+msgid "Both sides are made to agree"
+msgstr "Le lien est remis d'accord des deux côtés"
+
+#. Saga: "Repair the tree"
+msgid "Couples attached twice"
+msgstr "Couples rattachés deux fois"
+
+#. Saga: "Repair the tree"
+msgid "The extra link is removed"
+msgstr "Le lien en trop est retiré"
+
+#. Saga: "Repair the tree"
+msgid "Fathers and mothers swapped"
+msgstr "Pères et mères inversés"
+
+#. Saga: "Repair the tree"
+msgid "The two roles are exchanged"
+msgstr "Les deux rôles sont échangés"
+
+#. Saga: "Repair the tree"
+msgid "Families without a parent or a child"
+msgstr "Familles sans parent ni enfant"
+
+#. Saga: "Repair the tree"
+msgid "The empty family is deleted"
+msgstr "La famille vide est supprimée"
+
+#. Saga: "Repair the tree"
+msgid "Each record"
+msgstr "Fiches"
+
+#. Saga: "Repair the tree"
+msgid "Records that are entirely empty"
+msgstr "Fiches entièrement vides"
+
+#. Saga: "Repair the tree"
+msgid "The empty record is deleted"
+msgstr "La fiche vide est supprimée"
+
+#. Saga: "Repair the tree"
+msgid "IDs used twice"
+msgstr "Identifiants utilisés deux fois"
+
+#. Saga: "Repair the tree"
+msgid "The second record gets a new ID"
+msgstr "La seconde fiche reçoit un nouvel identifiant"
+
+#. Saga: "Repair the tree"
+msgid "Births and deaths stored as another type"
+msgstr "Naissances et décès enregistrés sous un autre type"
+
+#. Saga: "Repair the tree"
+msgid "The right type is put back"
+msgstr "Le bon type est remis"
+
+#. Saga: "Repair the tree"
+msgid "Event roles in double"
+msgstr "Rôles d'évènement en double"
+
+#. Saga: "Repair the tree"
+msgid "The two roles become one"
+msgstr "Les deux rôles sont réunis"
+
+#. Saga: "Repair the tree"
+msgid "Name formats that no longer exist"
+msgstr "Formats de nom qui n'existent plus"
+
+#. Saga: "Repair the tree"
+msgid "The name goes back to the default format"
+msgstr "Le nom reprend le format par défaut"
+
+#. Saga: "Repair the tree"
+msgid "References"
+msgstr "Renvois"
+
+#. Saga: "Repair the tree"
+msgid "References to a missing record"
+msgstr "Renvois vers une fiche absente"
+
+#. Saga: "Repair the tree"
+msgid "An “Unknown” record takes its place"
+msgstr "Une fiche « Inconnu » prend sa place"
+
+#. Saga: "Repair the tree"
+msgid "Broken links in the notes"
+msgstr "Liens cassés dans les notes"
+
+#. Saga: "Repair the tree"
+msgid "The link is removed, the text stays"
+msgstr "Le lien est retiré, le texte reste"
+
+#. Saga: "Repair the tree"
+msgid "Places, notes and media"
+msgstr "Lieux, notes et médias"
+
+#. Saga: "Repair the tree"
+msgid "Other names of places, empty or repeated"
+msgstr "Autres noms de lieux vides ou répétés"
+
+#. Saga: "Repair the tree"
+msgid "The extra name is removed"
+msgstr "Le nom en trop est retiré"
+
+#. Saga: "Repair the tree"
+msgid "Invisible characters in the notes"
+msgstr "Caractères invisibles dans les notes"
+
+#. Saga: "Repair the tree"
+msgid "They become spaces"
+msgstr "Ils deviennent des espaces"
+
+#. Saga: "Repair the tree"
+msgid "Media files not found"
+msgstr "Fichiers de médias introuvables"
+
+#. Saga: "Repair the tree"
+msgid "Nothing is changed, the file is shown to you"
+msgstr "Rien n'est changé, le fichier vous est signalé"
+
+#. Saga: "Repair the tree"
+msgid "The family names a parent who is no longer in the tree."
+msgstr "La famille cite un parent qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This person is a parent in the family %s, but their record does not say so."
+msgstr "Cette personne est parent dans la famille %s, mais sa fiche ne le dit pas."
+
+#. Saga: "Repair the tree"
+msgid "The family names a child who is no longer in the tree."
+msgstr "La famille cite un enfant qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This person is both a parent and a child in the family %s."
+msgstr "Cette personne est à la fois parent et enfant dans la famille %s."
+
+#. Saga: "Repair the tree"
+msgid "The family %s counts this person among its children, but their record does not say so."
+msgstr "La famille %s compte cette personne parmi ses enfants, mais sa fiche ne le dit pas."
+
+#. Saga: "Repair the tree"
+msgid "The family counts the same child several times."
+msgstr "La famille compte plusieurs fois le même enfant."
+
+#. Saga: "Repair the tree"
+msgid "The record of this person names the family of their parents several times."
+msgstr "La fiche de cette personne cite plusieurs fois la famille de ses parents."
+
+#. Saga: "Repair the tree"
+msgid "The record of this person names a family that is no longer in the tree."
+msgstr "La fiche de cette personne cite une famille qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "The record of this person names the family %s, which does not count them."
+msgstr "La fiche de cette personne cite la famille %s, qui ne la compte pas."
+
+#. Saga: "Repair the tree"
+msgid "The record of this person names the couple %s several times."
+msgstr "La fiche de cette personne cite plusieurs fois le couple %s."
+
+#. Saga: "Repair the tree"
+msgid "A parent has the wrong role: a woman is stored as father, or a man as mother."
+msgstr "Un parent n'a pas le bon rôle : une femme est enregistrée comme père, ou un homme comme mère."
+
+#. Saga: "Repair the tree"
+msgid "It has no parent and no child."
+msgstr "Elle n'a ni parent ni enfant."
+
+#. Saga: "Repair the tree"
+msgid "There is nothing in this record."
+msgstr "Cette fiche ne contient rien."
+
+#. Saga: "Repair the tree"
+msgid "Another record already has the ID %s."
+msgstr "Une autre fiche porte déjà l'identifiant %s."
+
+#. Saga: "Repair the tree"
+msgid "The birth of this person is stored as an event “%s”."
+msgstr "La naissance de cette personne est enregistrée comme un évènement « %s »."
+
+#. Saga: "Repair the tree"
+msgid "The death of this person is stored as an event “%s”."
+msgstr "Le décès de cette personne est enregistré comme un évènement « %s »."
+
+#. Saga: "Repair the tree"
+msgid "This role was added by hand, and Saga already has one of that name."
+msgstr "Ce rôle a été ajouté à la main, et Saga en a déjà un du même nom."
+
+#. Saga: "Repair the tree"
+msgid "The name of this person uses a format that no longer exists."
+msgstr "Le nom de cette personne utilise un format qui n'existe plus."
+
+#. Saga: "Repair the tree"
+msgid "This record refers to a person who is no longer in the tree."
+msgstr "Cette fiche cite une personne qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This record refers to a family that is no longer in the tree."
+msgstr "Cette fiche cite une famille qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This record refers to an event that is no longer in the tree."
+msgstr "Cette fiche cite un évènement qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This record refers to a place that is no longer in the tree."
+msgstr "Cette fiche cite un lieu qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This record refers to a source that is no longer in the tree."
+msgstr "Cette fiche cite une source qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This record refers to a citation that is no longer in the tree."
+msgstr "Cette fiche cite une citation qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This record refers to a repository that is no longer in the tree."
+msgstr "Cette fiche cite un dépôt qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This record refers to a media that is no longer in the tree."
+msgstr "Cette fiche cite un média qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This record refers to a note that is no longer in the tree."
+msgstr "Cette fiche cite une note qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This record refers to a tag that is no longer in the tree."
+msgstr "Cette fiche cite une étiquette qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "The text has a link to a record that is no longer in the tree."
+msgstr "Le texte contient un lien vers une fiche qui n'existe plus dans l'arbre."
+
+#. Saga: "Repair the tree"
+msgid "This place has other names that are empty or repeated."
+msgstr "Ce lieu a d'autres noms vides ou répétés."
+
+#. Saga: "Repair the tree"
+msgid "The text holds characters that cannot be seen."
+msgstr "Le texte contient des caractères qui ne se voient pas."
+
+#. Saga: "Repair the tree"
+msgid "The file is not in its folder."
+msgstr "Le fichier n'est pas dans son dossier."
+
+#. Saga: "Repair the tree"
+msgid "The link will be removed"
+msgstr "Le lien sera retiré"
+
+#. Saga: "Repair the tree"
+msgid "The link was removed"
+msgstr "Le lien a été retiré"
+
+#. Saga: "Repair the tree"
+msgid "The family will be added to the record of this person"
+msgstr "La famille sera ajoutée à la fiche de cette personne"
+
+#. Saga: "Repair the tree"
+msgid "The family was added to the record of this person"
+msgstr "La famille a été ajoutée à la fiche de cette personne"
+
+#. Saga: "Repair the tree"
+msgid "This person will no longer be a child of this family"
+msgstr "Cette personne sera retirée des enfants de la famille"
+
+#. Saga: "Repair the tree"
+msgid "This person is no longer a child of this family"
+msgstr "Cette personne a été retirée des enfants de la famille"
+
+#. Saga: "Repair the tree"
+msgid "The extra link will be removed"
+msgstr "Le lien en trop sera retiré"
+
+#. Saga: "Repair the tree"
+msgid "The extra link was removed"
+msgstr "Le lien en trop a été retiré"
+
+#. Saga: "Repair the tree"
+msgid "The family will be removed from the record of this person"
+msgstr "La famille sera retirée de la fiche de cette personne"
+
+#. Saga: "Repair the tree"
+msgid "The family was removed from the record of this person"
+msgstr "La famille a été retirée de la fiche de cette personne"
+
+#. Saga: "Repair the tree"
+msgid "The two roles will be exchanged"
+msgstr "Les deux rôles seront échangés"
+
+#. Saga: "Repair the tree"
+msgid "The two roles were exchanged"
+msgstr "Les deux rôles ont été échangés"
+
+#. Saga: "Repair the tree"
+msgid "The family will be deleted"
+msgstr "La famille sera supprimée"
+
+#. Saga: "Repair the tree"
+msgid "The family was deleted"
+msgstr "La famille a été supprimée"
+
+#. Saga: "Repair the tree"
+msgid "The record will be deleted"
+msgstr "La fiche sera supprimée"
+
+#. Saga: "Repair the tree"
+msgid "The record was deleted"
+msgstr "La fiche a été supprimée"
+
+#. Saga: "Repair the tree"
+msgid "This record will get the ID %s"
+msgstr "Cette fiche prendra l'identifiant %s"
+
+#. Saga: "Repair the tree"
+msgid "This record now has the ID %s"
+msgstr "Cette fiche porte maintenant l'identifiant %s"
+
+#. Saga: "Repair the tree"
+msgid "The event will be stored as a birth"
+msgstr "L'évènement sera enregistré comme une naissance"
+
+#. Saga: "Repair the tree"
+msgid "The event is now stored as a birth"
+msgstr "L'évènement est maintenant enregistré comme une naissance"
+
+#. Saga: "Repair the tree"
+msgid "The event will be stored as a death"
+msgstr "L'évènement sera enregistré comme un décès"
+
+#. Saga: "Repair the tree"
+msgid "The event is now stored as a death"
+msgstr "L'évènement est maintenant enregistré comme un décès"
+
+#. Saga: "Repair the tree"
+msgid "The two roles will become one"
+msgstr "Les deux rôles seront réunis"
+
+#. Saga: "Repair the tree"
+msgid "The two roles are now one"
+msgstr "Les deux rôles ont été réunis"
+
+#. Saga: "Repair the tree"
+msgid "The name will go back to the default format"
+msgstr "Le nom reprendra le format par défaut"
+
+#. Saga: "Repair the tree"
+msgid "The name went back to the default format"
+msgstr "Le nom a repris le format par défaut"
+
+#. Saga: "Repair the tree"
+msgid "An “Unknown” record will be made in its place"
+msgstr "Une fiche « Inconnu » sera créée à sa place"
+
+#. Saga: "Repair the tree"
+msgid "An “Unknown” record was made in its place"
+msgstr "Une fiche « Inconnu » a été créée à sa place"
+
+#. Saga: "Repair the tree"
+msgid "The link will be removed, the text will stay"
+msgstr "Le lien sera retiré, le texte restera"
+
+#. Saga: "Repair the tree"
+msgid "The link was removed, the text stayed"
+msgstr "Le lien a été retiré, le texte est resté"
+
+#. Saga: "Repair the tree"
+msgid "The extra names will be removed"
+msgstr "Les noms en trop seront retirés"
+
+#. Saga: "Repair the tree"
+msgid "The extra names were removed"
+msgstr "Les noms en trop ont été retirés"
+
+#. Saga: "Repair the tree"
+msgid "They will become spaces"
+msgstr "Ils deviendront des espaces"
+
+#. Saga: "Repair the tree"
+msgid "They became spaces"
+msgstr "Ils sont devenus des espaces"
+
+#. Saga: "Repair the tree"
+msgid "Saga changes nothing: put the file back, or choose another one."
+msgstr "Saga ne change rien : remettez le fichier à sa place, ou choisissez-en un autre."
+
+#. Saga: "Repair the tree"
+msgid "1 correction made"
+msgstr "1 correction faite"
+
+#. Saga: "Repair the tree"
+msgid "%d corrections made"
+msgstr "%d corrections faites"
+
+#. Saga: "Repair the tree"
+msgid "Your tree is in good order"
+msgstr "Votre arbre est en bon état"
+
+#. Saga: "Repair the tree"
+msgid "No correction to make"
+msgstr "Aucune correction à faire"
+
+#. Saga: "Repair the tree"
+msgid "1 correction proposed"
+msgstr "1 correction proposée"
+
+#. Saga: "Repair the tree"
+msgid "%d corrections proposed"
+msgstr "%d corrections proposées"
+
+#. Saga: "Repair the tree"
+msgid "For you to see: %d"
+msgstr "À voir par vous-même : %d"
+
+#. Saga: "Repair the tree"
+msgid "The other verification found nothing"
+msgstr "L'autre vérification n'a rien trouvé"
+
+#. Saga: "Repair the tree"
+msgid "The %d other verifications found nothing"
+msgstr "Les %d autres vérifications n'ont rien trouvé"
+
+#. Saga: "Repair the tree"
+msgid "Nothing was corrected."
+msgstr "Rien n'a été corrigé."
+
+#. Saga: "Repair the tree"
+msgid "Verify first, correct afterwards"
+msgstr "Vérifier d'abord, corriger ensuite"
+
+#. Saga: "Repair the tree"
+msgid "Saga goes through your tree and shows you what it found. Nothing is changed until you have accepted the corrections."
+msgstr "Saga passe votre arbre en revue et vous montre ce qu'il a trouvé. Rien n'est modifié tant que vous n'avez pas accepté les corrections."
+
+#. Saga: "Repair the tree"
+msgid "Verify the tree"
+msgstr "Vérifier l'arbre"
+
+#. Saga: "Repair the tree"
+msgid "Verify again"
+msgstr "Vérifier à nouveau"
+
+#. Saga: "Repair the tree"
+msgid "Your tree as it was is kept in a copy, made at %s."
+msgstr "Votre arbre d'avant est gardé dans une copie, faite à %s."
+
+#. Saga: "Repair the tree"
+msgid "Open the copy"
+msgstr "Ouvrir la copie"
+
+#. Saga: "Repair the tree"
+msgid "Copy the account"
+msgstr "Copier le compte rendu"
+
+#. Saga: "Repair the tree"
+msgid "%(count)d verifications made in %(seconds)d s."
+msgstr "%(count)d vérifications faites en %(seconds)d s."
+
+#. Saga: "Repair the tree"
+msgid "No problem found, nothing was changed."
+msgstr "Aucun problème trouvé, rien n'a été modifié."
+
+#. Saga: "Repair the tree"
+msgid "Nothing was changed."
+msgstr "Rien n'a été modifié."
+
+#. Saga: "Repair the tree"
+msgid "Nothing has been changed yet. Look at the list, then decide."
+msgstr "Rien n'a encore été modifié. Regardez la liste, puis décidez."
+
+#. Saga: "Repair the tree"
+msgid "Change nothing"
+msgstr "Ne rien changer"
+
+#. Saga: "Repair the tree"
+msgid "Make the correction"
+msgstr "Faire la correction"
+
+#. Saga: "Repair the tree"
+msgid "Make the %d corrections"
+msgstr "Faire les %d corrections"
+
+#. Saga: "Repair the tree"
+msgid "The tree has changed since: verify it again before you correct."
+msgstr "L'arbre a changé depuis : vérifiez-le à nouveau avant de corriger."
+
+#. Saga: "Repair the tree"
+msgid "This tree is open for reading only: Saga cannot correct it."
+msgstr "Cet arbre est ouvert en lecture seule : Saga ne peut pas le corriger."
+
+#. Saga: "Repair the tree"
+msgid "A copy of the tree is made just before. The undo history of this session is erased."
+msgstr "Une copie de l'arbre est faite juste avant. L'historique d'annulation de cette session est effacé."
+
+#. Saga: "Repair the tree"
+msgid "Open the record"
+msgstr "Ouvrir la fiche"
+
+#. Saga: "Repair the tree"
+msgid "Made again: the search index, the table of the references, the statistics of the given names. Your records do not depend on them."
+msgstr "L'index de recherche, la table des renvois et les statistiques des prénoms ont été remis à neuf. Vos fiches n'en dépendent pas."
+
+#. Saga: "Repair the tree"
+msgid "The table of the references no longer matches your records. Saga can make it again without a change to your records."
+msgstr "La table des renvois ne correspond plus à vos fiches. Saga peut la refaire sans changer vos fiches."
+
+#. Saga: "Repair the tree"
+msgid "Saga can make the search index, the table of the references and the statistics of the given names again, without a change to your records."
+msgstr "Saga peut remettre à neuf l'index de recherche, la table des renvois et les statistiques des prénoms, sans changer vos fiches."
+
+#. Saga: "Repair the tree"
+msgid "Upkeep of the file"
+msgstr "Entretien du fichier"
+
+#. Saga: "Repair the tree"
+msgid "Make them again"
+msgstr "Remettre à neuf"
+
+#. Saga: "Repair the tree"
+msgid "Hide the list"
+msgstr "Masquer la liste"
+
+#. Saga: "Repair the tree"
+msgid "See the list"
+msgstr "Voir la liste"
+
+#. Saga: "Repair the tree"
+msgid "%d verifications"
+msgstr "%d vérifications"
+
+#. Saga: "Repair the tree"
+msgid "If a problem is found"
+msgstr "Si un problème est trouvé"
+
+#. Saga: "Repair the tree"
+msgid "Nothing to correct"
+msgstr "Rien à corriger"
+
+#. Saga: "Repair the tree"
+msgid "Before: %s"
+msgstr "Avant : %s"
 
 #. Saga: add the images from Geneanet
 msgid "Add the images from Geneanet"

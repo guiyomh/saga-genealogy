@@ -15,10 +15,10 @@ It also makes backups. By default, when you close a tree that has changed, a dat
 A backup on the same disk does not protect you from a failure. From time to time, copy to an external disk:
 
 - the file of the tree (`.saga`), once the tree is closed;
-- a backup (`.gramps`), which Gramps can read too;
+- or a backup, which is a `.saga` file too, with the date in its name;
 - the folder of your photographs and records: the backups do not hold the images.
 
-**To go back to a backup**, import its `.gramps` file into a new tree: see [Import and export](import-export.md).
+**To go back to a backup**, open it like any tree. Saga keeps the last ten automatic backups of a tree and removes the older ones. It removes neither a backup that you opened again, nor those of **Repair the tree**. For a file that Gramps can read, [export the tree](import-export.md).
 
 ## Change the language
 

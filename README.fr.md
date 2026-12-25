@@ -52,7 +52,7 @@ Saga est un logiciel gratuit, pour Mac, Windows et Linux, qui sert à construire
 
 ### Supprimer les doublons
 
-Dans **Outils**, **Recherche des doublons** propose les paires de personnes qui se ressemblent. Vous les comparez côte à côte, choisissez ce que vous gardez, et fusionnez. Une erreur ? Annulez. **Chercher les actes en double** fait de même pour les actes.
+Dans **Outils**, **Personnes en double** propose les paires de personnes qui se ressemblent. Vous les comparez côte à côte, choisissez ce que vous gardez, et fusionnez. Une erreur ? Annulez. **Actes en double** fait de même pour les actes.
 
 ![Deux personnes comparées avant une fusion](docs/guide/images/fr/merge-people.webp)
 

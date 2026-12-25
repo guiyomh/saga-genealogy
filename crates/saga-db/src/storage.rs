@@ -8,6 +8,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
+use std::path::Path;
 
 use indexmap::IndexMap;
 use saga_model::baseobj::Handle;
@@ -15,6 +16,7 @@ use saga_model::genderstats::NameCounts;
 use serde_json::Value;
 
 use crate::dbconst::{ALL_KEYS, ObjKey};
+use crate::generic::DbError;
 
 /// One row of the `reference` table: `(obj_handle, obj_class, ref_handle, ref_class)`.
 pub type ReferenceRow = (Handle, String, Handle, String);
@@ -152,6 +154,14 @@ pub trait Storage: fmt::Debug {
 
     /// `_close`.
     fn close(&mut self) {}
+
+    /// Write the whole tree, as it is now, in a new file at `path`. A Saga addition; only a storage that is a file does it.
+    fn save_copy(&self, path: &Path) -> Result<(), DbError> {
+        Err(DbError::Storage(format!(
+            "{}: this tree is not a file",
+            path.display()
+        )))
+    }
 
     /// What the backend adds to `get_summary`: the `get_summary` of gramps/plugins/db/dbapi/sqlite.py. Nothing for the memory storage.
     fn summary(&self) -> Vec<(String, String)> {

@@ -2,13 +2,25 @@
 
 [Guide](README.md) · [Français](../fr/ranger-apres-import.md)
 
-A GEDCOM file often brings untidy sources, and places written as one piece of text. Two tools put them in order. Each shows a preview: nothing is written before you click **Apply**, and everything is undone in one go.
+A GEDCOM file often brings names written in several ways, untidy sources, and places written as one piece of text. Three tools put them in order. Each shows a preview: nothing is written before you click **Apply**, and everything is undone in one go. Two other tools of the same group have a page of their own: **Add the images from Geneanet**, in [Get your images back from Geneanet](records-and-media.md#get-your-images-back-from-geneanet), and **Compare with another tree**, in [Compare with another tree](compare.md).
+
+## Correct the names
+
+An import often mixes "MOREAU", "Moreau" and "moreau". The tool writes them all in one way.
+
+1. Open **Tools**, then **Correct the names**.
+2. For the surnames, then for the given names, choose **Capital + lowercase**, **UPPERCASE**, **lowercase** or **Do not change**.
+3. Click **Preview**, untick what you want to leave as it is, then click **Apply**.
+
+![The preview of the corrected names](../images/en/correct-names.webp)
+
+With **Capital + lowercase**, "DE LA TOUR" becomes "de La Tour", and "McDonald" stays as it is. An accent missing in capitals does not come back: "HELENE" becomes "Helene".
 
 ## Tidy the sources
 
 After an import, each record may have become a source of its own, whose title holds a link to the archive's website. The tool turns them into an orderly library: one repository per archive, one source per register, one citation per record.
 
-1. Open **Tools**, then **Normalise sources from web links**.
+1. Open **Tools**, then **Tidy the sources**.
 2. Click **Preview**.
 3. Untick what you want to leave as it is, then click **Apply**.
 
@@ -22,7 +34,7 @@ Do this **before** you [download the images of records](records-and-media.md): i
 
 "Laon, 02408, Aisne, Picardie, France" is one piece of text. The tool turns it into nested places (Laon, in the Aisne, in France), finds the communes on Wikidata with their official name and coordinates, and joins duplicate places.
 
-1. Open **Tools**, then **Normalise places**.
+1. Open **Tools**, then **Tidy the places**.
 2. Ask for the preview. This needs the Internet; only the names and codes of the places are sent to Wikidata, never the people.
 3. Check the doubtful merges, which start unticked, then click **Apply**.
 
@@ -30,6 +42,8 @@ Places with coordinates then appear on a map, in **Places** and on people's shee
 
 ## Check the tree
 
-- **Verify the Data** reports what seems impossible or rare: a mother aged 70, a death before a birth.
-- **Find database loop** finds people who would be their own ancestor.
-- **Check and Repair Database** repairs broken links. Leave ticked the backup it offers to make first.
+In **Tools**, under **Check the tree**:
+
+- **Find inconsistencies** reports what seems impossible or rare: a mother aged 70, a death before a birth, someone who would be their own ancestor. It changes nothing.
+- **Remove unused items** lists the events, sources, places, media and notes that nothing uses any more, and removes those you choose.
+- **Repair the tree** looks for what is damaged in the file: broken links between records, empty records, IDs used twice, media files not found. **Verify the tree** changes nothing: Saga shows you each correction it proposes, and the record it is about. It corrects only once you agree, and first makes a dated copy of the tree, which you can open.

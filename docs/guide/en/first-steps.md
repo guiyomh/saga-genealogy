@@ -17,7 +17,7 @@ From the welcome screen you can start an empty tree, open an existing one or imp
 
    ![The form of a new person](../images/en/new-person.webp)
 
-This first person becomes the **home person**: Saga counts the Sosa numbers and the relationships from them. To choose another, open their sheet, click **•••**, then **Set Home Person**. Each sheet shows, under **Link with the home person**, the people who lead from one to the other.
+This first person becomes the **home person**: Saga counts the Sosa numbers and the relationships from them. To choose another, open their sheet, click **•••**, then **Set Home Person**. Each sheet shows, under **Link with the home person**, the people who lead from one to the other. In the same menu, **Relationship with…** tells how this person is related to anyone else in the tree.
 
 ## Add the family
 

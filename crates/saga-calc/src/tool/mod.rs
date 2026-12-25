@@ -9,6 +9,7 @@ pub mod finddupes;
 pub mod findloop;
 pub mod geneanet;
 pub mod mergecitations;
+pub mod normalizenames;
 pub mod normalizeplaces;
 pub mod normalizesources;
 pub mod rebuild;
