@@ -115,6 +115,7 @@ async fn merge_with_from_the_sheet_and_the_family_view(cx: &mut TestAppContext) 
         (first, other.handle.clone().unwrap(), "I0001")
     });
     assert_ne!(first, other);
+    click(&mut cx, "sheet-more");
     click(&mut cx, "sheet-merge-person");
     let picker = workspace.read_with(&cx, |ws, _| ws.merge_picker().cloned().expect("the search"));
     let query = picker.read_with(&cx, |p, _| p.query.clone());

@@ -5325,3 +5325,250 @@ msgstr "Acte"
 #. Saga: the tag of the media of records
 msgid "Tag the images of records (%d)"
 msgstr "Étiqueter les images d'actes (%d)"
+
+#. Saga: the person sheet
+msgid "%d years"
+msgstr "%d ans"
+
+#. Saga: the person sheet
+msgid "1 year"
+msgstr "1 an"
+
+#. Saga: the person sheet
+msgid "under 1 year"
+msgstr "moins d'un an"
+
+#. Saga: the person sheet
+msgid "about %s"
+msgstr "environ %s"
+
+#. Saga: the person sheet
+msgid "+ Record"
+msgstr "+ Acte"
+
+#. Saga: the person sheet
+msgid "Birth of a son,"
+msgstr "Naissance de son fils"
+
+#. Saga: the person sheet
+msgid "Birth of a daughter,"
+msgstr "Naissance de sa fille"
+
+#. Saga: the person sheet
+msgid "Birth of a child,"
+msgstr "Naissance de son enfant"
+
+#. Saga: the person sheet
+msgid "Death of a son,"
+msgstr "Mort de son fils"
+
+#. Saga: the person sheet
+msgid "Death of a daughter,"
+msgstr "Mort de sa fille"
+
+#. Saga: the person sheet
+msgid "Death of a child,"
+msgstr "Mort de son enfant"
+
+#. Saga: the person sheet
+msgid "Father's death,"
+msgstr "Mort de son père,"
+
+#. Saga: the person sheet
+msgid "Mother's death,"
+msgstr "Mort de sa mère,"
+
+#. Saga: the person sheet
+msgid "Husband's death,"
+msgstr "Mort de son mari,"
+
+#. Saga: the person sheet
+msgid "Wife's death,"
+msgstr "Mort de sa femme,"
+
+#. Saga: the person sheet
+msgid "Spouse's death,"
+msgstr "Mort de son conjoint,"
+
+#. Saga: the person sheet
+msgctxt "male"
+msgid "Born on %s"
+msgstr "Né le %s"
+
+#. Saga: the person sheet
+msgctxt "female"
+msgid "Born on %s"
+msgstr "Née le %s"
+
+#. Saga: the person sheet
+msgid "Born on %s"
+msgstr "Naissance le %s"
+
+#. Saga: the person sheet
+msgctxt "male"
+msgid "Born %s"
+msgstr "Né %s"
+
+#. Saga: the person sheet
+msgctxt "female"
+msgid "Born %s"
+msgstr "Née %s"
+
+#. Saga: the person sheet
+msgid "Born %s"
+msgstr "Naissance %s"
+
+#. Saga: the person sheet
+msgctxt "male"
+msgid "Died on %s"
+msgstr "Décédé le %s"
+
+#. Saga: the person sheet
+msgctxt "female"
+msgid "Died on %s"
+msgstr "Décédée le %s"
+
+#. Saga: the person sheet
+msgid "Died on %s"
+msgstr "Décès le %s"
+
+#. Saga: the person sheet
+msgctxt "male"
+msgid "Died in %s"
+msgstr "Décédé en %s"
+
+#. Saga: the person sheet
+msgctxt "female"
+msgid "Died in %s"
+msgstr "Décédée en %s"
+
+#. Saga: the person sheet
+msgid "Died in %s"
+msgstr "Décès en %s"
+
+#. Saga: the person sheet
+msgctxt "male"
+msgid "Died %s"
+msgstr "Décédé %s"
+
+#. Saga: the person sheet
+msgctxt "female"
+msgid "Died %s"
+msgstr "Décédée %s"
+
+#. Saga: the person sheet
+msgid "Died %s"
+msgstr "Décès %s"
+
+#. Saga: the person sheet
+msgid "Civil status sourced"
+msgstr "État civil sourcé"
+
+#. Saga: the person sheet
+msgid "Civil status partial"
+msgstr "État civil partiel"
+
+#. Saga: the person sheet
+msgid "Civil status unsourced"
+msgstr "État civil sans source"
+
+#. Saga: the person sheet
+msgid "Link with the home person"
+msgstr "Lien avec la souche"
+
+#. Saga: the person sheet
+msgid "Paternal grandparents"
+msgstr "Grands-parents paternels"
+
+#. Saga: the person sheet
+msgid "Maternal grandparents"
+msgstr "Grands-parents maternels"
+
+#. Saga: the person sheet
+msgid "No document yet."
+msgstr "Aucun document pour le moment."
+
+#. Saga: the person sheet
+msgid "No event is recorded."
+msgstr "Aucun évènement n'est enregistré."
+
+#. Saga: the person sheet
+msgid "No note yet."
+msgstr "Aucune note pour le moment."
+
+#. Saga: the person sheet
+msgid "No parents are recorded."
+msgstr "Aucun parent n'est enregistré."
+
+#. Saga: the person sheet
+msgid "No union is recorded."
+msgstr "Aucune union n'est enregistrée."
+
+#. Saga: the person sheet
+msgid "No relationship is known with the home person,"
+msgstr "Aucune parenté connue avec la souche,"
+
+#. Saga: the person sheet
+msgid "Other actions"
+msgstr "Autres actions"
+
+#. Saga: the person sheet
+msgid "Photos and records"
+msgstr "Photos et actes"
+
+#. Saga: the person sheet
+msgid "The tree has no home person yet."
+msgstr "L'arbre n'a pas encore de souche."
+
+#. Saga: the person sheet
+msgid "This is the home person of the tree."
+msgstr "C'est la souche de l'arbre."
+
+#. Saga: the person sheet
+msgid "Their life"
+msgstr "Sa vie"
+
+#. Saga: the person sheet
+msgid "Their places"
+msgstr "Ses lieux"
+
+#. Saga: the person sheet
+msgid "With their family"
+msgstr "Avec sa famille"
+
+#. Saga: the person sheet
+msgid "To be researched"
+msgstr "À rechercher"
+
+#. Saga: the person sheet
+msgid "With a source"
+msgstr "Avec source"
+
+#. Saga: the person sheet
+msgid "Uncles and aunts"
+msgstr "Oncles et tantes"
+
+#. Saga: the person sheet
+msgid "Union and children"
+msgstr "Union et enfants"
+
+#. Saga: the person sheet
+msgid "common ancestor"
+msgstr "ancêtre commun"
+
+#. Saga: the person sheet
+msgid "of the home person,"
+msgstr "de la souche,"
+
+#. Saga: the person sheet
+msgid "on their father's side"
+msgstr "du côté paternel"
+
+#. Saga: the person sheet
+msgid "on their mother's side"
+msgstr "du côté maternel"
+
+#. Saga: the person sheet
+msgctxt "button"
+msgid "Edit"
+msgstr "Modifier"

@@ -1563,7 +1563,7 @@ impl TreeView {
                                         .text_color(rgb(colors::MUTED_2))
                                         .child(format!("{} · {}", sheet.card.years, sheet.saga_id)),
                                 )
-                                .children(sheet.relationship.as_ref().map(|(text, of)| {
+                                .children(sheet.relationship().map(|(text, of)| {
                                     div()
                                         .text_size(px(12.))
                                         .text_color(rgb(colors::MUTED_2))

@@ -22,10 +22,25 @@ use crate::imageutil;
 use crate::list_view::{DetailLine, RecordLink, object_line};
 use crate::sheet::{CitationLine, MediaLine, PersonCard, card, citations};
 use crate::source_list::subject_card;
-use crate::thumbnails::{SIZE_NORMAL, Thumbnails};
+use crate::thumbnails::{SIZE_NORMAL, SIZE_SHEET, Thumbnails};
 
 /// The cached thumbnail of a media line, without making it.
 pub fn thumb(paths: &MediaPaths, thumbs: &Thumbnails, line: &MediaLine) -> Option<PathBuf> {
+    thumb_of_size(paths, thumbs, line, SIZE_NORMAL)
+}
+
+/// The picture of a media line for the person sheet, larger ([`SIZE_SHEET`]); the normal thumbnail while it is being made.
+pub fn sheet_thumb(paths: &MediaPaths, thumbs: &Thumbnails, line: &MediaLine) -> Option<PathBuf> {
+    thumb_of_size(paths, thumbs, line, SIZE_SHEET).or_else(|| thumb(paths, thumbs, line))
+}
+
+/// The cached thumbnail of a media line at a size of `crate::thumbnails`.
+pub fn thumb_of_size(
+    paths: &MediaPaths,
+    thumbs: &Thumbnails,
+    line: &MediaLine,
+    size: i32,
+) -> Option<PathBuf> {
     let full = if crate::remote_media::wants_image(&line.path, &line.mime) {
         crate::remote_media::cached(&thumbs.thumb_dir, &line.path)?
             .to_string_lossy()
@@ -33,11 +48,16 @@ pub fn thumb(paths: &MediaPaths, thumbs: &Thumbnails, line: &MediaLine) -> Optio
     } else {
         paths.full_path(&line.path).ok()?
     };
-    thumbs.cached(&full, line.rect.as_ref(), SIZE_NORMAL)
+    thumbs.cached(&full, line.rect.as_ref(), size)
 }
 
 /// Make the missing thumbnails of the image media lines, and say how many there are; for a background thread.
-pub fn make_thumbs(paths: &MediaPaths, thumbs: &Thumbnails, lines: &[MediaLine]) -> usize {
+pub fn make_thumbs(
+    paths: &MediaPaths,
+    thumbs: &Thumbnails,
+    lines: &[MediaLine],
+    size: i32,
+) -> usize {
     let mut made = 0;
     for line in lines.iter().filter(|line| is_image(line)) {
         // A Saga addition: the image of a URL comes from its downloaded copy (`crate::remote_media`).
@@ -52,8 +72,7 @@ pub fn make_thumbs(paths: &MediaPaths, thumbs: &Thumbnails, lines: &[MediaLine])
                 Err(_) => continue,
             }
         };
-        let thumb =
-            thumbs.get_thumbnail_path(&full, Some("image/"), line.rect.as_ref(), SIZE_NORMAL);
+        let thumb = thumbs.get_thumbnail_path(&full, Some("image/"), line.rect.as_ref(), size);
         if thumb.file().is_some() {
             made += 1;
         }

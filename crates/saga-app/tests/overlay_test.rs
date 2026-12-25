@@ -26,6 +26,13 @@ fn init(cx: &mut TestAppContext) {
     });
 }
 
+/// Click the middle of an element.
+fn click(cx: &mut VisualTestContext, id: &'static str) {
+    let point = cx.debug_bounds(id).expect(id).center();
+    cx.simulate_click(point, Modifiers::none());
+    cx.run_until_parked();
+}
+
 /// A view with a clickable surface under an editor's dialog.
 struct Host {
     clicks_under: Rc<RefCell<usize>>,
@@ -420,7 +427,7 @@ async fn the_family_arrows_open_the_next_family(cx: &mut TestAppContext) {
     });
 }
 
-/// The sheet's families column is at the right of the main one when the content is wide enough, and below it otherwise; folding the rail and the people list gives the content their width back.
+/// The sheet's unions are at the right of the parents, and the light at the right of the name, when the content is wide enough, and below them otherwise; folding the rail and the people list gives the content their width back.
 #[gpui::test]
 async fn the_sheet_stacks_its_columns_when_narrow(cx: &mut TestAppContext) {
     let narrow = gpui::size(gpui::px(1100.), gpui::px(800.));
@@ -429,9 +436,12 @@ async fn the_sheet_stacks_its_columns_when_narrow(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let width = workspace.read_with(&cx, |ws, _| ws.content_width());
     assert!(width < saga_app::sheet_view::TWO_COLUMNS, "{width}");
-    let main = cx.debug_bounds("sheet-names").expect("the names section");
-    let aside = cx.debug_bounds("sheet-aside").expect("the families column");
-    assert!(aside.top() > main.top(), "the families column goes below");
+    let parents = cx.debug_bounds("sheet-parents").expect("the parents");
+    let unions = cx.debug_bounds("sheet-unions").expect("the unions");
+    assert!(unions.top() >= parents.bottom(), "the unions go below");
+    let name = cx.debug_bounds("sheet-name").expect("the name");
+    let light = cx.debug_bounds("civil-status").expect("the light");
+    assert!(light.top() >= name.bottom(), "the light goes below");
 
     // Folding the rail and the list: two columns again.
     let point = cx
@@ -451,12 +461,12 @@ async fn the_sheet_stacks_its_columns_when_narrow(cx: &mut TestAppContext) {
         assert!(ws.rail_collapsed() && ws.list_collapsed());
         assert!(ws.content_width() >= saga_app::sheet_view::TWO_COLUMNS);
     });
-    let main = cx.debug_bounds("sheet-names").expect("the names section");
-    let aside = cx.debug_bounds("sheet-aside").expect("the families column");
-    assert!(
-        aside.left() > main.right(),
-        "the families column is at the right"
-    );
+    let parents = cx.debug_bounds("sheet-parents").expect("the parents");
+    let unions = cx.debug_bounds("sheet-unions").expect("the unions");
+    assert!(unions.left() > parents.right(), "the unions at the right");
+    let name = cx.debug_bounds("sheet-name").expect("the name");
+    let light = cx.debug_bounds("civil-status").expect("the light");
+    assert!(light.left() > name.right(), "the light at the right");
 
     // Unfolded again.
     let point = cx
@@ -469,14 +479,17 @@ async fn the_sheet_stacks_its_columns_when_narrow(cx: &mut TestAppContext) {
     workspace.read_with(&cx, |ws, _| assert!(!ws.list_collapsed()));
 }
 
-/// The home person's sheet carries the "home person" tag; another person's sheet offers "Set Home Person", which makes them the home person; the civil status events have their edit button.
+/// The home person's sheet carries the "home person" tag; another person's sheet offers "Set Home Person", which makes them the home person; the events have their edit button.
 #[gpui::test]
 async fn the_sheet_marks_and_sets_the_home_person(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, home) = open(cx, "overlay-sheet-home").await;
     cx.run_until_parked();
     assert!(cx.debug_bounds("sheet-home-tag").is_some());
+    click(&mut cx, "sheet-more");
+    assert!(cx.debug_bounds("sheet-in-tree").is_some());
     assert!(cx.debug_bounds("sheet-set-home").is_none());
-    assert!(cx.debug_bounds("vital0-edit").is_some());
+    assert!(cx.debug_bounds("ev0-edit").is_some());
+    click(&mut cx, "sheet-more");
 
     let other = workspace.read_with(&cx, |ws, _| {
         ws.sheet().unwrap().parents[0]
@@ -488,12 +501,8 @@ async fn the_sheet_marks_and_sets_the_home_person(cx: &mut TestAppContext) {
     workspace.update(&mut cx, |ws, cx| ws.select(&other, cx));
     cx.run_until_parked();
     assert!(cx.debug_bounds("sheet-home-tag").is_none());
-    let point = cx
-        .debug_bounds("sheet-set-home")
-        .expect("Set Home Person")
-        .center();
-    cx.simulate_click(point, Modifiers::none());
-    cx.run_until_parked();
+    click(&mut cx, "sheet-more");
+    click(&mut cx, "sheet-set-home");
     workspace.read_with(&cx, |ws, _| {
         let db = &ws.tree().unwrap().db;
         assert_eq!(db.get_default_handle().as_deref(), Some(other.as_str()));
@@ -502,7 +511,7 @@ async fn the_sheet_marks_and_sets_the_home_person(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("sheet-home-tag").is_some());
 }
 
-/// The sheet's header as D1 draws it: "Add…" opens its menu, a click outside closes it, an item opens its editor; "Show in the tree" goes to the tree.
+/// The sheet's header: "Add…" opens its menu, a click outside closes it, an item opens its editor; "•••" opens the other menu, which holds the tree, the reports, the home person, the merge and the deletion, and closes the first; "Show in the tree" goes to the tree.
 #[gpui::test]
 async fn the_sheet_header_actions(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, home) = open(cx, "overlay-sheet-header").await;
@@ -514,7 +523,7 @@ async fn the_sheet_header_actions(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("sheet-add-event").is_some());
 
     // A click outside closes it.
-    let point = cx.debug_bounds("sheet-names").expect("the names").center();
+    let point = cx.debug_bounds("sheet-name").expect("the name").center();
     cx.simulate_click(point, Modifiers::none());
     cx.run_until_parked();
     assert!(cx.debug_bounds("sheet-add-event").is_none());
@@ -531,29 +540,53 @@ async fn the_sheet_header_actions(cx: &mut TestAppContext) {
     workspace.update(&mut cx, |ws, cx| ws.close_editor(false, cx));
     cx.run_until_parked();
 
-    let point = cx
-        .debug_bounds("sheet-in-tree")
-        .expect("Show in the tree")
-        .center();
-    cx.simulate_click(point, Modifiers::none());
-    cx.run_until_parked();
+    assert!(cx.debug_bounds("sheet-in-tree").is_none());
+    click(&mut cx, "sheet-more");
+    for id in [
+        "sheet-in-tree",
+        "sheet-reports",
+        "sheet-merge-person",
+        "sheet-delete-person",
+    ] {
+        assert!(cx.debug_bounds(id).is_some(), "{id}");
+    }
+    assert!(cx.debug_bounds("sheet-add-event").is_none());
+    let merge = cx.debug_bounds("sheet-merge-person").unwrap();
+    let delete = cx.debug_bounds("sheet-delete-person").unwrap();
+    assert!(delete.top() > merge.bottom(), "the deletion last, apart");
+    click(&mut cx, "sheet-in-tree");
     workspace.read_with(&cx, |ws, _| {
         assert_eq!(ws.section(), Section::Tree);
         assert_eq!(ws.sheet().unwrap().card.handle, home);
     });
 }
 
-/// A marriage of the civil status: its spouse opens their sheet, its edit button opens the family editor.
+/// A marriage on the timeline: its spouse opens their sheet, its edit button opens the family editor, that of an event of the person the event editor.
 #[gpui::test]
-async fn the_civil_status_marriage(cx: &mut TestAppContext) {
-    let (workspace, mut cx, _dir, home) = open(cx, "overlay-sheet-marriage").await;
+async fn the_marriage_on_the_timeline(cx: &mut TestAppContext) {
+    // Tall enough for the timeline to be on screen, where a click can reach it.
+    let tall = gpui::size(gpui::px(1440.), gpui::px(3000.));
+    let (workspace, mut cx, _dir, home) =
+        open_sized(cx, "overlay-sheet-marriage", Some(tall)).await;
     cx.run_until_parked();
-    let point = cx
-        .debug_bounds("marriage0-edit")
-        .expect("the marriage's edit button")
-        .center();
-    cx.simulate_click(point, Modifiers::none());
-    cx.run_until_parked();
+    let (index, spouse) = workspace.read_with(&cx, |ws, _| {
+        let sheet = ws.sheet().unwrap();
+        sheet
+            .life
+            .iter()
+            .find_map(|line| match &line.what {
+                saga_app::life::LifeWhat::Own {
+                    event,
+                    icon: "marriage",
+                    spouse,
+                    ..
+                } => Some((*event, spouse.clone().unwrap().handle)),
+                _ => None,
+            })
+            .expect("a marriage")
+    });
+    let key = |what: &str| -> &'static str { Box::leak(format!("ev{index}-{what}").into()) };
+    click(&mut cx, key("edit"));
     workspace.read_with(&cx, |ws, _| {
         assert!(matches!(
             ws.editor(),
@@ -562,30 +595,62 @@ async fn the_civil_status_marriage(cx: &mut TestAppContext) {
     });
     workspace.update(&mut cx, |ws, cx| ws.close_editor(false, cx));
     cx.run_until_parked();
-    let spouse = workspace.read_with(&cx, |ws, _| {
-        ws.sheet().unwrap().marriages[0]
-            .spouse
-            .clone()
-            .unwrap()
-            .card
-            .handle
+    click(&mut cx, "ev0-edit");
+    workspace.read_with(&cx, |ws, _| {
+        assert!(matches!(
+            ws.editor(),
+            Some(saga_app::shell::OpenEditor::Event(_))
+        ));
     });
-    let point = cx
-        .debug_bounds("marriage0-spouse")
-        .expect("the spouse")
-        .center();
-    cx.simulate_click(point, Modifiers::none());
+    workspace.update(&mut cx, |ws, cx| ws.close_editor(false, cx));
     cx.run_until_parked();
+    click(&mut cx, key("spouse"));
     workspace.read_with(&cx, |ws, _| {
         assert_eq!(ws.sheet().unwrap().card.handle, spouse);
         assert_ne!(spouse, home);
     });
 }
 
+/// "With their family" shows and hides the events of the close family on the timeline; the person's own stay.
+#[gpui::test]
+async fn the_timeline_hides_the_family(cx: &mut TestAppContext) {
+    let tall = gpui::size(gpui::px(1440.), gpui::px(3000.));
+    let (workspace, mut cx, _dir, _home) = open_sized(cx, "overlay-sheet-life", Some(tall)).await;
+    cx.run_until_parked();
+    let lines: Vec<(&'static str, bool)> = workspace.read_with(&cx, |ws, _| {
+        let life = &ws.sheet().unwrap().life;
+        life.iter()
+            .enumerate()
+            .map(|(i, line)| {
+                let own = matches!(line.what, saga_app::life::LifeWhat::Own { .. });
+                (&*Box::leak(format!("life{i}").into_boxed_str()), own)
+            })
+            .collect()
+    });
+    assert!(lines.iter().any(|(_, own)| !own));
+    let shown = |cx: &mut VisualTestContext| -> Vec<bool> {
+        lines
+            .iter()
+            .map(|(id, _)| cx.debug_bounds(id).is_some())
+            .collect()
+    };
+    assert!(shown(&mut cx).into_iter().all(|shown| shown));
+    click(&mut cx, "sheet-with-family");
+    let own: Vec<bool> = lines.iter().map(|(_, own)| *own).collect();
+    assert_eq!(shown(&mut cx), own);
+    click(&mut cx, "sheet-with-family");
+    assert!(shown(&mut cx).into_iter().all(|shown| shown));
+}
+
 /// The sheet's name form: "+ Name" adds an alternate name of the chosen type, with its date; editing it changes it; Delete removes it; editing the primary name keeps its other fields.
 #[gpui::test]
 async fn the_sheet_name_form(cx: &mut TestAppContext) {
-    let (workspace, mut cx, _dir, home) = open(cx, "overlay-sheet-names").await;
+    let (workspace, mut cx, _dir, home) = open_sized(
+        cx,
+        "overlay-sheet-names",
+        Some(gpui::size(gpui::px(1440.), gpui::px(4000.))),
+    )
+    .await;
     cx.run_until_parked();
     let person = |cx: &mut VisualTestContext| {
         workspace.read_with(cx, |ws, _| {
@@ -655,7 +720,7 @@ async fn the_sheet_name_form(cx: &mut TestAppContext) {
     assert_eq!(primary.get_call_name(), call);
 }
 
-/// A long marriage place wraps inside the families panel of the sheet instead of running out of it.
+/// A long marriage place wraps inside the parents' column of the sheet instead of running out of it.
 #[gpui::test]
 async fn the_families_panel_wraps_a_long_marriage(cx: &mut TestAppContext) {
     use saga_model::eventbase::EventBase;
@@ -678,7 +743,7 @@ async fn the_families_panel_wraps_a_long_marriage(cx: &mut TestAppContext) {
         })
         .await;
     cx.run_until_parked();
-    let aside = cx.debug_bounds("sheet-aside").expect("the families panel");
+    let aside = cx.debug_bounds("sheet-parents").expect("the parents");
     let line = cx
         .debug_bounds("parents0-marriage")
         .expect("the marriage line");
@@ -782,17 +847,44 @@ async fn the_sheet_association_form(cx: &mut TestAppContext) {
     assert_eq!(refs(&mut cx).len(), before);
 }
 
-/// The header's badges — the ID, the relationship, the civil status — are on one line, across the sheet, not one under the other beside the actions.
+/// "Association" in the menu "Add…" scrolls the page to the form it opens, which is far below; another person's sheet starts at its top.
 #[gpui::test]
-async fn the_sheet_badges_are_on_one_line(cx: &mut TestAppContext) {
+async fn the_add_menu_scrolls_to_the_association_form(cx: &mut TestAppContext) {
     let size = gpui::size(gpui::px(1440.), gpui::px(900.));
-    let (_workspace, mut cx, _dir, _home) =
-        open_sized(cx, "overlay-sheet-badges", Some(size)).await;
+    let (workspace, mut cx, _dir, _home) = open_sized(cx, "overlay-sheet-scroll", Some(size)).await;
     cx.run_until_parked();
-    let id = cx.debug_bounds("sheet-copy-id").expect("the ID");
-    let status = cx.debug_bounds("civil-status").expect("the civil status");
-    let dy = (id.center().y - status.center().y).abs();
-    assert!(dy < gpui::px(8.), "{id:?} {status:?}");
+    let (offset, other) = workspace.read_with(&cx, |ws, _| {
+        let father = ws.sheet().unwrap().parents[0].father.clone().unwrap();
+        (ws.sheet_scroll.offset().y, father.handle)
+    });
+    assert_eq!(offset, gpui::px(0.));
+    click(&mut cx, "sheet-add");
+    click(&mut cx, "sheet-menu-association");
+    let form = cx.debug_bounds("association-form").expect("the form");
+    assert!(
+        form.top() > gpui::px(0.) && form.top() < gpui::px(900.),
+        "{form:?}"
+    );
+    workspace.update(&mut cx, |ws, cx| ws.select(&other, cx));
+    cx.run_until_parked();
+    let offset = workspace.read_with(&cx, |ws, _| ws.sheet_scroll.offset().y);
+    assert_eq!(offset, gpui::px(0.));
+}
+
+/// The light of the civil status is under the buttons, with a line for each of its events.
+#[gpui::test]
+async fn the_light_is_under_the_buttons(cx: &mut TestAppContext) {
+    let size = gpui::size(gpui::px(1440.), gpui::px(900.));
+    let (workspace, mut cx, _dir, _home) = open_sized(cx, "overlay-sheet-light", Some(size)).await;
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("sheet-copy-id").is_some());
+    let add = cx.debug_bounds("sheet-add").expect("Add…");
+    let light = cx.debug_bounds("civil-status").expect("the light");
+    assert!(light.top() >= add.bottom(), "{light:?} under {add:?}");
+    let vitals = workspace.read_with(&cx, |ws, _| ws.sheet().unwrap().vitals.len());
+    assert_eq!(vitals, 4, "birth, marriage, death, burial");
+    let last = cx.debug_bounds("vital3").expect("the burial");
+    assert!(last.bottom() <= light.bottom());
 }
 
 /// Add a child, from the tree's menu on a mother: the family editor opens on her family with her husband, with her as mother and him as father, even when a family where she has no spouse comes first in her list.
@@ -854,6 +946,7 @@ async fn the_sheet_deletes_after_a_yes(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, home) = open(cx, "overlay-sheet-delete").await;
     let people = workspace.read_with(&cx, |ws, _| ws.tree().unwrap().db.get_number_of_people());
     cx.run_until_parked();
+    click(&mut cx, "sheet-more");
     let delete = cx
         .debug_bounds("sheet-delete-person")
         .expect("Delete Person…");
@@ -866,6 +959,7 @@ async fn the_sheet_deletes_after_a_yes(cx: &mut TestAppContext) {
         let db = &ws.tree().unwrap().db;
         assert_eq!(db.get_number_of_people(), people);
     });
+    click(&mut cx, "sheet-more");
     let delete = cx
         .debug_bounds("sheet-delete-person")
         .expect("Delete Person…");

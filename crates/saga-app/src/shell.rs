@@ -383,6 +383,14 @@ pub struct Workspace {
     list_collapsed: bool,
     /// The menu of the sheet's "Add…" is open.
     sheet_add_open: bool,
+    /// Whether the menu "•••" of the sheet is open.
+    sheet_more_open: bool,
+    /// Whether the life on the sheet shows the events of the close family.
+    sheet_with_family: bool,
+    /// Where the sheet is scrolled: back at its top when another person is shown.
+    pub sheet_scroll: gpui::ScrollHandle,
+    /// Where the associations of the sheet were last drawn, scrolled to when the menu "Add…" opens their form.
+    sheet_associations: std::rc::Rc<std::cell::Cell<gpui::Bounds<gpui::Pixels>>>,
     /// The sheet's name form, when open (`crate::name_form`).
     name_form: Option<crate::name_form::NameForm>,
     /// The sheet's association form, when open (`crate::association_form`).
@@ -600,6 +608,10 @@ impl Workspace {
             rail_collapsed: false,
             list_collapsed: false,
             sheet_add_open: false,
+            sheet_more_open: false,
+            sheet_with_family: true,
+            sheet_associations: Default::default(),
+            sheet_scroll: gpui::ScrollHandle::new(),
             name_form: None,
             association_form: None,
             preferences: None,
@@ -4390,17 +4402,26 @@ impl Workspace {
         }
         let paths = MediaPaths::of(&tree.db);
         let thumbs = self.thumbs.clone();
-        lines.retain(|line| {
-            document::thumb(&paths, &thumbs, line).is_none() && crate::document::is_image(line)
-        });
-        if lines.is_empty() {
+        // The sheet's pictures again, at the size it draws them.
+        let mut large: Vec<_> = self.sheet.iter().flat_map(|s| s.all_media()).collect();
+        for (lines, size) in [
+            (&mut lines, crate::thumbnails::SIZE_NORMAL),
+            (&mut large, crate::thumbnails::SIZE_SHEET),
+        ] {
+            lines.retain(|line| {
+                document::thumb_of_size(&paths, &thumbs, line, size).is_none()
+                    && crate::document::is_image(line)
+            });
+        }
+        if lines.is_empty() && large.is_empty() {
             return;
         }
         self.thumb_generation += 1;
         let generation = self.thumb_generation;
-        let task = cx
-            .background_executor()
-            .spawn(async move { document::make_thumbs(&paths, &thumbs, &lines) });
+        let task = cx.background_executor().spawn(async move {
+            document::make_thumbs(&paths, &thumbs, &lines, crate::thumbnails::SIZE_NORMAL)
+                + document::make_thumbs(&paths, &thumbs, &large, crate::thumbnails::SIZE_SHEET)
+        });
         cx.spawn(async move |this, cx| {
             let made = task.await;
             if made > 0 {
@@ -4767,6 +4788,7 @@ impl Workspace {
         if self.selected.as_deref() != Some(handle) {
             self.name_form = None;
             self.association_form = None;
+            self.sheet_scroll.set_offset(gpui::Point::default());
         }
         self.selected = Some(handle.to_owned());
         self.sheet = Some(sheet);
@@ -5369,7 +5391,7 @@ impl Workspace {
             .sheet
             .as_ref()
             .filter(|sheet| wanted && sheet.card.handle == handle)
-            .and_then(|sheet| sheet.relationship.as_ref());
+            .and_then(|sheet| sheet.relationship());
         Some(match relation {
             Some((text, _)) => format!("{label} ({})", text.trim()),
             None => label,
@@ -6064,6 +6086,12 @@ impl Workspace {
         )
     }
 
+    /// Close the two menus of the sheet's header.
+    fn close_sheet_menus(&mut self) {
+        self.sheet_add_open = false;
+        self.sheet_more_open = false;
+    }
+
     fn render_person(&self, cx: &mut Context<Self>) -> impl IntoElement {
         if let Some(sheet) = &self.sheet {
             let places = sheet.places.clone();
@@ -6193,7 +6221,7 @@ impl Workspace {
                         let edit_event = |event: Option<Handle>| -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.edit_event(
                                     EventTarget::Person(person.clone()),
                                     event.clone(),
@@ -6205,14 +6233,14 @@ impl Workspace {
                         let edit_person = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.edit_person(Some(person.clone()), window, cx)
                             }))
                         };
                         let edit_family = |what: sheet_view::FamilyEdit| -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 match &what {
                                     sheet_view::FamilyEdit::Family(h) => {
                                         this.edit_family(Some(h.clone()), window, cx)
@@ -6232,46 +6260,54 @@ impl Workspace {
                         let merge_person = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.merge_with(PickerKind::Person, &person, window, cx)
                             }))
                         };
                         let add_media = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.add_person_media(&person, window, cx)
                             }))
                         };
                         let association = |index: Option<usize>| -> Navigate {
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                if this.sheet_add_open {
+                                    let mut offset = this.sheet_scroll.offset();
+                                    offset.y += this.sheet_scroll.bounds().top()
+                                        - this.sheet_associations.get().top();
+                                    this.sheet_scroll.set_offset(offset);
+                                }
+                                this.close_sheet_menus();
                                 this.open_association_form(index, window, cx)
                             }))
                         };
                         let delete = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.ask_delete_person(person.clone(), window, cx)
                             }))
                         };
                         let set_home = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.set_home_person(&person, cx)
                             }))
                         };
                         let name = |index: Option<usize>| -> Navigate {
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.sheet_add_open = false;
+                                this.close_sheet_menus();
                                 this.open_name_form(index, window, cx)
                             }))
                         };
                         let toggle_add = || -> Navigate {
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
-                                this.sheet_add_open = !this.sheet_add_open;
+                                let open = !this.sheet_add_open;
+                                this.close_sheet_menus();
+                                this.sheet_add_open = open;
                                 cx.notify();
                             }))
                         };
@@ -6295,20 +6331,45 @@ impl Workspace {
                             toggle_add: &toggle_add,
                             close_add: &close_add,
                         };
-                        let in_tree: Navigate = {
+                        let in_tree = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
+                                this.close_sheet_menus();
                                 this.select(&person, cx);
                                 this.set_section(Section::Tree, cx);
                             }))
                         };
-                        let reports: Navigate = {
+                        let reports = || -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
+                                this.close_sheet_menus();
                                 this.select(&person, cx);
                                 this.set_section(Section::Reports, cx);
                                 this.reports.update(cx, |view, cx| view.show_overview(cx));
                             }))
+                        };
+                        let toggle_more = || -> Navigate {
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                let open = !this.sheet_more_open;
+                                this.close_sheet_menus();
+                                this.sheet_more_open = open;
+                                cx.notify();
+                            }))
+                        };
+                        let more = self.sheet_more_open.then(|| -> sheet_view::MouseDownOut {
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                this.sheet_more_open = false;
+                                cx.notify();
+                            }))
+                        });
+                        let toggle_family: Navigate =
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                this.sheet_with_family = !this.sheet_with_family;
+                                cx.notify();
+                            }));
+                        let paths = self.tree.as_ref().map(|t| MediaPaths::of(&t.db));
+                        let thumb = |line: &sheet::MediaLine| {
+                            document::sheet_thumb(paths.as_ref()?, &self.thumbs, line)
                         };
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
                         let open = Self::media_open(|i| sheet.viewer(i), Some(person.clone()), cx);
@@ -6323,8 +6384,14 @@ impl Workspace {
                             writable.then_some(&edit),
                             Some(&media),
                             sheet_view::SheetFrame {
-                                in_tree: Some(in_tree),
-                                reports: Some(reports),
+                                in_tree: &in_tree,
+                                reports: &reports,
+                                toggle_more: &toggle_more,
+                                more,
+                                with_family: self.sheet_with_family,
+                                toggle_family,
+                                scroll: &self.sheet_scroll,
+                                associations: &self.sheet_associations,
                                 name_form,
                                 association_form,
                                 width: self.content_width(),

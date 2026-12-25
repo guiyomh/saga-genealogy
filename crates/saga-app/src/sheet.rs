@@ -1,12 +1,11 @@
-//! The person sheet of the D1 mockup, as data: what the sheet shows of a person, read from the tree, without GPUI.
+//! The person sheet, as data: what the sheet shows of a person, read from the tree, without GPUI. One page, in the order of the design the user approved on 2026-12-25 ("D"; `port/notes.md`, M9).
 //!
-//! It gathers what Gramps' person editor (gramps/gui/editors/editperson.py) shows in its tabs and its relationship view (gramps/plugins/view/relview.py) shows of the families, on one page: the names, the vital events, every event with its date, place, description, role, other participants and citations, the associations, the media, the notes; and on the side, the parents with the siblings, then each union with its spouse and children, in Gramps' family order. The Sosa number and the relationship to the home person, and the civil status completeness, are Saga's additions (`port/notes.md`, M7).
+//! It gathers what Gramps' person editor (gramps/gui/editors/editperson.py) shows in its tabs and its relationship view (gramps/plugins/view/relview.py) shows of the families, on one page: the vital events, the parents with the siblings and the grandparents, each union with its spouse and children, in Gramps' family order, every event with its date, place, description, role, other participants and citations, the media, the names, the associations and the notes. The timeline (`crate::life`), the Sosa number, the link with the home person (`crate::home_link`) and the civil status completeness are Saga's additions (`port/notes.md`, M7 and M9).
 
 use std::collections::{HashSet, VecDeque};
 
 use saga_calc::ReadDb;
 use saga_calc::display_name;
-use saga_calc::relationship::get_relationship_calculator;
 use saga_calc::utils_db::{get_death_or_fallback, get_marriage_or_fallback};
 use saga_model::baseobj::Handle;
 use saga_model::datebase::{DateBase, get_date};
@@ -15,9 +14,10 @@ use saga_model::eventbase::EventBase;
 use saga_model::family::Family;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
+use saga_model::surnamebase::SurnameBase;
 use saga_usecases::labels::{gender_name, place_of, years};
 
-use crate::i18n::tr;
+use crate::i18n::{gramps, tr};
 
 /// A person as the sheet links to them: name, years and gender.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -62,12 +62,12 @@ pub struct EventLine {
 /// How well the vital events are sourced: the dots of the list and the civil status badge of the sheet (Saga's addition).
 pub use saga_calc::sourcing::Sourcing;
 
-/// A vital event: birth, baptism or christening, death, burial or cremation, with the fallbacks of gramps/gen/utils/db.py for birth and death.
+/// A vital event: birth, baptism or christening, marriage, death, burial or cremation, with the fallbacks of gramps/gen/utils/db.py for birth and death.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VitalLine {
     pub kind: String,
     pub event: EventLine,
-    /// The icon of the kind (`crate::assets`): birth, baptism, death or burial.
+    /// The icon of the kind (`crate::assets`): birth, baptism, marriage, death or burial.
     pub icon: &'static str,
     /// For the death, the age at death (`get_age` of gramps/gen/utils/db.py), at the precision of the preferences.
     pub age: Option<String>,
@@ -272,12 +272,14 @@ pub struct ParentFamily {
 pub struct Union {
     pub handle: Handle,
     pub spouse: Option<PersonCard>,
+    /// Who the spouse was: their occupation, their parents, their death.
+    pub summary: Option<SpouseSummary>,
     pub relationship: String,
     pub marriage: String,
     pub children: Vec<PersonCard>,
 }
 
-/// The spouse of a marriage, as D1 sums them up in the civil status: their occupation, their parents, their death.
+/// The spouse of a union, summed up under their name: their occupation, their parents, their death.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SpouseSummary {
     pub card: PersonCard,
@@ -289,12 +291,11 @@ pub struct SpouseSummary {
     pub death: Option<String>,
 }
 
-/// A marriage of the person, or the family event standing for it (`get_marriage_or_fallback`), in the civil status (a Saga addition, after D1).
+/// The parents of the person's father or mother, and their other children: the uncles and aunts.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MarriageLine {
-    pub family: Handle,
-    pub event: EventLine,
-    pub spouse: Option<SpouseSummary>,
+pub struct Grandparents {
+    pub side: crate::home_link::Side,
+    pub family: ParentFamily,
 }
 
 /// The Sosa number of the person among the ancestors of the home person, and that person.
@@ -304,6 +305,13 @@ pub struct Sosa {
     pub of: PersonCard,
 }
 
+impl Sosa {
+    /// The generation, 1 for the home person, 2 for their parents.
+    pub fn generation(&self) -> u32 {
+        self.number.max(1).ilog2() + 1
+    }
+}
+
 /// The person sheet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PersonSheet {
@@ -311,10 +319,16 @@ pub struct PersonSheet {
     pub saga_id: String,
     pub given: String,
     pub surname: String,
+    /// Every surname, with its prefix and connector: "Garner von Zieliński".
+    pub surnames: String,
+    pub suffix: String,
+    /// The birth and the death in words, for the header (`crate::life::headline`).
+    pub birth_text: Option<String>,
+    pub death_text: Option<String>,
+    /// The descriptions of the person's occupation events, each once.
+    pub occupations: Vec<String>,
     pub gender_name: String,
     pub sosa: Option<Sosa>,
-    /// The relationship to the home person, as `get_one_relationship` words it.
-    pub relationship: Option<(String, PersonCard)>,
     pub names: Vec<NameLine>,
     pub vitals: Vec<VitalLine>,
     pub sourcing: Sourcing,
@@ -329,8 +343,13 @@ pub struct PersonSheet {
     pub notes: Vec<String>,
     pub parents: Vec<ParentFamily>,
     pub unions: Vec<Union>,
-    /// The marriages, in the order of the person's families.
-    pub marriages: Vec<MarriageLine>,
+    /// The families of the person's father, then mother, as children.
+    pub grandparents: Vec<Grandparents>,
+    /// The events on a timeline, with those of the close family.
+    pub life: Vec<crate::life::LifeLine>,
+    /// Every place of the events, with or without coordinates.
+    pub place_lines: Vec<crate::life::PlaceLine>,
+    pub home_link: crate::home_link::HomeLink,
     /// The places of the person's events and of the person's families' events that have coordinates: the sheet's map.
     pub places: Vec<crate::place_map::MapPlace>,
 }
@@ -437,19 +456,29 @@ pub fn note_links(note: &saga_model::note::Note) -> Vec<String> {
     links
 }
 
-/// An event as the sheet shows it, for `person` with `role`.
-/// What the civil status says of a spouse.
-fn spouse_summary(db: &dyn ReadDb, spouse: &Person) -> SpouseSummary {
+/// The descriptions of a person's occupation events, each once.
+fn occupations(db: &dyn ReadDb, person: &Person) -> Vec<String> {
     use saga_model::eventtype::EventType;
-    let occupation = spouse
+    let mut found: Vec<String> = Vec::new();
+    for event in person
         .get_event_ref_list()
         .iter()
         .filter(|r| r.get_role().is_primary())
         .filter_map(|r| r.r#ref.as_ref())
         .filter_map(|h| db.get_event_from_handle(h).ok())
-        .find(|event| event.get_type().value() == EventType::OCCUPATION)
-        .map(|event| event.get_description().to_owned())
-        .filter(|d| !d.is_empty());
+        .filter(|event| event.get_type().value() == EventType::OCCUPATION)
+    {
+        let description = event.get_description().to_owned();
+        if !description.is_empty() && !found.contains(&description) {
+            found.push(description);
+        }
+    }
+    found
+}
+
+/// What the sheet says of a spouse.
+fn spouse_summary(db: &dyn ReadDb, spouse: &Person) -> SpouseSummary {
+    let occupation = occupations(db, spouse).into_iter().next();
     let parents = spouse
         .get_parent_family_handle_list()
         .first()
@@ -478,6 +507,7 @@ fn spouse_summary(db: &dyn ReadDb, spouse: &Person) -> SpouseSummary {
     }
 }
 
+/// An event as the sheet shows it, for `person` with `role`.
 pub(crate) fn event_line(
     db: &dyn ReadDb,
     event: &Event,
@@ -584,23 +614,6 @@ pub fn sourcing_of<'a>(vitals: impl IntoIterator<Item = &'a EventLine>) -> Sourc
     Sourcing::of_counts(cited, total)
 }
 
-/// The vital events of a person, with their kind: birth (or its fallback), baptism or christening, death (or its fallback), burial or cremation.
-pub fn vital_events(db: &dyn ReadDb, person: &Person) -> Vec<(String, Event)> {
-    use saga_calc::sourcing::{self, Vital};
-    sourcing::vital_events(db, person)
-        .into_iter()
-        .map(|(kind, event)| {
-            let kind = match kind {
-                Vital::Birth => tr("Birth"),
-                Vital::Baptism => tr("Baptism"),
-                Vital::Death => tr("Death"),
-                Vital::Burial => tr("Burial"),
-            };
-            (kind, event)
-        })
-        .collect()
-}
-
 /// What the person list shows of a person besides the name: the years and the civil status sourcing. Computed for the visible rows only.
 pub fn list_extras(db: &dyn ReadDb, handle: &str) -> (String, Sourcing) {
     let Ok(person) = db.get_person_from_handle(handle) else {
@@ -621,21 +634,20 @@ fn age_at_death(db: &dyn ReadDb, person: &Person) -> Option<String> {
 }
 
 fn vitals(db: &dyn ReadDb, person: &Person, handle: &str) -> Vec<VitalLine> {
+    use saga_calc::sourcing::{self, Vital};
     let age = age_at_death(db, person);
-    vital_events(db, person)
+    sourcing::vital_events(db, person)
         .into_iter()
-        .map(|(kind, event)| {
-            let icon = if kind == tr("Birth") {
-                "birth"
-            } else if kind == tr("Baptism") {
-                "baptism"
-            } else if kind == tr("Death") {
-                "death"
-            } else {
-                "burial"
+        .map(|(vital, event)| {
+            let (kind, icon) = match vital {
+                Vital::Birth => (tr("Birth"), "birth"),
+                Vital::Baptism => (tr("Baptism"), "baptism"),
+                Vital::Marriage => (gramps("Marriage"), "marriage"),
+                Vital::Death => (tr("Death"), "death"),
+                Vital::Burial => (tr("Burial"), "burial"),
             };
             VitalLine {
-                age: (icon == "death").then(|| age.clone()).flatten(),
+                age: (vital == Vital::Death).then(|| age.clone()).flatten(),
                 icon,
                 kind,
                 event: event_line(db, &event, handle, None),
@@ -644,7 +656,53 @@ fn vitals(db: &dyn ReadDb, person: &Person, handle: &str) -> Vec<VitalLine> {
         .collect()
 }
 
+/// A family as the sheet shows it to one of its children, `except`.
+fn parent_family(db: &dyn ReadDb, family: &Family, except: &str) -> ParentFamily {
+    ParentFamily {
+        handle: family.handle.clone().unwrap_or_default(),
+        father: card_of(db, family.get_father_handle()),
+        mother: card_of(db, family.get_mother_handle()),
+        marriage: marriage_text(db, family),
+        siblings: children(db, family, Some(except)),
+    }
+}
+
+/// The grandparents, through the main parents' family of the person and of each parent.
+fn grandparents(db: &dyn ReadDb, person: &Person) -> Vec<Grandparents> {
+    use crate::home_link::Side;
+    let Some(parents) = person
+        .get_main_parents_family_handle()
+        .and_then(|h| db.get_family_from_handle(h).ok())
+    else {
+        return Vec::new();
+    };
+    [
+        (Side::Father, parents.get_father_handle()),
+        (Side::Mother, parents.get_mother_handle()),
+    ]
+    .into_iter()
+    .filter_map(|(side, handle)| {
+        let handle = handle?;
+        let parent = db.get_person_from_handle(handle).ok()?;
+        let family = parent.get_main_parents_family_handle()?;
+        let family = db.get_family_from_handle(family).ok()?;
+        let family = parent_family(db, &family, handle);
+        Some(Grandparents { side, family })
+    })
+    .collect()
+}
+
 impl PersonSheet {
+    /// The relationship to the home person, as `get_one_relationship` words it, and the home person.
+    pub fn relationship(&self) -> Option<(&str, &PersonCard)> {
+        match &self.home_link {
+            crate::home_link::HomeLink::Related {
+                relationship, home, ..
+            } => Some((relationship, home)),
+            _ => None,
+        }
+    }
+
     /// Every media the sheet shows: the person's, the first page of each record, then their next pages.
     pub fn all_media(&self) -> Vec<MediaLine> {
         let records = self.records.iter().map(|r| &r.line);
@@ -679,6 +737,8 @@ impl PersonSheet {
         let primary = person.get_primary_name();
         let given = primary.get_first_name().to_owned();
         let surname = displayer.primary_surname(primary);
+        let surnames = primary.get_surname();
+        let suffix = primary.get_suffix().to_owned();
         drop(displayer);
         let card = card(db, &person);
 
@@ -692,17 +752,6 @@ impl PersonSheet {
                 of: self::card(db, home),
             })
         });
-        let relationship = home.as_ref().and_then(|home| {
-            if home.handle.as_deref() == Some(handle) {
-                return None;
-            }
-            let mut calculator = get_relationship_calculator(false, None);
-            let (text, _, _) = calculator
-                .get_one_relationship(db, Some(home), &person, None)
-                .ok()?;
-            (!text.is_empty()).then(|| (text, self::card(db, home)))
-        });
-
         let names = std::iter::once((primary, true))
             .chain(person.get_alternate_names().iter().map(|n| (n, false)))
             .map(|(name, primary)| NameLine {
@@ -725,6 +774,21 @@ impl PersonSheet {
             .collect();
 
         let vitals = vitals(db, &person, handle);
+        let headline = |icon: &str| {
+            use saga_model::eventtype::EventType;
+            let vital = vitals.iter().find(|v| v.icon == icon)?;
+            let event = db.get_event_from_handle(&vital.event.handle).ok()?;
+            let exact = [EventType::BIRTH, EventType::DEATH].contains(&event.get_type().value());
+            Some(crate::life::headline(
+                icon == "death",
+                exact,
+                &event.date,
+                &vital.event,
+                vital.age.as_deref(),
+                person.get_gender(),
+            ))
+        };
+        let (birth_text, death_text) = (headline("birth"), headline("death"));
         let sourcing = sourcing_of(vitals.iter().map(|v| &v.event));
 
         let mut events: Vec<EventLine> = person
@@ -786,31 +850,7 @@ impl PersonSheet {
             .get_parent_family_handle_list()
             .iter()
             .filter_map(|h| db.get_family_from_handle(h).ok())
-            .map(|family| ParentFamily {
-                handle: family.handle.clone().unwrap_or_default(),
-                father: card_of(db, family.get_father_handle()),
-                mother: card_of(db, family.get_mother_handle()),
-                marriage: marriage_text(db, &family),
-                siblings: children(db, &family, Some(handle)),
-            })
-            .collect();
-        let marriages = families
-            .iter()
-            .filter_map(|family| {
-                let found = get_marriage_or_fallback(db, family, None).ok().flatten()?;
-                let spouse = if family.get_father_handle().map(String::as_str) == Some(handle) {
-                    family.get_mother_handle()
-                } else {
-                    family.get_father_handle()
-                };
-                Some(MarriageLine {
-                    family: family.handle.clone().unwrap_or_default(),
-                    event: event_line(db, &found.event, handle, None),
-                    spouse: spouse
-                        .and_then(|h| db.get_person_from_handle(h).ok())
-                        .map(|spouse| spouse_summary(db, &spouse)),
-                })
-            })
+            .map(|family| parent_family(db, &family, handle))
             .collect();
         let unions = families
             .iter()
@@ -823,6 +863,9 @@ impl PersonSheet {
                 Union {
                     handle: family.handle.clone().unwrap_or_default(),
                     spouse: card_of(db, spouse),
+                    summary: spouse
+                        .and_then(|h| db.get_person_from_handle(h).ok())
+                        .map(|spouse| spouse_summary(db, &spouse)),
                     relationship: family.get_relationship().to_string(),
                     marriage: marriage_text(db, family),
                     children: children(db, family, None),
@@ -830,14 +873,26 @@ impl PersonSheet {
             })
             .collect();
 
+        let life = crate::life::timeline(db, &person, &families, &events, &records);
+        let home_link =
+            crate::home_link::link(db, home.as_ref(), &person, sosa.as_ref().map(|s| s.number));
+
         Some(PersonSheet {
+            grandparents: grandparents(db, &person),
+            place_lines: crate::life::places(&events, &life),
+            life,
+            home_link,
+            surnames,
+            suffix,
+            birth_text,
+            death_text,
+            occupations: occupations(db, &person),
             saga_id: person.saga_id.clone().unwrap_or_default(),
             given,
             surname,
             gender_name: gender_name(person.get_gender()),
             card,
             sosa,
-            relationship,
             names,
             vitals,
             sourcing,
@@ -849,7 +904,6 @@ impl PersonSheet {
             notes,
             parents,
             unions,
-            marriages,
             places: crate::place_map::person_places(db, &person),
         })
     }
