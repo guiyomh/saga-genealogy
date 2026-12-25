@@ -41,15 +41,36 @@ pub fn gramps_catalogue(code: &str) -> Option<Arc<Catalogue>> {
 
 /// Speak the language of the environment (`LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG`) from now on, for the commands Saga adds to the command line. The dates follow it, their parser being made with this catalogue at the first date read.
 pub fn init_from_environment() {
-    let vars: BTreeMap<String, String> = std::env::vars().collect();
-    let locale = saga_calc::sagalocale::SagaLocale::from_vars(&vars);
-    let code = locale.locale_code();
+    init_from(&std::env::vars().collect());
+}
+
+/// [`init_from_environment`], with the language of the system's settings where the environment has none ([`crate::system_locale`]): what the user types and reads is then in the language of the application, and so is what a command writes in the tree ("acte n° 27").
+pub fn init_from_system() {
+    init_from(&crate::system_locale::vars());
+}
+
+/// [`init_from_environment`] with these environment variables.
+pub fn init_from(vars: &BTreeMap<String, String>) {
+    let locale = saga_calc::sagalocale::SagaLocale::from_vars(vars);
+    let code = locale.locale_code().to_owned();
+    let code = code.as_str();
     if let Some(catalogue) = gramps_catalogue(code) {
         saga_i18n::set_glocale(catalogue);
     }
     saga_calc::config::translate_defaults();
     if let Err(error) = set_saga_catalogue(code) {
         log::error!("Saga's catalogue for {code} does not parse: {error}");
+    }
+    let given = |name: &str| {
+        std::env::var(name).is_ok_and(|value| {
+            let locale = value.split('.').next().unwrap_or_default();
+            !matches!(locale, "" | "C" | "POSIX")
+        })
+    };
+    if !["LC_ALL", "LC_TIME", "LANG"].into_iter().any(given) {
+        // The dates and the sorting would look in the environment, which says nothing.
+        saga_calc::sagalocale::set_date_language(code);
+        saga_calc::sagalocale::set_saga_locale(locale);
     }
 }
 

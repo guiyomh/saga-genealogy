@@ -5942,3 +5942,7 @@ msgstr "Rien à corriger"
 #. Saga: "Repair the tree"
 msgid "Before: %s"
 msgstr "Avant : %s"
+
+#. Saga: the changes of an AI assistant
+msgid "Attach %s"
+msgstr "Joindre %s"

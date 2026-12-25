@@ -181,6 +181,24 @@ impl SqliteStorage {
         Ok(storage)
     }
 
+    /// A copy in memory of the tree at `path`, as it is after its last committed transaction, whoever has it open: SQLite's backup, in one step. The file is locked for reading during the copy and no more, so its owner can save while the copy is read. An error here, rather than objects missing later: a read that fails afterwards only records its error.
+    pub fn snapshot(path: &Path) -> Result<Self, DbError> {
+        let source = Self::open(path, true)?;
+        let mut copy = Connection::open_in_memory().map_err(storage_error)?;
+        // One step copies everything, after waiting for a save under way as any reading does.
+        let step = source
+            .conn()
+            .and_then(|conn| rusqlite::backup::Backup::new(conn, &mut copy)?.step(-1))
+            .map_err(storage_error)?;
+        if step != rusqlite::backup::StepResult::Done {
+            return Err(DbError::Storage(format!(
+                "{}: the file is being written, try again",
+                path.display()
+            )));
+        }
+        Ok(Self::from_connection(copy))
+    }
+
     fn from_connection(conn: Connection) -> Self {
         Self {
             conn: Some(conn),
