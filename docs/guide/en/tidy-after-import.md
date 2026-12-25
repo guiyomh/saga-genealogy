@@ -46,4 +46,4 @@ In **Tools**, under **Check the tree**:
 
 - **Find inconsistencies** reports what seems impossible or rare: a mother aged 70, a death before a birth, someone who would be their own ancestor. It changes nothing.
 - **Remove unused items** lists the events, sources, places, media and notes that nothing uses any more, and removes those you choose.
-- **Repair the tree** repairs broken links and rebuilds the indexes of the file. Leave ticked the backup it offers to make first: it is a dated copy of the tree, which you can open.
+- **Repair the tree** looks for what is damaged in the file: broken links between records, empty records, IDs used twice, media files not found. **Verify the tree** changes nothing: Saga shows you each correction it proposes, and the record it is about. It corrects only once you agree, and first makes a dated copy of the tree, which you can open.

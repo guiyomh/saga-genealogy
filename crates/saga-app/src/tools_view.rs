@@ -1,7 +1,7 @@
 //! The Tools section (D23 to D27): the windows of the tools of gramps/plugins/tool/ over `saga_calc::tool`.
 //!
 //! The rail's Tools entry shows seven tools grouped by what one comes to do (`crate::tools::grouped`), each with its name and description: Saga's own list, by decision of the user (`port/notes.md`, M9). A tool opens its screen beside the list. The screens port the windows of the tools:
-//! - D23 and D24, "Check and Repair Database" (gramps/plugins/tool/check.py, `Check` and `CheckReport`): what it checks, the question `BatchTool` asks (gramps/gui/plug/tool.py) shown as a warning, the backup made first (a Saga addition: `ViewManager.__backup` of gramps/gui/viewmanager.py), Run, the progress step by step, then the report as cards, with Copy the report; the three rebuilds (rebuild.py, rebuildrefmap.py, rebuildgenderstat.py) run after the check;
+//! - D23 and D24, "Check and Repair Database" (gramps/plugins/tool/check.py, `Check` and `CheckReport`): Saga's own course (`crate::repair`): the list of the verifications, Verify, which changes nothing, the corrections proposed one by one, then, once the user agrees, a backup, the corrections, the three rebuilds (rebuild.py, rebuildrefmap.py, rebuildgenderstat.py), and the list of what was done;
 //! - D25, "Verify the Data" (gramps/plugins/tool/verify.py and verify.glade, `Verify` and `VerifyResults`): the options with Gramps' defaults, the warnings grouped by message with their marks, kept between runs (`load_ignored`, `save_ignored`); a double click opens the person or family;
 //! - D26, "Find database loop" (gramps/plugins/tool/findloop.py, `FindLoop`), run and shown with "Verify the Data": the rows, Open the family, Show in the tree;
 //! - D27, "Remove Unused Objects" (gramps/plugins/tool/removeunused.py, `RemoveUnused`): the seven tables, Find, the marks, a double click opens the object, the marked ones removed in one undoable transaction;
@@ -22,6 +22,7 @@ use gpui::{
     App, ClickEvent, ClipboardItem, Context, Entity, EventEmitter, FontWeight, Role, SharedString,
     UniformListScrollHandle, WeakEntity, Window, div, prelude::*, px, rgb, uniform_list,
 };
+use saga_calc::tool::check::{Checked, Finding, verify};
 use saga_calc::tool::duplicaterecords::{self, GroupKind};
 use saga_calc::tool::findloop::{FindLoop, LoopRow};
 use saga_calc::tool::normalizenames::{self as names, Case, Part};
@@ -43,12 +44,11 @@ use crate::i18n::{gramps, tr};
 use crate::session::Tree;
 use crate::shell::{Workspace, menu_label};
 use crate::tools::{
-    self, CheckOutcome, NamesModel, NormalizeModel, NormalizeRow, NormalizeTab, PlacesModel,
-    PlacesRow, PlacesTab, RecordsModel, RecordsRow, ToolId, UNUSED_DEFAULTS, UNUSED_LABELS,
-    UnusedModel, VerifyModel, lookup_progress, normalize_wording, places_options, unused_key,
-    verify_key,
+    self, NamesModel, NormalizeModel, NormalizeRow, NormalizeTab, PlacesModel, PlacesRow,
+    PlacesTab, RecordsModel, RecordsRow, ToolId, UNUSED_DEFAULTS, UNUSED_LABELS, UnusedModel,
+    VerifyModel, lookup_progress, normalize_wording, places_options, unused_key, verify_key,
 };
-use crate::{fonts, theme};
+use crate::{fonts, repair, theme};
 use saga_usecases::exchange::type_name;
 
 /// A step of a tool's run, done by [`run`].
@@ -56,8 +56,10 @@ use saga_usecases::exchange::type_name;
 pub enum ToolRequest {
     /// Copy the tree in a `.saga` file next to it.
     Backup,
-    /// "Check and Repair Database".
+    /// "Repair the tree": look for the problems, without a change to the tree.
     Check,
+    /// Correct them.
+    Repair,
     /// "Verify the Data" with these options.
     Verify(VerifyOptions),
     /// "Find database loop".
@@ -103,7 +105,10 @@ impl ToolRequest {
     /// The tool the step belongs to.
     pub fn tool(&self) -> ToolId {
         match self {
-            ToolRequest::Backup | ToolRequest::Check | ToolRequest::Rebuild => ToolId::Check,
+            ToolRequest::Backup
+            | ToolRequest::Check
+            | ToolRequest::Repair
+            | ToolRequest::Rebuild => ToolId::Check,
             ToolRequest::Verify(_) | ToolRequest::FindLoop => ToolId::Verify,
             ToolRequest::FindUnused(_) | ToolRequest::RemoveUnused(_) => ToolId::RemoveUnused,
             ToolRequest::RecordsSearch | ToolRequest::RecordsMerge(_) => ToolId::DuplicateRecords,
@@ -119,7 +124,8 @@ impl ToolRequest {
     pub fn progress_text(&self) -> String {
         match self {
             ToolRequest::Backup => tr("Making a backup of the tree…"),
-            ToolRequest::Check => gramps("Checking Database"),
+            ToolRequest::Check => tr("Verifying the tree…"),
+            ToolRequest::Repair => tr("Correcting the tree…"),
             ToolRequest::Verify(_) => tr("Data Verify tool"),
             ToolRequest::FindLoop => tr("Looking for possible loop for each person"),
             ToolRequest::FindUnused(_) => tr("Looking for unused objects"),
@@ -146,6 +152,8 @@ pub enum ToolsEvent {
     Open(ObjKey, Handle),
     /// See what this citation cites: its images, else its web page, else the citation itself.
     ViewCitation(Handle),
+    /// Open the backup made before the repair, in place of the tree.
+    OpenBackup(PathBuf),
     /// Open the family with this Gramps ID (`FindLoop.rowactivated_cb`).
     OpenFamily(String),
     /// Show the person with this Gramps ID in the tree view.
@@ -174,12 +182,16 @@ pub struct Running {
     pub started: Instant,
 }
 
-/// The end of a run of "Check and Repair Database".
+/// What "Repair the tree" shows once it has run.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CheckDone {
-    /// The outcome, or the error that stopped the tool.
-    pub outcome: Result<CheckOutcome, String>,
-    /// Whether the indexes were rebuilt after the check.
+    /// The corrections proposed, or made.
+    pub checked: Checked,
+    /// Whether they were made.
+    pub repaired: bool,
+    /// The tree changed since the verification: the list may be out of date.
+    pub stale: bool,
+    /// Whether the indexes were rebuilt.
     pub rebuilt: bool,
     pub took: Duration,
 }
@@ -207,11 +219,11 @@ pub struct ToolsView {
     workspace: WeakEntity<Workspace>,
     pub screen: Screen,
     pub running: Option<Running>,
-    /// "Make a backup of the tree first".
-    pub backup: bool,
-    /// The backup of the last check run: its file, or why it failed.
-    pub backup_result: Option<Result<PathBuf, String>>,
+    /// The backup made before the last repair: its file and the time, or why it failed.
+    pub backup_result: Option<Result<(PathBuf, String), String>>,
     pub check: Option<CheckDone>,
+    /// Whether the verifications without a problem are listed too.
+    check_others: bool,
     pub verify_options: VerifyOptions,
     pub verify: Option<VerifyModel>,
     /// The file of the marks of the tree verified.
@@ -264,9 +276,9 @@ impl ToolsView {
             workspace,
             screen: Screen::Overview,
             running: None,
-            backup: true,
             backup_result: None,
             check: None,
+            check_others: false,
             verify_options: VerifyOptions::default(),
             verify: None,
             verify_marks: None,
@@ -348,13 +360,13 @@ impl ToolsView {
         cx.notify();
     }
 
-    /// The steps of Run for "Repair the tree": the backup first when asked, the check, then the rebuilds.
-    pub fn check_steps(&self) -> Vec<ToolRequest> {
-        let mut steps = vec![ToolRequest::Check, ToolRequest::Rebuild];
-        if self.backup {
-            steps.insert(0, ToolRequest::Backup);
-        }
-        steps
+    /// The steps of "Make the corrections": the backup first, the corrections, then the rebuilds.
+    pub fn repair_steps(&self) -> Vec<ToolRequest> {
+        vec![
+            ToolRequest::Backup,
+            ToolRequest::Repair,
+            ToolRequest::Rebuild,
+        ]
     }
 
     /// The steps of Run for "Find inconsistencies": the loops, then the rules of "Verify the Data".
@@ -580,31 +592,44 @@ pub fn run(
     };
     match request {
         ToolRequest::Backup => {
-            let result =
-                tools::backup(&mut tree.db, &tree.path, &tree.title).map_err(|e| e.to_string());
+            let result = tools::backup(&mut tree.db, &tree.path, &tree.title)
+                .map(|path| (path, saga_db::clock::strftime("%H:%M")))
+                .map_err(|e| e.to_string());
             outcome.go_on = result.is_ok();
             view.update(cx, |v, cx| {
                 v.backup_result = Some(result);
                 cx.notify();
             });
         }
-        ToolRequest::Check => {
-            let result = tools::run_check(&mut tree.db, tools::file_env());
-            if matches!(
-                result,
-                Ok(CheckOutcome::NoErrors | CheckOutcome::Report { .. })
-            ) {
-                outcome.changed = Some(ToolId::Check.name());
+        ToolRequest::Check | ToolRequest::Repair => {
+            let repaired = request == ToolRequest::Repair;
+            let result = if repaired {
+                tools::repair(&mut tree.db, tools::file_env())
+            } else {
+                verify(&mut tree.db, tools::file_env()).map(Some)
+            };
+            outcome.go_on = matches!(result, Ok(Some(_)));
+            match result {
+                Ok(Some(checked)) => {
+                    if repaired {
+                        outcome.changed = Some(tool.name());
+                    }
+                    view.update(cx, |v, cx| {
+                        v.check = Some(CheckDone {
+                            checked,
+                            repaired,
+                            stale: false,
+                            rebuilt: false,
+                            took: v.took(),
+                        });
+                        v.check_others = false;
+                        cx.notify();
+                    });
+                }
+                // A read-only tree: the button is not enabled.
+                Ok(None) => {}
+                Err(error) => fail(view, tools::error_text(&error), cx),
             }
-            outcome.go_on = outcome.changed.is_some();
-            view.update(cx, |v, cx| {
-                v.check = Some(CheckDone {
-                    outcome: result.map_err(|e| tools::error_text(&e)),
-                    rebuilt: false,
-                    took: v.took(),
-                });
-                cx.notify();
-            });
         }
         ToolRequest::Verify(options) => match Verify::run_the_tool(&tree.db, options.clone()) {
             Ok(results) => {
@@ -666,10 +691,8 @@ pub fn run(
                 Ok(_) => {
                     outcome.changed = Some(tool.name());
                     view.update(cx, |v, cx| {
-                        let took = v.took();
                         if let Some(done) = &mut v.check {
                             done.rebuilt = true;
-                            done.took = took;
                         }
                         cx.notify();
                     });
@@ -824,8 +847,6 @@ pub fn run(
 
 /// What the screens show of the open tree.
 struct TreeInfo {
-    title: String,
-    people: usize,
     readonly: bool,
     path: PathBuf,
 }
@@ -923,6 +944,111 @@ fn small(id: impl Into<SharedString>, text: String) -> gpui::Stateful<gpui::Div>
         .child(text)
 }
 
+/// The title of a card.
+fn card_title(text: String) -> gpui::Div {
+    div()
+        .font_family(fonts::TITLE)
+        .text_size(px(20.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .child(text)
+}
+
+/// The title of a part of a card.
+fn group_title(text: String) -> gpui::Div {
+    div()
+        .font_family(fonts::TITLE)
+        .text_size(px(15.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .child(text)
+}
+
+fn sentence(text: String) -> gpui::Div {
+    div()
+        .text_size(px(14.))
+        .text_color(rgb(theme::MUTED))
+        .child(text)
+}
+
+/// A row of a list in a card.
+fn row() -> gpui::Div {
+    div()
+        .flex()
+        .gap_3()
+        .items_center()
+        .py_2()
+        .border_t_1()
+        .border_color(rgb(0xeef0ed))
+}
+
+/// The button that looks for the problems, and changes nothing.
+fn verify_button(
+    msgid: &str,
+    primary: bool,
+    cx: &mut Context<ToolsView>,
+) -> gpui::Stateful<gpui::Div> {
+    button("check-run", tr(msgid), primary).on_click(cx.listener(|this, _, _, cx| {
+        this.backup_result = None;
+        this.request(vec![ToolRequest::Check], cx);
+    }))
+}
+
+/// The verifications in their groups: what is done about a problem, or that there was none.
+fn render_verifications(checked: Option<&Checked>) -> gpui::Stateful<gpui::Div> {
+    let mut list = card("check-list");
+    if checked.is_none() {
+        list = list.child(
+            div()
+                .flex()
+                .gap_3()
+                .child(div().flex_1().child(muted(
+                    tr("%d verifications").replace("%d", &repair::count().to_string()),
+                )))
+                .child(div().w(px(360.)).child(muted(tr("If a problem is found")))),
+        );
+    }
+    for (group, lines) in repair::groups() {
+        list = list.child(
+            div()
+                .flex()
+                .flex_col()
+                .child(div().pb_1().child(group_title(group)))
+                .children(
+                    lines
+                        .into_iter()
+                        .map(|line| verification_row(line, checked.is_some())),
+                ),
+        );
+    }
+    list
+}
+
+fn verification_row(line: repair::Line, verified: bool) -> gpui::Div {
+    row()
+        .child(
+            div()
+                .w(px(16.))
+                .flex_none()
+                .text_size(px(13.))
+                .font_weight(FontWeight::BOLD)
+                .text_color(rgb(if verified {
+                    theme::ACCENT
+                } else {
+                    theme::MUTED
+                }))
+                .child(if verified { "✓" } else { "·" }),
+        )
+        .child(div().flex_1().min_w_0().text_size(px(14.)).child(line.name))
+        .child(
+            div()
+                .w(px(if verified { 160. } else { 360. }))
+                .child(muted(if verified {
+                    tr("Nothing to correct")
+                } else {
+                    line.remedy
+                })),
+        )
+}
+
 /// The header cells of a table, with their widths as fractions.
 fn header(columns: &[(String, f32)]) -> gpui::Div {
     let mut row = div()
@@ -954,8 +1080,6 @@ impl ToolsView {
         let workspace = workspace.read(cx);
         let tree = workspace.tree()?;
         Some(TreeInfo {
-            title: tree.title.clone(),
-            people: tree.people.len(),
             readonly: tree.readonly,
             path: tree.path.clone(),
         })
@@ -1161,8 +1285,20 @@ impl ToolsView {
         )
     }
 
-    /// The tree changed: the duplicate records shown are looked for again, with the ticks kept.
+    /// The tree changed: the duplicate records shown are looked for again, with the ticks kept, and the corrections proposed are out of date.
     pub fn refresh_records(&mut self, db: &saga_db::generic::DbGeneric, cx: &mut Context<Self>) {
+        // The corrections proposed may no longer be those to make.
+        let repairing = self
+            .running
+            .as_ref()
+            .is_some_and(|r| r.tool == ToolId::Check);
+        if let Some(done) = &mut self.check
+            && !done.repaired
+            && !repairing
+        {
+            done.stale = true;
+            cx.notify();
+        }
         if let Some(model) = &self.records {
             self.records = Some(model.refreshed(duplicaterecords::find(db)));
             cx.notify();
@@ -1179,210 +1315,378 @@ impl ToolsView {
         })
     }
 
-    /// The question of `BatchTool`, shown on the screen of a batch tool before Run.
-    fn undo_warning(&self, info: &TreeInfo) -> gpui::Div {
-        let changes = tr("This tool changes the tree %(tree)s (%(people)d people).")
-            .replace("%(tree)s", &info.title)
-            .replace("%(people)d", &info.people.to_string());
-        banner(
-            true,
-            Some(tr("Undo history warning")),
-            format!(
-                "{changes} {}",
-                tr(
-                    "Proceeding with this tool will erase the undo history for this session. In particular, you will not be able to revert the changes made by this tool or any changes made prior to it.\n\nIf you think you may want to revert running this tool, please stop here and backup your database."
-                )
-            ),
-        )
-    }
-
+    /// "Repair the tree": the verifications before a run, then what they found, then what was corrected.
     fn render_check(&self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
         let tool = ToolId::Check;
         let running = self.running.as_ref().is_some_and(|r| r.tool == tool);
-        let bullets = [
-            tr("Child–family and spouse–family links"),
-            tr("Families with no parents or children"),
-            tr(
-                "References to missing people, families, events, places, sources, citations, repositories, media, notes and tags",
-            ),
-            tr("Invalid birth and death event names"),
-            tr("Media whose file is missing"),
-            tr("Empty objects, duplicated IDs and bad alternate place names"),
-            tr(
-                "Then the indexes, the references and the statistics of the given names, made again",
-            ),
-        ];
-        let mut list = div().flex().flex_col().gap_1().text_size(px(14.));
-        for bullet in bullets {
-            list = list.child(format!("· {bullet}"));
-        }
-        let mut intro = card("check-card")
-            .max_w(px(760.))
-            .child(
-                div()
-                    .text_size(px(15.))
-                    .text_color(rgb(0x3d474f))
-                    .child(tr("Goes through the whole tree looking for broken links, references to missing objects, empty families, invalid event names and media whose file is missing, then fixes what it can. The report lists each fix.")),
-            )
-            .child(list);
-        if running {
-            intro = intro.children(self.render_progress());
-            if let Some(Ok(path)) = &self.backup_result {
-                intro = intro.child(muted(
-                    tr("Backup made: %s").replace("%s", &path.display().to_string()),
-                ));
-            }
-        } else {
-            let enabled = !info.readonly;
-            intro = intro
-                .child(self.undo_warning(info))
-                .child(
-                    checkbox(
-                        "check-backup",
-                        tr("Make a backup of the tree first"),
-                        self.backup,
-                    )
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.backup = !this.backup;
-                        cx.notify();
-                    })),
-                )
-                .child(
-                    div().flex().gap_3().items_center().child(
-                        button("check-run", tr("Run the check"), true)
-                            .when(!enabled, |d| d.opacity(0.5))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                if enabled {
-                                    let steps = this.check_steps();
-                                    this.request(steps, cx);
-                                }
-                            })),
-                    ),
-                );
-        }
         let mut column = div()
             .flex()
             .flex_col()
             .gap_4()
-            .child(self.render_heading(tool, None));
-        column = column.children(self.error_banner(tool));
+            .max_w(px(960.))
+            .child(self.render_heading(tool, None))
+            .children(self.error_banner(tool));
         if let Some(Err(error)) = &self.backup_result {
             column = column.child(banner(
                 true,
                 Some(tr("The backup could not be made")),
-                error.clone(),
+                format!("{error} {}", tr("Nothing was corrected.")),
             ));
         }
-        match (&self.check, running) {
-            (Some(done), false) => column.child(self.render_report(done, info, cx)),
-            _ => column.child(intro),
+        if running {
+            return column
+                .child(card("check-running").children(self.render_progress()))
+                .into_any_element();
+        }
+        match &self.check {
+            None => column
+                .child(self.render_check_intro(cx))
+                .child(render_verifications(None)),
+            Some(done) => {
+                let column = column.child(self.render_check_result(done, info, cx));
+                if done.checked.findings.is_empty() && !done.repaired {
+                    column
+                        .child(render_verifications(Some(&done.checked)))
+                        .child(self.render_maintenance(done, info, cx))
+                } else {
+                    // The corrections proposed are followed by the upkeep: nothing to choose there yet.
+                    let upkeep = done.repaired || repair::corrections(&done.checked) == 0;
+                    column
+                        .children(self.render_findings(done, true, cx))
+                        .children(self.render_findings(done, false, cx))
+                        .when(upkeep, |d| d.child(self.render_maintenance(done, info, cx)))
+                        .children(self.render_others(done, cx))
+                }
+            }
         }
         .into_any_element()
     }
 
-    fn render_report(
+    fn render_check_intro(&self, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
+        card("check-card")
+            .child(card_title(tr("Verify first, correct afterwards")))
+            .child(sentence(tr("Saga goes through your tree and shows you what it found. Nothing is changed until you have accepted the corrections.")))
+            .child(div().flex().child(verify_button("Verify the tree", true, cx)))
+    }
+
+    /// The head of the result: how many corrections, and what can be done.
+    fn render_check_result(
         &self,
         done: &CheckDone,
         info: &TreeInfo,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
-        let took = tr("Done in %s s").replace("%s", &format!("{:.1}", done.took.as_secs_f64()));
-        let mut report = card("check-report").max_w(px(820.)).gap_2();
-        let mut text_to_copy = None;
-        let title = match &done.outcome {
-            Ok(CheckOutcome::Report { text, .. }) => {
-                text_to_copy = Some(text.clone());
-                tr("Integrity Check Results")
+        let corrections = repair::corrections(&done.checked);
+        let mut text = Vec::new();
+        let mut buttons = Vec::new();
+        if done.repaired {
+            if let Some(Ok((path, time))) = &self.backup_result {
+                text.push(
+                    tr("Your tree as it was is kept in a copy, made at %s.").replace("%s", time),
+                );
+                let path = path.clone();
+                buttons.push(
+                    button("check-open-backup", tr("Open the copy"), false).on_click(cx.listener(
+                        move |_, _, _, cx| cx.emit(ToolsEvent::OpenBackup(path.clone())),
+                    )),
+                );
             }
-            Ok(CheckOutcome::NoErrors) => gramps("No errors were found"),
-            Ok(CheckOutcome::ReadOnly) => tr("The tree is read-only: nothing was checked."),
-            Err(_) => tr("The tool stopped on an error"),
-        };
-        report = report.child(
-            div()
-                .flex()
-                .items_center()
-                .gap_3()
-                .child(
-                    div()
-                        .id("check-title")
-                        .flex_1()
-                        .font_family(fonts::TITLE)
-                        .text_size(px(20.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(title),
-                )
-                .child(muted(took))
-                .when_some(text_to_copy, |d, text| {
-                    d.child(
-                        small("check-copy", tr("Copy the report")).on_click(cx.listener(
-                            move |_, _, _, cx| {
-                                cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
-                            },
-                        )),
-                    )
-                }),
-        );
-        if let Some(Ok(path)) = &self.backup_result {
-            report = report.child(muted(
-                tr("Backup made first: %s").replace("%s", &path.display().to_string()),
+            let account = repair::account(&done.checked);
+            buttons.push(
+                button("check-copy", tr("Copy the account"), false).on_click(cx.listener(
+                    move |_, _, _, cx| {
+                        cx.write_to_clipboard(ClipboardItem::new_string(account.clone()));
+                    },
+                )),
+            );
+            buttons.push(verify_button("Verify again", false, cx));
+        } else if corrections == 0 {
+            text.push(
+                tr("%(count)d verifications made in %(seconds)d s.")
+                    .replace("%(count)d", &repair::count().to_string())
+                    .replace("%(seconds)d", &done.took.as_secs_f64().ceil().to_string()),
+            );
+            text.push(if done.checked.findings.is_empty() {
+                tr("No problem found, nothing was changed.")
+            } else {
+                tr("Nothing was changed.")
+            });
+            buttons.push(verify_button("Verify again", false, cx));
+        } else {
+            text.push(tr(
+                "Nothing has been changed yet. Look at the list, then decide.",
             ));
-        }
-        match &done.outcome {
-            Ok(CheckOutcome::Report { cards, .. }) => {
-                for (index, card) in cards.iter().enumerate() {
-                    report = report.child(
-                        div()
-                            .id(SharedString::from(format!("check-line-{index}")))
-                            .flex()
-                            .gap_3()
-                            .py_3()
-                            .border_b_1()
-                            .border_color(rgb(0xeef0ed))
-                            .child(
-                                div()
-                                    .size(px(22.))
-                                    .flex_none()
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .rounded_full()
-                                    .bg(rgb(theme::ACCENT_TINT))
-                                    .text_color(rgb(0x0b4f49))
-                                    .text_size(px(12.))
-                                    .font_weight(FontWeight::BOLD)
-                                    .child("✓"),
-                            )
-                            .child(
-                                div()
-                                    .flex()
-                                    .flex_col()
-                                    .gap(px(2.))
-                                    .child(div().text_size(px(15.)).child(card.title.clone()))
-                                    .children(card.details.iter().map(|d| muted(d.clone()))),
-                            ),
-                    );
-                }
-            }
-            Ok(CheckOutcome::NoErrors) => {
-                report = report.child(div().text_size(px(15.)).child(format!(
-                    "{} ({})",
-                    gramps("The database has passed internal checks"),
-                    info.title
+            buttons.push(
+                button("check-leave", tr("Change nothing"), false).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        this.check = None;
+                        this.backup_result = None;
+                        cx.notify();
+                    },
+                )),
+            );
+            if done.stale {
+                buttons.push(verify_button("Verify again", true, cx));
+            } else if !info.readonly {
+                let label = if corrections == 1 {
+                    tr("Make the correction")
+                } else {
+                    tr("Make the %d corrections").replace("%d", &corrections.to_string())
+                };
+                buttons.push(button("check-repair", label, true).on_click(cx.listener(
+                    |this, _, _, cx| {
+                        let steps = this.repair_steps();
+                        this.request(steps, cx);
+                    },
                 )));
             }
-            Err(error) => report = report.child(muted(error.clone())),
-            Ok(CheckOutcome::ReadOnly) => {}
         }
-        if done.rebuilt {
-            report = report.child(muted(tr("The indexes of the tree were rebuilt.")));
+        let note = if done.repaired || corrections == 0 {
+            None
+        } else if done.stale {
+            Some(tr(
+                "The tree has changed since: verify it again before you correct.",
+            ))
+        } else if info.readonly {
+            Some(tr(
+                "This tree is open for reading only: Saga cannot correct it.",
+            ))
+        } else {
+            Some(tr(
+                "A copy of the tree is made just before. The undo history of this session is erased.",
+            ))
+        };
+        card("check-result")
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_4()
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w(px(280.))
+                            .flex()
+                            .flex_col()
+                            .gap_1()
+                            .child(card_title(repair::headline(&done.checked, done.repaired)))
+                            .when(!text.is_empty(), |d| d.child(sentence(text.join(" ")))),
+                    )
+                    .child(div().flex().flex_wrap().gap_3().children(buttons)),
+            )
+            .children(note.map(muted))
+    }
+
+    /// The problems corrected, or those only shown, by verification.
+    fn render_findings(
+        &self,
+        done: &CheckDone,
+        corrected: bool,
+        cx: &mut Context<Self>,
+    ) -> Option<gpui::Stateful<gpui::Div>> {
+        /// The problems listed for a verification; thousands would stop the window.
+        const LISTED: usize = 100;
+        let found: Vec<_> = repair::found(&done.checked)
+            .into_iter()
+            .filter(|(_, findings)| repair::is_corrected(findings[0]) == corrected)
+            .collect();
+        if found.is_empty() {
+            return None;
         }
-        report.child(div().flex().pt_3().child(div().flex_1()).child(
-            button("check-close", tr("Close"), false).on_click(cx.listener(|this, _, _, cx| {
-                this.check = None;
-                cx.notify();
-            })),
-        ))
+        let mut list = card(if corrected {
+            "check-corrections"
+        } else {
+            "check-to-see"
+        });
+        for (line, findings) in found {
+            let title = if corrected {
+                line.name
+            } else {
+                repair::to_see(findings.len())
+            };
+            let mut group = div()
+                .flex()
+                .flex_col()
+                .child(div().pb_2().child(group_title(title)));
+            for (index, finding) in findings.iter().take(LISTED).enumerate() {
+                let id = format!("check-open-{:?}-{index}", line.verification);
+                group = group.child(self.render_finding(id, finding, done.repaired, cx));
+            }
+            if findings.len() > LISTED {
+                group = group.child(muted(
+                    tr("and %d more").replace("%d", &(findings.len() - LISTED).to_string()),
+                ));
+            }
+            list = list.child(group);
+        }
+        Some(list)
+    }
+
+    fn render_finding(
+        &self,
+        id: String,
+        finding: &Finding,
+        done: bool,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
+        let (colour, tint) = if !repair::is_corrected(finding) {
+            (0x1d5b8f, 0xe4eef6)
+        } else if done {
+            (theme::ACCENT, theme::ACCENT_TINT)
+        } else {
+            (0xa4440f, 0xfbefdf)
+        };
+        let mark = match (repair::is_corrected(finding), done) {
+            (false, _) => "!",
+            (true, true) => "✓",
+            (true, false) => "→",
+        };
+        let open = finding
+            .record
+            .clone()
+            .filter(|_| repair::can_open(finding, done))
+            .map(|(key, handle)| {
+                small(id, tr("Open the record"))
+                    .flex_none()
+                    .on_click(cx.listener(move |_, _, _, cx| {
+                        cx.emit(ToolsEvent::Open(key, handle.clone()));
+                    }))
+            });
+        row()
+            .items_start()
+            .child(
+                div()
+                    .size(px(22.))
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded_full()
+                    .bg(rgb(tint))
+                    .text_color(rgb(colour))
+                    .text_size(px(12.))
+                    .font_weight(FontWeight::BOLD)
+                    .child(mark),
+            )
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .flex_col()
+                    .gap(px(2.))
+                    .text_size(px(14.))
+                    .child(
+                        div()
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child(repair::title(finding)),
+                    )
+                    .child(
+                        div()
+                            .text_color(rgb(theme::MUTED))
+                            .child(repair::state(finding, done)),
+                    )
+                    .child(
+                        div()
+                            .text_color(rgb(colour))
+                            .child(repair::remedy(finding, done)),
+                    ),
+            )
+            .children(open)
+    }
+
+    /// The indexes of the file: made again after the corrections, or on request.
+    fn render_maintenance(
+        &self,
+        done: &CheckDone,
+        info: &TreeInfo,
+        cx: &mut Context<Self>,
+    ) -> gpui::Stateful<gpui::Div> {
+        let text = if done.rebuilt {
+            tr(
+                "Made again: the search index, the table of the references, the statistics of the given names. Your records do not depend on them.",
+            )
+        } else if done.checked.bad_reference_map {
+            tr(
+                "The table of the references no longer matches your records. Saga can make it again without a change to your records.",
+            )
+        } else {
+            tr(
+                "Saga can make the search index, the table of the references and the statistics of the given names again, without a change to your records.",
+            )
+        };
+        card("check-maintenance")
+            .child(group_title(tr("Upkeep of the file")))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_4()
+                    .child(div().flex_1().min_w_0().child(sentence(text)))
+                    .when(!done.rebuilt && !info.readonly, |d| {
+                        d.child(
+                            small("check-rebuild", tr("Make them again"))
+                                .flex_none()
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.request(vec![ToolRequest::Rebuild], cx);
+                                })),
+                        )
+                    }),
+            )
+    }
+
+    /// The verifications that found nothing, folded.
+    fn render_others(
+        &self,
+        done: &CheckDone,
+        cx: &mut Context<Self>,
+    ) -> Option<gpui::Stateful<gpui::Div>> {
+        let with: Vec<_> = repair::found(&done.checked)
+            .into_iter()
+            .map(|(line, _)| line.verification)
+            .collect();
+        let without: Vec<_> = repair::groups()
+            .into_iter()
+            .flat_map(|(_, lines)| lines)
+            .filter(|line| !with.contains(&line.verification))
+            .collect();
+        if without.is_empty() {
+            return None;
+        }
+        let open = self.check_others;
+        let head = div()
+            .flex()
+            .items_center()
+            .gap_4()
+            .child(
+                div()
+                    .flex_1()
+                    .text_size(px(14.))
+                    .child(repair::others(without.len())),
+            )
+            .child(
+                small(
+                    "check-others",
+                    tr(if open {
+                        "Hide the list"
+                    } else {
+                        "See the list"
+                    }),
+                )
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.check_others = !this.check_others;
+                    cx.notify();
+                })),
+            );
+        Some(card("check-others-card").child(head).when(open, |d| {
+            d.child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .children(without.into_iter().map(|line| verification_row(line, true))),
+            )
+        }))
     }
 
     fn render_verify(&self, cx: &mut Context<Self>) -> gpui::AnyElement {

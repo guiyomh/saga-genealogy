@@ -1,4 +1,4 @@
-//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's eight tools in their groups, the report of "Check and Repair Database" as cards and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
+//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's eight tools in their groups, what "Repair the tree" proposes, then corrects, and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
 
 mod common;
 
@@ -9,11 +9,9 @@ use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_app::tools::{
-    self, CheckOutcome, NormalizeRow, NormalizeTab, ToolId, UnusedModel, VerifyModel, backup_name,
-    report_cards,
+    self, NormalizeRow, NormalizeTab, ToolId, UnusedModel, VerifyModel, backup_name,
 };
 use saga_app::tools_view::{Screen, ToolRequest};
-use saga_calc::tool::check::check;
 use saga_calc::tool::findloop::FindLoop;
 use saga_calc::tool::removeunused::collect_unused;
 use saga_calc::tool::verify::{Verify, VerifyOptions};
@@ -76,29 +74,8 @@ fn the_tools_are_grouped_by_what_one_comes_to_do() {
     );
 }
 
-#[test]
-fn report_cards_split_the_report() {
-    let text = "2 broken child/family links were fixed\n\tA was removed from the family of B\n\tC was removed from the family of D\n1 family with no parents or children found, removed.\n\tF0001\n3 empty objects removed:\n   1 person objects\n   2 family objects\n";
-    let cards = report_cards(text);
-    assert_eq!(cards.len(), 3);
-    assert_eq!(cards[0].title, "2 broken child/family links were fixed");
-    assert_eq!(
-        cards[0].details,
-        vec![
-            "A was removed from the family of B",
-            "C was removed from the family of D"
-        ]
-    );
-    assert_eq!(cards[1].details, vec!["F0001"]);
-    assert_eq!(
-        cards[2].details,
-        vec!["1 person objects", "2 family objects"]
-    );
-}
-
-/// Gramps' example with a child removed behind its family's back: a broken child/family link.
-fn broken_example() -> DbGeneric {
-    let mut db = example_db();
+/// Remove a child behind its family's back: a broken child/family link.
+fn break_a_link(db: &mut DbGeneric) {
     let family: Family = db
         .iter_objects::<Family>()
         .flatten()
@@ -108,30 +85,6 @@ fn broken_example() -> DbGeneric {
     let mut trans = db.transaction_begin("break", false);
     db.remove(ObjKey::Person, &child, &mut trans);
     db.transaction_commit(&mut trans).unwrap();
-    db
-}
-
-/// The window's check gives the report `saga_calc::tool::check::check` prints, as cards.
-#[test]
-fn check_gives_the_report_of_saga_calc() {
-    saga_db::clock::set_fixed(Some(1_775_692_800.0));
-    let mut reference = broken_example();
-    let text = check(&mut reference, file_env()).unwrap().unwrap();
-    let mut db = broken_example();
-    match tools::run_check(&mut db, file_env()).unwrap() {
-        CheckOutcome::Report { text: got, cards } => {
-            assert_eq!(got, text);
-            assert_eq!(cards, report_cards(&text));
-            assert!(cards[0].title.contains("broken child/family link"));
-        }
-        other => panic!("{other:?}"),
-    }
-    // A second run finds nothing left to fix.
-    assert_eq!(
-        tools::run_check(&mut db, file_env()).unwrap(),
-        CheckOutcome::NoErrors
-    );
-    saga_db::clock::set_fixed(None);
 }
 
 /// `ViewManager.__backup`: `<name>-<time>` next to the tree. The backup is a tree of its own, that opens, holds the same objects and the bookmarks not written yet, and says by its name that it is a backup.
@@ -554,8 +507,7 @@ async fn repair_rebuilds_the_indexes(cx: &mut TestAppContext) {
     let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
     let stats = |ws: &Workspace| ws.tree().unwrap().db.gender_stats.stats.clone();
     assert!(workspace.read_with(&cx, |ws, _| stats(ws)).is_empty());
-    tools.update(&mut cx, |v, _| v.backup = false);
-    for step in tools.read_with(&cx, |v, _| v.check_steps()) {
+    for step in tools.read_with(&cx, |v, _| v.repair_steps()) {
         assert!(workspace.update(&mut cx, |ws, cx| ws.run_tool_step(step, cx)));
     }
     assert!(tools.read_with(&cx, |v, _| v.check.as_ref().unwrap().rebuilt));
@@ -566,46 +518,81 @@ async fn repair_rebuilds_the_indexes(cx: &mut TestAppContext) {
     tools::set_file_env(None);
 }
 
-/// Check and repair from the window: the backup first, then the report; the backup is a Gramps XML file next to the tree.
+/// "Repair the tree" from the window: Verify proposes the corrections and changes nothing; once the user agrees, the backup, the corrections, and what was done.
 #[gpui::test]
-async fn check_and_repair_backs_up_then_reports(cx: &mut TestAppContext) {
+async fn repair_proposes_then_corrects(cx: &mut TestAppContext) {
+    use saga_app::repair;
     let dir = TempDir::new("tools-check");
     let path = example_saga(&dir.file("example.saga"));
+    {
+        let mut db = DbGeneric::load(&path, false).unwrap();
+        break_a_link(&mut db);
+        db.close().unwrap();
+    }
     let (workspace, mut cx) = open(cx, &dir, &path).await;
     tools::set_file_env(Some(file_env()));
     let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
-    let steps = tools.read_with(&cx, |v, _| v.check_steps());
+    let settle = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        for _ in 0..5 {
+            cx.executor()
+                .advance_clock(std::time::Duration::from_millis(100));
+            cx.run_until_parked();
+        }
+    };
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let bounds = cx.debug_bounds(id).unwrap_or_else(|| panic!("{id}"));
+        cx.simulate_click(bounds.center(), Modifiers::none());
+        settle(cx);
+    };
+    let dump = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| saga_db::dump::dump(&ws.tree().unwrap().db))
+    };
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::Check, cx));
+    settle(&mut cx);
+    let before = dump(&cx);
+
+    click(&mut cx, "check-run");
+    let proposed = tools.read_with(&cx, |v, _| v.check.clone()).unwrap();
+    assert!(!proposed.repaired && !proposed.stale);
+    assert!(repair::corrections(&proposed.checked) > 0);
+    assert!(dump(&cx) == before, "Verify changed the tree");
+    assert!(tools.read_with(&cx, |v, _| v.backup_result.is_none()));
     assert_eq!(
-        steps,
-        vec![
-            ToolRequest::Backup,
-            ToolRequest::Check,
-            ToolRequest::Rebuild
-        ]
+        std::fs::read_dir(path.parent().unwrap())
+            .unwrap()
+            .flatten()
+            .filter(|e| e.path().extension().is_some_and(|x| x == "saga"))
+            .count(),
+        1
     );
-    for step in steps {
-        assert!(workspace.update(&mut cx, |ws, cx| ws.run_tool_step(step, cx)));
-    }
-    let backup = tools
+
+    // A change to the tree: the corrections proposed are to be looked for again.
+    workspace.update(&mut cx, |ws, cx| ws.changed(None, cx));
+    settle(&mut cx);
+    assert!(tools.read_with(&cx, |v, _| v.check.as_ref().unwrap().stale));
+    assert!(cx.debug_bounds("check-repair").is_none());
+    click(&mut cx, "check-leave");
+    assert!(tools.read_with(&cx, |v, _| v.check.is_none()));
+    click(&mut cx, "check-run");
+
+    click(&mut cx, "check-repair");
+    let done = tools.read_with(&cx, |v, _| v.check.clone()).unwrap();
+    assert!(done.repaired && done.rebuilt);
+    assert_eq!(done.checked.findings, proposed.checked.findings);
+    let (backup, _) = tools
         .read_with(&cx, |v, _| v.backup_result.clone())
         .unwrap()
         .unwrap();
-    assert!(backup.exists());
     assert_eq!(backup.parent(), path.parent());
-    let done = tools.read_with(&cx, |v, _| v.check.clone()).unwrap();
-    assert!(matches!(
-        done.outcome,
-        Ok(CheckOutcome::NoErrors | CheckOutcome::Report { .. })
-    ));
-    // The check is one transaction of the tree, as Gramps' batch transaction.
-    assert_eq!(
-        workspace.read_with(&cx, |ws, _| ws.undo_labels().0),
-        Some("Undo Check Integrity".to_owned())
-    );
-    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
-    tools.update(&mut cx, |v, cx| v.open(ToolId::Check, cx));
-    cx.run_until_parked();
-    assert!(cx.debug_bounds("check-close").is_some());
+    let copy = DbGeneric::load(&backup, true).unwrap();
+    assert!(saga_db::dump::dump(&copy)["tables"] == before["tables"]);
+    assert!(cx.debug_bounds("check-open-backup").is_some());
+
+    click(&mut cx, "check-run");
+    let left = tools.read_with(&cx, |v, _| v.check.clone()).unwrap();
+    assert_eq!(repair::corrections(&left.checked), 0);
     tools::set_file_env(None);
 }
 
@@ -615,10 +602,10 @@ fn check_without_the_media_variable_says_why() {
     let mut vars: std::collections::BTreeMap<String, String> = std::env::vars().collect();
     vars.remove("SAGA_RESOURCES");
     let mut db = example_db();
-    let error = tools::run_check(&mut db, FileEnv::from_vars(vars)).unwrap_err();
+    let error = tools::repair(&mut db, FileEnv::from_vars(vars)).unwrap_err();
     assert!(tools::error_text(&error).contains("SAGA_RESOURCES"));
     // The transaction was rolled back: the tree can be checked again.
-    assert!(tools::run_check(&mut db, file_env()).is_ok());
+    assert!(tools::repair(&mut db, file_env()).is_ok());
 }
 
 /// Remove unused objects from the window: the marked rows go in one transaction, which Edit > Undo takes back.

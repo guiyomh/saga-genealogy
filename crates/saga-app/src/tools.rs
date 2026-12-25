@@ -1,8 +1,7 @@
-//! The model of the Tools section (D23 to D27), without GPUI: the tools Saga ports and their categories, the report of "Check and Repair Database" as cards, the backup made before it, the marks of "Verify the Data" and "Remove Unused Objects", and the file where the marks of "Verify the Data" are kept.
+//! The model of the Tools section (D23 to D27), without GPUI: the tools Saga ports and their categories, the repair and the backup made before it, the marks of "Verify the Data" and "Remove Unused Objects", and the file where the marks of "Verify the Data" are kept.
 //!
 //! What each tool computes or repairs is `saga_calc::tool`'s; this module ports what Gramps' windows add around it:
 //! - the list of the tools, Saga's own since M9 (Gramps has the Tools dialog of gramps/gui/plug/_dialogs.py and the registrations of gramps/plugins/tool/tools.gpr.py);
-//! - `CheckReport` of gramps/plugins/tool/check.py, whose text [`report_cards`] splits into cards;
 //! - `ViewManager.__backup` of gramps/gui/viewmanager.py, the backup, which Saga writes as a copy of the tree ([`backup`]);
 //! - `VerifyResults` of gramps/plugins/tool/verify.py: the warnings grouped by message, the marks, Mark all, Unmark all, Invert, Hide marked, and `load_ignored` and `save_ignored` ([`VerifyModel`], [`load_ignored`], [`save_ignored`]);
 //! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`UnusedModel`]);
@@ -18,7 +17,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use saga_calc::tool::ToolError;
-use saga_calc::tool::check::check;
+use saga_calc::tool::check::{self, Checked};
 use saga_calc::tool::duplicaterecords::{GroupKind, RecordGroup};
 use saga_calc::tool::normalizenames::{self, NameChange, Part};
 use saga_calc::tool::normalizeplaces::{self, Options as PlacesOptions};
@@ -33,7 +32,7 @@ use saga_db::generic::DbError;
 use saga_model::baseobj::Handle;
 use serde_json::{Value, json};
 
-use crate::i18n::{gramps, tr};
+use crate::i18n::tr;
 
 // ---- The tools and their categories ------------------------------------
 
@@ -133,7 +132,7 @@ pub const TOOLS: [ToolInfo; 8] = [
     ToolInfo {
         id: ToolId::Check,
         name: "Repair the tree",
-        description: "Looks for broken links and missing objects in the file of the tree, fixes what it can, then rebuilds its indexes.",
+        description: "Looks for broken links and missing records in the file of the tree, shows you the corrections, and makes them once you agree.",
         category: Category::Control,
     },
 ];
@@ -191,46 +190,6 @@ pub fn grouped() -> Vec<(Category, Vec<ToolId>)> {
 
 // ---- Check and repair --------------------------------------------------
 
-/// A card of D24: a line of the report, with the lines under it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ReportCard {
-    pub title: String,
-    pub details: Vec<String>,
-}
-
-/// What a run of "Check and Repair Database" gave.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum CheckOutcome {
-    /// The tree is read-only: Gramps runs nothing.
-    ReadOnly,
-    /// `OkDialog(_("No errors were found"), _("The database has passed internal checks"))`.
-    NoErrors,
-    /// The text of `CheckReport`, and its cards.
-    Report {
-        text: String,
-        cards: Vec<ReportCard>,
-    },
-}
-
-/// Split the text of `CheckReport` into cards: a line that does not start with a tab or spaces starts a card, the indented lines under it are its details.
-pub fn report_cards(text: &str) -> Vec<ReportCard> {
-    let mut cards: Vec<ReportCard> = Vec::new();
-    for line in text.lines() {
-        if line.trim().is_empty() {
-            continue;
-        }
-        let indented = line.starts_with('\t') || line.starts_with(' ');
-        match cards.last_mut() {
-            Some(card) if indented => card.details.push(line.trim().to_owned()),
-            _ => cards.push(ReportCard {
-                title: line.trim().to_owned(),
-                details: Vec::new(),
-            }),
-        }
-    }
-    cards
-}
-
 thread_local! {
     /// The file environment of the check in this thread, for tests: `None` is the process's.
     static FILE_ENV: RefCell<Option<FileEnv>> = const { RefCell::new(None) };
@@ -259,27 +218,11 @@ pub fn error_text(error: &ToolError) -> String {
     }
 }
 
-/// `Check.__init__` in the window: the passes in one batch transaction, then the report; an error rolls the transaction back. The dialog Gramps shows for each missing media file is not asked: the references are kept and listed, as from the command line.
-pub fn run_check(db: &mut DbGeneric, env: FileEnv) -> Result<CheckOutcome, ToolError> {
-    let checked = match check(db, env) {
-        Ok(checked) => checked,
-        Err(error) => {
-            // `DbTxn.__exit__` aborts the transaction on an exception: `check` returns its error with the transaction open.
-            db.transaction_abort(&mut saga_db::txn::DbTxn::new("", true));
-            return Err(error);
-        }
-    };
-    Ok(match checked {
-        None => CheckOutcome::ReadOnly,
-        Some(text)
-            if text == gramps("No errors were found: the database has passed internal checks.") =>
-        {
-            CheckOutcome::NoErrors
-        }
-        Some(text) => CheckOutcome::Report {
-            cards: report_cards(&text),
-            text,
-        },
+/// `Check.__init__` in the window, once the user agreed to the corrections: the passes in one batch transaction; an error rolls it back. `None` when the tree is read-only. The dialog Gramps shows for each missing media file is not asked: the references are kept and listed, as from the command line.
+pub fn repair(db: &mut DbGeneric, env: FileEnv) -> Result<Option<Checked>, ToolError> {
+    check::repair(db, env).inspect_err(|_| {
+        // `DbTxn.__exit__` aborts the transaction on an exception: `check::repair` returns its error with the transaction open.
+        db.transaction_abort(&mut saga_db::txn::DbTxn::new("", true));
     })
 }
 

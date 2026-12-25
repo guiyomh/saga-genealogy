@@ -4256,6 +4256,7 @@ impl Workspace {
             }
             ToolsEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
             ToolsEvent::ViewCitation(handle) => self.view_citation(handle, window, cx),
+            ToolsEvent::OpenBackup(path) => self.open_path(path.clone(), false, window, cx),
             ToolsEvent::OpenFamily(id) => {
                 if let Some(handle) = saga_id(self, ObjKey::Family, id) {
                     self.open_object(ObjKey::Family, &handle, window, cx);

@@ -5,6 +5,7 @@
 //! Gramps walks several Python sets (`invalid_*_references`, the deduplicated parent family list), in an order that changes from run to run; Saga walks them in sorted order (`port/notes.md`, M6). Kept from Gramps: the quirks listed in `port/notes.md`, M6 (a stale family handle in one broken-link entry, items skipped while a list shrinks under its loop, every note committed by `check_note_links`, the duplicate spouse report that lists the broken parent links, the tag line written twice).
 
 use std::collections::{BTreeSet, HashMap, HashSet};
+use std::path::PathBuf;
 
 use indexmap::IndexMap;
 use saga_db::dbconst::ObjKey;
@@ -111,11 +112,151 @@ fn unknown_of(class: &str, handle: &str) -> UnknownObject {
     }
 }
 
+/// The verifications of the tree, as the window lists them: a Saga addition, Gramps only names what it fixed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Verification {
+    FamilyLinks,
+    SpousesTwice,
+    ParentsSwapped,
+    EmptyFamilies,
+    EmptyRecords,
+    SameIds,
+    BirthsAndDeaths,
+    EventRoles,
+    NameFormats,
+    MissingRecords,
+    NoteLinks,
+    PlaceNames,
+    ControlCharacters,
+    MissingFiles,
+}
+
+/// What is wrong with a record. A family is named by its people and its ID.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Problem {
+    /// The family names a father or a mother that does not exist: the link goes.
+    ParentMissing,
+    /// The person is a parent of the family, which their record does not say: it is added there.
+    ParentUnaware(String),
+    /// The family names a child that does not exist: the link goes.
+    ChildMissing,
+    /// The person is a child and a parent of the family: they are no longer its child.
+    ChildIsParent(String),
+    /// The person is a child of the family, which their record does not say: it is added there.
+    ChildUnaware(String),
+    /// The family lists a child several times: once is enough.
+    ChildTwice,
+    /// The record of the person lists their parents' family several times.
+    ParentsTwice,
+    /// The record of the person names a family, as child or as parent, that does not exist.
+    FamilyMissing,
+    /// The record of the person names a family that does not know them, as child or as parent.
+    FamilyUnaware(String),
+    /// The record of the person lists the family of a couple several times.
+    CoupleTwice(String),
+    ParentsSwapped,
+    EmptyFamily,
+    EmptyRecord,
+    /// An earlier record has this ID; the new one.
+    SameId(String),
+    /// The birth is stored as an event of this type.
+    BirthType(String),
+    /// The death is stored as an event of this type.
+    DeathType(String),
+    /// A role of the user bears the name of a role of Saga.
+    RoleTwice,
+    NameFormat,
+    /// The record refers to one of this table that does not exist.
+    RecordMissing(ObjKey),
+    NoteLink,
+    PlaceNames,
+    ControlCharacters,
+    /// The file of the media is not there. Nothing is changed.
+    FileMissing,
+}
+
+impl Problem {
+    pub fn verification(&self) -> Verification {
+        match self {
+            Problem::ParentMissing
+            | Problem::ParentUnaware(_)
+            | Problem::ChildMissing
+            | Problem::ChildIsParent(_)
+            | Problem::ChildUnaware(_)
+            | Problem::ChildTwice
+            | Problem::ParentsTwice
+            | Problem::FamilyMissing
+            | Problem::FamilyUnaware(_) => Verification::FamilyLinks,
+            Problem::CoupleTwice(_) => Verification::SpousesTwice,
+            Problem::ParentsSwapped => Verification::ParentsSwapped,
+            Problem::EmptyFamily => Verification::EmptyFamilies,
+            Problem::EmptyRecord => Verification::EmptyRecords,
+            Problem::SameId(_) => Verification::SameIds,
+            Problem::BirthType(_) | Problem::DeathType(_) => Verification::BirthsAndDeaths,
+            Problem::RoleTwice => Verification::EventRoles,
+            Problem::NameFormat => Verification::NameFormats,
+            Problem::RecordMissing(_) => Verification::MissingRecords,
+            Problem::NoteLink => Verification::NoteLinks,
+            Problem::PlaceNames => Verification::PlaceNames,
+            Problem::ControlCharacters => Verification::ControlCharacters,
+            Problem::FileMissing => Verification::MissingFiles,
+        }
+    }
+}
+
+/// A problem, with the record that has it as it was before the correction.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Finding {
+    pub problem: Problem,
+    /// The record: its table and handle; `None` for an event role, which is no record.
+    pub record: Option<(ObjKey, Handle)>,
+    /// The name of a person, the title of a source, the first words of a note…; may be empty.
+    pub name: String,
+    pub saga_id: String,
+}
+
+/// What [`verify`] found, or what [`repair`] corrected.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Checked {
+    pub findings: Vec<Finding>,
+    /// The table of the references does not say what the records say: it is to be made again, no record is wrong.
+    pub bad_reference_map: bool,
+    /// What Gramps prints.
+    pub text: String,
+}
+
+/// A folder only this user can read, removed with what it holds.
+struct PrivateDir(PathBuf);
+
+impl PrivateDir {
+    fn new() -> std::io::Result<Self> {
+        let path = std::env::temp_dir().join(format!("saga-verify-{}", create_id()));
+        let mut builder = std::fs::DirBuilder::new();
+        #[cfg(unix)]
+        std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+        builder.create(&path)?;
+        Ok(PrivateDir(path))
+    }
+}
+
+impl Drop for PrivateDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
 /// What `CheckIntegrity` found and fixed.
 pub struct CheckIntegrity<'a> {
     db: &'a mut DbGeneric,
     trans: DbTxn,
     env: FileEnv,
+    /// The file of the tree, from which the media are looked for.
+    save_path: Option<String>,
+    /// Whether this is only a verification, on a copy of the tree.
+    verifying: bool,
+    /// Whether to do what Gramps does and that corrects nothing: store the notes without a problem again, make an "Unknown" object for an empty reference, remove the "Unknown" family of an ordinance to make it again.
+    as_gramps: bool,
+    pub findings: Vec<Finding>,
     pub bad_photo: Vec<Handle>,
     pub replaced_photo: Vec<Handle>,
     pub removed_photo: Vec<Handle>,
@@ -152,55 +293,50 @@ pub struct CheckIntegrity<'a> {
 
 /// `Check.__init__` from the command line: nothing for a read-only tree; otherwise the passes, the reference map rebuilt when backlinks were wrong, the rebuild signals, and what Gramps prints (the report, or that no error was found).
 pub fn check(db: &mut DbGeneric, env: FileEnv) -> Result<Option<String>, ToolError> {
+    Ok(run(db, env, true)?.map(|checked| checked.text))
+}
+
+/// [`check`] from the window, once the user has seen what [`verify`] found: the same passes, but for what Gramps does and that corrects nothing (`CheckIntegrity::as_gramps`; `port/notes.md`, M9). On an error, the transaction is left open: the caller aborts it.
+pub fn repair(db: &mut DbGeneric, env: FileEnv) -> Result<Option<Checked>, ToolError> {
+    run(db, env, false)
+}
+
+fn run(db: &mut DbGeneric, env: FileEnv, as_gramps: bool) -> Result<Option<Checked>, ToolError> {
     if db.readonly {
         return Ok(None);
     }
     let trans = db.transaction_begin(&tr("Check Integrity"), true);
     let mut checker = CheckIntegrity::new(db, trans, env);
-    checker.cleanup_empty_objects()?;
-    checker.fix_encoding();
-    checker.fix_alt_place_names()?;
-    checker.fix_ctrlchars_in_notes()?;
-    checker.cleanup_missing_photos()?;
-    checker.cleanup_deleted_name_formats()?;
-    let mut prev_total = None;
-    let mut total = 0;
-    while prev_total != Some(total) {
-        prev_total = Some(total);
-        checker.check_for_broken_family_links()?;
-        checker.check_parent_relationships()?;
-        checker.cleanup_empty_families()?;
-        checker.cleanup_duplicate_spouses()?;
-        total = checker.family_errors();
-    }
-    checker.fix_duplicated_sagaid()?;
-    checker.check_events()?;
-    checker.check_person_references()?;
-    checker.check_family_references()?;
-    checker.check_place_references()?;
-    checker.check_source_references()?;
-    checker.check_citation_references()?;
-    checker.check_media_references()?;
-    checker.check_repo_references()?;
-    checker.check_note_references()?;
-    checker.check_tag_references()?;
-    checker.check_checksum()?;
-    checker.check_media_sourceref();
-    checker.check_note_links()?;
-    checker.check_backlinks()?;
-    checker.fix_duplicated_event_role_names()?;
+    checker.as_gramps = as_gramps;
+    checker.passes()?;
     let mut trans = std::mem::replace(&mut checker.trans, DbTxn::new("", true));
     checker.db.transaction_commit(&mut trans)?;
     if checker.bad_backlinks > 0 {
         checker.db.reindex_reference_map()?;
     }
     checker.db.request_rebuild();
-    let (errors, text) = checker.build_report()?;
-    Ok(Some(if errors == 0 {
-        tr("No errors were found: the database has passed internal checks.")
-    } else {
-        text
-    }))
+    checker.checked().map(Some)
+}
+
+/// What [`repair`] would correct, without a change to the tree: the passes correct as they look, one after the other, so they run on a copy of the tree, which is then thrown away. A Saga addition; a read-only tree can be verified too.
+pub fn verify(db: &mut DbGeneric, env: FileEnv) -> Result<Checked, ToolError> {
+    let dir = PrivateDir::new().map_err(|error| DbError::Storage(error.to_string()))?;
+    let path = dir.0.join("copy.saga");
+    db.save_copy(&path, "", None)?;
+    let mut copy = DbGeneric::load(&path, false)?;
+    let trans = copy.transaction_begin("", true);
+    let mut checker = CheckIntegrity::new(&mut copy, trans, env);
+    checker.save_path = file_of(db);
+    checker.verifying = true;
+    checker.as_gramps = false;
+    let result = checker.passes().and_then(|()| checker.checked());
+    // The transaction was not committed: closing drops it.
+    let _ = copy.close();
+    result
+}
+
+fn file_of(db: &DbGeneric) -> Option<String> {
+    db.get_save_path().map(|p| p.to_string_lossy().into_owned())
 }
 
 impl<'a> CheckIntegrity<'a> {
@@ -211,9 +347,13 @@ impl<'a> CheckIntegrity<'a> {
         let mut explanation = Note::new(&text);
         explanation.set_handle(Some(create_id()));
         CheckIntegrity {
+            save_path: file_of(db),
             db,
             trans,
             env,
+            verifying: false,
+            as_gramps: true,
+            findings: Vec::new(),
             bad_photo: Vec::new(),
             replaced_photo: Vec::new(),
             removed_photo: Vec::new(),
@@ -246,6 +386,153 @@ impl<'a> CheckIntegrity<'a> {
             duplicated_event_role_references: 0,
             explanation,
         }
+    }
+
+    /// The passes of `Check.__init__`, in the transaction.
+    fn passes(&mut self) -> Result<(), ToolError> {
+        self.cleanup_empty_objects()?;
+        self.fix_encoding();
+        self.fix_alt_place_names()?;
+        self.fix_ctrlchars_in_notes()?;
+        self.cleanup_missing_photos()?;
+        self.cleanup_deleted_name_formats()?;
+        let mut prev_total = None;
+        let mut total = 0;
+        while prev_total != Some(total) {
+            prev_total = Some(total);
+            self.check_for_broken_family_links()?;
+            self.check_parent_relationships()?;
+            self.cleanup_empty_families()?;
+            self.cleanup_duplicate_spouses()?;
+            total = self.family_errors();
+        }
+        self.fix_duplicated_sagaid()?;
+        self.check_events()?;
+        self.check_person_references()?;
+        self.check_family_references()?;
+        self.check_place_references()?;
+        self.check_source_references()?;
+        self.check_citation_references()?;
+        self.check_media_references()?;
+        self.check_repo_references()?;
+        self.check_note_references()?;
+        self.check_tag_references()?;
+        if !self.verifying {
+            // No record is wrong for a checksum: nothing to tell.
+            self.check_checksum()?;
+        }
+        self.check_media_sourceref();
+        self.check_note_links()?;
+        self.check_backlinks()?;
+        self.fix_duplicated_event_role_names()
+    }
+
+    fn checked(&mut self) -> Result<Checked, ToolError> {
+        let (errors, text) = self.build_report()?;
+        Ok(Checked {
+            findings: std::mem::take(&mut self.findings),
+            bad_reference_map: self.bad_backlinks > 0,
+            text: if errors == 0 {
+                tr("No errors were found: the database has passed internal checks.")
+            } else {
+                text
+            },
+        })
+    }
+
+    /// Record a problem of this object, before its correction is stored.
+    fn note(&mut self, problem: Problem, key: ObjKey, handle: &str) -> Result<(), ToolError> {
+        let (name, saga_id) = self.describe(key, handle)?;
+        self.findings.push(Finding {
+            problem,
+            record: Some((key, handle.to_owned())),
+            name,
+            saga_id,
+        });
+        Ok(())
+    }
+
+    /// The name and the ID of an object, as the user knows it.
+    fn describe(&self, key: ObjKey, handle: &str) -> Result<(String, String), ToolError> {
+        let words = |text: &str| {
+            let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+            if text.chars().count() > 80 {
+                text.chars().take(80).collect::<String>() + "…"
+            } else {
+                text
+            }
+        };
+        let (name, id) = match key {
+            ObjKey::Person => {
+                let o: Person = self.load(handle)?;
+                (displayer().display(&o)?, o.saga_id)
+            }
+            ObjKey::Family => {
+                let o: Family = self.load(handle)?;
+                // A family with a parent that does not exist has no name.
+                let name = family_name(&o, &*self.db, Some("")).unwrap_or_default();
+                (name, o.saga_id)
+            }
+            ObjKey::Event => {
+                let o: Event = self.load(handle)?;
+                // Whose event it is says more than its description.
+                let owner = self
+                    .db
+                    .find_backlink_handles(handle, Some(&["Person", "Family"]))
+                    .into_iter()
+                    .find_map(|(class, owner)| {
+                        let key = if class == "Person" {
+                            ObjKey::Person
+                        } else {
+                            ObjKey::Family
+                        };
+                        let (name, _) = self.describe(key, &owner).ok()?;
+                        (!name.is_empty()).then_some(name)
+                    });
+                let name = match owner.unwrap_or_else(|| words(&o.description)) {
+                    detail if detail.is_empty() => o.r#type.string(),
+                    detail => format!("{}, {detail}", o.r#type.string()),
+                };
+                (name, o.saga_id)
+            }
+            ObjKey::Place => {
+                let o: Place = self.load(handle)?;
+                (o.name.value.clone(), o.saga_id)
+            }
+            ObjKey::Source => {
+                let o: Source = self.load(handle)?;
+                (words(&o.title), o.saga_id)
+            }
+            ObjKey::Citation => {
+                let o: Citation = self.load(handle)?;
+                (words(&o.page), o.saga_id)
+            }
+            ObjKey::Repository => {
+                let o: Repository = self.load(handle)?;
+                (words(&o.name), o.saga_id)
+            }
+            ObjKey::Media => {
+                let o: Media = self.load(handle)?;
+                let name = if o.desc.is_empty() { &o.path } else { &o.desc };
+                (words(name), o.saga_id)
+            }
+            ObjKey::Note => {
+                let o: Note = self.load(handle)?;
+                (words(&o.text.string), o.saga_id)
+            }
+            ObjKey::Tag => (self.load::<Tag>(handle)?.name.clone(), None),
+        };
+        Ok((name, id.unwrap_or_default()))
+    }
+
+    /// The name of a family in a sentence: its people and its ID.
+    fn family_text(&self, handle: &str) -> Result<String, ToolError> {
+        let (name, id) = self.describe(ObjKey::Family, handle)?;
+        Ok(match (name.is_empty(), id.is_empty()) {
+            (true, _) => id,
+            (_, true) => name,
+            _ => format!("{name} ({id})"),
+        })
     }
 
     fn get<T: DbObject>(&self, handle: &str) -> Result<Option<T>, ToolError> {
@@ -292,6 +579,11 @@ impl<'a> CheckIntegrity<'a> {
         }
     }
 
+    /// Record that this object refers to one that does not exist.
+    fn missing(&mut self, what: ObjKey, key: ObjKey, handle: &str) -> Result<(), ToolError> {
+        self.note(Problem::RecordMissing(what), key, handle)
+    }
+
     fn unknown(&mut self, class: &str, handle: &str) -> Result<(), ToolError> {
         let explanation = self.explanation_handle();
         self.make_unknown(
@@ -335,9 +627,14 @@ impl<'a> CheckIntegrity<'a> {
                 }
             }
             if changed {
+                self.note(Problem::NameFormat, ObjKey::Person, &person_handle)?;
                 commit(self.db, &mut self.trans, &mut person);
                 self.removed_name_format.push(person_handle);
             }
+        }
+        if self.verifying {
+            // The name displayer is that of the whole application.
+            return Ok(());
         }
         let mut nd = displayer();
         for number in deleted {
@@ -359,6 +656,12 @@ impl<'a> CheckIntegrity<'a> {
             let unique: HashSet<&Handle> = splist.iter().collect();
             if splist.len() != unique.len() {
                 let mut new_list: Vec<Handle> = Vec::new();
+                for value in splist.iter().collect::<BTreeSet<_>>() {
+                    if splist.iter().filter(|h| *h == value).count() > 1 {
+                        let family = self.family_text(value)?;
+                        self.note(Problem::CoupleTwice(family), ObjKey::Person, &handle)?;
+                    }
+                }
                 for value in splist {
                     if !new_list.contains(&value) {
                         self.duplicate_links.push((handle.clone(), value.clone()));
@@ -385,6 +688,7 @@ impl<'a> CheckIntegrity<'a> {
                 .map(|c| if is_stripped(c) { ' ' } else { c })
                 .collect();
             if old_text != new_text {
+                self.note(Problem::ControlCharacters, ObjKey::Note, &handle)?;
                 note.text.string = new_text;
                 commit(self.db, &mut self.trans, &mut note);
             }
@@ -406,6 +710,7 @@ impl<'a> CheckIntegrity<'a> {
                 fixed.push(name.clone());
             }
             if fixup {
+                self.note(Problem::PlaceNames, ObjKey::Place, &handle)?;
                 place.alt_names = fixed;
                 commit(self.db, &mut self.trans, &mut place);
                 self.place_errors += 1;
@@ -429,6 +734,7 @@ impl<'a> CheckIntegrity<'a> {
             if let Some(h) = father_handle.clone() {
                 father = self.get::<Person>(&h)?;
                 if father.is_none() {
+                    self.note(Problem::ParentMissing, ObjKey::Family, &family_handle)?;
                     family.father_handle = None;
                     commit(self.db, &mut self.trans, &mut family);
                     self.broken_parent_links.push((h, family_handle.clone()));
@@ -438,6 +744,7 @@ impl<'a> CheckIntegrity<'a> {
             if let Some(h) = mother_handle.clone() {
                 mother = self.get::<Person>(&h)?;
                 if mother.is_none() {
+                    self.note(Problem::ParentMissing, ObjKey::Family, &family_handle)?;
                     family.mother_handle = None;
                     commit(self.db, &mut self.trans, &mut family);
                     self.broken_parent_links.push((h, family_handle.clone()));
@@ -449,6 +756,8 @@ impl<'a> CheckIntegrity<'a> {
             {
                 self.broken_parent_links
                     .push((h.clone(), family_handle.clone()));
+                let text = self.family_text(&family_handle)?;
+                self.note(Problem::ParentUnaware(text), ObjKey::Person, h)?;
                 father.add_family_handle(family_handle.clone());
                 commit(self.db, &mut self.trans, father);
             }
@@ -457,6 +766,8 @@ impl<'a> CheckIntegrity<'a> {
             {
                 self.broken_parent_links
                     .push((h.clone(), family_handle.clone()));
+                let text = self.family_text(&family_handle)?;
+                self.note(Problem::ParentUnaware(text), ObjKey::Person, h)?;
                 mother.add_family_handle(family_handle.clone());
                 commit(self.db, &mut self.trans, mother);
             }
@@ -465,6 +776,7 @@ impl<'a> CheckIntegrity<'a> {
                 let child_handle = child_ref.r#ref.clone().unwrap_or_default();
                 match self.get::<Person>(&child_handle)? {
                     None => {
+                        self.note(Problem::ChildMissing, ObjKey::Family, &family_handle)?;
                         family.remove_child_ref(&child_ref);
                         commit(self.db, &mut self.trans, &mut family);
                         self.broken_links
@@ -474,6 +786,8 @@ impl<'a> CheckIntegrity<'a> {
                         if Some(&child_handle) == father_handle.as_ref()
                             || Some(&child_handle) == mother_handle.as_ref()
                         {
+                            let text = self.family_text(&family_handle)?;
+                            self.note(Problem::ChildIsParent(text), ObjKey::Person, &child_handle)?;
                             family.remove_child_ref(&child_ref);
                             commit(self.db, &mut self.trans, &mut family);
                             self.broken_links
@@ -484,6 +798,8 @@ impl<'a> CheckIntegrity<'a> {
                             continue;
                         }
                         if !child.parent_family_list.contains(&family_handle) {
+                            let text = self.family_text(&family_handle)?;
+                            self.note(Problem::ChildUnaware(text), ObjKey::Person, &child_handle)?;
                             child.add_parent_family_handle(family_handle.clone());
                             commit(self.db, &mut self.trans, &mut child);
                         }
@@ -502,6 +818,7 @@ impl<'a> CheckIntegrity<'a> {
                 }
             }
             if replace {
+                self.note(Problem::ChildTwice, ObjKey::Family, &family_handle)?;
                 family.child_ref_list = new_ref_list;
                 commit(self.db, &mut self.trans, &mut family);
             }
@@ -517,6 +834,7 @@ impl<'a> CheckIntegrity<'a> {
                 .into_iter()
                 .collect();
             if phandle_list.len() != new_list.len() {
+                self.note(Problem::ParentsTwice, ObjKey::Person, &person_handle)?;
                 person.parent_family_list = new_list;
                 commit(self.db, &mut self.trans, &mut person);
             }
@@ -526,6 +844,7 @@ impl<'a> CheckIntegrity<'a> {
                 let par_family_handle = person.parent_family_list[i].clone();
                 i += 1;
                 let Some(family) = self.get::<Family>(&par_family_handle)? else {
+                    self.note(Problem::FamilyMissing, ObjKey::Person, &person_handle)?;
                     person.remove_parent_family_handle(&par_family_handle);
                     commit(self.db, &mut self.trans, &mut person);
                     continue;
@@ -535,6 +854,8 @@ impl<'a> CheckIntegrity<'a> {
                     .iter()
                     .any(|r| r.r#ref.as_deref() == Some(person_handle.as_str()))
                 {
+                    let text = self.family_text(&par_family_handle)?;
+                    self.note(Problem::FamilyUnaware(text), ObjKey::Person, &person_handle)?;
                     person.remove_parent_family_handle(&par_family_handle);
                     commit(self.db, &mut self.trans, &mut person);
                     // Gramps records `family_handle`, the variable of another loop, not `par_family_handle`.
@@ -547,6 +868,7 @@ impl<'a> CheckIntegrity<'a> {
                 family_handle = person.family_list[i].clone();
                 i += 1;
                 let Some(family) = self.get::<Family>(&family_handle)? else {
+                    self.note(Problem::FamilyMissing, ObjKey::Person, &person_handle)?;
                     person.remove_family_handle(&family_handle);
                     commit(self.db, &mut self.trans, &mut person);
                     self.broken_links
@@ -558,6 +880,8 @@ impl<'a> CheckIntegrity<'a> {
                 {
                     continue;
                 }
+                let text = self.family_text(&family_handle)?;
+                self.note(Problem::FamilyUnaware(text), ObjKey::Person, &person_handle)?;
                 person.remove_family_handle(&family_handle);
                 commit(self.db, &mut self.trans, &mut person);
                 self.broken_links
@@ -569,10 +893,7 @@ impl<'a> CheckIntegrity<'a> {
 
     /// `cleanup_missing_photos` from the command line: the media whose file is missing are listed.
     pub fn cleanup_missing_photos(&mut self) -> Result<(), ToolError> {
-        let save_path = self
-            .db
-            .get_save_path()
-            .map(|p| p.to_string_lossy().into_owned());
+        let save_path = self.save_path.clone();
         for objectid in self.handles(ObjKey::Media) {
             let obj: Media = self.load(&objectid)?;
             let photo_name = media_path_full(self.db, &obj.path, save_path.as_deref(), &self.env)
@@ -582,6 +903,7 @@ impl<'a> CheckIntegrity<'a> {
                 && !photo_name.starts_with("https://")
                 && find_file(&photo_name).is_empty()
             {
+                self.note(Problem::FileMissing, ObjKey::Media, &objectid)?;
                 self.bad_photo.push(objectid);
             }
         }
@@ -616,6 +938,7 @@ impl<'a> CheckIntegrity<'a> {
             }
         }
         for handle in &found {
+            self.note(Problem::EmptyRecord, T::KEY, handle)?;
             self.db.remove(T::KEY, handle, &mut self.trans);
         }
         self.empty_objects.insert(the_type, found);
@@ -629,13 +952,30 @@ impl<'a> CheckIntegrity<'a> {
             if family.father_handle.as_deref().is_none_or(str::is_empty)
                 && family.mother_handle.as_deref().is_none_or(str::is_empty)
                 && family.child_ref_list.is_empty()
+                && (self.as_gramps || !self.is_family_of_an_ordinance(&family_handle)?)
             {
+                self.note(Problem::EmptyFamily, ObjKey::Family, &family_handle)?;
                 self.empty_family
                     .push(family.saga_id.clone().unwrap_or_default());
                 self.delete_empty_family(&family_handle)?;
             }
         }
         Ok(())
+    }
+
+    /// Whether an LDS ordinance of someone names this family: `check_family_references` would make it again.
+    fn is_family_of_an_ordinance(&self, family: &str) -> Result<bool, ToolError> {
+        for (_, person) in self.db.find_backlink_handles(family, Some(&["Person"])) {
+            let person = self.get::<Person>(&person)?;
+            if person.is_some_and(|p| {
+                p.lds_ord_list
+                    .iter()
+                    .any(|o| o.famc.as_deref() == Some(family))
+            }) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     /// `delete_empty_family`.
@@ -668,6 +1008,7 @@ impl<'a> CheckIntegrity<'a> {
             if (fgender == Some(Person::FEMALE) || mgender == Some(Person::MALE))
                 && fgender != mgender
             {
+                self.note(Problem::ParentsSwapped, ObjKey::Family, &family_handle)?;
                 std::mem::swap(&mut family.father_handle, &mut family.mother_handle);
                 commit(self.db, &mut self.trans, &mut family);
                 self.fam_rel.push(family_handle);
@@ -711,10 +1052,18 @@ impl<'a> CheckIntegrity<'a> {
                             source: None,
                         };
                         self.make_unknown(unknown_of("Event", &event_handle), &explanation, args)?;
+                        self.missing(ObjKey::Event, ObjKey::Person, &key)?;
                         self.invalid_events.insert(key.clone());
                     }
                     Some(mut event) => {
                         if event.r#type.value() != event_type {
+                            let was = event.r#type.string();
+                            let problem = if invalid == 0 {
+                                Problem::BirthType(was)
+                            } else {
+                                Problem::DeathType(was)
+                            };
+                            self.note(problem, ObjKey::Person, &key)?;
                             event.r#type = EventType::from_value(event_type);
                             commit(self.db, &mut self.trans, &mut event);
                             if invalid == 0 {
@@ -745,6 +1094,7 @@ impl<'a> CheckIntegrity<'a> {
                     .unwrap_or_default();
                 if self.get::<Event>(&event_handle)?.is_none() {
                     self.unknown("Event", &event_handle)?;
+                    self.missing(ObjKey::Event, ObjKey::Person, &key)?;
                     self.invalid_events.insert(key.clone());
                 }
             }
@@ -770,6 +1120,7 @@ impl<'a> CheckIntegrity<'a> {
                     .unwrap_or_default();
                 if self.get::<Event>(&event_handle)?.is_none() {
                     self.unknown("Event", &event_handle)?;
+                    self.missing(ObjKey::Event, ObjKey::Family, &key)?;
                     self.invalid_events.insert(key.clone());
                 }
             }
@@ -872,6 +1223,7 @@ impl<'a> CheckIntegrity<'a> {
                     .unwrap_or_default();
                 if self.get::<Person>(&handle)?.is_none() {
                     self.unknown("Person", &handle)?;
+                    self.missing(ObjKey::Person, ObjKey::Person, &key)?;
                     self.invalid_person_references.insert(key.clone());
                 }
             }
@@ -891,6 +1243,7 @@ impl<'a> CheckIntegrity<'a> {
                     && self.get::<Family>(family_handle)?.is_none()
                 {
                     self.unknown("Family", family_handle)?;
+                    self.missing(ObjKey::Family, ObjKey::Person, &key)?;
                     self.invalid_family_references.insert(key.clone());
                 }
             }
@@ -915,6 +1268,7 @@ impl<'a> CheckIntegrity<'a> {
                 let handle = source.reporef_list[index].r#ref.clone().unwrap_or_default();
                 if self.get::<Repository>(&handle)?.is_none() {
                     self.unknown("Repository", &handle)?;
+                    self.missing(ObjKey::Repository, ObjKey::Source, &key)?;
                     self.invalid_repo_references.insert(key.clone());
                 }
             }
@@ -946,6 +1300,7 @@ impl<'a> CheckIntegrity<'a> {
                 let handle = place.placeref_list[index].r#ref.clone().unwrap_or_default();
                 if self.get::<Place>(&handle)?.is_none() {
                     self.unknown("Place", &handle)?;
+                    self.missing(ObjKey::Place, ObjKey::Place, key)?;
                     self.invalid_place_references.insert(key.clone());
                 }
             }
@@ -958,6 +1313,7 @@ impl<'a> CheckIntegrity<'a> {
             for ordinance in &person.lds_ord_list {
                 if !ordinance.place.is_empty() && self.get::<Place>(&ordinance.place)?.is_none() {
                     self.unknown("Place", &ordinance.place)?;
+                    self.missing(ObjKey::Place, ObjKey::Person, key)?;
                     self.invalid_place_references.insert(key.clone());
                 }
             }
@@ -967,6 +1323,7 @@ impl<'a> CheckIntegrity<'a> {
             for ordinance in &family.lds_ord_list {
                 if !ordinance.place.is_empty() && self.get::<Place>(&ordinance.place)?.is_none() {
                     self.unknown("Place", &ordinance.place)?;
+                    self.missing(ObjKey::Place, ObjKey::Family, key)?;
                     self.invalid_place_references.insert(key.clone());
                 }
             }
@@ -975,6 +1332,7 @@ impl<'a> CheckIntegrity<'a> {
             let event: Event = self.load(key)?;
             if !event.place.is_empty() && self.get::<Place>(&event.place)?.is_none() {
                 self.unknown("Place", &event.place)?;
+                self.missing(ObjKey::Place, ObjKey::Event, key)?;
                 self.invalid_place_references.insert(key.clone());
             }
         }
@@ -984,20 +1342,25 @@ impl<'a> CheckIntegrity<'a> {
     /// The loop `check_<x>_references` runs on each class: an empty handle of the class is counted under a new handle (Gramps' `replace_<x>_references(None, …)` finds no `None` in a list of handles, so the object is stored unchanged), a handle not in `known` is counted.
     fn scan<T: DbObject>(
         &mut self,
-        class: &str,
+        what: ObjKey,
         known: &HashSet<Handle>,
         invalid: &mut BTreeSet<Handle>,
     ) -> Result<(), ToolError> {
         for handle in self.handles(T::KEY) {
             let mut obj: T = self.load(&handle)?;
             for (ref_class, ref_handle) in obj.get_referenced_handles_recursively() {
-                if ref_class == class {
+                if ref_class == what.class_name() {
                     if ref_handle.is_empty() {
+                        if !self.as_gramps {
+                            continue;
+                        }
                         let new_handle = create_id();
                         commit(self.db, &mut self.trans, &mut obj);
                         invalid.insert(new_handle);
-                    } else if !known.contains(&ref_handle) {
-                        invalid.insert(ref_handle);
+                        self.missing(what, T::KEY, &handle)?;
+                    } else if !known.contains(&ref_handle) && invalid.insert(ref_handle) {
+                        // One "Unknown" object for all that refer to it: the first one is named.
+                        self.missing(what, T::KEY, &handle)?;
                     }
                 }
             }
@@ -1009,13 +1372,13 @@ impl<'a> CheckIntegrity<'a> {
     pub fn check_citation_references(&mut self) -> Result<(), ToolError> {
         let known: HashSet<Handle> = self.handles(ObjKey::Citation).into_iter().collect();
         let mut invalid = std::mem::take(&mut self.invalid_citation_references);
-        self.scan::<Person>("Citation", &known, &mut invalid)?;
-        self.scan::<Family>("Citation", &known, &mut invalid)?;
-        self.scan::<Place>("Citation", &known, &mut invalid)?;
-        self.scan::<Citation>("Citation", &known, &mut invalid)?;
-        self.scan::<Repository>("Citation", &known, &mut invalid)?;
-        self.scan::<Media>("Citation", &known, &mut invalid)?;
-        self.scan::<Event>("Citation", &known, &mut invalid)?;
+        self.scan::<Person>(ObjKey::Citation, &known, &mut invalid)?;
+        self.scan::<Family>(ObjKey::Citation, &known, &mut invalid)?;
+        self.scan::<Place>(ObjKey::Citation, &known, &mut invalid)?;
+        self.scan::<Citation>(ObjKey::Citation, &known, &mut invalid)?;
+        self.scan::<Repository>(ObjKey::Citation, &known, &mut invalid)?;
+        self.scan::<Media>(ObjKey::Citation, &known, &mut invalid)?;
+        self.scan::<Event>(ObjKey::Citation, &known, &mut invalid)?;
         for bad_handle in &invalid {
             let mut source = Source::default();
             source.set_handle(Some(create_id()));
@@ -1045,6 +1408,7 @@ impl<'a> CheckIntegrity<'a> {
             let source_handle = citation.source_handle.clone().unwrap_or_default();
             if self.get::<Source>(&source_handle)?.is_none() {
                 self.unknown("Source", &source_handle)?;
+                self.missing(ObjKey::Source, ObjKey::Citation, &key)?;
                 self.invalid_source_references.insert(key.clone());
             }
         }
@@ -1055,12 +1419,12 @@ impl<'a> CheckIntegrity<'a> {
     pub fn check_media_references(&mut self) -> Result<(), ToolError> {
         let known: HashSet<Handle> = self.handles(ObjKey::Media).into_iter().collect();
         let mut invalid = std::mem::take(&mut self.invalid_media_references);
-        self.scan::<Person>("Media", &known, &mut invalid)?;
-        self.scan::<Family>("Media", &known, &mut invalid)?;
-        self.scan::<Place>("Media", &known, &mut invalid)?;
-        self.scan::<Event>("Media", &known, &mut invalid)?;
-        self.scan::<Citation>("Media", &known, &mut invalid)?;
-        self.scan::<Source>("Media", &known, &mut invalid)?;
+        self.scan::<Person>(ObjKey::Media, &known, &mut invalid)?;
+        self.scan::<Family>(ObjKey::Media, &known, &mut invalid)?;
+        self.scan::<Place>(ObjKey::Media, &known, &mut invalid)?;
+        self.scan::<Event>(ObjKey::Media, &known, &mut invalid)?;
+        self.scan::<Citation>(ObjKey::Media, &known, &mut invalid)?;
+        self.scan::<Source>(ObjKey::Media, &known, &mut invalid)?;
         for bad_handle in &invalid {
             self.unknown("Media", bad_handle)?;
         }
@@ -1085,14 +1449,14 @@ impl<'a> CheckIntegrity<'a> {
         }
         let known: HashSet<Handle> = self.handles(ObjKey::Note).into_iter().collect();
         let mut invalid = std::mem::take(&mut self.invalid_note_references);
-        self.scan::<Person>("Note", &known, &mut invalid)?;
-        self.scan::<Family>("Note", &known, &mut invalid)?;
-        self.scan::<Place>("Note", &known, &mut invalid)?;
-        self.scan::<Citation>("Note", &known, &mut invalid)?;
-        self.scan::<Source>("Note", &known, &mut invalid)?;
-        self.scan::<Media>("Note", &known, &mut invalid)?;
-        self.scan::<Event>("Note", &known, &mut invalid)?;
-        self.scan::<Repository>("Note", &known, &mut invalid)?;
+        self.scan::<Person>(ObjKey::Note, &known, &mut invalid)?;
+        self.scan::<Family>(ObjKey::Note, &known, &mut invalid)?;
+        self.scan::<Place>(ObjKey::Note, &known, &mut invalid)?;
+        self.scan::<Citation>(ObjKey::Note, &known, &mut invalid)?;
+        self.scan::<Source>(ObjKey::Note, &known, &mut invalid)?;
+        self.scan::<Media>(ObjKey::Note, &known, &mut invalid)?;
+        self.scan::<Event>(ObjKey::Note, &known, &mut invalid)?;
+        self.scan::<Repository>(ObjKey::Note, &known, &mut invalid)?;
         for bad_handle in &invalid {
             self.unknown("Note", bad_handle)?;
         }
@@ -1105,10 +1469,7 @@ impl<'a> CheckIntegrity<'a> {
 
     /// `check_checksum`: the checksum of each media file, "" when the file cannot be read.
     pub fn check_checksum(&mut self) -> Result<(), ToolError> {
-        let save_path = self
-            .db
-            .get_save_path()
-            .map(|p| p.to_string_lossy().into_owned());
+        let save_path = self.save_path.clone();
         for objectid in self.handles(ObjKey::Media) {
             let mut obj: Media = self.load(&objectid)?;
             let full_path = media_path_full(self.db, &obj.path, save_path.as_deref(), &self.env)
@@ -1126,15 +1487,15 @@ impl<'a> CheckIntegrity<'a> {
     pub fn check_tag_references(&mut self) -> Result<(), ToolError> {
         let known: HashSet<Handle> = self.handles(ObjKey::Tag).into_iter().collect();
         let mut invalid = std::mem::take(&mut self.invalid_tag_references);
-        self.scan::<Person>("Tag", &known, &mut invalid)?;
-        self.scan::<Family>("Tag", &known, &mut invalid)?;
-        self.scan::<Media>("Tag", &known, &mut invalid)?;
-        self.scan::<Note>("Tag", &known, &mut invalid)?;
-        self.scan::<Event>("Tag", &known, &mut invalid)?;
-        self.scan::<Citation>("Tag", &known, &mut invalid)?;
-        self.scan::<Source>("Tag", &known, &mut invalid)?;
-        self.scan::<Place>("Tag", &known, &mut invalid)?;
-        self.scan::<Repository>("Tag", &known, &mut invalid)?;
+        self.scan::<Person>(ObjKey::Tag, &known, &mut invalid)?;
+        self.scan::<Family>(ObjKey::Tag, &known, &mut invalid)?;
+        self.scan::<Media>(ObjKey::Tag, &known, &mut invalid)?;
+        self.scan::<Note>(ObjKey::Tag, &known, &mut invalid)?;
+        self.scan::<Event>(ObjKey::Tag, &known, &mut invalid)?;
+        self.scan::<Citation>(ObjKey::Tag, &known, &mut invalid)?;
+        self.scan::<Source>(ObjKey::Tag, &known, &mut invalid)?;
+        self.scan::<Place>(ObjKey::Tag, &known, &mut invalid)?;
+        self.scan::<Repository>(ObjKey::Tag, &known, &mut invalid)?;
         for bad_handle in &invalid {
             self.make_unknown(unknown_of("Tag", bad_handle), "", UnknownArgs::default())?;
         }
@@ -1166,6 +1527,8 @@ impl<'a> CheckIntegrity<'a> {
             let mut gid = obj.db_saga_id().map(str::to_owned);
             if gid_list.contains(&gid) {
                 let new_gid = self.db.find_next_saga_id(T::KEY)?;
+                let handle = obj.handle().cloned().unwrap_or_default();
+                self.note(Problem::SameId(new_gid.clone()), T::KEY, &handle)?;
                 obj.db_set_saga_id(new_gid.clone());
                 commit(self.db, &mut self.trans, &mut obj);
                 self.duplicated_saga_ids += 1;
@@ -1180,6 +1543,8 @@ impl<'a> CheckIntegrity<'a> {
     pub fn check_note_links(&mut self) -> Result<(), ToolError> {
         let notes: Vec<Note> = self.db.iter_objects::<Note>().collect::<Result<_, _>>()?;
         for mut note in notes {
+            let handle = note.handle().cloned().unwrap_or_default();
+            let bad_before = self.bad_note_links;
             let mut new_tags = Vec::new();
             for tag in note.text.get_tags() {
                 let mut bad_tag = false;
@@ -1199,9 +1564,13 @@ impl<'a> CheckIntegrity<'a> {
                 }
                 if bad_tag {
                     self.bad_note_links += 1;
+                    self.note(Problem::NoteLink, ObjKey::Note, &handle)?;
                 } else {
                     new_tags.push(tag.clone());
                 }
+            }
+            if self.bad_note_links == bad_before && !self.as_gramps {
+                continue;
             }
             note.text.set_tags(new_tags);
             commit(self.db, &mut self.trans, &mut note);
@@ -1221,6 +1590,14 @@ impl<'a> CheckIntegrity<'a> {
         self.duplicated_event_role_names = duplicate_roles.len();
         if duplicate_roles.is_empty() {
             return Ok(());
+        }
+        for role in &duplicate_roles {
+            self.findings.push(Finding {
+                problem: Problem::RoleTwice,
+                record: None,
+                name: role.clone(),
+                saga_id: String::new(),
+            });
         }
         let people: Vec<Person> = self.db.iter_objects::<Person>().collect::<Result<_, _>>()?;
         for mut person in people {

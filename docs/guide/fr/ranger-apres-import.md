@@ -46,4 +46,4 @@ Dans **Outils**, sous **Contrôler l'arbre** :
 
 - **Chercher les incohérences** signale ce qui paraît impossible ou rare : une mère de 70 ans, un décès avant une naissance, quelqu'un qui serait son propre ancêtre. Il ne modifie rien.
 - **Supprimer les éléments inutilisés** liste les évènements, sources, lieux, médias et notes que plus rien n'utilise, et supprime ceux que vous choisissez.
-- **Réparer l'arbre** corrige les liens cassés et reconstruit les index du fichier. Laissez cochée la sauvegarde qu'il propose de faire avant : c'est une copie de l'arbre, datée, que vous pouvez ouvrir.
+- **Réparer l'arbre** cherche ce qui est abîmé dans le fichier : liens cassés entre les fiches, fiches vides, identifiants en double, fichiers de médias introuvables. **Vérifier l'arbre** ne change rien : Saga vous montre chaque correction qu'il propose, et la fiche concernée. Il ne corrige qu'après votre accord, et fait d'abord une copie de l'arbre, datée, que vous pouvez ouvrir.
