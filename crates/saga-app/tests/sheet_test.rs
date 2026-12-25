@@ -223,6 +223,20 @@ fn vitals_icons_and_age_at_death() {
     assert!(aged > 0);
 }
 
+/// The age at death in the header is in whole years, as in the timeline: someone who dies before their birthday has not turned that age. Gramps rounds to the nearest year.
+#[test]
+fn the_age_at_death_is_not_rounded_up() {
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let death = sheet(&db, "I0044").vitals[2].event.handle.clone();
+    let mut event = db.get_event_from_handle(&death).unwrap();
+    // Born on 1855-06-21.
+    event.date = date("1912-05-01");
+    saga_usecases::edit::save_event(&mut db, &mut event).unwrap();
+    let sheet = sheet(&db, "I0044");
+    assert_eq!(sheet.vitals[2].age.as_deref(), Some("aged 56 years"));
+}
+
 /// The marriages of the civil status: one per family that has a marriage or an event standing for it; each union says who the spouse was, their parents and their death.
 #[test]
 fn marriages_in_the_civil_status() {

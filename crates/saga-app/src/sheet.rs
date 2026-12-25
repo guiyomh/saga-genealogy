@@ -6,7 +6,7 @@ use std::collections::{HashSet, VecDeque};
 
 use saga_calc::ReadDb;
 use saga_calc::display_name;
-use saga_calc::utils_db::{get_death_or_fallback, get_marriage_or_fallback};
+use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
 use saga_model::baseobj::Handle;
 use saga_model::datebase::{DateBase, get_date};
 use saga_model::event::Event;
@@ -623,13 +623,21 @@ pub fn list_extras(db: &dyn ReadDb, handle: &str) -> (String, Sourcing) {
     (with_symbols(years(db, &person)), sourcing)
 }
 
-/// The age at death in words, at the precision of the preferences (`preferences.age-display-precision`), as `RelationshipView.write_person_event` writes it.
+/// The age at death in words, at the precision of the preferences (`preferences.age-display-precision`), as `RelationshipView.write_person_event` writes it. In years alone, it is that of the timeline (`life::age`), which is not rounded up as `Span.format` does; a date that is open on one side keeps the words of `Span` ("more than").
 fn age_at_death(db: &dyn ReadDb, person: &Person) -> Option<String> {
     let mut span = saga_calc::utils_db::get_age_span(db, person, true)
         .ok()
         .flatten()?;
     let precision = crate::preferences::get_int("preferences.age-display-precision").clamp(1, 3);
-    let age = span.format(precision, true, saga_i18n::glocale().as_ref());
+    let whole = || {
+        let birth = get_birth_or_fallback(db, person, None).ok()??.event.date;
+        let death = get_death_or_fallback(db, person, None).ok()??.event.date;
+        crate::life::age(&birth, &death)
+    };
+    let age = (precision == 1)
+        .then(whole)
+        .flatten()
+        .unwrap_or_else(|| span.format(precision, true, saga_i18n::glocale().as_ref()));
     (!age.is_empty()).then(|| tr("aged %s").replace("%s", &age))
 }
 
