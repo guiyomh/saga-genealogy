@@ -17,7 +17,7 @@ From the welcome screen you can start an empty tree, open an existing one or imp
 
    ![The form of a new person](../images/en/new-person.webp)
 
-This first person becomes the **home person**: Saga counts the Sosa numbers and the relationships from them. To choose another, open their sheet and click **Set Home Person**.
+This first person becomes the **home person**: Saga counts the Sosa numbers and the relationships from them. To choose another, open their sheet, click **•••**, then **Set Home Person**. Each sheet shows, under **Link with the home person**, the people who lead from one to the other.
 
 ## Add the family
 
@@ -39,9 +39,11 @@ On a person's sheet, the **Add…** button offers an event, a union, parents, an
 
 Note the source from the start: two years from now, it will tell you where that date came from. In the list of people, a dot shows how far you are:
 
-- **green**: the whole civil status (birth, baptism, death, burial) has a source;
+- **green**: the whole civil status (birth, baptism, marriage, death, burial) has a source;
 - **yellow**: only part of it does;
 - **red**: no source, everything is still to be researched.
+
+On the sheet, the box under the buttons gives the detail, record by record. Further down, **Their life** sorts the events by date, and **+ Record** appears beside those without a source. Untick **With their family** to hide the births and deaths of the close family.
 
 ## Find your way around
 

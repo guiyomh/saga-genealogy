@@ -39,7 +39,7 @@ An imported tree may hold media that are only web addresses. In **Media**, **Dow
 
 ## Add your photographs and documents
 
-- **To a person**: on their sheet, under **Photos and documents**, click **+ Document**.
+- **To a person**: on their sheet, under **Photos and records**, click **+ Document**.
 - **To a record**: open the citation with **Edit**, then **+ Add an image**. You can add several, and choose the PDF an archive gives: Saga takes the image out of it.
 - **To the tree**: in **Media**, click **+ Add files**. You attach them afterwards.
 

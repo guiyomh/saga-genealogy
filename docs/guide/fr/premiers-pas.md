@@ -17,7 +17,7 @@ L'écran d'accueil propose de partir d'un arbre vide, d'ouvrir un arbre existant
 
    ![La fiche d'une nouvelle personne](../images/fr/new-person.webp)
 
-Cette première personne devient la **souche de l'arbre** : c'est à partir d'elle que Saga compte les numéros Sosa et les liens de parenté. Pour en choisir une autre, ouvrez sa fiche et cliquez sur **Définir comme souche**.
+Cette première personne devient la **souche de l'arbre** : c'est à partir d'elle que Saga compte les numéros Sosa et les liens de parenté. Pour en choisir une autre, ouvrez sa fiche, cliquez sur **•••**, puis sur **Définir comme souche**. Chaque fiche montre, sous **Lien avec la souche**, les personnes qui mènent de l'une à l'autre.
 
 ## Ajouter la famille
 
@@ -39,9 +39,11 @@ Sur la fiche d'une personne, le bouton **Ajouter…** propose un évènement, un
 
 Notez la source dès le début : c'est elle qui vous dira, dans deux ans, d'où venait cette date. Dans la liste des personnes, une pastille montre où vous en êtes :
 
-- **verte** : tout l'état civil (naissance, baptême, décès, inhumation) a une source ;
+- **verte** : tout l'état civil (naissance, baptême, mariage, décès, inhumation) a une source ;
 - **jaune** : une partie seulement ;
 - **rouge** : aucune source, tout reste à rechercher.
+
+Sur la fiche, l'encart placé sous les boutons donne le détail, acte par acte. Plus bas, **Sa vie** range les évènements par date, et **+ Acte** apparaît à côté de ceux qui n'ont pas de source. Décochez **Avec sa famille** pour masquer les naissances et les décès des proches.
 
 ## Trouver son chemin
 

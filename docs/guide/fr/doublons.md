@@ -20,7 +20,7 @@ Les doublons arrivent surtout après un import, ou quand deux branches se rejoig
 
 Les parents, conjoints et enfants des deux personnes sont rattachés à celle qui reste, et le nom écarté devient un autre nom.
 
-Pour fusionner deux personnes que Saga n'a pas rapprochées, ouvrez la fiche de l'une d'elles et cliquez sur **Fusionner avec…**. C'est parfois nécessaire : « Jean-Baptiste » et « Jean Baptiste », par exemple, ne sont pas toujours rapprochés.
+Pour fusionner deux personnes que Saga n'a pas rapprochées, ouvrez la fiche de l'une d'elles, cliquez sur **•••**, puis sur **Fusionner avec…**. C'est parfois nécessaire : « Jean-Baptiste » et « Jean Baptiste », par exemple, ne sont pas toujours rapprochés.
 
 **Deux personnes du même nom ne sont pas toujours la même.** Autrefois, on redonnait souvent à un enfant le prénom d'un frère ou d'une sœur mort jeune. En cas de doute, ne fusionnez pas.
 
