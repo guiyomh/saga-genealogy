@@ -13,6 +13,7 @@ Ce guide s'adresse à vous qui voulez faire votre généalogie avec Saga. Aucune
 | [Mettre de l'ordre après un import](ranger-apres-import.md) | Les sources et les lieux d'un arbre importé |
 | [Les actes et les médias](actes-et-medias.md) | Télécharger les images des actes, ajouter des photos, lire l'écriture ancienne |
 | [Rapports, arbres et livres](rapports-et-livres.md) | Imprimer un arbre, une fiche ou un livre de famille |
+| [Travailler avec un assistant IA](assistant-ia.md) | Demander à Claude de chercher dans votre arbre, de lire un acte et de préparer des corrections |
 | [Réglages et sauvegardes](reglages-et-sauvegardes.md) | Protéger votre travail, choisir la langue, débloquer un arbre verrouillé |
 
 La famille Moreau des captures d'écran est inventée, comme ses actes.

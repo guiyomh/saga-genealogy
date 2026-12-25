@@ -1,0 +1,105 @@
+# Travailler avec un assistant IA
+
+[Guide](README.md) · [English](../en/ai-assistant.md)
+
+Vous pouvez demander à un assistant comme Claude de chercher dans votre arbre, de lire l'image d'un acte et de préparer des corrections. Rien n'est enregistré sans votre accord.
+
+C'est facultatif : sans cette installation, Saga n'envoie rien à un assistant.
+
+> **La version 0.1.0 ne contient pas encore cette fonction.** Elle arrivera avec la suivante.
+
+## Ce que l'assistant peut faire
+
+- **Chercher** : les personnes, les familles, les évènements, les actes et les médias. Par exemple, les actes qui n'ont pas de numéro.
+- **Lire l'image d'un acte** gardée dans votre arbre, et vous dire ce qu'il y trouve.
+- **Ajouter et corriger** : des personnes, des familles, des évènements, des sources, des citations, des médias et des transcriptions.
+
+Il ne peut ni supprimer, ni fusionner, ni remplacer un parent, ni créer un lieu. Cela se fait dans Saga.
+
+## Ce que vous lui montrez
+
+Votre arbre reste sur votre ordinateur, mais **ce que l'assistant lit pour vous répondre, images comprises, est envoyé à l'entreprise qui le fait fonctionner** : Anthropic pour Claude, Google pour Antigravity. Lisez leurs conditions avant de commencer.
+
+Les personnes vivantes et les fiches privées lui sont cachées. Attention : le nom d'une personne vivante écrit dans la note d'un ancêtre, ou visible sur une image, ne l'est pas.
+
+## Ce qu'il vous faut
+
+- Un assistant qui fonctionne dans le Terminal : **Claude Code**, avec lequel cette fonction a été essayée. Suivez sa [page d'installation](https://code.claude.com/docs/en/setup) (en anglais).
+- Un compte chez Anthropic qui y donne accès. L'abonnement gratuit de Claude ne suffit pas.
+
+Les applications Claude, ChatGPT et Gemini de votre téléphone ou de votre navigateur ne peuvent pas ouvrir un arbre posé sur votre ordinateur.
+
+## Relier l'assistant à votre arbre
+
+À faire une seule fois, après avoir ouvert Saga au moins une fois.
+
+1. Ouvrez le Terminal, ou PowerShell sur Windows.
+2. Copiez la ligne qui correspond à votre ordinateur, en remplaçant `chemin/de/mon arbre.saga` par l'emplacement de votre arbre. Gardez les guillemets.
+3. Appuyez sur Entrée.
+
+**Sur Mac**, avec Saga dans le dossier Applications :
+
+```bash
+claude mcp add --scope user saga -- /Applications/Saga.app/Contents/MacOS/saga mcp --write "chemin/de/mon arbre.saga"
+```
+
+**Sur Ubuntu et Debian** :
+
+```bash
+claude mcp add --scope user saga -- saga mcp --write "chemin/de/mon arbre.saga"
+```
+
+**Sur Windows** :
+
+```powershell
+claude mcp add --scope user saga -- "$env:LOCALAPPDATA\Programs\Saga\saga.exe" mcp --write "chemin\de\mon arbre.saga"
+```
+
+Pour ne pas vous tromper d'emplacement sur Mac, tapez la ligne jusqu'à `--write` suivi d'une espace, puis glissez le fichier de l'arbre dans la fenêtre du Terminal : son chemin s'écrit tout seul, sans guillemets à ajouter.
+
+**Pour que l'assistant lise sans rien pouvoir changer**, enlevez `--write` de la ligne.
+
+Pour vérifier, tapez `claude`, puis `/mcp` : **saga** doit être dans la liste.
+
+## Poser vos questions
+
+Tapez `claude` dans le Terminal, puis écrivez comme à une personne :
+
+- « Dans Saga, quels sont les actes de naissance sans numéro ? »
+- « Lis l'image de l'acte de naissance de Jeanne Moreau et propose son numéro. »
+- « Ajoute la profession que donne cet acte. »
+- « Quels enfants de cette famille n'ont pas d'acte de baptême ? »
+
+L'assistant demande aussi la permission de se servir des outils de recherche et de préparation. Vous pouvez les autoriser pour de bon : ils n'enregistrent rien.
+
+**Vérifiez ce qu'il lit.** Un assistant se trompe parfois avec assurance, surtout sur les noms, les dates et l'écriture ancienne. Comparez avec l'image avant d'accepter.
+
+## Accepter un changement
+
+1. L'assistant prépare le changement et vous dit ce qui sera différent. Votre arbre n'a pas encore bougé.
+2. **Fermez l'arbre dans Saga.** Vous pouvez le laisser ouvert pour poser des questions, pas pour enregistrer.
+3. L'assistant demande la permission d'enregistrer. Le texte exact de chaque changement est affiché, parfois entouré de mots en anglais. Lisez-le, puis acceptez ou refusez.
+
+Avant le premier changement de chaque séance, Saga copie votre arbre dans un fichier daté, à côté de lui ou dans le dossier de sauvegarde de vos Préférences. **Pour revenir en arrière**, ouvrez cette copie dans Saga. Ces copies s'accumulent : supprimez les anciennes quand vous n'en avez plus besoin.
+
+**Ne réglez jamais l'assistant pour qu'il accepte tout sans demander** : c'est votre accord qui protège l'arbre.
+
+## Changer d'arbre, ou arrêter
+
+L'assistant ne voit que l'arbre de la ligne que vous avez tapée. Pour en choisir un autre, retirez d'abord le premier, puis recommencez avec le nouvel emplacement :
+
+```bash
+claude mcp remove --scope user saga
+```
+
+La même ligne suffit pour arrêter. Votre arbre n'est pas touché.
+
+## Montrer aussi les personnes vivantes ou privées
+
+Ajoutez `--with-living` après `mcp` pour les personnes vivantes, `--with-private` pour les fiches privées. Leurs informations partent alors aussi chez l'entreprise de l'assistant : demandez leur accord aux personnes concernées.
+
+## Avec un autre assistant
+
+Saga suit une règle commune à plusieurs assistants, le « Model Context Protocol » (MCP). D'autres que Claude Code peuvent donc s'en servir, mais nous ne les avons pas encore essayés.
+
+Chez Google, **Antigravity CLI** a remplacé Gemini CLI pour les particuliers en juin 2026. D'après [sa documentation](https://antigravity.google/docs/mcp?tab=cli) (en anglais), la ligne est la même, en remplaçant `claude mcp add --scope user` par `agy mcp add`. Il demande votre accord avant chaque action, sauf si vous changez ce réglage.

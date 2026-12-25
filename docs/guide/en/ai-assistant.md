@@ -1,0 +1,105 @@
+# Work with an AI assistant
+
+[Guide](README.md) · [Français](../fr/assistant-ia.md)
+
+You can ask an assistant such as Claude to search your tree, read the image of a record and prepare corrections. Nothing is saved without your agreement.
+
+This is optional: unless you set it up, Saga sends nothing to an assistant.
+
+> **Version 0.1.0 does not have this yet.** It will come with the next one.
+
+## What the assistant can do
+
+- **Search**: people, families, events, records and media. For example, the records that have no number.
+- **Read the image of a record** kept in your tree, and tell you what it finds there.
+- **Add and correct**: people, families, events, sources, citations, media and transcriptions.
+
+It cannot delete, merge, replace a parent or create a place. You do that in Saga.
+
+## What you show it
+
+Your tree stays on your computer, but **what the assistant reads to answer you, images included, is sent to the company that runs it**: Anthropic for Claude, Google for Antigravity. Read their terms before you start.
+
+Living people and private records are hidden from it. Take care: the name of a living person written in an ancestor's note, or visible in an image, is not.
+
+## What you need
+
+- An assistant that works in the Terminal: **Claude Code**, with which this was tried. Follow its [installation page](https://code.claude.com/docs/en/setup).
+- An Anthropic account that gives access to it. Claude's free plan is not enough.
+
+The Claude, ChatGPT and Gemini apps of your phone or browser cannot open a tree that sits on your computer.
+
+## Connect the assistant to your tree
+
+You do this only once, after you have opened Saga at least once.
+
+1. Open the Terminal, or PowerShell on Windows.
+2. Copy the line for your computer, replacing `path/to/my tree.saga` with the location of your tree. Keep the quotation marks.
+3. Press Enter.
+
+**On a Mac**, with Saga in the Applications folder:
+
+```bash
+claude mcp add --scope user saga -- /Applications/Saga.app/Contents/MacOS/saga mcp --write "path/to/my tree.saga"
+```
+
+**On Ubuntu and Debian**:
+
+```bash
+claude mcp add --scope user saga -- saga mcp --write "path/to/my tree.saga"
+```
+
+**On Windows**:
+
+```powershell
+claude mcp add --scope user saga -- "$env:LOCALAPPDATA\Programs\Saga\saga.exe" mcp --write "path\to\my tree.saga"
+```
+
+To get the location right on a Mac, type the line up to `--write` and a space, then drag the file of the tree into the Terminal window: its path writes itself, with no quotation marks to add.
+
+**To let the assistant read without being able to change anything**, leave `--write` out of the line.
+
+To check, type `claude`, then `/mcp`: **saga** must be in the list.
+
+## Ask your questions
+
+Type `claude` in the Terminal, then write as you would to a person:
+
+- "In Saga, which birth records have no number?"
+- "Read the image of Jeanne Moreau's birth record and propose its number."
+- "Add the occupation this record gives."
+- "Which children of this family have no baptism record?"
+
+The assistant also asks for permission to use the tools that search and prepare. You can allow them once and for all: they save nothing.
+
+**Check what it reads.** An assistant is sometimes wrong with confidence, above all about names, dates and old handwriting. Compare with the image before you accept.
+
+## Accept a change
+
+1. The assistant prepares the change and tells you what will be different. Your tree has not changed yet.
+2. **Close the tree in Saga.** You can leave it open to ask questions, not to save.
+3. The assistant asks for permission to save. The exact text of each change is shown. Read it, then accept or refuse.
+
+Before the first change of each session, Saga copies your tree to a dated file, next to it or in the backup folder of your Preferences. **To go back**, open that copy in Saga. These copies add up: delete the old ones when you no longer need them.
+
+**Never set the assistant to accept everything without asking**: your agreement is what protects the tree.
+
+## Change trees, or stop
+
+The assistant sees only the tree of the line you typed. To choose another, first remove the current one, then start again with the new location:
+
+```bash
+claude mcp remove --scope user saga
+```
+
+The same line is enough to stop. Your tree is not touched.
+
+## Show living or private people too
+
+Add `--with-living` after `mcp` for living people, `--with-private` for private records. Their information then goes to the assistant's company too: ask the people concerned for their agreement.
+
+## With another assistant
+
+Saga follows a rule shared by several assistants, the "Model Context Protocol" (MCP). Others than Claude Code can therefore use it, but we have not tried them yet.
+
+At Google, **Antigravity CLI** replaced Gemini CLI for individuals in June 2026. According to [its documentation](https://antigravity.google/docs/mcp?tab=cli), the line is the same, with `agy mcp add` instead of `claude mcp add --scope user`. It asks for your agreement before each action, unless you change that setting.
