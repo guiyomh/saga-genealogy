@@ -58,6 +58,7 @@ fn tools_are_grouped_as_gramps_groups_them() {
             (
                 Category::Processing,
                 vec![
+                    "Add the images from Geneanet".to_owned(),
                     "Find Possible Duplicate People".to_owned(),
                     "Find duplicate records".to_owned(),
                     "Merge Citations".to_owned(),
@@ -992,4 +993,94 @@ async fn a_duplicate_record_opens_what_it_cites(cx: &mut TestAppContext) {
         assert_eq!(view.document.handle, media[1]);
         assert_eq!((view.index, view.strip.len()), (1, 2));
     });
+}
+
+/// "Add the images from Geneanet" from the window: reading the file writes nothing and ticks what is sure; the user says who the others are; Add writes the images ticked in one change that Edit > Undo takes back. The file and the tree are of an invented family.
+#[gpui::test]
+async fn images_from_geneanet_are_added_after_a_choice(cx: &mut TestAppContext) {
+    use saga_app::tools::GeneanetRow;
+    let dir = TempDir::new("tools-geneanet");
+    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../saga-calc/tests/data");
+    let path = dir.file("tree.saga");
+    DbGeneric::create(&path, "tree").unwrap().close().unwrap();
+    exchange::import_into_tree(&path, &data.join("geneanet.ged"), Box::new(NoUser)).unwrap();
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    // The window shows Léa: Jean's portrait is on the web, which a test does not ask.
+    let lea = db.get_from_saga_id::<saga_model::person::Person>("I0003");
+    let lea = lea.unwrap().unwrap().handle.unwrap();
+    db.set_default_person_handle(Some(&lea));
+    db.close().unwrap();
+
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let count = |ws: &Workspace| ws.tree().unwrap().db.get_number_of_media();
+    let before = workspace.read_with(&cx, |ws, _| count(ws));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::Geneanet, cx));
+
+    // Another file is refused, with words.
+    let run = |cx: &mut VisualTestContext, step| {
+        workspace.update(cx, |ws, cx| ws.run_tool_step(step, cx));
+        cx.run_until_parked();
+    };
+    run(
+        &mut cx,
+        ToolRequest::GeneanetRead(data.join("geneanet.ged")),
+    );
+    tools.read_with(&cx, |v, _| {
+        assert!(v.geneanet.is_none());
+        assert!(v.errors[&ToolId::Geneanet].contains("not a file of Saga's Firefox extension"));
+    });
+
+    run(
+        &mut cx,
+        ToolRequest::GeneanetRead(data.join("geneanet.tar")),
+    );
+    assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
+    let model = tools.read_with(&cx, |v, _| v.geneanet.clone().unwrap());
+    // Jean and Léa are found, Zoé is one of two, Ulysse is not in the tree.
+    assert_eq!(model.counts(), (2, 1, 1));
+    assert_eq!(model.choices().len(), 6);
+    let rows = model.rows();
+    assert_eq!(
+        rows[..3],
+        [
+            GeneanetRow::Person(2),
+            GeneanetRow::Candidate(2, 0),
+            GeneanetRow::Candidate(2, 1),
+        ]
+    );
+
+    // A click says who Zoé is, which shows and ticks her image; another leaves Jean's group photo out.
+    let click = |cx: &mut VisualTestContext, wanted: GeneanetRow| {
+        let row = tools.read_with(cx, |v, _| {
+            let rows = v.geneanet.as_ref().unwrap().rows();
+            rows.iter().position(|row| *row == wanted).unwrap()
+        });
+        let id: &'static str = Box::leak(format!("geneanet-tick-{row}").into_boxed_str());
+        let at = cx.debug_bounds(id).unwrap().center();
+        cx.simulate_click(at, Modifiers::none());
+        cx.run_until_parked();
+    };
+    click(&mut cx, GeneanetRow::Candidate(2, 1));
+    click(&mut cx, GeneanetRow::Image(0, 3));
+    let model = tools.read_with(&cx, |v, _| v.geneanet.clone().unwrap());
+    assert_eq!(model.counts(), (3, 0, 1));
+    assert!(model.ticked(2, 0) && !model.ticked(0, 3) && !model.person_ticked(0));
+    assert_eq!(model.choices().len(), 6);
+
+    run(&mut cx, ToolRequest::GeneanetAdd(model.choices()));
+    // Two records, the group photo by Léa, and Zoé's; Jean's portrait took the place of the one on the web.
+    assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before + 4);
+    tools.read_with(&cx, |v, _| {
+        assert!(v.errors.is_empty());
+        assert!(v.messages.contains_key(&ToolId::Geneanet));
+        // Zoé is still the one chosen, and what was left out stays so.
+        let model = v.geneanet.as_ref().unwrap();
+        assert_eq!(model.counts(), (3, 0, 1));
+        assert!(model.choices().is_empty());
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
 }

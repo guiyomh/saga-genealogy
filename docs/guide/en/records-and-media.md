@@ -37,6 +37,27 @@ Check each archive's conditions of reuse before you publish an image.
 
 An imported tree may hold media that are only web addresses. In **Media**, **Download the web images** saves them on your computer, with the same pauses. The button only appears when there are images to fetch.
 
+## Get your images back from Geneanet
+
+Geneanet's GEDCOM export gives one small image per person, and no record. Saga's Firefox extension keeps the photographs and the records of the people you look at in **your own** Geneanet tree, then Saga puts them in the right place.
+
+**In Firefox**
+
+1. Install the extension: download Saga's code, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and choose `extension/geneanet/manifest.json`. Firefox forgets it when it closes.
+2. Sign in to Geneanet and open your tree.
+3. Click Saga's icon, then **Start**, and click the people you want.
+4. Click **Finish and save the file**.
+
+The extension keeps nothing of other people's trees. It waits 1 to 5 seconds between two images and stops at the first refusal. Geneanet's terms forbid automatic tools and mass download: your account could be closed. Take few people at a time. The image of a record may show its first page only: check the records that have several.
+
+**In Saga**
+
+1. Open **Tools**, then **Add the images from Geneanet**, and click **Choose the file…**.
+2. Check the people found. When several have the same name, say who it is.
+3. Untick what you do not want, then click **Add**.
+
+A record goes to the source of its birth, marriage or death, a photograph to the person. An image already in the tree is not added twice. Saga leaves unticked what you should check: a record that has another image already, or whose year is not the one in your tree. **Edit > Undo** takes the whole addition back.
+
 ## Add your photographs and documents
 
 - **To a person**: on their sheet, under **Photos and records**, click **+ Document**.
