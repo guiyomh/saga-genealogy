@@ -572,7 +572,7 @@ impl Workspace {
         let welcome = welcome::Welcome::new(window, cx);
         let workspace = cx.weak_entity();
         let reports = cx.new(|_| ReportsView::new(workspace.clone()));
-        let tools = cx.new(|_| ToolsView::new(workspace));
+        let tools = cx.new(|cx| ToolsView::new(workspace, window, cx));
         cx.subscribe_in(&tools, window, |this, _, event: &ToolsEvent, window, cx| {
             this.tools_event(event, window, cx);
         })

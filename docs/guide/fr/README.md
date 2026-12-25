@@ -11,6 +11,7 @@ Ce guide s'adresse à vous qui voulez faire votre généalogie avec Saga. Aucune
 | [Importer et exporter](importer-exporter.md) | Reprendre un arbre de Geneanet, Gramps ou un autre logiciel, et l'envoyer ailleurs |
 | [Chercher et fusionner les doublons](doublons.md) | Les personnes et les actes entrés deux fois |
 | [Mettre de l'ordre après un import](ranger-apres-import.md) | Les sources et les lieux d'un arbre importé |
+| [Comparer avec un autre arbre](comparer.md) | Reprendre ce que l'arbre d'une autre personne a de plus que le vôtre |
 | [Les actes et les médias](actes-et-medias.md) | Télécharger les images des actes, ajouter des photos, lire l'écriture ancienne |
 | [Rapports, arbres et livres](rapports-et-livres.md) | Imprimer un arbre, une fiche ou un livre de famille |
 | [Travailler avec un assistant IA](assistant-ia.md) | Demander à Claude de chercher dans votre arbre, de lire un acte et de préparer des corrections |

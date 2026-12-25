@@ -1,4 +1,4 @@
-//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's nine tools in their groups, what "Repair the tree" proposes, then corrects, and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
+//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's ten tools in their groups, what "Repair the tree" proposes, then corrects, and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
 
 mod common;
 
@@ -42,7 +42,7 @@ fn init(cx: &mut TestAppContext) {
     });
 }
 
-/// Saga's own list, by decision of the user: nine tools in three groups, in a chosen order.
+/// Saga's own list, by decision of the user: ten tools in three groups, in a chosen order.
 #[test]
 fn the_tools_are_grouped_by_what_one_comes_to_do() {
     saga_app::i18n::init_language("en_US");
@@ -66,7 +66,8 @@ fn the_tools_are_grouped_by_what_one_comes_to_do() {
                     "Correct the names",
                     "Tidy the sources",
                     "Tidy the places",
-                    "Add the images from Geneanet"
+                    "Add the images from Geneanet",
+                    "Compare with another tree"
                 ]
             ),
             group(
@@ -1308,4 +1309,123 @@ async fn images_from_geneanet_are_added_after_a_choice(cx: &mut TestAppContext) 
     });
     workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
     assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
+}
+
+/// "Compare with another tree", a Saga addition: another file is refused with words, the people of both trees come ticked and the absent ones not, a relative ticked beside a person is ticked among the absent, and Add is one change.
+#[gpui::test]
+async fn another_tree_is_compared_and_what_is_ticked_is_added(cx: &mut TestAppContext) {
+    use saga_app::compare::{CompareSource, CompareTab, Reply};
+    let dir = TempDir::new("tools-compare");
+    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../saga-calc/tests/data");
+    let path = dir.file("tree.saga");
+    DbGeneric::create(&path, "tree").unwrap().close().unwrap();
+    exchange::import_into_tree(&path, &data.join("compare-mine.ged"), Box::new(NoUser)).unwrap();
+
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let people = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| ws.tree().unwrap().db.get_number_of_people())
+    };
+    let before = people(&cx);
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::CompareTrees, cx));
+    let run = |cx: &mut VisualTestContext, step| {
+        workspace.update(cx, |ws, cx| ws.run_tool_step(step, cx));
+        tools.update(cx, |v, cx| v.finished(cx));
+        cx.run_until_parked();
+    };
+    let source = |name: &str| {
+        ToolRequest::CompareRead(CompareSource {
+            file: data.join(name),
+            folder: None,
+            owner: String::new(),
+        })
+    };
+    run(&mut cx, source("geneanet.tar"));
+    tools.read_with(&cx, |v, _| {
+        assert!(v.compare.model.is_none());
+        assert!(v.errors[&ToolId::CompareTrees].contains("geneanet.tar"));
+    });
+    run(&mut cx, source("compare-theirs.ged"));
+
+    let totals = |cx: &VisualTestContext| {
+        tools.read_with(cx, |v, _| v.compare.model.as_ref().unwrap().choice().1)
+    };
+    let click = |cx: &mut VisualTestContext, id: String| {
+        let id: &'static str = Box::leak(id.into_boxed_str());
+        let at = cx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}"));
+        cx.simulate_click(at.center(), Modifiers::none());
+        cx.run_until_parked();
+    };
+    let first = totals(&cx);
+    tools.read_with(&cx, |v, _| {
+        let model = v.compare.model.as_ref().unwrap();
+        // The name typed is empty: the file's author.
+        assert_eq!(model.owner, "Paul Girard");
+        assert_eq!(model.picked(CompareTab::Common), (3, 3));
+        // A place that nothing in the tree holds loses its capitals all the same.
+        let places = model.found.common.iter().flat_map(|s| &s.rows);
+        let places: Vec<_> = places.filter(|r| r.new_place.is_some()).collect();
+        assert!(
+            places
+                .iter()
+                .any(|r| r.theirs == "Rezé (44)" && r.written == "REZÉ (44)")
+        );
+        assert_eq!(model.picked(CompareTab::Absent).0, 0);
+    });
+    // Of one of the three, only another date is offered, which is not ticked.
+    assert_eq!((first.common.0, first.absent), (2, (0, 0, 0)));
+
+    // Everyone, off and on.
+    click(&mut cx, "compare-everyone".to_owned());
+    assert_eq!(totals(&cx), Default::default());
+    click(&mut cx, "compare-everyone".to_owned());
+    assert_eq!(totals(&cx), first);
+
+    // The parents of everyone: the same people are ticked among the absent.
+    click(&mut cx, "compare-category-Parents".to_owned());
+    let with_parents = totals(&cx);
+    assert!(with_parents.absent.0 > 0);
+    assert_eq!(with_parents.common, first.common);
+    click(&mut cx, "compare-category-Parents".to_owned());
+    assert_eq!(totals(&cx), first);
+
+    // One person of the absent, by a click on their tick.
+    click(&mut cx, "compare-tab-absent".to_owned());
+    click(&mut cx, "compare-tick-0".to_owned());
+    let chosen = totals(&cx);
+    assert_eq!((chosen.common, chosen.absent.0), (first.common, 1));
+    // Without their dates.
+    click(&mut cx, "compare-category-Dates".to_owned());
+    assert!(totals(&cx).absent.1 < chosen.absent.1);
+
+    // Saga is not sure of someone: "I do not know" for each leaves them aside.
+    click(&mut cx, "compare-tab-confirm".to_owned());
+    let doubts = tools.read_with(&cx, |v, _| {
+        v.compare.model.as_ref().unwrap().count(CompareTab::Confirm)
+    });
+    assert!(doubts > 0);
+    for _ in 1..doubts {
+        click(&mut cx, "compare-unknown".to_owned());
+    }
+    tools.update(&mut cx, |v, cx| v.answer_compare(Reply::Unknown, cx));
+    run(&mut cx, ToolRequest::CompareAgain);
+    tools.read_with(&cx, |v, _| {
+        let model = v.compare.model.as_ref().unwrap();
+        assert_eq!(model.given, [0, 0, doubts]);
+        assert!(model.question().is_none());
+    });
+
+    run(&mut cx, ToolRequest::CompareAdd);
+    assert_eq!(people(&cx), before + 1);
+    tools.read_with(&cx, |v, _| {
+        assert!(v.errors.is_empty(), "{:?}", v.errors);
+        assert_eq!(v.compare.done.unwrap().people, 1);
+    });
+    // The tree changed: the comparison is made again, and offers nothing twice.
+    run(&mut cx, ToolRequest::CompareAgain);
+    let after = totals(&cx);
+    assert_eq!(after, Default::default(), "{after:?}");
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    assert_eq!(people(&cx), before);
 }

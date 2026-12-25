@@ -2,7 +2,7 @@
 
 [Guide](README.md) · [Français](../fr/ranger-apres-import.md)
 
-A GEDCOM file often brings names written in several ways, untidy sources, and places written as one piece of text. Three tools put them in order. Each shows a preview: nothing is written before you click **Apply**, and everything is undone in one go. A fourth tool of the same group, **Add the images from Geneanet**, is explained in [Get your images back from Geneanet](records-and-media.md#get-your-images-back-from-geneanet).
+A GEDCOM file often brings names written in several ways, untidy sources, and places written as one piece of text. Three tools put them in order. Each shows a preview: nothing is written before you click **Apply**, and everything is undone in one go. Two other tools of the same group have a page of their own: **Add the images from Geneanet**, in [Get your images back from Geneanet](records-and-media.md#get-your-images-back-from-geneanet), and **Compare with another tree**, in [Compare with another tree](compare.md).
 
 ## Correct the names
 

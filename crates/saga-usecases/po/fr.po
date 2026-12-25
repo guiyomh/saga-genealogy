@@ -6551,3 +6551,364 @@ msgstr "Ajouter les parents de %s"
 #. Saga: the changes of an AI assistant
 msgid "Attach %s"
 msgstr "Joindre %s"
+
+#. Saga: comparing with another tree
+msgid "Compare with another tree"
+msgstr "Comparer avec un autre arbre"
+
+msgid "Shows what someone else's tree has more than yours, and adds what you choose."
+msgstr "Montre ce que l'arbre d'une autre personne a de plus que le vôtre, et ajoute ce que vous choisissez."
+
+msgid "Reading the other tree"
+msgstr "Lecture de l'autre arbre"
+
+msgid "Comparing the two trees"
+msgstr "Comparaison des deux arbres"
+
+msgid "Adding to your tree"
+msgstr "Ajout à votre arbre"
+
+msgid "First name and surname"
+msgstr "Prénom et nom"
+
+msgid "Whose tree is it?"
+msgstr "À qui est cet arbre ?"
+
+msgid "This name is the source of everything you take from it."
+msgstr "Ce nom est la source de tout ce que vous y prenez."
+
+msgid "Folder of the photos (optional)"
+msgstr "Dossier des photos (facultatif)"
+
+msgid "Choose the folder…"
+msgstr "Choisir le dossier…"
+
+msgid "If you were sent the photos apart, Saga finds them by the file names their tree gives."
+msgstr "Si la personne vous a envoyé ses photos à part, Saga les rattache aux noms de fichiers cités dans son arbre."
+
+msgid "Choose the GEDCOM file…"
+msgstr "Choisir le fichier GEDCOM…"
+
+msgid "Back to the comparison"
+msgstr "Revenir à la comparaison"
+
+msgid "Your tree is not changed at this step."
+msgstr "Votre arbre n'est pas modifié à cette étape."
+
+msgid "How do you get this file?"
+msgstr "Comment obtenir ce fichier ?"
+
+msgid "Ask the person for a GEDCOM export of their tree, without the living people. Every genealogy program and site makes one."
+msgstr "Demandez à la personne un export GEDCOM de son arbre, sans les personnes vivantes. Tous les logiciels et sites de généalogie savent le faire."
+
+msgid "The photos are not in this file: ask for their folder too. An export from Geneanet gives only a link to the portrait."
+msgstr "Les photos ne sont pas dans ce fichier : demandez-lui aussi leur dossier. Un export de Geneanet ne donne qu'un lien vers le portrait."
+
+msgid "%(file)s, %(people)d people. The file stays apart: only what you tick goes into your tree."
+msgstr "%(file)s, %(people)d personnes. Le fichier reste à part : seul ce que vous cochez entre dans votre arbre."
+
+msgid "Added to your tree: %s."
+msgstr "Ajouté à votre arbre : %s."
+
+msgid "Edit > Undo takes it all back."
+msgstr "Édition > Annuler défait le tout."
+
+msgid "Undo what was added"
+msgstr "Annuler l'ajout"
+
+msgid "These people are in both trees. Tick what you want to take. What you have already is neither replaced nor rewritten, except by a more exact date that you tick."
+msgstr "Ces personnes sont dans les deux arbres. Cochez ce que vous voulez reprendre. Ce que vous avez déjà n'est ni remplacé ni réécrit, sauf une date plus précise que vous cochez."
+
+msgid "These relatives of your people are not in your tree. Tick the people to add, then what to keep of each."
+msgstr "Ces proches de vos ancêtres ne sont pas dans votre arbre. Cochez les personnes à ajouter, puis les informations à garder pour chacune."
+
+msgid "%d people are in both trees, and the other one says nothing more of them."
+msgstr "%d personnes sont dans les deux arbres, et l'autre n'en dit rien de plus."
+
+msgid "Nobody of your tree was found in the other one."
+msgstr "Aucune personne de votre arbre n'a été trouvée dans l'autre."
+
+msgid "Nobody: you have all the relatives the other tree gives to your people."
+msgstr "Aucune : vous avez tous les proches que l'autre arbre donne à vos personnes."
+
+msgid "For everyone, take:"
+msgstr "Pour tout le monde, reprendre :"
+
+msgid "%(ticked)d of %(all)d"
+msgstr "%(ticked)d sur %(all)d"
+
+msgid "Everything added cites “%s”, with a low confidence: to check against the record."
+msgstr "Chaque ajout cite « %s », avec une confiance faible : à vérifier sur l'acte."
+
+msgid "To add: %s"
+msgstr "À ajouter : %s"
+
+msgid "Your tree is open for reading only."
+msgstr "Votre arbre est ouvert en lecture seule."
+
+msgid "Add to my tree"
+msgstr "Ajouter à mon arbre"
+
+msgid "Take %s"
+msgstr "Reprendre %s"
+
+msgid "Take: %s"
+msgstr "Reprendre : %s"
+
+msgid "Not ticked: nothing will be added"
+msgstr "Non cochée : rien ne sera ajouté"
+
+msgid "Written by %s"
+msgstr "Écrit chez %s"
+
+msgid "Will be written in yours"
+msgstr "Sera écrit chez vous"
+
+msgid "In your tree"
+msgstr "Chez vous"
+
+msgid "From %s, written your way"
+msgstr "Chez %s, écrit à votre façon"
+
+msgid "From %s"
+msgstr "Chez %s"
+
+msgid "Nothing more."
+msgstr "Rien de plus."
+
+msgid "No information"
+msgstr "Rien"
+
+msgid "The name and the relationship always come with the person ticked."
+msgstr "Le nom et le lien de parenté suivent toujours la personne cochée."
+
+msgid "A relative ticked here is ticked too in “People you do not have”, where you choose what to keep of them."
+msgstr "Un proche coché est aussi coché dans « Personnes absentes chez vous », où vous choisissez ce que vous gardez de lui."
+
+msgid "Saga is not sure that these people are the same. Your answer puts them in one of the two other tabs. Nothing is added here."
+msgstr "Saga n'est pas sûr que ces personnes soient les mêmes. Votre réponse les range dans l'un des deux autres onglets. Rien n'est ajouté ici."
+
+msgid "Nobody to confirm."
+msgstr "Aucune personne à confirmer."
+
+msgid "You have answered for everyone."
+msgstr "Vous avez répondu pour toutes les personnes."
+
+msgid "In both trees: %(same)d. Not in yours: %(different)d. Left aside: %(unknown)d."
+msgstr "En commun : %(same)d. Absentes chez vous : %(different)d. Laissées de côté : %(unknown)d."
+
+msgid "Go over my answers"
+msgstr "Revoir mes réponses"
+
+msgid "You will choose what %s has more."
+msgstr "Vous choisirez ce que %s a en plus."
+
+msgid "Yes, the same person"
+msgstr "Oui, la même personne"
+
+msgid "No, two people"
+msgstr "Non, deux personnes"
+
+msgid "They go among the people you do not have."
+msgstr "Elle passe dans les personnes absentes."
+
+msgid "I do not know"
+msgstr "Je ne sais pas"
+
+msgid "Nothing is taken for them."
+msgstr "Rien n'est repris pour elle."
+
+msgid "%s: is it the same person?"
+msgstr "%s : est-ce la même personne ?"
+
+msgid "People in both trees"
+msgstr "Personnes en commun"
+
+msgid "People you do not have"
+msgstr "Personnes absentes chez vous"
+
+msgid "People to confirm"
+msgstr "Personnes à confirmer"
+
+msgid "Events and occupations"
+msgstr "Évènements et métiers"
+
+msgid "Media files"
+msgstr "Médias"
+
+msgid "Dates"
+msgstr "Dates"
+
+msgid "Brother"
+msgstr "Frère"
+
+msgid "Sister"
+msgstr "Sœur"
+
+msgid "Brother or sister"
+msgstr "Frère ou sœur"
+
+msgid "Father of %s"
+msgstr "Père de %s"
+
+msgid "Mother of %s"
+msgstr "Mère de %s"
+
+msgid "Brother of %s"
+msgstr "Frère de %s"
+
+msgid "Sister of %s"
+msgstr "Sœur de %s"
+
+msgid "Brother or sister of %s"
+msgstr "Frère ou sœur de %s"
+
+msgid "Husband of %s"
+msgstr "Époux de %s"
+
+msgid "Wife of %s"
+msgstr "Épouse de %s"
+
+msgid "Spouse of %s"
+msgstr "Conjoint de %s"
+
+msgid "Son of %s"
+msgstr "Fils de %s"
+
+msgid "Daughter of %s"
+msgstr "Fille de %s"
+
+msgid "same name"
+msgstr "même nom"
+
+msgid "same year of birth"
+msgstr "même année de naissance"
+
+msgid "same year of death"
+msgstr "même année de décès"
+
+msgid "same parents"
+msgstr "mêmes parents"
+
+msgid "same spouse"
+msgstr "même conjoint"
+
+msgid "same children"
+msgstr "mêmes enfants"
+
+msgid "Marriage date"
+msgstr "Date de mariage"
+
+msgid "Marriage place"
+msgstr "Lieu de mariage"
+
+msgid "Date (%s)"
+msgstr "Date (%s)"
+
+msgid "Place (%s)"
+msgstr "Lieu (%s)"
+
+msgid "Note (%s)"
+msgstr "Note (%s)"
+
+msgid "Source (%s)"
+msgstr "Source (%s)"
+
+msgid "Image (%s)"
+msgstr "Image (%s)"
+
+msgid "Other name"
+msgstr "Autre nom"
+
+msgid "A place you have"
+msgstr "Votre lieu existant"
+
+msgid "New place"
+msgstr "Nouveau lieu"
+
+msgid "New place, put in your %s"
+msgstr "Nouveau lieu, rangé dans votre %s"
+
+msgid "Written “%(text)s” by %(name)s"
+msgstr "Écrit « %(text)s » chez %(name)s"
+
+msgid "A link, without the image"
+msgstr "Un lien, sans image"
+
+msgid "The file was not received: nothing to add"
+msgstr "Le fichier n'a pas été reçu : rien à ajouter"
+
+msgid "File received with the tree"
+msgstr "Fichier reçu avec l'arbre"
+
+msgid "Will be added to your tree"
+msgstr "Sera ajouté à votre arbre"
+
+msgid "To tick too, for the link to be made"
+msgstr "À cocher aussi pour que le lien soit fait"
+
+msgid "Not in your tree"
+msgstr "Personne absente chez vous"
+
+msgid "In your tree, without this link"
+msgstr "Dans votre arbre, sans ce lien"
+
+msgid "Already in your tree: the link will be made"
+msgstr "Déjà dans votre arbre : le lien sera fait"
+
+msgid "Already in your tree"
+msgstr "Déjà dans votre arbre"
+
+msgid "Not offered"
+msgstr "Non proposé"
+
+msgid "Someone else in your tree: nothing is changed"
+msgstr "Une autre personne chez vous : rien n'est changé"
+
+msgid "Among the people to confirm"
+msgstr "Parmi les personnes à confirmer"
+
+msgid "The same"
+msgstr "Identique"
+
+msgid "More exact than your date, whose place it takes if ticked"
+msgstr "Plus précise que votre date, qu'elle remplace si vous la cochez"
+
+msgid "More exact than your place, whose place it takes if ticked"
+msgstr "Plus précis que votre lieu, qu'il remplace si vous le cochez"
+
+msgid "Not the same as yours. Ticked, it is added without replacing."
+msgstr "Différente de la vôtre. Cochée, elle s'ajoute sans remplacer."
+
+msgid "%d fact"
+msgstr "%d information"
+
+msgid "%d facts"
+msgstr "%d informations"
+
+msgid "%d media file"
+msgstr "%d média"
+
+msgid "%d media files"
+msgstr "%d médias"
+
+msgid "for %d person"
+msgstr "pour %d personne"
+
+msgid "for %d people"
+msgstr "pour %d personnes"
+
+msgid "%d new person"
+msgstr "%d nouvelle personne"
+
+msgid "%d new people"
+msgstr "%d nouvelles personnes"
+
+msgid "nothing"
+msgstr "rien"
+
+msgid "Family tree of %s"
+msgstr "Arbre de %s"
+
+msgid "Take from the family tree of %s"
+msgstr "Reprendre de l'arbre de %s"

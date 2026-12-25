@@ -12,6 +12,8 @@ pub mod books;
 pub mod build_label;
 pub mod callman;
 pub mod checkout;
+pub mod compare;
+pub mod compare_view;
 pub mod date_input;
 pub mod datefield;
 pub mod dock;
