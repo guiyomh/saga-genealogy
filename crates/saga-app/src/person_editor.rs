@@ -55,8 +55,10 @@ pub(crate) struct NameRow {
 
 /// An occupation: an event whose description is the trade.
 pub(crate) struct OccupationRow {
-    base: Event,
+    pub(crate) base: Event,
     pub(crate) text: Entity<InputState>,
+    /// Its event is to be deleted when the page is saved.
+    pub(crate) remove: bool,
 }
 
 /// The blocks, in the order of the page.
@@ -193,6 +195,10 @@ impl EventPage for PersonEditor {
     }
     fn has_event(&self, person: &Handle) -> bool {
         self.base.handle.as_ref() == Some(person)
+    }
+    /// The death has its own way: "No known death".
+    fn can_delete(&self, block: usize) -> bool {
+        block != DEATH && self.blocks[block].is_known()
     }
 }
 
@@ -393,7 +399,11 @@ impl PersonEditor {
 
     fn push_occupation(&mut self, base: Event, window: &mut Window, cx: &mut Context<Self>) {
         let text = text_input(window, cx, base.get_description(), tr("Occupation"));
-        self.occupations.push(OccupationRow { base, text });
+        self.occupations.push(OccupationRow {
+            base,
+            text,
+            remove: false,
+        });
     }
 
     /// Add an empty occupation.
@@ -401,6 +411,46 @@ impl PersonEditor {
         let mut event = Event::new();
         event.set_type(EventType::from_value(EventType::OCCUPATION));
         self.push_occupation(event, window, cx);
+        cx.notify();
+    }
+
+    /// Take an occupation off: at once when it is new, else when the page is saved, with all that its event holds.
+    pub fn remove_occupation(&mut self, row: usize, cx: &mut Context<Self>) {
+        if self.occupations[row].base.handle.is_some() {
+            self.occupations[row].remove = true;
+        } else {
+            self.occupations.remove(row);
+        }
+        cx.notify();
+    }
+
+    /// Keep an occupation that was to be deleted.
+    pub fn keep_occupation(&mut self, row: usize, cx: &mut Context<Self>) {
+        self.occupations[row].remove = false;
+        cx.notify();
+    }
+
+    /// Write an alternate name, as typing would.
+    pub fn set_name(
+        &mut self,
+        row: usize,
+        given: &str,
+        surname: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        for (state, text) in [
+            (&self.names[row].given, given),
+            (&self.names[row].surname, surname),
+        ] {
+            state.update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
+        }
+        cx.notify();
+    }
+
+    /// Take an alternate name off.
+    pub fn remove_name(&mut self, row: usize, cx: &mut Context<Self>) {
+        self.names.remove(row);
         cx.notify();
     }
 
@@ -568,6 +618,13 @@ impl PersonEditor {
         self.occupations
             .iter()
             .filter_map(|row| {
+                if row.remove {
+                    return Some(EventForm {
+                        event: row.base.clone(),
+                        remove: true,
+                        ..Default::default()
+                    });
+                }
                 let text = value(&row.text, cx).trim().to_owned();
                 if text == row.base.get_description().trim() {
                     return None;
