@@ -1,0 +1,34 @@
+name: Problem / Problème
+description: Saga does something wrong. / Saga ne fait pas ce qu'il faut.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or in French. This page is public: never attach a real family tree, and hide the names in your screenshots.
+        Écrivez en français ou en anglais. Cette page est publique : ne joignez jamais un vrai arbre généalogique, et cachez les noms sur vos captures d'écran.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect? / Que s'est-il passé, et qu'attendiez-vous ?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it again / Comment le reproduire
+      description: Step by step, if possible with the demonstration tree. / Étape par étape, si possible avec l'arbre de démonstration.
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: Version and system / Version et système
+      description: "In Saga: **About Saga**, then **Copy the version information**. / Dans Saga : **À propos de Saga**, puis **Copier les informations de version**."
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else / Autre chose
+      description: Error message, screenshot, the program the tree came from. / Message d'erreur, capture d'écran, logiciel d'où vient l'arbre.
