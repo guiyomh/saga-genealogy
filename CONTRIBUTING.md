@@ -15,7 +15,7 @@ You need a recent stable Rust toolchain, Python 3, git, [cargo-deny](https://git
 The application is built on [GPUI](https://gpui.rs) and gpui-component, which need:
 
 - on macOS, Xcode with its Metal Toolchain, which compiles the shaders (`xcodebuild -downloadComponent MetalToolchain`);
-- on Linux, the development packages of X11, Wayland, xkbcommon, fontconfig and FreeType. The list continuous integration installs is in `.github/workflows/ci.yml`.
+- on Linux, the development packages of X11, Wayland, xkbcommon, fontconfig and FreeType. The list continuous integration installs is in `.github/workflows/tests.yml`.
 
 On Windows, the code compiles, but Saga is not supported.
 
@@ -54,6 +54,8 @@ python3 port/tools/ledger-check.py
 python3 port/tools/po-check.py
 python3 port/tools/layers-check.py
 ```
+
+Continuous integration tests a pull request on Linux only. The three systems, Linux, macOS and Windows, are tested each night when `main` has changed, and before a release. When a change depends on the system (paths, files, windows), run the workflow "Three systems" by hand on its branch, from the Actions page or with `gh workflow run platforms.yml --ref <branch>`.
 
 Continuous integration does not build or test Saga when a pull request only changes Markdown files and `docs/` (`.github/code-changed.sh`).
 
