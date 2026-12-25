@@ -1,6 +1,6 @@
 name: Release
 
-# Makes the packages, tries them, and puts them in a draft release named after the version of Cargo.toml. A draft is seen only by those who can write to the repository, and has no tag: publishing it, on GitHub's page, creates the tag. Run by hand.
+# Tests Saga on the three systems, makes the packages, tries them, and puts them in a draft release named after the version of Cargo.toml. A draft is seen only by those who can write to the repository, and has no tag: publishing it, on GitHub's page, creates the tag. Run by hand.
 on:
   workflow_dispatch:
 
@@ -11,7 +11,13 @@ permissions:
   contents: read
 
 jobs:
+  tests:
+    name: Rust
+    uses: ./.github/workflows/tests.yml
+
+  # After the tests, not beside them: a version that fails leaves no package to download.
   packages:
+    needs: tests
     uses: ./.github/workflows/package.yml
     with:
       keep: true

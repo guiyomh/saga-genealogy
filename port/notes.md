@@ -958,3 +958,4 @@ These deviations from Gramps were decided before the port started. The full reas
   - **An event deleted** on the page leaves the tree when the page is saved; Gramps only takes it off the family and leaves it alone in the tree.
   - **A separation** is offered among the events, as a custom one: Gramps has no type for it.
   - **A child's relationships** are chosen in lists, "Child of the couple" standing for a birth on both sides. `ChildModel`'s table, with its gender and ID columns, is not drawn.
+- **Pull requests are tested on Linux only** (user's decision, 2026-12-25; `.github/workflows/`, described in `CONTRIBUTING.md`). macOS and Windows are tested each night when `main` has changed, and before a release. They made each pull request wait about twice as long, macOS often found no machine at GitHub, and the only failures of one system alone came with the port to Windows.
