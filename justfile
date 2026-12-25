@@ -51,6 +51,14 @@ po-check:
 layers-check:
     python3 port/tools/layers-check.py
 
+# Test the Firefox extension that records the images of one's Geneanet tree
+extension-test:
+    node --test extension/geneanet/test/lib.test.js
+
+# Write again the recording of an invented family that Saga's tests read, with the extension's own code
+extension-fixture:
+    node extension/geneanet/test/fixture.js
+
 # Write every chart specimen in every theme to target/chart-gallery/, as SVG and PDF, and ancestor trees (in the themes, with portraits), descendant trees, an hourglass graph, family lines, relationship graphs, fan charts, statistics charts, timelines and calendars of Gramps' example tree, for review by eye
 chart-gallery:
     cargo run -q -p saga-chart --example gallery -- target/chart-gallery

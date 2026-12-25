@@ -7,6 +7,7 @@
 //! - `VerifyResults` of gramps/plugins/tool/verify.py: the warnings grouped by message, the marks, Mark all, Unmark all, Invert, Hide marked, and `load_ignored` and `save_ignored` ([`VerifyModel`], [`load_ignored`], [`save_ignored`]);
 //! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`UnusedModel`]);
 //! - the groups of "Find duplicate records", a Saga addition ([`RecordsModel`] over `saga_calc::tool::duplicaterecords`);
+//! - the people and the images of "Add the images from Geneanet", a Saga addition ([`GeneanetModel`] over `saga_calc::tool::geneanet`);
 //! - the preview of "Normalise sources from web links", a Saga addition ([`NormalizeModel`] over `saga_calc::tool::normalizesources`);
 //! - the preview of "Normalise places", a Saga addition ([`PlacesModel`] over `saga_calc::tool::normalizeplaces`).
 //!
@@ -15,10 +16,12 @@
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use saga_calc::tool::ToolError;
 use saga_calc::tool::check::check;
 use saga_calc::tool::duplicaterecords::{GroupKind, RecordGroup};
+use saga_calc::tool::geneanet::{Candidate, PlannedImage, PlannedPerson, Recording};
 use saga_calc::tool::normalizeplaces::{self, Options as PlacesOptions};
 use saga_calc::tool::normalizesources::{NormalizePlan, RepositoryView, Summary, Wording};
 use saga_calc::tool::removeunused::{TABLES, UnusedRow};
@@ -32,6 +35,7 @@ use serde_json::{Value, json};
 
 use crate::i18n::{gramps, tr};
 use saga_usecases::exchange::{self, Content, ExportChoice, ExportFormat};
+use saga_usecases::geneanet::Choice;
 
 // ---- The tools and their categories ------------------------------------
 
@@ -91,6 +95,8 @@ pub enum ToolId {
     NormalizePlaces,
     /// "Find duplicate records", a Saga addition.
     DuplicateRecords,
+    /// "Add the images from Geneanet", a Saga addition.
+    Geneanet,
 }
 
 /// A tool's registration in gramps/plugins/tool/tools.gpr.py: its id, name, description (msgids) and category.
@@ -104,7 +110,7 @@ pub struct ToolInfo {
 }
 
 /// The registrations of the tools Saga ports, as tools.gpr.py writes them.
-pub const TOOLS: [ToolInfo; 13] = [
+pub const TOOLS: [ToolInfo; 14] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         saga_id: "dupfind",
@@ -124,6 +130,13 @@ pub const TOOLS: [ToolInfo; 13] = [
         saga_id: "duplicaterecords",
         name: "Find duplicate records",
         description: "Finds the citations that name the same record or the same web page, and the records cited view by view, and merges those you choose.",
+        category: Category::Processing,
+    },
+    ToolInfo {
+        id: ToolId::Geneanet,
+        saga_id: "geneanet",
+        name: "Add the images from Geneanet",
+        description: "Adds the photos and the records you put on Geneanet to the people of your tree, from the file that Saga's Firefox extension saves while you look at your tree there.",
         category: Category::Processing,
     },
     ToolInfo {
@@ -223,6 +236,7 @@ impl ToolId {
             ToolId::FindDuplicates => "tool-duplicates",
             ToolId::MergeCitations | ToolId::DuplicateRecords => "tool-merge",
             ToolId::NormalizeSources => "tool-links",
+            ToolId::Geneanet => "media",
             ToolId::NormalizePlaces => "tool-places",
             ToolId::Check => "tool-check",
             ToolId::Rebuild => "tool-rebuild",
@@ -968,6 +982,180 @@ impl RecordsModel {
             })
             .filter(|list| list.len() > 1)
             .collect()
+    }
+}
+
+// ---- Add the images from Geneanet --------------------------------------
+
+/// A row of the screen: a person seen on Geneanet, someone of the tree they may be, or one of their images (its rank in [`Candidate::images`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GeneanetRow {
+    Person(usize),
+    Candidate(usize, usize),
+    Image(usize, usize),
+}
+
+/// The people of a recording and their images, who each is in the tree, and the images ticked. Only what is sure is ticked at first.
+#[derive(Debug, Clone, PartialEq)]
+pub struct GeneanetModel {
+    pub recording: Arc<Recording>,
+    pub people: Vec<PlannedPerson>,
+    /// Who each person is: a rank in their candidates.
+    chosen: Vec<Option<usize>>,
+    /// The images ticked: the person, and the image's rank in the recording.
+    ticked: HashSet<(usize, usize)>,
+}
+
+impl GeneanetModel {
+    pub fn new(recording: Arc<Recording>, people: Vec<PlannedPerson>) -> Self {
+        let mut model = GeneanetModel {
+            recording,
+            chosen: vec![None; people.len()],
+            people,
+            ticked: HashSet::new(),
+        };
+        for p in 0..model.people.len() {
+            if model.people[p].sure {
+                model.choose(p, 0);
+            }
+        }
+        model
+    }
+
+    /// The plan made again after a change of the tree, with the people the user chose and the ticks they took away.
+    pub fn refreshed(&self, people: Vec<PlannedPerson>) -> Self {
+        let mut model = GeneanetModel::new(self.recording.clone(), people);
+        for p in 0..model.people.len().min(self.people.len()) {
+            let Some(before) = self.candidate(p) else {
+                continue;
+            };
+            let candidates = &model.people[p].candidates;
+            if let Some(c) = candidates.iter().position(|c| c.person == before.person) {
+                model.choose(p, c);
+                let ticked = &self.ticked;
+                model
+                    .ticked
+                    .retain(|key| key.0 != p || ticked.contains(key));
+            }
+        }
+        model
+    }
+
+    /// Who a person is in the tree, once it is known.
+    pub fn candidate(&self, person: usize) -> Option<&Candidate> {
+        self.people[person].candidates.get(self.chosen[person]?)
+    }
+
+    pub fn is_chosen(&self, person: usize, candidate: usize) -> bool {
+        self.chosen[person] == Some(candidate)
+    }
+
+    /// This person is that one of the tree: tick their images, but not those to look at first (`PlannedImage::is_doubtful`).
+    fn choose(&mut self, person: usize, candidate: usize) {
+        self.chosen[person] = Some(candidate);
+        self.ticked.retain(|(p, _)| *p != person);
+        let images = &self.people[person].candidates[candidate].images;
+        let open = images.iter().filter(|i| i.is_open() && !i.is_doubtful());
+        self.ticked.extend(open.map(|i| (person, i.image)));
+    }
+
+    fn image(&self, person: usize, image: usize) -> Option<&PlannedImage> {
+        self.candidate(person)?.images.get(image)
+    }
+
+    pub fn ticked(&self, person: usize, image: usize) -> bool {
+        self.image(person, image)
+            .is_some_and(|i| self.ticked.contains(&(person, i.image)))
+    }
+
+    /// Whether every image of a person that can be added is ticked.
+    pub fn person_ticked(&self, person: usize) -> bool {
+        let Some(candidate) = self.candidate(person) else {
+            return false;
+        };
+        let mut open = candidate.images.iter().filter(|i| i.is_open()).peekable();
+        open.peek().is_some() && open.all(|i| self.ticked.contains(&(person, i.image)))
+    }
+
+    pub fn toggle(&mut self, row: GeneanetRow) {
+        match row {
+            GeneanetRow::Person(p) => {
+                let on = !self.person_ticked(p);
+                let Some(candidate) = self.candidate(p) else {
+                    return;
+                };
+                let open = candidate.images.iter().filter(|i| i.is_open());
+                let keys: Vec<_> = open.map(|i| (p, i.image)).collect();
+                for key in keys {
+                    if on {
+                        self.ticked.insert(key);
+                    } else {
+                        self.ticked.remove(&key);
+                    }
+                }
+            }
+            GeneanetRow::Candidate(p, c) if self.is_chosen(p, c) => {
+                self.chosen[p] = None;
+                self.ticked.retain(|(person, _)| *person != p);
+            }
+            GeneanetRow::Candidate(p, c) => self.choose(p, c),
+            GeneanetRow::Image(p, i) => {
+                let Some(image) = self.image(p, i).filter(|i| i.is_open()) else {
+                    return;
+                };
+                let key = (p, image.image);
+                if !self.ticked.remove(&key) {
+                    self.ticked.insert(key);
+                }
+            }
+        }
+    }
+
+    /// The people to choose first, then those found, then those the tree does not have.
+    pub fn rows(&self) -> Vec<GeneanetRow> {
+        let mut order: Vec<usize> = (0..self.people.len()).collect();
+        order.sort_by_key(|p| {
+            let person = &self.people[*p];
+            (person.candidates.is_empty(), person.sure)
+        });
+        let mut rows = Vec::new();
+        for p in order {
+            rows.push(GeneanetRow::Person(p));
+            if !self.people[p].sure {
+                let count = self.people[p].candidates.len();
+                rows.extend((0..count).map(|c| GeneanetRow::Candidate(p, c)));
+            }
+            if let Some(candidate) = self.candidate(p) {
+                rows.extend((0..candidate.images.len()).map(|i| GeneanetRow::Image(p, i)));
+            }
+        }
+        rows
+    }
+
+    /// The people found, those to choose, and those the tree does not have.
+    pub fn counts(&self) -> (usize, usize, usize) {
+        let found = self.chosen.iter().flatten().count();
+        let missing = self.people.iter().filter(|p| p.candidates.is_empty());
+        let missing = missing.count();
+        (found, self.people.len() - found - missing, missing)
+    }
+
+    /// What Add does: the images ticked.
+    pub fn choices(&self) -> Vec<Choice> {
+        let mut choices = Vec::new();
+        for (p, person) in self.people.iter().enumerate() {
+            let Some(candidate) = self.candidate(p) else {
+                continue;
+            };
+            let images = candidate.images.iter();
+            let ticked = images.filter(|i| self.ticked.contains(&(p, i.image)));
+            choices.extend(ticked.map(|image| Choice {
+                seen: person.seen,
+                person: candidate.person.clone(),
+                image: image.clone(),
+            }));
+        }
+        choices
     }
 }
 

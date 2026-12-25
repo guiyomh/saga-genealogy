@@ -37,6 +37,27 @@ Vérifiez les conditions de réutilisation de chaque service d'archives avant de
 
 Un arbre importé peut contenir des médias qui ne sont que des adresses web. Dans **Media**, **Télécharger les images web** les enregistre sur votre ordinateur, avec les mêmes pauses. Ce bouton n'apparaît que s'il y a des images à récupérer.
 
+## Récupérer vos images de Geneanet
+
+L'export GEDCOM de Geneanet ne donne qu'une petite image par personne, et aucun acte. L'extension Firefox de Saga garde les photos et les actes des personnes que vous regardez dans **votre** arbre Geneanet, puis Saga les range au bon endroit.
+
+**Dans Firefox**
+
+1. Installez l'extension : téléchargez le code de Saga, ouvrez `about:debugging#/runtime/this-firefox`, cliquez sur **Charger un module complémentaire temporaire** et choisissez `extension/geneanet/manifest.json`. Firefox l'oublie quand il se ferme.
+2. Connectez-vous à Geneanet et ouvrez votre arbre.
+3. Cliquez sur l'icône de Saga, puis sur **Démarrer**, et cliquez sur les personnes voulues.
+4. Cliquez sur **Terminer et enregistrer le fichier**.
+
+L'extension ne garde rien des arbres des autres. Elle attend de 1 à 5 secondes entre deux images et s'arrête au premier refus. Les conditions de Geneanet interdisent les outils automatiques et le téléchargement en masse : votre compte pourrait être fermé. Prenez peu de personnes à la fois. L'image d'un acte peut n'en montrer que la première page : vérifiez les actes qui en ont plusieurs.
+
+**Dans Saga**
+
+1. Ouvrez **Outils**, puis **Ajouter les images de Geneanet**, et cliquez sur **Choisir le fichier…**.
+2. Vérifiez les personnes trouvées. Quand plusieurs portent le même nom, dites de qui il s'agit.
+3. Décochez ce que vous ne voulez pas, puis cliquez sur **Ajouter**.
+
+Un acte va à la source de sa naissance, de son mariage ou de son décès, une photo à la personne. Une image déjà dans l'arbre n'est pas ajoutée deux fois. Saga laisse décoché ce qui est à vérifier : un acte qui a déjà une autre image, ou dont l'année n'est pas celle de votre arbre. **Édition > Annuler** défait tout l'ajout.
+
 ## Ajouter vos photos et documents
 
 - **À une personne** : sur sa fiche, sous **Photos et documents**, cliquez sur **+ Document**.
