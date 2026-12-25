@@ -29,9 +29,23 @@ pub fn tr(msgid: &str) -> String {
 
 /// The command line `args` (`args[0]` is the program), run with Saga's options; the code to exit with.
 pub fn run(args: Vec<String>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    start(args, saga_usecases::i18n::init_from_environment, out, err)
+}
+
+/// [`run`] for the program itself: the language comes from the settings of the system where the environment has none. The tests call [`run`], so as not to speak the language of the computer they run on.
+pub fn run_program(args: Vec<String>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    start(args, saga_usecases::i18n::init_from_system, out, err)
+}
+
+fn start(
+    args: Vec<String>,
+    choose_language: fn(),
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> i32 {
     if commands::is_command(&args) {
         // Gramps' command line stays in English; Saga's commands speak the user's language, which also reads the dates.
-        saga_usecases::i18n::init_from_environment();
+        choose_language();
         return commands::run(&args, out, err);
     }
     run_with(args, GedcomOptions::default(), User::new, out, err)

@@ -5714,7 +5714,6 @@ dependencies = [
  "saga-usecases",
  "saga-xml",
  "serde_json",
- "sys-locale",
  "windows-registry",
 ]
 
@@ -5866,6 +5865,8 @@ dependencies = [
  "saga-model",
  "saga-xml",
  "serde_json",
+ "sys-locale",
+ "windows-registry",
 ]
 
 [[package]]
