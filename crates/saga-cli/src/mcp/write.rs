@@ -67,7 +67,7 @@ fn schema(name: &str) -> (Value, Vec<&'static str>) {
     let id = |what: &str| text(&format!("The ID of the {what}"));
     let date = || {
         text(
-            "As 1850-03-12, 1850-03 or 1850, or as the user writes dates in their language (about, before, between…)",
+            "As 1850-03-12, 1850-03 or 1850, or in words of the language the dates of the tree come in, never of another (in French: vers 1850, avant 1850, entre 1850 et 1852)",
         )
     };
     let object = |classes: &[&str]| {
