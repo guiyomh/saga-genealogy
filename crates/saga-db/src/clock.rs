@@ -33,6 +33,20 @@ pub fn strftime_x_x() -> String {
     strftime_x_x_of(time() as i64)
 }
 
+/// The time now in UTC, for the name of a file: "YYYY-MM-DD-HH-MM-SS".
+pub fn file_stamp() -> String {
+    let secs = time() as i64;
+    let (days, rest) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
+    // 2440588 is the serial day number of 1970-01-01.
+    let (y, m, d) = saga_date::gcalendar::gregorian_ymd(2_440_588 + days);
+    format!(
+        "{y:04}-{m:02}-{d:02}-{:02}-{:02}-{:02}",
+        rest / 3600,
+        rest / 60 % 60,
+        rest % 60
+    )
+}
+
 /// `strftime("%x %X", localtime(secs))`, as [`strftime_x_x`].
 pub fn strftime_x_x_of(secs: i64) -> String {
     let days = secs.div_euclid(86_400);

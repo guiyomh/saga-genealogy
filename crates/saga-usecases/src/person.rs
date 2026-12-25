@@ -2,6 +2,7 @@
 //!
 //! [`prepare`] checks and says what would change, without writing; [`save`] then saves the person and the birth and death that changed in one transaction: all of it or nothing. The rules of the editor (`edit::check_person`) apply.
 
+use saga_calc::ReadDb;
 use saga_db::DbGeneric;
 use saga_db::generic::DbError;
 use saga_model::baseobj::Handle;
@@ -250,7 +251,7 @@ pub fn save(db: &mut DbGeneric, prepared: Prepared) -> Result<Person, SaveError>
 }
 
 /// The people whose names hold every word of `text`, ignoring case, sorted by name: Gramps' rule `SearchName` on each word.
-pub fn search_people(db: &DbGeneric, text: &str) -> Result<Vec<Person>, String> {
+pub fn search_people(db: &dyn ReadDb, text: &str) -> Result<Vec<Person>, String> {
     use saga_calc::filters::{GenericFilter, Namespace, rules::person::searchname};
     let words: Vec<&str> = text.split_whitespace().collect();
     if words.is_empty() {
@@ -262,7 +263,9 @@ pub fn search_people(db: &DbGeneric, text: &str) -> Result<Vec<Person>, String> 
     }
     let mut found = Vec::new();
     for handle in filter.apply(db, None, false).map_err(|e| e.to_string())? {
-        let person: Person = db.get_from_handle(&handle).map_err(|e| e.to_string())?;
+        let person = db
+            .get_person_from_handle(&handle)
+            .map_err(|e| e.to_string())?;
         let key = saga_calc::display_name::displayer()
             .display(&person)
             .unwrap_or_default();
